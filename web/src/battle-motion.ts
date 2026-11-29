@@ -495,11 +495,44 @@ export interface Motion {
   blend?: number;
 }
 
+const swordFoldClips = {
+  moving: "Aatrox_ReSheath_fullbody_anm",
+  standing: "Idle_in_sheath",
+  passiveStanding: "Resheath_To_Idle",
+};
+const swordDrawClips = { ordinary: "Aatrox_unsheath_anm", passive: "Unsheath_to_Passive" };
+
+function aatroxSwordMotion(u: Unit, tick: number, ended = false): Motion {
+  const state = u.visual;
+  const deadline = state?.swordDrawnUntil ?? 0;
+  const fold = state?.swordFold;
+  const folding = fold && tick >= deadline && tick < fold[1];
+  const held = tick < deadline || folding;
+  const idle = held ? "Idle1" : "Aatrox_Idle1_anm";
+  if (ended)
+    return { clip: u.alternateForm ? "Aatrox_ULT_Idle_anm" : idle, key: "battle-ended", start: tick };
+  if (u.inFlight || u.controls.includes("Stun"))
+    return { clip: idle, key: "sword:" + idle, start: u.since };
+  if (folding)
+    return { clip: swordFoldClips[fold[0]], key: "fold:" + deadline, start: deadline, end: fold[1] };
+  const draw = state?.swordDraw;
+  if (draw && tick >= draw[1] && tick < draw[2])
+    return { clip: swordDrawClips[draw[0]], key: "draw:" + draw[1], start: draw[1], end: draw[2] };
+  const walking = (u.activity === "Chase" || u.activity === "March") && !u.controls.includes("Root");
+  const run = !held ? "Aatrox_sheath_run01_anm" : state?.deathbringerReady ? "Passive_Run" : "Run_Base";
+  const clip = walking ? run : idle;
+  return { clip, key: "sword:" + clip, start: Math.max(u.since, state?.swordLanding ?? 0, fold?.[1] ?? 0),
+    rate: walking ? u.movementRate / 1000 : 1 };
+}
+
 export function motionFor(
   u: Unit,
   profile: ModelProfile,
   tick: number,
+  endedAt?: number,
 ): Motion {
+  if (endedAt !== undefined && u.kind === "aatrox")
+    return aatroxSwordMotion(u, endedAt, true);
   if (profile.surfaceMode === "tower") {
     const health = u.hp / u.maxHp;
     const clip =
@@ -783,28 +816,8 @@ function rosterMotion(
       start: u.since,
     };
   const move = u.activity === "Chase" || u.activity === "March";
-  if (profile.asset === "aatrox") {
-    const walking = move && !u.controls.includes("Root");
-    const fold = state?.swordFold;
-    const deadline = state?.swordDrawnUntil ?? 0;
-    const folding = fold && tick >= deadline && tick < fold[1];
-    if (u.inFlight || u.controls.includes("Stun")) {
-      const clip = tick < deadline || folding ? "Idle1" : "Aatrox_Idle1_anm";
-      return { clip, key: "sword:" + clip, start: u.since };
-    }
-    if (folding) {
-      return { clip: fold[0], key: "fold:" + deadline, start: deadline, end: fold[1] };
-    }
-    const draw = state?.swordDraw;
-    if (draw && tick >= draw[1] && tick < draw[2])
-      return { clip: draw[0], key: "draw:" + draw[1], start: draw[1], end: draw[2] };
-    const drawn = tick < deadline;
-    const clip = drawn && walking && state?.deathbringerReady ? "Passive_Run"
-      : drawn ? (walking ? "Run_Base" : "Idle1")
-      : walking ? "Aatrox_sheath_run01_anm" : "Aatrox_Idle1_anm";
-    return { clip, key: "sword:" + clip, start: Math.max(u.since, state?.swordLanding ?? 0, fold?.[1] ?? 0),
-      rate: walking ? u.movementRate / 1000 : 1 };
-  }
+  if (profile.asset === "aatrox")
+    return aatroxSwordMotion(u, tick);
   if (profile.asset === "aatrox-alt" && move && u.controls.includes("Root"))
     return { clip: profile.idle, key: "idle", start: u.since };
   const mode = move ? "move" : "idle";

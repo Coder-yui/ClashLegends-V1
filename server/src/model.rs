@@ -408,11 +408,13 @@ impl Room {
     }
 }
 
+pub(crate) struct MatchResources<'a> {
+    pub model_resources: std::collections::BTreeSet<&'static str>,
+    pub active_skills: BTreeMap<&'a str, &'a str>,
+}
+
 /// The private part of the manifest can only depend on this seat's frozen deck.
-pub(crate) fn match_model_resources(
-    deck: &Value,
-    team: usize,
-) -> std::collections::BTreeSet<&'static str> {
+pub(crate) fn match_resources(deck: &Value, team: usize) -> MatchResources<'_> {
     static INDEX: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
     let index = INDEX.get_or_init(|| {
         serde_json::from_str(include_str!("../../content/model_resources.json")).unwrap()
@@ -436,17 +438,22 @@ pub(crate) fn match_model_resources(
         }
     }
     let cards = deck["cards"].as_array().unwrap();
+    let mut active_skills = BTreeMap::new();
     let active_mirror = cards.iter().take(2).any(|c| c == "mirror");
     for (slot, id) in cards.iter().filter_map(Value::as_str).enumerate() {
         let entry = &index[id][team];
         add(&entry["base"]);
         if slot < 2 || active_mirror {
             if let Some(skill) = deck["skills"][id].as_str() {
+                active_skills.insert(id, skill);
                 add(&entry[skill]);
             }
         }
     }
-    files
+    MatchResources {
+        model_resources: files,
+        active_skills,
+    }
 }
 
 #[cfg(test)]
@@ -460,19 +467,31 @@ mod tests {
     fn each_seat_prepares_public_armies_and_only_its_own_active_packs() {
         let plain = json!({"deck":{"cards":["heal","zap","ashe"],"skills":{"ashe":"ashe.volley"}}});
         let other = json!({"deck":{"cards":["gold_ward","void_gate"],"skills":{}}});
-        let base = match_model_resources(&plain["deck"], 0);
-        assert!(base.contains("ashe") && !base.contains("void_gate"));
-        assert!(!base.contains("ashe-volley") && !base.contains("ashe-review"));
+        let base = match_resources(&plain["deck"], 0);
+        assert!(base.active_skills.is_empty());
+        assert!(
+            base.model_resources.contains("ashe") && !base.model_resources.contains("void_gate")
+        );
+        assert!(
+            !base.model_resources.contains("ashe-volley")
+                && !base.model_resources.contains("ashe-review")
+        );
         for active in [
             json!(["ashe", "heal", "zap"]),
             json!(["mirror", "heal", "ashe"]),
         ] {
             let mut deck = plain.clone();
             deck["deck"]["cards"] = active;
-            let full = match_model_resources(&deck["deck"], 1);
-            assert!(full.contains("ashe-volley") && !full.contains("ashe-review"));
+            let full = match_resources(&deck["deck"], 1);
+            assert_eq!(full.active_skills.get("ashe"), Some(&"ashe.volley"));
+            assert!(
+                full.model_resources.contains("ashe-volley")
+                    && !full.model_resources.contains("ashe-review")
+            );
         }
-        assert!(!match_model_resources(&other["deck"], 1).contains("ashe"));
+        assert!(!match_resources(&other["deck"], 1)
+            .model_resources
+            .contains("ashe"));
     }
 
     #[test]

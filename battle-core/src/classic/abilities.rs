@@ -60,7 +60,7 @@ pub(crate) struct State {
     pub(crate) attack_lock: u64,
     pub(crate) move_lock: u64,
     pub(crate) ranged_base: Option<(u64, f64, crate::Action, crate::Weapon)>,
-    pub(crate) last_combat: u64,
+    pub(crate) last_stealth_break: u64,
     pub(crate) use_number: u32,
     pub(crate) burst: Option<(u64, u8, f64)>,
     pub(crate) resource: f64,
@@ -81,12 +81,7 @@ pub(crate) struct State {
     pub(crate) form_hits: u32,
     pub(crate) form_due: u64,
     pub(crate) form_haste: Option<super::forms::FormHaste>,
-    // Presentation only. These fields do not participate in attack selection or timing.
-    pub(crate) sword_drawn_until: u64,
-    pub(crate) sword_fold: Option<(&'static str, u64)>,
-    pub(crate) sword_draw: Option<(&'static str, u64, u64)>,
-    pub(crate) sword_swing: u8,
-    pub(crate) sword_reverse_next: bool,
+    pub(super) sword: super::aatrox::Sword,
     pub(crate) hit_haste: Option<(u64, u8, u16)>,
     pub(crate) structure_hits: std::collections::BTreeMap<Id, u64>,
     pub(crate) blast_ratio: f64,
@@ -479,7 +474,8 @@ impl Battle {
                         && s.get("slow_duration").is_some()
                         && !self.consume_effect_shield(id)
                     {
-                        self.actors.get_mut(&id).unwrap().slows.apply(
+                        self.actors.get_mut(&id).unwrap().apply_slow(
+                            self.tick,
                             ctx.caster,
                             (stat(s, "slow_multiplier", 1.) * 1000.).round() as u16,
                             1000,
@@ -531,9 +527,12 @@ impl Battle {
                     || a.release_at.is_some()
                     || a.card_state.cast_end > self.tick
                 {
-                    a.card_state.last_combat = self.tick;
-                } else if self.tick.saturating_sub(a.card_state.last_combat)
-                    >= u64::from(ticks(delay))
+                    a.card_state.last_stealth_break = self.tick;
+                } else if self.tick.saturating_sub(
+                    a.card_state
+                        .last_stealth_break
+                        .max(a.last_combat_tick.unwrap_or(0)),
+                ) >= u64::from(ticks(delay))
                 {
                     a.hidden_until = u64::MAX;
                 }
@@ -676,7 +675,8 @@ impl Battle {
                         .aura_attack
                         .max((1000. * stat(s, "haste_aura_multiplier", 1.)).round() as u16);
                 } else {
-                    b.slows.apply(
+                    b.apply_slow(
+                        self.tick,
                         id,
                         (1000. * stat(s, "debuff_aura_move_multiplier", 1.)).round() as u16,
                         (1000. * stat(s, "debuff_aura_attack_multiplier", 1.)).round() as u16,

@@ -506,7 +506,7 @@ export function MatchPage({
             me={match.me}
             connected={connected && frame.started}
             deck={match.deck.cards}
-            deckSkills={match.deck.skills}
+            activeSkills={match.activeSkills}
             onPaint={video.paint}
             onPrepared={scenePrepared}
             deployment={input.board}

@@ -2,9 +2,7 @@ use super::{
     roster::rules,
     units::{from_stats, stat, ticks},
 };
-use crate::{targeting, Activity, Actor, Battle, Control, HealthOnChange, Id, Role};
-
-const SWORD_SHEATHE_DELAY: u64 = 3 * crate::TICKS_PER_SECOND;
+use crate::{targeting, Activity, Actor, Battle, Control, HealthOnChange, Id};
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct FormHaste {
@@ -55,108 +53,6 @@ impl FormTransition {
 }
 
 impl Actor {
-    pub(crate) fn update_sword_pose(
-        &mut self,
-        tick: u64,
-        starting_attack: bool,
-        view: &targeting::Perception,
-    ) {
-        if self.card_state.changed_form
-            || self
-                .card_state
-                .form_transition
-                .is_some_and(|form| tick < form.end())
-        {
-            return;
-        }
-        let fold_start = self.card_state.sword_drawn_until;
-        let ready = self.next_swing(true) != self.next_swing(false);
-        let moving =
-            matches!(self.activity, Activity::March | Activity::Chase) && !self.has(Control::Root);
-        if fold_start > 0 && tick >= fold_start && self.card_state.sword_fold.is_none() {
-            let (clip, frames) = match (moving, ready) {
-                (true, _) => ("Aatrox_ReSheath_fullbody_anm", 29),
-                (_, true) => ("Resheath_To_Idle", 29),
-                (_, false) => ("Idle_in_sheath", 34),
-            };
-            let end = fold_start + (frames * crate::TICKS_PER_SECOND).div_ceil(30);
-            self.card_state.sword_fold = Some((clip, end));
-        }
-        let in_hand = tick < fold_start
-            || self
-                .card_state
-                .sword_fold
-                .is_some_and(|(_, end)| tick < end);
-        let chasing = self.activity == Activity::Chase;
-        let target = self.target.and_then(|id| view.bodies.get(&id)).copied();
-
-        // The march objective can remain the locked target when a different
-        // enemy comes into view. Pose selection must not retarget the attack.
-        let draw_target = if chasing {
-            let candidate = |body: targeting::Body| {
-                let gap = targeting::gap(self, body);
-                !matches!(body.role, Role::LaneTower | Role::Nexus)
-                    && body.eligible(self)
-                    && gap > self.def.range + 1e-8
-                    && gap <= self.def.sight
-            };
-            target.filter(|body| candidate(*body)).or_else(|| {
-                let mut nearest: Option<(f64, targeting::Body)> = None;
-                view.nearby(self.pos, self.def.radius + self.def.sight, |body| {
-                    if candidate(body) {
-                        let gap = targeting::gap(self, body);
-                        if nearest.is_none_or(|(best, prev)| (gap, body.id) < (best, prev.id)) {
-                            nearest = Some((gap, body));
-                        }
-                    }
-                });
-                nearest.map(|(_, body)| body)
-            })
-        } else {
-            None
-        };
-        let engaged = draw_target.is_some()
-            || starting_attack
-            || (in_hand && matches!(self.activity, Activity::Windup | Activity::Recover));
-
-        if let Some((_, _, end)) = self.card_state.sword_draw {
-            let stopped = self.published_activity == Activity::Chase && !chasing;
-            if tick >= end || !engaged || (!starting_attack && stopped) {
-                self.card_state.sword_draw = None;
-            }
-        }
-        if starting_attack {
-            let ordinary = self.attack.is_some_and(|swing| swing.segment % 4 < 3);
-            self.card_state.sword_swing = if !ordinary {
-                0
-            } else if !in_hand || self.card_state.sword_draw.is_some() {
-                1
-            } else {
-                let swing = if self.card_state.sword_reverse_next {
-                    3
-                } else {
-                    2
-                };
-                self.card_state.sword_reverse_next = !self.card_state.sword_reverse_next;
-                swing
-            };
-            self.card_state.sword_draw = None;
-        } else if self.attack.is_none() {
-            if let Some(body) = draw_target.filter(|_| !in_hand) {
-                let (clip, steps) = if ready && !body.role.structure() {
-                    ("Unsheath_to_Passive", 17)
-                } else {
-                    ("Aatrox_unsheath_anm", 15) // 26 frames at this node's 35 Hz
-                };
-                self.card_state.sword_draw = Some((clip, tick, tick + steps));
-            }
-        }
-        if engaged {
-            self.card_state.sword_drawn_until = tick + SWORD_SHEATHE_DELAY;
-            self.card_state.sword_fold = None;
-        }
-    }
-
     fn refresh_form_haste(&mut self, tick: u64, base: &serde_json::Value) {
         self.card_state.form_haste =
             base["form_speed_boost_multiplier"]
@@ -250,14 +146,8 @@ impl Battle {
         };
         a.card_state.held_passive_swings = 0;
         if key == "aatrox" {
-            a.card_state.sword_draw = None;
-            a.card_state.sword_fold = None;
-            a.card_state.sword_swing = 0;
-            a.card_state.sword_drawn_until = if entering {
-                0
-            } else {
-                self.tick + u64::from(duration) + SWORD_SHEATHE_DELAY
-            };
+            let landing = (!entering).then_some(self.tick + u64::from(duration));
+            a.card_state.sword.change_form(landing);
         }
         let lifetime = stat(base, "form_lifetime", 0.);
         let cycle = stat(base, "form_cycle_interval", 0.);

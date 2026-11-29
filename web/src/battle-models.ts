@@ -1,3 +1,4 @@
+import { visibleSkill } from "./battle-loadout";
 import { loadPassiveSwordMask, passiveSwordMaterial, worldEnderWingHideTime, applyWorldEnderBlade, loadWorldEnderMaps, worldEnderMaterial } from "./aatrox-materials";
 import { bodyGrowth, effectBody, type EffectBody } from "./effect-size";
 import {
@@ -1210,9 +1211,7 @@ export class BattleModels {
     for (const u of deployed) {
       const profile = profileFor(u, tick);
       if (!profile) continue;
-      const skill = u.kind === "aatrox" && (u.alternateForm || u.visual?.formStart !== undefined || u.visual?.swordLanding !== undefined)
-        ? "aatrox.world-ender" : u.equippedSkill ?? u.skill;
-      const actor = this.actorFor(u.id, profile, skill);
+      const actor = this.actorFor(u.id, profile, visibleSkill(u));
       if (!actor) continue;
       this.place(actor, u, frame);
       if (u.kind === "sun_disc")
@@ -1453,12 +1452,7 @@ export class BattleModels {
         const ended = !!frame.result && u.kind === "aatrox";
         const sampleTick = ended ? deathTick : tick;
         const frozen = !ended && (u.frozen || u.controls.includes("Stasis"));
-        const motion = ended ? {
-          clip: u.alternateForm ? "Aatrox_ULT_Idle_anm" :
-            (u.visual?.swordDrawnUntil ?? 0) > tick || (u.visual?.swordFold?.[1] ?? 0) > tick
-              ? "Idle1" : "Aatrox_Idle1_anm",
-          key: "battle-ended", start: frame.tick,
-        } : motionFor(u, actor.profile, tick);
+        const motion = motionFor(u, actor.profile, tick, ended ? frame.tick : undefined);
         if (actor.profile.surfaceMode === "tower")
           actor.sampleTower(motion, tick, frozen);
         else

@@ -108,8 +108,9 @@ async fn match_view(
     let team = clash_battle_core::classic::seat_team(me).index();
     let teammate = seats.get(me ^ 2).map(|s| &s["name"]);
     let result: Option<Value> = row.get(2);
+    let resources = model::match_resources(&seats[me]["deck"], team);
     Ok(Json(
-        json!({"assetVersion":env!("BATTLE_ASSETS"),"modelResources":model::match_model_resources(&seats[me]["deck"],team), "result":result,"playable":battle::compatible(&cfg,&app.catalog),"id":mid,"roomId":cfg["roomId"],"mode":cfg["mode"],"map":cfg["map"],"round":cfg["round"],"me":team,"seat":me,"teammate":teammate,"opponent":model::opponent_names(seats,me),"deck":seats[me]["deck"],"status":if result.is_some() {"finished".into()} else {row.get::<_,String>(1)}}),
+        json!({"assetVersion":env!("BATTLE_ASSETS"),"modelResources":resources.model_resources,"activeSkills":resources.active_skills, "result":result,"playable":battle::compatible(&cfg,&app.catalog),"id":mid,"roomId":cfg["roomId"],"mode":cfg["mode"],"map":cfg["map"],"round":cfg["round"],"me":team,"seat":me,"teammate":teammate,"opponent":model::opponent_names(seats,me),"deck":seats[me]["deck"],"status":if result.is_some() {"finished".into()} else {row.get::<_,String>(1)}}),
     ))
 }
 #[tokio::main]

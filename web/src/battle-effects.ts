@@ -1,3 +1,4 @@
+import { visibleSkill } from "./battle-loadout";
 import { referenceHeight, rigScaleFactor, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import {
   effectPhase,
@@ -21,7 +22,7 @@ import { RewindHistory } from "./rewind-history";
 import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
 import {
-  aatroxSwingEvents, aatroxBaseEffects, worldEnderEffects,
+  aatroxSwingEvents, aatroxBaseEffects, skillEffects,
   ambientEffects,
   bearFireBones,
   strutBones,
@@ -1009,22 +1010,27 @@ export class BattleEffects {
       }
     }
   }
-  prepare(frame: Frame, deck?: readonly string[], worldEnder = false) {
+  private warmUnit(kind: string, skill?: string | null) {
+    this.warm(missiles[kind]?.system);
+    this.warm(impacts[kind]);
+    if (kind === "aatrox") for (const fx of aatroxBaseEffects) this.warm(fx);
+    if (kind === "sona") this.warm("sona/heal_self");
+    if (skill) {
+      for (const fx of skillEffects[skill] ?? []) this.warm(fx);
+      for (const binding of castEffects[skill] ?? []) this.warm(binding.system);
+    }
+  }
+  prepare(frame: Frame, deck?: readonly string[], activeSkills?: Readonly<Record<string, string>>) {
     if (this.quality === "off") return;
     for (const card of deck ?? frame.hand) {
-      if (card === "aatrox") {
-        for (const fx of aatroxBaseEffects) this.warm(fx);
-        if (worldEnder) for (const fx of worldEnderEffects) this.warm(fx);
-      }
+      const skill = activeSkills?.[card];
+      this.warmUnit(card, skill);
       if (card === "reksai") this.rocks.prepare();
       if (card === "pantheon") this.arrivals.prepare();
-      this.warm(missiles[card]?.system);
-      if (card === "ashe") this.warm("ashe/volley");
-      this.warm(volleyImpacts[card]);
-      if (card === "sona") this.warm("sona/wave");
       const spell = {
         id: 0,
         key: card,
+        enhanced: !!skill,
         team: this.seat,
         position: { x: 0, y: 0 },
         origin: { x: 0, y: 0 },
@@ -1217,25 +1223,9 @@ export class BattleEffects {
       if (
         !existed ||
         existed.kind !== u.kind ||
-        existed.equippedSkill !== u.equippedSkill ||
-        (u.kind === "aatrox" && existed.alternateForm !== u.alternateForm)
+        visibleSkill(existed) !== visibleSkill(u)
       ) {
-        this.warm(missiles[u.kind]?.system);
-        this.warm(impacts[u.kind]);
-        if (u.kind === "aatrox") {
-          for (const fx of aatroxBaseEffects) this.warm(fx);
-          if (u.equippedSkill === "aatrox.world-ender" || u.alternateForm)
-            for (const fx of worldEnderEffects) this.warm(fx);
-        }
-        if (u.kind === "ashe") this.warm("ashe/volley");
-        this.warm(volleyImpacts[u.kind]);
-        if (u.kind === "sona") {
-          this.warm("sona/wave");
-          this.warm("sona/heal_self");
-        }
-        if (u.equippedSkill)
-          for (const b of castEffects[u.equippedSkill] ?? [])
-            this.warm(b.system);
+        this.warmUnit(u.kind, visibleSkill(u));
       }
       const attach = (
         name: string,

@@ -409,10 +409,15 @@ export const aatroxSwingEvents: Record<string, { system: string; time: number }>
 };
 export const aatroxBaseEffects = ["aatrox/passive_sheathe", "aatrox/passive_ready", "aatrox/passive_hit",
   ...["Attack1", "Attack2", "Attack3", "Passive_Attack"].map(clip => aatroxSwingEvents[clip].system)];
-export const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
+const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
   aatroxSwingEvents.Attack1_Ult.system, aatroxSwingEvents.Attack2_Ult.system];
+export const skillEffects: Record<string, string[]> = {
+  "aatrox.world-ender": worldEnderEffects,
+  "ashe.volley": ["ashe/volley", volleyImpacts.ashe],
+  "sona.crescendo": ["sona/wave"],
+};
 const stagedSystems: Record<string, string[]> = {
-  aatrox: [...aatroxBaseEffects, ...worldEnderEffects],
+  aatrox: aatroxBaseEffects,
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
   anivia: ["anivia/storm"],
@@ -586,8 +591,10 @@ export function associatedSystems(
           result.add(layer.system);
       }
   }
-  for (const skill of skills)
+  for (const skill of skills) {
+    for (const name of skillEffects[skill] ?? []) result.add(name);
     for (const b of castEffects[skill] ?? []) result.add(b.system);
+  }
   return [...result];
 }
 

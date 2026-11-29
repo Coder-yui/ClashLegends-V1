@@ -368,8 +368,12 @@ impl Battle {
                     && f64::from(a.hp) < f64::from(a.def.hp) * ratio
                 {
                     a.hp = 0;
+                    a.last_combat_tick = Some(self.tick);
                     a.lethal_source = Some(source);
                     a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
+                    if let Some(attacker) = self.actors.get_mut(&source) {
+                        attacker.last_combat_tick = Some(self.tick);
+                    }
                     if let Some((origin, phase)) = sound {
                         self.sound(origin, phase, position, Some(target));
                     }
@@ -400,6 +404,9 @@ impl Battle {
                 a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
             }
             let change = a.hp - before;
+            if amount < 0 {
+                a.last_combat_tick = Some(self.tick);
+            }
             if change < 0 {
                 let gain = a
                     .def
@@ -461,11 +468,9 @@ impl Battle {
                     killed: before + change == 0,
                 });
             }
-            if amount < 0 {
-                for id in [source, target] {
-                    if let Some(a) = self.actors.get_mut(&id) {
-                        a.card_state.last_combat = self.tick;
-                    }
+            if amount < 0 || attack.is_some() {
+                if let Some(attacker) = self.actors.get_mut(&source) {
+                    attacker.last_combat_tick = Some(self.tick);
                 }
             }
             if change != 0 {

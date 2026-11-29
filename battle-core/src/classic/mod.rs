@@ -1,5 +1,6 @@
 //! Classic mode owns the economy, private seats, input ordering, deployment,
 //! lane schedule and terminal result. The underlying Battle has no mode rules.
+mod aatrox;
 pub(crate) mod abilities;
 mod bot;
 pub(crate) mod casts;

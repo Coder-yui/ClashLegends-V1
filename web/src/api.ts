@@ -108,6 +108,7 @@ export interface Result {
 export interface Match {
   assetVersion?: string;
   modelResources?: string[];
+  activeSkills?: Record<string, string>;
   result: Result | null;
   playable: boolean;
   id: string;

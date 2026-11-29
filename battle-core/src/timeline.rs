@@ -335,7 +335,8 @@ impl Battle {
                             } else {
                                 attack
                             };
-                            b.slows.apply(
+                            b.apply_slow(
+                                self.tick,
                                 ctx.caster,
                                 movement,
                                 attack,
@@ -352,7 +353,7 @@ impl Battle {
                     Effect::Blind { charges } => {
                         let b = self.actors.get_mut(&id).unwrap();
                         if matches!(b.def.action, Action::Strike { .. } | Action::Shot { .. }) {
-                            b.blind = b.blind.max(charges)
+                            b.apply_blind(self.tick, charges)
                         }
                     }
                     Effect::Damage(n) => {

@@ -316,9 +316,10 @@ impl Battle {
         let b = self.actors.get_mut(&target).unwrap();
         if b.hp > 0 {
             if role == Role::Troop {
-                b.blind = b.blind.max(stat(sk, "blind_charges", 0.) as u8);
+                b.apply_blind(self.tick, stat(sk, "blind_charges", 0.) as u8);
                 if let Some(slow) = s["on_hit_slow_multiplier"].as_f64() {
-                    b.slows.apply(
+                    b.apply_slow(
+                        self.tick,
                         source,
                         (slow * 1000.).round() as u16,
                         1000,

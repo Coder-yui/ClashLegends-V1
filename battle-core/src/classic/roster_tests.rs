@@ -606,6 +606,48 @@ fn target_dummy(hp: i32) -> UnitDef {
 }
 
 #[test]
+fn combat_clock_tracks_resolved_contacts_and_successful_control() {
+    use crate::vitals::Change;
+    let mut field = practice_field();
+    let source = field
+        .spawn(Team::Blue, Point::new(300., 300.), UnitDef::melee())
+        .unwrap();
+    let target = field
+        .spawn(Team::Red, Point::new(330., 300.), target_dummy(5000))
+        .unwrap();
+    field.step(&[]);
+    assert!(field.actors[&source].attack.is_some());
+    let clock = |b: &Battle, id| b.actors[&id].last_combat_tick;
+    assert_eq!(clock(&field, source), None, "windup is not contact");
+    let victim = field.actors.get_mut(&target).unwrap();
+    victim.effect_shield_until = 100;
+    victim.shields.add(100, 100);
+    field.commit(vec![Change::new(source, target, -20)]);
+    assert_eq!((clock(&field, source), clock(&field, target)), (None, None));
+    field.commit(vec![Change::new(source, target, -20)]);
+    let hit = Some(field.tick);
+    assert_eq!((clock(&field, source), clock(&field, target)), (hit, hit));
+    assert_eq!(field.actors[&target].hp, 5000);
+    field.step(&[]);
+    field.commit(vec![Change::new(source, target, 10)]);
+    assert!(field.control(target, Control::Root, 0).is_err());
+    assert_eq!(clock(&field, target), hit);
+    field
+        .control_from(target, Control::Root, source, 30)
+        .unwrap();
+    let rooted = Some(field.tick);
+    field.step(&[]);
+    assert_eq!(
+        (clock(&field, source), clock(&field, target)),
+        (hit, rooted)
+    );
+    field
+        .control_from(target, Control::Root, source, 30)
+        .unwrap();
+    assert_eq!(clock(&field, target), Some(field.tick));
+}
+
+#[test]
 fn walking_preserves_attack_intervals_except_on_configured_swings() {
     // Ticks from one release to the next, including the time spent chasing.
     for (key, swing, chase_ticks, expected) in [

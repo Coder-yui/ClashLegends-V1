@@ -95,7 +95,7 @@ impl Battle {
         if locked("movement") {
             a.card_state.move_lock = end;
         }
-        a.card_state.last_combat = self.tick;
+        a.card_state.last_stealth_break = self.tick;
         a.card_state.use_number = a.card_state.use_number.saturating_add(1);
         a.card_state.cast_action = a.select_cast_action(s, full, stacks);
         let delay = ticks(if full {
@@ -333,7 +333,8 @@ impl Battle {
                 continue;
             }
             if let Some(duration) = s["slow_duration"].as_f64() {
-                b.slows.apply(
+                b.apply_slow(
+                    self.tick,
                     ctx.caster,
                     (1000. * stat(s, "slow_multiplier", 1.)).round() as u16,
                     if b.def.role == Role::Troop {

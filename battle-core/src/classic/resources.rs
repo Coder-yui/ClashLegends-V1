@@ -273,8 +273,8 @@ impl Actor {
                 .then(|| (state.cast_resource * max).round() as u32),
             deathbringer_ready: self.def.key == "aatrox"
                 && self.next_swing(true) != self.next_swing(false),
-            sword_drawn_until: (state.sword_drawn_until > 0).then_some(state.sword_drawn_until),
-            sword_fold: state.sword_fold,
+            sword_drawn_until: (state.sword.held_until > 0).then_some(state.sword.held_until),
+            sword_fold: state.sword.fold,
             sword_landing: state
                 .form_transition
                 .filter(|f| {
@@ -284,7 +284,7 @@ impl Actor {
                         && (tick < f.end() + 2 || self.since <= f.end())
                 })
                 .map(|f| f.end()),
-            sword_swing: (state.sword_swing > 0).then_some(state.sword_swing),
+            sword_swing: (state.sword.swing > 0).then_some(state.sword.swing),
             world_ender: state
                 .form_transition
                 .filter(|_| self.def.key == "aatrox" && state.changed_form)
@@ -293,7 +293,7 @@ impl Actor {
             form_ticks: form.map(|f| u64::from(f.ticks)),
             form_haste: state.form_haste.map(|h| (h.start, h.end)),
             active_form: form.is_some_and(|f| f.active_cast),
-            sword_draw: state.sword_draw,
+            sword_draw: state.sword.draw,
         }
     }
     pub(crate) fn bar_indicators(&self, tick: u64) -> Option<crate::model::BarIndicators> {

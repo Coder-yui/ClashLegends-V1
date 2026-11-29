@@ -455,7 +455,7 @@ impl SpellCast {
                 CardSpell::FinalSpark => {
                     damage = base_damage;
                     if troop {
-                        a.blind = a.blind.max(number(sk, "blind_charges", 0.) as u8);
+                        a.apply_blind(tick, number(sk, "blind_charges", 0.) as u8);
                     }
                 }
                 CardSpell::Pulse => {
@@ -584,7 +584,8 @@ impl SpellCast {
                 let _ = battle.apply_control(id, kind, self.id, ticks(duration) as u32, tick);
             }
             if let Some((movement, attack, duration)) = slow {
-                battle.actors.get_mut(&id).unwrap().slows.apply(
+                battle.actors.get_mut(&id).unwrap().apply_slow(
+                    tick,
                     self.id,
                     (movement * 1000.).round() as u16,
                     if troop {

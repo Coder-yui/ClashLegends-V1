@@ -245,7 +245,7 @@ export function ReplayPage({
             resources={assets.resources}
             me={match.me}
             deck={match.deck.cards}
-            deckSkills={match.deck.skills}
+            activeSkills={match.activeSkills}
             playback={rate}
             cinema={cinema}
             onPaint={video.paint}

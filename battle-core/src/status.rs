@@ -95,6 +95,27 @@ pub(crate) struct Empowerment {
     pub until: u64,
 }
 impl crate::Actor {
+    pub(crate) fn apply_slow(
+        &mut self,
+        tick: u64,
+        source: Id,
+        movement: u16,
+        attack: u16,
+        until: u64,
+    ) {
+        if movement < NORMAL || attack < NORMAL {
+            self.last_combat_tick = Some(tick);
+        }
+        self.slows.apply(source, movement, attack, until);
+    }
+
+    pub(crate) fn apply_blind(&mut self, tick: u64, charges: u8) {
+        if charges > 0 {
+            self.last_combat_tick = Some(tick);
+            self.blind = self.blind.max(charges);
+        }
+    }
+
     pub fn rates(&self) -> (u16, u16, u16) {
         let (mut movement, mut attack) = self.slows.rates();
         if let Some((_, _, haste)) = self.card_state.hit_haste {

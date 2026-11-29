@@ -46,6 +46,22 @@ def event_index(variants, profiles):
     return {"variants": groups, "profiles": events}
 
 
+def world_ender_clips(variants, profiles):
+    ids = set()
+    for form, event in ((0, "revert:start"), (1, "transform_active:start"), (1, "form:refresh")):
+        ids.update(profiles[variants[f"aatrox/{form}/0"]]["events"][event]["pool"])
+    return ids
+
+
+def skill_banks(variants, profiles, clips):
+    # These Skin0 events are packed separately. Other banks contain shared sounds.
+    ids = world_ender_clips(variants, profiles)
+    banks = {clips[i][0] for i in ids}
+    if any(bank in banks and i not in ids for i, (bank, _, _) in enumerate(clips)):
+        raise ValueError("Shared audio in a skill-only bank")
+    return {str(bank): "aatrox.world-ender" for bank in sorted(banks)}
+
+
 def verify_banks(manifest, paths):
     if len(manifest["clips"]) != len(paths):
         raise ValueError("Clip count differs from the reference project")
@@ -125,14 +141,13 @@ def main():
             raise ValueError("Host indices differ from the reference configuration")
         if json.loads(PROVENANCE.read_text()) != provenance:
             raise ValueError("Workbench labels differ from the reference production records")
+        if old.get("skillBanks") != skill_banks(variants, profiles, old["clips"]):
+            raise ValueError("Incorrect skill-only bank assignments")
         verify_banks(old, paths)
         return
     actions_file.write_text(json.dumps(actions, ensure_ascii=False, indent=2) + "\n")
     events_file.write_text(json.dumps(events, separators=(",", ":")) + "\n")
-    skill_clips = set()
-    for form, event in ((0, "revert:start"), (1, "transform_active:start"), (1, "form:refresh")):
-        profile = profiles[variants[f"aatrox/{form}/0"]]
-        skill_clips.update(profile["events"][event]["pool"])
+    skill_clips = world_ender_clips(variants, profiles)
     groups = defaultdict(list)
     for src, index in paths.items():
         path = SOURCE / src.removeprefix("res://")
@@ -169,7 +184,8 @@ def main():
             for index, start, length in offsets:
                 clips[index] = [len(files), start, length]
             files.append(name)
-    manifest = dict(files=files, clips=clips, variants=variants, profiles=profiles)
+    manifest = dict(files=files, clips=clips, variants=variants, profiles=profiles,
+                    skillBanks=skill_banks(variants, profiles, clips))
     MANIFEST.write_text(json.dumps(manifest, separators=(",", ":"), ensure_ascii=False) + "\n")
     PROVENANCE.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n")
     for filename in old_files - set(files):

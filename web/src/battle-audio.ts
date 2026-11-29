@@ -1,3 +1,4 @@
+import { visibleSkill } from "./battle-loadout";
 import { getMixer } from "./audio";
 import {
   audioCatalog,
@@ -172,22 +173,30 @@ export class BattleAudio {
       if (this.decodedBytes <= 96 * 1024 * 1024) break;
     }
   }
-  private warm(kind: string, team: number, form = false, worldEnder = form) {
-    for (const key of profileBanks(profileForSound(kind, team, form), kind === "aatrox" && !worldEnder)) {
-      this.wantedBanks.add(key);
-      this.load(key);
+  private warmBank(key: number) {
+    this.wantedBanks.add(key);
+    this.load(key);
+  }
+  private warm(kind: string, team: number, form = false, skill?: string | null) {
+    for (const key of profileBanks(profileForSound(kind, team, form))) {
+      const required = audioCatalog.skillBanks[key];
+      if (!required || required === skill) this.warmBank(key);
     }
   }
-  prepare(frame: Frame, deck?: readonly string[], worldEnder = false) {
+  prepare(frame: Frame, deck?: readonly string[], activeSkills?: Readonly<Record<string, string>>) {
     this.wantedBanks.clear();
     for (const e of frame.cues ?? []) {
-      if (e.seq > this.cursor)
-        for (const s of e.sounds ?? []) this.warm(s.kind, s.team, s.form, !!s.form || s.phase === "revert:start");
+      if (e.seq <= this.cursor) continue;
+      for (const sound of e.sounds ?? []) {
+        for (const { spec } of soundEvents(sound)) {
+          for (const clip of spec.pool) this.warmBank(audioCatalog.clips[clip][0]);
+        }
+      }
     }
     this.warm("match", 0);
-    for (const id of deck ?? frame.hand) this.warm(id, this.me, false, worldEnder);
+    for (const id of deck ?? frame.hand) this.warm(id, this.me, false, activeSkills?.[id]);
     for (const u of frame.units)
-      this.warm(u.audioKind ?? u.kind, u.team, u.alternateForm, !!u.alternateForm || u.equippedSkill === "aatrox.world-ender");
+      this.warm(u.audioKind ?? u.kind, u.team, u.alternateForm, visibleSkill(u));
     for (const l of frame.soundLayers ?? []) this.warm(l.kind, l.team, l.form);
     for (const spell of frame.spells) this.warm(spell.key, spell.team);
     for (const shot of frame.shots)

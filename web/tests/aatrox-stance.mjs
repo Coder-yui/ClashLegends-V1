@@ -497,11 +497,11 @@ try {
       await deploy(card, 1, origin.x + 210, origin.y);
       await step();
       const draw = sword().visual.swordDraw;
-      check(draw?.[0] === "Aatrox_unsheath_anm" && draw[1] === window.frame.tick,
+      check(draw?.[0] === "ordinary" && draw[1] === window.frame.tick,
         "target in sight did not start a normal draw");
       let time = -1;
       while (window.frame.tick < draw[2]) {
-        check(pose().clip === draw[0] && pose().time > time && !sword().attack,
+        check(pose().clip === "Aatrox_unsheath_anm" && pose().time > time && !sword().attack,
           "moving draw was covered or its animation clock stopped");
         if (window.frame.tick >= draw[1] + 2)
           check(pose().outgoing.length === 0, "locomotion still weighted over the draw");
@@ -523,7 +523,7 @@ try {
     check(pose().clip === "Aatrox_sheath_run01_anm", "ordinary march drew early");
     await deploy("malphite", 1, sword().x + 205, sword().y);
     await step();
-    check(pose().clip === "Aatrox_unsheath_anm" && sword().visual.swordDraw?.[0] === pose().clip,
+    check(pose().clip === "Aatrox_unsheath_anm" && sword().visual.swordDraw?.[0] === "ordinary",
       "visible opponent did not trigger the moving draw");
     await deploy("training_dummy", 1, sword().x + 75, sword().y);
     await step();
@@ -901,6 +901,43 @@ try {
     summary.passiveDrawInterrupts = [];
     for (const target of ["training_dummy", "malphite"])
       summary.passiveDrawInterrupts.push(await encounterDuringFold(false, true, true, target, true));
+    // Pure damage and control reset the held sword's clock. A contact during
+    // the fold, or after it finishes, must not draw it again.
+    await edit({ action: "clear" });
+    for (const u of window.frame.units.filter(u => u.team === 1)) await remove(u.id);
+    await deploy("aatrox", 0, 380, 820);
+    await deploy("training_dummy", 1, 455, 820);
+    await until(() => hits().length);
+    const hitTick = window.frame.tick;
+    await remove(hits()[0].fact.data.target);
+    await advanceTo(hitTick + 58);
+    check(sword().visual.swordDrawnUntil === hitTick + 60, "fold clock drifted after the last hit");
+    await selectSword();
+    const controlTick = window.frame.tick;
+    await edit({ action: "control", kind: "silence" });
+    await step();
+    check(sword().visual.swordDrawnUntil === controlTick + 60, "silence did not reset the clock");
+    await advanceTo(controlTick + 30);
+    const beforeDamage = sword().hp;
+    await deploy("corrosion", 1, sword().x, sword().y);
+    await until(() => sword().hp < beforeDamage);
+    const damageTick = window.frame.tick;
+    await step();
+    check(sword().visual.swordDrawnUntil === damageTick + 60, "incoming damage did not reset the clock");
+    await until(() => pose().clip === "Idle_in_sheath", 220);
+    const foldEnd = sword().visual.swordFold[1];
+    const hpInFold = sword().hp;
+    await deploy("corrosion", 1, sword().x, sword().y);
+    await until(() => sword().hp < hpInFold);
+    await step();
+    check(pose().clip === "Idle_in_sheath" && sword().visual.swordFold[1] === foldEnd, "incoming damage interrupted the fold");
+    await advanceTo(foldEnd);
+    const hpOnBack = sword().hp;
+    await advanceTo(foldEnd + 15);
+    check(sword().hp < hpOnBack, "expected damage after the fold completed");
+    check(pose().clip === "Aatrox_Idle1_anm" && !sword().visual.swordDraw, "damage drew a fully sheathed sword");
+    summary.combatClock = { hitTick, controlTick, damageTick, foldEnd };
+
     return summary;
   });
   console.log(JSON.stringify(results, null, 2));

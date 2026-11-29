@@ -30,6 +30,28 @@ impl Battle {
         extension: f64,
         first_tick: u64,
     ) -> Result<Point, Error> {
+        let end = self.start_flight(
+            id,
+            direction,
+            distance,
+            speed,
+            extension,
+            first_tick,
+            MotionKind::Forced,
+        )?;
+        self.actors.get_mut(&id).unwrap().last_combat_tick = Some(self.tick);
+        Ok(end)
+    }
+    pub(crate) fn start_flight(
+        &mut self,
+        id: Id,
+        direction: Point,
+        distance: f64,
+        speed: f64,
+        extension: f64,
+        first_tick: u64,
+        kind: MotionKind,
+    ) -> Result<Point, Error> {
         let dir = direction.unit().ok_or(Error::InvalidDirection)?;
         if ![
             distance,
@@ -59,10 +81,14 @@ impl Battle {
         let lock_until = first_tick.saturating_add(duration.saturating_sub(1));
         let a = self.actors.get_mut(&id).unwrap();
         a.flight = Some(Flight {
-            kind: MotionKind::Forced,
+            kind,
             end,
             step: speed / TICKS_PER_SECOND as f64,
-            lock_until,
+            lock_until: if kind == MotionKind::Dash {
+                first_tick
+            } else {
+                lock_until
+            },
         });
         a.cancel_attack();
         a.route_goal = None;
@@ -177,13 +203,7 @@ impl Battle {
                 distance,
                 speed,
                 extension,
-            } => {
-                let end = self.begin_displacement(id, dir, distance, speed, extension, first)?;
-                let f = self.actors.get_mut(&id).unwrap().flight.as_mut().unwrap();
-                f.kind = MotionKind::Dash;
-                f.lock_until = first;
-                Ok(end)
-            }
+            } => self.start_flight(id, dir, distance, speed, extension, first, MotionKind::Dash),
             Motion::Pull {
                 offset,
                 search_radius,
@@ -224,6 +244,7 @@ impl Battle {
                     return Err(Error::InvalidMotion);
                 }
                 let a = self.actors.get_mut(&id).unwrap();
+                a.last_combat_tick = Some(self.tick);
                 a.pos = pos;
                 a.route_goal = None;
                 a.cancel_attack();

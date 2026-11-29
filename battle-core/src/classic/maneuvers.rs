@@ -371,13 +371,14 @@ impl Battle {
                     }
                     if sweep.kind == Kind::Kick {
                         let dist = stat(s, "charge_follow_distance", 48.);
-                        let _ = self.begin_displacement(
+                        let _ = self.start_flight(
                             id,
                             facing,
                             dist,
                             dist / stat(s, "charge_follow_duration", 0.67),
                             radius,
                             self.tick,
+                            crate::motion::MotionKind::Forced,
                         );
                     }
                 }

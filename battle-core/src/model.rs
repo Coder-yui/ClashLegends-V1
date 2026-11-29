@@ -186,6 +186,8 @@ impl MarchLane {
 pub(crate) struct Actor {
     pub killed_by: Option<usize>,
     pub lethal_source: Option<Id>,
+    /// Latest resolved hostile hit, incoming damage, or applied control.
+    pub last_combat_tick: Option<u64>,
     pub id: Id,
     pub def: UnitDef,
     pub team: Team,
@@ -256,6 +258,7 @@ impl Actor {
         Self {
             killed_by: None,
             lethal_source: None,
+            last_combat_tick: None,
             id,
             team,
             pos,
@@ -359,6 +362,21 @@ pub struct BarIndicators {
     pub recovery_ticks: u64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SwordDraw {
+    Ordinary,
+    Passive,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SwordFold {
+    Moving,
+    Standing,
+    PassiveStanding,
+}
+
 #[derive(Clone, Debug, PartialEq, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VisualState {
@@ -421,7 +439,7 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub active_form: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub sword_draw: Option<(&'static str, u64, u64)>,
+    pub sword_draw: Option<(SwordDraw, u64, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -433,7 +451,7 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sword_drawn_until: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub sword_fold: Option<(&'static str, u64)>,
+    pub sword_fold: Option<(SwordFold, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sword_landing: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]

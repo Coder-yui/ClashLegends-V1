@@ -222,6 +222,7 @@ impl Battle {
         let a = self.actors.get_mut(&id).unwrap();
         let until = first_tick + u64::from(ticks);
         a.controls.apply(kind, source, until);
+        a.last_combat_tick = Some(self.tick);
         if kind == Control::Taunt && a.target != Some(source) {
             a.reset_attack();
             a.route_goal = None;
@@ -551,7 +552,7 @@ impl Battle {
                 a.update_sword_pose(self.tick, cycle, &view);
             }
             if cycle {
-                a.card_state.last_combat = self.tick;
+                a.card_state.last_stealth_break = self.tick;
                 a.hidden_until = 0;
             }
             if old != a.activity || cycle {
@@ -620,11 +621,13 @@ impl Battle {
         self.advance_sweeps();
         self.projectile_step();
         let mut transitions = vec![];
-        for a in self
-            .actors
-            .values_mut()
-            .filter(|a| a.activity != a.published_activity)
-        {
+        for a in self.actors.values_mut() {
+            if a.def.key == "aatrox" {
+                a.finish_sword_pose(self.tick);
+            }
+            if a.activity == a.published_activity {
+                continue;
+            }
             a.action_serial += 1;
             a.published_activity = a.activity;
             a.since = self.tick;

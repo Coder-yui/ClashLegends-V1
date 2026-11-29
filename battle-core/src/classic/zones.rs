@@ -179,7 +179,8 @@ impl Battle {
                 });
                 let a = self.actors.get_mut(&id).unwrap();
                 if a.def.role != Role::Nexus && duration > 0. {
-                    a.slows.apply(
+                    a.apply_slow(
+                        self.tick,
                         z.ctx.caster,
                         (slow * 1000.) as u16,
                         1000,
