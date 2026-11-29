@@ -42,6 +42,10 @@ async function decks(p) {
 const session = async (p) => (await p.request.get("/api/session")).json();
 try {
   const a = await page(true);
+  assert.equal((await session(a)).role, "admin");
+  await a.request.post("/api/account/logout");
+  await a.reload();
+  await button(a, "玩家资料").filter({ hasText: "召唤师" }).waitFor();
   const posts = [];
   a.on("request", (r) => {
     if (r.method() === "POST") posts.push(new URL(r.url()).pathname);
@@ -100,7 +104,7 @@ try {
   assert.equal(source.preferences.master, 42);
   assert.equal(source.slot3.deck.cards.filter(Boolean).length, 8);
   const b = await page();
-  await login(b, "admin");
+  assert.equal((await session(b)).role, "admin");
   assert.deepEqual((await session(b)).fields, source);
   await b.getByRole("heading", { name: "第四套" }).waitFor();
   await button(b, "玩家资料").click();
@@ -159,6 +163,7 @@ try {
   assert.equal(await a.getByRole("link", { name: "开发工作台" }).count(), 0);
   assert.notEqual((await session(a)).fields.profile?.bio, source.profile.bio);
   const outsider = await page();
+  await outsider.request.post("/api/account/logout");
   assert.equal(
     (
       await outsider.request.post("/api/account/data", {

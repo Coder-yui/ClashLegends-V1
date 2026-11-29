@@ -41,7 +41,7 @@ export DATABASE_URL=postgresql://clash_lobby:clash_local_dev@127.0.0.1:55432/cla
 cargo run --locked -p clash-lobby
 ```
 
-打开 [本地大厅](http://127.0.0.1:4317/play/)。同一个浏览器的标签页共用游客身份。体验好友对战时，一方使用普通窗口，另一方使用无痕窗口或另一款浏览器，通过邀请码加入。测试手机局域网访问时，以 `LOBBY_ADDR=0.0.0.0:4317` 启动服务，在同一网络用电脑的局域网地址打开，数据库仍只绑定回环地址。
+打开 [本地大厅](http://127.0.0.1:4317/play/)。本机配置账号后，浏览器直接访问 localhost 或 127.0.0.1 默认进入管理员账号。主动退出后可使用游客或登录内测账号，局域网访问沿用各自的登录身份。体验好友对战时，一方使用普通窗口，另一方使用无痕窗口或另一款浏览器，通过邀请码加入。测试手机局域网访问时，以 `LOBBY_ADDR=0.0.0.0:4317` 启动服务，在同一网络用电脑的局域网地址打开，数据库仍只绑定回环地址。
 
 前端开发可额外运行 `npm --prefix web run dev`，Vite 将 API 和 WebSocket 代理至本机 Rust 服务。网站整合时，将同一域名的 `/play/`、`/api/` 指向大厅，并为 `/api/live`、`/api/matches/{id}/live` 和 `/api/recordings/{id}/play` 转发 WebSocket 升级请求。
 

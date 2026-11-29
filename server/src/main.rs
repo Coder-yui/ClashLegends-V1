@@ -201,5 +201,10 @@ async fn main() {
     .with_state(app);
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     eprintln!("ClashLegends lobby http://{addr}/play/");
-    axum::serve(listener, router).await.unwrap();
+    axum::serve(
+        listener,
+        router.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    .unwrap();
 }

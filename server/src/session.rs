@@ -4,8 +4,19 @@ use axum::http::header::SET_COOKIE;
 use model::Deck;
 use std::time::Duration;
 
-pub async fn bootstrap(State(app): State<App>, h: HeaderMap) -> Result<Response> {
-    let identity = accounts::identity(&app, &h).await?;
+pub async fn bootstrap(
+    State(app): State<App>,
+    axum::extract::ConnectInfo(peer): axum::extract::ConnectInfo<std::net::SocketAddr>,
+    h: HeaderMap,
+) -> Result<Response> {
+    let mut identity = accounts::identity(&app, &h).await?;
+    let mut account_cookie = None;
+    if identity.is_none() && accounts::local_browser(peer.ip(), &h) {
+        if let Some((player, cookie)) = accounts::local_admin(&app, &h).await? {
+            identity = Some((player, "admin".into()));
+            account_cookie = Some(cookie);
+        }
+    }
     let db = app.db.get().await?;
     let old = cookie(&h, "clash_session=").unwrap_or("");
     let existing = db
@@ -47,6 +58,9 @@ pub async fn bootstrap(State(app): State<App>, h: HeaderMap) -> Result<Response>
     .into_response();
     resp.headers_mut()
         .insert("cache-control", "no-store".parse().unwrap());
+    if let Some(cookie) = account_cookie {
+        resp.headers_mut().insert(SET_COOKIE, cookie);
+    }
     if let Some(key) = new_token {
         resp.headers_mut().insert(
             SET_COOKIE,
