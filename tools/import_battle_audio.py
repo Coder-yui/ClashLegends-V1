@@ -129,13 +129,17 @@ def main():
         return
     actions_file.write_text(json.dumps(actions, ensure_ascii=False, indent=2) + "\n")
     events_file.write_text(json.dumps(events, separators=(",", ":")) + "\n")
+    skill_clips = set()
+    for form, event in ((0, "revert:start"), (1, "transform_active:start"), (1, "form:refresh")):
+        profile = profiles[variants[f"aatrox/{form}/0"]]
+        skill_clips.update(profile["events"][event]["pool"])
     groups = defaultdict(list)
     for src, index in paths.items():
         path = SOURCE / src.removeprefix("res://")
-        groups[path.parent].append((path, index))
+        groups[(path.parent, "world-ender" if index in skill_clips else "")].append((path, index))
     files, clips = [], [None] * len(paths)
     OUT.mkdir(parents=True, exist_ok=True)
-    for folder, entries in sorted(groups.items()):
+    for (folder, skill), entries in sorted(groups.items()):
         buffers = {}
         for path, index in entries:
             channels, pcm = read_pcm(path)
@@ -158,6 +162,8 @@ def main():
                 encoded = bank.read_bytes()
             digest = hashlib.sha256(encoded).hexdigest()[:12]
             label = "-".join(folder.relative_to(SOURCE / "assets/audio").parts[-2:])
+            if skill:
+                label += "-" + skill
             name = f"{label}-{digest}.flac"
             (OUT / name).write_bytes(encoded)
             for index, start, length in offsets:

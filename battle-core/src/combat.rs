@@ -190,7 +190,10 @@ pub(crate) fn decide(
             ..
         } => {
             let s = a.def.rules.unwrap_or(&serde_json::Value::Null);
-            let cycle = a.card_state.swing + 1;
+            let cycle = a.next_swing(b.role.structure());
+            if a.release_at.is_some() && a.attack.is_some_and(|t| t.cycle != cycle) {
+                a.cancel_attack();
+            }
             let interval = crate::classic::hits::per_hit(
                 s,
                 "attack_pattern",
@@ -287,7 +290,7 @@ pub(crate) fn decide(
             a.next_attack = a.attack_clock + u64::from(interval) * scale;
             a.activity = Activity::Recover;
             crate::projectiles::spent(a);
-            let mut attack = crate::classic::Attack::release(a);
+            let mut attack = crate::classic::Attack::release(a, cycle);
             if let Some(s) = a.def.rules {
                 a.gain_resource(
                     s["skill_resource_attack_gain"].as_f64().unwrap_or(0.),

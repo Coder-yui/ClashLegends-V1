@@ -90,6 +90,7 @@ const activities: Record<string, string> = {
   Recover: "后摇",
   Channeling: "引导",
   Deploying: "部署",
+  Transforming: "换形中",
   Displaced: "位移",
 };
 function useLaboratory(connection: number) {
@@ -709,6 +710,9 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
                   <p>
                     {current.team ? "红方" : "蓝方"} · 生命 {current.hp}/
                     {current.maxHp} ·{" "}
+                    {current.activity !== "Transforming" &&
+                      (current.visual?.formTicks ?? 0) > 0 &&
+                      "换形中 · "}
                     {activities[current.activity] ?? current.activity}
                   </p>
                   {current.attack && (

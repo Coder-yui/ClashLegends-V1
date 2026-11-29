@@ -226,15 +226,14 @@ impl Actor {
         if key == "sion" && form && tick == self.ready_tick {
             state("rebirth_ready", 0, false);
         }
-        if let Some((start, length, active)) = s
-            .last_visual_form
-            .filter(|(start, len, _)| tick < start + u64::from((*len).max(1)))
+        if let Some(transition) = s
+            .form_transition
+            .filter(|f| tick < f.start + u64::from(f.ticks.max(1)))
         {
-            let _ = length;
             let name = if key == "gnar" || key == "aatrox" {
                 if !form {
                     "revert"
-                } else if active {
+                } else if transition.active_cast {
                     "transform_active"
                 } else {
                     "transform"
@@ -242,7 +241,7 @@ impl Actor {
             } else {
                 "transform"
             };
-            state(name, start, false);
+            state(name, transition.start, false);
         }
         if let Some(rules) = self.def.rules {
             if rules["skill_resource_max"]

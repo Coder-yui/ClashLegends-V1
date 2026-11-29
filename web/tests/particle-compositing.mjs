@@ -24,6 +24,62 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
   const ground = new T.Color(ctx.fillStyle);
   let actor;
 
+  // Skin0 selects a random yaw over a full turn and aims every streak along
+  // its velocity. The first visible sample must already reflect that direction.
+  window.fearStreaks = async () => {
+    const track = await library.load("aatrox/r_fear");
+    const slot = track.layers.length + track.layers.findIndex(l => l.name === "Shockwave");
+    const angles = [];
+    for (let row = track.offsets[slot]; row < track.offsets[slot + 1]; row++) {
+      const at = row * track.width, x = track.rows[at + 1], z = track.rows[at + 3];
+      angles.push((x * track.rows[at + 13] + z * track.rows[at + 19]) / Math.hypot(x, z));
+    }
+    return angles;
+  };
+
+  // Feed one known index texel to the production fragment shader. Read back
+  // the RGB sampled from Skin0's palette and check the untouched source alpha.
+  window.swordPalette = async () => {
+    const index = new T.DataTexture(new Uint8Array([198, 168, 33, 155]), 1, 1);
+    index.needsUpdate = true;
+    const probe = new T.Scene(), geometry = new T.PlaneGeometry(2, 2);
+    const mesh = new T.Mesh(geometry);
+    probe.add(mesh);
+    const target = new T.WebGLRenderTarget(2, 2);
+    target.texture.colorSpace = T.SRGBColorSpace;
+    const pixel = new Uint8Array(4);
+    const results = {};
+    for (const name of ["aa_trail_01", "aa_trail_02", "aa_trail_03", "r_attack_01", "r_attack_02",
+      "passive_trail", "passive_ready", "passive_hit"]) {
+      const track = await library.load("aatrox/" + name);
+      const rows = [];
+      for (const [i, source] of track.materials.entries()) {
+        if (!source.defines.NATIVE_PALETTE) continue;
+        const material = source.clone();
+        material.uniforms.paletteMap.value = source.uniforms.paletteMap.value;
+        material.uniforms.image.value = index;
+        material.uniforms.has.value.set(0, 0, 0, 0);
+        material.uniforms.blendMode.value = 1;
+        material.defines = { NATIVE_PALETTE: 1 };
+        material.blending = T.NoBlending;
+        material.vertexShader = `varying vec2 at,at2,lookup; varying vec4 tint,frameUV;
+          varying float nativeScale,erosion;
+          void main(){at=at2=lookup=vec2(.5);tint=vec4(1.);frameUV=vec4(0.);
+          nativeScale=1.;erosion=0.;gl_Position=vec4(position.xy,0.,1.);}`;
+        mesh.material = material;
+        renderer.setRenderTarget(target);
+        renderer.render(probe, camera);
+        renderer.readRenderTargetPixels(target, 0, 0, 1, 1, pixel);
+        rows.push({ layer: track.layers[i].name, pixel: [...pixel] });
+        material.dispose();
+      }
+      results[name] = rows;
+    }
+    renderer.setRenderTarget(null);
+    target.dispose(); index.dispose(); geometry.dispose();
+    return results;
+  };
+
   // The reference camera puts the outer edges of these quads on known
   // terrain pixels. Their bright or subtractive centers must still render.
   window.edgePixels = async (name, frame, probes) => {
@@ -130,9 +186,24 @@ try {
     });
   });
   await page.goto("http://vfx.test/");
+  const streaks = await page.evaluate(() => window.fearStreaks());
+  assert.equal(streaks.length, 35);
+  assert.ok(streaks.every(cosine => cosine > 0.99), "misaligned Skin0 fear streaks");
+  const colors = await page.evaluate(() => window.swordPalette());
+  for (const [name, rows] of Object.entries(colors)) {
+    // Reference bytes sampled from Aatrox_Base_AA_Gradient_RGB.tex.
+    const expected = {
+      passive_ready: [[255, 219, 0]], passive_hit: [[255, 162, 0]], passive_trail: [[214, 0, 0]],
+    }[name] ?? [[230, 0, 0], [255, 175, 0]];
+    assert.equal(rows.length, expected.length, name);
+    rows.forEach(({ layer, pixel }, i) => assert.ok(
+      [...expected[i], 155].every((v, j) => Math.abs(v - pixel[j]) <= 2),
+      name + "/" + layer + " palette pixel " + pixel,
+    ));
+  }
   const results = [];
   for (const [name, layer, frame, mode, reference = "reference"] of [
-    ["aatrox/hit", "flash", 2, "transparent"],
+    ["aatrox/passive_hit", "flash", 2, "transparent"],
     ["lightning_spells/stormsurge", "Flash", 2, "transparent"],
     ["void_summoning", "Shockwaves1", 227, "terrain"],
     ["event_horizon/impact", "Distort1", 8, "terrain"],

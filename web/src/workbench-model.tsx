@@ -1,3 +1,5 @@
+import { aatrox as aatroxRules } from "../../content/battle_rules.json";
+import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial, isWorldEnderExit } from "./aatrox-materials";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   type AnimationAction,
@@ -14,7 +16,7 @@ import { ChoiceList } from "./controls";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { loadModel, releaseAsset, modelSurfaces } from "./battle-models";
-import { attackClipMarker, clipRoles, type ModelProfile } from "./battle-motion";
+import { alternateProfile, attackClipMarker, clipRoles, type ModelProfile } from "./battle-motion";
 
 export default function ModelPreview({
   profile,
@@ -31,6 +33,7 @@ export default function ModelPreview({
   const [error, setError] = useState("");
   const selected = clips.find((c) => c.name === display.clip);
   const usage = clipRoles(profile);
+  if (profile.asset === "aatrox-alt") usage.set("Aatrox_ULT_anm", "大灭剑身叠加姿势");
   const marker = attackClipMarker(profile, display.clip) ??
     Object.values(profile.casts ?? {}).find((action) => action.clip === display.clip)?.marker;
   function edit(value: Partial<typeof display>) {
@@ -81,8 +84,10 @@ export default function ModelPreview({
         scene.add(asset.scene);
         const box = gltf.bounds;
         const surfaces = modelSurfaces(asset.scene, profile);
+        const sword = gltf.swordMask && passiveSwordMaterial(asset.scene, gltf.swordMask, false);
+        const worldEnder = gltf.worldEnderMaps && worldEnderMaterial(asset.scene, gltf.worldEnderMaps, false);
         renderer.localClippingEnabled = true;
-        if (profile.air) floor.position.y = box.min.y - 92 / profile.scale;
+        if (profile.air && profile.asset !== "aatrox-alt") floor.position.y = box.min.y - 92 / profile.scale;
         const center = box.getCenter(new Vector3());
         const size = box.getSize(new Vector3()).length();
         orbit.target.copy(center);
@@ -100,6 +105,10 @@ export default function ModelPreview({
         orbit.saveState();
         reset.current = () => orbit.reset();
         mixer = new AnimationMixer(asset.scene);
+        const blade = worldEnder && applyWorldEnderBlade(mixer);
+        const airClips = worldEnder && clipRoles(alternateProfile("aatrox")!);
+        const timelineDuration = (clip: { name: string; duration: number }) =>
+          clip.name === "ULT_out" && profile.asset.startsWith("aatrox") ? aatroxRules.revert_duration : clip.duration;
         setClips(
           asset.animations
             .slice()
@@ -110,7 +119,7 @@ export default function ModelPreview({
             )
             .map((c) => ({
               name: c.name,
-              duration: c.duration,
+              duration: timelineDuration(c),
             })),
         );
         const layers = new Map<AnimationAction, { from: number; to: number }>();
@@ -120,7 +129,9 @@ export default function ModelPreview({
           const clip = asset!.animations.find((c) => c.name === s.clip);
           if (clip) {
             const delta = Math.min((now - last) / 1000, 0.1);
-            const action = mixer!.clipAction(clip);
+            const overlay = !!blade && clip.name === "Aatrox_ULT_anm";
+            const body = overlay ? asset!.animations.find(c => c.name === "Aatrox_ULT_Idle_anm")! : clip;
+            const action = mixer!.clipAction(body);
             if (active !== s.clip) {
               blendAge = active ? 0 : 0.3;
               for (const [layer, weights] of layers) {
@@ -145,8 +156,9 @@ export default function ModelPreview({
               enter(action);
               active = s.clip;
             }
-            if (s.playing && clip.duration > 0)
-              s.time = (s.time + delta) % clip.duration;
+            const duration = timelineDuration(clip);
+            if (s.playing && duration > 0) s.time = (s.time + delta) % duration;
+            const sourceTime = duration > 0 ? s.time * clip.duration / duration : 0;
             // Seeking shows the exact selected pose, even during a transition.
             blendAge = s.playing ? Math.min(0.3, blendAge + delta) : 0.3;
             for (const [layer, { from, to }] of layers) {
@@ -158,14 +170,20 @@ export default function ModelPreview({
               const end = layer.getClip().duration;
               layer.time =
                 layer === action
-                  ? s.time
+                  ? sourceTime
                   : end
                     ? (to ? s.time : layer.time + delta) % end
                     : 0;
               layer.setEffectiveWeight(from + ((to - from) * blendAge) / 0.3);
             }
+            const exit = isWorldEnderExit(clip.name);
+            const airborne = overlay || exit || profile.asset === "aatrox-alt" || (!!airClips?.has(clip.name) && !usage.has(clip.name));
+            if (blade) blade.enabled = airborne && !exit;
+            worldEnder?.setActive(airborne);
             mixer!.update(0);
-            surfaces?.(clip.name, s.time);
+            surfaces?.(clip.name, sourceTime, airborne);
+            sword?.update(s.time, ["Passive_Idle", "Passive_Run", "Passive_Attack", "Passive_Attack_Ult", "ULT_out_to_passive_idle"].includes(clip.name));
+            worldEnder?.update(clip.name === "Spell4" ? s.time : 2 + s.time, isWorldEnderExit(clip.name) ? -s.time : Infinity);
             if (now - lastUI > 80 && s.playing) {
               setDisplay({ ...s });
               lastUI = now;

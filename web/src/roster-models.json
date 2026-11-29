@@ -39,9 +39,6 @@
         "deploy": [
           "Respawn"
         ],
-        "empowered_idle": [
-          "Passive_Idle"
-        ],
         "empowered_move": [
           "Passive_Run"
         ],
@@ -53,102 +50,41 @@
         ],
         "move": [
           "Run_Base"
+        ],
+        "sheathed_idle": [
+          "Aatrox_Idle1_anm"
+        ],
+        "draw_sword": [
+          "Aatrox_unsheath_anm"
+        ],
+        "enter_passive": [
+          "Unsheath_to_Passive",
+          "Aatrox_Passive_Q1_INTO_Run1_anm"
+        ],
+        "sheathe_idle": [
+          "Idle_in_sheath",
+          "Resheath_To_Idle"
+        ],
+        "attack_to_move": [
+          "Attack_INTO_Run",
+          "Passive_Attack_out"
+        ],
+        "sheathe_move": [
+          "Aatrox_ReSheath_fullbody_anm"
         ]
       },
-      "actions": {
-        "revert": {
-          "clips": [
-            "ULT_out"
-          ],
-          "blend_in": 0.1,
-          "blend_out": 0.1
-        }
-      },
+      "actions": {},
       "casts": {},
       "air": false,
       "deploy": "Respawn",
-      "transitions": {
-        "Attack2>run": {
-          "clip": "Attack_INTO_Run",
-          "blend": 2.0
-        },
-        "Passive_Attack>idle": {
-          "clip": "Passive_Attack_out",
-          "blend": 2.0
-        },
-        "Passive_Attack>run": {
-          "clip": "Passive_Attack_out",
-          "blend": 2.0
-        }
-      },
-      "clipBlends": {
-        "Aatrox_ULT_Idle_anm>Death": 0.0,
-        "Aatrox_ULT_Idle_anm>Spell4": 0.0,
-        "Aatrox_sheath_run01_anm>Aatrox_ULT_Idle_anm": 0.0,
-        "Aatrox_sheath_run01_anm>Spell4": 0.0,
-        "Attack1_Ult>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack1_Ult>Attack_INTO_Run": 0.6,
-        "Attack1_Ult>Spell4": 0.0,
-        "Attack2>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack2>Attack_INTO_Run": 0.6,
-        "Attack2>Spell4": 0.0,
-        "Attack2_Ult>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack2_Ult>Attack_INTO_Run": 0.6,
-        "Attack2_Ult>Spell4": 0.0,
-        "Attack3>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack3>Passive_Run": 3.0,
-        "Attack3>Spell4": 0.0,
-        "Attack_INTO_Run>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack_INTO_Run>Attack1": 1.0,
-        "Attack_INTO_Run>Attack1_Ult": 1.0,
-        "Attack_INTO_Run>Attack2": 1.0,
-        "Attack_INTO_Run>Attack2_Ult": 1.0,
-        "Attack_INTO_Run>Attack3": 1.0,
-        "Attack_INTO_Run>Death": 1.0,
-        "Attack_INTO_Run>Idle1": 1.0,
-        "Attack_INTO_Run>Spell4": 0.0,
-        "Death>Aatrox_ULT_Idle_anm": 0.0,
-        "Death>Attack1": 0.0,
-        "Death>Attack1_Ult": 0.0,
-        "Death>Attack2": 0.0,
-        "Death>Attack2_Ult": 0.0,
-        "Death>Attack3": 0.0,
-        "Death>Idle1": 0.0,
-        "Death>Passive_Idle": 0.0,
-        "Death>Passive_Run": 0.0,
-        "Death>Run_Base": 0.0,
-        "Death>Spell4": 0.0,
-        "Idle1>Aatrox_ULT_Idle_anm": 0.0,
-        "Idle1>Death": 0.0,
-        "Idle1>Spell4": 0.0,
-        "Passive_Idle>Aatrox_ULT_Idle_anm": 0.0,
-        "Passive_Idle>Attack1": 0.0,
-        "Passive_Idle>Attack1_Ult": 0.0,
-        "Passive_Idle>Attack2": 0.0,
-        "Passive_Idle>Attack2_Ult": 0.0,
-        "Passive_Idle>Attack3": 0.0,
-        "Passive_Idle>Death": 0.0,
-        "Passive_Idle>Idle1": 0.0,
-        "Passive_Idle>Run_Base": 0.0,
-        "Passive_Idle>Spell4": 0.0,
-        "Passive_Run>Aatrox_ULT_Idle_anm": 0.0,
-        "Passive_Run>Attack1": 0.0,
-        "Passive_Run>Attack1_Ult": 0.0,
-        "Passive_Run>Attack2": 0.0,
-        "Passive_Run>Attack2_Ult": 0.0,
-        "Passive_Run>Attack3": 0.0,
-        "Passive_Run>Death": 0.0,
-        "Passive_Run>Idle1": 0.0,
-        "Passive_Run>Run_Base": 0.0,
-        "Passive_Run>Spell4": 0.0,
-        "Run_Base>Aatrox_ULT_Idle_anm": 0.0,
-        "Run_Base>Death": 0.0,
-        "Run_Base>Spell4": 0.0,
-        "Run_Ult>Spell4": 0.0,
-        "Spell4>Run_Ult": 5.0
-      },
       "packs": {
         "aatrox.world-ender": [
+          "Aatrox_ULT_Idle_anm",
+          "Attack1_Ult",
+          "Attack2_Ult",
+          "Passive_Attack_Ult",
+          "Run_Ult",
+          "Spell4",
           "ULT_out"
         ]
       },
@@ -188,9 +124,6 @@
         "death": [
           "Death"
         ],
-        "deploy": [
-          "Respawn"
-        ],
         "idle": [
           "Aatrox_ULT_Idle_anm"
         ],
@@ -215,80 +148,19 @@
       },
       "casts": {},
       "air": true,
-      "deploy": "Respawn",
-      "clipBlends": {
-        "Aatrox_ULT_Idle_anm>Death": 0.0,
-        "Aatrox_ULT_Idle_anm>Spell4": 0.0,
-        "Aatrox_sheath_run01_anm>Aatrox_ULT_Idle_anm": 0.0,
-        "Aatrox_sheath_run01_anm>Spell4": 0.0,
-        "Attack1_Ult>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack1_Ult>Attack_INTO_Run": 0.6,
-        "Attack1_Ult>Spell4": 0.0,
-        "Attack2>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack2>Attack_INTO_Run": 0.6,
-        "Attack2>Spell4": 0.0,
-        "Attack2_Ult>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack2_Ult>Attack_INTO_Run": 0.6,
-        "Attack2_Ult>Spell4": 0.0,
-        "Attack3>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack3>Passive_Run": 3.0,
-        "Attack3>Spell4": 0.0,
-        "Attack_INTO_Run>Aatrox_ULT_Idle_anm": 0.0,
-        "Attack_INTO_Run>Attack1": 1.0,
-        "Attack_INTO_Run>Attack1_Ult": 1.0,
-        "Attack_INTO_Run>Attack2": 1.0,
-        "Attack_INTO_Run>Attack2_Ult": 1.0,
-        "Attack_INTO_Run>Attack3": 1.0,
-        "Attack_INTO_Run>Death": 1.0,
-        "Attack_INTO_Run>Idle1": 1.0,
-        "Attack_INTO_Run>Spell4": 0.0,
-        "Death>Aatrox_ULT_Idle_anm": 0.0,
-        "Death>Attack1": 0.0,
-        "Death>Attack1_Ult": 0.0,
-        "Death>Attack2": 0.0,
-        "Death>Attack2_Ult": 0.0,
-        "Death>Attack3": 0.0,
-        "Death>Idle1": 0.0,
-        "Death>Passive_Idle": 0.0,
-        "Death>Passive_Run": 0.0,
-        "Death>Run_Base": 0.0,
-        "Death>Spell4": 0.0,
-        "Idle1>Aatrox_ULT_Idle_anm": 0.0,
-        "Idle1>Death": 0.0,
-        "Idle1>Spell4": 0.0,
-        "Passive_Idle>Aatrox_ULT_Idle_anm": 0.0,
-        "Passive_Idle>Attack1": 0.0,
-        "Passive_Idle>Attack1_Ult": 0.0,
-        "Passive_Idle>Attack2": 0.0,
-        "Passive_Idle>Attack2_Ult": 0.0,
-        "Passive_Idle>Attack3": 0.0,
-        "Passive_Idle>Death": 0.0,
-        "Passive_Idle>Idle1": 0.0,
-        "Passive_Idle>Run_Base": 0.0,
-        "Passive_Idle>Spell4": 0.0,
-        "Passive_Run>Aatrox_ULT_Idle_anm": 0.0,
-        "Passive_Run>Attack1": 0.0,
-        "Passive_Run>Attack1_Ult": 0.0,
-        "Passive_Run>Attack2": 0.0,
-        "Passive_Run>Attack2_Ult": 0.0,
-        "Passive_Run>Attack3": 0.0,
-        "Passive_Run>Death": 0.0,
-        "Passive_Run>Idle1": 0.0,
-        "Passive_Run>Run_Base": 0.0,
-        "Passive_Run>Spell4": 0.0,
-        "Run_Base>Aatrox_ULT_Idle_anm": 0.0,
-        "Run_Base>Death": 0.0,
-        "Run_Base>Spell4": 0.0,
-        "Run_Ult>Spell4": 0.0,
-        "Spell4>Run_Ult": 5.0
-      },
       "packs": {
         "aatrox.world-ender": [
-          "Spell4"
+          "Aatrox_ULT_Idle_anm",
+          "Attack1_Ult",
+          "Attack2_Ult",
+          "Passive_Attack_Ult",
+          "Run_Ult",
+          "Spell4",
+          "ULT_out"
         ]
       },
       "packFiles": {
-        "aatrox.world-ender": "aatrox-alt-world-ender"
+        "aatrox.world-ender": "aatrox-world-ender"
       }
     }
   ],

@@ -21,6 +21,7 @@ const { cards } = json("content/catalog.json"),
   members = json("web/src/model-members.json"),
   { systems } = json("web/src/battle-effect-assets.json");
 const note = {
+  aatrox: "两套普攻共五种剑轨，主轨与亮边按原皮调色板分层。移动收剑第 24 帧播放原皮粒子。赐死剑气包含剑心光、剑身流光、突刺与目标胸口命中。大灭开启和每次击杀刷新都在剑魔脚下播放原皮 R_Fear 八层粒子，3 秒加速粒子跟随中心骨",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
   ashe: "普攻从右手出箭，命中胸部。八箭从弓发射，命中目标中心，每个目标触发一次",
   final_spark: "起点、阵营方向和光束长度",

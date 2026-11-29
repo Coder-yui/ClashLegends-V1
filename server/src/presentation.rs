@@ -58,6 +58,7 @@ impl Stream {
                 | Fact::Landed(id, _)
                 | Fact::Blinked(id, _)
                 | Fact::ActionChanged { id, .. }
+                | Fact::WorldEnderBurst { id, .. }
                 | Fact::FormChanged { id, .. }
                 | Fact::Cast { caster: id, .. } => unit(id),
                 Fact::FirstWave => true,

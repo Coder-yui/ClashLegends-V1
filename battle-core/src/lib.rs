@@ -453,6 +453,12 @@ impl Battle {
             if a.tidal_haste.is_some_and(|(until, _)| until <= self.tick) {
                 a.tidal_haste = None;
             }
+            if a.card_state
+                .form_haste
+                .is_some_and(|haste| haste.end <= self.tick)
+            {
+                a.card_state.form_haste = None;
+            }
             a.slows.expire(self.tick);
             if a.empowerment.is_some_and(|e| e.until <= self.tick) {
                 a.empowerment = None;
@@ -506,6 +512,9 @@ impl Battle {
             let start = out.facts.len();
             if a.ready_tick > self.tick {
                 a.activity = Activity::Deploying;
+            } else if let Some(form) = a.card_state.form_transition.filter(|f| self.tick < f.end())
+            {
+                a.activity = form.activity(a, &view, self.map.width / 2., self.tick);
             } else if a.card_state.attack_lock > self.tick {
                 a.activity = if a.card_state.move_lock > self.tick {
                     Activity::Channeling
@@ -538,6 +547,9 @@ impl Battle {
             let cycle = out.facts[start..]
                 .iter()
                 .any(|f| matches!(f, Fact::AttackStarted(_, _)));
+            if a.def.key == "aatrox" {
+                a.update_sword_pose(self.tick, cycle, &view);
+            }
             if cycle {
                 a.card_state.last_combat = self.tick;
                 a.hidden_until = 0;

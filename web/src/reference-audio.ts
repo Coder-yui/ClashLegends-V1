@@ -230,14 +230,17 @@ export function clipSlice(id: number, spec: ClipEvent) {
   };
 }
 const dependencies = new WeakMap<Profile, Set<number>>();
-export function profileBanks(profile: Profile) {
-  let result = dependencies.get(profile);
+const plainDependencies = new WeakMap<Profile, Set<number>>();
+export function profileBanks(profile: Profile, omitRevert = false) {
+  const cache = omitRevert ? plainDependencies : dependencies;
+  let result = cache.get(profile);
   if (!result) {
     result = new Set<number>();
-    for (const { spec } of profileSelections(profile)) {
+    for (const { name, spec } of profileSelections(profile)) {
+      if (omitRevert && name === "revert:start") continue;
       for (const id of spec.pool) result.add(audioCatalog.clips[id][0]);
     }
-    dependencies.set(profile, result);
+    cache.set(profile, result);
   }
   return result;
 }

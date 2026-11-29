@@ -185,8 +185,7 @@ pub(crate) fn activation_locked(a: &Actor, skill: &Skill, tick: u64) -> bool {
         return true;
     }
     let cleanse = matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s["cleanse_controls"]==true || s["kind"]=="undying_rage");
-    tick < a.ready_tick
-        || tick < a.card_state.cast_end
+    tick < a.skill_ready_tick()
         || ((!cleanse || a.has(Control::Stasis))
             && (a.disabled() || a.has(Control::Taunt) || a.has(Control::Silence)))
 }

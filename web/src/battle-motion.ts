@@ -1,4 +1,5 @@
 import attackNodes from "../../content/attack_nodes.json" with { type: "json" };
+import swordGraph from "./aatrox-animation-graph.json" with { type: "json" };
 import rosterData from "./roster-models.json" with { type: "json" };
 import type { Unit } from "./battle-field";
 
@@ -399,6 +400,11 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   }),
 };
 const roster = rosterData as unknown as Record<string, ModelProfile[]>;
+// Exit keeps the winged rig and switches off the sword extension layer.
+const aatroxExit: ModelProfile = {
+  ...roster.aatrox[1],
+  actions: undefined,
+};
 export const modelProfiles = [
   ...new Set([
     ...Object.values(models).flat(),
@@ -432,8 +438,13 @@ export function castPack(profile: ModelProfile, skill?: string | null) {
 }
 export function profileFor(
   unit: Pick<Unit, "kind" | "team" | "alternateForm" | "visual">,
+  tick?: number,
 ): ModelProfile | undefined {
   const forms = roster[unit.kind];
+  const transition = unit.visual;
+  if (unit.kind === "aatrox" && !unit.alternateForm && transition?.formStart !== undefined &&
+      (tick === undefined || tick < transition.formStart + (transition.formTicks ?? 0)))
+    return aatroxExit;
   if (forms && unit.visual?.action?.[0] === "death_form") return forms[0];
   if (forms) return (unit.alternateForm && forms[1]) || forms[0];
   const entry = models[unit.kind];
@@ -623,20 +634,20 @@ function rosterMotion(
     const cue = action(name, start, end);
     if (cue && tick >= start && tick < end) return cue;
   }
-  if (
-    state?.formStart !== undefined &&
-    tick < state.formStart + (state.formTicks || 6)
-  ) {
+  const formStart = state?.formStart;
+  const formEnd = formStart === undefined ? undefined : formStart + (state?.formTicks || 6);
+  if (formStart !== undefined && formEnd !== undefined && tick < formEnd) {
+    if (profile === aatroxExit) {
+      return { clip: "ULT_out",
+        key: "revert:" + formStart, start: formStart,
+        end: formEnd, blend: 0 };
+    }
     const name = u.alternateForm
-      ? state.activeForm && profile.actions?.transform_active
+      ? state?.activeForm && profile.actions?.transform_active
         ? "transform_active"
         : "transform"
       : "revert";
-    const motion = action(
-      name,
-      state.formStart,
-      state.formStart + (state.formTicks || 6),
-    );
+    const motion = action(name, formStart, formEnd);
     if (motion) return motion;
   }
   if (u.activity === "Deploying" || tick < (u.readyTick ?? 0)) {
@@ -691,6 +702,10 @@ function rosterMotion(
         attackRole === "empowered_attack" && roles.empowered_attack_hit
           ? "empowered_attack"
           : "attack";
+      // Keep the authoritative segment and time window. Select the pictured slash
+      // independently and use its own contact marker and native trail.
+      if (profile.asset === "aatrox" && i < 3 && state?.swordSwing)
+        i = state.swordSwing - 1;
       const hit = roles[prefix + "_hit"]?.[i];
       const key = "swing:" + atk.start + ":" + attackRole;
       const segment = { segment: i, empowered: atk.empowered };
@@ -768,6 +783,30 @@ function rosterMotion(
       start: u.since,
     };
   const move = u.activity === "Chase" || u.activity === "March";
+  if (profile.asset === "aatrox") {
+    const walking = move && !u.controls.includes("Root");
+    const fold = state?.swordFold;
+    const deadline = state?.swordDrawnUntil ?? 0;
+    const folding = fold && tick >= deadline && tick < fold[1];
+    if (u.inFlight || u.controls.includes("Stun")) {
+      const clip = tick < deadline || folding ? "Idle1" : "Aatrox_Idle1_anm";
+      return { clip, key: "sword:" + clip, start: u.since };
+    }
+    if (folding) {
+      return { clip: fold[0], key: "fold:" + deadline, start: deadline, end: fold[1] };
+    }
+    const draw = state?.swordDraw;
+    if (draw && tick >= draw[1] && tick < draw[2])
+      return { clip: draw[0], key: "draw:" + draw[1], start: draw[1], end: draw[2] };
+    const drawn = tick < deadline;
+    const clip = drawn && walking && state?.deathbringerReady ? "Passive_Run"
+      : drawn ? (walking ? "Run_Base" : "Idle1")
+      : walking ? "Aatrox_sheath_run01_anm" : "Aatrox_Idle1_anm";
+    return { clip, key: "sword:" + clip, start: Math.max(u.since, state?.swordLanding ?? 0, fold?.[1] ?? 0),
+      rate: walking ? u.movementRate / 1000 : 1 };
+  }
+  if (profile.asset === "aatrox-alt" && move && u.controls.includes("Root"))
+    return { clip: profile.idle, key: "idle", start: u.since };
   const mode = move ? "move" : "idle";
   const role = [
     state?.reload && (move ? "reload_move" : "reload"),
@@ -822,6 +861,21 @@ export function clipTime(motion: Motion, tick: number, duration: number) {
   );
 }
 
+const swordBridge: Record<string, string> = swordGraph.bridges;
+const swordBlendSeconds: Record<string, number> = swordGraph.seconds;
+const defaultBlendTicks = 2;
+
+export function motionBlendTicks(profile: ModelProfile, from: string | undefined, to: Motion) {
+  const edge = from + ">" + to.clip;
+  if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") {
+    // The airborne thrust uses the Passive_Attack tracks with a height offset.
+    const original = (clip?: string) => clip === "Passive_Attack_Ult" ? "Passive_Attack" : clip;
+    const seconds = swordBlendSeconds[original(from) + ">" + original(to.clip)];
+    return seconds === undefined ? defaultBlendTicks : seconds * 20;
+  }
+  return profile.clipBlends?.[edge] ?? to.blend ?? defaultBlendTicks;
+}
+
 // Every bridge and event action is interruptible by a new authority state.
 // Durations are read from the loaded clip unless the card selected a shorter window.
 export class MotionSequence {
@@ -874,6 +928,21 @@ export class MotionSequence {
       return this.displayed;
     }
     const profile = this.profile;
+    if (profile.asset === "aatrox") {
+      if (this.goal !== goal.key) {
+        const from = this.bridge && tick < this.bridge.end! ? this.bridge.clip : this.lastClip;
+        // Drawing and folding are snapshot poses. Only insert a graph bridge
+        // for entering a held run. Stops and new attacks can interrupt any clip.
+        const clip = goal.key.startsWith("sword:") &&
+          (goal.clip === "Run_Base" || goal.clip === "Passive_Run") &&
+          swordBridge[from + ">" + goal.clip];
+        this.bridge = clip ? this.once({ clip }, tick, "bridge:" + clip + ":" + tick) : undefined;
+        this.goal = goal.key;
+        this.lastClip = goal.clip;
+      }
+      this.displayed = this.bridge && tick < this.bridge.end! ? this.bridge : goal;
+      return this.displayed;
+    }
     const roles = profile.roles;
     if (goal.segment !== undefined) {
       this.lastSwing = {
@@ -1009,6 +1078,7 @@ export function clipRoles(profile: ModelProfile): Map<string, string> {
     for (const name of names) add(name, nativeRoleLabel(role));
   for (const [name, seq] of Object.entries(profile.actions ?? {}))
     for (const clip of seq.clips) add(clip, "动作 · " + name);
+  if (profile.asset === "aatrox-alt") add("ULT_out", "大灭退形");
   add(profile.idle, "待机");
   add(profile.deploy, "部署");
   if (profile.intro) {
@@ -1062,6 +1132,12 @@ function nativeRoleLabel(role: string) {
     move_cycle: "移动轮换",
     empowered_attack: "强化普攻",
     empowered_move: "强化移动",
+    empowered_idle: "强化待机",
+    sheathed_idle: "背剑待机",
+    draw_sword: "拔剑",
+    enter_passive: "进入被动剑姿",
+    sheathe_idle: "收剑待机",
+    sheathe_move: "行进收剑",
     attack_structure: "攻击建筑",
     reload: "装填",
     reload_move: "移动装填",

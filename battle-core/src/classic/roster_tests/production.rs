@@ -134,7 +134,12 @@ fn form_change_keeps_released_flights_and_discards_unreleased_wave_members() {
     let released = battle.snapshot().summons;
     assert_eq!(released[0].destination.x, 9.);
     battle
-        .replace_form(source, target_dummy(1000), crate::HealthOnChange::Full, 0)
+        .replace_form(
+            source,
+            target_dummy(1000),
+            crate::HealthOnChange::Full,
+            Some(0),
+        )
         .unwrap();
     for _ in 0..5 {
         battle.step(&[]);
@@ -157,7 +162,12 @@ fn form_change_keeps_released_flights_and_discards_unreleased_wave_members() {
         assert!(battle.tick < 60);
     }
     battle
-        .replace_form(source, target_dummy(1000), crate::HealthOnChange::Full, 0)
+        .replace_form(
+            source,
+            target_dummy(1000),
+            crate::HealthOnChange::Full,
+            Some(0),
+        )
         .unwrap();
     for _ in 0..30 {
         battle.step(&[]);

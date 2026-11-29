@@ -30,7 +30,7 @@ impl Battle {
         id: Id,
         def: UnitDef,
         health: HealthOnChange,
-        lock: u32,
+        deploy_lock: Option<u32>,
     ) -> Result<UnitDef, Error> {
         if !def.valid() {
             return Err(Error::InvalidDefinition);
@@ -62,8 +62,10 @@ impl Battle {
                 .clamp(1, i64::from(a.def.hp)) as i32,
         };
         a.pos = pos;
-        a.deploy_start = self.tick;
-        a.ready_tick = self.tick + u64::from(lock);
+        if let Some(lock) = deploy_lock {
+            a.deploy_start = self.tick;
+            a.ready_tick = self.tick + u64::from(lock);
+        }
         a.reset_attack();
         a.target = None;
         a.route_goal = None;
@@ -85,7 +87,7 @@ impl Battle {
         Ok(old)
     }
     pub(crate) fn transform(&mut self, id: Id, t: Transform) -> Result<(), Error> {
-        let old = self.replace_form(id, (t.form)(), t.health, t.lock)?;
+        let old = self.replace_form(id, (t.form)(), t.health, Some(t.lock))?;
         if let Some(duration) = t.revert_after {
             self.actors.get_mut(&id).unwrap().revert = Some(Revert {
                 form: old,
@@ -103,7 +105,7 @@ impl Battle {
         if a.lives == 0 {
             return false;
         }
-        let Ok(old) = self.replace_form(id, (r.form)(), HealthOnChange::Full, 1) else {
+        let Ok(old) = self.replace_form(id, (r.form)(), HealthOnChange::Full, Some(1)) else {
             return false;
         };
         let a = self.actors.get_mut(&id).unwrap();
@@ -137,7 +139,7 @@ impl Battle {
             })
             .collect();
         for (id, r) in due {
-            let _ = self.replace_form(id, r.form, r.health, 0);
+            let _ = self.replace_form(id, r.form, r.health, Some(0));
         }
     }
 }

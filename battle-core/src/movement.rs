@@ -179,7 +179,7 @@ fn cancel_recovery_on_walk(a: &mut Actor, target: Body, tick: u64) {
             } => (windup, interval),
             _ => return,
         };
-        let cycle = a.card_state.swing + 1;
+        let cycle = a.next_swing(target.role.structure());
         let close = rules["close_attack_range"]
             .as_f64()
             .is_some_and(|r| crate::targeting::gap(a, target) <= r);

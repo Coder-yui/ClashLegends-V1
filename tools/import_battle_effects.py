@@ -233,6 +233,12 @@ def build(options, tmp):
     for key, r in recipes.items():
         groups[r["wad"]][key] = r
     systems, provenance = {}, {}
+    if options.sizes_only:
+        prior = json.loads((ROOT / "web/src/battle-effect-assets.json").read_bytes())
+        provenance = json.loads((ROOT / "content/effect_provenance.json").read_bytes())["systems"]
+        if prior["sourceVersion"] != version or set(recipes) != set(prior["systems"]):
+            raise ValueError("Rebuild the particle tracks before refreshing layer sizes")
+        systems = prior["systems"]
     errors = []
     reader_digest = sha(reader.read_bytes())
 
@@ -265,6 +271,21 @@ def build(options, tmp):
                 tree = folder / (h + ".json")
                 if not tree.exists():
                     raise ValueError(f"{key}: missing {recipe['entry']} in {wad}")
+                if options.sizes_only:
+                    if sha(tree.read_bytes()) != provenance[key]["resolvedTreeSHA256"]:
+                        raise ValueError("Source differs from published track")
+                    out = folder / "sizes"
+                    command("node", sampler, tree, out, json.dumps(recipe), "--sizes-only")
+                    metadata = json.loads(out.with_suffix(".json").read_bytes())
+                    with gzip.open(OUTPUT / systems[key]["file"], "rb") as track:
+                        _, _, length = struct.unpack("<4sII", track.read(12))
+                        names = [l["name"] for l in json.loads(track.read(length))["layers"]]
+                    if metadata["names"] != names:
+                        raise ValueError("Emitter order differs from published track")
+                    systems[key].pop("sizeLayers", None)
+                    if metadata["sizeLayers"]:
+                        systems[key]["sizeLayers"] = metadata["sizeLayers"]
+                    continue
                 marker = folder / (key.replace("/", "-") + ".built.json")
                 if marker.exists():
                     saved = json.loads(marker.read_bytes())
@@ -308,6 +329,7 @@ def build(options, tmp):
                             for k, v in layer[uv].items()
                             if k in ("center", "flipU", "flipV", "addressMode")
                         }
+                size_layers = header.pop("sizeLayers")
                 head = compact(header)
                 data = (
                     struct.pack("<4sII", b"CVFX", 1, len(head))
@@ -322,6 +344,8 @@ def build(options, tmp):
                     fps=header["fps"],
                     layers=len(header["layers"]),
                 )
+                if size_layers:
+                    systems[key]["sizeLayers"] = size_layers
                 provenance[key] = dict(
                     wad=wad,
                     entry=recipe["entry"],
@@ -351,6 +375,9 @@ def build(options, tmp):
     if errors:
         raise ValueError("\n".join(errors))
     index = dict(version=1, sourceVersion=version, systems=systems)
+    if options.sizes_only:
+        replace_file(ROOT / "web/src/battle-effect-assets.json", compact(index) + b"\n")
+        return
     replace_file(
         ROOT / "content/effect_provenance.json",
         compact(dict(toolRevision=REVISION, sourceVersion=version, systems=provenance))
@@ -375,6 +402,7 @@ def build(options, tmp):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sizes-only", action="store_true", help="Refresh native layer rules for matching published tracks")
     parser.add_argument("--ltk", type=Path, required=True)
     parser.add_argument("--reader", type=Path)
     parser.add_argument(

@@ -1,3 +1,4 @@
+import { referenceHeight, rigScaleFactor, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import {
   effectPhase,
   emissionTail,
@@ -20,6 +21,7 @@ import { RewindHistory } from "./rewind-history";
 import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
 import {
+  aatroxSwingEvents, aatroxBaseEffects, worldEnderEffects,
   ambientEffects,
   bearFireBones,
   strutBones,
@@ -58,6 +60,8 @@ const zForwardShots = new Set([
   "kayle_ranged",
 ]);
 const unitEffectSockets: Record<string, string> = {
+  "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
+  "aatrox/passive_ready": "Weapon_Heart",
   "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
   "thorn_spitter/buff": "C_Buffbone_Glb_Center_Loc",
 };
@@ -80,6 +84,7 @@ const chestSockets = [
   "Spine1",
   "Spine",
 ];
+const centerSockets = ["C_Buffbone_Glb_Center_Loc", ...chestSockets];
 const baseHeight: Record<string, number> = {
   apex_turret: 46.75,
   ashe: 45,
@@ -93,6 +98,19 @@ const baseHeight: Record<string, number> = {
   ziggs: 28,
   thorn_spitter: 50,
 };
+// Opt in body-attached systems. Some effects share the owner's origin while
+// describing a gameplay area (for example Sona's healing zone).
+const bodySystems = new Set([
+  "azir/shield", "belveth/dash", "demacian_standard/shield", "garen/silence",
+  "gwen/snip", "janna/heal", "kassadin/vanish", "kayle/blessing", "lulu/growth",
+  "malzahar/cast", "morgana/rooted", "olaf/r_buf", "olaf/shield",
+  "pool_of_reflection/break", "pool_of_reflection/shield", "reksai/buff",
+  "reksai/emerge_cast", "sion_w/Shield", "sivir/shield", "solar_flare/mark",
+  "xin_dash/buff",
+]);
+function bodyAttachment(name: string) {
+  return rigScaleFactor[name] !== undefined || bodySystems.has(name);
+}
 const phaseScales: Record<string, number> = {
   "lightning_spells/stormsurge": 90 / 1050,
   "lightning_spells/electrocute": 90 / 550,
@@ -132,7 +150,10 @@ interface Instance {
   position: Vector3;
   rotation: Quaternion;
   muzzle?: Vector3;
-  hitSocket?: { id: number; name: string };
+  sizeOwner?: number;
+  sizeBody?: EffectBody;
+  useRigScale?: boolean;
+  hitSocket?: { id: number; names: readonly string[]; resolved?: string };
   actor?: ParticleActor;
   owner?: number;
   beamLength?: number;
@@ -329,11 +350,11 @@ export class BattleEffects {
           frame,
           d.key === "field_hit" ? (target?.radius ?? 18) : 0,
         );
-        if (fx) fx.owner = d.target;
+        if (fx) fx.sizeOwner = fx.owner = d.target;
       }
       const cask = d.key === "explosive_cask";
-      if (cask || d.key === "severing_bolt")
-        this.place(
+      if (cask || d.key === "severing_bolt") {
+        const hit = this.place(
           "spell-contact/" + event.seq,
           cask ? "explosive_cask/hit" : "severing_bolt/hit",
           event.tick,
@@ -343,6 +364,8 @@ export class BattleEffects {
           frame,
           cask ? 32 : 0,
         );
+        if (hit) hit.sizeOwner = d.target;
+      }
     } else if (kind === "effectBlocked") {
       const u = actor(Number(data));
       if (u?.kind === "sivir") {
@@ -355,7 +378,7 @@ export class BattleEffects {
           u.facing,
           frame,
         );
-        if (blocked) blocked.owner = u.id;
+        if (blocked) blocked.sizeOwner = blocked.owner = u.id;
       }
     } else if (kind === "projectileHit") {
       const d = data as {
@@ -387,19 +410,10 @@ export class BattleEffects {
           frame,
           (ashe && target?.air ? 92 : 0) + Math.max(10, target?.radius ?? 16),
         );
-        if (ashe && hit && socket) {
-          const names = volley
-            ? ["C_Buffbone_Glb_Center_Loc", ...chestSockets]
-            : chestSockets;
-          for (const name of names) {
-            const bone = socket(d.target, name);
-            if (bone) {
-              hit.hitSocket = { id: d.target, name };
-              hit.moving = true;
-              bone.getWorldPosition(hit.position);
-              break;
-            }
-          }
+        if (hit) hit.sizeOwner = d.target;
+        if (ashe && hit) {
+          hit.hitSocket = { id: d.target, names: volley ? centerSockets : chestSockets };
+          hit.moving = true;
         }
       }
     } else if (kind === "sound") {
@@ -496,7 +510,15 @@ export class BattleEffects {
             this.facing(team),
             frame,
           );
-          if (effect) effect.owner = affected;
+          if (effect) {
+            effect.owner = affected;
+            if (id === "solar_flare/consume" || id === "stellar_convergence/execute")
+              effect.sizeOwner = affected;
+            if (id === "malphite/break") {
+              effect.sizeOwner = d.source.owner;
+              effect.useRigScale = true;
+            }
+          }
         }
       }
       if (
@@ -521,8 +543,10 @@ export class BattleEffects {
       if (u && d.change > 0) {
         const key = "heal/" + u.id,
           old = this.instances.get(key);
-        if (!old || event.tick - old.start >= 12)
-          this.place(key, "janna/heal", event.tick, 0.32, u, u.facing, frame);
+        if (!old || event.tick - old.start >= 12) {
+          const heal = this.place(key, "janna/heal", event.tick, 0.32, u, u.facing, frame);
+          if (heal) heal.sizeOwner = u.id;
+        }
       }
     } else if (kind === "damage") {
       const d = data as {
@@ -532,6 +556,7 @@ export class BattleEffects {
             first: boolean;
             form: boolean;
             empowered: boolean;
+            passive?: boolean;
             cycle: number;
           };
         },
@@ -540,6 +565,7 @@ export class BattleEffects {
       const hit = d.contact;
       let system = u && !missiles[u.kind] ? impacts[u.kind] : undefined;
       if (u && hit && target) {
+        if (u.kind === "aatrox" && hit.passive) system = "aatrox/passive_hit";
         if (u.kind === "azir") {
           const beam = this.place(
             "azir-beam/" + event.seq,
@@ -563,8 +589,8 @@ export class BattleEffects {
         if (u.audioKind === "jayce" && hit.first)
           system = hit.form ? "jayce/first_hit_m" : "jayce/first_hit_r";
       }
-      if (system && u && target && d.contact)
-        this.place(
+      if (system && u && target && d.contact) {
+        const impact = this.place(
           "contact/" + event.seq,
           system,
           event.tick,
@@ -572,7 +598,23 @@ export class BattleEffects {
           target,
           u.facing,
           frame,
+          system === "aatrox/passive_hit" ? target.radius : 0,
         );
+        if (impact) {
+          impact.sizeOwner = target.id;
+          if (system === "aatrox/passive_hit") {
+            impact.hitSocket = { id: target.id, names: chestSockets };
+            impact.moving = true;
+          }
+        }
+      }
+    } else if (kind === "worldEnderBurst") {
+      const d = data as { id: number; position: Point; facing: Point };
+      const burst = this.place("world-ender/" + event.seq, "aatrox/r_fear", event.tick, 0.4, d.position, d.facing, frame);
+      if (burst) {
+        burst.sizeOwner = d.id;
+        burst.useRigScale = true;
+      }
     } else if (kind === "formChanged") {
       const u = actor((data as { id: number }).id);
       if (u && u.audioKind === "jayce")
@@ -679,7 +721,13 @@ export class BattleEffects {
             d.direction,
             frame,
           );
-          if (cast) cast.owner = d.caster;
+          if (cast) {
+            cast.owner = d.caster;
+            if (bodyAttachment(b.system)) {
+              cast.sizeOwner = d.caster;
+              cast.useRigScale = rigScaleFactor[b.system] !== undefined;
+            }
+          }
         }
     }
   }
@@ -961,9 +1009,13 @@ export class BattleEffects {
       }
     }
   }
-  prepare(frame: Frame, deck?: readonly string[]) {
+  prepare(frame: Frame, deck?: readonly string[], worldEnder = false) {
     if (this.quality === "off") return;
     for (const card of deck ?? frame.hand) {
+      if (card === "aatrox") {
+        for (const fx of aatroxBaseEffects) this.warm(fx);
+        if (worldEnder) for (const fx of worldEnderEffects) this.warm(fx);
+      }
       if (card === "reksai") this.rocks.prepare();
       if (card === "pantheon") this.arrivals.prepare();
       this.warm(missiles[card]?.system);
@@ -1013,6 +1065,8 @@ export class BattleEffects {
     skin: (id: number) => readonly Mesh[] | undefined,
     socket?: (id: number, name: string) => Object3D | undefined,
     model?: (id: number) => Object3D | undefined,
+    body?: (id: number) => EffectBody | undefined,
+    playing?: (id: number) => { clip?: string; time?: number } | undefined,
   ) {
     this.needsBackdrop = 0;
     this.shots.clear();
@@ -1163,10 +1217,16 @@ export class BattleEffects {
       if (
         !existed ||
         existed.kind !== u.kind ||
-        existed.equippedSkill !== u.equippedSkill
+        existed.equippedSkill !== u.equippedSkill ||
+        (u.kind === "aatrox" && existed.alternateForm !== u.alternateForm)
       ) {
         this.warm(missiles[u.kind]?.system);
         this.warm(impacts[u.kind]);
+        if (u.kind === "aatrox") {
+          for (const fx of aatroxBaseEffects) this.warm(fx);
+          if (u.equippedSkill === "aatrox.world-ender" || u.alternateForm)
+            for (const fx of worldEnderEffects) this.warm(fx);
+        }
         if (u.kind === "ashe") this.warm("ashe/volley");
         this.warm(volleyImpacts[u.kind]);
         if (u.kind === "sona") {
@@ -1202,6 +1262,10 @@ export class BattleEffects {
         );
         if (entry) {
           entry.owner = u.id;
+          if (bone || bodyAttachment(name)) {
+            entry.sizeOwner = u.id;
+            entry.useRigScale = !!bone || rigScaleFactor[name] !== undefined;
+          }
           if (node) {
             node.getWorldPosition(entry.position);
             if (name === "thorn_spitter/buff")
@@ -1215,6 +1279,28 @@ export class BattleEffects {
         this.instances.get(
           "unit/" + u.id + "/" + name + (bone ? "/" + bone : ""),
         )?.start ?? Math.floor(tick);
+      if (u.kind === "aatrox" && u.visual?.deathbringerReady)
+        attach("aatrox/passive_ready", since("aatrox/passive_ready"));
+      if (u.kind === "aatrox") {
+        const pose = playing?.(u.id);
+        if (pose?.clip === "Aatrox_ReSheath_fullbody_anm" && pose.time !== undefined && pose.time >= 24 / 30) {
+          const age = pose.time - 24 / 30;
+          const fx = attach("aatrox/passive_sheathe", Math.round(tick - age * 20), 0.4, false, 0, "C_Buffbone_GLB_Layout_Loc");
+          if (fx) fx.sampleAge = age;
+        }
+      }
+      const haste = u.visual?.formHaste;
+      if (u.kind === "aatrox" && haste && tick >= haste[0] && tick < haste[1]) {
+        attach("aatrox/empowered", haste[0]);
+      }
+      if (u.kind === "aatrox" && u.attack && tick >= u.attack.start && tick < u.attack.end) {
+        const motion = playing?.(u.id);
+        const event = motion?.clip && aatroxSwingEvents[motion.clip];
+        if (event && motion.time !== undefined && motion.time >= event.time) {
+          const trail = attach(event.system, u.attack.start, 0.4, true, 0, "C_Buffbone_GLB_Layout_Loc");
+          if (trail) trail.sampleAge = motion.time - event.time;
+        }
+      }
       if (u.visual?.poolShield)
         attach(
           "pool_of_reflection/shield",
@@ -1550,7 +1636,10 @@ export class BattleEffects {
               true,
               true,
             );
-            if (hit) hit.position.copy(end);
+            if (hit) {
+              hit.position.copy(end);
+              hit.sizeOwner = id;
+            }
           }
           const direction = end.sub(item.position);
           item.beamLength = direction.length() / item.scale;
@@ -1897,6 +1986,8 @@ export class BattleEffects {
         this.instances.delete(key);
         continue;
       }
+      if (item.sizeOwner !== undefined && (item.persistent || !item.sizeBody))
+        item.sizeBody = body?.(item.sizeOwner) ?? item.sizeBody;
       if (!item.actor) {
         const track = this.tracks.get(item.name);
         if (!track) continue;
@@ -1926,9 +2017,19 @@ export class BattleEffects {
         item.position.copy(item.thrust.launch).lerp(end, f);
       }
       const a = item.actor;
-      if (item.hitSocket) {
-        const { id, name } = item.hitSocket;
-        socket?.(id, name)?.getWorldPosition(item.position);
+      if (item.hitSocket && socket) {
+        const hit = item.hitSocket;
+        let node = hit.resolved ? socket(hit.id, hit.resolved) : undefined;
+        if (!node) {
+          for (const name of hit.names) {
+            node = socket(hit.id, name);
+            if (node) {
+              hit.resolved = name;
+              break;
+            }
+          }
+        }
+        node?.getWorldPosition(item.position);
       }
       if (item.owner !== undefined) {
         const gate = item.name.startsWith("void_gate/");
@@ -1975,8 +2076,15 @@ export class BattleEffects {
       }
       a.root.position.copy(item.position);
       a.root.quaternion.copy(item.rotation);
+      const rig = item.useRigScale ? rigScaleFactor[item.name] : undefined;
+      const conversion = rig === undefined ? undefined : item.sizeBody?.nativeScale;
+      const growth = item.useRigScale ? item.sizeBody?.growth ?? 1 : 1;
+      const scale = conversion !== undefined && rig !== undefined ? conversion * rig : item.scale * growth;
       if (item.axes) a.root.scale.copy(item.axes);
-      else a.root.scale.setScalar(item.scale);
+      else a.root.scale.setScalar(scale);
+      const height = item.sizeBody?.height;
+      a.boundHeight = height !== undefined && height > 0 && Number.isFinite(height)
+        ? height / (conversion ?? worldPerParticleUnit * growth) : referenceHeight;
       a.fieldRadius = item.fieldRadius;
       a.overlayTime = item.name === "soul_tentacle/avatar" ? age : undefined;
       a.deathAge = item.deathAge === undefined ? undefined : age;

@@ -256,7 +256,7 @@ def bind_native(model, body):
 
 
 def build_asset(asset, packs, args, wads, tmp, dest):
-    body = Model(BODIES / (asset + ".glb"))
+    body = Model(BODIES / (("aatrox" if asset == "aatrox-alt" else asset) + ".glb"))
     available = {a["name"] for a in body.doc["animations"]}
     packs = list(packs)
     if asset == "ashe":

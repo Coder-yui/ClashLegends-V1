@@ -123,6 +123,7 @@ pub enum Activity {
     Channeling,
     Displaced,
     Deploying,
+    Transforming,
 }
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Flight {
@@ -184,6 +185,7 @@ impl MarchLane {
 #[derive(Clone, Debug)]
 pub(crate) struct Actor {
     pub killed_by: Option<usize>,
+    pub lethal_source: Option<Id>,
     pub id: Id,
     pub def: UnitDef,
     pub team: Team,
@@ -253,6 +255,7 @@ impl Actor {
     pub fn new(id: Id, team: Team, pos: Point, def: UnitDef) -> Self {
         Self {
             killed_by: None,
+            lethal_source: None,
             id,
             team,
             pos,
@@ -418,9 +421,25 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub active_form: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub sword_draw: Option<(&'static str, u64, u64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub form_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_ticks: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub form_haste: Option<(u64, u64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub world_ender: Option<(u64, u64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sword_drawn_until: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sword_fold: Option<(&'static str, u64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sword_landing: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sword_swing: Option<u8>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub deathbringer_ready: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cast_resource: Option<u32>,
 }
@@ -542,6 +561,12 @@ pub enum Fact {
         id: Id,
         serial: u64,
         activity: Activity,
+    },
+    WorldEnderBurst {
+        id: Id,
+        position: Point,
+        facing: Point,
+        opening: bool,
     },
     FormChanged {
         id: Id,

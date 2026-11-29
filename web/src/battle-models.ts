@@ -1,3 +1,5 @@
+import { loadPassiveSwordMask, passiveSwordMaterial, worldEnderWingHideTime, applyWorldEnderBlade, loadWorldEnderMaps, worldEnderMaterial } from "./aatrox-materials";
+import { bodyGrowth, effectBody, type EffectBody } from "./effect-size";
 import {
   AdditiveAnimationBlendMode,
   AnimationAction,
@@ -41,8 +43,10 @@ import {
   clipTime,
   clipRoles,
   MotionSequence,
+  motionBlendTicks,
   motionFor,
   profileFor,
+  alternateProfile,
   type ModelProfile,
   type Motion,
 } from "./battle-motion";
@@ -68,7 +72,11 @@ export function modelSurfaces(root: Object3D, profile: ModelProfile) {
     const weapon = root.getObjectByName("Weapon"),
       anchor = root.getObjectByName("Weapon_World");
     const snap = new Set([
-      "Aatrox_unsheath_anm",
+      "Aatrox_sheath_run01_anm",
+      "Unsheath_to_Passive",
+      "Attack_INTO_Run",
+      "Aatrox_Passive_Q1_INTO_Run1_anm",
+      "Aatrox_ReSheath_fullbody_anm",
       "Run_Base",
       "Run_Ult",
       "Passive_Attack",
@@ -82,8 +90,19 @@ export function modelSurfaces(root: Object3D, profile: ModelProfile) {
     ]);
     if (weapon?.parent && anchor) {
       const local = new Matrix4();
-      return (clip: string) => {
-        if (!snap.has(clip)) return;
+      const wings: Mesh[] = [], shoulders: Mesh[] = [];
+      root.traverse((o) => {
+        if (!(o instanceof Mesh)) return;
+        for (const material of [o.material].flat()) {
+          if (material.name === "Wings") wings.push(o);
+          if (material.name === "Shoulder") shoulders.push(o);
+        }
+      });
+      return (clip: string, time: number, airborne = profile.asset === "aatrox-alt") => {
+        const folding = clip === "ULT_out" && time < worldEnderWingHideTime;
+        for (const wing of wings) wing.visible = airborne && clip !== "Death" && (clip !== "ULT_out" || folding);
+        for (const shoulder of shoulders) shoulder.visible = !folding;
+        if (!snap.has(clip) && !(clip === "Resheath_To_Idle" && time >= 29 / 30)) return;
         anchor.updateWorldMatrix(true, false);
         weapon.parent!.updateWorldMatrix(true, false);
         local
@@ -159,7 +178,7 @@ export function enableStructureShadows(root: Object3D) {
   });
 }
 
-type ModelAsset = GLTF & { bounds: Box3 };
+type ModelAsset = GLTF & { bounds: Box3; airBounds?: Box3; swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>; worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>> };
 
 class ActorModel {
   readonly root: Object3D;
@@ -177,6 +196,8 @@ class ActorModel {
   }[];
   private flashMaterials = new Map<Material, Material>();
   private dockMaterials: Material[];
+  readonly passiveSword?: ReturnType<typeof passiveSwordMaterial>;
+  worldEnder?: ReturnType<typeof worldEnderMaterial>;
   hit(eventTick: number, displayTick: number) {
     if (eventTick - this.lastHit < 3.6 || displayTick - eventTick > 3) return;
     this.lastHit = eventTick;
@@ -237,11 +258,26 @@ class ActorModel {
     }
     return this.effectMeshes;
   }
-  readonly elevation: number;
+  get elevation() {
+    // Spell4, Run_Ult and ULT_out already animate the rig above native ground.
+    if (this.profile.asset === "aatrox-alt") return this.profile.groundOffset;
+    return this.profile.air ? 2.3 * 40 - this.bounds.min.y * this.root.scale.y : this.profile.groundOffset;
+  }
+  effectBody: EffectBody;
+
+  resize(u: Unit) {
+    const growth = bodyGrowth(u);
+    if (growth === this.effectBody.growth) return;
+    const { scale, asset } = this.profile;
+    this.effectBody = effectBody(asset, this.bounds.max.y - this.bounds.min.y, scale, growth);
+    this.root.scale.setScalar(scale * growth);
+    this.headOffset = undefined;
+  }
   private headOffset?: number;
   private surfaces?: ReturnType<typeof modelSurfaces>;
   readonly actions = new Map<string, AnimationAction>();
-  readonly sequence: MotionSequence;
+  sequence: MotionSequence;
+  private bladePose?: AnimationAction;
   private towerStage?: number;
   castsStructureShadow = false;
   private shadowPose = "";
@@ -281,11 +317,12 @@ class ActorModel {
   deathFollow?: ModelProfile["death"];
 
   constructor(
-    readonly profile: ModelProfile,
+    public profile: ModelProfile,
     asset: ModelAsset,
     dock = false,
   ) {
     this.root = clone(asset.scene);
+    if (asset.swordMask) this.passiveSword = passiveSwordMaterial(this.root, asset.swordMask, true);
     this.dockMaterials = dock ? applyDockStructureMaterials(this.root, profile) : [];
     this.root.traverse((o) => { if (o.type === "Bone") this.sockets.set(o.name.toLowerCase(), o); });
     if (profile.asset === "sivir") {
@@ -307,20 +344,16 @@ class ActorModel {
           this.baseMeshes.push(o);
       });
     this.bounds = asset.bounds;
-    this.elevation = profile.air
-      ? 2.3 * 40 - asset.bounds.min.y * profile.scale
-      : profile.groundOffset;
+    this.effectBody = effectBody(profile.asset, asset.bounds.max.y - asset.bounds.min.y, profile.scale);
     this.root.scale.setScalar(profile.scale);
     this.hands = (profile.hands ?? (profile.hand ? [profile.hand] : [])).map(
       (name) => this.root.getObjectByName(name),
     );
     this.mixer = new AnimationMixer(this.root);
+    if (asset.worldEnderMaps) this.equipWorldEnder(asset.worldEnderMaps);
     for (const clip of asset.animations)
       this.actions.set(clip.name, this.mixer.clipAction(clip));
-    this.sequence = new MotionSequence(
-      profile,
-      (clip) => this.actions.get(clip)?.getClip().duration ?? 0,
-    );
+    this.sequence = this.formSequence(profile, asset);
     if (profile.surfaceMode === "tower")
       this.root.traverse((o) => {
         if (!(o instanceof Mesh)) return;
@@ -331,6 +364,27 @@ class ActorModel {
             action: this.actions.get("NativeBreak" + match[1])!,
           });
       });
+  }
+
+  equipWorldEnder(maps: NonNullable<ModelAsset["worldEnderMaps"]>) {
+    this.worldEnder = worldEnderMaterial(this.root, maps, true);
+    this.bladePose = applyWorldEnderBlade(this.mixer);
+    this.bladePose.enabled = !!this.profile.actions?.transform_active;
+  }
+
+  private formSequence(profile: ModelProfile, asset: ModelAsset) {
+    this.profile = profile;
+    this.bounds = profile.asset === "aatrox-alt" && asset.airBounds ? asset.airBounds : asset.bounds;
+    this.headOffset = undefined;
+    this.effectBody = effectBody(profile.asset, this.bounds.max.y - this.bounds.min.y,
+      profile.scale, this.effectBody.growth);
+    this.worldEnder?.setActive(profile.asset === "aatrox-alt");
+    if (this.bladePose) this.bladePose.enabled = !!profile.actions?.transform_active;
+    return new MotionSequence(profile, clip => this.actions.get(clip)?.getClip().duration ?? 0);
+  }
+
+  switchForm(profile: ModelProfile, asset: ModelAsset) {
+    this.sequence = this.formSequence(profile, asset);
   }
 
   head(u: Unit, projection: number) {
@@ -346,18 +400,21 @@ class ActorModel {
     const back =
       -sin * (sin >= 0 ? max.x : min.x) + cos * (cos >= 0 ? min.z : max.z);
     const top =
-      (max.y * lift - back) * this.profile.scale + this.elevation * lift;
+      (max.y * lift - back) * this.root.scale.y + this.elevation * lift;
     this.headOffset = Math.max(
       0,
-      Math.min(top, visualRadius(u) * 3.25 + (this.profile.air ? 92 : 0)),
+      Math.min(top, visualRadius(u) * this.effectBody.growth * 3.25 + (this.profile.air ? 92 : 0)),
     );
     return this.headOffset;
   }
 
-  playing() {
+  playing(trace = false) {
     return {
       clip: (this.additive ?? this.active)?.getClip().name,
       time: (this.additive ?? this.active)?.time,
+      ...(trace && { outgoing: [...this.outgoing.keys()].map(a => ({
+        clip: a.getClip().name, weight: a.getEffectiveWeight(),
+      })) }),
       layers: [...this.debris.values()]
         .filter((layer) => layer.start !== undefined)
         .map((layer) => layer.action.getClip().name),
@@ -420,6 +477,20 @@ class ActorModel {
       return;
     const changed = motion.key !== this.key;
     if (changed) {
+      const landing = this.lastUnit?.visual?.swordLanding;
+      const firstGroundPose = this.profile.asset === "aatrox" && landing &&
+        (!this.active || this.active.getClip().name.startsWith("ULT_out")) &&
+        tick >= landing && tick < landing + 2;
+      if (firstGroundPose) {
+        // Finish the exit exactly at the boundary, even on a sparse frame or seek.
+        const exit = this.actions.get("ULT_out");
+        if (exit) {
+          exit.reset().setEffectiveWeight(1).play();
+          exit.paused = true;
+          exit.time = exit.getClip().duration - 1e-6;
+          this.active = exit;
+        }
+      }
       this.outgoing.clear();
       for (const previous of this.actions.values()) {
         if (
@@ -432,13 +503,8 @@ class ActorModel {
           this.outgoing.set(previous, previous.getEffectiveWeight());
         }
       }
-      this.blendTicks =
-        this.profile.clipBlends?.[
-          this.active?.getClip().name + ">" + motion.clip
-        ] ??
-        motion.blend ??
-        2;
-      this.transition = tick;
+      this.blendTicks = motionBlendTicks(this.profile, this.active?.getClip().name, motion);
+      this.transition = firstGroundPose ? landing : tick;
       this.loopTime = clipTime(motion, tick, duration);
       this.key = motion.key;
       this.active = action;
@@ -471,7 +537,7 @@ class ActorModel {
     if (weight === 1) this.outgoing.clear();
     action.setEffectiveWeight(1 - (1 - weight) * remaining);
     this.mixer.update(0);
-    this.surfaces?.(motion.clip, action.time);
+    this.surfaces?.(motion.clip, action.time, this.profile.asset === "aatrox-alt");
   }
 
   sampleTower(body: Motion, tick: number, frozen: boolean) {
@@ -508,6 +574,8 @@ class ActorModel {
   }
 
   dispose() {
+    this.passiveSword?.dispose();
+    this.worldEnder?.dispose();
     for (const mat of this.flashMaterials.values()) mat.dispose();
     for (const mat of this.dockMaterials) mat.dispose();
     this.root.removeFromParent();
@@ -520,6 +588,8 @@ class ActorModel {
 }
 
 export function releaseAsset(asset: GLTF) {
+  (asset as ModelAsset).swordMask?.dispose();
+  for (const texture of (asset as ModelAsset).worldEnderMaps ?? []) texture.dispose();
   asset.scene.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     object.geometry.dispose();
@@ -558,9 +628,21 @@ async function glb(file: string, version?: string, path = "/play/media/models/")
   } finally {
     window.clearTimeout(timeout);
   }
-  return new GLTFLoader()
+  const asset = await new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .parseAsync(bytes, path);
+  // Skin0 always plays BaseBuffPose with its BUFFBONE mask. Its sole bone
+  // stays at the exported bind pose while BodyRoot carries it through each clip.
+  if (/^aatrox[.-]/.test(file)) {
+    for (const clip of asset.animations) {
+      // The exit holds its final 30 Hz sample for one more frame.
+      if (clip.name === "ULT_out") clip.duration = 23 / 30;
+      clip.tracks = clip.tracks.filter(
+        (track) => !track.name.startsWith("C_Buffbone_Glb_Center_Loc."),
+      );
+    }
+  }
+  return asset;
 }
 async function animationPack(name: string, version?: string) {
   const data = await glb(name + ".glb", version);
@@ -572,12 +654,23 @@ export function reviewMesh(mesh: Mesh, asset?: string) {
     asset !== "gnar" || [mesh.material].flat().some((m) => m.name === "Gnar")
   );
 }
+function measureBody(asset: GLTF, profile: ModelProfile, box: Box3) {
+  const v = new Vector3();
+  asset.scene.traverseVisible((o) => {
+    if (!(o instanceof Mesh) || !reviewMesh(o, profile.asset)) return;
+    for (let i = 0; i < o.geometry.attributes.position.count; i++) {
+      o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
+      box.expandByPoint(v);
+    }
+  });
+}
+
 export async function loadModel(
   profile: ModelProfile,
   mode: "body" | "review" = "body",
   version?: string,
 ) {
-  const asset = await glb(profile.asset + ".glb", version);
+  const asset = await glb((profile.asset === "aatrox-alt" ? "aatrox" : profile.asset) + ".glb", version);
   const castNames = profile.packs
     ? Object.values(profile.packs).flat()
     : Object.values(profile.casts ?? {}).map((a) => a.clip);
@@ -631,8 +724,7 @@ export async function loadModel(
   mixer.update(0);
   modelSurfaces(asset.scene, profile)?.(idle.name, 0);
   asset.scene.updateMatrixWorld(true);
-  const bounds = new Box3(),
-    v = new Vector3();
+  const bounds = new Box3();
   const clipAtGround =
     profile.surfaceMode === "tower" ||
     profile.surfaceMode === "crystal" ||
@@ -681,17 +773,19 @@ export async function loadModel(
     floor.renderOrder = -101;
     asset.scene.add(floor);
   }
-  asset.scene.traverseVisible((o) => {
-    if (!(o instanceof Mesh) || !reviewMesh(o, profile.asset)) return;
-    for (let i = 0; i < o.geometry.attributes.position.count; i++) {
-      o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
-      bounds.expandByPoint(v);
-    }
-  });
+  measureBody(asset, profile, bounds);
   if (clipAtGround) bounds.min.y = Math.max(0, bounds.min.y);
   mixer.stopAllAction();
   mixer.uncacheRoot(asset.scene);
-  return Object.assign(asset, { bounds });
+  try {
+    const model = Object.assign(asset, { bounds }) as ModelAsset;
+    if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") model.swordMask = await loadPassiveSwordMask();
+    model.worldEnderMaps = mode === "review" && model.swordMask ? await loadWorldEnderMaps() : undefined;
+    return model;
+  } catch (error) {
+    releaseAsset(asset);
+    throw error;
+  }
 }
 
 // One owner per match or lab. Bodies are shared by skilled and unskilled actors.
@@ -700,7 +794,35 @@ export class ModelResources {
   constructor(private version?: string) {}
   private bodies = new Map<string, Promise<ModelAsset>>();
   private packs = new Map<string, ReturnType<typeof animationPack>>();
+  private winged?: Promise<ModelAsset>;
+
+  worldEnder() {
+    return this.winged ??= this.loadWorldEnder().catch(error => {
+      this.winged = undefined;
+      throw error;
+    });
+  }
+
+  private async loadWorldEnder(): Promise<ModelAsset> {
+    const ground = profileFor({ kind: "aatrox", team: 0 })!;
+    const air = alternateProfile("aatrox")!;
+    const [body, extra] = await Promise.all([this.body(ground), this.pack(castPack(ground, "aatrox.world-ender")!)]);
+    const worldEnderMaps = await loadWorldEnderMaps();
+    const mixer = new AnimationMixer(body.scene);
+    mixer.clipAction(extra.find(c => c.name === air.idle)!).play();
+    mixer.update(0);
+    const surfaces = modelSurfaces(body.scene, air);
+    surfaces?.(air.idle, 0, true);
+    body.scene.updateMatrixWorld(true);
+    const airBounds = new Box3();
+    measureBody(body, air, airBounds);
+    mixer.stopAllAction();
+    mixer.uncacheRoot(body.scene);
+    surfaces?.(ground.idle, 0, false);
+    return { ...body, animations: [...body.animations, ...extra], airBounds, worldEnderMaps };
+  }
   body(profile: ModelProfile) {
+    if (profile.asset === "aatrox-alt") profile = profileFor({ kind: "aatrox", team: 0 })!;
     let task = this.bodies.get(profile.asset);
     if (!task) {
       task = loadModel(profile, "body", this.version).catch((error) => {
@@ -743,6 +865,11 @@ export class ModelResources {
             if (this.disposed) return;
             const pack = castPack(profile, skill)!;
             if (!allowed.has(pack)) continue;
+            if (profile.asset === "aatrox") {
+              await this.worldEnder();
+              mark(pack);
+              continue;
+            }
             const extra = await this.pack(pack);
             mark(pack);
             if (!body.animations.includes(extra[0]))
@@ -755,6 +882,7 @@ export class ModelResources {
   }
   dispose() {
     this.disposed = true;
+    void this.winged?.then(asset => asset.worldEnderMaps?.forEach(t => t.dispose()), () => {});
     for (const task of this.bodies.values())
       void task.then(releaseAsset, () => {});
     this.bodies.clear();
@@ -839,11 +967,11 @@ export class BattleModels {
       clips.every((c) => prepared.animations.some((a) => a.name === c))
     )
       return prepared;
-    const key = pack ?? profile.asset;
+    const key = pack ? profile.asset + "/" + pack : profile.asset;
     if (this.assets.has(key)) return this.assets.get(key);
     this.assets.set(key, null);
     const body = this.resources.body(profile);
-    const task = pack
+    const task = pack === "aatrox-world-ender" ? this.resources.worldEnder() : pack
       ? Promise.all([body, this.resources.pack(pack)]).then(
           ([asset, extra]) => ({
             ...asset,
@@ -945,8 +1073,17 @@ export class BattleModels {
 
   private actorFor(id: number, profile: ModelProfile, skill?: string | null) {
     const asset = this.load(profile, skill);
-    if (!asset) return;
     let actor = this.actors.get(id);
+    if (!asset) {
+      // A manual workbench transform can request the skill pack after deployment.
+      if (actor?.passiveSword && (profile.asset === "aatrox" || profile.asset === "aatrox-alt")) return actor;
+      return;
+    }
+    if (actor && asset.worldEnderMaps && !actor.worldEnder) actor.equipWorldEnder(asset.worldEnderMaps);
+    if (actor?.worldEnder && actor.profile !== profile &&
+        (profile.asset === "aatrox" || profile.asset === "aatrox-alt")) {
+      actor.switchForm(profile, asset);
+    }
     if (!actor || actor.profile !== profile) {
       actor?.dispose();
       actor = new ActorModel(profile, asset, this.terrain instanceof LowtideTerrain);
@@ -970,6 +1107,7 @@ export class BattleModels {
   private place(actor: ActorModel, u: Unit, frame: Frame) {
     const { width, height } = frame.map;
     const sign = this.me ? -1 : 1;
+    actor.resize(u);
     actor.root.visible=true;
     actor.root.position.set(
       sign * (u.x - width / 2),
@@ -989,7 +1127,9 @@ export class BattleModels {
     return Array.from(this.actors, ([id, actor]) => ({
       id,
       asset: actor.profile.asset,
-      ...actor.playing(),
+      ...(actor.worldEnder && { rig: actor.root.id, wings: actor.skinMeshes().find(mesh =>
+        [mesh.material].flat().some(m => m.name === "Wings"))?.visible }),
+      ...actor.playing(true),
     }));
   }
 
@@ -1068,15 +1208,23 @@ export class BattleModels {
     this.bars.clear();
     const visible = new Set<number>();
     for (const u of deployed) {
-      const profile = profileFor(u);
+      const profile = profileFor(u, tick);
       if (!profile) continue;
-      const actor = this.actorFor(u.id, profile, u.equippedSkill ?? u.skill);
+      const skill = u.kind === "aatrox" && (u.alternateForm || u.visual?.formStart !== undefined || u.visual?.swordLanding !== undefined)
+        ? "aatrox.world-ender" : u.equippedSkill ?? u.skill;
+      const actor = this.actorFor(u.id, profile, skill);
       if (!actor) continue;
       this.place(actor, u, frame);
       if (u.kind === "sun_disc")
         actor.shareRuin(
           !!frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y),
         );
+      actor.passiveSword?.update(tick / 20, !!u.visual?.deathbringerReady);
+      if (actor.worldEnder) {
+        const window = u.visual?.worldEnder;
+        const end = window?.[1] ?? u.visual?.formStart ?? Infinity;
+        actor.worldEnder.update(window ? (tick - window[0]) / 20 : 2, (end - tick) / 20, tick / 20);
+      }
       actor.lastUnit = u;
       visible.add(u.id);
       this.bars.set(u.id, actor.head(u, projection));
@@ -1252,6 +1400,7 @@ export class BattleModels {
           !!units.get(id)?.controls.includes("Stasis"),
       );
       if (ruins.has(id)) continue;
+      if (actor.death !== undefined) actor.passiveSword?.update(deathTick / 20, false);
       const follow = actor.profile.followup;
       if (actor.death !== undefined && follow && !actor.deathFollow) {
         const start =
@@ -1301,14 +1450,21 @@ export class BattleModels {
           false,
         );
       } else if (u && visible.has(id)) {
-        const frozen = u.frozen || u.controls.includes("Stasis");
-        const motion = motionFor(u, actor.profile, tick);
+        const ended = !!frame.result && u.kind === "aatrox";
+        const sampleTick = ended ? deathTick : tick;
+        const frozen = !ended && (u.frozen || u.controls.includes("Stasis"));
+        const motion = ended ? {
+          clip: u.alternateForm ? "Aatrox_ULT_Idle_anm" :
+            (u.visual?.swordDrawnUntil ?? 0) > tick || (u.visual?.swordFold?.[1] ?? 0) > tick
+              ? "Idle1" : "Aatrox_Idle1_anm",
+          key: "battle-ended", start: frame.tick,
+        } : motionFor(u, actor.profile, tick);
         if (actor.profile.surfaceMode === "tower")
           actor.sampleTower(motion, tick, frozen);
         else
           actor.sample(
-            actor.sequence.resolve(motion, tick, frozen),
-            tick,
+            actor.sequence.resolve(motion, sampleTick, frozen),
+            sampleTick,
             frozen,
           );
       } else {
@@ -1337,6 +1493,8 @@ export class BattleModels {
       (id) => this.actors.get(id)?.skinMeshes(),
       (id, name) => this.actors.get(id)?.socket(name),
       (id) => this.actors.get(id)?.root,
+      (id) => this.actors.get(id)?.effectBody,
+      (id) => this.actors.get(id)?.playing(),
     );
     this.terrain.update(frame, this.me);
     // Some effect passes hide the actors. Refresh the cached objective shadows

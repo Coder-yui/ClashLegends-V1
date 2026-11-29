@@ -54,7 +54,15 @@ export interface Unit {
     castResource?: number;
     formStart?: number;
     formTicks?: number;
+    formHaste?: [number, number];
+    worldEnder?: [number, number];
+    deathbringerReady?: boolean;
+    swordDrawnUntil?: number;
+    swordFold?: [string, number];
+    swordLanding?: number;
+    swordSwing?: number;
     activeForm?: boolean;
+    swordDraw?: [string, number, number];
   };
   attack: {
     start: number;
@@ -488,6 +496,7 @@ export function Battlefield({
   geometry = false,
   connected = true,
   deck,
+  deckSkills,
   resources,
   onPrepared,
   onPaint,
@@ -504,6 +513,7 @@ export function Battlefield({
   geometry?: boolean;
   connected?: boolean;
   deck?: readonly string[];
+  deckSkills?: Record<string, string>;
   resources?: ModelResources;
   onPrepared?: () => void;
   onPaint?: CaptureFrame;
@@ -519,6 +529,8 @@ export function Battlefield({
   useLayoutEffect(() => {
     shot.current = { cinema, onPaint };
   }, [cinema, onPaint]);
+  const worldEnder = deckSkills?.aatrox === "aatrox.world-ender" &&
+    !!deck?.slice(0, 2).some(id => id === "aatrox" || id === "mirror");
   const current = useRef({
     frame,
     selection,
@@ -528,7 +540,7 @@ export function Battlefield({
     effectQuality,
     playback,
     connected,
-    deck,
+    deck, worldEnder,
   });
   useLayoutEffect(() => {
     current.current = {
@@ -538,7 +550,7 @@ export function Battlefield({
       focusId,
       playback,
       connected,
-      deck,
+      deck, worldEnder,
       geometry,
       effectQuality,
     };
@@ -549,7 +561,7 @@ export function Battlefield({
     focusId,
     playback,
     connected,
-    deck,
+    deck, worldEnder,
     geometry,
     effectQuality,
   ]);
@@ -584,7 +596,7 @@ export function Battlefield({
           if (!disposed && !models) {
             models = new BattleModels(gl, me, collect, resources, current.current.frame.map.id);
             models.reset(current.current.frame.presentation.cursor);
-            models.effects.prepare(current.current.frame, current.current.deck);
+            models.effects.prepare(current.current.frame, current.current.deck, current.current.worldEnder);
           }
         })
         .catch((error) => console.warn("战场使用几何视图", error))
@@ -622,8 +634,8 @@ export function Battlefield({
       const start = collect ? performance.now() : 0;
       if (models && effectQuality) models.effects.quality = effectQuality;
       if (frame !== previous) {
-        audio.prepare(frame, deck);
-        models?.effects.prepare(frame, deck);
+        audio.prepare(frame, deck, current.current.worldEnder);
+        models?.effects.prepare(frame, deck, current.current.worldEnder);
         if (clock.push(frame, now)) {
           models?.reset(frame.presentation.cursor);
           audio.reset(frame.presentation.cursor);

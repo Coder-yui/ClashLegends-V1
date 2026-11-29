@@ -225,7 +225,7 @@ try {
     [page, opponent].map((p) => api(p, "matches/" + matchId)),
   );
   const [blue, red] = seats.map((m) => m.modelResources);
-  for (const asset of ["aatrox-alt", "daisy", "jayce-alt"]) {
+  for (const asset of ["aatrox-world-ender", "daisy", "jayce-alt"]) {
     assert.ok(blue.includes(asset) && !red.includes(asset), asset);
   }
   for (const asset of [

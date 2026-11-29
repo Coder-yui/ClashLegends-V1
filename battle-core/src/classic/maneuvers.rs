@@ -321,7 +321,7 @@ impl Battle {
                         a.blind -= 1;
                     } else {
                         let dmg = stat(a.def.rules.unwrap(), "damage", 0.) as i32;
-                        let hit = super::Attack::release(a);
+                        let hit = super::Attack::release(a, a.card_state.swing + 1);
                         if sweep.kind == Kind::Xin {
                             a.empowerment = Some(crate::status::Empowerment {
                                 attack: (1000. * stat(s, "attack_speed_multiplier", 1.)) as u16,

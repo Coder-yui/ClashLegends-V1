@@ -93,6 +93,8 @@ def profile(key, form, options):
             "transition_blends",
         ) or role.startswith("death_followup"):
             continue
+        if key == "aatrox" and (role == "empowered_idle" or (form["asset"] == "aatrox-alt" and role == "deploy")):
+            continue
         names = clips(value)
         if names:
             roles[role] = (
@@ -101,12 +103,26 @@ def profile(key, form, options):
                 else names
             )
             bind(skill_owner(key, skills, role), names)
+    if form["asset"] == "aatrox":
+        sword_roles = {
+            "sheathed_idle": ["Aatrox_Idle1_anm"],
+            "draw_sword": ["Aatrox_unsheath_anm"],
+            "enter_passive": ["Unsheath_to_Passive", "Aatrox_Passive_Q1_INTO_Run1_anm"],
+            "sheathe_idle": ["Idle_in_sheath", "Resheath_To_Idle"],
+            "attack_to_move": ["Attack_INTO_Run", "Passive_Attack_out"],
+            "sheathe_move": ["Aatrox_ReSheath_fullbody_anm"],
+        }
+        roles.update(sword_roles)
+        for names in sword_roles.values():
+            bind(None, names)
     for name, value in anim.get("visual_actions", {}).items():
         sequence = clips(value)
         if not sequence:
             continue
         owner = skill_owner(key, skills, name, True)
         bind(owner, sequence)
+        if key == "aatrox" and name == "revert":
+            continue  # ULT_out belongs to the winged exit, timed by the authority.
         spec = value if isinstance(value, dict) else {}
         actions[name] = {
             "clips": sequence,
@@ -130,7 +146,7 @@ def profile(key, form, options):
                         "action": name,
                         "marker": s.get("impact_delay", 0),
                     }
-    for edge, value in anim.get("transitions", {}).items():
+    for edge, value in ({} if key == "aatrox" else anim.get("transitions", {})).items():
         source, target = edge.split(">", 1)
         names = clips(value)
         if not names:
@@ -190,7 +206,7 @@ def profile(key, form, options):
         result["yaw"] = form["visual_forward_yaw"]
     if bridges:
         result["transitions"] = bridges
-    if anim.get("clip_blends"):
+    if anim.get("clip_blends") and key != "aatrox":
         result["clipBlends"] = {k: v * 20 for k, v in anim["clip_blends"].items()}
     if anim.get("idle_cycle"):
         result["idleCycle"] = anim["idle_cycle"]
@@ -222,6 +238,10 @@ def build(folder):
             followup = entry.get("followup")
             if followup:
                 assets[followup["asset"]][None].add(followup["clip"])
+    if "aatrox-alt" in assets:
+        air = assets.pop("aatrox-alt")
+        for names in air.values():
+            assets["aatrox"]["aatrox.world-ender"].update(names)
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory)
         packed = tmp / "casts"
@@ -229,7 +249,14 @@ def build(folder):
         shared = {}
         duplicates = []
         for asset, groups in sorted(assets.items()):
-            model = Model(folder / (asset + ".glb"))
+            # Skin0's winged export contains the ground mesh, identical ground
+            # tracks and the complete skeleton. Package locomotion on one rig.
+            source = "aatrox-alt" if asset == "aatrox" else asset
+            model = Model(folder / (source + ".glb"))
+            if asset == "aatrox":
+                # Skin0 has two graph nodes for this ANM, with different snap and particle events.
+                resheath = next(a for a in model.doc["animations"] if a["name"] == "Aatrox_ReSheath_fullbody_anm")
+                model.doc["animations"].append({**resheath, "name": "Resheath_To_Idle"})
             native = {a["name"] for a in model.doc["animations"]}
             required = set.union(*groups.values())
             if required - native:
@@ -266,7 +293,7 @@ def build(folder):
                     duplicates.append(published)
             for kind, variants in profiles.items():
                 for entry in variants:
-                    if entry["asset"] == asset:
+                    if entry["asset"] == asset or (asset == "aatrox" and entry["asset"] == "aatrox-alt"):
                         entry["packs"] = {
                             owner: sorted(packages[name])
                             for owner in groups

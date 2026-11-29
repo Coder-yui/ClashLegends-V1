@@ -1,12 +1,13 @@
 // The track is indexed by display time. No simulation or random state lives on the client.
 import * as T from "three";
 import { pillarLayerAge, pillarLayerScale } from "./effect-calibration";
+import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 
 const base = "/play/media/vfx/";
 export const systems: Record<
   string,
-  { file: string; frames: number; layers: number; fps: number }
+  { file: string; frames: number; layers: number; fps: number; sizeLayers?: Record<number, LayerSizeRule> }
 > = index.systems;
 
 type UV = {
@@ -74,6 +75,8 @@ export interface Layer {
   meshFile?: string;
   multFile?: string;
   colorFile?: string;
+  paletteFile?: string;
+  palette?: { mix: number[]; row: number; address: number; shift: number[]; frames?: number[] };
   erosionFile?: string;
   normalFile?: string;
   beam?: { sourceOffset: number[]; targetOffset: number[] };
@@ -85,6 +88,7 @@ export interface Layer {
   };
   erosion?: {
     mixer: { constant: number[] };
+    addressMode?: number;
     sliceWidth: number;
     featherIn: number;
     featherOut: number;
@@ -100,6 +104,9 @@ type Header = {
   layers: Layer[];
 };
 export interface Track extends Header {
+  // First sampled position per native particle serial, shared by every instance.
+  // Moving the birth offset must leave the subsequent flight and socket motion intact.
+  birthRows?: Map<number, number>[];
   offsets: Uint32Array;
   rows: Float32Array;
   lateScreen: { value: T.Texture | null };
@@ -266,6 +273,12 @@ const fragment = /* glsl */ `
 #include <packing>
 uniform sampler2D image,map2,ramp,mask,normalMap,backdrop;
 varying float nativeScale;
+#ifdef NATIVE_PALETTE
+uniform sampler2D paletteMap;
+uniform vec4 paletteMix;
+uniform vec2 paletteShift;
+uniform float paletteRow,paletteAddress;
+#endif
 #ifdef SOFT_DEPTH
 uniform sampler2D sceneDepth;
 uniform vec2 cameraRange;
@@ -284,7 +297,7 @@ uniform vec4 has,erosionMixer;
 uniform vec3 band;
 uniform vec2 address,screenSize,cells,cells2;
 uniform vec4 flags;
-uniform float alphaRef,warp,hasBackdrop,blendMode;
+uniform float alphaRef,warp,hasBackdrop,blendMode,erosionAddress;
 varying vec2 at,at2,lookup;
 varying vec4 frameUV;
 varying vec4 tint; varying float erosion;
@@ -322,10 +335,15 @@ void main(){
  gl_FragDepth=surface;
 #endif
  bool beam=flags.x==6. && flags.z<.5;
- vec4 v=sampleCell(image,uv,cells,frameUV.xy,address.x,beam)*c;
+ vec4 v=sampleCell(image,uv,cells,frameUV.xy,address.x,beam);
+#ifdef NATIVE_PALETTE
+ vec2 paletteUV=vec2(clamp(dot(v,paletteMix),0.,1.),paletteRow)+paletteShift;
+ v.rgb=sampleCell(paletteMap,paletteUV,vec2(1.),vec2(0.),paletteAddress,false).rgb;
+#endif
+ v*=c;
  if(has.y>.5)v*=texture2D(ramp,clamp(has.x>.5?frameUV.zw+at2*cells2:lookup,0.,1.));
  if(has.x>.5)v*=sampleCell(map2,at2,cells2,frameUV.zw,address.y,beam);
- if(has.z>.5){float m=dot(sampleCell(mask,frameUV.xy+at*cells,vec2(1.),vec2(0.),address.x,beam),erosionMixer);v.a*=clamp((erosion-m+band.x)*band.y,0.,1.)-clamp((erosion-m)*band.z,0.,1.);}
+ if(has.z>.5){float m=clamp(dot(sampleCell(mask,frameUV.xy+at*cells,vec2(1.),vec2(0.),erosionAddress,beam),erosionMixer),0.,1.);v.a*=clamp((erosion-m+band.x)*band.y,0.,1.)-clamp((erosion-m)*band.z,0.,1.);}
 #ifdef SOFT_DEPTH
  float previous=texture2D(sceneDepth,gl_FragCoord.xy/screenSize).r;
  float gap=(viewZ(gl_FragCoord.z)-viewZ(previous))/max(nativeScale,.00001);
@@ -451,8 +469,8 @@ export class ParticleLibrary {
     return promise;
   }
   private async material(l: Layer) {
-    const [image, map2, ramp, mask, normal] = await Promise.all(
-      [l.textureFile, l.multFile, l.colorFile, l.erosionFile, l.normalFile].map(
+    const [image, map2, ramp, mask, normal, paletteMap] = await Promise.all(
+      [l.textureFile, l.multFile, l.colorFile, l.erosionFile, l.normalFile, l.paletteFile].map(
         (f) => this.texture(f),
       ),
     );
@@ -468,6 +486,7 @@ export class ParticleLibrary {
     const m = new T.ShaderMaterial({
       defines: {
         ...(warps ? { WARP: 1 } : {}),
+        ...(l.paletteFile ? { NATIVE_PALETTE: 1 } : {}),
         ...(soft ? { SOFT_DEPTH: 1 } : {}),
         ...(l.projection ? { DECAL: 1 } : {}),
       },
@@ -517,6 +536,13 @@ export class ParticleLibrary {
         image: { value: image },
         map2: { value: map2 },
         ramp: { value: ramp },
+        ...(l.palette && {
+          paletteMap: { value: paletteMap },
+          paletteMix: { value: new T.Vector4().fromArray(l.palette.mix) },
+          paletteRow: { value: l.palette.row },
+          paletteAddress: { value: l.palette.address },
+          paletteShift: { value: new T.Vector2().fromArray(l.palette.shift) },
+        }),
         mask: { value: mask },
         normalMap: { value: normal },
         has: {
@@ -532,6 +558,7 @@ export class ParticleLibrary {
             erosion?.mixer.constant ?? [0, 0, 0, 1],
           ),
         },
+        erosionAddress: { value: erosion?.addressMode ?? l.uv.addressMode ?? 0 },
         band: {
           value: new T.Vector3(
             erosion?.sliceWidth ?? 0,
@@ -722,7 +749,20 @@ export class ParticleLibrary {
         }
       }
     }
-    return { ...h, lateScreen: this.screen, offsets, rows, shapes, materials };
+    const rules = systems[name].sizeLayers;
+    const birthRows = rules && h.layers.map((_, i) => {
+      const first = new Map<number, number>();
+      if (!rules[i]?.offset) return first;
+      for (let frame = 0; frame < h.frames; frame++) {
+        const slot = frame * h.layers.length + i;
+        for (let j = offsets[slot]; j < offsets[slot + 1]; j++) {
+          const row = j * h.width, serial = rows[row];
+          if (!first.has(serial)) first.set(serial, row);
+        }
+      }
+      return first;
+    });
+    return { ...h, lateScreen: this.screen, offsets, rows, shapes, materials, birthRows };
   }
   dispose() {
     this.alive = false;
@@ -766,6 +806,8 @@ export const missileOrientation = new T.Quaternion(
 const beamFilter = new Set(["Left_outline", "Left_outline1", "Right_outline1"]);
 export type ParticleQuality = "high" | "low" | "off";
 export class ParticleActor {
+  boundHeight = referenceHeight;
+  private readonly sizeRules?: Record<number, LayerSizeRule>;
   onlyLayers?: ReadonlySet<string>;
   fieldRadius?: number;
   deathAge?: number;
@@ -796,7 +838,9 @@ export class ParticleActor {
   constructor(
     readonly name: string,
     readonly track: Track,
-  ) {}
+  ) {
+    this.sizeRules = systems[name]?.sizeLayers;
+  }
   previewMotion(age: number) {
     this.root.quaternion.copy(missileOrientation);
     this.root.position.set(0, 0, 1280 * Math.min(0.5, age) - 320);
@@ -849,9 +893,14 @@ export class ParticleActor {
       geo.setIndex(triangles);
     } else {
       const source = this.track.shapes[i];
-      geo.setIndex(source.index);
-      for (const attr of ["position", "color", "uv"])
-        geo.setAttribute(attr, source.getAttribute(attr));
+      // Three releases the GPU buffers of a disposed geometry, including
+      // its attributes. Each live batch needs its own handles when another
+      // batch expires or grows. The immutable CPU arrays can stay shared.
+      if (source.index) geo.setIndex(new T.BufferAttribute(source.index.array, 1));
+      for (const attr of ["position", "color", "uv"]) {
+        const { array, itemSize, normalized } = source.getAttribute(attr);
+        geo.setAttribute(attr, new T.BufferAttribute(array, itemSize, normalized));
+      }
     }
     const data = trail
       ? new T.InterleavedBuffer(new Float32Array(capacity * 40), 40)
@@ -903,10 +952,24 @@ export class ParticleActor {
         m.uniforms.channelMeshLength.value = boundMesh ? 350 : 0;
         m.uniformsNeedUpdate = true;
       };
+    if (layer.palette?.frames) {
+      this.animatePalette(mesh, layer.palette.frames);
+      for (const child of mesh.children) if (child instanceof T.Mesh) this.animatePalette(child, layer.palette.frames);
+    }
     this.root.add(mesh);
     const batch = { mesh, data, capacity, secondWarp };
     this.batches.set(i, batch);
     return batch;
+  }
+  private animatePalette(mesh: T.Mesh, frames: number[]) {
+    const previous = mesh.onBeforeRender;
+    mesh.onBeforeRender = (...args) => {
+      previous.apply(mesh, args);
+      const material = mesh.material as T.ShaderMaterial;
+      const frame = Math.min(this.track.frames - 1, Math.max(0, Math.floor(this.lastAge * this.track.fps)));
+      material.uniforms.paletteShift.value.fromArray(frames, frame * 2);
+      material.uniformsNeedUpdate = true;
+    };
   }
   private overlay(layer: number, particle: number, row: number) {
     const sources = this.sources;
@@ -941,6 +1004,8 @@ export class ParticleActor {
         mesh.matrixWorldAutoUpdate = false;
         mesh.frustumCulled = false;
         mesh.renderOrder = orderOf(this.track.layers[layer]);
+        const scroll = this.track.layers[layer].palette?.frames;
+        if (scroll) this.animatePalette(mesh, scroll);
         this.root.add(mesh);
         return mesh;
       });
@@ -994,9 +1059,19 @@ export class ParticleActor {
     bind: number,
     moving: boolean,
     out: T.Vector3,
+    birthRows: Map<number, number> | undefined,
+    offsetDelta: number,
   ) {
     const a = this.track.rows;
     out.set(a[row + 1], a[row + 2], a[row + 3]);
+    if (offsetDelta && birthRows) {
+      const start = birthRows.get(a[row]);
+      if (start !== undefined) {
+        out.x += a[start + 1] * offsetDelta;
+        out.y += a[start + 2] * offsetDelta;
+        out.z += a[start + 3] * offsetDelta;
+      }
+    }
     if (moving && bind < 1) {
       this.birthPose(a[row + 38]);
       this.birthPosition
@@ -1092,13 +1167,16 @@ export class ParticleActor {
         batch.mesh.scale.setScalar(
           pillarLayerScale(layer.name, this.fieldRadius!),
         );
-      const particleSize =
+      const rule = this.sizeRules?.[i];
+      const birthRows = t.birthRows?.[i];
+      const offsetDelta = layerSizeFactor(this.boundHeight, rule?.offset) - 1;
+      const particleSize = layerSizeFactor(this.boundHeight, rule?.size) * (
         this.name === "jax/cas"
           ? 2
           : layer.name === "CenterRange" &&
               this.name.startsWith("mega_inferno_bomb/warning")
             ? (0.5 * 16.8) / 8
-            : 1;
+            : 1);
       let count = 0,
         distance = 0;
       const stride = quality === "low" && end - start > 8 ? 2 : 1;
@@ -1115,7 +1193,7 @@ export class ParticleActor {
           row,
           trail ? 0 : this.name === "sivir/shield" ? 1 : layer.bind,
           moving,
-          point,
+          point, birthRows, offsetDelta,
         );
         if (trail) {
           const smoothing = layer.trail?.smoothing ?? 0;
@@ -1125,7 +1203,7 @@ export class ParticleActor {
             const first = Math.max(start, center - 3),
               last = Math.min(end - 1, center + 3);
             for (let k = first; k <= last; k++)
-              point.add(this.localPoint(k * t.width, 0, moving, this.axis));
+              point.add(this.localPoint(k * t.width, 0, moving, this.axis, birthRows, offsetDelta));
             point.divideScalar(last - first + 1);
           }
           if (count) distance += prev.distanceTo(point);
@@ -1150,7 +1228,7 @@ export class ParticleActor {
                       reverse ? end - 1 - j + stride : start + j - stride,
                     ),
                   );
-            this.localPoint(other * t.width, 0, moving, this.axis).sub(point);
+            this.localPoint(other * t.width, 0, moving, this.axis, birthRows, offsetDelta).sub(point);
             if (this.axis.lengthSq() > 0.000001) {
               side.crossVectors(this.axis, this.cameraLocal).normalize();
               if (count && side.dot(previousSide) < 0) side.negate();
@@ -1161,7 +1239,7 @@ export class ParticleActor {
           previousSide.copy(this.axis);
           prev.copy(point);
           const tile = layer.trail?.tiling.constant ?? [1, 0],
-            width = t.rows[row + 4];
+            width = t.rows[row + 4] * particleSize;
           const odometer = t.rows[row + 39];
           const u =
             (layer.trail?.mode === 1 && odometer >= 0 ? odometer : distance) /

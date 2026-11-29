@@ -126,8 +126,9 @@ def enrich_card_timings(cards, rules, timings):
             wrong = "千穿百孔" if key == "aatrox" else "拳锋连击"
             card["passives"][:] = [p for p in card["passives"] if p["name"] != wrong]
         if key == "aatrox":
+            card["brief"] = "三次普攻后，下一次攻击单位时触发赐死剑气，附加目标最大生命的10%伤害并吸血。攻击建筑保留就绪的被动。"
             passive("赐死剑气", "被动前摇 / 后摇 " + pairs([phases(key)[3]]) + "。",
-                    "三次普通攻击后，第四击附加目标最大生命值 10% 的伤害，对塔和水晶固定附加 20 点。本击按实际生命伤害的 30% 治疗自身。")
+                    "三次普攻后，下一次攻击单位时附加目标最大生命值 10% 的伤害，按实际生命伤害的 30% 治疗自身。攻击建筑只造成普通攻击伤害，保留已就绪的赐死剑气。")
         elif key == "sett":
             passive("拳锋连击", LABEL + "：" + text(key) + "。",
                     "左拳造成 72 点伤害，右拳造成 108 点伤害。左拳出手后 0.60 秒出右拳，右拳出手后 1.40 秒出左拳。")

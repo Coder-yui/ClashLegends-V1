@@ -368,6 +368,7 @@ impl Battle {
                     && f64::from(a.hp) < f64::from(a.def.hp) * ratio
                 {
                     a.hp = 0;
+                    a.lethal_source = Some(source);
                     a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
                     if let Some((origin, phase)) = sound {
                         self.sound(origin, phase, position, Some(target));
@@ -395,6 +396,7 @@ impl Battle {
                 a.hp = a.hp.max(1);
             }
             if a.hp == 0 {
+                a.lethal_source = Some(source);
                 a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
             }
             let change = a.hp - before;
@@ -413,6 +415,7 @@ impl Battle {
                 }
             }
             let disabled = a.hp > 0 && a.def.role == crate::Role::LaneTower && a.has(Control::Stun);
+            let structure = a.def.role.structure();
             let target_origin = a.sound_origin();
             let broke_explosive = explosive && !a.shields.explosive_active();
             let broke_deployment = deployment && !a.shields.has_deployment();
@@ -486,7 +489,7 @@ impl Battle {
             if let Some(hit) = attack {
                 self.attack_landed(source, target, hit, -amount, -change, &mut extras);
             }
-            if change < 0 && steal > 0 {
+            if change < 0 && steal > 0 && !structure {
                 if let Some(caster) = self
                     .actors
                     .get_mut(&source)

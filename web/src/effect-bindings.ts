@@ -277,7 +277,6 @@ for (const [kind, system] of Object.entries(additionalMissiles))
   missiles[kind] = { system, scale: 0.4 };
 
 const nativeCasts: Record<string, string> = {
-  "aatrox.world-ender": "aatrox/empowered",
   "belveth.void-surge": "belveth/dash",
   "blitzcrank.power-fist": "blitzcrank/ebuf",
   "darius.noxian-guillotine": "darius/execute",
@@ -349,7 +348,6 @@ Object.assign(castEffects, {
 export const impacts: Record<string, string> = {
   ashe: "ashe/hit",
   azir: "azir/hit",
-  aatrox: "aatrox/hit",
 
   sand_soldier: "azir/hit",
 };
@@ -399,7 +397,22 @@ export const channelSystems: Record<string, string> = {
   scarecrow: "fiddlesticks/tether",
 };
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
+// Skin0 animation ParticleEventData on C_Buffbone_GLB_Layout_Loc.
+export const aatroxSwingEvents: Record<string, { system: string; time: number }> = {
+  Attack1: { system: "aatrox/aa_trail_01", time: 7 / 30 },
+  Attack2: { system: "aatrox/aa_trail_02", time: 7 / 30 },
+  Attack3: { system: "aatrox/aa_trail_03", time: 7 / 30 },
+  Attack1_Ult: { system: "aatrox/r_attack_01", time: 13 / 33 },
+  Attack2_Ult: { system: "aatrox/r_attack_02", time: 0 },
+  Passive_Attack: { system: "aatrox/passive_trail", time: 8 / 30 },
+  Passive_Attack_Ult: { system: "aatrox/passive_trail", time: 8 / 30 },
+};
+export const aatroxBaseEffects = ["aatrox/passive_sheathe", "aatrox/passive_ready", "aatrox/passive_hit",
+  ...["Attack1", "Attack2", "Attack3", "Passive_Attack"].map(clip => aatroxSwingEvents[clip].system)];
+export const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
+  aatroxSwingEvents.Attack1_Ult.system, aatroxSwingEvents.Attack2_Ult.system];
 const stagedSystems: Record<string, string[]> = {
+  aatrox: [...aatroxBaseEffects, ...worldEnderEffects],
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
   anivia: ["anivia/storm"],

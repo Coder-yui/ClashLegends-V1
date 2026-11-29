@@ -60,7 +60,7 @@ if (process.argv.includes("--review-packs")) {
       const canSwitch = active || !["jinx", "aatrox"].includes(id);
       for (const body of [profile, canSwitch && alt]) {
         if (!body) continue;
-        result.add(body.asset);
+        result.add(body.asset === "aatrox-alt" ? "aatrox" : body.asset);
         if (body.followup) result.add(body.followup.asset);
         const pack = castPack(body, active);
         if (pack) result.add(pack);

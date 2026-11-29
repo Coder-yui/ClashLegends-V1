@@ -19,8 +19,32 @@ pub(crate) fn per_hit(s: &Value, key: &str, cycle: u32, fallback: f64) -> f64 {
         .and_then(|a| a[(cycle as usize).saturating_sub(1) % a.len()].as_f64())
         .unwrap_or(fallback)
 }
+impl Actor {
+    /// Keep the next passive slot ready, cycling through normal swings on buildings.
+    pub(crate) fn next_swing(&self, structure: bool) -> u32 {
+        let cycle = self.card_state.swing + 1;
+        let Some(pattern) = self
+            .def
+            .rules
+            .and_then(|s| s["attack_passive_multipliers"].as_array())
+        else {
+            return cycle;
+        };
+        let count = pattern.len() as u32;
+        if !structure
+            || count < 2
+            || pattern[((cycle - 1) % count) as usize]
+                .as_f64()
+                .unwrap_or(0.)
+                <= 0.
+        {
+            return cycle;
+        }
+        1 + (cycle % count + self.card_state.held_passive_swings % (count - 1)) % count
+    }
+}
 impl Attack {
-    pub(crate) fn release(a: &mut Actor) -> Self {
+    pub(crate) fn release(a: &mut Actor, cycle: u32) -> Self {
         let ability = a.card_state.empowered.as_mut().map(|(s, count)| {
             *count -= 1;
             *s
@@ -31,9 +55,13 @@ impl Attack {
         if let Some((_, n, _)) = &mut a.card_state.burst {
             *n = n.saturating_sub(1);
         }
-        a.card_state.swing += 1;
+        if cycle == a.card_state.swing + 1 {
+            a.card_state.swing = cycle;
+            a.card_state.held_passive_swings = 0;
+        } else {
+            a.card_state.held_passive_swings += 1;
+        }
         let s = a.def.rules.unwrap_or(&Value::Null);
-        let cycle = a.card_state.swing;
         let steal = a.card_state.lifesteal.map_or(0., |(_, rate, _)| rate)
             + per_hit(s, "attack_lifesteal_ratios", cycle, 0.)
             + stat(s, "innate_lifesteal_ratio", 0.);
@@ -167,7 +195,11 @@ impl Battle {
                         .on_sound(a.sound_origin(), "passive_heal"),
                 );
             }
-            if let Some(n) = sk.get("heal_ratio").and_then(Value::as_f64) {
+            if let Some(n) = sk
+                .get("heal_ratio")
+                .and_then(Value::as_f64)
+                .filter(|_| !role.structure())
+            {
                 extras.push(Change::new(
                     source,
                     source,

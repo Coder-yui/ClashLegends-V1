@@ -1,14 +1,72 @@
 {
-  "aatrox/empowered": {
-    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_SpeedBuff",
+  "aatrox/aa_trail_01": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_01",
     "fps": 30,
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
-  "aatrox/hit": {
-    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Hit_Tar01",
+  "aatrox/aa_trail_02": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_02",
     "fps": 30,
     "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/aa_trail_03": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_03",
+    "fps": 30,
+    "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/empowered": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_SpeedBuff",
+    "fps": 30,
+    "seconds": 3,
+    "wad": "Champions/Aatrox.wad.client",
+    "sampleBirthPosition": [
+      "SpeedStreaks"
+    ]
+  },
+  "aatrox/passive_hit": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Hit_Tar",
+    "fps": 30,
+    "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/passive_ready": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Ready",
+    "fps": 30,
+    "seconds": 3,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/passive_trail": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Attack_trail",
+    "fps": 30,
+    "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/passive_sheathe": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_Passive_Sheathe_Sword",
+    "fps": 30,
+    "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/r_attack_01": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_01",
+    "fps": 30,
+    "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/r_attack_02": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_02",
+    "fps": 30,
+    "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client"
+  },
+  "aatrox/r_fear": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Fear",
+    "fps": 30,
+    "seconds": 5,
+    "simulationStepsPerFrame": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
   "aftershock/native/AOE": {

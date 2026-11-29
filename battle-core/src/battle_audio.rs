@@ -50,8 +50,8 @@ impl Actor {
         if self.def.key == "gnar"
             && self
                 .card_state
-                .last_visual_form
-                .is_some_and(|(tick, _, active)| active && tick == self.card_state.cast_start)
+                .form_transition
+                .is_some_and(|f| f.active_cast && f.start == self.card_state.cast_start)
         {
             return "transform_active";
         }
@@ -112,6 +112,8 @@ pub struct AttackSound {
     pub segment: u32,
     pub form: bool,
     pub cycle: u32,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub passive: bool,
     pub first: bool,
     pub empowered: bool,
     pub buff: bool,
@@ -124,6 +126,9 @@ impl Actor {
             form: self.card_state.changed_form,
             segment: a.map_or(0, |t| t.segment),
             cycle: a.map_or(1, |t| t.cycle),
+            passive: a.zip(self.def.rules).is_some_and(|(t, rules)| {
+                crate::classic::hits::per_hit(rules, "attack_passive_multipliers", t.cycle, 0.) > 0.
+            }),
             first: a.is_some_and(|t| t.first),
             empowered: a.is_some_and(|t| t.empowered),
             buff: self.active_skill_buff(tick),

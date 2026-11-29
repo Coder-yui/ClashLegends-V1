@@ -112,6 +112,11 @@ def verify(source, wadtools, reader=None, reference=None):
                 key + " invalid rows",
             )
         check(header["width"] == 40 and len(header["layers"]) == system["layers"], key)
+        for layer_index, rule in system.get("sizeLayers", {}).items():
+            check(0 <= int(layer_index) < len(header["layers"]), key + " unbound size rule")
+            check(rule and rule.keys() <= {"size", "offset"}
+                  and all(isinstance(v, (float, int)) and v > 0 for v in rule.values()),
+                  key + " invalid size response")
         for layer in header["layers"]:
             bias = layer["depthBias"]
             check(len(bias) == 2 and all(isinstance(x, (int, float)) for x in bias),

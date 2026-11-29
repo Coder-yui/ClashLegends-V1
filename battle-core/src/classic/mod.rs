@@ -517,8 +517,7 @@ impl ClassicMatch {
                 } else {
                     a.next_skill
                 };
-                a.ready_tick
-                    .max(a.card_state.cast_end)
+                a.skill_ready_tick()
                     .max(cooldown)
                     .saturating_sub(self.tick())
             })

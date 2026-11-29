@@ -208,9 +208,9 @@ impl Actor {
             .and_then(|s| s["skill_resource_max"].as_f64())
             .unwrap_or(0.);
         let casting = state.cast_end > tick;
-        let form = state.last_visual_form.filter(|(start, ticks, _)| {
-            tick < start + u64::from(if *ticks == 0 { 6 } else { *ticks })
-        });
+        let form = state
+            .form_transition
+            .filter(|f| tick < f.start + u64::from(if f.ticks == 0 { 6 } else { f.ticks }));
         crate::model::VisualState {
             slow_field_radius: self.slow_field_radius(tick),
             first_ready: self.audio_kind() == "jayce" && state.swing == 0,
@@ -271,28 +271,66 @@ impl Actor {
             big: casting && state.use_number > 0 && state.use_number % 3 == 0,
             cast_resource: (casting && max > 0.)
                 .then(|| (state.cast_resource * max).round() as u32),
-            form_start: form.map(|f| f.0),
-            form_ticks: form.map(|f| u64::from(f.1)),
-            active_form: form.is_some_and(|f| f.2),
+            deathbringer_ready: self.def.key == "aatrox"
+                && self.next_swing(true) != self.next_swing(false),
+            sword_drawn_until: (state.sword_drawn_until > 0).then_some(state.sword_drawn_until),
+            sword_fold: state.sword_fold,
+            sword_landing: state
+                .form_transition
+                .filter(|f| {
+                    self.def.key == "aatrox"
+                        && !state.changed_form
+                        && tick >= f.end()
+                        && (tick < f.end() + 2 || self.since <= f.end())
+                })
+                .map(|f| f.end()),
+            sword_swing: (state.sword_swing > 0).then_some(state.sword_swing),
+            world_ender: state
+                .form_transition
+                .filter(|_| self.def.key == "aatrox" && state.changed_form)
+                .map(|f| (f.start, state.form_due)),
+            form_start: form.map(|f| f.start),
+            form_ticks: form.map(|f| u64::from(f.ticks)),
+            form_haste: state.form_haste.map(|h| (h.start, h.end)),
+            active_form: form.is_some_and(|f| f.active_cast),
+            sword_draw: state.sword_draw,
         }
     }
     pub(crate) fn bar_indicators(&self, tick: u64) -> Option<crate::model::BarIndicators> {
         use crate::model::BarIndicators;
-        let resource = self.def.rules.and_then(|s| {
-            let max = s.get("skill_resource_max")?.as_f64()?;
-            let equipped = self.card_state.equipped_skill.is_some()
-                && self.def.skill.as_ref().is_some_and(|skill| {
-                    skill.effects.iter().any(|effect| match effect {
-                        crate::Effect::CardAbility(ability) => {
-                            ability["uses_skill_resource"] == true
-                        }
-                        _ => false,
-                    })
-                });
-            let passive =
-                s["skill_resource_passive"] == true || stat(s, "rage_crit_multiplier", 1.) > 1.;
-            (max > 0. && (equipped || passive)).then_some((self.card_state.resource, max))
-        });
+        let resource = if self.card_state.equipped_skill == Some("aatrox.world-ender")
+            && self.card_state.changed_form
+            && self
+                .card_state
+                .form_transition
+                .is_some_and(|f| f.active_cast)
+        {
+            let max = u64::from(ticks(stat(
+                &super::roster::rules()["aatrox"],
+                "form_lifetime",
+                0.,
+            )));
+            Some((
+                self.card_state.form_due.saturating_sub(tick).min(max) as f64,
+                max as f64,
+            ))
+        } else {
+            self.def.rules.and_then(|s| {
+                let max = s.get("skill_resource_max")?.as_f64()?;
+                let equipped = self.card_state.equipped_skill.is_some()
+                    && self.def.skill.as_ref().is_some_and(|skill| {
+                        skill.effects.iter().any(|effect| match effect {
+                            crate::Effect::CardAbility(ability) => {
+                                ability["uses_skill_resource"] == true
+                            }
+                            _ => false,
+                        })
+                    });
+                let passive =
+                    s["skill_resource_passive"] == true || stat(s, "rage_crit_multiplier", 1.) > 1.;
+                (max > 0. && (equipped || passive)).then_some((self.card_state.resource, max))
+            })
+        };
         let recovery_ticks =
             if self.def.key == "sion" && self.card_state.changed_form && tick < self.ready_tick {
                 u64::from(ticks(stat(

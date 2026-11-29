@@ -147,7 +147,11 @@ impl crate::Actor {
         } else {
             movement
         };
-        let movement = self.tidal_haste.map_or(movement, |(_, rate)| {
+        let haste = self
+            .tidal_haste
+            .map(|(_, rate)| rate)
+            .max(self.card_state.form_haste.map(|h| h.rate));
+        let movement = haste.map_or(movement, |rate| {
             (u32::from(movement) * u32::from(rate) / 1000) as u16
         });
         let Some(b) = self.empowerment else {

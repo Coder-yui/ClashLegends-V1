@@ -125,9 +125,13 @@ impl Battle {
                 continue;
             }
             if self.native_death_form(id) || self.rebirth(id) {
+                self.actors.get_mut(&id).unwrap().lethal_source = None;
                 continue;
             }
             let a = self.actors.remove(&id).unwrap();
+            if let Some(killer) = a.lethal_source {
+                self.extend_form_on_kill(killer, &a);
+            }
             self.card_death(&a, &mut blasts);
             if let Some((until, key)) = a.card_state.death_spawn {
                 if until > self.tick {

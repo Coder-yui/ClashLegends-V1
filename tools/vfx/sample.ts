@@ -1,5 +1,8 @@
 // This build-time adapter runs the pinned LTK evaluator against a resolved native BIN tree.
 import { readFileSync, writeFileSync } from "node:fs";
+import { nameHash } from "@vfx/../shared/utils/binHash";
+import { field, number } from "@vfx/engine/parsing/readValue";
+import { childSteps } from "@vfx/engine/simulation/children";
 import { readVfxSystem } from "@vfx/engine/parsing/readVfxSystem";
 import { createDriver } from "@vfx/engine/simulation/driver";
 import {
@@ -29,6 +32,8 @@ import {
   uvTransformInto,
   cellSize,
 } from "@vfx/rendering/utils/uvTransform";
+import { drawsPalette, paletteRow, paletteScrollInto, sourcesScrollInto } from "@vfx/rendering/utils/palette";
+import { sampleCurve } from "@vfx/engine/utils/sampleCurve";
 import { colorLookupInto } from "@vfx/rendering/utils/colorLookup";
 
 const [input, output, config] = process.argv.slice(2);
@@ -38,7 +43,27 @@ const options = JSON.parse(config),
       value.asset = { standaloneUrl: value.path };
     return value;
   }),
-  model = readVfxSystem(raw);
+  native = readVfxSystem(raw);
+// The pinned evaluator only samples emitterPosition's time keys. For native
+// randomized point emitters, let its birth sampler draw the authored tables.
+const model = {
+  ...native,
+  emitters: native.emitters.map((e) => {
+    if (!options.sampleBirthPosition?.includes(e.name)) return e;
+    if (e.shape.kind !== "point" || !e.emitterPosition.tables.length)
+      throw Error("Expected a randomized point emitter: " + e.name);
+    return {
+      ...e,
+      emitterPosition: { constant: [0, 0, 0], keys: [], tables: [] },
+      shape: {
+        kind: "legacy" as const,
+        translation: e.emitterPosition,
+        offset: { constant: e.shape.offset, keys: [], tables: [] },
+        angles: [], axes: [],
+      },
+    };
+  }),
+};
 const defs = drawnEmitters(model, true).filter(
   ({ emitter: e, path }) =>
     (!options.rootOnly || !path) &&
@@ -46,6 +71,42 @@ const defs = drawnEmitters(model, true).filter(
     !e.culled &&
     (!options.only || options.only.includes(e.name)),
 );
+// Walk the same resolved child path and emitter list used for sampling. Display
+// names can repeat between a parent and its children, so key rules by layer index.
+const prop = (node, name) => field(node, nameHash(name));
+function emitterNode(node, emitter) {
+  return prop(
+    node,
+    emitter.simple
+      ? "simpleEmitterDefinitionData"
+      : "complexEmitterDefinitionData",
+  ).items[emitter.listIndex];
+}
+const sizeLayers = {};
+for (const [i, { path, emitter }] of defs.entries()) {
+  let node = raw.root,
+    system = model;
+  for (const step of childSteps(path)) {
+    const parent = system.emitters[step.emitter];
+    const set = prop(emitterNode(node, parent), "childParticleSetDefinition");
+    const child = prop(set, "childrenIdentifiers").items[step.slot];
+    const effect = prop(child, "effect");
+    node = effect?.type === "struct" ? effect : prop(child, "effectKey");
+    system = parent.childSet.children[step.slot];
+  }
+  const flex = prop(emitterNode(node, emitter), "FlexShapeDefinition");
+  const size = number(prop(flex, "scaleBirthScaleByBoundObjectSize"));
+  const offset = number(prop(flex, "scaleEmitOffsetByBoundObjectSize"));
+  if (size || offset)
+    sizeLayers[i] = { ...(size && { size }), ...(offset && { offset }) };
+}
+if (process.argv.includes("--sizes-only")) {
+  writeFileSync(
+    output + ".json",
+    JSON.stringify({ sizeLayers, names: defs.map((d) => d.emitter.name) }),
+  );
+  process.exit(0);
+}
 const driver = createDriver(79, { seekable: false });
 driver.swap(model);
 const moving = options.motion === "sona-wave";
@@ -63,6 +124,21 @@ driver.steer({
   life: "continuous",
   stopAt: moving ? 0.5 : null,
 });
+function paletteData(palette) {
+  if (!drawsPalette(palette) || !palette.texture?.path) return;
+  const shift = [0, 0];
+  paletteScrollInto(palette, 0, shift);
+  return {
+    palettePath: palette.texture.path,
+    palette: {
+      mix: sampleCurve(palette.mix, 0),
+      row: paletteRow(palette),
+      address: palette.addressMode,
+      shift,
+      ...(palette.scrollU.keys.length || palette.scrollV.keys.length ? { frames: [] as number[] } : {}),
+    },
+  };
+}
 const layers = defs.map(({ emitter: e, rank }) => ({
   name: e.name,
   quadType: e.quadType,
@@ -96,6 +172,7 @@ const layers = defs.map(({ emitter: e, rank }) => ({
   meshPath: e.mesh?.path,
   multPath: e.multTexture?.path,
   colorPath: e.colorTexture?.path,
+  ...paletteData(e.palette),
   erosionPath: e.erosion?.map?.path,
   normalPath: e.distortion?.map?.path,
 }));
@@ -112,11 +189,25 @@ const basis = new Float32Array(9),
   mirror = new Float32Array(9),
   uv = uvDraw(),
   lookup = new Float32Array(2);
+const simulationSteps = options.simulationStepsPerFrame ?? 1;
+if (!Number.isSafeInteger(simulationSteps) || simulationSteps < 1)
+  throw Error("simulationStepsPerFrame must be a positive integer");
 for (let f = 0; f < total; f++) {
-  if (f) driver.advance(1 / fps);
+  // Direction-oriented bursts read displacement from the previous simulation
+  // step. Let births move before saving the first visible frame when requested.
+  if (f) {
+    for (let step = 0; step < simulationSteps; step++) driver.advance(1 / (fps * simulationSteps));
+  }
   const frame: number[] = [];
   for (const [li, { emitter: e, path }] of defs.entries()) {
-    for (const source of path ? driver.sources(path) : [driver]) {
+    const sources = path ? driver.sources(path) : [driver];
+    const palette = layers[li].palette;
+    if (palette?.frames) {
+      const shift = [...palette.shift];
+      sourcesScrollInto(e, sources, shift);
+      palette.frames.push(...shift);
+    }
+    for (const source of sources) {
       const pool = source.pool,
         now = source.time,
         ctx = frameOf(source, e);
@@ -199,6 +290,7 @@ writeFileSync(
   output + ".json",
   JSON.stringify({
     version: 1,
+    sizeLayers,
     width: 40,
     frames: total,
     layers,

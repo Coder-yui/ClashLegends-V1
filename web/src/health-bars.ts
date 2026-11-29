@@ -218,12 +218,16 @@ export function drawHealthBar(
   }
   statuses(ctx, u, left, left + layout.background);
   if (state?.resource) {
-    const [value, max] = state.resource;
+    const [snapshotValue, max] = state.resource;
+    const end = u.kind === "aatrox" ? u.visual?.worldEnder?.[1] : undefined;
+    const value = end === undefined
+      ? snapshotValue
+      : Math.max(0, Math.min(max, end - tick));
     const count = Number.isInteger(max) && max >= 2 && max <= 10 ? max : 1;
     const gap = 1.6875,
       width = (w - (count - 1) * gap) / count;
-    const color =
-      value >= max ? (native[u.kind]?.fullColor ?? "#f5f5fff5") : "#f5f5fff5";
+    const color = end !== undefined ? "#ff8440"
+      : value >= max ? (native[u.kind]?.fullColor ?? "#f5f5fff5") : "#f5f5fff5";
     for (let i = 0; i < count; i++) {
       const start = left + i * (width + gap);
       ctx.fillStyle = "#1a1a1fe6";
