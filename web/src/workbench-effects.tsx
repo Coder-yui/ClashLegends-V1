@@ -5,9 +5,11 @@ import {
   WebGLRenderer,
   GridHelper,
   AnimationMixer,
+  FrontSide,
   Mesh,
   type Object3D,
 } from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
   ParticleActor,
   ParticleLibrary,
@@ -23,6 +25,10 @@ import { ModelResources } from "./battle-models";
 import { profileFor } from "./battle-motion";
 import recipes from "../../content/effect_recipes.json";
 import { associatedSystems } from "./effect-bindings";
+
+const minZoom = 0.2;
+const maxZoom = 4;
+
 export default function EffectPreview({
   kind,
   skills,
@@ -97,10 +103,19 @@ export function EffectInspector({
   const [quality, setQuality] = useState<ParticleQuality>("high"),
     [error, fail] = useState("");
   const [zoom, setZoom] = useState(1);
+  const controls = useRef<OrbitControls<OrthographicCamera>>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     time = useRef(0),
-    options = useRef({ playing, muted, quality, zoom });
-  options.current = { playing, muted, quality, zoom };
+    options = useRef({ playing, muted, quality });
+  options.current = { playing, muted, quality };
+  function changeZoom(value: number) {
+    const camera = controls.current?.object;
+    if (camera) {
+      camera.zoom = value;
+      camera.updateProjectionMatrix();
+    }
+    setZoom(value);
+  }
   function goto(t: number) {
     time.current = Math.max(0, Math.min(duration, t));
     seek(time.current);
@@ -116,10 +131,29 @@ export function EffectInspector({
     }
     const scene = new Scene(),
       camera = new OrthographicCamera(-400, 400, 400, -400, 1, 16000);
+    // Center the long beam along its length. Ordinary effects pivot at the origin.
+    const beam = name === "final_spark/beam";
+    const span = beam ? 2100 : 440, center = beam ? 1450 : 0;
+    const elevation = 54 * Math.PI / 180;
+    camera.position.set(0, 4000 * Math.sin(elevation), center + 4000 * Math.cos(elevation));
+    const orbit = new OrbitControls(camera, surface);
+    orbit.enablePan = false;
+    orbit.minZoom = minZoom;
+    orbit.maxZoom = maxZoom;
+    orbit.target.set(0, 0, center);
+    orbit.update();
+    orbit.saveState();
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
+    const syncZoom = () => setZoom(camera.zoom);
+    orbit.addEventListener("change", syncZoom);
+    controls.current = orbit;
     renderer.setClearColor(0x18222a);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const grid = new GridHelper(4000, 40, 0x566671, 0x34414a);
     const floor = previewFloor();
+    // The depth-only floor must not hide the effect when viewed from underneath.
+    floor.material.side = FrontSide;
     scene.add(floor, grid);
     const library = new ParticleLibrary(),
       backdrop = new ParticleBackdrop(library);
@@ -166,15 +200,6 @@ export function EffectInspector({
         }
         list(track.layers.map((l) => l.name));
         length(track.duration);
-        // Give long forward beams enough room on the same camera used for ordinary local effects.
-        const span = name === "final_spark/beam" ? 2100 : 440;
-        const center = name === "final_spark/beam" ? 1450 : 0;
-        camera.position.set(
-          0,
-          4000 * Math.sin((54 * Math.PI) / 180),
-          center + 4000 * Math.cos((54 * Math.PI) / 180),
-        );
-        camera.lookAt(0, 0, center);
         const draw = (now: number) => {
           if (!alive || !actor) return;
           const opt = options.current;
@@ -189,9 +214,9 @@ export function EffectInspector({
             surface.height !== Math.floor(h * renderer.getPixelRatio())
           )
             renderer.setSize(w, h, false);
-          camera.left = (-span * w) / h / opt.zoom;
+          camera.left = (-span * w) / h;
           camera.right = -camera.left;
-          camera.top = span / opt.zoom;
+          camera.top = span;
           camera.bottom = -camera.top;
           camera.updateProjectionMatrix();
           mixer?.setTime(time.current);
@@ -232,6 +257,9 @@ export function EffectInspector({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      controls.current = null;
+      orbit.removeEventListener("change", syncZoom);
+      orbit.dispose();
       if (body) {
         mixer?.stopAllAction();
         mixer?.uncacheRoot(body);
@@ -270,11 +298,11 @@ export function EffectInspector({
             缩放
             <input
               type="range"
-              min=".2"
-              max="4"
+              min={minZoom}
+              max={maxZoom}
               step=".1"
               value={zoom}
-              onChange={(e) => setZoom(+e.target.value)}
+              onChange={(e) => changeZoom(+e.target.value)}
             />
           </label>
         </div>
@@ -338,6 +366,9 @@ export function EffectInspector({
       </aside>
       <div className="wb-fx-stage">
         <canvas key={name} ref={canvas} aria-label="原生粒子预览" />
+        <button className="wb-fx-reset" onClick={() => controls.current?.reset()}>
+          复位视角
+        </button>
         {error && <p role="alert">{error}</p>}
         <div className="wb-row">
           <button onClick={() => play(!playing)}>

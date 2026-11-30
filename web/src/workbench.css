@@ -575,6 +575,16 @@ main:has(.wb) {
   height: 100%;
   min-height: 0;
   display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.wb-fx-stage canvas:active {
+  cursor: grabbing;
+}
+.wb-fx-reset {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
 }
 .wb-fx-stage p {
   position: absolute;
