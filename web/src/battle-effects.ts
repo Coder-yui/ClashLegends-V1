@@ -1,6 +1,6 @@
 import { airborneHeight } from "./battle-geometry";
 import { visibleSkill } from "./battle-loadout";
-import { jinx as jinxRules } from "../../content/battle_rules.json";
+import { gnar as gnarRules, jinx as jinxRules } from "../../content/battle_rules.json";
 import { referenceHeight, rigScaleFactor, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import {
   effectPhase,
@@ -24,7 +24,7 @@ import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
 import { jinxBaseAttachments, jinxMinigun, jinxWeapon, jinxRocket, jinxPassive, jinxShotForm, jinxMinigunCast } from "./jinx-effects";
 import {
-  aatroxSwingEvents, aatroxBaseEffects, skillEffects,
+  aatroxSwingEvents, aatroxBaseEffects, gnarFormEffects, gnarMiniScale, gnarMegaScale, skillEffects,
   ambientEffects,
   bearFireBones,
   strutBones,
@@ -57,6 +57,7 @@ const jinxExplosion = [["", jinxRocket.hit], ["/ground", jinxRocket.ground]] as 
 const empty = new Set<string>();
 const up = new Vector3(0, 1, 0);
 const zForwardShots = new Set([
+  "gnar",
   "ziggs",
   "voidfish_ranged",
   "voidfish_ranged_army",
@@ -73,6 +74,7 @@ const unitEffectSockets: Record<string, string> = {
 // These Godot projectile adapters interpolate from the firing socket to the
 // target's torso. Free-flight and bouncing shots follow the published path.
 const torsoShots = new Set([
+  "gnar",
   "jinx",
   "ashe",
   "ivern",
@@ -273,6 +275,13 @@ export class BattleEffects {
       height,
       (point.y - frame.map.height / 2) * sign,
     );
+    if (name === "gnar/wallop_area") {
+      // PowProjection's alpha-128 front edge and lateral center in native units.
+      const forward = gnarRules.transformed_stats.radius - 57.734375 * scale;
+      const side = 13.515625 * scale;
+      this.point.x += sign * (forward * direction.x - side * direction.y);
+      this.point.z += sign * (forward * direction.y + side * direction.x);
+    }
     this.orientation.setFromAxisAngle(
       up,
       Math.atan2(direction.x * sign, direction.y * sign),
@@ -341,7 +350,14 @@ export class BattleEffects {
         position: Point;
         direction: Point;
       };
-      if (d.skill === "sett.haymaker") {
+      if (d.skill === "gnar.rage-burst") {
+        this.place("slam/" + event.seq, "gnar/slam", event.tick, gnarMegaScale, d.position, d.direction, frame);
+        // The distant ground burst has its own -400/-450 native Z offsets.
+        const radius = gnarRules.transformed_stats.radius;
+        const origin = { x: d.position.x - radius * d.direction.x, y: d.position.y - radius * d.direction.y };
+        this.place("cracks/" + event.seq, "gnar/wallop_cracks", event.tick, gnarMegaScale, origin,
+          { x: -d.direction.x, y: -d.direction.y }, frame);
+      } else if (d.skill === "sett.haymaker") {
         const p = {
           x: d.position.x - 47 * 0.25 * d.direction.x,
           y: d.position.y - 47 * 0.25 * d.direction.y,
@@ -1109,6 +1125,7 @@ export class BattleEffects {
     this.warm(missiles[kind]?.system);
     this.warm(impacts[kind]);
     if (kind === "jinx") for (const fx of jinxBaseAttachments) this.warm(fx);
+    if (kind === "gnar") for (const fx of gnarFormEffects) this.warm(fx);
     if (kind === "aatrox") for (const fx of aatroxBaseEffects) this.warm(fx);
     if (kind === "sona") this.warm("sona/heal_self");
     if (skill) {
@@ -1345,6 +1362,15 @@ export class BattleEffects {
         this.instances.get(
           "unit/" + u.id + "/" + name + (bone ? "/" + bone : ""),
         )?.start ?? Math.floor(tick);
+      if (u.kind === "gnar" && u.visual?.formStart !== undefined) {
+        const start = u.visual.formStart;
+        if (u.alternateForm) {
+          attach("gnar/grow", start, gnarMegaScale, false);
+          attach("gnar/transform", start, gnarMegaScale, false);
+        } else {
+          attach("gnar/revert", start, gnarMiniScale, false);
+        }
+      }
       if (u.kind === "aatrox" && u.visual?.deathbringerReady)
         attach("aatrox/passive_ready", since("aatrox/passive_ready"));
       if (u.kind === "aatrox") {
@@ -1777,10 +1803,11 @@ export class BattleEffects {
             attach(sys, since(sys, hand), 0.32, true, 0, hand);
         } else attach(sys, since(sys));
       }
-      if (u.skill && tick >= u.castStart && tick < u.castEnd)
-        for (const b of castEffects[u.skill] ?? [])
+      const castingSkill = u.skill ?? (u.kind === "gnar" ? visibleSkill(u) : undefined);
+      if (castingSkill && tick >= u.castStart && tick < u.castEnd)
+        for (const b of castEffects[castingSkill] ?? [])
           if (!(b.system === buffEffects[u.kind] && u.visual?.buff))
-            attach(b.system, u.castStart, b.scale);
+            attach(b.system, u.castStart, b.scale, castingSkill !== "gnar.rage-burst");
     }
     for (const s of frame.shots) {
       const b = missile(s);
@@ -1824,6 +1851,11 @@ export class BattleEffects {
       );
       if (!item) continue;
       item.shot = true;
+      if (s.sourceKind === "gnar") {
+        // A released boomerang keeps the small rig’s scale if Gnar transforms in flight.
+        item.useRigScale = true;
+        if (!source?.alternateForm) item.sizeBody ??= body?.(s.owner);
+      }
       if (launch && !item.muzzle) item.muzzle = launch.world.clone();
       const sign = this.seat ? -1 : 1;
       const torso = !!target && !s.direction && torsoShots.has(s.sourceKind);
@@ -1867,7 +1899,12 @@ export class BattleEffects {
           target.y - s.position.y,
         );
         const targetPoint = this.targetPoint(target, frame, anchor, torso ? socket : undefined);
-        const fraction = distance / Math.max(1, distance + remaining);
+        // Gnar's first snapshot already includes the collider spawn offset.
+        // The visible weapon starts at the hand and shares the host's arrival.
+        const travel = s.sourceKind === "gnar"
+          ? Math.min(distance, Math.max(0, tick - s.born) * gnarRules.projectile_speed / 20)
+          : distance;
+        const fraction = travel / Math.max(1, travel + remaining);
         if (torso) {
           const origin =
             item.muzzle ??

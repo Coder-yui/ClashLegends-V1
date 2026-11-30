@@ -105,6 +105,7 @@ const retireOnHit = new Set([
   "twistedfate/blue",
 ]);
 export function emissionTail(name: string) {
+  if (name === "gnar/boomerang") return 0.2; // Unbound mesh afterimages outlive the missile.
   if (retireOnHit.has(name)) return 0;
   if (name.startsWith("ziggs/") || name === "void_gate/spawn") return Infinity;
   if (name === "sona/wave") return 1.5;

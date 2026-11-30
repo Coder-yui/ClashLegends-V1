@@ -523,6 +523,42 @@
     "wad": "Champions/Gnar.wad.client",
     "liveHz": 30
   },
+  "gnar/wallop_area": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_W_Big_Beam",
+    "seconds": 1,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
+  "gnar/wallop_cracks": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Tar",
+    "seconds": 4,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
+  "gnar/swoosh": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Swoosh",
+    "seconds": 2,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
+  "gnar/slam": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_hit",
+    "seconds": 2,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
+  "gnar/grow": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_P_Transform_Small",
+    "seconds": 2,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
+  "gnar/revert": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_P_Transform_Large",
+    "seconds": 2,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
   "gnar/transform": {
     "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_P_Transform_Twister",
     "seconds": 2,

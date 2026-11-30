@@ -1,8 +1,12 @@
+import modelScales from "./model-effect-scales.json";
 import type { Frame } from "./battle-field";
 import { jinxBaseAttachments, jinxMinigunSystems, jinxRocket, jinxWeapon } from "./jinx-effects";
 
 export type Spell = Frame["spells"][number];
 export type Binding = { system: string; scale: number };
+// Both Gnar bodies use 40 battlefield units per GLB unit.
+export const gnarMiniScale = modelScales.gnar * 40;
+export const gnarMegaScale = modelScales["gnar-alt"] * 40;
 export type SpellLayer = {
   system: string;
   scale: number;
@@ -14,6 +18,7 @@ export type SpellLayer = {
   motion?: "arc" | "tidal";
 };
 export const missiles: Record<string, Binding> = {
+  gnar: { system: "gnar/boomerang", scale: gnarMiniScale },
   ashe: { system: "ashe/arrow", scale: 0.4 },
   anivia: { system: "anivia/missile", scale: 0.44 },
   sona: { system: "sona/basic", scale: 0.4 },
@@ -261,7 +266,6 @@ const additionalMissiles: Record<string, string> = {
   jinx: jinxRocket.flight,
   teemo: "teemo/bolt",
   sivir: "sivir/blade",
-  gnar: "gnar/boomerang",
   twitch: "twitch/bolt",
   twisted_fate: "twistedfate/card",
   malzahar: "malzahar/basic",
@@ -285,7 +289,6 @@ const nativeCasts: Record<string, string> = {
   "garen.judgment": "garen/spin",
   "gwen.snip-snip": "gwen/snip",
 
-  "gnar.rage-burst": "gnar/transform",
   "jack_in_the_box.fright": "jack_in_the_box/aoe",
   "lulu.wild-growth": "lulu/growth",
   "masteryi.highlander": "masteryi/rush",
@@ -332,6 +335,10 @@ Object.assign(buffEffects, {
   soul_tentacle: "soul_tentacle/activation",
 });
 Object.assign(castEffects, {
+  "gnar.rage-burst": [
+    { system: "gnar/wallop_area", scale: gnarMegaScale },
+    { system: "gnar/swoosh", scale: gnarMegaScale },
+  ],
   "sun_disc.solar-aegis": [{ system: "locket", scale: 260 / 800 }],
   "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }],
   "ornn.searing-charge": [{ system: "ornn/charge", scale: 0.4 }],
@@ -414,6 +421,7 @@ const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
   aatroxSwingEvents.Attack1_Ult.system, aatroxSwingEvents.Attack2_Ult.system];
 export const skillEffects: Record<string, string[]> = {
   "aatrox.world-ender": worldEnderEffects,
+  "gnar.rage-burst": ["gnar/slam", "gnar/wallop_cracks"],
   "pix.faerie-siphon": ["pix/siphon"],
   "shurima_guard.sand-aegis": ["azir/shield"],
   "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
@@ -422,8 +430,10 @@ export const skillEffects: Record<string, string[]> = {
   "ashe.volley": ["ashe/volley", volleyImpacts.ashe],
   "sona.crescendo": ["sona/wave"],
 };
+export const gnarFormEffects = ["gnar/grow", "gnar/revert", "gnar/transform"] as const;
 const stagedSystems: Record<string, string[]> = {
   aatrox: aatroxBaseEffects,
+  gnar: [...gnarFormEffects],
   jinx: jinxBaseAttachments,
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
