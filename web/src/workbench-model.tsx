@@ -16,7 +16,7 @@ import { ChoiceList } from "./controls";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { loadModel, releaseAsset, modelSurfaces } from "./battle-models";
-import { alternateProfile, attackClipMarker, clipRoles, type ModelProfile } from "./battle-motion";
+import { alternateProfile, attackClipMarker, clipRoles, gnarBlendSeconds, type ModelProfile } from "./battle-motion";
 
 export default function ModelPreview({
   profile,
@@ -127,7 +127,7 @@ export default function ModelPreview({
             })),
         );
         const layers = new Map<AnimationAction, { from: number; to: number }>();
-        let blendAge = 0;
+        let blendAge = 0, blendDuration = 0.3;
         function render(now: number) {
           const s = state.current;
           const clip = asset!.animations.find((c) => c.name === s.clip);
@@ -137,7 +137,8 @@ export default function ModelPreview({
             const body = overlay ? asset!.animations.find(c => c.name === "Aatrox_ULT_Idle_anm")! : clip;
             const action = mixer!.clipAction(body);
             if (active !== s.clip) {
-              blendAge = active ? 0 : 0.3;
+              blendDuration = gnarBlendSeconds(profile.asset, active, s.clip) ?? 0.3;
+              blendAge = active ? 0 : blendDuration;
               for (const [layer, weights] of layers) {
                 weights.from = layer.getEffectiveWeight();
                 weights.to = 0;
@@ -164,9 +165,9 @@ export default function ModelPreview({
             if (s.playing && duration > 0) s.time = (s.time + delta) % duration;
             const sourceTime = duration > 0 ? s.time * clip.duration / duration : 0;
             // Seeking shows the exact selected pose, even during a transition.
-            blendAge = s.playing ? Math.min(0.3, blendAge + delta) : 0.3;
+            blendAge = s.playing ? Math.min(blendDuration, blendAge + delta) : blendDuration;
             for (const [layer, { from, to }] of layers) {
-              if (!to && blendAge === 0.3) {
+              if (!to && blendAge === blendDuration) {
                 layer.stop();
                 layers.delete(layer);
                 continue;
@@ -178,7 +179,7 @@ export default function ModelPreview({
                   : end
                     ? (to ? s.time : layer.time + delta) % end
                     : 0;
-              layer.setEffectiveWeight(from + ((to - from) * blendAge) / 0.3);
+              layer.setEffectiveWeight(blendDuration ? from + ((to - from) * blendAge) / blendDuration : to);
             }
             const exit = isWorldEnderExit(clip.name);
             const airborne = overlay || exit || profile.asset === "aatrox-alt" || (!!airClips?.has(clip.name) && !usage.has(clip.name));

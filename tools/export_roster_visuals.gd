@@ -44,15 +44,61 @@ func describe(key: String, stats: Dictionary, alternate: bool) -> Dictionary:
 		result.followup = bake(anim.death_followup_scene_path, key + "-death", 0, anim.death_followup_animation)
 	return result
 
+# Both Skin0 graphs put local additive transforms on the Scale track.
+# The Root mask selects skeleton indices 0..1 on Mini and only 0 on Mega.
+func bake_gnar_layer(player: AnimationPlayer, clip: StringName, layer_name: StringName, output: StringName, mask: Array) -> void:
+	var pose := player.get_animation(clip)
+	var layer := player.get_animation(layer_name)
+	var result := pose.duplicate() as Animation
+	result.length = maxf(pose.length, layer.length)
+	for track in pose.get_track_count():
+		var path := pose.track_get_path(track)
+		if path.get_subname_count() == 0 or path.get_subname(0) not in mask:
+			continue
+		var kind := pose.track_get_type(track)
+		var overlay := layer.find_track(path, kind)
+		if overlay < 0: continue
+		var times := {0.0: true}
+		for key in pose.track_get_key_count(track):
+			times[pose.track_get_key_time(track, key)] = true
+		for key in layer.track_get_key_count(overlay):
+			times[layer.track_get_key_time(overlay, key)] = true
+		for key in range(result.track_get_key_count(track) - 1, -1, -1):
+			result.track_remove_key(track, key)
+		for time: float in times:
+			match kind:
+				Animation.TYPE_POSITION_3D:
+					result.position_track_insert_key(track, time, pose.position_track_interpolate(track, time) + layer.position_track_interpolate(overlay, time))
+				Animation.TYPE_ROTATION_3D:
+					result.rotation_track_insert_key(track, time, (pose.rotation_track_interpolate(track, time) * layer.rotation_track_interpolate(overlay, time)).normalized())
+				Animation.TYPE_SCALE_3D:
+					result.scale_track_insert_key(track, time, pose.scale_track_interpolate(track, time) * layer.scale_track_interpolate(overlay, time))
+	var library := player.get_animation_library("gnar_runtime")
+	if library.has_animation(output): library.remove_animation(output)
+	library.add_animation(output, result)
+
 func bake(path: String, key: String, form: int, idle: String) -> String:
 	var cache_key := path + "#" + str(form)
 	if exported.has(cache_key): return exported[cache_key]
 	var node: Node3D = load(path).instantiate()
+	# Preserve the Skin0 additive curve on the receiving rig.
+	if key in ["gnar", "gnar-alt"]: node.additive_scale_start_overrides = {}
 	root.add_child(node)
+	if key in ["gnar", "gnar-alt"]:
+		var player := node.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+		if key == "gnar":
+			bake_gnar_layer(player, "Gnar_Revert_anm", "Revert_Scale", "Revert_Transform", [&"Root_Upper", &"Root"])
+		else:
+			bake_gnar_layer(player, "Rage_Move", "Rage_Scale", "Rage_Transform", [&"Root"])
+			bake_gnar_layer(player, "Rage_Stop", "Rage_Scale", "Rage_Stop_Transform", [&"Root"])
+			bake_gnar_layer(player, "GnarBig_Spell2_Tran_anm", "Rage_Scale", "Rage_Spell2_Transform", [&"Root"])
 	if node.has_method("prepare_visual_animations"): node.prepare_visual_animations()
 	if node.has_method("set_visual_form"): node.set_visual_form(form)
 	if node.has_method("set_visual_clip"): node.set_visual_clip(idle)
-	if node.has_method("get_attack_launch_bones") and not node.get_attack_launch_bones().is_empty():
+	# Both small-form attack clips release the visible weapon from the right hand.
+	if key == "gnar":
+		launch_bones[key] = ["R_Buffbone_Glb_Hand_Loc"]
+	elif node.has_method("get_attack_launch_bones") and not node.get_attack_launch_bones().is_empty():
 		launch_bones[key] = Array(node.get_attack_launch_bones())
 	elif node.has_method("create_projectile_anchor"):
 		var anchor = node.create_projectile_anchor()

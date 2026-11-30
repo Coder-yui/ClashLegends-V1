@@ -1,0 +1,725 @@
+{
+  "gnar": {
+    "run": [
+      "Run1_In",
+      "Run_Base"
+    ],
+    "idle": {
+      "entry": [
+        "Idle1_In2",
+        "Idle1_Base"
+      ],
+      "choices": [
+        {
+          "weight": 20,
+          "clips": [
+            "Idle1_Base"
+          ]
+        },
+        {
+          "weight": 35,
+          "clips": [
+            "Idle1_Alt_A"
+          ]
+        },
+        {
+          "weight": 15,
+          "clips": [
+            "Idle1_Alt_B",
+            "Idle1_Alt_A",
+            "Idle1_Base"
+          ]
+        },
+        {
+          "weight": 15,
+          "clips": [
+            "Idle1_Alt_C",
+            "Idle1_Base",
+            "Idle1_Alt_A"
+          ]
+        },
+        {
+          "weight": 15,
+          "clips": [
+            "Gnar_Idle1_ALT_D_anm",
+            "Idle1_Base",
+            "Idle1_Alt_A"
+          ]
+        }
+      ]
+    },
+    "clipNodes": {
+      "attack1_base": "Attack1_BASE",
+      "attack1_fast": "Attack1_Fast",
+      "attack1_upper": "Attack1_UPPER",
+      "attack2_base": "Attack2_BASE",
+      "attack2_fast": "Attack2_Fast",
+      "channel": "Channel",
+      "channel_wndup": "Channel_Wndup",
+      "dance_in": "Dance_In",
+      "dance_loop_base": "Dance_Loop_BASE",
+      "dance_start": "Dance_Start",
+      "death": "Death",
+      "gnar_attack1": "Attack1_BASE",
+      "gnar_attack1_fast": "Attack1_Fast",
+      "gnar_attack2": "Attack2_BASE",
+      "gnar_attack2_fast": "Attack2_Fast",
+      "gnar_channel_loop": "Channel",
+      "gnar_channel_wndup": "Channel_Wndup",
+      "gnar_crit1": "0xd35b4a3c",
+      "gnar_crit2": "0x3a93c1b",
+      "gnar_dance_in": "Dance_In",
+      "gnar_dance_loop": "Dance_Loop_BASE",
+      "gnar_dance_start": "Dance_Start",
+      "gnar_death": "Death",
+      "gnar_idle1": "Spell4",
+      "gnar_idle1_alt_a": "Idle1_Alt_A",
+      "gnar_idle1_alt_b": "Idle1_Alt_B",
+      "gnar_idle1_alt_c": "Idle1_Alt_C",
+      "gnar_idle1_alt_d": "0xf72de0b",
+      "gnar_idle1_in": "0x9c691f68",
+      "gnar_idle1_in2": "Idle1_In2",
+      "gnar_idle2_in": "Idle2_In",
+      "gnar_idle_tantrum": "0x7d656431",
+      "gnar_idlerage": "0xc482693a",
+      "gnar_idlerage_2": "IdleRage_2",
+      "gnar_joke": "Joke",
+      "gnar_knockup_in": "KnockUp_In",
+      "gnar_knockup_loop": "KnockUp_Loop",
+      "gnar_laugh": "0x195611d3",
+      "gnar_rage1_run": "Rage1_Run",
+      "gnar_rage1_stop": "0xb049dd07",
+      "gnar_recall": "Recall",
+      "gnar_recall_return": "Respawn",
+      "gnar_revert": "0xb47fa921",
+      "gnar_revert_scale": "Revert_Scale",
+      "gnar_run1": "Run_Base",
+      "gnar_run1_in": "Run1_In",
+      "gnar_run2": "0x35d1db39",
+      "gnar_runtime_revert_transform": "0xb47fa921",
+      "gnar_scale_base": "Scale_Base",
+      "gnar_spell1_-180": "0xb829e275",
+      "gnar_spell1_-90": "0xe1e2c537",
+      "gnar_spell1_0": "0x55dbe6dd",
+      "gnar_spell1_180": "0x206d2432",
+      "gnar_spell1_90": "0x8015d4a6",
+      "gnar_spell1_catch": "Spell1_Catch",
+      "gnar_spell3_bounce": "0x89779994",
+      "gnar_spell3_jump": "Spell3",
+      "gnar_stunned": "Stunned",
+      "gnar_tailhair_in": "TailHair_In",
+      "gnar_tailhair_out": "TailHair_Out",
+      "gnar_taunt": "0x18329eba",
+      "idle1_alt_a": "Idle1_Alt_A",
+      "idle1_alt_b": "Idle1_Alt_B",
+      "idle1_alt_c": "Idle1_Alt_C",
+      "idle1_base": "Idle1_Base",
+      "idle1_in2": "Idle1_In2",
+      "idle2_in": "Idle2_In",
+      "idlerage_2": "IdleRage_2",
+      "joke": "Joke",
+      "knockup_in": "KnockUp_In",
+      "knockup_loop": "KnockUp_Loop",
+      "rage1_run": "Rage1_Run",
+      "recall": "Recall",
+      "recall_winddown": "Recall_Winddown",
+      "respawn": "Respawn",
+      "revert_scale": "Revert_Scale",
+      "run1_in": "Run1_In",
+      "run2_base": "Run2_BASE",
+      "run_base": "Run_Base",
+      "scale_base": "Scale_Base",
+      "spell1_base": "Spell1_Base",
+      "spell1_catch": "Spell1_Catch",
+      "spell2": "Spell2",
+      "spell3": "Spell3",
+      "spell3_bounce": "Spell3_Bounce",
+      "spell4": "Spell4",
+      "stunned": "Stunned",
+      "tailhair_in": "TailHair_In",
+      "tailhair_out": "TailHair_Out"
+    },
+    "blends": [
+      {
+        "from": [
+          "0x195611d3",
+          "0x1acc8ef1",
+          "0x3a93c1b",
+          "0x3e9550fc",
+          "0x5084a53a",
+          "0x56c75e18",
+          "0xb670f4bb",
+          "0xd35b4a3c",
+          "0xf72de0b",
+          "Attack1_Fast",
+          "Attack2_Fast",
+          "Channel",
+          "Idle1_Alt_C",
+          "KnockUp_Loop",
+          "Revert_Scale",
+          "Scale_Base",
+          "Spell1_Catch"
+        ],
+        "to": [
+          "Revert_Scale"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "0x18329eba",
+          "0x206d2432",
+          "0x35d1db39",
+          "0x5118bb68",
+          "0x55dbe6dd",
+          "0x7d656431",
+          "0x8015d4a6",
+          "0x89779994",
+          "0x9c691f68",
+          "0x9d46c40a",
+          "0xb049dd07",
+          "0xb47fa921",
+          "0xb829e275",
+          "0xc482693a",
+          "0xe1e2c537",
+          "Attack1_UPPER",
+          "Channel_Wndup",
+          "Dance_In",
+          "Dance_Loop_BASE",
+          "Death",
+          "Idle1_Alt_A",
+          "Idle1_Alt_B",
+          "Idle1_Base",
+          "Idle2_In",
+          "IdleRage_2",
+          "Joke",
+          "Rage1_Run",
+          "Run2_BASE",
+          "Run_Base",
+          "Spell1_Base",
+          "Spell2",
+          "Spell3_Bounce",
+          "Spell4",
+          "TailHair_In",
+          "TailHair_Out"
+        ],
+        "to": [
+          "0x89779994",
+          "Dance_In",
+          "Dance_Loop_BASE",
+          "Revert_Scale"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Run1_In"
+        ],
+        "to": [
+          "0x89779994",
+          "Dance_In",
+          "Dance_Loop_BASE",
+          "Revert_Scale",
+          "Run_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Recall"
+        ],
+        "to": [
+          "0x18329eba",
+          "0x195611d3",
+          "0x1acc8ef1",
+          "0x206d2432",
+          "0x35d1db39",
+          "0x3a93c1b",
+          "0x3e9550fc",
+          "0x5084a53a",
+          "0x5118bb68",
+          "0x55dbe6dd",
+          "0x7d656431",
+          "0x8015d4a6",
+          "0x89779994",
+          "0x9c691f68",
+          "0x9d46c40a",
+          "0xb049dd07",
+          "0xb47fa921",
+          "0xb670f4bb",
+          "0xb829e275",
+          "0xc482693a",
+          "0xd35b4a3c",
+          "0xe1e2c537",
+          "Attack1_BASE",
+          "Attack1_Fast",
+          "Attack1_UPPER",
+          "Attack2_BASE",
+          "Attack2_Fast",
+          "Channel",
+          "Channel_Wndup",
+          "Dance_In",
+          "Dance_Loop_BASE",
+          "Idle1_Alt_A",
+          "Idle1_Alt_B",
+          "Idle1_Alt_C",
+          "Idle1_Base",
+          "Idle1_In2",
+          "Idle2_In",
+          "IdleRage_2",
+          "Joke",
+          "Rage1_Run",
+          "Recall",
+          "Recall_Winddown",
+          "Respawn",
+          "Revert_Scale",
+          "Run1_In",
+          "Run2_BASE",
+          "Run_Base",
+          "Scale_Base",
+          "Spell1_Base",
+          "Spell1_Catch",
+          "Spell2",
+          "Spell3",
+          "Spell3_Bounce",
+          "Spell4",
+          "Stunned",
+          "TailHair_In",
+          "TailHair_Out"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Idle1_In2"
+        ],
+        "to": [
+          "Dance_In",
+          "Revert_Scale"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Attack1_BASE",
+          "Attack2_BASE"
+        ],
+        "to": [
+          "0x89779994",
+          "Attack1_BASE",
+          "Attack2_BASE",
+          "Dance_In",
+          "Dance_Loop_BASE",
+          "Revert_Scale"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "KnockUp_In"
+        ],
+        "to": [
+          "KnockUp_Loop",
+          "Revert_Scale"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Spell3"
+        ],
+        "to": [
+          "0x89779994",
+          "Dance_In",
+          "Dance_Loop_BASE",
+          "Revert_Scale",
+          "Spell3_Bounce"
+        ],
+        "seconds": 0.0
+      }
+    ]
+  },
+  "gnar-alt": {
+    "run": [
+      "Run_Base"
+    ],
+    "idle": {
+      "entry": [
+        "Idle1_In"
+      ],
+      "choices": [
+        {
+          "weight": 60,
+          "clips": [
+            "Idle1_Base",
+            "Idle1_Base",
+            "Idle1_Base"
+          ]
+        },
+        {
+          "weight": 40,
+          "clips": [
+            "Idle1_Alt_A"
+          ]
+        }
+      ]
+    },
+    "clipNodes": {
+      "attack1_base": "Attack1_BASE",
+      "attack1_upper": "Attack1_UPPER",
+      "attack2_base": "Attack2_BASE",
+      "channel_in": "Channel_In",
+      "channel_loop": "Channel_Loop",
+      "channel_wndup": "Channel_Wndup",
+      "crit_base": "Crit_Base",
+      "dance_base": "Dance_Base",
+      "dance_in": "Dance_In",
+      "gnar_runtime_rage_spell2_transform": "0x3c537b25",
+      "gnar_runtime_rage_stop_transform": "Rage_Stop",
+      "gnar_runtime_rage_transform": "Rage_Move",
+      "gnarbig_attack1": "Attack1_BASE",
+      "gnarbig_attack2": "Attack2_BASE",
+      "gnarbig_channel_in": "Channel_In",
+      "gnarbig_channel_loop": "Channel_Loop",
+      "gnarbig_channel_wndup": "Channel_Wndup",
+      "gnarbig_crit": "Crit_Base",
+      "gnarbig_dance": "Dance_Base",
+      "gnarbig_dance_in": "Dance_In",
+      "gnarbig_death": "0x294ee418",
+      "gnarbig_idle1_alt_c": "Idle1_Alt_A",
+      "gnarbig_idle1_base": "Idle1_Base",
+      "gnarbig_idle1_in": "Idle1_In",
+      "gnarbig_joke": "Joke",
+      "gnarbig_laugh": "Laugh",
+      "gnarbig_rage_move": "Rage_Move",
+      "gnarbig_rage_scale": "Rage_Scale",
+      "gnarbig_rage_scale_base": "Rage_Scale_Base",
+      "gnarbig_rage_stop": "Rage_Stop",
+      "gnarbig_recall_loop": "Recall_Loop",
+      "gnarbig_recall_windup": "Recall_Windup",
+      "gnarbig_run": "Run_Base",
+      "gnarbig_run_alt_a": "Run_ALT_A",
+      "gnarbig_run_alt_b": "Run_ALT_B",
+      "gnarbig_run_in": "Run_In",
+      "gnarbig_spell1": "Spell1_Base",
+      "gnarbig_spell1_-90": "Spell1_-90",
+      "gnarbig_spell1_90": "Spell1_90",
+      "gnarbig_spell1_scale": "Spell1_Scale",
+      "gnarbig_spell1_scale_base": "Spell1_Scale_Base",
+      "gnarbig_spell1_trans": "0x7a52e4a8",
+      "gnarbig_spell2": "Spell2_BASE",
+      "gnarbig_spell2_back": "Spell2_Back",
+      "gnarbig_spell2_tran": "0x3c537b25",
+      "gnarbig_spell3": "Spell3",
+      "gnarbig_spell3_trans": "Spell3_TRAN_BASE",
+      "gnarbig_spell4": "Spell4_Base",
+      "gnarbig_spell4_trans": "0x51627b33",
+      "gnarbig_taunt": "Taunt_Base",
+      "gnarbig_turret_attack01": "0x4de41080",
+      "gnarbig_turret_attack_fast": "0x1377fdf7",
+      "idle1_alt_a": "Idle1_Alt_A",
+      "idle1_base": "Idle1_Base",
+      "idle1_in": "Idle1_In",
+      "joke": "Joke",
+      "laugh": "Laugh",
+      "rage_move": "Rage_Move",
+      "rage_scale": "Rage_Scale",
+      "rage_scale_base": "Rage_Scale_Base",
+      "rage_stop": "Rage_Stop",
+      "recall_loop": "Recall_Loop",
+      "recall_windup": "Recall_Windup",
+      "run_alt_a": "Run_ALT_A",
+      "run_alt_b": "Run_ALT_B",
+      "run_base": "Run_Base",
+      "run_in": "Run_In",
+      "spell1_-90": "Spell1_-90",
+      "spell1_0": "Spell1_0",
+      "spell1_90": "Spell1_90",
+      "spell1_base": "Spell1_Base",
+      "spell1_scale": "Spell1_Scale",
+      "spell1_scale_base": "Spell1_Scale_Base",
+      "spell2_back": "Spell2_Back",
+      "spell2_base": "Spell2_BASE",
+      "spell3": "Spell3",
+      "spell3_tran_base": "Spell3_TRAN_BASE",
+      "spell4_base": "Spell4_Base",
+      "spell4_upper": "Spell4_Upper",
+      "taunt_base": "Taunt_Base"
+    },
+    "blends": [
+      {
+        "from": [
+          "0x515bea5a",
+          "0x9d46c40a",
+          "Attack1_UPPER",
+          "Dance_Base",
+          "Laugh",
+          "Spell1_-90",
+          "Spell1_0",
+          "Spell1_90"
+        ],
+        "to": [
+          "Spell1_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "0x51627b33",
+          "0x7a52e4a8",
+          "Idle1_Alt_A",
+          "Idle1_Base",
+          "Joke",
+          "Rage_Move",
+          "Rage_Scale",
+          "Rage_Scale_Base",
+          "Rage_Stop",
+          "Spell1_Base",
+          "Spell1_Scale",
+          "Spell1_Scale_Base",
+          "Spell3",
+          "Spell3_TRAN_BASE",
+          "Spell4_Base",
+          "Taunt_Base"
+        ],
+        "to": [
+          "Rage_Move",
+          "Rage_Scale",
+          "Rage_Scale_Base",
+          "Rage_Stop",
+          "Spell1_Base",
+          "Spell1_Scale",
+          "Spell1_Scale_Base",
+          "Spell4_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Run_In"
+        ],
+        "to": [
+          "Run_Base",
+          "Spell1_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "0x3c537b25",
+          "Spell2_BASE"
+        ],
+        "to": [
+          "Rage_Move",
+          "Rage_Scale",
+          "Rage_Scale_Base",
+          "Rage_Stop",
+          "Spell1_Base",
+          "Spell1_Scale",
+          "Spell1_Scale_Base",
+          "Spell3",
+          "Spell3_TRAN_BASE",
+          "Spell4_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Crit_Base"
+        ],
+        "to": [
+          "Attack1_BASE",
+          "Attack2_BASE",
+          "Crit_Base",
+          "Rage_Move",
+          "Rage_Scale",
+          "Rage_Scale_Base",
+          "Rage_Stop",
+          "Spell1_Base",
+          "Spell1_Scale",
+          "Spell1_Scale_Base",
+          "Spell4_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Attack2_BASE"
+        ],
+        "to": [
+          "Crit_Base",
+          "Rage_Move",
+          "Rage_Scale",
+          "Rage_Scale_Base",
+          "Rage_Stop",
+          "Spell1_Base",
+          "Spell1_Scale",
+          "Spell1_Scale_Base",
+          "Spell4_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Idle1_In",
+          "Run_ALT_A",
+          "Run_ALT_B",
+          "Spell4_Upper"
+        ],
+        "to": [
+          "Spell1_Base",
+          "Spell4_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Channel_In",
+          "Channel_Loop",
+          "Channel_Wndup"
+        ],
+        "to": [
+          "Channel_In",
+          "Channel_Loop",
+          "Channel_Wndup",
+          "Spell1_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Spell2_Back"
+        ],
+        "to": [
+          "Spell1_Base",
+          "Spell3",
+          "Spell3_TRAN_BASE"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Attack1_BASE"
+        ],
+        "to": [
+          "Crit_Base",
+          "Rage_Move",
+          "Rage_Scale",
+          "Rage_Scale_Base",
+          "Rage_Stop",
+          "Spell1_Base",
+          "Spell4_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "Run_Base"
+        ],
+        "to": [
+          "Run_Base",
+          "Spell1_Base",
+          "Spell4_Base"
+        ],
+        "seconds": 0.0
+      },
+      {
+        "from": [
+          "0x3c537b25",
+          "0x515bea5a",
+          "0x51627b33",
+          "0x7a52e4a8",
+          "0x9d46c40a",
+          "Attack1_UPPER",
+          "Channel_In",
+          "Channel_Loop",
+          "Channel_Wndup",
+          "Crit_Base",
+          "Dance_Base",
+          "Idle1_Alt_A",
+          "Idle1_Base",
+          "Idle1_In",
+          "Joke",
+          "Laugh",
+          "Rage_Move",
+          "Rage_Scale",
+          "Rage_Scale_Base",
+          "Rage_Stop",
+          "Run_In",
+          "Spell1_-90",
+          "Spell1_0",
+          "Spell1_90",
+          "Spell1_Base",
+          "Spell1_Scale",
+          "Spell1_Scale_Base",
+          "Spell2_BASE",
+          "Spell2_Back",
+          "Spell3",
+          "Spell3_TRAN_BASE",
+          "Spell4_Upper",
+          "Taunt_Base"
+        ],
+        "to": [
+          "Spell1_-90",
+          "Spell1_0",
+          "Spell1_90"
+        ],
+        "seconds": 0.1
+      },
+      {
+        "from": [
+          "Attack1_BASE",
+          "Attack2_BASE"
+        ],
+        "to": [
+          "Attack1_BASE",
+          "Attack2_BASE",
+          "Spell1_-90",
+          "Spell1_0",
+          "Spell1_90"
+        ],
+        "seconds": 0.1
+      },
+      {
+        "from": [
+          "Run_ALT_A",
+          "Run_ALT_B"
+        ],
+        "to": [
+          "Run_ALT_A",
+          "Run_ALT_B",
+          "Run_Base",
+          "Spell1_-90",
+          "Spell1_0",
+          "Spell1_90"
+        ],
+        "seconds": 0.1
+      },
+      {
+        "from": [
+          "Spell4_Base"
+        ],
+        "to": [
+          "Idle1_In",
+          "Spell1_-90",
+          "Spell1_0",
+          "Spell1_90"
+        ],
+        "seconds": 0.1
+      },
+      {
+        "from": [
+          "Run_Base"
+        ],
+        "to": [
+          "Run_ALT_A",
+          "Run_ALT_B",
+          "Spell1_-90",
+          "Spell1_0",
+          "Spell1_90"
+        ],
+        "seconds": 0.1
+      }
+    ]
+  }
+}

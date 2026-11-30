@@ -57,19 +57,36 @@ import {
 
 // Each instance owns its mesh visibility. Materials and textures stay shared.
 export function modelSurfaces(root: Object3D, profile: ModelProfile) {
-  if (profile.asset === "gnar") {
-    const props: Mesh[] = [];
-    root.traverse((o) => {
-      if (
-        o instanceof Mesh &&
-        [o.material].flat().some((m) => m.name === "Gnar_Boomerang")
-      )
-        props.push(o);
+  if (profile.asset === "gnar-alt") {
+    const rocks: Mesh[] = [];
+    root.traverse(o => {
+      if (o instanceof Mesh && [o.material].flat().some(m => m.name === "GnarBig_Rock")) rocks.push(o);
     });
     return (clip: string) => {
-      for (const prop of props)
-        prop.visible =
-          clip !== "gnar_runtime_Revert_Transform" && clip !== "Run1_In";
+      // Skin0 hides the boulder by default. The model library also exposes its Q rock poses.
+      for (const rock of rocks) rock.visible = /Spell1/i.test(clip);
+    };
+  }
+  if (profile.asset === "gnar") {
+    type Visibility = { startFrame?: number; endFrame?: number; hideSubmeshList?: number[]; showSubmeshList?: number[] };
+    const graph: Record<string, Visibility[]> = root.getObjectByName("Skeleton")?.userData.submeshVisibilityEvents ?? {};
+    const props: [Mesh, boolean][] = [];
+    root.traverse(o => {
+      if (!(o instanceof Mesh)) return;
+      const material = [o.material].flat()[0].name;
+      if (material === "Gnar_Weapon" || material === "Gnar_Boomerang") props.push([o, material === "Gnar_Weapon"]);
+    });
+    return (clip: string, time: number) => {
+      const frame = time * 30;
+      // Both normal attack nodes have the frame-7 hide, including Attack2
+      // whose ANM has no event metadata in the prepared reference scene.
+      const attack = /^(Gnar_Attack[12]_anm|Attack[12]_(BASE|UPPER))$/.test(clip);
+      const events = graph[clip.replace(/_anm$/, ".anm")] ?? [];
+      for (const [prop, weapon] of props) {
+        const triggered = events.some(e => frame >= (e.startFrame ?? 0) && frame <= (e.endFrame ?? Infinity) &&
+          (weapon ? e.hideSubmeshList?.includes(3120080224) : e.showSubmeshList?.includes(1923235508)));
+        prop.visible = weapon ? !(triggered || (attack && frame >= 7)) : triggered;
+      }
     };
   }
   if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") {

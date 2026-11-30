@@ -372,6 +372,13 @@ def main():
         (WEB / "src/model-review.json").write_text(
             json.dumps(index, ensure_ascii=False, indent=2) + "\n"
         )
+        # The complete index is now live. Retire only content-addressed preview
+        # packs; several models can reference the same pack.
+        referenced = {digest for entry in index.values() for digest in entry["review"]}
+        for pack in DEST.glob("*.glb.gz"):
+            digest = pack.name.removesuffix(".glb.gz")
+            if re.fullmatch(r"[0-9a-f]{24}", digest) and digest not in referenced:
+                pack.unlink()
 
 
 if __name__ == "__main__":

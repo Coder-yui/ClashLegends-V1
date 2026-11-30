@@ -12,6 +12,7 @@ from source_glb import Model, pack_tracks
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
+GNAR_GRAPH = ROOT / "web/src/gnar-animation-graph.json"
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
 
 
@@ -105,6 +106,8 @@ def profile(key, form, options):
             continue
         if key == "aatrox" and (role == "empowered_idle" or (form["asset"] == "aatrox-alt" and role == "deploy")):
             continue
+        if key == "gnar" and role == "move_enter":
+            continue  # Read the actual Run sequencer below for both forms.
         names = clips(value)
         if names:
             roles[role] = (
@@ -113,6 +116,18 @@ def profile(key, form, options):
                 else names
             )
             bind(skill_owner(key, skills, role), names)
+    if key == "gnar":
+        graph = json.loads(GNAR_GRAPH.read_text())[form["asset"]]
+        if entry := graph["run"][:-1]:
+            roles["move_enter"] = entry
+            bind(None, entry)
+        idle = graph["idle"]
+        roles["idle_enter"] = idle["entry"][:1]
+        roles["idle_variants"] = sorted({c for choice in idle["choices"] for c in choice["clips"]} - set(roles["idle"]))
+        bind(None, idle["entry"] + roles["idle_variants"])
+    if form["asset"] == "gnar-alt":
+        roles["transform_stopped"] = ["gnar_runtime_Rage_Stop_Transform"]
+        bind(None, roles["transform_stopped"])
     if key == "jinx":
         weapon = "launcher_spell1_weapon_anm" if form["asset"] == "jinx-alt" else "minigun_spell1_weapon_GunOnly_anm"
         roles["weapon_swap"] = [weapon]
@@ -149,7 +164,7 @@ def profile(key, form, options):
                     "blend_out",
                     "sequence_blend",
                 )
-                if k in spec
+                if k in spec and (key != "gnar" or k not in ("blend_in", "blend_out", "sequence_blend"))
             },
         }
         if owner:
@@ -158,7 +173,8 @@ def profile(key, form, options):
                     casts[owner] = {
                         "clip": sequence[0],
                         "action": name,
-                        "marker": s.get("impact_delay", 0),
+                        # GnarBigW.castFrame in both 30 fps Skin0 animations.
+                        "marker": 17 / 30 if owner == "gnar.rage-burst" else s.get("impact_delay", 0),
                     }
     for edge, value in ({} if key == "aatrox" else anim.get("transitions", {})).items():
         source, target = edge.split(">", 1)
@@ -220,7 +236,7 @@ def profile(key, form, options):
         result["yaw"] = form["visual_forward_yaw"]
     if bridges:
         result["transitions"] = bridges
-    if anim.get("clip_blends") and key != "aatrox":
+    if anim.get("clip_blends") and key not in ("aatrox", "gnar"):
         result["clipBlends"] = {k: v * 20 for k, v in anim["clip_blends"].items()}
     if anim.get("idle_cycle"):
         result["idleCycle"] = anim["idle_cycle"]
@@ -236,6 +252,44 @@ def profile(key, form, options):
             result.setdefault("timing", {})[field] = anim[field]
     return result, bound
 
+
+def split_gnar_rock(model):
+    """The prepared mesh shares one material. The rock is rigidly skinned to Rock."""
+    from array import array
+
+    doc = model.doc
+    primitive, = doc["meshes"][0]["primitives"]
+    joints = doc["skins"][0]["joints"]
+    rock = next(i for i, joint in enumerate(joints) if doc["nodes"][joint]["name"] == "Rock")
+
+    def values(index, fmt):
+        accessor = doc["accessors"][index]
+        view = doc["bufferViews"][accessor["bufferView"]]
+        start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        return memoryview(model.data)[start:start + view["byteLength"]].cast(fmt).tolist()
+
+    attrs = primitive["attributes"]
+    bindings = values(attrs["JOINTS_0"], "B")
+    weights = values(attrs["WEIGHTS_0"], "f")
+    is_rock = [bindings[i] == rock and weights[i] > 0.999 for i in range(0, len(weights), 4)]
+    indices = values(primitive["indices"], "H")
+    body_faces, rock_faces = [], []
+    for i in range(0, len(indices), 3):
+        triangle = indices[i:i + 3]
+        assert len({is_rock[v] for v in triangle}) == 1, "rock shares body vertices"
+        (rock_faces if is_rock[triangle[0]] else body_faces).extend(triangle)
+
+    def index_accessor(faces):
+        return model.add("accessors", {
+            "bufferView": model.view(array("H", faces).tobytes()), "componentType": 5123,
+            "count": len(faces), "type": "SCALAR", "min": [min(faces)], "max": [max(faces)],
+        })
+
+    material = {**doc["materials"][primitive["material"]], "name": "GnarBig_Rock"}
+    primitive["indices"] = index_accessor(body_faces)
+    doc["meshes"][0]["primitives"].append({
+        **primitive, "material": model.add("materials", material), "indices": index_accessor(rock_faces),
+    })
 
 def build(folder):
     forms = json.loads((folder / "profiles.json").read_text())
@@ -266,6 +320,10 @@ def build(folder):
             # tracks and the complete skeleton. Package locomotion on one rig.
             source = "aatrox-alt" if asset == "aatrox" else asset
             model = Model(folder / (source + ".glb"))
+            if asset == "gnar-alt":
+                rig = next(node for node in model.doc["nodes"] if node.get("name") == "Model")
+                rig["scale"] = [0.01] * 3
+                split_gnar_rock(model)
             if asset == "aatrox":
                 # Skin0 has two graph nodes for this ANM, with different snap and particle events.
                 resheath = next(a for a in model.doc["animations"] if a["name"] == "Aatrox_ReSheath_fullbody_anm")
@@ -335,6 +393,7 @@ def build(folder):
                     DEST / path.name,
                     "-kn",
                     "-km",
+                    *(["-ke"] if asset == "gnar" else []),
                     "-ac",
                     "-cc",
                     "-ce",

@@ -1176,6 +1176,15 @@
         ],
         "move_enter": [
           "Run1_In"
+        ],
+        "idle_enter": [
+          "Idle1_In2"
+        ],
+        "idle_variants": [
+          "Gnar_Idle1_ALT_D_anm",
+          "Idle1_Alt_A",
+          "Idle1_Alt_B",
+          "Idle1_Alt_C"
         ]
       },
       "actions": {
@@ -1185,24 +1194,15 @@
           ],
           "durations": [
             1.333333
-          ],
-          "blend_out": 0.12
+          ]
         }
       },
       "casts": {},
       "air": false,
       "deploy": "Respawn",
       "hands": [
-        "L_Buffbone_Glb_Hand_Loc",
         "R_Buffbone_Glb_Hand_Loc"
       ],
-      "clipBlends": {
-        "Gnar_Attack1_anm>Gnar_Attack1_anm": 0.0,
-        "Gnar_Attack1_anm>Gnar_Attack2_anm": 0.0,
-        "Gnar_Attack2_anm>Gnar_Attack1_anm": 0.0,
-        "Gnar_Attack2_anm>Gnar_Attack2_anm": 0.0,
-        "Run1_In>Run_Base": 0.0
-      },
       "packs": {},
       "packFiles": {}
     },
@@ -1245,8 +1245,14 @@
         "move": [
           "Run_Base"
         ],
-        "move_enter": [
-          "Run_In"
+        "idle_enter": [
+          "Idle1_In"
+        ],
+        "idle_variants": [
+          "Idle1_Alt_A"
+        ],
+        "transform_stopped": [
+          "gnar_runtime_Rage_Stop_Transform"
         ]
       },
       "actions": {
@@ -1256,9 +1262,7 @@
           ],
           "durations": [
             1.2
-          ],
-          "blend_in": 0.06,
-          "blend_out": 0.12
+          ]
         },
         "transform": {
           "clips": [
@@ -1266,8 +1270,7 @@
           ],
           "durations": [
             1.5
-          ],
-          "blend_out": 0.12
+          ]
         },
         "transform_active": {
           "clips": [
@@ -1275,15 +1278,14 @@
           ],
           "durations": [
             1.2
-          ],
-          "blend_out": 0.12
+          ]
         }
       },
       "casts": {
         "gnar.rage-burst": {
           "clip": "GnarBig_Spell2_anm",
           "action": "active",
-          "marker": 0.8
+          "marker": 0.5666666666666667
         }
       },
       "air": false,
@@ -1294,13 +1296,6 @@
         "ticks": 16.0
       },
       "deploy": "Idle1_Base",
-      "clipBlends": {
-        "GnarBig_Attack1_anm>GnarBig_Attack1_anm": 2.0,
-        "GnarBig_Attack1_anm>GnarBig_Attack2_anm": 2.0,
-        "GnarBig_Attack2_anm>GnarBig_Attack1_anm": 2.0,
-        "GnarBig_Attack2_anm>GnarBig_Attack2_anm": 2.0,
-        "Run_In>Run_Base": 0.0
-      },
       "packs": {
         "gnar.rage-burst": [
           "GnarBig_Spell2_anm",

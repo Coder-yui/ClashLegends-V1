@@ -1,4 +1,5 @@
 import attackNodes from "../../content/attack_nodes.json" with { type: "json" };
+import gnarGraphs from "./gnar-animation-graph.json" with { type: "json" };
 import swordGraph from "./aatrox-animation-graph.json" with { type: "json" };
 import rosterData from "./roster-models.json" with { type: "json" };
 import type { Unit } from "./battle-field";
@@ -482,6 +483,7 @@ export function sharedBody(asset: string) {
 }
 
 export interface Motion {
+  idleSeed?: number;
   gait?: string;
   segment?: number;
   tail?: boolean;
@@ -620,6 +622,7 @@ export function motionFor(
   return {
     clip: profile.idle,
     key: "idle",
+    idleSeed: u.id,
     start: u.since,
     blend: profile.intro ? 0 : profile.blends?.idle,
   };
@@ -666,7 +669,11 @@ function rosterMotion(
   const cast = u.skill && profile.casts?.[u.skill];
   const action = (name: string, start: number, end: number) => {
     const seq = profile.actions?.[name];
-    return seq && phaseMotion(seq, name + ":" + start, start, end, tick);
+    if (!seq) return;
+    const motion = phaseMotion(seq, name + ":" + start, start, end, tick);
+    if (u.kind === "gnar" && (name === "active" || name === "transform_active"))
+      return { ...motion, marker: profile.casts?.["gnar.rage-burst"]?.marker, release: u.impactTick };
+    return motion;
   };
   if (state?.action) {
     const [name, start, end] = state.action;
@@ -693,6 +700,9 @@ function rosterMotion(
         : "transform"
       : "revert";
     const motion = action(name, formStart, formEnd);
+    if (motion && name === "transform" && roles.transform_stopped &&
+        u.activity !== "March" && u.activity !== "Chase")
+      return { ...motion, clip: roles.transform_stopped[0] };
     if (motion) return motion;
   }
   if (u.activity === "Deploying" || tick < (u.readyTick ?? 0)) {
@@ -890,7 +900,53 @@ const swordBridge: Record<string, string> = swordGraph.bridges;
 const swordBlendSeconds: Record<string, number> = swordGraph.seconds;
 const defaultBlendTicks = 2;
 
+type GnarGraph = (typeof gnarGraphs)[keyof typeof gnarGraphs];
+function gnarGraph(asset: string): GnarGraph | undefined {
+  if (asset === "gnar" || asset === "gnar-alt") return gnarGraphs[asset];
+}
+
+function gnarBlendTable(graph: GnarGraph) {
+  const seconds = new Map<string, number>();
+  for (const edge of graph.blends)
+    for (const from of edge.from)
+      for (const to of edge.to) seconds.set(from + ">" + to, edge.seconds);
+  return seconds;
+}
+const gnarBlends = {
+  gnar: gnarBlendTable(gnarGraphs.gnar),
+  "gnar-alt": gnarBlendTable(gnarGraphs["gnar-alt"]),
+};
+
+export function gnarBlendSeconds(asset: string, from: string | undefined, to: string) {
+  if (asset !== "gnar" && asset !== "gnar-alt") return;
+  const nodes: Record<string, string> = gnarGraphs[asset].clipNodes;
+  const node = (clip: string) => nodes[clip.toLowerCase().replace(/(?:_anm|\.anm)$/, "")];
+  return gnarBlends[asset].get(node(from ?? "") + ">" + node(to)) ?? defaultBlendTicks / 20;
+}
+
+// Rebuild the same native Idle1 path on replay/seek. Each selector roll
+// chooses an entire sequence, including repeated base poses.
+function gnarIdle(graph: GnarGraph, goal: Motion, start: number, tick: number,
+  duration: (clip: string) => number) {
+  let path = graph.idle.entry;
+  let seed = Math.floor(start * 20) + (goal.idleSeed ?? 0);
+  let at = start;
+  for (;;) {
+    for (const clip of path) {
+      const end = at + duration(clip) * 20;
+      if (end <= at) return goal;
+      if (tick < end) return { clip, key: "idle:" + clip + ":" + at, start: at, end };
+      at = end;
+    }
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    let roll = (seed / 0x100000000) * 100;
+    path = graph.idle.choices.find(c => (roll -= c.weight) < 0)!.clips;
+  }
+}
+
 export function motionBlendTicks(profile: ModelProfile, from: string | undefined, to: Motion) {
+  const gnarSeconds = gnarBlendSeconds(profile.asset, from, to.clip);
+  if (gnarSeconds !== undefined) return gnarSeconds * 20;
   const edge = from + ">" + to.clip;
   if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") {
     // The airborne thrust uses the Passive_Attack tracks with a height offset.
@@ -905,6 +961,7 @@ export function motionBlendTicks(profile: ModelProfile, from: string | undefined
 // Durations are read from the loaded clip unless the card selected a shorter window.
 export class MotionSequence {
   private goal?: string;
+  private locomotionStart = 0;
   private lastClip?: string;
   private bridge?: Motion;
   private event?: Motion;
@@ -953,6 +1010,26 @@ export class MotionSequence {
       return this.displayed;
     }
     const profile = this.profile;
+    const graph = gnarGraph(profile.asset);
+    if (graph) {
+      if (goal.key !== this.goal) {
+        this.locomotionStart = Math.max(goal.start, Math.min(tick, this.displayed?.end ?? goal.start));
+        this.goal = goal.key;
+      }
+      let next = goal;
+      if (goal.key === "idle") {
+        next = gnarIdle(graph, goal, this.locomotionStart, tick, this.duration);
+      } else if (goal.key === "run") {
+        const entry = graph.run.length > 1 ? graph.run[0] : undefined;
+        const start = this.locomotionStart;
+        const baseStart = entry ? start + this.duration(entry) * 20 : start;
+        next = entry && tick < baseStart
+          ? { clip: entry, key: "run:entry", start, end: baseStart }
+          : { ...goal, start: baseStart };
+      }
+      this.displayed = next;
+      return next;
+    }
     if (profile.asset === "aatrox") {
       if (this.goal !== goal.key) {
         const from = this.bridge && tick < this.bridge.end! ? this.bridge.clip : this.lastClip;
@@ -1154,6 +1231,8 @@ function nativeRoleLabel(role: string) {
     attack_recover: "攻击收势",
     attack_to_move: "攻击转移动",
     move_enter: "起步",
+    idle_enter: "进入待机",
+    idle_variants: "待机轮换",
     move_cycle: "移动轮换",
     empowered_attack: "强化普攻",
     empowered_move: "强化移动",
