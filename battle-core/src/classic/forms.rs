@@ -110,7 +110,7 @@ impl Battle {
         let max = def.hp;
         let duration = ticks(stat(
             base,
-            if !entering {
+            if !entering && key != "jinx" {
                 "revert_duration"
             } else if active && grant {
                 "active_transform_duration"
@@ -133,7 +133,7 @@ impl Battle {
             start: self.tick,
             ticks: duration,
             active_cast: active,
-            allows_movement: key == "aatrox",
+            allows_movement: matches!(key, "aatrox" | "jinx"),
         });
         a.card_state.form_hits = 0;
         a.card_state.hit_haste = None;
@@ -311,6 +311,14 @@ impl Battle {
                     let s = &rules()[a.card_state.base_key.unwrap_or(a.def.key)];
                     let until =
                         self.tick + u64::from(ticks(stat(s, "structure_haste_duration", 0.)));
+                    let start = a
+                        .card_state
+                        .structure_haste
+                        .filter(|&(_, end)| {
+                            end > self.tick && a.empowerment.is_some_and(|buff| buff.until == end)
+                        })
+                        .map_or(self.tick, |(start, _)| start);
+                    a.card_state.structure_haste = Some((start, until));
                     a.empowerment = Some(crate::status::Empowerment {
                         until,
                         movement: (1000. * (1. + stat(s, "structure_haste_speed_bonus", 0.)))

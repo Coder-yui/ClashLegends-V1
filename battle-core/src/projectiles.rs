@@ -221,6 +221,11 @@ impl Battle {
                 }
                 changes.push(Change::attack(p.owner, b.id, p.damage, p.on_hit));
                 events.push(Fact::ProjectileHit {
+                    form: p.attack_sound.form,
+                    // The collision point can lie on the hull. Splash damage
+                    // is centered on the primary target at impact.
+                    splash: (p.source_kind == "jinx" && !p.attack_sound.form)
+                        .then(|| (b.pos, p.on_hit.splash_radius(), b.layer == Layer::Air)),
                     first: p.attack_sound.first,
                     volley: p.volley.is_some(),
                     position,

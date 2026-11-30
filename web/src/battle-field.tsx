@@ -53,8 +53,10 @@ export interface Unit {
     big?: boolean;
     castResource?: number;
     formStart?: number;
+    weaponSwapStart?: number;
     formTicks?: number;
     formHaste?: [number, number];
+    structureHaste?: [number, number];
     worldEnder?: [number, number];
     deathbringerReady?: boolean;
     swordDrawnUntil?: number;

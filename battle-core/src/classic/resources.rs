@@ -290,8 +290,15 @@ impl Actor {
                 .filter(|_| self.def.key == "aatrox" && state.changed_form)
                 .map(|f| (f.start, state.form_due)),
             form_start: form.map(|f| f.start),
+            weapon_swap_start: state
+                .form_transition
+                .filter(|f| self.def.key == "jinx" && tick < f.start + crate::TICKS_PER_SECOND)
+                .map(|f| f.start),
             form_ticks: form.map(|f| u64::from(f.ticks)),
             form_haste: state.form_haste.map(|h| (h.start, h.end)),
+            structure_haste: state.structure_haste.filter(|&(_, end)| {
+                tick < end && self.empowerment.is_some_and(|buff| buff.until == end)
+            }),
             active_form: form.is_some_and(|f| f.active_cast),
             sword_draw: state.sword.draw,
         }

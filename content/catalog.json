@@ -558,7 +558,7 @@
         {
           "id": "jinx.switcheroo",
           "name": "枪炮交响曲！",
-          "description": "切换武器并重置旧普攻后摇，切换期间不能攻击；机枪命中叠攻速，换武器清空层数。",
+          "description": "切换武器并重置旧普攻后摇，换枪时可以移动，不能攻击；机枪命中叠攻速，换武器清空层数。",
           "image": "/play/media/battle/jinx_0.webp"
         }
       ]

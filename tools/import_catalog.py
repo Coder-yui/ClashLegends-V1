@@ -40,7 +40,10 @@ def public_card(card: dict, previous_skills: dict) -> dict:
             "image": previous_skills.get(key, {}).get("image", "/play/media/battle/" + key + ".webp"),
             "id": card_id + "." + slug,
             "name": skill["name"]["zh"],
-            "description": skill["description"]["zh"],
+            "description": (
+                "切换武器并重置旧普攻后摇，换枪时可以移动，不能攻击；机枪命中叠攻速，换武器清空层数。"
+                if key == "jinx.switcheroo" else skill["description"]["zh"]
+            ),
         })
     if len({skill["id"] for skill in skills}) != len(skills):
         raise ValueError(f"Duplicate skill key for {card_id}")

@@ -12,6 +12,17 @@ pub struct Attack {
     pub(crate) close: bool,
     pub(crate) steal: u16,
 }
+impl Attack {
+    pub(crate) fn splash_radius(self) -> f64 {
+        let rules = self.rules.unwrap_or(&Value::Null);
+        let skill = self.ability.unwrap_or(&Value::Null);
+        skill["projectile_explosion_radius"]
+            .as_f64()
+            .or_else(|| skill["cleave_radius"].as_f64())
+            .or_else(|| skill["radius"].as_f64())
+            .unwrap_or_else(|| stat(rules, "splash_radius", 0.))
+    }
+}
 pub(crate) fn per_hit(s: &Value, key: &str, cycle: u32, fallback: f64) -> f64 {
     s[key]
         .as_array()
@@ -343,12 +354,7 @@ impl Battle {
                 );
             }
         }
-        let radius = stat(
-            sk,
-            "cleave_radius",
-            stat(sk, "radius", stat(s, "splash_radius", 0.)),
-        );
-        let radius = sk["projectile_explosion_radius"].as_f64().unwrap_or(radius);
+        let radius = hit.splash_radius();
         if radius > 0. && sk["kind"] != "channeled_attack" && s["ballistic_attack"] != true {
             let damage = stat(sk, "cleave_damage", f64::from(amount)).round() as i32;
             let source_pos = self.actors.get(&source).map_or(pos, |x| x.pos);

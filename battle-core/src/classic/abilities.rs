@@ -83,6 +83,7 @@ pub(crate) struct State {
     pub(crate) form_haste: Option<super::forms::FormHaste>,
     pub(super) sword: super::aatrox::Sword,
     pub(crate) hit_haste: Option<(u64, u8, u16)>,
+    pub(crate) structure_haste: Option<(u64, u64)>,
     pub(crate) structure_hits: std::collections::BTreeMap<Id, u64>,
     pub(crate) blast_ratio: f64,
     pub(crate) skip_reward: bool,

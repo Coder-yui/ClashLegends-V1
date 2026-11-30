@@ -443,9 +443,13 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub weapon_swap_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub form_ticks: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_haste: Option<(u64, u64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub structure_haste: Option<(u64, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub world_ender: Option<(u64, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -619,6 +623,10 @@ pub enum Fact {
     },
     Fired(Id, Id, Id),
     ProjectileHit {
+        form: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        /// Center, radius and whether the primary target was airborne at impact.
+        splash: Option<(Point, f64, bool)>,
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         first: bool,
         #[serde(skip_serializing_if = "std::ops::Not::not")]

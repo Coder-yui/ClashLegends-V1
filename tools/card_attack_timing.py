@@ -195,6 +195,7 @@ def enrich_card_timings(cards, rules, timings):
             elif kind == "timed_form":
                 note = "大灭前摇 / 后摇：" + pairs(phases(key, "alternate"), ["赐死剑气", "强化一刀", "强化二刀"]) + "。"
             elif kind == "toggle_form" and forms.get("alternate"):
+                sk["description"] = sk["description"].replace("秒期间不能攻击", "秒期间可以移动，不能攻击")
                 note = "切换后基础前摇 / 后摇：" + text(key, "alternate") + "（机枪）；" + text(key) + "（火箭炮）。"
             elif kind == "dual_form" and forms.get("alternate"):
                 note = "变大后普攻前摇 / 后摇：" + text(key, "alternate") + "。"
