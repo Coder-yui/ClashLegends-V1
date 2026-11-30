@@ -41,35 +41,34 @@ for team in ("blue", "red"):
     SOURCES[f"sun_disc-{team}"] = "units/sun_disc/source/sun_disc"
 
 
-def ice_body(assets):
-    folder = assets/"effects/pillar_of_ice/pillar"
-    source = next(folder.rglob("trundle_e_pillar_base.mesh.json"))
-    geometry = json.loads(source.read_text())
+VFX = Path(__file__).resolve().parents[1] / "web/public/media/vfx"
+
+
+def building_body(name):
+    script = Path(__file__).parent / "vfx/building-body.mjs"
+    return json.loads(subprocess.check_output(["node", script, name]))
+
+
+def ice_body():
+    body = building_body("pillar_of_ice")
+    geometry = json.loads((VFX / body["mesh"]).read_bytes())
     model = Model()
-    xyz=geometry["vertices"]
-    xyz[::3]=[-x for x in xyz[::3]]
-    node=model.mesh("IcePillar",xyz,geometry["uv"],source.with_name("trundle_e_pillar_base.png"))
-    samples=json.loads((folder/"sampled.json").read_text())
-    fps=samples["fps"]
-    for name,start,end in [("Rise",0,.36),("Idle",.36,.36),("Death",5.625,6.425)]:
-        frames=range(round(start*fps),round(end*fps)+1)
-        positions=[]
-        for frame in frames:
-            points=samples["frames"][frame][0]
-            positions.append(points[0][1:4] if points else [0,-340,0])
-        times=[i/fps for i in range(len(positions))]
-        if len(times)==1: times.append(1);positions.append(positions[0])
-        model.add("animations",{"name":name,"channels":[{"sampler":0,"target":{"node":node,"path":"translation"}}],
-                                "samplers":[{"input":model.accessor(times,1),"output":model.accessor(sum(positions,[]),3)}]})
+    xyz = geometry["vertices"]
+    xyz[::3] = [-x for x in xyz[::3]]
+    node = model.mesh("IcePillar", xyz, geometry["uv"], VFX / body["texture"])
+    for name, keys in body["clips"].items():
+        if len(keys) == 1:
+            keys.append([1, *keys[0][1:]])
+        times = [key[0] for key in keys]
+        positions = [v for key in keys for v in key[1:]]
+        model.add("animations", {"name":name, "channels":[{"sampler":0, "target":{"node":node,"path":"translation"}}],
+                                 "samplers":[{"input":model.accessor(times,1), "output":model.accessor(positions,3)}]})
     return model
 
 
-def add_banner(model, assets):
-    # The native Standard SKN only contains the pole. Bake the cloth silhouette
-    # from the settled E CameraTrail, with its own texture and attachment bone.
-    folder=assets/"effects/demacian_standard/flag"
-    sample=json.loads((folder/"sampled.json").read_text())
-    particles=sorted(sample["frames"][sample["fps"]*2][0],key=lambda p:p[0],reverse=True)
+def add_banner(model):
+    body = building_body("demacian_standard")
+    particles = body["ribbon"]
     points=[]; uvs=[]; distance=0
     for i,p in enumerate(particles):
         pos=p[1:4] if i else [0,200,0]
@@ -82,7 +81,7 @@ def add_banner(model, assets):
     indices=[v for i in range(0,len(points)-2,2) for v in (i,i+1,i+2,i+2,i+1,i+3)]
     bone=next(i for i,n in enumerate(model.doc["nodes"]) if n.get("name")=="root")
     model.mesh("Banner",sum([points[i] for i in indices],[]),sum([uvs[i] for i in indices],[]),
-               next(folder.rglob("jarvaniv_base_e_flag.png")),bone)
+               VFX / body["texture"],bone)
 
 
 def add_ruin(model, source):
@@ -163,9 +162,9 @@ def build(assets, dest, only=None):
     with tempfile.TemporaryDirectory() as tmp:
         for name, path in {**SOURCES, "pillar_of_ice":None}.items():
             if only and name not in only: continue
-            model=Model(assets/(path+".glb")) if path else ice_body(assets)
+            model=Model(assets/(path+".glb")) if path else ice_body()
             prepare_native_tracks(model, name)
-            if name=="demacian_standard": add_banner(model,assets)
+            if name=="demacian_standard": add_banner(model)
             if name.startswith("sun_disc-"):
                 team=name.split("-")[-1]
                 add_ruin(model,assets/f"units/sun_disc/source/princess_tower_ruin_{team}.glb")
@@ -186,7 +185,7 @@ def build(assets, dest, only=None):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("assets",type=Path,help="Directory containing units/, towers/ and effects/")
+    parser.add_argument("assets",type=Path,help="Directory containing units/ and towers/")
     parser.add_argument("--only", nargs="+", choices=[*SOURCES, "pillar_of_ice"])
     args = parser.parse_args()
     build(args.assets, DEST, args.only)

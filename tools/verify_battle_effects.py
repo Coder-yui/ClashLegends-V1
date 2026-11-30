@@ -1,4 +1,4 @@
-"""Check published particle tracks, dependency hashes and optional original WAD contents."""
+"""Check published native definitions, dependency hashes and optional original WAD contents."""
 
 import argparse
 from collections import defaultdict
@@ -23,51 +23,7 @@ def read_json(path):
     return json.loads(path.read_bytes())
 
 
-def compare_reference(reference, recipes, headers):
-    """Compare calibration metadata only; the import never reads legacy media."""
-    root = reference / "assets/effects"
-    paths = sorted(root.rglob("sampled.json"))
-    check(paths, f"No legacy particle samples in {root}")
-    compared = 0
-    for path in paths:
-        key = path.parent.relative_to(root).as_posix()
-        check(key in recipes, f"{key}: legacy system missing from battle recipes")
-        # Stop before the frame arrays, which can be tens of megabytes.
-        with path.open() as stream:
-            prefix = ""
-            while ',"frames":[' not in prefix:
-                chunk = stream.read(65536)
-                check(chunk, f"{key}: missing legacy frame array")
-                prefix += chunk
-        legacy = json.loads(prefix.split(',"frames":[', 1)[0] + "}")
-        duration = legacy["duration"]
-        # Crescendo emits for half a second then plays a 1.5-second tail.
-        check(abs(headers[key]["duration"] - (2 if key == "sona/wave" else duration)) < 0.0001,
-              f"{key}: sample window differs from reference")
-        wanted = {e["name"].split(":")[-1] for e in legacy["emitters"]
-                  if not (e.get("disabled") or e.get("culled"))}
-        if key == "gwen_tristana/missile":
-            wanted = {"bullet1"}
-        if key == "malzahar/spawn":
-            wanted.discard("LightFlashes1")
-        if key.startswith("stasis/native/"):
-            wanted.discard("RimLighting")
-        if key == "soul_tentacle/avatar":
-            wanted -= {"fireLine", "MatOverride"}  # legacy actor uses the three skin overlays
-        if key == "reksai/emerge":
-            # The old emerge stage is published as knockup + animated rock meshes.
-            actual = {e["name"] for e in headers["reksai/knockup"]["layers"]}
-            rocks = read_json(ROOT / "web/src/reksai-rock-assets.json")
-            check(rocks["entry"] == recipes["reksai/knockup"]["entry"], "RekSai rock parent")
-            actual.add(rocks["layer"])
-        else:
-            actual = {e["name"] for e in headers[key]["layers"]}
-        check(actual == wanted, f"{key}: reference layers differ: {sorted(actual ^ wanted)}")
-        compared += 1
-    print(f"{compared} legacy sample windows and emitter selections compared")
-
-
-def verify(source, wadtools, reader=None, reference=None):
+def verify(source, wadtools, reader=None):
     index = read_json(ROOT / "web/src/battle-effect-assets.json")
     recipes = read_json(ROOT / "content/effect_recipes.json")
     history = read_json(ROOT / "content/effect_provenance.json")
@@ -78,8 +34,8 @@ def verify(source, wadtools, reader=None, reference=None):
     )
     files = set()
     inputs = defaultdict(dict)
-    headers = {}
     layers = 0
+    published_trees = {}
     for key, system in systems.items():
         origin = history["systems"][key]
         check(
@@ -94,23 +50,29 @@ def verify(source, wadtools, reader=None, reference=None):
         files.update(dependencies)
         with gzip.open(MEDIA / system["file"], "rb") as stream:
             magic, version, size = struct.unpack("<4sII", stream.read(12))
-            check(magic == b"CVFX" and version == 1, key)
+            check(magic == b"CVFX" and version == 2, key + " invalid native definition")
             header = json.loads(stream.read(size))
-            if reference:
-                headers[key] = header
             stream.read(-size % 4)
-            count = header["frames"] * len(header["layers"]) + 1
-            offsets = struct.unpack(f"<{count}I", stream.read(count * 4))
-            check(
-                offsets[0] == 0
-                and offsets[-1] > 0
-                and list(offsets) == sorted(offsets),
-                key + " empty/invalid offsets",
-            )
-            check(
-                len(stream.read()) == offsets[-1] * header["width"] * 4,
-                key + " invalid rows",
-            )
+            check(header["definition"]["root"]["type"] == "struct", key + " missing BIN tree")
+            check(header["duration"] == system["duration"] and header["liveHz"] > 0, key + " invalid clock")
+            if reader:
+                # Restore the reader's native JSON shape. The importer adds an asset URL
+                # to resolved paths so the evaluator can bind their runtime textures.
+                definition = header["definition"]
+                pending = [definition]
+                while pending:
+                    node = pending.pop()
+                    if isinstance(node, dict):
+                        if node.get("type") == "asset" and node.get("path"):
+                            check(node["asset"] == {"standaloneUrl": node["path"]}, key + " invalid asset reference")
+                            node["asset"] = None
+                        pending.extend(node.values())
+                    elif isinstance(node, list):
+                        pending.extend(node)
+                published_trees[key] = definition
+            keys = [layer["emitterKey"] for layer in header["layers"]]
+            check(len(keys) == len(set(keys)), key + " duplicate emitter keys")
+            check(not stream.read(1), key + " unexpected trailing payload")
         check(header["width"] == 40 and len(header["layers"]) == system["layers"], key)
         for layer_index, rule in system.get("sizeLayers", {}).items():
             check(0 <= int(layer_index) < len(header["layers"]), key + " unbound size rule")
@@ -145,27 +107,40 @@ def verify(source, wadtools, reader=None, reference=None):
         files == {f.name for f in MEDIA.iterdir() if f.is_file()},
         "Unreferenced published files",
     )
-    if reference:
-        compare_reference(reference, recipes, headers)
+    companions = {}
+    for manifest in ["pantheon-arrival-assets.json", "reksai-rock-assets.json"]:
+        data = read_json(ROOT / "web/src" / manifest)
+        for record in data["inputs"].values():
+            inputs[data["wad"]][record["chunk"]] = record
+        for file in data["files"].values():
+            path = Path(file)
+            if path.parent == Path("vfx"):
+                check(path.name in files, str(path))
+                continue
+            companions[path.name] = MEDIA.parent / "arrival" / path.name
+    check(set(companions.values()) == set((MEDIA.parent / "arrival").glob("*")), "Unreferenced companion files")
+    for name, path in companions.items():
+        check(hashlib.sha256(path.read_bytes()).hexdigest().startswith(name.split(".")[0]), name)
     if reader and not source:
         raise ValueError("--reader requires --source")
     if reader:
         # Re-resolve the named system inside the original BIN, including its
         # local links. Matching TEX bytes alone cannot detect a wrong emitter.
         groups = defaultdict(list)
-        for origin in history["systems"].values():
-            groups[origin["wad"]].append(origin)
+        for name, origin in history["systems"].items():
+            groups[origin["wad"]].append((name, origin))
         with tempfile.TemporaryDirectory() as tmp:
             for wad, group in groups.items():
                 folder = Path(tmp) / Path(wad).stem
                 folder.mkdir()
                 request = folder / "requests.json"
-                request.write_text(json.dumps([s["entry"] for s in group]))
+                request.write_text(json.dumps([s["entry"] for _, s in group]))
                 subprocess.run([reader, source / "Game/DATA/FINAL" / wad, request, folder], check=True)
-                for origin in group:
+                for name, origin in group:
                     key = origin["entryHash"]
                     check((folder / (key + ".bin-hash")).read_text() == origin["binChunk"], origin["entry"])
                     tree = (folder / (key + ".json")).read_bytes()
+                    check(json.loads(tree) == published_trees.pop(name), name + " published BIN differs from WAD")
                     check(hashlib.sha256(tree).hexdigest() == origin["resolvedTreeSHA256"], origin["entry"])
         print(f"{len(systems)} original WAD system definitions verified")
     if source:
@@ -212,7 +187,6 @@ def verify(source, wadtools, reader=None, reference=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path)
-    parser.add_argument("--reference", type=Path, help="Compare old battle sample windows and layer selections")
     parser.add_argument(
         "--wadtools",
         type=Path,
@@ -220,4 +194,4 @@ if __name__ == "__main__":
     )
     parser.add_argument("--reader", type=Path, help="Re-resolve every BIN system with the import reader")
     args = parser.parse_args()
-    verify(args.source, args.wadtools, args.reader, args.reference)
+    verify(args.source, args.wadtools, args.reader)
