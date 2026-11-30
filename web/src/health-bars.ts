@@ -5,14 +5,14 @@ const native: Record<
   string,
   { radius: number; alternate?: number; fullColor?: string; teamRing?: boolean }
 > = styles;
+function barStyle(u: Unit) {
+  return native[u.kind === "training_dummy" || u.kind === "training_unit_dummy" ? "target_dummy" : u.kind];
+}
 export function showsTeamRing(u: Unit) {
-  return (
-    native[u.kind === "training_dummy" ? "target_dummy" : u.kind]?.teamRing !==
-    false
-  );
+  return barStyle(u)?.teamRing !== false;
 }
 export function visualRadius(u: Unit) {
-  const style = native[u.kind === "training_dummy" ? "target_dummy" : u.kind];
+  const style = barStyle(u);
   return (
     (u.alternateForm ? style?.alternate : undefined) ??
     style?.radius ??

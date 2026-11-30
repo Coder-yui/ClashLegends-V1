@@ -61,7 +61,7 @@ try {
   await button("暂停战斗").click();
   await wait((f) => f.lab.paused, "pause acknowledged");
   await button("部署与单位").click();
-  await button("万箭齐发").click();
+  await page.keyboard.press("d");
   await wait(
     (f) => f.presentation.events.some((e) => e.fact.kind === "cast"),
     "manual cast",
@@ -82,6 +82,24 @@ try {
   await button("定位出手 · 0.30 秒").click();
   assert.equal(Number(await page.getByLabel("动作时间轴").inputValue()), 0.3);
   await page.screenshot({ path: join(tmpdir(), "clash-workbench-model.png") });
+  const modelCanvas = page.getByLabel("模型观察");
+  const viewport = await modelCanvas.boundingBox();
+  const cx = viewport.x + viewport.width / 2, cy = viewport.y + viewport.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 30, cy - viewport.height * 0.24, { steps: 10 });
+  await page.mouse.up();
+  const pixelsFromBelow = await modelCanvas.evaluate(canvas => new Promise(resolve =>
+    requestAnimationFrame(() => {
+      const gl = canvas.getContext("webgl2");
+      const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let visible = 0;
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 127) visible++;
+      resolve(visible);
+    }),
+  ));
+  assert.ok(pixelsFromBelow > 100, "model can be inspected from below");
   const frozen = frames.at(-1).tick;
   const pick = async (id) => {
     await button("选择对象").click();
@@ -89,7 +107,8 @@ try {
     await page.getByRole("dialog").locator(`[data-value="${id}"]`).click();
   };
   await pick("melee_minion");
-  await button("红方").click();
+  await button("蓝方").click();
+  await button("红方").waitFor();
   await clip.locator('[data-value="Attack2"]').click();
   assert.equal(await button("卡牌信息").count(), 0);
   assert.equal(frames.at(-1).tick, frozen);
@@ -120,7 +139,8 @@ try {
   );
   const count = frames.at(-1).units.length;
   await button("部署与单位").click();
-  await button("选择单位").click();
+  await button("放置").click();
+  await button("选择单位").waitFor();
   await place(380, 880);
   await wait(
     (f) =>
@@ -128,9 +148,38 @@ try {
     "selection",
   );
   assert.equal(frames.at(-1).units.length, count);
-  await button("场景与事件").click();
-  await button("清场").click();
+  await page.keyboard.press("f");
+  await wait((f) => !f.lab.selected && f.units.length === count - 1, "kill selection");
+  await page.keyboard.press("q");
+  await button("蓝方").waitFor();
+  await page.keyboard.press("w");
+  await button("放置").waitFor();
+  for (const [key, label, structure] of [["a", "敌方单位木桩", false], ["s", "敌方建筑木桩", true]]) {
+    await page.keyboard.press(key);
+    assert.equal(await button(label).getAttribute("aria-pressed"), "true");
+    await place(structure ? 500 : 420, 980);
+    await wait((f) => f.units.some(u => u.id === f.lab.selected && u.structure === structure &&
+      u.name === label.slice(2) && u.team === 1), label);
+    await page.keyboard.press(key);
+    assert.equal(await button(label).getAttribute("aria-pressed"), "false");
+  }
+  await page.keyboard.press("e");
   await wait((f) => f.units.length === 6 && !f.lab.selected, "clear field");
+  // Clearing preserves objectives. Restarting opens a fresh field and resets the controls.
+  await page.keyboard.press("w");
+  await place(360, 1160);
+  await wait(f => f.units.some(u => u.kind === "nexus" && u.id === f.lab.selected), "select nexus");
+  await button("死亡").click();
+  await wait(f => f.units.length === 5, "kill nexus");
+  await button("清场").click();
+  await wait(f => f.units.length === 5 && f.tick === 0, "clear keeps ruined nexus");
+  await page.keyboard.press("q");
+  await page.keyboard.press("s");
+  await page.keyboard.press("r");
+  await wait(f => f.units.length === 6 && !f.lab.selected && !f.lab.paused && f.lab.epoch === 0, "restart");
+  await button("蓝方").waitFor();
+  await button("放置").waitFor();
+  assert.equal(await button("敌方建筑木桩").getAttribute("aria-pressed"), "false");
   const other = await page.context().newPage();
   await other.goto(base + "/play/workbench");
   await other.getByRole("button", { name: "场景与事件" }).click();
@@ -176,6 +225,33 @@ try {
   await button("关闭").click();
   await page.reload();
   await page.getByText("使用「选择对象」添加快捷槽。").waitFor();
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+  });
+  await phone.goto(base + "/play/workbench");
+  const tap = name => phone.getByRole("button", { name, exact: true }).tap();
+  await tap("蓝方");
+  await tap("红方");
+  await tap("放置");
+  await tap("敌方单位木桩");
+  await phone.getByRole("button", { name: "放置", exact: true }).waitFor();
+  await tap("敌方建筑木桩");
+  assert.equal(await phone.getByRole("button", { name: "敌方单位木桩" }).getAttribute("aria-pressed"), "false");
+  const arena = phone.getByLabel("对战战场");
+  const fieldBox = await arena.boundingBox();
+  await arena.tap({ position: { x: fieldBox.width * 0.6, y: fieldBox.height * 0.7 } });
+  await phone.getByText(/建筑木桩 #/).waitFor();
+  await tap("死亡");
+  await phone.getByRole("button", { name: "死亡", exact: true, disabled: true }).waitFor();
+  await tap("选择对象");
+  const search = phone.getByLabel("搜索卡牌");
+  await search.pressSequentially("qwerasdf");
+  assert.equal(await search.inputValue(), "qwerasdf");
+  await tap("关闭");
+  await tap("重置");
+  await phone.getByRole("button", { name: "暂停战斗", exact: true, disabled: false }).waitFor();
+  assert.equal(await phone.getByRole("button", { name: "敌方建筑木桩" }).getAttribute("aria-pressed"), "false");
+  await phone.close();
   assert.deepEqual(errors, []);
   console.log("Workbench browser checks passed. Evidence:", tmpdir());
 } finally {

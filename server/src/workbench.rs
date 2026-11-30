@@ -192,6 +192,11 @@ impl Lab {
         frame["presentation"] = self.stream.window();
         // The lab can change loadouts between two deployments of the same card.
         for unit in frame["units"].as_array_mut().unwrap() {
+            match unit["kind"].as_str() {
+                Some("training_unit_dummy") => unit["name"] = json!("单位木桩"),
+                Some("training_dummy") => unit["name"] = json!("建筑木桩"),
+                _ => {}
+            }
             if let Some(skill) = unit["id"]
                 .as_u64()
                 .and_then(|id| self.world.equipped(id as Id))

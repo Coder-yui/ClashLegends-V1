@@ -122,11 +122,16 @@ impl Workbench {
             return Err(MatchError::Slot);
         }
         let pos = self.game.cell(point, team, None)?;
-        if key == "training_dummy" {
+        let dummy = match key {
+            "training_dummy" => Some(("training_dummy", Role::Building)),
+            "training_unit_dummy" => Some(("training_unit_dummy", Role::Troop)),
+            _ => None,
+        };
+        if let Some((key, role)) = dummy {
             let def = UnitDef {
-                key: "training_dummy",
+                key,
                 hp: 1_000_000,
-                role: Role::Building,
+                role,
                 radius: 18.,
                 mass: 1000.,
                 speed: 0.,

@@ -16,6 +16,43 @@ try {
     if (m.type() === "log") console.log(m.text());
   });
   await page.addInitScript(() => {
+    let renderer;
+    window.__THREE_DEVTOOLS__ = new EventTarget();
+    window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
+      if (detail.domElement?.classList.contains("battle-models")) renderer = detail;
+    });
+    // Count parts with pixels that pass the real battlefield depth test.
+    window.visibleSwordParts = async () => {
+      const gl = renderer.getContext();
+      const draw = renderer.renderBufferDirect;
+      const queries = [];
+      renderer.renderBufferDirect = function (camera, scene, geometry, material, mesh, group) {
+        if (renderer.getRenderTarget() || !mesh.isSkinnedMesh || !["Body", "Shoulder", "Sword"].includes(material.name))
+          return draw.call(this, camera, scene, geometry, material, mesh, group);
+        const query = gl.createQuery();
+        queries.push([material.name, query]);
+        gl.beginQuery(gl.ANY_SAMPLES_PASSED, query);
+        try {
+          return draw.call(this, camera, scene, geometry, material, mesh, group);
+        } finally {
+          gl.endQuery(gl.ANY_SAMPLES_PASSED);
+        }
+      };
+      try {
+        await new Promise(resolve => document.addEventListener("battle-render", resolve, { capture: true, once: true }));
+        renderer.renderBufferDirect = draw;
+        for (let i = 0; i < 120; i++) {
+          if (queries.every(([, q]) => gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE))) {
+            return queries.filter(([, q]) => gl.getQueryParameter(q, gl.QUERY_RESULT)).map(([name]) => name).sort();
+          }
+          await new Promise(requestAnimationFrame);
+        }
+        throw Error("Aatrox visibility query timed out");
+      } finally {
+        renderer.renderBufferDirect = draw;
+        for (const [, q] of queries) gl.deleteQuery(q);
+      }
+    };
     const Socket = WebSocket;
     window.WebSocket = class extends Socket {
       constructor(...args) {
@@ -129,6 +166,15 @@ try {
           e.fact.data.contact,
       );
     const summary = {};
+    await edit({ action: "clear" });
+    await deploy("aatrox", 0, 460, 1140);
+    await painted();
+    for (const tick of [0, 6, 24]) {
+      while (window.frame.tick < tick) await step();
+      const parts = await window.visibleSwordParts();
+      check(parts.join() === (tick === 0 ? "" : "Body,Shoulder,Sword"),
+        "wrong visible parts beside the allied nexus at tick " + tick + ": " + parts);
+    }
     await edit({ action: "clear" });
     await deploy("malphite", 1, 140, 580);
     await deploy("aatrox", 0, 140, 700);

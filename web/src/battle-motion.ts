@@ -269,6 +269,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   ),
   target_dummy: dummy,
   training_dummy: dummy,
+  training_unit_dummy: dummy,
   apex_turret: building("apex_turret", 0.66, "Idle1", "Death", {
     groundOffset: 0.11,
     casts: {

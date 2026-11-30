@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ButtonHTMLAttributes,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -65,6 +66,21 @@ const portraits = import.meta.glob<string>("./workbench-portraits/*.webp", {
   import: "default",
 });
 const toolGroups = ["部署与单位", "场景与事件"] as const;
+const dummyLabels = {
+  training_unit_dummy: "敌方单位木桩",
+  training_dummy: "敌方建筑木桩",
+};
+type Dummy = keyof typeof dummyLabels;
+function ShortcutButton({
+  hotkey, children, ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { hotkey: string }) {
+  return (
+    <button type="button" {...props} aria-keyshortcuts={hotkey}>
+      {children}
+      <kbd aria-hidden="true">{hotkey}</kbd>
+    </button>
+  );
+}
 const facts: Record<string, string> = {
   spawned: "部署",
   actionChanged: "动作切换",
@@ -322,6 +338,22 @@ function Stage({
   );
 }
 export default function Workbench({ catalog }: { catalog: Catalog }) {
+  const [session, setSession] = useState(0);
+  return (
+    <WorkbenchSession
+      key={session}
+      catalog={catalog}
+      restarted={session > 0}
+      restart={() => setSession(n => n + 1)}
+    />
+  );
+}
+function WorkbenchSession({ catalog, restarted, restart }: {
+  catalog: Catalog;
+  restarted: boolean;
+  restart: () => void;
+}) {
+  const root = useRef<HTMLElement>(null);
   const [connection, reconnect] = useState(0);
   const { frame, extras, events, error, ended, send } =
     useLaboratory(connection);
@@ -348,8 +380,9 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
     );
   const [team, setTeam] = useState(0),
     [mode, setMode] = useState("place"),
-    [dummy, setDummy] = useState(false);
+    [dummy, setDummy] = useState<Dummy | null>(null);
   const [tab, setTab] = useState(() => {
+      if (restarted) return "battle";
       const view = new URLSearchParams(location.search).get("view");
       if (view === "models") return "model";
       return view === "effects" || view === "photo" ? view : "battle";
@@ -408,30 +441,44 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
   }, [ready, paused, blocked, speed]);
   function pick(key: string) {
     setId(key);
-    setDummy(false);
+    setDummy(null);
     setSpellSkill(false);
+  }
+  function toggleDummy(kind: Dummy) {
+    setDummy(previous => previous === kind ? null : kind);
+    setMode("place");
   }
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
       if (
-        blocked ||
+        (tab !== "battle" && tab !== "model") || hidden || library ||
+        e.defaultPrevented || e.isComposing || e.shiftKey ||
         e.repeat ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
-        (e.target as HTMLElement).closest(
-          'input,textarea,[role="combobox"],[role="listbox"]',
-        )
+        document.querySelector('dialog[open],.wb [role="combobox"][aria-expanded="true"]') ||
+        (e.target instanceof Element && e.target.closest(
+          'textarea,input:not([type="range"]):not([type="checkbox"]),[contenteditable="true"],[role="listbox"]',
+        ))
       )
         return;
-      if (/^[1-8]$/.test(e.key)) {
+      if (tab === "battle" && /^[1-8]$/.test(e.key)) {
         const key = slots[Number(e.key) - 1];
         if (key) pick(key);
+      } else if (/^[qwerasdf]$/i.test(e.key)) {
+        const button = root.current?.querySelector<HTMLButtonElement>(
+          `button[aria-keyshortcuts="${e.key.toUpperCase()}"]`,
+        );
+        if (button && !button.disabled) {
+          e.preventDefault();
+          button.click();
+        }
       }
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [slots, blocked]);
+  }, [slots, tab, hidden, library]);
   function removeSlot(key: string) {
     const next = slots.filter((s) => s !== key);
     setSlots(next);
@@ -460,7 +507,7 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
       send({
         action: "deploy",
         team: dummy ? 1 - team : team,
-        card: dummy ? "training_dummy" : id,
+        card: dummy ?? id,
         skill: dummy ? null : activeSkill,
         x,
         y,
@@ -477,17 +524,12 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
       )
     : [];
   const panel = (
-    <div className="wb-row">
-      <button aria-pressed={team === 0} onClick={() => setTeam(0)}>
-        蓝方
-      </button>
-      <button aria-pressed={team === 1} onClick={() => setTeam(1)}>
-        红方
-      </button>
-    </div>
+    <ShortcutButton hotkey="Q" title="切换红蓝阵营" onClick={() => setTeam(t => 1 - t)}>
+      {team === 0 ? "蓝方" : "红方"}
+    </ShortcutButton>
   );
   return (
-    <section className="wb">
+    <section className="wb" ref={root}>
       <div className="wb-head">
         <h1>卡牌开发工作台</h1>
         <button
@@ -581,7 +623,7 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
               <div className="wb-title">
                 <strong>
                   待放置 ·{" "}
-                  {dummy ? "敌方木桩" : (card?.name ?? "未选可部署对象")}
+                  {dummy ? dummyLabels[dummy] : (card?.name ?? "未选可部署对象")}
                 </strong>
               </div>
               {card &&
@@ -622,27 +664,24 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
               )}
               <div className="wb-row wb-placement">
                 {panel}
-                <button
-                  aria-pressed={mode === "place"}
-                  onClick={() => setMode("place")}
+                <ShortcutButton
+                  hotkey="W" title="切换放置或选择单位"
+                  onClick={() => setMode(m => m === "place" ? "select" : "place")}
                 >
-                  放置
-                </button>
-                <button
-                  aria-pressed={mode === "select"}
-                  onClick={() => setMode("select")}
+                  {mode === "place" ? "放置" : "选择单位"}
+                </ShortcutButton>
+                <ShortcutButton
+                  hotkey="A" aria-pressed={dummy === "training_unit_dummy"}
+                  onClick={() => toggleDummy("training_unit_dummy")}
                 >
-                  选择单位
-                </button>
-                <button
-                  aria-pressed={dummy}
-                  onClick={() => {
-                    setDummy(!dummy);
-                    setMode("place");
-                  }}
+                  {dummyLabels.training_unit_dummy}
+                </ShortcutButton>
+                <ShortcutButton
+                  hotkey="S" aria-pressed={dummy === "training_dummy"}
+                  onClick={() => toggleDummy("training_dummy")}
                 >
-                  敌方木桩
-                </button>
+                  {dummyLabels.training_dummy}
+                </ShortcutButton>
               </div>
             </section>
             <section className="wb-scene" hidden={toolGroup !== "场景与事件"}>
@@ -702,9 +741,7 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
                   <strong>
                     {current.name ??
                       cards.find((c) => c.id === current.kind)?.name ??
-                      (current.kind === "training_dummy"
-                        ? "木桩"
-                        : current.kind)}{" "}
+                      current.kind}{" "}
                     #{current.id}
                   </strong>
                   <p>
@@ -729,12 +766,12 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
                       " · " + current.controls.join(" · ")}
                   </p>
                   <div className="wb-row">
-                    <button
+                    <ShortcutButton hotkey="D"
                       disabled={!frame?.lab.skill || !ready}
                       onClick={() => send({ action: "cast" })}
                     >
                       {focusedSkill?.name ?? frame?.lab.skill ?? "无主动技能"}
-                    </button>
+                    </ShortcutButton>
                     {["gnar", "aatrox"].includes(current.kind) && (
                       <button
                         disabled={!ready}
@@ -799,16 +836,17 @@ export default function Workbench({ catalog }: { catalog: Catalog }) {
                 <button disabled={!ready} onClick={() => setPaused((v) => !v)}>
                   {paused ? "继续战斗" : "暂停战斗"}
                 </button>
-                <button disabled={!ready} onClick={() => send({ action: "clear" })}>
+                <ShortcutButton hotkey="E" disabled={!ready} onClick={() => send({ action: "clear" })}>
                   清场
-                </button>
-                <button
+                </ShortcutButton>
+                <ShortcutButton hotkey="F"
                   disabled={!ready || !current}
                   title="让选中的单位死亡"
                   onClick={() => current && send({ action: "kill", id: current.id })}
                 >
                   死亡
-                </button>
+                </ShortcutButton>
+                <ShortcutButton hotkey="R" title="重新开启实战观察" onClick={restart}>重置</ShortcutButton>
               </Stage>
             ) : (
               <p>正在连接实验场…</p>

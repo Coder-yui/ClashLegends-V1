@@ -51,9 +51,14 @@ export default function ModelPreview({
     }
     const scene = new Scene(),
       camera = new PerspectiveCamera(34, 1, 0.1, 6000);
-    const floor = previewFloor(openingRadius(profile) / profile.scale);
-    floor.position.y = -profile.groundOffset / profile.scale;
-    scene.add(floor);
+    // Only sunken structures need an opening around their foundations.
+    // Units can be inspected from underneath without an invisible floor.
+    const radius = openingRadius(profile);
+    const floor = radius ? previewFloor(radius / profile.scale) : undefined;
+    if (floor) {
+      floor.position.y = -profile.groundOffset / profile.scale;
+      scene.add(floor);
+    }
     scene.add(new HemisphereLight(0xffffff, 0xc5d4d1, 2));
     const orbit = new OrbitControls(camera, canvas);
     orbit.enablePan = false;
@@ -87,7 +92,6 @@ export default function ModelPreview({
         const sword = gltf.swordMask && passiveSwordMaterial(asset.scene, gltf.swordMask, false);
         const worldEnder = gltf.worldEnderMaps && worldEnderMaterial(asset.scene, gltf.worldEnderMaps, false);
         renderer.localClippingEnabled = true;
-        if (profile.air && profile.asset !== "aatrox-alt") floor.position.y = box.min.y - 92 / profile.scale;
         const center = box.getCenter(new Vector3());
         const size = box.getSize(new Vector3()).length();
         orbit.target.copy(center);
@@ -203,8 +207,8 @@ export default function ModelPreview({
       cancelAnimationFrame(frame);
       resize.disconnect();
       orbit.dispose();
-      floor.geometry.dispose();
-      floor.material.dispose();
+      floor?.geometry.dispose();
+      floor?.material.dispose();
       mixer?.stopAllAction();
       if (asset) {
         mixer?.uncacheRoot(asset.scene);
