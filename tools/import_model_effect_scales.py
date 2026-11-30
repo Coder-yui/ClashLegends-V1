@@ -10,6 +10,7 @@ import struct
 import subprocess
 import tempfile
 
+from import_roster_models import shared_body
 from import_review_animations import ORIGINS
 from import_battle_effects import replace_file
 
@@ -98,7 +99,7 @@ def model_scales(final, work):
     assets = json.loads((WEB / "src/model-review.json").read_text())
     result = {}
     for asset in sorted(assets):
-        body = "aatrox" if asset == "aatrox-alt" else asset
+        body = shared_body(asset)
         if not (WEB / "public/media/models" / (body + ".glb")).is_file():
             continue
         info = source(*ORIGINS.get(asset, (asset, asset)))

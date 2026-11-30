@@ -15,6 +15,16 @@ DEST = ROOT / "web/public/media/models"
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
 
 
+SHARED_FORM_PACKS = {
+    "aatrox-alt": ("aatrox", "aatrox.world-ender"),
+    "jinx-alt": ("jinx", "jinx.switcheroo"),
+}
+
+
+def shared_body(asset):
+    return SHARED_FORM_PACKS[asset][0] if asset in SHARED_FORM_PACKS else asset
+
+
 def clips(value):
     if isinstance(value, str):
         return [value.replace("/", "_")] if value else []
@@ -103,6 +113,10 @@ def profile(key, form, options):
                 else names
             )
             bind(skill_owner(key, skills, role), names)
+    if key == "jinx":
+        weapon = "launcher_spell1_weapon_anm" if form["asset"] == "jinx-alt" else "minigun_spell1_weapon_GunOnly_anm"
+        roles["weapon_swap"] = [weapon]
+        bind("jinx.switcheroo", [weapon])
     if form["asset"] == "aatrox":
         sword_roles = {
             "sheathed_idle": ["Aatrox_Idle1_anm"],
@@ -238,10 +252,9 @@ def build(folder):
             followup = entry.get("followup")
             if followup:
                 assets[followup["asset"]][None].add(followup["clip"])
-    if "aatrox-alt" in assets:
-        air = assets.pop("aatrox-alt")
-        for names in air.values():
-            assets["aatrox"]["aatrox.world-ender"].update(names)
+    for alternate, (body, skill) in SHARED_FORM_PACKS.items():
+        for names in assets.pop(alternate, {}).values():
+            assets[body][skill].update(names)
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory)
         packed = tmp / "casts"
@@ -293,7 +306,7 @@ def build(folder):
                     duplicates.append(published)
             for kind, variants in profiles.items():
                 for entry in variants:
-                    if entry["asset"] == asset or (asset == "aatrox" and entry["asset"] == "aatrox-alt"):
+                    if shared_body(entry["asset"]) == asset:
                         entry["packs"] = {
                             owner: sorted(packages[name])
                             for owner in groups

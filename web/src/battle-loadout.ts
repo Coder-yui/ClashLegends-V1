@@ -6,5 +6,7 @@ export function visibleSkill(u: Unit) {
   if (u.kind === "aatrox" &&
       (u.alternateForm || u.visual?.formStart !== undefined || u.visual?.swordLanding !== undefined))
     return "aatrox.world-ender";
+  if (u.kind === "jinx" && (u.alternateForm || u.visual?.weaponSwapStart !== undefined || u.visual?.formStart !== undefined))
+    return "jinx.switcheroo";
   return u.equippedSkill ?? u.skill;
 }

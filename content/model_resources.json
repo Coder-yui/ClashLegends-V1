@@ -529,8 +529,6 @@
         "jinx"
       ],
       "jinx.switcheroo": [
-        "jinx-alt",
-        "jinx-alt-switcheroo",
         "jinx-switcheroo"
       ]
     },
@@ -539,8 +537,6 @@
         "jinx"
       ],
       "jinx.switcheroo": [
-        "jinx-alt",
-        "jinx-alt-switcheroo",
         "jinx-switcheroo"
       ]
     }

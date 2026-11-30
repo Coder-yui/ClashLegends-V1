@@ -2147,6 +2147,9 @@
         ],
         "move_enter": [
           "Jinx_Rlauncher_run_in_anm"
+        ],
+        "weapon_swap": [
+          "minigun_spell1_weapon_GunOnly_anm"
         ]
       },
       "actions": {
@@ -2174,7 +2177,17 @@
       },
       "packs": {
         "jinx.switcheroo": [
-          "minigun_spell1_weapon2_anm"
+          "Attack1",
+          "Attack2",
+          "Death",
+          "Idle1_Base",
+          "IdleIn1",
+          "Jinx_minigun_run_in_anm",
+          "Run_Base",
+          "launcher_spell1_weapon2_anm",
+          "launcher_spell1_weapon_anm",
+          "minigun_spell1_weapon2_anm",
+          "minigun_spell1_weapon_GunOnly_anm"
         ]
       },
       "packFiles": {
@@ -2219,6 +2232,9 @@
         ],
         "move_enter": [
           "Jinx_minigun_run_in_anm"
+        ],
+        "weapon_swap": [
+          "launcher_spell1_weapon_anm"
         ]
       },
       "actions": {
@@ -2246,11 +2262,21 @@
       },
       "packs": {
         "jinx.switcheroo": [
-          "launcher_spell1_weapon2_anm"
+          "Attack1",
+          "Attack2",
+          "Death",
+          "Idle1_Base",
+          "IdleIn1",
+          "Jinx_minigun_run_in_anm",
+          "Run_Base",
+          "launcher_spell1_weapon2_anm",
+          "launcher_spell1_weapon_anm",
+          "minigun_spell1_weapon2_anm",
+          "minigun_spell1_weapon_GunOnly_anm"
         ]
       },
       "packFiles": {
-        "jinx.switcheroo": "jinx-alt-switcheroo"
+        "jinx.switcheroo": "jinx-switcheroo"
       }
     }
   ],

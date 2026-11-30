@@ -14,6 +14,7 @@ import struct
 import subprocess
 import tempfile
 
+from import_roster_models import shared_body
 from import_battle_models import MODELS
 from import_building_models import SOURCES
 from source_glb import Model, pack_tracks
@@ -256,7 +257,7 @@ def bind_native(model, body):
 
 
 def build_asset(asset, packs, args, wads, tmp, dest):
-    body = Model(BODIES / (("aatrox" if asset == "aatrox-alt" else asset) + ".glb"))
+    body = Model(BODIES / (shared_body(asset) + ".glb"))
     available = {a["name"] for a in body.doc["animations"]}
     packs = list(packs)
     if asset == "ashe":

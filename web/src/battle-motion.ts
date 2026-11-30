@@ -477,7 +477,12 @@ export function followupProfile(
   return body;
 }
 
+export function sharedBody(asset: string) {
+  return asset === "aatrox-alt" || asset === "jinx-alt" ? asset.slice(0, -4) : asset;
+}
+
 export interface Motion {
+  gait?: string;
   segment?: number;
   tail?: boolean;
   empowered?: boolean;
@@ -675,6 +680,12 @@ function rosterMotion(
       return { clip: "ULT_out",
         key: "revert:" + formStart, start: formStart,
         end: formEnd, blend: 0 };
+    }
+    if (u.kind === "jinx") {
+      const swap = action("transform", formStart, formEnd);
+      if (swap && (u.activity === "March" || u.activity === "Chase"))
+        return { ...swap, key: swap.key + ":moving", gait: profile.run, rate: u.movementRate / 1000 };
+      return swap;
     }
     const name = u.alternateForm
       ? state?.activeForm && profile.actions?.transform_active
@@ -973,7 +984,7 @@ export class MotionSequence {
       const swing = this.lastSwing;
       if (move && !swing && roles.initial_move)
         goal = { ...goal, clip: roles.initial_move[0] };
-      if (move && this.goal !== "run") entry = roles.move_enter?.[0];
+      if (move && this.goal !== "run" && !this.displayed?.gait) entry = roles.move_enter?.[0];
       if (swing && !this.sheathed) {
         const previousAttack = this.goal?.startsWith("swing:");
         const index = swing.index;
@@ -1157,6 +1168,7 @@ function nativeRoleLabel(role: string) {
     reload_move: "移动装填",
     terrain_move: "穿越地形",
     attack_loop: "持续攻击",
+    weapon_swap: "换枪 · 原皮机枪伸缩",
   };
   return labels[role] ?? role;
 }

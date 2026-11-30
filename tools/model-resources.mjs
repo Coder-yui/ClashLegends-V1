@@ -7,6 +7,7 @@ import {
   modelProfiles,
   castPack,
   skillPacks,
+  sharedBody,
 } from "../web/src/battle-motion.ts";
 const profiles = modelProfiles.map((p) => [
   p.asset,
@@ -60,7 +61,7 @@ if (process.argv.includes("--review-packs")) {
       const canSwitch = active || !["jinx", "aatrox"].includes(id);
       for (const body of [profile, canSwitch && alt]) {
         if (!body) continue;
-        result.add(body.asset === "aatrox-alt" ? "aatrox" : body.asset);
+        result.add(sharedBody(body.asset));
         if (body.followup) result.add(body.followup.asset);
         const pack = castPack(body, active);
         if (pack) result.add(pack);
