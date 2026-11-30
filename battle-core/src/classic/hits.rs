@@ -265,8 +265,8 @@ impl Battle {
                 extras.push(Change::execute(source, target, fraction));
             }
         }
-        if hit.rules.is_some() {
-            self.hit_form_progress(source);
+        if let Some(released) = hit.rules {
+            self.hit_form_progress(source, released);
         }
         self.landed_resource(source, target, hit);
         let extras_spec = &s["attack_extra_hit_damage_multipliers"];

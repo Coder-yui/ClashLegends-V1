@@ -324,9 +324,23 @@ pub(crate) fn advance(
             let dir = delta
                 .unit()
                 .unwrap_or(Point::new(if a.team == Team::Blue { 1. } else { -1. }, 0.));
-            let mass_b = actors[&b.id].def.mass;
+            let other = &actors[&b.id];
+            let mass_b = other.def.mass;
             let total = a.def.mass + mass_b;
-            for (id, part) in [(a.id, -mass_b / total), (b.id, a.def.mass / total)] {
+            // Wallop fixes its ground indicator at cast start. Nearby bodies
+            // yield to the enlarged caster until the slam animation ends.
+            let anchored =
+                |actor: &Actor| actor.def.key == "gnar" && actor.card_state.move_lock > tick;
+            let shares = match (anchored(a), anchored(other)) {
+                (false, false) => (-mass_b / total, a.def.mass / total),
+                (true, false) => (0., 1.),
+                (false, true) => (-1., 0.),
+                (true, true) => return,
+            };
+            for (id, part) in [(a.id, shares.0), (b.id, shares.1)] {
+                if part == 0. {
+                    continue;
+                }
                 let s = shifts.entry(id).or_default();
                 s.0 = s.0 + dir * (overlap.min(12.) * part);
                 s.1 += 1;

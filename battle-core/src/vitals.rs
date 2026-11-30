@@ -351,6 +351,14 @@ impl Battle {
                 continue;
             }
             if let Some(hit) = attack {
+                if a.def.role.structure() {
+                    if let Some(rate) = hit
+                        .rules
+                        .and_then(|r| r["structure_attack_multiplier"].as_f64())
+                    {
+                        amount = (f64::from(amount) * rate).round() as i32;
+                    }
+                }
                 amount -= hit.bonus(a);
             }
             let mut sunlight = None;

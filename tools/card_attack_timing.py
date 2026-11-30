@@ -104,6 +104,12 @@ def enrich_card_timings(cards, rules, timings):
                 attrs[interval]["value"] = "左拳后 0.60 秒，右拳后 1.40 秒"
                 dps = sum(rule["attack_damage_multipliers"]) * rule["damage"] / sum(rule["attack_pattern"])
                 next(a for a in attrs if a["name"] == "每秒伤害")["value"] = f"{dps:g}"
+            if owner == "gnar" and form == "alternate":
+                mega = rule["transformed_stats"]
+                headbutt = int(mega["damage"] * mega["structure_attack_multiplier"] + 0.5)
+                next(a for a in attrs if a["name"] == "单次伤害")["value"] = f'{mega["damage"]}（对建筑 {headbutt}）'
+                herald_attrs = cards["rift_herald"]["sections"][0]["attributes"]
+                next(a for a in attrs if a["name"] == "体积")["value"] = next(a["value"] for a in herald_attrs if a["name"] == "体积")
             if owner == "twisted_fate":
                 next(a for a in attrs if a["name"] == "单次伤害")["value"] = "62（第五击 93）"
             attrs.insert(interval + 1, {"name": LABEL, "value": text(owner, form)})
@@ -154,7 +160,9 @@ def enrich_card_timings(cards, rules, timings):
             name = {"missfortune": "先声夺人", "xin": "无畏战吼", "gwen": "千穿百孔"}[key]
             passive(name, "触发时普攻前摇 / 后摇 " + text(key) + "。")
         elif key == "gnar":
-            passive("狂怒基因", "大纳尔前摇 / 后摇：" + text(key, "alternate") + "。")
+            card["brief"] = "小纳尔远程对空，普攻命中 6 次后变大。大纳尔近战，头顶建筑造成 1.5 倍伤害，命中 4 次后变小。"
+            passive("狂怒基因", "大纳尔前摇 / 后摇：" + text(key, "alternate") + "。",
+                    "小纳尔普攻命中 6 次后变大，大纳尔命中 4 次后变小。被动换形期间可以移动，不能普攻。大纳尔生命上限为 820，只能攻击地面目标，头顶建筑造成 1.5 倍普攻伤害。")
         elif key == "jinx":
             stack = rule["structure_haste_attack_speed"]
             passive("罪恶快感", "一层时前摇 / 后摇：火箭炮 " + text(key, speed=stack) +
@@ -178,6 +186,10 @@ def enrich_card_timings(cards, rules, timings):
 
         for sk, spec in zip(card["skills"], rule.get("active_skills", []), strict=True):
             assert sk["id"] == spec["id"]
+            if spec["id"] == "gnar.rage-burst":
+                sk["description"] = (f"小形态先变大，向前方 {spec['length']:g} × {spec['width']:g} 像素范围重击。"
+                                     f"施法 {spec['cast_duration']:g} 秒期间不能移动或普攻，"
+                                     f"第 {spec['impact_delay']:g} 秒对地面敌人造成 {spec['damage']:g} 点伤害并眩晕 {spec['stun_duration']:g} 秒。")
             sk.pop("attackTiming", None)
             kind = spec["kind"]
             rate = spec.get("attack_speed_multiplier", 1)

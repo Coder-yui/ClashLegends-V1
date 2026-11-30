@@ -201,9 +201,6 @@ impl Battle {
             "timed_form" | "toggle_form" => {
                 self.switch_card_form(ctx.caster, true);
             }
-            "dual_form" => {
-                self.frontal(ctx, s, changes);
-            }
             "attack_burst" => {
                 if a.card_state.changed_form {
                     a.card_state.persistent_audio_until = tick + duration;
@@ -292,7 +289,7 @@ impl Battle {
                     stage: super::casts::Stage::Pulse(duration as u32 / period),
                 });
             }
-            "frontal" => self.frontal(ctx, s, changes),
+            "dual_form" | "frontal" => self.frontal(ctx, s, changes),
             "summon" => {
                 if s["transform_source"] == true {
                     self.switch_card_form(ctx.caster, true);

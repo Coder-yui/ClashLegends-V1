@@ -995,15 +995,15 @@
 				"damage": 120,
 				"ground_only": true,
 				"id": "gnar.rage-burst",
-				"impact_delay": 0.8,
+				"impact_delay": 0.6,
 				"kind": "dual_form",
-				"length": 140.0,
+				"length": 189,
 				"max_uses": 1,
 				"name": "怒气爆发",
 				"stun_duration": 1.0,
 				"transform_cast_duration": 1.2,
-				"transform_impact_delay": 0.8,
-				"width": 60.0
+				"transform_impact_delay": 0.6,
+				"width": 76
 			}
 		],
 		"active_transform_duration": 1.2,
@@ -1044,11 +1044,12 @@
 			"projectile_spawn_at_edge": false,
 			"projectile_spawn_offset": 0.0,
 			"projectile_speed": 0.0,
-			"radius": 24.0,
+			"radius": 27.0,
 			"range": 32.0,
 			"sight": 210.0,
-			"size_tier": "large",
-			"speed": 52.0
+			"size_tier": "extremely_large",
+			"speed": 52.0,
+			"structure_attack_multiplier": 1.5
 		},
 		"type": "unit"
 	},

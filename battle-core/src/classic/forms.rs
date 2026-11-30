@@ -105,6 +105,7 @@ impl Battle {
         let grant = entering && matches!(key, "gnar" | "aatrox");
         let carry_passive =
             key == "aatrox" && !entering && a.next_swing(true) != a.next_swing(false);
+        let prior_target = a.target;
         let old_hp = a.hp;
         let old_max = a.def.hp;
         let max = def.hp;
@@ -133,7 +134,7 @@ impl Battle {
             start: self.tick,
             ticks: duration,
             active_cast: active,
-            allows_movement: matches!(key, "aatrox" | "jinx"),
+            allows_movement: matches!(key, "aatrox" | "jinx") || (key == "gnar" && !active),
         });
         a.card_state.form_hits = 0;
         a.card_state.hit_haste = None;
@@ -168,6 +169,19 @@ impl Battle {
             a.refresh_form_haste(self.tick, base);
         } else {
             a.card_state.form_haste = None;
+        }
+        if key == "gnar" {
+            // A boomerang can trigger this after the movement pass. Publish the
+            // new reach and pursuit immediately, including on its impact frame.
+            let view = targeting::Perception::new(&self.actors);
+            let a = self.actors.get_mut(&id).unwrap();
+            a.target = prior_target.filter(|id| view.bodies.get(id).is_some_and(|b| b.eligible(a)));
+            a.activity = a.card_state.form_transition.unwrap().activity(
+                a,
+                &view,
+                self.map.width / 2.,
+                self.tick,
+            );
         }
         true
     }
@@ -218,7 +232,7 @@ impl Battle {
             self.switch_card_form(id, false);
         }
     }
-    pub(crate) fn hit_form_progress(&mut self, id: Id) {
+    pub(crate) fn hit_form_progress(&mut self, id: Id, released: &serde_json::Value) {
         let Some(a) = self.actors.get_mut(&id) else {
             return;
         };
@@ -241,7 +255,9 @@ impl Battle {
             "transform_after_hits"
         }]
         .as_u64();
-        if let Some(n) = threshold {
+        // A small-form boomerang already in flight still lands after an active
+        // transform, but is not one of the four mega-form attacks.
+        if let Some(n) = threshold.filter(|_| std::ptr::eq(s, released)) {
             a.card_state.form_hits += 1;
             if u64::from(a.card_state.form_hits) >= n {
                 self.switch_card_form(id, false);

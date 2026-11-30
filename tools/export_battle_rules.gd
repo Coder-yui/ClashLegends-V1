@@ -37,6 +37,18 @@ func _initialize() -> void:
 	for pair in [["kayle_ranged","kayle"],["kayn_assassin","kayn"],["kayn_slayer","kayn"]]:
 		for skill in cards[pair[0]].active_skills:
 			skill.id = ids[pair[1]][skill.name]
+	# The browser battle uses a target-specific basic attack for Mega Gnar.
+	cards.gnar.transformed_stats.structure_attack_multiplier = 1.5
+	cards.gnar.transformed_stats.radius = cards.rift_herald.radius
+	cards.gnar.transformed_stats.size_tier = cards.rift_herald.size_tier
+	# Visible rectangle in Skin0 PowProjection at Mega Gnar's 0.36364 particle scale.
+	for skill in cards.gnar.active_skills:
+		if skill.id == "gnar.rage-burst":
+			# GnarBigW.mCastTime. Spell2 and Spell2_Tran share castFrame 17.
+			skill.impact_delay = 0.6
+			skill.transform_impact_delay = skill.impact_delay
+			skill.length = 189
+			skill.width = 76
 	var file := FileAccess.open(args[0], FileAccess.WRITE)
 	if file == null:
 		quit(1)

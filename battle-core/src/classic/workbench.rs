@@ -59,7 +59,10 @@ impl Workbench {
             .get(&id)
             .ok_or(MatchError::NoAbility)?;
         if !matches!(actor.def.key, "aatrox" | "gnar")
-            || !self.game.battle.switch_card_form(id, true)
+            || !self
+                .game
+                .battle
+                .switch_card_form(id, actor.def.key == "aatrox")
         {
             return Err(MatchError::NoAbility);
         }

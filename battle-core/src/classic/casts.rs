@@ -424,10 +424,10 @@ impl Battle {
                 1.
             }
             * (1. + ratio * (stat(s, "resource_damage_scale_max", 1.) - 1.));
-        if s["id"] == "sett.haymaker" {
+        if let Some(skill @ ("sett.haymaker" | "gnar.rage-burst")) = s["id"].as_str() {
             self.emit(crate::Fact::SkillImpact {
                 caster: ctx.caster,
-                skill: "sett.haymaker",
+                skill,
                 enhanced: ratio >= 0.999,
                 position: ctx.origin + ctx.direction * a.def.radius,
                 direction: ctx.direction,

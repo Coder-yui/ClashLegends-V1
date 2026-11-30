@@ -1319,6 +1319,108 @@ fn sword_release_tracks_the_selected_clip_and_speed_changes_during_windup() {
 }
 
 #[test]
+fn gnar_wallop_stays_planted_in_a_crowd_and_hits_its_marked_strip() {
+    use crate::timeline::Origin;
+    let mut field = practice_field();
+    let pos = Point::new(300., 300.);
+    let gnar = field.spawn(Team::Blue, pos, units::unit("gnar")).unwrap();
+    let neighbor = field
+        .spawn(Team::Blue, pos + Point::new(0., 26.), target_dummy(500))
+        .unwrap();
+    let mut dummy = target_dummy(500);
+    dummy.radius = 1.;
+    let targets = [(215., 37.), (218., 0.), (100., 40.)].map(|(x, y)| {
+        field
+            .spawn(Team::Red, pos + Point::new(x, y), dummy.clone())
+            .unwrap()
+    });
+    let direction = Point::new(1., 0.);
+    field.actors.get_mut(&gnar).unwrap().facing = direction;
+    let ctx = Origin {
+        caster: gnar,
+        team: Team::Blue,
+        origin: pos,
+        source_pos: pos,
+        direction,
+    };
+    field.card_ability(
+        ctx,
+        &roster::rules()["gnar"]["active_skills"][0],
+        &mut Vec::new(),
+    );
+    for tick in 1..24 {
+        field.step(&[]);
+        let a = &field.actors[&gnar];
+        assert_eq!(a.def.radius, units::unit("rift_herald").radius);
+        assert_eq!(a.pos, pos);
+        assert!(a.attack.is_none());
+        assert_eq!(a.facing, direction);
+        let inside = &field.actors[&targets[0]];
+        assert_eq!(inside.hp, if tick < 12 { 500 } else { 380 });
+        assert_eq!(inside.has(crate::Control::Stun), tick >= 12);
+        let hit_sounds = field
+            .drain_events()
+            .filter(|e| {
+                matches!(
+                    e.fact,
+                    Fact::Sound {
+                        phase: "transform_active:hit",
+                        ..
+                    }
+                )
+            })
+            .count();
+        assert_eq!(hit_sounds, usize::from(tick == 12));
+        assert!(targets[1..].iter().all(|id| field.actors[id].hp == 500));
+    }
+    assert!(field.actors[&neighbor].pos.y > pos.y + 26.);
+}
+
+#[test]
+fn gnar_boomerang_in_flight_and_headbutt_use_their_released_form() {
+    for role in [Role::Troop, Role::Building, Role::LaneTower, Role::Nexus] {
+        let mut field = practice_field();
+        let pos = Point::new(300., 300.);
+        let gnar = field.spawn(Team::Blue, pos, units::unit("gnar")).unwrap();
+        let mut dummy = target_dummy(1000);
+        dummy.role = role;
+        let target = field
+            .spawn(Team::Red, pos + Point::new(140., 0.), dummy)
+            .unwrap();
+        while field.shots.is_empty() {
+            field.step(&[]);
+            assert!(field.tick < 20);
+        }
+        assert!(field.switch_card_form(gnar, true));
+        let end = field.actors[&gnar]
+            .card_state
+            .form_transition
+            .unwrap()
+            .end();
+        while field.tick + 1 < end {
+            field.step(&[]);
+            assert!(field.actors[&gnar].attack.is_none());
+        }
+        assert_eq!(field.actors[&gnar].pos, pos);
+        assert_eq!(field.actors[&target].hp, 950);
+        assert_eq!(field.actors[&gnar].card_state.form_hits, 0);
+        while field.actors[&target].hp == 950 {
+            field.step(&[]);
+            assert!(field.tick < end + 100);
+        }
+        let attack = field.actors[&gnar].attack.unwrap();
+        let (role_name, damage) = if role.structure() {
+            ("attack_structure", 128)
+        } else {
+            ("attack", 85)
+        };
+        assert_eq!(attack.role, Some(role_name));
+        assert_eq!(field.actors[&target].hp, 950 - damage);
+        assert_eq!(field.actors[&gnar].card_state.form_hits, 1);
+    }
+}
+
+#[test]
 fn deathbringer_waits_through_buildings_and_releases_on_a_unit() {
     for role in [Role::Building, Role::LaneTower, Role::Nexus] {
         for transformed in [false, true] {
