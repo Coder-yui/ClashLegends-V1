@@ -37,6 +37,16 @@ func _initialize() -> void:
 	for pair in [["kayle_ranged","kayle"],["kayn_assassin","kayn"],["kayn_slayer","kayn"]]:
 		for skill in cards[pair[0]].active_skills:
 			skill.id = ids[pair[1]][skill.name]
+	# World Ender extends its remaining duration on kills in the browser battle.
+	var aatrox: Dictionary = cards.aatrox
+	aatrox.form_lifetime = 10.0
+	aatrox.form_kill_extension = 5.0
+	aatrox.form_speed_boost_duration = 3.0
+	aatrox.form_burst_delay = 0.25
+	aatrox.revert_duration = 0.75
+	aatrox.erase("form_refresh_on_kill")
+	aatrox.erase("on_hit_tower_damage")
+	aatrox.transformed_stats.erase("on_hit_tower_damage")
 	# The browser battle uses a target-specific basic attack for Mega Gnar.
 	cards.gnar.transformed_stats.structure_attack_multiplier = 1.5
 	cards.gnar.transformed_stats.radius = cards.rift_herald.radius
