@@ -25,9 +25,11 @@ import {
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { jinxWeapon, jinxRocket, jinxShotForm } from "./jinx-effects";
+import { JinxWeaponPose } from "./jinx-weapon";
 import { BattleEffects, type Launch } from "./battle-effects";
 import { states as placementStates, type Placement } from "./deployment-preview";
-import { fieldMargin } from "./battle-geometry";
+import { airborneHeight, fieldMargin } from "./battle-geometry";
 import { ReplayCamera } from "./replay-camera";
 import { LowtideTerrain } from "./lowtide-terrain";
 import { applyDockStructureMaterials } from "./lowtide-structures";
@@ -39,6 +41,7 @@ import type { Frame, Unit } from "./battle-field";
 import {
   castPack,
   skillPacks,
+  sharedBody,
   followupProfile,
   modelProfiles,
   clipTime,
@@ -184,8 +187,9 @@ type ModelAsset = GLTF & { bounds: Box3; airBounds?: Box3; swordMask?: Awaited<R
 class ActorModel {
   readonly root: Object3D;
   readonly mixer: AnimationMixer;
-  readonly hands: (Object3D | undefined)[];
+  hands: (Object3D | undefined)[] = [];
   private bounds: Box3;
+  private readonly baseBodyHeight: number;
   private lastHit = -Infinity;
   private flashStart = -Infinity;
   private flashing = false;
@@ -262,7 +266,7 @@ class ActorModel {
   get elevation() {
     // Spell4, Run_Ult and ULT_out already animate the rig above native ground.
     if (this.profile.asset === "aatrox-alt") return this.profile.groundOffset;
-    return this.profile.air ? 2.3 * 40 - this.bounds.min.y * this.root.scale.y : this.profile.groundOffset;
+    return this.profile.air ? airborneHeight - this.bounds.min.y * this.root.scale.y : this.profile.groundOffset;
   }
   effectBody: EffectBody;
 
@@ -270,7 +274,7 @@ class ActorModel {
     const growth = bodyGrowth(u);
     if (growth === this.effectBody.growth) return;
     const { scale, asset } = this.profile;
-    this.effectBody = effectBody(asset, this.bounds.max.y - this.bounds.min.y, scale, growth);
+    this.effectBody = effectBody(asset, this.baseBodyHeight, scale, growth);
     this.root.scale.setScalar(scale * growth);
     this.headOffset = undefined;
   }
@@ -309,6 +313,8 @@ class ActorModel {
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
   private anchorYaw?: number;
   private additive?: AnimationAction;
+  private gait?: AnimationAction;
+  private weaponPose?: JinxWeaponPose;
   private transition = 0;
   private loopTime = 0;
   sacrificeOffset?: Vector3;
@@ -325,7 +331,13 @@ class ActorModel {
     this.root = clone(asset.scene);
     if (asset.swordMask) this.passiveSword = passiveSwordMaterial(this.root, asset.swordMask, true);
     this.dockMaterials = dock ? applyDockStructureMaterials(this.root, profile) : [];
-    this.root.traverse((o) => { if (o.type === "Bone") this.sockets.set(o.name.toLowerCase(), o); });
+    const aatrox = profile.asset === "aatrox" || profile.asset === "aatrox-alt";
+    this.root.traverse((o) => {
+      if (o.type === "Bone") this.sockets.set(o.name.toLowerCase(), o);
+      // Respawn starts far below and behind the landing point. Its first-pose
+      // bounding spheres can stay outside the camera even after the rig lands.
+      if (aatrox && o instanceof SkinnedMesh) o.frustumCulled = false;
+    });
     if (profile.asset === "sivir") {
       const center = this.socket("C_Buffbone_Glb_Center_Loc");
       if (center) {
@@ -345,11 +357,9 @@ class ActorModel {
           this.baseMeshes.push(o);
       });
     this.bounds = asset.bounds;
-    this.effectBody = effectBody(profile.asset, asset.bounds.max.y - asset.bounds.min.y, profile.scale);
+    this.baseBodyHeight = asset.bounds.max.y - asset.bounds.min.y;
+    this.effectBody = effectBody(profile.asset, this.baseBodyHeight, profile.scale);
     this.root.scale.setScalar(profile.scale);
-    this.hands = (profile.hands ?? (profile.hand ? [profile.hand] : [])).map(
-      (name) => this.root.getObjectByName(name),
-    );
     this.mixer = new AnimationMixer(this.root);
     if (asset.worldEnderMaps) this.equipWorldEnder(asset.worldEnderMaps);
     for (const clip of asset.animations)
@@ -375,9 +385,12 @@ class ActorModel {
 
   private formSequence(profile: ModelProfile, asset: ModelAsset) {
     this.profile = profile;
+    this.hands = (profile.hands ?? (profile.hand ? [profile.hand] : [])).map(
+      (name) => this.root.getObjectByName(name),
+    );
     this.bounds = profile.asset === "aatrox-alt" && asset.airBounds ? asset.airBounds : asset.bounds;
     this.headOffset = undefined;
-    this.effectBody = effectBody(profile.asset, this.bounds.max.y - this.bounds.min.y,
+    this.effectBody = effectBody(profile.asset, this.baseBodyHeight,
       profile.scale, this.effectBody.growth);
     this.worldEnder?.setActive(profile.asset === "aatrox-alt");
     if (this.bladePose) this.bladePose.enabled = !!profile.actions?.transform_active;
@@ -404,7 +417,7 @@ class ActorModel {
       (max.y * lift - back) * this.root.scale.y + this.elevation * lift;
     this.headOffset = Math.max(
       0,
-      Math.min(top, visualRadius(u) * this.effectBody.growth * 3.25 + (this.profile.air ? 92 : 0)),
+      Math.min(top, visualRadius(u) * this.effectBody.growth * 3.25 + (this.profile.air ? airborneHeight : 0)),
     );
     return this.headOffset;
   }
@@ -413,6 +426,10 @@ class ActorModel {
     return {
       clip: (this.additive ?? this.active)?.getClip().name,
       time: (this.additive ?? this.active)?.time,
+      ...(trace && this.gait && { gait: this.gait.getClip().name, gaitTime: this.gait.time }),
+      ...(trace && this.weaponPose?.time !== undefined && {
+        weapon: this.weaponPose.clip.name, weaponTime: this.weaponPose.time,
+      }),
       ...(trace && { outgoing: [...this.outgoing.keys()].map(a => ({
         clip: a.getClip().name, weight: a.getEffectiveWeight(),
       })) }),
@@ -430,6 +447,19 @@ class ActorModel {
       if (mesh.parent && mesh.parent !== this.root)
         mesh.parent.rotation.y = this.anchorYaw - this.root.rotation.y;
     }
+  }
+
+  private maskedAction(clip: string, legs: boolean) {
+    const name = clip + (legs ? ":legs" : ":upper");
+    let action = this.actions.get(name);
+    if (!action) {
+      const full = this.actions.get(clip)!.getClip();
+      const lower = /^(Root|Pelvis|[LR]_(Hip|KneeUpper|KneeLower|Foot|Toe|Buffbone_Glb_Foot_Loc))\./i;
+      const tracks = full.tracks.filter(track => lower.test(track.name) === legs);
+      action = this.mixer.clipAction(new AnimationClip(name, full.duration, tracks));
+      this.actions.set(name, action);
+    }
+    return action;
   }
 
   sample(motion: Motion, tick: number, freeze: boolean) {
@@ -460,23 +490,33 @@ class ActorModel {
         start: this.lastUnit?.since ?? tick,
       };
     }
-    const action = this.actions.get(motion.clip)!;
+    const gait = motion.gait && this.actions.has(motion.gait)
+      ? this.maskedAction(motion.gait, true) : undefined;
+    const action = gait ? this.maskedAction(motion.clip, false) : this.actions.get(motion.clip)!;
     const duration = action.getClip().duration;
     const sameTick = this.previousTick === tick;
     const delta = Math.max(0, tick - (this.previousTick ?? tick));
     this.previousTick = tick;
     if (freeze && this.active) return;
+    const swap = this.lastUnit?.visual?.weaponSwapStart;
+    const weaponTime = swap !== undefined && this.death === undefined &&
+      tick >= swap && tick < swap + 20 ? (tick - swap) / 20 : undefined;
+    const weaponClip = weaponTime === undefined ? undefined :
+      this.actions.get(this.profile.roles?.weapon_swap?.[0] ?? "")?.getClip();
     // A release event can arrive after interpolation has passed its tick.
     // Resample that exact pose before reading the muzzle's world transform.
     if (
       sameTick &&
       this.active === action &&
       motion.key === this.key &&
+      this.weaponPose?.time === weaponTime &&
+      (!weaponClip || weaponClip === this.weaponPose?.clip) &&
       (motion.end === undefined ||
         action.time === clipTime(motion, tick, duration))
     )
       return;
-    const changed = motion.key !== this.key;
+    this.weaponPose?.restore();
+    const changed = motion.key !== this.key || this.active !== action;
     if (changed) {
       const landing = this.lastUnit?.visual?.swordLanding;
       const firstGroundPose = this.profile.asset === "aatrox" && landing &&
@@ -497,7 +537,7 @@ class ActorModel {
         if (
           previous !== this.additive &&
           !previous.getClip().name.startsWith("NativeBreak") &&
-          previous !== action &&
+          previous !== action && previous !== gait &&
           previous.isScheduled() &&
           previous.getEffectiveWeight() > 0
         ) {
@@ -506,7 +546,19 @@ class ActorModel {
       }
       this.blendTicks = motionBlendTicks(this.profile, this.active?.getClip().name, motion);
       this.transition = firstGroundPose ? landing : tick;
-      this.loopTime = clipTime(motion, tick, duration);
+      // Carry the normalized stride into the other weapon's run cycle and
+      // back out of the masked swap without replaying either run entrance.
+      const oldRun = this.gait ?? (this.key === "run" ? this.active : undefined);
+      const nextRun = gait ?? (motion.key === "run" ? action : undefined);
+      this.loopTime = oldRun && nextRun && (gait || this.gait)
+        ? (oldRun.time / oldRun.getClip().duration) * nextRun.getClip().duration + delta * (motion.rate ?? 1) / 20
+        : gait ? clipTime({ ...motion, start: this.lastUnit?.since ?? tick, end: undefined }, tick, gait.getClip().duration)
+        : clipTime(motion, tick, duration);
+      this.gait = gait;
+      if (gait) {
+        gait.reset().play();
+        gait.paused = true;
+      }
       this.key = motion.key;
       this.active = action;
       action.reset().play();
@@ -531,13 +583,22 @@ class ActorModel {
         : 1;
     let remaining = 0;
     for (const [old, from] of this.outgoing) {
-      remaining += from;
+      if (!old.getClip().name.endsWith(":legs")) remaining += from;
       old.setEffectiveWeight(from * (1 - weight));
       if (weight === 1) old.stop();
     }
     if (weight === 1) this.outgoing.clear();
     action.setEffectiveWeight(1 - (1 - weight) * remaining);
+    if (gait) {
+      gait.time = this.loopTime % gait.getClip().duration;
+      gait.setEffectiveWeight(action.getEffectiveWeight());
+    }
     this.mixer.update(0);
+    if (weaponClip && weaponTime !== undefined) {
+      if (this.weaponPose?.clip !== weaponClip)
+        this.weaponPose = new JinxWeaponPose(weaponClip, this.root);
+      this.weaponPose.sample(weaponTime);
+    }
     this.surfaces?.(motion.clip, action.time, this.profile.asset === "aatrox-alt");
   }
 
@@ -671,7 +732,7 @@ export async function loadModel(
   mode: "body" | "review" = "body",
   version?: string,
 ) {
-  const asset = await glb((profile.asset === "aatrox-alt" ? "aatrox" : profile.asset) + ".glb", version);
+  const asset = await glb(sharedBody(profile.asset) + ".glb", version);
   const castNames = profile.packs
     ? Object.values(profile.packs).flat()
     : Object.values(profile.casts ?? {}).map((a) => a.clip);
@@ -823,7 +884,8 @@ export class ModelResources {
     return { ...body, animations: [...body.animations, ...extra], airBounds, worldEnderMaps };
   }
   body(profile: ModelProfile) {
-    if (profile.asset === "aatrox-alt") profile = profileFor({ kind: "aatrox", team: 0 })!;
+    const body = sharedBody(profile.asset);
+    if (profile.asset !== body) profile = profileFor({ kind: body, team: 0 })!;
     let task = this.bodies.get(profile.asset);
     if (!task) {
       task = loadModel(profile, "body", this.version).catch((error) => {
@@ -961,14 +1023,15 @@ export class BattleModels {
       skill &&
       (profile.packs?.[skill] ??
         (profile.casts?.[skill] ? [profile.casts[skill].clip] : []));
-    const prepared = this.assets.get(profile.asset);
+    const bodyName = profile.asset === "jinx-alt" ? "jinx" : profile.asset;
+    const prepared = this.assets.get(bodyName);
     if (
       clips &&
       prepared &&
       clips.every((c) => prepared.animations.some((a) => a.name === c))
     )
       return prepared;
-    const key = pack ? profile.asset + "/" + pack : profile.asset;
+    const key = pack ? bodyName + "/" + pack : bodyName;
     if (this.assets.has(key)) return this.assets.get(key);
     this.assets.set(key, null);
     const body = this.resources.body(profile);
@@ -1081,8 +1144,10 @@ export class BattleModels {
       return;
     }
     if (actor && asset.worldEnderMaps && !actor.worldEnder) actor.equipWorldEnder(asset.worldEnderMaps);
-    if (actor?.worldEnder && actor.profile !== profile &&
-        (profile.asset === "aatrox" || profile.asset === "aatrox-alt")) {
+    if (actor && actor.profile !== profile && (
+      (actor.worldEnder && sharedBody(profile.asset) === "aatrox") ||
+      (sharedBody(actor.profile.asset) === "jinx" && sharedBody(profile.asset) === "jinx")
+    )) {
       actor.switchForm(profile, asset);
     }
     if (!actor || actor.profile !== profile) {
@@ -1128,7 +1193,8 @@ export class BattleModels {
     return Array.from(this.actors, ([id, actor]) => ({
       id,
       asset: actor.profile.asset,
-      ...(actor.worldEnder && { rig: actor.root.id, wings: actor.skinMeshes().find(mesh =>
+      rig: actor.root.id,
+      ...(actor.worldEnder && { wings: actor.skinMeshes().find(mesh =>
         [mesh.material].flat().some(m => m.name === "Wings"))?.visible }),
       ...actor.playing(true),
     }));
@@ -1298,7 +1364,9 @@ export class BattleModels {
       const wildCard = fired && u?.kind === "twisted_fate" &&
         frame.shots.some((shot) => shot.id === data[2] && shot.volley);
       const volley = fired && u?.kind === "ashe" && data[1] === 0;
-      const hand = volley
+      const jinxForm = fired && u?.kind === "jinx"
+        ? jinxShotForm(frame, data[2], u.alternateForm) : undefined;
+      const hand = jinxForm !== undefined ? actor?.socket(jinxWeapon(jinxForm).socket) : volley
         ? actor?.socket("Bow_01")
         : wildCard
           ? actor?.socket("R_Hand")
@@ -1315,6 +1383,8 @@ export class BattleModels {
         const world = hand!.getWorldPosition(this.vector).clone();
         this.launches.set(data[2], {
           world,
+          form: jinxForm,
+          exhaust: jinxForm === false ? actor.socket(jinxRocket.exhaustSocket)?.getWorldPosition(new Vector3()) : undefined,
           tick: event.tick,
           x: world.x + width / 2,
           y: world.z + height / 2 - world.y * Math.sqrt(1 - projection ** 2) / projection,

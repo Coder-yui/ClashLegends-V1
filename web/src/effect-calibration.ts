@@ -89,6 +89,7 @@ export function pillarLayerAge(layer: string, age: number, deathAge?: number) {
 }
 
 const retireOnHit = new Set([
+  "jinx/bullet",
   "anivia/missile",
   "graves/missile",
   "gwen_tristana/missile",

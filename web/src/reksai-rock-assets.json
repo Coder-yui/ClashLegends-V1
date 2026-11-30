@@ -3,7 +3,6 @@
   "entry": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Burrowed_W_cas_knockup",
   "layer": "rockShard_Spike",
   "treeSHA256": "8c8c32da12372f3c56e4b77f46e0640a6c376a14aef7e878eaf6ba5be1af7ba0",
-  "fps": 60,
   "inputs": {
     "mesh": {
       "path": "assets/characters/reksai/skins/base/particles/reksai_base_w_rockshard.skn",
@@ -28,7 +27,6 @@
   },
   "files": {
     "mesh": "6844d7b0bd12f57af2c23065.glb",
-    "texture": "4175e4b51f5f765b1d8a0747.png",
-    "poses": "bd1640b671f8445b2da76120.json.gz"
+    "texture": "4175e4b51f5f765b1d8a0747.png"
   }
 }

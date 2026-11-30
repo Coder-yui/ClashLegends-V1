@@ -14,30 +14,19 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import assets from "./reksai-rock-assets.json";
+import type { Track } from "./native-particles";
+import type { LiveParticles } from "./generated/ltk-particles";
 import type { EffectPath, Frame } from "./battle-field";
 
 const dir = "/play/media/arrival/";
 async function load() {
-  const [body, texture, res] = await Promise.all([
+  const [body, texture] = await Promise.all([
     new GLTFLoader().loadAsync(dir + assets.files.mesh),
     new TextureLoader().loadAsync(dir + assets.files.texture),
-    fetch(dir + assets.files.poses),
   ]);
-  if (!res.ok) throw Error("RekSai " + res.status);
-  const buffer = await res.arrayBuffer(),
-    bytes = new Uint8Array(buffer);
-  const stream =
-    bytes[0] === 31 && bytes[1] === 139
-      ? new Response(
-          new Blob([buffer])
-            .stream()
-            .pipeThrough(new DecompressionStream("gzip")),
-        )
-      : new Response(buffer);
-  const frames: number[][][] = await stream.json();
   texture.flipY = false;
   texture.colorSpace = SRGBColorSpace;
-  return { body, texture, frames };
+  return { body, texture };
 }
 let shared: ReturnType<typeof load> | undefined;
 type Shard = {
@@ -52,7 +41,7 @@ export class BurrowRocks {
   private retry = 0;
   private owners = new Map<
     number,
-    { root: Group; shards: Map<number, Shard> }
+    { root: Group; shards: Map<number, Shard>; run: LiveParticles; impact: number }
   >();
   prepare() {
     if (this.loading || this.data || performance.now() < this.retry) return;
@@ -66,14 +55,13 @@ export class BurrowRocks {
       })
       .finally(() => (this.loading = false));
   }
-  show(p: EffectPath, tick: number, f: Frame, seat: number) {
+  show(p: EffectPath, tick: number, f: Frame, seat: number, track?: Track) {
     this.prepare();
-    if (!this.data || tick < p.impact) return;
-    const age = (tick - p.impact) / 20,
-      rows = this.data.frames[Math.floor(age * assets.fps)] ?? [];
+    if (!this.data || !track?.createShards || tick < p.impact) return;
+    const age = (tick - p.impact) / 20;
     let owner = this.owners.get(p.owner);
     if (!owner) {
-      owner = { root: new Group(), shards: new Map() };
+      owner = { root: new Group(), shards: new Map(), impact: p.impact, run: track.createShards(p.owner ^ p.impact) };
       this.owners.set(p.owner, owner);
       this.root.add(owner.root);
     }
@@ -87,7 +75,14 @@ export class BurrowRocks {
     owner.root.rotation.y = (p.team === "Blue") === (seat === 0) ? Math.PI : 0;
     owner.root.scale.setScalar(0.32);
     for (const s of owner.shards.values()) s.body.visible = false;
-    for (const r of rows) {
+    if (age > track.duration) return;
+    if (owner.impact !== p.impact) {
+      owner.impact = p.impact;
+      owner.run = track.createShards(p.owner ^ p.impact);
+    }
+    owner.run.advanceTo(age);
+    for (let i = 0; i < owner.run.offsets[1]; i++) {
+      const r = owner.run.rows.subarray(i * track.width, (i + 1) * track.width);
       let shard = owner.shards.get(r[0]);
       if (!shard) {
         const body = clone(this.data.body.scene),
@@ -117,17 +112,17 @@ export class BurrowRocks {
       body.scale.set(r[4], r[5], r[6]);
       body.quaternion.setFromRotationMatrix(
         new Matrix4().set(
-          r[11],
           r[12],
           r[13],
-          0,
           r[14],
+          0,
           r[15],
           r[16],
-          0,
           r[17],
+          0,
           r[18],
           r[19],
+          r[20],
           0,
           0,
           0,
@@ -137,7 +132,7 @@ export class BurrowRocks {
       );
       material.color.setRGB(r[7], r[8], r[9]);
       material.opacity = r[10];
-      mixer.setTime(Math.max(0, age - r[20]));
+      mixer.setTime(Math.max(0, age - r[38]));
     }
   }
   retain(live: Set<number>) {

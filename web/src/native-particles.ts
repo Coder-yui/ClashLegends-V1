@@ -1,4 +1,5 @@
-// The track is indexed by display time. No simulation or random state lives on the client.
+// Materials and geometry are shared. Live particle pools belong to individual effects.
+import type { LiveParticles, prepareLive } from "./generated/ltk-particles";
 import * as T from "three";
 import { pillarLayerAge, pillarLayerScale } from "./effect-calibration";
 import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
@@ -7,7 +8,7 @@ import index from "./battle-effect-assets.json";
 const base = "/play/media/vfx/";
 export const systems: Record<
   string,
-  { file: string; frames: number; layers: number; fps: number; sizeLayers?: Record<number, LayerSizeRule> }
+  { file: string; duration: number; layers: number; sizeLayers?: Record<number, LayerSizeRule> }
 > = index.systems;
 
 type UV = {
@@ -38,6 +39,8 @@ const arrivalGround: Record<string, Record<string, number>> = {
 };
 export interface Layer {
   name: string;
+  worldAligned?: boolean;
+  birthOrientation?: boolean;
   quadType: number;
   rank: number;
   pass: number;
@@ -76,7 +79,7 @@ export interface Layer {
   multFile?: string;
   colorFile?: string;
   paletteFile?: string;
-  palette?: { mix: number[]; row: number; address: number; shift: number[]; frames?: number[] };
+  palette?: { mix: number[]; row: number; address: number; shift: number[]; animated?: boolean };
   erosionFile?: string;
   normalFile?: string;
   beam?: { sourceOffset: number[]; targetOffset: number[] };
@@ -97,18 +100,17 @@ export interface Layer {
 }
 type Header = {
   version: number;
+  missileSpeed?: number;
   width: number;
   duration: number;
-  fps: number;
-  frames: number;
+  liveHz: number;
   layers: Layer[];
 };
 export interface Track extends Header {
-  // First sampled position per native particle serial, shared by every instance.
-  // Moving the birth offset must leave the subsequent flight and socket motion intact.
-  birthRows?: Map<number, number>[];
-  offsets: Uint32Array;
-  rows: Float32Array;
+  createLive: ReturnType<typeof prepareLive>;
+  createShards?: ReturnType<typeof prepareLive>;
+  definitionBytes: number;
+  streakCenters: Map<number, number>;
   lateScreen: { value: T.Texture | null };
   materials: T.ShaderMaterial[];
   shapes: T.BufferGeometry[];
@@ -696,19 +698,17 @@ export class ParticleLibrary {
         : await file.arrayBuffer();
     const view = new DataView(buf),
       n = view.getUint32(8, true);
-    if (view.getUint32(0) !== 0x43564658 || view.getUint32(4, true) !== 1)
-      throw Error("Unknown particle format");
-    const h: Header = JSON.parse(
+    const version = view.getUint32(4, true);
+    if (view.getUint32(0) !== 0x43564658 || version !== 2 || buf.byteLength !== 12 + Math.ceil(n / 4) * 4)
+      throw Error("Invalid particle definition: " + name);
+    const { definition, ...h }: Header & { definition: unknown } = JSON.parse(
       new TextDecoder().decode(new Uint8Array(buf, 12, n)),
     );
-    const offsets = new Uint32Array(
-      buf,
-      12 + Math.ceil(n / 4) * 4,
-      h.frames * h.layers.length + 1,
-    );
-    const rows = new Float32Array(buf, offsets.byteOffset + offsets.byteLength);
-    if (rows.length !== offsets[offsets.length - 1] * h.width)
-      throw Error("Incomplete particle track");
+    const { prepareLive } = await import("./generated/ltk-particles");
+    const createLive = prepareLive(definition, h.layers, h, systems[name].sizeLayers);
+    const createShards = name === "reksai/knockup"
+      ? prepareLive(definition, [{ name: "rockShard_Spike", bind: 0 }], h) : undefined;
+    const streakCenters = new Map<number, number>();
     const shapes = await Promise.all(
       h.layers.map((l) => this.shape(l.meshFile)),
     );
@@ -735,34 +735,12 @@ export class ParticleLibrary {
         ) {
           const geom = shapes[i];
           geom.computeBoundingBox();
-          const centerZ = geom.boundingBox!.getCenter(new T.Vector3()).z;
-          for (let frame = 0; frame < h.frames; frame++) {
-            const slot = frame * h.layers.length + i;
-            for (let j = offsets[slot]; j < offsets[slot + 1]; j++) {
-              const r = j * h.width;
-              // WAD +X is mirrored in web space. Center the pair at +/-125 source units.
-              rows[r + 1] += 125 - rows[r + 14] * rows[r + 6] * centerZ;
-              rows[r + 2] -= rows[r + 17] * rows[r + 6] * centerZ;
-              rows[r + 3] -= rows[r + 20] * rows[r + 6] * centerZ;
-            }
-          }
+          streakCenters.set(i, geom.boundingBox!.getCenter(new T.Vector3()).z);
+
         }
       }
     }
-    const rules = systems[name].sizeLayers;
-    const birthRows = rules && h.layers.map((_, i) => {
-      const first = new Map<number, number>();
-      if (!rules[i]?.offset) return first;
-      for (let frame = 0; frame < h.frames; frame++) {
-        const slot = frame * h.layers.length + i;
-        for (let j = offsets[slot]; j < offsets[slot + 1]; j++) {
-          const row = j * h.width, serial = rows[row];
-          if (!first.has(serial)) first.set(serial, row);
-        }
-      }
-      return first;
-    });
-    return { ...h, lateScreen: this.screen, offsets, rows, shapes, materials, birthRows };
+    return { ...h, createLive, createShards, definitionBytes: n, streakCenters, lateScreen: this.screen, shapes, materials };
   }
   dispose() {
     this.alive = false;
@@ -805,7 +783,16 @@ export const missileOrientation = new T.Quaternion(
 );
 const beamFilter = new Set(["Left_outline", "Left_outline1", "Right_outline1"]);
 export type ParticleQuality = "high" | "low" | "off";
+export type RocketExhaust = { tail: T.Vector3; rotation: T.Quaternion };
 export class ParticleActor {
+  rocketExhaust?: RocketExhaust;
+  private readonly live: LiveParticles;
+  private readonly seed: number;
+  private readonly pillarRuns = new Map<string, LiveParticles>();
+  private readonly paletteShifts: (number[] | undefined)[] = [];
+  private rows: Float32Array;
+  private birthPositions: Float32Array;
+  private streakCenter?: number;
   boundHeight = referenceHeight;
   private readonly sizeRules?: Record<number, LayerSizeRule>;
   onlyLayers?: ReadonlySet<string>;
@@ -838,17 +825,32 @@ export class ParticleActor {
   constructor(
     readonly name: string,
     readonly track: Track,
+    eventKey?: string,
   ) {
+    let seed = 79;
+    for (const char of eventKey ?? "") seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+    this.seed = seed >>> 0;
+    this.live = track.createLive(this.seed);
+    this.rows = this.live.rows;
+    this.birthPositions = this.live.birthPositions;
     this.sizeRules = systems[name]?.sizeLayers;
+    this.root.name = name;
   }
   previewMotion(age: number) {
+    const speed = this.track.missileSpeed;
+    // Keep the preview camera on the missile, with its travelled path behind it.
+    // The wave instead crosses the preview and stops after half a second.
+    const zAt = speed !== undefined
+      ? (t: number) => (t - age) * speed
+      : (t: number) => 1280 * Math.min(0.5, t) - 320;
     this.root.quaternion.copy(missileOrientation);
-    this.root.position.set(0, 0, 1280 * Math.min(0.5, age) - 320);
+    const height = speed === undefined ? 0 : referenceHeight;
+    this.root.position.set(0, height, zAt(age));
     this.oldest = 0;
     this.lastAge = age;
     this.path = [0, Math.min(age, 0.5), age].map((t) => ({
       age: t,
-      position: new T.Vector3(0, 0, 1280 * Math.min(0.5, t) - 320),
+      position: new T.Vector3(0, height, zAt(t)),
       orientation: missileOrientation,
     }));
   }
@@ -913,6 +915,7 @@ export class ParticleActor {
       );
     const layer = this.track.layers[i];
     const mesh = new T.Mesh(geo, this.track.materials[i]);
+    mesh.name = layer.name;
     mesh.frustumCulled = false;
     mesh.renderOrder = orderOf(layer);
     // The gate draws both BirthSpit layers above the idle ball (native pass 999).
@@ -952,22 +955,22 @@ export class ParticleActor {
         m.uniforms.channelMeshLength.value = boundMesh ? 350 : 0;
         m.uniformsNeedUpdate = true;
       };
-    if (layer.palette?.frames) {
-      this.animatePalette(mesh, layer.palette.frames);
-      for (const child of mesh.children) if (child instanceof T.Mesh) this.animatePalette(child, layer.palette.frames);
+    if (layer.palette?.animated) {
+      this.animatePalette(mesh, i);
+      for (const child of mesh.children) if (child instanceof T.Mesh) this.animatePalette(child, i);
     }
     this.root.add(mesh);
     const batch = { mesh, data, capacity, secondWarp };
     this.batches.set(i, batch);
     return batch;
   }
-  private animatePalette(mesh: T.Mesh, frames: number[]) {
+  private animatePalette(mesh: T.Mesh, layer: number) {
     const previous = mesh.onBeforeRender;
     mesh.onBeforeRender = (...args) => {
       previous.apply(mesh, args);
       const material = mesh.material as T.ShaderMaterial;
-      const frame = Math.min(this.track.frames - 1, Math.max(0, Math.floor(this.lastAge * this.track.fps)));
-      material.uniforms.paletteShift.value.fromArray(frames, frame * 2);
+      const shift = this.paletteShifts[layer];
+      if (shift) material.uniforms.paletteShift.value.fromArray(shift);
       material.uniformsNeedUpdate = true;
     };
   }
@@ -1004,8 +1007,7 @@ export class ParticleActor {
         mesh.matrixWorldAutoUpdate = false;
         mesh.frustumCulled = false;
         mesh.renderOrder = orderOf(this.track.layers[layer]);
-        const scroll = this.track.layers[layer].palette?.frames;
-        if (scroll) this.animatePalette(mesh, scroll);
+        if (this.track.layers[layer].palette?.animated) this.animatePalette(mesh, layer);
         this.root.add(mesh);
         return mesh;
       });
@@ -1014,7 +1016,7 @@ export class ParticleActor {
     }
     for (let j = 0; j < 10; j++)
       group.material.uniforms["p" + j].value.fromArray(
-        this.track.rows,
+        this.rows,
         row + j * 4,
       );
     if (
@@ -1059,18 +1061,21 @@ export class ParticleActor {
     bind: number,
     moving: boolean,
     out: T.Vector3,
-    birthRows: Map<number, number> | undefined,
     offsetDelta: number,
   ) {
-    const a = this.track.rows;
+    const a = this.rows;
     out.set(a[row + 1], a[row + 2], a[row + 3]);
-    if (offsetDelta && birthRows) {
-      const start = birthRows.get(a[row]);
-      if (start !== undefined) {
-        out.x += a[start + 1] * offsetDelta;
-        out.y += a[start + 2] * offsetDelta;
-        out.z += a[start + 3] * offsetDelta;
-      }
+    if (this.streakCenter !== undefined) {
+      const center = a[row + 6] * this.streakCenter;
+      out.x += 125 - a[row + 14] * center;
+      out.y -= a[row + 17] * center;
+      out.z -= a[row + 20] * center;
+    }
+    if (offsetDelta) {
+      const start = row / this.track.width * 3;
+      out.x += this.birthPositions[start] * offsetDelta;
+      out.y += this.birthPositions[start + 1] * offsetDelta;
+      out.z += this.birthPositions[start + 2] * offsetDelta;
     }
     if (moving && bind < 1) {
       this.birthPose(a[row + 38]);
@@ -1097,8 +1102,7 @@ export class ParticleActor {
     cutoff = Infinity,
     preview = false,
   ) {
-    const t = this.track,
-      fi = Math.min(t.frames - 1, Math.max(0, Math.floor(age * t.fps)));
+    const t = this.track;
     if (age < this.lastAge) {
       this.path = [];
       this.oldest = age;
@@ -1120,6 +1124,7 @@ export class ParticleActor {
       .applyQuaternion(this.rotationInverse);
     this.drawn = 0;
     this.inputs = 0;
+    this.live.advanceTo(Math.min(age, t.duration));
     const point = new T.Vector3(),
       prev = new T.Vector3(),
       side = new T.Vector3(),
@@ -1131,15 +1136,21 @@ export class ParticleActor {
         trail = [4, 5].includes(layer.quadType);
       const pillar =
         this.fieldRadius !== undefined && this.name === "pillar_of_ice/pillar";
-      const layerFrame = pillar
-        ? Math.min(
-            t.frames - 1,
-            Math.floor(pillarLayerAge(layer.name, age, this.deathAge) * t.fps),
-          )
-        : fi;
-      const at = layerFrame * t.layers.length + i,
-        start = t.offsets[at],
-        end = t.offsets[at + 1];
+      let run = this.live;
+      if (pillar) {
+        const time = pillarLayerAge(layer.name, age, this.deathAge);
+        if (time !== age) {
+          const group = layer.name === "ice_pillar" ? "body" : "ground";
+          if (!this.pillarRuns.has(group)) this.pillarRuns.set(group, t.createLive(this.seed));
+          run = this.pillarRuns.get(group)!;
+          run.advanceTo(Math.min(time, t.duration));
+        }
+      }
+      const { offsets, rows } = run, start = offsets[i], end = offsets[i + 1];
+      this.rows = rows;
+      this.birthPositions = run.birthPositions;
+      this.paletteShifts[i] = run.paletteShifts[i];
+      this.streakCenter = t.streakCenters.get(i);
       const hide =
         quality === "off" ||
         age > t.duration ||
@@ -1157,18 +1168,26 @@ export class ParticleActor {
         continue;
       if (layer.quadType === 11) {
         for (let p = start; p < end; p++)
-          if (t.rows[p * t.width + 38] <= cutoff)
+          if (rows[p * t.width + 38] <= cutoff)
             this.overlay(i, p - start, p * t.width);
         continue;
       }
       const batch = this.batch(i, (end - start) * (trail ? 2 : 1), trail),
         geo = batch.mesh.geometry;
+      const exhaust = layer.name === "Explosion_Smoke" ? this.rocketExhaust : undefined;
+      if (exhaust) {
+        // Rocket_Cas emits smoke at local Z -75. Keep that point on the recorded
+        // breech and its velocity in the barrel frame as the muzzle recoils.
+        batch.mesh.quaternion.multiplyQuaternions(this.rotationInverse, exhaust.rotation);
+        batch.mesh.position.copy(exhaust.tail).sub(this.root.position).applyQuaternion(this.rotationInverse)
+          .divideScalar(this.root.scale.x).add(this.axis.set(0, 0, 75).applyQuaternion(batch.mesh.quaternion));
+      }
+      if (layer.worldAligned) batch.mesh.quaternion.copy(this.rotationInverse);
       if (pillar)
         batch.mesh.scale.setScalar(
           pillarLayerScale(layer.name, this.fieldRadius!),
         );
       const rule = this.sizeRules?.[i];
-      const birthRows = t.birthRows?.[i];
       const offsetDelta = layerSizeFactor(this.boundHeight, rule?.offset) - 1;
       const particleSize = layerSizeFactor(this.boundHeight, rule?.size) * (
         this.name === "jax/cas"
@@ -1183,7 +1202,7 @@ export class ParticleActor {
       const reverse = trail && layer.trail?.smoothing !== 2;
       for (let j = 0; j < end - start; j += stride) {
         const row = (reverse ? end - 1 - j : start + j) * t.width,
-          born = t.rows[row + 38];
+          born = rows[row + 38];
         if (
           born > cutoff ||
           (trail && moving && this.oldest > 0.09 && born < this.oldest)
@@ -1192,8 +1211,8 @@ export class ParticleActor {
         this.localPoint(
           row,
           trail ? 0 : this.name === "sivir/shield" ? 1 : layer.bind,
-          moving,
-          point, birthRows, offsetDelta,
+          moving && !exhaust,
+          point, offsetDelta,
         );
         if (trail) {
           const smoothing = layer.trail?.smoothing ?? 0;
@@ -1203,12 +1222,12 @@ export class ParticleActor {
             const first = Math.max(start, center - 3),
               last = Math.min(end - 1, center + 3);
             for (let k = first; k <= last; k++)
-              point.add(this.localPoint(k * t.width, 0, moving, this.axis, birthRows, offsetDelta));
+              point.add(this.localPoint(k * t.width, 0, moving, this.axis, offsetDelta));
             point.divideScalar(last - first + 1);
           }
           if (count) distance += prev.distanceTo(point);
           if (layer.trail?.cutoff && distance >= layer.trail.cutoff) break;
-          side.set(-t.rows[row + 12], -t.rows[row + 15], -t.rows[row + 18]);
+          side.set(-rows[row + 12], -rows[row + 15], -rows[row + 18]);
           if (moving) {
             this.birthPose(born);
             side
@@ -1228,7 +1247,7 @@ export class ParticleActor {
                       reverse ? end - 1 - j + stride : start + j - stride,
                     ),
                   );
-            this.localPoint(other * t.width, 0, moving, this.axis, birthRows, offsetDelta).sub(point);
+            this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta).sub(point);
             if (this.axis.lengthSq() > 0.000001) {
               side.crossVectors(this.axis, this.cameraLocal).normalize();
               if (count && side.dot(previousSide) < 0) side.negate();
@@ -1239,8 +1258,8 @@ export class ParticleActor {
           previousSide.copy(this.axis);
           prev.copy(point);
           const tile = layer.trail?.tiling.constant ?? [1, 0],
-            width = t.rows[row + 4] * particleSize;
-          const odometer = t.rows[row + 39];
+            width = rows[row + 4] * particleSize;
+          const odometer = rows[row + 39];
           const u =
             (layer.trail?.mode === 1 && odometer >= 0 ? odometer : distance) /
             (tile[0] || 1);
@@ -1254,14 +1273,24 @@ export class ParticleActor {
               point.z + side.z * width * sign,
             );
             geo.attributes.uv.setXY(count, u, 0.5 - (sign * v) / 2);
-            batch.data.array.set(t.rows.subarray(row, row + 38), count++ * 40);
+            batch.data.array.set(rows.subarray(row, row + 38), count++ * 40);
           }
         } else {
-          batch.data.array.set(t.rows.subarray(row, row + 38), count * 40);
+          batch.data.array.set(rows.subarray(row, row + 38), count * 40);
           const offset = count++ * 40;
           batch.data.array[offset + 1] = point.x;
           batch.data.array[offset + 2] = point.y;
           batch.data.array[offset + 3] = point.z;
+          // Unbound meshes keep their birth axes as the attachment turns.
+          if (moving && layer.bind === 0 && layer.birthOrientation) {
+            for (let c = 0; c < 3; c++) {
+              const at = row + 12 + c;
+              this.axis.set(rows[at], rows[at + 3], rows[at + 6]).applyQuaternion(this.blendedRotation);
+              batch.data.array[offset + 12 + c] = this.axis.x;
+              batch.data.array[offset + 15 + c] = this.axis.y;
+              batch.data.array[offset + 18 + c] = this.axis.z;
+            }
+          }
           if (particleSize !== 1) {
             for (let axis = 4; axis < 7; axis++)
               batch.data.array[offset + axis] *= particleSize;

@@ -1,4 +1,6 @@
+import { airborneHeight } from "./battle-geometry";
 import { visibleSkill } from "./battle-loadout";
+import { jinx as jinxRules } from "../../content/battle_rules.json";
 import { referenceHeight, rigScaleFactor, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import {
   effectPhase,
@@ -16,11 +18,11 @@ import {
 const shockwaveParent = new Set(["Temp_Mesh1"]);
 const laserCorona = new Set(["rings", "electric"]);
 import { ArrivalModels, arrivalPose, arrivalScale } from "./pantheon-arrival";
-import { BattleGroundEffects, StatusModels } from "./battle-status-effects";
 import { BurrowRocks } from "./reksai-rocks";
 import { RewindHistory } from "./rewind-history";
 import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
+import { jinxBaseAttachments, jinxMinigun, jinxWeapon, jinxRocket, jinxPassive, jinxShotForm, jinxMinigunCast } from "./jinx-effects";
 import {
   aatroxSwingEvents, aatroxBaseEffects, skillEffects,
   ambientEffects,
@@ -47,9 +49,11 @@ import {
   missileOrientation,
   systems,
   type ParticleQuality,
+  type RocketExhaust,
   type Track,
 } from "./native-particles";
 
+const jinxExplosion = [["", jinxRocket.hit], ["/ground", jinxRocket.ground]] as const;
 const empty = new Set<string>();
 const up = new Vector3(0, 1, 0);
 const zForwardShots = new Set([
@@ -69,6 +73,7 @@ const unitEffectSockets: Record<string, string> = {
 // These Godot projectile adapters interpolate from the firing socket to the
 // target's torso. Free-flight and bouncing shots follow the published path.
 const torsoShots = new Set([
+  "jinx",
   "ashe",
   "ivern",
   "jack_in_the_box",
@@ -139,6 +144,8 @@ const areaEffects: Record<string, string> = {
   lightning_field: "jayce/field",
 };
 export interface Launch {
+  exhaust?: Vector3;
+  form?: boolean;
   tick: number;
   x: number;
   y: number;
@@ -151,10 +158,11 @@ interface Instance {
   position: Vector3;
   rotation: Quaternion;
   muzzle?: Vector3;
+  rocketExhaust?: RocketExhaust;
   sizeOwner?: number;
   sizeBody?: EffectBody;
   useRigScale?: boolean;
-  hitSocket?: { id: number; names: readonly string[]; resolved?: string };
+  followSocket?: { id: number; names: readonly string[]; resolved?: string };
   actor?: ParticleActor;
   owner?: number;
   beamLength?: number;
@@ -204,16 +212,12 @@ export class BattleEffects {
   private aim = new Matrix4();
   private zero = new Vector3();
   private histories = new Map<number, RewindHistory>();
-  private groundEffects = new BattleGroundEffects();
-  private statuses = new StatusModels();
   private rocks = new BurrowRocks();
   private arrivals = new ArrivalModels();
   constructor(private seat: number) {
     this.root.add(
       this.rocks.root,
       this.arrivals.root,
-      this.statuses.root,
-      this.groundEffects.root,
     );
   }
 
@@ -300,10 +304,25 @@ export class BattleEffects {
   private facing(team: number) {
     return { x: 0, y: team ? 1 : -1 };
   }
+  private targetPoint(
+    target: Unit, frame: Frame, anchor: (id: number) => Vector3 | undefined,
+    socket?: (id: number, name: string) => Object3D | undefined,
+  ) {
+    for (const name of chestSockets) {
+      const chest = socket?.(target.id, name);
+      if (chest) return chest.getWorldPosition(new Vector3());
+    }
+    const sign = this.seat ? -1 : 1;
+    return new Vector3(sign * (target.x - frame.map.width / 2),
+      (anchor(target.id)?.y ?? (target.air ? airborneHeight : 0)) + target.radius,
+      sign * (target.y - frame.map.height / 2));
+  }
   private cues(
     event: BattleEvent,
     frame: Frame,
     units: Map<number, Unit>,
+    launches: Map<number, Launch>,
+    anchor: (id: number) => Vector3 | undefined,
     socket?: (id: number, name: string) => Object3D | undefined,
   ) {
     const { kind, data } = event.fact;
@@ -381,15 +400,71 @@ export class BattleEffects {
         );
         if (blocked) blocked.sizeOwner = blocked.owner = u.id;
       }
+    } else if (kind === "fired" && Array.isArray(data)) {
+      const [owner, target, projectile] = data;
+      const u = actor(owner);
+      if (u?.kind === "jinx") {
+        const launch = launches.get(projectile);
+        const gun = launch?.form ?? jinxShotForm(frame, projectile, u.alternateForm);
+        const enemy = actor(target);
+        const direction = enemy ? { x: enemy.x - u.x, y: enemy.y - u.y } : u.facing;
+        const weapon = jinxWeapon(gun);
+        const sign = this.seat ? -1 : 1;
+        const origin = launch?.world ?? socket?.(owner, weapon.socket)?.getWorldPosition(new Vector3()) ??
+          new Vector3(sign * (u.x - frame.map.width / 2), u.radius, sign * (u.y - frame.map.height / 2));
+        const aim = enemy ? this.targetPoint(enemy, frame, anchor, socket) :
+          this.delta.set(sign * direction.x, 0, sign * direction.y).add(origin);
+        const cast = gun ? jinxMinigunCast(origin.distanceTo(aim)) : jinxRocket.cast;
+        const flash = this.place("muzzle/" + event.seq, cast, event.tick, 0.4,
+          u, direction, frame, u.radius, false, true);
+        if (flash) {
+          flash.position.copy(origin);
+          // Minigun tracers use -Z. Fishbones uses +Z for its flash and -Z for rear exhaust.
+          flash.rotation.setFromRotationMatrix(gun ? this.aim.lookAt(origin, aim, up) : this.aim.lookAt(aim, origin, up));
+          flash.followSocket = { id: owner, names: [weapon.socket] };
+          if (!gun) {
+            const tail = launch?.exhaust ?? socket?.(owner, jinxRocket.exhaustSocket)?.getWorldPosition(new Vector3());
+            if (tail && tail.distanceToSquared(origin) > 0.0001)
+              flash.rocketExhaust = { tail, rotation: new Quaternion().setFromRotationMatrix(this.aim.lookAt(origin, tail, up)) };
+          }
+        }
+        // A point-blank missile may already have hit before its first snapshot.
+        if (gun && !frame.shots.some(s => s.id === projectile)) {
+          const bullet = this.place("shot/" + projectile, weapon.flight, event.tick, 0.4,
+            u, direction, frame, u.radius, false, false, true);
+          if (bullet) {
+            bullet.position.copy(origin);
+            bullet.rotation.setFromRotationMatrix(this.aim.lookAt(aim, origin, up)).multiply(missileOrientation);
+            bullet.sampleAge = 1 / 30;
+            bullet.stop = event.tick + 1;
+          }
+        }
+      }
     } else if (kind === "projectileHit") {
       const d = data as {
         source_kind: string;
+        form?: boolean;
         first?: boolean;
         volley?: boolean;
         projectile: number;
         target: number;
         position: Point;
+        splash?: [Point, number, boolean?];
       };
+      if (d.source_kind === "jinx") {
+        const sound = event.sounds?.find(s => s.kind === "jinx" && s.phase === "hit");
+        if (d.form ?? sound?.form) return;
+        // Earlier recordings carry the primary target center on the hit sound.
+        const [center, radius, air = actor(d.target)?.air] = d.splash ?? [sound?.position ?? d.position, jinxRules.splash_radius];
+        // Skin0 Ring_A uses Jinx_Base_Q_Circle.scb, radius 497.8384,
+        // with a maximum uniform scale of 0.4545 in the native scale curve.
+        const scale = radius / (497.8384 * 0.4545);
+        for (const [suffix, system] of jinxExplosion) {
+          this.place("hit/" + event.seq + suffix, system, event.tick, scale, center,
+            { x: 0, y: 1 }, frame, air ? airborneHeight : 0);
+        }
+        return;
+      }
       const ashe = d.source_kind === "ashe";
       // Older replays recorded the shot type only on the presentation sound cue.
       const volley = d.volley ?? event.sounds?.some((s) => s.phase === "volleyHit");
@@ -409,11 +484,11 @@ export class BattleEffects {
           d.position,
           this.facing(target?.team ?? 0),
           frame,
-          (ashe && target?.air ? 92 : 0) + Math.max(10, target?.radius ?? 16),
+          (ashe && target?.air ? airborneHeight : 0) + Math.max(10, target?.radius ?? 16),
         );
         if (hit) hit.sizeOwner = d.target;
         if (ashe && hit) {
-          hit.hitSocket = { id: d.target, names: volley ? centerSockets : chestSockets };
+          hit.followSocket = { id: d.target, names: volley ? centerSockets : chestSockets };
           hit.moving = true;
         }
       }
@@ -604,7 +679,7 @@ export class BattleEffects {
         if (impact) {
           impact.sizeOwner = target.id;
           if (system === "aatrox/passive_hit") {
-            impact.hitSocket = { id: target.id, names: chestSockets };
+            impact.followSocket = { id: target.id, names: chestSockets };
             impact.moving = true;
           }
         }
@@ -1010,9 +1085,30 @@ export class BattleEffects {
       }
     }
   }
+  private jinxHasteFlashes(u: Unit, frame: Frame, tick: number, excited: [number, number], center: Object3D, scale: number) {
+    const latest = Math.max(excited[0], excited[1] - Math.round(jinxRules.structure_haste_duration * 20));
+    const lifetime = systems[jinxPassive.burst].duration * 20;
+    if (tick > latest + lifetime) return;
+
+    const flash = (start: number, key: string) => {
+      const effect = this.place(key, jinxPassive.burst, start, scale, u, u.facing, frame, 0, true, true);
+      if (effect) center.getWorldPosition(effect.position);
+    };
+    let sawLatest = false;
+    for (const cue of frame.cues ?? []) {
+      if (cue.tick < excited[0] || cue.tick > tick || tick - cue.tick > lifetime || cue.fact.kind !== "sound") continue;
+      const grant = cue.fact.data as { phase: string; source: { owner: number } };
+      if (grant.phase !== "structure_haste:start" || grant.source.owner !== u.id) continue;
+      flash(cue.tick, "jinx-haste/" + cue.seq);
+      if (cue.tick === latest) sawLatest = true;
+    }
+    // Reconstruct the latest flash if a baseline snapshot arrived without its grant event.
+    if (!sawLatest && tick >= latest) flash(latest, "jinx-haste/snapshot/" + u.id);
+  }
   private warmUnit(kind: string, skill?: string | null) {
     this.warm(missiles[kind]?.system);
     this.warm(impacts[kind]);
+    if (kind === "jinx") for (const fx of jinxBaseAttachments) this.warm(fx);
     if (kind === "aatrox") for (const fx of aatroxBaseEffects) this.warm(fx);
     if (kind === "sona") this.warm("sona/heal_self");
     if (skill) {
@@ -1048,7 +1144,7 @@ export class BattleEffects {
     if (now < this.nextTrim) return;
     this.nextTrim = now + 2000;
     let bytes = 0;
-    for (const track of this.tracks.values()) bytes += track.rows.byteLength;
+    for (const track of this.tracks.values()) bytes += track.definitionBytes;
     const busy = new Set([...this.instances.values()].map((i) => i.name));
     const names = [...this.tracks.keys()].sort(
       (a, b) => (this.lastUse.get(a) ?? 0) - (this.lastUse.get(b) ?? 0),
@@ -1057,7 +1153,7 @@ export class BattleEffects {
       if (bytes <= 64 * 1024 * 1024) break;
       if (busy.has(name) || now - (this.lastUse.get(name) ?? 0) < 3000)
         continue;
-      bytes -= this.tracks.get(name)!.rows.byteLength;
+      bytes -= this.tracks.get(name)!.definitionBytes;
       this.tracks.delete(name);
       this.library.release(name);
       this.lastUse.delete(name);
@@ -1087,7 +1183,7 @@ export class BattleEffects {
     for (const e of frame.cues ?? [])
       if (e.seq > this.cursor && e.tick <= tick) {
         this.cursor = e.seq;
-        this.cues(e, frame, units, socket);
+        this.cues(e, frame, units, launches, anchor, socket);
       }
     for (const s of frame.spells) this.spellHistory.set(s.id, s);
     for (const [id, s] of this.spellHistory) {
@@ -1128,7 +1224,7 @@ export class BattleEffects {
         const entry = systems[l.system];
         if (!entry) continue;
         const loop = l.stop !== undefined;
-        if (!loop && age > (entry.frames - 1) / entry.fps) continue;
+        if (!loop && age > entry.duration) continue;
         const item = this.place(
           "spell/" + id + "/" + l.system,
           l.system,
@@ -1168,7 +1264,6 @@ export class BattleEffects {
         if (item && this.tracks.has(item.name)) this.spells.add(id);
       }
     }
-    const activeStatuses = new Set<number>();
     const burrows = new Set<number>();
     const pantheons = new Set<number>();
     for (const path of frame.effectPaths ?? []) {
@@ -1176,7 +1271,7 @@ export class BattleEffects {
       this.renderPath(path, tick, frame, socket);
       if (path.kind === "reksai") {
         burrows.add(path.owner);
-        this.rocks.show(path, tick, frame, this.seat);
+        this.rocks.show(path, tick, frame, this.seat, this.tracks.get("reksai/knockup"));
       }
       if (path.kind === "pantheon") {
         pantheons.add(path.owner);
@@ -1191,16 +1286,6 @@ export class BattleEffects {
         this.histories.delete(id);
       }
     for (const u of frame.units) {
-      if (
-        this.statuses.sample(
-          u,
-          tick,
-          model?.(u.id),
-          () => skin(u.id) ?? [],
-          (name) => socket?.(u.id, name),
-        )
-      )
-        activeStatuses.add(u.id);
       const existed = this.lastUnits.get(u.id);
       if (
         u.kind === "twitch" &&
@@ -1208,17 +1293,8 @@ export class BattleEffects {
           ? !!u.hidden !== !!existed.hidden
           : u.hidden && tick <= (u.deployStart ?? 0) + 1)
       ) {
-        const sign = this.seat ? -1 : 1;
-        this.groundEffects.stealth(
-          u.id,
-          Math.floor(tick),
-          !!u.hidden,
-          new Vector3(
-            sign * (u.x - frame.map.width / 2),
-            0,
-            sign * (u.y - frame.map.height / 2),
-          ),
-        );
+        const name = u.hidden ? "twitch/stealth_enter" : "twitch/stealth_exit";
+        this.place("stealth/" + u.id, name, Math.floor(tick), 0.4, u, u.facing, frame);
       }
       if (
         !existed ||
@@ -1279,6 +1355,29 @@ export class BattleEffects {
           if (fx) fx.sampleAge = age;
         }
       }
+      const excited = u.visual?.structureHaste;
+      if (u.kind === "jinx" && excited && tick >= excited[0] && tick < excited[1]) {
+        const center = socket?.(u.id, "C_Buffbone_Glb_Center_Loc");
+        if (center) {
+          const scale = body?.(u.id)?.nativeScale ?? worldPerParticleUnit;
+          const streaks = attach(jinxPassive.streaks, excited[0], scale);
+          if (streaks) {
+            center.getWorldPosition(streaks.position);
+            // Skin0 emits at Y 100..200, Z 80. Center that band on the torso, just behind it.
+            streaks.position.add(this.delta.set(0, -150, -90).multiplyScalar(scale).applyQuaternion(streaks.rotation));
+          }
+          this.jinxHasteFlashes(u, frame, tick, excited, center, scale);
+        }
+      }
+      if (u.visual?.lifestealStart != null)
+        attach("pix/siphon", u.visual.lifestealStart, 0.4, true, 0, "spine");
+      if (u.visual?.regenerationUntil && tick < u.visual.regenerationUntil) {
+        const start = Math.min(since("voidfish_ranged/regeneration_glow", "Head"), u.visual.regenerationUntil - 60);
+        attach("voidfish_ranged/regeneration", start, 0.4, true, 0, "Root");
+        attach("voidfish_ranged/regeneration_glow", start, 0.4, true, 0, "Head");
+      }
+      if (u.visual?.sandWardUntil && tick < u.visual.sandWardUntil)
+        attach("azir/shield", Math.min(since("azir/shield", "Root"), u.visual.sandWardUntil - 40), 0.4, true, 0, "Root");
       const haste = u.visual?.formHaste;
       if (u.kind === "aatrox" && haste && tick >= haste[0] && tick < haste[1]) {
         attach("aatrox/empowered", haste[0]);
@@ -1683,7 +1782,6 @@ export class BattleEffects {
           if (!(b.system === buffEffects[u.kind] && u.visual?.buff))
             attach(b.system, u.castStart, b.scale);
     }
-    this.statuses.retain(activeStatuses);
     for (const s of frame.shots) {
       const b = missile(s);
       if (!b) continue;
@@ -1768,20 +1866,7 @@ export class BattleEffects {
           target.x - s.position.x,
           target.y - s.position.y,
         );
-        const targetPoint = new Vector3(
-          sign * (target.x - frame.map.width / 2),
-          (anchor(target.id)?.y ?? 0) + target.radius,
-          sign * (target.y - frame.map.height / 2),
-        );
-        if (torso && socket) {
-          for (const name of chestSockets) {
-            const chest = socket(target.id, name);
-            if (chest) {
-              chest.getWorldPosition(targetPoint);
-              break;
-            }
-          }
-        }
+        const targetPoint = this.targetPoint(target, frame, anchor, torso ? socket : undefined);
         const fraction = distance / Math.max(1, distance + remaining);
         if (torso) {
           const origin =
@@ -1811,7 +1896,7 @@ export class BattleEffects {
         }
       }
       // A newly published shot has already advanced one simulation step.
-      if (s.sourceKind === "ashe" && item.muzzle)
+      if ((s.sourceKind === "ashe" || s.sourceKind === "jinx") && item.muzzle)
         item.position.lerp(item.muzzle, Math.max(0, 1 - (tick - s.born) / 2));
       if (this.tracks.has(b.system)) this.shots.add(s.id);
     }
@@ -1833,24 +1918,14 @@ export class BattleEffects {
         true,
       );
     }
-    const zones = new Set<number>();
     for (const a of frame.areas) {
       const stellar = a.source_kind === "aurelionsol";
       const radius = Object.values(a.shape)[0]?.radius ?? 80;
       const born = a.born ?? 0;
       if (a.source_kind === "malzahar" && a.effect === "channel") {
-        const sign = this.seat ? -1 : 1;
-        this.groundEffects.zone(
-          a.id,
-          new Vector3(
-            sign * (a.position.x - frame.map.width / 2),
-            1.2,
-            sign * (a.position.y - frame.map.height / 2),
-          ),
-          radius,
-          (tick - born) / 20,
-        );
-        zones.add(a.id);
+        const allied = (a.team === "Red" ? 1 : 0) === this.seat;
+        this.place("area/" + a.id, allied ? "malzahar/grasp_zone" : "malzahar/grasp_zone_red", born, radius / 250,
+          a.position, a.direction, frame, 1.2, true);
         this.areas.add(a.id);
         continue;
       }
@@ -1942,7 +2017,7 @@ export class BattleEffects {
       instances = 0;
     for (const [key, item] of this.instances) {
       const info = systems[item.name],
-        duration = (info.frames - 1) / info.fps;
+        duration = info.duration;
       const age = Math.max(0, (tick - item.start) / 20);
       if (
         !item.seen &&
@@ -1981,7 +2056,20 @@ export class BattleEffects {
       if (!item.actor) {
         const track = this.tracks.get(item.name);
         if (!track) continue;
-        item.actor = new ParticleActor(item.name, track);
+        const explosion = item.name === jinxRocket.hit || item.name === jinxRocket.ground;
+        if (explosion && !jinxExplosion.every(([, name]) => this.tracks.has(name))) continue;
+        item.actor = new ParticleActor(item.name, track, key + "/" + item.start);
+        if (explosion) {
+          // A shared transparent group order puts both systems above all models.
+          // Their native pass, rank and blend modes still order the emitters within it.
+          item.actor.root.renderOrder = 1;
+          for (const material of track.materials) {
+            material.transparent = true;
+            material.depthTest = false;
+            material.depthWrite = false;
+            material.userData.beforeLate = false;
+          }
+        }
         this.root.add(item.actor.root);
       }
       if (tick < item.start) {
@@ -2007,8 +2095,8 @@ export class BattleEffects {
         item.position.copy(item.thrust.launch).lerp(end, f);
       }
       const a = item.actor;
-      if (item.hitSocket && socket) {
-        const hit = item.hitSocket;
+      if (item.followSocket && socket) {
+        const hit = item.followSocket;
         let node = hit.resolved ? socket(hit.id, hit.resolved) : undefined;
         if (!node) {
           for (const name of hit.names) {
@@ -2038,6 +2126,7 @@ export class BattleEffects {
         }
       }
       a.onlyLayers = item.onlyLayers;
+      a.rocketExhaust = item.rocketExhaust;
       a.sources =
         item.ghostSkin ??
         (item.owner === undefined ? undefined : skin(item.owner));
@@ -2072,7 +2161,10 @@ export class BattleEffects {
       const scale = conversion !== undefined && rig !== undefined ? conversion * rig : item.scale * growth;
       if (item.axes) a.root.scale.copy(item.axes);
       else a.root.scale.setScalar(scale);
-      const height = item.sizeBody?.height;
+      // Aatrox's own particles use the same native rig conversion in both forms.
+      // Their root transform already includes gameplay growth.
+      const height = rig !== undefined && item.name.startsWith("aatrox/")
+        ? undefined : item.sizeBody?.height;
       a.boundHeight = height !== undefined && height > 0 && Number.isFinite(height)
         ? height / (conversion ?? worldPerParticleUnit * growth) : referenceHeight;
       a.fieldRadius = item.fieldRadius;
@@ -2081,8 +2173,11 @@ export class BattleEffects {
       const phase = item.persistent
         ? effectPhase(item.name, age, duration)
         : age;
+      // Both Skin0 missiles need time to emit. Show the first emitted
+      // particles at release, even if a close-range shot lands one tick later.
+      const jinxMissile = item.shot && (item.name === jinxRocket.flight || item.name === jinxMinigun.flight);
       a.sample(
-        item.sampleAge ?? phase,
+        item.sampleAge ?? (jinxMissile ? Math.max(1 / 30, phase) : phase),
         this.quality,
         empty,
         item.moving,
@@ -2092,7 +2187,6 @@ export class BattleEffects {
       particles += a.drawn;
       if (a.drawn) instances++;
     }
-    this.groundEffects.sample(tick, zones);
     this.trim();
     this.lastUnits = units;
     Object.assign(this.metrics, { instances, particles });
@@ -2120,8 +2214,6 @@ export class BattleEffects {
     this.histories.clear();
     this.rocks.retain(new Set());
     this.arrivals.retain(new Set());
-    this.statuses.retain(new Set());
-    this.groundEffects.reset();
     this.spellHistory.clear();
     this.needsBackdrop = 0;
     this.shots.clear();

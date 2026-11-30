@@ -1,4 +1,5 @@
 import type { Frame } from "./battle-field";
+import { jinxBaseAttachments, jinxMinigunSystems, jinxRocket, jinxWeapon } from "./jinx-effects";
 
 export type Spell = Frame["spells"][number];
 export type Binding = { system: string; scale: number };
@@ -41,8 +42,8 @@ export function missile(
     return { system: "teemo/blind", scale: 0.4 };
   if (shot.sourceKind === "twitch" && shot.direction)
     return { system: "twitch/pierce", scale: 0.4 };
-  if (shot.sourceKind === "jinx" && shot.form)
-    return { system: "jinx/rocket", scale: 0.4 };
+  if (shot.sourceKind === "jinx")
+    return { system: jinxWeapon(shot.form).flight, scale: 0.4 };
   if (shot.sourceKind === "twisted_fate") {
     const cards = ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"];
     return {
@@ -257,7 +258,7 @@ const additionalMissiles: Record<string, string> = {
   pix: "lulu/pix",
   pix_single: "lulu/pix",
   corki: "corki/bullet",
-  jinx: "jinx/bullet",
+  jinx: jinxRocket.flight,
   teemo: "teemo/bolt",
   sivir: "sivir/blade",
   gnar: "gnar/boomerang",
@@ -294,7 +295,6 @@ const nativeCasts: Record<string, string> = {
   "nocturne.umbra-blades": "nocturne/cleave",
   "pillar_of_ice.frozen-domain": "trundle/domain",
   "scuttle_crab.humility": "scuttle_crab/randuin",
-  "shurima_guard.sand-aegis": "azir/shield",
   "sivir.spell-shield": "sivir/shield",
 
   "target_dummy.aftershock": "aftershock/native/Buff",
@@ -346,6 +346,7 @@ Object.assign(castEffects, {
   ],
 });
 export const impacts: Record<string, string> = {
+  jinx: jinxRocket.hit,
   ashe: "ashe/hit",
   azir: "azir/hit",
 
@@ -413,11 +414,17 @@ const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
   aatroxSwingEvents.Attack1_Ult.system, aatroxSwingEvents.Attack2_Ult.system];
 export const skillEffects: Record<string, string[]> = {
   "aatrox.world-ender": worldEnderEffects,
+  "pix.faerie-siphon": ["pix/siphon"],
+  "shurima_guard.sand-aegis": ["azir/shield"],
+  "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
+  "voidfish_ranged.void-regeneration": ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
+  "jinx.switcheroo": jinxMinigunSystems,
   "ashe.volley": ["ashe/volley", volleyImpacts.ashe],
   "sona.crescendo": ["sona/wave"],
 };
 const stagedSystems: Record<string, string[]> = {
   aatrox: aatroxBaseEffects,
+  jinx: jinxBaseAttachments,
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
   anivia: ["anivia/storm"],
@@ -450,7 +457,12 @@ const stagedSystems: Record<string, string[]> = {
     "r-Tar_Impact",
     ...Array.from({ length: 6 }, (_, i) => "r-RewindPose" + (i + 1)),
   ].map((k) => "ekko/" + k),
-  malzahar: ["malzahar/portal_start", "malzahar/portal_end"],
+  pix: ["pix/siphon"],
+  pix_single: ["pix/siphon"],
+  shurima_guard: ["azir/shield"],
+  voidfish_ranged: ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
+  voidfish_ranged_single: ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
+  malzahar: ["malzahar/portal_start", "malzahar/portal_end", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
   scarecrow: ["fiddlesticks/channel"],
   void_spawn: ["void_spawn/trail"],
   daisy: ["ivern/slam"],
@@ -500,7 +512,7 @@ const stagedSystems: Record<string, string[]> = {
   ].map((k) => "olaf/" + k),
   pool_of_reflection: ["pool_of_reflection/shield", "pool_of_reflection/break"],
   samira: ["samira/ready"],
-  twitch: ["twitch/pierce"],
+  twitch: ["twitch/pierce", "twitch/stealth_enter", "twitch/stealth_exit"],
   twisted_fate: ["twistedfate/red", "twistedfate/blue"],
   reksai: [
     "reksai/knockup",

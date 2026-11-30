@@ -1,72 +1,65 @@
 {
   "aatrox/aa_trail_01": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_01",
-    "fps": 30,
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/aa_trail_02": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_02",
-    "fps": 30,
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/aa_trail_03": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_03",
-    "fps": 30,
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/empowered": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_SpeedBuff",
-    "fps": 30,
     "seconds": 3,
     "wad": "Champions/Aatrox.wad.client",
-    "sampleBirthPosition": [
+    "liveHz": 30,
+    "randomBirth": [
       "SpeedStreaks"
     ]
   },
   "aatrox/passive_hit": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Hit_Tar",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "liveHz": 30
   },
   "aatrox/passive_ready": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Ready",
-    "fps": 30,
     "seconds": 3,
-    "wad": "Champions/Aatrox.wad.client"
-  },
-  "aatrox/passive_trail": {
-    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Attack_trail",
-    "fps": 30,
-    "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "liveHz": 30
   },
   "aatrox/passive_sheathe": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_Passive_Sheathe_Sword",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "liveHz": 30
+  },
+  "aatrox/passive_trail": {
+    "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Attack_trail",
+    "seconds": 2,
+    "wad": "Champions/Aatrox.wad.client",
+    "liveHz": 30
   },
   "aatrox/r_attack_01": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_01",
-    "fps": 30,
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/r_attack_02": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_02",
-    "fps": 30,
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/r_fear": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Fear",
-    "fps": 30,
     "seconds": 5,
-    "simulationStepsPerFrame": 2,
     "wad": "Champions/Aatrox.wad.client"
   },
   "aftershock/native/AOE": {
@@ -139,9 +132,9 @@
   },
   "annie/stunned": {
     "entry": "Characters/Annie/Skins/Skin0/Particles/Annie_Base_P_Stun",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Annie.wad.client"
+    "wad": "Champions/Annie.wad.client",
+    "liveHz": 30
   },
   "ashe/arrow": {
     "entry": "Characters/Ashe/Skins/Skin0/Particles/Ashe_Base_BA_Mis",
@@ -226,9 +219,9 @@
   },
   "azir/shield": {
     "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_E_Shield",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Azir.wad.client"
+    "wad": "Champions/Azir.wad.client",
+    "liveHz": 30
   },
   "azir/spawn": {
     "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_W_SpawnIn",
@@ -237,9 +230,9 @@
   },
   "belveth/dash": {
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Q_Dash",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Belveth.wad.client"
+    "wad": "Champions/Belveth.wad.client",
+    "liveHz": 30
   },
   "blitzcrank/ebuf": {
     "entry": "Characters/Blitzcrank/Skins/Skin0/Particles/Blitzcrank_Base_E_buf",
@@ -277,15 +270,15 @@
   },
   "corki/bullet": {
     "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_BA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Corki.wad.client"
+    "wad": "Champions/Corki.wad.client",
+    "liveHz": 30
   },
   "corki/rocket": {
     "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_R_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Corki.wad.client"
+    "wad": "Champions/Corki.wad.client",
+    "liveHz": 30
   },
   "corrosion/area": {
     "entry": "Characters/Morgana/Skins/Skin0/Particles/Morgana_Base_W_Tar_Update",
@@ -293,9 +286,9 @@
   },
   "darius/execute": {
     "entry": "Characters/Darius/Skins/Skin0/Particles/darius_Base_R_cast_axe",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Darius.wad.client"
+    "wad": "Champions/Darius.wad.client",
+    "liveHz": 30
   },
   "demacian_standard/fall": {
     "entry": "Characters/JarvanIV/Skins/Skin0/Particles/JarvanIV_Base_E_tar_green",
@@ -467,27 +460,27 @@
   },
   "fiddlesticks/channel": {
     "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_W_cas",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/FiddleSticks.wad.client"
+    "wad": "Champions/FiddleSticks.wad.client",
+    "liveHz": 30
   },
   "fiddlesticks/tether": {
     "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/Fiddlesticks_Base_W_Drain",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/FiddleSticks.wad.client"
+    "wad": "Champions/FiddleSticks.wad.client",
+    "liveHz": 30
   },
   "final_spark/beam": {
     "entry": "Characters/Lux/Skins/Skin0/Particles/Lux_Base_R_mis_beam",
-    "fps": 120,
     "seconds": 5,
-    "wad": "Champions/Lux.wad.client"
+    "wad": "Champions/Lux.wad.client",
+    "liveHz": 120
   },
   "final_spark/cast": {
     "entry": "Characters/Lux/Skins/Skin0/Particles/Lux_Base_R_cas",
-    "fps": 120,
     "seconds": 5,
-    "wad": "Champions/Lux.wad.client"
+    "wad": "Champions/Lux.wad.client",
+    "liveHz": 120
   },
   "freeze/iceborn": {
     "entry": "Items/6662/Particles/6662_Slow_Field",
@@ -508,33 +501,33 @@
   },
   "garen/silence": {
     "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_Q_Silence",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Garen.wad.client"
+    "wad": "Champions/Garen.wad.client",
+    "liveHz": 30
   },
   "garen/spin": {
     "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_E_Cas",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Garen.wad.client"
+    "wad": "Champions/Garen.wad.client",
+    "liveHz": 30
   },
   "garen/strike": {
     "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_Q_Cas",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Garen.wad.client"
+    "wad": "Champions/Garen.wad.client",
+    "liveHz": 30
   },
   "gnar/boomerang": {
     "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_BA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Gnar.wad.client"
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
   },
   "gnar/transform": {
     "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_P_Transform_Twister",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Gnar.wad.client"
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
   },
   "graves/dash": {
     "entry": "Characters/Graves/Skins/Skin0/Particles/Graves_Base_E_cas",
@@ -548,9 +541,9 @@
   },
   "gwen/snip": {
     "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Q_ATK_Q1",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Gwen.wad.client"
+    "wad": "Champions/Gwen.wad.client",
+    "liveHz": 30
   },
   "gwen_tristana/missile": {
     "entry": "Characters/Tristana/Skins/Skin0/Particles/Tristana_Base_BA_mis",
@@ -630,33 +623,33 @@
   },
   "heimerdinger/apex": {
     "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client"
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 30
   },
   "heimerdinger/beam_charge": {
     "entry": "Characters/Heimerdinger/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Charge_Up",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client"
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 30
   },
   "heimerdinger/charged": {
     "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Charged_Mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client"
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 30
   },
   "heimerdinger/laser": {
     "entry": "Characters/Heimerdinger/Skins/Skin0/Particles/heimerdinger_hexTech_mis_ult",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client"
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 30
   },
   "heimerdinger/turret": {
     "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client"
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 30
   },
   "ivern/basic": {
     "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_BA_Mis",
@@ -685,9 +678,9 @@
   },
   "janna/heal": {
     "entry": "Characters/Janna/Skins/Skin0/Particles/Janna_Base_R_Heal_Tar",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Janna.wad.client"
+    "wad": "Champions/Janna.wad.client",
+    "liveHz": 30
   },
   "jax/buf": {
     "entry": "Characters/Jax/Skins/Skin0/Particles/Jax_base_E_buf",
@@ -770,14 +763,70 @@
     "wad": "Champions/Jayce.wad.client"
   },
   "jinx/bullet": {
+    "liveHz": 120,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Mis",
-    "fps": 30,
+    "missileSpeed": 1625,
     "seconds": 2,
     "wad": "Champions/Jinx.wad.client"
   },
+  "jinx/bullet_cast_close": {
+    "liveHz": 120,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_PointBlank",
+    "seconds": 2,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/bullet_cast_long": {
+    "liveHz": 120,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Long",
+    "seconds": 2,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/bullet_cast_medium": {
+    "liveHz": 120,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Medium",
+    "seconds": 2,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/bullet_cast_short": {
+    "liveHz": 120,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Short",
+    "seconds": 2,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/passive_buff": {
+    "liveHz": 30,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Passive_Buff",
+    "seconds": 6,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/passive_on_kill": {
+    "liveHz": 30,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Passive_Buff_OnKill",
+    "seconds": 1,
+    "wad": "Champions/Jinx.wad.client"
+  },
   "jinx/rocket": {
+    "liveHz": 30,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_mis",
-    "fps": 30,
+    "missileSpeed": 1250,
+    "seconds": 2,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/rocket_cast": {
+    "liveHz": 30,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_Cas",
+    "seconds": 2,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/rocket_ground": {
+    "liveHz": 30,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_GroundAOE",
+    "seconds": 2,
+    "wad": "Champions/Jinx.wad.client"
+  },
+  "jinx/rocket_hit": {
+    "liveHz": 30,
+    "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_tar",
     "seconds": 2,
     "wad": "Champions/Jinx.wad.client"
   },
@@ -796,9 +845,9 @@
   },
   "kayle/blessing": {
     "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_W_Tar",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Kayle.wad.client"
+    "wad": "Champions/Kayle.wad.client",
+    "liveHz": 30
   },
   "kayle/native/sword": {
     "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_BA_Ranged",
@@ -812,15 +861,15 @@
   },
   "kayn/dash": {
     "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Primary_Q1",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Kayn.wad.client"
+    "wad": "Champions/Kayn.wad.client",
+    "liveHz": 30
   },
   "kayn/sweep": {
     "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Primary_Q2",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Kayn.wad.client"
+    "wad": "Champions/Kayn.wad.client",
+    "liveHz": 30
   },
   "lightning_spells/electrocute": {
     "entry": "Perks/Styles/Domination/Electrocute/Particles/Perks_Electrocute_AOE",
@@ -839,21 +888,21 @@
   },
   "lulu/bolt": {
     "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_BA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Lulu.wad.client"
+    "wad": "Champions/Lulu.wad.client",
+    "liveHz": 30
   },
   "lulu/growth": {
     "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_R_cas",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Lulu.wad.client"
+    "wad": "Champions/Lulu.wad.client",
+    "liveHz": 30
   },
   "lulu/pix": {
     "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_Pix_BA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Lulu.wad.client"
+    "wad": "Champions/Lulu.wad.client",
+    "liveHz": 30
   },
   "malphite/aoe": {
     "entry": "Characters/Malphite/Skins/Skin0/Particles/Malphite_Base_E_hit_aoe",
@@ -877,9 +926,9 @@
   },
   "malzahar/basic": {
     "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_BA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Malzahar.wad.client"
+    "wad": "Champions/Malzahar.wad.client",
+    "liveHz": 30
   },
   "malzahar/cast": {
     "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_W_cas",
@@ -888,8 +937,18 @@
   },
   "malzahar/grasp": {
     "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_R_beam",
-    "fps": 30,
     "seconds": 2,
+    "wad": "Champions/Malzahar.wad.client",
+    "liveHz": 30
+  },
+  "malzahar/grasp_zone": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_W_aoe_green",
+    "seconds": 5,
+    "wad": "Champions/Malzahar.wad.client"
+  },
+  "malzahar/grasp_zone_red": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_W_aoe_red",
+    "seconds": 5,
     "wad": "Champions/Malzahar.wad.client"
   },
   "malzahar/portal_end": {
@@ -913,9 +972,9 @@
   },
   "masteryi/rush": {
     "entry": "Characters/MasterYi/Skins/Skin0/Particles/MasterYi_Base_R_Cas",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/MasterYi.wad.client"
+    "wad": "Champions/MasterYi.wad.client",
+    "liveHz": 30
   },
   "medium_lightning/disabled": {
     "entry": "Characters/Volibear/Skins/Skin0/Particles/Volibear_Base_R_disabledTower_A",
@@ -968,9 +1027,9 @@
   },
   "missfortune/bullet": {
     "entry": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_BA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/MissFortune.wad.client"
+    "wad": "Champions/MissFortune.wad.client",
+    "liveHz": 30
   },
   "missfortune_w/end_left": {
     "entry": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_W_Buf_End_LWeapon",
@@ -997,21 +1056,21 @@
   },
   "morgana/rooted": {
     "entry": "Characters/Morgana/Skins/Skin0/Particles/Morgana_Base_Q_Tar_Buf_Update",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Morgana.wad.client"
+    "wad": "Champions/Morgana.wad.client",
+    "liveHz": 30
   },
   "nocturne/cleave": {
     "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_P_cleave_AoE",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Nocturne.wad.client"
+    "wad": "Champions/Nocturne.wad.client",
+    "liveHz": 30
   },
   "nocturne/shield": {
     "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_W_Shield_01",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Nocturne.wad.client"
+    "wad": "Champions/Nocturne.wad.client",
+    "liveHz": 30
   },
   "olaf/buf_blood": {
     "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_W_buf_blood",
@@ -1050,19 +1109,18 @@
   },
   "ornn/charge": {
     "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_E_headglow",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Ornn.wad.client"
+    "wad": "Champions/Ornn.wad.client",
+    "liveHz": 30
   },
   "ornn/impact": {
     "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_E_Explosion",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Ornn.wad.client"
+    "wad": "Champions/Ornn.wad.client",
+    "liveHz": 30
   },
   "pantheon/aftershock": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Ending_Shockwave",
-    "fps": 60,
     "only": [
       "Temp_Mesh",
       "Temp_Mesh3",
@@ -1084,7 +1142,6 @@
   },
   "pantheon/comet": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_update_missile",
-    "fps": 60,
     "only": [
       "Aura",
       "Aura1",
@@ -1107,7 +1164,6 @@
   },
   "pantheon/damage": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Damage_Mis",
-    "fps": 60,
     "only": [
       "Temp_Mesh1",
       "Temp_GroundGlow",
@@ -1130,7 +1186,6 @@
   },
   "pantheon/landing": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Update_Impact",
-    "fps": 60,
     "only": [
       "Dustring",
       "Dustring1",
@@ -1154,7 +1209,6 @@
   },
   "pantheon/slide": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Sliding_Comet",
-    "fps": 60,
     "only": [
       "Pantheon",
       "Pantheon1",
@@ -1172,9 +1226,9 @@
   },
   "pantheon/spear": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_update_missile",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Pantheon.wad.client"
+    "wad": "Champions/Pantheon.wad.client",
+    "liveHz": 30
   },
   "pillar_of_ice/pillar": {
     "entry": "Characters/Trundle/Skins/Skin0/Particles/Trundle_Base_E_PlagueBlock",
@@ -1189,6 +1243,11 @@
     ],
     "seconds": 47,
     "wad": "Champions/Trundle.wad.client"
+  },
+  "pix/siphon": {
+    "entry": "Characters/Vladimir/Skins/Skin0/Particles/Vladimir_Base_Q_heal_tar",
+    "seconds": 1,
+    "wad": "Champions/Vladimir.wad.client"
   },
   "pool_of_reflection/area": {
     "entry": "Characters/Hwei/Skins/Skin0/Particles/Hwei_Base_W_W_AoE",
@@ -1369,21 +1428,21 @@
   },
   "sivir/blade": {
     "entry": "Characters/Sivir/Skins/Skin0/Particles/Sivir_Base_basicattack_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Sivir.wad.client"
+    "wad": "Champions/Sivir.wad.client",
+    "liveHz": 30
   },
   "sivir/shield": {
     "entry": "Characters/Sivir/Skins/Skin0/Particles/Sivir_Base_E_shield",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Sivir.wad.client"
+    "wad": "Champions/Sivir.wad.client",
+    "liveHz": 30
   },
   "sivir/shield_impact": {
     "entry": "Characters/Sivir/Skins/Skin0/Particles/Sivir_Base_E_proc",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Sivir.wad.client"
+    "wad": "Champions/Sivir.wad.client",
+    "liveHz": 30
   },
   "solar_flare/consume": {
     "entry": "Characters/Leona/Skins/Skin0/Particles/Leona_Base_P_tar_hit",
@@ -1422,16 +1481,16 @@
   },
   "sona/heal_self": {
     "entry": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_W_Zone_Self",
-    "fps": 120,
     "seconds": 5,
-    "wad": "Champions/Sona.wad.client"
+    "wad": "Champions/Sona.wad.client",
+    "liveHz": 120
   },
   "sona/wave": {
     "entry": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_R_Missile",
-    "fps": 120,
     "motion": "sona-wave",
     "seconds": 2,
-    "wad": "Champions/Sona.wad.client"
+    "wad": "Champions/Sona.wad.client",
+    "liveHz": 120
   },
   "soul_tentacle/activation": {
     "entry": "Characters/Illaoi/Skins/Skin0/Particles/Illaoi_Base_P_TentacleAvatarActive",
@@ -1473,19 +1532,18 @@
   },
   "sru_orderminionranged/bolt": {
     "entry": "Characters/SRU_OrderMinionRanged/Skins/Skin0/Particles/SRU_OrderMinionRanged_Base_BA_Mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Maps/Shipping/Map11.wad.client"
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 30
   },
   "sru_riftherald/swipe": {
     "entry": "Characters/Sru_RiftHerald/Skins/Skin0/Particles/SRU_RiftHerald_Base_SpinAttack_Swipe",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Maps/Shipping/Map11.wad.client"
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 30
   },
   "stasis/native/body": {
     "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_stasis_skin_full",
-    "fps": 60,
     "only": [
       "Temp_Avatar",
       "Gold_Avatar1"
@@ -1534,15 +1592,15 @@
   },
   "teemo/blind": {
     "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_Q_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Teemo.wad.client"
+    "wad": "Champions/Teemo.wad.client",
+    "liveHz": 30
   },
   "teemo/bolt": {
     "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_BA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Teemo.wad.client"
+    "wad": "Champions/Teemo.wad.client",
+    "liveHz": 30
   },
   "thorn_spitter/buff": {
     "entry": "Characters/Zyra/Skins/Skin0/Particles/Zyra_Base_P_Enrage",
@@ -1568,68 +1626,78 @@
   },
   "trundle/domain": {
     "entry": "Characters/Trundle/Skins/Skin0/Particles/Trundle_Base_W_ground",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Trundle.wad.client"
+    "wad": "Champions/Trundle.wad.client",
+    "liveHz": 30
   },
   "tryndamere/rage": {
     "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_R_buf_01",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Tryndamere.wad.client"
+    "wad": "Champions/Tryndamere.wad.client",
+    "liveHz": 30
   },
   "twistedfate/blue": {
     "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_Q_Child_Blue",
-    "fps": 30,
     "only": [
       "Card_Missile"
     ],
     "seconds": 2,
-    "wad": "Champions/TwistedFate.wad.client"
+    "wad": "Champions/TwistedFate.wad.client",
+    "liveHz": 30
   },
   "twistedfate/card": {
     "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_BA_Mis",
-    "fps": 30,
     "only": [
       "TF_Card"
     ],
     "seconds": 2,
-    "wad": "Champions/TwistedFate.wad.client"
+    "wad": "Champions/TwistedFate.wad.client",
+    "liveHz": 30
   },
   "twistedfate/fan": {
     "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_Q_Child_Yellow",
-    "fps": 30,
     "only": [
       "Card_Missile"
     ],
     "seconds": 2,
-    "wad": "Champions/TwistedFate.wad.client"
+    "wad": "Champions/TwistedFate.wad.client",
+    "liveHz": 30
   },
   "twistedfate/red": {
     "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_Q_Child_Red",
-    "fps": 30,
     "only": [
       "Card_Missile"
     ],
     "seconds": 2,
-    "wad": "Champions/TwistedFate.wad.client"
+    "wad": "Champions/TwistedFate.wad.client",
+    "liveHz": 30
   },
   "twitch/bolt": {
     "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_AA_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Twitch.wad.client"
+    "wad": "Champions/Twitch.wad.client",
+    "liveHz": 30
   },
   "twitch/pierce": {
     "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_R_mis",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Twitch.wad.client"
+    "wad": "Champions/Twitch.wad.client",
+    "liveHz": 30
   },
   "twitch/spray": {
     "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_R_Buff",
-    "fps": 30,
     "seconds": 2,
+    "wad": "Champions/Twitch.wad.client",
+    "liveHz": 30
+  },
+  "twitch/stealth_enter": {
+    "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_Q_Cas_Invisible",
+    "seconds": 0.65,
+    "wad": "Champions/Twitch.wad.client"
+  },
+  "twitch/stealth_exit": {
+    "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_Q_Invisiible_Outro",
+    "seconds": 0.45,
     "wad": "Champions/Twitch.wad.client"
   },
   "void_gate/death": {
@@ -1691,6 +1759,16 @@
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_BA_Mis",
     "wad": "Champions/Belveth.wad.client"
   },
+  "voidfish_ranged/regeneration": {
+    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform_Impact",
+    "seconds": 3,
+    "wad": "Champions/Belveth.wad.client"
+  },
+  "voidfish_ranged/regeneration_glow": {
+    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Idle_Voidling_Head_Ranged",
+    "seconds": 3,
+    "wad": "Champions/Belveth.wad.client"
+  },
   "voidfish_ranged/spawn": {
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform",
     "seconds": 2.5,
@@ -1708,21 +1786,21 @@
   },
   "xinzhao/crescent": {
     "entry": "Characters/XinZhao/Skins/Skin0/Particles/XinZhao_Base_R_Cas",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/XinZhao.wad.client"
+    "wad": "Champions/XinZhao.wad.client",
+    "liveHz": 30
   },
   "xinzhao/guard": {
     "entry": "Characters/XinZhao/Skins/Skin0/Particles/XinZhao_Base_R_IndicatorRing",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/XinZhao.wad.client"
+    "wad": "Champions/XinZhao.wad.client",
+    "liveHz": 30
   },
   "yorick/rites": {
     "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Q_Buf",
-    "fps": 30,
     "seconds": 2,
-    "wad": "Champions/Yorick.wad.client"
+    "wad": "Champions/Yorick.wad.client",
+    "liveHz": 30
   },
   "ziggs/basic": {
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_BA_mis",

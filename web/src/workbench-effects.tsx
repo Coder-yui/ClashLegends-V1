@@ -195,15 +195,15 @@ export function EffectInspector({
           camera.bottom = -camera.top;
           camera.updateProjectionMatrix();
           mixer?.setTime(time.current);
-          const wave = name === "sona/wave";
-          if (wave) actor.previewMotion(time.current);
+          const moving = name === "sona/wave" || track.missileSpeed !== undefined;
+          if (moving) actor.previewMotion(time.current);
           if (name === "ashe/arrow" || name === "ashe/volley")
             actor.root.quaternion.copy(missileOrientation);
           actor.sample(
             time.current,
             opt.quality,
             opt.muted,
-            wave,
+            moving,
             Infinity,
             true,
           );
@@ -280,6 +280,7 @@ export function EffectInspector({
         </div>
         <details>
           <summary>原生来源</summary>
+          <p>按原版发射器定义实时模拟</p>
           <code className="wb-fx-path">
             {recipe.wad}
             <br />
