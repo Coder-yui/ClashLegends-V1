@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
+import { prepareLive } from "../src/generated/ltk-particles.js";
 import { chromium } from "playwright-core";
 const index = JSON.parse(
   readFileSync(new URL("../src/battle-effect-assets.json", import.meta.url)),
@@ -75,14 +76,16 @@ try {
     );
     const n = b.readUInt32LE(8),
       h = JSON.parse(b.subarray(12, 12 + n));
-    const start = 12 + 4 * Math.ceil(n / 4);
+    assert.equal(b.length, 12 + 4 * Math.ceil(n / 4));
+    const live = prepareLive(h.definition, h.layers, h, s.sizeLayers)(79);
+    let peakRows;
     let max = 0,
       t = 0;
-    for (let f = 0; f < h.frames; f++) {
+    for (let f = 0; f <= Math.ceil(h.duration * h.liveHz); f++) {
+      live.advanceTo(f / h.liveHz);
       let count = 0;
       for (let i = 0; i < h.layers.length; i++) {
-        const offset = start + 4 * (f * h.layers.length + i);
-        const particles = b.readUInt32LE(offset + 4) - b.readUInt32LE(offset);
+        const particles = live.offsets[i + 1] - live.offsets[i];
         count +=
           [4, 5].includes(h.layers[i].quadType) && particles < 2
             ? 0
@@ -91,7 +94,12 @@ try {
       if (count > max) {
         max = count;
         t = f;
+        peakRows = live.rows.slice(0, live.offsets.at(-1) * h.width);
       }
+    }
+    if (peakRows) {
+      live.advanceTo(t / h.liveHz);
+      assert.deepEqual(live.rows.subarray(0, live.offsets.at(-1) * h.width), peakRows, id + " rewind");
     }
     await pick.click();
     await page
@@ -102,7 +110,7 @@ try {
       (k) => document.querySelector(".wb-fx canvas")?.dataset.system === k,
       id,
     );
-    await slider.fill(String(Math.min(h.duration, (t + 0.5) / h.fps)));
+    await slider.fill(String(Math.min(h.duration, (t + 0.5) / h.liveHz)));
     if (max) {
       try {
         await page.waitForFunction(
@@ -118,7 +126,7 @@ try {
             " produced no submitted geometry at " +
             t +
             "/" +
-            h.fps +
+            h.liveHz +
             ", slider " +
             (await slider.inputValue()),
         );

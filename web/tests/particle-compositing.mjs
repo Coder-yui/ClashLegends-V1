@@ -28,13 +28,43 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
   // its velocity. The first visible sample must already reflect that direction.
   window.fearStreaks = async () => {
     const track = await library.load("aatrox/r_fear");
-    const slot = track.layers.length + track.layers.findIndex(l => l.name === "Shockwave");
+    const run = track.createLive(79), slot = track.layers.findIndex(l => l.name === "Shockwave");
+    run.advanceTo(1 / 30);
     const angles = [];
-    for (let row = track.offsets[slot]; row < track.offsets[slot + 1]; row++) {
-      const at = row * track.width, x = track.rows[at + 1], z = track.rows[at + 3];
-      angles.push((x * track.rows[at + 13] + z * track.rows[at + 19]) / Math.hypot(x, z));
+    for (let row = run.offsets[slot]; row < run.offsets[slot + 1]; row++) {
+      const at = row * track.width, x = run.rows[at + 1], z = run.rows[at + 3];
+      angles.push((x * run.rows[at + 13] + z * run.rows[at + 19]) / Math.hypot(x, z));
     }
+    const frame = run.rows.slice(0, run.offsets.at(-1) * track.width);
+    run.advanceTo(0.7);
+    run.advanceTo(1 / 30);
+    if (!frame.every((v, i) => v === run.rows[i])) throw Error("rewound burst differs");
+    const other = track.createLive(80);
+    other.advanceTo(1 / 30);
+    if (frame.every((v, i) => v === other.rows[i])) throw Error("casts share a random stream");
     return angles;
+  };
+
+  window.jinxStreakTurn = async () => {
+    const name = "jinx/passive_buff", track = await library.load(name);
+    const speedLines = new ParticleActor(name, track);
+    const sample = age => speedLines.sample(age, "high", new Set(), true);
+    sample(0);
+    sample(0.1);
+    const axes = () => {
+      const geo = speedLines.root.getObjectByName("Streaks").geometry;
+      const ids = geo.getAttribute("p0"), p3 = geo.getAttribute("p3"), p4 = geo.getAttribute("p4");
+      const result = new Map();
+      for (let i = 0; i < geo.instanceCount; i++)
+        result.set(ids.getX(i), new T.Vector3(p3.getX(i), p3.getW(i), p4.getZ(i)).applyQuaternion(speedLines.root.quaternion));
+      return result;
+    };
+    const [first, before] = axes().entries().next().value;
+    speedLines.root.rotation.y = Math.PI / 2;
+    sample(0.2);
+    const turn = before.angleTo(axes().get(first));
+    speedLines.dispose();
+    return turn;
   };
 
   // Feed one known index texel to the production fragment shader. Read back
@@ -94,7 +124,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const track = await library.load(name);
     actor = new ParticleActor(name, track);
     scene.add(actor.root);
-    actor.sample(frame / track.fps, "high", new Set(), false);
+    actor.sample(frame / track.liveHz, "high", new Set(), false);
     backdrop.capture(renderer, scene, camera, actor.root, actor.inputs);
     renderer.render(scene, camera);
     const canvas = document.createElement("canvas");
@@ -118,7 +148,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const muted = new Set(
       track.layers.map((l) => l.name).filter((n) => n !== layer),
     );
-    actor.sample((frame + 0.5) / track.fps, "high", muted, false);
+    actor.sample((frame + 0.5) / track.liveHz, "high", muted, false);
     if (!actor.drawn) throw Error("No visible geometry for " + layer);
     actor.root.visible = mode !== "bare";
     scene.background = mode === "reference" ? ground : null;
@@ -189,6 +219,7 @@ try {
   const streaks = await page.evaluate(() => window.fearStreaks());
   assert.equal(streaks.length, 35);
   assert.ok(streaks.every(cosine => cosine > 0.99), "misaligned Skin0 fear streaks");
+  assert.ok(await page.evaluate(() => window.jinxStreakTurn()) < 0.001, "released speed line rotated with Jinx");
   const colors = await page.evaluate(() => window.swordPalette());
   for (const [name, rows] of Object.entries(colors)) {
     // Reference bytes sampled from Aatrox_Base_AA_Gradient_RGB.tex.

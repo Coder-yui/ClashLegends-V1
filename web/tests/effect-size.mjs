@@ -1,4 +1,4 @@
-// Use real GLBs, native particle tracks and the battle event/render path.
+// Use real GLBs, native particle definitions and the battle event/render path.
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -74,6 +74,29 @@ async function scene(BattleModels, map) {
     if (fx?.actor && Math.abs(fx.actor.root.scale.y - swordScale()) > 0.00001)
       throw Error("effect does not match Aatrox's current rig: " + fx.name);
   };
+  // At contact the particle is 0.1 s into its 0.3 s life. Reconstruct the
+  // origin and forward end of the SCB independently, in native socket space.
+  function checkThrust(actor, fx) {
+    const socket = actor.socket("C_Buffbone_Glb_Layout_Loc");
+    const particle = fx.actor;
+    const row = batch(particle, "Temp_Mesh");
+    const point = socket.position.clone();
+    const expected = (z) => socket.localToWorld(
+      point.clone().set(-25, 115, z).divideScalar(1.09),
+    );
+    const origin = point.clone().fromArray(row, 1);
+    const mesh = particle.track.shapes[0];
+    mesh.computeBoundingBox();
+    const depth = mesh.boundingBox.max.y;
+    const end = point.clone().set(row[13], row[16], row[19])
+      .multiplyScalar(depth * row[5]).add(origin);
+    if (!particle.drawn || Math.abs(depth - 47.74328) > 0.001 ||
+        particle.root.localToWorld(origin).distanceTo(expected(-25)) > 0.01 ||
+        particle.root.localToWorld(end).distanceTo(expected(-25 - depth * 16 / 3)) > 0.01 ||
+        Math.abs(row[4] - 1.4) > 0.001 ||
+        Math.abs(row[6] - 1.4) > 0.001)
+      throw Error(actor.playing().clip + " thrust mesh differs from the native socket offset or dimensions");
+  }
   await draw(100);
   const small = view.actors.get(2),
     large = view.actors.get(3);
@@ -100,21 +123,24 @@ async function scene(BattleModels, map) {
   const initialHead = socketHeight();
   const fxSmall = instance("contact/1").actor,
     fxLarge = instance("contact/2").actor;
-  const flashWidths = [fxSmall, fxLarge].map((a) =>
-    Math.abs(batch(a, "flash")[4]),
-  );
-  const dustWidths = [fxSmall, fxLarge].map((a) =>
-    Math.abs(batch(a, "DustSpikes1")[4]),
-  );
+  // Each contact has its own seed. Divide out that particle's native width
+  // before comparing the rendered, target-dependent scale.
+  function widthFactor(actor, name) {
+    const i = actor.track.layers.findIndex(l => l.name === name);
+    const first = actor.live.offsets[i] * actor.track.width;
+    return batch(actor, name)[4] / actor.live.rows[first + 4];
+  }
+  const flashWidths = [fxSmall, fxLarge].map(a => widthFactor(a, "flash"));
+  const dustWidths = [fxSmall, fxLarge].map(a => widthFactor(a, "DustSpikes1"));
   function compareContacts(first, second) {
     if (first.root.scale.y !== 0.4 || second.root.scale.y !== 0.4)
       throw Error("passive hit inherited the caster's scale");
-    for (const layer of first.track.layers) {
-      const flex = ["flash", "flash1"].includes(layer.name);
-      const ratio = flex ? (1 + 0.005 * second.boundHeight) / (1 + 0.005 * first.boundHeight) : 1;
-      const a = batch(first, layer.name), b = batch(second, layer.name);
-      if (Math.abs(a[4]) < 0.00001 || Math.abs(b[4] / a[4] - ratio) > 0.00001)
-        throw Error("wrong target-size response for " + layer.name);
+    for (const actor of [first, second]) {
+      for (const layer of actor.track.layers) {
+        const expected = ["flash", "flash1"].includes(layer.name) ? (1 + 0.005 * actor.boundHeight) / 2 : 1;
+        if (!(Math.abs(widthFactor(actor, layer.name) - expected) < 1e-5))
+          throw Error("wrong target-size response for " + layer.name);
+      }
     }
   }
   compareContacts(fxSmall, fxLarge);
@@ -134,7 +160,7 @@ async function scene(BattleModels, map) {
   // New contacts read the grown body. A finished contact keeps its sampled size.
   frame.cues.push(damage(4, 2, 103), damage(5, 3, 103));
   await draw(105);
-  growth.flash = Math.abs(batch(instance("contact/4").actor, "flash")[4]);
+  growth.flash = widthFactor(instance("contact/4").actor, "flash");
   growth.oldHeight = fxSmall.boundHeight;
   // Compare equally aged hits. Particle scale also changes with particle age.
   compareContacts(instance("contact/4").actor, instance("contact/5").actor);
@@ -149,17 +175,45 @@ async function scene(BattleModels, map) {
   });
   frame.cues.push(cue(6, 2), cue(7, 3));
   await draw(106);
-  const shardRows = [6, 7].map((i) =>
-    batch(instance("hit/" + i).actor, "shards"),
-  );
-  const offsets = shardRows.map((row) => [...row.slice(1, 4)]);
-  const shardSizes = shardRows.map((row) => [...row.slice(4, 7)]);
+  const offsets = [], shardSizes = [];
+  for (const i of [6, 7]) {
+    const actor = instance("hit/" + i).actor;
+    const data = batch(actor, "shards");
+    const slot = actor.track.layers.findIndex(l => l.name === "shards");
+    const first = actor.live.offsets[slot], row = first * actor.track.width;
+    const rule = actor.sizeRules[slot].offset;
+    const factor = (1 + rule * actor.boundHeight) / (1 + rule * 200) - 1;
+    for (let axis = 0; axis < 3; axis++) {
+      const expected = actor.live.rows[row + 1 + axis] + factor * actor.live.birthPositions[first * 3 + axis];
+      if (Math.abs(data[1 + axis] - expected) > 0.001) throw Error("shard birth offset differs");
+    }
+    offsets.push([...data.slice(1, 4)]);
+    shardSizes.push([...data.slice(4, 7)].map((v, axis) => v - actor.live.rows[row + 4 + axis]));
+  }
   const warningAfter = warning.root.scale.x;
   units[1].radius /= 1.3;
   units[0].visual = { formHaste: [107, 167] };
   await draw(108);
   const haste = () => instance("unit/1/aatrox/empowered/C_Buffbone_Glb_Center_Loc");
   const casterScale = haste().actor.root.scale.y;
+  const groundHeight = view.actors.get(1).effectBody.height;
+  // Compare the submitted instance sizes of each emitter with its own seeded
+  // native simulation, so a randomized particle is compared at the same age.
+  function checkFearScale(fx, expected) {
+    const particle = fx.actor;
+    for (const [i, layer] of particle.track.layers.entries()) {
+      const draw = particle.batches.get(i);
+      if (!draw?.mesh.visible) throw Error("missing R_Fear layer " + layer.name);
+      const world = draw.mesh.getWorldScale(draw.mesh.scale.clone());
+      const first = particle.live.offsets[i] * particle.track.width;
+      for (let axis = 0; axis < 3; axis++) {
+        const native = particle.live.rows[first + 4 + axis];
+        const rendered = draw.data.array[4 + axis] * world.getComponent(axis);
+        if (!(Math.abs(rendered - native * expected) < 0.001))
+          throw Error("incorrect R_Fear scale on " + layer.name);
+      }
+    }
+  }
   units[0].radius *= 1.3;
   await draw(108);
   checkSelfScale(haste());
@@ -257,9 +311,15 @@ async function scene(BattleModels, map) {
     if (pulses.length !== (tick < 191 ? 0 : tick < 235 ? 2 : 4))
       throw Error("expected one R_Fear per opening or kill");
     if (tick === 194 || tick === 235) {
+      const growth = tick === 235 ? 1.3 : 1;
+      if (Math.abs(transformed.effectBody.height - groundHeight * growth) > 0.001)
+        throw Error("target body height included the airborne pose");
+      if (tick === 235 && Math.abs(instance("world-ender/40").actor.root.scale.y - casterScale) > 0.00001)
+        throw Error("existing ground pulse resized after emission");
       for (const cue of frame.cues) {
         const fx = instance("world-ender/" + cue.seq);
         checkSelfScale(fx);
+        checkFearScale(fx, casterScale * growth);
         const point = cue.fact.data.position;
         if (fx.start !== cue.tick || !fx.actor?.drawn || fx.actor.track.layers.length !== 8 ||
             fx.position.x !== point.x - map.width / 2 || fx.position.y !== 0 ||
@@ -288,11 +348,13 @@ async function scene(BattleModels, map) {
   const speed = haste().actor.track;
   const streak = speed.layers.findIndex((l) => l.name === "SpeedStreaks");
   const firstX = new Map();
-  for (let f = 0; f < speed.frames; f++) {
-    const slot = f * speed.layers.length + streak;
-    for (let row = speed.offsets[slot]; row < speed.offsets[slot + 1]; row++) {
-      const at = row * speed.width, id = speed.rows[at];
-      if (!firstX.has(id)) firstX.set(id, speed.rows[at + 1]);
+  const run = speed.createLive(79);
+  for (let f = 0; f <= speed.duration * speed.liveHz; f++) {
+    run.advanceTo(f / speed.liveHz);
+    const slot = streak;
+    for (let row = run.offsets[slot]; row < run.offsets[slot + 1]; row++) {
+      const at = row * speed.width, id = run.rows[at];
+      if (!firstX.has(id)) firstX.set(id, run.rows[at + 1]);
     }
   }
   if (speed.duration !== 3 || Math.min(...firstX.values()) >= -50 || Math.max(...firstX.values()) <= 50)
@@ -302,6 +364,7 @@ async function scene(BattleModels, map) {
     ["Attack1_Ult", "r_attack_01", 13 / 33],
     ["Attack2_Ult", "r_attack_02", 0],
   ];
+  aatrox.radius /= 1.3;
   for (const [segment, [clip, system, marker]] of swings.entries()) {
     const start = 250 + 40 * segment;
     aatrox.activity = "Windup";
@@ -313,6 +376,7 @@ async function scene(BattleModels, map) {
       const motion = transformed.playing();
       const fx = instance("unit/1/aatrox/" + system + "/C_Buffbone_GLB_Layout_Loc");
       checkSelfScale(fx);
+      if (segment === 0 && tick === start + 10) checkThrust(transformed, fx);
       if (motion.clip !== clip || !!fx !== (motion.time >= marker) ||
           (fx && Math.abs(fx.sampleAge - (motion.time - marker)) > 0.0001))
         throw Error("incorrect native swing event " + JSON.stringify({ clip, tick, motion, marker }));
@@ -366,6 +430,8 @@ async function scene(BattleModels, map) {
   });
   if (swordIntensity?.value !== 0.75) throw Error("ready sword lost its material on a building");
   aatrox.attack = { start: 520, release: 530, end: 550, cycle: 4, segment: 3 };
+  aatrox.radius *= 1.3;
+  aatrox.facing = { x: 1, y: 0 };
   let thrust = false;
   for (let tick = 520; tick < 550; tick++) {
     aatrox.activity = tick < 530 ? "Windup" : "Recover";
@@ -377,12 +443,13 @@ async function scene(BattleModels, map) {
     const motion = wielder.playing();
     const trail = instance("unit/1/aatrox/passive_trail/C_Buffbone_GLB_Layout_Loc");
     checkSelfScale(trail);
+    if (tick === 530) checkThrust(wielder, trail);
     if (motion.clip !== "Passive_Attack" || !!trail !== (motion.time >= 8 / 30))
       throw Error("base passive used the wrong thrust event");
     thrust ||= (trail?.actor?.drawn ?? 0) > 0;
     if (tick === 532 && (Math.abs(swordIntensity.value - 0.375) > 0.0001 ||
-        !instance("contact/50")?.hitSocket?.resolved)) throw Error("passive contact or sword decay");
-    if (tick === 532 && Math.abs(Math.abs(batch(instance("contact/50").actor, "flash")[4]) - flashWidths[0]) > 0.0001)
+        !instance("contact/50")?.followSocket?.resolved)) throw Error("passive contact or sword decay");
+    if (tick === 532 && Math.abs(widthFactor(instance("contact/50").actor, "flash") - flashWidths[0]) > 0.0001)
       throw Error("enlarging Aatrox changed the hit size on the same minion");
     if (tick === 535 && swordIntensity.value !== 0) throw Error("sword stayed lit after passive contact");
   }

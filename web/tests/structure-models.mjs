@@ -63,9 +63,11 @@ try {
         .getByRole("dialog", { name: "选择对象", exact: true })
         .locator('[data-value="' + kind + '"]')
         .click();
-      await page
-        .getByRole("button", { name: team ? "红方" : "蓝方", exact: true })
-        .click();
+      const otherTeam = page.getByRole("button", {
+        name: team ? "蓝方" : "红方",
+        exact: true,
+      });
+      if (await otherTeam.isVisible()) await otherTeam.click();
       await page.waitForFunction(
         () =>
           document.querySelectorAll('[aria-label="动作片段"] [role="option"]')

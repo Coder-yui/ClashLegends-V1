@@ -107,7 +107,13 @@ fn export_effect_stages() {
                 "jayce" => 200,
                 _ => 55,
             };
-            if name != "void_gate" && tick >= cast_from && tick % 5 == 0 {
+            // Recasting Nether Grasp before its empowered attack lands resets the windup.
+            let grasp = skill == Some("malzahar.nether-grasp");
+            if name != "void_gate"
+                && tick >= cast_from
+                && tick % 5 == 0
+                && (!grasp || tick == cast_from)
+            {
                 let _ = lab.edit(Edit::Cast);
             }
             lab.world.step();

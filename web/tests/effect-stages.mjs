@@ -127,12 +127,13 @@ for (const id of [
   "arrival_spear",
   "rock_shards",
   "stasis/native/body",
-  "pix",
-  "regeneration",
-  "ward",
-  "grasp_zone",
-  "stealth_enter",
-  "stealth_exit",
+  "pix/siphon",
+  "voidfish_ranged/regeneration",
+  "voidfish_ranged/regeneration_glow",
+  "azir/shield",
+  Number(seat) === 0 ? "malzahar/grasp_zone" : "malzahar/grasp_zone_red",
+  "twitch/stealth_enter",
+  "twitch/stealth_exit",
 ])
   if (!observed.has(id)) allErrors.push("Missing " + id);
 assert.deepEqual(allErrors, []);

@@ -94,6 +94,16 @@ window.replay = async (url) => {
           a.start <= tick,
       );
       const [group, stage] = a.system.split("/");
+      const statusBone = { "pix/siphon": "spine", "voidfish_ranged/regeneration": "Root", "voidfish_ranged/regeneration_glow": "Head", "azir/shield": "Root" }[a.system];
+      if (statusBone && a.key.startsWith("unit/")) {
+        const joint = m.actors.get(Number(a.key.split("/")[1]))?.socket(statusBone);
+        check("status-anchor/" + a.system, joint && almost(a.position, joint.getWorldPosition(new Vector3()).toArray()));
+      }
+      if (a.system.startsWith("malzahar/grasp_zone")) {
+        const area = f.areas.find(v => v.id === Number(a.key.split("/")[1]));
+        check("zone anchor and extent", area && almost(a.position, world(area.position, f, 1.2)) &&
+          approach(a.scale[0], Object.values(area.shape)[0].radius / 250));
+      }
       if (a.system === "stasis/native/body") {
         const u = f.units.find((u) => u.id === Number(a.key.split("/")[1]));
         check(
@@ -437,57 +447,6 @@ window.replay = async (url) => {
         );
       if (age < 26) check("arrival hides troop", !m.actors.has(owner));
     }
-    for (const [owner, s] of fx.statuses.entries) {
-      const u = f.units.find((u) => u.id === owner),
-        bone = s.kind === "pix" ? "spine" : "Root";
-      const joint = m.actors.get(owner)?.socket(bone);
-      check(
-        "status-anchor/" + s.kind,
-        joint &&
-          almost(
-            s.root.position.toArray(),
-            joint.getWorldPosition(new Vector3()).toArray(),
-          ),
-      );
-      check(
-        "parts/" + s.kind,
-        s.sprites.length === { pix: 5, regeneration: 9, ward: 24 }[s.kind],
-      );
-      trace(
-        s.kind,
-        tick,
-        s.root.position.toArray(),
-        s.sprites[0].scale.toArray(),
-        tick,
-        composites,
-      );
-    }
-    for (const [id, e] of fx.groundEffects.zones) {
-      const a = f.areas.find((a) => a.id === id);
-      check(
-        "zone",
-        a &&
-          almost(e.position.toArray(), world(a.position, f, 1.2)) &&
-          approach(e.scale.x, 180),
-      );
-      trace(
-        "grasp_zone",
-        tick,
-        e.position.toArray(),
-        e.scale.toArray(),
-        a.born,
-        composites,
-      );
-    }
-    for (const e of fx.groundEffects.transitions.values())
-      trace(
-        e.enter ? "stealth_enter" : "stealth_exit",
-        tick,
-        e.root.position.toArray(),
-        [1, 1, 1],
-        e.start,
-        composites,
-      );
     if (id === "pantheon" && [2, 9, 19, 26, 31].includes(tick))
       capture(String(tick));
     if (id === "ekko" && [96, 106, 111, 115].includes(tick))
