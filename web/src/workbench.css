@@ -1030,8 +1030,11 @@ main:has(.wb) {
     font-size: 1.15em;
     margin: 0;
   }
-  .wb-info .prep-detail > p {
+  .wb-info .prep-identity + p {
     margin-right: 8.5rem;
+  }
+  .wb-info .prep-timing-note {
+    grid-column: 1 / -1;
   }
   .wb-info .prep-detail > section {
     grid-column: 1/-1;

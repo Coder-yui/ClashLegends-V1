@@ -92,6 +92,21 @@ try {
           .getByRole("dialog")
           .getByRole("button", { name: "返回工作台" })
           .click();
+        // Detailed form stats can exceed a short viewport. Check that both ends
+        // of the scrollable panel and its skill picker remain keyboard-accessible.
+        const body = page.getByRole("region", { name: "卡牌资料正文" });
+        await body.focus();
+        await page.keyboard.press("End");
+        const skill = body.getByRole("combobox", { name: "主动技能" });
+        await skill.focus();
+        await skill.press("Enter");
+        await body.getByRole("option").first().waitFor();
+        await skill.press("Escape");
+        await body.focus();
+        await page.keyboard.press("Home");
+        assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        assert.ok(await body.locator(".prep-identity + p").evaluate(el =>
+          el.clientWidth > 100 && el.getBoundingClientRect().right <= innerWidth));
       }
       if (tab === "实战观察") {
         await button("场景与事件").click();
@@ -102,16 +117,16 @@ try {
       const metrics = await page.evaluate(() => {
         const visible = [
           ...document.querySelectorAll(
-            ".wb button,.wb input,.wb canvas,.wb .prep-detail,.wb-arena,.wb-fx-path,.wb-emitter-list",
+            ".wb button,.wb input,.wb canvas,.wb .prep-detail,.wb-arena,.wb-info,.wb-fx-path,.wb-emitter-list",
           ),
         ].filter(
           (e) =>
             e.getClientRects().length &&
-            !e.closest(".game-list,.wb-log,.wb-clip-catalog"),
+            !e.closest(".game-list,.wb-log,.wb-clip-catalog,.wb-info .prep-detail"),
         );
         return {
           clipped: [
-            ...document.querySelectorAll(".wb-tools,.wb-info,.wb-fx aside"),
+            ...document.querySelectorAll(".wb-tools,.wb-fx aside"),
           ]
             .filter((e) => e.scrollHeight > e.clientHeight + 2)
             .map((e) => [e.className, e.clientHeight, e.scrollHeight]),

@@ -900,7 +900,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
           <AudioPreview key={id} kind={id} name={object?.name ?? "未选对象"} />
         </Suspense>
       ) : tab === "info" ? (
-        <section className="wb-info">
+        <section className="wb-info" aria-label="卡牌资料正文" tabIndex={0}>
           {card ? (
             <>
               <button
