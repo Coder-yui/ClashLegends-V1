@@ -20,6 +20,7 @@ async function seat() {
     baseURL: base,
     viewport: { width: 800, height: 900 },
   });
+  await ctx.addCookies([{ name: "clash_account", value: "guest", url: base }]);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {

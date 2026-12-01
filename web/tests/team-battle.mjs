@@ -7,6 +7,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 try {
   const createPage = async (options) => {
     const page = await browser.newPage({ baseURL, ...options });
+    await page.context().addCookies([{ name: "clash_account", value: "guest", url: baseURL }]);
     await page.addInitScript(() => {
       const Native = WebSocket;
       window.WebSocket = class extends Native {
