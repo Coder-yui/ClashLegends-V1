@@ -1,0 +1,34 @@
+"""Keep target-specific damage in imported Chinese card descriptions aligned with V1 rules."""
+import re
+
+
+def apply_damage_text(card, key, rules):
+    if key == "jayce":
+        fixed = rules[key]["transformed_stats"]["form_first_attack_structure_damage"]
+        for field in ("description", "brief"):
+            if field in card:
+                card[field] = re.sub(r"对(?:塔与水晶|所有建筑)改为\d+", f"对所有建筑改为{fixed:g}", card[field])
+    elif key == "gwen":
+        rule = rules[key]
+        text = (f"普攻与每次剪切附加目标最大生命值的 {rule['on_hit_max_health_ratio']:.0%}，"
+                f"对所有建筑固定附加 {rule['on_hit_structure_damage']:g} 点。")
+        if "brief" in card:
+            card["brief"] = text
+        if "description" in card:
+            card["description"] = text + "可选连续剪切或阻挡圈外敌人的圣霭。"
+        for passive in card.get("passives", []):
+            if passive["name"] == "千穿百孔":
+                passive["description"] = text
+    elif key == "airdrop_bear":
+        pulse = rules[key]["active_skills"][0]
+        for skill in card["skills"]:
+            skill["description"] = re.sub(r"灼烧对空中与建筑有效(?:，对防御塔与水晶每次造成 [\d.]+ 点伤害)?",
+                                         f"灼烧对空中与建筑有效，对防御塔与水晶每次造成 {pulse['objective_damage']:g} 点伤害",
+                                         skill["description"])
+    elif key == "kayn":
+        slash = rules["kayn_slayer"]["active_skills"][0]
+        for skill in card["skills"]:
+            if skill["id"] == slash["id"]:
+                base = skill["description"].split("拉亚斯特的每段攻击")[0]
+                skill["description"] = (base + f"拉亚斯特的每段攻击对单位附加 {slash['on_hit_max_health_ratio']:.0%} "
+                                        f"最大生命值伤害，对所有建筑固定附加 {slash['on_hit_structure_damage']:g} 点。")

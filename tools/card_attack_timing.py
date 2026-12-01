@@ -1,4 +1,5 @@
 """Derive the card information shown in preparation and the workbench from combat rules."""
+from card_damage_text import apply_damage_text
 from math import ceil, lcm
 
 LABEL = "前摇 / 后摇"
@@ -234,4 +235,5 @@ def enrich_card_timings(cards, rules, timings):
                 note = prefix + "普攻前摇 / 后摇：" + timing + "。"
             if note:
                 sk["attackTiming"] = note
+        apply_damage_text(card, key, rules)
     return cards

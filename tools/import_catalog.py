@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from card_damage_text import apply_damage_text
 from PIL import Image, ImageOps
 
 
@@ -76,6 +77,8 @@ def main():
     rules = json.loads((ROOT / "content/battle_rules.json").read_text())
     cards.extend(card for card in previous["cards"] if card["id"] not in source_ids
                  and card["id"] in rules and rules[card["id"]].get("selectable") is not False)
+    for card in cards:
+        apply_damage_text(card, card["id"], rules)
     ids = {card["id"] for card in cards}
     if len(cards) != len(ids) or not set(DEFAULT_DECK) <= ids:
         raise ValueError("Invalid card IDs or default deck")
