@@ -7,6 +7,20 @@ const base = process.env.LOBBY_URL ?? "http://127.0.0.1:4317";
 const map = JSON.parse(
   readFileSync(new URL("../../content/maps.json", import.meta.url)),
 )[0];
+// These coordinates are also checked by the Rust core on the same map.
+const { placementAt } = await import("../src/deployment-preview.ts");
+const cases = JSON.parse(readFileSync(new URL("../../battle-core/tests/deployment-cases.json", import.meta.url)));
+for (const { card, side, point, ruin, members } of cases) {
+  const zone = map.home.map(([x,y,width,height]) => ({
+    x: side ? map.width / map.tile - width - x : x,
+    y: side ? map.height / map.tile - height - y : y, width, height,
+  }));
+  const frame = { map, hand: [card], costs: [1], gold: 10, units: [], deployment: [zone],
+    ruinedTowers: ruin ? [{x:ruin[0], y:ruin[1]}] : [] };
+  const preview = placementAt(frame, 0, {x:point[0], y:point[1]}, side);
+  assert.equal(preview?.state, members ? "legal" : "invalid", card);
+  if (members) assert.deepEqual(preview.members.map(p => [p.x,p.y]), members, card);
+}
 const hand = ["olaf", "gold_ward", "solar_flare", "final_spark"];
 const deck = {
   cards: [...hand, "mirror", "ashe", "freeze", "jinx"],

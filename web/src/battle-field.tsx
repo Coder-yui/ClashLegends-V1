@@ -141,6 +141,7 @@ export interface Frame {
   protocol: typeof import("./presentation").BATTLE_PROTOCOL;
   summons?: SummonFlight[];
   map: {
+    surveyed?: boolean;
     id: string;
     width: number;
     height: number;

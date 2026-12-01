@@ -1,4 +1,4 @@
-import data from "../../content/battle_rules.json";
+import data from "../../content/battle_rules.json" with { type: "json" };
 import type { Frame, Unit } from "./battle-field";
 import type { Point } from "./presentation";
 
@@ -45,7 +45,7 @@ function footprint(kind: string) {
 }
 
 function overlapsStructure(map: Frame["map"], u: Unit, x: number, y: number, half: number) {
-  if (map.id === "lowtide-dock" && (u.kind === "nexus" || u.kind === "princess_tower")) {
+  if ((map.surveyed ?? map.id === "lowtide-dock") && (u.kind === "nexus" || u.kind === "princess_tower")) {
     const dx = Math.max(0, Math.abs(x - u.x) - half);
     const dy = Math.max(0, Math.abs(y - u.y) - half);
     return dx * dx + dy * dy < u.radius * u.radius;
@@ -270,7 +270,7 @@ export function placementAt(
     return clamp(origin + index * tile, origin + half, max - origin - half);
   };
   const gridX = snap(pointer.x, width, ox), gridY = snap(pointer.y, height, oy);
-  const dock = frame.map.id === "lowtide-dock";
+  const dock = frame.map.surveyed ?? frame.map.id === "lowtide-dock";
   const ruined = rule.tower_ruin_foundation && frame.ruinedTowers?.find(p =>
     dock ? Math.abs(pointer.x - p.x) <= tile / 2 && Math.abs(pointer.y - p.y) <= tile / 2 :
       p.x === gridX && p.y === gridY);
@@ -294,6 +294,7 @@ export function placementAt(
         valid = false;
 
   const ruin = !!ruined;
+  const inDeploymentZone = valid || ruin;
   let members: { kind: string; x: number; y: number }[] = [];
   if (!spell) {
     if (ruin) valid = true;
@@ -351,6 +352,7 @@ export function placementAt(
     span,
     state,
     members,
+    inDeploymentZone,
     spell,
     ruin,
     radius: spell ? Math.max(rule.radius ?? 0, active?.radius ?? 0) : 0,
