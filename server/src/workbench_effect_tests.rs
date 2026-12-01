@@ -99,12 +99,9 @@ fn export_effect_stages() {
                     )
                     .unwrap();
             }
-            if name == "jayce" && [45, 200, 345].contains(&tick) {
-                let _ = lab.edit(Edit::Transform);
-            }
             let cast_from = match name {
                 "ekko" => 100,
-                "jayce" => 200,
+                "jayce" => 310,
                 _ => 55,
             };
             // Recasting Nether Grasp before its empowered attack lands resets the windup.
@@ -113,6 +110,7 @@ fn export_effect_stages() {
                 && tick >= cast_from
                 && tick % 5 == 0
                 && (!grasp || tick == cast_from)
+                && (name != "jayce" || [310, 340].contains(&tick))
             {
                 let _ = lab.edit(Edit::Cast);
             }
@@ -150,6 +148,7 @@ fn export_effect_stages() {
                         | "effectPaths"
                         | "tick"
                         | "map"
+                        | "soundLayers"
                         | "cues"
                         | "presentation"
                         | "hand"

@@ -1,3 +1,5 @@
+import { weaponFormsForAsset } from "./unit-presentation";
+import { applyHammerPose } from "./jayce-weapon";
 import { visibleSkill } from "./battle-loadout";
 import { loadPassiveSwordMask, passiveSwordMaterial, worldEnderWingHideTime, applyWorldEnderBlade, loadWorldEnderMaps, worldEnderMaterial } from "./aatrox-materials";
 import { bodyGrowth, effectBody, type EffectBody } from "./effect-size";
@@ -322,6 +324,7 @@ class ActorModel {
     { mesh: Mesh; action: AnimationAction; start?: number }
   >();
   private blendTicks = 2;
+  private changedJayceWeapon = false;
   private outgoing = new Map<AnimationAction, number>();
   private active?: AnimationAction;
   private key = "";
@@ -415,6 +418,13 @@ class ActorModel {
   }
 
   switchForm(profile: ModelProfile, asset: ModelAsset) {
+    if (weaponFormsForAsset(profile.asset)?.mergeStanceClips) {
+      this.changedJayceWeapon = true;
+      // Each stance file supplies different body clips for the same Skin0 rig.
+      for (const clip of asset.animations) {
+        if (!this.actions.has(clip.name)) this.actions.set(clip.name, this.mixer.clipAction(clip));
+      }
+    }
     this.sequence = this.formSequence(profile, asset);
   }
 
@@ -561,16 +571,17 @@ class ActorModel {
           this.outgoing.set(previous, previous.getEffectiveWeight());
         }
       }
-      this.blendTicks = motionBlendTicks(this.profile, this.active?.getClip().name, motion);
+      this.blendTicks = this.changedJayceWeapon ? 0 : motionBlendTicks(this.profile, this.active?.getClip().name, motion);
       this.transition = firstGroundPose ? landing : tick;
       // Carry the normalized stride into the other weapon's run cycle and
       // back out of the masked swap without replaying either run entrance.
       const oldRun = this.gait ?? (this.key === "run" ? this.active : undefined);
       const nextRun = gait ?? (motion.key === "run" ? action : undefined);
-      this.loopTime = oldRun && nextRun && (gait || this.gait)
+      this.loopTime = oldRun && nextRun && (gait || this.gait || this.changedJayceWeapon)
         ? (oldRun.time / oldRun.getClip().duration) * nextRun.getClip().duration + delta * (motion.rate ?? 1) / 20
         : gait ? clipTime({ ...motion, start: this.lastUnit?.since ?? tick, end: undefined }, tick, gait.getClip().duration)
         : clipTime(motion, tick, duration);
+      this.changedJayceWeapon = false;
       this.gait = gait;
       if (gait) {
         gait.reset().play();
@@ -784,6 +795,7 @@ export async function loadModel(
       throw error;
     }
   }
+  if (profile.asset === "jayce-alt") applyHammerPose(asset.animations, profile);
   const overlay = asset.animations.find(
     (clip) => clip.name === profile.additive,
   );
@@ -1155,15 +1167,22 @@ export class BattleModels {
   private actorFor(id: number, profile: ModelProfile, skill?: string | null) {
     const asset = this.load(profile, skill);
     let actor = this.actors.get(id);
+    const forms = weaponFormsForAsset(profile.asset);
+    const kind = profile.asset.replace(/-alt$/, "");
+    if (forms?.mergeStanceClips && !actor) {
+      const other = profile.asset === kind ? alternateProfile(kind) : profileFor({ kind, team: 0 });
+      this.load(other!, skill);
+    }
     if (!asset) {
       // A manual workbench transform can request the skill pack after deployment.
+      if (forms?.keepModel && actor?.lastUnit?.kind === kind) return actor;
       if (actor?.passiveSword && (profile.asset === "aatrox" || profile.asset === "aatrox-alt")) return actor;
       return;
     }
     if (actor && asset.worldEnderMaps && !actor.worldEnder) actor.equipWorldEnder(asset.worldEnderMaps);
     if (actor && actor.profile !== profile && (
       (actor.worldEnder && sharedBody(profile.asset) === "aatrox") ||
-      (sharedBody(actor.profile.asset) === "jinx" && sharedBody(profile.asset) === "jinx")
+      (forms?.keepModel && actor.lastUnit?.kind === kind)
     )) {
       actor.switchForm(profile, asset);
     }

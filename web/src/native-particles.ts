@@ -1163,7 +1163,7 @@ export class ParticleActor {
         hide ||
         (this.onlyLayers && !this.onlyLayers.has(layer.name)) ||
         end === start ||
-        (Number.isFinite(cutoff) && layer.bind >= 1 && !trail)
+        (Number.isFinite(cutoff) && layer.bind >= 1 && !trail && !this.name.startsWith("jayce/stance_"))
       )
         continue;
       if (layer.quadType === 11) {

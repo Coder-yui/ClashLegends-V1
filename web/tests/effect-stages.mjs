@@ -103,6 +103,7 @@ const expected = {
     ...Array.from({ length: 6 }, (_, i) => "r-RewindPose" + (i + 1)),
   ],
   jayce: [
+    "bullet", "first_hit_m", "first_hit_r", "swap_m", "swap_r", "field", "w_ready2",
     "ready_m",
     "ready_r",
     "stance_m",
@@ -122,6 +123,7 @@ for (const id of [
   ...Object.entries(expected).flatMap(([group, names]) =>
     names.map((n) => group + "/" + n),
   ),
+  "swap_m/avatar", "swap_r/avatar",
   "pantheon_spell4_fly",
   "pantheon_spell4_slide",
   "arrival_spear",

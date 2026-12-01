@@ -31,6 +31,7 @@ export interface Unit {
     lifestealStart?: number;
     sandWardUntil?: number;
     fieldUntil?: number;
+    hyperChargeUntil?: number;
     slowFieldRadius?: number;
     empowered?: boolean;
     buff?: boolean;
@@ -79,6 +80,7 @@ export interface Unit {
     empowered?: boolean;
     close?: boolean;
     structureTarget?: boolean;
+    hyperCharge?: boolean;
     first?: boolean;
   } | null;
   castStart: number;

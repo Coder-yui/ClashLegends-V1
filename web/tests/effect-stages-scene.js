@@ -1,5 +1,5 @@
 import { BattleModels, ModelResources } from "../src/battle-models";
-import { profileFor } from "../src/battle-motion";
+import { castPack, profileFor } from "../src/battle-motion";
 import { Vector3 } from "three";
 
 const c = document.createElement("canvas");
@@ -24,7 +24,11 @@ window.replay = async (url) => {
   for (const f of frames)
     for (const u of f.units) {
       const p = profileFor(u);
-      if (p) used.add(p.asset);
+      if (p) {
+        used.add(p.asset);
+        const pack = u.equippedSkill && castPack(p, u.equippedSkill);
+        if (pack) used.add(pack);
+      }
     }
   await res.prepare([...used]);
   m.reset();
@@ -71,6 +75,7 @@ window.replay = async (url) => {
     pictures[key] = c.toDataURL().split(",")[1];
   };
   const id = url.split("/").pop().split("--")[0];
+  let jayceRig;
   for (const f of frames) {
     m.render(f, f.tick);
     if (fx.preparing) {
@@ -82,6 +87,34 @@ window.replay = async (url) => {
     const tick = f.tick;
     for (const u of f.units) if (u.kind === "ekko") past.set(tick, world(u, f));
     for (const e of f.cues ?? []) registered.set(e.seq, e);
+    if (id === "jayce") {
+      const u = f.units.find(u => u.kind === "jayce");
+      const actor = m.actors.get(u.id);
+      if (actor) {
+        jayceRig ??= actor.root;
+        check("same rig through both swaps", actor.root === jayceRig);
+        const pose = actor.playing();
+        check("weapon track leaves body free", !pose.clip?.endsWith("_Passive"));
+        if (u.attack?.release === tick && u.attack.released) {
+          const first = u.attack.first, charged = u.attack.role === "active_buff_attack" && !first;
+          const marker = u.alternateForm ? 0.30 : charged ? 0.152 : 0.12;
+          check("release samples source marker", approach(pose.time, marker, 0.0001));
+          if (first) check("passive attack pose", pose.clip === (u.alternateForm ? "Crit" : "Ranged_Attack2"));
+        }
+      }
+      for (const e of f.cues ?? []) {
+        const { kind, data } = e.fact;
+        if (kind === "projectileHit" && data.source_kind === "jayce")
+          check("only passive shots create impacts", fx.instances.has("hit/" + e.seq) === !!data.first);
+        if (kind === "damage" && data.source === u.id && data.contact)
+          check("only passive hammer creates impact", fx.instances.has("contact/" + e.seq) === !!data.contact.first);
+      }
+      if (u.visual?.fieldUntil && u.visual?.hyperChargeUntil && actor) {
+        const active = [...fx.instances.values()].filter(v => v.seen);
+        check("field and both vents coexist", active.filter(v => v.name === "jayce/w_ready2").length === 2 &&
+          active.filter(v => v.name === "jayce/field").length === 1);
+      }
+    }
     const paths = f.effectPaths ?? [];
     for (const a of fx.trace()) {
       trace(a.system, tick, a.position, a.scale, a.start, tracks);
@@ -136,7 +169,20 @@ window.replay = async (url) => {
             a.scale.every((n) => approach(n, desired, 0.0001)),
           );
       }
-      if (a.key.startsWith("skill-hit/")) {
+      if (group === "jayce" && (stage.startsWith("first_hit") || stage === "field_hit")) {
+        const event = registered.get(Number(a.key.split("/")[1]));
+        const target = m.actors.get(event.fact.data.target);
+        const joint = ["C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc", "Spine2", "Chest", "Spine1", "Spine"]
+          .map(n => target?.socket(n)).find(Boolean);
+        check("target chest/" + stage, joint && almost(a.position, joint.getWorldPosition(new Vector3()).toArray()));
+        check("impact clock/" + stage, a.start === event.tick);
+      }
+      if (group === "jayce" && stage.startsWith("swap_")) {
+        const actor = fx.instances.get(a.key).actor;
+        if ([...actor.overlays.values()].some(v => v.meshes.some(m => m.visible)))
+          trace(stage + "/avatar", tick, a.position, a.scale, a.start, composites);
+      }
+      if (a.key.startsWith("skill-hit/") && a.system !== "jayce/field_hit") {
         const event = registered.get(Number(a.key.split("/")[1]));
         check(
           "target-hit/" + stage,
@@ -388,7 +434,7 @@ window.replay = async (url) => {
       }
       if (
         a.system.startsWith("jayce/ready") ||
-        a.system.startsWith("jayce/stance")
+        a.system.startsWith("jayce/stance") || a.system === "jayce/w_ready2"
       ) {
         const [_, unit, hero, stage, bone] = a.key.split("/");
         const joint = m.actors.get(Number(unit))?.socket(bone);
@@ -463,6 +509,23 @@ window.replay = async (url) => {
       [60, 65, 108].includes(tick)
     )
       capture(String(tick));
+  }
+  if (id === "jayce") {
+    for (const tick of [346, 407, 300, 346]) {
+      const f = frames.find(frame => frame.tick === tick);
+      m.reset(f.presentation.cursor);
+      m.render({ ...f, cues: [] }, tick);
+      const live = [...fx.instances.values()];
+      const count = name => live.filter(fx => fx.name === "jayce/" + name);
+      const overlap = tick === 346;
+      check("seek restores field phase", count("field").length === Number(overlap) &&
+        (!overlap || count("field")[0].start === 310));
+      check("seek restores both vent phases", count("w_ready2").length === (overlap ? 2 : 0) &&
+        count("w_ready2").every(v => v.start === 340));
+      check("seek restores swap without replaying hits", count("swap_r").length === Number(overlap) &&
+        count("swap_r").every(v => v.start === 340) &&
+        !live.some(v => v.name.startsWith("jayce/first_hit") || v.name === "jayce/field_hit"));
+    }
   }
   return {
     tracks,

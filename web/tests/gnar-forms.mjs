@@ -218,11 +218,11 @@ try {
             observed.add(fx.system);
             check(Math.abs(fx.scale[0] - 0.363637) < 0.001, "wrong skill particle scale " + fx.system);
           }
-          if (fx.system === "gnar/slam" || fx.system === "gnar/wallop_cracks")
+          if (fx.system === "gnar/wallop_cracks")
             check(fx.start === started + 12, "wrong impact particle time");
         }
         for (const e of frame.presentation.events) {
-          if (e.tick >= started && e.fact.kind === "sound" && e.fact.data.source.owner === u.id &&
+          if (e.tick >= started && e.fact.kind === "actionPhase" && e.fact.data.source.owner === u.id &&
               e.fact.data.phase === (fromSmall ? "transform_active:hit" : "active:hit")) {
             check(e.tick === started + 12, "wrong impact sound time");
             hitSounds.add(e.seq);
@@ -238,7 +238,7 @@ try {
         check(!u.attack && u.x === before.x && u.y === before.y, "walk or auto during skill");
         check(pose().clip === (fromSmall ? "gnar_runtime_Rage_Spell2_Transform" : "GnarBig_Spell2_anm"), "wrong slam action");
       } while (window.frame.tick < started + 30);
-      check(impacts.size === 1 && hitSounds.size === 1 && ["gnar/wallop_area", "gnar/swoosh", "gnar/wallop_cracks", "gnar/slam"].every(fx => observed.has(fx)),
+      check(impacts.size === 1 && hitSounds.size === 1 && ["gnar/wallop_area", "gnar/swoosh", "gnar/wallop_cracks"].every(fx => observed.has(fx)),
         "missing cast stage " + JSON.stringify([...observed]));
       castChecks.push({ fromSmall, ticks: unit().castEnd - started, hitSounds: hitSounds.size, observed: [...observed] });
     }
@@ -268,7 +268,7 @@ try {
   });
   for (const layers of Object.values(report.layers))
     assert.deepEqual(layers, ["Distortion", "Flash", "RadiaDisc_noflash", "Zap_ani_1", "Zap_ani_2", "Zap_ani_3", "fur"]);
-  assert.deepEqual(report.systems.sort(), ["gnar/boomerang", "gnar/grow", "gnar/revert", "gnar/slam", "gnar/swoosh", "gnar/transform", "gnar/wallop_area", "gnar/wallop_cracks"]);
+  assert.deepEqual(report.systems.sort(), ["gnar/boomerang", "gnar/grow", "gnar/revert", "gnar/swoosh", "gnar/transform", "gnar/wallop_area", "gnar/wallop_cracks"]);
   await page.goto((process.env.LOBBY_URL ?? "http://127.0.0.1:4317") + "/play/workbench?view=models&model=gnar");
   const library = page.getByRole("listbox", { name: "动作片段" });
   assert.equal(await library.locator('[data-value="Run1_In"]').getAttribute("data-bound"), "true");

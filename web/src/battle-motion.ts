@@ -1,3 +1,4 @@
+import { unitPresentation } from "./unit-presentation.ts";
 import attackNodes from "../../content/attack_nodes.json" with { type: "json" };
 import gnarGraphs from "./gnar-animation-graph.json" with { type: "json" };
 import swordGraph from "./aatrox-animation-graph.json" with { type: "json" };
@@ -682,13 +683,13 @@ function rosterMotion(
   }
   const formStart = state?.formStart;
   const formEnd = formStart === undefined ? undefined : formStart + (state?.formTicks || 6);
-  if (formStart !== undefined && formEnd !== undefined && tick < formEnd) {
+  if (!unitPresentation[u.kind]?.weaponForms?.mergeStanceClips && formStart !== undefined && formEnd !== undefined && tick < formEnd) {
     if (profile === aatroxExit) {
       return { clip: "ULT_out",
         key: "revert:" + formStart, start: formStart,
         end: formEnd, blend: 0 };
     }
-    if (u.kind === "jinx") {
+    if (unitPresentation[u.kind]?.weaponForms?.swapDuringGait) {
       const swap = action("transform", formStart, formEnd);
       if (swap && (u.activity === "March" || u.activity === "Chase"))
         return { ...swap, key: swap.key + ":moving", gait: profile.run, rate: u.movementRate / 1000 };
@@ -748,6 +749,9 @@ function rosterMotion(
     else if (atk.cycle === 1 && roles.first_strike_attack)
       attackRole = "first_strike_attack";
     attackRole = atk.role ?? attackRole;
+    // Hyper Charge owns the accelerated clock. When the same shot consumes
+    // the stance passive, sample its first-strike pose at that release tick.
+    attackRole = unitPresentation[u.kind]?.weaponForms?.attackRole?.(attackRole, atk) ?? attackRole;
     const starts = roles[attackRole];
     if (starts?.length) {
       let i = (atk.segment ?? atk.cycle - 1) % starts.length;

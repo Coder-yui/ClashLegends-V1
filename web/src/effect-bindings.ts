@@ -1,6 +1,7 @@
+import { unitPresentation } from "./unit-presentation";
 import modelScales from "./model-effect-scales.json";
 import type { Frame } from "./battle-field";
-import { jinxBaseAttachments, jinxMinigunSystems, jinxRocket, jinxWeapon } from "./jinx-effects";
+import { jinxRocket, jinxWeapon } from "./jinx-effects";
 
 export type Spell = Frame["spells"][number];
 export type Binding = { system: string; scale: number };
@@ -405,36 +406,16 @@ export const channelSystems: Record<string, string> = {
   scarecrow: "fiddlesticks/tether",
 };
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
-// Skin0 animation ParticleEventData on C_Buffbone_GLB_Layout_Loc.
-export const aatroxSwingEvents: Record<string, { system: string; time: number }> = {
-  Attack1: { system: "aatrox/aa_trail_01", time: 7 / 30 },
-  Attack2: { system: "aatrox/aa_trail_02", time: 7 / 30 },
-  Attack3: { system: "aatrox/aa_trail_03", time: 7 / 30 },
-  Attack1_Ult: { system: "aatrox/r_attack_01", time: 13 / 33 },
-  Attack2_Ult: { system: "aatrox/r_attack_02", time: 0 },
-  Passive_Attack: { system: "aatrox/passive_trail", time: 8 / 30 },
-  Passive_Attack_Ult: { system: "aatrox/passive_trail", time: 8 / 30 },
-};
-export const aatroxBaseEffects = ["aatrox/passive_sheathe", "aatrox/passive_ready", "aatrox/passive_hit",
-  ...["Attack1", "Attack2", "Attack3", "Passive_Attack"].map(clip => aatroxSwingEvents[clip].system)];
-const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
-  aatroxSwingEvents.Attack1_Ult.system, aatroxSwingEvents.Attack2_Ult.system];
-export const skillEffects: Record<string, string[]> = {
-  "aatrox.world-ender": worldEnderEffects,
-  "gnar.rage-burst": ["gnar/slam", "gnar/wallop_cracks"],
+export const skillEffects: Record<string, readonly string[]> = {
+  ...Object.fromEntries(Object.values(unitPresentation).flatMap(p => Object.entries(p?.skillEffects ?? {}))),
   "pix.faerie-siphon": ["pix/siphon"],
   "shurima_guard.sand-aegis": ["azir/shield"],
   "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
   "voidfish_ranged.void-regeneration": ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
-  "jinx.switcheroo": jinxMinigunSystems,
   "ashe.volley": ["ashe/volley", volleyImpacts.ashe],
   "sona.crescendo": ["sona/wave"],
 };
-export const gnarFormEffects = ["gnar/grow", "gnar/revert", "gnar/transform"] as const;
 const stagedSystems: Record<string, string[]> = {
-  aatrox: aatroxBaseEffects,
-  gnar: [...gnarFormEffects],
-  jinx: jinxBaseAttachments,
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
   anivia: ["anivia/storm"],
@@ -487,20 +468,6 @@ const stagedSystems: Record<string, string[]> = {
   explosive_cask: ["explosive_cask/hit"],
   gwen: ["gwen_tristana/mist"],
   hecarim: ["hecarim/qcas", "hecarim/qbuf", "hecarim/qtar"],
-  jayce: [
-    "field",
-    "w_ready2",
-    "field_hit",
-    "ready_m",
-    "ready_r",
-    "stance_hammer",
-    "stance_m",
-    "stance_r",
-    "first_hit_m",
-    "first_hit_r",
-    "swap_r",
-    "swap_m",
-  ].map((k) => "jayce/" + k),
   kassadin: ["kassadin/idle_blade"],
   kayle: ["kayle/native/wave"],
   malphite: ["malphite/shield"],
@@ -583,6 +550,7 @@ export function associatedSystems(
       impacts[id],
       ...(ambientEffects[id] ?? []),
       ...(stagedSystems[id] ?? []),
+      ...(unitPresentation[id]?.baseEffects ?? []),
       ...Object.values(phaseEffects[id] ?? {}),
     ])
       if (name) result.add(name);

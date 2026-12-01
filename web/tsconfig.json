@@ -8,6 +8,7 @@
     "strict": true,
     "noUnusedLocals": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["src"]

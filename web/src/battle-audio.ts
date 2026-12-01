@@ -536,7 +536,10 @@ export class BattleAudio {
       const id = [
         sound.owner,
         sound.kind,
-        Number(!!sound.form),
+        // Both stances inherit these exact clips. A running skill keeps its
+        // playback head when Jayce changes weapon.
+        sound.kind === "jayce" && (sound.phase === "persistent_area:sustain" || sound.phase === "active_buff:sustain")
+          ? "skill" : Number(!!sound.form),
         sound.phase,
         sound.key,
       ].join("/");

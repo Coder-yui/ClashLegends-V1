@@ -30,7 +30,7 @@ async function scene(BattleModels, map) {
     unit("aatrox", 21, 1),
     unit("melee_minion", 12, 2),
     unit("malphite", 24, 3),
-    unit("gnar", 24, 4),
+    unit("gnar", 27, 4),
   ];
   units[3].alternateForm = true;
   const frame = {
@@ -218,6 +218,34 @@ async function scene(BattleModels, map) {
   await draw(108);
   checkSelfScale(haste());
   units[0].radius /= 1.3;
+  const gnar = units[3];
+  gnar.skill = "gnar.rage-burst";
+  const wallop = [];
+  for (const [seq, start, radius] of [[8, 109, 27], [9, 114, 35.1]]) {
+    gnar.radius = radius;
+    Object.assign(gnar, { castStart: start - 12, castEnd: start + 12 });
+    frame.cues.push({ seq, tick: start, fact: { kind: "skillImpact", data: {
+      caster: gnar.id, skill: gnar.skill, direction: gnar.facing,
+      position: { x: gnar.x, y: gnar.y - radius },
+    } } });
+    await draw(start + 2, () => instance("cracks/" + seq)?.actor?.drawn);
+    const cracks = instance("cracks/" + seq).actor;
+    const pit = cracks.root.position.clone().fromArray(batch(cracks, "Crack_radial"), 1);
+    cracks.root.localToWorld(pit);
+    const warning = instance("unit/4/gnar/wallop_area").actor;
+    const centerZ = gnar.y - map.height / 2;
+    const warningEdge = centerZ - warning.root.position.z + 57.734375 * warning.root.scale.z;
+    if (Math.abs(warningEdge - radius) > 1e-5 ||
+        Math.abs(centerZ - pit.z - (radius - 27 + 400 * cracks.root.scale.z)) > 1e-5)
+      throw Error("Wallop ground warning or crater missed its expected position");
+    wallop.push({ radius, warningEdge, warningScale: warning.root.scale.x,
+      pitDistance: centerZ - pit.z, cracksScale: cracks.root.scale.x });
+  }
+  if (wallop[1].warningScale !== wallop[0].warningScale ||
+      wallop[0].cracksScale !== wallop[1].cracksScale ||
+      Math.abs(wallop[1].pitDistance - wallop[0].pitDistance - 8.1) > 1e-5)
+    throw Error("Wallop growth changed the footprint or failed to move the distant burst");
+  gnar.radius = 27;
   const restored = small.root.scale.y / initialScale;
   // 26 units in the same area, with 25 simultaneous contacts.
   for (let i = 5; i <= 26; i++)
@@ -477,6 +505,7 @@ async function scene(BattleModels, map) {
   });
   return {
     native,
+    wallop,
     flashWidths,
     dustWidths,
     growth,
