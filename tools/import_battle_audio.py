@@ -62,13 +62,13 @@ def skill_banks(variants, profiles, clips):
     return {str(bank): "aatrox.world-ender" for bank in sorted(banks)}
 
 
-def verify_banks(manifest, paths):
-    if len(manifest["clips"]) != len(paths):
+def verify_banks(manifest, sources):
+    if len(manifest["clips"]) != len(sources):
         raise ValueError("Clip count differs from the reference project")
     groups = defaultdict(list)
-    for source, index in paths.items():
+    for index, source in enumerate(sources):
         bank, offset, length = manifest["clips"][index]
-        groups[bank].append((SOURCE / source.removeprefix("res://"), offset, length))
+        groups[bank].append((source, offset, length))
     if set(groups) != set(range(len(manifest["files"]))):
         raise ValueError("Bank references disagree with the manifest")
     for bank, entries in groups.items():
@@ -86,7 +86,7 @@ def verify_banks(manifest, paths):
             stride = 2 * channels
             if expected != pcm[offset*stride:(offset+length)*stride]:
                 raise ValueError(f"PCM mismatch: {source}")
-    print(f"Verified {len(paths)} reference clips in {len(groups)} FLAC banks")
+    print(f"Verified {len(sources)} source clips in {len(groups)} FLAC banks")
 
 
 def main():
@@ -122,16 +122,27 @@ def main():
             return {resolve(key): resolve(item) for key, item in value.items()}
         return value
 
+    resolved = {name: resolve(profile) for name, profile in sorted(legacy.items())}
+    provenance = build_provenance(SOURCE, paths)
+    sources = [SOURCE / uri.removeprefix("res://") for uri in paths]
+    # Append V1's Skin0 death event after the imported clips to preserve their IDs.
+    local_audio = ROOT / "content/audio"
+    death_file = "units/jinx/Jinx_Death3D_cast_809865623.flac"
+    death_clip = len(sources)
+    sources.append(local_audio / death_file)
+    provenance.append({"file": death_file})
     variants, profiles, unique = {}, [], {}
-    for name, profile in sorted(legacy.items()):
-        data = resolve(profile)
+    for name, data in resolved.items():
+        if name.split("/")[0] == "jinx":
+            events = data["events"]
+            events["death:voice"] = events["death"]
+            events["death"] = {"bus": "Combat", "pool": [death_clip], "volume_db": 0.0}
         signature = json.dumps(data, sort_keys=True)
         if signature not in unique:
             unique[signature] = len(profiles)
             profiles.append(data)
         variants[name] = unique[signature]
     events = event_index(variants, profiles)
-    provenance = build_provenance(SOURCE, paths)
     actions_file = ROOT / "content/audio_actions.json"
     events_file = ROOT / "content/audio_events.json"
     if args.verify:
@@ -143,16 +154,17 @@ def main():
             raise ValueError("Workbench labels differ from the reference production records")
         if old.get("skillBanks") != skill_banks(variants, profiles, old["clips"]):
             raise ValueError("Incorrect skill-only bank assignments")
-        verify_banks(old, paths)
+        verify_banks(old, sources)
         return
     actions_file.write_text(json.dumps(actions, ensure_ascii=False, indent=2) + "\n")
     events_file.write_text(json.dumps(events, separators=(",", ":")) + "\n")
     skill_clips = world_ender_clips(variants, profiles)
     groups = defaultdict(list)
-    for src, index in paths.items():
-        path = SOURCE / src.removeprefix("res://")
-        groups[(path.parent, "world-ender" if index in skill_clips else "")].append((path, index))
-    files, clips = [], [None] * len(paths)
+    for index, path in enumerate(sources):
+        root = local_audio if path.is_relative_to(local_audio) else SOURCE / "assets/audio"
+        folder = path.parent.relative_to(root)
+        groups[(folder, "world-ender" if index in skill_clips else "")].append((path, index))
+    files, clips = [], [None] * len(sources)
     OUT.mkdir(parents=True, exist_ok=True)
     for (folder, skill), entries in sorted(groups.items()):
         buffers = {}
@@ -176,7 +188,7 @@ def main():
                 ], input=pcm, check=True)
                 encoded = bank.read_bytes()
             digest = hashlib.sha256(encoded).hexdigest()[:12]
-            label = "-".join(folder.relative_to(SOURCE / "assets/audio").parts[-2:])
+            label = "-".join(folder.parts[-2:])
             if skill:
                 label += "-" + skill
             name = f"{label}-{digest}.flac"
