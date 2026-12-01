@@ -1,39 +1,39 @@
-pub fn supported_kind(kind: &str) -> bool {
-    matches!(
-        kind,
-        "forward_area"
-            | "movement_strike"
-            | "terrain_charge"
-            | "dash_strike"
-            | "bleeding_execute"
-            | "channeled_attack"
-            | "undying_rage"
-            | "counter_strike"
-            | "permanent_growth"
-            | "sanctuary"
-            | "rewind_nova"
-            | "timed_form"
-            | "toggle_form"
-            | "dual_form"
-            | "attack_burst"
-            | "blink_nova"
-            | "sacrifice_empower"
-            | "self_sacrifice"
-            | "detonate"
-            | "explosive_shield"
-            | "nova"
-            | "continuous_area"
-            | "frontal"
-            | "summon"
-            | "dash"
-            | "attack_lifesteal"
-            | "empowered_attack"
-            | "buff"
-            | "death_spawn"
-            | "restoration_shield"
-            | "effect_shield"
-            | "self_stasis"
-            | "aftershock"
-            | "area_shield"
-    )
+/// The catalog importer and combat executor share this closed set of mechanisms.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SkillKind {
+    ForwardArea,
+    MovementStrike,
+    TerrainCharge,
+    DashStrike,
+    BleedingExecute,
+    ChanneledAttack,
+    UndyingRage,
+    CounterStrike,
+    PermanentGrowth,
+    Sanctuary,
+    RewindNova,
+    TimedForm,
+    ToggleForm,
+    DualForm,
+    AttackBurst,
+    BlinkNova,
+    SacrificeEmpower,
+    SelfSacrifice,
+    Detonate,
+    ExplosiveShield,
+    Nova,
+    ContinuousArea,
+    Frontal,
+    Summon,
+    Dash,
+    AttackLifesteal,
+    EmpoweredAttack,
+    Buff,
+    DeathSpawn,
+    RestorationShield,
+    EffectShield,
+    SelfStasis,
+    Aftershock,
+    AreaShield,
 }

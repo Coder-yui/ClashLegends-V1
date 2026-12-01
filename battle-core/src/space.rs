@@ -190,6 +190,26 @@ impl Query<'_> {
             (a + d * t - c.center).length() >= self.radius + c.radius
         })
     }
+    /// Last reachable point on the segment before terrain, a blocking body, or the map edge.
+    pub(crate) fn clip_travel(&self, start: Point, end: Point) -> Point {
+        start + (end - start) * self.travel_fraction(start, end)
+    }
+    pub(crate) fn travel_fraction(&self, start: Point, end: Point) -> f64 {
+        if self.clear(start, end) {
+            return 1.;
+        }
+        let delta = end - start;
+        let (mut lo, mut hi) = (0., 1.);
+        for _ in 0..30 {
+            let mid = (lo + hi) * 0.5;
+            if self.clear(start, start + delta * mid) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo
+    }
     // Obstacles can be crossed in flight. Pick the first legal boundary forward
     // within the one-time extension budget, then the nearest legal point back.
     pub fn landing(&self, start: Point, dir: Point, distance: f64, extra: f64) -> Option<Point> {

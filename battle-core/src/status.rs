@@ -38,38 +38,65 @@ impl Slows {
     }
 }
 
+#[derive(Clone, Debug)]
+struct ControlSources {
+    start: u64,
+    expiry: BTreeMap<Id, u64>,
+}
+
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Controls(BTreeMap<crate::Control, BTreeMap<Id, u64>>);
+pub(crate) struct Controls(BTreeMap<crate::Control, ControlSources>);
 impl Controls {
     pub fn has(&self, kind: crate::Control) -> bool {
         self.0.contains_key(&kind)
     }
-    pub fn apply(&mut self, kind: crate::Control, source: Id, until: u64) {
-        let sources = self.0.entry(kind).or_default();
-        if kind == crate::Control::Taunt && !sources.contains_key(&source) {
-            sources.clear()
+    pub fn apply(&mut self, kind: crate::Control, source: Id, start: u64, until: u64) {
+        let state = self.0.entry(kind).or_insert_with(|| ControlSources {
+            start,
+            expiry: BTreeMap::new(),
+        });
+        if kind == crate::Control::Taunt && !state.expiry.contains_key(&source) {
+            state.expiry.clear()
         }
-        let expiry = sources.entry(source).or_default();
+        let expiry = state.expiry.entry(source).or_default();
         *expiry = (*expiry).max(until);
     }
     pub fn remove(&mut self, kind: crate::Control, source: Id) {
-        if let Some(s) = self.0.get_mut(&kind) {
-            s.remove(&source);
-            if s.is_empty() {
+        if let Some(state) = self.0.get_mut(&kind) {
+            state.expiry.remove(&source);
+            if state.expiry.is_empty() {
                 self.0.remove(&kind);
             }
         }
     }
     pub fn source(&self, kind: crate::Control) -> Option<Id> {
-        self.0.get(&kind)?.keys().next().copied()
+        self.0.get(&kind)?.expiry.keys().next().copied()
+    }
+    pub(crate) fn action_blockers(&self) -> crate::control_rules::Blockers {
+        let mut active = crate::control_rules::Blockers::default();
+        for cause in self
+            .0
+            .keys()
+            .copied()
+            .filter_map(crate::control_rules::Cause::from_control)
+        {
+            active.insert(cause);
+        }
+        active
     }
     pub fn types(&self) -> Vec<crate::Control> {
         self.0.keys().copied().collect()
     }
+    pub fn starts(&self) -> BTreeMap<crate::Control, u64> {
+        self.0
+            .iter()
+            .map(|(&kind, state)| (kind, state.start))
+            .collect()
+    }
     pub fn expire(&mut self, tick: u64) {
-        self.0.retain(|_, s| {
-            s.retain(|_, until| *until > tick);
-            !s.is_empty()
+        self.0.retain(|_, state| {
+            state.expiry.retain(|_, until| *until > tick);
+            !state.expiry.is_empty()
         });
     }
 }
@@ -116,6 +143,18 @@ impl crate::Actor {
         }
     }
 
+    pub(crate) fn effective_slows(&self) -> (u16, u16) {
+        let (mut movement, mut attack) = self.slows.rates();
+        if let Some(s) = self.card_state.buff_spec {
+            if s["ignore_attack_speed_slow"] == true {
+                attack = NORMAL;
+            }
+            if s["ignore_movement_slow"] == true {
+                movement = NORMAL;
+            }
+        }
+        (movement, attack)
+    }
     pub fn rates(&self) -> (u16, u16, u16) {
         let (mut movement, mut attack) = self.slows.rates();
         if let Some((_, _, haste)) = self.card_state.hit_haste {
@@ -175,7 +214,10 @@ impl crate::Actor {
         let movement = haste.map_or(movement, |rate| {
             (u32::from(movement) * u32::from(rate) / 1000) as u16
         });
-        let Some(b) = self.empowerment else {
+        let Some(b) = self
+            .empowerment
+            .filter(|_| !self.has(crate::Control::Stasis))
+        else {
             return (movement, attack, NORMAL);
         };
         let combine = |a: u16, b: u16| ((u32::from(a) * u32::from(b)) / u32::from(NORMAL)) as u16;
@@ -184,5 +226,16 @@ impl crate::Actor {
             combine(attack, b.attack),
             b.damage,
         )
+    }
+}
+
+impl crate::control_rules::Cause {
+    pub(crate) fn from_control(control: crate::Control) -> Option<Self> {
+        match control {
+            crate::Control::Freeze => Some(Self::Freeze),
+            crate::Control::Stasis => Some(Self::Stasis),
+            crate::Control::Stun => Some(Self::Stun),
+            _ => None,
+        }
     }
 }

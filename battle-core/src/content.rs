@@ -4,43 +4,14 @@ use crate::{Action, Layer, Role, UnitDef};
 impl UnitDef {
     pub fn melee() -> Self {
         Self {
-            key: "melee_minion",
             rules: None,
-            role: Role::Troop,
-            layer: Layer::Ground,
-            radius: 12.,
-            mass: 2.,
-            hp: 210,
-            sight: 180.,
-            range: 32.,
-            speed: 60.,
-            buildings_only: false,
-            hits_air: false,
-            action: Action::Strike {
-                damage: 42,
-                windup: 7,
-                interval: 20,
-            },
-            skill: None,
-            lifecycle: Default::default(),
-            weapon: Default::default(),
+            ..crate::classic::units::unit("melee_minion")
         }
     }
     pub fn ranged() -> Self {
         Self {
-            key: "ranged_minion",
-            hp: 135,
-            mass: 1.8,
-            sight: 210.,
-            range: 150.,
-            hits_air: true,
-            action: Action::Shot {
-                damage: 32,
-                windup: 9,
-                interval: 25,
-                speed: 360.,
-            },
-            ..Self::melee()
+            rules: None,
+            ..crate::classic::units::unit("ranged_minion")
         }
     }
     fn baron(self, movement: u16, attack: u16, ticks: u32) -> Self {
@@ -133,35 +104,14 @@ impl UnitDef {
     }
     pub fn super_minion() -> Self {
         Self {
-            key: "super_minion",
-            hp: 720,
-            mass: 6.,
-            radius: 21.,
-            sight: 200.,
-            action: Action::Strike {
-                damage: 72,
-                windup: 8,
-                interval: 23,
-            },
-            ..Self::melee()
+            rules: None,
+            ..crate::classic::units::unit("super_minion")
         }
     }
     pub fn siege() -> Self {
         Self {
-            key: "siege_minion",
-            hp: 390,
-            mass: 4.5,
-            radius: 18.,
-            sight: 230.,
-            range: 170.,
-            hits_air: true,
-            action: Action::Shot {
-                damage: 58,
-                windup: 11,
-                interval: 33,
-                speed: 310.,
-            },
-            ..Self::melee()
+            rules: None,
+            ..crate::classic::units::unit("siege_minion")
         }
     }
     pub fn tombstone() -> Self {

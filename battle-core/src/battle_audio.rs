@@ -8,7 +8,7 @@ static ACTIONS: LazyLock<Value> = LazyLock::new(|| {
 });
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
-pub struct SoundOrigin {
+pub struct ActionOrigin {
     pub spell: bool,
     pub owner: Id,
     pub kind: &'static str,
@@ -17,13 +17,25 @@ pub struct SoundOrigin {
     pub action: &'static str,
 }
 
+impl ActionOrigin {
+    /// Resolve an action-relative phase even when the sound bank has no matching clip.
+    pub fn phase_name(self, phase: &'static str) -> std::borrow::Cow<'static, str> {
+        match phase.strip_prefix('@') {
+            Some(suffix) => format!("{}:{suffix}", self.action).into(),
+            None => phase.into(),
+        }
+    }
+    pub fn audio_cue(self, phase: &str) -> Option<&'static str> {
+        crate::audio_layers::cue(self, phase)
+    }
+}
 impl Actor {
     pub(crate) fn audio_kind(&self) -> &'static str {
         self.card_state.base_key.unwrap_or(self.def.key)
     }
 
-    pub(crate) fn sound_origin(&self) -> SoundOrigin {
-        SoundOrigin {
+    pub(crate) fn action_origin(&self) -> ActionOrigin {
+        ActionOrigin {
             spell: false,
             owner: self.id,
             kind: self.audio_kind(),
@@ -80,29 +92,26 @@ impl Actor {
     }
 }
 impl Battle {
-    pub(crate) fn sound(
+    pub(crate) fn action_phase(
         &mut self,
-        source: SoundOrigin,
+        source: ActionOrigin,
         phase: &'static str,
         point: Point,
         target: Option<Id>,
     ) {
-        let Some(phase) = crate::audio_layers::cue(source, phase) else {
-            return;
-        };
-        self.emit(Fact::Sound {
+        self.emit(Fact::ActionPhase {
             source,
             phase,
             position: point,
             target,
         });
     }
-    pub(crate) fn unit_sound(&mut self, id: Id, phase: &'static str, target: Option<Id>) {
+    pub(crate) fn unit_phase(&mut self, id: Id, phase: &'static str, target: Option<Id>) {
         if let Some(a) = self.actors.get(&id) {
             let pos = target
                 .and_then(|t| self.actors.get(&t))
                 .map_or(a.pos, |t| t.pos);
-            self.sound(a.sound_origin(), phase, pos, target);
+            self.action_phase(a.action_origin(), phase, pos, target);
         }
     }
 }
@@ -131,7 +140,12 @@ impl Actor {
             }),
             first: a.is_some_and(|t| t.first),
             empowered: a.is_some_and(|t| t.empowered),
-            buff: self.active_skill_buff(tick),
+            // The last Hyper Charge shot consumes the buff before its launch and hit cues.
+            buff: if self.def.key == "jayce" {
+                a.is_some_and(|attack| attack.hyper_charge == Some(true))
+            } else {
+                self.active_skill_buff(tick)
+            },
             immune: self.card_state.immunity > tick,
         }
     }

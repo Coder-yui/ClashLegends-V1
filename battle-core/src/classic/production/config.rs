@@ -1,5 +1,6 @@
 //! Decode production rules at spawn or form change. A producer retains at most one overdue batch.
 use super::{rules, stat, ticks, Birth};
+use crate::control_rules::{Blockers, DeferredTrigger};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug)]
@@ -25,14 +26,15 @@ impl Side {
 pub(super) struct Period {
     initial: u64,
     interval: u64,
-    next: Option<u64>,
+    pub(super) trigger: DeferredTrigger,
 }
 impl Period {
-    pub(super) fn take_due(&mut self, now: u64, ready: u64) -> bool {
-        if now < *self.next.get_or_insert(ready + self.initial) {
+    pub(super) fn take_due(&mut self, now: u64, ready: u64, active: Blockers) -> bool {
+        self.trigger.request(ready + self.initial);
+        if !self.trigger.ready(now, active) {
             return false;
         }
-        self.next = Some(now + self.interval);
+        self.trigger.complete(Some(now + self.interval));
         true
     }
 }
@@ -66,7 +68,11 @@ impl Production {
                 Period {
                     initial: 0,
                     interval: u64::from(interval),
-                    next: None,
+                    trigger: DeferredTrigger::new(
+                        def.rules,
+                        "basic_production",
+                        Blockers::PRODUCTION,
+                    ),
                 },
                 batch,
             )
@@ -82,7 +88,7 @@ impl Production {
                 Period {
                     initial: interval,
                     interval,
-                    next: None,
+                    trigger: DeferredTrigger::new(def.rules, "income", Blockers::PRODUCTION),
                 },
                 stat(s, "elixir_amount", 0.) as u8,
             )
@@ -111,7 +117,7 @@ impl Production {
                 clock: Period {
                     initial: duration("spawn_initial_delay"),
                     interval: u64::from(ticks(seconds)),
-                    next: None,
+                    trigger: DeferredTrigger::new(def.rules, "summon", Blockers::PRODUCTION),
                 },
                 waves,
                 wave: 0,

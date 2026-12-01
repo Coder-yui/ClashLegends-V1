@@ -1,0 +1,213 @@
+use super::*;
+use crate::{Delivery, Trajectory};
+
+const LINE: Delivery = Delivery::Line {
+    count: 1,
+    degrees: 0.,
+    distance: 275.,
+    pierce: false,
+    returns: false,
+};
+const GROUND: Delivery = Delivery::Ground {
+    radius: 52.,
+    bounces: 1,
+    hop_distance: 0.,
+};
+
+fn release(field: &mut Battle, owner: Id, target: Id, delivery: Delivery) -> Id {
+    field.actors.get_mut(&owner).unwrap().def.weapon.delivery = delivery;
+    let mut out = crate::combat::Effects::new(field.next_id, field.tick);
+    crate::projectiles::fire(
+        &field.actors[&owner],
+        (&field.actors[&target]).into(),
+        30,
+        200.,
+        Attack::default(),
+        &mut out,
+    );
+    field.next_id = out.next_id;
+    let id = out.shots[0].id;
+    field.shots.extend(out.shots);
+    id
+}
+
+#[test]
+fn only_homing_follows_a_moving_target_and_only_it_loses_lock() {
+    let mut field = practice_field();
+    let pos = Point::new(300., 300.);
+    let aim = Point::new(440., 300.);
+    let owner = field.spawn(Team::Blue, pos, target_dummy(500)).unwrap();
+    let target = field.spawn(Team::Red, aim, target_dummy(500)).unwrap();
+    let other = field
+        .spawn(Team::Red, aim + Point::new(32., 0.), target_dummy(500))
+        .unwrap();
+    let homing = release(&mut field, owner, target, Delivery::Homing);
+    let line = release(&mut field, owner, target, LINE);
+    let ground = release(&mut field, owner, target, GROUND);
+    field.actors.get_mut(&target).unwrap().pos.y += 65.;
+    field.step(&[]);
+    let shot = |id| field.shots.iter().find(|p| p.id == id).unwrap();
+    assert!(shot(homing).position.y > pos.y);
+    assert_eq!(shot(line).position.y, pos.y);
+    assert!(
+        matches!(shot(ground).trajectory, Trajectory::Ground { destination, .. } if destination == aim)
+    );
+    field.control(target, Control::Stasis, 1).unwrap();
+    assert_eq!(
+        field.shots.iter().map(|p| p.id).collect::<Vec<_>>(),
+        [line, ground]
+    );
+    field.remove_control(target, Control::Stasis, 0).unwrap();
+    for _ in 0..32 {
+        field.step(&[]);
+    }
+    assert_eq!(field.actors[&other].hp, 440);
+    assert_eq!(field.actors[&target].hp, 500);
+    let facts: Vec<_> = field.drain_events().map(|e| e.fact).collect();
+    assert_eq!(
+        facts
+            .iter()
+            .filter(|f| **f == Fact::ProjectileLost(homing))
+            .count(),
+        1
+    );
+    assert!(!facts
+        .iter()
+        .any(|f| matches!(f, Fact::ProjectileHit { projectile, .. } if *projectile == homing)));
+}
+
+#[test]
+fn untargetability_and_same_id_rebirth_drop_existing_locks() {
+    let mut field = practice_field();
+    let owner = field
+        .spawn(Team::Blue, Point::new(300., 300.), target_dummy(500))
+        .unwrap();
+    let target = field
+        .spawn(Team::Red, Point::new(440., 300.), UnitDef::phoenix())
+        .unwrap();
+    let line = release(&mut field, owner, target, LINE);
+    let first = release(&mut field, owner, target, Delivery::Homing);
+    let skill = Box::leak(Box::new(
+        serde_json::json!({"kind":"buff","duration":0.1,"untargetable":true}),
+    ));
+    field.card_ability(field.context(target), skill, &mut vec![]);
+    assert_eq!(field.shots.iter().map(|p| p.id).collect::<Vec<_>>(), [line]);
+    for _ in 0..2 {
+        field.step(&[]);
+    }
+    let second = release(&mut field, owner, target, Delivery::Homing);
+    field.actors.get_mut(&target).unwrap().hp = 0;
+    field.remove_dead();
+    assert_eq!(field.actors[&target].def.key, "anivia_egg");
+    assert_eq!(field.shots.iter().map(|p| p.id).collect::<Vec<_>>(), [line]);
+    let lost: Vec<_> = field
+        .drain_events()
+        .filter_map(|e| match e.fact {
+            Fact::ProjectileLost(id) => Some(id),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(lost, [first, second]);
+}
+
+#[test]
+fn sanctuary_drops_only_hostile_outside_locks_and_stealth_preserves_a_released_shot() {
+    let mut field = practice_field();
+    let target = field
+        .spawn(Team::Red, Point::new(440., 300.), target_dummy(500))
+        .unwrap();
+    let inside = field
+        .spawn(Team::Blue, Point::new(400., 300.), target_dummy(500))
+        .unwrap();
+    let outside = field
+        .spawn(Team::Blue, Point::new(300., 300.), target_dummy(500))
+        .unwrap();
+    let valid = release(&mut field, inside, target, Delivery::Homing);
+    let invalid = release(&mut field, outside, target, Delivery::Homing);
+    let line = release(&mut field, outside, target, LINE);
+    let sk = Box::leak(Box::new(
+        serde_json::json!({"kind":"sanctuary","duration":3,"radius":70}),
+    ));
+    field.card_ability(field.context(target), sk, &mut vec![]);
+    assert_eq!(
+        field.shots.iter().map(|p| p.id).collect::<Vec<_>>(),
+        [valid, line]
+    );
+    field.actors.get_mut(&target).unwrap().hidden_until = 60;
+    let private = field.snapshot_for(Team::Blue);
+    assert!(private
+        .projectiles
+        .iter()
+        .any(|p| p.id == line && p.target == 0));
+    for _ in 0..20 {
+        field.step(&[]);
+    }
+    assert_eq!(field.actors[&target].hp, 470);
+    assert!(field
+        .drain_events()
+        .any(|e| e.fact == Fact::ProjectileLost(invalid)));
+}
+
+#[test]
+fn a_brief_stasis_cancels_a_released_hook_and_an_in_flight_forge_grant() {
+    let mut field = practice_field();
+    let target = field
+        .spawn(Team::Red, Point::new(440., 300.), target_dummy(500))
+        .unwrap();
+    let ally = field
+        .spawn(Team::Red, Point::new(490., 300.), target_dummy(500))
+        .unwrap();
+    let enemy = field
+        .spawn(Team::Blue, Point::new(300., 300.), target_dummy(500))
+        .unwrap();
+    let spec = &super::super::roster::rules()["blitzcrank"];
+    field.launch_hook(field.context(enemy), spec, target);
+    field.release_forge(
+        field.context(ally),
+        &super::super::roster::rules()["ornn"],
+        target,
+    );
+    field.actors.get_mut(&target).unwrap().pos.y += 34.;
+    field.step(&[]);
+    assert_eq!(field.effect_paths[0].path[1], field.actors[&target].pos);
+    assert_eq!(field.grants.len(), 1);
+    field.control(target, Control::Stasis, 1).unwrap();
+    field.remove_control(target, Control::Stasis, 0).unwrap();
+    assert!(field.effect_paths.is_empty() && field.grants.is_empty());
+    for _ in 0..30 {
+        field.step(&[]);
+    }
+    assert_eq!(field.actors[&target].pos, Point::new(440., 334.));
+    assert!(field.actors[&target].card_state.forged <= 1.);
+}
+
+#[test]
+fn an_isolated_target_cannot_intercept_a_line_or_cancel_a_ground_explosion() {
+    let mut field = practice_field();
+    let owner = field
+        .spawn(Team::Blue, Point::new(300., 300.), target_dummy(500))
+        .unwrap();
+    let aim = Point::new(420., 300.);
+    let target = field.spawn(Team::Red, aim, target_dummy(500)).unwrap();
+    let behind = field
+        .spawn(Team::Red, aim + Point::new(38., 0.), target_dummy(500))
+        .unwrap();
+    let line = release(&mut field, owner, target, LINE);
+    let bomb = release(&mut field, owner, target, GROUND);
+    field.control(target, Control::Stasis, 40).unwrap();
+    for _ in 0..30 {
+        field.step(&[]);
+    }
+    assert_eq!(field.actors[&target].hp, 500);
+    assert_eq!(field.actors[&behind].hp, 440);
+    let hits: Vec<_> = field
+        .drain_events()
+        .filter_map(|e| match e.fact {
+            Fact::ProjectileHit {
+                projectile, target, ..
+            } => Some((projectile, target)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(hits, [(bomb, behind), (line, behind)]);
+}

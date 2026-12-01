@@ -37,6 +37,10 @@ func _initialize() -> void:
 	for pair in [["kayle_ranged","kayle"],["kayn_assassin","kayn"],["kayn_slayer","kayn"]]:
 		for skill in cards[pair[0]].active_skills:
 			skill.id = ids[pair[1]][skill.name]
+	cards.lulu.defer_during = {"summon": ["freeze", "stasis", "stun", "knockback"]}
+	cards.gnar.defer_during = {"hit_form": ["freeze", "stasis"]}
+	cards.jayce.defer_during = {"timed_form": ["stun", "knockback", "freeze", "stasis", "other_motion"]}
+	cards.aatrox.defer_during = {"timed_form": []}
 	# World Ender extends its remaining duration on kills in the browser battle.
 	var aatrox: Dictionary = cards.aatrox
 	aatrox.form_lifetime = 10.0
@@ -45,8 +49,22 @@ func _initialize() -> void:
 	aatrox.form_burst_delay = 0.25
 	aatrox.revert_duration = 0.75
 	aatrox.erase("form_refresh_on_kill")
-	aatrox.erase("on_hit_tower_damage")
-	aatrox.transformed_stats.erase("on_hit_tower_damage")
+	for card in cards.values():
+		var blocks: Array = [card] + card.get("active_skills", [])
+		if card.has("transformed_stats"):
+			blocks.append(card.transformed_stats)
+		for block in blocks:
+			for pair in [["on_hit_tower_damage", "on_hit_structure_damage"], ["form_first_attack_tower_damage", "form_first_attack_structure_damage"]]:
+				if block.has(pair[0]):
+					block[pair[1]] = block[pair[0]]
+					block.erase(pair[0])
+			if block.get("kind") == "terrain_charge":
+				block.motion = {"dash": {"cross_obstacles": false}}
+			if card.get("type") == "spell":
+				for pair in [["damage", "objective_damage"], ["inner_damage", "inner_objective_damage"]]:
+					if block.has(pair[0]) and not block.has(pair[1]):
+						block[pair[1]] = roundf(block[pair[0]] * block.get("tower_damage_multiplier", 0.3) * 1000000.0) / 1000000.0
+				block.erase("tower_damage_multiplier")
 	# The browser battle uses a target-specific basic attack for Mega Gnar.
 	cards.gnar.transformed_stats.structure_attack_multiplier = 1.5
 	cards.gnar.transformed_stats.radius = cards.rift_herald.radius
@@ -59,6 +77,9 @@ func _initialize() -> void:
 			skill.transform_impact_delay = skill.impact_delay
 			skill.length = 189
 			skill.width = 76
+	for skill in cards.sett.active_skills:
+		if skill.id == "sett.haymaker":
+			skill.uninterruptible_by = ["stun", "knockback"]
 	var file := FileAccess.open(args[0], FileAccess.WRITE)
 	if file == null:
 		quit(1)

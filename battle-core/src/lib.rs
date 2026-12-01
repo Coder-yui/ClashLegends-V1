@@ -3,7 +3,8 @@ mod attack_nodes;
 mod audio_layers;
 mod battle_audio;
 pub use audio_layers::AudioState;
-pub use battle_audio::{AttackSound, SoundOrigin};
+pub use battle_audio::ActionOrigin as SoundOrigin;
+pub use battle_audio::{ActionOrigin, AttackSound};
 pub mod classic;
 pub use classic::production::SummonFlight;
 mod combat;
@@ -18,6 +19,7 @@ mod navigation;
 pub mod path_search;
 mod projectiles;
 pub use projectiles::{Delivery, Trajectory, Weapon};
+mod control_rules;
 mod skills;
 mod space;
 mod status;
@@ -62,9 +64,10 @@ pub struct Battle {
     sequence: u64,
     events: Vec<Event>,
     card_queue: Vec<classic::casts::Pending>,
+    resolving_casts: Vec<classic::casts::Pending>,
     volley_hits: BTreeMap<Id, std::collections::BTreeSet<Id>>,
     kayn_forms: [classic::marks::Growth; 4],
-    scheduled_audio: Vec<(u64, SoundOrigin, &'static str, Point)>,
+    scheduled_phases: Vec<(u64, ActionOrigin, &'static str, Point)>,
     grants: Vec<classic::specialists::Grant>,
     attack_waves: Vec<classic::zones::Wave>,
     effect_paths: Vec<model::EffectPath>,
@@ -107,7 +110,7 @@ impl Battle {
             sequence: 0,
             events: vec![],
             kayn_forms: Default::default(),
-            scheduled_audio: vec![],
+            scheduled_phases: vec![],
             grants: vec![],
             attack_waves: vec![],
             pending_births: vec![],
@@ -118,6 +121,7 @@ impl Battle {
             owners: BTreeMap::new(),
             gold_rewards: [0; 4],
             card_queue: vec![],
+            resolving_casts: vec![],
             volley_hits: Default::default(),
         })
     }
@@ -173,11 +177,9 @@ impl Battle {
         self.apply_control(id, kind, source, ticks, self.tick + 1)
     }
     pub fn remove_control(&mut self, id: Id, kind: Control, source: Id) -> Result<(), Error> {
-        self.actors
-            .get_mut(&id)
-            .ok_or(Error::NoTarget)?
-            .controls
-            .remove(kind, source);
+        let a = self.actors.get_mut(&id).ok_or(Error::NoTarget)?;
+        a.controls.remove(kind, source);
+        a.finish_control_presentation(self.tick);
         Ok(())
     }
     fn apply_control(
@@ -203,15 +205,20 @@ impl Battle {
         }
         let a = self.actors.get_mut(&id).ok_or(Error::NoTarget)?;
         if a.card_state.immunity > self.tick
+            || a.card_state.untargetable > self.tick
+            || a.card_state.dormant
             || a.def.role == Role::Nexus
             || (a.has(Control::Stasis) && kind != Control::Stasis)
         {
             return Err(Error::Controlled);
         }
+        let cause = control_rules::Cause::from_control(kind);
+        let stage = a.current_action_stage(self.tick);
+        let previous_flight = a.flight;
         if a.flight.is_some_and(|f| {
             kind == Control::Stasis
-                || (f.kind == motion::MotionKind::Dash
-                    && matches!(kind, Control::Root | Control::Stun | Control::Freeze))
+                || (f.kind == motion::MotionKind::Dash && kind == Control::Root)
+                || cause.is_some_and(|c| f.policy.interrupts.contains(c))
         }) {
             let blocks = movement::blockers(&self.actors);
             let a = self.actors.get_mut(&id).unwrap();
@@ -221,20 +228,56 @@ impl Battle {
         }
         let a = self.actors.get_mut(&id).unwrap();
         let until = first_tick + u64::from(ticks);
-        a.controls.apply(kind, source, until);
+        if matches!(kind, Control::Freeze | Control::Stasis)
+            && !a.has(Control::Freeze)
+            && !a.has(Control::Stasis)
+        {
+            let mut visual = a.visual_state(self.tick);
+            // A body pose carries no target identities or private world positions.
+            visual.drain_targets.clear();
+            visual.rewind_position = None;
+            visual.sanctuary = None;
+            a.frozen_pose = Some(Box::new(model::FrozenPose {
+                tick: self.tick,
+                body_event: a.last_body_event.take(),
+                kind: a.def.key,
+                alternate_form: a.card_state.changed_form,
+                activity: a.activity,
+                since: a.since,
+                facing: a.facing,
+                attack: a.attack,
+                skill: a
+                    .card_state
+                    .equipped_skill
+                    .filter(|_| a.card_state.cast_end > self.tick),
+                cast_start: a.card_state.cast_start,
+                impact_tick: a.card_state.impact_tick,
+                cast_end: a.card_state.cast_end,
+                visual,
+                movement_rate: a.rates().0,
+                controls: a.controls.types(),
+                in_flight: previous_flight.is_some(),
+                knocked_back: previous_flight
+                    .is_some_and(|f| f.kind == motion::MotionKind::Knockback),
+            }));
+            a.last_pose_stop = Some(self.tick);
+        }
+        if kind == Control::Stasis && !a.has(kind) {
+            a.stasis_start = Some(self.tick);
+        }
+        a.controls.apply(kind, source, self.tick, until);
         a.last_combat_tick = Some(self.tick);
         if kind == Control::Taunt && a.target != Some(source) {
             a.reset_attack();
             a.route_goal = None;
         }
-        if a.disabled() {
-            a.reset_attack();
-            a.activity = Activity::Idle;
-        }
-        if matches!(kind, Control::Freeze | Control::Stasis) {
-            self.cancel_owned_areas(id)
+        if let Some(cause) = cause {
+            self.interrupt_actions(id, cause, stage);
         }
         self.emit(Fact::Controlled(id, kind));
+        if kind == Control::Stasis {
+            self.recheck_projectiles_targeting(id);
+        }
         Ok(())
     }
     fn inherit_owner(&mut self, source: Id, child: Id) {
@@ -247,6 +290,33 @@ impl Battle {
         self.emit(Fact::Summoned { source, child });
     }
     fn emit(&mut self, fact: Fact) {
+        // These models play a body clip on a resolved event. Keep its time so
+        // a client joining during a freeze can sample the same clip.
+        let body_event = match fact {
+            Fact::Damage {
+                target,
+                lost,
+                killed: false,
+                ..
+            } if lost > 0 => Some((target, "hit")),
+            Fact::Summoned { source, .. } => Some((source, "summon")),
+            _ => None,
+        };
+        if let Some((id, name)) = body_event {
+            if let Some(a) = self.actors.get_mut(&id) {
+                if a.frozen_pose.is_none()
+                    && matches!(
+                        (a.def.key, name),
+                        (
+                            "powder_keg" | "training_dummy" | "training_unit_dummy",
+                            "hit"
+                        ) | ("void_gate", "summon")
+                    )
+                {
+                    a.last_body_event = Some((name, self.tick));
+                }
+            }
+        }
         self.sequence += 1;
         self.events.push(Event {
             tick: self.tick,
@@ -274,6 +344,7 @@ impl Battle {
                 .actors
                 .values()
                 .map(|a| UnitView {
+                    frozen_pose: a.frozen_pose.clone(),
                     visual: a.visual_state(self.tick),
                     bar: a.bar_indicators(self.tick),
                     dormant: a.card_state.dormant,
@@ -299,6 +370,9 @@ impl Battle {
                     footprint: a.def.lifecycle.footprint.max(1),
                     air: a.def.layer == Layer::Air,
                     in_flight: a.flight.is_some(),
+                    knocked_back: a
+                        .flight
+                        .is_some_and(|f| f.kind == motion::MotionKind::Knockback),
                     team: a.team,
                     position: a.pos,
                     facing: a.facing,
@@ -344,9 +418,16 @@ impl Battle {
                 .get(id)
                 .is_some_and(|a| a.team != team && a.hidden_until > 0 && a.def.key != "twitch")
         };
-        field
-            .projectiles
-            .retain(|shot| !hidden(&shot.owner) && !hidden(&shot.target));
+        field.projectiles.retain_mut(|shot| {
+            if hidden(&shot.owner) || shot.tracked_target().is_some_and(|id| hidden(&id)) {
+                return false;
+            }
+            if hidden(&shot.target) {
+                // An independently flying shot may be visible without revealing its initial aim.
+                shot.target = 0;
+            }
+            true
+        });
         for unit in &mut field.units {
             unit.visual.drain_targets.retain(|id| !hidden(id));
         }
@@ -372,7 +453,14 @@ impl Battle {
         }
         if let Some(Effect::Motion(m)) = skill.effects.first() {
             if m.autonomous() {
-                let end = self.resolve_motion(command.caster, origin, dir, *m, self.tick)?;
+                let end = self.resolve_motion(
+                    command.caster,
+                    origin,
+                    dir,
+                    *m,
+                    self.tick,
+                    &serde_json::Value::Null,
+                )?;
                 if matches!(m, Motion::Blink { .. }) {
                     origin = end;
                 }
@@ -407,7 +495,6 @@ impl Battle {
     }
     /// Commands arrive in host-accepted order. Validation failure does not spend cooldown.
     pub fn step(&mut self, commands: &[(Team, Cast)]) {
-        self.effect_paths.retain(|p| p.end > self.tick);
         self.begin_step();
         let mut changes = vec![];
         for &(team, cmd) in commands {
@@ -422,13 +509,14 @@ impl Battle {
         self.finish_step();
     }
     fn begin_step(&mut self) {
+        self.effect_paths.retain(|p| p.end > self.tick);
         self.tick += 1;
-        if !self.scheduled_audio.is_empty() {
-            for (due, source, phase, pos) in std::mem::take(&mut self.scheduled_audio) {
+        if !self.scheduled_phases.is_empty() {
+            for (due, source, phase, pos) in std::mem::take(&mut self.scheduled_phases) {
                 if due <= self.tick {
-                    self.sound(source, phase, pos, None);
+                    self.action_phase(source, phase, pos, None);
                 } else {
-                    self.scheduled_audio.push((due, source, phase, pos));
+                    self.scheduled_phases.push((due, source, phase, pos));
                 }
             }
         }
@@ -465,6 +553,7 @@ impl Battle {
                 a.empowerment = None;
             }
             a.controls.expire(self.tick);
+            a.finish_control_presentation(self.tick);
             if a.hidden_until <= self.tick {
                 a.hidden_until = 0
             }
@@ -476,7 +565,7 @@ impl Battle {
         }
         let mut changes = vec![];
         for (ctx, s) in bursts {
-            self.unit_sound(ctx.caster, "shield:explode", None);
+            self.unit_phase(ctx.caster, "shield:explode", None);
             self.nova(ctx, s, &mut changes);
         }
         if !changes.is_empty() {
@@ -548,9 +637,7 @@ impl Battle {
             let cycle = out.facts[start..]
                 .iter()
                 .any(|f| matches!(f, Fact::AttackStarted(_, _)));
-            if a.def.key == "aatrox" {
-                a.update_sword_pose(self.tick, cycle, &view);
-            }
+            a.update_action_pose(self.tick, cycle, &view);
             if cycle {
                 a.card_state.last_stealth_break = self.tick;
                 a.hidden_until = 0;
@@ -573,7 +660,7 @@ impl Battle {
             self.emit(f)
         }
         for (source, target, damage) in out.sacrifices {
-            self.unit_sound(source, "sacrifice:start", None);
+            self.unit_phase(source, "sacrifice:start", None);
             let to = &self.actors[&target];
             let from = &self.actors[&source];
             let dir = (to.pos - from.pos).unit().unwrap_or(from.facing);
@@ -602,7 +689,7 @@ impl Battle {
                 },
                 spec: s,
                 due: self.tick + (s["sacrifice_delay"].as_f64().unwrap() * 20.).ceil() as u64,
-                stage: classic::casts::Stage::Sacrifice(target, damage, a.sound_origin()),
+                stage: classic::casts::Stage::Sacrifice(target, damage, a.action_origin()),
             });
             a.hp = 0;
         }
@@ -617,14 +704,19 @@ impl Battle {
                 a.sanctuary = None
             }
         }
+        for path in &mut self.effect_paths {
+            if path.kind == "hook" && self.tick < path.impact {
+                if let Some(target) = path.target.and_then(|id| self.actors.get(&id)) {
+                    path.path[1] = target.pos;
+                }
+            }
+        }
         self.advance_waves();
         self.advance_sweeps();
         self.projectile_step();
         let mut transitions = vec![];
         for a in self.actors.values_mut() {
-            if a.def.key == "aatrox" {
-                a.finish_sword_pose(self.tick);
-            }
+            a.finish_action_pose(self.tick);
             if a.activity == a.published_activity {
                 continue;
             }

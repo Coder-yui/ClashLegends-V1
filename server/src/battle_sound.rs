@@ -143,12 +143,15 @@ impl Step {
                     "position":{"x":0,"y":0}, "key":tick
                 }));
             }
-            Fact::Sound {
+            Fact::ActionPhase {
                 source,
                 phase,
                 position,
                 ..
             } => {
+                let Some(phase) = source.audio_cue(phase) else {
+                    return sounds;
+                };
                 sounds.push(json!({
                     "released":true, "kind":source.kind, "team":source.team.index(),
                     "form":source.form, "owner":source.owner, "phase":phase,

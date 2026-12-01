@@ -2,7 +2,7 @@ use super::{
     roster::rules,
     units::{stat, ticks, unit},
 };
-use crate::{targeting::Body, vitals::Change, Actor, Battle, Control, Id, Point, Role, Team};
+use crate::{targeting::Body, vitals::Change, Actor, Battle, Id, Point, Role, Team};
 mod config;
 pub(crate) use config::Production;
 use config::Side;
@@ -18,7 +18,7 @@ pub(crate) struct Birth {
 pub(crate) struct Death {
     pub owner_seat: usize,
     pub killed_by: Option<usize>,
-    pub sound: crate::SoundOrigin,
+    pub sound: crate::ActionOrigin,
     pub key: &'static str,
     pub role: Role,
     pub team: Team,
@@ -120,18 +120,18 @@ impl Battle {
             if a.production.is_none() || a.ready_tick > self.tick || a.hp <= 0 {
                 continue;
             }
-            let blocked = a.production_blocked();
+            let active = a.action_blockers();
             let site = Site::from(&*a);
             let Some(s) = a.production.as_mut().and_then(|p| p.summons.as_mut()) else {
                 continue;
             };
-            if blocked {
+            if s.clock.trigger.blocked_by.intersects(active) {
                 for member in &mut s.waiting {
                     member.due += 1;
                 }
                 continue;
             }
-            if s.clock.take_due(self.tick, a.ready_tick) {
+            if s.clock.take_due(self.tick, a.ready_tick, active) {
                 sequences.push(a.id);
                 let wave = &s.waves[s.wave];
                 s.wave = (s.wave + 1) % s.waves.len();
@@ -188,7 +188,7 @@ impl Battle {
             }
         }
         for id in sequences {
-            self.unit_sound(id, "summon:start", None);
+            self.unit_phase(id, "summon:start", None);
         }
         for (id, team, pos, b) in born {
             self.born(id, team, pos, b);
@@ -197,15 +197,15 @@ impl Battle {
     pub(crate) fn card_death(
         &mut self,
         a: &Actor,
-        blasts: &mut Vec<(crate::SoundOrigin, usize, Point, u8, Vec<Id>, Vec<Change>)>,
+        blasts: &mut Vec<(crate::ActionOrigin, usize, Point, u8, Vec<Id>, Vec<Change>)>,
     ) {
-        if let Some((_, target)) = a.card_state.channel {
-            let _ = self.remove_control(target, crate::Control::Stun, a.id);
+        if let Some(channel) = a.card_state.channel {
+            let _ = self.remove_control(channel.target, crate::Control::Stun, a.id);
         }
         self.deaths.push(Death {
             owner_seat: self.owners.get(&a.id).copied().unwrap_or(a.team.index()),
             killed_by: a.killed_by,
-            sound: a.sound_origin(),
+            sound: a.action_origin(),
             key: a.def.key,
             role: a.def.role,
             team: a.team,
@@ -302,7 +302,7 @@ impl Battle {
                 }
             }
             blasts.push((
-                a.sound_origin(),
+                a.action_origin(),
                 self.owners.get(&a.id).copied().unwrap_or(a.team.index()),
                 a.pos,
                 stat(s, "death_burst_reward", 0.) as u8,
@@ -315,25 +315,24 @@ impl Battle {
 
 impl Actor {
     pub(crate) fn basic_production(&mut self, tick: u64) -> Option<crate::SpawnBatch> {
-        if self.production.is_none() || self.production_blocked() {
-            return None;
-        }
+        self.production.as_ref()?.basic.as_ref()?;
+        let active = self.action_blockers();
         let (period, batch) = self.production.as_mut()?.basic.as_mut()?;
-        period.take_due(tick, self.ready_tick).then_some(*batch)
-    }
-    fn production_blocked(&self) -> bool {
-        self.has(Control::Stun) || self.has(Control::Freeze) || self.has(Control::Stasis)
+        period
+            .take_due(tick, self.ready_tick, active)
+            .then_some(*batch)
     }
 }
 impl super::ClassicMatch {
     pub(super) fn collect_income(&mut self) {
         let now = self.tick();
         for a in self.battle.actors.values_mut() {
-            if a.production.is_none() || a.ready_tick > now || a.production_blocked() {
+            if a.production.is_none() || a.ready_tick > now {
                 continue;
             }
+            let active = a.action_blockers();
             if let Some((period, amount)) = a.production.as_mut().and_then(|p| p.income.as_mut()) {
-                if period.take_due(now, a.ready_tick) {
+                if period.take_due(now, a.ready_tick, active) {
                     let p = &mut self.players[self
                         .battle
                         .owners

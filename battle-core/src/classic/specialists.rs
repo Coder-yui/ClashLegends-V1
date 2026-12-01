@@ -11,13 +11,44 @@ use crate::{
 };
 use serde_json::Value;
 pub(crate) struct Grant {
-    sound: crate::SoundOrigin,
+    origin: Point,
+    sound: crate::ActionOrigin,
     target: Id,
     due: u64,
     multiplier: f64,
 }
 
 impl Battle {
+    pub(crate) fn recheck_targeted_deliveries(
+        &mut self,
+        target: Id,
+        allowed: impl Fn(crate::Team, Point) -> bool,
+    ) {
+        // The hook's origin is fixed on release. Its return after contact is
+        // already committed, so remove the visual only for an outstanding pull.
+        let mut lost_hooks = Vec::new();
+        let mut keep = |job: &Pending| {
+            if matches!(job.stage, Stage::Pull(id) if id == target)
+                && !allowed(job.ctx.team, job.ctx.source_pos)
+            {
+                lost_hooks.push((job.ctx.caster, job.due));
+                return false;
+            }
+            true
+        };
+        self.card_queue.retain(&mut keep);
+        self.resolving_casts.retain(keep);
+        if !lost_hooks.is_empty() {
+            self.effect_paths.retain(|p| {
+                p.kind != "hook"
+                    || p.target != Some(target)
+                    || !lost_hooks.contains(&(p.owner, p.impact))
+            });
+        }
+        self.grants
+            .retain(|g| g.target != target || allowed(g.sound.team, g.origin));
+    }
+
     pub(crate) fn advance_specialists(&mut self) {
         let tick = self.tick;
         for g in std::mem::take(&mut self.grants) {
@@ -27,7 +58,7 @@ impl Battle {
                 if !a.has(Control::Stasis) {
                     a.card_state.forged = g.multiplier;
                     let pos = a.pos;
-                    self.sound(g.sound, "forge:arrive", pos, Some(g.target));
+                    self.action_phase(g.sound, "forge:arrive", pos, Some(g.target));
                 }
             }
         }
@@ -106,7 +137,7 @@ impl Battle {
                                     other,
                                     -(stat(s, "pre_deploy_sweep_damage", 0.) as i32),
                                 )
-                                .on_sound(self.actors[&id].sound_origin(), "deploy:hit"),
+                                .on_sound(self.actors[&id].action_origin(), "deploy:hit"),
                             );
                         }
                     }
@@ -162,24 +193,26 @@ impl Battle {
                     a.card_state.marched = 0.;
                 }
             }
-            if a.disabled()
-                || a.card_state.attack_lock > tick
+            if a.card_state.attack_lock > tick
                 || a.card_state.cast_end > tick
                 || a.card_state.sweep.is_some()
             {
                 continue;
             }
-            let ctx = self.context(id);
-            let a = &self.actors[&id];
-            if let Some(interval) = s["team_attack_boost_interval"].as_f64() {
-                if tick
-                    < a.card_state.forge_due.unwrap_or(
-                        a.ready_tick
-                            + u64::from(ticks(stat(s, "team_attack_boost_first_delay", 4.))),
-                    )
-                {
+            let forge_interval = s["team_attack_boost_interval"].as_f64();
+            if forge_interval.is_some() {
+                let first =
+                    a.ready_tick + u64::from(ticks(stat(s, "team_attack_boost_first_delay", 4.)));
+                a.card_state.forge.request(first);
+                if !a.card_state.forge.ready(tick, a.action_blockers()) {
                     continue;
                 }
+            } else if a.disabled() {
+                continue;
+            }
+            let ctx = self.context(id);
+            let a = &self.actors[&id];
+            if let Some(interval) = forge_interval {
                 let target = self
                     .actors
                     .values()
@@ -206,11 +239,18 @@ impl Battle {
                     .map(|b| b.id);
                 if let Some(target) = target {
                     let a = self.actors.get_mut(&id).unwrap();
-                    a.card_state.forge_due = Some(tick + u64::from(ticks(interval)));
+                    a.card_state
+                        .forge
+                        .complete(Some(tick + u64::from(ticks(interval))));
                     a.card_state.attack_lock =
                         tick + u64::from(ticks(stat(s, "team_attack_boost_forge_duration", 1.)));
                     a.card_state.move_lock = a.card_state.attack_lock;
-                    a.card_state.visual_action = Some(("ornn_forge", tick, a.card_state.move_lock));
+                    a.card_state.begin_preparation(
+                        "ornn_forge",
+                        tick,
+                        a.card_state.move_lock,
+                        false,
+                    );
                     self.card_queue.push(Pending {
                         ctx,
                         spec: s,
@@ -257,7 +297,8 @@ impl Battle {
                 let due = tick + u64::from(ticks(stat(s, "auto_pull_windup", 1.)));
                 let a = self.actors.get_mut(&id).unwrap();
                 a.facing = dir;
-                a.card_state.visual_action = Some(("auto_pull", tick, due));
+                a.card_state
+                    .begin_preparation("auto_pull", tick, due, false);
                 a.card_state.attack_lock = due
                     + u64::from(ticks(
                         stat(s, "auto_pull_flight", 0.3) + stat(s, "auto_pull_duration", 0.3),
@@ -269,7 +310,7 @@ impl Battle {
                     due,
                     stage: Stage::HookLaunch(target),
                 });
-                self.unit_sound(id, "pull:start", None);
+                self.unit_phase(id, "pull:start", None);
             } else if s.get("rush_distance").is_some() {
                 let visible = self
                     .map
@@ -287,7 +328,8 @@ impl Battle {
                 a.card_state.rush_used = true;
                 let due = tick + u64::from(ticks(stat(s, "rush_prepare_time", 2.5)));
                 a.card_state.move_lock = due;
-                a.card_state.visual_action = Some(("rush_prepare", tick, due));
+                a.card_state
+                    .begin_preparation("rush_prepare", tick, due, true);
                 a.card_state.attack_lock = due;
                 a.card_state.cast_end = due;
                 self.card_queue.push(Pending {
@@ -351,11 +393,19 @@ impl Battle {
         if !Body::from(b).allows(ctx.team, ctx.origin) {
             return;
         }
+        if let Some(path) = self.effect_paths.iter_mut().find(|p| {
+            p.kind == "hook"
+                && p.owner == ctx.caster
+                && p.target == Some(target)
+                && p.impact == self.tick
+        }) {
+            path.path[1] = b.pos;
+        }
         let dist = (b.pos - ctx.origin).length();
         let offset = self.actors.get(&ctx.caster).map_or(14., |a| a.def.radius) + b.def.radius + 1.;
         let dir = (b.pos - ctx.origin).unit().unwrap_or(ctx.direction);
         if !self.consume_effect_shield(target) {
-            self.unit_sound(ctx.caster, "pull:hit", Some(target));
+            self.unit_phase(ctx.caster, "pull:hit", Some(target));
             let _ = self.resolve_motion(
                 target,
                 ctx.origin,
@@ -365,19 +415,22 @@ impl Battle {
                     search_radius: offset + 10.,
                     speed: ((dist - offset) / stat(s, "auto_pull_duration", 0.3)).max(1.),
                 },
-                self.tick,
-            );
+                self.tick, s);
         }
     }
     pub(super) fn release_forge(&mut self, ctx: Origin, s: &'static Value, target: Id) {
         let Some(b) = self.actors.get(&target) else {
             return;
         };
-        if self.actors[&ctx.caster].disabled() || b.team != ctx.team {
+        if self.actors[&ctx.caster].disabled()
+            || b.team != ctx.team
+            || !Body::from(b).allows(ctx.team, ctx.source_pos)
+        {
             return;
         }
-        let sound = self.actors[&ctx.caster].sound_origin();
+        let sound = self.actors[&ctx.caster].action_origin();
         self.grants.push(Grant {
+            origin: ctx.source_pos,
             sound,
             target,
             due: self.tick
@@ -386,6 +439,6 @@ impl Battle {
                 )),
             multiplier: stat(s, "team_attack_boost_multiplier", 1.),
         });
-        self.unit_sound(ctx.caster, "forge:strike", None);
+        self.unit_phase(ctx.caster, "forge:strike", None);
     }
 }

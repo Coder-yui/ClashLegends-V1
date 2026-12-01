@@ -127,6 +127,7 @@ pub enum Activity {
 }
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Flight {
+    pub policy: crate::motion::TravelPolicy,
     pub kind: crate::motion::MotionKind,
     pub end: Point,
     pub step: f64,
@@ -144,6 +145,8 @@ pub struct AttackTiming {
     pub(crate) windup_units: u64,
     #[serde(skip)]
     pub(crate) after_first_step: u64,
+    #[serde(rename = "hyperCharge", skip_serializing_if = "Option::is_none")]
+    pub hyper_charge: Option<bool>,
     pub segment: u32,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub first: bool,
@@ -198,6 +201,11 @@ pub(crate) struct Actor {
     pub activity: Activity,
     pub action_serial: u64,
     pub attack: Option<AttackTiming>,
+    pub frozen_pose: Option<Box<FrozenPose>>,
+    pub last_pose_stop: Option<u64>,
+    pub last_body_event: Option<(&'static str, u64)>,
+    pub stasis_start: Option<u64>,
+    pub last_stasis_exit: Option<u64>,
     pub published_activity: Activity,
     pub production: Option<Box<crate::classic::production::Production>>,
     pub card_state: crate::classic::abilities::State,
@@ -227,7 +235,7 @@ pub(crate) struct Actor {
     pub steal_carry: u16,
     pub grievous_wounds: bool,
     pub tidal_haste: Option<(u64, u16)>,
-    pub sunlight: Option<(crate::SoundOrigin, u64, i32)>,
+    pub sunlight: Option<(crate::ActionOrigin, u64, i32)>,
     pub blind: u8,
     pub lives: u8,
     pub revert: Option<crate::forms::Revert>,
@@ -255,6 +263,7 @@ impl Actor {
         }
     }
     pub fn new(id: Id, team: Team, pos: Point, def: UnitDef) -> Self {
+        let card_state = crate::classic::abilities::State::for_rules(&def);
         Self {
             killed_by: None,
             lethal_source: None,
@@ -274,8 +283,13 @@ impl Actor {
             activity: Activity::Idle,
             action_serial: 0,
             attack: None,
+            frozen_pose: None,
+            last_pose_stop: None,
+            last_body_event: None,
+            stasis_start: None,
+            last_stasis_exit: None,
             published_activity: Activity::Idle,
-            card_state: Default::default(),
+            card_state,
             field_shift: Point::default(),
             avoidance_turn: 0.,
             since: 0,
@@ -309,14 +323,34 @@ impl Actor {
             decay_carry: 0,
         }
     }
+    pub(crate) fn finish_control_presentation(&mut self, tick: u64) {
+        if !self.has(Control::Stasis) && self.stasis_start.take().is_some() {
+            self.last_stasis_exit = Some(tick);
+        }
+        if !self.has(Control::Freeze) && !self.has(Control::Stasis) {
+            self.frozen_pose = None;
+        }
+    }
     pub fn has(&self, c: Control) -> bool {
         self.controls.has(c)
     }
+    pub(crate) fn action_blockers(&self) -> crate::control_rules::Blockers {
+        use crate::control_rules::Cause;
+        let mut active = self.controls.action_blockers();
+        if let Some(f) = self.flight {
+            active.insert(if f.kind == crate::motion::MotionKind::Knockback {
+                Cause::Knockback
+            } else {
+                Cause::OtherMotion
+            });
+        }
+        active
+    }
+    pub(crate) fn pose_locked(&self) -> bool {
+        self.has(Control::Stasis) || self.has(Control::Freeze)
+    }
     pub fn disabled(&self) -> bool {
-        self.has(Control::Stasis)
-            || self.has(Control::Stun)
-            || self.has(Control::Freeze)
-            || self.flight.is_some()
+        self.pose_locked() || self.has(Control::Stun) || self.flight.is_some()
     }
     pub fn cancel_attack(&mut self) {
         self.attack = None;
@@ -380,6 +414,14 @@ pub enum SwordFold {
 #[derive(Clone, Debug, PartialEq, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VisualState {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pose_stop: Option<u64>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub control_starts: BTreeMap<Control, u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stasis_exit: Option<u64>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub blind: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub first_ready: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -394,6 +436,8 @@ pub struct VisualState {
     pub sand_ward_until: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub field_until: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hyper_charge_until: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slow_field_radius: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -466,8 +510,33 @@ pub struct VisualState {
     pub cast_resource: Option<u32>,
 }
 
+/// Snapshot of the body action just before an accepted control cancels it.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FrozenPose {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub body_event: Option<(&'static str, u64)>,
+    pub controls: Vec<Control>,
+    pub in_flight: bool,
+    pub knocked_back: bool,
+    pub tick: u64,
+    pub facing: Point,
+    pub kind: &'static str,
+    pub alternate_form: bool,
+    pub activity: Activity,
+    pub since: u64,
+    pub attack: Option<AttackTiming>,
+    pub skill: Option<&'static str>,
+    pub cast_start: u64,
+    pub impact_tick: u64,
+    pub cast_end: u64,
+    pub visual: VisualState,
+    pub movement_rate: u16,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct UnitView {
+    pub frozen_pose: Option<Box<FrozenPose>>,
     pub deployment_group: Id,
     pub audio_states: Vec<crate::AudioState>,
     pub audio_kind: &'static str,
@@ -492,6 +561,7 @@ pub struct UnitView {
     pub footprint: u8,
     pub air: bool,
     pub in_flight: bool,
+    pub knocked_back: bool,
     pub team: Team,
     pub position: Point,
     pub facing: Point,
@@ -538,8 +608,8 @@ pub struct Snapshot {
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 #[serde(tag = "kind", content = "data", rename_all = "camelCase")]
 pub enum Fact {
-    Sound {
-        source: crate::SoundOrigin,
+    ActionPhase {
+        source: crate::ActionOrigin,
         phase: &'static str,
         position: Point,
         target: Option<Id>,
@@ -622,6 +692,7 @@ pub enum Fact {
         start: u64,
     },
     Fired(Id, Id, Id),
+    ProjectileLost(Id),
     ProjectileHit {
         form: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -651,6 +722,11 @@ pub enum Fact {
     Rejected {
         caster: Id,
         reason: crate::Error,
+    },
+    CastInterrupted {
+        id: Id,
+        start: u64,
+        action: &'static str,
     },
     Controlled(Id, Control),
     Displaced(Id, Point),

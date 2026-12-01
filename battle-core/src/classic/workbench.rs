@@ -52,19 +52,17 @@ impl Workbench {
     }
 
     pub fn transform(&mut self, id: Id) -> Result<(), MatchError> {
-        let actor = self
+        let kind = self
             .game
             .battle
             .actors
             .get(&id)
+            .map(|a| a.def.key)
             .ok_or(MatchError::NoAbility)?;
-        if !matches!(actor.def.key, "aatrox" | "gnar")
-            || !self
-                .game
-                .battle
-                .switch_card_form(id, actor.def.key == "aatrox")
-        {
-            return Err(MatchError::NoAbility);
+        match kind {
+            "gnar" => self.game.battle.request_hit_form_change(id),
+            "aatrox" if self.game.battle.switch_card_form(id, true) => {}
+            _ => return Err(MatchError::NoAbility),
         }
         Ok(())
     }
@@ -263,6 +261,30 @@ impl Workbench {
         self.game.spell_deaths();
         Ok(())
     }
+    pub fn apply_debuff(&mut self, id: Id, kind: &str) -> Result<(), MatchError> {
+        let tick = self.game.battle.tick;
+        let actor = self
+            .game
+            .battle
+            .actors
+            .get_mut(&id)
+            .ok_or(MatchError::NoAbility)?;
+        if actor.has(Control::Stasis)
+            || actor.card_state.untargetable > tick
+            || actor.card_state.dormant
+            || actor.card_state.immunity > tick
+            || actor.def.role == crate::Role::Nexus
+        {
+            return Err(MatchError::Rule(Error::Controlled));
+        }
+        match kind {
+            "blind" => actor.apply_blind(tick, 1),
+            "moveSlow" => actor.apply_slow(tick, 0, 500, 1000, tick + 20),
+            "attackSlow" => actor.apply_slow(tick, id, 1000, 500, tick + 20),
+            _ => return Err(MatchError::NoAbility),
+        }
+        Ok(())
+    }
     pub fn control(&mut self, id: Id, control: Control) -> Result<(), MatchError> {
         self.game.battle.control(id, control, 20)?;
         Ok(())
@@ -272,6 +294,98 @@ impl Workbench {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn protected_haymaker_keeps_its_direction_and_impact_after_stun_and_knockback() {
+        let mut world = Workbench::new();
+        let pos = Point::new(380., 820.);
+        let sett = world
+            .deploy("sett", Some("sett.haymaker"), Team::Blue, pos)
+            .unwrap()
+            .unwrap();
+        world
+            .deploy("training_dummy", None, Team::Red, Point::new(380., 720.))
+            .unwrap();
+        while world.game.tick() <= world.game.battle.actors[&sett].ready_tick {
+            world.step();
+        }
+        world.cast(sett).unwrap();
+        for _ in 0..8 {
+            world.step();
+        }
+        let battle = &mut world.game.battle;
+        let facing = battle.actors[&sett].facing;
+        let start = battle.actors[&sett].pos;
+        let due = battle.actors[&sett].card_state.impact_tick;
+        battle.control(sett, Control::Stun, 3).unwrap();
+        battle
+            .resolve_motion(
+                sett,
+                start - Point::new(40., 0.),
+                facing,
+                crate::Motion::Knockback {
+                    distance: 28.,
+                    ticks: 4,
+                    mass_cap: 1.,
+                },
+                battle.tick + 1, &serde_json::Value::Null)
+            .unwrap();
+        while world.game.tick() < due {
+            world.step();
+        }
+        let a = &world.game.battle.actors[&sett];
+        assert!(!a.has(Control::Stun));
+        assert!(a.card_state.cast_end > due);
+        assert_ne!(a.pos, start);
+        let origin = a.pos + facing * a.def.radius;
+        let impacts = world
+            .facts()
+            .into_iter()
+            .filter_map(|event| match event.fact {
+                crate::Fact::SkillImpact {
+                    caster,
+                    position,
+                    direction,
+                    ..
+                } if caster == sett => Some((event.tick, position, direction)),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(impacts, [(due, origin, facing)]);
+    }
+
+    #[test]
+    fn overlapping_controls_keep_one_pose_and_restore_only_live_debuffs() {
+        let mut w = Workbench::new();
+        let id = w
+            .deploy("sett", None, Team::Blue, Point::new(380., 820.))
+            .unwrap()
+            .unwrap();
+        w.apply_debuff(id, "blind").unwrap();
+        w.apply_debuff(id, "moveSlow").unwrap();
+        w.apply_debuff(id, "attackSlow").unwrap();
+        let a = &w.game.battle.actors[&id];
+        assert_eq!(a.effective_slows(), (500, 500));
+        w.game.battle.control(id, Control::Freeze, 50).unwrap();
+        let pose = w.game.battle.actors[&id].frozen_pose.clone().unwrap();
+        w.step();
+        w.game.battle.control(id, Control::Stasis, 40).unwrap();
+        assert!(w.apply_debuff(id, "attackSlow").is_err());
+        assert!(w.game.battle.control(id, Control::Stun, 5).is_err());
+        while w.game.battle.actors[&id].has(Control::Stasis) {
+            w.step();
+        }
+        let a = &w.game.battle.actors[&id];
+        assert_eq!(a.frozen_pose.as_ref(), Some(&pose));
+        assert!(a.has(Control::Freeze));
+        assert!(a.visual_state(w.game.tick()).blind);
+        assert_eq!(a.effective_slows(), (1000, 1000));
+        w.game
+            .battle
+            .remove_control(id, Control::Freeze, 0)
+            .unwrap();
+        assert!(w.game.battle.actors[&id].frozen_pose.is_none());
+    }
 
     #[test]
     fn every_catalog_choice_and_system_object_can_enter_a_paused_field() {

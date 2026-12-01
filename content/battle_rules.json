@@ -1,5 +1,6 @@
 {
 	"aatrox": {
+		"defer_during": { "timed_form": [] },
 		"active_skills": [
 			{
 				"cast_duration": 1.0,
@@ -44,6 +45,7 @@
 		"is_air": false,
 		"mass": 5.0,
 		"name": "剑魔",
+		"on_hit_structure_damage": 20,
 		"on_hit_max_health_ratio": 0.1,
 		"passive_first_hit": 0.4,
 		"radius": 21.0,
@@ -72,6 +74,7 @@
 			"is_air": true,
 			"mass": 5.0,
 			"name": "大灭形态剑魔",
+			"on_hit_structure_damage": 20,
 			"on_hit_max_health_ratio": 0.1,
 			"passive_first_hit": 0.4,
 			"radius": 21.0,
@@ -90,6 +93,7 @@
 				"cooldown": 0.0,
 				"cost": 2,
 				"damage": 20,
+				"objective_damage": 6.0,
 				"duration": 5.0,
 				"id": "airdrop_bear.furious-arrival",
 				"kind": "spell_airdrop_bear",
@@ -102,6 +106,7 @@
 		],
 		"cost": 4,
 		"damage": 160,
+		"objective_damage": 48.0,
 		"deploy_half_only": true,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "own_side",
@@ -112,7 +117,6 @@
 		"spawn_id": "tibbers",
 		"spell_kind": "airdrop_bear",
 		"spell_windup": 1.0,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"anivia": {
@@ -477,6 +481,7 @@
 				"cooldown": 0.0,
 				"cost": 1,
 				"damage": 270,
+				"objective_damage": 81.0,
 				"duration": 0.5,
 				"id": "convergent_pulse.empowered-pulse",
 				"kind": "spell_convergent_pulse",
@@ -488,6 +493,7 @@
 		],
 		"cost": 3,
 		"damage": 180,
+		"objective_damage": 54.0,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 0.4,
@@ -496,7 +502,6 @@
 		"radius": 105.0,
 		"spell_kind": "convergent_pulse",
 		"spell_windup": 0.65,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"corki": {
@@ -568,6 +573,7 @@
 		],
 		"cost": 4,
 		"damage": 60,
+		"objective_damage": 18.0,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 5.0,
@@ -575,7 +581,6 @@
 		"name": "腐蚀法术",
 		"radius": 110.0,
 		"spell_kind": "corrosion",
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"daisy": {
@@ -768,13 +773,13 @@
 				"cooldown": 0.0,
 				"cost": 2,
 				"damage": 220,
+				"objective_damage": 66.0,
 				"dark_matter_delay": 1.2,
 				"id": "event_horizon.dark-matter",
 				"kind": "spell_event_horizon",
 				"max_uses": 1,
 				"name": "黑暗物质",
-				"radius": 65.0,
-				"tower_damage_multiplier": 0.3
+				"radius": 65.0
 			}
 		],
 		"cost": 2,
@@ -836,6 +841,7 @@
 				"cooldown": 0.0,
 				"cost": 1,
 				"damage": 270,
+				"objective_damage": 81.0,
 				"id": "explosive_cask.volatile-powder",
 				"kind": "spell_explosive_cask",
 				"max_uses": 1,
@@ -844,6 +850,7 @@
 		],
 		"cost": 3,
 		"damage": 180,
+		"objective_damage": 54.0,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 1.5,
@@ -853,7 +860,6 @@
 		"name": "爆破酒桶",
 		"radius": 105.0,
 		"spell_kind": "explosive_cask",
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"fiddlesticks": {
@@ -896,6 +902,7 @@
 		],
 		"cost": 3,
 		"damage": 300,
+		"objective_damage": 90.0,
 		"deploy_half_only": true,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "own_side",
@@ -905,7 +912,6 @@
 		"range": 800.0,
 		"spell_kind": "final_spark",
 		"spell_windup": 1.0,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell",
 		"wave_width": 40.0
 	},
@@ -982,6 +988,7 @@
 		"type": "unit"
 	},
 	"gnar": {
+		"defer_during": { "hit_form": ["freeze", "stasis"] },
 		"active_skills": [
 			{
 				"cast_duration": 1.2,
@@ -1244,7 +1251,7 @@
 		"mass": 4.0,
 		"name": "格温",
 		"on_hit_max_health_ratio": 0.05,
-		"on_hit_tower_damage": 20,
+		"on_hit_structure_damage": 20,
 		"radius": 18.0,
 		"range": 32.0,
 		"sight": 210.0,
@@ -1600,6 +1607,7 @@
 		"type": "unit"
 	},
 	"jayce": {
+		"defer_during": { "timed_form": ["stun", "knockback", "freeze", "stasis", "other_motion"] },
 		"active_skills": [
 			{
 				"attack_count": 3,
@@ -1650,7 +1658,7 @@
 			"damage": 80,
 			"first_hit": 0.24,
 			"form_first_attack_health_ratio": 0.08,
-			"form_first_attack_tower_damage": 60,
+			"form_first_attack_structure_damage": 60,
 			"hp": 650,
 			"interval": 1.1,
 			"is_air": false,
@@ -1989,7 +1997,7 @@
 				"max_uses": 2,
 				"name": "巨镰横扫",
 				"on_hit_max_health_ratio": 0.03,
-				"on_hit_tower_damage": 35,
+				"on_hit_structure_damage": 35,
 				"radius": 65.0,
 				"spin_delay": 0.71,
 				"width": 40.0
@@ -2010,7 +2018,7 @@
 		"name": "拉亚斯特",
 		"on_hit_max_health_ratio": 0.03,
 		"on_hit_passive_name": "暗裔重创",
-		"on_hit_tower_damage": 35,
+		"on_hit_structure_damage": 35,
 		"radius": 18.0,
 		"range": 32.0,
 		"selectable": false,
@@ -2037,6 +2045,7 @@
 		],
 		"cost": 6,
 		"damage": 460,
+		"objective_damage": 138.0,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 0.6,
@@ -2046,7 +2055,6 @@
 		"strike_count": 3,
 		"strike_interval": 1.0,
 		"stun_duration": 0.2,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"lulu": {
@@ -2072,6 +2080,7 @@
 		"can_attack_air": true,
 		"cost": 4,
 		"damage": 48,
+		"defer_during": { "summon": ["freeze", "stasis", "stun", "knockback"] },
 		"first_hit": 0.29,
 		"hp": 460,
 		"interval": 1.2,
@@ -2261,6 +2270,7 @@
 		],
 		"cost": 4,
 		"damage": 240,
+		"objective_damage": 72.0,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 2.0,
@@ -2269,7 +2279,6 @@
 		"spell_kind": "medium_lightning",
 		"spell_windup": 2.0,
 		"stun_duration": 2.0,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"mega_inferno_bomb": {
@@ -2286,17 +2295,18 @@
 		],
 		"cost": 6,
 		"damage": 360,
+		"objective_damage": 108.0,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 5.0,
 		"flight_min_duration": 0.8,
 		"flight_speed": 700.0,
 		"inner_damage": 600,
+		"inner_objective_damage": 180.0,
 		"inner_radius": 80.0,
 		"name": "终极爆弹",
 		"radius": 160.0,
 		"spell_kind": "mega_inferno_bomb",
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"melee_minion": {
@@ -2656,6 +2666,7 @@
 				"fixed_speed": 280.0,
 				"id": "ornn.searing-charge",
 				"kind": "terrain_charge",
+				"motion": { "dash": { "cross_obstacles": false } },
 				"length": 140.0,
 				"max_uses": 2,
 				"name": "熔铸冲锋",
@@ -3371,6 +3382,7 @@
 				"far_width": 194.0,
 				"ground_only": true,
 				"id": "sett.haymaker",
+				"uninterruptible_by": ["stun", "knockback"],
 				"impact_delay": 0.8,
 				"kind": "frontal",
 				"length": 183.0,
@@ -3438,6 +3450,7 @@
 		"controlled_damage_multiplier": 2.0,
 		"cost": 3,
 		"damage": 120,
+		"objective_damage": 36.0,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 1.0,
@@ -3446,7 +3459,6 @@
 		"radius": 65.0,
 		"spell_kind": "severing_bolt",
 		"spell_windup": 0.5,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"shurima_guard": {
@@ -3663,12 +3675,12 @@
 				"cooldown": 0.0,
 				"cost": 1,
 				"damage": 100,
+				"objective_damage": 30.0,
 				"duration": 2.5,
 				"id": "solar_flare.sunlight",
 				"kind": "spell_solar_flare",
 				"max_uses": 1,
-				"name": "日光",
-				"tower_damage_multiplier": 0.3
+				"name": "日光"
 			}
 		],
 		"cost": 2,
@@ -3820,6 +3832,7 @@
 		],
 		"cost": 3,
 		"damage": 6.0,
+		"objective_damage": 1.8,
 		"damage_interval": 0.25,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
@@ -3829,7 +3842,6 @@
 		"pull_speed": 40.0,
 		"radius": 160.0,
 		"spell_kind": "stellar_convergence",
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"sun_disc": {
@@ -4090,6 +4102,7 @@
 		],
 		"cost": 2,
 		"damage": 120,
+		"objective_damage": 36.0,
 		"deploy_half_only": true,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "own_side",
@@ -4101,7 +4114,6 @@
 		"speed": 320.0,
 		"spell_kind": "tidal_wave",
 		"spell_windup": 0.5,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell",
 		"wave_width": 160.0
 	},
@@ -4818,6 +4830,7 @@
 		],
 		"cost": 2,
 		"damage": 55,
+		"objective_damage": 16.5,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 0.6,
@@ -4827,7 +4840,6 @@
 		"strike_count": 1,
 		"strike_interval": 1.0,
 		"stun_duration": 0.2,
-		"tower_damage_multiplier": 0.3,
 		"type": "spell"
 	},
 	"ziggs": {

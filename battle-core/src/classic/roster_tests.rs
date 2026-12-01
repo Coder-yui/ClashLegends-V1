@@ -71,6 +71,11 @@ fn mixed_formation_costs_once_and_only_transfers_to_its_survivors() {
         g.step(&[]);
     }
     let gold = g.players[0].gold;
+    let formation = *battle_cards()
+        .iter()
+        .find(|c| c.key == "heavy_minion_squad")
+        .unwrap();
+    assert_eq!(formation.caster_price(&g.battle.actors[&ids[1]]), 2);
     cast(&mut g).unwrap();
     assert_eq!(g.players[0].gold, gold - 2);
     assert_eq!(g.battle.actors[&ids[0]].rates(), (1350, 1000, 1350));
@@ -190,8 +195,8 @@ fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
         let cues: Vec<_> = events
             .iter()
             .filter_map(|e| match e.fact {
-                Fact::Sound { source, phase, .. } if source.kind == card.key => {
-                    Some((e.tick, phase))
+                Fact::ActionPhase { source, phase, .. } if source.kind == card.key => {
+                    source.audio_cue(phase).map(|cue| (e.tick, cue))
                 }
                 _ => None,
             })
@@ -440,10 +445,13 @@ fn gwen_snips_use_saved_stacks_and_confirmed_contact_on_each_slice() {
             let hits: Vec<_> = g
                 .drain_events()
                 .filter_map(|e| match e.fact {
-                    Fact::Sound { source, phase, .. }
-                        if source.owner == caster && phase.contains(":hit_") =>
+                    Fact::ActionPhase { source, phase, .. }
+                        if source.owner == caster
+                            && source
+                                .audio_cue(phase)
+                                .is_some_and(|cue| cue.contains(":hit_")) =>
                     {
-                        Some((e.tick - start, phase.to_owned()))
+                        Some((e.tick - start, source.phase_name(phase).into_owned()))
                     }
                     _ => None,
                 })
@@ -938,6 +946,51 @@ fn jayce_consumes_his_three_fast_attacks_and_sett_shield_decays() {
 }
 
 #[test]
+fn jayce_external_shields_and_interrupted_field_keep_separate_presentation() {
+    let mut field = practice_field();
+    let p = Point::new(300., 300.);
+    let mut jayce = units::unit("jayce");
+    jayce.skill = Some(abilities::carried(
+        &roster::rules()["jayce"]["active_skills"][0],
+    ));
+    let id = field.spawn(Team::Blue, p, jayce).unwrap();
+    field
+        .spawn(Team::Red, p + Point::new(50., 0.), target_dummy(5000))
+        .unwrap();
+    field.actors.get_mut(&id).unwrap().effect_shield_until = 100;
+    field.step(&[]);
+    let actor = &field.actors[&id];
+    assert_eq!(actor.attack.unwrap().hyper_charge, Some(false));
+    assert!(!actor.attack_sound(field.tick).buff);
+    assert!(!actor.visual_state(field.tick).buff);
+    assert!(actor
+        .audio_states(field.tick)
+        .iter()
+        .all(|s| s.name != "active_buff"));
+
+    field.actors.get_mut(&id).unwrap().card_state.changed_form = true;
+    field.step(&[(
+        Team::Blue,
+        crate::Cast {
+            caster: id,
+            aim: Aim::Instant,
+        },
+    )]);
+    assert!(field.actors[&id]
+        .visual_state(field.tick)
+        .field_until
+        .is_some());
+    field.control(id, Control::Freeze, 30).unwrap();
+    field.step(&[]);
+    let actor = &field.actors[&id];
+    assert!(actor.visual_state(field.tick).field_until.is_none());
+    assert!(actor
+        .audio_states(field.tick)
+        .iter()
+        .all(|s| s.name != "persistent_area"));
+}
+
+#[test]
 fn scheduled_deploy_binds_price_and_form_before_the_tenth_tick() {
     let mut game = game("kayle", 0);
     while !game.players[0].view().hand.contains(&"kayle") {
@@ -1017,7 +1070,10 @@ fn queued_skill_cancels_on_control_and_refunds_only_a_living_owner() {
     }
 }
 
+mod control_rules;
 mod production;
+mod projectile_targets;
+mod shared_rules;
 
 #[test]
 fn minion_attack_events_are_identical_for_both_teams() {
@@ -1198,7 +1254,7 @@ fn world_ender_kills_add_five_seconds_with_a_ten_second_cap_and_renew_haste() {
             1
         );
         let a = &field.actors[&sword];
-        assert_eq!(a.card_state.form_due, due);
+        assert_eq!(a.card_state.timed_form.due.unwrap_or(0), due);
         assert_eq!(
             a.visual_state(tick).form_haste,
             Some((if tick < 160 { 0 } else { 160 }, tick + 60))
@@ -1363,10 +1419,9 @@ fn gnar_wallop_stays_planted_in_a_crowd_and_hits_its_marked_strip() {
             .filter(|e| {
                 matches!(
                     e.fact,
-                    Fact::Sound {
-                        phase: "transform_active:hit",
-                        ..
-                    }
+                    Fact::ActionPhase {
+                        source, phase, ..
+                    } if source.audio_cue(phase) == Some("transform_active:hit")
                 )
             })
             .count();
@@ -1374,6 +1429,53 @@ fn gnar_wallop_stays_planted_in_a_crowd_and_hits_its_marked_strip() {
         assert!(targets[1..].iter().all(|id| field.actors[id].hp == 500));
     }
     assert!(field.actors[&neighbor].pos.y > pos.y + 26.);
+}
+
+#[test]
+fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
+    use crate::timeline::Origin;
+    let mut field = practice_field();
+    let pos = Point::new(300., 300.);
+    let direction = Point::new(1., 0.);
+    let gnar = field.spawn(Team::Blue, pos, units::unit("gnar")).unwrap();
+    let mut dummy = target_dummy(500);
+    dummy.radius = 1.;
+    let targets = [(32., 36.), (222., 36.), (228., 0.), (120., 41.)].map(|(x, y)| {
+        field
+            .spawn(Team::Red, pos + Point::new(x, y), dummy.clone())
+            .unwrap()
+    });
+    field.actors.get_mut(&gnar).unwrap().facing = direction;
+    let ctx = Origin {
+        caster: gnar,
+        team: Team::Blue,
+        origin: pos,
+        source_pos: pos,
+        direction,
+    };
+    field.card_ability(
+        ctx,
+        &roster::rules()["gnar"]["active_skills"][0],
+        &mut Vec::new(),
+    );
+    for _ in 0..11 {
+        field.step(&[]);
+    }
+    // A size buff arrives after cast start. The strip now spans X 35.1..224.1, Y ±38.
+    let radius = 27. * 1.3;
+    field.actors.get_mut(&gnar).unwrap().def.radius = radius;
+    field.step(&[]);
+    assert_eq!(targets.map(|id| field.actors[&id].hp), [500, 380, 500, 500]);
+    let impacts: Vec<_> = field
+        .drain_events()
+        .filter_map(|event| match event.fact {
+            Fact::SkillImpact {
+                caster, position, ..
+            } if caster == gnar => Some(position),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(impacts, [pos + direction * radius]);
 }
 
 #[test]

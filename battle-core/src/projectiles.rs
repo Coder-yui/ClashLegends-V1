@@ -194,7 +194,35 @@ fn first_hit(start: Point, dir: Point, length: f64, center: Point, radius: f64) 
     let root = disc.sqrt();
     (along + root >= 0. && along - root <= length).then_some((along - root).max(0.))
 }
+impl Projectile {
+    pub(crate) fn tracked_target(&self) -> Option<Id> {
+        matches!(self.trajectory, Trajectory::Homing).then_some(self.target)
+    }
+}
+
 impl Battle {
+    /// Revoke existing locks at the transition itself, even when eligibility
+    /// returns before the next simulation step (including same-ID rebirth).
+    pub(crate) fn recheck_projectiles_targeting(&mut self, target: Id) {
+        let actors = &self.actors;
+        let recipient = actors.get(&target).filter(|a| a.hp > 0).map(Body::from);
+        let allowed = |team, origin| recipient.is_some_and(|b| b.allows(team, origin));
+        let mut lost = Vec::new();
+        self.shots.retain(|p| {
+            if p.tracked_target() == Some(target)
+                && !allowed(p.team, actors.get(&p.owner).map_or(p.origin, |a| a.pos))
+            {
+                lost.push(p.id);
+                return false;
+            }
+            true
+        });
+        self.recheck_targeted_deliveries(target, allowed);
+        for id in lost {
+            self.emit(Fact::ProjectileLost(id));
+        }
+    }
+
     pub(crate) fn projectile_step(&mut self) {
         if self.shots.is_empty() {
             return;
@@ -205,7 +233,7 @@ impl Battle {
         let mut caught = Vec::new();
         let mut audio = Vec::new();
         self.shots.retain_mut(|p| {
-            let sound = crate::SoundOrigin {
+            let sound = crate::ActionOrigin {
                 owner: p.id,
                 kind: p.source_kind,
                 form: p.attack_sound.form,
@@ -244,6 +272,7 @@ impl Battle {
             match &mut p.trajectory {
                 Trajectory::Homing => {
                     let Some(&b) = view.bodies.get(&p.target).filter(|b| eligible(**b)) else {
+                        events.push(Fact::ProjectileLost(p.id));
                         return false;
                     };
                     let d = b.pos - p.position;
@@ -361,7 +390,7 @@ impl Battle {
             }
         });
         for (origin, cue, pos) in audio {
-            self.sound(origin, cue, pos, None);
+            self.action_phase(origin, cue, pos, None);
         }
         for owner in caught {
             if let Some(a) = self.actors.get_mut(&owner) {

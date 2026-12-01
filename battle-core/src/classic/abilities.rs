@@ -5,13 +5,29 @@ use crate::{
 };
 use serde_json::Value;
 
+#[derive(Clone, Copy, Debug)]
+pub struct CardAbility {
+    pub(crate) kind: super::SkillKind,
+    pub(crate) spec: &'static Value,
+}
+impl CardAbility {
+    pub fn from_rule(spec: &'static Value) -> Result<Self, serde_json::Error> {
+        Ok(Self {
+            kind: serde_json::from_value(spec["kind"].clone())?,
+            spec,
+        })
+    }
+}
+
 pub(super) fn carried(s: &'static Value) -> Skill {
     Skill {
         aim: crate::AimKind::Instant,
         shape: crate::Shape::Circle { radius: 0. },
         cast_range: 0.,
         cooldown: ticks(stat(s, "cooldown", 0.)).max(1),
-        effects: vec![Effect::CardAbility(s)],
+        effects: vec![Effect::CardAbility(
+            CardAbility::from_rule(s).expect("validated card ability"),
+        )],
     }
 }
 
@@ -24,7 +40,7 @@ pub(crate) struct State {
     pub(crate) deployment_group: Id,
     pub(crate) equipped_skill: Option<&'static str>,
     pub(crate) conversion: Option<(u64, Id, crate::Team, &'static Value)>,
-    pub(crate) channel: Option<(u64, Id)>,
+    pub(crate) channel: Option<super::casts::Channel>,
     pub(crate) rage_until: u64,
     pub(crate) free_execute: bool,
     pub(crate) bleed: std::collections::BTreeMap<Id, super::marks::Bleed>,
@@ -38,7 +54,7 @@ pub(crate) struct State {
     pub(crate) entry: Option<(u64, u64)>,
     pub(crate) entry_hits: std::collections::BTreeSet<Id>,
     pub(crate) forged: f64,
-    pub(crate) forge_due: Option<u64>,
+    pub(crate) forge: crate::control_rules::DeferredTrigger,
     pub(crate) cast_heading: Option<(u64, Point)>,
     growth: Option<(u64, i32, f64)>,
     pub(crate) aura_until: u64,
@@ -53,6 +69,8 @@ pub(crate) struct State {
     pub(crate) empowered: Option<(&'static Value, u8)>,
     pub(crate) lifesteal: Option<(u64, f64, f64)>,
     pub(crate) immunity: u64,
+    pub(crate) cast_interrupts: crate::control_rules::Blockers,
+    pub(super) preparation: Option<super::casts::Preparation>,
     pub(crate) cast_action: &'static str,
     pub(crate) cast_start: u64,
     pub(crate) impact_tick: u64,
@@ -67,9 +85,8 @@ pub(crate) struct State {
     pub(crate) cast_resource: f64,
     pub(crate) snip_heal: i32,
     pub(crate) resource_updated: u64,
-    pub(crate) history: std::collections::VecDeque<(u64, Point)>,
+    pub(super) history: Option<Box<super::resources::PositionHistory>>,
     pub(crate) repeat_hits: std::collections::BTreeMap<Id, u8>,
-    pub(crate) rewind: Option<Point>,
     pub(crate) untargetable: u64,
     pub(crate) undying: u64,
     pub(crate) counter: Option<(u64, u8, &'static Value)>,
@@ -79,9 +96,10 @@ pub(crate) struct State {
     pub(crate) visual_action: Option<(&'static str, u64, u64)>,
     pub(crate) form_transition: Option<super::forms::FormTransition>,
     pub(crate) form_hits: u32,
-    pub(crate) form_due: u64,
+    pub(crate) hit_form: crate::control_rules::DeferredTrigger,
+    pub(crate) timed_form: crate::control_rules::DeferredTrigger,
     pub(crate) form_haste: Option<super::forms::FormHaste>,
-    pub(super) sword: super::aatrox::Sword,
+    pub(super) sword: Option<Box<super::aatrox::Sword>>,
     pub(crate) hit_haste: Option<(u64, u8, u16)>,
     pub(crate) structure_haste: Option<(u64, u64)>,
     pub(crate) structure_hits: std::collections::BTreeMap<Id, u64>,
@@ -89,6 +107,35 @@ pub(crate) struct State {
     pub(crate) skip_reward: bool,
     pub(crate) permanent_growth: bool,
     pub(crate) buff_spec: Option<&'static Value>,
+}
+impl State {
+    pub(crate) fn for_rules(def: &crate::UnitDef) -> Self {
+        use crate::control_rules::{Blockers, DeferredTrigger};
+        let rule = def.rules;
+        let mut state = Self {
+            forge: DeferredTrigger::new(rule, "forge", Blockers::MOVEMENT_AND_HARD),
+            timed_form: DeferredTrigger::new(rule, "timed_form", Blockers::MOVEMENT_AND_HARD),
+            hit_form: DeferredTrigger::new(rule, "hit_form", Blockers::POSE),
+            ..Self::default()
+        };
+        state.sync_specialists(def);
+        state
+    }
+    pub(crate) fn sync_specialists(&mut self, def: &crate::UnitDef) {
+        if def.key == "aatrox" {
+            self.sword.get_or_insert_with(Box::default);
+        } else {
+            self.sword = None;
+        }
+        if def
+            .rules
+            .is_some_and(|s| s["position_history_duration"].is_number())
+        {
+            self.history.get_or_insert_with(Box::default);
+        } else {
+            self.history = None;
+        }
+    }
 }
 impl Actor {
     pub(crate) fn slow_field_radius(&self, tick: u64) -> Option<f64> {
@@ -101,6 +148,13 @@ impl Actor {
         })
     }
 
+    pub(crate) fn hyper_charge_until(&self, tick: u64) -> Option<u64> {
+        self.card_state
+            .burst
+            .filter(|&(end, charges, _)| end > tick && charges > 0 && !self.has(Control::Stasis))
+            .map(|(end, _, _)| end)
+    }
+
     pub(crate) fn active_skill_buff(&self, tick: u64) -> bool {
         let s = &self.card_state;
         s.buff_spec.is_some()
@@ -111,7 +165,7 @@ impl Actor {
             || self.effect_shield_until > tick
             || s.lifesteal.is_some_and(|b| b.0 > tick)
             || s.reduction.is_some_and(|b| b.0 > tick)
-            || (s.burst.is_some_and(|b| b.0 > tick && b.1 > 0) && !self.has(Control::Stasis))
+            || self.hyper_charge_until(tick).is_some()
     }
     pub(crate) fn reduction(&self, tick: u64) -> f64 {
         self.card_state
@@ -131,21 +185,23 @@ impl Battle {
     pub(super) fn ability_impact(
         &mut self,
         ctx: Origin,
-        s: &'static Value,
+        ability: CardAbility,
         changes: &mut Vec<Change>,
     ) {
+        use super::SkillKind;
+        let s = ability.spec;
         let tick = self.tick;
         let Some(a) = self.actors.get_mut(&ctx.caster) else {
             return;
         };
         let duration = u64::from(ticks(stat(s, "duration", 0.)));
-        match s["kind"].as_str().unwrap() {
-            "movement_strike" => {
+        match ability.kind {
+            SkillKind::MovementStrike => {
                 a.card_state.prepared_charge = Some(s);
                 a.reset_attack();
             }
-            "terrain_charge" => {
-                self.unit_sound(ctx.caster, "charge:start", None);
+            SkillKind::TerrainCharge => {
+                self.unit_phase(ctx.caster, "charge:start", None);
                 self.card_queue.push(super::casts::Pending {
                     ctx,
                     spec: s,
@@ -153,12 +209,12 @@ impl Battle {
                     stage: super::casts::Stage::Charge(None, super::maneuvers::Kind::Terrain),
                 });
             }
-            "dash_strike" => self.start_sweep(ctx, s, super::maneuvers::Kind::Slash, None),
-            "bleeding_execute" | "channeled_attack" => {
+            SkillKind::DashStrike => self.start_sweep(ctx, s, super::maneuvers::Kind::Slash, None),
+            SkillKind::BleedingExecute | SkillKind::ChanneledAttack => {
                 a.card_state.empowered = Some((s, 1));
                 a.reset_attack();
             }
-            "undying_rage" => {
+            SkillKind::UndyingRage => {
                 a.card_state.undying = tick + duration;
                 a.card_state.resource = a
                     .def
@@ -166,42 +222,42 @@ impl Battle {
                     .map_or(0., |r| stat(r, "skill_resource_max", 0.));
                 a.reset_attack();
             }
-            "counter_strike" => {
+            SkillKind::CounterStrike => {
                 a.card_state.counter = Some((tick + duration, 0, s));
             }
-            "permanent_growth" => {
+            SkillKind::PermanentGrowth => {
                 self.grow_ally(ctx.caster, s);
             }
-            "sanctuary" => {
+            SkillKind::Sanctuary => {
                 a.sanctuary = Some(crate::status::Sanctuary {
                     center: a.pos,
                     radius: stat(s, "radius", 0.),
                     until: tick + duration,
                 });
+                self.recheck_projectiles_targeting(ctx.caster);
             }
-            "rewind_nova" => {
-                let pos = a.card_state.rewind.take().unwrap_or(a.pos);
-                let blocks = crate::movement::blockers(&self.actors);
-                let a = self.actors.get_mut(&ctx.caster).unwrap();
-                let q = crate::movement::query(&self.map, &blocks, a);
-                if let Some(p) = q.nearest(pos, if a.team == crate::Team::Blue { -1. } else { 1. })
-                {
-                    a.pos = p;
-                    a.route_goal = None;
-                    a.flight = None;
-                }
+            SkillKind::RewindNova => {
+                let pos = a
+                    .card_state
+                    .history
+                    .as_mut()
+                    .and_then(|h| h.captured.take())
+                    .unwrap_or(a.pos);
+                let at = self
+                    .blink_to(ctx.caster, pos, s)
+                    .unwrap_or(self.actors[&ctx.caster].pos);
                 let ctx = Origin {
-                    origin: a.pos,
-                    source_pos: a.pos,
+                    origin: at,
+                    source_pos: at,
                     ..ctx
                 };
-                self.unit_sound(ctx.caster, "active:land", None);
+                self.unit_phase(ctx.caster, "active:land", None);
                 self.nova(ctx, s, changes);
             }
-            "timed_form" | "toggle_form" => {
+            SkillKind::TimedForm | SkillKind::ToggleForm => {
                 self.switch_card_form(ctx.caster, true);
             }
-            "attack_burst" => {
+            SkillKind::AttackBurst => {
                 if a.card_state.changed_form {
                     a.card_state.persistent_audio_until = tick + duration;
                     let period = ticks(stat(s, "tick_interval", 0.5));
@@ -220,7 +276,7 @@ impl Battle {
                     a.reset_attack();
                 }
             }
-            "blink_nova" => {
+            SkillKind::BlinkNova => {
                 let extension = stat(s, "landing_extension", 0.) + a.def.radius + 2.;
                 if let Ok(pos) = self.resolve_motion(
                     ctx.caster,
@@ -231,8 +287,9 @@ impl Battle {
                         extension,
                     },
                     tick,
+                    s,
                 ) {
-                    self.unit_sound(ctx.caster, "active:land", None);
+                    self.unit_phase(ctx.caster, "active:land", None);
                     self.nova(
                         Origin {
                             origin: pos,
@@ -244,7 +301,7 @@ impl Battle {
                     );
                 }
             }
-            "sacrifice_empower" => {
+            SkillKind::SacrificeEmpower => {
                 if a.card_state.permanent_growth {
                     return;
                 }
@@ -261,23 +318,23 @@ impl Battle {
                     attack: 1000,
                 });
             }
-            "self_sacrifice" | "detonate" => {
+            SkillKind::SelfSacrifice | SkillKind::Detonate => {
                 a.card_state.blast_ratio = stat(s, "execute_health_ratio", 0.);
                 a.card_state.skip_reward = true;
                 a.hp = 0;
             }
-            "explosive_shield" => {
+            SkillKind::ExplosiveShield => {
                 a.shields.explosive(
                     stat(s, "shield", 0.) as i32,
                     tick + u64::from(ticks(stat(s, "shield_duration", 0.))),
                     s,
                 );
             }
-            "nova" => {
-                self.unit_sound(ctx.caster, "active:impact", None);
+            SkillKind::Nova => {
+                self.unit_phase(ctx.caster, "active:impact", None);
                 self.nova(ctx, s, changes);
             }
-            "continuous_area" => {
+            SkillKind::ContinuousArea => {
                 if let Some(rate) = s["heal_ratio"].as_f64() {
                     a.card_state.lifesteal = Some((tick + duration, rate, 1.));
                 }
@@ -289,8 +346,8 @@ impl Battle {
                     stage: super::casts::Stage::Pulse(duration as u32 / period),
                 });
             }
-            "dual_form" | "frontal" => self.frontal(ctx, s, changes),
-            "summon" => {
+            SkillKind::DualForm | SkillKind::Frontal => self.frontal(ctx, s, changes),
+            SkillKind::Summon => {
                 if s["transform_source"] == true {
                     self.switch_card_form(ctx.caster, true);
                 }
@@ -298,7 +355,7 @@ impl Battle {
                     self.actors.get_mut(&ctx.caster).unwrap().hp = 0;
                 }
 
-                self.unit_sound(ctx.caster, "summon:start", None);
+                self.unit_phase(ctx.caster, "summon:start", None);
                 let count = stat(s, "spawn_count", 1.) as u8;
                 let period = ticks(stat(s, "spawn_sequence_interval", 0.));
                 for i in 0..count {
@@ -314,7 +371,7 @@ impl Battle {
                     }
                 }
             }
-            "dash" => {
+            SkillKind::Dash => {
                 let length = stat(s, "length", 0.);
                 let dir = ctx.direction * if s["dash_backward"] == true { -1. } else { 1. };
                 let extension = stat(s, "landing_extension", 0.) + a.def.radius + 2.;
@@ -333,9 +390,10 @@ impl Battle {
                         extension,
                     },
                     tick,
+                    s,
                 );
             }
-            "attack_lifesteal" => {
+            SkillKind::AttackLifesteal => {
                 a.card_state.lifesteal_start.get_or_insert(tick);
                 a.card_state.lifesteal = Some((
                     u64::MAX,
@@ -343,16 +401,17 @@ impl Battle {
                     stat(s, "max_health_ratio", 1.),
                 ));
             }
-            "empowered_attack" => {
+            SkillKind::EmpoweredAttack => {
                 a.card_state.empowered = Some((s, stat(s, "attack_count", 1.) as u8));
                 a.reset_attack();
             }
-            "buff" => {
+            SkillKind::Buff => {
                 a.card_state.buff_spec = Some(s);
                 if s["control_immunity"] == true {
                     a.card_state.immunity = tick + duration;
                     if s["cleanse_controls"] == true {
                         a.controls = Default::default();
+                        a.finish_control_presentation(self.tick);
                         a.slows = Default::default();
                     }
                 }
@@ -399,9 +458,6 @@ impl Battle {
                 if s.get("heal_amount").is_some() {
                     changes.push(Change::new(a.id, a.id, stat(s, "heal_amount", 0.) as i32));
                 }
-                if s["untargetable"] == true {
-                    a.card_state.untargetable = tick + duration;
-                }
                 if duration > 0 {
                     a.card_state.aura_until = tick + duration;
                     a.empowerment = Some(crate::status::Empowerment {
@@ -421,22 +477,26 @@ impl Battle {
                         a.route_goal = None;
                     }
                 }
+                if s["untargetable"] == true && duration > 0 {
+                    a.card_state.untargetable = tick + duration;
+                    self.recheck_projectiles_targeting(ctx.caster);
+                }
             }
-            "death_spawn" => {
+            SkillKind::DeathSpawn => {
                 a.card_state.death_spawn = Some((tick + duration, s["spawn_id"].as_str().unwrap()));
             }
-            "restoration_shield" => {
+            SkillKind::RestorationShield => {
                 a.shields.restoration(
                     stat(s, "shield", 0.) as i32,
                     tick + u64::from(ticks(stat(s, "shield_duration", 0.))),
                 );
             }
-            "effect_shield" => {
+            SkillKind::EffectShield => {
                 a.card_state.visual_action = Some(("effect_shield:start", tick, tick + 10));
                 a.effect_shield_until = tick + duration;
                 a.card_state.on_block = Some(s);
             }
-            "self_stasis" => {
+            SkillKind::SelfStasis => {
                 let _ = self.apply_control(
                     ctx.caster,
                     Control::Stasis,
@@ -445,13 +505,13 @@ impl Battle {
                     tick,
                 );
             }
-            "aftershock" => {
+            SkillKind::Aftershock => {
                 a.card_state.reduction =
                     Some((tick + duration, stat(s, "damage_reduction", 0.), s));
             }
-            "area_shield" => {
+            SkillKind::AreaShield => {
                 let radius = a.def.radius + stat(s, "radius", 0.);
-                self.unit_sound(ctx.caster, "shield:cast", None);
+                self.unit_phase(ctx.caster, "shield:cast", None);
                 let ids: Vec<_> = self
                     .actors
                     .values()
@@ -482,7 +542,7 @@ impl Battle {
                     }
                 }
             }
-            _ => unreachable!("unregistered card skill"),
+            SkillKind::ForwardArea => unreachable!("forward area is scheduled at release"),
         }
     }
     pub(crate) fn advance_card_states(&mut self) {
@@ -492,14 +552,16 @@ impl Battle {
             .filter_map(|a| {
                 a.card_state
                     .channel
-                    .filter(|(until, target)| {
-                        *until <= self.tick
-                            || a.disabled()
+                    .filter(|channel| {
+                        channel.until <= self.tick
+                            || channel.interrupts.intersects(a.action_blockers())
+                            || a.flight
+                                .is_some_and(|f| f.kind != crate::motion::MotionKind::Knockback)
                             || a.has(Control::Silence)
                             || a.has(Control::Taunt)
-                            || !self.actors.contains_key(target)
+                            || !self.actors.contains_key(&channel.target)
                     })
-                    .map(|(_, target)| (a.id, target))
+                    .map(|channel| (a.id, channel.target))
             })
             .collect();
         for (source, target) in channels {
@@ -594,7 +656,7 @@ impl Battle {
         }
         let mut changes = vec![];
         for (ctx, s, count) in counters {
-            self.unit_sound(ctx.caster, "counter_strike:explode", None);
+            self.unit_phase(ctx.caster, "counter_strike:explode", None);
             self.nova_scaled(
                 ctx,
                 s,
@@ -603,7 +665,7 @@ impl Battle {
             );
         }
         for (id, team, pos, s) in bursts {
-            self.unit_sound(id, "aftershock:explode", None);
+            self.unit_phase(id, "aftershock:explode", None);
             self.resolve_effects(
                 Origin {
                     caster: id,

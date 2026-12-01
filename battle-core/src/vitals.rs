@@ -11,9 +11,9 @@ pub(crate) struct Change {
     check_shield: bool,
     overflow: Option<(f64, u64)>,
     execute: Option<f64>,
-    sound: Option<(crate::SoundOrigin, &'static str)>,
+    sound: Option<(crate::ActionOrigin, &'static str)>,
     contact: Option<crate::AttackSound>,
-    group: Option<(crate::SoundOrigin, &'static str, bool)>,
+    group: Option<(crate::ActionOrigin, &'static str, bool)>,
     attack: Option<crate::classic::Attack>,
 }
 impl Change {
@@ -44,13 +44,13 @@ impl Change {
         self.contact = Some(sound);
         self
     }
-    pub fn on_sound(mut self, source: crate::SoundOrigin, phase: &'static str) -> Self {
+    pub fn on_sound(mut self, source: crate::ActionOrigin, phase: &'static str) -> Self {
         self.sound = Some((source, phase));
         self
     }
     pub fn group_sound(
         mut self,
-        source: crate::SoundOrigin,
+        source: crate::ActionOrigin,
         phase: &'static str,
         center: bool,
     ) -> Self {
@@ -383,7 +383,7 @@ impl Battle {
                         attacker.last_combat_tick = Some(self.tick);
                     }
                     if let Some((origin, phase)) = sound {
-                        self.sound(origin, phase, position, Some(target));
+                        self.action_phase(origin, phase, position, Some(target));
                     }
                 }
                 continue;
@@ -431,11 +431,11 @@ impl Battle {
             }
             let disabled = a.hp > 0 && a.def.role == crate::Role::LaneTower && a.has(Control::Stun);
             let structure = a.def.role.structure();
-            let target_origin = a.sound_origin();
+            let target_origin = a.action_origin();
             let broke_explosive = explosive && !a.shields.explosive_active();
             let broke_deployment = deployment && !a.shields.has_deployment();
             if broke_explosive {
-                self.sound(
+                self.action_phase(
                     target_origin,
                     "explosive_shield:break",
                     position,
@@ -443,7 +443,7 @@ impl Battle {
                 );
             }
             if broke_deployment {
-                self.sound(
+                self.action_phase(
                     target_origin,
                     "deployment_shield:break",
                     position,
@@ -457,12 +457,12 @@ impl Battle {
                 entry.1 |= center;
             }
             if let Some(origin) = sunlight {
-                self.sound(origin, "spell:sunlight", position, Some(target));
+                self.action_phase(origin, "spell:sunlight", position, Some(target));
             }
             if let Some((origin, phase)) = sound {
-                self.sound(origin, phase, position, Some(target));
+                self.action_phase(origin, phase, position, Some(target));
                 if origin.kind == "medium_lightning" && disabled {
-                    self.sound(origin, "spell:tower_disable", position, Some(target));
+                    self.action_phase(origin, "spell:tower_disable", position, Some(target));
                 }
             }
             if amount < 0 {
@@ -495,7 +495,7 @@ impl Battle {
                 if attack
                     .is_some_and(|hit| hit.ability.is_some_and(|s| s["kind"] == "bleeding_execute"))
                 {
-                    self.unit_sound(source, "execute:kill", Some(target));
+                    self.unit_phase(source, "execute:kill", Some(target));
                 }
                 self.card_kill(source, target);
             }
@@ -534,9 +534,9 @@ impl Battle {
                     ("@hit_last", true) => "@hit_last_center",
                     _ => phase,
                 };
-                self.sound(origin, phased, pos, None);
+                self.action_phase(origin, phased, pos, None);
                 if center {
-                    self.sound(origin, "@hit_center", pos, None);
+                    self.action_phase(origin, "@hit_center", pos, None);
                 }
             }
         }

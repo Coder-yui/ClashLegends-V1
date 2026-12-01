@@ -124,6 +124,7 @@ impl Battle {
             if !self.actors.contains_key(&id) {
                 continue;
             }
+            self.recheck_projectiles_targeting(id);
             if self.native_death_form(id) || self.rebirth(id) {
                 self.actors.get_mut(&id).unwrap().lethal_source = None;
                 continue;
@@ -145,14 +146,14 @@ impl Battle {
             self.cancel_owned_areas(id);
             if let Some(spec) = a.def.lifecycle.death_area {
                 if let Some(rules) = a.def.rules {
-                    let mut sound = a.sound_origin();
+                    let mut sound = a.action_origin();
                     sound.owner = self.next_id;
                     for (field, phase) in [
                         ("death_transition_delay", "shrine:leap"),
                         ("death_shrine_delay", "shrine:start"),
                     ] {
                         if let Some(delay) = rules[field].as_f64() {
-                            self.scheduled_audio.push((
+                            self.scheduled_phases.push((
                                 self.tick + (delay * 20.).round() as u64,
                                 sound,
                                 phase,
@@ -186,7 +187,7 @@ impl Battle {
             self.commit(changes);
             if ids.iter().any(|id| !self.actors.contains_key(id)) {
                 if reward > 0 {
-                    self.sound(sound, "bounty:gain", position, None);
+                    self.action_phase(sound, "bounty:gain", position, None);
                 }
                 self.gold_rewards[seat] = self.gold_rewards[seat].saturating_add(reward);
             }

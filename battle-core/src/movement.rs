@@ -200,7 +200,15 @@ fn fly(q: &Query, a: &mut Actor, tick: u64) -> Option<Fact> {
     let delta = flight.end - a.pos;
     let len = delta.length();
     if let Some(dir) = delta.unit() {
-        a.pos = a.pos + dir * flight.step.min(len);
+        let next = a.pos + dir * flight.step.min(len);
+        a.pos = if flight.policy.cross_obstacles {
+            next
+        } else {
+            q.clip_travel(a.pos, next)
+        };
+        if (a.pos - next).length() > 1e-8 {
+            flight.end = a.pos;
+        }
     }
     if len <= flight.step + 1e-8 {
         let Some(pos) = q.nearest(flight.end, forward(a.team)) else {
@@ -396,20 +404,11 @@ fn knockbacks(
         let q = query(map, blocks, a);
         let delta = f.end - a.pos;
         let dx = delta.unit().unwrap_or_default() * delta.length().min(f.step);
-        let mut fraction = 1.;
-        if !q.clear(a.pos, a.pos + dx) {
-            let mut hi = 1.;
-            let mut lo = 0.;
-            for _ in 0..30 {
-                let m = (hi + lo) * 0.5;
-                if q.clear(a.pos, a.pos + dx * m) {
-                    lo = m
-                } else {
-                    hi = m
-                }
-            }
-            fraction = lo;
-        }
+        let fraction = if f.policy.cross_obstacles {
+            1.
+        } else {
+            q.travel_fraction(a.pos, a.pos + dx)
+        };
         steps.insert(a.id, (dx, fraction, fraction < 1.));
     }
     let mut clipped = BTreeMap::new();
@@ -451,6 +450,12 @@ fn knockbacks(
             f.step = 0.
         }
         if f.lock_until <= tick {
+            if f.policy.cross_obstacles {
+                let q = query(map, blocks, a);
+                if let Some(end) = q.nearest(a.pos, forward(a.team)) {
+                    a.pos = end;
+                }
+            }
             a.flight = None;
             a.activity = Activity::Idle;
             facts.push(Fact::Landed(id, a.pos))

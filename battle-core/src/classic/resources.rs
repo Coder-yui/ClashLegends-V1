@@ -6,6 +6,23 @@ use super::{
 };
 use crate::{targeting::Body, vitals::Change, Actor, Battle, Control, Id, Point, Role};
 use serde_json::Value;
+#[derive(Default, Debug, Clone)]
+pub(super) struct PositionHistory {
+    samples: std::collections::VecDeque<(u64, Point)>,
+    pub captured: Option<Point>,
+}
+impl PositionHistory {
+    pub fn oldest(&self) -> Option<Point> {
+        self.samples.front().map(|(_, p)| *p)
+    }
+    fn record(&mut self, now: u64, pos: Point, duration: u32) {
+        self.samples.push_back((now, pos));
+        let earliest = now.saturating_sub(u64::from(duration));
+        while self.samples.front().is_some_and(|(t, _)| *t < earliest) {
+            self.samples.pop_front();
+        }
+    }
+}
 impl Actor {
     pub(crate) fn gain_resource(&mut self, amount: f64, tick: u64) {
         let Some(s) = self.def.rules else {
@@ -24,17 +41,12 @@ impl Actor {
         let Some(s) = self.def.rules else {
             return;
         };
-        if let Some(duration) = s["position_history_duration"].as_f64() {
-            self.card_state.history.push_back((now, self.pos));
-            let earliest = now.saturating_sub(u64::from(ticks(duration)));
-            while self
-                .card_state
-                .history
-                .front()
-                .is_some_and(|(t, _)| *t < earliest)
-            {
-                self.card_state.history.pop_front();
-            }
+        if let Some(history) = &mut self.card_state.history {
+            history.record(
+                now,
+                self.pos,
+                ticks(stat(s, "position_history_duration", 0.)),
+            );
         }
         if self.card_state.resource > 0. {
             let age = now.saturating_sub(self.card_state.resource_updated);
@@ -79,7 +91,7 @@ impl Battle {
                     self.tick + u64::from(ticks(stat(s, "repeat_hit_haste_duration", 0.))),
                     (1000. * stat(s, "repeat_hit_speed_multiplier", 1.)) as u16,
                 ));
-                self.unit_sound(source, "passive:proc", Some(target));
+                self.unit_phase(source, "passive:proc", Some(target));
             }
         }
     }
@@ -192,6 +204,7 @@ impl Battle {
                         mass_cap: 1.4,
                     },
                     self.tick,
+                    s,
                 );
             }
         }
@@ -208,10 +221,16 @@ impl Actor {
             .and_then(|s| s["skill_resource_max"].as_f64())
             .unwrap_or(0.);
         let casting = state.cast_end > tick;
-        let form = state
-            .form_transition
-            .filter(|f| tick < f.start + u64::from(if f.ticks == 0 { 6 } else { f.ticks }));
+        let form = state.form_transition.filter(|f| {
+            self.last_pose_stop.is_none_or(|stop| f.start > stop)
+                && tick < f.start + u64::from(if f.ticks == 0 { 6 } else { f.ticks })
+        });
+        let hyper_charge_until = self.hyper_charge_until(tick);
         crate::model::VisualState {
+            pose_stop: self.last_pose_stop,
+            control_starts: self.controls.starts(),
+            stasis_exit: self.last_stasis_exit,
+            blind: self.blind > 0,
             slow_field_radius: self.slow_field_radius(tick),
             first_ready: self.audio_kind() == "jayce" && state.swing == 0,
             rewind_ready: state.equipped_skill == Some("ekko.chronobreak") && state.use_number == 0,
@@ -219,14 +238,16 @@ impl Actor {
                 && (state.use_number == 0 || casting)
             {
                 state
-                    .rewind
-                    .or_else(|| state.history.front().map(|(_, p)| *p))
+                    .history
+                    .as_ref()
+                    .and_then(|h| h.captured.or_else(|| h.oldest()))
             } else {
                 None
             },
             regeneration_until: state.death_spawn.filter(|v| v.0 > tick).map(|v| v.0),
             lifesteal_start: state.lifesteal_start,
             sand_ward_until: self.shields.restoration_until(),
+            hyper_charge_until,
             field_until: (state.persistent_audio_until > tick)
                 .then_some(state.persistent_audio_until),
             sanctuary: self
@@ -250,13 +271,17 @@ impl Actor {
                         tick < start + u64::from(ticks(stat(s, "heal_aura_duration", 0.)))
                     })
             }),
-            move_slow: self.slows.rates().0 < 1000,
-            attack_slow: self.slows.rates().1 < 1000,
+            move_slow: self.effective_slows().0 < 1000,
+            attack_slow: self.effective_slows().1 < 1000,
             action: state
                 .visual_action
                 .filter(|v| tick < v.2 && (v.0 != "channel" || state.channel.is_some())),
             empowered: state.empowered.is_some(),
-            buff: self.active_skill_buff(tick),
+            buff: if self.def.key == "jayce" {
+                hyper_charge_until.is_some()
+            } else {
+                self.active_skill_buff(tick)
+            },
             immune: state.immunity > tick,
             charge: self.def.rules.is_some_and(|s| {
                 s["charge_distance"]
@@ -273,8 +298,12 @@ impl Actor {
                 .then(|| (state.cast_resource * max).round() as u32),
             deathbringer_ready: self.def.key == "aatrox"
                 && self.next_swing(true) != self.next_swing(false),
-            sword_drawn_until: (state.sword.held_until > 0).then_some(state.sword.held_until),
-            sword_fold: state.sword.fold,
+            sword_drawn_until: state
+                .sword
+                .as_ref()
+                .map(|s| s.held_until)
+                .filter(|&v| v > 0),
+            sword_fold: state.sword.as_ref().and_then(|s| s.fold),
             sword_landing: state
                 .form_transition
                 .filter(|f| {
@@ -284,15 +313,23 @@ impl Actor {
                         && (tick < f.end() + 2 || self.since <= f.end())
                 })
                 .map(|f| f.end()),
-            sword_swing: (state.sword.swing > 0).then_some(state.sword.swing),
+            sword_swing: state.sword.as_ref().map(|s| s.swing).filter(|&v| v > 0),
             world_ender: state
                 .form_transition
                 .filter(|_| self.def.key == "aatrox" && state.changed_form)
-                .map(|f| (f.start, state.form_due)),
+                .map(|f| (f.start, state.timed_form.due.unwrap_or(0))),
             form_start: form.map(|f| f.start),
             weapon_swap_start: state
                 .form_transition
-                .filter(|f| self.def.key == "jinx" && tick < f.start + crate::TICKS_PER_SECOND)
+                .filter(|f| self.last_pose_stop.is_none_or(|stop| f.start > stop))
+                .filter(|f| {
+                    match self.def.key {
+                        "jinx" => tick < f.start + crate::TICKS_PER_SECOND,
+                        // Six emission ticks plus the Skin0 stance glow's 1.5 s tail.
+                        "jayce" => tick < f.start + 36,
+                        _ => false,
+                    }
+                })
                 .map(|f| f.start),
             form_ticks: form.map(|f| u64::from(f.ticks)),
             form_haste: state.form_haste.map(|h| (h.start, h.end)),
@@ -300,7 +337,7 @@ impl Actor {
                 tick < end && self.empowerment.is_some_and(|buff| buff.until == end)
             }),
             active_form: form.is_some_and(|f| f.active_cast),
-            sword_draw: state.sword.draw,
+            sword_draw: state.sword.as_ref().and_then(|s| s.draw),
         }
     }
     pub(crate) fn bar_indicators(&self, tick: u64) -> Option<crate::model::BarIndicators> {
@@ -318,7 +355,12 @@ impl Actor {
                 0.,
             )));
             Some((
-                self.card_state.form_due.saturating_sub(tick).min(max) as f64,
+                self.card_state
+                    .timed_form
+                    .due
+                    .unwrap_or(0)
+                    .saturating_sub(tick)
+                    .min(max) as f64,
                 max as f64,
             ))
         } else {
@@ -328,7 +370,7 @@ impl Actor {
                     && self.def.skill.as_ref().is_some_and(|skill| {
                         skill.effects.iter().any(|effect| match effect {
                             crate::Effect::CardAbility(ability) => {
-                                ability["uses_skill_resource"] == true
+                                ability.spec["uses_skill_resource"] == true
                             }
                             _ => false,
                         })

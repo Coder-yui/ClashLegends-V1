@@ -415,14 +415,14 @@ impl ClassicMatch {
                         .actors
                         .contains_key(&self.towers[team.enemy().index()][lane])
                     {
-                        UnitDef::melee()
+                        super::units::unit("melee_minion")
                     } else {
-                        UnitDef::super_minion()
+                        super::units::unit("super_minion")
                     }
                 } else if siege {
-                    UnitDef::siege()
+                    super::units::unit("siege_minion")
                 } else {
-                    UnitDef::ranged()
+                    super::units::unit("ranged_minion")
                 };
                 if let Ok(id) = self.battle.spawn_near(team, pos, def) {
                     if let Some(route) = self.battle.march_lanes[team.index()].get(lane) {

@@ -5,7 +5,7 @@ use serde_json::Value;
 use std::collections::BTreeSet;
 
 pub(crate) struct Zone {
-    sound: crate::SoundOrigin,
+    sound: crate::ActionOrigin,
     born: u64,
     id: Id,
     ctx: Origin,
@@ -74,9 +74,9 @@ impl Battle {
         delay: u32,
     ) {
         ctx.origin = ctx.origin + ctx.direction * stat(s, "forward_distance", 0.);
-        let sound = self.actors[&ctx.caster].sound_origin();
+        let sound = self.actors[&ctx.caster].action_origin();
         if s["independent_on_creation"] == true && s["zone_duration"].as_f64().unwrap_or(0.) <= 0. {
-            self.sound(sound, "@start", ctx.origin, None);
+            self.action_phase(sound, "@start", ctx.origin, None);
         }
         self.start_zone(Zone {
             born: self.tick,
@@ -92,7 +92,7 @@ impl Battle {
     pub(super) fn ground_pulses(
         &mut self,
         ctx: Origin,
-        sound: crate::SoundOrigin,
+        sound: crate::ActionOrigin,
         s: &'static Value,
     ) {
         let period = ticks(stat(s, "zone_tick_interval", 1.)).max(1);
@@ -194,7 +194,7 @@ impl Battle {
             }
             match z.stage {
                 Phase::Impact => {
-                    self.sound(z.sound, "@impact", z.ctx.origin, None);
+                    self.action_phase(z.sound, "@impact", z.ctx.origin, None);
                     self.ground_pulses(z.ctx, z.sound, s);
                     if z.full && s.get("shockwave_duration").is_some() {
                         z.stage = Phase::Ring {
@@ -220,7 +220,7 @@ impl Battle {
                     self.zones.push(z);
                 }
                 _ => {
-                    self.sound(z.sound, "@zone_end", z.ctx.origin, None);
+                    self.action_phase(z.sound, "@zone_end", z.ctx.origin, None);
                     self.emit(crate::Fact::AreaEnded(z.id));
                 }
             }
@@ -232,7 +232,7 @@ impl Battle {
 }
 
 pub(crate) struct Wave {
-    sound: crate::SoundOrigin,
+    sound: crate::ActionOrigin,
     ctx: Origin,
     start: u64,
     travel: f64,
@@ -276,7 +276,7 @@ impl Wave {
         let direction = (target.pos - a.pos).unit().unwrap_or(a.facing);
         let origin = a.pos + direction * a.def.radius;
         Self {
-            sound: a.sound_origin(),
+            sound: a.action_origin(),
             ctx: Origin {
                 caster: a.id,
                 team: a.team,
@@ -301,7 +301,7 @@ impl Battle {
                 continue;
             }
             if w.travel == 0. {
-                self.sound(w.sound, "attack_wave:launch", w.ctx.origin, None);
+                self.action_phase(w.sound, "attack_wave:launch", w.ctx.origin, None);
             }
             let next = (w.travel + stat(w.spec, "attack_wave_speed", 420.) / 20.).min(w.length);
             for a in self.actors.values() {

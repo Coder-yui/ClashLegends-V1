@@ -1,0 +1,9 @@
+[
+  {"card":"heavy_minion_squad","side":0,"point":[264,821],"members":[[260,770],[260,870]]},
+  {"card":"heavy_minion_squad","side":1,"point":[462,459],"members":[[460,510],[460,410]]},
+  {"card":"gold_ward","side":0,"point":[269,817],"members":[[280,800]]},
+  {"card":"tombstone","side":1,"point":[462,419],"members":[[460,420]]},
+  {"card":"shurima_guard","side":0,"point":[1,821],"members":null},
+  {"card":"gold_ward","side":1,"point":[269,817],"members":null},
+  {"card":"sun_disc","side":0,"point":[141,259],"ruin":[140,260],"members":[[140,260]]}
+]

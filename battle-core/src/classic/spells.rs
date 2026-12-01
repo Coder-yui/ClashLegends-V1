@@ -129,11 +129,11 @@ impl SpellCast {
             },
             damage_remainder: Default::default(),
         };
-        cast.start_audio(&mut game.battle);
+        cast.start_phases(&mut game.battle);
         cast
     }
-    fn audio_source(&self) -> crate::SoundOrigin {
-        crate::SoundOrigin {
+    fn audio_source(&self) -> crate::ActionOrigin {
+        crate::ActionOrigin {
             spell: true,
             owner: self.id,
             kind: self.key,
@@ -142,10 +142,10 @@ impl SpellCast {
             action: "spell",
         }
     }
-    fn start_audio(&self, battle: &mut crate::Battle) {
+    fn start_phases(&self, battle: &mut crate::Battle) {
         use CardSpell::*;
         let source = self.audio_source();
-        let mut play = |phase, at| battle.sound(source, phase, at, None);
+        let mut play = |phase, at| battle.action_phase(source, phase, at, None);
         match self.kind {
             Stasis | Cask | InfernoBomb => play("spell:cast", self.origin),
             Heal | Freeze | SolarFlare | Pool | Horizon | Tidal | Stellar => {
@@ -187,10 +187,14 @@ impl SpellCast {
         if tick == self.born + ticks(number(self.spec, "spell_windup", 0.)) {
             match self.kind {
                 CardSpell::Bolt => {
-                    game.battle.sound(sound, "spell:launch", self.pos, None);
-                    game.battle.sound(sound, "spell:warning", self.pos, None);
+                    game.battle
+                        .action_phase(sound, "spell:launch", self.pos, None);
+                    game.battle
+                        .action_phase(sound, "spell:warning", self.pos, None);
                 }
-                CardSpell::Bear => game.battle.sound(sound, "spell:cast", self.pos, None),
+                CardSpell::Bear => game
+                    .battle
+                    .action_phase(sound, "spell:cast", self.pos, None),
                 _ => {}
             }
         }
@@ -198,7 +202,7 @@ impl SpellCast {
             && tick == self.impact.saturating_sub(20).max(self.born)
         {
             game.battle
-                .sound(sound, "spell:warning_enemy", self.pos, None);
+                .action_phase(sound, "spell:warning_enemy", self.pos, None);
         }
         if tick == self.impact {
             let phase = match self.kind {
@@ -211,7 +215,7 @@ impl SpellCast {
                 _ => None,
             };
             if let Some(phase) = phase {
-                game.battle.sound(sound, phase, self.pos, None);
+                game.battle.action_phase(sound, phase, self.pos, None);
             }
             game.battle.emit(crate::Fact::SpellImpact {
                 id: self.id,
@@ -220,7 +224,8 @@ impl SpellCast {
             });
         }
         if tick == self.last && matches!(self.kind, CardSpell::Stellar | CardSpell::Pool) {
-            game.battle.sound(sound, "spell:zone_end", self.pos, None);
+            game.battle
+                .action_phase(sound, "spell:zone_end", self.pos, None);
         }
         if tick < self.impact {
             return;
@@ -299,10 +304,10 @@ impl SpellCast {
             self.struck.extend(&targets);
         }
         if self.kind == CardSpell::Zap {
-            battle.sound(sound, "spell:strike", self.pos, None);
+            battle.action_phase(sound, "spell:strike", self.pos, None);
         } else if self.kind == CardSpell::Lightning {
             if let Some(id) = targets.first() {
-                battle.sound(sound, "spell:strike", battle.actors[id].pos, Some(*id));
+                battle.action_phase(sound, "spell:strike", battle.actors[id].pos, Some(*id));
             }
         }
         for id in targets {
@@ -311,13 +316,7 @@ impl SpellCast {
             let troop = a.def.role == Role::Troop;
             let role = a.def.role;
             let edge = (self.pos - a.pos).length() - a.def.radius;
-            let tower = matches!(role, Role::LaneTower | Role::Nexus);
-            let base_damage = number(s, "damage", 0.);
-            let tower_rate = if tower {
-                number(s, "tower_damage_multiplier", 1.)
-            } else {
-                1.
-            };
+            let base_damage = super::damage::enhanced_spell(s, sk, role);
             if ally
                 && !matches!(
                     self.kind,
@@ -459,7 +458,7 @@ impl SpellCast {
                     }
                 }
                 CardSpell::Pulse => {
-                    damage = number(sk, "damage", base_damage);
+                    damage = base_damage;
                     let dir = self.pos - a.pos;
                     if troop && dir.length() > 0.001 {
                         let distance = number(sk, "pull_distance", number(s, "pull_distance", 0.));
@@ -471,6 +470,7 @@ impl SpellCast {
                             distance / duration,
                             0.,
                             tick,
+                            s,
                         );
                     }
                 }
@@ -495,10 +495,11 @@ impl SpellCast {
                             mass_cap: 1.4,
                         },
                         tick,
+                        s,
                     );
                 }
                 CardSpell::Cask => {
-                    damage = number(sk, "damage", base_damage);
+                    damage = base_damage;
                     let _ = battle.resolve_motion(
                         id,
                         self.pos,
@@ -509,11 +510,12 @@ impl SpellCast {
                             mass_cap: 1.4,
                         },
                         tick,
+                        s,
                     );
                 }
                 CardSpell::InfernoBomb => {
                     damage = if edge <= number(s, "inner_radius", 0.) {
-                        number(s, "inner_damage", 0.)
+                        super::damage::spell(s, "inner_damage", "inner_objective_damage", role)
                     } else {
                         base_damage
                     };
@@ -535,13 +537,8 @@ impl SpellCast {
                         a.sunlight = Some((
                             sound,
                             tick + ticks(number(sk, "duration", 0.)),
-                            (number(sk, "damage", 0.)
-                                * if tower {
-                                    number(sk, "tower_damage_multiplier", 1.)
-                                } else {
-                                    1.
-                                })
-                            .round() as i32,
+                            super::damage::spell(sk, "damage", "objective_damage", role).round()
+                                as i32,
                         ));
                     }
                 }
@@ -561,11 +558,8 @@ impl SpellCast {
                 _ => {}
             }
             if damage > 0. {
-                let change = Change::delivered(
-                    game.nexus[self.team.index()],
-                    id,
-                    -(damage * tower_rate).round() as i32,
-                );
+                let change =
+                    Change::delivered(game.nexus[self.team.index()], id, -damage.round() as i32);
                 if matches!(self.kind, CardSpell::Cask | CardSpell::Bolt) {
                     battle.emit(crate::Fact::SpellContact {
                         key: self.key,

@@ -129,19 +129,15 @@ impl Attack {
     pub(crate) fn bonus(self, target: &Actor) -> i32 {
         let s = self.rules.unwrap_or(&Value::Null);
         let passive = per_hit(s, "attack_passive_multipliers", self.cycle, 1.);
-        let tower = matches!(target.def.role, Role::LaneTower | Role::Nexus);
-        let amount = if tower {
-            stat(s, "on_hit_tower_damage", 0.)
-        } else {
-            stat(s, "on_hit_max_health_ratio", 0.) * f64::from(target.def.hp)
-        };
+        let amount = super::damage::on_hit(s, target);
         let first = if self.cycle == 1 {
             stat(s, "form_first_attack_damage", 0.)
-                + if tower {
-                    stat(s, "form_first_attack_tower_damage", 0.)
-                } else {
-                    stat(s, "form_first_attack_health_ratio", 0.) * f64::from(target.def.hp)
-                }
+                + super::damage::health_damage(
+                    s,
+                    target,
+                    "form_first_attack_health_ratio",
+                    "form_first_attack_structure_damage",
+                )
         } else {
             0.
         };
@@ -203,7 +199,7 @@ impl Battle {
             {
                 extras.push(
                     Change::new(source, source, stat(s, "heal_amount", 0.) as i32)
-                        .on_sound(a.sound_origin(), "passive_heal"),
+                        .on_sound(a.action_origin(), "passive_heal"),
                 );
             }
             if let Some(n) = sk
@@ -233,6 +229,7 @@ impl Battle {
                         mass_cap: 1.4,
                     },
                     self.tick,
+                    s,
                 );
             }
         }
@@ -315,10 +312,18 @@ impl Battle {
                 };
                 a.card_state.visual_action =
                     Some(("channel", self.tick, self.tick + u64::from(duration)));
-                a.card_state.channel = Some((self.tick + u64::from(duration), target));
+                a.card_state.channel = Some(super::casts::Channel {
+                    until: self.tick + u64::from(duration),
+                    target,
+                    interrupts: crate::control_rules::Blockers::cast_interrupts(
+                        sk,
+                        crate::control_rules::SkillPhase::Channel,
+                    )
+                    .expect("validated channel policy"),
+                });
                 a.card_state.attack_lock = self.tick + u64::from(duration);
                 a.card_state.move_lock = a.card_state.attack_lock;
-                let mut sound = a.sound_origin();
+                let mut sound = a.action_origin();
                 sound.action = "channel";
                 let _ = self.apply_control(target, Control::Stun, source, duration, self.tick);
                 self.ground_pulses(ctx, sound, sk);

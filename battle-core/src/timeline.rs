@@ -71,7 +71,7 @@ pub struct AreaView {
     pub enhanced: bool,
     pub effect: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub audio: Option<(crate::SoundOrigin, &'static str, u64)>,
+    pub audio: Option<(crate::ActionOrigin, &'static str, u64)>,
     pub id: Id,
     pub caster: Id,
     pub team: Team,
@@ -247,7 +247,7 @@ impl Battle {
             }
             match effect {
                 Effect::CardAbility(s) => {
-                    self.card_ability(ctx, s, changes);
+                    self.start_card_ability(ctx, s, changes);
                     continue;
                 }
                 Effect::Empower {
@@ -290,7 +290,8 @@ impl Battle {
                             center: a.pos,
                             radius,
                             until: self.tick + u64::from(ticks),
-                        })
+                        });
+                        self.recheck_projectiles_targeting(ctx.caster);
                     }
                     continue;
                 }
@@ -313,7 +314,14 @@ impl Battle {
                 }
                 match effect {
                     Effect::Motion(m) => {
-                        let _ = self.resolve_motion(id, ctx.origin, ctx.direction, m, self.tick);
+                        let _ = self.resolve_motion(
+                            id,
+                            ctx.origin,
+                            ctx.direction,
+                            m,
+                            self.tick,
+                            &serde_json::Value::Null,
+                        );
                     }
                     Effect::Area(_)
                     | Effect::Summon(_)
@@ -383,6 +391,7 @@ impl Battle {
                             speed,
                             extension,
                             self.tick,
+                            &serde_json::Value::Null,
                         );
                     }
                 }

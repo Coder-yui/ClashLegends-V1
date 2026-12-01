@@ -10,6 +10,8 @@ use std::collections::BTreeSet;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Sweep {
+    pub(super) interrupts: crate::control_rules::Blockers,
+    resume_after_push: Option<crate::model::Flight>,
     distance: f64,
     traveled: f64,
     next_step: u8,
@@ -20,6 +22,19 @@ pub(crate) struct Sweep {
     wall: Option<Point>,
     kind: Kind,
 }
+impl Sweep {
+    pub(crate) fn on_knockback(&mut self, previous: Option<crate::model::Flight>) {
+        if !self
+            .interrupts
+            .contains(crate::control_rules::Cause::Knockback)
+        {
+            if let Some(dash) = previous.filter(|f| f.kind == crate::motion::MotionKind::Dash) {
+                self.resume_after_push = Some(dash);
+            }
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Kind {
     Slash,
@@ -39,6 +54,17 @@ impl Battle {
             source_pos: a.pos,
             direction: a.facing,
         }
+    }
+    fn terrain_charge_path(&self, id: Id, dir: Point, length: f64) -> (f64, Option<Point>) {
+        let a = &self.actors[&id];
+        let blocks = crate::movement::blockers(&self.actors);
+        let q = crate::movement::query(&self.map, &blocks, a);
+        let reached = q.clip_travel(a.pos, a.pos + dir * length);
+        let traveled = (reached - a.pos).length();
+        (
+            traveled,
+            (traveled + 0.00001 < length).then_some(reached + dir * a.def.radius),
+        )
     }
     pub(super) fn start_sweep(
         &mut self,
@@ -63,23 +89,8 @@ impl Battle {
             length = ((b.pos - a.pos).length() - a.def.radius - b.def.radius).max(1.);
             speed = stat(s, "charge_dash_speed", stat(s, "rush_speed", 420.));
         }
-        if kind == Kind::Terrain {
-            let blocks = crate::movement::blockers(&self.actors);
-            let q = crate::movement::query(&self.map, &blocks, a);
-            let mut lo = 0.;
-            let mut hi = length;
-            if !q.clear(a.pos, a.pos + ctx.direction * hi) {
-                for _ in 0..16 {
-                    let mid = (lo + hi) / 2.;
-                    if q.clear(a.pos, a.pos + ctx.direction * mid) {
-                        lo = mid;
-                    } else {
-                        hi = mid;
-                    }
-                }
-                length = lo;
-                wall = Some(a.pos + ctx.direction * (lo + a.def.radius));
-            }
+        if !crate::motion::TravelPolicy::from_rule(s, "dash").cross_obstacles {
+            (length, wall) = self.terrain_charge_path(ctx.caster, ctx.direction, length);
         }
         if length > 0.01
             && self
@@ -93,15 +104,16 @@ impl Battle {
                         extension: 0.,
                     },
                     self.tick,
+                    s,
                 )
                 .is_err()
         {
             return;
         }
         match kind {
-            Kind::Herald => self.unit_sound(ctx.caster, "rush:start", None),
-            Kind::Terrain => self.unit_sound(ctx.caster, "charge:step", None),
-            Kind::Xin | Kind::Kick => self.unit_sound(ctx.caster, "charge:start", None),
+            Kind::Herald => self.unit_phase(ctx.caster, "rush:start", None),
+            Kind::Terrain => self.unit_phase(ctx.caster, "charge:step", None),
+            Kind::Xin | Kind::Kick => self.unit_phase(ctx.caster, "charge:start", None),
             _ => (),
         }
         let a = self.actors.get_mut(&ctx.caster).unwrap();
@@ -118,7 +130,10 @@ impl Battle {
                 self.tick + u64::from(ticks(length / speed.max(1.)).max(1)),
             ));
         }
+        a.card_state.preparation = None;
         a.card_state.sweep = Some(Sweep {
+            interrupts: crate::motion::TravelPolicy::from_rule(s, "dash").interrupts,
+            resume_after_push: None,
             distance: length,
             traveled: 0.,
             next_step: 1,
@@ -142,14 +157,53 @@ impl Battle {
             let a = self.actors.get_mut(&id).unwrap();
             let mut sweep = a.card_state.sweep.take().unwrap();
             let finished = a.flight.is_none();
-            let cancelled = a.has(Control::Freeze)
-                || a.has(Control::Stasis)
-                || a.has(Control::Root)
-                || a.has(Control::Stun);
-            if cancelled {
+            // An action cannot interrupt itself with its own dash.
+            let blockers = if a
+                .flight
+                .is_some_and(|f| f.kind == crate::motion::MotionKind::Dash)
+            {
+                a.controls.action_blockers()
+            } else {
+                a.action_blockers()
+            };
+            if a.has(Control::Root) || sweep.interrupts.intersects(blockers) {
                 continue;
             }
             let pos = a.pos;
+            if let Some(dash) = sweep.resume_after_push {
+                // Forced travel never deals damage along the knockback path.
+                sweep.start = pos;
+                if a.flight.is_some() {
+                    a.card_state.sweep = Some(sweep);
+                    continue;
+                }
+                sweep.resume_after_push = None;
+                let delta = dash.end - pos;
+                if let Some(dir) = delta.unit() {
+                    let mut distance = delta.length();
+                    if !dash.policy.cross_obstacles {
+                        (distance, sweep.wall) = self.terrain_charge_path(id, dir, distance);
+                    }
+                    if distance > 0.01
+                        && self
+                            .start_flight(
+                                id,
+                                dir,
+                                distance,
+                                dash.step * crate::TICKS_PER_SECOND as f64,
+                                0.,
+                                self.tick + 1,
+                                crate::motion::MotionKind::Dash,
+                                dash.policy,
+                            )
+                            .is_ok()
+                    {
+                        self.actors.get_mut(&id).unwrap().card_state.sweep = Some(sweep);
+                        continue;
+                    }
+                }
+            }
+            let a = &self.actors[&id];
             let team = a.team;
             let facing = a.facing;
             let radius = a.def.radius;
@@ -161,7 +215,7 @@ impl Battle {
                 while sweep.next_step <= 2
                     && sweep.traveled >= sweep.distance * f64::from(sweep.next_step * 4) / 13.
                 {
-                    self.unit_sound(id, "charge:step", None);
+                    self.unit_phase(id, "charge:step", None);
                     sweep.next_step += 1;
                 }
             }
@@ -192,17 +246,13 @@ impl Battle {
                         continue;
                     }
                     let b = &self.actors[&other];
-                    let extra = if b.def.role.structure() {
-                        stat(s, "on_hit_tower_damage", 0.)
-                    } else {
-                        stat(s, "on_hit_max_health_ratio", 0.) * f64::from(b.def.hp)
-                    };
+                    let extra = super::damage::on_hit(s, b);
                     let dmg = stat(
                         s,
                         "trail_damage",
                         stat(s, "rush_path_damage", stat(s, "damage", 0.)),
                     ) + extra;
-                    let origin = self.actors[&id].sound_origin();
+                    let origin = self.actors[&id].action_origin();
                     let hit = Change::delivered(id, other, -(dmg.round() as i32));
                     changes.push(match sweep.kind {
                         Kind::Herald => hit.on_sound(origin, "rush:path_hit"),
@@ -222,6 +272,7 @@ impl Battle {
                                 mass_cap: 1.,
                             },
                             self.tick,
+                            s,
                         );
                     }
                 }
@@ -260,7 +311,12 @@ impl Battle {
                     self.actors.get_mut(&id).unwrap().card_state.visual_action =
                         Some((name, self.tick, self.tick + 11));
                     if let Some(wall) = sweep.wall {
-                        self.sound(self.actors[&id].sound_origin(), "charge:impact", wall, None);
+                        self.action_phase(
+                            self.actors[&id].action_origin(),
+                            "charge:impact",
+                            wall,
+                            None,
+                        );
                         self.nova(
                             Origin {
                                 origin: wall,
@@ -277,7 +333,7 @@ impl Battle {
                     };
                     changes.push(
                         Change::new(id, target, -(stat(s, "rush_building_damage", 0.) as i32))
-                            .on_sound(self.actors[&id].sound_origin(), "rush:hit"),
+                            .on_sound(self.actors[&id].action_origin(), "rush:hit"),
                     );
                     let a = self.actors.get_mut(&id).unwrap();
                     a.hp -=
@@ -329,7 +385,7 @@ impl Battle {
                                 damage: 1000,
                                 until: self.tick + u64::from(ticks(stat(s, "duration", 0.))),
                             });
-                            let origin = a.sound_origin();
+                            let origin = a.action_origin();
                             for b in self.actors.values().filter(|b| {
                                 b.team != team
                                     && b.def.layer == Layer::Ground
@@ -347,7 +403,7 @@ impl Battle {
                         } else {
                             changes.push(
                                 Change::attack(id, target, dmg, hit)
-                                    .on_sound(a.sound_origin(), "charge:hit"),
+                                    .on_sound(a.action_origin(), "charge:hit"),
                             );
                             let _ = self.resolve_motion(
                                 target,
@@ -359,6 +415,7 @@ impl Battle {
                                     mass_cap: 1.,
                                 },
                                 self.tick,
+                                s,
                             );
                             let _ = self.apply_control(
                                 target,
@@ -379,6 +436,7 @@ impl Battle {
                             radius,
                             self.tick,
                             crate::motion::MotionKind::Forced,
+                            crate::motion::TravelPolicy::from_rule(s, "dash"),
                         );
                     }
                 }
@@ -410,7 +468,7 @@ impl Battle {
             }
             changes.push(
                 Change::delivered(id, other, -(stat(s, "deploy_sweep_damage", 0.) as i32))
-                    .on_sound(self.actors[&id].sound_origin(), "deploy:hit"),
+                    .on_sound(self.actors[&id].action_origin(), "deploy:hit"),
             );
             let _ = self.resolve_motion(
                 other,
@@ -422,6 +480,7 @@ impl Battle {
                     mass_cap: stat(s, "deploy_sweep_mass_factor_max", 1.),
                 },
                 self.tick,
+                s,
             );
         }
         self.commit(changes);

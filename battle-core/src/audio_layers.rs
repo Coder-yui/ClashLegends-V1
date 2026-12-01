@@ -83,7 +83,7 @@ fn families(kind: &str, form: bool, team: Team) -> Option<&'static Families> {
         .get(*pair.get(if team == Team::Blue { "0" } else { "1" })?)
 }
 
-pub(crate) fn cue(origin: crate::SoundOrigin, name: &str) -> Option<&'static str> {
+pub(crate) fn cue(origin: crate::ActionOrigin, name: &str) -> Option<&'static str> {
     let forms = INDEX.0.variants.get(origin.kind)?;
     let pair = forms
         .get(if origin.form { "1" } else { "0" })
@@ -165,7 +165,10 @@ impl Actor {
         if s.persistent_audio_until > tick {
             state("persistent_area", 0, true);
         }
-        if tick >= self.deploy_start
+        if self
+            .last_pose_stop
+            .is_none_or(|stop| self.deploy_start > stop)
+            && tick >= self.deploy_start
             && (self.activity == Activity::Deploying || tick < self.ready_tick)
         {
             state("deploy", self.deploy_start, false);
@@ -212,12 +215,17 @@ impl Actor {
         if key == "anivia_egg" {
             state("revival", self.deploy_start, false);
         }
-        if s.burning_aura && !stasis {
+        if s.burning_aura {
             state("burning_aura", 0, true);
         }
+        let active_buff = if key == "jayce" {
+            self.hyper_charge_until(tick).is_some()
+        } else {
+            self.active_skill_buff(tick)
+        };
         if s.immunity > tick && local.is_some_and(|f| f.contains_key("control_immunity")) {
             state("control_immunity", 0, false);
-        } else if self.active_skill_buff(tick) {
+        } else if active_buff {
             state("active_buff", 0, false);
         }
         if s.burst.is_some_and(|b| b.0 > tick && b.1 > 0) {
@@ -226,10 +234,10 @@ impl Actor {
         if key == "sion" && form && tick == self.ready_tick {
             state("rebirth_ready", 0, false);
         }
-        if let Some(transition) = s
-            .form_transition
-            .filter(|f| tick < f.start + u64::from(f.ticks.max(1)))
-        {
+        if let Some(transition) = s.form_transition.filter(|f| {
+            self.last_pose_stop.is_none_or(|stop| f.start > stop)
+                && tick < f.start + u64::from(f.ticks.max(1))
+        }) {
             let name = if key == "gnar" || key == "aatrox" {
                 if !form {
                     "revert"
@@ -251,8 +259,7 @@ impl Actor {
                 state("resource", 0, false);
             }
             if let Some(start) = s.heal_cycle {
-                if !stasis
-                    && tick >= start
+                if tick >= start
                     && tick
                         < start
                             + (rules["heal_aura_duration"].as_f64().unwrap_or(0.) * 20.).round()

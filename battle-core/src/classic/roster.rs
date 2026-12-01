@@ -1,6 +1,6 @@
 //! Executable card choices and formation deployment from the evaluated reference rules.
 use super::{Card, ClassicMatch, MatchError, Play};
-use crate::{space::Query, Activity, Aim, Cast, Control, Effect, Id, Point, Skill, Team, UnitDef};
+use crate::{space::Query, Activity, Aim, Cast, Control, Id, Point, Team, UnitDef};
 use serde_json::Value;
 use std::sync::OnceLock;
 
@@ -14,7 +14,7 @@ pub(super) fn rules() -> &'static Value {
 pub fn battle_cards() -> &'static [Card] {
     static CARDS: OnceLock<Vec<Card>> = OnceLock::new();
     CARDS.get_or_init(|| {
-        let mut cards = super::representative_deck().to_vec();
+        let mut cards = Vec::new();
         let public: &'static Value = {
             static CATALOG: OnceLock<Value> = OnceLock::new();
             CATALOG.get_or_init(|| {
@@ -37,59 +37,28 @@ pub fn battle_cards() -> &'static [Card] {
                 continue;
             }
             let spell = super::CardSpell::for_key(key);
-            if rule.get("spawn_plan").is_none() && !matches!(key, "super_minion" | "siege_minion") {
-                cards.retain(|c| c.key != key);
-                if entry["skills"].as_array().unwrap().is_empty() {
-                    cards.push(Card {
-                        key,
-                        cost: rule["cost"].as_u64().unwrap() as u8,
-                        play: spell.map_or(Play::RosterUnit(0), |kind| Play::CardSpell(kind, 0)),
-                        deploy_ticks: super::units::ticks(super::units::stat(
-                            rule,
-                            "deploy_time",
-                            1.,
-                        )),
-                        skill_key: None,
-                        skill_cost: 0,
-                        skill_uses: 0,
-                    });
-                }
-                for skill in entry["skills"].as_array().unwrap() {
-                    let choice = rule["active_skills"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .position(|s| s["id"] == skill["id"])
-                        .expect("validated skill ID");
-                    let active = &rule["active_skills"][choice];
-                    cards.push(Card {
-                        key,
-                        cost: rule["cost"].as_u64().unwrap() as u8,
-                        play: spell.map_or(Play::RosterUnit(choice), |kind| {
-                            Play::CardSpell(kind, choice)
-                        }),
-                        deploy_ticks: if spell.is_some() {
-                            0
-                        } else {
-                            super::units::ticks(super::units::stat(rule, "deploy_time", 1.))
-                        },
-                        skill_key: skill["id"].as_str(),
-                        skill_cost: active["cost"].as_u64().unwrap() as u8,
-                        skill_uses: active["max_uses"].as_u64().unwrap_or(1) as u8,
-                    });
-                }
-                continue;
-            }
-            cards.retain(|c| c.key != key);
-            let build = |skill: &Value| {
-                let active = rule["active_skills"]
-                    .as_array()
-                    .and_then(|skills| skills.iter().find(|s| s["id"] == skill["id"]));
+            let options = rule["active_skills"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            let build = |choice: usize| {
+                let active = options.get(choice);
+                let play = if let Some(kind) = spell {
+                    Play::CardSpell(kind, choice)
+                } else if rule.get("spawn_plan").is_some() {
+                    Play::Formation(key)
+                } else {
+                    Play::RosterUnit(choice)
+                };
                 Card {
                     key,
                     cost: rule["cost"].as_u64().unwrap() as u8,
-                    play: Play::Formation(key),
-                    deploy_ticks: super::units::ticks(super::units::stat(rule, "deploy_time", 1.)),
+                    play,
+                    deploy_ticks: if spell.is_some() {
+                        0
+                    } else {
+                        super::units::ticks(super::units::stat(rule, "deploy_time", 1.))
+                    },
                     skill_key: active.and_then(|s| s["id"].as_str()),
                     skill_cost: active.and_then(|s| s["cost"].as_u64()).unwrap_or(0) as u8,
                     skill_uses: active.map_or(0, |s| s["max_uses"].as_u64().unwrap_or(1) as u8),
@@ -97,9 +66,15 @@ pub fn battle_cards() -> &'static [Card] {
             };
             let skills = entry["skills"].as_array().unwrap();
             if skills.is_empty() {
-                cards.push(build(&Value::Null))
+                cards.push(build(0));
             } else {
-                cards.extend(skills.iter().map(build));
+                for skill in skills {
+                    let choice = options
+                        .iter()
+                        .position(|s| s["id"] == skill["id"])
+                        .expect("validated skill ID");
+                    cards.push(build(choice));
+                }
             }
         }
         cards
@@ -107,14 +82,7 @@ pub fn battle_cards() -> &'static [Card] {
 }
 
 fn member(key: &'static str) -> Option<UnitDef> {
-    Some(match key {
-        "melee_minion" => UnitDef::melee(),
-        "ranged_minion" => UnitDef::ranged(),
-        "super_minion" => UnitDef::super_minion(),
-        "siege_minion" => UnitDef::siege(),
-        _ if rules()[key].is_object() => super::units::unit(key),
-        _ => return None,
-    })
+    rules()[key].is_object().then(|| super::units::unit(key))
 }
 fn members(key: &'static str) -> Option<Vec<UnitDef>> {
     match rules()[key]["spawn_plan"]["members"].as_array() {
@@ -162,29 +130,6 @@ fn offsets(n: usize, formation: &str, spacing: f64, team: Team) -> Vec<Point> {
     points
 }
 
-fn buff(spec: &Value, cooldown: u32) -> Skill {
-    let rate = |k: &str| (spec[k].as_f64().unwrap_or(1.) * 1000.).round() as u16;
-    let ticks = |k: &str| (spec[k].as_f64().unwrap() * 20.).round() as u32;
-    let mut effects = vec![Effect::Empower {
-        movement: rate("speed_multiplier"),
-        attack: rate("attack_speed_multiplier"),
-        damage: rate("damage_multiplier"),
-        ticks: ticks("duration"),
-    }];
-    if let Some(shield) = spec["shield"].as_f64() {
-        effects.push(Effect::SelfShield {
-            amount: shield as i32,
-            ticks: ticks("shield_duration"),
-        });
-    }
-    Skill {
-        aim: crate::AimKind::Instant,
-        cast_range: 0.,
-        shape: crate::Shape::Circle { radius: 0. },
-        effects,
-        cooldown,
-    }
-}
 impl ClassicMatch {
     pub(super) fn deploy_formation(
         &mut self,
@@ -347,10 +292,10 @@ impl ClassicMatch {
                                 })
                             })
                             .unwrap_or(spec);
-                        buff(
-                            member,
-                            super::units::ticks(super::units::stat(spec, "cooldown", 0.)),
-                        )
+                        let mut skill = super::abilities::carried(member);
+                        skill.cooldown =
+                            super::units::ticks(super::units::stat(spec, "cooldown", 0.)).max(1);
+                        skill
                     } else {
                         super::abilities::carried(spec)
                     },

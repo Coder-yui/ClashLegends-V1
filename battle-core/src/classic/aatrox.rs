@@ -25,12 +25,15 @@ impl Sword {
 }
 
 impl Actor {
-    pub(crate) fn update_sword_pose(
+    pub(crate) fn update_action_pose(
         &mut self,
         tick: u64,
         starting_attack: bool,
         view: &targeting::Perception,
     ) {
+        let Some(sword) = self.card_state.sword.as_deref() else {
+            return;
+        };
         if self.card_state.changed_form
             || self
                 .card_state
@@ -40,7 +43,6 @@ impl Actor {
             return;
         }
         let ready = self.next_swing(true) != self.next_swing(false);
-        let sword = &self.card_state.sword;
         let in_hand = sword.held_until > 0 && sword.fold.is_none_or(|(_, end)| tick < end);
         let chasing = self.activity == Activity::Chase;
         let target = self.target.and_then(|id| view.bodies.get(&id)).copied();
@@ -74,28 +76,25 @@ impl Actor {
             || starting_attack
             || (in_hand && matches!(self.activity, Activity::Windup | Activity::Recover));
 
-        if let Some((_, _, end)) = self.card_state.sword.draw {
+        let sword = self.card_state.sword.as_deref_mut().unwrap();
+        if let Some((_, _, end)) = sword.draw {
             let stopped = self.published_activity == Activity::Chase && !chasing;
             if tick >= end || !engaged || (!starting_attack && stopped) {
-                self.card_state.sword.draw = None;
+                sword.draw = None;
             }
         }
         if starting_attack {
             let ordinary = self.attack.is_some_and(|swing| swing.segment % 4 < 3);
-            self.card_state.sword.swing = if !ordinary {
+            sword.swing = if !ordinary {
                 0
-            } else if !in_hand || self.card_state.sword.draw.is_some() {
+            } else if !in_hand || sword.draw.is_some() {
                 1
             } else {
-                let swing = if self.card_state.sword.reverse_next {
-                    3
-                } else {
-                    2
-                };
-                self.card_state.sword.reverse_next = !self.card_state.sword.reverse_next;
+                let swing = if sword.reverse_next { 3 } else { 2 };
+                sword.reverse_next = !sword.reverse_next;
                 swing
             };
-            self.card_state.sword.draw = None;
+            sword.draw = None;
         } else if self.attack.is_none() {
             if let Some(body) = draw_target.filter(|_| !in_hand) {
                 let (pose, steps) = if ready && !body.role.structure() {
@@ -103,11 +102,10 @@ impl Actor {
                 } else {
                     (SwordDraw::Ordinary, 15) // 26 frames at this node's 35 Hz
                 };
-                self.card_state.sword.draw = Some((pose, tick, tick + steps));
+                sword.draw = Some((pose, tick, tick + steps));
             }
         }
         if engaged {
-            let sword = &mut self.card_state.sword;
             // First draw, or an attack interrupting a fold, starts a fresh held pose.
             // Pursuit and recovery can hold the sword but are not combat contacts.
             if !in_hand || sword.fold.is_some() {
@@ -120,15 +118,17 @@ impl Actor {
     }
 
     /// Resolve folding after this tick's melee hits, missiles and control effects.
-    pub(crate) fn finish_sword_pose(&mut self, tick: u64) {
-        let sword = &self.card_state.sword;
+    pub(crate) fn finish_action_pose(&mut self, tick: u64) {
+        let Some(sword) = self.card_state.sword.as_deref() else {
+            return;
+        };
         if sword.held_until == 0 || sword.fold.is_some() {
             return;
         }
         let held_until = sword
             .held_until
             .max(self.last_combat_tick.map_or(0, |last| last + SHEATHE_DELAY));
-        self.card_state.sword.held_until = held_until;
+        self.card_state.sword.as_deref_mut().unwrap().held_until = held_until;
         if tick < held_until {
             return;
         }
@@ -141,7 +141,7 @@ impl Actor {
         } else {
             (SwordFold::Standing, 34)
         };
-        self.card_state.sword.fold =
+        self.card_state.sword.as_deref_mut().unwrap().fold =
             Some((pose, tick + (frames * crate::TICKS_PER_SECOND).div_ceil(30)));
     }
 }

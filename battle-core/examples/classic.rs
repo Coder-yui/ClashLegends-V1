@@ -1,6 +1,18 @@
 use clash_battle_core::{classic::*, Fact, Team};
 fn main() {
-    let deck = representative_deck();
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Catalog {
+        default_deck: [String; 8],
+    }
+    let catalog: Catalog =
+        serde_json::from_str(include_str!("../../content/catalog.json")).unwrap();
+    let cards = battle_cards();
+    let choices = catalog.default_deck.each_ref().map(|key| {
+        let first = cards.iter().find(|c| c.key == key).expect("default card");
+        (first.key, first.skill_key)
+    });
+    let deck = resolve_deck(choices, cards).unwrap();
     let mut game = ClassicMatch::new(20261118, [deck, deck]).unwrap();
     let mut plays = 0;
     let mut children = 0;

@@ -1,6 +1,7 @@
 //! Cast starts capture facing. Releases, pulse ticks and incoming projectiles
 //! each have their own lifetime on the battle clock.
 use super::units::{stat, ticks, unit};
+use crate::control_rules::{ActionStage, Blockers, Cause, SkillPhase};
 use crate::{
     classic::Attack, targeting::Body, timeline::Origin, vitals::Change, Battle, Control, Fact, Id,
     Motion, Point, Projectile, Role, Shape, Trajectory,
@@ -15,7 +16,7 @@ pub(crate) struct Pending {
 }
 #[derive(Clone, Copy)]
 pub(crate) enum Stage {
-    Impact,
+    Impact(super::CardAbility),
     Spin,
     Charge(Option<Id>, super::maneuvers::Kind),
     HookLaunch(Id),
@@ -26,17 +27,95 @@ pub(crate) enum Stage {
     Snip(i32, &'static str),
     Spawn(u8),
     ExtraHit(Id, i32),
-    Sacrifice(Id, i32, crate::SoundOrigin),
+    Sacrifice(Id, i32, crate::ActionOrigin),
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Preparation {
+    pub end: u64,
+    pub retry_rush: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Channel {
+    pub until: u64,
+    pub target: Id,
+    pub interrupts: Blockers,
+}
+
+impl super::abilities::State {
+    pub(super) fn begin_preparation(
+        &mut self,
+        action: &'static str,
+        start: u64,
+        end: u64,
+        retry_rush: bool,
+    ) {
+        self.preparation = Some(Preparation { end, retry_rush });
+        self.visual_action = Some((action, start, end));
+    }
+}
+
+impl Pending {
+    fn action_stage(&self) -> ActionStage {
+        match self.stage {
+            Stage::ExtraHit(..) | Stage::Sacrifice(..) | Stage::Pull(..) => ActionStage::Committed,
+            Stage::HookLaunch(..)
+            | Stage::Forge(..)
+            | Stage::Charge(_, super::maneuvers::Kind::Herald) => ActionStage::Preparation,
+            _ => ActionStage::Skill(
+                Blockers::cast_interrupts(self.spec, SkillPhase::Cast)
+                    .expect("validated cast policy"),
+            ),
+        }
+    }
+}
+
+impl crate::Actor {
+    pub(crate) fn current_action_stage(&self, tick: u64) -> ActionStage {
+        let state = &self.card_state;
+        if let Some(sweep) = &state.sweep {
+            return ActionStage::Skill(sweep.interrupts);
+        }
+        if let Some(channel) = state.channel {
+            return ActionStage::Channel(channel.interrupts);
+        }
+        if state.preparation.is_some_and(|p| p.end >= tick) {
+            return ActionStage::Preparation;
+        }
+        let interrupts = if let Some(dash) = self
+            .flight
+            .filter(|f| f.kind == crate::motion::MotionKind::Dash)
+        {
+            dash.policy.interrupts
+        } else if state.cast_end > tick {
+            state.cast_interrupts
+        } else {
+            Blockers::POSE
+        };
+        ActionStage::Skill(interrupts)
+    }
+}
 impl Battle {
+    #[cfg(test)]
     pub(crate) fn card_ability(
         &mut self,
         ctx: Origin,
         s: &'static Value,
         changes: &mut Vec<Change>,
     ) {
-        if s["kind"] == "dual_form" && !self.actors[&ctx.caster].card_state.changed_form {
+        self.start_card_ability(ctx, super::CardAbility::from_rule(s).unwrap(), changes);
+    }
+    pub(crate) fn start_card_ability(
+        &mut self,
+        ctx: Origin,
+        ability: super::CardAbility,
+        changes: &mut Vec<Change>,
+    ) {
+        let s = ability.spec;
+        if ability.kind == super::SkillKind::DualForm
+            && !self.actors[&ctx.caster].card_state.changed_form
+        {
             self.switch_card_form(ctx.caster, true);
         }
         let a = self.actors.get_mut(&ctx.caster).unwrap();
@@ -82,6 +161,8 @@ impl Battle {
             a.card_state.cast_heading = Some((end, ctx.direction));
         }
         a.card_state.cast_start = self.tick;
+        a.card_state.cast_interrupts =
+            Blockers::cast_interrupts(s, SkillPhase::Cast).expect("validated cast policy");
         a.card_state.cast_end = end;
         let locked = |key: &str| {
             s["cast_locks"]
@@ -104,10 +185,13 @@ impl Battle {
             stat(s, "impact_delay", 0.)
         });
         a.card_state.impact_tick = self.tick + u64::from(delay);
-        if s["kind"] == "rewind_nova" {
-            a.card_state.rewind = Some(a.card_state.history.front().map_or(a.pos, |(_, p)| *p));
+        if ability.kind == super::SkillKind::RewindNova {
+            if let Some(history) = &mut a.card_state.history {
+                history.captured = Some(history.oldest().unwrap_or(a.pos));
+            }
             a.card_state.untargetable = self.tick + u64::from(delay);
             changes.push(Change::new(a.id, a.id, a.def.hp));
+            self.recheck_projectiles_targeting(ctx.caster);
         }
         if let Some(seq) = s["resource_hit_damage_sequences"]
             .get(stacks)
@@ -133,6 +217,7 @@ impl Battle {
                     ),
                 });
             }
+            let a = self.actors.get_mut(&ctx.caster).unwrap();
             a.card_state.snip_heal = if full {
                 stat(s, "full_resource_first_hit_heal", 0.) as i32
             } else {
@@ -140,7 +225,7 @@ impl Battle {
             };
             return;
         }
-        if s["kind"] == "forward_area" {
+        if ability.kind == super::SkillKind::ForwardArea {
             let creation = if s["independent_on_creation"] == true {
                 ticks(if full {
                     stat(s, "full_resource_result_creation_delay", 0.)
@@ -163,16 +248,83 @@ impl Battle {
                 ctx,
                 spec: s,
                 due: self.tick + u64::from(delay),
-                stage: Stage::Impact,
+                stage: Stage::Impact(ability),
             });
         } else {
-            self.ability_impact(ctx, s, changes);
+            self.ability_impact(ctx, ability, changes);
+        }
+    }
+    /// Called only after the host accepts a status or commits a knockback.
+    pub(crate) fn interrupt_actions(&mut self, id: Id, cause: Cause, stage: ActionStage) {
+        let a = self.actors.get_mut(&id).unwrap();
+        if ActionStage::BasicAttack.interrupts(cause) {
+            if cause == Cause::Knockback {
+                // Keep the attack interval across a forced displacement.
+                a.cancel_attack();
+            } else {
+                a.reset_attack();
+                a.activity = crate::Activity::Idle;
+            }
+        }
+        let keep_job =
+            |job: &Pending| job.ctx.caster != id || !job.action_stage().interrupts(cause);
+        self.card_queue.retain(keep_job);
+        self.resolving_casts.retain(keep_job);
+        if Blockers::POSE.contains(cause) {
+            a.card_state.persistent_audio_until = 0;
+            self.cancel_owned_areas(id);
+        }
+        if !stage.interrupts(cause) {
+            return;
+        }
+        let a = self.actors.get_mut(&id).unwrap();
+        let state = &mut a.card_state;
+        let cast_end = state.cast_end;
+        let interrupted = match state.visual_action {
+            Some((name, start, _))
+                if state.channel.is_some()
+                    || state.preparation.is_some_and(|p| p.end >= self.tick) =>
+            {
+                Some((start, name))
+            }
+            _ if cast_end > self.tick || state.sweep.is_some() => {
+                Some((state.cast_start, state.cast_action))
+            }
+            _ => None,
+        };
+        state.cast_heading = None;
+        if cast_end > self.tick {
+            state.cast_end = self.tick;
+            if state.attack_lock == cast_end {
+                state.attack_lock = self.tick;
+            }
+            if state.move_lock == cast_end {
+                state.move_lock = self.tick;
+            }
+        }
+        if let Some(preparation) = state.preparation.take().filter(|p| p.end >= self.tick) {
+            state.move_lock = self.tick;
+            state.attack_lock = self.tick;
+            if preparation.retry_rush {
+                state.rush_used = false;
+            }
+        }
+        state.sweep = None;
+        state.visual_action = None;
+        if let Some(channel) = state.channel.take() {
+            state.attack_lock = self.tick;
+            state.move_lock = self.tick;
+            let _ = self.remove_control(channel.target, Control::Stun, id);
+        }
+        if let Some((start, action)) = interrupted {
+            self.emit(Fact::CastInterrupted { id, start, action });
         }
     }
     pub(crate) fn advance_casts(&mut self) {
-        let queue = std::mem::take(&mut self.card_queue);
+        std::mem::swap(&mut self.resolving_casts, &mut self.card_queue);
+        self.resolving_casts.reverse();
         let mut changes = vec![];
-        for mut job in queue {
+        while let Some(mut job) = self.resolving_casts.pop() {
             if let Stage::Pull(target) = job.stage {
                 if job.due > self.tick {
                     self.card_queue.push(job);
@@ -199,17 +351,15 @@ impl Battle {
                         .and_then(|p| p.path.last())
                         .copied()
                         .unwrap_or(self.actors[&id].pos);
-                    self.sound(origin, "sacrifice:impact", position, Some(id));
+                    self.action_phase(origin, "sacrifice:impact", position, Some(id));
                     changes.push(Change::new(job.ctx.caster, id, -damage));
                 }
                 continue;
             }
-            let Some(a) = self.actors.get(&job.ctx.caster) else {
+            let Some(a) = self.actors.get_mut(&job.ctx.caster) else {
                 continue;
             };
-            if (a.has(Control::Freeze) || a.has(Control::Stasis))
-                && !matches!(job.stage, Stage::ExtraHit(..))
-            {
+            if a.pose_locked() && !matches!(job.action_stage(), ActionStage::Committed) {
                 continue;
             }
             if job.due > self.tick {
@@ -225,14 +375,14 @@ impl Battle {
                 }
                 Stage::Release(full, delay) => self.forward_release(job.ctx, job.spec, full, delay),
                 Stage::Spin => {
-                    self.unit_sound(job.ctx.caster, "active:spin", None);
+                    self.unit_phase(job.ctx.caster, "active:spin", None);
                     self.nova(job.ctx, job.spec, &mut changes)
                 }
                 Stage::Charge(target, kind) => self.start_sweep(job.ctx, job.spec, kind, target),
                 Stage::HookLaunch(target) => self.launch_hook(job.ctx, job.spec, target),
                 Stage::Pull(_) => unreachable!(),
                 Stage::Forge(target) => self.release_forge(job.ctx, job.spec, target),
-                Stage::Impact => self.ability_impact(job.ctx, job.spec, &mut changes),
+                Stage::Impact(ability) => self.ability_impact(job.ctx, ability, &mut changes),
                 Stage::Spawn(i) => self.summon_member(job.ctx, job.spec, i),
                 Stage::ExtraHit(id, n) => {
                     if self
@@ -292,12 +442,13 @@ impl Battle {
                 .card_state
                 .use_number
                 .saturating_sub(1) as usize;
-            let amount = s["damage_by_use"]
+            let base = s["damage_by_use"]
                 .as_array()
                 .and_then(|v| v.get(uses.min(v.len().saturating_sub(1))))
                 .and_then(Value::as_f64)
-                .unwrap_or(stat(s, "damage", 0.)) as i32;
-            if amount > 0 {
+                .unwrap_or(stat(s, "damage", 0.));
+            let amount = base * multiplier + super::damage::on_hit(s, &self.actors[&id]);
+            if amount > 0. {
                 if matches!(
                     s["id"].as_str(),
                     Some("jayce.hyper-charge-lightning-field" | "ekko.chronobreak")
@@ -315,10 +466,10 @@ impl Battle {
                 let hit = Change::skill_hit(
                     ctx.caster,
                     id,
-                    (f64::from(amount) * multiplier).round() as i32,
+                    amount.round() as i32,
                     stat(s, "heal_ratio", 0.),
                 );
-                let source = self.actors[&ctx.caster].sound_origin();
+                let source = self.actors[&ctx.caster].action_origin();
                 changes.push(if s["kind"] == "counter_strike" {
                     hit.on_sound(source, "counter_strike:hit")
                 } else if s["kind"] == "terrain_charge" && self.actors[&id].def.role == Role::Troop
@@ -367,6 +518,7 @@ impl Battle {
                         mass_cap: stat(s, "knockback_mass_factor_max", 1.4),
                     },
                     self.tick,
+                    s,
                 );
             }
         }
@@ -567,7 +719,7 @@ impl Battle {
             };
             changes.push(
                 Change::delivered(ctx.caster, id, -(amount + bonus)).group_sound(
-                    self.actors[&ctx.caster].sound_origin(),
+                    self.actors[&ctx.caster].action_origin(),
                     phase,
                     center,
                 ),

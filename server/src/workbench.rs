@@ -156,6 +156,12 @@ impl Lab {
             Edit::Cast => self
                 .world
                 .cast(self.selected.ok_or(MatchError::NoAbility)?)?,
+            Edit::Control { kind }
+                if matches!(kind.as_str(), "blind" | "moveSlow" | "attackSlow") =>
+            {
+                self.world
+                    .apply_debuff(self.selected.ok_or(MatchError::NoAbility)?, &kind)?;
+            }
             Edit::Control { kind } => {
                 let effect = match kind.as_str() {
                     "freeze" => Control::Freeze,

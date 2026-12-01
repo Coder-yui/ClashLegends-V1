@@ -53,7 +53,7 @@ impl Shape {
 }
 #[derive(Clone, Copy, Debug)]
 pub enum Effect {
-    CardAbility(&'static serde_json::Value),
+    CardAbility(crate::classic::CardAbility),
     Area(crate::TimedArea),
     Summon(crate::SpawnBatch),
     Transform(crate::Transform),
@@ -106,7 +106,7 @@ pub enum Effect {
 impl Effect {
     pub(crate) fn valid(self) -> bool {
         match self {
-            Self::CardAbility(s) => s["kind"].is_string(),
+            Self::CardAbility(_) => true,
             Self::Transform(t) => t.revert_after != Some(0),
             Self::HealTroops(n) => n >= 0,
             Self::Empower {
@@ -180,11 +180,11 @@ pub struct Cast {
     pub aim: Aim,
 }
 pub(crate) fn activation_locked(a: &Actor, skill: &Skill, tick: u64) -> bool {
-    if matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s["requires_full_resource"]==true && a.card_state.resource < a.def.rules.and_then(|r|r["skill_resource_max"].as_f64()).unwrap_or(0.))
+    if matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s.spec["requires_full_resource"]==true && a.card_state.resource < a.def.rules.and_then(|r|r["skill_resource_max"].as_f64()).unwrap_or(0.))
     {
         return true;
     }
-    let cleanse = matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s["cleanse_controls"]==true || s["kind"]=="undying_rage");
+    let cleanse = matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s.spec["cleanse_controls"]==true || s.kind == crate::classic::SkillKind::UndyingRage);
     tick < a.skill_ready_tick()
         || ((!cleanse || a.has(Control::Stasis))
             && (a.disabled() || a.has(Control::Taunt) || a.has(Control::Silence)))

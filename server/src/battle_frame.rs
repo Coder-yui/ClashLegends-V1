@@ -54,7 +54,7 @@ pub(super) fn field_frame(
         .iter()
         .find(|m| m.id == game.map().id)
         .unwrap();
-    let dock = map.id == "lowtide-dock";
+    let surveyed = !game.map().sides[0].routes.is_empty();
     let red = clash_battle_core::classic::seat_team(seat).index() == 1;
     let terrain = if red {
         map.terrain_red.as_ref().or(map.terrain.as_ref())
@@ -62,11 +62,11 @@ pub(super) fn field_frame(
         map.terrain.as_ref()
     };
     let mut map_frame = json!({
-        "id": map.id, "width": map.width, "height": map.height, "tile": map.tile,
+        "id": map.id, "surveyed": surveyed, "width": map.width, "height": map.height, "tile": map.tile,
         "terrain": terrain, "projection": map.projection, "backMargin": map.back_margin,
         "backdropWidth": map.backdrop_width,
     });
-    if !dock {
+    if !surveyed {
         map_frame["obstacles"] = json!(map.obstacles);
     }
     let ruins = game
@@ -90,7 +90,7 @@ pub(super) fn field_frame(
             "locked":b.locked, "cooldownLeft":b.cooldown_left, "cooldownTotal":b.cooldown_total, "freeRecast":b.free_recast
         }))),
     });
-    if dock {
+    if surveyed {
         frame["deploymentZones"] = json!(game.deployment_zones_for(seat));
     } else {
         frame["deployment"] = json!(game.deployment_regions_for(seat));
@@ -98,7 +98,7 @@ pub(super) fn field_frame(
     frame
 }
 fn unit(u: &clash_battle_core::UnitView) -> Value {
-    json!({
+    let mut result = json!({
         "id":u.id, "kind":u.kind, "name":u.name, "audioKind":u.audio_kind, "team":u.team.index(),
         "x":u.position.x, "y":u.position.y, "facing":u.facing, "target":u.target, "radius":u.radius,
         "hp":u.hp, "maxHp":u.max_hp, "shield":u.shield, "bar":u.bar, "structure":u.structure,
@@ -108,7 +108,14 @@ fn unit(u: &clash_battle_core::UnitView) -> Value {
         "visual":u.visual, "alternateForm":u.form_changed, "activity":u.activity, "attack":u.attack,
         "actionSerial":u.action_serial, "since":u.since, "readyTick":u.ready_tick, "deployStart":u.deploy_start,
         "skill":u.skill, "impactTick":u.impact_tick, "castStart":u.cast_start, "castEnd":u.cast_end,
-    })
+    });
+    if u.knocked_back {
+        result["knockedBack"] = json!(true);
+    }
+    if let Some(pose) = &u.frozen_pose {
+        result["frozenPose"] = json!(pose);
+    }
+    result
 }
 fn shot(p: &clash_battle_core::Projectile) -> Value {
     use clash_battle_core::Trajectory;

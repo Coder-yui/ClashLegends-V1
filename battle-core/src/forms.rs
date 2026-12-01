@@ -50,6 +50,7 @@ impl Battle {
             .ok_or(Error::InvalidPoint)?;
         let a = self.actors.get_mut(&id).unwrap();
         let old = std::mem::replace(&mut a.def, def);
+        a.card_state.sync_specialists(&a.def);
         if a.def.role != crate::Role::Troop {
             a.lane = None;
         } else if a.lane.is_none() {
@@ -111,6 +112,7 @@ impl Battle {
         let a = self.actors.get_mut(&id).unwrap();
         a.lives -= 1;
         a.controls = Default::default();
+        a.finish_control_presentation(self.tick);
         a.shields = Default::default();
         a.effect_shield_until = 0;
         a.slows = Default::default();

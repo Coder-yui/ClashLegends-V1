@@ -119,7 +119,7 @@ impl SpellCast {
         }
         if let Some((due, at)) = self.matter {
             if due == tick {
-                battle.sound(sound, "spell:impact", at, None);
+                battle.action_phase(sound, "spell:impact", at, None);
             }
         }
         let ids: Vec<_> = battle.actors.keys().copied().collect();
@@ -130,12 +130,9 @@ impl SpellCast {
             }
             let pos = a.pos;
             let edge = (pos - center).length() - a.def.radius;
-            let is_tower = matches!(a.def.role, Role::LaneTower | Role::Nexus);
-            let tower_rate = if is_tower {
-                number(s, "tower_damage_multiplier", 1.)
-            } else {
-                1.
-            };
+            let role = a.def.role;
+            let damage =
+                |spec| super::super::damage::spell(spec, "damage", "objective_damage", role);
             let allowed = Body::from(a).allows(self.team, origin);
             if self.kind == CardSpell::Horizon {
                 if !allowed {
@@ -144,12 +141,7 @@ impl SpellCast {
                 if let Some((due, at)) = self.matter {
                     if tick == due && (pos - at).length() <= number(sk, "radius", 0.) + a.def.radius
                     {
-                        let dmg = number(sk, "damage", 0.)
-                            * if is_tower {
-                                number(sk, "tower_damage_multiplier", 1.)
-                            } else {
-                                1.
-                            };
+                        let dmg = damage(sk);
                         changes.push(Change::new(source, id, -dmg.round() as i32));
                     }
                 }
@@ -182,12 +174,12 @@ impl SpellCast {
                     )
                     .is_ok()
                 {
-                    battle.sound(sound, "spell:hit", pos, Some(id));
+                    battle.action_phase(sound, "spell:hit", pos, Some(id));
                     if !sk.is_null() && self.matter.is_none() && self.contacted.is_empty() {
                         self.contacted.insert(id);
                         self.matter =
                             Some((tick + ticks(number(sk, "dark_matter_delay", 0.)), pos));
-                        battle.sound(sound, "spell:meteor", pos, Some(id));
+                        battle.action_phase(sound, "spell:meteor", pos, Some(id));
                     }
                 }
                 continue;
@@ -196,7 +188,7 @@ impl SpellCast {
                 continue;
             }
             if self.kind == CardSpell::Bear && elapsed > 0 {
-                changes.push(Change::new(source, id, -number(sk, "damage", 0.) as i32));
+                changes.push(Change::new(source, id, -damage(sk).round() as i32));
                 continue;
             }
             if self.contacted.insert(id) && battle.consume_effect_shield(id) {
@@ -210,7 +202,7 @@ impl SpellCast {
                 if elapsed > 0 && elapsed.is_multiple_of(ticks(number(s, "damage_interval", 0.25)))
                 {
                     let carry = self.damage_remainder.entry(id).or_default();
-                    *carry += number(s, "damage", 0.) * tower_rate;
+                    *carry += super::super::damage::enhanced_spell(s, sk, role);
                     let damage = carry.round();
                     *carry -= damage;
                     if damage > 0. {
@@ -238,11 +230,7 @@ impl SpellCast {
                     a.field_shift = a.field_shift + step;
                 }
             } else {
-                changes.push(Change::delivered(
-                    source,
-                    id,
-                    -(number(s, "damage", 0.) * tower_rate).round() as i32,
-                ));
+                changes.push(Change::delivered(source, id, -(damage(s)).round() as i32));
                 if !sk.is_null() {
                     let _ = battle.apply_control(
                         id,
@@ -265,7 +253,7 @@ impl SpellCast {
                 if !sk.is_null() {
                     self.bear = Some(id);
                     battle.actors.get_mut(&id).unwrap().card_state.burning_aura = true;
-                    battle.sound(sound, "spell:enraged", self.pos, None);
+                    battle.action_phase(sound, "spell:enraged", self.pos, None);
                     battle.actors.get_mut(&id).unwrap().empowerment = Some(Empowerment {
                         movement: 1000,
                         attack: (1000. * number(sk, "attack_speed_multiplier", 1.)).round() as u16,
@@ -295,7 +283,8 @@ impl ClassicMatch {
                     continue;
                 }
                 if let Some(n) = s[field].as_f64() {
-                    self.battle.sound(d.sound, "bounty:gain", d.pos, None);
+                    self.battle
+                        .action_phase(d.sound, "bounty:gain", d.pos, None);
                     let recipient = if side == team {
                         Some(d.owner_seat)
                     } else {

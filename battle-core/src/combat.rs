@@ -241,6 +241,8 @@ pub(crate) fn decide(
                 a.release_at = Some(due);
                 a.attack = Some(crate::AttackTiming {
                     role: node.map(|(role, _)| role),
+                    hyper_charge: (a.def.key == "jayce")
+                        .then(|| a.hyper_charge_until(out.tick).is_some()),
                     windup_units,
                     after_first_step: due.saturating_sub(a.attack_clock),
                     phase_tick: out.tick,

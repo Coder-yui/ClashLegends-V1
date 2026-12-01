@@ -1,6 +1,10 @@
 //! Classic mode owns the economy, private seats, input ordering, deployment,
 //! lane schedule and terminal result. The underlying Battle has no mode rules.
 mod aatrox;
+mod damage;
+mod kinds;
+pub use kinds::SkillKind;
+pub use abilities::CardAbility;
 pub(crate) mod abilities;
 mod bot;
 pub(crate) mod casts;
@@ -95,11 +99,14 @@ impl Card {
             .map_or(self.skill_cost, |n| n as u8)
     }
     fn caster_price(self, a: &crate::Actor) -> u8 {
+        if matches!(self.play, Play::Formation(_)) {
+            return self.price(a.card_state.use_number);
+        }
         if let Some(crate::Effect::CardAbility(s)) =
             a.def.skill.as_ref().and_then(|skill| skill.effects.first())
         {
-            if s.get("cost_by_use").is_none() {
-                return s["cost"].as_u64().unwrap_or(u64::from(self.skill_cost)) as u8;
+            if s.spec.get("cost_by_use").is_none() {
+                return s.spec["cost"].as_u64().unwrap_or(u64::from(self.skill_cost)) as u8;
             }
         }
         self.price(a.card_state.use_number)
@@ -494,7 +501,7 @@ impl ClassicMatch {
             let max = a.def.rules?["skill_resource_max"].as_f64()?;
             let spec = a.def.skill.as_ref()?.effects.first()?;
             let needs_full =
-                matches!(spec,crate::Effect::CardAbility(s) if s["requires_full_resource"]==true);
+                matches!(spec,crate::Effect::CardAbility(s) if s.spec["requires_full_resource"]==true);
             Some((a.card_state.resource, max, needs_full))
         });
         let buttons = sources.map(|source| {

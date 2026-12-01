@@ -2,6 +2,9 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, fs};
 mod build_content;
+#[allow(dead_code)]
+#[path = "src/control_rules.rs"]
+mod control_rules;
 #[path = "src/classic/kinds.rs"]
 mod kinds;
 #[path = "src/classic/spell_kind.rs"]
@@ -9,6 +12,98 @@ mod spell_kind;
 fn read(p: &str) -> Value {
     serde_json::from_slice(&fs::read(p).unwrap()).unwrap()
 }
+fn validate_rule(rule: &Value) -> Result<(), String> {
+    if rule.get("hp").is_some() {
+        for field in ["hp", "radius", "damage", "speed", "interval"] {
+            let n = rule[field]
+                .as_f64()
+                .ok_or_else(|| format!("missing or invalid {field}"))?;
+            if n < 0. || (matches!(field, "hp" | "radius") && n <= 0.) {
+                return Err(format!("invalid {field}: {n}"));
+            }
+        }
+    }
+    for field in [
+        "damage",
+        "inner_damage",
+        "objective_damage",
+        "inner_objective_damage",
+        "on_hit_structure_damage",
+        "form_first_attack_structure_damage",
+    ] {
+        if let Some(value) = rule.get(field) {
+            if !value.as_f64().is_some_and(|n| n.is_finite() && n >= 0.) {
+                return Err(format!("{field} must be a nonnegative number"));
+            }
+        }
+    }
+    for (ratio, fixed) in [
+        ("on_hit_max_health_ratio", "on_hit_structure_damage"),
+        (
+            "form_first_attack_health_ratio",
+            "form_first_attack_structure_damage",
+        ),
+    ] {
+        if rule.get(ratio).is_some()
+            && (rule.get(fixed).is_none() || !rule[ratio].as_f64().is_some_and(|v| v >= 0.))
+        {
+            return Err(format!("{ratio} needs its own {fixed}"));
+        }
+    }
+    if rule
+        .get("tick_interval")
+        .is_some_and(|v| !v.as_f64().is_some_and(|n| (n * 20.).round() >= 1.))
+    {
+        return Err("tick_interval must span at least one tick".into());
+    }
+    if let Some(policy) = rule.get("motion") {
+        for (kind, options) in policy.as_object().ok_or("motion expects a map")? {
+            if !matches!(
+                kind.as_str(),
+                "dash" | "blink" | "knockback" | "pull" | "forced"
+            ) {
+                return Err(format!("unknown motion {kind}"));
+            }
+            for (key, value) in options.as_object().ok_or("invalid motion options")? {
+                match key.as_str() {
+                    "cross_obstacles" if value.is_boolean() => (),
+                    "interrupt_on" if kind != "blink" => {
+                        control_rules::Blockers::parse(value, false)?;
+                    }
+                    _ => return Err(format!("invalid {kind} motion setting {key}")),
+                }
+            }
+        }
+    }
+    if let Some(triggers) = rule.get("defer_during") {
+        for (name, list) in triggers.as_object().ok_or("expected a trigger map")? {
+            if !matches!(
+                name.as_str(),
+                "summon" | "income" | "basic_production" | "timed_form" | "hit_form" | "forge"
+            ) {
+                return Err(format!("unknown trigger {name}"));
+            }
+            control_rules::Blockers::parse(list, false).map_err(|e| format!("{name}: {e}"))?;
+        }
+    }
+    for skill in rule["active_skills"].as_array().into_iter().flatten() {
+        if rule["type"] != "spell" {
+            serde_json::from_value::<kinds::SkillKind>(skill["kind"].clone())
+                .map_err(|e| format!("{}: {e}", skill["id"]))?;
+        }
+        validate_rule(skill)?;
+        use control_rules::SkillPhase;
+        for phase in [SkillPhase::Cast, SkillPhase::Traversal, SkillPhase::Channel] {
+            control_rules::Blockers::cast_interrupts(skill, phase)
+                .map_err(|e| format!("{}: {e}", skill["id"]))?;
+        }
+    }
+    if let Some(alternate) = rule.get("transformed_stats") {
+        validate_rule(alternate)?;
+    }
+    Ok(())
+}
+
 fn main() {
     let public = read("../content/catalog.json");
     let rules = read("../content/battle_rules.json");
@@ -62,12 +157,6 @@ fn main() {
             if let Some(uses) = spec["max_uses"].as_u64() {
                 assert!((1..=255).contains(&uses), "{key}: invalid uses");
             }
-            if card["type"] != "spell" {
-                assert!(
-                    kinds::supported_kind(spec["kind"].as_str().unwrap_or("")),
-                    "unknown skill mechanism {id}/{key}"
-                );
-            }
         }
         if let Some(members) = r["spawn_plan"]["members"].as_array() {
             for m in members {
@@ -79,6 +168,10 @@ fn main() {
         }
     }
     for (id, r) in rules.as_object().unwrap() {
+        if r["type"] != "spell" && r.get("spawn_plan").is_none() {
+            assert!(r["hp"].is_number(), "missing body for {id}");
+        }
+        validate_rule(r).unwrap_or_else(|e| panic!("{id}: {e}"));
         for key in ["spawn_side", "death_spawn_side"] {
             if let Some(value) = r.get(key) {
                 assert!(
@@ -253,6 +346,7 @@ fn main() {
     for path in [
         "build.rs",
         "build_content.rs",
+        "src/control_rules.rs",
         "src/classic/kinds.rs",
         "src/classic/spell_kind.rs",
     ] {

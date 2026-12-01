@@ -53,6 +53,7 @@ impl Stream {
                 | Fact::EffectBlocked(id)
                 | Fact::Spawned(id)
                 | Fact::Died(id)
+                | Fact::CastInterrupted { id, .. }
                 | Fact::Controlled(id, _)
                 | Fact::Displaced(id, _)
                 | Fact::Landed(id, _)
@@ -62,13 +63,13 @@ impl Stream {
                 | Fact::FormChanged { id, .. }
                 | Fact::Cast { caster: id, .. } => unit(id),
                 Fact::FirstWave => true,
-                Fact::Sound {
+                Fact::ActionPhase {
                     source,
                     target,
                     phase,
                     ..
                 } => {
-                    let audible = if source.kind == "medium_lightning" {
+                    let intended_seat = if source.kind == "medium_lightning" {
                         match *phase {
                             "spell:warning" | "spell:cast" => self.team == source.team.index(),
                             "spell:warning_enemy" => self.team != source.team.index(),
@@ -86,7 +87,7 @@ impl Stream {
                         || self.previous_areas.contains(&source.owner)
                         || source.spell)
                         && target.as_ref().is_none_or(unit)
-                        && audible
+                        && intended_seat
                 }
                 Fact::Rejected { .. } => false,
                 Fact::AreaStarted(id) => areas.contains(id),
@@ -104,6 +105,9 @@ impl Stream {
                 Fact::Fired(source, target, id) => {
                     unit(source) && (*target == 0 || unit(target)) && fired.insert(*id)
                 }
+                Fact::ProjectileLost(id) => {
+                    fired.contains(id) || self.previous.shots.contains_key(id)
+                }
                 Fact::ProjectileHit {
                     projectile, target, ..
                 } => {
@@ -119,6 +123,11 @@ impl Stream {
             if visible {
                 self.cursor += 1;
                 let mut item = json!({"tick":event.tick,"seq":self.cursor,"fact":event.fact});
+                if let Fact::ActionPhase { source, phase, .. } = event.fact {
+                    if phase.starts_with('@') {
+                        item["fact"]["data"]["phase"] = json!(source.phase_name(phase));
+                    }
+                }
                 let sounds = sound_step.sounds(&current, &self.previous, &event.fact, event.tick);
                 if !sounds.is_empty() {
                     item["sounds"] = Value::Array(sounds);
@@ -310,9 +319,37 @@ mod tests {
     }
 
     #[test]
+    fn a_visible_action_phase_survives_without_a_sound_binding() {
+        let battle = Battle::new(Arena::classic()).unwrap();
+        let source = clash_battle_core::ActionOrigin {
+            spell: true,
+            owner: 50,
+            kind: "silent_spell",
+            team: Team::Blue,
+            form: false,
+            action: "cast",
+        };
+        let event = Event {
+            tick: 0,
+            sequence: 1,
+            fact: Fact::ActionPhase {
+                source,
+                phase: "@impact",
+                position: Point::default(),
+                target: None,
+            },
+        };
+        let mut stream = Stream::for_team(0);
+        stream.advance(&battle.snapshot_for(Team::Blue), &[event], &[]);
+        let item = &stream.events.back().unwrap().2;
+        assert_eq!(item["fact"]["data"]["phase"], "cast:impact");
+        assert!(item.get("sounds").is_none());
+    }
+
+    #[test]
     fn lightning_warning_enters_only_its_intended_seats_window() {
         let battle = Battle::new(Arena::classic()).unwrap();
-        let source = clash_battle_core::SoundOrigin {
+        let source = clash_battle_core::ActionOrigin {
             spell: true,
             owner: 50,
             kind: "medium_lightning",
@@ -332,7 +369,7 @@ mod tests {
             .map(|(i, phase)| Event {
                 tick: 0,
                 sequence: i as u64,
-                fact: Fact::Sound {
+                fact: Fact::ActionPhase {
                     source,
                     phase,
                     position: Point::default(),
@@ -477,6 +514,13 @@ mod combat_contract {
             .collect();
         assert!(sounds.iter().all(|s| s["phase"] != "release"));
         let hits: Vec<_> = sounds.iter().filter(|s| s["phase"] == "hit").collect();
+        let losses = window["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["fact"] == json!({"kind":"projectileLost", "data":shot}))
+            .count();
+        assert_eq!(losses, usize::from(kill_target));
         if kill_target {
             assert!(hits.is_empty());
             return;
