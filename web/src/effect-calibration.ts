@@ -55,6 +55,8 @@ const holds: Record<string, number> = {
   "thorn_spitter/buff": 6,
 };
 export function effectPhase(name: string, age: number, duration: number) {
+  // Quiet Temp_Avatar scrolls V at 0.4/s. One tile fits inside its full-alpha plateau.
+  if (name === "stasis/native/body") return 0.2 + age % 2.5;
   const loop = loops[name];
   if (loop) return age < loop[0] ? age : loop[1] + ((age - loop[0]) % loop[2]);
   if (holds[name] !== undefined) return Math.min(age, holds[name]);
@@ -105,6 +107,7 @@ const retireOnHit = new Set([
   "twistedfate/blue",
 ]);
 export function emissionTail(name: string) {
+  if (name === "jinx/passive_buff") return 1;
   if (name === "gnar/boomerang") return 0.2; // Unbound mesh afterimages outlive the missile.
   if (retireOnHit.has(name)) return 0;
   if (name.startsWith("jayce/stance_")) return 1.5;

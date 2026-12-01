@@ -260,15 +260,29 @@ const skinVertex =
   `
 #include <common>
 #include <skinning_pars_vertex>
+#ifdef STASIS_SKIN
+ uniform vec3 skinAnchor;
+ uniform mat3 skinUvTransform;
+#endif
 void main(){
  #include <skinbase_vertex>
  #include <begin_vertex>
  #include <skinning_vertex>
  nativeScale=length(modelMatrix[0].xyz);
- gl_Position=projectParticle(modelViewMatrix*vec4(transformed,1.));
+ vec4 mv=modelViewMatrix*vec4(transformed,1.);
+ #ifdef STASIS_SKIN
+   // Scale the posed host, after the mesh's quantized positions have been decoded.
+   vec3 anchor=(viewMatrix*vec4(skinAnchor,1.)).xyz;
+   mv.xyz=anchor+(mv.xyz-anchor)*p1.xyz;
+ #endif
+ gl_Position=projectParticle(mv);
  frameUV=vec4(p6.zw,p8.yz);
- at=sampleUV(uv,uvInfo,p5.y,p5.zw,p6.xy);
- at2=sampleUV(uv,uv2Info,p7.x,p7.yz,vec2(p7.w,p8.x));
+ vec2 skinUV=uv;
+ #ifdef STASIS_SKIN
+   skinUV=(skinUvTransform*vec3(uv,1.)).xy;
+ #endif
+ at=sampleUV(skinUV,uvInfo,p5.y,p5.zw,p6.xy);
+ at2=sampleUV(skinUV,uv2Info,p7.x,p7.yz,vec2(p7.w,p8.x));
  tint=vec4(p1.w,p2.xyz);lookup=vec2(p8.w,p9.x);erosion=p9.y;
 }`;
 const fragment = /* glsl */ `
@@ -817,6 +831,7 @@ export class ParticleActor {
   readonly viewDirection = new T.Vector3(0, -0.809, -0.588);
   private cameraLocal = new T.Vector3();
   private oldest = 0;
+  emissionFrom = -Infinity;
   inputs = 0;
   cableStart?: T.Vector3;
   cableEnd?: T.Vector3;
@@ -991,6 +1006,11 @@ export class ParticleActor {
       material.uniforms = { ...original.uniforms };
       material.vertexColors = false;
       material.vertexShader = skinVertex;
+      if (this.name === "stasis/native/body") {
+        material.defines.STASIS_SKIN = 1;
+        material.uniforms.skinAnchor = { value: this.root.position };
+        material.uniforms.skinUvTransform = { value: new T.Matrix3() };
+      }
       for (let j = 0; j < 10; j++)
         material.uniforms["p" + j] = { value: new T.Vector4() };
       const meshes = sources.map((source) => {
@@ -1001,7 +1021,24 @@ export class ParticleActor {
         if (mesh instanceof T.SkinnedMesh) {
           const skinned = source as T.SkinnedMesh;
           mesh.bind(skinned.skeleton, skinned.bindMatrix);
-          mesh.bindMode = T.DetachedBindMode;
+          // The renderer recomputes bindMatrixInverse from this mode on every draw.
+          mesh.bindMode = skinned.bindMode;
+        }
+        if (this.name === "stasis/native/body") {
+          // gltfpack stores the UV decode in each primitive's base-color texture transform.
+          // Restore its atlas islands before applying Bard's own particle UV scroll.
+          if (Array.isArray(source.material)) mesh.material = source.material.map(() => material);
+          mesh.onBeforeRender = (_renderer, _scene, _camera, _geometry, _material, group) => {
+            const slot = (group as { materialIndex?: number } | null)?.materialIndex ?? 0;
+            const host = Array.isArray(source.material) ? source.material[slot] : source.material;
+            const map = (host as T.MeshBasicMaterial | undefined)?.map;
+            const transform: T.Matrix3 = material.uniforms.skinUvTransform.value;
+            if (map) {
+              if (map.matrixAutoUpdate) map.updateMatrix();
+              transform.copy(map.matrix);
+            } else transform.identity();
+            material.uniformsNeedUpdate = true;
+          };
         }
         mesh.matrixAutoUpdate = false;
         mesh.matrixWorldAutoUpdate = false;
@@ -1204,7 +1241,7 @@ export class ParticleActor {
         const row = (reverse ? end - 1 - j : start + j) * t.width,
           born = rows[row + 38];
         if (
-          born > cutoff ||
+          born < this.emissionFrom || born > cutoff ||
           (trail && moving && this.oldest > 0.09 && born < this.oldest)
         )
           continue;

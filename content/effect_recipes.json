@@ -482,6 +482,11 @@
     "wad": "Champions/Lux.wad.client",
     "liveHz": 120
   },
+  "freeze/body": {
+    "entry": "Characters/Lissandra/Skins/Skin0/Particles/Lissandra_Base_Passive_Freeze_Stasis",
+    "seconds": 2,
+    "wad": "Champions/Lissandra.wad.client"
+  },
   "freeze/iceborn": {
     "entry": "Items/6662/Particles/6662_Slow_Field",
     "seconds": 2.0,
@@ -537,12 +542,6 @@
   },
   "gnar/swoosh": {
     "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Swoosh",
-    "seconds": 2,
-    "wad": "Champions/Gnar.wad.client",
-    "liveHz": 30
-  },
-  "gnar/slam": {
-    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_hit",
     "seconds": 2,
     "wad": "Champions/Gnar.wad.client",
     "liveHz": 30
@@ -1579,10 +1578,9 @@
     "liveHz": 30
   },
   "stasis/native/body": {
-    "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_stasis_skin_full",
+    "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_stasis_skin_quiet",
     "only": [
-      "Temp_Avatar",
-      "Gold_Avatar1"
+      "Temp_Avatar"
     ],
     "seconds": 3,
     "wad": "Champions/Bard.wad.client"

@@ -67,6 +67,42 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     return turn;
   };
 
+  // A packed skin and a skin with the original UVs must sample the same Bard texels.
+  // Use one mesh and one live instance so only the host UV encoding changes.
+  window.stasisSkinUv = async () => {
+    const name = "stasis/native/body", track = await library.load(name);
+    const effect = new ParticleActor(name, track);
+    const geometry = new T.PlaneGeometry(2, 2);
+    const host = new T.Mesh(geometry, new T.MeshBasicMaterial());
+    effect.sources = [host];
+    const probe = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 5);
+    eye.position.z = 2;
+    probe.add(effect.root);
+    const target = new T.WebGLRenderTarget(32, 32);
+    renderer.setRenderTarget(target);
+    const draw = () => {
+      effect.sample(0.75, "high", new Set(), false);
+      renderer.render(probe, eye);
+      const pixels = new Uint8Array(32 * 32 * 4);
+      renderer.readRenderTargetPixels(target, 0, 0, 32, 32, pixels);
+      return pixels;
+    };
+    const original = draw(), uv = geometry.getAttribute("uv");
+    const map = new T.Texture();
+    map.offset.set(0.125, 0.25);
+    map.repeat.set(16, 8);
+    host.material.map = map;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, (uv.getX(i) - map.offset.x) / map.repeat.x, (uv.getY(i) - map.offset.y) / map.repeat.y);
+    }
+    uv.needsUpdate = true;
+    const packed = draw();
+    renderer.setRenderTarget(null);
+    target.dispose(); effect.dispose(); geometry.dispose(); map.dispose(); host.material.dispose();
+    const greens = new Set(original.filter((_value, i) => i % 4 === 1));
+    return { shades: greens.size, different: packed.filter((v, i) => Math.abs(v - original[i]) > 1).length };
+  };
+
   // Feed one known index texel to the production fragment shader. Read back
   // the RGB sampled from Skin0's palette and check the untouched source alpha.
   window.swordPalette = async () => {
@@ -220,6 +256,8 @@ try {
   assert.equal(streaks.length, 35);
   assert.ok(streaks.every(cosine => cosine > 0.99), "misaligned Skin0 fear streaks");
   assert.ok(await page.evaluate(() => window.jinxStreakTurn()) < 0.001, "released speed line rotated with Jinx");
+  const stasis = await page.evaluate(() => window.stasisSkinUv());
+  assert.ok(stasis.shades > 20 && stasis.different === 0, "Bard skin UV decode " + JSON.stringify(stasis));
   const colors = await page.evaluate(() => window.swordPalette());
   for (const [name, rows] of Object.entries(colors)) {
     // Reference bytes sampled from Aatrox_Base_AA_Gradient_RGB.tex.

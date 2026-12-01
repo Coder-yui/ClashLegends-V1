@@ -128,9 +128,11 @@ async function check(
       layers: [track.layers[index]],
       shapes: [track.shapes[index]],
       materials: [material],
-      frames: 1,
-      rows,
-      offsets: new Uint32Array([0, 1]),
+      // The depth probe supplies one fixed particle to the live sampler.
+      createLive: () => ({
+        rows, offsets: new Uint32Array([0, 1]), birthPositions: new Float32Array(3),
+        paletteShifts: [], advanceTo() {},
+      }),
     });
     scene.add(actor.root);
     actor.sample(0, "high", new Set(), false);
