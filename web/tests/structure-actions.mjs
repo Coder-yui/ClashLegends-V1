@@ -33,6 +33,7 @@ try {
       "battle-render",
       (e) => {
         window.lastActions = e.detail.actions;
+        window.drawnTick = e.detail.tick;
         for (const actor of e.detail.actions ?? []) {
           for (const name of [actor.clip, ...actor.layers])
             window.trace.add(actor.asset + "/" + name);
@@ -147,30 +148,28 @@ try {
   await seen("powder_keg", "Timer");
 
   await scene("void_gate");
-  await clock(false);
-  await seen("void_gate", "Spit");
-  await edit({ action: "control", kind: "freeze" });
-  await page.waitForFunction(() =>
-    window.frame.units.some((u) => u.kind === "void_gate" && u.frozen),
-  );
-  await page.waitForTimeout(160); // Allow the buffered display to reach the freeze tick.
-  const pose = () =>
-    page.evaluate(() =>
-      window.lastActions.find((a) => a.asset === "void_gate"),
-    );
-  const before = await pose();
-  await page.waitForTimeout(350);
-  const during = await pose();
-  assert.equal(during.clip, "Spit");
-  assert.equal(during.time, before.time);
-  await page.waitForFunction(
-    (t) =>
-      window.lastActions.some(
-        (a) =>
-          a.asset === "void_gate" && a.clip === "Spit" && a.time > t + 0.05,
-      ),
-    during.time,
-  );
+  // A four-speed wall-clock wait can outlast the entire freeze. Sample the
+  // additive summon clip and its cancellation against paused host steps.
+  await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame);
+    const gate = () => window.frame.units.find(u => u.kind === "void_gate");
+    const pose = () => window.lastActions?.find(a => a.asset === "void_gate");
+    async function step() {
+      const tick = window.frame.tick;
+      window.edit({ action: "step" });
+      while (window.frame.tick <= tick || window.drawnTick !== window.frame.tick) await raf();
+    }
+    for (let i = 0; i < 220 && pose()?.clip !== "Spit"; i++) await step();
+    if (pose()?.clip !== "Spit") throw Error("missing summon clip");
+    window.edit({ action: "control", kind: "freeze" });
+    while (!gate().frozen) await raf();
+    await step();
+    const held = pose();
+    for (let i = 0; i < 10; i++) await step();
+    if (held?.clip !== "Spit" || pose()?.time !== held.time) throw Error("summon pose advanced during freeze");
+    while (gate().frozen) await step();
+    if (pose()?.clip === "Spit") throw Error("cancelled summon clip resumed");
+  });
 
   await reset({ action: "clear" });
   const tower = await page.evaluate(() =>

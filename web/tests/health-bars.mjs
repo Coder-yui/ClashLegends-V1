@@ -175,13 +175,10 @@ try {
   assert.equal(expired.shield, 0);
   // Faerie Siphon grants true excess HP. A subsequent shield must follow it.
   for (const team of [0, 1]) {
-    await edit({
-      action: "scene",
-      scene: "dummy",
-      card: "pix",
-      skill: "pix.faerie-siphon",
-      team,
-    });
+    // Lifesteal requires a unit target. The standard dummy scene uses a structure.
+    await edit({ action: "clear" });
+    await edit({ action: "deploy", card: "training_unit_dummy", team: 1 - team, x: 380, y: team ? 560 : 720 });
+    await edit({ action: "deploy", card: "pix", skill: "pix.faerie-siphon", team, x: 380, y: team ? 460 : 820 });
     await clock(false);
     await page.waitForFunction((team) =>
       window.frame.units.some(

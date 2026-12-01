@@ -2,6 +2,7 @@ import { weaponFormsForAsset } from "./unit-presentation";
 import { applyHammerPose } from "./jayce-weapon";
 import { visibleSkill } from "./battle-loadout";
 import { loadPassiveSwordMask, passiveSwordMaterial, worldEnderWingHideTime, applyWorldEnderBlade, loadWorldEnderMaps, worldEnderMaterial } from "./aatrox-materials";
+import { frostFlakes } from "./control-frost";
 import { bodyGrowth, effectBody, type EffectBody } from "./effect-size";
 import {
   AdditiveAnimationBlendMode,
@@ -211,14 +212,19 @@ class ActorModel {
   private readonly baseBodyHeight: number;
   private lastHit = -Infinity;
   private flashStart = -Infinity;
-  private flashing = false;
+  private surface: "normal" | "hit" | "freeze" | "stasis" = "normal";
+  private controlSurface = { value: 0 };
   private white = { value: 0 };
-  private flashMeshes?: {
+  private frostTime = { value: 0 };
+  private flakes?: ReturnType<typeof frostFlakes>;
+  private surfaceMeshes?: {
     mesh: Mesh;
     normal: Mesh["material"];
-    flash: Mesh["material"];
+    effect: Mesh["material"];
+    attached: boolean;
+    flashes: boolean;
   }[];
-  private flashMaterials = new Map<Material, Material>();
+  private surfaceMaterials = new Map<Material, Material>();
   private dockMaterials: Material[];
   readonly passiveSword?: ReturnType<typeof passiveSwordMaterial>;
   worldEnder?: ReturnType<typeof worldEnderMaterial>;
@@ -227,56 +233,94 @@ class ActorModel {
     this.lastHit = eventTick;
     this.flashStart = displayTick;
   }
-  flash(tick: number, suppressed: boolean) {
+  updateSurface(tick: number, unit: Unit | undefined, showFlakes: boolean) {
     const age = tick - this.flashStart;
-    const on = !suppressed && age >= 0 && age < 1;
+    const next = !unit ? "normal" : unit.controls.includes("Stasis") ? "stasis"
+      : unit.controls.includes("Freeze") ? "freeze" : age >= 0 && age < 1 ? "hit" : "normal";
     const tower = this.profile.surfaceMode === "tower" || !!this.profile.intro;
-    this.white.value = on ? 0.22 * (tower ? 1 - age : 1) : 0;
-    if (on === this.flashing) return;
-    this.flashing = on;
-    if (!this.flashMeshes) {
-      this.flashMeshes = [];
+    this.white.value = age >= 0 && age < 1 && (next === "hit" || next === "freeze") ? 0.22 * (tower ? 1 - age : 1) : 0;
+    this.controlSurface.value = next === "freeze" ? 1 : 0;
+    if (next === "freeze" && unit) {
+      this.frostTime.value = Math.max(0, tick - (unit.visual?.controlStarts?.Freeze ?? 0)) / 20;
+      if (showFlakes && !this.flakes) {
+        this.flakes = frostFlakes(unit.id, this.frostTime);
+        this.root.add(this.flakes);
+      }
+      if (this.flakes) {
+        this.flakes.scale.setScalar(this.effectBody.height / this.root.scale.y);
+        this.flakes.position.y = this.bounds.min.y;
+      }
+    }
+    if (this.flakes) this.flakes.visible = showFlakes && next === "freeze";
+    if (next === this.surface) return;
+    this.surface = next;
+    if (!this.surfaceMeshes) {
+      this.surfaceMeshes = [];
       const variant = (source: Material) => {
-        let m = this.flashMaterials.get(source);
+        let m = this.surfaceMaterials.get(source);
         if (m) return m;
         m = source.clone();
-        m.customProgramCacheKey = () => source.customProgramCacheKey() + "/hit";
+        m.customProgramCacheKey = () => source.customProgramCacheKey() + "/battle-surface";
         m.onBeforeCompile = (shader, renderer) => {
           source.onBeforeCompile(shader, renderer);
-          shader.uniforms.hitWhite = this.white;
+          shader.uniforms.hitWhite = source.name === "Yorick_Cape" ? { value: 0 } : this.white;
+          shader.uniforms.controlSurface = this.controlSurface;
+          shader.uniforms.frostTime = this.frostTime;
+          shader.vertexShader = "varying vec3 surfaceViewPos; varying vec2 surfaceUV;\n" +
+            shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+              surfaceViewPos = mvPosition.xyz;
+              #ifdef USE_MAP
+                surfaceUV = vMapUv;
+              #else
+                surfaceUV = uv;
+              #endif`);
           shader.fragmentShader =
-            "uniform float hitWhite;\n" +
+            "varying vec3 surfaceViewPos; varying vec2 surfaceUV; uniform float hitWhite, controlSurface, frostTime;\n" +
             shader.fragmentShader.replace(
               "#include <opaque_fragment>",
-              "outgoingLight=mix(outgoingLight,vec3(1.),hitWhite);\n#include <opaque_fragment>",
+              `if (controlSurface > 0.5) {
+                 // Several unlit rigs omit normals. The posed triangle gives both skins and buildings a surface.
+                 vec3 face = cross(dFdx(surfaceViewPos), dFdy(surfaceViewPos));
+                 vec3 n = face / max(length(face), 0.000001);
+                 float rim = 1. - smoothstep(0.08, 0.63, abs(n.z));
+                 vec3 paint = sRGBTransferOETF(vec4(max(outgoingLight, vec3(0.)), 1.)).rgb;
+                 float value = dot(paint, vec3(0.2126, 0.7152, 0.0722));
+                 // A translucent blue glaze follows the painted shadows as well as the highlights.
+                 vec3 ice = 1.10 * vec3(0.15, 0.31, 0.48) * (0.72 + 0.28 * value);
+                 vec3 glazed = paint * vec3(0.94, 0.98, 1.) + (1. - paint) * ice;
+                 outgoingLight = mix(sRGBTransferEOTF(vec4(glazed, 1.)).rgb,
+                   vec3(0.30, 0.75, 0.96), (0.616 + 0.025 * sin(18. * surfaceUV.y - 2. * frostTime)) * rim);
+               }
+               outgoingLight = mix(outgoingLight, vec3(1.), hitWhite);
+               #include <opaque_fragment>`,
             );
         };
-        this.flashMaterials.set(source, m);
+        this.surfaceMaterials.set(source, m);
         return m;
       };
-      this.root.traverse((o) => {
-        if (
-          o instanceof Mesh &&
-          ![o.material].flat().some((m) => m.name === "Yorick_Cape")
-        )
-          this.flashMeshes!.push({
-            mesh: o,
-            normal: o.material,
-            flash: Array.isArray(o.material)
-              ? o.material.map(variant)
-              : variant(o.material),
-          });
+      const debris = new Set([...this.debris.values()].map(layer => layer.mesh));
+      this.root.traverse(o => {
+        if (!(o instanceof Mesh)) return;
+        this.surfaceMeshes!.push({
+          mesh: o,
+          normal: o.material,
+          effect: Array.isArray(o.material) ? o.material.map(variant) : variant(o.material),
+          attached: !debris.has(o),
+          flashes: ![o.material].flat().some(m => m.name === "Yorick_Cape"),
+        });
       });
     }
-    for (const item of this.flashMeshes)
-      item.mesh.material = on ? item.flash : item.normal;
+    for (const item of this.surfaceMeshes) {
+      const active = next === "hit" ? item.flashes : next === "freeze" && item.attached;
+      item.mesh.material = active ? item.effect : item.normal;
+    }
   }
   private effectMeshes?: Mesh[];
   skinMeshes() {
     if (!this.effectMeshes) {
       this.effectMeshes = [];
       this.root.traverse((o) => {
-        if (o instanceof Mesh && o.geometry.getAttribute("uv"))
+        if (o instanceof Mesh && ![...this.debris.values()].some(layer => layer.mesh === o) && o.geometry.getAttribute("uv"))
           this.effectMeshes!.push(o);
       });
     }
@@ -490,14 +534,14 @@ class ActorModel {
   }
 
   sample(motion: Motion, tick: number, freeze: boolean) {
+    if (freeze && this.active && this.previousTick === tick) return;
     if (motion.clip === this.profile.additive) {
       const layer = this.actions.get(motion.clip)!;
       if (layer !== this.additive) {
         this.additive = layer.reset().play();
         layer.paused = true;
       }
-      if (!freeze)
-        layer.time = clipTime(motion, tick, layer.getClip().duration);
+      layer.time = clipTime(motion, tick, layer.getClip().duration);
       motion = {
         clip: this.profile.idle,
         key: "idle",
@@ -524,7 +568,7 @@ class ActorModel {
     const sameTick = this.previousTick === tick;
     const delta = Math.max(0, tick - (this.previousTick ?? tick));
     this.previousTick = tick;
-    if (freeze && this.active) return;
+
     const swap = this.lastUnit?.visual?.weaponSwapStart;
     const weaponTime = swap !== undefined && this.death === undefined &&
       tick >= swap && tick < swap + 20 ? (tick - swap) / 20 : undefined;
@@ -630,7 +674,7 @@ class ActorModel {
     this.surfaces?.(motion.clip, action.time, this.profile.asset === "aatrox-alt");
   }
 
-  sampleTower(body: Motion, tick: number, frozen: boolean) {
+  sampleTower(body: Motion, tick: number, frozen: boolean, bodyTick = tick) {
     const stage =
       body.clip === "Destroyed"
         ? 3
@@ -646,7 +690,7 @@ class ActorModel {
       layer.action.paused = true;
     }
     this.towerStage = stage;
-    this.sample(body, tick, frozen && stage !== 3);
+    this.sample(body, bodyTick, frozen && stage !== 3);
     let animated = false;
     for (const layer of this.debris.values()) {
       if (layer.start === undefined) continue;
@@ -664,9 +708,11 @@ class ActorModel {
   }
 
   dispose() {
+    this.flakes?.material.dispose();
+    this.flakes?.geometry.dispose();
     this.passiveSword?.dispose();
     this.worldEnder?.dispose();
-    for (const mat of this.flashMaterials.values()) mat.dispose();
+    for (const mat of this.surfaceMaterials.values()) mat.dispose();
     for (const mat of this.dockMaterials) mat.dispose();
     this.root.removeFromParent();
     this.mixer.stopAllAction();
@@ -1310,21 +1356,24 @@ export class BattleModels {
     this.ground.update(deployed, this.me, width, height, tick);
     this.bars.clear();
     const visible = new Set<number>();
-    for (const u of deployed) {
-      const profile = profileFor(u, tick);
+    for (const live of deployed) {
+      const pose = live.frozenPose;
+      const u = pose ? { ...live, ...pose, frozen: false } : live;
+      const poseTick = pose?.tick ?? tick;
+      const profile = profileFor(u, poseTick);
       if (!profile) continue;
-      const actor = this.actorFor(u.id, profile, visibleSkill(u));
+      const actor = this.actorFor(u.id, profile, u.skill ?? visibleSkill(live));
       if (!actor) continue;
       this.place(actor, u, frame);
       if (u.kind === "sun_disc")
         actor.shareRuin(
           !!frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y),
         );
-      actor.passiveSword?.update(tick / 20, !!u.visual?.deathbringerReady);
+      actor.passiveSword?.update(poseTick / 20, !!u.visual?.deathbringerReady);
       if (actor.worldEnder) {
         const window = u.visual?.worldEnder;
         const end = window?.[1] ?? u.visual?.formStart ?? Infinity;
-        actor.worldEnder.update(window ? (tick - window[0]) / 20 : 2, (end - tick) / 20, tick / 20);
+        actor.worldEnder.update(window ? (poseTick - window[0]) / 20 : 2, (end - poseTick) / 20, poseTick / 20);
       }
       actor.lastUnit = u;
       visible.add(u.id);
@@ -1376,7 +1425,7 @@ export class BattleModels {
               tick: event.tick,
             });
         }
-        if (actor && hit.lost > 0 && !hit.killed)
+        if (actor && hit.lost > 0 && !hit.killed && !units.get(hit.target)?.frozenPose)
           actor.sequence.trigger(
             actor.profile.events?.hit,
             event.tick,
@@ -1384,7 +1433,7 @@ export class BattleModels {
           );
       } else if (event.fact.kind === "summoned") {
         const actor = this.actors.get((data as { source: number }).source);
-        if (actor)
+        if (actor && !units.get((data as { source: number }).source)?.frozenPose)
           actor.sequence.trigger(
             actor.profile.events?.summon,
             event.tick,
@@ -1498,12 +1547,7 @@ export class BattleModels {
         actor.sample(motion, tick, false);
         continue;
       }
-      actor.flash(
-        tick,
-        ruins.has(id) ||
-          actor.death !== undefined ||
-          !!units.get(id)?.controls.includes("Stasis"),
-      );
+      actor.updateSurface(tick, ruins.has(id) || actor.death !== undefined ? undefined : units.get(id), this.effects.quality !== "off");
       if (ruins.has(id)) continue;
       if (actor.death !== undefined) actor.passiveSword?.update(deathTick / 20, false);
       const follow = actor.profile.followup;
@@ -1556,11 +1600,13 @@ export class BattleModels {
         );
       } else if (u && visible.has(id)) {
         const ended = !!frame.result && u.kind === "aatrox";
-        const sampleTick = ended ? deathTick : tick;
+        const sampleTick = ended ? deathTick : u.frozenPose?.tick ?? tick;
         const frozen = !ended && (u.frozen || u.controls.includes("Stasis"));
-        const motion = motionFor(u, actor.profile, tick, ended ? frame.tick : undefined);
+        const heldEvent = u.frozenPose?.bodyEvent;
+        if (heldEvent && frozen) actor.sequence.heldEvent(actor.profile.events?.[heldEvent[0]], heldEvent[1], sampleTick);
+        const motion = motionFor(actor.lastUnit ?? u, actor.profile, sampleTick, ended ? frame.tick : undefined);
         if (actor.profile.surfaceMode === "tower")
-          actor.sampleTower(motion, tick, frozen);
+          actor.sampleTower(motion, tick, frozen, sampleTick);
         else
           actor.sample(
             actor.sequence.resolve(motion, sampleTick, frozen),

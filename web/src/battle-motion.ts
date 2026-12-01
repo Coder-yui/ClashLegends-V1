@@ -566,6 +566,7 @@ export function motionFor(
     return { clip: profile.channel, key: "channel:" + u.since, start: u.since };
   if (
     profile.deploy &&
+    (u.deployStart ?? u.since) > (u.visual?.poseStop ?? -1) &&
     (u.activity === "Deploying" || tick < (u.readyTick ?? 0))
   )
     return {
@@ -609,6 +610,8 @@ export function motionFor(
       end: attack.end,
     };
   }
+  if (u.knockedBack || u.controls.includes("Stun"))
+    return { clip: profile.idle, key: "controlled-idle", start: u.since };
   if (
     profile.run !== profile.idle &&
     (u.activity === "March" || u.activity === "Chase")
@@ -706,7 +709,7 @@ function rosterMotion(
       return { ...motion, clip: roles.transform_stopped[0] };
     if (motion) return motion;
   }
-  if (u.activity === "Deploying" || tick < (u.readyTick ?? 0)) {
+  if ((u.deployStart ?? u.since) > (state?.poseStop ?? -1) && (u.activity === "Deploying" || tick < (u.readyTick ?? 0))) {
     const seq = roles.deploy;
     if (seq?.length && u.readyTick !== undefined)
       return {
@@ -842,6 +845,8 @@ function rosterMotion(
       start: u.since,
     };
   const move = u.activity === "Chase" || u.activity === "March";
+  if (profile.asset !== "aatrox" && (u.knockedBack || u.controls.includes("Stun")))
+    return { clip: profile.idle, key: "controlled-idle", start: u.since };
   if (profile.asset === "aatrox")
     return aatroxSwordMotion(u, tick);
   if (profile.asset === "aatrox-alt" && move && u.controls.includes("Root"))
@@ -970,8 +975,9 @@ export class MotionSequence {
   private bridge?: Motion;
   private event?: Motion;
   private outBlend?: number;
-  private previousTick?: number;
+
   private displayed?: Motion;
+  private heldAt?: number;
   private lastSwing?: { index: number; at: number; empowered: boolean };
   private sheathed = false;
   private channelStart?: number;
@@ -990,6 +996,10 @@ export class MotionSequence {
     this.outBlend = action.outBlend;
   }
 
+  heldEvent(action: ActionClip | undefined, start: number, tick: number) {
+    if (this.heldAt !== tick && action) this.trigger(action, start, start);
+  }
+
   private once(action: ActionClip, start: number, key: string): Motion {
     return {
       clip: action.clip,
@@ -1001,17 +1011,25 @@ export class MotionSequence {
   }
 
   resolve(goal: Motion, tick: number, frozen = false): Motion {
-    const previous = this.previousTick ?? tick;
-    this.previousTick = tick;
-    if (frozen && this.displayed) {
-      // The authority owns attack timings. Only pause our local one-shots.
-      for (const pending of [this.event, this.bridge]) {
-        if (!pending || pending.end === undefined) continue;
-        const delta = Math.max(0, tick - Math.max(previous, pending.start));
-        pending.start += delta;
-        pending.end += delta;
-      }
-      return this.displayed;
+    if (frozen) {
+      if (this.heldAt === tick && this.displayed) return this.displayed;
+      const held = this.resolve(goal, tick);
+      this.heldAt = tick;
+      this.event = undefined;
+      this.bridge = undefined;
+      this.lastSwing = undefined;
+      this.goal = undefined;
+      this.displayed = held;
+      return held;
+    }
+    this.heldAt = undefined;
+    if (goal.key === "controlled-idle") {
+      this.event = undefined;
+      this.bridge = undefined;
+      this.lastSwing = undefined;
+      this.displayed = goal;
+      this.goal = undefined;
+      return goal;
     }
     const profile = this.profile;
     const graph = gnarGraph(profile.asset);

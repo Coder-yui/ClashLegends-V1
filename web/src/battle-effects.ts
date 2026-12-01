@@ -180,7 +180,9 @@ interface Instance {
   sampleAge?: number;
   fieldRadius?: number;
   deathAge?: number;
+  emissionFrom?: number;
   stop?: number;
+  actionOwner?: number;
   axes?: Vector3;
   seen: boolean;
   persistent: boolean;
@@ -209,6 +211,7 @@ export class BattleEffects {
   private spellHistory = new Map<number, Spell>();
   private lastUnits = new Map<number, Unit>();
   private cursor = 0;
+  private controlsOnly = false;
   private disposed = false;
   private point = new Vector3();
   private delta = new Vector3();
@@ -453,7 +456,9 @@ export class BattleEffects {
           }
         }
         // A point-blank missile may already have hit before its first snapshot.
-        if (gun && !frame.shots.some(s => s.id === projectile)) {
+        if (gun && !frame.shots.some(s => s.id === projectile) &&
+          frame.cues?.some(e => e.fact.kind === "projectileHit" && e.tick === event.tick &&
+            (e.fact.data as { projectile: number }).projectile === projectile)) {
           const bullet = this.place("shot/" + projectile, weapon.flight, event.tick, 0.4,
             u, direction, frame, u.radius, false, false, true);
           if (bullet) {
@@ -464,6 +469,11 @@ export class BattleEffects {
           }
         }
       }
+    } else if (kind === "projectileLost") {
+      const key = "shot/" + data;
+      const item = this.instances.get(key);
+      item?.actor?.dispose();
+      this.instances.delete(key);
     } else if (kind === "projectileHit") {
       const d = data as {
         source_kind: string;
@@ -780,6 +790,7 @@ export class BattleEffects {
         );
         if (spear) {
           spear.stop = event.tick + 7;
+          spear.actionOwner = d.caster;
           spear.thrust = {
             caster: d.caster,
             from: d.origin,
@@ -811,7 +822,7 @@ export class BattleEffects {
             frame,
           );
           if (cast) {
-            cast.owner = d.caster;
+            cast.actionOwner = cast.owner = d.caster;
             if (bodyAttachment(b.system)) {
               cast.sizeOwner = d.caster;
               cast.useRigScale = rigScaleFactor[b.system] !== undefined;
@@ -1101,7 +1112,8 @@ export class BattleEffects {
   private jinxHasteFlashes(u: Unit, frame: Frame, tick: number, excited: [number, number], center: Object3D, scale: number) {
     const latest = Math.max(excited[0], excited[1] - Math.round(jinxRules.structure_haste_duration * 20));
     const lifetime = systems[jinxPassive.burst].duration * 20;
-    if (tick > latest + lifetime) return;
+    const exit = u.visual?.stasisExit ?? -1;
+    if (latest < exit || tick > latest + lifetime) return;
 
     const flash = (start: number, key: string) => {
       const effect = this.place(key, jinxPassive.burst, start, scale, u, u.facing, frame, 0, true, true);
@@ -1109,7 +1121,7 @@ export class BattleEffects {
     };
     let sawLatest = false;
     for (const cue of frame.cues ?? []) {
-      if (cue.tick < excited[0] || cue.tick > tick || tick - cue.tick > lifetime || cue.fact.kind !== "sound") continue;
+      if (cue.tick < exit || cue.tick < excited[0] || cue.tick > tick || tick - cue.tick > lifetime || (cue.fact.kind !== "actionPhase" && cue.fact.kind !== "sound")) continue;
       const grant = cue.fact.data as { phase: string; source: { owner: number } };
       if (grant.phase !== "structure_haste:start" || grant.source.owner !== u.id) continue;
       flash(cue.tick, "jinx-haste/" + cue.seq);
@@ -1128,6 +1140,7 @@ export class BattleEffects {
     }
   }
   prepare(frame: Frame, deck?: readonly string[], activeSkills?: Readonly<Record<string, string>>) {
+    this.warm("stasis/native/body");
     if (this.quality === "off") return;
     for (const card of deck ?? frame.hand) {
       const skill = activeSkills?.[card];
@@ -1185,9 +1198,16 @@ export class BattleEffects {
     this.shots.clear();
     this.spells.clear();
     this.areas.clear();
-    if (this.quality === "off") {
+    const controlsOnly = this.quality === "off";
+    if (controlsOnly !== this.controlsOnly) {
       this.reset(frame.presentation.cursor);
-      return;
+      this.controlsOnly = controlsOnly;
+    }
+    if (controlsOnly) {
+      // Keep essential body materials readable with decorative particles disabled.
+      this.cursor = frame.presentation.cursor;
+      frame = { ...frame, spells: [], shots: [], waves: [], areas: [], effectPaths: [],
+        units: frame.units.filter(u => u.controls.some(c => controlEffects[c])) };
     }
     const units = new Map(frame.units.map((u) => [u.id, u]));
     for (const item of this.instances.values()) item.seen = false;
@@ -1299,7 +1319,7 @@ export class BattleEffects {
     for (const u of frame.units) {
       const existed = this.lastUnits.get(u.id);
       if (
-        u.kind === "twitch" &&
+        !controlsOnly && !u.controls.includes("Stasis") && u.kind === "twitch" &&
         (existed
           ? !!u.hidden !== !!existed.hidden
           : u.hidden && tick <= (u.deployStart ?? 0) + 1)
@@ -1312,7 +1332,7 @@ export class BattleEffects {
         existed.kind !== u.kind ||
         visibleSkill(existed) !== visibleSkill(u)
       ) {
-        this.warmUnit(u.kind, visibleSkill(u));
+        if (!controlsOnly) this.warmUnit(u.kind, visibleSkill(u));
       }
       const attach = (
         name: string,
@@ -1321,12 +1341,13 @@ export class BattleEffects {
         loop = true,
         height = 0,
         bone?: string,
+        generation = "",
       ) => {
         bone ??= unitEffectSockets[name];
         const node = bone ? socket?.(u.id, bone) : undefined;
         if (bone && !node) return;
         const entry = this.place(
-          "unit/" + u.id + "/" + name + (bone ? "/" + bone : ""),
+          "unit/" + u.id + "/" + name + (bone ? "/" + bone : "") + generation,
           name,
           start,
           scale,
@@ -1339,6 +1360,7 @@ export class BattleEffects {
         );
         if (entry) {
           entry.owner = u.id;
+          if (!loop) entry.actionOwner = u.id;
           if (bone || bodyAttachment(name)) {
             entry.sizeOwner = u.id;
             entry.useRigScale = !!bone || rigScaleFactor[name] !== undefined;
@@ -1356,6 +1378,17 @@ export class BattleEffects {
         this.instances.get(
           "unit/" + u.id + "/" + name + (bone ? "/" + bone : ""),
         )?.start ?? Math.floor(tick);
+      const stasis = u.controls.includes("Stasis");
+      for (const control of stasis ? ["Stasis"] : u.controls) {
+        const sys = controlEffects[control];
+        if (!sys) continue;
+        const start = u.visual?.controlStarts?.[control];
+        attach(sys, start ?? since(sys), 0.25, true,
+          control === "Silence" ? 2 * u.radius : 0);
+      }
+      // World areas, missiles and committed impacts are rendered outside this pass.
+      if (stasis || controlsOnly) continue;
+
       if (u.kind === "gnar" && u.visual?.formStart !== undefined) {
         const start = u.visual.formStart;
         if (u.alternateForm) {
@@ -1380,8 +1413,10 @@ export class BattleEffects {
         const center = socket?.(u.id, "C_Buffbone_Glb_Center_Loc");
         if (center) {
           const scale = body?.(u.id)?.nativeScale ?? worldPerParticleUnit;
-          const streaks = attach(jinxPassive.streaks, excited[0], scale);
+          const emissionStart = Math.max(excited[0], u.visual?.stasisExit ?? 0);
+          const streaks = attach(jinxPassive.streaks, excited[0], scale, true, 0, undefined, "/" + emissionStart);
           if (streaks) {
+            streaks.emissionFrom = (emissionStart - excited[0]) / 20;
             center.getWorldPosition(streaks.position);
             // Skin0 emits at Y 100..200, Z 80. Center that band on the torso, just behind it.
             streaks.position.add(this.delta.set(0, -150, -90).multiplyScalar(scale).applyQuaternion(streaks.rotation));
@@ -1689,19 +1724,6 @@ export class BattleEffects {
               Math.max(1, u.attack.end - u.attack.start);
         }
       }
-      for (const control of u.controls) {
-        const sys = controlEffects[control];
-        if (!sys) continue;
-        const key = "unit/" + u.id + "/" + sys,
-          start = this.instances.get(key)?.start ?? Math.floor(tick);
-        attach(
-          sys,
-          start,
-          control === "Freeze" ? 0.1 : 0.25,
-          true,
-          control === "Stun" || control === "Silence" ? 2 * u.radius : 0,
-        );
-      }
       if (u.activity === "Channeling" || u.visual?.action?.[0] === "channel") {
         const targets = u.visual?.drainTargets?.length
           ? u.visual.drainTargets
@@ -1780,22 +1802,6 @@ export class BattleEffects {
       }
       if (u.visual?.auraStart != null && u.kind === "sona")
         attach("sona/heal_self", u.visual.auraStart);
-      if (u.visual?.moveSlow || u.visual?.attackSlow) {
-        const name = "freeze/iceborn",
-          key = "slow/" + u.id;
-        this.place(
-          key,
-          name,
-          this.instances.get(key)?.start ?? Math.floor(tick),
-          0.08,
-          u,
-          u.facing,
-          frame,
-          0,
-          true,
-          true,
-        );
-      }
       if (u.visual?.buff && buffEffects[u.kind]) {
         const sys = buffEffects[u.kind];
         if (sys === "reksai/buff") {
@@ -2071,6 +2077,10 @@ export class BattleEffects {
       const info = systems[item.name],
         duration = info.duration;
       const age = Math.max(0, (tick - item.start) / 20);
+      if (!item.seen && item.name === jinxPassive.streaks && item.cutoff === undefined) {
+        const unit = item.owner === undefined ? undefined : units.get(item.owner);
+        if (unit) item.cutoff = Math.max(0, ((unit.visual?.controlStarts?.Stasis ?? tick) - item.start) / 20);
+      }
       if (
         !item.seen &&
         item.persistent &&
@@ -2089,12 +2099,14 @@ export class BattleEffects {
       }
       const expired =
         item.cutoff !== undefined
-          ? age >= Math.min(duration, item.cutoff + emissionTail(item.name))
+          ? age >= Math.min(item.name === jinxPassive.streaks ? Infinity : duration, item.cutoff + emissionTail(item.name))
           : item.persistent
             ? !item.seen
             : age > duration;
       if (
         expired ||
+        (item.actionOwner !== undefined &&
+          (!units.has(item.actionOwner) || (units.get(item.actionOwner)?.visual?.poseStop ?? -1) >= item.start)) ||
         (item.stop !== undefined &&
           (tick >= item.stop ||
             (item.owner !== undefined && !units.has(item.owner))))
@@ -2225,15 +2237,17 @@ export class BattleEffects {
       const phase = item.persistent
         ? effectPhase(item.name, age, duration)
         : age;
+      const cycleOffset = item.name === jinxPassive.streaks ? age - phase : 0;
+      a.emissionFrom = (item.emissionFrom ?? -Infinity) - cycleOffset;
       // These Skin0 missiles need time to emit. Show the first emitted
       // particles at release, even if a close-range shot lands one tick later.
       const showAtLaunch = item.shot && (item.name === jinxRocket.flight || item.name === jinxMinigun.flight || item.name === "jayce/bullet");
       a.sample(
         item.sampleAge ?? (showAtLaunch ? Math.max(1 / 30, phase) : phase),
-        this.quality,
+        controlsOnly ? "low" : this.quality,
         empty,
         item.moving,
-        item.cutoff,
+        item.cutoff === undefined ? undefined : item.cutoff - cycleOffset,
       );
       this.needsBackdrop |= a.inputs;
       particles += a.drawn;

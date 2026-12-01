@@ -568,7 +568,7 @@ try {
     check(!activeFx("passive_on_kill").length, "recovered renderer replayed the passive activation");
     const end = excited()[1];
     await until(() => window.frame.tick >= end);
-    check(!excited() && !activeFx("passive_buff").length, "expired passive kept emitting");
+    check(!excited() && activeFx("passive_buff").every(fx => fx.cutoff !== undefined), "expired passive kept emitting");
     return { effects: [...effects].filter((id) => id.startsWith("jinx/")).sort(), shots };
   });
   assert.deepEqual(

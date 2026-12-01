@@ -790,6 +790,9 @@ function WorkbenchSession({ catalog, restarted, restart }: {
                         root: "禁锢",
                         silence: "沉默",
                         stasis: "凝滞",
+                        blind: "致盲",
+                        moveSlow: "移动减速",
+                        attackSlow: "攻击减速",
                       }).map(([id, name]) => ({ id, name }))}
                       onChange={setEffect}
                     />
@@ -797,7 +800,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
                       disabled={!ready}
                       onClick={() => send({ action: "control", kind: effect })}
                     >
-                      施加 1 秒
+                      {effect === "blind" ? "施加 1 次" : "施加 1 秒"}
                     </button>
                   </div>
                 </>

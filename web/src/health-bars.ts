@@ -118,6 +118,63 @@ function statuses(
   }
 }
 
+// HUD marks use the model's projected head and the presentation tick on both seats.
+function drawControlMarks(
+  ctx: CanvasRenderingContext2D, u: Unit, x: number, feet: number,
+  head: number, projection: number, tick: number,
+) {
+  const stunned = u.controls.includes("Stun");
+  const taunted = u.controls.includes("Taunt");
+  const { blind, attackSlow, moveSlow } = u.visual ?? {};
+  if (!(stunned || taunted || blind || attackSlow || moveSlow)) return;
+  ctx.save();
+  ctx.translate(x, feet);
+  ctx.scale(1, 1 / projection);
+  const top = -head * projection;
+  ctx.lineCap = "round";
+  if (stunned) {
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, a = tick * 0.22 + t * 3.1 * Math.PI;
+      const r = 2 + t * 11, px = Math.cos(a) * r, py = top - 23 + Math.sin(a) * r * 0.42;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "#422454"; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = "#d19aff"; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (blind) {
+    const mid = top * 0.55;
+    ctx.beginPath(); ctx.moveTo(-9, mid);
+    ctx.quadraticCurveTo(0, mid - 10, 9, mid);
+    ctx.quadraticCurveTo(0, mid + 10, -9, mid);
+    ctx.fillStyle = "#f0dfff"; ctx.fill();
+    ctx.strokeStyle = "#36243e"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, mid, 2.8, 0, 2 * Math.PI);
+    ctx.fillStyle = "#3b2548"; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-8, mid + 7); ctx.lineTo(8, mid - 7);
+    ctx.lineWidth = 3; ctx.strokeStyle = "#7a3cab"; ctx.stroke();
+  }
+  if (attackSlow) {
+    ctx.strokeStyle = "#a4bed3"; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const dx = (i < 2 ? -1 : 1) * (10 + (i % 2) * 4);
+      const y = top * 0.5 + ((tick + i * 7) % 20) * 0.6;
+      ctx.beginPath(); ctx.moveTo(dx, y); ctx.lineTo(dx, y + 4); ctx.stroke();
+    }
+  }
+  if (moveSlow && !u.inFlight && (u.activity === "Chase" || u.activity === "March")) {
+    ctx.strokeStyle = "#f1d06d"; ctx.lineWidth = 2;
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(side * 6, -2); ctx.lineTo(side * 12, 2); ctx.stroke();
+    }
+  }
+  if (taunted) {
+    ctx.fillStyle = "#ff9c69"; ctx.font = "bold 15px system-ui";
+    ctx.textAlign = "center"; ctx.fillText("!", stunned ? 19 : 0, top - 17);
+  }
+  ctx.restore();
+}
+
 export function drawHealthBar(
   ctx: CanvasRenderingContext2D,
   u: Unit,
@@ -135,6 +192,7 @@ export function drawHealthBar(
     (u.hp <= 0 && !state?.recoveryTicks)
   )
     return;
+  if (u.hp > 0) drawControlMarks(ctx, u, x, y, head ?? visualRadius(u), projection, tick);
   if (u.kind === "nexus" || u.kind === "princess_tower") {
     ctx.save();
     ctx.translate(x, y);

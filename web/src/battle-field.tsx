@@ -43,6 +43,10 @@ export interface Unit {
     explosiveShield?: boolean;
     deploymentShield?: boolean;
     drainTargets?: number[];
+    blind?: boolean;
+    poseStop?: number;
+    controlStarts?: Record<string, number>;
+    stasisExit?: number;
     moveSlow?: boolean;
     attackSlow?: boolean;
     immune?: boolean;
@@ -92,6 +96,7 @@ export interface Unit {
   actionSerial: number;
   since: number;
   controls: string[];
+  frozenPose?: Pick<Unit, "controls" | "inFlight" | "knockedBack" | "kind" | "activity" | "since" | "attack" | "skill" | "facing" | "castStart" | "impactTick" | "castEnd" | "visual" | "alternateForm" | "movementRate"> & {tick: number; bodyEvent?: ["hit" | "summon", number]};
   castEnd: number;
   equippedSkill?: string | null;
   skill: string | null;
@@ -103,6 +108,7 @@ export interface Unit {
   footprint?: number;
   air?: boolean;
   inFlight?: boolean;
+  knockedBack?: boolean;
   shield?: number;
   bar?: {
     shieldCapacity: number;
@@ -408,7 +414,7 @@ function draw(
       ctx.stroke();
     }
     if (!models?.bars.has(u.id)) {
-      ctx.fillStyle = u.frozen ? "#c6f4ff" : color;
+      ctx.fillStyle = u.controls.includes("Stasis") ? "#edbb46" : u.frozen ? "#c6f4ff" : color;
       ctx.beginPath();
       if (u.structure) ctx.rect(cx - r, cy - r, 2 * r, 2 * r);
       else ctx.arc(cx, cy, r, 0, Math.PI * 2);

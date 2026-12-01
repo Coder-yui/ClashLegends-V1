@@ -363,9 +363,7 @@ export const impacts: Record<string, string> = {
 export const volleyImpacts: Record<string, string> = { ashe: "ashe/volley_hit" };
 export const controlEffects: Record<string, string> = {
   Root: "morgana/rooted",
-  Stun: "annie/stunned",
   Silence: "garen/silence",
-  Freeze: "freeze/iceborn",
   Stasis: "stasis/native/body",
 };
 

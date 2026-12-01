@@ -154,7 +154,7 @@ try {
       "native missile Y lies in the ground plane",
     );
     await edit({ action: "control", kind: "stun" });
-    await seen("annie/stunned");
+    await page.waitForFunction(() => window.frame.units.some(u => u.controls.includes("Stun")));
     console.log(
       "Sona W, attack, R and stun",
       team,

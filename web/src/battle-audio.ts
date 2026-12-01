@@ -64,6 +64,9 @@ function unitOwns(name: string, spec: ClipEvent) {
       "rebirth",
       "sanctuary",
       "blood_rage",
+      "effect_shield",
+      "pool_shield",
+      "explosive_shield",
     ].includes(family)
   )
     return false;
@@ -250,6 +253,10 @@ export class BattleAudio {
         s.owner === id &&
         s.key === start &&
         (s.phase === "windup" || s.phase === "windup2");
+    } else if (kind === "castInterrupted") {
+      const { id, start, action } = data as { id: number; start: number; action: string };
+      matches = (s, owned) => owned && s.owner === id && s.key === start &&
+        (s.phase.startsWith(action + ":") || s.phase === "active:cast" || s.phase === "volleyStart");
     } else if (kind === "died") {
       matches = (s, owned) => s.owner === data && owned;
     } else if (
