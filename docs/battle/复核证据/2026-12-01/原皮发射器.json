@@ -1,0 +1,1819 @@
+{
+ "aatrox/aa_trail_01": {
+  "liveHz": 60,
+  "layers": [
+   {
+    "name": "Trail",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "bright_trail",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Basic",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 5,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/aa_trail_02": {
+  "liveHz": 60,
+  "layers": [
+   {
+    "name": "Trail",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Trail1",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Basic",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 5,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/aa_trail_03": {
+  "liveHz": 60,
+  "layers": [
+   {
+    "name": "Trail",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Trail1",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Basic",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 5,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/empowered": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "SpeedStreaks",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0.20000000298023224,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "burst_end_dar",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/passive_hit": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "flash",
+    "emitterKey": "0",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 1,
+    "sizeRule": {
+     "size": 0.004999999888241291,
+     "offset": 0.004999999888241291
+    }
+   },
+   {
+    "name": "DustSpikes1",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "DustSpikes2",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "flash1",
+    "emitterKey": "3",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 1,
+    "sizeRule": {
+     "size": 0.004999999888241291,
+     "offset": 0.004999999888241291
+    }
+   },
+   {
+    "name": "burst_end",
+    "emitterKey": "4",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "burst_end1",
+    "emitterKey": "5",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/passive_ready": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Basic",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     -1,
+     -2
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/passive_sheathe": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Avatar",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     -1,
+     -1
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/passive_trail": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Temp_Mesh",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": {
+     "size": 0.004000000189989805,
+     "offset": 0.004000000189989805
+    }
+   }
+  ]
+ },
+ "aatrox/r_attack_01": {
+  "liveHz": 60,
+  "layers": [
+   {
+    "name": "Trail",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Trail1",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/r_attack_02": {
+  "liveHz": 60,
+  "layers": [
+   {
+    "name": "Trail",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Trail1",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Basic",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 5,
+    "sizeRule": null
+   }
+  ]
+ },
+ "aatrox/r_fear": {
+  "liveHz": 60,
+  "layers": [
+   {
+    "name": "DarkBackground",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "distort",
+    "emitterKey": "1",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Shockwave",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Nova",
+    "emitterKey": "3",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 2,
+    "sizeRule": null
+   },
+   {
+    "name": "mesh",
+    "emitterKey": "4",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "burst_end",
+    "emitterKey": "5",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "burst_end_dar",
+    "emitterKey": "6",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Swirls",
+    "emitterKey": "7",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/boomerang": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Bone_Weapon",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 3,
+    "sizeRule": null
+   },
+   {
+    "name": "trail",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/wallop_area": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "PowProjection",
+    "emitterKey": "0",
+    "depthTest": false,
+    "depthBias": [
+     -1,
+     -50
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/wallop_cracks": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Crack_radial",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Dust",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Clumps",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/swoosh": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Swoosh",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/slam": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "LittlePuffs",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Pebbles",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Clumps",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "LargeCracks",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Hit",
+    "emitterKey": "4",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": {
+     "size": 0.004999999888241291
+    }
+   },
+   {
+    "name": "Spike",
+    "emitterKey": "5",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": {
+     "size": 0.004999999888241291
+    }
+   },
+   {
+    "name": "WhiteFlash",
+    "emitterKey": "6",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/grow": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "fur",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "1",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Zap_ani_1",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Zap_ani_2",
+    "emitterKey": "3",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Zap_ani_3",
+    "emitterKey": "4",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Distortion",
+    "emitterKey": "6",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "RadiaDisc_noflash",
+    "emitterKey": "7",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/revert": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "fur",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "1",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Zap_ani_1",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Zap_ani_2",
+    "emitterKey": "3",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Zap_ani_3",
+    "emitterKey": "4",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Distortion",
+    "emitterKey": "5",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "RadiaDisc_noflash",
+    "emitterKey": "6",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "gnar/transform": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Twister",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/bullet": {
+  "liveHz": 120,
+  "layers": [
+   {
+    "name": "bullet",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "feather",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Trail_Darkness",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/bullet_cast_close": {
+  "liveHz": 120,
+  "layers": [
+   {
+    "name": "Muzzle_Flash",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet_Shell",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/bullet_cast_long": {
+  "liveHz": 120,
+  "layers": [
+   {
+    "name": "Muzzle_Flash",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet_Shell",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/bullet_cast_medium": {
+  "liveHz": 120,
+  "layers": [
+   {
+    "name": "Muzzle_Flash",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet_Shell",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/bullet_cast_short": {
+  "liveHz": 120,
+  "layers": [
+   {
+    "name": "Muzzle_Flash",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet",
+    "emitterKey": "2",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "bullet_Shell",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/passive_buff": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Streaks",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/passive_on_kill": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Cloud",
+    "emitterKey": "0",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/rocket": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "missle",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Projected",
+    "emitterKey": "3",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "feather",
+    "emitterKey": "4",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "feather1",
+    "emitterKey": "5",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "feather2",
+    "emitterKey": "6",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "feather3",
+    "emitterKey": "7",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "feather4",
+    "emitterKey": "8",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "ORA_TRAILYUS",
+    "emitterKey": "9",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/rocket_cast": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "MuzzleFlash",
+    "emitterKey": "0",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "Explosion_Smoke",
+    "emitterKey": "1",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "Flash",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/rocket_ground": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Ring_A",
+    "emitterKey": "0",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "prestige_prestigeflash",
+    "emitterKey": "1",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Trigger_",
+    "emitterKey": "4",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "crater",
+    "emitterKey": "5",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "shockwaves_out",
+    "emitterKey": "11",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "poolSphere_large",
+    "emitterKey": "12",
+    "depthTest": true,
+    "depthBias": [
+     -1,
+     -50
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "poolSphere_small1",
+    "emitterKey": "13",
+    "depthTest": true,
+    "depthBias": [
+     -1,
+     -50
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Glow",
+    "emitterKey": "14",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 0,
+    "sizeRule": null
+   },
+   {
+    "name": "shockwaves_in",
+    "emitterKey": "15",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   },
+   {
+    "name": "shockwaves_in1",
+    "emitterKey": "16",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "Sand_Burst",
+    "emitterKey": "17",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": true,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 1,
+    "sizeRule": null
+   }
+  ]
+ },
+ "jinx/rocket_hit": {
+  "liveHz": 30,
+  "layers": [
+   {
+    "name": "Flash",
+    "emitterKey": "2",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 0,
+    "sizeRule": {
+     "size": 0.004999999888241291
+    }
+   },
+   {
+    "name": "Sparks",
+    "emitterKey": "6",
+    "depthTest": true,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 0,
+    "blendMode": 4,
+    "sizeRule": null
+   },
+   {
+    "name": "EnergyLower",
+    "emitterKey": "14",
+    "depthTest": false,
+    "depthBias": [
+     0,
+     0
+    ],
+    "depthPushPull": 0,
+    "groundLayer": false,
+    "soft": null,
+    "bind": 1,
+    "blendMode": 4,
+    "sizeRule": {
+     "size": 0.004999999888241291
+    }
+   }
+  ]
+ }
+}

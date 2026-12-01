@@ -1,0 +1,149 @@
+[
+  {
+    "武器": "火炮",
+    "被动及死亡声部": [
+      {
+        "tick": 88,
+        "seq": 41,
+        "事件": "structure_haste:start",
+        "总线": "Combat",
+        "单位": 8
+      },
+      {
+        "tick": 160,
+        "seq": 73,
+        "事件": "structure_haste:start",
+        "总线": "Combat",
+        "单位": 8
+      },
+      {
+        "tick": 187,
+        "seq": 79,
+        "事件": "death",
+        "总线": "Combat",
+        "单位": 8
+      },
+      {
+        "tick": 187,
+        "seq": 79,
+        "事件": "death:voice",
+        "总线": "Voice",
+        "单位": 8
+      }
+    ],
+    "控制": {
+      "fact": {
+        "data": [
+          8,
+          "Freeze"
+        ],
+        "kind": "controlled"
+      },
+      "seq": 76,
+      "tick": 164
+    },
+    "控制后停止的被动事件序号": [
+      41,
+      73
+    ],
+    "死亡": {
+      "fact": {
+        "data": 8,
+        "kind": "died"
+      },
+      "seq": 79,
+      "sounds": [
+        {
+          "buff": true,
+          "cycle": 1,
+          "key": 187,
+          "kind": "jinx",
+          "owner": 8,
+          "phase": "death",
+          "position": {
+            "x": 414.24264068711926,
+            "y": 865.7573593128807
+          },
+          "segment": 0,
+          "team": 0
+        }
+      ],
+      "tick": 187
+    },
+    "死亡录屏": "jinx-death-freeze.webm"
+  },
+  {
+    "武器": "机枪",
+    "被动及死亡声部": [
+      {
+        "tick": 88,
+        "seq": 41,
+        "事件": "structure_haste:start",
+        "总线": "Combat",
+        "单位": 8
+      },
+      {
+        "tick": 160,
+        "seq": 73,
+        "事件": "structure_haste:start",
+        "总线": "Combat",
+        "单位": 8
+      },
+      {
+        "tick": 191,
+        "seq": 83,
+        "事件": "death",
+        "总线": "Combat",
+        "单位": 8
+      },
+      {
+        "tick": 191,
+        "seq": 83,
+        "事件": "death:voice",
+        "总线": "Voice",
+        "单位": 8
+      }
+    ],
+    "控制": {
+      "fact": {
+        "data": [
+          8,
+          "Stasis"
+        ],
+        "kind": "controlled"
+      },
+      "seq": 79,
+      "tick": 169
+    },
+    "控制后停止的被动事件序号": [
+      41,
+      73
+    ],
+    "死亡": {
+      "fact": {
+        "data": 8,
+        "kind": "died"
+      },
+      "seq": 83,
+      "sounds": [
+        {
+          "buff": true,
+          "cycle": 1,
+          "form": true,
+          "key": 191,
+          "kind": "jinx",
+          "owner": 8,
+          "phase": "death",
+          "position": {
+            "x": 430,
+            "y": 850
+          },
+          "segment": 0,
+          "team": 0
+        }
+      ],
+      "tick": 191
+    },
+    "死亡录屏": "jinx-death-stasis.webm"
+  }
+]

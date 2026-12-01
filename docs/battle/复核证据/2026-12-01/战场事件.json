@@ -1,0 +1,5748 @@
+{
+ "aatrox": {
+  "facts": [
+   {
+    "tick": 23,
+    "seq": 16,
+    "data": {
+     "source": 8,
+     "start": 20,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 45,
+    "seq": 22,
+    "data": {
+     "source": 8,
+     "start": 43,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 82,
+    "seq": 33,
+    "data": {
+     "source": 8,
+     "start": 74,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 104,
+    "seq": 39,
+    "data": {
+     "source": 8,
+     "start": 101,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 114,
+    "seq": 43,
+    "data": [
+     8,
+     "Freeze"
+    ],
+    "kind": "controlled"
+   },
+   {
+    "tick": 138,
+    "seq": 47,
+    "data": {
+     "source": 8,
+     "start": 135,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 160,
+    "seq": 53,
+    "data": {
+     "source": 8,
+     "start": 152,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 182,
+    "seq": 59,
+    "data": {
+     "source": 8,
+     "start": 179,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 204,
+    "seq": 65,
+    "data": {
+     "source": 8,
+     "start": 201,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 226,
+    "seq": 71,
+    "data": {
+     "source": 8,
+     "start": 218,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   }
+  ],
+  "audio": [
+   {
+    "tick": 20,
+    "seq": 14,
+    "shown": 20,
+    "recordSeconds": 1.133,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "key": 20,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 23,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 23,
+    "seq": 18,
+    "shown": 23,
+    "recordSeconds": 1.292,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "key": 23,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 43,
+    "seq": 20,
+    "shown": 43,
+    "recordSeconds": 2.282,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 2,
+     "key": 43,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 45,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 45,
+    "seq": 24,
+    "shown": 45,
+    "recordSeconds": 2.382,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "key": 45,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 54,
+    "seq": 28,
+    "shown": 55,
+    "recordSeconds": 2.886,
+    "action": "play",
+    "cue": "transform_active:start",
+    "sound": {
+     "form": true,
+     "key": 54,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "transform_active:start",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "team": 0
+    }
+   },
+   {
+    "tick": 74,
+    "seq": 31,
+    "shown": 74,
+    "recordSeconds": 3.833,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 74,
+     "kind": "aatrox",
+     "owner": 8,
+     "passive": true,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 82,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 82,
+    "seq": 35,
+    "shown": 82,
+    "recordSeconds": 4.232,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 82,
+     "kind": "aatrox",
+     "owner": 8,
+     "passive": true,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 101,
+    "seq": 37,
+    "shown": 101,
+    "recordSeconds": 5.183,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 101,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 104,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 104,
+    "seq": 41,
+    "shown": 104,
+    "recordSeconds": 5.332,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 104,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 135,
+    "seq": 45,
+    "shown": 135,
+    "recordSeconds": 6.882,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 135,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 138,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 138,
+    "seq": 49,
+    "shown": 138,
+    "recordSeconds": 7.032,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 138,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 152,
+    "seq": 51,
+    "shown": 152,
+    "recordSeconds": 7.732,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 4,
+     "form": true,
+     "key": 152,
+     "kind": "aatrox",
+     "owner": 8,
+     "passive": true,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 160,
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 160,
+    "seq": 55,
+    "shown": 160,
+    "recordSeconds": 8.132,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 4,
+     "form": true,
+     "key": 160,
+     "kind": "aatrox",
+     "owner": 8,
+     "passive": true,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 179,
+    "seq": 57,
+    "shown": 179,
+    "recordSeconds": 9.081,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 5,
+     "form": true,
+     "key": 179,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 182,
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 182,
+    "seq": 61,
+    "shown": 182,
+    "recordSeconds": 9.231,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 5,
+     "form": true,
+     "key": 182,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 201,
+    "seq": 63,
+    "shown": 201,
+    "recordSeconds": 10.182,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 6,
+     "form": true,
+     "key": 201,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 204,
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 204,
+    "seq": 67,
+    "shown": 204,
+    "recordSeconds": 10.332,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 6,
+     "form": true,
+     "key": 204,
+     "kind": "aatrox",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 218,
+    "seq": 69,
+    "shown": 218,
+    "recordSeconds": 11.032,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 7,
+     "form": true,
+     "key": 218,
+     "kind": "aatrox",
+     "owner": 8,
+     "passive": true,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "release": 226,
+     "segment": 6,
+     "team": 0
+    }
+   },
+   {
+    "tick": 226,
+    "seq": 73,
+    "shown": 226,
+    "recordSeconds": 11.432,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 7,
+     "form": true,
+     "key": 226,
+     "kind": "aatrox",
+     "owner": 8,
+     "passive": true,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 6,
+     "team": 0
+    }
+   }
+  ],
+  "masterPeak": 0.18337763845920563,
+  "waveformMatches": [
+   {
+    "tick": 20,
+    "phase": "windup",
+    "recordSeconds": 1.15,
+    "correlation": 0.96,
+    "msRelativeToPlayCallback": 17
+   },
+   {
+    "tick": 23,
+    "phase": "hit",
+    "recordSeconds": 1.304,
+    "correlation": 0.61,
+    "msRelativeToPlayCallback": 13
+   },
+   {
+    "tick": 43,
+    "phase": "windup",
+    "recordSeconds": 2.296,
+    "correlation": 0.94,
+    "msRelativeToPlayCallback": 14
+   },
+   {
+    "tick": 54,
+    "phase": "transform_active:start",
+    "recordSeconds": 2.899,
+    "correlation": 0.96,
+    "msRelativeToPlayCallback": 13
+   },
+   {
+    "tick": 74,
+    "phase": "windup",
+    "recordSeconds": 3.848,
+    "correlation": 0.67,
+    "msRelativeToPlayCallback": 15
+   },
+   {
+    "tick": 82,
+    "phase": "hit",
+    "recordSeconds": 4.248,
+    "correlation": 0.73,
+    "msRelativeToPlayCallback": 16
+   },
+   {
+    "tick": 101,
+    "phase": "windup",
+    "recordSeconds": 5.198,
+    "correlation": 0.95,
+    "msRelativeToPlayCallback": 15
+   },
+   {
+    "tick": 104,
+    "phase": "hit",
+    "recordSeconds": 5.347,
+    "correlation": 0.76,
+    "msRelativeToPlayCallback": 15
+   },
+   {
+    "tick": 135,
+    "phase": "windup",
+    "recordSeconds": 6.894,
+    "correlation": 0.97,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 152,
+    "phase": "windup",
+    "recordSeconds": 7.747,
+    "correlation": 0.97,
+    "msRelativeToPlayCallback": 15
+   },
+   {
+    "tick": 160,
+    "phase": "hit",
+    "recordSeconds": 8.147,
+    "correlation": 0.75,
+    "msRelativeToPlayCallback": 15
+   },
+   {
+    "tick": 179,
+    "phase": "windup",
+    "recordSeconds": 9.096,
+    "correlation": 0.97,
+    "msRelativeToPlayCallback": 16
+   },
+   {
+    "tick": 201,
+    "phase": "windup",
+    "recordSeconds": 10.195,
+    "correlation": 0.99,
+    "msRelativeToPlayCallback": 13
+   },
+   {
+    "tick": 218,
+    "phase": "windup",
+    "recordSeconds": 11.048,
+    "correlation": 0.98,
+    "msRelativeToPlayCallback": 17
+   },
+   {
+    "tick": 226,
+    "phase": "hit",
+    "recordSeconds": 11.448,
+    "correlation": 0.76,
+    "msRelativeToPlayCallback": 16
+   }
+  ]
+ },
+ "gnar": {
+  "facts": [
+   {
+    "tick": 22,
+    "seq": 16,
+    "data": {
+     "source": 8,
+     "start": 20,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 22,
+    "seq": 17,
+    "data": [
+     8,
+     7,
+     9
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 25,
+    "seq": 19,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 9,
+     "source_kind": "gnar",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 39,
+    "seq": 24,
+    "data": {
+     "source": 8,
+     "start": 37,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 39,
+    "seq": 25,
+    "data": [
+     8,
+     7,
+     10
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 42,
+    "seq": 27,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 10,
+     "source_kind": "gnar",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 66,
+    "seq": 36,
+    "data": {
+     "caster": 8,
+     "direction": {
+      "x": 0,
+      "y": -1
+     },
+     "enhanced": false,
+     "position": {
+      "x": 380,
+      "y": 833
+     },
+     "skill": "gnar.rage-burst"
+    },
+    "kind": "skillImpact"
+   },
+   {
+    "tick": 66,
+    "seq": 37,
+    "data": [
+     7,
+     "Stun"
+    ],
+    "kind": "controlled"
+   },
+   {
+    "tick": 66,
+    "seq": 40,
+    "data": {
+     "phase": "transform_active:hit",
+     "position": {
+      "x": 380,
+      "y": 860
+     },
+     "source": {
+      "action": "transform_active",
+      "form": true,
+      "kind": "gnar",
+      "owner": 8,
+      "spell": false,
+      "team": "Blue"
+     },
+     "target": null
+    },
+    "kind": "sound"
+   },
+   {
+    "tick": 99,
+    "seq": 44,
+    "data": {
+     "source": 8,
+     "start": 95,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 128,
+    "seq": 53,
+    "data": {
+     "source": 8,
+     "start": 124,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 133,
+    "seq": 59,
+    "data": {
+     "source": 11,
+     "start": 131,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 133,
+    "seq": 60,
+    "data": [
+     11,
+     7,
+     12
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 133,
+    "seq": 62,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 369.6489736985513,
+      "y": 740
+     },
+     "projectile": 12,
+     "source_kind": "gnar",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 150,
+    "seq": 69,
+    "data": {
+     "source": 11,
+     "start": 148,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 150,
+    "seq": 70,
+    "data": [
+     11,
+     7,
+     13
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 150,
+    "seq": 72,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 369.6489736985513,
+      "y": 740
+     },
+     "projectile": 13,
+     "source_kind": "gnar",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 151,
+    "seq": 75,
+    "data": {
+     "source": 8,
+     "start": 147,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 167,
+    "seq": 81,
+    "data": {
+     "source": 11,
+     "start": 165,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 167,
+    "seq": 82,
+    "data": [
+     11,
+     7,
+     14
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 167,
+    "seq": 84,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 369.6489736985513,
+      "y": 740
+     },
+     "projectile": 14,
+     "source_kind": "gnar",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 174,
+    "seq": 89,
+    "data": {
+     "source": 8,
+     "start": 170,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   }
+  ],
+  "audio": [
+   {
+    "tick": 20,
+    "seq": 14,
+    "shown": 20,
+    "recordSeconds": 1.158,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "key": 20,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 860
+     },
+     "release": 22,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 22,
+    "seq": 15,
+    "shown": 22,
+    "recordSeconds": 1.261,
+    "action": "layerStart",
+    "cue": "attack_launch",
+    "sound": {
+     "kind": "gnar",
+     "form": false,
+     "cycle": 1,
+     "team": 0,
+     "owner": 9,
+     "phase": "projectileFlight",
+     "position": {
+      "x": 380,
+      "y": 816.5
+     },
+     "key": 22,
+     "loop": false
+    }
+   },
+   {
+    "tick": 25,
+    "seq": 18,
+    "shown": 25,
+    "recordSeconds": 1.411,
+    "action": "layerEnd",
+    "cue": null,
+    "sound": {
+     "kind": "gnar",
+     "form": false,
+     "cycle": 1,
+     "team": 0,
+     "owner": 9,
+     "phase": "projectileFlight",
+     "position": {
+      "x": 380,
+      "y": 816.5
+     },
+     "key": 22,
+     "loop": false
+    }
+   },
+   {
+    "tick": 25,
+    "seq": 19,
+    "shown": 25,
+    "recordSeconds": 1.411,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "key": 9,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 9,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 37,
+    "seq": 22,
+    "shown": 37,
+    "recordSeconds": 2.008,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 2,
+     "key": 37,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 860
+     },
+     "release": 39,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 39,
+    "seq": 23,
+    "shown": 39,
+    "recordSeconds": 2.108,
+    "action": "layerStart",
+    "cue": "attack_launch",
+    "sound": {
+     "kind": "gnar",
+     "form": false,
+     "cycle": 2,
+     "team": 0,
+     "owner": 10,
+     "phase": "projectileFlight",
+     "position": {
+      "x": 380,
+      "y": 816.5
+     },
+     "key": 39,
+     "loop": false
+    }
+   },
+   {
+    "tick": 42,
+    "seq": 26,
+    "shown": 42,
+    "recordSeconds": 2.258,
+    "action": "layerEnd",
+    "cue": null,
+    "sound": {
+     "kind": "gnar",
+     "form": false,
+     "cycle": 2,
+     "team": 0,
+     "owner": 10,
+     "phase": "projectileFlight",
+     "position": {
+      "x": 380,
+      "y": 816.5
+     },
+     "key": 39,
+     "loop": false
+    }
+   },
+   {
+    "tick": 42,
+    "seq": 27,
+    "shown": 42,
+    "recordSeconds": 2.258,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "key": 10,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 10,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 54,
+    "seq": 29,
+    "shown": 54,
+    "recordSeconds": 2.861,
+    "action": "layerStart",
+    "cue": "transform_active:sustain",
+    "sound": {
+     "form": true,
+     "key": 54,
+     "kind": "gnar",
+     "loop": false,
+     "owner": 8,
+     "phase": "transform_active:sustain",
+     "position": {
+      "x": 380,
+      "y": 860
+     },
+     "team": 0
+    }
+   },
+   {
+    "tick": 54,
+    "seq": 34,
+    "shown": 54,
+    "recordSeconds": 2.861,
+    "action": "cancel",
+    "cue": null,
+    "sound": null
+   },
+   {
+    "tick": 66,
+    "seq": 40,
+    "shown": 66,
+    "recordSeconds": 3.459,
+    "action": "play",
+    "cue": "transform_active:hit",
+    "sound": {
+     "form": true,
+     "key": 66,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "transform_active:hit",
+     "position": {
+      "x": 380,
+      "y": 860
+     },
+     "released": true,
+     "team": 0
+    }
+   },
+   {
+    "tick": 78,
+    "seq": 40,
+    "shown": 78,
+    "recordSeconds": 4.058,
+    "action": "layerEnd",
+    "cue": null,
+    "sound": {
+     "form": true,
+     "key": 54,
+     "kind": "gnar",
+     "loop": false,
+     "owner": 8,
+     "phase": "transform_active:sustain",
+     "position": {
+      "x": 380,
+      "y": 860
+     },
+     "team": 0
+    }
+   },
+   {
+    "tick": 95,
+    "seq": 42,
+    "shown": 95,
+    "recordSeconds": 4.908,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 95,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380,
+      "y": 817
+     },
+     "release": 99,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 99,
+    "seq": 46,
+    "shown": 99,
+    "recordSeconds": 5.108,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 99,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 111,
+    "seq": 48,
+    "shown": 111,
+    "recordSeconds": 5.71,
+    "action": "play",
+    "cue": "deploy:voice",
+    "sound": {
+     "cycle": 1,
+     "deploy": true,
+     "group": 11,
+     "key": 11,
+     "kind": "gnar",
+     "owner": 11,
+     "phase": "spawn",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 124,
+    "seq": 51,
+    "shown": 124,
+    "recordSeconds": 6.358,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 124,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380.00000026982445,
+      "y": 816.99985588894
+     },
+     "release": 128,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 128,
+    "seq": 55,
+    "shown": 128,
+    "recordSeconds": 6.558,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 128,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380.1489736985513,
+      "y": 740
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 131,
+    "seq": 57,
+    "shown": 131,
+    "recordSeconds": 6.708,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "key": 131,
+     "kind": "gnar",
+     "owner": 11,
+     "phase": "windup",
+     "position": {
+      "x": 347.1489736985513,
+      "y": 740
+     },
+     "release": 133,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 133,
+    "seq": 62,
+    "shown": 133,
+    "recordSeconds": 6.808,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "key": 12,
+     "kind": "gnar",
+     "owner": 11,
+     "phase": "hit",
+     "position": {
+      "x": 380.1489736985513,
+      "y": 740
+     },
+     "projectile": 12,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 147,
+    "seq": 65,
+    "shown": 147,
+    "recordSeconds": 7.508,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 147,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380.00000026982445,
+      "y": 816.99985588894
+     },
+     "release": 151,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 148,
+    "seq": 67,
+    "shown": 148,
+    "recordSeconds": 7.558,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 2,
+     "key": 148,
+     "kind": "gnar",
+     "owner": 11,
+     "phase": "windup",
+     "position": {
+      "x": 347.1489736985513,
+      "y": 740
+     },
+     "release": 150,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 150,
+    "seq": 72,
+    "shown": 150,
+    "recordSeconds": 7.658,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "key": 13,
+     "kind": "gnar",
+     "owner": 11,
+     "phase": "hit",
+     "position": {
+      "x": 380.1489736985513,
+      "y": 740
+     },
+     "projectile": 13,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 151,
+    "seq": 77,
+    "shown": 151,
+    "recordSeconds": 7.708,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 151,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380.1489736985513,
+      "y": 740
+     },
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 165,
+    "seq": 79,
+    "shown": 165,
+    "recordSeconds": 8.408,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 3,
+     "key": 165,
+     "kind": "gnar",
+     "owner": 11,
+     "phase": "windup",
+     "position": {
+      "x": 347.1489736985513,
+      "y": 740
+     },
+     "release": 167,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 167,
+    "seq": 84,
+    "shown": 167,
+    "recordSeconds": 8.507,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 3,
+     "key": 14,
+     "kind": "gnar",
+     "owner": 11,
+     "phase": "hit",
+     "position": {
+      "x": 380.1489736985513,
+      "y": 740
+     },
+     "projectile": 14,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 170,
+    "seq": 87,
+    "shown": 170,
+    "recordSeconds": 8.658,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 4,
+     "form": true,
+     "key": 170,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "windup",
+     "position": {
+      "x": 380.00000026982445,
+      "y": 816.99985588894
+     },
+     "release": 174,
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 174,
+    "seq": 88,
+    "shown": 174,
+    "recordSeconds": 8.863,
+    "action": "layerStart",
+    "cue": "revert:sustain",
+    "sound": {
+     "form": false,
+     "key": 174,
+     "kind": "gnar",
+     "loop": false,
+     "owner": 8,
+     "phase": "revert:sustain",
+     "position": {
+      "x": 380.00000026982445,
+      "y": 816.99985588894
+     },
+     "team": 0
+    }
+   },
+   {
+    "tick": 174,
+    "seq": 91,
+    "shown": 174,
+    "recordSeconds": 8.863,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 4,
+     "form": true,
+     "key": 174,
+     "kind": "gnar",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380.1489736985513,
+      "y": 740
+     },
+     "segment": 3,
+     "team": 0
+    }
+   }
+  ],
+  "masterPeak": 0.20012012124061584,
+  "waveformMatches": [
+   {
+    "tick": 20,
+    "phase": "windup",
+    "recordSeconds": 1.172,
+    "correlation": 0.87,
+    "msRelativeToPlayCallback": 15
+   },
+   {
+    "tick": 25,
+    "phase": "hit",
+    "recordSeconds": 1.423,
+    "correlation": 0.92,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 37,
+    "phase": "windup",
+    "recordSeconds": 2.021,
+    "correlation": 0.88,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 42,
+    "phase": "hit",
+    "recordSeconds": 2.271,
+    "correlation": 0.95,
+    "msRelativeToPlayCallback": 13
+   },
+   {
+    "tick": 95,
+    "phase": "windup",
+    "recordSeconds": 4.922,
+    "correlation": 0.98,
+    "msRelativeToPlayCallback": 14
+   },
+   {
+    "tick": 99,
+    "phase": "hit",
+    "recordSeconds": 5.119,
+    "correlation": 0.83,
+    "msRelativeToPlayCallback": 11
+   },
+   {
+    "tick": 111,
+    "phase": "spawn",
+    "recordSeconds": 5.722,
+    "correlation": 0.73,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 124,
+    "phase": "windup",
+    "recordSeconds": 6.372,
+    "correlation": 0.98,
+    "msRelativeToPlayCallback": 14
+   },
+   {
+    "tick": 128,
+    "phase": "hit",
+    "recordSeconds": 6.57,
+    "correlation": 0.81,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 147,
+    "phase": "windup",
+    "recordSeconds": 7.519,
+    "correlation": 0.95,
+    "msRelativeToPlayCallback": 11
+   },
+   {
+    "tick": 151,
+    "phase": "hit",
+    "recordSeconds": 7.722,
+    "correlation": 0.84,
+    "msRelativeToPlayCallback": 14
+   },
+   {
+    "tick": 165,
+    "phase": "windup",
+    "recordSeconds": 8.42,
+    "correlation": 0.71,
+    "msRelativeToPlayCallback": 13
+   },
+   {
+    "tick": 167,
+    "phase": "hit",
+    "recordSeconds": 8.522,
+    "correlation": 0.69,
+    "msRelativeToPlayCallback": 15
+   },
+   {
+    "tick": 170,
+    "phase": "windup",
+    "recordSeconds": 8.671,
+    "correlation": 0.94,
+    "msRelativeToPlayCallback": 13
+   }
+  ]
+ },
+ "jinx": {
+  "facts": [
+   {
+    "tick": 24,
+    "seq": 16,
+    "data": {
+     "source": 8,
+     "start": 20,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 24,
+    "seq": 17,
+    "data": [
+     8,
+     7,
+     9
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 25,
+    "seq": 19,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 9,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 54,
+    "seq": 24,
+    "data": {
+     "source": 8,
+     "start": 50,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 54,
+    "seq": 25,
+    "data": [
+     8,
+     7,
+     10
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 55,
+    "seq": 31,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 10,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 65,
+    "seq": 36,
+    "data": {
+     "source": 8,
+     "start": 62,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 65,
+    "seq": 37,
+    "data": [
+     8,
+     7,
+     11
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 66,
+    "seq": 39,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 11,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 81,
+    "seq": 44,
+    "data": {
+     "source": 8,
+     "start": 79,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 81,
+    "seq": 45,
+    "data": [
+     8,
+     7,
+     12
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 82,
+    "seq": 47,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 12,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 95,
+    "seq": 52,
+    "data": {
+     "source": 8,
+     "start": 93,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 95,
+    "seq": 53,
+    "data": [
+     8,
+     7,
+     13
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 96,
+    "seq": 55,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 13,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 109,
+    "seq": 60,
+    "data": {
+     "source": 8,
+     "start": 107,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 109,
+    "seq": 61,
+    "data": [
+     8,
+     7,
+     14
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 110,
+    "seq": 63,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 14,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 123,
+    "seq": 71,
+    "data": {
+     "source": 8,
+     "start": 121,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 123,
+    "seq": 72,
+    "data": [
+     8,
+     7,
+     16
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 124,
+    "seq": 74,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 16,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 137,
+    "seq": 80,
+    "data": {
+     "source": 8,
+     "start": 135,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 137,
+    "seq": 81,
+    "data": [
+     8,
+     7,
+     17
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 138,
+    "seq": 83,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 17,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 151,
+    "seq": 88,
+    "data": {
+     "source": 8,
+     "start": 149,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 151,
+    "seq": 89,
+    "data": [
+     8,
+     7,
+     18
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 152,
+    "seq": 91,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 18,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 165,
+    "seq": 96,
+    "data": {
+     "source": 8,
+     "start": 163,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 165,
+    "seq": 97,
+    "data": [
+     8,
+     7,
+     19
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 166,
+    "seq": 99,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 19,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 179,
+    "seq": 104,
+    "data": {
+     "source": 8,
+     "start": 177,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 179,
+    "seq": 105,
+    "data": [
+     8,
+     7,
+     20
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 180,
+    "seq": 107,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 20,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 193,
+    "seq": 112,
+    "data": {
+     "source": 8,
+     "start": 191,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 193,
+    "seq": 113,
+    "data": [
+     8,
+     7,
+     21
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 194,
+    "seq": 115,
+    "data": {
+     "form": true,
+     "position": {
+      "x": 380,
+      "y": 761
+     },
+     "projectile": 21,
+     "source_kind": "jinx",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   }
+  ],
+  "audio": [
+   {
+    "tick": 24,
+    "seq": 16,
+    "shown": 24,
+    "recordSeconds": 1.354,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 1,
+     "key": 20,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 25,
+    "seq": 19,
+    "shown": 25,
+    "recordSeconds": 1.399,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "key": 9,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 9,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 54,
+    "seq": 24,
+    "shown": 54,
+    "recordSeconds": 2.844,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 2,
+     "key": 50,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 54,
+    "seq": 29,
+    "shown": 54,
+    "recordSeconds": 2.844,
+    "action": "play",
+    "cue": "transform:start",
+    "sound": {
+     "form": true,
+     "key": 54,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "transform:start",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "team": 0
+    }
+   },
+   {
+    "tick": 55,
+    "seq": 31,
+    "shown": 55,
+    "recordSeconds": 2.891,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "key": 10,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 10,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 65,
+    "seq": 36,
+    "shown": 65,
+    "recordSeconds": 3.392,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 62,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 66,
+    "seq": 39,
+    "shown": 66,
+    "recordSeconds": 3.441,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 11,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 11,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 81,
+    "seq": 44,
+    "shown": 81,
+    "recordSeconds": 4.192,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 79,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 82,
+    "seq": 47,
+    "shown": 82,
+    "recordSeconds": 4.242,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 12,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 12,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 95,
+    "seq": 52,
+    "shown": 95,
+    "recordSeconds": 4.909,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 93,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 96,
+    "seq": 55,
+    "shown": 96,
+    "recordSeconds": 4.942,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 13,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 13,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 109,
+    "seq": 60,
+    "shown": 109,
+    "recordSeconds": 5.592,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 4,
+     "form": true,
+     "key": 107,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 110,
+    "seq": 63,
+    "shown": 110,
+    "recordSeconds": 5.641,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 4,
+     "form": true,
+     "key": 14,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 14,
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 123,
+    "seq": 71,
+    "shown": 123,
+    "recordSeconds": 6.293,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 5,
+     "form": true,
+     "key": 121,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 124,
+    "seq": 74,
+    "shown": 124,
+    "recordSeconds": 6.341,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 5,
+     "form": true,
+     "key": 16,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 16,
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 137,
+    "seq": 80,
+    "shown": 137.002,
+    "recordSeconds": 6.992,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 6,
+     "form": true,
+     "key": 135,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 138,
+    "seq": 83,
+    "shown": 138,
+    "recordSeconds": 7.041,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 6,
+     "form": true,
+     "key": 17,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 17,
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 151,
+    "seq": 88,
+    "shown": 151,
+    "recordSeconds": 7.691,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 7,
+     "form": true,
+     "key": 149,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 6,
+     "team": 0
+    }
+   },
+   {
+    "tick": 152,
+    "seq": 91,
+    "shown": 152,
+    "recordSeconds": 7.742,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 7,
+     "form": true,
+     "key": 18,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 18,
+     "segment": 6,
+     "team": 0
+    }
+   },
+   {
+    "tick": 165,
+    "seq": 96,
+    "shown": 165,
+    "recordSeconds": 8.391,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 8,
+     "form": true,
+     "key": 163,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 7,
+     "team": 0
+    }
+   },
+   {
+    "tick": 166,
+    "seq": 99,
+    "shown": 166,
+    "recordSeconds": 8.441,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 8,
+     "form": true,
+     "key": 19,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 19,
+     "segment": 7,
+     "team": 0
+    }
+   },
+   {
+    "tick": 179,
+    "seq": 104,
+    "shown": 179,
+    "recordSeconds": 9.092,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 9,
+     "form": true,
+     "key": 177,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 8,
+     "team": 0
+    }
+   },
+   {
+    "tick": 180,
+    "seq": 107,
+    "shown": 180,
+    "recordSeconds": 9.142,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 9,
+     "form": true,
+     "key": 20,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 20,
+     "segment": 8,
+     "team": 0
+    }
+   },
+   {
+    "tick": 193,
+    "seq": 112,
+    "shown": 193,
+    "recordSeconds": 9.792,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 10,
+     "form": true,
+     "key": 191,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 820
+     },
+     "segment": 9,
+     "team": 0
+    }
+   },
+   {
+    "tick": 194,
+    "seq": 115,
+    "shown": 194,
+    "recordSeconds": 9.842,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 10,
+     "form": true,
+     "key": 21,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 21,
+     "segment": 9,
+     "team": 0
+    }
+   }
+  ],
+  "masterPeak": 0.1209053322672844,
+  "waveformMatches": [
+   {
+    "tick": 25,
+    "phase": "hit",
+    "recordSeconds": 1.411,
+    "correlation": 0.95,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 55,
+    "phase": "hit",
+    "recordSeconds": 2.904,
+    "correlation": 0.87,
+    "msRelativeToPlayCallback": 13
+   },
+   {
+    "tick": 96,
+    "phase": "hit",
+    "recordSeconds": 4.952,
+    "correlation": 0.67,
+    "msRelativeToPlayCallback": 11
+   },
+   {
+    "tick": 109,
+    "phase": "release",
+    "recordSeconds": 5.603,
+    "correlation": 0.62,
+    "msRelativeToPlayCallback": 11
+   },
+   {
+    "tick": 137,
+    "phase": "release",
+    "recordSeconds": 7.006,
+    "correlation": 0.68,
+    "msRelativeToPlayCallback": 14
+   },
+   {
+    "tick": 151,
+    "phase": "release",
+    "recordSeconds": 7.704,
+    "correlation": 0.68,
+    "msRelativeToPlayCallback": 13
+   },
+   {
+    "tick": 166,
+    "phase": "hit",
+    "recordSeconds": 8.456,
+    "correlation": 0.69,
+    "msRelativeToPlayCallback": 16
+   }
+  ]
+ },
+ "branch-jinx": {
+  "facts": [
+   {
+    "tick": 24,
+    "seq": 19,
+    "data": {
+     "source": 8,
+     "start": 20,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 24,
+    "seq": 20,
+    "data": [
+     8,
+     7,
+     9
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 28,
+    "seq": 22,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 9,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 54,
+    "seq": 27,
+    "data": {
+     "source": 8,
+     "start": 50,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 54,
+    "seq": 28,
+    "data": [
+     8,
+     7,
+     10
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 58,
+    "seq": 30,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 10,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 84,
+    "seq": 35,
+    "data": {
+     "source": 8,
+     "start": 80,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 84,
+    "seq": 36,
+    "data": [
+     8,
+     7,
+     11
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 88,
+    "seq": 38,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 11,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 88,
+    "seq": 41,
+    "data": {
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "source": {
+      "action": "",
+      "form": false,
+      "kind": "jinx",
+      "owner": 8,
+      "spell": false,
+      "team": "Blue"
+     },
+     "target": null
+    },
+    "kind": "sound"
+   },
+   {
+    "tick": 88,
+    "seq": 42,
+    "data": 7,
+    "kind": "died"
+   },
+   {
+    "tick": 108,
+    "seq": 50,
+    "data": {
+     "source": 8,
+     "start": 105,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 108,
+    "seq": 51,
+    "data": [
+     8,
+     12,
+     13
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 112,
+    "seq": 54,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 381.59911314264656,
+      "y": 761.9418056949972
+     },
+     "projectile": 13,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 132,
+    "seq": 59,
+    "data": {
+     "source": 8,
+     "start": 129,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 132,
+    "seq": 60,
+    "data": [
+     8,
+     12,
+     14
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 136,
+    "seq": 62,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 381.59911314264656,
+      "y": 761.9418056949972
+     },
+     "projectile": 14,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 156,
+    "seq": 67,
+    "data": {
+     "source": 8,
+     "start": 153,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 156,
+    "seq": 68,
+    "data": [
+     8,
+     12,
+     15
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 160,
+    "seq": 70,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 381.59911314264656,
+      "y": 761.9418056949972
+     },
+     "projectile": 15,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 160,
+    "seq": 73,
+    "data": {
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "source": {
+      "action": "",
+      "form": false,
+      "kind": "jinx",
+      "owner": 8,
+      "spell": false,
+      "team": "Blue"
+     },
+     "target": null
+    },
+    "kind": "sound"
+   },
+   {
+    "tick": 160,
+    "seq": 74,
+    "data": 12,
+    "kind": "died"
+   },
+   {
+    "tick": 164,
+    "seq": 76,
+    "data": [
+     8,
+     "Freeze"
+    ],
+    "kind": "controlled"
+   },
+   {
+    "tick": 179,
+    "seq": 78,
+    "data": 8,
+    "kind": "died"
+   }
+  ],
+  "audio": [
+   {
+    "tick": 24,
+    "seq": 19,
+    "shown": 24,
+    "recordSeconds": 1.345,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 1,
+     "key": 20,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 28,
+    "seq": 22,
+    "shown": 28,
+    "recordSeconds": 1.55,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "key": 9,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 9,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 54,
+    "seq": 27,
+    "shown": 54,
+    "recordSeconds": 2.842,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 2,
+     "key": 50,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 58,
+    "seq": 30,
+    "shown": 58,
+    "recordSeconds": 3.024,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "key": 10,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 10,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 84,
+    "seq": 35,
+    "shown": 84,
+    "recordSeconds": 4.341,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 3,
+     "key": 80,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 88,
+    "seq": 38,
+    "shown": 88,
+    "recordSeconds": 4.542,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 3,
+     "key": 11,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 11,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 88,
+    "seq": 41,
+    "shown": 88,
+    "recordSeconds": 4.542,
+    "action": "play",
+    "cue": "structure_haste:start",
+    "sound": {
+     "form": false,
+     "key": 88,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "released": true,
+     "team": 0
+    }
+   },
+   {
+    "tick": 108,
+    "seq": 50,
+    "shown": 108,
+    "recordSeconds": 5.541,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "buff": true,
+     "cycle": 4,
+     "key": 105,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 112,
+    "seq": 54,
+    "shown": 112,
+    "recordSeconds": 5.744,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "buff": true,
+     "cycle": 4,
+     "key": 13,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 13,
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 132,
+    "seq": 59,
+    "shown": 132,
+    "recordSeconds": 6.74,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "buff": true,
+     "cycle": 5,
+     "key": 129,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 136,
+    "seq": 62,
+    "shown": 136.002,
+    "recordSeconds": 6.923,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "buff": true,
+     "cycle": 5,
+     "key": 14,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 14,
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 156,
+    "seq": 67,
+    "shown": 156,
+    "recordSeconds": 7.941,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "buff": true,
+     "cycle": 6,
+     "key": 153,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 160,
+    "seq": 70,
+    "shown": 160,
+    "recordSeconds": 8.141,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "buff": true,
+     "cycle": 6,
+     "key": 15,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 15,
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 160,
+    "seq": 73,
+    "shown": 160,
+    "recordSeconds": 8.141,
+    "action": "play",
+    "cue": "structure_haste:start",
+    "sound": {
+     "form": false,
+     "key": 160,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "released": true,
+     "team": 0
+    }
+   },
+   {
+    "tick": 179,
+    "seq": 78,
+    "shown": 179,
+    "recordSeconds": 9.09,
+    "action": "play",
+    "cue": "death",
+    "sound": {
+     "buff": true,
+     "cycle": 1,
+     "key": 179,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "death",
+     "position": {
+      "x": 405.28331942409176,
+      "y": 876.6396217260424
+     },
+     "segment": 0,
+     "team": 0
+    }
+   }
+  ],
+  "masterPeak": 0.16864615678787231,
+  "waveformMatches": [
+   {
+    "tick": 24,
+    "phase": "release",
+    "recordSeconds": 1.357,
+    "correlation": 0.71,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 28,
+    "phase": "hit",
+    "recordSeconds": 1.56,
+    "correlation": 0.96,
+    "msRelativeToPlayCallback": 10
+   },
+   {
+    "tick": 58,
+    "phase": "hit",
+    "recordSeconds": 3.032,
+    "correlation": 0.97,
+    "msRelativeToPlayCallback": 8
+   },
+   {
+    "tick": 84,
+    "phase": "release",
+    "recordSeconds": 4.349,
+    "correlation": 0.74,
+    "msRelativeToPlayCallback": 8
+   },
+   {
+    "tick": 112,
+    "phase": "hit",
+    "recordSeconds": 5.752,
+    "correlation": 0.94,
+    "msRelativeToPlayCallback": 8
+   },
+   {
+    "tick": 136,
+    "phase": "hit",
+    "recordSeconds": 6.936,
+    "correlation": 0.9,
+    "msRelativeToPlayCallback": 12
+   },
+   {
+    "tick": 160,
+    "phase": "hit",
+    "recordSeconds": 8.152,
+    "correlation": 0.66,
+    "msRelativeToPlayCallback": 11
+   },
+   {
+    "tick": 179,
+    "phase": "death",
+    "recordSeconds": 9.101,
+    "correlation": 0.71,
+    "msRelativeToPlayCallback": 11
+   }
+  ]
+ },
+ "branch-gnar": {
+  "facts": [
+   {
+    "tick": 37,
+    "seq": 17,
+    "data": {
+     "caster": 7,
+     "direction": {
+      "x": 0.9486832980505157,
+      "y": -0.31622776601683256
+     },
+     "enhanced": false,
+     "position": {
+      "x": 427.24442824291555,
+      "y": 884.2518572523616
+     },
+     "skill": "gnar.rage-burst"
+    },
+    "kind": "skillImpact"
+   }
+  ],
+  "audio": [
+   {
+    "tick": 25,
+    "seq": 13,
+    "shown": 25,
+    "recordSeconds": 1.384,
+    "action": "layerStart",
+    "cue": "transform_active:sustain",
+    "sound": {
+     "form": true,
+     "key": 25,
+     "kind": "gnar",
+     "loop": false,
+     "owner": 7,
+     "phase": "transform_active:sustain",
+     "position": {
+      "x": 401.62997919555164,
+      "y": 892.790006934816
+     },
+     "team": 0
+    }
+   },
+   {
+    "tick": 49,
+    "seq": 17,
+    "shown": 49,
+    "recordSeconds": 2.581,
+    "action": "layerEnd",
+    "cue": null,
+    "sound": {
+     "form": true,
+     "key": 25,
+     "kind": "gnar",
+     "loop": false,
+     "owner": 7,
+     "phase": "transform_active:sustain",
+     "position": {
+      "x": 401.62997919555164,
+      "y": 892.790006934816
+     },
+     "team": 0
+    }
+   }
+  ],
+  "masterPeak": 0.18789298832416534
+ },
+ "tail-aatrox": {
+  "facts": [
+   {
+    "tick": 4,
+    "seq": 31,
+    "data": {
+     "source": 1,
+     "start": 1,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 4,
+    "seq": 32,
+    "data": [
+     1,
+     12,
+     16
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 4,
+    "seq": 34,
+    "data": {
+     "source": 2,
+     "start": 1,
+     "target": 14
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 4,
+    "seq": 35,
+    "data": [
+     2,
+     14,
+     17
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 11,
+    "seq": 37,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 473.4350288425444,
+      "y": 913.4350288425444
+     },
+     "projectile": 17,
+     "source_kind": "princess_tower",
+     "target": 14
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 12,
+    "seq": 40,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 284.79999999999995,
+      "y": 911.4
+     },
+     "projectile": 16,
+     "source_kind": "princess_tower",
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 20,
+    "seq": 47,
+    "data": {
+     "source": 1,
+     "start": 17,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 20,
+    "seq": 48,
+    "data": [
+     1,
+     12,
+     18
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 20,
+    "seq": 50,
+    "data": {
+     "source": 2,
+     "start": 17,
+     "target": 14
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 20,
+    "seq": 51,
+    "data": [
+     2,
+     14,
+     19
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 26,
+    "seq": 64,
+    "data": {
+     "source": 15,
+     "start": 23,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 28,
+    "seq": 68,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 454.34314575050746,
+      "y": 894.3431457505075
+     },
+     "projectile": 19,
+     "source_kind": "princess_tower",
+     "target": 14
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 30,
+    "seq": 71,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 308.7526861070948,
+      "y": 888.8461991101327
+     },
+     "projectile": 18,
+     "source_kind": "princess_tower",
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 36,
+    "seq": 83,
+    "data": {
+     "source": 1,
+     "start": 33,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 36,
+    "seq": 84,
+    "data": [
+     1,
+     12,
+     20
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 36,
+    "seq": 86,
+    "data": {
+     "source": 2,
+     "start": 33,
+     "target": 14
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 36,
+    "seq": 87,
+    "data": [
+     2,
+     14,
+     21
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 44,
+    "seq": 100,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 458.5857864376268,
+      "y": 898.5857864376268
+     },
+     "projectile": 21,
+     "source_kind": "princess_tower",
+     "target": 14
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 45,
+    "seq": 103,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 295.5618577341573,
+      "y": 896.5224889634387
+     },
+     "projectile": 20,
+     "source_kind": "princess_tower",
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 52,
+    "seq": 111,
+    "data": {
+     "source": 1,
+     "start": 49,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 52,
+    "seq": 112,
+    "data": [
+     1,
+     12,
+     22
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 52,
+    "seq": 114,
+    "data": {
+     "source": 2,
+     "start": 49,
+     "target": 14
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 52,
+    "seq": 115,
+    "data": [
+     2,
+     14,
+     23
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 58,
+    "seq": 119,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 488.284271247462,
+      "y": 928.284271247462
+     },
+     "projectile": 23,
+     "source_kind": "princess_tower",
+     "target": 14
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 58,
+    "seq": 122,
+    "data": 14,
+    "kind": "died"
+   },
+   {
+    "tick": 59,
+    "seq": 123,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 262.6653425089025,
+      "y": 922.6341585009184
+     },
+     "projectile": 22,
+     "source_kind": "princess_tower",
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 59,
+    "seq": 126,
+    "data": 12,
+    "kind": "died"
+   },
+   {
+    "tick": 63,
+    "seq": 127,
+    "data": {
+     "source": 15,
+     "start": 55,
+     "target": 8
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 68,
+    "seq": 137,
+    "data": {
+     "source": 1,
+     "start": 65,
+     "target": 10
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 68,
+    "seq": 138,
+    "data": [
+     1,
+     10,
+     24
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 68,
+    "seq": 140,
+    "data": {
+     "source": 2,
+     "start": 65,
+     "target": 13
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 68,
+    "seq": 141,
+    "data": [
+     2,
+     13,
+     25
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 73,
+    "seq": 143,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 491.5615029305412,
+      "y": 963.3993618755464
+     },
+     "projectile": 25,
+     "source_kind": "princess_tower",
+     "target": 13
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 74,
+    "seq": 146,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 221.04220288933269,
+      "y": 923.5211870365091
+     },
+     "projectile": 24,
+     "source_kind": "princess_tower",
+     "target": 10
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 84,
+    "seq": 158,
+    "data": {
+     "source": 1,
+     "start": 81,
+     "target": 10
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 84,
+    "seq": 159,
+    "data": [
+     1,
+     10,
+     26
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 84,
+    "seq": 161,
+    "data": {
+     "source": 2,
+     "start": 81,
+     "target": 13
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 84,
+    "seq": 162,
+    "data": [
+     2,
+     13,
+     27
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 87,
+    "seq": 164,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 513.4605593477405,
+      "y": 977.4147579825541
+     },
+     "projectile": 27,
+     "source_kind": "princess_tower",
+     "target": 13
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 88,
+    "seq": 167,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 194.0281352595551,
+      "y": 955.6807913576727
+     },
+     "projectile": 26,
+     "source_kind": "princess_tower",
+     "target": 10
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 91,
+    "seq": 172,
+    "data": {
+     "source": 11,
+     "start": 83,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 91,
+    "seq": 174,
+    "data": {
+     "source": 13,
+     "start": 83,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 99,
+    "seq": 184,
+    "data": {
+     "source": 10,
+     "start": 91,
+     "target": 1
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 100,
+    "seq": 188,
+    "data": {
+     "source": 1,
+     "start": 97,
+     "target": 10
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 100,
+    "seq": 189,
+    "data": [
+     1,
+     10,
+     28
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 100,
+    "seq": 191,
+    "data": {
+     "source": 2,
+     "start": 97,
+     "target": 13
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 100,
+    "seq": 192,
+    "data": [
+     2,
+     13,
+     29
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 103,
+    "seq": 198,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 190.81217482743858,
+      "y": 959.5093156816208
+     },
+     "projectile": 28,
+     "source_kind": "princess_tower",
+     "target": 10
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 103,
+    "seq": 199,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 513.4605593477405,
+      "y": 977.4147579825541
+     },
+     "projectile": 29,
+     "source_kind": "princess_tower",
+     "target": 13
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 111,
+    "seq": 208,
+    "data": {
+     "source": 11,
+     "start": 103,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 111,
+    "seq": 210,
+    "data": {
+     "source": 13,
+     "start": 103,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 116,
+    "seq": 220,
+    "data": {
+     "source": 1,
+     "start": 113,
+     "target": 10
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 116,
+    "seq": 221,
+    "data": [
+     1,
+     10,
+     30
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 116,
+    "seq": 223,
+    "data": {
+     "source": 2,
+     "start": 113,
+     "target": 13
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 116,
+    "seq": 224,
+    "data": [
+     2,
+     13,
+     31
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 118,
+    "seq": 226,
+    "data": {
+     "source": 9,
+     "start": 110,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 119,
+    "seq": 232,
+    "data": {
+     "source": 10,
+     "start": 111,
+     "target": 1
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 119,
+    "seq": 236,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 193.26467606328683,
+      "y": 967.1616365521556
+     },
+     "projectile": 30,
+     "source_kind": "princess_tower",
+     "target": 10
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 119,
+    "seq": 237,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 513.4605593477405,
+      "y": 977.4147579825541
+     },
+     "projectile": 31,
+     "source_kind": "princess_tower",
+     "target": 13
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 119,
+    "seq": 242,
+    "data": 10,
+    "kind": "died"
+   },
+   {
+    "tick": 119,
+    "seq": 243,
+    "data": 13,
+    "kind": "died"
+   },
+   {
+    "tick": 127,
+    "seq": 249,
+    "data": {
+     "source": 7,
+     "start": 119,
+     "target": 1
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 130,
+    "seq": 257,
+    "data": {
+     "source": 8,
+     "start": 122,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 131,
+    "seq": 261,
+    "data": {
+     "source": 11,
+     "start": 123,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 132,
+    "seq": 267,
+    "data": {
+     "source": 1,
+     "start": 129,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 132,
+    "seq": 268,
+    "data": [
+     1,
+     7,
+     32
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 132,
+    "seq": 270,
+    "data": {
+     "source": 2,
+     "start": 129,
+     "target": 11
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 132,
+    "seq": 271,
+    "data": [
+     2,
+     11,
+     33
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 134,
+    "seq": 275,
+    "data": {
+     "source": 15,
+     "start": 131,
+     "target": 8
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 134,
+    "seq": 279,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 541.104267704811,
+      "y": 980.0262460138317
+     },
+     "projectile": 33,
+     "source_kind": "princess_tower",
+     "target": 11
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 135,
+    "seq": 282,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 180.87504219049384,
+      "y": 952.6831709882064
+     },
+     "projectile": 32,
+     "source_kind": "princess_tower",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 141,
+    "seq": 287,
+    "data": {
+     "source": 9,
+     "start": 133,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 147,
+    "seq": 299,
+    "data": {
+     "source": 7,
+     "start": 139,
+     "target": 1
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 148,
+    "seq": 303,
+    "data": {
+     "source": 1,
+     "start": 145,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 148,
+    "seq": 304,
+    "data": [
+     1,
+     7,
+     34
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 148,
+    "seq": 306,
+    "data": {
+     "source": 2,
+     "start": 145,
+     "target": 11
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 148,
+    "seq": 307,
+    "data": [
+     2,
+     11,
+     35
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 150,
+    "seq": 309,
+    "data": {
+     "source": 8,
+     "start": 142,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 150,
+    "seq": 313,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 541.104267704811,
+      "y": 980.0262460138317
+     },
+     "projectile": 35,
+     "source_kind": "princess_tower",
+     "target": 11
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 151,
+    "seq": 316,
+    "data": {
+     "source": 11,
+     "start": 143,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 151,
+    "seq": 320,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 180.87504219049384,
+      "y": 952.6831709882064
+     },
+     "projectile": 34,
+     "source_kind": "princess_tower",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 156,
+    "seq": 327,
+    "data": {
+     "source": 15,
+     "start": 153,
+     "target": 8
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 156,
+    "seq": 332,
+    "data": {
+     "phase": "form:refresh",
+     "position": {
+      "x": 450.3170288825654,
+      "y": 874.7534591956594
+     },
+     "source": {
+      "action": "",
+      "form": true,
+      "kind": "aatrox",
+      "owner": 15,
+      "spell": false,
+      "team": "Blue"
+     },
+     "target": null
+    },
+    "kind": "sound"
+   },
+   {
+    "tick": 156,
+    "seq": 333,
+    "data": 8,
+    "kind": "died"
+   },
+   {
+    "tick": 161,
+    "seq": 342,
+    "data": {
+     "source": 9,
+     "start": 153,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 164,
+    "seq": 348,
+    "data": {
+     "source": 1,
+     "start": 161,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 164,
+    "seq": 349,
+    "data": [
+     1,
+     7,
+     36
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 164,
+    "seq": 351,
+    "data": {
+     "source": 2,
+     "start": 161,
+     "target": 11
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 164,
+    "seq": 352,
+    "data": [
+     2,
+     11,
+     37
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 166,
+    "seq": 354,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 541.104267704811,
+      "y": 980.0262460138317
+     },
+     "projectile": 37,
+     "source_kind": "princess_tower",
+     "target": 11
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 167,
+    "seq": 357,
+    "data": {
+     "source": 7,
+     "start": 159,
+     "target": 1
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 167,
+    "seq": 361,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 180.87504219049384,
+      "y": 952.6831709882064
+     },
+     "projectile": 36,
+     "source_kind": "princess_tower",
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 167,
+    "seq": 364,
+    "data": 7,
+    "kind": "died"
+   },
+   {
+    "tick": 171,
+    "seq": 368,
+    "data": {
+     "source": 11,
+     "start": 163,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 178,
+    "seq": 376,
+    "data": {
+     "source": 15,
+     "start": 170,
+     "target": 9
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 180,
+    "seq": 380,
+    "data": {
+     "source": 2,
+     "start": 177,
+     "target": 11
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 180,
+    "seq": 381,
+    "data": [
+     2,
+     11,
+     38
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 181,
+    "seq": 383,
+    "data": {
+     "source": 9,
+     "start": 173,
+     "target": 2
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 182,
+    "seq": 387,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 541.104267704811,
+      "y": 980.0262460138317
+     },
+     "projectile": 38,
+     "source_kind": "princess_tower",
+     "target": 11
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 182,
+    "seq": 390,
+    "data": 11,
+    "kind": "died"
+   },
+   {
+    "tick": 196,
+    "seq": 395,
+    "data": {
+     "source": 2,
+     "start": 193,
+     "target": 9
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 196,
+    "seq": 396,
+    "data": [
+     2,
+     9,
+     39
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 199,
+    "seq": 400,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 545.943894409721,
+      "y": 948.8143199303676
+     },
+     "projectile": 39,
+     "source_kind": "princess_tower",
+     "target": 9
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 200,
+    "seq": 403,
+    "data": {
+     "source": 15,
+     "start": 197,
+     "target": 9
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 200,
+    "seq": 408,
+    "data": {
+     "phase": "form:refresh",
+     "position": {
+      "x": 456.4549323260501,
+      "y": 878.749675208335
+     },
+     "source": {
+      "action": "",
+      "form": true,
+      "kind": "aatrox",
+      "owner": 15,
+      "spell": false,
+      "team": "Blue"
+     },
+     "target": null
+    },
+    "kind": "sound"
+   },
+   {
+    "tick": 200,
+    "seq": 409,
+    "data": 9,
+    "kind": "died"
+   }
+  ],
+  "audio": [
+   {
+    "tick": 23,
+    "seq": 62,
+    "shown": 23,
+    "recordSeconds": 1.315,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "key": 23,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "windup",
+     "position": {
+      "x": 374.4845671067449,
+      "y": 814.484567106745
+     },
+     "release": 26,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 26,
+    "seq": 66,
+    "shown": 26,
+    "recordSeconds": 1.471,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "key": 26,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "hit",
+     "position": {
+      "x": 314.8492424049176,
+      "y": 754.8492424049176
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 35,
+    "seq": 82,
+    "shown": 35,
+    "recordSeconds": 1.915,
+    "action": "play",
+    "cue": "transform_active:start",
+    "sound": {
+     "form": true,
+     "key": 35,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "transform_active:start",
+     "position": {
+      "x": 374.4845671067449,
+      "y": 814.484567106745
+     },
+     "team": 0
+    }
+   },
+   {
+    "tick": 42,
+    "seq": 98,
+    "shown": 42,
+    "recordSeconds": 2.266,
+    "action": "cancel",
+    "cue": null,
+    "sound": null
+   },
+   {
+    "tick": 55,
+    "seq": 117,
+    "shown": 55,
+    "recordSeconds": 2.914,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 55,
+     "kind": "aatrox",
+     "owner": 15,
+     "passive": true,
+     "phase": "windup",
+     "position": {
+      "x": 374.4845671067449,
+      "y": 814.484567106745
+     },
+     "release": 63,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 63,
+    "seq": 129,
+    "shown": 63,
+    "recordSeconds": 3.315,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 63,
+     "kind": "aatrox",
+     "owner": 15,
+     "passive": true,
+     "phase": "hit",
+     "position": {
+      "x": 429.7607978401119,
+      "y": 815.6746850625509
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 131,
+    "seq": 263,
+    "shown": 131,
+    "recordSeconds": 6.713,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 131,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "windup",
+     "position": {
+      "x": 450.3170288825654,
+      "y": 874.7534591956594
+     },
+     "release": 134,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 134,
+    "seq": 277,
+    "shown": 134,
+    "recordSeconds": 6.865,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 134,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "hit",
+     "position": {
+      "x": 517.4218730714091,
+      "y": 944.7947750382018
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 153,
+    "seq": 325,
+    "shown": 153,
+    "recordSeconds": 7.814,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 153,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "windup",
+     "position": {
+      "x": 450.3170288825654,
+      "y": 874.7534591956594
+     },
+     "release": 156,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 156,
+    "seq": 329,
+    "shown": 156,
+    "recordSeconds": 7.964,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 3,
+     "form": true,
+     "key": 156,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "hit",
+     "position": {
+      "x": 517.4218730714091,
+      "y": 944.7947750382018
+     },
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 156,
+    "seq": 332,
+    "shown": 156,
+    "recordSeconds": 7.964,
+    "action": "play",
+    "cue": "form:refresh",
+    "sound": {
+     "form": true,
+     "key": 156,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "form:refresh",
+     "position": {
+      "x": 450.3170288825654,
+      "y": 874.7534591956594
+     },
+     "released": true,
+     "team": 0
+    }
+   },
+   {
+    "tick": 170,
+    "seq": 366,
+    "shown": 170,
+    "recordSeconds": 8.664,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 170,
+     "kind": "aatrox",
+     "owner": 15,
+     "passive": true,
+     "phase": "windup",
+     "position": {
+      "x": 456.4549323260501,
+      "y": 878.749675208335
+     },
+     "release": 178,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 178,
+    "seq": 378,
+    "shown": 178,
+    "recordSeconds": 9.065,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "form": true,
+     "key": 178,
+     "kind": "aatrox",
+     "owner": 15,
+     "passive": true,
+     "phase": "hit",
+     "position": {
+      "x": 537.744127598314,
+      "y": 931.674780139622
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 197,
+    "seq": 398,
+    "shown": 197,
+    "recordSeconds": 10.014,
+    "action": "play",
+    "cue": "attack_swing",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 197,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "windup",
+     "position": {
+      "x": 456.4549323260501,
+      "y": 878.749675208335
+     },
+     "release": 200,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 200,
+    "seq": 410,
+    "shown": 200,
+    "recordSeconds": 10.164,
+    "action": "cancel",
+    "cue": null,
+    "sound": null
+   },
+   {
+    "tick": 200,
+    "seq": 405,
+    "shown": 200,
+    "recordSeconds": 10.164,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "form": true,
+     "key": 200,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "hit",
+     "position": {
+      "x": 537.744127598314,
+      "y": 931.674780139622
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 200,
+    "seq": 408,
+    "shown": 200,
+    "recordSeconds": 10.164,
+    "action": "play",
+    "cue": "form:refresh",
+    "sound": {
+     "form": true,
+     "key": 200,
+     "kind": "aatrox",
+     "owner": 15,
+     "phase": "form:refresh",
+     "position": {
+      "x": 456.4549323260501,
+      "y": 878.749675208335
+     },
+     "released": true,
+     "team": 0
+    }
+   }
+  ],
+  "masterPeak": 0.20244117081165314,
+  "stoppedSources": [
+   {
+    "lastHostTick": 44,
+    "soundSeq": 78
+   },
+   {
+    "lastHostTick": 121,
+    "soundSeq": 206
+   },
+   {
+    "lastHostTick": 121,
+    "soundSeq": 196
+   },
+   {
+    "lastHostTick": 136,
+    "soundSeq": 230
+   },
+   {
+    "lastHostTick": 136,
+    "soundSeq": 245
+   },
+   {
+    "lastHostTick": 137,
+    "soundSeq": 247
+   },
+   {
+    "lastHostTick": 153,
+    "soundSeq": 285
+   },
+   {
+    "lastHostTick": 153,
+    "soundSeq": 291
+   },
+   {
+    "lastHostTick": 155,
+    "soundSeq": 293
+   },
+   {
+    "lastHostTick": 168,
+    "soundSeq": 323
+   },
+   {
+    "lastHostTick": 169,
+    "soundSeq": 335
+   },
+   {
+    "lastHostTick": 202,
+    "soundSeq": 393
+   }
+  ]
+ },
+ "tail-jinx": {
+  "facts": [
+   {
+    "tick": 24,
+    "seq": 19,
+    "data": {
+     "source": 8,
+     "start": 20,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 24,
+    "seq": 20,
+    "data": [
+     8,
+     7,
+     9
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 28,
+    "seq": 22,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 9,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 54,
+    "seq": 27,
+    "data": {
+     "source": 8,
+     "start": 50,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 54,
+    "seq": 28,
+    "data": [
+     8,
+     7,
+     10
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 58,
+    "seq": 30,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 10,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 84,
+    "seq": 35,
+    "data": {
+     "source": 8,
+     "start": 80,
+     "target": 7
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 84,
+    "seq": 36,
+    "data": [
+     8,
+     7,
+     11
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 88,
+    "seq": 38,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 380,
+      "y": 762
+     },
+     "projectile": 11,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 7
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 88,
+    "seq": 41,
+    "data": {
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "source": {
+      "action": "",
+      "form": false,
+      "kind": "jinx",
+      "owner": 8,
+      "spell": false,
+      "team": "Blue"
+     },
+     "target": null
+    },
+    "kind": "sound"
+   },
+   {
+    "tick": 88,
+    "seq": 42,
+    "data": 7,
+    "kind": "died"
+   },
+   {
+    "tick": 108,
+    "seq": 50,
+    "data": {
+     "source": 8,
+     "start": 105,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 108,
+    "seq": 51,
+    "data": [
+     8,
+     12,
+     13
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 112,
+    "seq": 54,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 381.59911314264656,
+      "y": 761.9418056949972
+     },
+     "projectile": 13,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 132,
+    "seq": 59,
+    "data": {
+     "source": 8,
+     "start": 129,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 132,
+    "seq": 60,
+    "data": [
+     8,
+     12,
+     14
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 136,
+    "seq": 62,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 381.59911314264656,
+      "y": 761.9418056949972
+     },
+     "projectile": 14,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 156,
+    "seq": 67,
+    "data": {
+     "source": 8,
+     "start": 153,
+     "target": 12
+    },
+    "kind": "attackReleased"
+   },
+   {
+    "tick": 156,
+    "seq": 68,
+    "data": [
+     8,
+     12,
+     15
+    ],
+    "kind": "fired"
+   },
+   {
+    "tick": 160,
+    "seq": 70,
+    "data": {
+     "form": false,
+     "position": {
+      "x": 381.59911314264656,
+      "y": 761.9418056949972
+     },
+     "projectile": 15,
+     "source_kind": "jinx",
+     "splash": [
+      {
+       "x": 380,
+       "y": 740
+      },
+      45,
+      false
+     ],
+     "target": 12
+    },
+    "kind": "projectileHit"
+   },
+   {
+    "tick": 160,
+    "seq": 73,
+    "data": {
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "source": {
+      "action": "",
+      "form": false,
+      "kind": "jinx",
+      "owner": 8,
+      "spell": false,
+      "team": "Blue"
+     },
+     "target": null
+    },
+    "kind": "sound"
+   },
+   {
+    "tick": 160,
+    "seq": 74,
+    "data": 12,
+    "kind": "died"
+   },
+   {
+    "tick": 164,
+    "seq": 76,
+    "data": [
+     8,
+     "Freeze"
+    ],
+    "kind": "controlled"
+   },
+   {
+    "tick": 178,
+    "seq": 78,
+    "data": 8,
+    "kind": "died"
+   }
+  ],
+  "audio": [
+   {
+    "tick": 24,
+    "seq": 19,
+    "shown": 24,
+    "recordSeconds": 1.358,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 1,
+     "key": 20,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 28,
+    "seq": 22,
+    "shown": 28,
+    "recordSeconds": 1.558,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 1,
+     "key": 9,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 9,
+     "segment": 0,
+     "team": 0
+    }
+   },
+   {
+    "tick": 54,
+    "seq": 27,
+    "shown": 54,
+    "recordSeconds": 2.852,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 2,
+     "key": 50,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 58,
+    "seq": 30,
+    "shown": 58,
+    "recordSeconds": 3.05,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 2,
+     "key": 10,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 10,
+     "segment": 1,
+     "team": 0
+    }
+   },
+   {
+    "tick": 84,
+    "seq": 35,
+    "shown": 84,
+    "recordSeconds": 4.351,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "cycle": 3,
+     "key": 80,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 88,
+    "seq": 38,
+    "shown": 88,
+    "recordSeconds": 4.55,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "cycle": 3,
+     "key": 11,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 11,
+     "segment": 2,
+     "team": 0
+    }
+   },
+   {
+    "tick": 88,
+    "seq": 41,
+    "shown": 88,
+    "recordSeconds": 4.55,
+    "action": "play",
+    "cue": "structure_haste:start",
+    "sound": {
+     "form": false,
+     "key": 88,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 380,
+      "y": 900
+     },
+     "released": true,
+     "team": 0
+    }
+   },
+   {
+    "tick": 108,
+    "seq": 50,
+    "shown": 108,
+    "recordSeconds": 5.551,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "buff": true,
+     "cycle": 4,
+     "key": 105,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 112,
+    "seq": 54,
+    "shown": 112,
+    "recordSeconds": 5.756,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "buff": true,
+     "cycle": 4,
+     "key": 13,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 13,
+     "segment": 3,
+     "team": 0
+    }
+   },
+   {
+    "tick": 132,
+    "seq": 59,
+    "shown": 132,
+    "recordSeconds": 6.751,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "buff": true,
+     "cycle": 5,
+     "key": 129,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 136,
+    "seq": 62,
+    "shown": 136,
+    "recordSeconds": 6.95,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "buff": true,
+     "cycle": 5,
+     "key": 14,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 14,
+     "segment": 4,
+     "team": 0
+    }
+   },
+   {
+    "tick": 156,
+    "seq": 67,
+    "shown": 156,
+    "recordSeconds": 7.95,
+    "action": "play",
+    "cue": "attack_launch",
+    "sound": {
+     "buff": true,
+     "cycle": 6,
+     "key": 153,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "release",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 160,
+    "seq": 70,
+    "shown": 160,
+    "recordSeconds": 8.15,
+    "action": "play",
+    "cue": "attack_hit",
+    "sound": {
+     "buff": true,
+     "cycle": 6,
+     "key": 15,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "hit",
+     "position": {
+      "x": 380,
+      "y": 740
+     },
+     "projectile": 15,
+     "segment": 5,
+     "team": 0
+    }
+   },
+   {
+    "tick": 160,
+    "seq": 73,
+    "shown": 160,
+    "recordSeconds": 8.15,
+    "action": "play",
+    "cue": "structure_haste:start",
+    "sound": {
+     "form": false,
+     "key": 160,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "structure_haste:start",
+     "position": {
+      "x": 391.3841995766062,
+      "y": 896.2052668077979
+     },
+     "released": true,
+     "team": 0
+    }
+   },
+   {
+    "tick": 178,
+    "seq": 78,
+    "shown": 179,
+    "recordSeconds": 9.1,
+    "action": "play",
+    "cue": "death",
+    "sound": {
+     "buff": true,
+     "cycle": 1,
+     "key": 178,
+     "kind": "jinx",
+     "owner": 8,
+     "phase": "death",
+     "position": {
+      "x": 405.28331942409176,
+      "y": 876.6396217260424
+     },
+     "segment": 0,
+     "team": 0
+    }
+   }
+  ],
+  "masterPeak": 0.17317861318588257,
+  "stoppedSources": [
+   {
+    "lastHostTick": 166,
+    "soundSeq": 41
+   },
+   {
+    "lastHostTick": 166,
+    "soundSeq": 73
+   }
+  ]
+ },
+ "near-gnar": {
+  "projectiles": [
+   {
+    "id": 9,
+    "firedTick": 22,
+    "hitTick": 25,
+    "observedInShots": true,
+    "observedDrawKey": true,
+    "observedFlightSound": true
+   },
+   {
+    "id": 10,
+    "firedTick": 39,
+    "hitTick": 42,
+    "observedInShots": true,
+    "observedDrawKey": true,
+    "observedFlightSound": true
+   },
+   {
+    "id": 12,
+    "firedTick": 133,
+    "hitTick": 133,
+    "observedInShots": false,
+    "observedDrawKey": false,
+    "observedFlightSound": false
+   },
+   {
+    "id": 13,
+    "firedTick": 150,
+    "hitTick": 150,
+    "observedInShots": false,
+    "observedDrawKey": false,
+    "observedFlightSound": false
+   },
+   {
+    "id": 14,
+    "firedTick": 167,
+    "hitTick": 167,
+    "observedInShots": false,
+    "observedDrawKey": false,
+    "observedFlightSound": false
+   }
+  ]
+ }
+}
