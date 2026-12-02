@@ -1,0 +1,1667 @@
+{
+  "version": "16.19.8217343",
+  "visibleWidthProbe": {
+    "0": [
+      {
+        "tick": 17,
+        "horizontal": [
+          -78.25,
+          78.75
+        ],
+        "forward": [
+          -110.25,
+          -5.75
+        ]
+      },
+      {
+        "tick": 20,
+        "horizontal": [
+          -78.25,
+          78.75
+        ],
+        "forward": [
+          -127.75,
+          -0.75
+        ]
+      },
+      {
+        "tick": 24,
+        "horizontal": [
+          -82.75,
+          84.25
+        ],
+        "forward": [
+          -122.25,
+          -2.25
+        ]
+      },
+      {
+        "tick": 30,
+        "horizontal": [
+          -78.25,
+          78.75
+        ],
+        "forward": [
+          -127.75,
+          -2.25
+        ]
+      },
+      {
+        "tick": 36,
+        "horizontal": [
+          -77.75,
+          78.25
+        ],
+        "forward": [
+          -127.75,
+          -1.75
+        ]
+      },
+      {
+        "tick": 42,
+        "horizontal": [
+          -82.75,
+          83.75
+        ],
+        "forward": [
+          -127.75,
+          -4.75
+        ]
+      }
+    ],
+    "1": [
+      {
+        "tick": 17,
+        "horizontal": [
+          -78.25,
+          78.75
+        ],
+        "forward": [
+          -110.25,
+          -5.75
+        ]
+      },
+      {
+        "tick": 20,
+        "horizontal": [
+          -78.25,
+          78.75
+        ],
+        "forward": [
+          -127.75,
+          -0.75
+        ]
+      },
+      {
+        "tick": 24,
+        "horizontal": [
+          -82.75,
+          84.25
+        ],
+        "forward": [
+          -122.25,
+          -2.25
+        ]
+      },
+      {
+        "tick": 30,
+        "horizontal": [
+          -78.25,
+          78.75
+        ],
+        "forward": [
+          -127.75,
+          -2.25
+        ]
+      },
+      {
+        "tick": 36,
+        "horizontal": [
+          -77.75,
+          78.25
+        ],
+        "forward": [
+          -127.75,
+          -1.75
+        ]
+      },
+      {
+        "tick": 42,
+        "horizontal": [
+          -82.75,
+          83.75
+        ],
+        "forward": [
+          -127.75,
+          -4.75
+        ]
+      }
+    ]
+  },
+  "layerAlpha": {
+    "tidal_wave/wave": {
+      "dark": [
+        {
+          "name": "foam_R",
+          "peak": 13995,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "foam_L",
+          "peak": 18216,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Mist3",
+          "peak": 5623,
+          "peakTime": 0.85,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Mist4",
+          "peak": 5690,
+          "peakTime": 0.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "WaterAdd1",
+          "peak": 1,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 337,
+          "reverseFace": 0,
+          "fixedMask": true
+        },
+        {
+          "name": "Wave_ADD3",
+          "peak": 12841,
+          "peakTime": 0.97,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "frontWaveSoftFill",
+          "peak": 8356,
+          "peakTime": 1.08,
+          "residual": 0,
+          "vertexFade": 6371,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "WaterAdd2",
+          "peak": 8204,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 561,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "frontWaveSoftFill1",
+          "peak": 5075,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 4298,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "DarkBG",
+          "peak": 33586,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "WaterBlend",
+          "peak": 18249,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 11965,
+          "reverseFace": 0,
+          "fixedMask": true
+        },
+        {
+          "name": "little_waves",
+          "peak": 6087,
+          "peakTime": 0.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "little_waves2",
+          "peak": 2823,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "LoopSplash_L",
+          "peak": 106,
+          "peakTime": 0.97,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Smoke",
+          "peak": 66,
+          "peakTime": 0.68,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "LoopSplash_R",
+          "peak": 111,
+          "peakTime": 0.97,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "L_Edge",
+          "peak": 1229,
+          "peakTime": 0.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "L_Edge1",
+          "peak": 1375,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Temp_Mesh2",
+          "peak": 1657,
+          "peakTime": 0.97,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Temp_Mesh3",
+          "peak": 2696,
+          "peakTime": 1.08,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Parent_StartSplash1",
+          "peak": 0
+        },
+        {
+          "name": "Parent_EndSplash1",
+          "peak": 0
+        },
+        {
+          "name": "WaterAdd3",
+          "peak": 13888,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 2234,
+          "reverseFace": 0,
+          "fixedMask": true
+        },
+        {
+          "name": "Filler1",
+          "peak": 34833,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Mist",
+          "peak": 28033,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        }
+      ],
+      "light": [
+        {
+          "name": "foam_R",
+          "peak": 20978,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "foam_L",
+          "peak": 21616,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Mist3",
+          "peak": 7328,
+          "peakTime": 0.85,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Mist4",
+          "peak": 8751,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "WaterAdd1",
+          "peak": 1,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 336,
+          "reverseFace": 0,
+          "fixedMask": true
+        },
+        {
+          "name": "Wave_ADD3",
+          "peak": 22578,
+          "peakTime": 0.85,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "frontWaveSoftFill",
+          "peak": 10680,
+          "peakTime": 1.08,
+          "residual": 0,
+          "vertexFade": 8238,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "WaterAdd2",
+          "peak": 8201,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 560,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "frontWaveSoftFill1",
+          "peak": 7596,
+          "peakTime": 0.85,
+          "residual": 0,
+          "vertexFade": 6324,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "DarkBG",
+          "peak": 41152,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "WaterBlend",
+          "peak": 20122,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 17585,
+          "reverseFace": 0,
+          "fixedMask": true
+        },
+        {
+          "name": "little_waves",
+          "peak": 6312,
+          "peakTime": 0.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "little_waves2",
+          "peak": 2823,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "LoopSplash_L",
+          "peak": 115,
+          "peakTime": 0.97,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Smoke",
+          "peak": 66,
+          "peakTime": 0.68,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "LoopSplash_R",
+          "peak": 128,
+          "peakTime": 0.97,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "L_Edge",
+          "peak": 1228,
+          "peakTime": 0.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "L_Edge1",
+          "peak": 1374,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Temp_Mesh2",
+          "peak": 2659,
+          "peakTime": 1.08,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Temp_Mesh3",
+          "peak": 2120,
+          "peakTime": 1.08,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Parent_StartSplash1",
+          "peak": 0
+        },
+        {
+          "name": "Parent_EndSplash1",
+          "peak": 0
+        },
+        {
+          "name": "WaterAdd3",
+          "peak": 13888,
+          "peakTime": 1.25,
+          "residual": 0,
+          "vertexFade": 2232,
+          "reverseFace": 0,
+          "fixedMask": true
+        },
+        {
+          "name": "Filler1",
+          "peak": 47682,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Mist",
+          "peak": 36880,
+          "peakTime": 0.68,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        }
+      ]
+    },
+    "tidal_wave/splash": {
+      "dark": [
+        {
+          "name": "WaterSpray",
+          "peak": 83,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Strands",
+          "peak": 918,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Splash_Out",
+          "peak": 2329,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Splash_Out1",
+          "peak": 8762,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Flash",
+          "peak": 49105,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        }
+      ],
+      "light": [
+        {
+          "name": "WaterSpray",
+          "peak": 160,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Strands",
+          "peak": 918,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Splash_Out",
+          "peak": 2373,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Splash_Out1",
+          "peak": 13942,
+          "peakTime": 0.45,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Flash",
+          "peak": 49105,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        }
+      ]
+    },
+    "tidal_wave/splash_end": {
+      "dark": [
+        {
+          "name": "WaterSpray",
+          "peak": 409,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Strands",
+          "peak": 1114,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        }
+      ],
+      "light": [
+        {
+          "name": "WaterSpray",
+          "peak": 860,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        },
+        {
+          "name": "Strands",
+          "peak": 1114,
+          "peakTime": 0.04,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false
+        }
+      ]
+    }
+  },
+  "runs": {
+    "final": {
+      "tidal_wave-0-0": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      },
+      "tidal_wave-0-1": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      },
+      "tidal_wave-1-0": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      },
+      "tidal_wave-1-1": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      }
+    },
+    "mobile": {
+      "tidal_wave-0-0": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      },
+      "tidal_wave-0-1": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      },
+      "tidal_wave-1-0": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      },
+      "tidal_wave-1-1": {
+        "tracks": {
+          "tidal_wave/splash": {
+            "first": 16,
+            "last": 31,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "maxInstances": 1
+          },
+          "tidal_wave/wave": {
+            "first": 16,
+            "last": 68,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24
+            ],
+            "maxInstances": 1,
+            "meshAlpha": {
+              "WaterBlend": [
+                0,
+                9,
+                19,
+                32,
+                39,
+                42,
+                46,
+                63,
+                65,
+                81,
+                90,
+                92,
+                97,
+                113,
+                120,
+                127,
+                162,
+                191,
+                194,
+                226,
+                240,
+                255
+              ],
+              "frontWaveSoftFill": [
+                0,
+                255
+              ]
+            }
+          },
+          "tidal_wave/splash_end": {
+            "first": 44,
+            "last": 59,
+            "scale": 0.26666666666666666,
+            "axes": [
+              0.26666666666666666,
+              0.26666666666666666,
+              0.26666666666666666
+            ],
+            "layers": [
+              0,
+              1
+            ],
+            "maxInstances": 1
+          }
+        },
+        "events": [
+          [
+            "spell:cast",
+            5
+          ],
+          [
+            "spell:launch",
+            15
+          ],
+          [
+            "spell:hit",
+            17
+          ]
+        ]
+      }
+    }
+  }
+}

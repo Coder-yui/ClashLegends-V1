@@ -13,18 +13,24 @@ const { outputFiles } = await require("esbuild").build({
   format: "esm",
   write: false,
 });
-const { associatedSystems } = await import(
+const { associatedSystems, controlEffects } = await import(
   "data:text/javascript;base64," +
     Buffer.from(outputFiles[0].contents).toString("base64")
 );
 const { cards } = json("content/catalog.json"),
+  rules = json("content/battle_rules.json"),
   members = json("web/src/model-members.json"),
-  { systems } = json("web/src/battle-effect-assets.json");
+  { sourceVersion, systems } = json("web/src/battle-effect-assets.json");
+const derivatives = Object.entries(rules).filter(
+  ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
+);
 const note = {
-  aatrox: "两套普攻共五种剑轨，主轨与亮边按原皮调色板分层。移动收剑第 24 帧播放原皮粒子。赐死剑气包含剑心光、剑身流光、突刺与目标胸口命中。大灭开启和每次击杀刷新都在剑魔脚下播放原皮 R_Fear 八层粒子，3 秒加速粒子跟随中心骨",
-  gnar: "怒气变大与回变分别播放暖色和蓝色原皮粒子，重击在第 12 个逻辑步落地。[原皮引用与实测](units/纳尔.md)",
-  jayce: "双向变形闪光与武器光，炮锤首击命中目标胸口。超能电荷附着武器两侧，闪电领域随杰斯移动。[原皮引用与实测](units/杰斯.md)",
-  jinx: "火箭命中与地面爆炸共用溅射圆心和缩放。机枪保留多弹头、暗色尾迹、枪口连射与抛壳。每次获得罪恶快感时播放闪光与烟云，持续期间从金克丝身后发出速度线。[原皮引用与实测](units/金克丝.md)",
+  aatrox: "剑轨、被动突刺、开启大灭与击杀刷新。[原皮引用与实测](特效系统.md#剑魔原皮复核)",
+  gnar: "形态转换与重击落地。[原皮引用与实测](units/纳尔.md)",
+  jayce: "炮锤切换、首击和武器挂点。[原皮引用与实测](units/杰斯.md)",
+  jinx: "机枪开火、火箭溅射及被动刷新。[原皮引用与实测](units/金克丝.md)",
+  airdrop_bear: "区分落地冲击与提伯斯身上的持续火焰",
+  heal: "通用恢复挂在实际受治疗者身上",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
   ashe: "普攻从右手出箭，命中胸部。八箭从弓发射，命中目标中心，每个目标触发一次",
   final_spark: "起点、阵营方向和光束长度",
@@ -41,27 +47,89 @@ const note = {
   voidfish_ranged: "查看增益到期与死亡衍生物",
   kayle: "远程形态与独立攻击波",
 };
+const referenced = new Set();
+function systemList(id, skills) {
+  const names = associatedSystems(id, skills, members[id] ?? []);
+  for (const name of names) {
+    if (!systems[name]) throw Error(id + " references missing " + name);
+    referenced.add(name);
+  }
+  return names.map((name) => "`" + name + "`").join("、") || "无直接绑定";
+}
+const skillsCount = cards.reduce((n, card) => n + card.skills.length, 0);
+const published = Object.values(systems);
 const lines = [
   "# 经典模式特效核对表",
   "",
-  `目录包含 ${cards.length} 张卡牌和 ${cards.reduce((n, c) => n + c.skills.length, 0)} 个可选技能。资源列由正式客户端的弹体、施法、状态、事件及法术选择器生成。一次部署可能只播放其中一部分。缺少直接绑定的条目可以在工作台查看权威状态、变化后的形态或衍生单位。`,
+  `目录包含 ${cards.length} 张卡牌、${skillsCount} 个可选技能及 ${derivatives.length} 个工作台衍生物与独立形态。当前发布清单有 ${published.length} 套原生系统、${published.reduce((n, s) => n + s.layers, 0).toLocaleString("en-US")} 个绘制层，素材版本为 \`${sourceVersion}\`。`,
   "",
-  "[逐卡实测与未接入阶段](特效实测.md)记录各系统的战斗出图结果、坐标、比例与时间。",
+  "资源列按客户端的弹体、施法、状态、动作事件和法术选择器生成，包含编队成员、关联形态和技能变体。实际播放取决于该次部署的技能、目标和战斗事件。[绑定选择器](../../web/src/effect-bindings.ts) · [生成脚本](../../tools/effect-coverage.mjs)",
   "",
-  "| 卡牌 | 技能选项 | 直接关联的原生系统 | 复核重点 |",
+  "12 月的原包引用、战场复测范围和待验证阶段见[部队特效复核](部队特效复核.md)与[法术卡视听复核](法术卡视听复核.md)。专项记录包括[建筑破坏与回放残骸](复核证据/2026-12-02/建筑特效/README.md)和[部队材质深浅底抽查](复核证据/2026-12-02/部队材质/README.md)。",
+  "",
+  "11 月 21 日的 279 组逐卡快照与双席位专项回放保存在[历史实测](特效实测.md)，可查当时的挂点、坐标、比例、时序与截图。",
+  "",
+  "## 卡牌与技能",
+  "",
+  "| 卡牌 | 技能选项 | 关联的原生系统 | 特殊触发与专项记录 |",
   "| --- | --- | --- | --- |",
 ];
-for (const c of cards) {
-  const names = associatedSystems(
-    c.id,
-    c.skills.map((s) => s.id),
-    members[c.id] ?? [],
-  );
-  for (const id of names)
-    if (!systems[id]) throw Error(c.id + " references missing " + id);
+for (const card of cards) {
+  const skills = card.skills.map((s) => s.id);
   lines.push(
-    `| ${c.name} | ${c.skills.map((s) => s.name).join("、") || "—"} | ${names.map((n) => "`" + n + "`").join("、") || "无直接绑定"} | ${note[c.id] ?? "见逐卡实测"} |`,
+    `| ${card.name} | ${card.skills.map((s) => s.name).join("、") || "—"} | ${systemList(card.id, skills)} | ${note[card.id] ?? "—"} |`,
   );
+}
+lines.push(
+  "",
+  "## 衍生物与独立形态",
+  "",
+  "工作台单独列出有生命值且不可选作卡牌的对象。以下使用与工作台对象列表相同的技能标识。[工作台对象定义](../../battle-core/src/classic/workbench.rs)",
+  "",
+  "| 对象 | 对象 ID | 技能 | 关联的原生系统 |",
+  "| --- | --- | --- | --- |",
+);
+for (const [id, rule] of derivatives) {
+  const skills = rule.active_skills ?? [];
+  const names = skills.map((s) => s.name).join("、") || "—";
+  const resources = systemList(id, skills.map((s) => s.id ?? s.name));
+  lines.push(`| ${rule.name} | \`${id}\` | ${names} | ${resources} |`);
+}
+const publicUses = new Map([
+  ["annie/stunned", "特效工作台独立预览"],
+  ["freeze/body", "特效工作台独立预览"],
+  ["janna/heal", "单位常规回复生命，归实际受疗者"],
+]);
+for (const name of Object.values(controlEffects)) {
+  publicUses.set(name, "通用控制状态，归受控目标");
+}
+for (const name of associatedSystems("princess_tower", [])) {
+  const usage = name.endsWith("_idle") ? "防御塔常驻，按塔的阵营选择纹理"
+    : /^turret\/(break_|explosion)/.test(name) ? "防御塔受损或摧毁，归该塔"
+    : "防御塔普攻，按发射方阵营选择";
+  publicUses.set(name, usage);
+}
+for (const name of associatedSystems("nexus", [])) {
+  publicUses.set(name, "主水晶常驻或摧毁，归该水晶");
+}
+for (const id of publicUses.keys()) {
+  if (!systems[id]) throw Error("Missing public or preview system " + id);
+}
+const otherSystems = Object.keys(systems).filter((id) => !referenced.has(id));
+if (otherSystems.length) {
+  lines.push(
+    "",
+    "## 其他发布系统",
+    "",
+    "冰冻和眩晕的战场表现另有当前的皮肤材质及头顶标记。[硬控制表现](硬控制表现规划.md)",
+    "",
+    "| 系统 | 使用位置 |",
+    "| --- | --- |",
+  );
+  for (const id of otherSystems.sort()) {
+    if (!publicUses.has(id)) throw Error("System has no card, derived unit or public binding " + id);
+    lines.push(`| \`${id}\` | ${publicUses.get(id)} |`);
+  }
 }
 const destination = join(root, "docs/battle/特效覆盖.md"),
   body = lines.join("\n") + "\n";
@@ -70,5 +138,5 @@ if (process.argv.includes("--check")) {
     throw Error("Run node tools/effect-coverage.mjs");
 } else writeFileSync(destination, body);
 console.log(
-  cards.length + " cards, " + cards.flatMap((c) => c.skills).length + " skills",
+  `${cards.length} cards, ${skillsCount} skills, ${derivatives.length} derivatives, ${published.length} systems`,
 );

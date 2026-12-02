@@ -1,0 +1,1310 @@
+{
+  "before": [
+    [
+      {
+        "tick": 16,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -0.20196008682251249,
+            "visible": 20,
+            "depthAffected": 2,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 3.5029693603515613,
+            "visible": 125,
+            "depthAffected": 57,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.0055855234463984575,
+            "visible": 471,
+            "depthAffected": 152,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 0.04755248626073165,
+            "visible": 625,
+            "depthAffected": 322,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": -4.144832625267251e-15,
+            "visible": 3278,
+            "depthAffected": 4117,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 17,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -0.5049002647399946,
+            "visible": 20,
+            "depthAffected": 3,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 8.648714192708331,
+            "visible": 143,
+            "depthAffected": 47,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.013284818331395424,
+            "visible": 495,
+            "depthAffected": 149,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 0.11310061613718583,
+            "visible": 867,
+            "depthAffected": 445,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": -4.144832625267251e-15,
+            "visible": 1551,
+            "depthAffected": 2080,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 19,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -1.1107805887858146,
+            "visible": 13,
+            "depthAffected": 7,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 18.560642496744787,
+            "visible": 50,
+            "depthAffected": 20,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.026521760225289064,
+            "visible": 232,
+            "depthAffected": 81,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 0.22579361597696784,
+            "visible": 1323,
+            "depthAffected": 697,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": -4.144832625267251e-15,
+            "visible": 47,
+            "depthAffected": 40,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 21,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -1.7166605631510512,
+            "visible": 13,
+            "depthAffected": 7,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 27.987186686197912,
+            "visible": 6,
+            "depthAffected": 5,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.03732236226399221,
+            "visible": 7,
+            "depthAffected": 3,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 1.6443339029947914,
+            "visible": 1688,
+            "depthAffected": 862,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -2.625481160481782,
+            "visible": 4,
+            "depthAffected": 5,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 41.268579101562494,
+            "visible": 0,
+            "depthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": -0.030753517150875914,
+            "visible": 0,
+            "depthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": -1.3378350575765,
+            "visible": 1438,
+            "depthAffected": 552,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "tick": 16,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -0.20196008682251249,
+            "visible": 13,
+            "depthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 3.5029693603515613,
+            "visible": 95,
+            "depthAffected": 87,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.0055855234463984575,
+            "visible": 451,
+            "depthAffected": 177,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 0.04755248626073165,
+            "visible": 513,
+            "depthAffected": 510,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": -4.144832625267251e-15,
+            "visible": 2760,
+            "depthAffected": 4671,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 17,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -0.5049002647399946,
+            "visible": 15,
+            "depthAffected": 7,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 8.648714192708331,
+            "visible": 103,
+            "depthAffected": 68,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.013284818331395424,
+            "visible": 496,
+            "depthAffected": 146,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 0.11310061613718583,
+            "visible": 687,
+            "depthAffected": 756,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": -4.144832625267251e-15,
+            "visible": 1268,
+            "depthAffected": 2375,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 19,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -1.1107805887858146,
+            "visible": 11,
+            "depthAffected": 5,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 18.560642496744787,
+            "visible": 43,
+            "depthAffected": 27,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.026521760225289064,
+            "visible": 266,
+            "depthAffected": 46,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 0.22579361597696784,
+            "visible": 1120,
+            "depthAffected": 1071,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": -4.144832625267251e-15,
+            "visible": 0,
+            "depthAffected": 74,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 21,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -1.7166605631510512,
+            "visible": 14,
+            "depthAffected": 7,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 27.987186686197912,
+            "visible": 9,
+            "depthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 0.03732236226399221,
+            "visible": 10,
+            "depthAffected": 3,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 1.6443339029947914,
+            "visible": 1488,
+            "depthAffected": 1147,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -2.625481160481782,
+            "visible": 6,
+            "depthAffected": 5,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 41.268579101562494,
+            "visible": 0,
+            "depthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": -0.030753517150875914,
+            "visible": 0,
+            "depthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": -1.3378350575765,
+            "visible": 1323,
+            "depthAffected": 689,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      }
+    ]
+  ],
+  "after": [
+    [
+      {
+        "tick": 16,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -1.7163169860839815,
+            "visible": 7,
+            "depthAffected": 16,
+            "terrainOnlyDepthAffected": 17,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 3.233689626057946,
+            "visible": 121,
+            "depthAffected": 8,
+            "terrainOnlyDepthAffected": 5,
+            "unitOnlyDepthAffected": 3,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 4.9685160319010455,
+            "visible": 550,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 1.0761797587076853,
+            "visible": 668,
+            "depthAffected": 313,
+            "terrainOnlyDepthAffected": 247,
+            "unitOnlyDepthAffected": 66,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": 18.666666666666675,
+            "visible": 12922,
+            "depthAffected": 1271,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 1271,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 17,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 5.1700124104817755,
+            "visible": 14,
+            "depthAffected": 12,
+            "terrainOnlyDepthAffected": 12,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 12.116523234049483,
+            "visible": 141,
+            "depthAffected": 1,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 1,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 17.524945068359383,
+            "visible": 595,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 4.094226328531905,
+            "visible": 1027,
+            "depthAffected": 291,
+            "terrainOnlyDepthAffected": 234,
+            "unitOnlyDepthAffected": 57,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": 18.666666666666675,
+            "visible": 6671,
+            "depthAffected": 842,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 842,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 19,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 16.94267171223959,
+            "visible": 24,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 26.301080322265634,
+            "visible": 56,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 34.646223958333344,
+            "visible": 262,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 9.282974243164068,
+            "visible": 1645,
+            "depthAffected": 309,
+            "terrainOnlyDepthAffected": 255,
+            "unitOnlyDepthAffected": 54,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": 18.666666666666675,
+            "visible": 451,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 21,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 26.048665364583343,
+            "visible": 17,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 35.90608317057293,
+            "visible": 8,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 34.36707763671876,
+            "visible": 4,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 15.588763427734381,
+            "visible": 2162,
+            "depthAffected": 370,
+            "terrainOnlyDepthAffected": 278,
+            "unitOnlyDepthAffected": 92,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 34.70765787760418,
+            "visible": 6,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 42.21447347005209,
+            "visible": 0,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 48.22089843750003,
+            "visible": 0,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 12.652330525716152,
+            "visible": 2083,
+            "depthAffected": 242,
+            "terrainOnlyDepthAffected": 123,
+            "unitOnlyDepthAffected": 119,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "tick": 16,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": -1.7163169860839815,
+            "visible": 5,
+            "depthAffected": 13,
+            "terrainOnlyDepthAffected": 19,
+            "unitOnlyDepthAffected": 3,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 3.233689626057946,
+            "visible": 80,
+            "depthAffected": 41,
+            "terrainOnlyDepthAffected": 5,
+            "unitOnlyDepthAffected": 36,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 4.9685160319010455,
+            "visible": 375,
+            "depthAffected": 212,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 212,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 1.0761797587076853,
+            "visible": 483,
+            "depthAffected": 460,
+            "terrainOnlyDepthAffected": 247,
+            "unitOnlyDepthAffected": 253,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": 18.666666666666675,
+            "visible": 12638,
+            "depthAffected": 1604,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 1604,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 17,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 5.1700124104817755,
+            "visible": 11,
+            "depthAffected": 12,
+            "terrainOnlyDepthAffected": 10,
+            "unitOnlyDepthAffected": 3,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 12.116523234049483,
+            "visible": 93,
+            "depthAffected": 38,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 38,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 17.524945068359383,
+            "visible": 372,
+            "depthAffected": 278,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 278,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 4.094226328531905,
+            "visible": 674,
+            "depthAffected": 619,
+            "terrainOnlyDepthAffected": 231,
+            "unitOnlyDepthAffected": 408,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": 18.666666666666675,
+            "visible": 6430,
+            "depthAffected": 1190,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 1190,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 19,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 16.94267171223959,
+            "visible": 15,
+            "depthAffected": 2,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 2,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 26.301080322265634,
+            "visible": 33,
+            "depthAffected": 20,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 20,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 34.646223958333344,
+            "visible": 209,
+            "depthAffected": 52,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 52,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 9.282974243164068,
+            "visible": 1152,
+            "depthAffected": 769,
+            "terrainOnlyDepthAffected": 238,
+            "unitOnlyDepthAffected": 588,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          },
+          {
+            "layer": "Flash",
+            "height": 18.666666666666675,
+            "visible": 145,
+            "depthAffected": 335,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 335,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          }
+        ]
+      },
+      {
+        "tick": 21,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 26.048665364583343,
+            "visible": 13,
+            "depthAffected": 2,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 2,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 35.90608317057293,
+            "visible": 4,
+            "depthAffected": 3,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 3,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 34.36707763671876,
+            "visible": 6,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 15.588763427734381,
+            "visible": 1611,
+            "depthAffected": 831,
+            "terrainOnlyDepthAffected": 255,
+            "unitOnlyDepthAffected": 668,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "data": [
+          {
+            "layer": "WaterSpray",
+            "height": 34.70765787760418,
+            "visible": 5,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 0
+          },
+          {
+            "layer": "Strands",
+            "height": 42.21447347005209,
+            "visible": 0,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 100
+          },
+          {
+            "layer": "Splash_Out",
+            "height": 48.22089843750003,
+            "visible": 0,
+            "depthAffected": 0,
+            "terrainOnlyDepthAffected": 0,
+            "unitOnlyDepthAffected": 0,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 500
+          },
+          {
+            "layer": "Splash_Out1",
+            "height": 12.652330525716152,
+            "visible": 1690,
+            "depthAffected": 562,
+            "terrainOnlyDepthAffected": 120,
+            "unitOnlyDepthAffected": 502,
+            "depthTest": true,
+            "depthWrite": false,
+            "push": 0,
+            "bias": false,
+            "soft": false,
+            "pass": 1500
+          }
+        ]
+      }
+    ]
+  ]
+}

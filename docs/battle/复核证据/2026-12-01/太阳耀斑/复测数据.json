@@ -1,0 +1,5125 @@
+{
+  "sourceVersion": "16.19.8217343+branch.releases-16-19.content.release",
+  "sourceAudit": {
+    "assets": {
+      "assets/characters/leona/skins/base/particles/leona_base_z_color_passive_rampdown.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_color_rampdown.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_passive_flares_02.tex": {
+        "textureSize": [
+          512,
+          512
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_passive_flicker.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_passive_ringflare.tex": {
+        "textureSize": [
+          512,
+          512
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_color-bellcurve.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_color-rampdown.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_flare_streak.tex": {
+        "textureSize": [
+          1024,
+          512
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_passive_rays.tex": {
+        "textureSize": [
+          512,
+          512
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_solar_tag.tex": {
+        "textureSize": [
+          512,
+          512
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/aura_self.tex": {
+        "textureSize": [
+          32,
+          32
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_crystal_dissolve.tex": {
+        "textureSize": [
+          128,
+          128
+        ],
+        "alphaExtrema": [
+          0,
+          177
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_flare_1.tex": {
+        "textureSize": [
+          128,
+          128
+        ],
+        "alphaExtrema": [
+          0,
+          234
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_bokeh_dots_4x4.tex": {
+        "textureSize": [
+          128,
+          128
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_circle_normal.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_mote.tex": {
+        "textureSize": [
+          128,
+          128
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_praxis.scb": {
+        "corners": 480,
+        "vertexAlpha": [
+          0,
+          255
+        ],
+        "hasNativeColors": true
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_praxis.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_rainbowmult.tex": {
+        "textureSize": [
+          64,
+          4
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_white.tex": {
+        "textureSize": [
+          8,
+          8
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_wispsmoke.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_cas_funnel.scb": {
+        "corners": 486,
+        "vertexAlpha": [
+          0,
+          76,
+          127,
+          153,
+          229,
+          255
+        ],
+        "hasNativeColors": true
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_tar_cylinder.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_w_glow.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          0,
+          190
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_w_praxiswaves_ruined.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_w_releaseaoe_smoke_01.scb": {
+        "corners": 2160,
+        "vertexAlpha": [
+          0,
+          76,
+          82,
+          174,
+          255
+        ],
+        "hasNativeColors": true
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_w_decalbase.tex": {
+        "textureSize": [
+          128,
+          128
+        ],
+        "alphaExtrema": [
+          0,
+          187
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_distortionmask.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_expo_cylinder.scb": {
+        "corners": 120,
+        "vertexAlpha": [
+          255
+        ],
+        "hasNativeColors": false
+      },
+      "assets/characters/leona/skins/base/particles/lux_skin07_r_distort_rgba_2.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          2,
+          254
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/tft_crack_noise_mult.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          26,
+          223
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/color-hold.tex": {
+        "textureSize": [
+          8,
+          8
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_color-eyefade.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_indicator_inside.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_indicator_outside.tex": {
+        "textureSize": [
+          512,
+          512
+        ],
+        "alphaExtrema": [
+          0,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_r_buf_mult.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          107,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_color-buildingflash.tex": {
+        "textureSize": [
+          64,
+          64
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_focused_sun.tex": {
+        "textureSize": [
+          128,
+          128
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      },
+      "assets/characters/leona/skins/base/particles/leona_base_z_sunfocus.tex": {
+        "textureSize": [
+          256,
+          256
+        ],
+        "alphaExtrema": [
+          255,
+          255
+        ]
+      }
+    },
+    "layers": {
+      "solar_flare/consume": [
+        {
+          "name": "newrays",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 10,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_passive_rays.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color_rampdown.tex"
+        },
+        {
+          "name": "flare1",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_passive_flares_02.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_passive_flicker.tex"
+        },
+        {
+          "name": "flare2",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_passive_flares_02.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_passive_flicker.tex"
+        },
+        {
+          "name": "flarestreak",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 100,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": true,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_flare_streak.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color-bellcurve.tex"
+        },
+        {
+          "name": "ringflare",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_passive_ringflare.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color-rampdown.tex"
+        },
+        {
+          "name": "ring",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 100,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_solar_tag.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color_passive_rampdown.tex"
+        }
+      ],
+      "solar_flare/impact": [
+        {
+          "name": "FlashRays",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 100,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_flare_1.tex"
+        },
+        {
+          "name": "Distort",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": 1000,
+          "phases": {
+            "colour": null,
+            "warpsEarly": false,
+            "warpsLate": true
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/aura_self.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/lux_skin07_r_distort_rgba_2.tex",
+          "normalFile": "assets/characters/leona/skins/base/particles/leona_base_r_circle_normal.tex"
+        },
+        {
+          "name": "CenterFlare",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 500,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_flare_1.tex"
+        },
+        {
+          "name": "Distort1",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": null,
+            "warpsEarly": false,
+            "warpsLate": true
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/color-hold.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/lux_skin07_r_distort_rgba_2.tex",
+          "normalFile": "assets/characters/leona/skins/base/particles/leona_base_r_circle_normal.tex"
+        },
+        {
+          "name": "DistortFAST",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": null,
+            "warpsEarly": true,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/color-hold.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/lux_skin07_r_distort_rgba_2.tex",
+          "normalFile": "assets/characters/leona/skins/base/particles/leona_base_r_circle_normal.tex"
+        },
+        {
+          "name": "EnergyRing_Out",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": 10,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_praxis.tex",
+          "meshFile": "assets/characters/leona/skins/base/particles/leona_base_r_praxis.scb"
+        },
+        {
+          "name": "EnergyRing_Out1",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 800,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_praxis.tex",
+          "meshFile": "assets/characters/leona/skins/base/particles/leona_base_r_praxis.scb"
+        },
+        {
+          "name": "DistortFAST1",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": null,
+            "warpsEarly": true,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/color-hold.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/lux_skin07_r_distort_rgba_2.tex",
+          "normalFile": "assets/characters/leona/skins/base/particles/leona_base_r_circle_normal.tex"
+        },
+        {
+          "name": "flash_LargeGroundGlow",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": -5,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_distortionmask.tex"
+        },
+        {
+          "name": "up_glow",
+          "blend": 4,
+          "alphaRef": 0.0196078431372549,
+          "pass": 15,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": true,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_tar_cylinder.tex",
+          "meshFile": "assets/characters/leona/skins/base/particles/leona_base_expo_cylinder.scb",
+          "erosionFile": "assets/characters/leona/skins/base/particles/leona_base_crystal_dissolve.tex"
+        },
+        {
+          "name": "DistortFAST2",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": null,
+            "warpsEarly": true,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/color-hold.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/lux_skin07_r_distort_rgba_2.tex",
+          "normalFile": "assets/characters/leona/skins/base/particles/leona_base_r_circle_normal.tex"
+        },
+        {
+          "name": "Smoke_After",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": true,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_wispsmoke.tex",
+          "meshFile": "assets/characters/leona/skins/base/particles/leona_base_r_cas_funnel.scb",
+          "colorFile": "assets/characters/leona/skins/base/particles/color-hold.tex"
+        },
+        {
+          "name": "up_glow1",
+          "blend": 4,
+          "alphaRef": 0.0196078431372549,
+          "pass": 15,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": true,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_tar_cylinder.tex",
+          "meshFile": "assets/characters/leona/skins/base/particles/leona_base_expo_cylinder.scb",
+          "erosionFile": "assets/characters/leona/skins/base/particles/leona_base_crystal_dissolve.tex"
+        },
+        {
+          "name": "flash_LargeGroundGlow1",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": 1,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_w_decalbase.tex"
+        },
+        {
+          "name": "Temp_Mesh",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 999,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_w_praxiswaves_ruined.tex",
+          "meshFile": "assets/characters/leona/skins/base/particles/leona_base_w_releaseaoe_smoke_01.scb",
+          "erosionFile": "assets/characters/leona/skins/base/particles/tft_crack_noise_mult.tex"
+        },
+        {
+          "name": "CenterFlare1",
+          "blend": 1,
+          "alphaRef": 0.00392156862745098,
+          "pass": 500,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_w_glow.tex"
+        },
+        {
+          "name": "CenterFlare2",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 501,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_w_glow.tex"
+        },
+        {
+          "name": "CenterDarkCore",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": -99,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_flare_1.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/tft_crack_noise_mult.tex"
+        },
+        {
+          "name": "CenterHotCore1",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 600,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_flare_1.tex"
+        },
+        {
+          "name": "motes_RAINBOW",
+          "blend": 4,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": true,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_mote.tex"
+        },
+        {
+          "name": "Bokeh",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 900,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_bokeh_dots_4x4.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_r_rainbowmult.tex"
+        }
+      ],
+      "solar_flare/mark": [
+        {
+          "name": "SunSpot",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 1,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_solar_tag.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color-eyefade.tex"
+        },
+        {
+          "name": "SunSpot1",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 1,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_solar_tag.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color-eyefade.tex"
+        }
+      ],
+      "solar_flare/warning": [
+        {
+          "name": "FocusCone",
+          "blend": 4,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_sunfocus.tex"
+        },
+        {
+          "name": "Focused_Sun",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_focused_sun.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color-buildingflash.tex"
+        },
+        {
+          "name": "ring1",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_outside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/tft_crack_noise_mult.tex"
+        },
+        {
+          "name": "ring2",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": -99,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_outside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/leona_base_r_buf_mult.tex"
+        },
+        {
+          "name": "ring3",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_inside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/tft_crack_noise_mult.tex"
+        },
+        {
+          "name": "ring4",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": -99,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_inside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/leona_base_r_buf_mult.tex"
+        }
+      ],
+      "solar_flare/warning_red": [
+        {
+          "name": "FocusCone",
+          "blend": 4,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_sunfocus.tex"
+        },
+        {
+          "name": "Focused_Sun",
+          "blend": 0,
+          "alphaRef": 0.0196078431372549,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_z_focused_sun.tex",
+          "colorFile": "assets/characters/leona/skins/base/particles/leona_base_z_color-buildingflash.tex"
+        },
+        {
+          "name": "ring",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_outside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/tft_crack_noise_mult.tex"
+        },
+        {
+          "name": "ring1",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": -99,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_outside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/leona_base_r_buf_mult.tex"
+        },
+        {
+          "name": "ring2",
+          "blend": 4,
+          "alphaRef": 0,
+          "pass": 0,
+          "phases": {
+            "colour": "over",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_inside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/tft_crack_noise_mult.tex"
+        },
+        {
+          "name": "ring3",
+          "blend": 1,
+          "alphaRef": 0,
+          "pass": -99,
+          "phases": {
+            "colour": "under",
+            "warpsEarly": false,
+            "warpsLate": false
+          },
+          "depthTest": false,
+          "depthBias": [
+            0,
+            0
+          ],
+          "depthPushPull": 0,
+          "textureFile": "assets/characters/leona/skins/base/particles/leona_base_r_indicator_inside.tex",
+          "erosionFile": "assets/characters/leona/skins/base/particles/leona_base_r_buf_mult.tex"
+        }
+      ]
+    }
+  },
+  "nativeRingPeaks": {
+    "warning": {
+      "outer,false,0.2": [
+        [
+          309.4,
+          33.4
+        ],
+        [
+          296.9,
+          20.6
+        ],
+        [
+          290.6,
+          19.5
+        ]
+      ],
+      "outer,false,0.4": [
+        [
+          309.4,
+          74.9
+        ],
+        [
+          296.9,
+          44.5
+        ],
+        [
+          290.6,
+          38.7
+        ]
+      ],
+      "outer,false,0.6": [
+        [
+          309.4,
+          105.8
+        ],
+        [
+          296.9,
+          63.2
+        ],
+        [
+          290.6,
+          55
+        ]
+      ],
+      "outer,true,0.2": [
+        [
+          309.4,
+          33.4
+        ],
+        [
+          296.9,
+          20.6
+        ],
+        [
+          290.6,
+          19.5
+        ]
+      ],
+      "outer,true,0.4": [
+        [
+          309.4,
+          74.9
+        ],
+        [
+          296.9,
+          44.5
+        ],
+        [
+          290.6,
+          38.7
+        ]
+      ],
+      "outer,true,0.6": [
+        [
+          309.4,
+          105.8
+        ],
+        [
+          296.9,
+          63.2
+        ],
+        [
+          290.6,
+          55
+        ]
+      ],
+      "inner,false,0.2": [
+        [
+          109.4,
+          54.6
+        ],
+        [
+          21.9,
+          2.9
+        ]
+      ],
+      "inner,false,0.4": [
+        [
+          109.4,
+          150.9
+        ],
+        [
+          25,
+          6
+        ]
+      ],
+      "inner,false,0.6": [
+        [
+          109.4,
+          159.2
+        ],
+        [
+          25,
+          7
+        ],
+        [
+          17.2,
+          6
+        ]
+      ],
+      "inner,true,0.2": [
+        [
+          123.4,
+          53.8
+        ],
+        [
+          39.1,
+          3.7
+        ],
+        [
+          25,
+          2.9
+        ]
+      ],
+      "inner,true,0.4": [
+        [
+          123.4,
+          160.9
+        ],
+        [
+          28.1,
+          6
+        ]
+      ],
+      "inner,true,0.6": [
+        [
+          123.4,
+          167.9
+        ],
+        [
+          28.1,
+          7
+        ],
+        [
+          18.8,
+          6
+        ]
+      ]
+    },
+    "warning_red": {
+      "outer,false,0.2": [
+        [
+          309.4,
+          42.2
+        ],
+        [
+          296.9,
+          27.1
+        ],
+        [
+          290.6,
+          24.5
+        ]
+      ],
+      "outer,false,0.4": [
+        [
+          309.4,
+          74.6
+        ],
+        [
+          296.9,
+          44.4
+        ],
+        [
+          290.6,
+          38.8
+        ]
+      ],
+      "outer,false,0.6": [
+        [
+          309.4,
+          105.6
+        ],
+        [
+          296.9,
+          63.1
+        ],
+        [
+          290.6,
+          54.9
+        ]
+      ],
+      "outer,true,0.2": [
+        [
+          309.4,
+          42.2
+        ],
+        [
+          296.9,
+          27.1
+        ],
+        [
+          290.6,
+          24.5
+        ]
+      ],
+      "outer,true,0.4": [
+        [
+          309.4,
+          74.6
+        ],
+        [
+          296.9,
+          44.4
+        ],
+        [
+          290.6,
+          38.8
+        ]
+      ],
+      "outer,true,0.6": [
+        [
+          309.4,
+          105.6
+        ],
+        [
+          296.9,
+          63.1
+        ],
+        [
+          290.6,
+          54.9
+        ]
+      ],
+      "inner,false,0.2": [
+        [
+          109.4,
+          65.8
+        ],
+        [
+          21.9,
+          3.4
+        ]
+      ],
+      "inner,false,0.4": [
+        [
+          109.4,
+          150.9
+        ],
+        [
+          25,
+          6
+        ]
+      ],
+      "inner,false,0.6": [
+        [
+          109.4,
+          159.2
+        ],
+        [
+          25,
+          7
+        ],
+        [
+          17.2,
+          6
+        ]
+      ],
+      "inner,true,0.2": [
+        [
+          123.4,
+          64.7
+        ],
+        [
+          25,
+          3.3
+        ],
+        [
+          18.8,
+          2.4
+        ]
+      ],
+      "inner,true,0.4": [
+        [
+          123.4,
+          160.9
+        ],
+        [
+          28.1,
+          6
+        ]
+      ],
+      "inner,true,0.6": [
+        [
+          123.4,
+          167.9
+        ],
+        [
+          28.1,
+          7
+        ],
+        [
+          18.8,
+          6
+        ]
+      ]
+    },
+    "impact": {
+      "energy,false,0.05": [
+        [
+          90.6,
+          121
+        ]
+      ],
+      "energy,false,0.1": [
+        [
+          153.1,
+          169.5
+        ],
+        [
+          156.3,
+          169.5
+        ],
+        [
+          159.4,
+          169.5
+        ]
+      ],
+      "energy,false,0.15": [
+        [
+          242.2,
+          168
+        ]
+      ],
+      "energy,false,0.2": [
+        [
+          270.3,
+          168
+        ],
+        [
+          273.4,
+          168
+        ]
+      ],
+      "energy,false,0.25": [
+        [
+          296.9,
+          167.9
+        ]
+      ],
+      "energy,false,0.3": [
+        [
+          303.1,
+          151.5
+        ]
+      ],
+      "energy,false,0.35": [
+        [
+          310.9,
+          63.1
+        ]
+      ],
+      "energy,false,0.4": [
+        [
+          315.6,
+          12.9
+        ]
+      ],
+      "energy,false,0.45": [],
+      "energy,false,0.5": [],
+      "energy,false,0.55": [],
+      "energy,false,0.6": [],
+      "energy,false,0.7": [],
+      "energy,false,0.85": [],
+      "floor,false,0.05": [
+        [
+          128.1,
+          168
+        ]
+      ],
+      "floor,false,0.1": [
+        [
+          103.1,
+          168
+        ]
+      ],
+      "floor,false,0.15": [
+        [
+          7.8,
+          135.7
+        ],
+        [
+          25,
+          134.9
+        ],
+        [
+          59.4,
+          131
+        ]
+      ],
+      "floor,false,0.2": [
+        [
+          4.7,
+          94.3
+        ],
+        [
+          9.4,
+          94.2
+        ],
+        [
+          26.6,
+          94
+        ]
+      ],
+      "floor,false,0.25": [
+        [
+          281.3,
+          53.5
+        ],
+        [
+          26.6,
+          52
+        ],
+        [
+          46.9,
+          51
+        ]
+      ],
+      "floor,false,0.3": [
+        [
+          285.9,
+          37.6
+        ],
+        [
+          6.3,
+          10.7
+        ],
+        [
+          67.2,
+          10
+        ]
+      ],
+      "floor,false,0.35": [
+        [
+          292.2,
+          21.5
+        ],
+        [
+          340.6,
+          3
+        ]
+      ],
+      "floor,false,0.4": [
+        [
+          307.8,
+          5
+        ]
+      ],
+      "floor,false,0.45": [],
+      "floor,false,0.5": [],
+      "floor,false,0.55": [],
+      "floor,false,0.6": [],
+      "floor,false,0.7": [],
+      "floor,false,0.85": [],
+      "smoke,false,0.05": [
+        [
+          62.5,
+          4
+        ]
+      ],
+      "smoke,false,0.1": [
+        [
+          148.4,
+          37.5
+        ]
+      ],
+      "smoke,false,0.15": [
+        [
+          215.6,
+          60.2
+        ]
+      ],
+      "smoke,false,0.2": [
+        [
+          262.5,
+          65
+        ],
+        [
+          76.6,
+          8.5
+        ],
+        [
+          71.9,
+          8.4
+        ]
+      ],
+      "smoke,false,0.25": [
+        [
+          289.1,
+          61.2
+        ],
+        [
+          71.9,
+          19.2
+        ],
+        [
+          75,
+          19.2
+        ]
+      ],
+      "smoke,false,0.3": [
+        [
+          301.6,
+          57.2
+        ],
+        [
+          296.9,
+          56.4
+        ],
+        [
+          81.3,
+          25.6
+        ]
+      ],
+      "smoke,false,0.35": [
+        [
+          310.9,
+          53
+        ],
+        [
+          87.5,
+          29.7
+        ]
+      ],
+      "smoke,false,0.4": [
+        [
+          321.9,
+          49.1
+        ],
+        [
+          87.5,
+          31.5
+        ],
+        [
+          95.3,
+          30.6
+        ]
+      ],
+      "smoke,false,0.45": [
+        [
+          331.3,
+          45
+        ],
+        [
+          95.3,
+          32.1
+        ],
+        [
+          104.7,
+          30.6
+        ]
+      ],
+      "smoke,false,0.5": [
+        [
+          331.3,
+          38.8
+        ],
+        [
+          103.1,
+          31.6
+        ],
+        [
+          110.9,
+          29.9
+        ]
+      ],
+      "smoke,false,0.55": [
+        [
+          328.1,
+          31.5
+        ],
+        [
+          109.4,
+          30.6
+        ],
+        [
+          117.2,
+          28.9
+        ]
+      ],
+      "smoke,false,0.6": [
+        [
+          114.1,
+          28.8
+        ],
+        [
+          123.4,
+          27
+        ],
+        [
+          323.4,
+          24
+        ]
+      ],
+      "smoke,false,0.7": [
+        [
+          118.8,
+          22.3
+        ],
+        [
+          320.3,
+          9.1
+        ],
+        [
+          314.1,
+          9
+        ]
+      ],
+      "smoke,false,0.85": [
+        [
+          125,
+          7.5
+        ]
+      ],
+      "core,false,0.05": [
+        [
+          29.7,
+          168
+        ],
+        [
+          84.4,
+          38.9
+        ],
+        [
+          78.1,
+          38.7
+        ]
+      ],
+      "core,false,0.1": [
+        [
+          29.7,
+          168
+        ],
+        [
+          81.3,
+          40.3
+        ],
+        [
+          76.6,
+          40.2
+        ]
+      ],
+      "core,false,0.15": [
+        [
+          28.1,
+          168
+        ],
+        [
+          101.6,
+          41.7
+        ],
+        [
+          75,
+          41.6
+        ]
+      ],
+      "core,false,0.2": [
+        [
+          26.6,
+          168
+        ],
+        [
+          96.9,
+          43.4
+        ],
+        [
+          67.2,
+          43
+        ]
+      ],
+      "core,false,0.25": [
+        [
+          26.6,
+          168
+        ],
+        [
+          93.8,
+          45
+        ],
+        [
+          65.6,
+          44.4
+        ]
+      ],
+      "core,false,0.3": [
+        [
+          26.6,
+          168
+        ],
+        [
+          90.6,
+          46.5
+        ],
+        [
+          64.1,
+          46
+        ]
+      ],
+      "core,false,0.35": [
+        [
+          25,
+          168
+        ],
+        [
+          87.5,
+          48
+        ],
+        [
+          65.6,
+          47.7
+        ]
+      ],
+      "core,false,0.4": [
+        [
+          23.4,
+          168
+        ],
+        [
+          84.4,
+          49.6
+        ],
+        [
+          62.5,
+          49.3
+        ]
+      ],
+      "core,false,0.45": [
+        [
+          23.4,
+          168
+        ],
+        [
+          81.3,
+          51.2
+        ],
+        [
+          87.5,
+          51.2
+        ]
+      ],
+      "core,false,0.5": [
+        [
+          21.9,
+          168
+        ],
+        [
+          71.9,
+          53.1
+        ],
+        [
+          82.8,
+          53
+        ]
+      ],
+      "core,false,0.55": [
+        [
+          21.9,
+          168
+        ],
+        [
+          73.4,
+          55.1
+        ],
+        [
+          68.8,
+          54.8
+        ]
+      ],
+      "core,false,0.6": [
+        [
+          20.3,
+          168
+        ],
+        [
+          65.6,
+          57
+        ],
+        [
+          70.3,
+          56.9
+        ]
+      ],
+      "core,false,0.7": [
+        [
+          20.3,
+          168
+        ],
+        [
+          62.5,
+          61.6
+        ],
+        [
+          68.8,
+          60.7
+        ]
+      ],
+      "core,false,0.85": [
+        [
+          17.2,
+          168
+        ],
+        [
+          54.7,
+          68
+        ],
+        [
+          59.4,
+          67.9
+        ]
+      ]
+    }
+  },
+  "patternedSurfacePixelChecks": {
+    "warning": {
+      "FocusCone": [
+        {
+          "age": 0.1,
+          "show": 112668,
+          "changed": 118389,
+          "max": 30,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.1,
+          "show": 112668,
+          "changed": 118389,
+          "max": 30,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "Focused_Sun": [
+        {
+          "age": 0.1,
+          "show": 78856,
+          "changed": 81576,
+          "max": 52,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.1,
+          "show": 78856,
+          "changed": 81576,
+          "max": 52,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring1": [
+        {
+          "age": 1,
+          "show": 41299,
+          "changed": 52789,
+          "max": 89,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 41299,
+          "changed": 52789,
+          "max": 89,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring2": [
+        {
+          "age": 1,
+          "show": 44276,
+          "changed": 53435,
+          "max": 136,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 41181,
+          "changed": 52734,
+          "max": 104,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring3": [
+        {
+          "age": 1,
+          "show": 28639,
+          "changed": 32390,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 28639,
+          "changed": 32390,
+          "max": 184,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring4": [
+        {
+          "age": 1,
+          "show": 28274,
+          "changed": 32355,
+          "max": 235,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 24956,
+          "changed": 30844,
+          "max": 179,
+          "zero": 0,
+          "full": null
+        }
+      ]
+    },
+    "warning_red": {
+      "FocusCone": [
+        {
+          "age": 0.1,
+          "show": 115502,
+          "changed": 118669,
+          "max": 50,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.1,
+          "show": 115502,
+          "changed": 118669,
+          "max": 50,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "Focused_Sun": [
+        {
+          "age": 0.1,
+          "show": 78856,
+          "changed": 81576,
+          "max": 52,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.1,
+          "show": 78856,
+          "changed": 81576,
+          "max": 52,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring": [
+        {
+          "age": 1,
+          "show": 41263,
+          "changed": 52744,
+          "max": 89,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 41263,
+          "changed": 52744,
+          "max": 89,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring1": [
+        {
+          "age": 1,
+          "show": 44281,
+          "changed": 53435,
+          "max": 136,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 43983,
+          "changed": 53295,
+          "max": 104,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring2": [
+        {
+          "age": 1,
+          "show": 28639,
+          "changed": 32390,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 28639,
+          "changed": 32390,
+          "max": 184,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring3": [
+        {
+          "age": 1,
+          "show": 28274,
+          "changed": 32355,
+          "max": 235,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 1,
+          "show": 27427,
+          "changed": 32144,
+          "max": 179,
+          "zero": 0,
+          "full": null
+        }
+      ]
+    },
+    "impact": {
+      "FlashRays": [
+        {
+          "age": 0.15,
+          "show": 47359,
+          "changed": 63407,
+          "max": 91,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.15,
+          "show": 47359,
+          "changed": 63407,
+          "max": 91,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "Distort": [
+        {
+          "age": 0.15,
+          "show": 0,
+          "changed": 0,
+          "max": 0,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        },
+        {
+          "age": 0.15,
+          "show": 0,
+          "changed": 0,
+          "max": 0,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        }
+      ],
+      "CenterFlare": [
+        {
+          "age": 0.08,
+          "show": 102438,
+          "changed": 116268,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.08,
+          "show": 102438,
+          "changed": 116268,
+          "max": 184,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "Distort1": [
+        {
+          "age": 0.15,
+          "show": 573,
+          "changed": 9515,
+          "max": 36,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        },
+        {
+          "age": 0.15,
+          "show": 661,
+          "changed": 773,
+          "max": 92,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        }
+      ],
+      "DistortFAST": [
+        {
+          "age": 0.08,
+          "show": 1233,
+          "changed": 1451,
+          "max": 17,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        },
+        {
+          "age": 0.08,
+          "show": 1380,
+          "changed": 1521,
+          "max": 44,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        }
+      ],
+      "EnergyRing_Out": [
+        {
+          "age": 0.15,
+          "show": 87965,
+          "changed": 89640,
+          "max": 221,
+          "zero": 0,
+          "full": 14659
+        },
+        {
+          "age": 0.15,
+          "show": 84589,
+          "changed": 87056,
+          "max": 169,
+          "zero": 0,
+          "full": 12286
+        }
+      ],
+      "EnergyRing_Out1": [
+        {
+          "age": 0.15,
+          "show": 88559,
+          "changed": 90039,
+          "max": 240,
+          "zero": 0,
+          "full": 15604
+        },
+        {
+          "age": 0.15,
+          "show": 88558,
+          "changed": 90038,
+          "max": 184,
+          "zero": 0,
+          "full": 15440
+        }
+      ],
+      "DistortFAST1": [
+        {
+          "age": 0.08,
+          "show": 1681,
+          "changed": 1897,
+          "max": 17,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        },
+        {
+          "age": 0.08,
+          "show": 1821,
+          "changed": 1951,
+          "max": 44,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        }
+      ],
+      "flash_LargeGroundGlow": [
+        {
+          "age": 0.15,
+          "show": 35443,
+          "changed": 38707,
+          "max": 138,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.15,
+          "show": 35443,
+          "changed": 38707,
+          "max": 138,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "up_glow": [
+        {
+          "age": 0.08,
+          "show": 12345,
+          "changed": 13325,
+          "max": 240,
+          "zero": 0,
+          "full": 0
+        },
+        {
+          "age": 0.08,
+          "show": 12342,
+          "changed": 13321,
+          "max": 184,
+          "zero": 0,
+          "full": 0
+        }
+      ],
+      "DistortFAST2": [
+        {
+          "age": 0.08,
+          "show": 1194,
+          "changed": 1384,
+          "max": 17,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        },
+        {
+          "age": 0.08,
+          "show": 1317,
+          "changed": 1453,
+          "max": 44,
+          "zero": 0,
+          "full": null,
+          "flat": 0
+        }
+      ],
+      "Smoke_After": [
+        {
+          "age": 1.2,
+          "show": 6474,
+          "changed": 7880,
+          "max": 58,
+          "zero": 0,
+          "full": 4978
+        },
+        {
+          "age": 1.2,
+          "show": 6472,
+          "changed": 7880,
+          "max": 58,
+          "zero": 0,
+          "full": 4978
+        }
+      ],
+      "up_glow1": [
+        {
+          "age": 0.08,
+          "show": 6742,
+          "changed": 6800,
+          "max": 240,
+          "zero": 0,
+          "full": 0
+        },
+        {
+          "age": 0.08,
+          "show": 6731,
+          "changed": 6800,
+          "max": 184,
+          "zero": 0,
+          "full": 0
+        }
+      ],
+      "flash_LargeGroundGlow1": [
+        {
+          "age": 0.15,
+          "show": 106205,
+          "changed": 129730,
+          "max": 136,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.25,
+          "show": 126728,
+          "changed": 144919,
+          "max": 62,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "Temp_Mesh": [
+        {
+          "age": 0.55,
+          "show": 81393,
+          "changed": 95714,
+          "max": 45,
+          "zero": 0,
+          "full": 30175
+        },
+        {
+          "age": 0.55,
+          "show": 81387,
+          "changed": 95704,
+          "max": 45,
+          "zero": 0,
+          "full": 30165
+        }
+      ],
+      "CenterFlare1": [
+        {
+          "age": 0.08,
+          "show": 259295,
+          "changed": 262144,
+          "max": 140,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.08,
+          "show": 262144,
+          "changed": 262144,
+          "max": 98,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "CenterFlare2": [
+        {
+          "age": 0.08,
+          "show": 152190,
+          "changed": 193568,
+          "max": 129,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.08,
+          "show": 152190,
+          "changed": 193568,
+          "max": 129,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "CenterDarkCore": [
+        {
+          "age": 0.08,
+          "show": 81571,
+          "changed": 92043,
+          "max": 57,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.08,
+          "show": 94692,
+          "changed": 106415,
+          "max": 170,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "CenterHotCore1": [
+        {
+          "age": 0.08,
+          "show": 26249,
+          "changed": 28319,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.08,
+          "show": 26249,
+          "changed": 28319,
+          "max": 194,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "motes_RAINBOW": [
+        {
+          "age": 0.25,
+          "show": 25063,
+          "changed": 29337,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.25,
+          "show": 25051,
+          "changed": 29277,
+          "max": 184,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "Bokeh": [
+        {
+          "age": 0.55,
+          "show": 145854,
+          "changed": 160876,
+          "max": 58,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.55,
+          "show": 145854,
+          "changed": 160876,
+          "max": 58,
+          "zero": 0,
+          "full": null
+        }
+      ]
+    },
+    "mark": {
+      "SunSpot": [
+        {
+          "age": 0.1,
+          "show": 23974,
+          "changed": 26548,
+          "max": 153,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.1,
+          "show": 23974,
+          "changed": 26548,
+          "max": 153,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "SunSpot1": [
+        {
+          "age": 0.1,
+          "show": 1305,
+          "changed": 1486,
+          "max": 151,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.1,
+          "show": 1305,
+          "changed": 1486,
+          "max": 150,
+          "zero": 0,
+          "full": null
+        }
+      ]
+    },
+    "consume": {
+      "newrays": [
+        {
+          "age": 0.35,
+          "show": 7972,
+          "changed": 9782,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.35,
+          "show": 7970,
+          "changed": 9760,
+          "max": 194,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "flare1": [
+        {
+          "age": 0.35,
+          "show": 2237,
+          "changed": 3102,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.35,
+          "show": 2237,
+          "changed": 3101,
+          "max": 194,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "flare2": [
+        {
+          "age": 0.2,
+          "show": 1773,
+          "changed": 2369,
+          "max": 240,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.2,
+          "show": 1772,
+          "changed": 2365,
+          "max": 184,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "flarestreak": [
+        {
+          "age": 0.35,
+          "show": 6969,
+          "changed": 7511,
+          "max": 153,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.35,
+          "show": 6969,
+          "changed": 7511,
+          "max": 153,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ringflare": [
+        {
+          "age": 0.2,
+          "show": 16080,
+          "changed": 19271,
+          "max": 64,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.2,
+          "show": 16080,
+          "changed": 19271,
+          "max": 64,
+          "zero": 0,
+          "full": null
+        }
+      ],
+      "ring": [
+        {
+          "age": 0.35,
+          "show": 34336,
+          "changed": 41490,
+          "max": 92,
+          "zero": 0,
+          "full": null
+        },
+        {
+          "age": 0.35,
+          "show": 34336,
+          "changed": 41490,
+          "max": 92,
+          "zero": 0,
+          "full": null
+        }
+      ]
+    }
+  },
+  "weakWarpControl": {
+    "impact": {
+      "Distort": [
+        {
+          "age": 0.15,
+          "show": 0,
+          "changed": 0,
+          "max": 0,
+          "zero": 0,
+          "full": null,
+          "flat": 0,
+          "whiteInstead": 1106
+        },
+        {
+          "age": 0.15,
+          "show": 0,
+          "changed": 0,
+          "max": 0,
+          "zero": 0,
+          "full": null,
+          "flat": 0,
+          "whiteInstead": 1278
+        }
+      ]
+    }
+  },
+  "combat": {
+    "desktop/solar_flare-0-0": {
+      "tracks": {
+        "solar_flare/warning": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": false,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0.2613333333333333,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 0.4053333333333333,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        }
+      ]
+    },
+    "desktop/solar_flare-0-1": {
+      "tracks": {
+        "solar_flare/warning_red": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": false,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0.288,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 0.36800000000000005,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        }
+      ]
+    },
+    "desktop/solar_flare-1-0": {
+      "tracks": {
+        "solar_flare/warning_red": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        },
+        "solar_flare/mark": {
+          "first": 24,
+          "last": 72,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1
+          ],
+          "maxInstances": 2
+        },
+        "solar_flare/consume": {
+          "first": 33,
+          "last": 52,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": true,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0.2506666666666666,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 1.152,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:sunlight",
+          "tick": 32,
+          "seq": 40,
+          "clip": 1154,
+          "audioTime": 1.6026666666666667,
+          "owner": 13,
+          "shown": 32,
+          "offset": 0
+        }
+      ]
+    },
+    "desktop/solar_flare-1-1": {
+      "tracks": {
+        "solar_flare/warning": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        },
+        "solar_flare/mark": {
+          "first": 24,
+          "last": 72,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1
+          ],
+          "maxInstances": 2
+        },
+        "solar_flare/consume": {
+          "first": 33,
+          "last": 52,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": true,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0.005333333333333412,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 0.06400000000000006,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:sunlight",
+          "tick": 32,
+          "seq": 40,
+          "clip": 1154,
+          "audioTime": 0.1333333333333333,
+          "owner": 13,
+          "shown": 32,
+          "offset": 0
+        }
+      ]
+    },
+    "touchEmulation/solar_flare-0-0": {
+      "tracks": {
+        "solar_flare/warning": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            2,
+            5,
+            6,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": false,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0.2613333333333333,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 0.4906666666666667,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        }
+      ]
+    },
+    "touchEmulation/solar_flare-0-1": {
+      "tracks": {
+        "solar_flare/warning_red": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            2,
+            5,
+            6,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": false,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0.2826666666666666,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 0.352,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        }
+      ]
+    },
+    "touchEmulation/solar_flare-1-0": {
+      "tracks": {
+        "solar_flare/warning_red": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            2,
+            5,
+            6,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        },
+        "solar_flare/mark": {
+          "first": 24,
+          "last": 72,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1
+          ],
+          "maxInstances": 2
+        },
+        "solar_flare/consume": {
+          "first": 33,
+          "last": 52,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": true,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 0.05333333333333323,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:sunlight",
+          "tick": 32,
+          "seq": 40,
+          "clip": 1154,
+          "audioTime": 0.06400000000000006,
+          "owner": 13,
+          "shown": 32,
+          "offset": 0
+        }
+      ]
+    },
+    "touchEmulation/solar_flare-1-1": {
+      "tracks": {
+        "solar_flare/warning": {
+          "first": 11,
+          "last": 22,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ringScales": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3669724741289692,
+            0.3669724741289692
+          ]
+        },
+        "solar_flare/impact": {
+          "first": 24,
+          "last": 84,
+          "scale": 0.3225806451612903,
+          "axes": [
+            0.3225806451612903,
+            0.3225806451612903,
+            0.3225806451612903
+          ],
+          "layers": [
+            0,
+            2,
+            5,
+            6,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1,
+          "meshAlpha": {
+            "EnergyRing_Out": [
+              0,
+              255
+            ],
+            "EnergyRing_Out1": [
+              0,
+              255
+            ],
+            "up_glow": [
+              255
+            ],
+            "Smoke_After": [
+              0,
+              76,
+              127,
+              153,
+              229,
+              255
+            ],
+            "up_glow1": [
+              255
+            ],
+            "Temp_Mesh": [
+              0,
+              76,
+              82,
+              174,
+              255
+            ]
+          }
+        },
+        "solar_flare/mark": {
+          "first": 24,
+          "last": 72,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1
+          ],
+          "maxInstances": 2
+        },
+        "solar_flare/consume": {
+          "first": 33,
+          "last": 52,
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1
+        }
+      },
+      "spell": {
+        "end": 23,
+        "enhanced": true,
+        "id": 13,
+        "impact": 23,
+        "innerRadius": 40,
+        "key": "solar_flare",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 100,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "targets": [
+        {
+          "tick": 23,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 23,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 23,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 32,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": true,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 32,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": true,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 72,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 72,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": 73
+        },
+        {
+          "tick": 73,
+          "id": 7,
+          "edgeDistance": 22.0,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 8,
+          "edgeDistance": 108.49,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 9,
+          "edgeDistance": 185.96,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        },
+        {
+          "tick": 73,
+          "id": 11,
+          "edgeDistance": 95.14,
+          "stun": false,
+          "slow": false,
+          "sunlightUntil": null
+        }
+      ],
+      "audio": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 21,
+          "clip": 1149,
+          "audioTime": 0.005333333333333301,
+          "owner": 13,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 23,
+          "seq": 30,
+          "clip": 1153,
+          "audioTime": 0.053333333333333344,
+          "owner": 13,
+          "shown": 23,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:sunlight",
+          "tick": 32,
+          "seq": 40,
+          "clip": 1154,
+          "audioTime": 0.06400000000000006,
+          "owner": 13,
+          "shown": 32,
+          "offset": 0
+        }
+      ]
+    }
+  }
+}

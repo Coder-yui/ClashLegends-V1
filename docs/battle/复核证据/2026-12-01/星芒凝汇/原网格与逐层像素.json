@@ -1,0 +1,2184 @@
+{
+ "meshes": {
+  "assets/characters/aurelionsol/skins/base/particles/aurelionsol_base_e_star_core_mesh.scb": {
+   "faces": 150,
+   "alpha": [
+    255
+   ],
+   "file": "a1f99de439f4f52d70149499.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/aurelionsol_base_e_update_blackhole_decaledge.scb": {
+   "faces": 160,
+   "alpha": [
+    0,
+    255
+   ],
+   "file": "1107bc1246747a8d91389e0a.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/aurelionsol_base_e_spiralplane.scb": {
+   "faces": 160,
+   "alpha": [
+    0,
+    255
+   ],
+   "file": "041d4db679824ab35b9264bd.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/aurelionsol_base_r_update_windskirt.scb": {
+   "faces": 240,
+   "alpha": [
+    0,
+    255
+   ],
+   "file": "4e5833a353f5ad03e04fa8bf.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/syndra_base_q_2021_camerafacingplane.scb": {
+   "faces": 160,
+   "alpha": [
+    0,
+    255
+   ],
+   "file": "041d4db679824ab35b9264bd.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/vex_base_w_praxis.scb": {
+   "faces": 160,
+   "alpha": [
+    0,
+    255
+   ],
+   "file": "8e0d1ce36e2f6e57580da231.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/viego_base_q_passive_soulenergy.scb": {
+   "faces": 280,
+   "alpha": [
+    0,
+    139,
+    255
+   ],
+   "file": "59c2119245ba3d636c902191.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/aurelionsol_base_r_comet_coremesh.scb": {
+   "faces": 300,
+   "alpha": [
+    255
+   ],
+   "file": "8806a9863d286c308e45ceb8.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/aurelionsol_base_e_update_interioredgenoise.scb": {
+   "faces": 320,
+   "alpha": [
+    0,
+    255
+   ],
+   "file": "71a1b0defcb44a56a867c283.mesh.json"
+  },
+  "assets/characters/aurelionsol/skins/base/particles/aurelionsol_base_spawn_e_centerdistortion.scb": {
+   "faces": 480,
+   "alpha": [
+    0,
+    102,
+    178,
+    255
+   ],
+   "file": "bdc3e866bbddcd8dec5b2ead.mesh.json"
+  }
+ },
+ "pixel_threshold_rgb": 2,
+ "layerPixels": {
+  "stellar_convergence/core": {
+   "dark": [
+    {
+     "name": "Ring_Alpha1",
+     "peak": 2464,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 2056,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_1",
+     "peak": 71,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_2",
+     "peak": 88,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_3",
+     "peak": 75,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow1",
+     "peak": 10798,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center",
+     "peak": 4886,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior1",
+     "peak": 5860,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 4422,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "DistortFAST1",
+     "peak": 0
+    },
+    {
+     "name": "AOE_Light",
+     "peak": 8985,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 8789,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Praxis",
+     "peak": 5863,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star1_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star2_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star4",
+     "peak": 0
+    },
+    {
+     "name": "Ring_Alpha6",
+     "peak": 773,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 906,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_1_Top",
+     "peak": 536,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center10",
+     "peak": 2375,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_2",
+     "peak": 501,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_3",
+     "peak": 703,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_4",
+     "peak": 556,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_5",
+     "peak": 495,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_6",
+     "peak": 693,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_7",
+     "peak": 548,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior3",
+     "peak": 1479,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 2020,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center11",
+     "peak": 901,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center12",
+     "peak": 8906,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center13",
+     "peak": 721,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_1_Core",
+     "peak": 498,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_8",
+     "peak": 695,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "groundcrack",
+     "peak": 16813,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior4",
+     "peak": 12805,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 9318,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 666,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 614,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 153,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 657,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 482,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 252,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 542,
+     "peakTime": 2.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 395,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 535,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 53,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 3611,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 12164,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 58,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2831,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    },
+    {
+     "name": "Star_Core",
+     "peak": 64,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2884,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    }
+   ],
+   "light": [
+    {
+     "name": "Ring_Alpha1",
+     "peak": 2464,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 1831,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_1",
+     "peak": 71,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_2",
+     "peak": 88,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_3",
+     "peak": 75,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow1",
+     "peak": 10798,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center",
+     "peak": 5154,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior1",
+     "peak": 5859,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 3951,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "DistortFAST1",
+     "peak": 3,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "AOE_Light",
+     "peak": 8985,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 8530,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Praxis",
+     "peak": 5857,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star1_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star2_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star4",
+     "peak": 0
+    },
+    {
+     "name": "Ring_Alpha6",
+     "peak": 772,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 797,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_1_Top",
+     "peak": 535,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center10",
+     "peak": 2375,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_2",
+     "peak": 874,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_3",
+     "peak": 700,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_4",
+     "peak": 555,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_5",
+     "peak": 859,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_6",
+     "peak": 692,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_7",
+     "peak": 547,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior3",
+     "peak": 1476,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 1917,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center11",
+     "peak": 901,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center12",
+     "peak": 9361,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center13",
+     "peak": 773,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_1_Core",
+     "peak": 837,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_8",
+     "peak": 695,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "groundcrack",
+     "peak": 18153,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior4",
+     "peak": 13196,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 9861,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 666,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 613,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 152,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 657,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 478,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 252,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 542,
+     "peakTime": 2.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 395,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 534,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 53,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 3611,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 12164,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 58,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2831,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    },
+    {
+     "name": "Star_Core",
+     "peak": 64,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2884,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    }
+   ]
+  },
+  "stellar_convergence/core_red": {
+   "dark": [
+    {
+     "name": "Ring_Alpha1",
+     "peak": 2456,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 2050,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_1",
+     "peak": 58,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_2",
+     "peak": 88,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_3",
+     "peak": 75,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow1",
+     "peak": 10798,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center",
+     "peak": 4892,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior1",
+     "peak": 5860,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 4422,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "DistortFAST1",
+     "peak": 0
+    },
+    {
+     "name": "AOE_Light",
+     "peak": 8985,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 8789,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Praxis",
+     "peak": 5863,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star1_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star2_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star4",
+     "peak": 0
+    },
+    {
+     "name": "Ring_Alpha6",
+     "peak": 773,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 906,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_1_Top",
+     "peak": 536,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center10",
+     "peak": 2375,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_2",
+     "peak": 501,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_3",
+     "peak": 703,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_4",
+     "peak": 556,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_5",
+     "peak": 495,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_6",
+     "peak": 693,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_7",
+     "peak": 548,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior3",
+     "peak": 1479,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 2020,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center11",
+     "peak": 901,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center12",
+     "peak": 8920,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center13",
+     "peak": 721,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_1_Core",
+     "peak": 498,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_8",
+     "peak": 695,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "groundcrack",
+     "peak": 17376,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior4",
+     "peak": 12805,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 9318,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 666,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 614,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 153,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 657,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 482,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 252,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 542,
+     "peakTime": 2.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 395,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 535,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 53,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 3611,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 12164,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 58,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2831,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    },
+    {
+     "name": "Star_Core",
+     "peak": 64,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2884,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    }
+   ],
+   "light": [
+    {
+     "name": "Ring_Alpha1",
+     "peak": 2455,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 1860,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_1",
+     "peak": 58,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_2",
+     "peak": 88,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_3",
+     "peak": 75,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow1",
+     "peak": 10798,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center",
+     "peak": 5154,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior1",
+     "peak": 5859,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 3951,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "DistortFAST1",
+     "peak": 3,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "AOE_Light",
+     "peak": 8985,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 8530,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Praxis",
+     "peak": 5857,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star1_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star2_ChildParticle",
+     "peak": 0
+    },
+    {
+     "name": "Star4",
+     "peak": 0
+    },
+    {
+     "name": "Ring_Alpha6",
+     "peak": 772,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 797,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_1_Top",
+     "peak": 535,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center10",
+     "peak": 2375,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_2",
+     "peak": 874,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_3",
+     "peak": 700,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_4",
+     "peak": 555,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_5",
+     "peak": 859,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_6",
+     "peak": 692,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_7",
+     "peak": 547,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior3",
+     "peak": 1476,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 1917,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center11",
+     "peak": 901,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center12",
+     "peak": 9361,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BlackHole_center13",
+     "peak": 773,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBg_1_Core",
+     "peak": 837,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBG_8",
+     "peak": 695,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "groundcrack",
+     "peak": 18159,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "BG_BrighterInterior4",
+     "peak": 13196,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 9861,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 666,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 613,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 152,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 657,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 478,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 252,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarSpiral_",
+     "peak": 542,
+     "peakTime": 2.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Trail_dark_large_SHORT1",
+     "peak": 395,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Sparkles_up",
+     "peak": 534,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 53,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 3611,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 12164,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Star_Core",
+     "peak": 58,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2831,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    },
+    {
+     "name": "Star_Core",
+     "peak": 64,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star",
+     "peak": 2884,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Star2",
+     "peak": 0
+    }
+   ]
+  },
+  "stellar_convergence/execute": {
+   "dark": [
+    {
+     "name": "Implode",
+     "peak": 23311,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glyph_Star_1",
+     "peak": 900,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Noise_",
+     "peak": 801,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": true
+    },
+    {
+     "name": "Noise_1",
+     "peak": 1112,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": true
+    },
+    {
+     "name": "Ground_Scorch",
+     "peak": 3127,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow",
+     "peak": 2928,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "onKill_supportingFlash",
+     "peak": 277,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBits_AoE_Fast",
+     "peak": 231,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    }
+   ],
+   "light": [
+    {
+     "name": "Implode",
+     "peak": 23311,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glyph_Star_1",
+     "peak": 900,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Noise_",
+     "peak": 795,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": true
+    },
+    {
+     "name": "Noise_1",
+     "peak": 1184,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": true
+    },
+    {
+     "name": "Ground_Scorch",
+     "peak": 4444,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow",
+     "peak": 2928,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "onKill_supportingFlash",
+     "peak": 277,
+     "peakTime": 0.05,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "StarBits_AoE_Fast",
+     "peak": 231,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    }
+   ]
+  },
+  "stellar_convergence/zone": {
+   "dark": [
+    {
+     "name": "StarBits",
+     "peak": 142,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "InteriorNoise_Minor",
+     "peak": 0
+    },
+    {
+     "name": "InteriorNoise_Large",
+     "peak": 1253,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 308,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow",
+     "peak": 24872,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Glow",
+     "peak": 14494,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Streaks",
+     "peak": 5583,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 5767,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "LargerNoiseTendrils_ToCenter",
+     "peak": 16109,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 4291,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Overall_SpaceNoise",
+     "peak": 35940,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 15061,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Dark",
+     "peak": 6809,
+     "peakTime": 1.5,
+     "residual": 0,
+     "vertexFade": 6693,
+     "reverseFace": 0,
+     "fixedMask": false
+    }
+   ],
+   "light": [
+    {
+     "name": "StarBits",
+     "peak": 142,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "InteriorNoise_Minor",
+     "peak": 0
+    },
+    {
+     "name": "InteriorNoise_Large",
+     "peak": 2067,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 794,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow",
+     "peak": 24872,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Glow",
+     "peak": 14494,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Streaks",
+     "peak": 11237,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 12605,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "LargerNoiseTendrils_ToCenter",
+     "peak": 21731,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 9268,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Overall_SpaceNoise",
+     "peak": 35923,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 15048,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Dark",
+     "peak": 7805,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 9432,
+     "reverseFace": 0,
+     "fixedMask": false
+    }
+   ]
+  },
+  "stellar_convergence/zone_red": {
+   "dark": [
+    {
+     "name": "StarBits",
+     "peak": 94,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "InteriorNoise_Minor",
+     "peak": 0
+    },
+    {
+     "name": "InteriorNoise_Large",
+     "peak": 1474,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 392,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow",
+     "peak": 24872,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Glow",
+     "peak": 14494,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Streaks",
+     "peak": 5954,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 6340,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "LargerNoiseTendrils_ToCenter",
+     "peak": 17416,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 4981,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Overall_SpaceNoise",
+     "peak": 3261,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 265,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Dark",
+     "peak": 7270,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 7655,
+     "reverseFace": 0,
+     "fixedMask": false
+    }
+   ],
+   "light": [
+    {
+     "name": "StarBits",
+     "peak": 94,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "InteriorNoise_Minor",
+     "peak": 0
+    },
+    {
+     "name": "InteriorNoise_Large",
+     "peak": 2066,
+     "peakTime": 3.5,
+     "residual": 0,
+     "vertexFade": 797,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Glow",
+     "peak": 24872,
+     "peakTime": 0.15,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Spawn_Glow",
+     "peak": 14494,
+     "peakTime": 0.3,
+     "residual": 0,
+     "vertexFade": 0,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Streaks",
+     "peak": 11262,
+     "peakTime": 1,
+     "residual": 0,
+     "vertexFade": 12742,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "LargerNoiseTendrils_ToCenter",
+     "peak": 21730,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 9174,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Overall_SpaceNoise",
+     "peak": 3250,
+     "peakTime": 4.5,
+     "residual": 0,
+     "vertexFade": 264,
+     "reverseFace": 0,
+     "fixedMask": false
+    },
+    {
+     "name": "Edge_Dark",
+     "peak": 7794,
+     "peakTime": 0.5,
+     "residual": 0,
+     "vertexFade": 9440,
+     "reverseFace": 0,
+     "fixedMask": false
+    }
+   ]
+  }
+ }
+}

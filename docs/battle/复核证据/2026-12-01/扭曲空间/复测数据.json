@@ -1,0 +1,1070 @@
+{
+  "sourceVersion": "16.19.8217343+branch.releases-16-19.content.release",
+  "entries": {
+    "event_horizon/cage": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_cage_green",
+      "binChunk": "63bc4e3d780c816c",
+      "resolvedTreeSHA256": "855ab8c2ca86aa990be487dedee189948ffe38ed3dd43e73a82e401d5e9edfd0"
+    },
+    "event_horizon/cage_red": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_cage_red",
+      "binChunk": "63bc4e3d780c816c",
+      "resolvedTreeSHA256": "0d1d4c4f3bbb4802246f5ea50aeecf847d6515c6954e9937a9f042df1bc9fd9a"
+    },
+    "event_horizon/impact": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_W_aoe_explosion",
+      "binChunk": "d6c13ebbad5ca9ae",
+      "resolvedTreeSHA256": "1c2919cc787664e82da80e2c309d3cde422cd140687686e433f412bd19262a09"
+    },
+    "event_horizon/impact_red": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_W_aoe_explosionRed",
+      "binChunk": "d6c13ebbad5ca9ae",
+      "resolvedTreeSHA256": "b97771adbde69d6d418b046d1e66ddc135bfa2c1a77fe702889045774a7feb3e"
+    },
+    "event_horizon/meteor": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_W_cas_green",
+      "binChunk": "cf494a789adc8dd2",
+      "resolvedTreeSHA256": "48002eb19cff6bd51bce68b694fd461f68246f9bb075ebce53a837f602a187dc"
+    },
+    "event_horizon/meteor_red": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_W_cas_red",
+      "binChunk": "cf494a789adc8dd2",
+      "resolvedTreeSHA256": "508fc69393e2530ea7e23f0c880bf4d5d07de35223b45ee6649b541933f66500"
+    },
+    "event_horizon/warning": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_Warning_Green",
+      "binChunk": "d6c13ebbad5ca9ae",
+      "resolvedTreeSHA256": "aa0130e4d80207666f71211237a5ab79c0b22e8c703bc142b59524e3b34a0e57"
+    },
+    "event_horizon/warning_red": {
+      "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_Warning_Red",
+      "binChunk": "d6c13ebbad5ca9ae",
+      "resolvedTreeSHA256": "332d468c39874cd89619e76c94fedea5d567fb2d099e04b0bf80f9e2b97c4782"
+    }
+  },
+  "nativeRidgesBefore": [
+    "warning-GroundRing {\"peaks\":[[347,33],[321,18]]}",
+    "cage-GroundRing {\"peaks\":[[347,35]]}",
+    "cage-Temp_Mesh {\"peaks\":[[364,12],[371,12]]}",
+    "warning-SparklesTrail {\"peaks\":[[353,18],[343,17]]}",
+    "warning-all {\"peaks\":[[347,87],[339,85]]}",
+    "cage-all {\"peaks\":[[356,66],[343,60],[371,60],[378,60],[389,53]]}",
+    "meteor-all {\"peaks\":[[12,48],[54,34],[118,32],[199,32],[171,17]]}",
+    "impact-all {\"peaks\":[[45,84],[130,35],[153,33],[150,32],[187,19]]}",
+    "warning_red-GroundRing {\"peaks\":[[347,33],[325,19]]}",
+    "cage_red-GroundRing {\"peaks\":[[347,34]]}",
+    "cage_red-Temp_Mesh {\"peaks\":[[371,11]]}",
+    "warning_red-SparklesTrail {\"peaks\":[[370,31],[358,29]]}",
+    "warning_red-all {\"peaks\":[[347,71],[356,67],[368,40],[288,7],[61,4]]}",
+    "cage_red-all {\"peaks\":[[351,48],[329,35],[382,34],[389,32]]}",
+    "meteor_red-all {\"peaks\":[[199,55],[8,48],[118,32],[56,30],[58,30]]}",
+    "impact_red-all {\"peaks\":[[102,34],[104,34],[110,34],[112,34],[123,34]]}"
+  ],
+  "nativeRidgesAfter": [
+    "warning-GroundRing {\"peaks\":[[347,34],[321,19]]}",
+    "cage-GroundRing {\"peaks\":[[347,35]]}",
+    "cage-Temp_Mesh {\"peaks\":[[371,11]]}",
+    "warning-SparklesTrail {\"peaks\":[[337,16]]}",
+    "warning-all {\"peaks\":[[340,76],[343,75]]}",
+    "cage-all {\"peaks\":[[359,67],[356,66],[343,60],[370,60],[378,60]]}",
+    "meteor-all {\"peaks\":[[12,48],[54,34],[118,32],[199,32],[171,17]]}",
+    "meteor-Range {\"peaks\":[[207,23]]}",
+    "meteor-Range {\"peaks\":[[199,37]]}",
+    "meteor-Range {\"peaks\":[[199,28]]}",
+    "impact-all {\"peaks\":[[45,84],[130,35],[153,33],[150,32],[187,19]]}",
+    "warning_red-GroundRing {\"peaks\":[[347,34],[325,19],[309,2]]}",
+    "cage_red-GroundRing {\"peaks\":[[347,34]]}",
+    "cage_red-Temp_Mesh {\"peaks\":[[371,11]]}",
+    "warning_red-SparklesTrail {\"peaks\":[[358,26]]}",
+    "warning_red-all {\"peaks\":[[347,75],[355,62],[276,6],[288,6],[76,4]]}",
+    "cage_red-all {\"peaks\":[[351,49],[329,35],[382,34],[389,32]]}",
+    "meteor_red-all {\"peaks\":[[199,55],[8,48],[118,32],[56,30],[58,30]]}",
+    "meteor_red-Range2 {\"peaks\":[[207,59]]}",
+    "meteor_red-Range2 {\"peaks\":[[199,66]]}",
+    "meteor_red-Range2 {\"peaks\":[[199,49]]}",
+    "impact_red-all {\"peaks\":[[102,34],[104,34],[110,34],[112,34],[123,34]]}"
+  ],
+  "combat": {
+    "event_horizon-0-0": {
+      "spell": {
+        "end": 80,
+        "enhanced": false,
+        "id": 12,
+        "impact": 20,
+        "innerRadius": 0,
+        "key": "event_horizon",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 120,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "tracks": {
+        "event_horizon/warning": {
+          "first": 6,
+          "last": 38,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": -20,
+            "y": 0,
+            "z": 180,
+            "radius": 120.00000000000001
+          },
+          "lastRingTick": 25,
+          "ringAtRise": 0.8500000238418579,
+          "orderedTail": true
+        },
+        "event_horizon/cage": {
+          "first": 21,
+          "last": 91,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": -20,
+            "y": 0,
+            "z": 180,
+            "radius": 120.59999942779542
+          },
+          "lastRingTick": 79,
+          "ringAtRise": 0.18518517911434174,
+          "risingPillars": 5
+        }
+      },
+      "sounds": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 234,
+          "audioTime": 0.23466666666666666,
+          "owner": 12,
+          "shown": 5
+        },
+        {
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 20,
+          "seq": 25,
+          "clip": 238,
+          "audioTime": 0.43200000000000005,
+          "owner": 12,
+          "shown": 20,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 20,
+          "seq": 28,
+          "clip": 235,
+          "audioTime": 0.43200000000000005,
+          "owner": 12,
+          "shown": 20
+        },
+        {
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 80,
+          "seq": 58,
+          "owner": 12,
+          "shown": 80
+        }
+      ]
+    },
+    "event_horizon-0-1": {
+      "spell": {
+        "end": 80,
+        "enhanced": false,
+        "id": 12,
+        "impact": 20,
+        "innerRadius": 0,
+        "key": "event_horizon",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 120,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "tracks": {
+        "event_horizon/warning_red": {
+          "first": 6,
+          "last": 38,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": 20,
+            "y": 0,
+            "z": -180,
+            "radius": 120.00000000000001
+          },
+          "lastRingTick": 25,
+          "ringAtRise": 0.8500000238418579,
+          "orderedTail": true
+        },
+        "event_horizon/cage_red": {
+          "first": 21,
+          "last": 91,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": 20,
+            "y": 0,
+            "z": -180,
+            "radius": 120.59999942779542
+          },
+          "lastRingTick": 79,
+          "ringAtRise": 0.18518517911434174,
+          "risingPillars": 5
+        }
+      },
+      "sounds": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 234,
+          "audioTime": 0.2346666666666667,
+          "owner": 12,
+          "shown": 5
+        },
+        {
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 20,
+          "seq": 25,
+          "clip": 238,
+          "audioTime": 0.4213333333333333,
+          "owner": 12,
+          "shown": 20,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 20,
+          "seq": 28,
+          "clip": 235,
+          "audioTime": 0.4213333333333333,
+          "owner": 12,
+          "shown": 20
+        },
+        {
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 80,
+          "seq": 58,
+          "owner": 12,
+          "shown": 80
+        }
+      ]
+    },
+    "event_horizon-1-0": {
+      "spell": {
+        "end": 80,
+        "enhanced": true,
+        "id": 12,
+        "impact": 20,
+        "innerRadius": 0,
+        "key": "event_horizon",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 120,
+        "range": 0,
+        "skillRadius": 65,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "tracks": {
+        "event_horizon/warning_red": {
+          "first": 6,
+          "last": 38,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": -20,
+            "y": 0,
+            "z": -180,
+            "radius": 120.00000000000001
+          },
+          "lastRingTick": 25,
+          "ringAtRise": 0.8500000238418579,
+          "orderedTail": true
+        },
+        "event_horizon/meteor_red": {
+          "first": 21,
+          "last": 68,
+          "scale": 0.32663316582914576,
+          "axes": [
+            0.32663316582914576,
+            0.32663316582914576,
+            0.32663316582914576
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "maxInstances": 1,
+          "markerAxes": [
+            1,
+            1,
+            1
+          ]
+        },
+        "event_horizon/cage_red": {
+          "first": 21,
+          "last": 91,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": -20,
+            "y": 0,
+            "z": -180,
+            "radius": 120.59999942779542
+          },
+          "lastRingTick": 79,
+          "ringAtRise": 0.18518517911434174,
+          "risingPillars": 5
+        },
+        "event_horizon/impact_red": {
+          "first": 45,
+          "last": 116,
+          "scale": 0.32663316582914576,
+          "axes": [
+            0.32663316582914576,
+            0.32663316582914576,
+            0.32663316582914576
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1
+        }
+      },
+      "sounds": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 234,
+          "audioTime": 0.2506666666666666,
+          "owner": 12,
+          "shown": 5
+        },
+        {
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 20,
+          "seq": 25,
+          "clip": 238,
+          "audioTime": 1.0026666666666666,
+          "owner": 12,
+          "shown": 20,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 20,
+          "seq": 28,
+          "clip": 235,
+          "audioTime": 1.0026666666666666,
+          "owner": 12,
+          "shown": 20
+        },
+        {
+          "action": "play",
+          "phase": "spell:meteor",
+          "tick": 20,
+          "seq": 29,
+          "clip": 237,
+          "audioTime": 1.0026666666666666,
+          "owner": 12,
+          "shown": 20
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 44,
+          "seq": 41,
+          "clip": 236,
+          "audioTime": 2.208,
+          "owner": 12,
+          "shown": 44
+        },
+        {
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 80,
+          "seq": 64,
+          "owner": 12,
+          "shown": 80
+        }
+      ]
+    },
+    "event_horizon-1-1": {
+      "spell": {
+        "end": 80,
+        "enhanced": true,
+        "id": 12,
+        "impact": 20,
+        "innerRadius": 0,
+        "key": "event_horizon",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 120,
+        "range": 0,
+        "skillRadius": 65,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "tracks": {
+        "event_horizon/warning": {
+          "first": 6,
+          "last": 38,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": 20,
+            "y": 0,
+            "z": 180,
+            "radius": 120.00000000000001
+          },
+          "lastRingTick": 25,
+          "ringAtRise": 0.8500000238418579,
+          "orderedTail": true
+        },
+        "event_horizon/meteor": {
+          "first": 21,
+          "last": 68,
+          "scale": 0.32663316582914576,
+          "axes": [
+            0.32663316582914576,
+            0.32663316582914576,
+            0.32663316582914576
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "maxInstances": 1,
+          "markerAxes": [
+            1,
+            1,
+            1
+          ]
+        },
+        "event_horizon/cage": {
+          "first": 21,
+          "last": 91,
+          "scale": 0.3448275862068966,
+          "axes": [
+            0.3448275862068966,
+            0.3448275862068966,
+            0.3448275862068966
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76
+          ],
+          "maxInstances": 1,
+          "ring": {
+            "x": 20,
+            "y": 0,
+            "z": 180,
+            "radius": 120.59999942779542
+          },
+          "lastRingTick": 79,
+          "ringAtRise": 0.18518517911434174,
+          "risingPillars": 5
+        },
+        "event_horizon/impact": {
+          "first": 45,
+          "last": 116,
+          "scale": 0.32663316582914576,
+          "axes": [
+            0.32663316582914576,
+            0.32663316582914576,
+            0.32663316582914576
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "maxInstances": 1
+        }
+      },
+      "sounds": [
+        {
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 234,
+          "audioTime": 0.005333333333333412,
+          "owner": 12,
+          "shown": 5
+        },
+        {
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 20,
+          "seq": 25,
+          "clip": 238,
+          "audioTime": 0.15466666666666673,
+          "owner": 12,
+          "shown": 20,
+          "offset": 0
+        },
+        {
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 20,
+          "seq": 28,
+          "clip": 235,
+          "audioTime": 0.15466666666666673,
+          "owner": 12,
+          "shown": 20
+        },
+        {
+          "action": "play",
+          "phase": "spell:meteor",
+          "tick": 20,
+          "seq": 29,
+          "clip": 237,
+          "audioTime": 0.15466666666666673,
+          "owner": 12,
+          "shown": 20
+        },
+        {
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 44,
+          "seq": 41,
+          "clip": 236,
+          "audioTime": 0.3839999999999999,
+          "owner": 12,
+          "shown": 44
+        },
+        {
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 80,
+          "seq": 64,
+          "owner": 12,
+          "shown": 80
+        }
+      ]
+    }
+  },
+  "eventHorizonTransition": {
+    "referenceVideo": "https://lol.dyn.riotcdn.net/x/videos/champion-abilities/0045/ability_0045_E1.mp4",
+    "referenceFps": 30,
+    "referenceFrames": [
+      8,
+      15,
+      21,
+      28,
+      30,
+      32,
+      36
+    ],
+    "battleTicks": [
+      7,
+      11,
+      15,
+      19,
+      20,
+      22,
+      25
+    ],
+    "orbitRadiansPerSecond": 9,
+    "orbitLifetimeSeconds": 1,
+    "warningGroundRingLastTick": 25,
+    "cageGroundRingFirstTick": 21,
+    "firstFivePillarsTick": 22
+  }
+}

@@ -1,0 +1,1688 @@
+{
+ "convergent_pulse": {
+  "peak": 0.4481,
+  "sample_count_8k": 43200,
+  "clips": [
+   {
+    "clip": 134,
+    "file": "units/convergent_pulse/play_sfx_orianadetonatecommand_oncast_r3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 180,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.823,
+    "source": {
+     "event": "Play_sfx_OrianaDetonateCommand_OnCast",
+     "event_id": 3712536696,
+     "media_ids": [
+      74559808,
+      166607323,
+      249237419,
+      382749418
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "3712536696"
+      ],
+      "media_ids": [
+       "74559808",
+       "166607323",
+       "249237419",
+       "382749418"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 135,
+    "file": "units/convergent_pulse/play_sfx_orianna_oriannadetonatecommand_buffactivate_r1.wav",
+    "tick": 5,
+    "phase": "spell:charge",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 380,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.896,
+    "source": {
+     "event": "Play_sfx_Orianna_OriannaDetonateCommand_buffactivate",
+     "event_id": 1823156261,
+     "media_ids": [
+      887782363,
+      1036935980
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1823156261"
+      ],
+      "media_ids": [
+       "887782363",
+       "1036935980"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 137,
+    "file": "units/convergent_pulse/play_sfx_orianna_oriannadetonatecommand_hit_r1.wav",
+    "tick": 18,
+    "phase": "spell:hit",
+    "owner": 12,
+    "context_s": 0.912,
+    "template_offset_ms": 140,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.957,
+    "source": {
+     "event": "Play_sfx_Orianna_OriannaDetonateCommand_hit",
+     "event_id": 388677692,
+     "media_ids": [
+      467783881,
+      648642925,
+      1023409026,
+      1048097850
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "388677692"
+      ],
+      "media_ids": [
+       "467783881",
+       "648642925",
+       "1023409026",
+       "1048097850"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 137,
+    "file": "units/convergent_pulse/play_sfx_orianna_oriannadetonatecommand_hit_r1.wav",
+    "tick": 18,
+    "phase": "spell:hit",
+    "owner": 12,
+    "context_s": 0.912,
+    "template_offset_ms": 140,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.957,
+    "source": {
+     "event": "Play_sfx_Orianna_OriannaDetonateCommand_hit",
+     "event_id": 388677692,
+     "media_ids": [
+      467783881,
+      648642925,
+      1023409026,
+      1048097850
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "388677692"
+      ],
+      "media_ids": [
+       "467783881",
+       "648642925",
+       "1023409026",
+       "1048097850"
+      ],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "corrosion": {
+  "peak": 0.1553,
+  "sample_count_8k": 56160,
+  "clips": [
+   {
+    "clip": 158,
+    "file": "spells/corrosion/morgana_w_cast.wav",
+    "tick": 5,
+    "phase": "spell:zone_sustain",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 340,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.979,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "952066656"
+      ],
+      "media_ids": [
+       "931864068"
+      ],
+      "banks": [
+       "morgana_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "event_horizon": {
+  "peak": 0.1738,
+  "sample_count_8k": 46080,
+  "clips": [
+   {
+    "clip": 234,
+    "file": "units/event_horizon/play_sfx_veigar_veigareventhorizon_oncast_r3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 320,
+    "pcm_delta_ms": 11.9,
+    "correlation": 0.953,
+    "source": {
+     "event": "Play_sfx_Veigar_VeigarEventHorizon_OnCast",
+     "event_id": 1786091997,
+     "media_ids": [
+      421912231,
+      482149243,
+      741506068
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1786091997"
+      ],
+      "media_ids": [
+       421912231,
+       482149243,
+       741506068
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 238,
+    "file": "units/event_horizon/play_sfx_veigar_veigareventhorizon_loop_r1.wav",
+    "tick": 20,
+    "phase": "spell:zone_sustain",
+    "owner": 12,
+    "context_s": 1.0027,
+    "template_offset_ms": 120,
+    "pcm_delta_ms": -48.9,
+    "correlation": 0.208,
+    "source": {
+     "event": "Play_sfx_Veigar_VeigarEventHorizon_loop",
+     "event_id": 2497035409,
+     "media_ids": [
+      553416574,
+      793797834
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "2497035409"
+      ],
+      "media_ids": [
+       553416574,
+       793797834
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 235,
+    "file": "units/event_horizon/play_sfx_veigar_veigareventhorizon_buffactivate.wav",
+    "tick": 20,
+    "phase": "spell:hit",
+    "owner": 12,
+    "context_s": 1.0027,
+    "template_offset_ms": 280,
+    "pcm_delta_ms": 11.9,
+    "correlation": 0.898,
+    "source": {
+     "event": "Play_sfx_Veigar_VeigarEventHorizon_buffactivate",
+     "event_id": 216769159,
+     "media_ids": [
+      504841607
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "216769159"
+      ],
+      "media_ids": [
+       504841607
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 237,
+    "file": "units/event_horizon/play_sfx_veigar_veigardarkmatter_oncast.wav",
+    "tick": 20,
+    "phase": "spell:meteor",
+    "owner": 12,
+    "context_s": 1.0027,
+    "template_offset_ms": 200,
+    "pcm_delta_ms": 11.9,
+    "correlation": 0.131,
+    "source": {
+     "event": "Play_sfx_Veigar_VeigarDarkMatter_OnCast",
+     "event_id": 3109578343,
+     "media_ids": [
+      912236945
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "3109578343"
+      ],
+      "media_ids": [
+       912236945
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 236,
+    "file": "units/event_horizon/play_sfx_veigar_veigardarkmatter_hit.wav",
+    "tick": 44,
+    "phase": "spell:impact",
+    "owner": 12,
+    "context_s": 2.208,
+    "template_offset_ms": 200,
+    "pcm_delta_ms": 11.9,
+    "correlation": 0.818,
+    "source": {
+     "event": "Play_sfx_Veigar_VeigarDarkMatter_hit",
+     "event_id": 2982068956,
+     "media_ids": [
+      594660187
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "2982068956"
+      ],
+      "media_ids": [
+       594660187
+      ],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "explosive_cask": {
+  "peak": 0.1681,
+  "sample_count_8k": 41280,
+  "clips": [
+   {
+    "clip": 258,
+    "file": "spells/explosive_cask/cast.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 60,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.941,
+    "source": {
+     "event": "Play_sfx_Gragas_GragasR_OnCast.txtp"
+    },
+    "wwise": []
+   },
+   {
+    "clip": 260,
+    "file": "spells/explosive_cask/boom_2.wav",
+    "tick": 13,
+    "phase": "spell:strike",
+    "owner": 12,
+    "context_s": 0.656,
+    "template_offset_ms": 0,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.877,
+    "source": {
+     "event": "Play_sfx_Gragas_GragasR_boom {r2}.txtp"
+    },
+    "wwise": []
+   }
+  ]
+ },
+ "final_spark": {
+  "peak": 0.3273,
+  "sample_count_8k": 46080,
+  "clips": [
+   {
+    "clip": 271,
+    "file": "units/final_spark/cast_3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 40,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.781,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "734109820"
+      ],
+      "media_ids": [
+       "763860472",
+       "3793796"
+      ],
+      "banks": [
+       "lux_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 277,
+    "file": "units/final_spark/middle_3.wav",
+    "tick": 5,
+    "phase": "spell:middle",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 40,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.627,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "398611427"
+      ],
+      "media_ids": [
+       "25979506",
+       "3793796"
+      ],
+      "banks": [
+       "lux_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 274,
+    "file": "units/final_spark/end_3.wav",
+    "tick": 5,
+    "phase": "spell:end",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 40,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.627,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "203817467"
+      ],
+      "media_ids": [
+       "25979506",
+       "3793796"
+      ],
+      "banks": [
+       "lux_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "freeze": {
+  "peak": 0.1332,
+  "sample_count_8k": 56160,
+  "clips": [
+   {
+    "clip": 278,
+    "file": "units/freeze/play_sfx_cr_freeze_spell_cast_first3s.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2613,
+    "template_offset_ms": 160,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.62,
+    "source": {
+     "event": "User-provided Clash Royale Freeze SFX (first 3 seconds)",
+     "processing": "trim first 3.000 seconds; convert ADPCM IMA WAV to PCM 16-bit WAV; no normalization or time-stretch"
+    },
+    "wwise": []
+   }
+  ]
+ },
+ "lightning": {
+  "peak": 0.1892,
+  "sample_count_8k": 38400,
+  "clips": [
+   {
+    "clip": 641,
+    "file": "spells/lightning/strike_r3.wav",
+    "tick": 5,
+    "phase": "spell:strike",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 80,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.963,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "662676628"
+      ],
+      "media_ids": [
+       "160235300",
+       "912016791",
+       "763764212"
+      ],
+      "banks": [
+       "misc_gameplay_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 640,
+    "file": "spells/lightning/strike_r2.wav",
+    "tick": 25,
+    "phase": "spell:strike",
+    "owner": 12,
+    "context_s": 1.2533,
+    "template_offset_ms": 80,
+    "pcm_delta_ms": 6.4,
+    "correlation": 0.941,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "662676628"
+      ],
+      "media_ids": [
+       "160235300",
+       "912016791",
+       "763764212"
+      ],
+      "banks": [
+       "misc_gameplay_sfx_audio.bnk"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "medium_lightning": {
+  "peak": 0.2894,
+  "sample_count_8k": 54240,
+  "clips": [
+   {
+    "clip": 720,
+    "file": "spells/medium_lightning/warning_enemy.wav",
+    "tick": 25,
+    "phase": "spell:warning_enemy",
+    "owner": 7,
+    "context_s": 1.2533,
+    "template_offset_ms": 40,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.984,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "1238057398"
+      ],
+      "media_ids": [
+       "374485034",
+       "388947283",
+       "621849706"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 721,
+    "file": "spells/medium_lightning/tower_sustain.wav",
+    "tick": 45,
+    "phase": "spell:zone_sustain",
+    "owner": 1,
+    "context_s": 2.256,
+    "template_offset_ms": 0,
+    "pcm_delta_ms": -270.9,
+    "correlation": 0.165,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "555033778"
+      ],
+      "media_ids": [
+       "394081712"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 717,
+    "file": "spells/medium_lightning/strike.wav",
+    "tick": 45,
+    "phase": "spell:strike",
+    "owner": 7,
+    "context_s": 2.256,
+    "template_offset_ms": 100,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.715,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "1540933469"
+      ],
+      "media_ids": [
+       "614206710"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 716,
+    "file": "spells/medium_lightning/hit.wav",
+    "tick": 45,
+    "phase": "spell:hit",
+    "owner": 7,
+    "context_s": 2.256,
+    "template_offset_ms": 120,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.848,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "234918652"
+      ],
+      "media_ids": [
+       "601998191"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 718,
+    "file": "spells/medium_lightning/tower_disable.wav",
+    "tick": 45,
+    "phase": "spell:tower_disable",
+    "owner": 7,
+    "context_s": 2.256,
+    "template_offset_ms": 40,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.278,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "762226294"
+      ],
+      "media_ids": [
+       "332180640",
+       "335575231"
+      ],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "mega_inferno_bomb": {
+  "peak": 0.2643,
+  "sample_count_8k": 44640,
+  "clips": [
+   {
+    "clip": 725,
+    "file": "units/mega_inferno_bomb/play_sfx_ziggs_ziggsr_missilelaunch.wav",
+    "tick": 5,
+    "phase": "spell:flight",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 380,
+    "pcm_delta_ms": -80.2,
+    "correlation": 0.206,
+    "source": {
+     "event": "Play_sfx_Ziggs_ZiggsR_missilelaunch",
+     "event_id": 3878049135,
+     "media_ids": [
+      445153616
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "3878049135"
+      ],
+      "media_ids": [
+       "445153616"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 724,
+    "file": "units/mega_inferno_bomb/play_sfx_ziggs_ziggsr_onmissilelaunch_r3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 260,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.798,
+    "source": {
+     "event": "Play_sfx_Ziggs_ZiggsR_OnMissileLaunch",
+     "event_id": 4119113830,
+     "media_ids": [
+      161276618,
+      199107897,
+      396846892
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "4119113830"
+      ],
+      "media_ids": [
+       "161276618",
+       "199107897",
+       "396846892"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 726,
+    "file": "units/mega_inferno_bomb/play_sfx_ziggs_ziggsr_hit_r1.wav",
+    "tick": 21,
+    "phase": "spell:strike",
+    "owner": 12,
+    "context_s": 1.056,
+    "template_offset_ms": 20,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.96,
+    "source": {
+     "event": "Play_sfx_Ziggs_ZiggsR_hit",
+     "event_id": 2675017397,
+     "media_ids": [
+      232586953,
+      246534154,
+      843236481
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "2675017397"
+      ],
+      "media_ids": [
+       "232586953",
+       "246534154",
+       "843236481"
+      ],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "pool_of_reflection": {
+  "peak": 0.1431,
+  "sample_count_8k": 40320,
+  "clips": [
+   {
+    "clip": 905,
+    "file": "units/pool_of_reflection/play_sfx_hwei_hweiwwshield_onbuffactivate_r2.wav",
+    "tick": 5,
+    "phase": "pool_shield:sustain",
+    "owner": 10,
+    "context_s": 0.256,
+    "template_offset_ms": 360,
+    "pcm_delta_ms": -75.6,
+    "correlation": 0.258,
+    "source": {
+     "event": "Play_sfx_Hwei_HweiWWShield_OnBuffActivate",
+     "event_id": 1356550042,
+     "media_ids": [
+      11883371,
+      847111021,
+      917985218
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   },
+   {
+    "clip": 916,
+    "file": "units/pool_of_reflection/play_sfx_hwei_hweiww_aoe_buffactivate_r_m.wav",
+    "tick": 5,
+    "phase": "spell:zone_sustain",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 380,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.83,
+    "source": {
+     "event": "Play_sfx_Hwei_HweiWW_AoE_buffactivate",
+     "event_id": 4272880368,
+     "media_ids": [
+      82312596,
+      484442950,
+      959023424,
+      1069930793
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   },
+   {
+    "clip": 909,
+    "file": "units/pool_of_reflection/play_sfx_hwei_hweiww_oncast_r3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 140,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.663,
+    "source": {
+     "event": "Play_sfx_Hwei_HweiWW_OnCast",
+     "event_id": 1805963782,
+     "media_ids": [
+      373472203,
+      401414887,
+      418862165
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   },
+   {
+    "clip": 915,
+    "file": "units/pool_of_reflection/stop_sfx_hwei_hweiww_aoe_buffactivate_r3_d.wav",
+    "tick": 65,
+    "phase": "spell:zone_end",
+    "owner": 12,
+    "context_s": 3.2533,
+    "template_offset_ms": 300,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.403,
+    "source": {
+     "event": "Stop_sfx_Hwei_HweiWW_AoE_buffactivate",
+     "event_id": 1623740654,
+     "media_ids": [
+      295475204,
+      613960608,
+      943573375
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   },
+   {
+    "clip": 911,
+    "file": "units/pool_of_reflection/play_sfx_hwei_hweiwwshield_onbuffdeactivate_r2.wav",
+    "tick": 85,
+    "phase": "spell:shield_end",
+    "owner": 10,
+    "context_s": 4.256,
+    "template_offset_ms": 300,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.709,
+    "source": {
+     "event": "Play_sfx_Hwei_HweiWWShield_OnBuffDeactivate",
+     "event_id": 1766098859,
+     "media_ids": [
+      295475204,
+      613960608,
+      943573375
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   }
+  ]
+ },
+ "severing_bolt": {
+  "peak": 0.2679,
+  "sample_count_8k": 49920,
+  "clips": [
+   {
+    "clip": 1071,
+    "file": "units/severing_bolt/play_sfx_hwei_hweiqw_oncast_r2.wav",
+    "tick": 15,
+    "phase": "spell:launch",
+    "owner": 12,
+    "context_s": 0.7547,
+    "template_offset_ms": 80,
+    "pcm_delta_ms": 9.1,
+    "correlation": 0.605,
+    "source": {
+     "event": "Play_sfx_Hwei_HweiQW_OnCast",
+     "event_id": 793587872,
+     "media_ids": [
+      180135768,
+      365730371,
+      779488228
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "793587872"
+      ],
+      "media_ids": [
+       "180135768",
+       "365730371",
+       "779488228"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1074,
+    "file": "units/severing_bolt/play_sfx_hwei_hweiqw_aoe_warning_r2.wav",
+    "tick": 15,
+    "phase": "spell:warning",
+    "owner": 12,
+    "context_s": 0.7573,
+    "template_offset_ms": 360,
+    "pcm_delta_ms": 6.4,
+    "correlation": 0.836,
+    "source": {
+     "event": "Play_sfx_Hwei_HweiQW_AoE_warning",
+     "event_id": 2644336354,
+     "media_ids": [
+      220391854,
+      524415055,
+      623755826
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "2644336354"
+      ],
+      "media_ids": [
+       "220391854",
+       "524415055",
+       "623755826"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1069,
+    "file": "units/severing_bolt/play_sfx_hwei_hweiqw_aoe_explode_r3.wav",
+    "tick": 35,
+    "phase": "spell:impact",
+    "owner": 12,
+    "context_s": 1.7547,
+    "template_offset_ms": 80,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.872,
+    "source": {
+     "event": "Play_sfx_Hwei_HweiQW_AoE_explode",
+     "event_id": 762848629,
+     "media_ids": [
+      59360961,
+      133629197,
+      405884972
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "762848629"
+      ],
+      "media_ids": [
+       "59360961",
+       "133629197",
+       "405884972"
+      ],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "solar_flare": {
+  "peak": 0.2032,
+  "sample_count_8k": 45600,
+  "clips": [
+   {
+    "clip": 1150,
+    "file": "units/solar_flare/play_sfx_leona_leonasolarflare_oncast_r3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 280,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.917,
+    "source": {
+     "event": "Play_sfx_Leona_LeonaSolarFlare_OnCast",
+     "event_id": 3620717411,
+     "media_ids": [
+      9767343,
+      268813398,
+      301505004,
+      963566819
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   },
+   {
+    "clip": 1151,
+    "file": "units/solar_flare/play_sfx_leona_leonasolarflare_hit_r1.wav",
+    "tick": 23,
+    "phase": "spell:impact",
+    "owner": 12,
+    "context_s": 1.152,
+    "template_offset_ms": 80,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.971,
+    "source": {
+     "event": "Play_sfx_Leona_LeonaSolarFlare_hit",
+     "event_id": 1912507152,
+     "media_ids": [
+      88061807,
+      895356404,
+      1021210821,
+      1039384851
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   },
+   {
+    "clip": 1156,
+    "file": "units/solar_flare/play_sfx_leona_leonasunlight_hit_r3.wav",
+    "tick": 32,
+    "phase": "spell:sunlight",
+    "owner": 12,
+    "context_s": 1.6107,
+    "template_offset_ms": 20,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.318,
+    "source": {
+     "event": "Play_sfx_Leona_LeonaSunlight_hit",
+     "event_id": 2146748535,
+     "media_ids": [
+      134510222,
+      495930967,
+      836514570
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": []
+   }
+  ]
+ },
+ "stasis": {
+  "peak": 0.5899,
+  "sample_count_8k": 41280,
+  "clips": [
+   {
+    "clip": 1196,
+    "file": "spells/stasis/flight_1.wav",
+    "tick": 5,
+    "phase": "spell:flight",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 140,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.22,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "3098798695"
+      ],
+      "media_ids": [
+       "574139511",
+       "802486501"
+      ],
+      "banks": [
+       "bard_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 1195,
+    "file": "spells/stasis/OnCast_3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 300,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.607,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "4187272484"
+      ],
+      "media_ids": [
+       "413828850",
+       "183559713",
+       "807153581"
+      ],
+      "banks": [
+       "bard_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 1202,
+    "file": "spells/stasis/target_2.wav",
+    "tick": 13,
+    "phase": "stasis_target:sustain",
+    "owner": 7,
+    "context_s": 0.656,
+    "template_offset_ms": 320,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.89,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "3720877423"
+      ],
+      "media_ids": [
+       "430530369",
+       "430530369"
+      ],
+      "banks": [
+       "bard_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 1202,
+    "file": "spells/stasis/target_2.wav",
+    "tick": 13,
+    "phase": "stasis_target:sustain",
+    "owner": 8,
+    "context_s": 0.656,
+    "template_offset_ms": 320,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.89,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "3720877423"
+      ],
+      "media_ids": [
+       "430530369",
+       "430530369"
+      ],
+      "banks": [
+       "bard_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 1201,
+    "file": "spells/stasis/target_1.wav",
+    "tick": 13,
+    "phase": "stasis_target:sustain",
+    "owner": 10,
+    "context_s": 0.656,
+    "template_offset_ms": 320,
+    "pcm_delta_ms": 6.4,
+    "correlation": 0.889,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "3720877423"
+      ],
+      "media_ids": [
+       "430530369",
+       "430530369"
+      ],
+      "banks": [
+       "bard_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 1199,
+    "file": "spells/stasis/explo_2.wav",
+    "tick": 13,
+    "phase": "spell:strike",
+    "owner": 12,
+    "context_s": 0.656,
+    "template_offset_ms": 0,
+    "pcm_delta_ms": 6.4,
+    "correlation": 0.866,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "2907121244"
+      ],
+      "media_ids": [
+       "902064346",
+       "219608814",
+       "301515203"
+      ],
+      "banks": [
+       "bard_base_sfx_audio.bnk"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "stellar_convergence": {
+  "peak": 0.3575,
+  "sample_count_8k": 56160,
+  "clips": [
+   {
+    "clip": 1209,
+    "file": "units/stellar_convergence/play_sfx_aurelionsol_aurelionsole_buffactivate_aoe_other.wav",
+    "tick": 5,
+    "phase": "spell:zone_sustain",
+    "owner": 14,
+    "context_s": 0.2507,
+    "template_offset_ms": 40,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.593,
+    "source": {
+     "event": "Play_sfx_AurelionSol_AurelionSolE_buffactivate_aoe_other",
+     "event_id": 1243656528,
+     "media_ids": [
+      670523600
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1243656528"
+      ],
+      "media_ids": [
+       "670523600"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1203,
+    "file": "units/stellar_convergence/play_sfx_aurelionsol_aurelionsole_oncast.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 14,
+    "context_s": 0.2507,
+    "template_offset_ms": 120,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.579,
+    "source": {
+     "event": "Play_sfx_AurelionSol_AurelionSolE_OnCast",
+     "event_id": 1126952813,
+     "media_ids": [
+      60767327
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1126952813"
+      ],
+      "media_ids": [
+       "60767327"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1206,
+    "file": "units/stellar_convergence/play_sfx_aurelionsol_aurelionsole_hit_start_r2.wav",
+    "tick": 10,
+    "phase": "spell:hit",
+    "owner": 14,
+    "context_s": 0.5227,
+    "template_offset_ms": 140,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.979,
+    "source": {
+     "event": "Play_sfx_AurelionSol_AurelionSolE_hit_start",
+     "event_id": 1795705839,
+     "media_ids": [
+      65046876,
+      182995479,
+      492470367,
+      755664176
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1795705839"
+      ],
+      "media_ids": [
+       "65046876",
+       "182995479",
+       "492470367",
+       "755664176"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1206,
+    "file": "units/stellar_convergence/play_sfx_aurelionsol_aurelionsole_hit_start_r2.wav",
+    "tick": 10,
+    "phase": "spell:hit",
+    "owner": 14,
+    "context_s": 0.5227,
+    "template_offset_ms": 140,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.979,
+    "source": {
+     "event": "Play_sfx_AurelionSol_AurelionSolE_hit_start",
+     "event_id": 1795705839,
+     "media_ids": [
+      65046876,
+      182995479,
+      492470367,
+      755664176
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1795705839"
+      ],
+      "media_ids": [
+       "65046876",
+       "182995479",
+       "492470367",
+       "755664176"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1206,
+    "file": "units/stellar_convergence/play_sfx_aurelionsol_aurelionsole_hit_start_r2.wav",
+    "tick": 10,
+    "phase": "spell:hit",
+    "owner": 14,
+    "context_s": 0.5227,
+    "template_offset_ms": 140,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.979,
+    "source": {
+     "event": "Play_sfx_AurelionSol_AurelionSolE_hit_start",
+     "event_id": 1795705839,
+     "media_ids": [
+      65046876,
+      182995479,
+      492470367,
+      755664176
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1795705839"
+      ],
+      "media_ids": [
+       "65046876",
+       "182995479",
+       "492470367",
+       "755664176"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1204,
+    "file": "units/stellar_convergence/play_sfx_aurelionsol_aurelionsoledebuff_buffdeactivate.wav",
+    "tick": 39,
+    "phase": "spell:execute",
+    "owner": 14,
+    "context_s": 1.9573,
+    "template_offset_ms": 160,
+    "pcm_delta_ms": 9.0,
+    "correlation": 0.105,
+    "source": {
+     "event": "Play_sfx_AurelionSol_AurelionSolEDebuff_buffdeactivate",
+     "event_id": 1088726156,
+     "media_ids": [
+      682161547
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1088726156"
+      ],
+      "media_ids": [
+       "682161547"
+      ],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1208,
+    "file": "units/stellar_convergence/play_sfx_aurelionsol_aurelionsole_buffdeactivate.wav",
+    "tick": 105,
+    "phase": "spell:zone_end",
+    "owner": 14,
+    "context_s": 5.2533,
+    "template_offset_ms": 60,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.723,
+    "source": {
+     "event": "Play_sfx_AurelionSol_AurelionSolE_buffdeactivate",
+     "event_id": 1693519614,
+     "media_ids": [
+      1062067464
+     ],
+     "processing": "vgmstream-cli -i; source event gain retained"
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1693519614"
+      ],
+      "media_ids": [
+       "1062067464"
+      ],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "tidal_wave": {
+  "peak": 0.2676,
+  "sample_count_8k": 42240,
+  "clips": [
+   {
+    "clip": 1294,
+    "file": "spells/tidal_wave/cast_3.wav",
+    "tick": 5,
+    "phase": "spell:cast",
+    "owner": 12,
+    "context_s": 0.2507,
+    "template_offset_ms": 180,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.945,
+    "source": {
+     "event": "Play_sfx_Nami_NamiR_OnCast",
+     "processing": {
+      "filters": [],
+      "tool_master_gain_db": 0.0,
+      "post_gain_db": 0.0,
+      "runtime_gain_db": 0.0,
+      "normalization": false
+     }
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "4165359500"
+      ],
+      "media_ids": [],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1298,
+    "file": "spells/tidal_wave/wave_1.wav",
+    "tick": 15,
+    "phase": "spell:launch",
+    "owner": 12,
+    "context_s": 0.752,
+    "template_offset_ms": 380,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.499,
+    "source": {
+     "event": "Play_sfx_Nami_NamiR_missilelaunch",
+     "processing": {
+      "filters": [
+       "atrim=duration=1.65",
+       "afade=t=out:st=1.4:d=0.25"
+      ],
+      "tool_master_gain_db": 0.0,
+      "post_gain_db": 0.0,
+      "runtime_gain_db": 0.0,
+      "normalization": false,
+      "sample_rate": 44100,
+      "channels": 2
+     }
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "2121432243"
+      ],
+      "media_ids": [],
+      "banks": []
+     }
+    ]
+   },
+   {
+    "clip": 1295,
+    "file": "spells/tidal_wave/hit_1.wav",
+    "tick": 17,
+    "phase": "spell:hit",
+    "owner": 12,
+    "context_s": 0.8587,
+    "template_offset_ms": 220,
+    "pcm_delta_ms": 6.6,
+    "correlation": 0.612,
+    "source": {
+     "event": "Play_sfx_Nami_NamiRMissile_hit",
+     "processing": {
+      "filters": [],
+      "tool_master_gain_db": 0.0,
+      "post_gain_db": 0.0,
+      "runtime_gain_db": 0.0,
+      "normalization": false
+     }
+    },
+    "wwise": [
+     {
+      "event_ids": [
+       "1293277759"
+      ],
+      "media_ids": [],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "void_summoning": {
+  "peak": 0.2597,
+  "sample_count_8k": 80160,
+  "clips": [
+   {
+    "clip": 1434,
+    "file": "spells/void_summoning/cast_sequence_3.wav",
+    "tick": 5,
+    "phase": "spell:zone_sustain",
+    "owner": 12,
+    "context_s": 0.256,
+    "template_offset_ms": 380,
+    "pcm_delta_ms": 6.5,
+    "correlation": 0.945,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "117965364"
+      ],
+      "media_ids": [
+       "825113311"
+      ],
+      "banks": []
+     },
+     {
+      "event_ids": [
+       "837869894"
+      ],
+      "media_ids": [
+       "790672174"
+      ],
+      "banks": []
+     },
+     {
+      "event_ids": [
+       "3678404665"
+      ],
+      "media_ids": [
+       "802853825",
+       "1039209550",
+       "289448400",
+       "344052811"
+      ],
+      "banks": []
+     },
+     {
+      "event_ids": [
+       "3683661751"
+      ],
+      "media_ids": [
+       "218146870"
+      ],
+      "banks": []
+     }
+    ]
+   }
+  ]
+ },
+ "zap": {
+  "peak": 0.2548,
+  "sample_count_8k": 38400,
+  "clips": [
+   {
+    "clip": 1516,
+    "file": "spells/zap/strike_r3.wav",
+    "tick": 5,
+    "phase": "spell:strike",
+    "owner": 12,
+    "context_s": 0.2613,
+    "template_offset_ms": 0,
+    "pcm_delta_ms": 6.4,
+    "correlation": 0.944,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "1091589659"
+      ],
+      "media_ids": [
+       "940250035",
+       "427423407",
+       "917342522"
+      ],
+      "banks": [
+       "items_global_audio.bnk"
+      ]
+     }
+    ]
+   },
+   {
+    "clip": 1515,
+    "file": "spells/zap/strike_r2.wav",
+    "tick": 25,
+    "phase": "spell:strike",
+    "owner": 12,
+    "context_s": 1.2533,
+    "template_offset_ms": 100,
+    "pcm_delta_ms": 6.4,
+    "correlation": 0.953,
+    "source": {},
+    "wwise": [
+     {
+      "event_ids": [
+       "1091589659"
+      ],
+      "media_ids": [
+       "940250035",
+       "427423407",
+       "917342522"
+      ],
+      "banks": [
+       "items_global_audio.bnk"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

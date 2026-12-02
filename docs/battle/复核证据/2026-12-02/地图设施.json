@@ -1,0 +1,286 @@
+{
+  "map-structures-0/seat-0": {
+    "阶段": {
+      "turret/blue_idle": {
+        "start": 0,
+        "first": 1,
+        "last": 93,
+        "peak": 13
+      },
+      "turret/break_1": {
+        "start": 25,
+        "first": 26,
+        "last": 136,
+        "peak": 29
+      },
+      "turret/break_2": {
+        "start": 52,
+        "first": 53,
+        "last": 165,
+        "peak": 26
+      },
+      "inhibitor/explosion": {
+        "start": 72,
+        "first": 73,
+        "last": 115,
+        "peak": 48
+      },
+      "gold_ward/death": {
+        "start": 80,
+        "first": 81,
+        "last": 94,
+        "peak": 16
+      },
+      "turret/break_3": {
+        "start": 94,
+        "first": 95,
+        "last": 217,
+        "peak": 37
+      },
+      "turret/explosion": {
+        "start": 94,
+        "first": 95,
+        "last": 135,
+        "peak": 70
+      },
+      "nexus/idle": {
+        "start": 103.33333400000001,
+        "first": 104,
+        "last": 119,
+        "peak": 30
+      },
+      "nexus/explosion": {
+        "start": 120,
+        "first": 121,
+        "last": 325,
+        "peak": 290
+      }
+    },
+    "直接跳入步": [
+      36,
+      63,
+      76,
+      83,
+      103,
+      142,
+      194,
+      216,
+      290,
+      320,
+      322
+    ]
+  },
+  "map-structures-1/seat-0": {
+    "阶段": {
+      "turret/red_idle": {
+        "start": 0,
+        "first": 1,
+        "last": 93,
+        "peak": 13
+      },
+      "turret/break_1": {
+        "start": 25,
+        "first": 26,
+        "last": 138,
+        "peak": 22
+      },
+      "turret/break_2": {
+        "start": 52,
+        "first": 53,
+        "last": 165,
+        "peak": 25
+      },
+      "inhibitor/explosion": {
+        "start": 72,
+        "first": 73,
+        "last": 115,
+        "peak": 48
+      },
+      "gold_ward/death": {
+        "start": 80,
+        "first": 81,
+        "last": 94,
+        "peak": 16
+      },
+      "turret/break_3": {
+        "start": 94,
+        "first": 95,
+        "last": 218,
+        "peak": 37
+      },
+      "turret/explosion": {
+        "start": 94,
+        "first": 95,
+        "last": 135,
+        "peak": 70
+      },
+      "nexus/idle": {
+        "start": 103.33333400000001,
+        "first": 104,
+        "last": 119,
+        "peak": 30
+      },
+      "nexus/explosion": {
+        "start": 120,
+        "first": 121,
+        "last": 325,
+        "peak": 290
+      }
+    },
+    "直接跳入步": [
+      36,
+      63,
+      76,
+      83,
+      103,
+      142,
+      194,
+      216,
+      290,
+      320,
+      322
+    ]
+  },
+  "map-structures-0/seat-1": {
+    "阶段": {
+      "turret/blue_idle": {
+        "start": 0,
+        "first": 1,
+        "last": 93,
+        "peak": 13
+      },
+      "turret/break_1": {
+        "start": 25,
+        "first": 26,
+        "last": 136,
+        "peak": 29
+      },
+      "turret/break_2": {
+        "start": 52,
+        "first": 53,
+        "last": 165,
+        "peak": 26
+      },
+      "inhibitor/explosion": {
+        "start": 72,
+        "first": 73,
+        "last": 115,
+        "peak": 48
+      },
+      "gold_ward/death": {
+        "start": 80,
+        "first": 81,
+        "last": 94,
+        "peak": 16
+      },
+      "turret/break_3": {
+        "start": 94,
+        "first": 95,
+        "last": 217,
+        "peak": 37
+      },
+      "turret/explosion": {
+        "start": 94,
+        "first": 95,
+        "last": 135,
+        "peak": 70
+      },
+      "nexus/idle": {
+        "start": 103.33333400000001,
+        "first": 104,
+        "last": 119,
+        "peak": 30
+      },
+      "nexus/explosion": {
+        "start": 120,
+        "first": 121,
+        "last": 325,
+        "peak": 290
+      }
+    },
+    "直接跳入步": [
+      36,
+      63,
+      76,
+      83,
+      103,
+      142,
+      194,
+      216,
+      290,
+      320,
+      322
+    ]
+  },
+  "map-structures-1/seat-1": {
+    "阶段": {
+      "turret/red_idle": {
+        "start": 0,
+        "first": 1,
+        "last": 93,
+        "peak": 13
+      },
+      "turret/break_1": {
+        "start": 25,
+        "first": 26,
+        "last": 138,
+        "peak": 22
+      },
+      "turret/break_2": {
+        "start": 52,
+        "first": 53,
+        "last": 165,
+        "peak": 25
+      },
+      "inhibitor/explosion": {
+        "start": 72,
+        "first": 73,
+        "last": 115,
+        "peak": 48
+      },
+      "gold_ward/death": {
+        "start": 80,
+        "first": 81,
+        "last": 94,
+        "peak": 16
+      },
+      "turret/break_3": {
+        "start": 94,
+        "first": 95,
+        "last": 218,
+        "peak": 37
+      },
+      "turret/explosion": {
+        "start": 94,
+        "first": 95,
+        "last": 135,
+        "peak": 70
+      },
+      "nexus/idle": {
+        "start": 103.33333400000001,
+        "first": 104,
+        "last": 119,
+        "peak": 30
+      },
+      "nexus/explosion": {
+        "start": 120,
+        "first": 121,
+        "last": 325,
+        "peak": 290
+      }
+    },
+    "直接跳入步": [
+      36,
+      63,
+      76,
+      83,
+      103,
+      142,
+      194,
+      216,
+      290,
+      320,
+      322
+    ]
+  }
+}
