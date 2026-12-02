@@ -296,6 +296,44 @@ mod tests {
     use super::*;
 
     #[test]
+    fn terrain_entry_and_surviving_restoration_shield_publish_actual_healing() {
+        let mut world = Workbench::new();
+        let kayn = world
+            .deploy("kayn", None, Team::Blue, Point::new(380., 820.))
+            .unwrap()
+            .unwrap();
+        let guard = world
+            .deploy("sand_soldier", None, Team::Blue, Point::new(480., 820.))
+            .unwrap()
+            .unwrap();
+        let battle = &mut world.game.battle;
+        let wall = battle.map.ground_obstacles[0];
+        let a = battle.actors.get_mut(&kayn).unwrap();
+        a.ready_tick = 0;
+        a.pos = (wall.min + wall.max) * 0.5;
+        a.hp -= 20;
+        let a = battle.actors.get_mut(&guard).unwrap();
+        a.hp -= 12;
+        a.shields.restoration(100, battle.tick + 1);
+        world.step();
+        world.step();
+        let health = world
+            .facts()
+            .into_iter()
+            .filter_map(|e| match e.fact {
+                crate::Fact::Health {
+                    source,
+                    target,
+                    change,
+                    heal_cast: None,
+                } if source == target => Some((target, change)),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(health, [(guard, 12), (kayn, 20)]);
+    }
+
+    #[test]
     fn protected_haymaker_keeps_its_direction_and_impact_after_stun_and_knockback() {
         let mut world = Workbench::new();
         let pos = Point::new(380., 820.);

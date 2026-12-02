@@ -160,11 +160,11 @@ impl Battle {
                 q.terrain = crate::space::TerrainPassage::Ordinary;
                 q.blocks = &blocks;
                 let inside = !q.legal(pos);
-                if inside && !a.card_state.in_terrain {
-                    if !a.grievous_wounds {
-                        a.hp = (a.hp + stat(s, "terrain_entry_heal", 0.) as i32).min(a.def.hp);
-                    }
+                let previous_hp = a.hp;
+                if inside && !a.card_state.in_terrain && !a.grievous_wounds {
+                    a.hp = (a.hp + stat(s, "terrain_entry_heal", 0.) as i32).min(a.def.hp);
                 }
+                let restored = a.hp - previous_hp;
                 a.card_state.in_terrain = inside;
                 if inside
                     // The attack stance exits terrain once a target is in reach.
@@ -185,6 +185,14 @@ impl Battle {
                         a.card_state.in_terrain = false;
                         a.route_goal = None;
                     }
+                }
+                if restored > 0 {
+                    self.emit(crate::Fact::Health {
+                        source: id,
+                        target: id,
+                        change: restored,
+                        heal_cast: None,
+                    });
                 }
             }
             let a = self.actors.get_mut(&id).unwrap();

@@ -525,6 +525,7 @@ impl Battle {
         }
         self.deaths.clear();
         let mut bursts = vec![];
+        let mut shield_heals = vec![];
         for a in self.actors.values_mut() {
             if let Some(s) = a.shields.expiry_burst(self.tick) {
                 a.card_state.visual_action = Some(("shield:explode", self.tick, self.tick + 12));
@@ -540,6 +541,10 @@ impl Battle {
                 ));
             }
             if a.shields.expire(self.tick) && !a.grievous_wounds {
+                let gain = a.def.hp - a.hp;
+                if gain > 0 {
+                    shield_heals.push((a.id, gain));
+                }
                 a.hp = a.def.hp;
             }
             if a.tidal_haste.is_some_and(|(until, _)| until <= self.tick) {
@@ -567,6 +572,14 @@ impl Battle {
             }
         }
         let mut changes = vec![];
+        for (id, gain) in shield_heals {
+            self.emit(Fact::Health {
+                source: id,
+                target: id,
+                change: gain,
+                heal_cast: None,
+            });
+        }
         for (ctx, s) in bursts {
             self.unit_phase(ctx.caster, "shield:explode", None);
             self.nova(ctx, s, &mut changes);
