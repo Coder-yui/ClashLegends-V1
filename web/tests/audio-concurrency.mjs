@@ -155,6 +155,7 @@ try {
       release: 56,
     });
     frame(6, [], [layer(10), layer(11), layer(12)]);
+    frame(7, [], [layer(10), layer(11), layer(12)]);
     const stopped = [];
     for (const { voice } of audio.layers.values()) {
       if (voice.source.loop) throw Error("Looped Bard stasis sample");
@@ -162,7 +163,7 @@ try {
       const stop = voice.source.stop.bind(voice.source);
       voice.source.stop = when => { stopped.push(voice.sound.owner); stop(when); };
     }
-    frame(7, [], [layer(12)]); // Two early removals, one target remains.
+    frame(8, [], [layer(12)]); // Two early removals, one target remains.
     frame(56); // The remaining target releases its original tail.
     const layers = traces
       .filter((e) => e.action.startsWith("layer") && e.sound.phase === "stasis_target:sustain")
@@ -172,6 +173,19 @@ try {
     traces.length = 0;
     frame(36, [], [layer(12)]);
     const seek = traces.filter(e => e.action === "layerStart").map(e => [e.sound.phase, e.offset]);
+    // A skipped snapshot delivers a refresh on the previously scheduled release tick.
+    const oldSwell = [...audio.layers.values()].find(l => l.voice.sound.phase === "stasis_target:resonance").voice;
+    let replaced = false;
+    const stopSwell = oldSwell.source.stop.bind(oldSwell.source);
+    oldSwell.source.stop = when => { replaced = true; stopSwell(when); };
+    traces.length = 0;
+    frame(56, [], [{ ...layer(12), release: 116 }]);
+    frame(67, [], [{ ...layer(12), release: 116 }]);
+    const refresh = traces.map(e => [e.action, e.sound.phase, e.tick]);
+    audio.reset(seq);
+    traces.length = 0;
+    frame(36, [], [{ ...layer(12), release: undefined }]);
+    const legacySeek = traces.filter(e => e.action === "layerStart").map(e => e.offset);
     audio.reset(seq);
     traces.length = 0;
     frame(4, [contact]);
@@ -186,7 +200,7 @@ try {
       impact,
       missiles,
       layers,
-      interrupted, seek,
+      interrupted, seek, replaced, refresh, legacySeek,
       replay,
     };
   });
@@ -221,7 +235,10 @@ try {
   ]);
   assert.equal(result.replay, 1);
   assert.deepEqual(result.interrupted, [10, 11]);
-  assert.deepEqual(result.seek, [["stasis_target:sustain", 1.5], ["stasis_target:resonance", 1.5]]);
+  assert.deepEqual(result.seek, [["stasis_target:sustain", 1.5], ["stasis_target:resonance", 1.45]]);
+  assert(result.replaced);
+  assert.deepEqual(result.refresh, [["layerEnd", "stasis_target:resonance", 56], ["layerStart", "stasis_target:resonance", 67]]);
+  assert.deepEqual(result.legacySeek, [1.5, 1.5]);
   console.log(JSON.stringify(result));
 } finally {
   await browser.close();

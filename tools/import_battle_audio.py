@@ -167,7 +167,8 @@ def main():
                 "pool": stasis_clips[:1], "bus": "Combat", "volume_db": -11, "natural_tail": True,
             }
             events["stasis_target:resonance"] = {
-                "pool": stasis_clips[1:], "bus": "Combat", "volume_db": -9, "natural_tail": True, "release_peak": 2.5,
+                # The 20 ms RMS maxima are at 2.442 and 2.425 s. Use one shared 20 Hz marker.
+                "pool": stasis_clips[1:], "bus": "Combat", "volume_db": -9, "natural_tail": True, "release_peak": 2.45,
             }
         if name.split("/")[0] == "medium_lightning":
             data["events"].update(shield_events)

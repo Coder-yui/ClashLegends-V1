@@ -577,8 +577,8 @@ export class BattleAudio {
     const requested = [];
     for (const sound of frame.soundLayers ?? []) {
       if (sound.kind === "stasis" && sound.phase === "stasis_target:sustain") {
-        // Older recordings have no expiry. Use the original event's 2.5 s timing.
-        const target = { ...sound, release: sound.release ?? sound.key + 50, loop: false };
+        // Without a recorded expiry both stems start together as in the original event.
+        const target = { ...sound, loop: false };
         requested.push(target, { ...target, phase: "stasis_target:resonance" });
       } else requested.push(sound);
     }
@@ -660,11 +660,18 @@ export class BattleAudio {
         sound.kind === "jayce" && (sound.phase === "persistent_area:sustain" || sound.phase === "active_buff:sustain")
           ? "skill" : Number(!!sound.form),
         sound.phase,
-        sound.key, start,
+        sound.key,
       ].join("/");
       wanted.add(id);
       const current = this.layers.get(id);
-      if (current) {
+      if (current && current.voice.tick !== start) {
+        // A refresh can arrive at or beyond the old expiry. Retire the old
+        // swell even then; only the uninterrupted onset belongs to both spans.
+        this.layers.delete(id);
+        this.stop(current.voice);
+        this.trace?.({ action: "layerEnd", seq: this.cursor, tick: frame.tick, shown,
+          sound: current.voice.sound, reason: "rescheduled" });
+      } else if (current) {
         current.voice.sound = sound;
         current.voice.pan.pan.value = this.stereo(sound, frame.map.width);
         current.voice.source.playbackRate.value = rate;
@@ -679,6 +686,7 @@ export class BattleAudio {
       if (!loop && elapsed >= clip.duration) continue;
       const offset = loop ? elapsed % clip.duration : elapsed;
       const voice = this.voice(sound, clip, frame.map.width, rate, soundFamily(selection));
+      voice.tick = start;
       this.layers.set(id, { voice, spec });
       if (spec.fade_in && elapsed < spec.fade_in) {
         const now = voice.source.context.currentTime;
@@ -715,7 +723,8 @@ export class BattleAudio {
         if (!voice.ended) this.tails.add(voice);
         if (spec.stop_delay !== undefined && !voice.ended) {
           voice.source.stop(voice.source.context.currentTime + spec.stop_delay / rate);
-        } else if (!spec.natural_tail || (voice.sound.release !== undefined && shown < voice.sound.release))
+        } else if (!spec.natural_tail || shown < (voice.sound.release ??
+          (voice.sound.kind === "stasis" ? voice.sound.key + 50 : 0)))
           this.stop(
             voice,
             Math.max(0.01, (spec.fade_out ?? 0) / rate),

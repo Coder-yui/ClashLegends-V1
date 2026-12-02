@@ -193,8 +193,9 @@ function check(result) {
     assert.equal(warning.last, spell.impact - 1);
     assert(landing.first > result.born && landing.first < spell.impact);
     if (!mobile) {
-      assert(Math.abs(landing.firstDistortion - (spell.impact + 3)) <= 1);
-      assert(landing.lastDistortion <= spell.impact + 11);
+      assert.equal(landing.firstDistortion, spell.impact + 1);
+      assert(landing.lastDistortion <= spell.impact + 9);
+      assert(landing.distortionOrder > has("native/impact").distortionOrder);
     }
     assert.deepEqual(landing.axes, warning.axes);
     assert(Math.abs(310 * has("native/impact").scale - spell.radius) < 0.001);
@@ -211,13 +212,13 @@ function check(result) {
         .map(t => [t.action, t.tick]), [["layerStart", spell.impact], ["layerEnd", end]]);
       assert.deepEqual(traces.filter(t => t.owner === Number(owner) && t.phase === "stasis_target:resonance")
         .map(t => [t.action, t.tick, t.offset]), [
-        ["layerStart", Math.max(end - 50, spell.impact), Math.max(0, 50 - (end - spell.impact)) / 20],
+        ["layerStart", Math.max(end - 49, spell.impact), Math.max(0, 49 - (end - spell.impact)) / 20],
         ["layerEnd", end, undefined],
       ]);
     }
     assert.deepEqual(traces.filter(t => t.phase.startsWith("spell:")).map(t => [t.action, t.phase, t.tick]), [
       ["layerStart", "spell:flight", result.born], ["play", "spell:cast", result.born],
-      ["play", "spell:landing", spell.impact - Math.min(10, Math.round((spell.impact - result.born) / 2))],
+      ["play", "spell:landing", spell.impact - Math.min(12, Math.round((spell.impact - result.born) * 0.6))],
       ["layerEnd", "spell:flight", spell.impact], ["play", "spell:strike", spell.impact],
     ]);
   }

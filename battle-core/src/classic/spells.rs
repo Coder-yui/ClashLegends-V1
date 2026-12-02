@@ -200,8 +200,8 @@ impl SpellCast {
                 .action_phase(sound, "spell:warning_enemy", self.pos, None);
         }
         if self.kind == CardSpell::Stasis {
-            // The target decal starts in the last half of flight, up to 0.5 s before impact.
-            let lead = (self.impact - self.born).div_ceil(2).min(10);
+            // The sound belongs to the target decal, including on short flights.
+            let lead = (((self.impact - self.born) * 3 + 2) / 5).clamp(1, 12);
             if tick == self.impact - lead {
                 game.battle.action_phase(sound, "spell:landing", self.pos, None);
             }

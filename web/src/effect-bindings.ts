@@ -210,9 +210,9 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
     case "stasis": {
       const flightTicks = Math.max(1, s.impact - s.born);
       const scale = r / nativeAreaRadius.stasisWarning;
-      // The target pattern is already visible on impact in the official Bard R clip.
-      // Reserve time for the warning to open on the card's shorter flights.
-      const leadTicks = Math.min(10, Math.max(1, Math.round(flightTicks * 0.5)));
+      // The decal's creation sound is ~0.59 s before the first gold frame.
+      // Short flights compress the build-up, then continue at native speed.
+      const leadTicks = Math.min(12, Math.max(1, Math.round(flightTicks * 0.6)));
       return [
         {
           ...layer("native/warning" + red, scale, s.born, s.impact),
@@ -222,7 +222,7 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
           ...layer("native/flight", 110 / 350, s.born, s.impact),
           motion: "arc",
         },
-        { ...layer("native/landing" + red, scale, s.impact - leadTicks), sampleAtImpact: 0.5 },
+        { ...layer("native/landing" + red, scale, s.impact - leadTicks), sampleAtImpact: 0.6 },
         layer("native/impact", r / nativeAreaRadius.stasisImpact, s.impact),
       ];
     }

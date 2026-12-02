@@ -133,6 +133,7 @@ export interface Track extends Header {
   definitionBytes: number;
   streakCenters: Map<number, number>;
   lateScreen: { value: T.Texture | null };
+  lateScreenEncoded: { value: number };
   materials: T.ShaderMaterial[];
   shapes: T.BufferGeometry[];
 }
@@ -157,7 +158,7 @@ function orderOf(l: Layer, early = l.phases.warpsEarly) {
   const priority =
     l.pass * 4096 + (l.groundLayer ? l.rank + 1_000_000 : l.rank);
   if (l.groundLayer) return -1_000_000_000 + priority;
-  if (l.phases.warpsLate) return 400_000_000;
+  if (l.phases.warpsLate) return 400_000_000 + priority;
   return (l.phases.colour === "under" ? 200_000_000 : 650_000_000) + priority;
 }
 const vertex = /* glsl */ `
@@ -217,12 +218,12 @@ vec2 sampleUV(vec2 v,vec4 info,float angle,vec2 scale,vec2 scroll){
 void main(){
  vec3 center=p0.yzw,size=p1.xyz;
 #ifdef BARD_WARP_RADIUS
- // Riot's 1056 x 720 Bard R demo shows a warning radius of about 190 px.
- // Preserve displacement relative to the ring when our arena camera zooms out.
+ // Express Bard's two displacement strengths in projected ring radii.
+ // A screen-width offset pulls a second silhouette across the small arena ring.
  float clipW=(projectionMatrix*modelViewMatrix*vec4(0.,0.,0.,1.)).w;
  float radius=float(BARD_WARP_RADIUS)*length(modelMatrix[0].xyz);
  bardWarpScale=0.5*radius*vec2(projectionMatrix[0][0],projectionMatrix[1][1])
-     /max(clipW,0.0001)*vec2(1056.,720.)/190.;
+     /max(clipW,0.0001);
 #endif
  mat3 axes=mat3(vec3(p3.x,p3.w,p4.z),vec3(p3.y,p4.x,p4.w),vec3(p3.z,p4.y,p5.x));
  vec2 coord=uv; vec3 local=center;
@@ -409,7 +410,7 @@ uniform vec4 has,erosionMixer;
 uniform vec3 band;
 uniform vec2 address,screenSize,cells,cells2;
 uniform vec4 flags;
-uniform float alphaRef,warp,hasBackdrop,blendMode,erosionAddress;
+uniform float alphaRef,warp,hasBackdrop,blendMode,erosionAddress,backdropEncoded;
 varying vec2 at,at2,lookup;
 #ifdef SCREEN_UV
  varying float screenW;
@@ -537,10 +538,12 @@ void main(){
    #endif
    vec4 ground=texture2D(backdrop,clamp(gl_FragCoord.xy/screenSize+delta,0.,1.));
    if(ground.a<=0.)discard;
+   ground.rgb/=ground.a;
+   if(backdropEncoded>.5)ground.rgb=sRGBTransferEOTF(ground).rgb;
    #ifdef QUAD_DISTORTION
    ground.rgb*=v.rgb;
    #endif
-   v=linearToOutputTexel(vec4(ground.rgb/ground.a,coverage*ground.a));
+   v=linearToOutputTexel(vec4(ground.rgb,coverage*ground.a));
  }
 #else
  v=linearToOutputTexel(vec4(sRGBTransferEOTF(v).rgb,v.a));
@@ -582,6 +585,7 @@ export class ParticleLibrary {
   readonly unproject = { value: new T.Matrix4() };
   readonly cameraRange = { value: new T.Vector2() };
   readonly screen = { value: null as T.Texture | null };
+  readonly screenEncoded = { value: 0 };
   readonly size = { value: new T.Vector2(1, 1) };
   readonly hasScreen = { value: 0 };
   constructor() {
@@ -798,6 +802,7 @@ export class ParticleLibrary {
         },
         blendMode: { value: l.blendMode },
         backdrop: l.phases.warpsEarly ? this.earlyScreen : this.screen,
+        backdropEncoded: l.phases.warpsEarly ? { value: 0 } : this.screenEncoded,
         screenSize: this.size,
         hasBackdrop: this.hasScreen,
       },
@@ -975,7 +980,8 @@ export class ParticleLibrary {
         }
       }
     }
-    return { ...h, createLive, createShards, definitionBytes: n, streakCenters, lateScreen: this.screen, shapes, materials };
+    return { ...h, createLive, createShards, definitionBytes: n, streakCenters, lateScreen: this.screen,
+      lateScreenEncoded: this.screenEncoded, shapes, materials };
   }
   dispose() {
     this.alive = false;
@@ -1250,6 +1256,7 @@ export class ParticleActor {
       secondWarp.uniforms = {
         ...this.track.materials[i].uniforms,
         backdrop: this.track.lateScreen,
+        backdropEncoded: this.track.lateScreenEncoded,
       };
       secondWarp.transparent = true;
       secondWarp.userData.beforeLate = false;
@@ -1731,6 +1738,7 @@ export class ParticleActor {
 // for soft particles, and the scene with its under-layers for late distortion.
 export class ParticleBackdrop {
   private targets = new Map<number, T.WebGLRenderTarget>();
+  private canvasColor?: T.FramebufferTexture;
   constructor(private library: ParticleLibrary) {}
   capture(
     renderer: T.WebGLRenderer,
@@ -1807,7 +1815,23 @@ export class ParticleBackdrop {
         effects.traverse((o) => {
           if (o instanceof T.Mesh && !o.material.userData.beforeLate) hide(o);
         });
-        lib.screen.value = capture(lateColorInput).texture;
+        if (previous) {
+          lib.screen.value = capture(lateColorInput).texture;
+          lib.screenEncoded.value = 0;
+        } else {
+          // The canvas blends particles in output space. A separate linear
+          // render target changes the rune brightness even at zero displacement.
+          if (this.canvasColor?.image.width !== size.x || this.canvasColor?.image.height !== size.y) {
+            this.canvasColor?.dispose();
+            this.canvasColor = new T.FramebufferTexture(size.x, size.y);
+            this.canvasColor.minFilter = this.canvasColor.magFilter = T.LinearFilter;
+          }
+          renderer.setRenderTarget(null);
+          renderer.render(scene, camera);
+          renderer.copyFramebufferToTexture(this.canvasColor);
+          lib.screen.value = this.canvasColor;
+          lib.screenEncoded.value = Number(renderer.outputColorSpace === T.SRGBColorSpace);
+        }
       }
     } finally {
       restore();
@@ -1815,6 +1839,7 @@ export class ParticleBackdrop {
     }
   }
   dispose() {
+    this.canvasColor?.dispose();
     for (const target of this.targets.values()) target.dispose();
     this.targets.clear();
   }

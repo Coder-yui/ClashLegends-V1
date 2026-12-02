@@ -250,11 +250,11 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     pattern.needsUpdate = normal.needsUpdate = true;
     room.background = pattern; room.add(fx.root);
     const uniforms = track.materials[track.layers.findIndex(l => l.name === "distort")].uniforms;
-    const saved = [uniforms.normalMap.value, uniforms.image.value, uniforms.ramp.value];
+    const saved = [uniforms.normalMap.value, uniforms.image.value, uniforms.ramp.value, uniforms.warp.value];
     uniforms.normalMap.value = normal; uniforms.image.value = uniforms.ramp.value = library.white;
     const gl = renderer.getContext();
     try {
-      return [1,2].map(zoom => {
+      const shifts = [1,2].map(zoom => {
         eye.zoom = zoom; eye.updateProjectionMatrix();
         backdrop.capture(renderer, room, eye, fx.root, fx.inputs);
         renderer.render(room, eye);
@@ -264,8 +264,28 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         for (let i = 0; i < row.length; i += 4) if (row[i+2] > row[i]) shift++;
         return shift;
       });
+      // Refracting an already blended ground rune at zero displacement must
+      // return its screen colour. A linear offscreen blend is visibly brighter.
+      const rune = new T.Mesh(new T.PlaneGeometry(800,800),
+        new T.MeshBasicMaterial({ color: 0xffc24a, transparent: true, opacity: 0.45, depthWrite: false }));
+      rune.rotation.x = -Math.PI / 2;
+      room.add(rune);
+      uniforms.warp.value = 0;
+      const center = () => {
+        renderer.render(room, eye);
+        const pixel = new Uint8Array(4);
+        gl.readPixels(115,128,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+        return [...pixel];
+      };
+      fx.root.visible = false;
+      const bare = center();
+      fx.root.visible = true;
+      backdrop.capture(renderer, room, eye, fx.root, fx.inputs);
+      const neutral = center();
+      rune.geometry.dispose(); rune.material.dispose();
+      return { shifts, bare, neutral };
     } finally {
-      [uniforms.normalMap.value, uniforms.image.value, uniforms.ramp.value] = saved;
+      [uniforms.normalMap.value, uniforms.image.value, uniforms.ramp.value, uniforms.warp.value] = saved;
       fx.dispose(); pattern.dispose(); normal.dispose();
     }
   };
@@ -606,9 +626,13 @@ try {
     console.log(system, sample);
     assert(sample.interior > 500 && sample.seam < sample.interior / 8, "discontinuous WAKE strip " + system);
   }
-  const [farWarp, nearWarp] = await page.evaluate(() => window.bardWarpPixels());
+  const { shifts: [farWarp, nearWarp], bare, neutral } = await page.evaluate(() => window.bardWarpPixels());
+  assert(bare.every((v,i) => Math.abs(v - neutral[i]) <= 1), "Bard zero-displacement flash: " + [bare, neutral]);
   console.log("Bard distortion, 1x and 2x zoom", farWarp, nearWarp);
-  assert(farWarp > 5 && Math.abs(nearWarp - 2*farWarp) <= 2, "Bard distortion detached from ground radius");
+  // A 310-unit ring at 256 px / 800 units, strength .2 and normal 160/255.
+  const expected = 310 * 256 / 800 * 0.2 * (2 * 160 / 255 - 1);
+  assert(Math.abs(farWarp - expected) <= 1 && Math.abs(nearWarp - 2 * expected) <= 1,
+    "Bard distortion exceeds the projected ring calibration");
   const streaks = await page.evaluate(() => window.fearStreaks());
   assert.equal(streaks.length, 35);
   assert.ok(streaks.every(cosine => cosine > 0.99), "misaligned Skin0 fear streaks");

@@ -14,8 +14,8 @@ const resources = new ModelResources();
 const seat = Number(new URLSearchParams(location.search).get("seat"));
 const view = new BattleModels(canvas, seat, true, resources);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-// Compare the same shield particles with and without the flat lane's depth.
-function shieldGroundPixels(actor, center, shellLayers) {
+// Compare the same particles with and without the flat lane's depth.
+function particleGroundPixels(actor, center, shellLayers) {
   const renderer = view.renderer, probe = new Scene();
   probe.background = new Color(0x38483f);
   const floor = previewFloor(), shell = actor.root.clone(true);
@@ -356,19 +356,20 @@ window.runSpell = async (file, record) => {
           .map(([i]) => actor.track.layers[i].name);
         t.tailParticles = fx.particles;
       }
-      if (key === "stasis" && fx.system.includes("/native/landing")) {
+      if (key === "stasis" && /\/native\/(landing|impact)/.test(fx.system)) {
         const distortion = actor.track.layers.findIndex(l => l.name === "distort");
         if (actor.batches.get(distortion)?.mesh.visible) {
           t.firstDistortion ??= f.tick;
           t.lastDistortion = f.tick;
+          t.distortionOrder = actor.batches.get(distortion).mesh.renderOrder;
         }
       }
       if (fx.system === "medium_lightning/shield") {
         const unit = f.units.find(u => u.id === view.effects.instances.get(fx.key).owner);
         if (unit?.kind === "melee_minion" && [2, 8, 16, 25, 42, 57, 58, 59].includes(f.tick - fx.start)) {
           (t.depthSamples ??= []).push({tick: f.tick, center: actor.root.position.y, scale: fx.scale[0],
-            ...shieldGroundPixels(actor, actor.root.position, ["StartWipe", "darkBubbleBack", "etheralWaves", "edgeGlow"]),
-            full: shieldGroundPixels(actor, actor.root.position)});
+            ...particleGroundPixels(actor, actor.root.position, ["StartWipe", "darkBubbleBack", "etheralWaves", "edgeGlow"]),
+            full: particleGroundPixels(actor, actor.root.position)});
         }
       }
       if (fx.system === "pool_of_reflection/shield" || fx.system === "pool_of_reflection/break") {
@@ -387,7 +388,7 @@ window.runSpell = async (file, record) => {
           if (center.distanceTo(particleCenter) > 0.001) throw Error("Shield centre " + unit.kind + " at " + f.tick);
           if (unit.kind === "melee_minion" && [2, 7, 15, 25, 42, 58].includes(f.tick - fx.start)) {
             (t.depthSamples ??= []).push({tick: f.tick, center: particleCenter.y, bone: center.y,
-              ...shieldGroundPixels(actor, particleCenter)});
+              ...particleGroundPixels(actor, particleCenter)});
           }
           const height = target.effectBody.height;
           const factor = (1 + 0.005 * height / 0.4) / 2;
