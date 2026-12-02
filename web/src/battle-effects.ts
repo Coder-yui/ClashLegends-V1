@@ -12,6 +12,7 @@ import {
   emissionTail,
   fixedEffectScale,
   nativeAreaRadius,
+  voidfishBirth,
   wallopNearEdge, haymakerNearEdge, haymakerScale,
   nativeLuxBeamWidth,
   phaseScales,
@@ -47,6 +48,7 @@ import {
   buffEffects,
   castBindings,
   deathEffects,
+  deploymentEffects,
   missile,
   missiles,
   spawnEffects,
@@ -151,6 +153,16 @@ const bodySystems = new Set([
 function bodyAttachment(name: string) {
   return rigScaleFactor[name] !== undefined || bodySystems.has(name);
 }
+// Both voidling rigs use the same egg. Scattered births have their own entrance.
+function voidfishBirthStart(u: Unit, tick: number) {
+  if (deploymentEffects[u.kind] !== voidfishBirth.system) return;
+  const start = u.deployStart ?? (u.activity === "Deploying" ? u.since : undefined);
+  if (start === undefined || tick < start || (u.visual?.poseStop ?? -1) >= start) return;
+  const deploying = u.readyTick === undefined ? u.activity === "Deploying" : tick < u.readyTick;
+  if (deploying && tick - start < systems[voidfishBirth.system].duration * 20 &&
+      u.hp > 0 && !u.controls.includes("Stasis") && u.visual?.action?.[0] !== "scatter_birth")
+    return start;
+}
 // Old battlefield units convert to 40 world units per metre. These scales
 // multiply the geometry and curves decoded from the original champion WAD.
 const contactScales: Record<string, number> = {
@@ -254,6 +266,12 @@ export class BattleEffects {
     for (const until of this.waiting.values())
       if (until === Infinity) return true;
     return this.arrivals.loading || this.rocks.loading;
+  }
+  hidesVoidfishBody(u: Unit | undefined, tick: number, root: Object3D) {
+    const start = u && voidfishBirthStart(u, tick);
+    return start !== undefined && tick - start < voidfishBirth.revealSeconds * 20 &&
+      this.quality !== "off" && this.tracks.has(voidfishBirth.system) &&
+      !!root.getObjectByName(voidfishBirth.modelNode);
   }
   private warm(name?: string) {
     if (name) this.lastUse.set(name, performance.now());
@@ -1293,6 +1311,7 @@ export class BattleEffects {
     this.warm(missiles[kind]?.system);
     this.warm(impacts[kind]);
     this.warm(spawnEffects[kind]);
+    this.warm(deploymentEffects[kind]);
     this.warm(deathEffects[kind]);
     for (const system of ambientEffects[kind] ?? []) this.warm(system);
     for (const system of structureSystems(kind)) this.warm(system);
@@ -1611,6 +1630,19 @@ export class BattleEffects {
       }
       // World areas, missiles and committed impacts are rendered outside this pass.
       if (stasis || controlsOnly) continue;
+      const fishStart = voidfishBirthStart(u, tick);
+      if (fishStart !== undefined) {
+        const nativeModel = model?.(u.id)?.getObjectByName(voidfishBirth.modelNode);
+        if (nativeModel) {
+          const egg = attach(voidfishBirth.system, fishStart, 1);
+          if (egg) {
+            // Keep the whole egg in the live rig's coordinates while the fish is hidden.
+            nativeModel.updateWorldMatrix(true, false);
+            nativeModel.matrixWorld.decompose(egg.position, egg.rotation, egg.axes ??= new Vector3());
+            egg.moving = false;
+          }
+        }
+      }
       if (u.kind === "princess_tower") {
         const profile = profileFor(u)!;
         attach(u.team === 0 ? "turret/blue_idle" : "turret/red_idle", 0,

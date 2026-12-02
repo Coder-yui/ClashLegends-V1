@@ -9,7 +9,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
     setRandomGenerator(random: () => number): this;
   }
 }
-import { freezeRimLayers, nativeAreaRadius, pillarLayerAge, pillarLayerScale } from "./effect-calibration";
+import { freezeRimLayers, nativeAreaRadius, pillarLayerAge, pillarLayerScale, voidfishBirth } from "./effect-calibration";
 import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { medium_lightning as thunder } from "../../content/battle_rules.json";
@@ -76,6 +76,7 @@ export interface Layer {
   bind: number;
   billboard: boolean;
   meshDraw: boolean;
+  cameraFacingMesh?: boolean;
   meshFace?: "front" | "back";
   meshPivot?: [number, number, number];
   attachedMaterial?: boolean;
@@ -199,6 +200,12 @@ varying vec2 at,at2,lookup;
 varying vec4 frameUV;
 varying vec4 tint;
 varying float erosion;
+#if defined(CAMERA_FACING_MESH) || defined(MODEL_SCALED_BILLBOARD)
+ // Remove only the view and model rotation. The host still scales each axis.
+ mat3 viewToModelRotation(){
+   return transpose(mat3(normalize(modelViewMatrix[0].xyz),normalize(modelViewMatrix[1].xyz),normalize(modelViewMatrix[2].xyz)));
+ }
+#endif
 #ifdef FIXED_ALPHA_UV
  varying vec2 alphaUV;
  // The mesh shader multiplies UV by the two linear columns of its UV
@@ -240,7 +247,21 @@ void main(){
      local=mix(end-delta*size.z,start+delta*size.y,t)+side*position.x*size.x;
      coord=vec2(t,position.x+.5);
    }
- }else if(flags.z>.5){local+=axes*(position*size); if(channelMeshLength>0.)local.z*=beamLength/channelMeshLength;}
+ }else if(flags.z>.5){
+   #ifdef CAMERA_FACING_MESH
+     // SCB meshes face away from the eye in the authored look-at basis.
+     // Apply the particle's own spin inside that basis.
+     vec3 eye=normalize(-(modelViewMatrix*vec4(center,1.)).xyz);
+     vec3 right=cross(vec3(0.,1.,0.),eye);
+     if(dot(right,right)>0.000001){
+       right=normalize(right);
+       mat3 facing=mat3(-right,cross(eye,right),-eye);
+       axes=viewToModelRotation()*facing*axes;
+     }
+   #endif
+   local+=axes*(position*size);
+   if(channelMeshLength>0.)local.z*=beamLength/channelMeshLength;
+ }
  else if(flags.y>.5){
    vec2 corner=(position.xy+vec2(0.,pivot))*reach;
    float c=cos(p2.w),s=sin(p2.w);
@@ -251,7 +272,11 @@ void main(){
      off=vec2(up.y,-up.x)*corner.x*size.x+up*corner.y*size.y;
    }
    vec4 mv=modelViewMatrix*vec4(center,1.);
+   #ifdef MODEL_SCALED_BILLBOARD
+   mv.xyz+=mat3(modelViewMatrix)*viewToModelRotation()*vec3(off,0.);
+   #else
    mv.xy+=off*length(modelMatrix[0].xyz);
+   #endif
    gl_Position=projectParticle(mv);
    coord=vec2(position.x+.5,.5-position.y);
  }else if(flags.x==7.){
@@ -658,7 +683,7 @@ export class ParticleLibrary {
     }
     return promise;
   }
-  private async material(l: Layer) {
+  private async material(l: Layer, system: string) {
     const [image, map2, ramp, mask, normal, paletteMap] = await Promise.all(
       [l.textureFile, l.multFile, l.colorFile, l.erosionFile, l.normalFile, l.paletteFile].map(
         (f) => this.texture(f),
@@ -681,6 +706,8 @@ export class ParticleLibrary {
         ...(rim ? { SPHERE_RIM: 1 } : {}),
         ...(l.attachedFresnel ? { ATTACHED_FRESNEL: 1 } : {}),
         ...(l.meshFresnel ? { MESH_FRESNEL: 1 } : {}),
+        ...(l.cameraFacingMesh ? { CAMERA_FACING_MESH: 1 } : {}),
+        ...(system === voidfishBirth.system && l.billboard ? { MODEL_SCALED_BILLBOARD: 1 } : {}),
         ...(l.screenUV ? { SCREEN_UV: 1 } : {}),
         ...(l.fixedAlphaUV ? { FIXED_ALPHA_UV: 1 } : {}),
         ...(l.paletteFile ? { NATIVE_PALETTE: 1 } : {}),
@@ -930,7 +957,7 @@ export class ParticleLibrary {
     const shapes = await Promise.all(
       h.layers.map((l) => this.shape(l.meshFile, l.meshPivot)),
     );
-    const materials = await Promise.all(h.layers.map((l) => this.material(l)));
+    const materials = await Promise.all(h.layers.map((l) => this.material(l, name)));
     if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" || name === "severing_bolt/warning" || name.startsWith("stasis/native/"))
       for (const [i, l] of h.layers.entries())
         if (l.distortion) {
@@ -1589,7 +1616,9 @@ export class ParticleActor {
         (this.name === "solar_flare/warning_red" && ["ring2", "ring3"].includes(layer.name))
       )) sizeMultiplier = this.innerFraction * nativeAreaRadius.solarFlare / nativeAreaRadius.solarFlareInner;
       const recolorRim = this.redFreezeRim && freezeRimLayers.has(layer.name);
-      const particleSize = layerSizeFactor(this.boundHeight, rule?.size) * sizeMultiplier;
+      const particleSize = this.name === voidfishBirth.system && rule?.size
+        ? voidfishBirth.selectionDiameter * rule.size
+        : layerSizeFactor(this.boundHeight, rule?.size) * sizeMultiplier;
       let count = 0,
         distance = 0;
       const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
@@ -1686,7 +1715,7 @@ export class ParticleActor {
           batch.data.array[offset + 2] = point.y;
           batch.data.array[offset + 3] = point.z;
           // Unbound meshes keep their birth axes as the attachment turns.
-          if (moving && layer.bind === 0 && layer.birthOrientation) {
+          if (moving && layer.bind === 0 && layer.birthOrientation && !layer.cameraFacingMesh) {
             for (let c = 0; c < 3; c++) {
               const at = row + 12 + c;
               this.axis.set(rows[at], rows[at + 3], rows[at + 6]).applyQuaternion(this.blendedRotation);

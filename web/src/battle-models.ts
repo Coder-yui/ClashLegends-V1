@@ -1661,6 +1661,8 @@ export class BattleModels {
         continue;
       }
       actor.updateSurface(tick, ruins.has(id) || actor.death !== undefined ? undefined : units.get(id), this.effects.quality !== "off");
+      if (actor.profile.asset === "voidfish" || actor.profile.asset === "voidfish_ranged")
+        actor.root.visible = actor.death !== undefined || !this.effects.hidesVoidfishBody(units.get(id), deathTick, actor.root);
       if (ruins.has(id)) continue;
       if (actor.death !== undefined) actor.passiveSword?.update(deathTick / 20, false);
       const follow = actor.profile.followup;

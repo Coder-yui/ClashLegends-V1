@@ -149,7 +149,16 @@ function check(result) {
     assert.equal(traces.filter((t) => t.phase === "spell:strike").length, 2);
   }
   if (key === "void_summoning") {
-    assert(tracks["voidfish_ranged/spawn"]);
+    const eggs = tracks["voidfish_ranged/spawn"];
+    assert.equal(eggs.layers.length, 14);
+    assert.equal(eggs.maxInstances, spell.enhanced ? 2 : 1);
+    const births = Object.values(result.fishBirths);
+    assert.equal(births.length, spell.enhanced ? 11 : 10);
+    assert(births.every(b => b.maxError < 0.001));
+    assert(births.filter(b => b.centerY !== undefined).every(b => Math.abs(b.centerY - b.modelCenterY) < 0.001));
+    assert.equal(births[0].depth.clipped, 0);
+    assert(births[0].depth.occluded > 100);
+    assert.equal(tracks.void_summoning.layers.length, 20);
     assert(Math.abs(tracks.void_summoning.scale * 402 - spell.radius) < 0.001);
   }
   if (key === "stellar_convergence") {

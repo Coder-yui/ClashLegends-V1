@@ -35,7 +35,13 @@ export const fixedEffectScale: Readonly<Record<string, number>> = {
   "void_spawn/glow": 0.24,
   "void_spawn/spawn": 0.6,
   "void_spawn/trail": 0.6,
-  "voidfish_ranged/spawn": 0.56,
+};
+
+export const voidfishBirth = {
+  system: "voidfish_ranged/spawn",
+  modelNode: "Model", // Both voidling GLBs keep the native rig under this node.
+  selectionDiameter: 140, // BelvethVoidling.selectionRadius = 70.
+  revealSeconds: 0.72, // Egg_Voidling starts at 0.2 s and lives for 0.5 s.
 };
 
 // Source-space coordinates of the near edge relative to the particle origin.

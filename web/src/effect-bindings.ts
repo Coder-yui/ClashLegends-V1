@@ -1,7 +1,7 @@
 import { structureSystems } from "./structure-effects";
 import { freezeTicks, spellRadii } from "./deployment-preview";
 import { demacian_standard as standardRule, stellar_convergence as stellarRule, olaf, pix, shurima_guard, void_spawn, voidfish_ranged } from "../../content/battle_rules.json";
-import { explosiveCaskScale, freezeRimLayers, nativeAreaRadius, oriannaFieldHeight, oriannaOrbHeight } from "./effect-calibration";
+import { explosiveCaskScale, freezeRimLayers, nativeAreaRadius, oriannaFieldHeight, oriannaOrbHeight, voidfishBirth } from "./effect-calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
 import { attackImpactSystems } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
@@ -342,12 +342,15 @@ export const spawnEffects: Record<string, string> = {
   void_gate: "void_gate/spawn",
   daisy: "ivern/spawn",
   voidling: "malzahar/spawn",
-  voidfish: "voidfish_ranged/spawn",
-  voidfish_ranged: "voidfish_ranged/spawn",
-  voidfish_ranged_army: "voidfish_ranged/spawn",
-  voidfish_ranged_single: "voidfish_ranged/spawn",
   sand_soldier: "azir/spawn",
   shurima_guard: "azir/spawn",
+};
+// These births follow the unit's deployment clock and can be restored from a snapshot.
+export const deploymentEffects: Record<string, string> = {
+  voidfish: voidfishBirth.system,
+  voidfish_ranged: voidfishBirth.system,
+  voidfish_ranged_army: voidfishBirth.system,
+  voidfish_ranged_single: voidfishBirth.system,
 };
 export const deathEffects: Record<string, string> = {
   void_gate: "void_gate/death",
@@ -562,6 +565,7 @@ export function associatedSystems(
       channelSystems[id],
       missiles[id]?.system,
       spawnEffects[id],
+      deploymentEffects[id],
       deathEffects[id],
       buffEffects[id],
       impacts[id],

@@ -558,6 +558,21 @@ fn export_card_spell_stages() {
                 if key == "severing_bolt" && tick == 31 {
                     world.deploy("anivia", None, team.enemy(), at).unwrap();
                 }
+                if key == "void_summoning" && enhanced && (tick == 31 || tick == 35) {
+                    // A sacrifice coincides with the second scheduled birth. Kill a
+                    // newborn four steps later while its egg is still on screen.
+                    let kind = if tick == 31 {
+                        "training_unit_dummy"
+                    } else {
+                        "voidfish"
+                    };
+                    let field = world.game().view(team).field;
+                    let victim = field.units.iter()
+                        .filter(|u| u.kind == kind && (u.position - at).length() < 160.)
+                        .max_by_key(|u| u.deploy_start)
+                        .unwrap();
+                    world.kill(victim.id).unwrap();
+                }
                 if tick == 5 {
                     world.deploy(key, skill, team, at).unwrap();
                 }

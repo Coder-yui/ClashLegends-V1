@@ -1,4 +1,4 @@
-import { Color, OrthographicCamera, Scene, WebGLRenderTarget } from "three";
+import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
 import { previewFloor } from "../src/battle-terrain";
 import { BattleModels, ModelResources } from "../src/battle-models";
 import { BattleAudio } from "../src/battle-audio";
@@ -14,6 +14,92 @@ const resources = new ModelResources();
 const seat = Number(new URLSearchParams(location.search).get("seat"));
 const view = new BattleModels(canvas, seat, true, resources);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function voidfishTransformError(model, egg) {
+  model.updateWorldMatrix(true, false);
+  egg.root.updateWorldMatrix(true, false);
+  return Math.max(...model.matrixWorld.elements.map((v, i) =>
+    Math.abs(v - egg.root.matrixWorld.elements[i])));
+}
+
+// Measure a camera-facing shell, a billboard and the inner mesh head-on at a fixed age.
+function voidfishLayerHeights(egg) {
+  const scene = new Scene(), root = egg.root.clone(true);
+  scene.background = new Color(0x38483f);
+  root.position.set(0, 0, 0);
+  root.position.sub(root.localToWorld(new Vector3(0, 50, 0)));
+  scene.add(root);
+  const camera = new OrthographicCamera(-90, 90, 90, -90, 1, 1000);
+  camera.position.z = 500;
+  const target = new WebGLRenderTarget(192, 192), previous = view.renderer.getRenderTarget();
+  view.renderer.setRenderTarget(target);
+  const pixels = new Uint8Array(192 * 192 * 4);
+  const heights = {};
+  for (const name of ["Egg_Dark_Cover", "Egg_GlowInside", "Egg_Voidling"]) {
+    for (const mesh of root.children) mesh.visible = mesh.name === name;
+    view.renderer.render(scene, camera);
+    view.renderer.readRenderTargetPixels(target, 0, 0, 192, 192, pixels);
+    let bottom = 192, top = -1;
+    for (let p = 0; p < pixels.length; p += 4) {
+      if (Math.max(Math.abs(pixels[p] - pixels[0]), Math.abs(pixels[p+1] - pixels[1]),
+          Math.abs(pixels[p+2] - pixels[2])) <= 4) continue;
+      const y = Math.floor(p / (4 * 192));
+      bottom = Math.min(bottom, y);
+      top = Math.max(top, y);
+    }
+    heights[name] = top - bottom + 1;
+  }
+  view.renderer.setRenderTarget(previous);
+  target.dispose();
+  return heights;
+}
+
+function checkVoidfishModelEdits(frame, unit) {
+  view.render({ ...frame, cues: [] }, frame.tick);
+  const actor = view.actors.get(unit.id);
+  const model = actor.root.getObjectByName("Model");
+  const egg = view.effects.instances.get("unit/" + unit.id + "/voidfish_ranged/spawn").actor;
+  const origin = model.position.clone(), scale = model.scale.clone(), rotation = model.rotation.clone();
+  const original = model.localToWorld(new Vector3(0, 50, 0));
+  const originalScale = model.getWorldScale(new Vector3()).y;
+  function sample(tick, units = frame.units) {
+    view.render({ ...frame, cues: [], units }, tick);
+    const center = model.localToWorld(new Vector3(0, 50, 0));
+    if (voidfishTransformError(model, egg) > 0.001) throw Error("Egg missed a model edit at " + tick);
+    for (const [i, batch] of egg.batches) {
+      if (!batch.mesh.visible || egg.track.layers[i].name === "vecalign") continue;
+      const point = batch.mesh.localToWorld(new Vector3().fromArray(batch.data.array, 1));
+      if (point.distanceTo(center) > 0.001) throw Error("Detached voidfish layer " + egg.track.layers[i].name);
+    }
+    return center;
+  }
+  model.position.y += 32 / model.parent.getWorldScale(new Vector3()).y;
+  if (Math.abs(sample(frame.tick + 0.2).y - original.y - 32) > 0.001) throw Error("Egg lift");
+  model.position.copy(origin);
+  model.scale.multiplyScalar(1.5);
+  const afterScale = sample(frame.tick + 0.4);
+  const rootY = model.getWorldPosition(new Vector3()).y;
+  if (Math.abs(afterScale.y - rootY - 1.5 * (original.y - rootY)) > 0.001) throw Error("Egg model scale");
+  model.rotation.y += 0.6;
+  const larger = frame.units.map(u => u.id === unit.id ? { ...u, radius: u.radius * 1.25 } : u);
+  sample(frame.tick + 0.6, larger);
+  if (Math.abs(egg.root.scale.y - originalScale * 1.5 * 1.25) > 0.001)
+    throw Error("Egg growth and model scale");
+  model.rotation.copy(rotation);
+  model.scale.copy(scale);
+  sample(frame.tick + 0.8);
+  const before = voidfishLayerHeights(egg);
+  model.scale.y *= 1.5;
+  sample(frame.tick + 0.8);
+  const after = voidfishLayerHeights(egg);
+  for (const [name, height] of Object.entries(before)) {
+    if (height < 5 || Math.abs(after[name] - height * 1.5) > 3)
+      throw Error(name + " vertical pixel extent " + height + " -> " + after[name]);
+  }
+  model.scale.copy(scale);
+  sample(frame.tick + 0.8);
+  return { before, after };
+}
+
 // Compare the same particles with and without the flat lane's depth.
 function particleGroundPixels(actor, center, shellLayers) {
   const renderer = view.renderer, probe = new Scene();
@@ -140,7 +226,7 @@ window.runSpell = async (file, record) => {
       view.render(frames[0], frames[0].tick);
     }
   }
-  if (key === "pool_of_reflection" || key === "severing_bolt" || (key === "medium_lightning" && spell.enhanced)) {
+  if (key === "void_summoning" || key === "pool_of_reflection" || key === "severing_bolt" || (key === "medium_lightning" && spell.enhanced)) {
     const camera = view.camera, sign = seat ? -1 : 1;
     const at = camera.position.clone().set(sign * (spell.position.x - frames[0].map.width / 2), 40,
       sign * (spell.position.y - frames[0].map.height / 2)).project(camera);
@@ -173,6 +259,7 @@ window.runSpell = async (file, record) => {
     picture;
   let flightFade;
   const stasisTargets = new Map();
+  const fishBirths = new Map();
   const sampleTick =
     played.tick +
     ({
@@ -224,6 +311,56 @@ window.runSpell = async (file, record) => {
       await wait(Math.max(0, start + f.tick * 50 - performance.now()));
     audio.prepare(f, [key]);
     view.render(f, f.tick);
+    if (key === "void_summoning") {
+      const fish = f.units.filter(u => u.kind === "voidfish");
+      // The prepared GLB still enters the battle view's local cache asynchronously.
+      if (fish.some(u => !view.actors.has(u.id))) {
+        await wait(0);
+        view.render(f, f.tick);
+      }
+      const eggs = [...view.effects.instances.values()].filter(e => e.name === "voidfish_ranged/spawn");
+      const deploying = fish.filter(u => f.tick - u.deployStart < 16);
+      if (eggs.length !== deploying.length) throw Error("Unexpected voidfish egg count at " + f.tick);
+      for (const u of fish) {
+        const model = view.actors.get(u.id);
+        const age = f.tick - u.deployStart;
+        if (model.root.visible !== (age >= 15)) throw Error("Voidfish body reveal at " + f.tick);
+        if (age >= 16) continue;
+        const egg = eggs.find(e => e.owner === u.id);
+        if (egg?.start !== u.deployStart || !egg.actor) throw Error("Missing voidfish egg at " + f.tick);
+        const root = egg.actor.root;
+        const nativeModel = model.root.getObjectByName("Model");
+        const error = voidfishTransformError(nativeModel, egg.actor);
+        if (error > 0.001)
+          throw Error("Voidfish transform diverged from the rig at " + f.tick);
+        const birth = fishBirths.get(u.id) ?? { start: egg.start, rootY: root.position.y,
+          modelCenterY: nativeModel.localToWorld(new Vector3(0, 50, 0)).y, maxError: 0 };
+        birth.maxError = Math.max(birth.maxError, error);
+        fishBirths.set(u.id, birth);
+        for (const [i, batch] of egg.actor.batches) {
+          if (!batch.mesh.visible) continue;
+          const layer = egg.actor.track.layers[i], data = batch.data.array;
+          const raw = egg.actor.live.rows, offset = egg.actor.live.offsets[i] * 40;
+          const aimed = layer.name.startsWith("Start_Liquid_Swipe") || layer.name === "Egg_Dark_Cover";
+          if (!!batch.mesh.material.defines.CAMERA_FACING_MESH !== aimed)
+            throw Error("Voidfish SCB camera alignment " + layer.name);
+          const coefficient = egg.actor.sizeRules?.[i]?.size;
+          const factor = coefficient ? 140 * coefficient : 1;
+          if (Math.abs(data[4] - raw[offset + 4] * factor) > 0.001)
+            throw Error("Voidfish birth size " + layer.name);
+          if (layer.name === "vecalign") continue; // Spray travels away from the egg.
+          if (Math.hypot(data[1], data[2] - 50, data[3]) > 0.001)
+            throw Error("Voidfish layer left its authored center: " + layer.name);
+          if (layer.name === "Egg_Voidling") {
+            const center = batch.mesh.localToWorld(new Vector3().fromArray(data, 1));
+            birth.centerY = center.y;
+            if (f.tick === sampleTick) {
+              birth.depth = particleGroundPixels(egg.actor, center);
+            }
+          }
+        }
+      }
+    }
     if (key === "medium_lightning") {
       if (f.tick === 39) {
         for (let i = 0; f.units.some(u => ["ashe", "sion", "melee_minion"].includes(u.kind) && !view.actors.has(u.id)); i++) {
@@ -581,6 +718,38 @@ window.runSpell = async (file, record) => {
   for (const t of Object.values(tracks))
     t.layers = [...t.layers].sort((a, b) => a - b);
   let recovery = [];
+  if (key === "void_summoning") {
+    const mid = frames.find(f => f.tick === played.tick + 19);
+    const u = mid.units.find(u => u.kind === "voidfish");
+    const eggs = () => view.effects.trace().filter(e => e.system === "voidfish_ranged/spawn");
+    view.reset(mid.presentation.cursor);
+    view.render({ ...mid, cues: [] }, mid.tick);
+    const [egg] = eggs();
+    if (eggs().length !== 1 || egg.start !== u.deployStart || view.actors.get(u.id).root.visible ||
+        egg.position[1] !== fishBirths.get(u.id).rootY ||
+        !view.effects.root.getObjectByName("Egg_Voidling")?.visible)
+      throw Error("Voidfish egg did not recover at its original height and age");
+    recovery = [egg.system];
+    fishBirths.get(u.id).layerHeights = checkVoidfishModelEdits(frames.find(f => f.tick === u.deployStart + 5), u);
+    const quality = view.effects.quality;
+    view.effects.quality = "off";
+    view.render(mid, mid.tick);
+    if (eggs().length || !view.actors.get(u.id).root.visible) throw Error("Invisible fish with VFX off");
+    view.effects.quality = quality;
+    for (const [overrides, expected] of [
+      [{ deployStart: undefined, readyTick: undefined }, true],
+      [{ readyTick: u.deployStart }, false],
+      [{ visual: { action: ["scatter_birth", u.deployStart, u.readyTick] } }, false],
+    ]) {
+      view.render({ ...mid, cues: [], units: mid.units.map(unit => unit.id === u.id ? { ...unit, ...overrides } : unit) }, mid.tick);
+      if (!!eggs().length !== expected || view.actors.get(u.id).root.visible === expected)
+        throw Error("Voidfish deployment snapshot " + JSON.stringify(overrides));
+    }
+    const before = frames.find(f => f.tick === u.deployStart - 1);
+    view.reset(before.presentation.cursor);
+    view.render(before, before.tick);
+    if (eggs().length) throw Error("Voidfish egg survived rewind");
+  }
   if (key === "corrosion") {
     const tail = frames.find(frame => frame.tick === spell.end + 4);
     view.reset(tail.presentation.cursor);
@@ -726,6 +895,7 @@ window.runSpell = async (file, record) => {
     born: played.tick,
     sampleTick,
     flightFade,
+    ...(fishBirths.size && { fishBirths: Object.fromEntries(fishBirths) }),
     stasisTargets: Object.fromEntries(stasisTargets),
     traces,
     tracks,

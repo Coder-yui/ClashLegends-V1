@@ -119,6 +119,7 @@ const layers = defs.map(({ emitter: e, rank, key }, index) => ({
   miscRenderFlags: e.miscRenderFlags,
   billboard: facesTheCamera(e),
   meshDraw: !!e.mesh,
+  ...(options.cameraFacingMeshes && e.mesh?.alignYaw && e.mesh.alignPitch && { cameraFacingMesh: true }),
   ...(options.nativeMeshFaces !== false && e.mesh && e.backfaceCull && { meshFace: e.flipWinding ? "back" : "front" }),
   ...(options.nativeAttachedMaterial !== false && e.quadType === 11 && {
     attachedMaterial: true,
