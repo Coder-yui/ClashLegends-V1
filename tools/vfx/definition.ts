@@ -1,7 +1,7 @@
 // Package a resolved native BIN tree with its drawable layers and asset references.
 import { readFileSync, writeFileSync } from "node:fs";
 import { nameHash } from "@vfx/../shared/utils/binHash";
-import { field, number } from "@vfx/engine/parsing/readValue";
+import { field, hashes, number } from "@vfx/engine/parsing/readValue";
 import { childSteps } from "@vfx/engine/simulation/children";
 import { readNativeModel } from "./native-model";
 import {
@@ -10,6 +10,7 @@ import {
   isUnitQuad,
   drawPhases,
 } from "@vfx/rendering/utils/drawKind";
+import { fresnelLanes } from "@vfx/rendering/utils/reflection";
 import { fadeOf } from "@vfx/rendering/utils/softParticle";
 import { drawnEmitters } from "@vfx/rendering/utils/definitions";
 import { cellSize } from "@vfx/rendering/utils/uvTransform";
@@ -31,6 +32,7 @@ const model = readNativeModel(raw, options.randomBirth);
 const defs = drawnEmitters(model, true).filter(
   ({ emitter: e, path }) =>
     (!options.rootOnly || !path) &&
+    (!options.childOf || (path && model.emitters[childSteps(path)[0].emitter].name === options.childOf)) &&
     !e.disabled &&
     !e.culled &&
     (!options.only || options.only.includes(e.name)),
@@ -47,6 +49,7 @@ function emitterNode(node, emitter) {
   ).items[emitter.listIndex];
 }
 const sizeLayers: Record<number, { size?: number; offset?: number }> = {};
+const hostSurfaces: Record<number, { hostMeshes?: number[]; alwaysMeshes?: number[] }> = {};
 for (const [i, { path, emitter }] of defs.entries()) {
   let node = raw.root,
     system = model;
@@ -58,7 +61,17 @@ for (const [i, { path, emitter }] of defs.entries()) {
     node = effect?.type === "struct" ? effect : prop(child, "effectKey");
     system = parent.childSet.children[step.slot];
   }
-  const flex = prop(emitterNode(node, emitter), "FlexShapeDefinition");
+  const definition = emitterNode(node, emitter);
+  if (options.hostSubmeshes && emitter.quadType === 11) {
+    const mesh = prop(prop(definition, "primitive"), "mMesh");
+    const allowed = hashes(prop(mesh, "mSubmeshesToDraw")).map(Number);
+    const always = hashes(prop(mesh, "mSubmeshesToDrawAlways")).map(Number);
+    if (allowed.length || always.length) hostSurfaces[i] = {
+      ...(allowed.length && { hostMeshes: allowed }),
+      ...(always.length && { alwaysMeshes: always }),
+    };
+  }
+  const flex = prop(definition, "FlexShapeDefinition");
   const size = number(prop(flex, "scaleBirthScaleByBoundObjectSize"));
   const offset = number(prop(flex, "scaleEmitOffsetByBoundObjectSize"));
   if (size || offset)
@@ -82,7 +95,7 @@ function paletteData(palette) {
     },
   };
 }
-const layers = defs.map(({ emitter: e, rank, key }) => ({
+const layers = defs.map(({ emitter: e, rank, key }, index) => ({
   emitterKey: key,
   name: e.name,
   ...(!e.particleLocalOrientation && { birthOrientation: true }),
@@ -91,6 +104,7 @@ const layers = defs.map(({ emitter: e, rank, key }) => ({
     !e.particleLocalOrientation &&
     e.bindWeight.constant[0] === 1 && { worldAligned: true }),
   quadType: e.quadType,
+  ...hostSurfaces[index],
   rank,
   pass: e.pass,
   groundLayer: e.groundLayer,
@@ -100,9 +114,18 @@ const layers = defs.map(({ emitter: e, rank, key }) => ({
   soft: fadeOf(e),
   projection: e.projection,
   blendMode: e.blendMode,
+  ...(options.nativeScreenUV !== false && e.uvMode === 1 && { screenUV: true }),
+  ...(options.nativeAlphaUV !== false && e.uvMode === 2 && { fixedAlphaUV: true }),
   miscRenderFlags: e.miscRenderFlags,
   billboard: facesTheCamera(e),
   meshDraw: !!e.mesh,
+  ...(options.nativeMeshFaces !== false && e.mesh && e.backfaceCull && { meshFace: e.flipWinding ? "back" : "front" }),
+  ...(options.nativeAttachedMaterial !== false && e.quadType === 11 && {
+    attachedMaterial: true,
+    ...(e.reflection && { attachedFresnel: fresnelLanes(e.reflection) }),
+  }),
+  ...(options.meshFresnel !== false && e.mesh && e.reflection && { meshFresnel: fresnelLanes(e.reflection) }),
+  ...(options.sphereRims?.includes(e.name) && e.reflection && { sphereRim: fresnelLanes(e.reflection) }),
   ray: isRay(e),
   reach: isUnitQuad(e) ? 1 : 2,
   pivotUp: e.pivotUp,
@@ -118,6 +141,7 @@ const layers = defs.map(({ emitter: e, rank, key }) => ({
   distortion: e.distortion,
   alphaRef: e.alphaRef,
   texturePath: e.texture?.path,
+  ...(options.nativeEmissionMesh !== false && e.emissionMesh && { emissionMeshPath: e.emissionMesh.mesh.path }),
   meshPath: e.mesh?.path,
   multPath: e.multTexture?.path,
   colorPath: e.colorTexture?.path,
@@ -136,6 +160,7 @@ writeFileSync(
     sizeLayers,
     duration: options.seconds ?? 3,
     liveHz,
+    ...(options.hostDrivenWake && { hostDrivenWake: true }),
     layers,
     definition: raw,
     randomBirth: options.randomBirth,

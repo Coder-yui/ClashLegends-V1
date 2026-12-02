@@ -2,17 +2,20 @@
   "aatrox/aa_trail_01": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_01",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "nativeEmissionMesh": false
   },
   "aatrox/aa_trail_02": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_02",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "nativeEmissionMesh": false
   },
   "aatrox/aa_trail_03": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_03",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "nativeEmissionMesh": false
   },
   "aatrox/empowered": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_SpeedBuff",
@@ -39,7 +42,8 @@
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_Passive_Sheathe_Sword",
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client",
-    "liveHz": 30
+    "liveHz": 30,
+    "nativeAttachedMaterial": false
   },
   "aatrox/passive_trail": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Attack_trail",
@@ -50,17 +54,20 @@
   "aatrox/r_attack_01": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_01",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "nativeEmissionMesh": false
   },
   "aatrox/r_attack_02": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_02",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "nativeEmissionMesh": false
   },
   "aatrox/r_fear": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Fear",
     "seconds": 5,
-    "wad": "Champions/Aatrox.wad.client"
+    "wad": "Champions/Aatrox.wad.client",
+    "meshFresnel": false
   },
   "aftershock/native/AOE": {
     "entry": "Perks/Styles/Resolve/Aftershock/Particles/Perks_Aftershock_AOE",
@@ -105,6 +112,21 @@
     "seconds": 10,
     "wad": "Champions/Annie.wad.client"
   },
+  "airdrop_bear/swipe1": {
+    "wad": "Champions/Annie.wad.client",
+    "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA_ArmSwipe_01",
+    "seconds": 1.5
+  },
+  "airdrop_bear/swipe2": {
+    "wad": "Champions/Annie.wad.client",
+    "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA_ArmSwipe_02",
+    "seconds": 1.5
+  },
+  "anivia/hit": {
+    "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Anivia.wad.client"
+  },
   "anivia/missile": {
     "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_BA_Mis",
     "only": [
@@ -130,11 +152,54 @@
     ],
     "wad": "Champions/Anivia.wad.client"
   },
+  "anivia/storm_red": {
+    "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_R_AOE_Red",
+    "only": [
+      "Darkness",
+      "Darkness1",
+      "Frost",
+      "Frost1",
+      "IndicatorBG",
+      "IndicatorMULT",
+      "Smoke",
+      "SnowBorder",
+      "WindGlow",
+      "WindSwirl",
+      "WindSwirl1",
+      "WindSwirlInner"
+    ],
+    "wad": "Champions/Anivia.wad.client"
+  },
   "annie/stunned": {
     "entry": "Characters/Annie/Skins/Skin0/Particles/Annie_Base_P_Stun",
     "seconds": 2,
     "wad": "Champions/Annie.wad.client",
-    "liveHz": 30
+    "liveHz": 30,
+    "nativeAttachedMaterial": false
+  },
+  "apex_turret/beam_cast": {
+    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Charged_Cas",
+    "seconds": 2,
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 60
+  },
+  "apex_turret/death": {
+    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Die",
+    "seconds": 2.75,
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 60
+  },
+  "apex_turret/hit": {
+    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Tar",
+    "seconds": 2,
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 60
+  },
+  "apex_turret/smoke": {
+    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Smoke",
+    "seconds": 2,
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 60
   },
   "ashe/arrow": {
     "entry": "Characters/Ashe/Skins/Skin0/Particles/Ashe_Base_BA_Mis",
@@ -151,6 +216,27 @@
   "ashe/volley_hit": {
     "entry": "Characters/Ashe/Skins/Skin0/Particles/Ashe_Base_W_tar",
     "wad": "Champions/Ashe.wad.client"
+  },
+  "aurelionsol/anim_r_cas": {
+    "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_R_cas",
+    "seconds": 2,
+    "wad": "Champions/AurelionSol.wad.client"
+  },
+  "aurelionsol/idle_body_beam": {
+    "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_Z_BodyBeam",
+    "seconds": 8,
+    "wad": "Champions/AurelionSol.wad.client"
+  },
+  "aurelionsol/idle_body_beam_end": {
+    "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_Z_BodyBeamEnd",
+    "seconds": 8,
+    "wad": "Champions/AurelionSol.wad.client"
+  },
+  "aurelionsol/idle_skin_override": {
+    "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_P_SkinOverride",
+    "seconds": 8,
+    "wad": "Champions/AurelionSol.wad.client",
+    "hostSubmeshes": true
   },
   "aurelionsol_q": {
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_Q_Beam",
@@ -191,6 +277,11 @@
     "seconds": 4,
     "wad": "Champions/AurelionSol.wad.client"
   },
+  "aurelionsol_r/tell_enemy": {
+    "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_R_Tell_Enemy",
+    "seconds": 4,
+    "wad": "Champions/AurelionSol.wad.client"
+  },
   "aurelionsol_r/wave": {
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_R_Calamity_Shockwave",
     "rootOnly": true,
@@ -215,6 +306,26 @@
   "azir/hit": {
     "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_base_BA_tar",
     "seconds": 0.7,
+    "wad": "Champions/Azir.wad.client"
+  },
+  "azir/idle_collar_glow": {
+    "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_Z_CollarGlow",
+    "seconds": 8,
+    "wad": "Champions/Azir.wad.client"
+  },
+  "azir/idle_left_shoulder_glow": {
+    "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_Z_LeftShoulderGlow",
+    "seconds": 8,
+    "wad": "Champions/Azir.wad.client"
+  },
+  "azir/idle_right_shoulder_glow": {
+    "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_Z_RightShoulderGlow",
+    "seconds": 8,
+    "wad": "Champions/Azir.wad.client"
+  },
+  "azir/idle_weapon_glow": {
+    "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_Z_Weapon_Glow",
+    "seconds": 8,
     "wad": "Champions/Azir.wad.client"
   },
   "azir/shield": {
@@ -243,6 +354,16 @@
     "seconds": 1.5,
     "wad": "Champions/Blitzcrank.wad.client"
   },
+  "blitzcrank/hit": {
+    "entry": "Characters/Blitzcrank/Skins/Skin0/Particles/Blitzcrank_Base_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Blitzcrank.wad.client"
+  },
+  "blitzcrank/idle_steam": {
+    "entry": "Characters/Blitzcrank/Skins/Skin0/Particles/Blitzcrank_Base_I_steam",
+    "seconds": 8,
+    "wad": "Champions/Blitzcrank.wad.client"
+  },
   "blitzcrank/qcas": {
     "entry": "Characters/Blitzcrank/Skins/Skin0/Particles/Blitzcrank_Base_Q_cas",
     "seconds": 1.5,
@@ -259,20 +380,40 @@
     "wad": "Champions/Blitzcrank.wad.client"
   },
   "convergent_pulse/ball": {
+    "sphereRims": [
+      "Start_Orb_Fresnel",
+      "End_Orb_Fresnel"
+    ],
     "entry": "Characters/Orianna/Skins/Skin0/Particles/Orianna_Base_R_VacuumIndicatorSelfNoRing",
     "seconds": 5,
-    "wad": "Champions/Orianna.wad.client"
+    "wad": "Champions/Orianna.wad.client",
+    "meshFresnel": false
   },
   "convergent_pulse/pulse": {
     "entry": "Characters/Orianna/Skins/Skin0/Particles/Orianna_Base_R_VacuumIndicator",
     "seconds": 5,
     "wad": "Champions/Orianna.wad.client"
   },
+  "corki/anim_ba_cas": {
+    "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_BA_cas",
+    "seconds": 2,
+    "wad": "Champions/Corki.wad.client"
+  },
   "corki/bullet": {
     "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Corki.wad.client",
     "liveHz": 30
+  },
+  "corki/hit": {
+    "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Corki.wad.client"
+  },
+  "corki/idle": {
+    "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_idle_1",
+    "seconds": 8,
+    "wad": "Champions/Corki.wad.client"
   },
   "corki/rocket": {
     "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_R_mis",
@@ -282,13 +423,39 @@
   },
   "corrosion/area": {
     "entry": "Characters/Morgana/Skins/Skin0/Particles/Morgana_Base_W_Tar_Update",
+    "wad": "Champions/Morgana.wad.client",
+    "seconds": 6.25
+  },
+  "corrosion/area_red": {
+    "entry": "Characters/Morgana/Skins/Skin0/Particles/Morgana_Base_W_Tar__enemy_Update",
+    "seconds": 6.25,
     "wad": "Champions/Morgana.wad.client"
+  },
+  "daisy/anim_ba": {
+    "entry": "Characters/IvernMinion/Skins/Skin0/Particles/IvernMinion_Base_BA",
+    "seconds": 2,
+    "wad": "Champions/Ivern.wad.client"
   },
   "darius/execute": {
     "entry": "Characters/Darius/Skins/Skin0/Particles/darius_Base_R_cast_axe",
     "seconds": 2,
     "wad": "Champions/Darius.wad.client",
     "liveHz": 30
+  },
+  "darius/execute_hit": {
+    "entry": "Characters/Darius/Skins/Skin0/Particles/darius_Base_R_tar_04",
+    "seconds": 2,
+    "wad": "Champions/Darius.wad.client"
+  },
+  "darius/hit": {
+    "entry": "Characters/Darius/Skins/Skin0/Particles/Darius_Base_BA",
+    "seconds": 2,
+    "wad": "Champions/Darius.wad.client"
+  },
+  "darius/hit_2": {
+    "entry": "Characters/Darius/Skins/Skin0/Particles/Darius_Base_BA2",
+    "seconds": 2,
+    "wad": "Champions/Darius.wad.client"
   },
   "demacian_standard/fall": {
     "entry": "Characters/JarvanIV/Skins/Skin0/Particles/JarvanIV_Base_E_tar_green",
@@ -320,9 +487,44 @@
     "seconds": 5.2,
     "wad": "Champions/JarvanIV.wad.client"
   },
+  "ekko/anim_p_trail_1": {
+    "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_P_Trail_1",
+    "seconds": 2,
+    "wad": "Champions/Ekko.wad.client"
+  },
+  "ekko/anim_p_trail_2": {
+    "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_P_Trail_2",
+    "seconds": 2,
+    "wad": "Champions/Ekko.wad.client"
+  },
+  "ekko/anim_p_trail_3": {
+    "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_P_Trail_3",
+    "seconds": 2,
+    "wad": "Champions/Ekko.wad.client"
+  },
   "ekko/end": {
     "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_R_AOERing",
     "seconds": 2.5,
+    "wad": "Champions/Ekko.wad.client"
+  },
+  "ekko/hit_1": {
+    "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_BA_Attack_P_1",
+    "seconds": 2,
+    "wad": "Champions/Ekko.wad.client"
+  },
+  "ekko/hit_2": {
+    "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_BA_Attack_P_2",
+    "seconds": 2,
+    "wad": "Champions/Ekko.wad.client"
+  },
+  "ekko/hit_3": {
+    "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_BA_Attack_P_3",
+    "seconds": 2,
+    "wad": "Champions/Ekko.wad.client"
+  },
+  "ekko/idle_weapon_glow": {
+    "entry": "Characters/Ekko/Skins/Skin0/Particles/Ekko_Base_I_weapon_glow",
+    "seconds": 8,
     "wad": "Champions/Ekko.wad.client"
   },
   "ekko/r-ChargeUp": {
@@ -403,12 +605,14 @@
   "event_horizon/cage": {
     "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_cage_green",
     "seconds": 5,
-    "wad": "Champions/Veigar.wad.client"
+    "wad": "Champions/Veigar.wad.client",
+    "nativeMeshFaces": false
   },
   "event_horizon/cage_red": {
     "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_cage_red",
     "seconds": 5,
-    "wad": "Champions/Veigar.wad.client"
+    "wad": "Champions/Veigar.wad.client",
+    "nativeMeshFaces": false
   },
   "event_horizon/impact": {
     "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_W_aoe_explosion",
@@ -431,14 +635,20 @@
     "wad": "Champions/Veigar.wad.client"
   },
   "event_horizon/warning": {
+    "liveHz": 200,
     "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_Warning_Green",
     "seconds": 5,
-    "wad": "Champions/Veigar.wad.client"
+    "wad": "Champions/Veigar.wad.client",
+    "nativeMeshFaces": false,
+    "nativeAlphaUV": false
   },
   "event_horizon/warning_red": {
+    "liveHz": 200,
     "entry": "Characters/Veigar/Skins/Skin0/Particles/Veigar_Base_E_Warning_Red",
     "seconds": 5,
-    "wad": "Champions/Veigar.wad.client"
+    "wad": "Champions/Veigar.wad.client",
+    "nativeMeshFaces": false,
+    "nativeAlphaUV": false
   },
   "evolution_turret/spawn": {
     "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Spawn",
@@ -446,14 +656,18 @@
     "wad": "Champions/Heimerdinger.wad.client"
   },
   "explosive_cask/flight": {
+    "hostDrivenWake": true,
+    "liveHz": 120,
     "entry": "Characters/Gragas/Skins/Skin0/Particles/Gragas_Base_R_Mis",
     "wad": "Champions/Gragas.wad.client"
   },
   "explosive_cask/hit": {
+    "liveHz": 120,
     "entry": "Characters/Gragas/Skins/Skin0/Particles/Gragas_Base_R_Tar",
     "wad": "Champions/Gragas.wad.client"
   },
   "explosive_cask/native_end": {
+    "liveHz": 120,
     "entry": "Characters/Gragas/Skins/Skin0/Particles/Gragas_Base_R_End",
     "seconds": 2.15,
     "wad": "Champions/Gragas.wad.client"
@@ -463,6 +677,18 @@
     "seconds": 2,
     "wad": "Champions/FiddleSticks.wad.client",
     "liveHz": 30
+  },
+  "fiddlesticks/idle_demon_arm_fresnel": {
+    "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_Idle_Demon_Arm_Fresnel",
+    "seconds": 8,
+    "wad": "Champions/FiddleSticks.wad.client",
+    "hostSubmeshes": true
+  },
+  "fiddlesticks/idle_scythe_glow": {
+    "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_Idle_Scythe_Glow",
+    "seconds": 8,
+    "wad": "Champions/FiddleSticks.wad.client",
+    "hostSubmeshes": true
   },
   "fiddlesticks/tether": {
     "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/Fiddlesticks_Base_W_Drain",
@@ -485,7 +711,8 @@
   "freeze/body": {
     "entry": "Characters/Lissandra/Skins/Skin0/Particles/Lissandra_Base_Passive_Freeze_Stasis",
     "seconds": 2,
-    "wad": "Champions/Lissandra.wad.client"
+    "wad": "Champions/Lissandra.wad.client",
+    "nativeAttachedMaterial": false
   },
   "freeze/iceborn": {
     "entry": "Items/6662/Particles/6662_Slow_Field",
@@ -503,6 +730,46 @@
     ],
     "seconds": 5.0,
     "wad": "Champions/Trundle.wad.client"
+  },
+  "garen/anim_aa_atk_01": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_AA_Atk_01",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
+  },
+  "garen/anim_aa_atk_02": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_AA_Atk_02",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
+  },
+  "garen/anim_aa_sword_swipe_front": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_AA_Sword_Swipe_Front",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
+  },
+  "garen/anim_q_jump": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_Q_Jump",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
+  },
+  "garen/anim_q_jump_blur": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_Q_Jump_Blur",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
+  },
+  "garen/anim_q_land": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_Q_Land",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
+  },
+  "garen/anim_q_sword_trail": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_Q_Sword_Trail",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
+  },
+  "garen/hit": {
+    "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_AA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Garen.wad.client"
   },
   "garen/silence": {
     "entry": "Characters/Garen/Skins/Skin0/Particles/Garen_Base_Q_Silence",
@@ -528,24 +795,6 @@
     "wad": "Champions/Gnar.wad.client",
     "liveHz": 30
   },
-  "gnar/wallop_area": {
-    "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_W_Big_Beam",
-    "seconds": 1,
-    "wad": "Champions/Gnar.wad.client",
-    "liveHz": 30
-  },
-  "gnar/wallop_cracks": {
-    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Tar",
-    "seconds": 4,
-    "wad": "Champions/Gnar.wad.client",
-    "liveHz": 30
-  },
-  "gnar/swoosh": {
-    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Swoosh",
-    "seconds": 2,
-    "wad": "Champions/Gnar.wad.client",
-    "liveHz": 30
-  },
   "gnar/grow": {
     "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_P_Transform_Small",
     "seconds": 2,
@@ -558,21 +807,84 @@
     "wad": "Champions/Gnar.wad.client",
     "liveHz": 30
   },
+  "gnar/swoosh": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Swoosh",
+    "seconds": 2,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
   "gnar/transform": {
     "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_P_Transform_Twister",
     "seconds": 2,
     "wad": "Champions/Gnar.wad.client",
     "liveHz": 30
   },
+  "gnar/wallop_area": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/Gnar_Base_W_Big_Beam",
+    "seconds": 1,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
+  "gnar/wallop_cracks": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Tar",
+    "seconds": 4,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
+  "gold_ward/death": {
+    "entry": "Characters/SightWard/Skins/Skin0/Particles/Sightward_Base_death",
+    "seconds": 0.8,
+    "wad": "Maps/Shipping/Map11.wad.client"
+  },
   "graves/dash": {
     "entry": "Characters/Graves/Skins/Skin0/Particles/Graves_Base_E_cas",
     "seconds": 2,
+    "wad": "Champions/Graves.wad.client"
+  },
+  "graves/idle": {
+    "entry": "Characters/Graves/Skins/Skin0/Particles/Graves_Base_Idle",
+    "seconds": 8,
     "wad": "Champions/Graves.wad.client"
   },
   "graves/missile": {
     "entry": "Characters/Graves/Skins/Skin0/Particles/Graves_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Graves.wad.client"
+  },
+  "gwen/anim_ba_atk_swipe01": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_BA_ATK_Swipe01",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client"
+  },
+  "gwen/anim_ba_atk_swipe02": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_BA_ATK_Swipe02",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client"
+  },
+  "gwen/anim_ba_atk_swipe03": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_BA_ATK_Swipe03",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client"
+  },
+  "gwen/anim_ba_weapontrail01": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_BA_WeaponTrail01",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client"
+  },
+  "gwen/anim_q_hand_trail": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Q_Hand_Trail",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client"
+  },
+  "gwen/anim_q_weapontrail_atk01": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Q_WeaponTrail_ATK01",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client"
+  },
+  "gwen/anim_w_weapontrail_generic": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_W_WeaponTrail_Generic",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client"
   },
   "gwen/snip": {
     "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Q_ATK_Q1",
@@ -630,6 +942,12 @@
     "seconds": 5,
     "wad": "Champions/Tristana.wad.client"
   },
+  "heal/target": {
+    "entry": "Characters/Janna/Skins/Skin0/Particles/Janna_Base_R_Heal_Tar",
+    "seconds": 2,
+    "wad": "Champions/Janna.wad.client",
+    "liveHz": 30
+  },
   "hecarim/aoe": {
     "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_W_AoE",
     "seconds": 5,
@@ -638,6 +956,26 @@
   "hecarim/cas": {
     "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_W_cas",
     "seconds": 5,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/idle_head_trail": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_I_HeadTrail",
+    "seconds": 8,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/idle_hoof_idle": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_I_HoofIdle",
+    "seconds": 8,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/idle_legs_idle": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_I_LegsIdle",
+    "seconds": 8,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/idle_tail_trail": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_I_TailTrail",
+    "seconds": 8,
     "wad": "Champions/Hecarim.wad.client"
   },
   "hecarim/qbuf": {
@@ -662,29 +1000,31 @@
     "wad": "Champions/Heimerdinger.wad.client",
     "liveHz": 30
   },
-  "heimerdinger/beam_charge": {
-    "entry": "Characters/Heimerdinger/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Charge_Up",
-    "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client",
-    "liveHz": 30
-  },
   "heimerdinger/charged": {
     "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Charged_Mis",
     "seconds": 2,
     "wad": "Champions/Heimerdinger.wad.client",
     "liveHz": 30
   },
-  "heimerdinger/laser": {
-    "entry": "Characters/Heimerdinger/Skins/Skin0/Particles/heimerdinger_hexTech_mis_ult",
-    "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client",
-    "liveHz": 30
+  "inhibitor/explosion": {
+    "entry": "Characters/Inhibitor/Skins/Skin3/Particles/SRUAP_Chaos_Inhibitor_Explosion",
+    "seconds": 4.25,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "only": [
+      "ground_Burn",
+      "laserRay",
+      "ringTexture",
+      "praxisRing",
+      "clumps",
+      "Sparks_end",
+      "fastCloudSuck",
+      "Explosion_CenterFlare"
+    ]
   },
-  "heimerdinger/turret": {
-    "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Mis",
+  "ivern/anim_r_cas_highfive": {
+    "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_R_cas_highfive",
     "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client",
-    "liveHz": 30
+    "wad": "Champions/Ivern.wad.client"
   },
   "ivern/basic": {
     "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_BA_Mis",
@@ -706,6 +1046,12 @@
     "seconds": 2,
     "wad": "Champions/Shaco.wad.client"
   },
+  "jack_in_the_box/hit": {
+    "entry": "Characters/Shaco/Skins/Skin0/Particles/Shaco_Base_W_box_hit",
+    "seconds": 2,
+    "wad": "Champions/Shaco.wad.client",
+    "liveHz": 60
+  },
   "jack_in_the_box/missile": {
     "entry": "Characters/Shaco/Skins/Skin0/Particles/Shaco_Base_W_Box_Mis",
     "seconds": 2,
@@ -715,7 +1061,10 @@
     "entry": "Characters/Janna/Skins/Skin0/Particles/Janna_Base_R_Heal_Tar",
     "seconds": 2,
     "wad": "Champions/Janna.wad.client",
-    "liveHz": 30
+    "liveHz": 30,
+    "nativeAlphaUV": false,
+    "nativeAttachedMaterial": false,
+    "meshVertexColors": false
   },
   "jax/buf": {
     "entry": "Characters/Jax/Skins/Skin0/Particles/Jax_base_E_buf",
@@ -727,12 +1076,23 @@
     "seconds": 4,
     "wad": "Champions/Jax.wad.client"
   },
+  "jax/hit": {
+    "entry": "Characters/Jax/Skins/Skin0/Particles/Jax_base_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Jax.wad.client"
+  },
+  "jax/idle_weapon_vfx": {
+    "entry": "Characters/Jax/Skins/Skin0/Particles/Jax_Base_Idle_Weapon_VFX",
+    "seconds": 8,
+    "wad": "Champions/Jax.wad.client"
+  },
   "jax/tar": {
     "entry": "Characters/Jax/Skins/Skin0/Particles/Jax_base_E_tar",
     "seconds": 4,
     "wad": "Champions/Jax.wad.client"
   },
   "jayce/bullet": {
+    "hostDrivenWake": true,
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Range_Basic_Mis",
     "seconds": 6,
     "wad": "Champions/Jayce.wad.client"
@@ -750,12 +1110,14 @@
   "jayce/first_hit_m": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_P_charged_hit",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client"
+    "wad": "Champions/Jayce.wad.client",
+    "meshFresnel": false
   },
   "jayce/first_hit_r": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_P_charged_hit_ranged",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client"
+    "wad": "Champions/Jayce.wad.client",
+    "meshFresnel": false
   },
   "jayce/ready_m": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_PassiveReadyMelee",
@@ -785,12 +1147,16 @@
   "jayce/swap_m": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Model_Swap",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client"
+    "wad": "Champions/Jayce.wad.client",
+    "nativeScreenUV": false,
+    "nativeAttachedMaterial": false
   },
   "jayce/swap_r": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Model_Swap2",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client"
+    "wad": "Champions/Jayce.wad.client",
+    "nativeScreenUV": false,
+    "nativeAttachedMaterial": false
   },
   "jayce/w_ready2": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Hex_Buff_Ready2",
@@ -798,6 +1164,7 @@
     "wad": "Champions/Jayce.wad.client"
   },
   "jinx/bullet": {
+    "hostDrivenWake": true,
     "liveHz": 120,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Mis",
     "missileSpeed": 1625,
@@ -808,25 +1175,29 @@
     "liveHz": 120,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_PointBlank",
     "seconds": 2,
-    "wad": "Champions/Jinx.wad.client"
+    "wad": "Champions/Jinx.wad.client",
+    "meshFresnel": false
   },
   "jinx/bullet_cast_long": {
     "liveHz": 120,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Long",
     "seconds": 2,
-    "wad": "Champions/Jinx.wad.client"
+    "wad": "Champions/Jinx.wad.client",
+    "meshFresnel": false
   },
   "jinx/bullet_cast_medium": {
     "liveHz": 120,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Medium",
     "seconds": 2,
-    "wad": "Champions/Jinx.wad.client"
+    "wad": "Champions/Jinx.wad.client",
+    "meshFresnel": false
   },
   "jinx/bullet_cast_short": {
     "liveHz": 120,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Short",
     "seconds": 2,
-    "wad": "Champions/Jinx.wad.client"
+    "wad": "Champions/Jinx.wad.client",
+    "meshFresnel": false
   },
   "jinx/passive_buff": {
     "liveHz": 30,
@@ -841,6 +1212,7 @@
     "wad": "Champions/Jinx.wad.client"
   },
   "jinx/rocket": {
+    "hostDrivenWake": true,
     "liveHz": 30,
     "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_mis",
     "missileSpeed": 1250,
@@ -865,13 +1237,33 @@
     "seconds": 2,
     "wad": "Champions/Jinx.wad.client"
   },
+  "kassadin/anim_ba_trail01": {
+    "entry": "Characters/Kassadin/Skins/Skin0/Particles/Kassadin_Base_BA_Trail01",
+    "seconds": 2,
+    "wad": "Champions/Kassadin.wad.client"
+  },
+  "kassadin/anim_ba_trail02": {
+    "entry": "Characters/Kassadin/Skins/Skin0/Particles/Kassadin_Base_BA_Trail02",
+    "seconds": 2,
+    "wad": "Champions/Kassadin.wad.client"
+  },
   "kassadin/appear": {
     "entry": "Characters/Kassadin/Skins/Skin0/Particles/Kassadin_Base_R_appear",
+    "wad": "Champions/Kassadin.wad.client"
+  },
+  "kassadin/hit": {
+    "entry": "Characters/Kassadin/Skins/Skin0/Particles/Kassadin_Base_BA_tar_01",
+    "seconds": 2,
     "wad": "Champions/Kassadin.wad.client"
   },
   "kassadin/idle_blade": {
     "entry": "Characters/Kassadin/Skins/Skin0/Particles/Kassadin_Base_idle_blade",
     "seconds": 12,
+    "wad": "Champions/Kassadin.wad.client"
+  },
+  "kassadin/idle_lines": {
+    "entry": "Characters/Kassadin/Skins/Skin0/Particles/Kassadin_Base_idle_lines",
+    "seconds": 8,
     "wad": "Champions/Kassadin.wad.client"
   },
   "kassadin/vanish": {
@@ -884,6 +1276,16 @@
     "wad": "Champions/Kayle.wad.client",
     "liveHz": 30
   },
+  "kayle/hit": {
+    "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_BA_Tar_2",
+    "seconds": 2,
+    "wad": "Champions/Kayle.wad.client"
+  },
+  "kayle/hit_2": {
+    "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Kayle.wad.client"
+  },
   "kayle/native/sword": {
     "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_BA_Ranged",
     "seconds": 0.6,
@@ -894,11 +1296,43 @@
     "seconds": 0.6,
     "wad": "Champions/Kayle.wad.client"
   },
+  "kayle/ranged_hit": {
+    "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_BA_Ranged_Tar",
+    "seconds": 2,
+    "wad": "Champions/Kayle.wad.client"
+  },
+  "kayn/assassin_dash": {
+    "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Assassin_Q1",
+    "seconds": 2,
+    "wad": "Champions/Kayn.wad.client",
+    "liveHz": 30
+  },
+  "kayn/assassin_sweep": {
+    "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Assassin_Q2",
+    "seconds": 2,
+    "wad": "Champions/Kayn.wad.client",
+    "liveHz": 30
+  },
   "kayn/dash": {
     "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Primary_Q1",
     "seconds": 2,
     "wad": "Champions/Kayn.wad.client",
     "liveHz": 30
+  },
+  "kayn/hit_1": {
+    "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Primary_BA1_tar",
+    "seconds": 2,
+    "wad": "Champions/Kayn.wad.client"
+  },
+  "kayn/hit_2": {
+    "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Primary_BA2_tar",
+    "seconds": 2,
+    "wad": "Champions/Kayn.wad.client"
+  },
+  "kayn/hit_3": {
+    "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Primary_BA3_tar",
+    "seconds": 2,
+    "wad": "Champions/Kayn.wad.client"
   },
   "kayn/sweep": {
     "entry": "Characters/Kayn/Skins/Skin0/Particles/Kayn_Base_Primary_Q2",
@@ -933,11 +1367,31 @@
     "wad": "Champions/Lulu.wad.client",
     "liveHz": 30
   },
+  "lulu/hit": {
+    "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Lulu.wad.client"
+  },
+  "lulu/idle": {
+    "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_idle",
+    "seconds": 8,
+    "wad": "Champions/Lulu.wad.client"
+  },
   "lulu/pix": {
     "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_Pix_BA_mis",
     "seconds": 2,
     "wad": "Champions/Lulu.wad.client",
     "liveHz": 30
+  },
+  "malphite/anim_ba_sweep_01": {
+    "entry": "Characters/Malphite/Skins/Skin0/Particles/Malphite_Base_BA_Sweep_01",
+    "seconds": 2,
+    "wad": "Champions/Malphite.wad.client"
+  },
+  "malphite/anim_ba_sweep_02": {
+    "entry": "Characters/Malphite/Skins/Skin0/Particles/Malphite_Base_BA_Sweep_02",
+    "seconds": 2,
+    "wad": "Champions/Malphite.wad.client"
   },
   "malphite/aoe": {
     "entry": "Characters/Malphite/Skins/Skin0/Particles/Malphite_Base_E_hit_aoe",
@@ -958,6 +1412,11 @@
     "entry": "Characters/Malphite/Skins/Skin0/Particles/Malphite_Base_P_Shield_Refresh",
     "seconds": 4,
     "wad": "Champions/Malphite.wad.client"
+  },
+  "malzahar/anim_ba_cas": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_BA_cas",
+    "seconds": 2,
+    "wad": "Champions/Malzahar.wad.client"
   },
   "malzahar/basic": {
     "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_BA_mis",
@@ -986,6 +1445,21 @@
     "seconds": 5,
     "wad": "Champions/Malzahar.wad.client"
   },
+  "malzahar/hit": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Malzahar.wad.client"
+  },
+  "malzahar/idle": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_Idle",
+    "seconds": 8,
+    "wad": "Champions/Malzahar.wad.client"
+  },
+  "malzahar/idle_forehead": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_Idle_Forehead",
+    "seconds": 8,
+    "wad": "Champions/Malzahar.wad.client"
+  },
   "malzahar/portal_end": {
     "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_W_Portal_End",
     "seconds": 2,
@@ -1005,6 +1479,21 @@
     "seconds": 1.5,
     "wad": "Champions/Malzahar.wad.client"
   },
+  "malzahar/voidling_hit": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_W_Voidling_BA_tar_01",
+    "seconds": 2,
+    "wad": "Champions/Malzahar.wad.client"
+  },
+  "masteryi/hit_1": {
+    "entry": "Characters/MasterYi/Skins/Skin0/Particles/MasterYi_Base_BA_Tar_01",
+    "seconds": 2,
+    "wad": "Champions/MasterYi.wad.client"
+  },
+  "masteryi/hit_2": {
+    "entry": "Characters/MasterYi/Skins/Skin0/Particles/MasterYi_Base_BA_Tar_02",
+    "seconds": 2,
+    "wad": "Champions/MasterYi.wad.client"
+  },
   "masteryi/rush": {
     "entry": "Characters/MasterYi/Skins/Skin0/Particles/MasterYi_Base_R_Cas",
     "seconds": 2,
@@ -1013,8 +1502,13 @@
   },
   "medium_lightning/disabled": {
     "entry": "Characters/Volibear/Skins/Skin0/Particles/Volibear_Base_R_disabledTower_A",
-    "seconds": 4,
+    "seconds": 6.3,
     "wad": "Champions/Volibear.wad.client"
+  },
+  "medium_lightning/shield": {
+    "entry": "Characters/Volibear/Skins/Skin0/Particles/Volibear_Base_E_Shield_01",
+    "wad": "Champions/Volibear.wad.client",
+    "seconds": 3.5
   },
   "medium_lightning/strike": {
     "entry": "Characters/Volibear/Skins/Skin0/Particles/Volibear_Base_E_AOE",
@@ -1046,6 +1540,10 @@
     "wad": "Champions/Ziggs.wad.client"
   },
   "mega_inferno_bomb/missile": {
+    "hostDrivenWake": true,
+    "meshPivotLayers": [
+      "Bomb"
+    ],
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_R_mis",
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"
@@ -1059,6 +1557,16 @@
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_R_flames_red",
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"
+  },
+  "missfortune/anim_ba_cas": {
+    "entry": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_BA_cas",
+    "seconds": 2,
+    "wad": "Champions/MissFortune.wad.client"
+  },
+  "missfortune/anim_ba_cas_left": {
+    "entry": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_BA_cas_left",
+    "seconds": 2,
+    "wad": "Champions/MissFortune.wad.client"
   },
   "missfortune/bullet": {
     "entry": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_BA_mis",
@@ -1093,7 +1601,60 @@
     "entry": "Characters/Morgana/Skins/Skin0/Particles/Morgana_Base_Q_Tar_Buf_Update",
     "seconds": 2,
     "wad": "Champions/Morgana.wad.client",
-    "liveHz": 30
+    "liveHz": 30,
+    "nativeMeshFaces": false
+  },
+  "nexus/explosion": {
+    "entry": "Characters/Nexus/Skins/Skin0/Particles/Nexus_Base_Explosion",
+    "seconds": 55,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "only": [
+      "hitFlash",
+      "CenterFlare_slowbuild",
+      "fastCloudSuck",
+      "LightRays",
+      "CenterFlare",
+      "Explosion_CenterFlare",
+      "Explosion_DustSpikes",
+      "Explosion_Clumps",
+      "explosion_fullblack",
+      "smoke",
+      "Bokeh_Dots",
+      "Praxis",
+      "ring",
+      "GlowMesh",
+      "structureGlow",
+      "GroundScorch",
+      "ringTexture",
+      "runeBinding",
+      "GodCrackRays",
+      "crackGlow",
+      "CircleFire",
+      "FinalSparks",
+      "InhibitorSuck_01",
+      "InhibitorSuck_02",
+      "InhibitorSuck_03",
+      "afterGlow",
+      "softGlow",
+      "DebrisSprites",
+      "distort_in",
+      "distort"
+    ]
+  },
+  "nexus/idle": {
+    "entry": "Characters/Nexus/Skins/Skin0/Particles/Nexus_Base_Idle",
+    "seconds": 15,
+    "wad": "Maps/Shipping/Map11.wad.client"
+  },
+  "nocturne/anim_ba_01_trail": {
+    "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_BA_01_Trail",
+    "seconds": 2,
+    "wad": "Champions/Nocturne.wad.client"
+  },
+  "nocturne/anim_ba_02_trail": {
+    "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_BA_02_Trail",
+    "seconds": 2,
+    "wad": "Champions/Nocturne.wad.client"
   },
   "nocturne/cleave": {
     "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_P_cleave_AoE",
@@ -1101,11 +1662,51 @@
     "wad": "Champions/Nocturne.wad.client",
     "liveHz": 30
   },
+  "nocturne/hit_1": {
+    "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_BA_hit_02",
+    "seconds": 2,
+    "wad": "Champions/Nocturne.wad.client"
+  },
+  "nocturne/hit_2": {
+    "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_BA_hit_01",
+    "seconds": 2,
+    "wad": "Champions/Nocturne.wad.client"
+  },
+  "nocturne/idle_trail": {
+    "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_Idle_Trail",
+    "seconds": 8,
+    "wad": "Champions/Nocturne.wad.client"
+  },
+  "nocturne/idle_trail_eye_01": {
+    "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_Idle_Trail_Eye_01",
+    "seconds": 8,
+    "wad": "Champions/Nocturne.wad.client"
+  },
+  "nocturne/idle_trail_head_01": {
+    "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_Idle_Trail_Head_01",
+    "seconds": 8,
+    "wad": "Champions/Nocturne.wad.client"
+  },
   "nocturne/shield": {
     "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_W_Shield_01",
     "seconds": 2,
     "wad": "Champions/Nocturne.wad.client",
     "liveHz": 30
+  },
+  "olaf/anim_ba_swipe_1": {
+    "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_BA_Swipe_1",
+    "seconds": 2,
+    "wad": "Champions/Olaf.wad.client"
+  },
+  "olaf/anim_ba_swipe_2": {
+    "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_BA_Swipe_2",
+    "seconds": 2,
+    "wad": "Champions/Olaf.wad.client"
+  },
+  "olaf/anim_ba_swipe_3": {
+    "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_BA_Swipe_3",
+    "seconds": 2,
+    "wad": "Champions/Olaf.wad.client"
   },
   "olaf/buf_blood": {
     "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_W_buf_blood",
@@ -1120,6 +1721,11 @@
   "olaf/cas": {
     "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_W_cas",
     "seconds": 4.5,
+    "wad": "Champions/Olaf.wad.client"
+  },
+  "olaf/hit": {
+    "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_BA_tar_01",
+    "seconds": 2,
     "wad": "Champions/Olaf.wad.client"
   },
   "olaf/r_buf": {
@@ -1142,11 +1748,26 @@
     "seconds": 4.5,
     "wad": "Champions/Olaf.wad.client"
   },
+  "ornn/anim_e_feet_spin": {
+    "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_E_feet_spin",
+    "seconds": 2,
+    "wad": "Champions/Ornn.wad.client"
+  },
   "ornn/charge": {
     "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_E_headglow",
     "seconds": 2,
     "wad": "Champions/Ornn.wad.client",
     "liveHz": 30
+  },
+  "ornn/hit": {
+    "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_BA_Tar1",
+    "seconds": 2,
+    "wad": "Champions/Ornn.wad.client"
+  },
+  "ornn/idle_horn_smoke": {
+    "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_Idle_Horn_smoke",
+    "seconds": 8,
+    "wad": "Champions/Ornn.wad.client"
   },
   "ornn/impact": {
     "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_E_Explosion",
@@ -1172,6 +1793,16 @@
       "Temp_Mesh11",
       "Temp_Mesh12"
     ],
+    "seconds": 2,
+    "wad": "Champions/Pantheon.wad.client"
+  },
+  "pantheon/anim_ba_1_swipe": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_BA_1_Swipe",
+    "seconds": 2,
+    "wad": "Champions/Pantheon.wad.client"
+  },
+  "pantheon/anim_ba_2_swipe": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_BA_2_Swipe",
     "seconds": 2,
     "wad": "Champions/Pantheon.wad.client"
   },
@@ -1218,6 +1849,12 @@
     "rootOnly": true,
     "seconds": 2,
     "wad": "Champions/Pantheon.wad.client"
+  },
+  "pantheon/idle_cape_screenspace": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_I_Cape_Screenspace",
+    "seconds": 8,
+    "wad": "Champions/Pantheon.wad.client",
+    "hostSubmeshes": true
   },
   "pantheon/landing": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Update_Impact",
@@ -1279,6 +1916,12 @@
     "seconds": 47,
     "wad": "Champions/Trundle.wad.client"
   },
+  "pix/hit": {
+    "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_Pix_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Lulu.wad.client",
+    "liveHz": 60
+  },
   "pix/siphon": {
     "entry": "Characters/Vladimir/Skins/Skin0/Particles/Vladimir_Base_Q_heal_tar",
     "seconds": 1,
@@ -1286,7 +1929,7 @@
   },
   "pool_of_reflection/area": {
     "entry": "Characters/Hwei/Skins/Skin0/Particles/Hwei_Base_W_W_AoE",
-    "seconds": 6,
+    "seconds": 8,
     "wad": "Champions/Hwei.wad.client"
   },
   "pool_of_reflection/area_red": {
@@ -1308,6 +1951,16 @@
     "entry": "Characters/Gangplank/Skins/Skin0/Particles/Gangplank_Base_E_Explosion",
     "seconds": 2,
     "wad": "Champions/Gangplank.wad.client"
+  },
+  "reksai/anim_ba1_trail_cas": {
+    "entry": "Characters/RekSai/Skins/Skin0/Particles/Reksai_Base_BA1_Trail_Cas",
+    "seconds": 2,
+    "wad": "Champions/RekSai.wad.client"
+  },
+  "reksai/anim_ba2_trail_cas": {
+    "entry": "Characters/RekSai/Skins/Skin0/Particles/Reksai_Base_Ba2_Trail_Cas",
+    "seconds": 2,
+    "wad": "Champions/RekSai.wad.client"
   },
   "reksai/buff": {
     "entry": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Q_cas_frenzy",
@@ -1366,10 +2019,31 @@
     "seconds": 2.5,
     "wad": "Champions/Samira.wad.client"
   },
+  "samira/ranged_hit": {
+    "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Samira.wad.client"
+  },
   "samira/ready": {
     "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_P_Ult_Ready",
     "seconds": 8,
     "wad": "Champions/Samira.wad.client"
+  },
+  "sand_soldier/anim_soldier_cast1_sound": {
+    "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_Soldier_Cast1_Sound",
+    "seconds": 2,
+    "wad": "Champions/Azir.wad.client"
+  },
+  "sand_soldier/anim_soldier_cast2_sound": {
+    "entry": "Characters/Azir/Skins/Skin0/Particles/Azir_Base_Soldier_Cast2_Sound",
+    "seconds": 2,
+    "wad": "Champions/Azir.wad.client"
+  },
+  "scuttle_crab/foot": {
+    "entry": "Characters/Sru_Crab/Skins/Skin0/Particles/SRU_Crab_Base_Z_FootSplashes_02",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
   },
   "scuttle_crab/normal_ward_antenna_wake": {
     "entry": "Characters/Sru_Crab/Skins/Skin0/Particles/SRU_Crab_Base_Ward_antenna_wake",
@@ -1390,6 +2064,12 @@
     "seconds": 9,
     "wad": "Maps/Shipping/Map11.wad.client"
   },
+  "scuttle_crab/spawn": {
+    "entry": "Characters/Sru_Crab/Skins/Skin0/Particles/SRU_Crab_Base_Z_Spawn",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
   "scuttle_crab/void_ward_antenna_wake": {
     "entry": "Characters/Sru_Crab/Skins/Skin5/Particles/Sru_Crab_Skin05_Ward_antenna_wake",
     "seconds": 9,
@@ -1405,6 +2085,16 @@
     "seconds": 9,
     "wad": "Maps/Shipping/Map11.wad.client"
   },
+  "sett/anim_ba_swipe_01": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_BA_Swipe_01",
+    "seconds": 2,
+    "wad": "Champions/Sett.wad.client"
+  },
+  "sett/anim_w_max_swipe": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_W_Max_Swipe",
+    "seconds": 2,
+    "wad": "Champions/Sett.wad.client"
+  },
   "sett/cast_body": {
     "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_W_Max_Warning_Avatar",
     "seconds": 2.0,
@@ -1413,6 +2103,16 @@
   "sett/full_body": {
     "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_W_Max_Buf_Avatar",
     "seconds": 6,
+    "wad": "Champions/Sett.wad.client"
+  },
+  "sett/hit_1": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_BA_Hit_01",
+    "seconds": 2,
+    "wad": "Champions/Sett.wad.client"
+  },
+  "sett/hit_2": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_BA_Hit_02",
+    "seconds": 2,
     "wad": "Champions/Sett.wad.client"
   },
   "sett/max": {
@@ -1446,6 +2146,16 @@
     "entry": "Characters/Hwei/Skins/Skin0/Particles/Hwei_Base_Q_W_warning_red",
     "seconds": 5,
     "wad": "Champions/Hwei.wad.client"
+  },
+  "sion/anim_ba_trail4": {
+    "entry": "Characters/Sion/Skins/Skin0/Particles/Sion_Base_BA_trail4",
+    "seconds": 2,
+    "wad": "Champions/Sion.wad.client"
+  },
+  "sion/tower_hit": {
+    "entry": "Characters/Sion/Skins/Skin0/Particles/Sion_Base_BA_Tower1",
+    "seconds": 2,
+    "wad": "Champions/Sion.wad.client"
   },
   "sion_w/Cas": {
     "entry": "Characters/Sion/Skins/Skin0/Particles/Sion_Base_W_Cas",
@@ -1487,7 +2197,9 @@
   "solar_flare/impact": {
     "entry": "Characters/Leona/Skins/Skin0/Particles/Leona_Base_R_hit_impact",
     "seconds": 5,
-    "wad": "Champions/Leona.wad.client"
+    "wad": "Champions/Leona.wad.client",
+    "nativeMeshFaces": false,
+    "nativeAlphaUV": false
   },
   "solar_flare/mark": {
     "entry": "Characters/Leona/Skins/Skin0/Particles/Leona_Base_P_tar_buf_champ",
@@ -1519,6 +2231,11 @@
     "seconds": 5,
     "wad": "Champions/Sona.wad.client",
     "liveHz": 120
+  },
+  "sona/hit": {
+    "entry": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Sona.wad.client"
   },
   "sona/wave": {
     "entry": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_R_Missile",
@@ -1565,11 +2282,59 @@
     "seconds": 5,
     "wad": "Champions/Illaoi.wad.client"
   },
+  "sru_chaosminionranged/bolt": {
+    "entry": "Characters/SRU_ChaosMinionRanged/Skins/Skin0/Particles/SRU_ChaosMinionRanged_Base_BA_Mis",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "sru_chaosminionranged/hit": {
+    "entry": "Characters/SRU_ChaosMinionRanged/Skins/Skin0/Particles/SRU_ChaosMinionRanged_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "sru_chaosminionsiege/bolt": {
+    "entry": "Characters/SRU_ChaosMinionSiege/Skins/Skin0/Particles/SRU_ChaosMinionSiege_Base_SRU_Chaos_CanM_BA1",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "sru_chaosminionsiege/hit": {
+    "entry": "Characters/SRU_ChaosMinionSiege/Skins/Skin0/Particles/SRU_ChaosMinionSiege_Base_SRU_Chaos_CanM_Tar",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
   "sru_orderminionranged/bolt": {
     "entry": "Characters/SRU_OrderMinionRanged/Skins/Skin0/Particles/SRU_OrderMinionRanged_Base_BA_Mis",
     "seconds": 2,
     "wad": "Maps/Shipping/Map11.wad.client",
     "liveHz": 30
+  },
+  "sru_orderminionranged/hit": {
+    "entry": "Characters/SRU_OrderMinionRanged/Skins/Skin0/Particles/SRU_OrderMinionRanged_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "sru_orderminionsiege/bolt": {
+    "entry": "Characters/SRU_OrderMinionSiege/Skins/Skin0/Particles/SRU_OrderMinionSiege_Base_SRU_Order_CanM_BA1",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "sru_orderminionsiege/hit": {
+    "entry": "Characters/SRU_OrderMinionSiege/Skins/Skin0/Particles/SRU_OrderMinionSiege_Base_SRU_Order_CanM_Tar",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "sru_riftherald/spin_hands": {
+    "entry": "Characters/SRU_RiftHerald/Skins/Skin0/Particles/SRU_RiftHerald_Base_SpinAttack_Buff",
+    "seconds": 3,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
   },
   "sru_riftherald/swipe": {
     "entry": "Characters/Sru_RiftHerald/Skins/Skin0/Particles/SRU_RiftHerald_Base_SpinAttack_Swipe",
@@ -1583,19 +2348,37 @@
       "Temp_Avatar"
     ],
     "seconds": 3,
-    "wad": "Champions/Bard.wad.client"
+    "wad": "Champions/Bard.wad.client",
+    "nativeAttachedMaterial": false
   },
   "stasis/native/flight": {
+    "hostDrivenWake": true,
     "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_mis",
     "wad": "Champions/Bard.wad.client"
   },
   "stasis/native/impact": {
     "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_explo",
     "seconds": 2,
+    "wad": "Champions/Bard.wad.client",
+    "nativeAlphaUV": false
+  },
+  "stasis/native/landing": {
+    "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_Stasis_tar_green",
+    "seconds": 1.25,
+    "wad": "Champions/Bard.wad.client"
+  },
+  "stasis/native/landing_red": {
+    "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_Stasis_tar_red",
+    "seconds": 1.25,
     "wad": "Champions/Bard.wad.client"
   },
   "stasis/native/warning": {
     "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_Stasis_tar_warn_green",
+    "seconds": 4.8,
+    "wad": "Champions/Bard.wad.client"
+  },
+  "stasis/native/warning_red": {
+    "entry": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_Stasis_tar_warn_red",
     "seconds": 4.8,
     "wad": "Champions/Bard.wad.client"
   },
@@ -1612,7 +2395,8 @@
   "stellar_convergence/execute": {
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_E_Execute_Minion",
     "seconds": 7,
-    "wad": "Champions/AurelionSol.wad.client"
+    "wad": "Champions/AurelionSol.wad.client",
+    "meshFresnel": false
   },
   "stellar_convergence/zone": {
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_E_AoE_ChildParticle",
@@ -1624,17 +2408,39 @@
     "seconds": 7,
     "wad": "Champions/AurelionSol.wad.client"
   },
+  "sun_disc/bolt": {
+    "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_mis",
+    "seconds": 2,
+    "wad": "Champions/Azir.wad.client",
+    "liveHz": 60
+  },
+  "sun_disc/hit": {
+    "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_tar",
+    "seconds": 2,
+    "wad": "Champions/Azir.wad.client",
+    "liveHz": 60
+  },
   "teemo/blind": {
     "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_Q_mis",
     "seconds": 2,
     "wad": "Champions/Teemo.wad.client",
     "liveHz": 30
   },
+  "teemo/blind_hit": {
+    "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_Q_tar",
+    "seconds": 2,
+    "wad": "Champions/Teemo.wad.client"
+  },
   "teemo/bolt": {
     "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Teemo.wad.client",
     "liveHz": 30
+  },
+  "teemo/hit": {
+    "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Teemo.wad.client"
   },
   "thorn_spitter/buff": {
     "entry": "Characters/Zyra/Skins/Skin0/Particles/Zyra_Base_P_Enrage",
@@ -1644,6 +2450,12 @@
     "seconds": 8,
     "wad": "Champions/Zyra.wad.client"
   },
+  "thorn_spitter/hit": {
+    "entry": "Characters/Zyra/Skins/Skin0/Particles/Zyra_Base_Q_Plant_Tar",
+    "seconds": 2,
+    "wad": "Champions/Zyra.wad.client",
+    "liveHz": 60
+  },
   "thorn_spitter/missile": {
     "entry": "Characters/Zyra/Skins/Skin0/Particles/Zyra_Base_Q_Plant_Mis",
     "only": [
@@ -1652,11 +2464,34 @@
     "seconds": 2,
     "wad": "Champions/Zyra.wad.client"
   },
+  "tibbers/hit": {
+    "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA",
+    "seconds": 2,
+    "wad": "Champions/Annie.wad.client",
+    "liveHz": 60
+  },
+  "tidal_wave/splash": {
+    "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_mis",
+    "childOf": "Parent_StartSplash1",
+    "seconds": 2,
+    "wad": "Champions/Nami.wad.client"
+  },
+  "tidal_wave/splash_end": {
+    "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_splash_end",
+    "seconds": 2,
+    "wad": "Champions/Nami.wad.client"
+  },
   "tidal_wave/wave": {
     "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_mis",
     "rootOnly": true,
     "seconds": 3.425,
-    "wad": "Champions/Nami.wad.client"
+    "wad": "Champions/Nami.wad.client",
+    "meshFresnel": false
+  },
+  "tristana/anim_ba_cas": {
+    "entry": "Characters/Tristana/Skins/Skin0/Particles/Tristana_Base_BA_cas",
+    "seconds": 2,
+    "wad": "Champions/Tristana.wad.client"
   },
   "trundle/domain": {
     "entry": "Characters/Trundle/Skins/Skin0/Particles/Trundle_Base_W_ground",
@@ -1664,11 +2499,110 @@
     "wad": "Champions/Trundle.wad.client",
     "liveHz": 30
   },
+  "tryndamere/crit_hit": {
+    "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_BA_Crit_tar_01",
+    "seconds": 2,
+    "wad": "Champions/Tryndamere.wad.client"
+  },
+  "tryndamere/hit": {
+    "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_BA_tar_01",
+    "seconds": 2,
+    "wad": "Champions/Tryndamere.wad.client"
+  },
   "tryndamere/rage": {
     "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_R_buf_01",
     "seconds": 2,
     "wad": "Champions/Tryndamere.wad.client",
     "liveHz": 30
+  },
+  "turret/blue_bolt": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_BA",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "turret/blue_hit": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_BA_Tar_Champ_02",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "turret/blue_idle": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_Sparkles",
+    "seconds": 10,
+    "wad": "Maps/Shipping/Map11.wad.client"
+  },
+  "turret/break_1": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Turret_Order_Break1",
+    "seconds": 8,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "only": [
+      "Ground_DustCloud",
+      "DustCloud",
+      "Clumps1"
+    ]
+  },
+  "turret/break_2": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Turret_Order_Break2",
+    "seconds": 8,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "only": [
+      "DustCloud",
+      "Ground_DustCloud",
+      "Clumps1"
+    ]
+  },
+  "turret/break_3": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Turret_Order_Break3",
+    "seconds": 9,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "only": [
+      "Ground_DustCloud",
+      "Clumps1"
+    ]
+  },
+  "turret/explosion": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_Explode",
+    "seconds": 4,
+    "wad": "Maps/Shipping/Map11.wad.client"
+  },
+  "turret/red_bolt": {
+    "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_BA",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "turret/red_hit": {
+    "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_BA_Tar_Champ_02",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "turret/red_idle": {
+    "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_Sparkles",
+    "seconds": 10,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "assetRemappingTable": true
+  },
+  "twisted_fate/anim_ba_slash_01": {
+    "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_BA_slash_01",
+    "seconds": 2,
+    "wad": "Champions/TwistedFate.wad.client"
+  },
+  "twisted_fate/anim_ba_slash_02": {
+    "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_BA_slash_02",
+    "seconds": 2,
+    "wad": "Champions/TwistedFate.wad.client"
+  },
+  "twisted_fate/anim_ba_slash_03": {
+    "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_BA_slash_03",
+    "seconds": 2,
+    "wad": "Champions/TwistedFate.wad.client"
+  },
+  "twisted_fate/anim_ba_slash_04": {
+    "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_BA_slash_04",
+    "seconds": 2,
+    "wad": "Champions/TwistedFate.wad.client"
   },
   "twistedfate/blue": {
     "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_Q_Child_Blue",
@@ -1688,6 +2622,11 @@
     "wad": "Champions/TwistedFate.wad.client",
     "liveHz": 30
   },
+  "twistedfate/crit_hit": {
+    "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_BA_Tar_Crit",
+    "seconds": 2,
+    "wad": "Champions/TwistedFate.wad.client"
+  },
   "twistedfate/fan": {
     "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_Q_Child_Yellow",
     "only": [
@@ -1696,6 +2635,11 @@
     "seconds": 2,
     "wad": "Champions/TwistedFate.wad.client",
     "liveHz": 30
+  },
+  "twistedfate/hit": {
+    "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/TwistedFate.wad.client"
   },
   "twistedfate/red": {
     "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_Q_Child_Red",
@@ -1706,17 +2650,47 @@
     "wad": "Champions/TwistedFate.wad.client",
     "liveHz": 30
   },
+  "twistedfate/wild_cards_hit": {
+    "entry": "Characters/TwistedFate/Skins/Skin0/Particles/TwistedFate_Base_Q_tar_blue_01",
+    "seconds": 2,
+    "wad": "Champions/TwistedFate.wad.client"
+  },
+  "twitch/anim_aa_cas": {
+    "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_AA_cas",
+    "seconds": 2,
+    "wad": "Champions/Twitch.wad.client"
+  },
+  "twitch/anim_r_cas": {
+    "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_R_cas",
+    "seconds": 2,
+    "wad": "Champions/Twitch.wad.client"
+  },
   "twitch/bolt": {
     "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_AA_mis",
     "seconds": 2,
     "wad": "Champions/Twitch.wad.client",
     "liveHz": 30
   },
+  "twitch/hit": {
+    "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_AA_tar",
+    "seconds": 2,
+    "wad": "Champions/Twitch.wad.client"
+  },
+  "twitch/idle": {
+    "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_Idle",
+    "seconds": 8,
+    "wad": "Champions/Twitch.wad.client"
+  },
   "twitch/pierce": {
     "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_R_mis",
     "seconds": 2,
     "wad": "Champions/Twitch.wad.client",
     "liveHz": 30
+  },
+  "twitch/pierce_hit": {
+    "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_R_Tar",
+    "seconds": 2,
+    "wad": "Champions/Twitch.wad.client"
   },
   "twitch/spray": {
     "entry": "Characters/Twitch/Skins/Skin0/Particles/Twitch_Base_R_Buff",
@@ -1754,6 +2728,18 @@
     "seconds": 2.6,
     "wad": "Maps/Shipping/Map12.wad.client"
   },
+  "void_scuttle_crab/foot": {
+    "entry": "Characters/Sru_Crab/Skins/Skin5/Particles/Sru_Crab_Skin05_Z_FootSplashes_02",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "void_scuttle_crab/spawn": {
+    "entry": "Characters/Sru_Crab/Skins/Skin5/Particles/Sru_Crab_Skin05_Z_Spawn",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
   "void_spawn/burst": {
     "entry": "Characters/Jade_VoidSpawn/Skins/Skin0/Particles/Jade_VoidSpawn_Base_TurretDeath",
     "seconds": 2.2,
@@ -1789,6 +2775,18 @@
     "seconds": 8,
     "wad": "Global.wad.client"
   },
+  "voidfish/melee_hit": {
+    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_Melee_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Belveth.wad.client",
+    "liveHz": 60
+  },
+  "voidfish_ranged/hit": {
+    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/Belveth.wad.client",
+    "liveHz": 60
+  },
   "voidfish_ranged/missile": {
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_BA_Mis",
     "wad": "Champions/Belveth.wad.client"
@@ -1807,6 +2805,29 @@
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform",
     "seconds": 2.5,
     "wad": "Champions/Belveth.wad.client"
+  },
+  "voidling/idle_voidling_head": {
+    "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_Idle_VoidlingHead",
+    "seconds": 8,
+    "wad": "Champions/Malzahar.wad.client"
+  },
+  "voidmite/death": {
+    "entry": "Characters/SRU_Horde_Mini/Skins/Skin0/Particles/SRU_Horde_Mini_Base_Death",
+    "seconds": 2.1,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "voidmite/hatch": {
+    "entry": "Characters/SRU_Horde_Mini/Skins/Skin0/Particles/SRU_Horde_Mini_Base_Hatch_Trail",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
+  },
+  "voidmite/hit": {
+    "entry": "Characters/SRU_Horde_Mini/Skins/Skin0/Particles/SRU_Horde_Mini_Base_BA_Melee_Tar",
+    "seconds": 2,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "liveHz": 60
   },
   "xin_dash/buff": {
     "entry": "Characters/XinZhao/Skins/Skin0/Particles/XinZhao_Base_W_HandGlow_Cas",
@@ -1830,6 +2851,42 @@
     "wad": "Champions/XinZhao.wad.client",
     "liveHz": 30
   },
+  "xinzhao/hit": {
+    "entry": "Characters/XinZhao/Skins/Skin0/Particles/XinZhao_Base_BA_Tar",
+    "seconds": 2,
+    "wad": "Champions/XinZhao.wad.client"
+  },
+  "yorick/anim_q1_swipe": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Q1_Swipe",
+    "seconds": 2,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/ghoul_hit": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_Ghoul_tar_01",
+    "seconds": 2,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/hit": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/idle_cape_test": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Cape_test",
+    "seconds": 8,
+    "wad": "Champions/Yorick.wad.client",
+    "hostSubmeshes": true
+  },
+  "yorick/idle_mist": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_idle_mist",
+    "seconds": 8,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/idle_necklace": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_idle_necklace",
+    "seconds": 8,
+    "wad": "Champions/Yorick.wad.client"
+  },
   "yorick/rites": {
     "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Q_Buf",
     "seconds": 2,
@@ -1841,9 +2898,24 @@
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"
   },
+  "ziggs/basic_hit": {
+    "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_BA_tar",
+    "seconds": 2,
+    "wad": "Champions/Ziggs.wad.client"
+  },
   "ziggs/hit": {
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Q_explosion",
     "seconds": 5,
+    "wad": "Champions/Ziggs.wad.client"
+  },
+  "ziggs/idle_bomb_smoke": {
+    "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Z_BombSmoke",
+    "seconds": 8,
+    "wad": "Champions/Ziggs.wad.client"
+  },
+  "ziggs/idle_bomb_sparks": {
+    "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Z_BombSparks",
+    "seconds": 8,
     "wad": "Champions/Ziggs.wad.client"
   },
   "ziggs/missile": {

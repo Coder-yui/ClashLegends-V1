@@ -1,9 +1,18 @@
 // Materials and geometry are shared. Live particle pools belong to individual effects.
-import type { LiveParticles, prepareLive } from "./generated/ltk-particles";
+import type { EmissionSampler, LiveParticles, prepareLive } from "./generated/ltk-particles";
 import * as T from "three";
-import { pillarLayerAge, pillarLayerScale } from "./effect-calibration";
+import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
+
+// three's sampler exposes this method before its companion type declarations do.
+declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
+  interface MeshSurfaceSampler {
+    setRandomGenerator(random: () => number): this;
+  }
+}
+import { freezeRimLayers, nativeAreaRadius, pillarLayerAge, pillarLayerScale } from "./effect-calibration";
 import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
+import { medium_lightning as thunder } from "../../content/battle_rules.json";
 
 const base = "/play/media/vfx/";
 export const systems: Record<
@@ -61,10 +70,20 @@ export interface Layer {
   } | null;
   projection: { yRange: number; fading: number } | null;
   blendMode: number;
+  fixedAlphaUV?: boolean;
+  screenUV?: boolean;
   miscRenderFlags: number;
   bind: number;
   billboard: boolean;
   meshDraw: boolean;
+  meshFace?: "front" | "back";
+  meshPivot?: [number, number, number];
+  attachedMaterial?: boolean;
+  hostMeshes?: number[];
+  alwaysMeshes?: number[];
+  attachedFresnel?: [number, number, number, number];
+  meshFresnel?: [number, number, number, number];
+  sphereRim?: [number, number, number, number];
   ray: boolean;
   reach: number;
   pivotUp: boolean;
@@ -76,6 +95,7 @@ export interface Layer {
   alphaRef: number;
   textureFile?: string;
   meshFile?: string;
+  emissionMeshFile?: string;
   multFile?: string;
   colorFile?: string;
   paletteFile?: string;
@@ -101,6 +121,7 @@ export interface Layer {
 type Header = {
   version: number;
   missileSpeed?: number;
+  hostDrivenWake?: boolean;
   width: number;
   duration: number;
   liveHz: number;
@@ -141,6 +162,9 @@ function orderOf(l: Layer, early = l.phases.warpsEarly) {
 }
 const vertex = /* glsl */ `
 attribute vec4 p0,p1,p2,p3,p4,p5,p6,p7,p8,p9;
+#ifdef BARD_WARP_RADIUS
+varying vec2 bardWarpScale;
+#endif
 uniform vec4 flags, uvInfo, uv2Info;
 uniform vec2 cells,cells2;
 uniform float reach,pivot,beamLength,directed,channelMeshLength;
@@ -149,8 +173,15 @@ uniform vec3 beamStart,beamEnd,cableStart,cableEnd;uniform float cable;
 #ifdef ARRIVAL_GROUND
 uniform vec3 arrivalForward;
 #endif
+#ifdef SPHERE_RIM
+uniform vec4 sphereRim;
+varying vec3 rimColor;
+#endif
 uniform float pushPull;
 varying float nativeScale;
+#ifdef SHIELD_FLOOR
+ varying vec2 shieldFloorZW;
+#endif
 #ifdef DECAL
 varying vec3 decalCenter;
 varying vec4 decalAxes;
@@ -161,9 +192,22 @@ vec4 projectParticle(vec4 mv){
   return projectionMatrix*mv;
 }
 varying vec2 at,at2,lookup;
+#ifdef SCREEN_UV
+ varying float screenW;
+#endif
 varying vec4 frameUV;
 varying vec4 tint;
 varying float erosion;
+#ifdef FIXED_ALPHA_UV
+ varying vec2 alphaUV;
+ // The mesh shader multiplies UV by the two linear columns of its UV
+ // transform. The separate alpha lookup omits scroll and pivot translation.
+ vec2 unscrolledMeshUV(vec2 uv) {
+   vec2 v = uv * p5.zw;
+   float c = cos(p5.y), s = sin(p5.y);
+   return vec2(c*v.x-s*v.y, s*v.x+c*v.y) * (1.-2.*uvInfo.zw) * cells;
+ }
+#endif
 vec2 sampleUV(vec2 v,vec4 info,float angle,vec2 scale,vec2 scroll){
  vec2 a=(v-info.xy)*scale;
  float c=cos(angle),s=sin(angle);
@@ -172,6 +216,14 @@ vec2 sampleUV(vec2 v,vec4 info,float angle,vec2 scale,vec2 scroll){
 }
 void main(){
  vec3 center=p0.yzw,size=p1.xyz;
+#ifdef BARD_WARP_RADIUS
+ // Riot's 1056 x 720 Bard R demo shows a warning radius of about 190 px.
+ // Preserve displacement relative to the ring when our arena camera zooms out.
+ float clipW=(projectionMatrix*modelViewMatrix*vec4(0.,0.,0.,1.)).w;
+ float radius=float(BARD_WARP_RADIUS)*length(modelMatrix[0].xyz);
+ bardWarpScale=0.5*radius*vec2(projectionMatrix[0][0],projectionMatrix[1][1])
+     /max(clipW,0.0001)*vec2(1056.,720.)/190.;
+#endif
  mat3 axes=mat3(vec3(p3.x,p3.w,p4.z),vec3(p3.y,p4.x,p4.w),vec3(p3.z,p4.y,p5.x));
  vec2 coord=uv; vec3 local=center;
  if(flags.w>0.5){local=position;}
@@ -214,6 +266,16 @@ void main(){
    coord=position.yx+.5;
  }
  if(flags.y<.5 || flags.z>.5 || flags.w>.5 || flags.x==6.)gl_Position=projectParticle(modelViewMatrix*vec4(local,1.));
+#ifdef SPHERE_RIM
+ #ifdef MESH_FRESNEL
+   vec3 surface=normalize(normalMatrix*axes*(normal*size));
+ #else
+   vec3 surface=normalize(normalMatrix*axes*(position/max(abs(size),vec3(.0001))));
+ #endif
+ vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(-(modelViewMatrix*vec4(local,1.)).xyz);
+ float facing=clamp(dot(surface,eye),0.,1.);
+ rimColor=sphereRim.rgb*(1.-pow(facing,sphereRim.w));
+#endif
  nativeScale=length(modelMatrix[0].xyz);
 #ifdef ARRIVAL_GROUND
  vec3 worldCenter=(modelMatrix*vec4(center,1.)).xyz;
@@ -245,8 +307,27 @@ void main(){
                (mat3(modelMatrix)*vec3(sa,0.,ca)).xz*size.z);
  gl_Position=vec4(position.xy*2.,0.,1.);
 #endif
+ #ifdef SHIELD_FLOOR
+   // Use the same 0.4-unit lane surface allowance as BattleTerrain.
+   // Only depth changes; the projected shield stays on its target's bone.
+   vec4 floorPlane=vec4(viewMatrix[1].xyz,cameraPosition.y-0.4)*inverse(projectionMatrix);
+   float w=gl_Position.w;
+   float floorZ=floorPlane.z < -0.00001
+     ? -(dot(floorPlane.xy,gl_Position.xy)+floorPlane.w*w)/floorPlane.z : w;
+   shieldFloorZW=vec2(floorZ,w);
+ #endif
  frameUV=vec4(p6.zw,p8.yz);
- at=sampleUV(coord,uvInfo,p5.y,p5.zw,p6.xy);
+ #ifdef FIXED_ALPHA_UV
+   alphaUV = flags.z>.5 ? unscrolledMeshUV(coord) : coord;
+ #endif
+ #ifdef SCREEN_UV
+   // MESH_VS transforms projected NDC for the primary texture only. Keep
+   // the authored mesh UV on the secondary ice mask under camera movement.
+   screenW=gl_Position.w;
+   at=screenW*sampleUV(gl_Position.xy/screenW,uvInfo,p5.y,p5.zw,p6.xy);
+ #else
+   at=sampleUV(coord,uvInfo,p5.y,p5.zw,p6.xy);
+ #endif
  at2=sampleUV(coord,uv2Info,p7.x,p7.yz,vec2(p7.w,p8.x));
 
  tint=vec4(p1.w,p2.xyz)*color;
@@ -262,6 +343,8 @@ const skinVertex =
 #include <skinning_pars_vertex>
 #ifdef STASIS_SKIN
  uniform vec3 skinAnchor;
+#endif
+#ifdef DECODE_SKIN_UV
  uniform mat3 skinUvTransform;
 #endif
 void main(){
@@ -270,6 +353,13 @@ void main(){
  #include <skinning_vertex>
  nativeScale=length(modelMatrix[0].xyz);
  vec4 mv=modelViewMatrix*vec4(transformed,1.);
+ #ifdef ATTACHED_FRESNEL
+   #include <beginnormal_vertex>
+   #include <skinnormal_vertex>
+   vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(-mv.xyz);
+   float facing=clamp(dot(normalize(normalMatrix*objectNormal),eye),0.,1.);
+   rimColor=sphereRim.rgb*(1.-pow(facing,sphereRim.w));
+ #endif
  #ifdef STASIS_SKIN
    // Scale the posed host, after the mesh's quantized positions have been decoded.
    vec3 anchor=(viewMatrix*vec4(skinAnchor,1.)).xyz;
@@ -278,8 +368,11 @@ void main(){
  gl_Position=projectParticle(mv);
  frameUV=vec4(p6.zw,p8.yz);
  vec2 skinUV=uv;
- #ifdef STASIS_SKIN
+ #ifdef DECODE_SKIN_UV
    skinUV=(skinUvTransform*vec3(uv,1.)).xy;
+ #endif
+ #ifdef FIXED_ALPHA_UV
+   alphaUV = unscrolledMeshUV(skinUV);
  #endif
  at=sampleUV(skinUV,uvInfo,p5.y,p5.zw,p6.xy);
  at2=sampleUV(skinUV,uv2Info,p7.x,p7.yz,vec2(p7.w,p8.x));
@@ -288,6 +381,9 @@ void main(){
 const fragment = /* glsl */ `
 #include <packing>
 uniform sampler2D image,map2,ramp,mask,normalMap,backdrop;
+#ifdef BARD_WARP_RADIUS
+varying vec2 bardWarpScale;
+#endif
 varying float nativeScale;
 #ifdef NATIVE_PALETTE
 uniform sampler2D paletteMap;
@@ -315,8 +411,17 @@ uniform vec2 address,screenSize,cells,cells2;
 uniform vec4 flags;
 uniform float alphaRef,warp,hasBackdrop,blendMode,erosionAddress;
 varying vec2 at,at2,lookup;
+#ifdef SCREEN_UV
+ varying float screenW;
+#endif
+#ifdef SPHERE_RIM
+varying vec3 rimColor;
+#endif
 varying vec4 frameUV;
 varying vec4 tint; varying float erosion;
+#ifdef FIXED_ALPHA_UV
+ varying vec2 alphaUV;
+#endif
 // Keep the continuous derivatives. Differentiating fract(uv) across a tile
 // boundary selects the smallest mip there and outlines otherwise clear quads.
 vec4 sampleCell(sampler2D tex,vec2 uv,vec2 cell,vec2 origin,float mode,bool transposeUV){
@@ -332,10 +437,19 @@ vec4 sampleCell(sampler2D tex,vec2 uv,vec2 cell,vec2 origin,float mode,bool tran
  vec2 pos=origin+offset;
  return transposeUV?textureGrad(tex,pos.yx,dx.yx,dy.yx):textureGrad(tex,pos,dx,dy);
 }
+#ifdef SHIELD_FLOOR
+ varying vec2 shieldFloorZW;
+#endif
 void main(){
+ #ifdef SHIELD_FLOOR
+   gl_FragDepth=min(gl_FragCoord.z,0.5+0.5*shieldFloorZW.x/shieldFloorZW.y);
+ #endif
  vec4 c=tint;
  if(warp==0.&&(blendMode==0.||blendMode==2.)){c.rgb*=c.a;c.a=1.;}
  vec2 uv=at;
+#ifdef SCREEN_UV
+ uv/=screenW;
+#endif
 #ifdef DECAL
  vec2 screen=gl_FragCoord.xy/screenSize;
  float surface=texture2D(terrainDepth,screen).r;
@@ -351,14 +465,37 @@ void main(){
  gl_FragDepth=surface;
 #endif
  bool beam=flags.x==6. && flags.z<.5;
+#ifdef CONTINUOUS_TRAIL_U
+ // WAKE distance walks along one continuous strip. texDiv scales the
+ // coordinate before the texture sampler wraps it across the whole image.
+ vec4 v=sampleCell(image,vec2(frameUV.x+uv.x*cells.x,uv.y),vec2(1.,cells.y),vec2(0.,frameUV.y),address.x,beam);
+#else
  vec4 v=sampleCell(image,uv,cells,frameUV.xy,address.x,beam);
+#endif
+#ifdef FIXED_ALPHA_UV
+ v.a=sampleCell(image,alphaUV,vec2(1.),vec2(0.),address.x,false).a;
+#endif
 #ifdef NATIVE_PALETTE
  vec2 paletteUV=vec2(clamp(dot(v,paletteMix),0.,1.),paletteRow)+paletteShift;
  v.rgb=sampleCell(paletteMap,paletteUV,vec2(1.),vec2(0.),paletteAddress,false).rgb;
 #endif
+#ifdef SPHERE_RIM
+ vec3 rim=rimColor*v.a*c.a;
+#endif
+ #ifdef ATTACHED_FRESNEL
+ float attachedTextureAlpha=v.a;
+ #endif
  v*=c;
- if(has.y>.5)v*=texture2D(ramp,clamp(has.x>.5?frameUV.zw+at2*cells2:lookup,0.,1.));
+ vec4 lifetimeColor=vec4(1.);
+ if(has.y>.5)lifetimeColor=texture2D(ramp,clamp(has.x>.5?frameUV.zw+at2*cells2:lookup,0.,1.));
+ v*=lifetimeColor;
  if(has.x>.5)v*=sampleCell(map2,at2,cells2,frameUV.zw,address.y,beam);
+ #ifdef ATTACHED_FRESNEL
+ rim=rimColor*attachedTextureAlpha*lifetimeColor.a;
+ #endif
+ #ifdef MESH_FRESNEL
+ rim=rimColor*v.a;
+ #endif
  if(has.z>.5){float m=clamp(dot(sampleCell(mask,frameUV.xy+at*cells,vec2(1.),vec2(0.),erosionAddress,beam),erosionMixer),0.,1.);v.a*=clamp((erosion-m+band.x)*band.y,0.,1.)-clamp((erosion-m)*band.z,0.,1.);}
 #ifdef SOFT_DEPTH
  float previous=texture2D(sceneDepth,gl_FragCoord.xy/screenSize).r;
@@ -367,17 +504,42 @@ void main(){
  float fade=eased.x-eased.y;
  v*=vec4(vec3(mix(1.,fade,softChannels.x)),mix(1.,fade,softChannels.y));
 #endif
+#ifdef SPHERE_RIM
+ v.rgb=clamp(v.rgb+rim,0.,1.);
+#endif
+ #ifndef QUAD_DISTORTION
  if(v.a<=alphaRef)discard;
+ #endif
  if(blendMode==3.)v.a=1.;
 #ifdef WARP
  {
    if(hasBackdrop<.5)discard;
    vec4 normal=sampleCell(normalMap,at,cells,frameUV.xy,address.x,beam);
+   #ifdef QUAD_DISTORTION
+   // Original distortion_ps masks with normal alpha and the lifetime ramp.
+   // DX back-buffer UV points down; the WebGL render target points up.
+   float coverage=normal.a*lifetimeColor.a;
+   if(coverage<alphaRef || coverage<=0.)discard;
+   vec2 delta=(normal.rg*2.-1.)*vec2(1.,-1.)*warp*lifetimeColor.a;
+   #ifdef BARD_WARP_RADIUS
+   delta*=bardWarpScale;
+   #endif
+   #else
    float coverage=v.a*normal.a;
    if(coverage<=0.)discard;
+   #ifdef CASK_DISTORT_FAST
+   // R_End uses the lifetime ramp for displacement. The normal map alpha
+   // covers the displaced background once at compositing.
+   vec2 delta=(normal.rg*2.-1.)*warp*v.a;
+   #else
    vec2 delta=(normal.rg*2.-1.)*warp*coverage*vec2(screenSize.y/screenSize.x,1.);
+   #endif
+   #endif
    vec4 ground=texture2D(backdrop,clamp(gl_FragCoord.xy/screenSize+delta,0.,1.));
    if(ground.a<=0.)discard;
+   #ifdef QUAD_DISTORTION
+   ground.rgb*=v.rgb;
+   #endif
    v=linearToOutputTexel(vec4(ground.rgb/ground.a,coverage*ground.a));
  }
 #else
@@ -453,16 +615,24 @@ export class ParticleLibrary {
       throw Error("VFX resource " + file + " HTTP " + response.status);
     return response;
   }
-  private shape(file?: string) {
+  private shape(file?: string, pivot?: Layer["meshPivot"]) {
     if (!file) return Promise.resolve(this.plane);
-    let promise = this.shapes.get(file);
+    const key = pivot ? file + "/" + pivot.join(",") : file;
+    let promise = this.shapes.get(key);
     if (!promise) {
       promise = this.read(file)
         .then((r) => r.json())
         .then((d) => {
           const g = new T.BufferGeometry();
           const xyz = new Float32Array(d.vertices);
-          for (let j = 0; j < xyz.length; j += 3) xyz[j] *= -1;
+          for (let j = 0; j < xyz.length; j += 3) {
+            if (pivot) {
+              xyz[j] -= pivot[0];
+              xyz[j + 1] -= pivot[1];
+              xyz[j + 2] -= pivot[2];
+            }
+            xyz[j] *= -1;
+          }
           g.setAttribute("position", new T.BufferAttribute(xyz, 3));
           g.setAttribute("uv", new T.Float32BufferAttribute(d.uv, 2));
           g.setAttribute(
@@ -477,10 +647,10 @@ export class ParticleLibrary {
           return g;
         })
         .catch((e) => {
-          this.shapes.delete(file);
+          this.shapes.delete(key);
           throw e;
         });
-      this.shapes.set(file, promise);
+      this.shapes.set(key, promise);
     }
     return promise;
   }
@@ -492,6 +662,7 @@ export class ParticleLibrary {
     );
     const erosion = l.erosion,
       beam = l.beam;
+    const rim = l.attachedFresnel ?? l.meshFresnel ?? l.sphereRim;
     const soft = l.soft;
     const warps = l.phases.warpsEarly || l.phases.warpsLate;
     const bias = l.depthBias.some(Boolean)
@@ -502,6 +673,12 @@ export class ParticleLibrary {
     const m = new T.ShaderMaterial({
       defines: {
         ...(warps ? { WARP: 1 } : {}),
+        ...(l.name === "SparklesTrail" && l.trail?.mode === 1 && l.cell[0] === 1 / 24 ? { CONTINUOUS_TRAIL_U: 1 } : {}),
+        ...(rim ? { SPHERE_RIM: 1 } : {}),
+        ...(l.attachedFresnel ? { ATTACHED_FRESNEL: 1 } : {}),
+        ...(l.meshFresnel ? { MESH_FRESNEL: 1 } : {}),
+        ...(l.screenUV ? { SCREEN_UV: 1 } : {}),
+        ...(l.fixedAlphaUV ? { FIXED_ALPHA_UV: 1 } : {}),
         ...(l.paletteFile ? { NATIVE_PALETTE: 1 } : {}),
         ...(soft ? { SOFT_DEPTH: 1 } : {}),
         ...(l.projection ? { DECAL: 1 } : {}),
@@ -513,11 +690,13 @@ export class ParticleLibrary {
       fragmentShader: fragment,
       vertexColors: true,
       transparent: true,
-      side: T.DoubleSide,
+      // Particle SCB positions are mirrored in X, reversing their winding.
+      side: l.meshFace === "back" ? T.FrontSide : l.meshFace === "front" || l.sphereRim ? T.BackSide : T.DoubleSide,
       forceSinglePass: true,
       depthWrite: false,
       depthTest: !(l.miscRenderFlags & 1),
       uniforms: {
+        ...(rim && { sphereRim: { value: new T.Vector4(...rim) } }),
         flags: {
           value: new T.Vector4(
             l.quadType,
@@ -719,14 +898,56 @@ export class ParticleLibrary {
       new TextDecoder().decode(new Uint8Array(buf, 12, n)),
     );
     const { prepareLive } = await import("./generated/ltk-particles");
-    const createLive = prepareLive(definition, h.layers, h, systems[name].sizeLayers);
+    const emissionMeshes = new Map<number, EmissionSampler>();
+    await Promise.all(h.layers.map(async (layer, index) => {
+      if (!layer.emissionMeshFile) return;
+      const geometry = await this.shape(layer.emissionMeshFile);
+      const sampler = new MeshSurfaceSampler(new T.Mesh(geometry)).build();
+      const point = new T.Vector3(), normal = new T.Vector3();
+      let random: { unitFloat(): number };
+      sampler.setRandomGenerator(() => random.unitFloat());
+      emissionMeshes.set(index, {
+        sample(_time, rng, out) {
+          random = rng;
+          sampler.sample(point, normal);
+          // shape() mirrors X for Three. Simulation births use the original
+          // SCB basis; the reflection also reverses triangle winding.
+          point.setX(-point.x).toArray(out.position);
+          normal.set(normal.x, -normal.y, -normal.z).toArray(out.normal);
+          return true;
+        },
+      });
+    }));
+    const createLive = prepareLive(definition, h.layers, h, systems[name].sizeLayers, emissionMeshes);
     const createShards = name === "reksai/knockup"
       ? prepareLive(definition, [{ name: "rockShard_Spike", bind: 0 }], h) : undefined;
     const streakCenters = new Map<number, number>();
     const shapes = await Promise.all(
-      h.layers.map((l) => this.shape(l.meshFile)),
+      h.layers.map((l) => this.shape(l.meshFile, l.meshPivot)),
     );
     const materials = await Promise.all(h.layers.map((l) => this.material(l)));
+    if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" || name === "severing_bolt/warning" || name.startsWith("stasis/native/"))
+      for (const [i, l] of h.layers.entries())
+        if (l.distortion) {
+          materials[i].defines.QUAD_DISTORTION = 1;
+          if (name.startsWith("stasis/native/"))
+            materials[i].defines.BARD_WARP_RADIUS = name.endsWith("/impact") ? nativeAreaRadius.stasisImpact : nativeAreaRadius.stasisWarning;
+        }
+    // The expanding edge of Volibear's shell can cross the lane on a small carrier.
+    // Leave its body overlays, ground flash and child sparks at their source depths.
+    if (name === "medium_lightning/shield") {
+      for (const [i, layer] of h.layers.entries())
+        if (materials[i].depthTest && ["StartWipe", "darkBubbleBack", "etheralWaves", "edgeGlow"].includes(layer.name))
+          materials[i].defines.SHIELD_FLOOR = 1;
+    }
+    if (name === "pool_of_reflection/shield" || name === "pool_of_reflection/break") {
+      for (const material of materials)
+        if (material.depthTest) material.defines.SHIELD_FLOOR = 1;
+    }
+    if (name === "explosive_cask/native_end") {
+      const warp = h.layers.findIndex(l => l.name === "DistortFAST");
+      if (warp >= 0) materials[warp].defines.CASK_DISTORT_FAST = 1;
+    }
     if (name.startsWith("pantheon/")) {
       const part = name.slice(9);
       for (const [i, l] of h.layers.entries()) {
@@ -788,7 +1009,28 @@ interface Batch {
   data: T.InterleavedBuffer;
   capacity: number;
 }
-type Pose = { age: number; position: T.Vector3; orientation: T.Quaternion };
+type Pose = { age: number; distance: number; position: T.Vector3; orientation: T.Quaternion };
+export type FlightPath = {
+  seconds: number;
+  pose(age: number, position: T.Vector3, orientation: T.Quaternion): void;
+};
+export type ArcSpell = "stasis" | "mega_inferno_bomb";
+export function spellFlightPath(kind: ArcSpell, x: number, z: number, dx: number, dz: number, seconds: number, heightScale = 1): FlightPath {
+  const bard = kind === "stasis";
+  const launch = (bard ? 60 : 100) * heightScale, peak = (bard ? 160 : 230) * heightScale;
+  const aim = new T.Matrix4(), tangent = new T.Vector3(), zero = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+  return {
+    seconds,
+    pose(age, position, orientation) {
+      const f = T.MathUtils.clamp(age / seconds, 0, 1);
+      const arc = bard ? Math.sin(Math.PI * f) : 4 * f * (1 - f);
+      const slope = bard ? Math.PI * Math.cos(Math.PI * f) : 4 * (1 - 2 * f);
+      position.set(x + dx * f, launch * (1 - f) + peak * arc, z + dz * f);
+      tangent.set(dx, peak * slope - launch, dz);
+      orientation.setFromRotationMatrix(aim.lookAt(zero, tangent, up));
+    },
+  };
+}
 export const missileOrientation = new T.Quaternion(
   0,
   Math.SQRT1_2,
@@ -796,13 +1038,35 @@ export const missileOrientation = new T.Quaternion(
   0,
 );
 const beamFilter = new Set(["Left_outline", "Left_outline1", "Right_outline1"]);
+const hiddenSlot = new T.Material();
+hiddenSlot.visible = false;
+const nameEncoder = new TextEncoder();
+// GLB material slots preserve the original LoL submesh names.
+function surfaceHash(name: string) {
+  let hash = 0x811c9dc5;
+  for (const byte of nameEncoder.encode(name.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
+  return hash >>> 0;
+}
+function overlaySlots(layer: Layer, source: T.Mesh, material: T.ShaderMaterial) {
+  const slots = Array.isArray(source.material) ? source.material : [source.material];
+  const filtered = !!(layer.hostMeshes || layer.alwaysMeshes);
+  const always = slots.map(slot => !!layer.alwaysMeshes?.includes(surfaceHash(slot.name)));
+  const allowed = slots.map((slot, i) =>
+    !filtered || always[i] || !!layer.hostMeshes?.includes(surfaceHash(slot.name)));
+  if (!allowed.some(Boolean)) return;
+  const selection = (mask: boolean[]) => Array.isArray(source.material) ?
+    mask.map(draw => draw ? material : hiddenSlot) : material;
+  return { source, visible: selection(allowed), hidden: selection(always), showHidden: always.some(Boolean) };
+}
 export type ParticleQuality = "high" | "low" | "off";
 export type RocketExhaust = { tail: T.Vector3; rotation: T.Quaternion };
+export type PreviewFlight = { x: number; z: number; angle: number; distance: number; seconds: number };
+
 export class ParticleActor {
   rocketExhaust?: RocketExhaust;
   private readonly live: LiveParticles;
   private readonly seed: number;
-  private readonly pillarRuns = new Map<string, LiveParticles>();
+  private readonly timedRuns = new Map<string, LiveParticles>();
   private readonly paletteShifts: (number[] | undefined)[] = [];
   private rows: Float32Array;
   private birthPositions: Float32Array;
@@ -810,17 +1074,21 @@ export class ParticleActor {
   boundHeight = referenceHeight;
   private readonly sizeRules?: Record<number, LayerSizeRule>;
   onlyLayers?: ReadonlySet<string>;
+  redFreezeRim = false;
+  innerFraction?: number;
+  lingerAtRest = false;
   fieldRadius?: number;
   deathAge?: number;
   overlayTime?: number;
   readonly root = new T.Group();
   private overlays = new Map<
     string,
-    { material: T.ShaderMaterial; meshes: T.Mesh[]; sources: readonly T.Mesh[] }
+    { material: T.ShaderMaterial; meshes: T.Mesh[]; sources: readonly T.Mesh[]; hosts: NonNullable<ReturnType<typeof overlaySlots>>[] }
   >();
   sources?: readonly T.Mesh[];
   private batches = new Map<number, Batch>();
   private path: Pose[] = [];
+  private knownPath = false;
   private lastAge = -1;
   private birthPosition = new T.Vector3();
   private birthRotation = new T.Quaternion();
@@ -851,7 +1119,35 @@ export class ParticleActor {
     this.sizeRules = systems[name]?.sizeLayers;
     this.root.name = name;
   }
-  previewMotion(age: number) {
+  setFlightPath(flight: FlightPath) {
+    // Particle births can precede the first displayed frame (seek, late load).
+    // Include half steps so cumulative distance also follows the turning arc.
+    const steps = Math.max(1, Math.ceil(flight.seconds * this.track.liveHz * 2));
+    this.path = [];
+    for (let i = 0; i <= steps; i++) {
+      const age = flight.seconds * i / steps, position = new T.Vector3(), orientation = new T.Quaternion();
+      flight.pose(age, position, orientation);
+      const last = this.path.at(-1);
+      const distance = last ? last.distance + last.position.distanceTo(position) : 0;
+      this.path.push({ age, position, orientation, distance });
+    }
+    this.knownPath = true;
+    this.oldest = 0;
+  }
+  previewMotion(age: number, flight?: PreviewFlight) {
+    if (flight) {
+      const { x, z, angle, distance, seconds } = flight;
+      const orientation = this.root.quaternion.setFromAxisAngle(this.axis.set(0, 1, 0), angle).multiply(missileOrientation);
+      this.path = [0, Math.min(age, seconds), age].map(t => {
+        const travel = distance * Math.min(t / seconds, 1);
+        return { age: t, distance: travel, orientation,
+          position: new T.Vector3(x + travel * Math.sin(angle), this.name === "sona/wave" ? 0 : referenceHeight, z + travel * Math.cos(angle)) };
+      });
+      this.root.position.copy(this.path[2].position);
+      this.oldest = 0;
+      this.lastAge = age;
+      return;
+    }
     const speed = this.track.missileSpeed;
     // Keep the preview camera on the missile, with its travelled path behind it.
     // The wave instead crosses the preview and stops after half a second.
@@ -865,6 +1161,7 @@ export class ParticleActor {
     this.lastAge = age;
     this.path = [0, Math.min(age, 0.5), age].map((t) => ({
       age: t,
+      distance: Math.abs(zAt(t) - zAt(0)),
       position: new T.Vector3(0, height, zAt(t)),
       orientation: missileOrientation,
     }));
@@ -918,6 +1215,14 @@ export class ParticleActor {
         const { array, itemSize, normalized } = source.getAttribute(attr);
         geo.setAttribute(attr, new T.BufferAttribute(array, itemSize, normalized));
       }
+      if (this.track.layers[i].meshFresnel) {
+        geo.computeVertexNormals();
+        // Positions have already been mirrored in X. Restore the native
+        // outward normal without reversing the mesh's authored winding.
+        const normals = geo.getAttribute("normal");
+        for (let n = 0; n < normals.count; n++)
+          normals.setXYZ(n, -normals.getX(n), -normals.getY(n), -normals.getZ(n));
+      }
     }
     const data = trail
       ? new T.InterleavedBuffer(new Float32Array(capacity * 40), 40)
@@ -931,6 +1236,10 @@ export class ParticleActor {
     const layer = this.track.layers[i];
     const mesh = new T.Mesh(geo, this.track.materials[i]);
     mesh.name = layer.name;
+    // Veigar offsets the warning ring and orbit by +20. Anchor their shared
+    // boundary at the formed cage's ground plane in both camera views.
+    const warning = this.name === "event_horizon/warning" || this.name === "event_horizon/warning_red";
+    if (warning && ["GroundRing", "Orbit", "SparklesTrail"].includes(layer.name)) mesh.position.y = -20;
     mesh.frustumCulled = false;
     mesh.renderOrder = orderOf(layer);
     // The gate draws both BirthSpit layers above the idle ball (native pass 999).
@@ -1009,11 +1318,23 @@ export class ParticleActor {
       if (this.name === "stasis/native/body") {
         material.defines.STASIS_SKIN = 1;
         material.uniforms.skinAnchor = { value: this.root.position };
+      }
+      const decodeUV = this.name === "stasis/native/body" || this.track.layers[layer].fixedAlphaUV || this.track.layers[layer].attachedMaterial;
+      if (decodeUV) {
+        material.defines.DECODE_SKIN_UV = 1;
         material.uniforms.skinUvTransform = { value: new T.Matrix3() };
       }
       for (let j = 0; j < 10; j++)
         material.uniforms["p" + j] = { value: new T.Vector4() };
-      const meshes = sources.map((source) => {
+      const hosts = sources.flatMap(source => {
+        const slots = overlaySlots(this.track.layers[layer], source, material);
+        return slots ? [slots] : [];
+      });
+      const meshes = hosts.map(({ source }) => {
+        // The unlit tower and Sun Disc GLBs omit normals. Build the missing
+        // channel once in bind pose; the attached shader skins it per frame.
+        if (this.track.layers[layer].attachedFresnel && !source.geometry.hasAttribute("normal"))
+          source.geometry.computeVertexNormals();
         const mesh =
           source instanceof T.SkinnedMesh
             ? new T.SkinnedMesh(source.geometry, material)
@@ -1024,10 +1345,9 @@ export class ParticleActor {
           // The renderer recomputes bindMatrixInverse from this mode on every draw.
           mesh.bindMode = skinned.bindMode;
         }
-        if (this.name === "stasis/native/body") {
+        if (decodeUV) {
           // gltfpack stores the UV decode in each primitive's base-color texture transform.
-          // Restore its atlas islands before applying Bard's own particle UV scroll.
-          if (Array.isArray(source.material)) mesh.material = source.material.map(() => material);
+          // Restore the source UVs before sampling the particle texture and mask.
           mesh.onBeforeRender = (_renderer, _scene, _camera, _geometry, _material, group) => {
             const slot = (group as { materialIndex?: number } | null)?.materialIndex ?? 0;
             const host = Array.isArray(source.material) ? source.material[slot] : source.material;
@@ -1048,7 +1368,7 @@ export class ParticleActor {
         this.root.add(mesh);
         return mesh;
       });
-      group = { material, meshes, sources };
+      group = { material, meshes, sources, hosts };
       this.overlays.set(key, group);
     }
     for (let j = 0; j < 10; j++)
@@ -1063,18 +1383,20 @@ export class ParticleActor {
       group.material.uniforms.p8.value.x +=
         0.1 * Math.max(0, this.overlayTime - 1);
     group.meshes.forEach((mesh, j) => {
-      const source = sources[j];
+      const host = group.hosts[j], source = host.source;
       source.updateWorldMatrix(true, false);
       mesh.matrixWorld.copy(source.matrixWorld);
-      mesh.visible = source.visible;
+      mesh.visible = source.visible || host.showHidden;
+      mesh.material = source.visible ? host.visible : host.hidden;
       if (mesh instanceof T.SkinnedMesh)
         mesh.bindMatrixInverse.copy(
           (source as T.SkinnedMesh).bindMatrixInverse,
         );
     });
-    if (group.meshes.some((mesh) => mesh.visible))
+    if (group.meshes.some((mesh) => mesh.visible)) {
       this.inputs |= inputMask(this.track.layers[layer]);
-    this.drawn++;
+      this.drawn++;
+    }
   }
   private birthPose(age: number) {
     let hi = this.path.length - 1,
@@ -1092,6 +1414,7 @@ export class ParticleActor {
         : 1;
     this.birthPosition.lerpVectors(a.position, b.position, t);
     this.birthRotation.slerpQuaternions(a.orientation, b.orientation, t);
+    return T.MathUtils.lerp(a.distance, b.distance, t);
   }
   private localPoint(
     row: number,
@@ -1140,13 +1463,15 @@ export class ParticleActor {
     preview = false,
   ) {
     const t = this.track;
-    if (age < this.lastAge) {
+    if (!this.knownPath && age < this.lastAge) {
       this.path = [];
       this.oldest = age;
     }
-    if (moving && (!this.path.length || this.path.at(-1)!.age !== age)) {
+    const lastPose = this.path.at(-1);
+    if (moving && !this.knownPath && lastPose?.age !== age) {
       this.path.push({
         age,
+        distance: lastPose ? lastPose.distance + lastPose.position.distanceTo(this.root.position) : 0,
         position: this.root.position.clone(),
         orientation: this.root.quaternion.clone(),
       });
@@ -1168,6 +1493,8 @@ export class ParticleActor {
       previousSide = new T.Vector3();
     for (const group of this.overlays.values())
       for (const mesh of group.meshes) mesh.visible = false;
+    const towerDisable = !preview && this.name === "medium_lightning/disabled";
+    const recovered = towerDisable && age >= thunder.stun_duration;
     for (let i = 0; i < t.layers.length; i++) {
       const layer = t.layers[i],
         trail = [4, 5].includes(layer.quadType);
@@ -1178,17 +1505,36 @@ export class ParticleActor {
         const time = pillarLayerAge(layer.name, age, this.deathAge);
         if (time !== age) {
           const group = layer.name === "ice_pillar" ? "body" : "ground";
-          if (!this.pillarRuns.has(group)) this.pillarRuns.set(group, t.createLive(this.seed));
-          run = this.pillarRuns.get(group)!;
+          if (!this.timedRuns.has(group)) this.timedRuns.set(group, t.createLive(this.seed));
+          run = this.timedRuns.get(group)!;
           run.advanceTo(Math.min(time, t.duration));
         }
       }
-      const { offsets, rows } = run, start = offsets[i], end = offsets[i + 1];
+      // Volibear R's 5.9 s EndFlash_A is authored for a six-second disable.
+      // The card uses two seconds. Keep the other seven emitter clocks intact.
+      if (towerDisable && layer.name === "EndFlash_A" && age >= thunder.stun_duration - 0.1) {
+        let flash = this.timedRuns.get("endFlash");
+        if (!flash) this.timedRuns.set("endFlash", flash = t.createLive(this.seed));
+        flash.advanceTo(age + 6 - thunder.stun_duration);
+        run = flash;
+      }
+      const { offsets, rows } = run;
+      let start = offsets[i], end = offsets[i + 1];
+      const hostTrail = t.hostDrivenWake && moving && trail;
+      if (hostTrail) {
+        // Smoothing and tangents must use the same live strand as the triangles.
+        // The simulator still emits locally after the authoritative landing.
+        const from = Math.max(this.emissionFrom, this.oldest > 0.09 ? this.oldest : 0);
+        while (start < end && rows[start * t.width + 38] < from) start++;
+        while (end > start && rows[(end - 1) * t.width + 38] > cutoff) end--;
+      }
       this.rows = rows;
       this.birthPositions = run.birthPositions;
       this.paletteShifts[i] = run.paletteShifts[i];
       this.streakCenter = t.streakCenters.get(i);
+      const emissionEnd = recovered ? Math.min(cutoff, thunder.stun_duration) : cutoff;
       const hide =
+        (recovered && (layer.name === "Temp_Avatar" || layer.name === "Darkening_B")) ||
         quality === "off" ||
         age > t.duration ||
         muted.has(layer.name) ||
@@ -1200,7 +1546,7 @@ export class ParticleActor {
         hide ||
         (this.onlyLayers && !this.onlyLayers.has(layer.name)) ||
         end === start ||
-        (Number.isFinite(cutoff) && layer.bind >= 1 && !trail && !this.name.startsWith("jayce/stance_"))
+        (Number.isFinite(cutoff) && !this.lingerAtRest && layer.bind >= 1 && !trail && !this.name.startsWith("jayce/stance_"))
       )
         continue;
       if (layer.quadType === 11) {
@@ -1226,22 +1572,26 @@ export class ParticleActor {
         );
       const rule = this.sizeRules?.[i];
       const offsetDelta = layerSizeFactor(this.boundHeight, rule?.offset) - 1;
-      const particleSize = layerSizeFactor(this.boundHeight, rule?.size) * (
-        this.name === "jax/cas"
-          ? 2
-          : layer.name === "CenterRange" &&
-              this.name.startsWith("mega_inferno_bomb/warning")
-            ? (0.5 * 16.8) / 8
-            : 1);
+      let sizeMultiplier = this.name === "jax/cas" ? 2 : 1;
+      if (layer.name === "CenterRange" && this.name.startsWith("mega_inferno_bomb/warning"))
+        sizeMultiplier = (this.innerFraction ?? 0.5) * 16.8 / 8;
+      // The steady bright contours of Leona R lie at 310 and 109 source units.
+      // Red and green label their two inner layers differently.
+      if (this.innerFraction !== undefined && (
+        (this.name === "solar_flare/warning" && ["ring3", "ring4"].includes(layer.name)) ||
+        (this.name === "solar_flare/warning_red" && ["ring2", "ring3"].includes(layer.name))
+      )) sizeMultiplier = this.innerFraction * nativeAreaRadius.solarFlare / nativeAreaRadius.solarFlareInner;
+      const recolorRim = this.redFreezeRim && freezeRimLayers.has(layer.name);
+      const particleSize = layerSizeFactor(this.boundHeight, rule?.size) * sizeMultiplier;
       let count = 0,
         distance = 0;
-      const stride = quality === "low" && end - start > 8 ? 2 : 1;
+      const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
       const reverse = trail && layer.trail?.smoothing !== 2;
       for (let j = 0; j < end - start; j += stride) {
         const row = (reverse ? end - 1 - j : start + j) * t.width,
           born = rows[row + 38];
         if (
-          born < this.emissionFrom || born > cutoff ||
+          born < this.emissionFrom || born > emissionEnd ||
           (trail && moving && this.oldest > 0.09 && born < this.oldest)
         )
           continue;
@@ -1265,8 +1615,11 @@ export class ParticleActor {
           if (count) distance += prev.distanceTo(point);
           if (layer.trail?.cutoff && distance >= layer.trail.cutoff) break;
           side.set(-rows[row + 12], -rows[row + 15], -rows[row + 18]);
+          let odometer = rows[row + 39];
           if (moving) {
-            this.birthPose(born);
+            const travelled = this.birthPose(born);
+            // Convert the actual battle path back to native texture-tiling units.
+            if (hostTrail) odometer = travelled / this.root.scale.x;
             side
               .applyQuaternion(this.birthRotation)
               .applyQuaternion(this.rotationInverse);
@@ -1284,7 +1637,8 @@ export class ParticleActor {
                       reverse ? end - 1 - j + stride : start + j - stride,
                     ),
                   );
-            this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta).sub(point);
+            if (hostTrail && count) this.axis.subVectors(point, prev);
+            else this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta).sub(point);
             if (this.axis.lengthSq() > 0.000001) {
               side.crossVectors(this.axis, this.cameraLocal).normalize();
               if (count && side.dot(previousSide) < 0) side.negate();
@@ -1296,8 +1650,7 @@ export class ParticleActor {
           prev.copy(point);
           const tile = layer.trail?.tiling.constant ?? [1, 0],
             width = rows[row + 4] * particleSize;
-          const odometer = rows[row + 39];
-          const u =
+          const u = t.hostDrivenWake && tile[0] <= 0 ? 0 :
             (layer.trail?.mode === 1 && odometer >= 0 ? odometer : distance) /
             (tile[0] || 1);
           const v = tile[1] > 0 ? width / tile[1] : Math.abs(tile[1]) || 1;
@@ -1315,6 +1668,13 @@ export class ParticleActor {
         } else {
           batch.data.array.set(rows.subarray(row, row + 38), count * 40);
           const offset = count++ * 40;
+          if (recolorRim) {
+            // Keep the native texture, blend and animated alpha. Remap the
+            // ice-blue tint to red in this instance's draw buffer only.
+            batch.data.array[offset + 7] = rows[row + 9];
+            batch.data.array[offset + 8] = rows[row + 7];
+            batch.data.array[offset + 9] = rows[row + 7];
+          }
           batch.data.array[offset + 1] = point.x;
           batch.data.array[offset + 2] = point.y;
           batch.data.array[offset + 3] = point.z;

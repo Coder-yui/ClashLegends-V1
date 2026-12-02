@@ -2,6 +2,7 @@
 import { localMissilePose, missileMotion } from "./missile-motion";
 import { readNativeModel } from "./native-model";
 import { createDriver } from "@vfx/engine/simulation/driver";
+import type { EmissionSampler, EmitterSurfaces } from "@vfx/engine/simulation/emissionSurface";
 import {
   appearance,
   age01,
@@ -39,18 +40,39 @@ export function prepareLive(
   {
     randomBirth,
     missileSpeed,
+    hostDrivenWake,
     motion,
     liveHz: hz,
   }: {
     randomBirth?: string[];
     missileSpeed?: number;
+    hostDrivenWake?: boolean;
     motion?: string;
     liveHz: number;
   },
   sizeRules?: Record<number, { offset?: number }>,
+  emissionMeshes?: ReadonlyMap<number, EmissionSampler>,
 ) {
-  const model = readNativeModel(definition, randomBirth);
+  let model = readNativeModel(definition, randomBirth);
+  // Sunlight's six point emitters are authored 40–50 units above their system
+  // origin. The card places the burst directly on the existing chest mark.
+  if (definition.name?.endsWith("/Leona_Base_P_tar_hit")) {
+    model = { ...model, emitters: model.emitters.map(e =>
+      e.shape.kind === "point" ? { ...e, shape: { ...e.shape, offset: [0, 0, 0] } } : e
+    ) };
+  }
+  // The carried pillar children emit Groundhole1 and Pebbles1 at age 3.
+  // The pinned driver retires a 3 s parent before advancing its children on
+  // that boundary. Keep the anchor for two integration steps to deliver it.
+  if (/Veigar_Base_E_cage_(green|red)$/i.test(definition.name ?? "")) {
+    model = { ...model, emitters: model.emitters.map(e =>
+      e.name.startsWith("runes_BadSantaVeigar")
+        ? { ...e, particleLifetime: { ...e.particleLifetime, constant: [3 + 2 / hz] } }
+        : e
+    ) };
+  }
   const definitions = drawnEmitters(model, true);
+  const horizonWarning = /Veigar_Base_E_Warning_(green|red)$/i.test(definition.name ?? "");
   const emitters = layers.map((layer) => {
     const found = definitions.filter(
       (d) =>
@@ -62,6 +84,13 @@ export function prepareLive(
     return found[0];
   });
   const wave = motion === "sona-wave";
+  const surfaces = new Map<string, Map<number, EmitterSurfaces>>();
+  for (const [layer, mesh] of emissionMeshes ?? []) {
+    const { path, emitter } = emitters[layer];
+    const list = surfaces.get(path) ?? new Map<number, EmitterSurfaces>();
+    list.set(emitter.index, { mesh, surface: null });
+    surfaces.set(path, list);
+  }
   const distanceAt =
     missileSpeed !== undefined
       ? (t: number) => missileSpeed * t
@@ -82,12 +111,14 @@ export function prepareLive(
     function start() {
       const driver = createDriver(seed, { capacity, seekable: false });
       driver.swap(model);
+      if (surfaces.size) driver.setSurfaces(surfaces);
       driver.steer(rig);
       return driver;
     }
     let driver = start();
     let roots = [driver];
     const offsets = new Uint32Array(emitters.length + 1);
+    const trailSlots: number[] = [];
     const paletteShifts = layers.map((l) =>
       l.palette?.animated ? [...l.palette.shift] : undefined,
     );
@@ -175,7 +206,19 @@ export function prepareLive(
           for (const source of sources) {
             const pool = source.pool,
               ctx = frameOf(source, emitter);
-            for (let i = 0; i < pool.count; i++) {
+            // Pool compaction moves the last live particle into an expired slot.
+            // These paths join successive births, independent of pool slot order.
+            const ordered = (hostDrivenWake && !!emitter.trail) ||
+              (horizonWarning && emitter.name === "SparklesTrail");
+            if (ordered) {
+              trailSlots.length = 0;
+              for (let i = 0; i < pool.count; i++)
+                if (pool.emitter[i] === emitter.index) trailSlots.push(i);
+              trailSlots.sort((a, b) => pool.birthTime[a] - pool.birthTime[b] || pool.serial[a] - pool.serial[b]);
+            }
+            const slots = ordered ? trailSlots.length : pool.count;
+            for (let slot = 0; slot < slots; slot++) {
+              const i = ordered ? trailSlots[slot] : slot;
               if (pool.emitter[i] !== emitter.index) continue;
               if (count * width === rows.length) {
                 const next = new Float32Array(rows.length * 2);

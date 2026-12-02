@@ -4874,11 +4874,23 @@ var unchangedUV = [0, 1, 1, 0, 0, 0, 0];
 function prepareLive(definition, layers, {
   randomBirth,
   missileSpeed,
+  hostDrivenWake,
   motion,
   liveHz: hz
-}, sizeRules) {
-  const model = readNativeModel(definition, randomBirth);
+}, sizeRules, emissionMeshes) {
+  let model = readNativeModel(definition, randomBirth);
+  if (definition.name?.endsWith("/Leona_Base_P_tar_hit")) {
+    model = { ...model, emitters: model.emitters.map(
+      (e) => e.shape.kind === "point" ? { ...e, shape: { ...e.shape, offset: [0, 0, 0] } } : e
+    ) };
+  }
+  if (/Veigar_Base_E_cage_(green|red)$/i.test(definition.name ?? "")) {
+    model = { ...model, emitters: model.emitters.map(
+      (e) => e.name.startsWith("runes_BadSantaVeigar") ? { ...e, particleLifetime: { ...e.particleLifetime, constant: [3 + 2 / hz] } } : e
+    ) };
+  }
   const definitions = drawnEmitters(model, true);
+  const horizonWarning = /Veigar_Base_E_Warning_(green|red)$/i.test(definition.name ?? "");
   const emitters = layers.map((layer) => {
     const found = definitions.filter(
       (d) => d.emitter.name === layer.name && (layer.emitterKey === void 0 || d.key === layer.emitterKey)
@@ -4888,6 +4900,13 @@ function prepareLive(definition, layers, {
     return found[0];
   });
   const wave = motion === "sona-wave";
+  const surfaces = /* @__PURE__ */ new Map();
+  for (const [layer, mesh] of emissionMeshes ?? []) {
+    const { path, emitter } = emitters[layer];
+    const list = surfaces.get(path) ?? /* @__PURE__ */ new Map();
+    list.set(emitter.index, { mesh, surface: null });
+    surfaces.set(path, list);
+  }
   const distanceAt = missileSpeed !== void 0 ? (t) => missileSpeed * t : wave ? (t) => 1280 * Math.min(0.5, t) : void 0;
   const rig = {
     motion: distanceAt ? missileMotion(distanceAt) : { kind: "still" },
@@ -4903,12 +4922,14 @@ function prepareLive(definition, layers, {
     function start() {
       const driver2 = createDriver(seed, { capacity, seekable: false });
       driver2.swap(model);
+      if (surfaces.size) driver2.setSurfaces(surfaces);
       driver2.steer(rig);
       return driver2;
     }
     let driver = start();
     let roots = [driver];
     const offsets = new Uint32Array(emitters.length + 1);
+    const trailSlots = [];
     const paletteShifts = layers.map(
       (l) => l.palette?.animated ? [...l.palette.shift] : void 0
     );
@@ -4990,7 +5011,16 @@ function prepareLive(definition, layers, {
           const billboard = facesTheCamera(emitter);
           for (const source of sources) {
             const pool = source.pool, ctx = frameOf(source, emitter);
-            for (let i = 0; i < pool.count; i++) {
+            const ordered = hostDrivenWake && !!emitter.trail || horizonWarning && emitter.name === "SparklesTrail";
+            if (ordered) {
+              trailSlots.length = 0;
+              for (let i = 0; i < pool.count; i++)
+                if (pool.emitter[i] === emitter.index) trailSlots.push(i);
+              trailSlots.sort((a, b) => pool.birthTime[a] - pool.birthTime[b] || pool.serial[a] - pool.serial[b]);
+            }
+            const slots = ordered ? trailSlots.length : pool.count;
+            for (let slot = 0; slot < slots; slot++) {
+              const i = ordered ? trailSlots[slot] : slot;
               if (pool.emitter[i] !== emitter.index) continue;
               if (count * width === rows.length) {
                 const next = new Float32Array(rows.length * 2);

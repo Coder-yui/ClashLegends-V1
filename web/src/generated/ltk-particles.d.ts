@@ -5,6 +5,9 @@ export interface LiveParticles {
   readonly paletteShifts: (number[] | undefined)[];
   advanceTo(age: number): void;
 }
+export interface EmissionSampler {
+  sample(time: number, rng: { unitFloat(): number }, out: { position: Float32Array; normal: Float32Array }): boolean;
+}
 export function prepareLive(
   definition: unknown,
   layers: {
@@ -17,8 +20,10 @@ export function prepareLive(
   options: {
     randomBirth?: string[];
     missileSpeed?: number;
+    hostDrivenWake?: boolean;
     motion?: string;
     liveHz: number;
   },
   sizeRules?: Record<number, { offset?: number; size?: number }>,
+  emissionMeshes?: ReadonlyMap<number, EmissionSampler>,
 ): (seed: number) => LiveParticles;

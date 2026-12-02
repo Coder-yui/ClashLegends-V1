@@ -1,6 +1,7 @@
 // Compare the browser-composited battlefield with the same native emitter drawn
 // over opaque terrain. A draw-call or geometry-count check misses black quads.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
@@ -23,6 +24,286 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
   const flatTerrain = swatch.toDataURL();
   const ground = new T.Color(ctx.fillStyle);
   let actor;
+
+  // Constant white RGB and alternating alpha isolate the mask when UVs scroll.
+  const maskTexels = new Uint8Array([255,255,255,0, 255,255,255,255, 255,255,255,255, 255,255,255,0]);
+  const maskProbe = new T.DataTexture(maskTexels, 2, 2);
+  maskProbe.wrapS = maskProbe.wrapT = T.RepeatWrapping;
+  maskProbe.needsUpdate = true;
+
+  // Use the actual system on patterned terrain. A flat clear color would make
+  // the refraction invisible and hide a lost distortion mask.
+  window.layerAlpha = async (system, light) => {
+    const track = await library.load(system);
+    const fx = new ParticleActor(system, track);
+    const lux = system.startsWith("final_spark/"), beam = system === "final_spark/beam";
+    fx.root.position.y = lux ? 160 : system.endsWith("/pulse") ? 30 : 180;
+    const stellar = system.startsWith("stellar_convergence/");
+    const mega = system.startsWith("mega_inferno_bomb/");
+    const bard = system.startsWith("stasis/native/");
+    const hwei = /^(pool_of_reflection|severing_bolt)\//.test(system);
+    const champion = /^(aatrox|gnar|jayce|jinx)\//.test(system);
+    const host = track.layers.some(l => l.quadType === 11)
+      ? new T.Mesh(new T.SphereGeometry(75, 32, 24), new T.MeshBasicMaterial()) : undefined;
+    if (host) {
+      host.position.y = fx.root.position.y;
+      fx.sources = [host];
+    }
+    const sample = age => {
+      if (system === "jayce/bullet" || system === "mega_inferno_bomb/missile" || system === "stasis/native/flight") {
+        // The host supplies this missile's path in battle.
+        fx.root.position.z = 0;
+        fx.sample(0, "high", new Set(), true);
+        fx.root.position.z = 1250 * age;
+        fx.sample(age, "high", new Set(), true);
+        return;
+      }
+      const moving = track.missileSpeed !== undefined;
+      if (moving) fx.previewMotion(age);
+      fx.sample(age, "high", new Set(), moving);
+    };
+    const ages = hwei ? [0.025,0.05,0.1,0.2,0.3,0.5,0.75,0.9,1,1.3,1.5,2,2.5,3,3.5,4.5] : mega || bard ? [0.02, 0.05, 0.1, 0.15, 0.24, 0.35, 0.5, 0.7, 0.9, 1.2, 1.5, 2.1, 2.7] : stellar ? [0.05, 0.15, 0.3, 0.5, 1, 1.5, 2.5, 3.5, 4.5] : champion ? [0, 0.02, 0.04, 0.08, 0.15, 0.26, 0.4, 0.53, 0.57, 0.6, 0.65, 0.7, 0.84, 1.08, 1.5, 2.4] : lux ? [0.05, 0.24, 0.5, 0.77, 0.85, 0.93, 0.95, 1, 1.02, 1.06, 1.08, 1.12, 1.25, 1.45, 1.8, 2.25] :
+      [0.04, 0.15, 0.3, 0.45, 0.6, 0.68, 0.75, 0.85, 0.97, 1.08, 1.25];
+    const probe = new T.Scene(), eye = new T.OrthographicCamera(-540, 540, 450, -450, 1, 5000);
+    eye.position.set(0, 2400, 1750);
+    eye.lookAt(0, 0, 0);
+    if (beam) {
+      eye.position.set(3100, 3000, 1705);
+      eye.lookAt(0, 160, 1705);
+      eye.left = -2000; eye.right = 2000; eye.top = 2000; eye.bottom = -2000;
+      eye.far = 9000;
+      eye.updateProjectionMatrix();
+    }
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 16;
+    const ctx = tile.getContext("2d");
+    ctx.fillStyle = light ? "#a9ae97" : "#202c38";
+    ctx.fillRect(0, 0, 16, 16);
+    ctx.fillStyle = light ? "#dadbc1" : "#435363";
+    ctx.fillRect(0, 0, 8, 8);
+    ctx.fillRect(8, 8, 8, 8);
+    const pattern = new T.CanvasTexture(tile);
+    pattern.wrapS = pattern.wrapT = T.RepeatWrapping;
+    pattern.repeat.set(8, 8);
+    pattern.colorSpace = T.SRGBColorSpace;
+    probe.background = pattern;
+    const gl = renderer.getContext();
+    const pixels = () => {
+      renderer.render(probe, eye);
+      const data = new Uint8Array(256 * 256 * 4);
+      gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      return data;
+    };
+    const difference = (a, b) => {
+      let changed = 0;
+      for (let i = 0; i < a.length; i += 4)
+        if (Math.max(Math.abs(a[i]-b[i]), Math.abs(a[i+1]-b[i+1]), Math.abs(a[i+2]-b[i+2])) > 2) changed++;
+      return changed;
+    };
+    const bare = pixels();
+    probe.add(fx.root);
+    const result = [];
+    for (const [index, layer] of track.layers.entries()) {
+      fx.onlyLayers = new Set([layer.name]);
+      // Frame narrow, low-opacity ground accents at their authored positions.
+      // Fitting the entire 3410-unit beam on 256 pixels loses subpixel details.
+      function frameLayer() {
+        // Different child instances can reuse an emitter name in the black hole.
+        if (stellar || hwei) for (const [i, batch] of fx.batches) {
+          if (i !== index) batch.mesh.visible = false;
+        }
+        if (champion || mega || bard || hwei) {
+          const center = fx.root.position.clone();
+          const batch = fx.batches.get(index);
+          if (batch?.mesh.visible && !layer.trail) {
+            const row = batch.mesh.geometry.getAttribute("p0");
+            center.set(row.getY(0), row.getZ(0), row.getW(0));
+            batch.mesh.localToWorld(center);
+          }
+          eye.position.copy(center).add(new T.Vector3(1300, 2400, 1750));
+          eye.lookAt(center);
+          const span = hwei && system.match(/(area|warning)/) ? 480 : mega && layer.name === "Trigger_" ? 900 : system === "gnar/swoosh" || (mega && system.includes("/warning")) ? 620 : 210;
+          eye.left = eye.bottom = -span;
+          eye.right = eye.top = span;
+          eye.updateProjectionMatrix();
+          return;
+        }
+        if (!beam) return;
+        const center = new T.Vector3(0, 160, 1705);
+        let span = 2000;
+        if (layer.quadType !== 6) {
+          const particle = fx.batches.get(index)?.mesh.geometry.getAttribute("p0");
+          if (particle) center.set(particle.getY(0), particle.getZ(0) + fx.root.position.y, particle.getW(0));
+          span = 220;
+        }
+        eye.position.copy(center).add(new T.Vector3(0, 3000, 1700));
+        eye.lookAt(center);
+        eye.left = eye.bottom = -span;
+        eye.right = eye.top = span;
+        eye.updateProjectionMatrix();
+      }
+      let peak = 0, peakTime = 0;
+      for (const age of ages) {
+        sample(age);
+        if (!fx.drawn) continue;
+        frameLayer();
+        backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
+        const count = difference(bare, pixels());
+        if (count > peak) { peak = count; peakTime = age; }
+      }
+      if (!peak) { result.push({ name: layer.name, peak }); continue; }
+      sample(peakTime);
+      frameLayer();
+      backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
+      const material = track.materials[index], batch = fx.batches.get(index);
+      const original = pixels();
+      if (!difference(bare, original)) throw Error(system + "/" + layer.name + " missing at its selected frame");
+      if (layer.meshFace) {
+        if (material.side !== (layer.meshFace === "front" ? T.BackSide : T.FrontSide)) throw Error(layer.name + " mesh winding");
+      } else if (layer.meshFile && material.side !== T.DoubleSide) throw Error(layer.name + " lost its reverse face");
+      let vertexFade = 0, reverseFace = 0;
+      if (layer.meshFile) {
+        const color = batch.mesh.geometry.getAttribute("color");
+        const saved = color.array.slice();
+        for (let i = 0; i < color.count; i++) color.setW(i, 1);
+        color.needsUpdate = true;
+        vertexFade = difference(original, pixels());
+        if (!champion && !stellar && !mega && !hwei && !bard && !layer.sphereRim && !vertexFade) throw Error(layer.name + " lost native vertex alpha");
+        color.array.set(saved);
+        color.needsUpdate = true;
+      }
+      if (layer.name === "Floor_Aura" || layer.name === "End_FloorAura") {
+        eye.position.y *= -1;
+        eye.lookAt(0, 0, 0);
+        reverseFace = difference(bare, pixels());
+        eye.position.y *= -1;
+        eye.lookAt(0, 0, 0);
+      }
+      if (layer.distortion) {
+        probe.background = new T.Color(light ? 0xc7cbb5 : 0x283848);
+        fx.root.visible = false;
+        const flat = pixels();
+        fx.root.visible = true;
+        backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
+        // Bard multiplies the scene by his coloured symbol. Isolate displacement
+        // on a uniform background with both colour lookups set to neutral white.
+        const image = material.uniforms.image.value, ramp = material.uniforms.ramp.value;
+        if (bard) {
+          material.uniforms.image.value = library.white;
+          material.uniforms.ramp.value = library.white;
+        }
+        if (difference(flat, pixels())) throw Error(layer.name + " tinted a neutral flat surface");
+        material.uniforms.image.value = image;
+        material.uniforms.ramp.value = ramp;
+        probe.background = pattern;
+        backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
+      }
+      if (layer.fixedAlphaUV) {
+        const map = material.uniforms.image;
+        const source = map.value;
+        map.value = maskProbe;
+        const held = pixels();
+        const scroll = batch?.mesh.geometry.getAttribute("p6");
+        if (scroll) {
+          for (let i = 0; i < scroll.count; i++) scroll.setX(i, scroll.getX(i) + 0.5);
+          scroll.data.needsUpdate = true;
+        } else {
+          for (const group of fx.overlays.values()) group.material.uniforms.p6.value.x += 0.5;
+        }
+        if (!difference(bare, held) || difference(held, pixels()))
+          throw Error(system + "/" + layer.name + " separate alpha mask moved with color UVs");
+        map.value = source;
+        sample(peakTime);
+      }
+      if (layer.quadType === 11) {
+        for (const overlay of fx.overlays.values()) overlay.material.uniforms.p2.value.z = 0;
+      } else {
+        const alpha = batch.mesh.geometry.getAttribute("p2");
+        for (let i = 0; i < alpha.count; i++) alpha.setZ(i, 0);
+        alpha.data.needsUpdate = true;
+      }
+      // The native quad distortion shader reads opacity from the lifetime texture.
+      const nativeWarp = material.defines.QUAD_DISTORTION;
+      const ramp = material.uniforms.ramp.value;
+      const clear = nativeWarp && new T.DataTexture(new Uint8Array([255,255,255,0]), 1, 1);
+      if (clear) { clear.needsUpdate = true; material.uniforms.ramp.value = clear; }
+      const residual = difference(bare, pixels());
+      if (clear) { material.uniforms.ramp.value = ramp; clear.dispose(); }
+      result.push({ name: layer.name, peak, peakTime, residual, vertexFade, reverseFace, fixedMask: !!layer.fixedAlphaUV });
+    }
+    pattern.dispose();
+    host?.geometry.dispose();
+    host?.material.dispose();
+    fx.dispose();
+    return result;
+  };
+  // With a fixed normal, the refracted red/blue boundary is a pixel ruler.
+  window.bardWarpPixels = async () => {
+    const sys = "stasis/native/impact", track = await library.load(sys);
+    const fx = new ParticleActor(sys, track);
+    fx.onlyLayers = new Set(["distort"]);
+    fx.sample(0.25, "high", new Set());
+    const room = new T.Scene(), eye = new T.OrthographicCamera(-400,400,400,-400,1,4000);
+    eye.position.set(0,1000,0); eye.up.set(0,0,-1); eye.lookAt(0,0,0);
+    const pattern = new T.DataTexture(new Uint8Array([255,0,0,255, 0,0,255,255]), 2, 1);
+    const normal = new T.DataTexture(new Uint8Array([160,128,255,255]), 1, 1);
+    pattern.needsUpdate = normal.needsUpdate = true;
+    room.background = pattern; room.add(fx.root);
+    const uniforms = track.materials[track.layers.findIndex(l => l.name === "distort")].uniforms;
+    const saved = [uniforms.normalMap.value, uniforms.image.value, uniforms.ramp.value];
+    uniforms.normalMap.value = normal; uniforms.image.value = uniforms.ramp.value = library.white;
+    const gl = renderer.getContext();
+    try {
+      return [1,2].map(zoom => {
+        eye.zoom = zoom; eye.updateProjectionMatrix();
+        backdrop.capture(renderer, room, eye, fx.root, fx.inputs);
+        renderer.render(room, eye);
+        const row = new Uint8Array(128*4);
+        gl.readPixels(0,128,128,1,gl.RGBA,gl.UNSIGNED_BYTE,row);
+        let shift = 0;
+        for (let i = 0; i < row.length; i += 4) if (row[i+2] > row[i]) shift++;
+        return shift;
+      });
+    } finally {
+      [uniforms.normalMap.value, uniforms.image.value, uniforms.ramp.value] = saved;
+      fx.dispose(); pattern.dispose(); normal.dispose();
+    }
+  };
+  // Lay two consecutive 100-unit WAKE intervals flat. Read the real material
+  // on both sides of their shared coordinate and compare the two interiors.
+  window.veigarTrailSeam = async (system) => {
+    const track = await library.load(system);
+    const index = track.layers.findIndex(l => l.name === "SparklesTrail");
+    const geo = new T.PlaneGeometry(2, 2);
+    const uv = geo.getAttribute("uv");
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 2);
+    geo.setAttribute("color", new T.Float32BufferAttribute(new Float32Array(16).fill(1), 4));
+    for (let i = 0; i < 10; i++) {
+      const v = i === 1 ? [1,1,1,1] : i === 2 ? [1,1,1,0] : i === 5 ? [1,0,1,1] : [0,0,0,0];
+      geo.setAttribute("p" + i, new T.Float32BufferAttribute([...v,...v,...v,...v], 4));
+    }
+    const swatchScene = new T.Scene();
+    swatchScene.add(new T.Mesh(geo, track.materials[index]));
+    const front = new T.OrthographicCamera(-1, 1, 1, -1, .1, 10);
+    front.position.z = 2;
+    const target = new T.WebGLRenderTarget(256, 256);
+    renderer.setRenderTarget(target);
+    renderer.render(swatchScene, front);
+    const pixels = new Uint8Array(256 * 256 * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, 256, 256, pixels);
+    renderer.setRenderTarget(null);
+    target.dispose();
+    geo.dispose();
+    function difference(a, b) {
+      let total = 0;
+      for (let y = 0; y < 256; y++) {
+        for (let c = 0; c < 4; c++)
+          total += Math.abs(pixels[4*(256*y+a)+c] - pixels[4*(256*y+b)+c]);
+      }
+      return total;
+    }
+    return { seam: difference(127,128), interior: difference(48,176) };
+  };
 
   // Skin0 selects a random yaw over a full turn and aims every streak along
   // its velocity. The first visible sample must already reflect that direction.
@@ -67,10 +348,10 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     return turn;
   };
 
-  // A packed skin and a skin with the original UVs must sample the same Bard texels.
+  // A packed skin and a skin with the original UVs must sample the same particle texels.
   // Use one mesh and one live instance so only the host UV encoding changes.
-  window.stasisSkinUv = async () => {
-    const name = "stasis/native/body", track = await library.load(name);
+  window.packedSkinUv = async (name, age) => {
+    const track = await library.load(name);
     const effect = new ParticleActor(name, track);
     const geometry = new T.PlaneGeometry(2, 2);
     const host = new T.Mesh(geometry, new T.MeshBasicMaterial());
@@ -81,7 +362,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const target = new T.WebGLRenderTarget(32, 32);
     renderer.setRenderTarget(target);
     const draw = () => {
-      effect.sample(0.75, "high", new Set(), false);
+      effect.sample(age, "high", new Set(), false);
       renderer.render(probe, eye);
       const pixels = new Uint8Array(32 * 32 * 4);
       renderer.readRenderTargetPixels(target, 0, 0, 32, 32, pixels);
@@ -99,8 +380,9 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const packed = draw();
     renderer.setRenderTarget(null);
     target.dispose(); effect.dispose(); geometry.dispose(); map.dispose(); host.material.dispose();
-    const greens = new Set(original.filter((_value, i) => i % 4 === 1));
-    return { shades: greens.size, different: packed.filter((v, i) => Math.abs(v - original[i]) > 1).length };
+    const channel = name === "stasis/native/body" ? 1 : 3;
+    const shades = new Set(original.filter((_value, i) => i % 4 === channel));
+    return { shades: shades.size, different: packed.filter((v, i) => Math.abs(v - original[i]) > 1).length };
   };
 
   // Feed one known index texel to the production fragment shader. Read back
@@ -128,6 +410,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         material.uniforms.blendMode.value = 1;
         material.defines = { NATIVE_PALETTE: 1 };
         material.blending = T.NoBlending;
+        material.side = T.DoubleSide; // The palette swatch uses a screen quad, not the native SCB winding.
         material.vertexShader = `varying vec2 at,at2,lookup; varying vec4 tint,frameUV;
           varying float nativeScale,erosion;
           void main(){at=at2=lookup=vec2(.5);tint=vec4(1.);frameUV=vec4(0.);
@@ -252,12 +535,88 @@ try {
     });
   });
   await page.goto("http://vfx.test/");
+  const catalog = JSON.parse(readFileSync(new URL("../src/battle-effect-assets.json", import.meta.url))).systems;
+  for (const [system, asset] of Object.entries(catalog).filter(([id]) => id.startsWith("stellar_convergence/"))) {
+    for (const light of [false, true]) {
+      const rows = await page.evaluate(([id, light]) => window.layerAlpha(id, light), [system, light]);
+      assert.equal(rows.length, asset.layers);
+      for (const row of rows) {
+        if (!row.peak) {
+          // The empty star carriers and several very faint accents can fall
+          // below the RGB threshold on this background.
+          assert(["InteriorNoise_Minor", "DistortFAST1", "Star1_ChildParticle",
+            "Star2_ChildParticle", "Star4", "Spawn_Star2"].includes(row.name), system + "/" + row.name);
+          continue;
+        }
+        assert.equal(row.residual, 0, system + "/" + row.name + " leaves pixels at zero alpha");
+      }
+      console.log(system, light ? "light" : "dark", rows.filter(r => r.peak > 0).length, "visible layers");
+      const boundary = rows.find(r => r.name === "Edge_Streaks" || r.name === "Ring_Alpha1");
+      if (boundary) assert(boundary.vertexFade > 20, system + " missing native boundary gradient");
+      if (system.endsWith("/execute")) assert.equal(rows.filter(r => r.fixedMask).length, 2);
+    }
+  }
+  // Each row uses a different native SCB with nonuniform vertex alpha.
+  const vertexMasks = new Map([
+    ["pool_of_reflection/area/BaseL", 0], ["pool_of_reflection/area/swirl_mesh_dark1", 0],
+    ["pool_of_reflection/break/CORETHICC", 0], ["severing_bolt/impact/scratchBlend", 0],
+    ["aatrox/aa_trail_01/Trail", 0], ["aatrox/passive_trail/Temp_Mesh", 0],
+    ["aatrox/r_fear/mesh", 0], ["aatrox/r_fear/Swirls", 0],
+    ["jinx/rocket_ground/Trigger_", 0], ["jinx/rocket_ground/poolSphere_large", 0],
+    ["jayce/first_hit_m/Dome_Energy_Big", 0],
+    ...["impact/Trigger_", "impact/Face", "impact/SHOCKWAVE_FLAMES_1", "impact/MUSH_LIGHT_1",
+      "impact/GROUND_COLOR_2", "missile/cone_add"].map(part => ["mega_inferno_bomb/" + part, 0]),
+  ]);
+  const fixedMasks = new Set(["pool_of_reflection/area_red/Ring_A", "severing_bolt/warning_red/Ring_A", "aatrox/passive_sheathe/Avatar", "gnar/wallop_cracks/Dust",
+    "gnar/wallop_cracks/Clumps", "gnar/swoosh/Swoosh", "jinx/rocket_ground/Ring_A"]);
+  const championFailures = [];
+  for (const [system, asset] of Object.entries(catalog)) {
+    if (!/^(aatrox|gnar|jayce|jinx|mega_inferno_bomb|stasis|severing_bolt|pool_of_reflection)\//.test(system)) continue;
+    for (const light of [false, true]) {
+      const rows = await page.evaluate(([id, light]) => window.layerAlpha(id, light), [system, light]);
+      assert.equal(rows.length, asset.layers, system);
+      for (const row of rows) {
+        const key = system + "/" + row.name;
+        if (vertexMasks.has(key)) vertexMasks.set(key, Math.max(row.vertexFade ?? 0, vertexMasks.get(key)));
+        if (row.fixedMask) fixedMasks.delete(key);
+        if (!row.peak || row.residual !== 0) championFailures.push([system, light, row]);
+      }
+    }
+  }
+  assert.deepEqual(championFailures, []);
+  assert.deepEqual([...fixedMasks], [], "missing native fixed alpha paths");
+  for (const [key, changed] of vertexMasks) assert.ok(changed > 0, key + " lost vertex alpha");
+  for (const [system, count] of [["convergent_pulse/pulse", 19], ["convergent_pulse/ball", 12], ["final_spark/cast", 9], ["final_spark/beam", 39]]) {
+    for (const light of [false, true]) {
+      const rows = await page.evaluate(([p, l]) => window.layerAlpha(p, l), [system, light]);
+      assert.equal(rows.length, count);
+      console.table(rows);
+      for (const row of rows) {
+        assert.ok(row.peak > 0, system + "/" + row.name + " never affected the background");
+        assert.equal(row.residual, 0, system + "/" + row.name + " leaves pixels at zero alpha");
+        if (row.name === "Floor_Aura" || row.name === "End_FloorAura") {
+          assert.ok(row.vertexFade > 100, row.name + " ignores mesh alpha");
+          assert.equal(row.reverseFace, 0, row.name + " shows through from below");
+        }
+      }
+    }
+  }
+  for (const system of ["event_horizon/warning", "event_horizon/warning_red"]) {
+    const sample = await page.evaluate(id => window.veigarTrailSeam(id), system);
+    console.log(system, sample);
+    assert(sample.interior > 500 && sample.seam < sample.interior / 8, "discontinuous WAKE strip " + system);
+  }
+  const [farWarp, nearWarp] = await page.evaluate(() => window.bardWarpPixels());
+  console.log("Bard distortion, 1x and 2x zoom", farWarp, nearWarp);
+  assert(farWarp > 5 && Math.abs(nearWarp - 2*farWarp) <= 2, "Bard distortion detached from ground radius");
   const streaks = await page.evaluate(() => window.fearStreaks());
   assert.equal(streaks.length, 35);
   assert.ok(streaks.every(cosine => cosine > 0.99), "misaligned Skin0 fear streaks");
   assert.ok(await page.evaluate(() => window.jinxStreakTurn()) < 0.001, "released speed line rotated with Jinx");
-  const stasis = await page.evaluate(() => window.stasisSkinUv());
-  assert.ok(stasis.shades > 20 && stasis.different === 0, "Bard skin UV decode " + JSON.stringify(stasis));
+  for (const [name, age] of [["stasis/native/body", 0.75], ["aatrox/passive_sheathe", 0.15]]) {
+    const skin = await page.evaluate(([system, t]) => window.packedSkinUv(system, t), [name, age]);
+    assert.ok(skin.shades > (name === "stasis/native/body" ? 20 : 2) && skin.different === 0, name + " skin UV decode " + JSON.stringify(skin));
+  }
   const colors = await page.evaluate(() => window.swordPalette());
   for (const [name, rows] of Object.entries(colors)) {
     // Reference bytes sampled from Aatrox_Base_AA_Gradient_RGB.tex.

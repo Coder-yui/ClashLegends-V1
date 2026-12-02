@@ -62,6 +62,21 @@ def entry_hash(name):
     return h
 
 
+def remapped_paths(root, paths, wad_index):
+    def field(node, key):
+        hashed = f"0x{entry_hash(key):08x}"
+        return next(row["value"] for row in node["fields"] if row["hash"] == hashed)
+
+    sources = {wad_index[path.lower()]: path for path in paths if path.lower() in wad_index}
+    replacements = {}
+    for pair in field(root, "assetRemappingTable")["items"]:
+        old = field(pair, "oldAsset")["path"]
+        if old not in sources:
+            raise ValueError(f"Unresolved native asset remap {old}")
+        replacements[sources[old]] = field(pair, "newAsset")["value"]
+    return replacements
+
+
 def command(*args, cwd=None):
     result = subprocess.run(list(map(str, args)), capture_output=True, cwd=cwd)
     if result.returncode:
@@ -69,6 +84,39 @@ def command(*args, cwd=None):
             result.stderr.decode()[-4000:] or result.stdout.decode()[-4000:]
         )
     return result.stdout
+
+
+def colored_scb(path):
+    """Expand SCB 3.2 face corners, retaining native vertex RGBA across UV seams."""
+    data = path.read_bytes()
+    # Earlier SCB layouts have no per-vertex RGBA block. Use their GLB geometry.
+    if data[:12] == b"r3d2Mesh" + struct.pack("<HH", 2, 2):
+        return None
+    if data[:12] != b"r3d2Mesh" + struct.pack("<HH", 3, 2):
+        raise ValueError(f"Expected a version 3.2 SCB: {path}")
+    count, faces = struct.unpack_from("<II", data, 140)
+    if not struct.unpack_from("<I", data, 176)[0]:
+        return None
+    positions = list(struct.iter_unpack("<3f", data[180:180 + 12 * count]))
+    color_start = 180 + 12 * count
+    face_start = color_start + 4 * count + 12  # object center precedes the faces
+    vertices, uv, rgba = [], [], []
+    # SCB can append a separate RGB face-corner table after its indexed faces.
+    # The vertex alpha used by particle meshes lives before the face records.
+    face_end = face_start + 100 * faces
+    if len(data) < face_end:
+        raise ValueError(f"Truncated SCB faces: {path}")
+    for indices_and_uv in struct.iter_unpack("<3I64x6f", data[face_start:face_end]):
+        indices = indices_and_uv[:3]
+        for corner, index in enumerate(indices):
+            vertices.extend(positions[index])
+            uv.extend((indices_and_uv[3 + corner], indices_and_uv[6 + corner]))
+            start = color_start + index * 4
+            blue, green, red, alpha = data[start:start + 4]
+            rgba.extend((red, green, blue, alpha))
+    if len(vertices) != faces * 9:
+        raise ValueError(f"Invalid SCB face count: {path}")
+    return compact(dict(vertices=vertices, uv=uv, colors=rgba))
 
 
 def mesh_json(glb):
@@ -132,7 +180,7 @@ class NativeAssets:
             }
         return self.indices[wad]
 
-    def publish(self, wad, names):
+    def publish(self, wad, names, mesh_colors=True):
         resolved = {}
         todo = defaultdict(dict)
         for original in names:
@@ -144,8 +192,9 @@ class NativeAssets:
             ):
                 found = self.index(src).get(path)
                 if found:
-                    resolved[original] = (src, path)
-                    if (src, path) not in self.published:
+                    key = (src, path, mesh_colors and path.endswith(".scb"))
+                    resolved[original] = key
+                    if key not in self.published:
                         todo[src][path] = found
                     break
             else:
@@ -176,11 +225,12 @@ class NativeAssets:
                     record["file"] = asset(png.read_bytes(), ".png")
                 elif p.endswith(".scb"):
                     record["file"] = asset(
-                        mesh_json(source.with_suffix(".glb")), ".mesh.json"
+                        (colored_scb(source) if mesh_colors else None)
+                        or mesh_json(source.with_suffix(".glb")), ".mesh.json"
                     )
                 else:
                     raise ValueError("Unsupported source format " + p)
-                self.published[src, p] = record
+                self.published[src, p, mesh_colors and p.endswith(".scb")] = record
         return {original: self.published[key] for original, key in resolved.items()}
 
 
@@ -260,8 +310,11 @@ def build(options, tmp):
         folder = tmp / Path(wad).stem
         folder.mkdir(exist_ok=True)
         requests = folder / "requests.json"
-        requests.write_bytes(compact([r["entry"] for r in group.values()]))
-        identity = dict(version=version, reader=reader_digest, wad=stamp(final / wad))
+        entries = sorted({r["entry"] for r in group.values()})
+        # The resolver names child links from the complete request set. Removing
+        # a sibling entry can change the serialized tree of an existing recipe.
+        requests.write_bytes(compact(entries))
+        identity = dict(version=version, reader=reader_digest, wad=stamp(final / wad), entries=entries)
         tag = folder / "input.json"
         changed = not tag.exists() or json.loads(tag.read_bytes()) != identity
         if changed or not all(
@@ -311,13 +364,24 @@ def build(options, tmp):
                     for k, v in layer.items()
                     if k.endswith("Path") and v
                 }
-                refs = native.publish(wad, sorted(paths))
+                replacements = remapped_paths(header["definition"]["root"], paths, native.index(wad)) if recipe.get("assetRemappingTable") else {}
+                refs = native.publish(wad, sorted({replacements.get(p, p) for p in paths}), recipe.get("meshVertexColors", True))
                 for layer in header["layers"]:
+                    if layer["name"] in recipe.get("meshPivotLayers", ()):
+                        ref = refs[layer["meshPath"]]
+                        source = tmp / "chunks" / Path(ref["wad"]).stem / ref["path"]
+                        scb = source.read_bytes()
+                        if scb[:12] != b"r3d2Mesh" + struct.pack("<HH", 3, 2):
+                            raise ValueError(f"Expected SCB 3.2 center: {source}")
+                        vertices = struct.unpack_from("<I", scb, 140)[0]
+                        has_colors = struct.unpack_from("<I", scb, 176)[0]
+                        offset = 180 + vertices * (16 if has_colors else 12)
+                        layer["meshPivot"] = struct.unpack_from("<3f", scb, offset)
                     for k in list(layer):
                         if k.endswith("Path"):
                             path = layer.pop(k)
                             if path:
-                                layer[k[:-4] + "File"] = refs[path]["file"]
+                                layer[k[:-4] + "File"] = refs[replacements.get(path, path)]["file"]
                     for uv in ("uv", "multUv"):
                         layer[uv] = {
                             k: v
