@@ -1,5 +1,5 @@
 {
-  "version": "61bc6190-b4418dff753a",
+  "version": "61bc6190-04a4534c092a",
   "cards": [
     {
       "id": "aatrox",
@@ -700,7 +700,7 @@
     {
       "id": "medium_lightning",
       "name": "中型雷电法术",
-      "description": "蓄雷2秒后，对半径2.5格内敌方地面、空中与建筑目标造成240伤害，防御塔与水晶承受30%。命中的防御塔失效2秒，建筑卡与水晶不受失效控制。",
+      "description": "蓄雷2秒后，对半径2.5格内敌方地面、空中与建筑目标造成240伤害，防御塔与水晶承受30%。命中的防御塔与太阳圆盘失效2秒。",
       "type": "spell",
       "cost": 4,
       "image": "/play/media/medium_lightning.webp",

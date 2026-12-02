@@ -65,6 +65,10 @@ pub struct UnitDef {
     pub weapon: crate::Weapon,
 }
 impl UnitDef {
+    pub(crate) fn lightning_disables(&self) -> bool {
+        self.role == Role::LaneTower || self.key == "sun_disc"
+    }
+
     pub(crate) fn valid(&self) -> bool {
         let nonnegative = |v: f64| v.is_finite() && v >= 0.;
         self.radius.is_finite()
@@ -364,6 +368,8 @@ impl Actor {
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Projectile {
+    pub release_facing: Point,
+    pub baron: bool,
     pub attack_sound: crate::AttackSound,
     pub cast_action: &'static str,
     pub born: u64,
@@ -431,6 +437,12 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub regeneration_until: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub skill_buff_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub void_empower_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub void_birth_origin: Option<Point>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub lifesteal_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sand_ward_until: Option<u64>,
@@ -448,6 +460,12 @@ pub struct VisualState {
     pub burning_aura: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub pool_shield: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pool_shield_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lightning_shield_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub golden_aegis_start: Option<u64>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub explosive_shield: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -594,6 +612,15 @@ pub struct EffectPath {
     pub start: u64,
     pub impact: u64,
     pub end: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pose: Option<ReleasedPose>,
+}
+/// The source transform and action end when a detached animation effect was committed.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct ReleasedPose {
+    pub facing: Point,
+    pub radius: f64,
+    pub cast_end: u64,
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snapshot {
@@ -643,6 +670,10 @@ pub enum Fact {
         end: u64,
         origin: Point,
         enhanced: bool,
+        #[serde(rename = "skillRadius")]
+        skill_radius: f64,
+        #[serde(rename = "innerRadius")]
+        inner_radius: f64,
         radius: f64,
         id: Id,
         key: &'static str,
@@ -694,12 +725,14 @@ pub enum Fact {
     Fired(Id, Id, Id),
     ProjectileLost(Id),
     ProjectileHit {
-        form: bool,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        baron: bool,
+        #[serde(flatten)]
+        attack: crate::AttackSound,
+        team: Team,
         #[serde(skip_serializing_if = "Option::is_none")]
         /// Center, radius and whether the primary target was airborne at impact.
         splash: Option<(Point, f64, bool)>,
-        #[serde(skip_serializing_if = "std::ops::Not::not")]
-        first: bool,
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         volley: bool,
         position: Point,
@@ -708,6 +741,8 @@ pub enum Fact {
         target: Id,
     },
     Health {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        heal_cast: Option<Id>,
         source: Id,
         target: Id,
         change: i32,

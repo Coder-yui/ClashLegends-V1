@@ -32,6 +32,9 @@ impl Layers {
             .filter_map(|l| {
                 let mut v = l.cue(l.state.family.sustain?);
                 v["loop"] = json!(l.state.looping);
+                if let Some(release) = l.state.release {
+                    v["release"] = json!(release);
+                }
                 Some(v)
             })
             .collect()
@@ -90,7 +93,8 @@ impl Layers {
                     if let Some(old) = old.filter(|old| !old.muted && !layer.muted) {
                         sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));
                     }
-                    if (state.action || state.name == "heal_aura") && state.serial <= field.tick {
+                    if (state.action || matches!(state.name, "heal_aura" | "lightning_shield" | "stasis_target"))
+                        && state.serial <= field.tick {
                         layer.start = state.serial;
                     }
                     let just_cast =
@@ -132,7 +136,7 @@ impl Layers {
                 {
                     sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));
                 }
-            } else if old.state.name == "continuous_attack"
+            } else if matches!(old.state.name, "continuous_attack" | "lightning_shield")
                 && last.units.contains_key(&old.owner)
                 && facts.iter().any(|e| e.fact == Fact::Died(old.owner))
             {

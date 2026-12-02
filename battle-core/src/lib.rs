@@ -136,6 +136,9 @@ impl Battle {
         }
         a.since = self.tick;
         a.deploy_start = self.tick;
+        if a.def.key == "void_spawn_single" {
+            a.card_state.void_birth_origin = Some(pos);
+        }
         if let Some(shield) = a.def.rules.and_then(|s| s["deployment_shield"].as_i64()) {
             a.shields.deployment(shield as i32);
         }
@@ -671,6 +674,7 @@ impl Battle {
                 owner: source,
                 team: from.team,
                 kind: "sacrifice",
+                pose: None,
                 target: Some(target),
                 path: vec![from.pos, to.pos - dir * to.def.radius],
                 start: self.tick,

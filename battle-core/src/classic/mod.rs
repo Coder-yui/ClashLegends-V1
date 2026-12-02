@@ -3,8 +3,8 @@
 mod aatrox;
 mod damage;
 mod kinds;
-pub use kinds::SkillKind;
 pub use abilities::CardAbility;
+pub use kinds::SkillKind;
 pub(crate) mod abilities;
 mod bot;
 pub(crate) mod casts;
@@ -106,7 +106,9 @@ impl Card {
             a.def.skill.as_ref().and_then(|skill| skill.effects.first())
         {
             if s.spec.get("cost_by_use").is_none() {
-                return s.spec["cost"].as_u64().unwrap_or(u64::from(self.skill_cost)) as u8;
+                return s.spec["cost"]
+                    .as_u64()
+                    .unwrap_or(u64::from(self.skill_cost)) as u8;
             }
         }
         self.price(a.card_state.use_number)

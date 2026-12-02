@@ -226,7 +226,11 @@ impl Actor {
                 && tick < f.start + u64::from(if f.ticks == 0 { 6 } else { f.ticks })
         });
         let hyper_charge_until = self.hyper_charge_until(tick);
+        let pool_shield_start = self.shields.pool_start();
         crate::model::VisualState {
+            skill_buff_start: self.skill_buff_start(tick),
+            void_empower_start: state.void_empower_start,
+            void_birth_origin: state.void_birth_origin.filter(|_| tick < self.ready_tick + 34),
             pose_stop: self.last_pose_stop,
             control_starts: self.controls.starts(),
             stasis_exit: self.last_stasis_exit,
@@ -256,7 +260,10 @@ impl Actor {
                 .map(|s| (s.center, s.radius, s.until)),
             sunlight_until: self.sunlight.filter(|s| s.1 > tick).map(|s| s.1),
             burning_aura: state.burning_aura && !self.has(Control::Stasis),
-            pool_shield: self.shields.pool_active(),
+            pool_shield: pool_shield_start.is_some(),
+            pool_shield_start,
+            lightning_shield_start: self.shields.lightning_start(),
+            golden_aegis_start: self.shields.golden_aegis_start(),
             explosive_shield: self.shields.explosive_active(),
             deployment_shield: self.shields.has_deployment(),
             drain_targets: if self.activity == crate::Activity::Channeling {

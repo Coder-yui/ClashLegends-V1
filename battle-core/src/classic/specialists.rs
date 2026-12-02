@@ -167,6 +167,9 @@ impl Battle {
                 }
                 a.card_state.in_terrain = inside;
                 if inside
+                    // The attack stance exits terrain once a target is in reach.
+                    // Snapping to that point during Q would restart the same dash step forever.
+                    && a.flight.is_none()
                     && a.target.and_then(|t| self.actors.get(&t)).is_some_and(|b| {
                         (b.pos - pos).length()
                             <= b.def.radius
@@ -373,6 +376,7 @@ impl Battle {
             owner: ctx.caster,
             team: ctx.team,
             kind: "hook",
+            pose: None,
             target: Some(target),
             path: vec![a.pos, b.pos],
             start: self.tick,
@@ -415,7 +419,9 @@ impl Battle {
                     search_radius: offset + 10.,
                     speed: ((dist - offset) / stat(s, "auto_pull_duration", 0.3)).max(1.),
                 },
-                self.tick, s);
+                self.tick,
+                s,
+            );
         }
     }
     pub(super) fn release_forge(&mut self, ctx: Origin, s: &'static Value, target: Id) {

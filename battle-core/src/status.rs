@@ -72,6 +72,9 @@ impl Controls {
     pub fn source(&self, kind: crate::Control) -> Option<Id> {
         self.0.get(&kind)?.expiry.keys().next().copied()
     }
+    pub fn until(&self, kind: crate::Control) -> Option<u64> {
+        self.0.get(&kind)?.expiry.values().copied().max()
+    }
     pub(crate) fn action_blockers(&self) -> crate::control_rules::Blockers {
         let mut active = crate::control_rules::Blockers::default();
         for cause in self

@@ -90,6 +90,10 @@ pub(super) fn field_frame(
             "locked":b.locked, "cooldownLeft":b.cooldown_left, "cooldownTotal":b.cooldown_total, "freeRecast":b.free_recast
         }))),
     });
+    let tails = stream.spell_tails(game.tick()).collect::<Vec<_>>();
+    if !tails.is_empty() {
+        frame["spellTails"] = json!(tails);
+    }
     if surveyed {
         frame["deploymentZones"] = json!(game.deployment_zones_for(seat));
     } else {
@@ -133,10 +137,17 @@ fn shot(p: &clash_battle_core::Projectile) -> Value {
         }
         _ => 0,
     };
-    json!({
+    let mut shot = json!({
         "bounce":bounce,"id":p.id, "born":p.born, "sourceKind":p.source_kind, "team":p.team.index(),
         "owner":p.owner, "target":p.target, "origin":p.origin, "position":p.position, "direction":direction,
         "cycle":p.attack_sound.cycle, "empowered":p.attack_sound.empowered, "form":p.attack_sound.form,
         "volley":p.volley.is_some(), "group":p.volley, "action":p.cast_action,
-    })
+    });
+    if p.baron {
+        shot["baron"] = Value::Bool(true);
+    }
+    if p.source_kind == "evolution_turret" {
+        shot["releaseFacing"] = json!(p.release_facing);
+    }
+    shot
 }

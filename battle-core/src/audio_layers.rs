@@ -17,6 +17,7 @@ pub struct AudioState {
     pub name: &'static str,
     pub family: &'static Family,
     pub serial: u64,
+    pub release: Option<u64>,
     pub position: Point,
     pub looping: bool,
     pub action: bool,
@@ -126,6 +127,11 @@ impl Actor {
                         name,
                         family,
                         serial,
+                        release: if kind == "stasis" && name == "stasis_target" {
+                            self.controls.until(Control::Stasis)
+                        } else {
+                            None
+                        },
                         position,
                         looping,
                         action,
@@ -137,16 +143,23 @@ impl Actor {
         let stasis = self.has(Control::Stasis);
         if stasis {
             add(
-                if key == "gold_ward" { key } else { "stasis" },
+                if key == "gold_ward" && self.controls.source(Control::Stasis) == Some(self.id) {
+                    key
+                } else {
+                    "stasis"
+                },
                 "stasis_target",
-                0,
+                self.stasis_start.unwrap_or(tick),
                 false,
                 pos,
                 false,
             );
         }
-        if self.shields.pool_active() {
+        if self.shields.pool_start().is_some() {
             add("pool_of_reflection", "pool_shield", 0, true, pos, false);
+        }
+        if let Some(start) = self.shields.lightning_start() {
+            add("medium_lightning", "lightning_shield", start, false, pos, false);
         }
         if s.tower_disable_audio_until > tick && self.has(Control::Stun) {
             add(

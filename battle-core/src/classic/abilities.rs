@@ -106,6 +106,8 @@ pub(crate) struct State {
     pub(crate) blast_ratio: f64,
     pub(crate) skip_reward: bool,
     pub(crate) permanent_growth: bool,
+    pub(crate) void_empower_start: Option<u64>,
+    pub(crate) void_birth_origin: Option<Point>,
     pub(crate) buff_spec: Option<&'static Value>,
 }
 impl State {
@@ -153,6 +155,13 @@ impl Actor {
             .burst
             .filter(|&(end, charges, _)| end > tick && charges > 0 && !self.has(Control::Stasis))
             .map(|(end, _, _)| end)
+    }
+
+    pub(super) fn skill_buff_start(&self, tick: u64) -> Option<u64> {
+        let state = &self.card_state;
+        let (end, spec) = state.buff_spec.map(|spec| (state.aura_until, spec))
+            .or_else(|| state.reduction.map(|(end, _, spec)| (end, spec)))?;
+        (tick < end).then(|| end.saturating_sub(u64::from(ticks(stat(spec, "duration", 0.)))))
     }
 
     pub(crate) fn active_skill_buff(&self, tick: u64) -> bool {
@@ -306,6 +315,7 @@ impl Battle {
                     return;
                 }
                 a.card_state.permanent_growth = true;
+                a.card_state.void_empower_start = Some(tick);
                 let bonus =
                     (f64::from(a.def.hp) * stat(s, "health_bonus_ratio", 0.)).round() as i32;
                 a.def.hp += bonus;
@@ -524,10 +534,14 @@ impl Battle {
                 for id in ids {
                     let b = &self.actors[&id];
                     if b.team == ctx.team {
-                        self.actors.get_mut(&id).unwrap().shields.add(
-                            stat(s, "shield", 0.) as i32,
-                            tick + u64::from(ticks(stat(s, "shield_duration", 0.))),
-                        );
+                        let hp = stat(s, "shield", 0.) as i32;
+                        let expires = tick + u64::from(ticks(stat(s, "shield_duration", 0.)));
+                        let shields = &mut self.actors.get_mut(&id).unwrap().shields;
+                        if id == ctx.caster && s["id"] == "demacian_standard.golden-aegis" {
+                            shields.add_golden_aegis(hp, tick, expires);
+                        } else {
+                            shields.add(hp, expires);
+                        }
                     } else if b.def.role == Role::Troop
                         && s.get("slow_duration").is_some()
                         && !self.consume_effect_shield(id)

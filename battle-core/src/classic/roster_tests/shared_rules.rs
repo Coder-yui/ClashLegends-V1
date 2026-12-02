@@ -79,6 +79,38 @@ fn spell_objective_damage_is_per_component_and_keeps_fractional_pulses() {
 }
 
 #[test]
+fn stellar_execution_requires_the_skill_low_health_and_contact_with_the_inner_circle() {
+    let key = "stellar_convergence";
+    let center = Point::new(340., 820.);
+    for (choice, edge, hp, executed) in [
+        (None, 59., 149, false),
+        (Some(0), 60., 149, true),
+        (Some(0), 61., 149, false),
+        (Some(0), 59., 150, false),
+    ] {
+        let mut game = game(key, 0);
+        let mut target = target_dummy(1000);
+        target.radius = 18.;
+        let point = center + Point::new(edge + target.radius, 0.);
+        let id = game.battle.spawn(Team::Red, point, target).unwrap();
+        game.battle.actors.get_mut(&id).unwrap().hp = hp;
+        let mut cast = spells::SpellCast::new(
+            &mut game,
+            key,
+            choice,
+            spells::CardSpell::Stellar,
+            Team::Blue,
+            center,
+        );
+        let mut changes = Vec::new();
+        cast.run(&mut game, &mut changes, &mut Default::default());
+        game.battle.commit(changes);
+        let dead = game.battle.actors.get(&id).is_none_or(|a| a.hp <= 0);
+        assert_eq!(dead, executed, "choice {choice:?}, edge {edge}, hp {hp}");
+    }
+}
+
+#[test]
 fn periodic_summon_has_a_visual_phase_even_without_an_audio_binding() {
     let mut world = practice_field();
     let mut def = units::unit("malzahar");

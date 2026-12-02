@@ -328,7 +328,9 @@ mod tests {
                     ticks: 4,
                     mass_cap: 1.,
                 },
-                battle.tick + 1, &serde_json::Value::Null)
+                battle.tick + 1,
+                &serde_json::Value::Null,
+            )
             .unwrap();
         while world.game.tick() < due {
             world.step();

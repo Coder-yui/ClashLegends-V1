@@ -285,3 +285,10 @@ pub fn audio_encounters(mut visit: impl FnMut(bool, &mut Workbench)) -> usize {
     }
     cases
 }
+
+/// Apply one hit through the ordinary health and destruction paths of a map structure.
+pub fn damage_structure(world: &mut Workbench, id: Id, amount: i32) {
+    world.game.battle.commit(vec![Change::delivered(id, id, -amount)]);
+    world.game.battle.remove_dead();
+    world.game.spell_deaths();
+}

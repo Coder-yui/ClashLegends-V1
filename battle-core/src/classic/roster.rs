@@ -167,6 +167,7 @@ impl ClassicMatch {
                         owner: id,
                         team,
                         kind: card.key,
+                        pose: None,
                         target: None,
                         path: if path.is_empty() { vec![pos] } else { path },
                         start: self.battle.tick,

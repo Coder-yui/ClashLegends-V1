@@ -82,7 +82,7 @@ impl SpellCast {
             | CardSpell::Tidal
             | CardSpell::Pool
             | CardSpell::Corrosion => ticks(spec["duration"].as_f64().unwrap()),
-            CardSpell::Freeze if !skill.is_null() => {
+            CardSpell::Freeze => {
                 ticks(number(spec, "duration", 0.) + number(skill, "slow_duration", 0.))
             }
             _ => 0,
@@ -98,6 +98,8 @@ impl SpellCast {
             origin,
             enhanced: !skill.is_null(),
             radius: number(spec, "radius", 0.),
+            skill_radius: number(skill, "radius", 0.),
+            inner_radius: number(spec, "inner_radius", 0.),
             id,
             key,
             team,
@@ -148,19 +150,12 @@ impl SpellCast {
         let mut play = |phase, at| battle.action_phase(source, phase, at, None);
         match self.kind {
             Stasis | Cask | InfernoBomb => play("spell:cast", self.origin),
-            Heal | Freeze | SolarFlare | Pool | Horizon | Tidal | Stellar => {
+            Heal | Freeze | SolarFlare | Pool | Horizon | Tidal | Stellar | FinalSpark => {
                 play("spell:cast", self.pos)
             }
             Pulse => {
                 play("spell:cast", self.pos);
                 play("spell:charge", self.pos);
-            }
-            FinalSpark => {
-                let range =
-                    number(self.spec, "range", 0.) * if self.team == Team::Blue { -1. } else { 1. };
-                play("spell:cast", self.pos);
-                play("spell:middle", self.pos + Point::new(0., range * 0.5));
-                play("spell:end", self.pos + Point::new(0., range));
             }
             MediumLightning => {
                 play("spell:cast", self.pos);
@@ -204,6 +199,13 @@ impl SpellCast {
             game.battle
                 .action_phase(sound, "spell:warning_enemy", self.pos, None);
         }
+        if self.kind == CardSpell::Stasis {
+            // The target decal starts in the last half of flight, up to 0.5 s before impact.
+            let lead = (self.impact - self.born).div_ceil(2).min(10);
+            if tick == self.impact - lead {
+                game.battle.action_phase(sound, "spell:landing", self.pos, None);
+            }
+        }
         if tick == self.impact {
             let phase = match self.kind {
                 CardSpell::Stasis
@@ -227,7 +229,11 @@ impl SpellCast {
             game.battle
                 .action_phase(sound, "spell:zone_end", self.pos, None);
         }
-        if tick < self.impact {
+        // A normal freeze stays in snapshots for its visible lifetime. Its hit
+        // and target selection still happen only on the impact tick.
+        if tick < self.impact
+            || (self.kind == CardSpell::Freeze && self.skill.is_null() && tick > self.impact)
+        {
             return;
         }
         if matches!(
@@ -368,6 +374,7 @@ impl SpellCast {
                     changes.push(Change::overheal(
                         game.nexus[self.team.index()],
                         id,
+                        self.id,
                         heal,
                         number(sk, "overheal_shield_ratio", 0.),
                         tick + ticks(number(sk, "shield_duration", 0.)),
@@ -401,13 +408,14 @@ impl SpellCast {
                             .powi((elapsed / self.interval) as i32);
                     control = Some((Control::Stun, number(s, "stun_duration", 0.)));
                 }
-                CardSpell::MediumLightning if ally && enhanced && troop => a.shields.add(
+                CardSpell::MediumLightning if ally && enhanced && troop => a.shields.add_lightning(
                     number(sk, "shield", 0.) as i32,
+                    tick,
                     tick + ticks(number(sk, "shield_duration", 0.)),
                 ),
                 CardSpell::MediumLightning if !ally => {
                     damage = base_damage;
-                    if role == Role::LaneTower {
+                    if a.def.lightning_disables() {
                         a.card_state.tower_disable_audio_until =
                             tick + ticks(number(s, "stun_duration", 0.));
                         control = Some((Control::Stun, number(s, "stun_duration", 0.)));
@@ -551,8 +559,11 @@ impl SpellCast {
                         0
                     };
                     if amount > 0 {
-                        a.shields
-                            .replenish(amount, tick + ticks(number(s, "shield_duration", 0.)));
+                        a.shields.replenish(
+                            amount,
+                            tick,
+                            tick + ticks(number(s, "shield_duration", 0.)),
+                        );
                     }
                 }
                 _ => {}
@@ -611,6 +622,13 @@ impl ClassicMatch {
 
 impl ClassicMatch {
     pub fn spell_views(&self) -> impl Iterator<Item = serde_json::Value> + '_ {
-        self.spells.iter().map(|s|serde_json::json!({"id":s.id,"key":s.key,"team":s.team.index(),"position":s.pos,"born":s.born,"origin":s.origin,"impact":s.impact,"end":s.last,"range":number(s.spec,"range",0.),"waveWidth":number(s.spec,"wave_width",0.),"speed":number(s.spec,"speed",0.),"enhanced":!s.skill.is_null(),"radius":number(s.spec,"radius",0.)}))
+        self.spells.iter().map(|s| serde_json::json!({
+            "id": s.id, "key": s.key, "team": s.team.index(), "position": s.pos,
+            "born": s.born, "origin": s.origin, "impact": s.impact, "end": s.last,
+            "range": number(s.spec, "range", 0.), "waveWidth": number(s.spec, "wave_width", 0.),
+            "speed": number(s.spec, "speed", 0.), "enhanced": !s.skill.is_null(),
+            "radius": number(s.spec, "radius", 0.), "skillRadius": number(s.skill, "radius", 0.),
+            "innerRadius": number(s.spec, "inner_radius", 0.)
+        }))
     }
 }

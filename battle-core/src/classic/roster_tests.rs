@@ -206,8 +206,9 @@ fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
             "airdrop_bear" => &["spell:cast", "spell:impact", "spell:enraged"],
             "convergent_pulse" => &["spell:cast", "spell:charge", "spell:hit"],
             "event_horizon" => &["spell:cast"],
-            "explosive_cask" | "mega_inferno_bomb" | "stasis" => &["spell:cast", "spell:strike"],
-            "final_spark" => &["spell:cast", "spell:middle", "spell:end"],
+            "explosive_cask" | "mega_inferno_bomb" => &["spell:cast", "spell:strike"],
+            "stasis" => &["spell:cast", "spell:landing", "spell:strike"],
+            "final_spark" => &["spell:cast"],
             "freeze" | "heal" => &["spell:cast"],
             "lightning" | "zap" => &["spell:strike"],
             "medium_lightning" => &[

@@ -116,6 +116,10 @@ pub(crate) fn fire(
         let id = out.next_id;
         out.next_id += 1;
         out.shots.push(Projectile {
+            release_facing: a.facing,
+            baron: a.card_state.buff_spec.is_some_and(|s|
+                s["id"].as_str().is_some_and(|id| id.ends_with(".hand-of-baron"))
+                && out.tick < a.card_state.aura_until),
             attack_sound: a.attack_sound(out.tick),
             cast_action: "",
             born: out.tick,
@@ -249,12 +253,13 @@ impl Battle {
                 }
                 changes.push(Change::attack(p.owner, b.id, p.damage, p.on_hit));
                 events.push(Fact::ProjectileHit {
-                    form: p.attack_sound.form,
+                    baron: p.baron,
+                    attack: p.attack_sound,
+                    team: p.team,
                     // The collision point can lie on the hull. Splash damage
                     // is centered on the primary target at impact.
                     splash: (p.source_kind == "jinx" && !p.attack_sound.form)
                         .then(|| (b.pos, p.on_hit.splash_radius(), b.layer == Layer::Air)),
-                    first: p.attack_sound.first,
                     volley: p.volley.is_some(),
                     position,
                     source_kind: p.source_kind,

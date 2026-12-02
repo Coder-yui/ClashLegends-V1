@@ -423,6 +423,24 @@ impl Battle {
         } else {
             stat(s, "radius", 0.)
         };
+        if s["id"] == "malphite.ground-slam" {
+            self.effect_paths.push(crate::model::EffectPath {
+                owner: ctx.caster,
+                team: ctx.team,
+                kind: "malphite",
+                target: None,
+                path: vec![a.pos],
+                start: a.card_state.cast_start,
+                impact: self.tick,
+                // The detached Skin0 Spell3 particle has a four-second published track.
+                end: a.card_state.cast_end + 80,
+                pose: Some(crate::model::ReleasedPose {
+                    facing: a.facing,
+                    radius: a.def.radius,
+                    cast_end: a.card_state.cast_end,
+                }),
+            });
+        }
         let ids: Vec<_> = self
             .actors
             .values()
@@ -629,6 +647,8 @@ impl Battle {
                 let id = self.next_id;
                 self.next_id += 1;
                 self.shots.push(Projectile {
+                    release_facing: ctx.direction,
+                    baron: false,
                     attack_sound,
                     cast_action,
                     born: self.tick,

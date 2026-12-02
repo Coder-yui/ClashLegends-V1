@@ -19,6 +19,18 @@ def apply_damage_text(card, key, rules):
         for passive in card.get("passives", []):
             if passive["name"] == "千穿百孔":
                 passive["description"] = text
+    elif key == "medium_lightning":
+        duration = f"{rules[key]['stun_duration']:g}秒"
+        for field in ("description", "brief"):
+            if field in card:
+                disabled = f"命中的防御塔与太阳圆盘失效{duration}"
+                if field == "brief":
+                    disabled += "，复用眩晕规则"
+                card[field] = re.sub(r"命中的防御塔(?:与太阳圆盘)?失效[^。]*", disabled, card[field])
+        for section in card.get("sections", []):
+            for attr in section["attributes"]:
+                if attr["name"] in ("防御塔失效", "防御塔 / 太阳圆盘失效"):
+                    attr.update(name="防御塔 / 太阳圆盘失效", value=duration)
     elif key == "airdrop_bear":
         pulse = rules[key]["active_skills"][0]
         for skill in card["skills"]:

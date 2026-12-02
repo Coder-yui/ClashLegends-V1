@@ -9,7 +9,7 @@ pub(crate) struct Change {
     amount: i32,
     steal: u16,
     check_shield: bool,
-    overflow: Option<(f64, u64)>,
+    overflow: Option<(Id, f64, u64)>,
     execute: Option<f64>,
     sound: Option<(crate::ActionOrigin, &'static str)>,
     contact: Option<crate::AttackSound>,
@@ -63,9 +63,9 @@ impl Change {
             ..Self::new(source, target, 0)
         }
     }
-    pub fn overheal(source: Id, target: Id, amount: i32, ratio: f64, expiry: u64) -> Self {
+    pub fn overheal(source: Id, target: Id, cast: Id, amount: i32, ratio: f64, expiry: u64) -> Self {
         Self {
-            overflow: Some((ratio, expiry)),
+            overflow: Some((cast, ratio, expiry)),
             ..Self::new(source, target, amount)
         }
     }
@@ -99,11 +99,18 @@ impl Change {
     }
 }
 #[derive(Clone, Copy, Debug)]
+enum ShieldVisual {
+    Plain,
+    Pool(u64),
+    Lightning(u64),
+    GoldenAegis(u64),
+}
+#[derive(Clone, Copy, Debug)]
 struct Layer {
     capacity: i32,
     hp: i32,
     expires: u64,
-    pool: bool,
+    visual: ShieldVisual,
     restore: bool,
     explosive: Option<&'static serde_json::Value>,
     deployment: bool,
@@ -119,13 +126,40 @@ impl Shields {
             .map(|l| l.expires)
             .max()
     }
-    pub fn pool_active(&self) -> bool {
-        self.0.iter().any(|l| l.pool && l.hp > 0)
+    pub fn pool_start(&self) -> Option<u64> {
+        self.0
+            .iter()
+            .filter(|l| l.hp > 0)
+            .find_map(|l| match l.visual {
+                ShieldVisual::Pool(start) => Some(start),
+                _ => None,
+            })
+    }
+    pub fn lightning_start(&self) -> Option<u64> {
+        self.0.iter().rev().find_map(|l| match l.visual {
+            ShieldVisual::Lightning(start) if l.hp > 0 => Some(start),
+            _ => None,
+        })
+    }
+    pub fn golden_aegis_start(&self) -> Option<u64> {
+        self.0.iter().rev().find_map(|l| match l.visual {
+            ShieldVisual::GoldenAegis(start) if l.hp > 0 => Some(start),
+            _ => None,
+        })
     }
     pub fn explosive_active(&self) -> bool {
         self.0.iter().any(|l| l.explosive.is_some() && l.hp > 0)
     }
     pub fn add(&mut self, hp: i32, expires: u64) {
+        self.add_layer(hp, expires, ShieldVisual::Plain);
+    }
+    pub fn add_lightning(&mut self, hp: i32, start: u64, expires: u64) {
+        self.add_layer(hp, expires, ShieldVisual::Lightning(start));
+    }
+    pub fn add_golden_aegis(&mut self, hp: i32, start: u64, expires: u64) {
+        self.add_layer(hp, expires, ShieldVisual::GoldenAegis(start));
+    }
+    fn add_layer(&mut self, hp: i32, expires: u64, visual: ShieldVisual) {
         let idx = self.0.partition_point(|l| l.expires <= expires);
         self.0.insert(
             idx,
@@ -133,7 +167,7 @@ impl Shields {
                 capacity: hp,
                 hp,
                 expires,
-                pool: false,
+                visual,
                 restore: false,
                 explosive: None,
                 deployment: false,
@@ -153,18 +187,18 @@ impl Shields {
                 hp,
                 expires: end,
                 decay: Some((hp, end - start)),
-                pool: false,
+                visual: ShieldVisual::Plain,
                 restore: false,
                 explosive: None,
                 deployment: false,
             },
         );
     }
-    pub fn replenish(&mut self, hp: i32, expires: u64) {
+    pub fn replenish(&mut self, hp: i32, tick: u64, expires: u64) {
         let previous = self
             .0
             .iter()
-            .position(|layer| layer.pool)
+            .position(|layer| matches!(layer.visual, ShieldVisual::Pool(_)))
             .map(|idx| self.0.remove(idx));
         let capacity = previous.map_or(0, |l| l.capacity);
         let hp = hp.saturating_add(previous.map_or(0, |l| l.hp));
@@ -175,7 +209,9 @@ impl Shields {
                 hp,
                 capacity: capacity.max(hp),
                 expires,
-                pool: true,
+                visual: previous
+                    .filter(|l| l.hp > 0)
+                    .map_or(ShieldVisual::Pool(tick), |l| l.visual),
                 restore: false,
                 explosive: None,
                 deployment: false,
@@ -192,7 +228,7 @@ impl Shields {
                 capacity: hp,
                 hp,
                 expires,
-                pool: false,
+                visual: ShieldVisual::Plain,
                 restore: false,
                 explosive: Some(s),
                 deployment: false,
@@ -211,7 +247,7 @@ impl Shields {
             capacity: hp,
             hp,
             expires: u64::MAX,
-            pool: false,
+            visual: ShieldVisual::Plain,
             restore: false,
             explosive: None,
             deployment: true,
@@ -229,7 +265,7 @@ impl Shields {
                 capacity: hp,
                 hp,
                 expires,
-                pool: false,
+                visual: ShieldVisual::Plain,
                 restore: true,
                 explosive: None,
                 deployment: false,
@@ -412,6 +448,19 @@ impl Battle {
                 a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
             }
             let change = a.hp - before;
+            if a.def.key == "princess_tower" && a.hp > 0 && change < 0 {
+                // A hit crossing both thresholds starts only the reached stage, as on the tower model.
+                let stage = |hp: i32| if i64::from(hp) * 3 <= i64::from(a.def.hp) { 2 }
+                    else if i64::from(hp) * 3 <= i64::from(a.def.hp) * 2 { 1 } else { 0 };
+                let next = stage(a.hp);
+                if next > stage(before) {
+                    self.effect_paths.push(crate::model::EffectPath {
+                        owner: target, team: a.team, kind: if next == 1 { "tower_break_1" } else { "tower_break_2" },
+                        target: None, path: vec![a.pos], start: self.tick, impact: self.tick, end: self.tick + 200,
+                        pose: Some(crate::model::ReleasedPose { facing: a.facing, radius: a.def.radius, cast_end: self.tick + 200 }),
+                    });
+                }
+            }
             if amount < 0 {
                 a.last_combat_tick = Some(self.tick);
             }
@@ -423,13 +472,17 @@ impl Battle {
                     .unwrap_or(0.);
                 a.gain_resource(f64::from(-change) * gain, self.tick);
             }
-            if let Some((ratio, expiry)) = overflow {
+            let mut heal_cast = None;
+            if let Some((cast, ratio, expiry)) = overflow {
                 let hp = (f64::from(amount - change) * ratio).round() as i32;
                 if hp > 0 {
                     a.shields.add(hp, expiry);
                 }
+                if hp > 0 || change > 0 {
+                    heal_cast = Some(cast);
+                }
             }
-            let disabled = a.hp > 0 && a.def.role == crate::Role::LaneTower && a.has(Control::Stun);
+            let disabled = a.hp > 0 && a.def.lightning_disables() && a.has(Control::Stun);
             let structure = a.def.role.structure();
             let target_origin = a.action_origin();
             let broke_explosive = explosive && !a.shields.explosive_active();
@@ -481,8 +534,9 @@ impl Battle {
                     attacker.last_combat_tick = Some(self.tick);
                 }
             }
-            if change != 0 {
+            if change != 0 || heal_cast.is_some() {
                 self.emit(Fact::Health {
+                    heal_cast,
                     source,
                     target,
                     change,
@@ -518,6 +572,7 @@ impl Battle {
                     caster.hp += heal;
                     if heal > 0 {
                         self.emit(Fact::Health {
+                            heal_cast: None,
                             source,
                             target: source,
                             change: heal,
@@ -553,20 +608,51 @@ mod tests {
     use super::Shields;
 
     #[test]
+    fn lightning_visual_tracks_only_its_live_shield_layers() {
+        let mut shields = Shields::default();
+        shields.add(60, 120);
+        shields.add_lightning(180, 10, 70);
+        shields.add_lightning(180, 20, 80);
+        shields.absorb(180);
+        assert_eq!(shields.lightning_start(), Some(20));
+        shields.absorb(180);
+        assert_eq!(shields.lightning_start(), None);
+        assert_eq!(shields.total(), 60);
+    }
+
+    #[test]
+    fn standard_aura_ends_with_its_own_shield() {
+        let mut shields = Shields::default();
+        shields.add_lightning(80, 3, 100);
+        assert_eq!(shields.golden_aegis_start(), None);
+        shields.add_golden_aegis(60, 8, 55);
+        assert_eq!(shields.golden_aegis_start(), Some(8));
+        shields.absorb(60);
+        assert_eq!(shields.golden_aegis_start(), None);
+        assert_eq!(shields.lightning_start(), Some(3));
+        shields.add_golden_aegis(40, 16, 65);
+        shields.expire(65);
+        assert_eq!(shields.golden_aegis_start(), None);
+        assert_eq!(shields.total(), 80);
+    }
+
+    #[test]
     fn bar_capacity_tracks_only_live_layers_and_retains_their_peak() {
         let mut shields = Shields::default();
         shields.add(40, 5);
-        shields.replenish(60, 10);
+        shields.replenish(60, 0, 10);
         shields.absorb(25);
         assert_eq!((shields.total(), shields.capacity()), (75, 100));
         shields.expire(5);
         assert_eq!((shields.total(), shields.capacity()), (60, 60));
         shields.absorb(30);
-        shields.replenish(10, 12);
+        shields.replenish(10, 2, 12);
         assert_eq!((shields.total(), shields.capacity()), (40, 60));
-        shields.replenish(30, 13);
+        shields.replenish(30, 3, 13);
         assert_eq!((shields.total(), shields.capacity()), (70, 70));
+        assert_eq!(shields.pool_start(), Some(0));
         shields.absorb(70);
+        assert_eq!(shields.pool_start(), None);
         assert_eq!((shields.total(), shields.capacity()), (0, 0));
     }
 }

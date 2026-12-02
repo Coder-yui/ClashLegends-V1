@@ -130,6 +130,34 @@ impl Battle {
                 continue;
             }
             let a = self.actors.remove(&id).unwrap();
+            // These death animations or map particles outlast the combat actor.
+            // Record the final facing and origin so seeking into their tails works.
+            let death_window = match a.def.key {
+                "voidmite" => Some((27, 50)),
+                "apex_turret" => Some((16, 55)),
+                "gold_ward" => Some((16, 16)),
+                "inhibitor" => Some((20, 85)),
+                "princess_tower" => Some((16, 227)),
+                "nexus" => Some((160, 1100)),
+                _ => None,
+            };
+            if let Some((clip, tail)) = death_window {
+                self.effect_paths.push(crate::model::EffectPath {
+                    owner: id,
+                    team: a.team,
+                    kind: a.def.key,
+                    target: None,
+                    path: vec![a.pos],
+                    start: self.tick,
+                    impact: self.tick,
+                    end: self.tick + tail,
+                    pose: Some(crate::model::ReleasedPose {
+                        facing: a.facing,
+                        radius: a.def.radius,
+                        cast_end: self.tick + clip,
+                    }),
+                });
+            }
             if let Some(killer) = a.lethal_source {
                 self.extend_form_on_kill(killer, &a);
             }
