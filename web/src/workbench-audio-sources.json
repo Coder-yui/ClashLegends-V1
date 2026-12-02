@@ -4793,5 +4793,20 @@
   },
   {
     "file": "units/jinx/Jinx_Death3D_cast_809865623.flac"
+  },
+  {
+    "file": "spells/medium_lightning/VolibearEShield_OnBuffActivate_339842560.flac"
+  },
+  {
+    "file": "spells/medium_lightning/VolibearEShield_OnBuffDeactivate_844167127.flac"
+  },
+  {
+    "file": "spells/stasis/BardR_statisfull_hit_542368823.flac"
+  },
+  {
+    "file": "spells/stasis/BardR_statisfull_hit_15148679.flac"
+  },
+  {
+    "file": "spells/stasis/BardR_statisfull_hit_396053792.flac"
   }
 ]

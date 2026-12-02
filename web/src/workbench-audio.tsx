@@ -52,6 +52,7 @@ function SourceDetails({ id, spec }: { id: number; spec: ClipEvent }) {
   const db = clipGainDb(id, spec);
   const playback = [`增益 ${db > 0 ? "+" : ""}${db} dB`];
   if (spec.fade_in) playback.push(`进入时淡入 ${spec.fade_in} 秒`);
+  if (spec.stop_delay) playback.push(`退出后 ${spec.stop_delay} 秒停止`);
   if (spec.fade_out && !spec.natural_tail) {
     const curve = spec.fade_out_curve === "exp1" ? "Exp1 曲线" : "线性";
     playback.push(`退出时${curve}淡出 ${spec.fade_out} 秒`);

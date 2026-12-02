@@ -1,0 +1,228 @@
+// Exercise coincident events through the battle scheduler and the real Web Audio mix.
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { build } from "esbuild";
+import { chromium } from "playwright-core";
+
+const web = fileURLToPath(new URL("../", import.meta.url));
+const bundle = await build({
+  stdin: {
+    contents: `export { BattleAudio } from "./src/battle-audio"; export { getMixer } from "./src/audio";`,
+    resolveDir: web,
+  },
+  bundle: true,
+  globalName: "battle",
+  write: false,
+});
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--autoplay-policy=no-user-gesture-required"],
+});
+try {
+  const page = await browser.newPage();
+  await page.route("http://audio.test/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/")
+      return route.fulfill({ contentType: "text/html", body: "<body></body>" });
+    return route.fulfill({
+      path: join(web, "public", path.slice("/play/".length)),
+    });
+  });
+  await page.goto("http://audio.test/");
+  await page.addScriptTag({ content: bundle.outputFiles[0].text });
+  const result = await page.evaluate(async () => {
+    const { master, context } = battle.getMixer();
+    await context.resume();
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const traces = [];
+    const audio = new battle.BattleAudio(0, (trace) => traces.push(trace));
+    const base = {
+      units: [],
+      areas: [],
+      spells: [],
+      shots: [],
+      hand: [],
+      map: { width: 100 },
+    };
+    let seq = 0;
+    function frame(tick, sounds = [], layers = [], facts = []) {
+      const cues = facts.map((fact) => ({ seq: ++seq, tick, fact }));
+      for (const s of sounds)
+        cues.push({
+          seq: ++seq,
+          tick,
+          fact: { kind: "audioPhases" },
+          sounds: [s],
+        });
+      audio.render(
+        {
+          ...base,
+          tick,
+          cues,
+          soundLayers: layers,
+          presentation: { cursor: seq },
+        },
+        tick,
+        1,
+        true,
+        seq,
+      );
+    }
+    function sound(owner, x, phase = "spell:hit", kind = "medium_lightning") {
+      return { owner, team: 0, position: { x, y: 0 }, phase, kind, key: 1 };
+    }
+    const heard = (events) => events.filter((e) => e.action === "play");
+    audio.prepare(base, [
+      "medium_lightning",
+      "stasis",
+      "ashe",
+      "convergent_pulse",
+    ]);
+    while (audio.preparing) await wait(10);
+    frame(0);
+    // Capture actual stereo PCM at the master. All three trials use the same
+    // single-variant sample and centered pan, including both independent casts.
+    const tap = context.createScriptProcessor(2048, 2, 2);
+    master.connect(tap).connect(context.destination);
+    let peak = 0;
+    tap.onaudioprocess = ({ inputBuffer }) => {
+      for (let c = 0; c < inputBuffer.numberOfChannels; c++)
+        for (const sample of inputBuffer.getChannelData(c))
+          peak = Math.max(peak, Math.abs(sample));
+    };
+    async function trial(owners) {
+      audio.reset(seq);
+      await wait(150);
+      peak = 0;
+      traces.length = 0;
+      frame(
+        1,
+        owners.map((owner) => sound(owner, 50)),
+      );
+      await wait(2150);
+      return { peak, plays: heard(traces).length };
+    }
+    const one = await trial([7]);
+    const crowd = await trial(Array(8).fill(7));
+    const pair = await trial([7, 8]);
+    tap.disconnect();
+    master.disconnect(tap);
+
+    traces.length = 0;
+    frame(
+      2,
+      [48, 0, 100, 48].map((x, i) =>
+        sound(i + 1, x, "spell:hit", "convergent_pulse"),
+      ),
+    );
+    const lanes = heard(traces).map((e) => e.sound.position.x);
+    frame(3, [sound(1, 20, "spell:hit", "convergent_pulse")]);
+    const nextStroke = heard(traces).filter((e) => e.tick === 3).length;
+
+    traces.length = 0;
+    const contact = sound(88, 25);
+    frame(
+      4,
+      [
+        contact,
+        { ...contact, position: { x: 80, y: 0 } },
+        sound(88, 60, "spell:strike"),
+      ],
+      [],
+      [{ kind: "spellImpact", data: { id: 88, position: { x: 60, y: 0 } } }],
+    );
+    frame(4, [contact]); // A second delivery of the same contact within the host tick.
+    const impact = heard(traces).map((e) => [
+      e.sound.phase,
+      e.sound.position.x,
+    ]);
+
+    traces.length = 0;
+    frame(
+      5,
+      [1, 2].map((projectile) => ({
+        ...sound(99, projectile * 30, "hit", "ashe"),
+        key: projectile,
+        projectile,
+      })),
+    );
+    const missiles = heard(traces).length;
+    const layer = (id) => ({
+      ...sound(id, 50, "stasis_target:sustain", "stasis"),
+      loop: false,
+      key: 6,
+      release: 56,
+    });
+    frame(6, [], [layer(10), layer(11), layer(12)]);
+    const stopped = [];
+    for (const { voice } of audio.layers.values()) {
+      if (voice.source.loop) throw Error("Looped Bard stasis sample");
+      if (voice.sound.phase !== "stasis_target:resonance") continue;
+      const stop = voice.source.stop.bind(voice.source);
+      voice.source.stop = when => { stopped.push(voice.sound.owner); stop(when); };
+    }
+    frame(7, [], [layer(12)]); // Two early removals, one target remains.
+    frame(56); // The remaining target releases its original tail.
+    const layers = traces
+      .filter((e) => e.action.startsWith("layer") && e.sound.phase === "stasis_target:sustain")
+      .map((e) => [e.action, e.sound.owner]);
+    const interrupted = stopped.slice();
+    audio.reset(seq);
+    traces.length = 0;
+    frame(36, [], [layer(12)]);
+    const seek = traces.filter(e => e.action === "layerStart").map(e => [e.sound.phase, e.offset]);
+    audio.reset(seq);
+    traces.length = 0;
+    frame(4, [contact]);
+    const replay = heard(traces).length;
+    audio.dispose();
+    return {
+      one,
+      crowd,
+      pair,
+      lanes,
+      nextStroke,
+      impact,
+      missiles,
+      layers,
+      interrupted, seek,
+      replay,
+    };
+  });
+  assert.deepEqual(
+    [result.one.plays, result.crowd.plays, result.pair.plays],
+    [1, 1, 2],
+  );
+  assert(result.one.peak > 0.001);
+  assert(
+    Math.abs(result.crowd.peak / result.one.peak - 1) < 0.03,
+    JSON.stringify(result),
+  );
+  // Independent starts can straddle an audio quantum and sum below the coherent peak.
+  assert(
+    result.pair.peak > 0 && result.pair.peak <= result.one.peak * 1.03,
+    JSON.stringify(result),
+  );
+  assert.deepEqual(result.lanes, [0, 100]);
+  assert.equal(result.nextStroke, 1);
+  assert.deepEqual(result.impact, [
+    ["spell:hit", 60],
+    ["spell:strike", 60],
+  ]);
+  assert.equal(result.missiles, 2);
+  assert.deepEqual(result.layers, [
+    ["layerStart", 10],
+    ["layerStart", 11],
+    ["layerStart", 12],
+    ["layerEnd", 10],
+    ["layerEnd", 11],
+    ["layerEnd", 12],
+  ]);
+  assert.equal(result.replay, 1);
+  assert.deepEqual(result.interrupted, [10, 11]);
+  assert.deepEqual(result.seek, [["stasis_target:sustain", 1.5], ["stasis_target:resonance", 1.5]]);
+  console.log(JSON.stringify(result));
+} finally {
+  await browser.close();
+}

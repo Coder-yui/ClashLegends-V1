@@ -131,8 +131,46 @@ def main():
     death_clip = len(sources)
     sources.append(local_audio / death_file)
     provenance.append({"file": death_file})
+    shield_events = {}
+    for phase, filename in [
+        ("sustain", "VolibearEShield_OnBuffActivate_339842560.flac"),
+        ("end", "VolibearEShield_OnBuffDeactivate_844167127.flac"),
+    ]:
+        path = Path("spells/medium_lightning") / filename
+        event = {"pool": [len(sources)], "bus": "Combat", "volume_db": 0.0, "owner": "target"}
+        if phase == "sustain":
+            # Stop_E_O targets the activate container with a 200 ms delay and no transition.
+            event["stop_delay"] = 0.2
+        shield_events["lightning_shield:" + phase] = event
+        sources.append(local_audio / path)
+        provenance.append({"file": path.as_posix()})
+    # BardR_statisfull_hit layers a stereo onset with a random mono swell.
+    # Keep the WEMs separate so each target's swell can meet its actual release.
+    stasis_clips = []
+    for media in (542368823, 15148679, 396053792):
+        path = Path("spells/stasis") / f"BardR_statisfull_hit_{media}.flac"
+        stasis_clips.append(len(sources))
+        sources.append(local_audio / path)
+        provenance.append({"file": path.as_posix()})
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
+        # Lux has three longitudinal Wwise anchors. The battlefield stereo mix
+        # gives all three the same pan. One complete cast already carries the blast.
+        if name.split("/")[0] == "final_spark":
+            data["events"] = {"spell:cast": data["events"]["spell:cast"]}
+        if name.split("/")[0] == "stasis":
+            # BardR_explo stops the missile container with a 500 ms linear transition.
+            data["events"]["spell:flight"]["fade_out"] = 0.5
+            events = data["events"]
+            events["spell:landing"] = events["stasis_target:sustain"]
+            events["stasis_target:sustain"] = {
+                "pool": stasis_clips[:1], "bus": "Combat", "volume_db": -11, "natural_tail": True,
+            }
+            events["stasis_target:resonance"] = {
+                "pool": stasis_clips[1:], "bus": "Combat", "volume_db": -9, "natural_tail": True, "release_peak": 2.5,
+            }
+        if name.split("/")[0] == "medium_lightning":
+            data["events"].update(shield_events)
         if name.split("/")[0] == "jinx":
             events = data["events"]
             events["death:voice"] = events["death"]

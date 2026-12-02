@@ -12,6 +12,8 @@ export interface ClipEvent {
   fade_in?: number;
   fade_out?: number;
   fade_out_curve?: string;
+  stop_delay?: number;
+  release_peak?: number;
   natural_tail?: boolean;
 }
 interface Profile {

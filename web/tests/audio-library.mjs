@@ -82,6 +82,19 @@ try {
     await target.getByRole("dialog").locator(`[data-value="${kind}"]`).click();
   }
   const details = page.getByLabel("当前变体的音频来源与处理");
+  await selectCard(page, "final_spark");
+  const spark = page.getByLabel("事件与音源变体");
+  assert.deepEqual(await spark.getByRole("heading").allTextContents(), ["spell:cast"]);
+  const sparkCast = catalog.profiles[catalog.variants["final_spark/0/0"]].events["spell:cast"];
+  assert.equal(await spark.getByRole("button").count(), 3);
+  for (const [i, id] of sparkCast.pool.entries()) {
+    const [, offset, length] = catalog.clips[id];
+    await playButton("spell:cast 变体 " + (i + 1)).click();
+    await page.waitForFunction(([start, duration]) => {
+      const clip = window.previewStarts.at(-1);
+      return clip?.offset === start && clip.duration === duration;
+    }, [offset / 44100, length / 44100]);
+  }
   await selectCard(page, "graves");
   const voice = playButton("deploy:voice 变体 2");
   await voice.focus();
