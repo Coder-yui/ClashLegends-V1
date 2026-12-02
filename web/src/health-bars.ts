@@ -1,3 +1,4 @@
+import type { Point } from "./presentation";
 import type { Unit } from "./battle-field";
 import styles from "./unit-bar-styles.json";
 
@@ -118,10 +119,12 @@ function statuses(
   }
 }
 
+export type ControlPoints = { face?: Point; fallbackSeat?: number };
+
 // HUD marks use the model's projected head and the presentation tick on both seats.
 function drawControlMarks(
   ctx: CanvasRenderingContext2D, u: Unit, x: number, feet: number,
-  head: number, projection: number, tick: number,
+  head: number, projection: number, tick: number, points?: ControlPoints,
 ) {
   const stunned = u.controls.includes("Stun");
   const taunted = u.controls.includes("Taunt");
@@ -143,16 +146,19 @@ function drawControlMarks(
     ctx.strokeStyle = "#d19aff"; ctx.lineWidth = 2; ctx.stroke();
   }
   if (blind) {
-    const mid = top * 0.55;
-    ctx.beginPath(); ctx.moveTo(-9, mid);
-    ctx.quadraticCurveTo(0, mid - 10, 9, mid);
-    ctx.quadraticCurveTo(0, mid + 10, -9, mid);
+    ctx.save();
+    const face = points?.face;
+    ctx.translate(face ? face.x - x : 0, face ? (face.y - feet) * projection : top * 0.85);
+    ctx.beginPath(); ctx.moveTo(-9, 0);
+    ctx.quadraticCurveTo(0, -10, 9, 0);
+    ctx.quadraticCurveTo(0, 10, -9, 0);
     ctx.fillStyle = "#f0dfff"; ctx.fill();
     ctx.strokeStyle = "#36243e"; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, mid, 2.8, 0, 2 * Math.PI);
+    ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, 2 * Math.PI);
     ctx.fillStyle = "#3b2548"; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-8, mid + 7); ctx.lineTo(8, mid - 7);
+    ctx.beginPath(); ctx.moveTo(-8, 7); ctx.lineTo(8, -7);
     ctx.lineWidth = 3; ctx.strokeStyle = "#7a3cab"; ctx.stroke();
+    ctx.restore();
   }
   if (attackSlow) {
     ctx.strokeStyle = "#a4bed3"; ctx.lineWidth = 2;
@@ -184,6 +190,7 @@ export function drawHealthBar(
   projection: number,
   head: number | undefined,
   tick: number,
+  points?: ControlPoints,
 ) {
   const state = u.bar;
   if (
@@ -192,7 +199,7 @@ export function drawHealthBar(
     (u.hp <= 0 && !state?.recoveryTicks)
   )
     return;
-  if (u.hp > 0) drawControlMarks(ctx, u, x, y, head ?? visualRadius(u), projection, tick);
+  if (u.hp > 0) drawControlMarks(ctx, u, x, y, head ?? visualRadius(u), projection, tick, points);
   if (u.kind === "nexus" || u.kind === "princess_tower") {
     ctx.save();
     ctx.translate(x, y);

@@ -51,6 +51,10 @@ export function effectBody(
 // stay proportional to the change in body size.
 export const referenceHeight = 200;
 export const worldPerParticleUnit = 0.4;
+// Used until the visible rig provides its measured height.
+export function estimatedBodyHeight(radius: number) {
+  return radius * 2.5;
+}
 export function layerSizeFactor(height: number, coefficient = 0) {
   return (1 + coefficient * height) / (1 + coefficient * referenceHeight);
 }

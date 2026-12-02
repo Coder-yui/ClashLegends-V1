@@ -476,7 +476,8 @@ async function scene(BattleModels, map) {
       throw Error("base passive used the wrong thrust event");
     thrust ||= (trail?.actor?.drawn ?? 0) > 0;
     if (tick === 532 && (Math.abs(swordIntensity.value - 0.375) > 0.0001 ||
-        !instance("contact/50")?.followSocket?.resolved)) throw Error("passive contact or sword decay");
+        !instance("contact/50") ||
+        instance("contact/50").position.distanceTo(small.bodyPoint("chest", small.root.position.clone())) > 0.001)) throw Error("passive contact or sword decay");
     if (tick === 532 && Math.abs(widthFactor(instance("contact/50").actor, "flash") - flashWidths[0]) > 0.0001)
       throw Error("enlarging Aatrox changed the hit size on the same minion");
     if (tick === 535 && swordIntensity.value !== 0) throw Error("sword stayed lit after passive contact");

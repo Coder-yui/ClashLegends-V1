@@ -92,7 +92,7 @@ assert.equal(mid.frame.units[0].attack.progress, 430);
 assert.equal(mid.frame.units[0].attack.phaseTick, 4.5);
 // The last projectile position lives on the hit event. A lost shot has no
 // terminal coordinate. Neither event may be dispatched during interpolation.
-for (const sourceKind of ["jinx", "jayce", "gnar"]) {
+for (const sourceKind of ["jinx", "jayce", "gnar", "teemo", "corki"]) {
   const arrival = new BattleClock();
   const shot = { id: 7, sourceKind, position: { x: 30, y: 10 } };
   const hit = { tick: 5, fact: { kind: "projectileHit", data: { projectile: 7, position: { x: 48, y: 4 } } } };
@@ -100,6 +100,8 @@ for (const sourceKind of ["jinx", "jayce", "gnar"]) {
   arrival.push({ ...frame(5, 7, 460), cues: [hit] }, 150);
   const sample = arrival.sample(225).frame;
   assert.deepEqual(sample.shots.map(s => s.position), [{ x: 39, y: 7 }, shot.position]);
+  assert.equal(sample.shots[0].contactApproach, 0.5);
+  assert.equal(sample.shots[1].contactApproach, undefined);
   assert.deepEqual(sample.cues, []);
   assert.deepEqual(arrival.sample(250).frame.shots, []);
 }

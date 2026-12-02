@@ -1,7 +1,8 @@
 // Presentation margin in map coordinates. Input, simulation and terrain still
 // use the original map rectangle, even when actors extend past its edge.
 export const fieldMargin = 160;
-export const airborneHeight = 2.3 * 40;
+export const airborneHeight = 100;
+export const airborneBaseHeight = 70;
 
 export function fieldPoint(
   el: HTMLElement,

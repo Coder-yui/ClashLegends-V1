@@ -1,3 +1,4 @@
+import type { TargetAnchor } from "./battle-anchors";
 // Skin0 SpellObject.mHitEffectKey variants, in the order of content/attack_nodes.json.
 // The host's release segment survives changes of target, form or buff in flight.
 type Variants = string | readonly string[];
@@ -128,4 +129,12 @@ export function impactAnchor(system: string, segment = 0) {
   if (center.has(system) || (system === "masteryi/hit_1" && segment % 3 === 2))
     return "center";
   return "chest";
+}
+
+export function projectileAnchor(kind: string, hit: HitVariant, team: number): TargetAnchor {
+  if (kind === "jinx" && !hit.form) return "targetBase";
+  if (kind === "ashe" && hit.volley) return "center";
+  const system = attackImpact(kind, hit, team);
+  const slot = impactAnchor(system ?? "", hit.segment);
+  return slot === "world" ? "chest" : slot;
 }

@@ -126,9 +126,9 @@ export class BattleClock {
         shots: a.shots.map((p) => {
           const q = shots.get(p.id);
           const impact = impacts.get(p.id);
-          if (!q && impact && ["jinx", "jayce", "gnar"].includes(p.sourceKind)) {
+          if (!q && impact && !p.direction) {
             const blend = Math.min(1, (tick - a.tick) / (impact.tick - a.tick));
-            return { ...p, position: {
+            return { ...p, contactApproach: blend, position: {
               x: p.position.x + (impact.x - p.position.x) * blend,
               y: p.position.y + (impact.y - p.position.y) * blend,
             } };

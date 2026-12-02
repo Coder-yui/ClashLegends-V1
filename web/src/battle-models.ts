@@ -35,6 +35,8 @@ import { JinxWeaponPose } from "./jinx-weapon";
 import { BattleEffects, type Launch } from "./battle-effects";
 import { states as placementStates, type Placement } from "./deployment-preview";
 import { airdrop_bear as bearRule } from "../../content/battle_rules.json";
+import { projectileAnchor } from "./attack-impact";
+import { anchorBone, homingPosition, projectBattlePoint, resolveTargetPoint, type BodyAnchor } from "./battle-anchors";
 import { airborneHeight, fieldMargin } from "./battle-geometry";
 import { ReplayCamera } from "./replay-camera";
 import { LowtideTerrain } from "./lowtide-terrain";
@@ -42,7 +44,7 @@ import { applyDockStructureMaterials } from "./lowtide-structures";
 import { BattleTerrain, openingRadius } from "./battle-terrain";
 import { GroundMarks } from "./unit-ground-marks";
 import { applyCrystalWell } from "./crystal-well";
-import { visualRadius } from "./health-bars";
+import { visualRadius, type ControlPoints } from "./health-bars";
 import type { Frame, Unit } from "./battle-field";
 import {
   castPack,
@@ -212,7 +214,7 @@ export function enableStructureShadows(root: Object3D) {
   });
 }
 
-type ModelAsset = GLTF & { bounds: Box3; airBounds?: Box3; swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>; worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>> };
+type ModelAsset = GLTF & { bounds: Box3; airBounds?: Box3; flightReferenceY?: number; swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>; worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>> };
 
 const baronMinions = new Set(["melee_minion", "ranged_minion", "siege_minion", "super_minion"]);
 
@@ -382,10 +384,37 @@ class ActorModel {
     }
     return this.effectMeshes;
   }
+  private flightReferenceY?: number;
+  private flightBlend = 1;
   get elevation() {
-    // Spell4, Run_Ult and ULT_out already animate the rig above native ground.
-    if (this.profile.asset === "aatrox-alt") return this.profile.groundOffset;
-    return this.profile.air ? airborneHeight - this.bounds.min.y * this.root.scale.y : this.profile.groundOffset;
+    if (this.flightReferenceY === undefined) return this.profile.groundOffset;
+    const correction = airborneHeight - this.flightReferenceY * this.root.scale.y;
+    return this.profile.groundOffset + (correction - this.profile.groundOffset) * this.flightBlend;
+  }
+
+  placeFlight(u: Unit, tick: number) {
+    let blend = 1;
+    // Spell4 and ULT_out already animate the lift. Blend the remaining
+    // reference-pose correction in and out with the original movement.
+    if (this.profile.asset === "aatrox-alt" && u.visual?.formStart !== undefined) {
+      const t = Math.min(1, Math.max(0, (tick - u.visual.formStart) / (u.visual.formTicks || 6)));
+      blend = u.alternateForm ? t : 1 - t;
+    }
+    if (blend !== this.flightBlend) this.headOffset = undefined;
+    this.flightBlend = blend;
+  }
+
+  bodyPoint(slot: BodyAnchor, out: Vector3) {
+    const node = this.bodyBones[slot];
+    if (node) return node.getWorldPosition(out);
+    out.copy(this.root.position);
+    if (slot === "modelBase") {
+      out.y = Math.max(0, out.y + this.bounds.min.y * this.root.scale.y);
+    } else if (slot !== "root") {
+      const fraction = slot === "head" ? 0.85 : 0.5;
+      out.y += (this.bounds.min.y + fraction * (this.bounds.max.y - this.bounds.min.y)) * this.root.scale.y;
+    }
+    return out;
   }
   effectBody: EffectBody;
 
@@ -429,6 +458,7 @@ class ActorModel {
   private active?: AnimationAction;
   private key = "";
   private baseMeshes: Mesh[] = [];
+  private bodyBones: Partial<Record<BodyAnchor, Object3D>> = {};
   private sockets = new Map<string, Object3D>();
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
   private anchorYaw?: number;
@@ -467,6 +497,8 @@ class ActorModel {
         this.sockets.set("shieldrestcenter", rest);
       }
     }
+    for (const slot of ["chest", "center", "restCenter", "head", "root"] as const)
+      this.bodyBones[slot] = anchorBone(slot, name => this.socket(name));
     this.surfaces = modelSurfaces(this.root, profile);
     if (profile.asset.startsWith("sun_disc-"))
       this.root.traverse((o) => {
@@ -508,6 +540,7 @@ class ActorModel {
     this.hands = (profile.hands ?? (profile.hand ? [profile.hand] : [])).map(
       (name) => this.root.getObjectByName(name),
     );
+    this.flightReferenceY = profile.air ? asset.flightReferenceY : undefined;
     this.bounds = profile.asset === "aatrox-alt" && asset.airBounds ? asset.airBounds : asset.bounds;
     this.headOffset = undefined;
     this.effectBody = effectBody(profile.asset, this.baseBodyHeight,
@@ -872,6 +905,17 @@ function measureBody(asset: GLTF, profile: ModelProfile, box: Box3) {
   });
 }
 
+// Sample once with the idle animation applied. Animated extremities do not
+// change the elevation of the entire model on subsequent frames.
+function flightReference(scene: Object3D, bounds: Box3, profile: ModelProfile) {
+  if (!profile.air) return;
+  const bones = new Map<string, Object3D>();
+  scene.traverse(o => { if (o.type === "Bone") bones.set(o.name.toLowerCase(), o); });
+  const lookup = (name: string) => bones.get(name.toLowerCase());
+  const bone = (profile.asset === "corki" ? lookup("pelvis") : undefined) ?? anchorBone("chest", lookup);
+  return bone ? bone.getWorldPosition(new Vector3()).y : (bounds.min.y + bounds.max.y) / 2;
+}
+
 export async function loadModel(
   profile: ModelProfile,
   mode: "body" | "review" = "body",
@@ -983,10 +1027,11 @@ export async function loadModel(
   }
   measureBody(asset, profile, bounds);
   if (clipAtGround) bounds.min.y = Math.max(0, bounds.min.y);
+  const flightReferenceY = flightReference(asset.scene, bounds, profile);
   mixer.stopAllAction();
   mixer.uncacheRoot(asset.scene);
   try {
-    const model = Object.assign(asset, { bounds }) as ModelAsset;
+    const model = Object.assign(asset, { bounds, flightReferenceY }) as ModelAsset;
     if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") model.swordMask = await loadPassiveSwordMask();
     model.worldEnderMaps = mode === "review" && model.swordMask ? await loadWorldEnderMaps() : undefined;
     return model;
@@ -1024,10 +1069,11 @@ export class ModelResources {
     body.scene.updateMatrixWorld(true);
     const airBounds = new Box3();
     measureBody(body, air, airBounds);
+    const flightReferenceY = flightReference(body.scene, airBounds, air);
     mixer.stopAllAction();
     mixer.uncacheRoot(body.scene);
     surfaces?.(ground.idle, 0, false);
-    return { ...body, animations: [...body.animations, ...extra], airBounds, worldEnderMaps };
+    return { ...body, animations: [...body.animations, ...extra], airBounds, flightReferenceY, worldEnderMaps };
   }
   body(profile: ModelProfile) {
     const body = sharedBody(profile.asset);
@@ -1119,6 +1165,7 @@ export class BattleModels {
   private seq = 0;
   private resources: ModelResources;
   private ownsResources: boolean;
+  readonly controlPoints = new Map<number, ControlPoints>();
   readonly bars = new Map<number, number>();
   readonly launches = new Map<number, Launch>();
   readonly effects: BattleEffects;
@@ -1323,10 +1370,11 @@ export class BattleModels {
     return actor;
   }
 
-  private place(actor: ActorModel, u: Unit, frame: Frame) {
+  private place(actor: ActorModel, u: Unit, frame: Frame, tick: number) {
     const { width, height } = frame.map;
     const sign = this.me ? -1 : 1;
     actor.resize(u);
+    actor.placeFlight(u, tick);
     actor.root.visible=true;
     actor.root.position.set(
       sign * (u.x - width / 2),
@@ -1340,6 +1388,20 @@ export class BattleModels {
           : 0
         : Math.atan2(sign * u.facing.x, sign * u.facing.y)) +
       (actor.profile.yaw ?? 0);
+  }
+
+  // The particle-off view draws the same flight path with a simple 2D glyph.
+  homingOverlay(shot: Frame["shots"][number], frame: Frame, tick: number) {
+    if (shot.direction) return;
+    const model = this.actors.get(shot.target);
+    const target = frame.units.find(u => u.id === shot.target);
+    if (!target) return;
+    const slot = projectileAnchor(shot.sourceKind, shot, shot.team);
+    const aim = resolveTargetPoint(target, slot, frame.map, this.me,
+      (_id, part, out) => model?.bodyPoint(part, out), new Vector3());
+    const height = this.actors.get(shot.owner)?.bodyPoint("chest", this.vector).y ?? 32;
+    homingPosition(shot, target, aim, this.launches.get(shot.id)?.world, height, tick, frame.map, this.me, this.vector);
+    return projectBattlePoint(this.vector, frame.map);
   }
 
   traceActions() {
@@ -1363,6 +1425,7 @@ export class BattleModels {
     for (const actor of this.actors.values()) actor.dispose();
     this.actors.clear();
     this.launches.clear();
+    this.controlPoints.clear();
     this.bars.clear();
     this.seq = cursor;
     this.effects.reset(cursor);
@@ -1426,6 +1489,7 @@ export class BattleModels {
     }
     const deployed = frame.units.filter(u=>(u.deployStart??0)<=tick);
     this.ground.update(deployed, frame.spells, this.me, width, height, tick);
+    this.controlPoints.clear();
     this.bars.clear();
     const visible = new Set<number>();
     for (const live of deployed) {
@@ -1436,7 +1500,7 @@ export class BattleModels {
       if (!profile) continue;
       const actor = this.actorFor(u.id, profile, u.skill ?? visibleSkill(live));
       if (!actor) continue;
-      this.place(actor, u, frame);
+      this.place(actor, u, frame, poseTick);
       if (u.kind === "sun_disc")
         actor.shareRuin(
           !!frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y),
@@ -1570,8 +1634,7 @@ export class BattleModels {
           form: jinxForm,
           exhaust: jinxForm === false ? actor.socket(jinxRocket.exhaustSocket)?.getWorldPosition(new Vector3()) : undefined,
           tick: event.tick,
-          x: world.x + width / 2,
-          y: world.z + height / 2 - world.y * Math.sqrt(1 - projection ** 2) / projection,
+          ...projectBattlePoint(world, frame.map),
         });
         this.metrics.launches++;
       } else {
@@ -1741,6 +1804,14 @@ export class BattleModels {
     }
     for (const [id, launch] of this.launches)
       if (tick - launch.tick > 3) this.launches.delete(id);
+    // HUD marks sample the same pose as their 3D contact effects.
+    for (const u of deployed) {
+      if (!u.visual?.blind) continue;
+      const actor = this.actors.get(u.id);
+      if (actor) this.controlPoints.set(u.id, {
+        face: projectBattlePoint(actor.bodyPoint("head", this.vector), frame.map),
+      });
+    }
     this.effects.render(
       frame,
       deathTick,
@@ -1756,6 +1827,7 @@ export class BattleModels {
       (id) => this.actors.get(id)?.root,
       (id) => this.actors.get(id)?.effectBody,
       (id) => this.actors.get(id)?.playing(),
+      (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out),
     );
     this.terrain.update(frame, this.me);
     // Some effect passes hide the actors. Refresh the cached objective shadows

@@ -178,6 +178,9 @@ export interface Frame {
   shots: {
     born: number;
     releaseFacing?: Point;
+    contactApproach?: number;
+    segment?: number;
+    buff?: boolean;
     baron?: boolean;
     sourceKind: string;
     bounce?: number;
@@ -489,20 +492,16 @@ function draw(
     const { id, team, position, origin } = shot;
     const hand = models?.launches.get(id);
     const color = colors[team === me ? 0 : 1];
+    const projected = models?.homingOverlay(shot, frame, tick);
+    const t = hand ? Math.min(1, Math.max(0, (tick - hand.tick) / 2)) : 1;
+    const px = projected?.x ?? ((hand?.x ?? 0) * (1 - t) + x(position.x) * t);
+    const lift = models && shot.sourceKind === "ashe"
+      ? 22 * Math.sqrt(1 - frame.map.projection ** 2) / frame.map.projection : 0;
+    const py = projected?.y ?? ((hand?.y ?? 0) * (1 - t) + (y(position.y) - lift) * t);
     if (!models || shot.sourceKind !== "ashe") {
-      const t = hand ? Math.min(1, Math.max(0, (tick - hand.tick) / 2)) : 1;
-      const px = (hand?.x ?? 0) * (1 - t) + x(position.x) * t;
-      const py = (hand?.y ?? 0) * (1 - t) + y(position.y) * t;
       rect(px - 3, py - 3, 6, 6, color);
       continue;
     }
-    // The diagnostic arrow blends from the sampled hand to the server path.
-    // A reconnect uses the in-flight snapshot without replaying a launch.
-    const lift =
-      (22 * Math.sqrt(1 - frame.map.projection ** 2)) / frame.map.projection;
-    const t = hand ? Math.min(1, Math.max(0, (tick - hand.tick) / 2)) : 1;
-    const px = (hand?.x ?? 0) * (1 - t) + x(position.x) * t;
-    const py = (hand?.y ?? 0) * (1 - t) + (y(position.y) - lift) * t;
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(
@@ -530,6 +529,7 @@ function draw(
       frame.map.projection,
       models?.bars.get(u.id),
       tick,
+      models ? models.controlPoints.get(u.id) : { fallbackSeat: me },
     );
   }
 }

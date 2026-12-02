@@ -222,10 +222,10 @@ try {
       for (const u of window.frame.units.filter(
         (u) => u.kind.startsWith("pix") && u.hp >= 1.45 * u.maxHp && u.shield > 0,
       )) {
-        // Pix now flies at the native 2.3-world-unit elevation. Search its head
+        // Pix centres its torso at 100 battlefield units. Search its head
         // silhouette above that plane, keeping the old ground placeholder out.
         const projection = window.frame.map.projection;
-        const lift = 2.3 * 40 * Math.sqrt(1 - projection ** 2) / projection;
+        const lift = 100 * Math.sqrt(1 - projection ** 2) / projection;
         const height = 90;
         const { data } = ctx.getImageData(u.x + ctx.getTransform().e - 25, u.y + ctx.getTransform().f - lift - height, 65, height);
         for (let y = 0; y < height; y++) {
