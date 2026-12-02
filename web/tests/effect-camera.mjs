@@ -108,6 +108,7 @@ try {
     const pick = async (card, effect) => {
       await page.getByRole("button", { name: "选择对象" }).click();
       await page.getByRole("dialog").locator('[data-value="' + card + '"]').click();
+      await page.getByRole("button", { name: "关闭", exact: true }).click();
       await page.getByRole("combobox", { name: "原生特效" }).click();
       await page.getByRole("option").and(page.locator('[data-value="' + effect + '"]')).click();
       await page.waitForFunction(id => document.querySelector(".wb-fx canvas")?.dataset.system === id, effect);

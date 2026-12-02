@@ -30,6 +30,7 @@ try {
       .getByRole("dialog")
       .locator('[data-value="' + id + '"]')
       .click();
+    await button("关闭").click();
   };
   for (const [width, height] of [
     [1366, 768],
@@ -50,6 +51,37 @@ try {
       await button(tab).click();
       await button("选择对象").click();
       const dialog = page.getByRole("dialog");
+      if (tab === "实战观察") {
+        const filters = dialog.getByRole("group", { name: "卡牌分类" });
+        assert.deepEqual(await filters.getByRole("button").allTextContents(),
+          ["全部", "地面", "空军", "建筑", "法术", "系统对象"]);
+        const fitsRow = await dialog.locator(".wb-picker-filters").evaluate(row => {
+          const bounds = row.getBoundingClientRect();
+          const controls = [...row.querySelectorAll("input, button")].map(el => el.getBoundingClientRect());
+          return controls.every(r => Math.abs(r.top - bounds.top) < 1 && r.width > 20)
+            && Math.abs(controls[0].left - bounds.left) < 1
+            && Math.abs(controls.at(-1).right - bounds.right) < 1
+            && bounds.right <= innerWidth && row.scrollWidth <= row.clientWidth + 1;
+        });
+        assert.ok(fitsRow, `search and categories must fill one row at ${width}×${height}`);
+        await button("地面").press("Enter");
+        await dialog.locator('[data-value="ashe"]').waitFor();
+        assert.equal(await dialog.locator('[data-value="anivia"]').count(), 0);
+        await button("空军").click();
+        assert.equal(await dialog.locator('[data-value="ashe"]').count(), 0);
+        await page.getByLabel("搜索卡牌").fill("anivia");
+        const bird = dialog.locator('[data-value="anivia"]');
+        await bird.press("Enter");
+        assert.equal(await bird.getAttribute("aria-pressed"), "true");
+        assert.equal(await button("空军").getAttribute("aria-pressed"), "true");
+        assert.equal(await page.getByLabel("搜索卡牌").inputValue(), "anivia");
+        await page.keyboard.press("Escape");
+        assert.ok(await dialog.isVisible());
+        await page.getByLabel("搜索卡牌").fill("");
+        await button("系统对象").click();
+        await dialog.locator('[data-value="sand_soldier"]').waitFor();
+        assert.equal(await dialog.locator('[data-value="gold_ward"]').count(), 0);
+      }
       await dialog.getByRole("button", { name: "建筑", exact: true }).click();
       assert.equal(await dialog.locator('[data-value="ashe"]').count(), 0);
       assert.ok(await dialog.locator('[data-value="gold_ward"]').count());
@@ -65,6 +97,8 @@ try {
       );
       await page.getByLabel("搜索卡牌").fill("ashe");
       await dialog.locator('[data-value="ashe"]').click();
+      await button("关闭").press("Enter");
+      assert.ok(await button("选择对象").evaluate(el => document.activeElement === el));
       await page.locator(selector).first().waitFor();
       if (tab === "特效预览") {
         await page.getByRole("combobox", { name: "原生特效" }).click();
@@ -159,6 +193,7 @@ try {
   await button("选择对象").click();
   await page.getByLabel("搜索卡牌").fill("freeze");
   await page.getByRole("dialog").locator('[data-value="freeze"]').click();
+  await button("关闭").click();
   await button("模型与动作").click();
   await page.getByText(/暂无可预览的模型/).waitFor();
   await button("音效试听").click();

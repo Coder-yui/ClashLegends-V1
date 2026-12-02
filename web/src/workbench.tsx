@@ -17,7 +17,7 @@ import { Battlefield, type Frame } from "./battle-field";
 import membersData from "./model-members.json";
 import { profileFor, alternateProfile, followupProfile } from "./battle-motion";
 import { BattleEvents, type BattleEvent } from "./presentation";
-import { CardDetails, CardInformation } from "./preparation";
+import { cardCategory, CardDetails, cardFilters, CardInformation } from "./preparation";
 import { cardArt } from "./card-art";
 import { Choice, Modal } from "./controls";
 import "./battle.css";
@@ -49,13 +49,7 @@ function savedSlots(): string[] {
   } catch {}
   return defaults;
 }
-const types: Record<string, string> = {
-  all: "全部",
-  unit: "部队",
-  building: "建筑",
-  spell: "法术",
-  system: "系统对象",
-};
+const objectFilters = [...cardFilters, ["system", "系统对象"]] as const;
 const scenery = [
   { id: "princess_tower", name: "防御塔", type: "system", image: "" },
   { id: "nexus", name: "基地水晶", type: "system", image: "" },
@@ -505,7 +499,6 @@ function WorkbenchSession({ catalog, restarted, restart }: {
     )
       setSlots([...slots, key]);
     pick(key);
-    setLibrary(false);
   }
   function point(x: number, y: number) {
     if (!ready || blocked || !frame) return;
@@ -529,7 +522,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
   const matches = library
     ? objects.filter(
         (c) =>
-          (category === "all" || c.type === category) &&
+          (category === "all" || cardCategory(c) === category) &&
           (c.name + " " + c.id)
             .toLowerCase()
             .includes(query.trim().toLowerCase()),
@@ -988,29 +981,26 @@ function WorkbenchSession({ catalog, restarted, restart }: {
         </p>
       )}
       {library && (
-        <Modal title="选择对象" onClose={() => setLibrary(false)}>
+        <Modal title="选择对象" closeOnCancel={false} onClose={() => setLibrary(false)}>
           <div className="wb-picker">
             <div className="wb-picker-filters">
               <input
                 autoFocus
                 aria-label="搜索卡牌"
-                placeholder="搜索名称或 ID"
+                title="按名称或 ID 搜索"
+                placeholder="搜索"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               <div className="wb-categories" role="group" aria-label="卡牌分类">
-                {Object.entries(types).map(([key, title]) => (
+                {objectFilters.map(([key, title]) => (
                   <button
                     key={key}
                     aria-pressed={category === key}
                     onClick={() => setCategory(key)}
                   >
                     <img
-                      src={
-                        "/play/media/preparation/" +
-                        (key === "unit" ? "ground" : key) +
-                        ".svg"
-                      }
+                      src={"/play/media/preparation/" + key + ".svg"}
                       alt=""
                     />
                     {title}

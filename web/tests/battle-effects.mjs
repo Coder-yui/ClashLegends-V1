@@ -67,6 +67,7 @@ try {
       .getByRole("dialog")
       .locator('[data-value="' + id.split("/")[0] + '"]')
       .click();
+    await page.getByRole("button", { name: "关闭", exact: true }).click();
     await fx.click();
     await page
       .getByRole("listbox", { name: "原生特效" })
@@ -109,6 +110,7 @@ try {
   await page.getByRole("button", { name: "实战观察" }).click();
   await page.getByRole("button", { name: "选择对象", exact: true }).click();
   await page.getByRole("dialog").locator('[data-value="ashe"]').click();
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
   await page.getByRole("button", { name: "场景与事件", exact: true }).click();
   await page.getByRole("button", { name: "重建场景" }).click();
   await page.waitForFunction(() => window.fxSeen > 0, null, { timeout: 20000 });

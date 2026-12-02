@@ -11,10 +11,12 @@ import type { ReactNode } from "react";
 export function Modal({
   title,
   onClose,
+  closeOnCancel = true,
   children,
 }: {
   title: string;
   onClose: () => void;
+  closeOnCancel?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null),
@@ -31,7 +33,7 @@ export function Modal({
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (closeOnCancel) onClose();
       }}
     >
       <button

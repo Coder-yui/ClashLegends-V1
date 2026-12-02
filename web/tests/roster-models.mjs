@@ -63,6 +63,7 @@ try {
         .getByRole("dialog", { name: "选择对象", exact: true })
         .locator('[data-value="' + kind + '"]')
         .click();
+      await page.getByRole("button", { name: "关闭", exact: true }).click();
       if (profiles[kind].length > 1) {
         await page.getByRole("combobox", { name: "形态", exact: true }).click();
         await page

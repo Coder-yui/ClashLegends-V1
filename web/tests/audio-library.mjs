@@ -34,6 +34,7 @@ try {
     await page.getByRole("button", { name: "选择对象", exact: true }).click();
     await page.getByLabel("搜索卡牌").fill(kind);
     await page.getByRole("dialog").locator(`[data-value="${kind}"]`).click();
+    await page.getByRole("button", { name: "关闭", exact: true }).click();
     await page.getByRole("button", { name: "变身形态", exact: true }).click();
     const spec =
       catalog.profiles[catalog.variants[kind + "/1/0"]].events[event];
@@ -80,6 +81,7 @@ try {
     await target.getByRole("button", { name: "选择对象", exact: true }).click();
     await target.getByLabel("搜索卡牌").fill(kind);
     await target.getByRole("dialog").locator(`[data-value="${kind}"]`).click();
+    await target.getByRole("button", { name: "关闭", exact: true }).click();
   }
   const details = page.getByLabel("当前变体的音频来源与处理");
   await selectCard(page, "final_spark");

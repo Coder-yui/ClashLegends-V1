@@ -188,23 +188,46 @@ dialog:has(.wb-picker) {
 .wb-picker-filters,
 .wb-categories {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
+  gap: clamp(3px, 0.65vw, 6px);
 }
 .wb-picker-filters {
-  gap: 0.6rem;
+  min-height: 40px;
 }
 .wb-picker-filters input {
-  width: clamp(120px, 20vw, 165px);
+  flex: 1 1 24%;
+  width: 0;
+  text-overflow: ellipsis;
 }
-.wb-categories button {
+.wb-categories {
+  flex: 3 0 auto;
+}
+.wb-picker .wb-categories button {
+  flex: 1 0 auto;
   gap: 0.3rem;
   white-space: nowrap;
 }
 .wb-categories img {
   width: 18px;
   height: 18px;
+}
+@media (max-width: 680px) {
+  dialog:has(.wb-picker) {
+    max-width: calc(100vw - 12px);
+    padding-inline: clamp(8px, 2vw, 14px);
+  }
+  .wb-picker-filters {
+    min-height: 44px;
+  }
+  .wb-picker .wb-categories button {
+    padding-inline: clamp(2px, 1vw, 7px);
+    font-size: clamp(12px, 3.3vw, 14px);
+  }
+  .wb-categories img {
+    display: none;
+  }
+  .wb-picker-filters input {
+    padding-inline: clamp(4px, 1vw, 8px);
+  }
 }
 
 #root:has(.wb) {
@@ -753,17 +776,6 @@ label.wb-fx-measure {
   }
   .wb-info .prep-detail dl div {
     padding: 1px 3px;
-  }
-  .wb-categories button {
-    padding: 0.28rem 0.42rem;
-    gap: 0.15rem;
-  }
-  .wb-categories img {
-    width: 15px;
-    height: 15px;
-  }
-  .wb-picker-filters input {
-    width: 130px;
   }
   .wb-clip-catalog {
     grid-template-columns: repeat(2, minmax(0, 1fr));

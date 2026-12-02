@@ -63,6 +63,7 @@ try {
         .getByRole("dialog", { name: "选择对象", exact: true })
         .locator('[data-value="' + kind + '"]')
         .click();
+      await page.getByRole("button", { name: "关闭", exact: true }).click();
       const otherTeam = page.getByRole("button", {
         name: team ? "蓝方" : "红方",
         exact: true,
@@ -179,6 +180,7 @@ try {
     await b("选择对象").click();
     await page.getByLabel("搜索卡牌").fill(kind);
     await b(name).click();
+    await b("关闭").click();
     const epoch = frames.at(-1).lab.epoch;
     await b("重建场景").click();
     for (let i = 0; i < 100 && frames.at(-1).lab.epoch === epoch; i++)
@@ -196,6 +198,7 @@ try {
   await b("选择对象").click();
   await page.getByLabel("搜索卡牌").fill("explosive_cask");
   await b("爆破酒桶").click();
+  await b("关闭").click();
   const tower = frames
     .at(-1)
     .units.find((u) => u.kind === "princess_tower" && u.team === 1);

@@ -32,13 +32,17 @@ interface CardInfo {
   }[];
 }
 const info: Record<string, CardInfo> = metadata;
-const filters = [
+export const cardFilters = [
   ["all", "全部"],
   ["ground", "地面"],
   ["air", "空军"],
   ["building", "建筑"],
   ["spell", "法术"],
 ] as const;
+export function cardCategory(card: Pick<Card, "id" | "type">) {
+  if (card.type === "unit") return info[card.id]?.air ? "air" : "ground";
+  return card.type;
+}
 function icon(id: string) {
   return (
     <img
@@ -348,12 +352,7 @@ export function Preparation(p: Props) {
     .filter(
       (c) =>
         !filled.includes(c.id) &&
-        (filter === "all" ||
-          (c.type === "unit"
-            ? info[c.id]?.air
-              ? "air"
-              : "ground"
-            : c.type) === filter) &&
+        (filter === "all" || cardCategory(c) === filter) &&
         (c.name.includes(search) || c.id.includes(search.toLowerCase())),
     )
     .sort((a, b) => {
@@ -589,7 +588,7 @@ export function Preparation(p: Props) {
           </button>
         </div>
         <div className="prep-filters">
-          {filters.map(([id, label]) => (
+          {cardFilters.map(([id, label]) => (
             <button
               key={id}
               className="prep-tool"

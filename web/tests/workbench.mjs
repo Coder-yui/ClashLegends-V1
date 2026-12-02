@@ -105,6 +105,7 @@ try {
     await button("选择对象").click();
     await page.getByLabel("搜索卡牌").fill(id);
     await page.getByRole("dialog").locator(`[data-value="${id}"]`).click();
+    await button("关闭").click();
   };
   await pick("melee_minion");
   await button("蓝方").click();
@@ -201,7 +202,8 @@ try {
   await page.getByLabel("搜索卡牌").fill("爆破酒桶");
   assert.equal(frames.at(-1).tick, pausedAt);
   await button("爆破酒桶").click();
-
+  assert.equal(frames.at(-1).tick, pausedAt);
+  await button("关闭").click();
   await wait(
     (f) => f.tick > pausedAt && !f.lab.paused,
     "closing library restores the clock",
@@ -247,6 +249,15 @@ try {
   const search = phone.getByLabel("搜索卡牌");
   await search.pressSequentially("qwerasdf");
   assert.equal(await search.inputValue(), "qwerasdf");
+  await search.fill("");
+  await tap("空军");
+  const picker = phone.getByRole("dialog", { name: "选择对象" });
+  for (const kind of ["anivia", "corki"]) {
+    const card = picker.locator(`[data-value="${kind}"]`);
+    await card.tap();
+    assert.equal(await card.getAttribute("aria-pressed"), "true");
+    await picker.getByRole("button", { name: "移除 " + kind }).waitFor();
+  }
   await tap("关闭");
   await tap("重置");
   await phone.getByRole("button", { name: "暂停战斗", exact: true, disabled: false }).waitFor();
