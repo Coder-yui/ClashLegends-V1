@@ -596,7 +596,8 @@ try {
   assert.ok(Math.abs(casterScale - (0.013 * 40) / 1.09) < 0.00001);
   assert.deepEqual(shardSizes[0], shardSizes[1]);
   assert.notDeepEqual(offsets[0], offsets[1]);
-  assert.equal(areaScale, 150 / 250);
+  // Use the visible outer contour of the native Leona R warning.
+  assert.equal(areaScale, 150 / 310);
   assert.equal(warningAfter, areaScale);
   assert.ok(
     crowd.actors === 26 &&

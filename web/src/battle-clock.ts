@@ -8,6 +8,8 @@ export class BattleClock {
   private frames: Frame[] = [];
   private received = 0;
   private shown = 0;
+  private cursor = 0;
+  private sampledAt?: number;
   push(frame: Frame, now: number) {
     const last = this.frames.at(-1);
     const baseline =
@@ -17,6 +19,7 @@ export class BattleClock {
     if (baseline || frame.tick - last.tick > 12) {
       this.frames = [];
       this.shown = frame.tick;
+      this.sampledAt = undefined;
     }
     if (!last || baseline || frame.tick > last.tick) {
       this.frames.push(frame);
@@ -29,10 +32,20 @@ export class BattleClock {
   sample(now: number, rate = 1) {
     const latest = this.frames.at(-1)!;
     const target = latest.tick - 2 + ((now - this.received) * rate) / tickMs;
-    const tick = Math.min(
-      latest.tick,
-      Math.max(this.shown, target, this.frames[0].tick),
-    );
+    if (rate === 0) this.cursor = latest.tick;
+    else if (this.sampledAt === undefined) this.cursor = target;
+    else {
+      const advance = Math.max(0, now - this.sampledAt) * rate / tickMs;
+      this.cursor += advance;
+      // Delivery is observed on animation frames. Ignore sub-tick arrival jitter
+      // and recover a sustained buffer drift gradually, even during fast replay.
+      const drift = target - this.cursor;
+      const correction = Math.max(0, Math.abs(drift) - 0.5);
+      this.cursor += Math.sign(drift) * Math.min(correction, advance * 0.125);
+    }
+    this.sampledAt = now;
+    this.cursor = Math.min(this.cursor, latest.tick);
+    const tick = Math.max(this.shown, this.cursor, this.frames[0].tick);
     this.shown = tick;
     while (this.frames.length > 1 && this.frames[1].tick <= tick)
       this.frames.shift();
@@ -42,6 +55,16 @@ export class BattleClock {
     const units = new Map(b.units.map((u) => [u.id, u]));
     const waves = new Map(b.waves?.map((w) => [w.caster + "/" + w.start, w]));
     const shots = new Map(b.shots.map((p) => [p.id, p]));
+    // The hit snapshot has retired the carrier. Its collision point finishes
+    // the last segment without publishing damage or sound ahead of the tick.
+    const impacts = new Map<number, { x: number; y: number; tick: number }>();
+    if (a.shots.some(p => !shots.has(p.id))) {
+      for (const e of b.cues ?? b.presentation?.events ?? []) {
+        if (e.fact.kind !== "projectileHit" || e.tick <= a.tick || e.tick > b.tick) continue;
+        const hit = e.fact.data as { projectile: number; position?: { x: number; y: number } };
+        if (hit.position) impacts.set(hit.projectile, { ...hit.position, tick: e.tick });
+      }
+    }
     const lerp = (x: number, y: number) => x + (y - x) * fraction;
     const blinked = new Set(
       (b.cues ?? [])
@@ -102,6 +125,14 @@ export class BattleClock {
         }),
         shots: a.shots.map((p) => {
           const q = shots.get(p.id);
+          const impact = impacts.get(p.id);
+          if (!q && impact && ["jinx", "jayce", "gnar"].includes(p.sourceKind)) {
+            const blend = Math.min(1, (tick - a.tick) / (impact.tick - a.tick));
+            return { ...p, position: {
+              x: p.position.x + (impact.x - p.position.x) * blend,
+              y: p.position.y + (impact.y - p.position.y) * blend,
+            } };
+          }
           return q
             ? {
                 ...p,

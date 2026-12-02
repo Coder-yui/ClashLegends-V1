@@ -1,0 +1,92 @@
+{
+  "aurelionsol": [
+    {"system": "aurelionsol/idle_body_beam", "bone": "Neck2", "targetBone": "Tail2"},
+    {"system": "aurelionsol/idle_body_beam", "bone": "Tail1", "targetBone": "Tail4"},
+    {"system": "aurelionsol/idle_body_beam", "bone": "Tail3", "targetBone": "Tail7"},
+    {"system": "aurelionsol/idle_body_beam_end", "bone": "Tail6", "targetBone": "Tail10"},
+    {"system": "aurelionsol/idle_skin_override", "bone": "Root"}
+  ],
+  "azir": [
+    {"system": "azir/idle_right_shoulder_glow", "bone": "R_Shoulder_Pad"},
+    {"system": "azir/idle_left_shoulder_glow", "bone": "L_Shoulder_Pad"},
+    {"system": "azir/idle_collar_glow", "bone": "M_Collar"},
+    {"system": "azir/idle_weapon_glow", "bone": "L_Weapon_Head"},
+    {"system": "azir/idle_weapon_glow", "bone": "R_Weapon_Head"}
+  ],
+  "blitzcrank": [
+    {"system": "blitzcrank/idle_steam", "bone": "L_chest"},
+    {"system": "blitzcrank/idle_steam", "bone": "L_chest"}
+  ],
+  "corki": [
+    {"system": "corki/idle", "bone": "root"}
+  ],
+  "ekko": [
+    {"system": "ekko/idle_weapon_glow", "bone": "Weapon"}
+  ],
+  "graves": [
+    {"system": "graves/idle", "bone": "buffbone_cstm_barrela2"},
+    {"system": "graves/idle", "bone": "buffbone_cstm_barrelb2"}
+  ],
+  "hecarim": [
+    {"system": "hecarim/idle_head_trail", "bone": "BUFFBONE_CSTM_HEAD"},
+    {"system": "hecarim/idle_tail_trail", "bone": "Tail"},
+    {"system": "hecarim/idle_tail_trail", "bone": "Tail_b"},
+    {"system": "hecarim/idle_tail_trail", "bone": "Tail_c"},
+    {"system": "hecarim/idle_legs_idle", "bone": "BUFFBONE_CSTM_THIGH_LF"},
+    {"system": "hecarim/idle_legs_idle", "bone": "BUFFBONE_CSTM_THIGH_RF"},
+    {"system": "hecarim/idle_legs_idle", "bone": "BUFFBONE_CSTM_THIGH_RB"},
+    {"system": "hecarim/idle_legs_idle", "bone": "BUFFBONE_CSTM_THIGH_LB"},
+    {"system": "hecarim/idle_hoof_idle", "bone": "BUFFBONE_CSTM_HOOF_FR"},
+    {"system": "hecarim/idle_hoof_idle", "bone": "BUFFBONE_CSTM_HOOF_FL"},
+    {"system": "hecarim/idle_hoof_idle", "bone": "BUFFBONE_CSTM_HOOF_BR"},
+    {"system": "hecarim/idle_hoof_idle", "bone": "BUFFBONE_CSTM_HOOF_BL"}
+  ],
+  "jax": [
+    {"system": "jax/idle_weapon_vfx", "bone": "Weapon_Head_Stretch2"}
+  ],
+  "kassadin": [
+    {"system": "kassadin/idle_lines", "bone": "Root"}
+  ],
+  "lulu": [
+    {"system": "lulu/idle", "bone": "BUFFBONE_CSTM_WEAPON_1"}
+  ],
+  "malzahar": [
+    {"system": "malzahar/idle", "bone": "L_toe"},
+    {"system": "malzahar/idle", "bone": "R_toe"},
+    {"system": "malzahar/idle_forehead", "bone": "head"}
+  ],
+  "nocturne": [
+    {"system": "nocturne/idle_trail_head_01", "bone": "head"},
+    {"system": "nocturne/idle_trail_eye_01", "bone": "L_BUFFBONE_CSTM_EYE_LOC"},
+    {"system": "nocturne/idle_trail_eye_01", "bone": "R_BUFFBONE_CSTM_EYE_LOC"},
+    {"system": "nocturne/idle_trail", "bone": "chest"}
+  ],
+  "ornn": [
+    {"system": "ornn/idle_horn_smoke", "bone": "L_Horn_Mid"},
+    {"system": "ornn/idle_horn_smoke", "bone": "R_Horn_Mid"}
+  ],
+  "pantheon": [
+    {"system": "pantheon/idle_cape_screenspace", "bone": "Root"}
+  ],
+  "scarecrow": [
+    {"system": "fiddlesticks/idle_demon_arm_fresnel", "bone": "C_Buffbone_Glb_Chest_Loc"},
+    {"system": "fiddlesticks/idle_scythe_glow", "bone": "Buffbone_Glb_Weapon_1"}
+  ],
+  "twitch": [
+    {"system": "twitch/idle", "bone": "root"}
+  ],
+  "voidling": [
+    {"system": "voidling/idle_voidling_head", "bone": "BUFFBONE_GLB_HEAD"}
+  ],
+  "yorick": [
+    {"system": "yorick/idle_cape_test", "bone": "ROOT"},
+    {"system": "yorick/idle_necklace", "bone": "Necklace"},
+    {"system": "yorick/idle_mist", "bone": "CapeUpper_M1_Ground"}
+  ],
+  "ziggs": [
+    {"system": "ziggs/idle_bomb_sparks", "bone": "BUFFBONE_CSTM_WICKR"},
+    {"system": "ziggs/idle_bomb_sparks", "bone": "BUFFBONE_CSTM_WICKL"},
+    {"system": "ziggs/idle_bomb_sparks", "bone": "BUFFBONE_CSTM_WICKB"},
+    {"system": "ziggs/idle_bomb_smoke", "bone": "BUFFBONE_CSTM_WICKB"}
+  ]
+}

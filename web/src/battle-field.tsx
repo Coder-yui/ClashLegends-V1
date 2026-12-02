@@ -1,4 +1,4 @@
-import { dockDeploymentMask, drawPlacement, states } from "./deployment-preview";
+import { dockDeploymentMask, drawPlacement, freezeRingColors, freezeTicks, spellRadii, states } from "./deployment-preview";
 import type { DeploymentField } from "./use-deployment-input";
 import { fieldMargin, fieldPoint } from "./battle-geometry";
 import type { CaptureFrame } from "./video-recording";
@@ -13,7 +13,7 @@ import type {
   Point,
 } from "./presentation";
 import { drawHealthBar } from "./health-bars";
-import { BattleAudio } from "./battle-audio";
+import { BattleAudio, type DeploymentAudio } from "./battle-audio";
 import { BattleClock } from "./battle-clock";
 import type { ParticleQuality } from "./native-particles";
 import type { ModelResources, BattleModels } from "./battle-models";
@@ -29,6 +29,9 @@ export interface Unit {
     rewindPosition?:Point;
     regenerationUntil?: number;
     lifestealStart?: number;
+    skillBuffStart?: number;
+    voidEmpowerStart?: number;
+    voidBirthOrigin?: Point;
     sandWardUntil?: number;
     fieldUntil?: number;
     hyperChargeUntil?: number;
@@ -40,6 +43,9 @@ export interface Unit {
     sunlightUntil?: number;
     burningAura?: boolean;
     poolShield?: boolean;
+    poolShieldStart?: number;
+    lightningShieldStart?: number;
+    goldenAegisStart?: number;
     explosiveShield?: boolean;
     deploymentShield?: boolean;
     drainTargets?: number[];
@@ -132,7 +138,9 @@ export interface Unit {
 export interface EffectPath {
   owner: number;
   team: "Blue" | "Red";
-  kind: "pantheon" | "reksai" | "sacrifice" | "hook";
+  kind: "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
+    "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
+  pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
   path: Point[];
   start: number;
@@ -169,6 +177,8 @@ export interface Frame {
   cues?: BattleEvent[];
   shots: {
     born: number;
+    releaseFacing?: Point;
+    baron?: boolean;
     sourceKind: string;
     bounce?: number;
     cycle?: number;
@@ -235,11 +245,14 @@ export interface Frame {
     impact: number;
     end: number;
     radius?: number;
+    skillRadius?: number;
+    innerRadius?: number;
     enhanced?: boolean;
     range?: number;
     waveWidth?: number;
     speed?: number;
   }[];
+  spellTails?: Frame["spells"];
   pending: [number, number, number | null][];
   hand: string[];
   handForms?: (string | null)[];
@@ -360,14 +373,30 @@ function draw(
     ctx.restore();
   }
   for (const spell of frame.spells) {
+    const freeze = spell.key === "freeze";
+    if (spell.key === "airdrop_bear" && !models && tick >= spell.born && tick < spell.impact && spell.radius) {
+      ctx.save();
+      const rgb = spell.team === me ? "71,173,255" : "255,87,61";
+      ctx.fillStyle = `rgba(${rgb},.08)`;
+      ctx.strokeStyle = `rgba(${rgb},.85)`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(x(spell.position.x), y(spell.position.y), spell.radius, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
     if (
-      !geometry ||
+      (freeze ? models?.effects.spells.has(spell.id) || tick < spell.impact || tick >= spell.end : !geometry) ||
       (spell.key === "medium_lightning" &&
         spell.team !== me &&
         tick < spell.impact - 20)
     )
       continue;
-    ctx.strokeStyle = "#f6df99";
+    ctx.save();
+    ctx.strokeStyle = freeze ? freezeRingColors[Number(spell.team !== me)] : "#f6df99";
+    if (freeze) ctx.lineWidth = 3;
     const sx = x(spell.position.x),
       sy = y(spell.position.y);
     if (spell.range && spell.waveWidth) {
@@ -392,10 +421,19 @@ function draw(
         );
       }
     } else if (spell.radius) {
-      ctx.beginPath();
-      ctx.arc(sx, sy, spell.radius, 0, 2 * Math.PI);
-      ctx.stroke();
+      const { outer, inner } = spellRadii(spell);
+      if (!freeze || spell.enhanced || spell.team !== me) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, outer, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      if (inner && (!freeze || (spell.team !== me && tick < spell.impact + freezeTicks))) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, inner, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
     }
+    ctx.restore();
   }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -508,6 +546,7 @@ export function Battlefield({
   connected = true,
   deck,
   activeSkills,
+  deploymentAudio,
   resources,
   onPrepared,
   onPaint,
@@ -525,6 +564,7 @@ export function Battlefield({
   connected?: boolean;
   deck?: readonly string[];
   activeSkills?: Record<string, string>;
+  deploymentAudio?: DeploymentAudio;
   resources?: ModelResources;
   onPrepared?: () => void;
   onPaint?: CaptureFrame;
@@ -549,7 +589,7 @@ export function Battlefield({
     effectQuality,
     playback,
     connected,
-    deck, activeSkills,
+    deck, activeSkills, deploymentAudio,
   });
   useLayoutEffect(() => {
     current.current = {
@@ -559,7 +599,7 @@ export function Battlefield({
       focusId,
       playback,
       connected,
-      deck, activeSkills,
+      deck, activeSkills, deploymentAudio,
       geometry,
       effectQuality,
     };
@@ -570,7 +610,7 @@ export function Battlefield({
     focusId,
     playback,
     connected,
-    deck, activeSkills,
+    deck, activeSkills, deploymentAudio,
     geometry,
     effectQuality,
   ]);
@@ -594,6 +634,7 @@ export function Battlefield({
     let disposed = false,
       raf = 0,
       previous: Frame | undefined;
+    let preparedDeployment: DeploymentAudio | undefined;
     let clock = new BattleClock();
     let endedAt = 0;
     let rendererReady = params.get("battleView") === "debug";
@@ -642,8 +683,11 @@ export function Battlefield({
       } = current.current;
       const start = collect ? performance.now() : 0;
       if (models && effectQuality) models.effects.quality = effectQuality;
+      if (frame !== previous || current.current.deploymentAudio !== preparedDeployment) {
+        preparedDeployment = current.current.deploymentAudio;
+        audio.prepare(frame, deck, current.current.activeSkills, preparedDeployment);
+      }
       if (frame !== previous) {
-        audio.prepare(frame, deck, current.current.activeSkills);
         models?.effects.prepare(frame, deck, current.current.activeSkills);
         if (clock.push(frame, now)) {
           models?.reset(frame.presentation.cursor);
@@ -652,10 +696,7 @@ export function Battlefield({
         if (frame.result && !previous?.result) endedAt = now;
         previous = frame;
       }
-      const { frame: shown, tick } =
-        playback === 0
-          ? { frame, tick: frame.tick }
-          : clock.sample(now, playback);
+      const { frame: shown, tick } = clock.sample(now, playback);
       // The last authority tick is final. Let the destruction clip finish locally.
       const visualTick =
         shown.result && playback > 0

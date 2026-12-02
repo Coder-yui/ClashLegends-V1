@@ -90,4 +90,39 @@ const mid = clock.sample(225);
 assert.equal(mid.tick, 4.5);
 assert.equal(mid.frame.units[0].attack.progress, 430);
 assert.equal(mid.frame.units[0].attack.phaseTick, 4.5);
+// The last projectile position lives on the hit event. A lost shot has no
+// terminal coordinate. Neither event may be dispatched during interpolation.
+for (const sourceKind of ["jinx", "jayce", "gnar"]) {
+  const arrival = new BattleClock();
+  const shot = { id: 7, sourceKind, position: { x: 30, y: 10 } };
+  const hit = { tick: 5, fact: { kind: "projectileHit", data: { projectile: 7, position: { x: 48, y: 4 } } } };
+  arrival.push({ ...frame(4, 7, 400), shots: [shot, { ...shot, id: 8 }], cues: [] }, 100);
+  arrival.push({ ...frame(5, 7, 460), cues: [hit] }, 150);
+  const sample = arrival.sample(225).frame;
+  assert.deepEqual(sample.shots.map(s => s.position), [{ x: 39, y: 7 }, shot.position]);
+  assert.deepEqual(sample.cues, []);
+  assert.deepEqual(arrival.sample(250).frame.shots, []);
+}
+// Snapshots can arrive one animation frame late while the display remains at 60 Hz.
+const jittered = new BattleClock();
+let received = -1, lastTick = 0;
+for (let i = 0; i <= 100; i++) {
+  const now = i * 1000 / 60;
+  const next = received + 1;
+  if (now >= next * 50 + (next % 3 === 1 ? 15 : 0)) {
+    received = next;
+    jittered.push(frame(next, 7, 400), now);
+  }
+  const sample = jittered.sample(now);
+  assert(sample.tick <= received && sample.tick >= lastTick);
+  if (i > 8) assert(Math.abs(sample.tick - lastTick - 1 / 3) < 1e-6);
+  lastTick = sample.tick;
+}
+assert.equal(jittered.sample(2000).tick, received); // Buffer drained.
+assert.equal(jittered.sample(2010, 0).tick, received);
+jittered.push(frame(received + 1, 7, 400), 2020);
+const resumed = jittered.sample(2020, 2);
+assert(resumed.tick > received && resumed.tick <= received + 1);
+jittered.push(frame(3, 7, 400), 2050);
+assert.equal(jittered.sample(2050).tick, 3); // Backward seek starts a new baseline.
 console.log(checked, "unit/form/team attack segments passed release and mid-swing speed checks");

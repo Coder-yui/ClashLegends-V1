@@ -8,6 +8,7 @@ export interface BattleSound {
   phase: string;
   form?: boolean;
   cycle?: number;
+  projectile?: number;
   segment?: number;
   empowered?: boolean;
   buff?: boolean;

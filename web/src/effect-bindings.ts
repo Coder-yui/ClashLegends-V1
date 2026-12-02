@@ -1,10 +1,25 @@
-import { unitPresentation } from "./unit-presentation";
+import { structureSystems } from "./structure-effects";
+import { freezeTicks, spellRadii } from "./deployment-preview";
+import { demacian_standard as standardRule, stellar_convergence as stellarRule, olaf, pix, shurima_guard, void_spawn, voidfish_ranged } from "../../content/battle_rules.json";
+import { explosiveCaskScale, freezeRimLayers, nativeAreaRadius, oriannaFieldHeight, oriannaOrbHeight } from "./effect-calibration";
+import { factionMissiles, unitPresentation } from "./unit-presentation";
+import { attackImpactSystems } from "./attack-impact";
+import { animationEffectSystems } from "./animation-effects";
 import modelScales from "./model-effect-scales.json";
+import skinIdleData from "../../content/skin_idle_effects.json";
 import type { Frame } from "./battle-field";
 import { jinxRocket, jinxWeapon } from "./jinx-effects";
 
 export type Spell = Frame["spells"][number];
 export type Binding = { system: string; scale: number };
+type SkinIdle = { system: string; bone: string; targetBone?: string };
+const skinIdles: Record<string, SkinIdle[]> = skinIdleData;
+export function skinIdleEffects(kind: string) {
+  return skinIdles[kind === "fiddlesticks" ? "scarecrow" : kind];
+}
+export function skinIdleHost(system: string) {
+  return Object.keys(skinIdles).find(kind => skinIdles[kind].some(binding => binding.system === system));
+}
 // Both Gnar bodies use 40 battlefield units per GLB unit.
 export const gnarMiniScale = modelScales.gnar * 40;
 export const gnarMegaScale = modelScales["gnar-alt"] * 40;
@@ -14,9 +29,19 @@ export type SpellLayer = {
   start: number;
   stop?: number;
   height?: number;
+  innerFraction?: number;
+  part?: string;
+  onlyLayers?: ReadonlySet<string>;
+  redFreezeRim?: boolean;
+  releaseLayers?: ReadonlySet<string>;
+  lingerAtRest?: boolean;
+  mutedLayers?: ReadonlySet<string>;
   sampleOffset?: number;
   sampleRate?: number;
+  // Native particle age at the impact tick. The remaining tail runs at 1x.
+  sampleAtImpact?: number;
   motion?: "arc" | "tidal";
+  forwardOffset?: number;
 };
 export const missiles: Record<string, Binding> = {
   gnar: { system: "gnar/boomerang", scale: gnarMiniScale },
@@ -35,15 +60,33 @@ export const missiles: Record<string, Binding> = {
   jack_in_the_box: { system: "jack_in_the_box/missile", scale: 0.28 },
   kayle_ranged: { system: "kayle/native/sword", scale: 0.12 },
   ziggs: { system: "ziggs/basic", scale: 0.56 },
+  lulu: { system: "lulu/bolt", scale: 0.4 },
+  pix: { system: "lulu/pix", scale: 0.4 },
+  pix_single: { system: "lulu/pix", scale: 0.4 },
+  corki: { system: "corki/bullet", scale: 0.4 },
+  jinx: { system: jinxRocket.flight, scale: 0.4 },
+  teemo: { system: "teemo/bolt", scale: 0.4 },
+  sivir: { system: "sivir/blade", scale: 0.4 },
+  twitch: { system: "twitch/bolt", scale: 0.4 },
+  twisted_fate: { system: "twistedfate/card", scale: 0.4 },
+  malzahar: { system: "malzahar/basic", scale: 0.4 },
+  missfortune: { system: "missfortune/bullet", scale: 0.4 },
+  apex_turret: { system: "heimerdinger/apex", scale: 0.4 },
+  sun_disc: { system: "sun_disc/bolt", scale: 0.4 },
+  pantheon: { system: "pantheon/spear", scale: 0.4 },
+  kayle: { system: "kayle/native/sword", scale: 0.4 },
+  blitzcrank: { system: "blitzcrank/qmis", scale: 0.4 },
 };
 export function missile(
   shot: Pick<
     Frame["shots"][number],
     "sourceKind" | "volley" | "form" | "empowered" | "bounce" | "direction"
-  > & { id?: number; group?: number | null },
+  > & { id?: number; group?: number | null; team?: number },
 ) {
+  const faction = factionMissiles[shot.sourceKind];
+  if (faction) return { system: faction[shot.team === 1 ? 1 : 0], scale: 0.4 };
   if (shot.sourceKind === "apex_turret" && shot.volley)
-    return { system: "heimerdinger/laser", scale: 0.4 };
+    return { system: "heimerdinger/charged", scale: 0.4 };
   if (shot.sourceKind === "teemo" && shot.empowered)
     return { system: "teemo/blind", scale: 0.4 };
   if (shot.sourceKind === "twitch" && shot.direction)
@@ -59,14 +102,8 @@ export function missile(
       scale: 0.48,
     };
   }
-  if (shot.volley) {
-    const flight: Record<string, string> = {
-      corki: "corki/rocket",
-      pantheon: "pantheon/spear",
-    };
-    if (flight[shot.sourceKind])
-      return { system: flight[shot.sourceKind], scale: 0.4 };
-  }
+  if (shot.sourceKind === "corki" && shot.volley)
+    return { system: "corki/rocket", scale: 0.4 };
   if (shot.sourceKind === "ashe" && shot.volley)
     return { system: "ashe/volley", scale: 0.4 };
   if (shot.sourceKind === "sona" && shot.volley)
@@ -82,11 +119,15 @@ export function missile(
   return missiles[shot.sourceKind];
 }
 
+const oriannaSharedTrails = new Set(["Start_Trail", "Start_Trail_Glow"]);
+// The five pillars leave debris at the end of the cage.
+const cageRelease = new Set(["Groundhole1", "Pebbles1"]);
+
 // Project adaptations use source-space radii. Timings are relative to authoritative release/impact.
 export function spellLayers(s: Spell, seat: number): SpellLayer[] {
   const enemy = s.team !== seat,
     red = enemy ? "_red" : "",
-    r = s.radius ?? 100;
+    { outer: r, inner } = spellRadii(s);
   const layer = (
     name: string,
     scale: number,
@@ -101,105 +142,134 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
       }));
     case "solar_flare":
       return [
-        layer("warning" + red, r / 250, s.born + 5, s.impact),
-        layer("impact", r / 250, s.impact),
+        { ...layer("warning" + red, r / nativeAreaRadius.solarFlare, s.born + 5, s.impact), innerFraction: inner / r },
+        layer("impact", r / nativeAreaRadius.solarFlare, s.impact),
       ];
     case "medium_lightning":
       return [
         layer(
           enemy ? "warning_enemy" : "warning",
-          r / 325,
+          r / nativeAreaRadius.skySplitter,
           enemy ? Math.max(s.born, s.impact - 20) : s.born,
           s.impact,
         ),
-        layer("strike", r / 325, s.impact),
+        layer("strike", r / nativeAreaRadius.skySplitter, s.impact),
       ];
     case "event_horizon":
       return [
-        layer("warning" + red, r / 390, s.born, s.impact),
-        layer("cage" + red, r / 390, s.impact, s.end),
+        // The native one-shot ground ring and Orbit live for 1 s. They overlap
+        // the first 0.25 s of the cage as its ring fades in and the pillars rise.
+        layer("warning" + red, r / nativeAreaRadius.eventHorizon),
+        { ...layer("cage" + red, r / nativeAreaRadius.eventHorizon, s.impact, s.end), releaseLayers: cageRelease },
       ];
     case "stellar_convergence":
       return [
-        layer("zone" + red, r / 377.428, s.born, s.end),
-        layer("core" + red, (r * 60) / (160 * 255.28), s.born, s.end),
+        { ...layer("zone" + red, r / nativeAreaRadius.stellarField, s.born, s.end), lingerAtRest: true },
+        {
+          ...layer("core" + red, (s.innerRadius ?? stellarRule.inner_radius) / nativeAreaRadius.stellarCore, s.born, s.end),
+          lingerAtRest: true,
+        },
       ];
     case "pool_of_reflection":
       return [
-        layer("area", r / 350, s.born, s.end),
-        ...(enemy ? [layer("area_red", r / 350, s.born, s.end)] : []),
+        { ...layer("area", r / 350, s.born, s.end), lingerAtRest: true },
+        ...(enemy ? [{ ...layer("area_red", r / 318, s.born, s.end), sampleRate: 52 / Math.max(1, s.end - s.born) }] : []),
       ];
-    case "convergent_pulse":
-      return ["pulse", "ball"].map((n) => ({
-        ...layer(n, r / 378.6847),
-        height: (30 * r) / 378.6847,
-      }));
+    case "convergent_pulse": {
+      const scale = r / 378.6847;
+      // The floor sits at -30. The same swirl is at +100 in the field system
+      // and -50 in the ball system, giving a ball anchor 150 units above it.
+      return [
+        { ...layer("pulse", scale), height: oriannaFieldHeight * scale },
+        { ...layer("ball", scale), height: oriannaOrbHeight * scale, mutedLayers: oriannaSharedTrails },
+      ];
+    }
     case "severing_bolt":
       return [
         layer("warning", r / 225, s.born + 10),
-        ...(enemy ? [layer("warning_red", r / 225, s.born + 10)] : []),
+        ...(enemy ? [layer("warning_red", r / 244, s.born + 10)] : []),
         layer("impact", r / 225, s.impact),
       ];
-    case "mega_inferno_bomb":
+    case "mega_inferno_bomb": {
+      const scale = r / nativeAreaRadius.megaInferno;
       return [
         {
           ...layer(
             enemy ? "warning_enemy" : "warning_ally",
-            r / 476,
+            scale,
             s.born,
             s.impact,
           ),
+          innerFraction: inner / r,
           sampleRate: 30 / Math.max(1, s.impact - s.born),
         },
-        { ...layer("missile", r / 476, s.born, s.impact), motion: "arc" },
-        layer("impact", r / 476, s.impact),
+        { ...layer("missile", scale, s.born, s.impact), motion: "arc" },
+        layer("impact", scale, s.impact),
       ];
-    case "stasis":
+    }
+    case "stasis": {
+      const flightTicks = Math.max(1, s.impact - s.born);
+      const scale = r / nativeAreaRadius.stasisWarning;
+      // The target pattern is already visible on impact in the official Bard R clip.
+      // Reserve time for the warning to open on the card's shorter flights.
+      const leadTicks = Math.min(10, Math.max(1, Math.round(flightTicks * 0.5)));
       return [
         {
-          ...layer("native/warning", r / 200, s.born, s.impact),
-          sampleOffset: 0.6,
-          sampleRate: 16 / Math.max(1, s.impact - s.born),
+          ...layer("native/warning" + red, scale, s.born, s.impact),
+          sampleRate: Math.max(1, 20 / flightTicks),
         },
         {
           ...layer("native/flight", 110 / 350, s.born, s.impact),
           motion: "arc",
         },
-        layer("native/impact", r / 350, s.impact),
+        { ...layer("native/landing" + red, scale, s.impact - leadTicks), sampleAtImpact: 0.5 },
+        layer("native/impact", r / nativeAreaRadius.stasisImpact, s.impact),
       ];
+    }
     case "freeze":
       return [
         {
-          ...layer("iceborn", r / 310, s.impact, s.impact + 60),
+          ...layer("iceborn", (s.radius ?? r) / 304, s.impact, s.impact + freezeTicks),
           sampleRate: 2 / 3,
+          redFreezeRim: enemy,
         },
         ...(s.enhanced
-          ? [layer("trundle", (1.25 * r) / 790, s.impact, s.end)]
+          ? [
+              layer("trundle", r / 790, s.impact, s.end),
+              {
+                ...layer("iceborn", r / 304, s.impact, s.end),
+                part: "slow-rim",
+                onlyLayers: freezeRimLayers,
+                redFreezeRim: enemy,
+                sampleRate: 40 / Math.max(1, s.end - s.impact),
+              },
+            ]
           : []),
       ];
-    case "tidal_wave":
+    case "tidal_wave": {
+      const scale = (s.waveWidth ?? 160) / 600;
+      // The start child gets its offset and rotation from the original parent.
+      // The standalone end splash uses its parent's offset at our shorter range.
       return [
-        {
-          ...layer("wave", (s.waveWidth ?? 160) / 600, s.impact, s.end),
-          motion: "tidal",
-        },
+        layer("splash", scale, s.impact),
+        { ...layer("wave", scale, s.impact, s.end), motion: "tidal" },
+        { ...layer("splash_end", scale, s.end), forwardOffset: (s.range ?? 440) - 100 * scale },
       ];
+    }
     case "airdrop_bear":
       return [layer("impact", r / 260, s.impact)];
-    case "heal":
-      return [{ system: "janna/heal", scale: 0.4, start: s.impact }];
     case "corrosion":
-      return [layer("area", r / 284.64396, s.impact, s.end)];
+      return [{ ...layer("area" + red, r / 265, s.impact, s.end), lingerAtRest: true }];
     case "explosive_cask":
       return [
-        { ...layer("flight", 0.00365 * 40, s.born, s.impact), motion: "arc" },
-        layer("native_end", r / 350, s.impact),
+        { ...layer("flight", explosiveCaskScale, s.born, s.impact), height: 2.4, motion: "arc" },
+        { ...layer("native_end", explosiveCaskScale, s.impact), height: 2.4 },
       ];
     case "void_summoning":
       return [
         {
           system: "void_summoning",
-          scale: r / 420,
+          scale: r / nativeAreaRadius.voidSummoning,
           start: s.impact,
           stop: s.end,
         },
@@ -210,40 +280,74 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
 }
 export const castEffects: Record<string, Binding[]> = {
   "sona.crescendo": [{ system: "sona/cast", scale: 0.4 }],
-  "malphite.ground-slam": [{ system: "malphite/cas", scale: 0.4 }],
   "hecarim.spirit-of-dread": [{ system: "hecarim/cas", scale: 0.4 }],
   "samira.inferno-trigger": [{ system: "samira/cas", scale: 0.3 }],
   "sion.soul-furnace": [{ system: "sion_w/Cas", scale: 0.4 }],
   "graves.quickdraw": [{ system: "graves/dash", scale: 0.6 }],
-  "kassadin.riftwalk": [{ system: "kassadin/vanish", scale: 0.4 }],
   "ekko.chronobreak": [{ system: "ekko/r-ChargeUp", scale: 0.4 }],
   "demacian_standard.golden-aegis": [
-    { system: "demacian_standard/nova", scale: 0.4 },
+    { system: "demacian_standard/nova", scale: (standardRule.radius + standardRule.active_skills[0].radius) / (153.06227423519815 * 3) },
   ],
   "reksai.queen-s-wrath": [{ system: "reksai/buff", scale: 0.4 }],
   "xin.audacious-charge": [{ system: "xin_dash/buff", scale: 0.4 }],
   "jax.counter-strike": [{ system: "jax/buf", scale: 0.4 }],
+  "belveth.void-surge": [{ system: "belveth/dash", scale: 0.4 }],
+  "blitzcrank.power-fist": [{ system: "blitzcrank/ebuf", scale: 0.4 }],
+  "darius.noxian-guillotine": [{ system: "darius/execute", scale: 0.4 }],
+  "garen.decisive-strike": [{ system: "garen/strike", scale: 0.4 }],
+  "garen.judgment": [{ system: "garen/spin", scale: 0.4 }],
+  "gwen.snip-snip": [{ system: "gwen/snip", scale: 0.4 }],
+  "jack_in_the_box.fright": [{ system: "jack_in_the_box/aoe", scale: 0.4 }],
+  "lulu.wild-growth": [{ system: "lulu/growth", scale: 0.4 }],
+  "masteryi.highlander": [{ system: "masteryi/rush", scale: 0.4 }],
+  "malzahar.void-swarm": [{ system: "malzahar/cast", scale: 0.4 }],
+  "nocturne.shroud-of-darkness": [{ system: "nocturne/shield", scale: 0.4 }],
+  "nocturne.umbra-blades": [{ system: "nocturne/cleave", scale: 0.4 }],
+  "pillar_of_ice.frozen-domain": [{ system: "trundle/domain", scale: 0.4 }],
+  "scuttle_crab.humility": [{ system: "scuttle_crab/randuin", scale: 0.4 }],
+  "sivir.spell-shield": [{ system: "sivir/shield", scale: 0.4 }],
+  "target_dummy.aftershock": [{ system: "aftershock/native/Buff", scale: 0.4 }],
+  "thorn_spitter.deadly-spines": [{ system: "thorn_spitter/buff", scale: 0.4 }],
+  "tristana.rapid-fire": [{ system: "gwen_tristana/rapid", scale: 0.4 }],
+  "tryndamere.undying-rage": [{ system: "tryndamere/rage", scale: 0.4 }],
+  "vine_lasher.grasping-roots": [{ system: "thorn_spitter/buff", scale: 0.4 }],
+  "yorick.last-rites": [{ system: "yorick/rites", scale: 0.4 }],
+  "soul_tentacle.faith-beyond-bounds": [{ system: "soul_tentacle/activation", scale: 0.4 }],
+  "kayle.celestial-blessing": [{ system: "kayle/blessing", scale: 0.4 }],
+  "gnar.rage-burst": [
+    { system: "gnar/wallop_area", scale: gnarMegaScale },
+    { system: "gnar/swoosh", scale: gnarMegaScale },
+  ],
+  "sun_disc.solar-aegis": [{ system: "locket", scale: 260 / 800 }],
+  "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }],
+  "ornn.searing-charge": [{ system: "ornn/charge", scale: 0.4 }],
+  "kayn.reaping-slash": [{ system: "kayn/dash", scale: 0.4 }],
+  "twitch.spray-and-pray": [{ system: "twitch/spray", scale: 0.4 }],
 };
 export const buffEffects: Record<string, string> = {
   jax: "jax/buf",
-
   tristana: "gwen_tristana/rapid",
   hecarim: "hecarim/aoe",
-
   thorn_spitter: "thorn_spitter/buff",
   vine_lasher: "thorn_spitter/buff",
   target_dummy: "aftershock/native/Buff",
+  nocturne: "nocturne/shield",
+  sivir: "sivir/shield",
+  xin: "xinzhao/guard",
+  tryndamere: "tryndamere/rage",
+  reksai: "reksai/buff",
+  soul_tentacle: "soul_tentacle/activation",
 };
 export const spawnEffects: Record<string, string> = {
   void_gate: "void_gate/spawn",
   daisy: "ivern/spawn",
   voidling: "malzahar/spawn",
-  evolution_turret: "evolution_turret/spawn",
-  void_spawn_single: "void_spawn/spawn",
+  voidfish: "voidfish_ranged/spawn",
   voidfish_ranged: "voidfish_ranged/spawn",
   voidfish_ranged_army: "voidfish_ranged/spawn",
   voidfish_ranged_single: "voidfish_ranged/spawn",
   sand_soldier: "azir/spawn",
+  shurima_guard: "azir/spawn",
 };
 export const deathEffects: Record<string, string> = {
   void_gate: "void_gate/death",
@@ -254,111 +358,13 @@ export const deathEffects: Record<string, string> = {
 export const ambientEffects: Record<string, string[]> = {
   soul_tentacle: ["soul_tentacle/base_active", "soul_tentacle/avatar"],
   void_gate: ["void_gate/idle"],
-
   pillar_of_ice: ["pillar_of_ice/pillar"],
 };
 
-// Game identities may refer to the same native character in several deployed forms.
-const additionalMissiles: Record<string, string> = {
-  lulu: "lulu/bolt",
-  pix: "lulu/pix",
-  pix_single: "lulu/pix",
-  corki: "corki/bullet",
-  jinx: jinxRocket.flight,
-  teemo: "teemo/bolt",
-  sivir: "sivir/blade",
-  twitch: "twitch/bolt",
-  twisted_fate: "twistedfate/card",
-  malzahar: "malzahar/basic",
-  missfortune: "missfortune/bullet",
-  evolution_turret: "heimerdinger/turret",
-  apex_turret: "heimerdinger/apex",
-  ranged_minion: "sru_orderminionranged/bolt",
-  siege_minion: "sru_orderminionranged/bolt",
-  pantheon: "pantheon/spear",
-  kayle: "kayle/native/sword",
-  blitzcrank: "blitzcrank/qmis",
-};
-for (const [kind, system] of Object.entries(additionalMissiles))
-  missiles[kind] = { system, scale: 0.4 };
-
-const nativeCasts: Record<string, string> = {
-  "belveth.void-surge": "belveth/dash",
-  "blitzcrank.power-fist": "blitzcrank/ebuf",
-  "darius.noxian-guillotine": "darius/execute",
-  "garen.decisive-strike": "garen/strike",
-  "garen.judgment": "garen/spin",
-  "gwen.snip-snip": "gwen/snip",
-
-  "jack_in_the_box.fright": "jack_in_the_box/aoe",
-  "lulu.wild-growth": "lulu/growth",
-  "masteryi.highlander": "masteryi/rush",
-  "malzahar.void-swarm": "malzahar/cast",
-
-  "nocturne.shroud-of-darkness": "nocturne/shield",
-  "nocturne.umbra-blades": "nocturne/cleave",
-  "pillar_of_ice.frozen-domain": "trundle/domain",
-  "scuttle_crab.humility": "scuttle_crab/randuin",
-  "sivir.spell-shield": "sivir/shield",
-
-  "target_dummy.aftershock": "aftershock/native/Buff",
-  "thorn_spitter.deadly-spines": "thorn_spitter/buff",
-  "tombstone.gather-the-fallen": "malzahar/portal_start",
-  "tristana.rapid-fire": "gwen_tristana/rapid",
-  "tryndamere.undying-rage": "tryndamere/rage",
-  "vine_lasher.grasping-roots": "thorn_spitter/buff",
-  "void_gate.void-burst": "void_gate/spit",
-  "void_spawn.void-empowerment": "void_spawn/energy",
-  "yorick.last-rites": "yorick/rites",
-  "rift_herald.sweeping-strike": "sru_riftherald/swipe",
-  "soul_tentacle.faith-beyond-bounds": "soul_tentacle/activation",
-  "queen_nest.queen-s-wrath": "reksai/emerge_cast",
-  "kayle.celestial-blessing": "kayle/blessing",
-};
-for (const [id, system] of Object.entries(nativeCasts))
-  castEffects[id] = [{ system, scale: 0.4 }];
-
-Object.assign(buffEffects, {
-  melee_minion: "void_spawn/glow",
-  ranged_minion: "void_spawn/glow",
-  siege_minion: "void_spawn/glow",
-  super_minion: "void_spawn/glow",
-  nocturne: "nocturne/shield",
-  sivir: "sivir/shield",
-  xin: "xinzhao/guard",
-  tryndamere: "tryndamere/rage",
-  pix: "lulu/pix",
-  voidfish_ranged: "void_spawn/energy",
-  voidfish_ranged_army: "void_spawn/energy",
-  voidfish_ranged_single: "void_spawn/energy",
-  reksai: "reksai/buff",
-  void_spawn: "void_spawn/energy",
-  soul_tentacle: "soul_tentacle/activation",
-});
-Object.assign(castEffects, {
-  "gnar.rage-burst": [
-    { system: "gnar/wallop_area", scale: gnarMegaScale },
-    { system: "gnar/swoosh", scale: gnarMegaScale },
-  ],
-  "sun_disc.solar-aegis": [{ system: "locket", scale: 260 / 800 }],
-  "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }],
-  "ornn.searing-charge": [{ system: "ornn/charge", scale: 0.4 }],
-  "kayn.reaping-slash": [{ system: "kayn/dash", scale: 0.4 }],
-  "apex_turret.hextech-piercing-laser": [
-    { system: "heimerdinger/beam_charge", scale: 0.4 },
-  ],
-  "twitch.spray-and-pray": [{ system: "twitch/spray", scale: 0.4 }],
-  "evolution_turret.hextech-repair": [{ system: "janna/heal", scale: 0.3 }],
-  "void_scuttle_crab.return-to-the-void": [
-    { system: "void_spawn/burst", scale: 0.4 },
-  ],
-});
 export const impacts: Record<string, string> = {
   jinx: jinxRocket.hit,
   ashe: "ashe/hit",
   azir: "azir/hit",
-
-  sand_soldier: "azir/hit",
 };
 export const volleyImpacts: Record<string, string> = { ashe: "ashe/volley_hit" };
 export const controlEffects: Record<string, string> = {
@@ -368,6 +374,11 @@ export const controlEffects: Record<string, string> = {
 };
 
 // Additional independent effects use a public, position-bearing combat phase.
+const assassinDash = [{ system: "kayn/assassin_dash", scale: 0.4 }];
+export function castBindings(skill: string, kind?: string) {
+  if (kind === "kayn_assassin" && skill === "kayn.reaping-slash") return assassinDash;
+  return castEffects[skill] ?? [];
+}
 export const phaseEffects: Record<string, Record<string, string>> = {
   lightning: { "spell:strike": "lightning_spells/electrocute" },
   zap: { "spell:strike": "lightning_spells/stormsurge" },
@@ -377,6 +388,8 @@ export const phaseEffects: Record<string, Record<string, string>> = {
   kassadin: { "active:land": "kassadin/appear" },
   ekko: { "active:land": "ekko/r-Tar" },
   kayn: { "active:spin": "kayn/sweep" },
+  kayn_assassin: { "active:spin": "kayn/assassin_sweep" },
+  kayn_slayer: { "active:spin": "kayn/sweep" },
   reksai: { "deploy:hit": "reksai/emerge" },
   event_horizon: {
     "spell:meteor": "event_horizon/meteor",
@@ -384,7 +397,6 @@ export const phaseEffects: Record<string, Record<string, string>> = {
   },
   medium_lightning: { "spell:tower_disable": "medium_lightning/disabled" },
   solar_flare: { "spell:sunlight": "solar_flare/consume" },
-
   stellar_convergence: { "spell:execute": "stellar_convergence/execute" },
   ornn: { "charge:impact": "ornn/impact" },
   sion: {
@@ -395,7 +407,7 @@ export const phaseEffects: Record<string, Record<string, string>> = {
     "deployment_shield:break": "malphite/break",
     "active:impact": "malphite/aoe",
   },
-  ziggs: { "bomb:impact": "ziggs/hit", "bomb:basic_impact": "ziggs/hit" },
+  ziggs: { "bomb:impact": "ziggs/hit" },
 };
 export const channelSystems: Record<string, string> = {
   aurelionsol: "aurelionsol_q",
@@ -405,33 +417,32 @@ export const channelSystems: Record<string, string> = {
 };
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
 export const skillEffects: Record<string, readonly string[]> = {
+  "apex_turret.hextech-piercing-laser": ["heimerdinger/charged"],
+  "evolution_turret.hextech-repair": ["evolution_turret/spawn"],
   ...Object.fromEntries(Object.values(unitPresentation).flatMap(p => Object.entries(p?.skillEffects ?? {}))),
+  "medium_lightning.sky-splitter": ["medium_lightning/shield"],
   "pix.faerie-siphon": ["pix/siphon"],
   "shurima_guard.sand-aegis": ["azir/shield"],
+  "olaf.vicious-strikes": ["olaf/cas", "olaf/shield", "olaf/buf_glow", "olaf/buf_blood"],
+  "olaf.ragnarok": ["olaf/r_cas", "olaf/r_buf", "olaf/r_buff_weap"],
   "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
   "voidfish_ranged.void-regeneration": ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
   "ashe.volley": ["ashe/volley", volleyImpacts.ashe],
+  "anivia.glacial-storm": ["anivia/storm", "anivia/storm_red"],
+  "aurelionsol.falling-star-the-skies-descend": [
+    "tell", "tell_enemy", "missile", "impact", "strong_tell", "strong_missile", "strong_impact", "wave",
+  ].map(stage => "aurelionsol_r/" + stage),
   "sona.crescendo": ["sona/wave"],
 };
-const stagedSystems: Record<string, string[]> = {
+const sacrificeEffects = ["energy", "glow", "trail", "burst"].map(part => "void_spawn/" + part);
+export const stagedSystems: Record<string, string[]> = {
+  void_gate: ["void_gate/spit"],
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
-  anivia: ["anivia/storm"],
-  aurelionsol: [
-    "aurelionsol_q/end",
-    ...[
-      "tell",
-      "missile",
-      "impact",
-      "strong_tell",
-      "strong_missile",
-      "strong_impact",
-      "wave",
-    ].map((k) => "aurelionsol_r/" + k),
-  ],
+  aurelionsol: ["aurelionsol_q/end"],
   azir: ["azir/beam", "azir/cast1", "azir/cast2"],
-  blitzcrank: ["etar", "qcas", "qmis", "qreturn"].map((k) => "blitzcrank/" + k),
-  apex_turret: ["heimerdinger/laser", "heimerdinger/charged"],
+  blitzcrank: ["qcas", "qmis", "qreturn"].map((k) => "blitzcrank/" + k),
+  apex_turret: ["apex_turret/death"],
   pantheon: ["comet", "slide", "landing", "damage", "aftershock", "spear"].map(
     (k) => "pantheon/" + k,
   ),
@@ -446,14 +457,10 @@ const stagedSystems: Record<string, string[]> = {
     "r-Tar_Impact",
     ...Array.from({ length: 6 }, (_, i) => "r-RewindPose" + (i + 1)),
   ].map((k) => "ekko/" + k),
-  pix: ["pix/siphon"],
-  pix_single: ["pix/siphon"],
-  shurima_guard: ["azir/shield"],
-  voidfish_ranged: ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
-  voidfish_ranged_single: ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
   malzahar: ["malzahar/portal_start", "malzahar/portal_end", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
-  scarecrow: ["fiddlesticks/channel"],
-  void_spawn: ["void_spawn/trail"],
+  fiddlesticks: ["fiddlesticks/channel"],
+  void_spawn: sacrificeEffects,
+  void_spawn_single: ["void_spawn/spawn", ...sacrificeEffects],
   daisy: ["ivern/slam"],
   demacian_standard: [
     "demacian_standard/fall",
@@ -468,6 +475,7 @@ const stagedSystems: Record<string, string[]> = {
   hecarim: ["hecarim/qcas", "hecarim/qbuf", "hecarim/qtar"],
   kassadin: ["kassadin/idle_blade"],
   kayle: ["kayle/native/wave"],
+  kayle_ranged: ["kayle/native/wave"],
   malphite: ["malphite/shield"],
   medium_lightning: [
     "medium_lightning/tower_hit",
@@ -476,15 +484,6 @@ const stagedSystems: Record<string, string[]> = {
   missfortune: ["trail", "left", "right", "end_left", "end_right"].map(
     (k) => "missfortune_w/" + k,
   ),
-  olaf: [
-    "cas",
-    "shield",
-    "buf_glow",
-    "buf_blood",
-    "r_cas",
-    "r_buf",
-    "r_buff_weap",
-  ].map((k) => "olaf/" + k),
   pool_of_reflection: ["pool_of_reflection/shield", "pool_of_reflection/break"],
   samira: ["samira/ready"],
   twitch: ["twitch/pierce", "twitch/stealth_enter", "twitch/stealth_exit"],
@@ -512,9 +511,8 @@ const stagedSystems: Record<string, string[]> = {
   soul_tentacle: ["slam", "indicator_blue", "indicator_red"].map(
     (k) => "soul_tentacle/" + k,
   ),
-  tibbers: ["aura", "body", "arm", "hand", "leg", "foot"].map(
-    (k) => "airdrop_bear/" + k,
-  ),
+  heal: ["heal/target"],
+  tibbers: ["airdrop_bear/aura"],
   void_scuttle_crab: [
     "scuttle_crab/void_ward_antenna_wake",
     "scuttle_crab/void_z_visionring_green",
@@ -523,22 +521,43 @@ const stagedSystems: Record<string, string[]> = {
   ziggs: ["ziggs/missile2", "ziggs/missile3", "ziggs/passive"],
 };
 const relatedForms: Record<string, string[]> = {
+  kayn: ["kayn_assassin", "kayn_slayer"],
+  azir: ["sand_soldier"],
+  belveth: ["voidfish"],
+  lulu: ["pix"],
   voidfish_ranged_army: ["voidfish_ranged"],
   ivern: ["daisy"],
   malzahar: ["voidling"],
-  queen_nest: ["reksai"],
-  shurima_guard: ["sand_soldier"],
   scarecrow: ["fiddlesticks"],
-  inhibitor: ["super_minion"],
+  inhibitor: ["melee_minion", "ranged_minion", "siege_minion", "super_minion"],
+  tombstone: ["imp"],
+  queen_nest: ["nest_reksai"],
+  rift_herald: ["voidmite"],
+  void_gate: ["void_spawn_single"],
+  void_summoning: ["voidfish"],
   kayle: ["kayle_ranged"],
 };
+// The standalone workbench objects expose some inherited skills by their original display name.
+const inheritedSkills: Record<string, { id: string; name: string }[]> = {
+  olaf_single: olaf.active_skills,
+  pix_single: pix.active_skills,
+  sand_soldier: shurima_guard.active_skills,
+  void_spawn_single: void_spawn.active_skills,
+  voidfish_ranged_single: voidfish_ranged.active_skills,
+};
+export function effectSkill(kind: string, skill: string) {
+  return inheritedSkills[kind]?.find(choice => choice.name === skill)?.id ?? skill;
+}
 export function associatedSystems(
   kind: string,
   skills: readonly string[],
   members: readonly string[] = [],
 ) {
   const result = new Set<string>();
+  const selected = skills.map(skill => effectSkill(kind, skill));
   for (const id of new Set([kind, ...members, ...(relatedForms[kind] ?? [])])) {
+    for (const skill of selected)
+      for (const binding of castBindings(skill, id)) result.add(binding.system);
     for (const name of [
       channelSystems[id],
       missiles[id]?.system,
@@ -547,8 +566,12 @@ export function associatedSystems(
       buffEffects[id],
       impacts[id],
       ...(ambientEffects[id] ?? []),
+      ...structureSystems(id),
+      ...(skinIdleEffects(id) ?? []).map(binding => binding.system),
       ...(stagedSystems[id] ?? []),
       ...(unitPresentation[id]?.baseEffects ?? []),
+      ...attackImpactSystems(id, selected),
+      ...animationEffectSystems(id, selected),
       ...Object.values(phaseEffects[id] ?? {}),
     ])
       if (name) result.add(name);
@@ -579,9 +602,8 @@ export function associatedSystems(
           result.add(layer.system);
       }
   }
-  for (const skill of skills) {
+  for (const skill of selected) {
     for (const name of skillEffects[skill] ?? []) result.add(name);
-    for (const b of castEffects[skill] ?? []) result.add(b.system);
   }
   return [...result];
 }

@@ -6,7 +6,7 @@ import {
   PlaneGeometry,
   ShaderMaterial,
 } from "three";
-import type { Unit } from "./battle-field";
+import type { Frame, Unit } from "./battle-field";
 import { showsTeamRing, visualRadius } from "./health-bars";
 
 export function deployProgress(u: Unit, tick: number) {
@@ -53,6 +53,14 @@ export class GroundMarks {
         void main() {
           float d=length(offset);
           float aa=max(fwidth(d),0.05);
+          if(style.w < 0.) {
+            float rim=1.-smoothstep(.9-aa,.9+aa,abs(d-style.x));
+            float fill=.08*(1.-smoothstep(style.x-aa,style.x+aa,d));
+            float alpha=max(fill,.85*rim);
+            if(alpha<=0.) discard;
+            gl_FragColor=vec4(mix(vec3(1.,.34,.24),vec3(.28,.68,1.),style.z),alpha);
+            return;
+          }
           float disk=style.w*(1.-smoothstep(max(style.x,16.8)-aa,max(style.x,16.8)+aa,d));
           float angle=mod(atan(offset.x,-offset.y)+6.2831853,6.2831853);
           float arc=(angle < style.y*6.2831853 ? 1. : 0.) *
@@ -71,6 +79,7 @@ export class GroundMarks {
   }
   update(
     units: Unit[],
+    spells: Frame["spells"],
     me: number,
     width: number,
     height: number,
@@ -96,6 +105,17 @@ export class GroundMarks {
         Number(me === u.team),
         Number(disk),
       );
+    }
+    // The landing warning belongs to the spell instance, before Tibbers has a body.
+    for (const spell of spells) {
+      if (spell.key !== "airdrop_bear" || !spell.radius || tick < spell.born || tick >= spell.impact) continue;
+      const extent = Math.max(spell.radius + 8, 18);
+      const sign = me ? -1 : 1;
+      this.transform.makeScale(extent, 1, extent).setPosition(
+        sign * (spell.position.x - width / 2), 0.4, sign * (spell.position.y - height / 2),
+      );
+      this.mesh.setMatrixAt(count, this.transform);
+      this.data.setXYZW(count++, spell.radius, 0, Number(me === spell.team), -1);
     }
     this.mesh.count = count;
     this.mesh.instanceMatrix.needsUpdate = true;

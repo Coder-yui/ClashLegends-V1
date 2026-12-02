@@ -1,0 +1,126 @@
+{
+  "apex_turret": {
+    "Attack1": {"fps": 30, "events": [{"system": "apex_turret/smoke", "frame": 8, "finish": true}]},
+    "Attack_Beam": {"fps": 30, "events": [{"system": "apex_turret/beam_cast", "frame": 12, "bone": "AlienInvader_Ring3", "finish": true}], "skill": "apex_turret.hextech-piercing-laser"}
+  },
+  "aurelionsol": {
+    "Spell4": {"fps": 30, "events": [{"system": "aurelionsol/anim_r_cas", "frame": 1, "bone": "Star2"}], "skill": "aurelionsol.falling-star-the-skies-descend"}
+  },
+  "corki": {
+    "Attack1": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]},
+    "Attack2": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]}
+  },
+  "daisy": {
+    "Attack1": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]},
+    "Attack2": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]}
+  },
+  "ekko": {
+    "Attack_P_1": {"fps": 30, "events": [{"system": "ekko/anim_p_trail_1", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Attack_P_2": {"fps": 30, "events": [{"system": "ekko/anim_p_trail_2", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Attack_P_3": {"fps": 30, "events": [{"system": "ekko/anim_p_trail_3", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
+  },
+  "garen": {
+    "Attack1": {"fps": 30.0, "events": [{"system": "garen/anim_aa_atk_01", "frame": 6, "bone": "C_Buffbone_Glb_Center_Loc"}, {"system": "garen/anim_aa_sword_swipe_front", "frame": 5, "bone": "weapon", "finish": true}]},
+    "Attack2": {"fps": 30.0, "events": [{"system": "garen/anim_aa_atk_02", "frame": 7, "bone": "C_Buffbone_Glb_Center_Loc"}, {"system": "garen/anim_aa_sword_swipe_front", "frame": 5, "bone": "weapon", "finish": true}]},
+    "Spell1": {"fps": 30.0, "events": [{"system": "garen/anim_q_jump", "finish": true}, {"system": "garen/anim_q_land", "frame": 9, "finish": true}, {"system": "garen/anim_q_sword_trail", "frame": 8, "bone": "C_Buffbone_Glb_Center_Loc"}, {"system": "garen/anim_q_jump_blur", "bone": "Root", "finish": true}, {"system": "garen/anim_aa_sword_swipe_front", "bone": "weapon", "finish": true}], "skill": "garen.decisive-strike"}
+  },
+  "gwen": {
+    "Attack1": {"fps": 30, "events": [{"system": "gwen/anim_ba_weapontrail01", "bone": "Scissors_A"}, {"system": "gwen/anim_ba_atk_swipe01", "bone": "Doll_Root", "scaleTime": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "gwen/anim_ba_weapontrail01", "bone": "Scissors_A"}, {"system": "gwen/anim_ba_atk_swipe02", "bone": "Doll_Root", "scaleTime": true}]},
+    "Spell1_0": {"fps": 30, "events": [{"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_A", "scaleTime": true}, {"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_B", "scaleTime": true}, {"system": "gwen/anim_q_hand_trail", "bone": "l_buffbone_glb_hand_loc", "scaleTime": true}, {"system": "gwen/anim_q_hand_trail", "bone": "R_Buffbone_Glb_Hand_Loc", "scaleTime": true}], "skill": "gwen.snip-snip"},
+    "Spell2": {"fps": 35.0, "events": [{"system": "gwen/anim_w_weapontrail_generic", "bone": "Buffbone_Scissors_A_Tip", "scaleTime": true}], "skill": "gwen.hallowed-mist"},
+    "Attack3": {"fps": 30, "events": [{"system": "gwen/anim_ba_weapontrail01", "bone": "Scissors_A"}, {"system": "gwen/anim_ba_atk_swipe03", "bone": "Doll_Root", "scaleTime": true}]},
+    "Spell1_B": {"fps": 30, "events": [{"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_A", "scaleTime": true}, {"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_B", "scaleTime": true}], "skill": "gwen.snip-snip"}
+  },
+  "ivern": {
+    "Spell4": {"fps": 30, "events": [{"system": "ivern/anim_r_cas_highfive", "frame": 10, "bone": "R_Middle1"}], "skill": "ivern.daisy"}
+  },
+  "kassadin": {
+    "Attack1": {"fps": 30, "events": [{"system": "kassadin/anim_ba_trail01", "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "kassadin/anim_ba_trail02", "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Spell4": {"fps": 30, "events": [{"system": "kassadin/vanish", "bone": "C_Buffbone_Glb_Center_Loc"}], "skill": "kassadin.riftwalk"}
+  },
+  "malphite": {
+    "Attack1": {"fps": 30, "events": [{"system": "malphite/anim_ba_sweep_01", "frame": 5, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "malphite/anim_ba_sweep_02", "frame": 5, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Spell3": {"fps": 31.0, "events": [{"system": "malphite/cas", "frame": 8, "bone": "R_Buffbone_Glb_Hand_Loc", "finish": true, "detach": {"clipDuration": 0.6333333849906921, "position": [-0.5712553, 0.49730159, 0.95314664], "rotation": [0.54523198, -0.53114938, -0.49289432, 0.42149665]}}], "skill": "malphite.ground-slam"}
+  },
+  "malzahar": {
+    "Attack1": {"fps": 61.0, "events": [{"system": "malzahar/anim_ba_cas", "bone": "R_Hand", "finish": true}, {"system": "malzahar/anim_ba_cas", "bone": "l_hand", "finish": true}]},
+    "Attack2": {"fps": 61.0, "events": [{"system": "malzahar/anim_ba_cas", "bone": "R_Hand", "finish": true}, {"system": "malzahar/anim_ba_cas", "bone": "l_hand", "finish": true}]}
+  },
+  "missfortune": {
+    "Attack1": {"fps": 30, "events": [{"system": "missfortune/anim_ba_cas", "frame": 6, "endFrame": 14.0, "bone": "Buffbone_Cstm_Weapon_1", "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "missfortune/anim_ba_cas_left", "frame": 7, "endFrame": 14.0, "bone": "Buffbone_Cstm_Weapon_3", "finish": true}]}
+  },
+  "nocturne": {
+    "Attack1": {"fps": 30, "events": [{"system": "nocturne/anim_ba_01_trail", "frame": 6, "bone": "C_Buffbone_GLB_Layout_Loc"}]},
+    "Attack2": {"fps": 30, "events": [{"system": "nocturne/anim_ba_02_trail", "frame": 8, "bone": "C_Buffbone_GLB_Layout_Loc"}]}
+  },
+  "olaf": {
+    "Attack1": {"fps": 30.0, "events": [{"system": "olaf/anim_ba_swipe_1", "frame": 5, "bone": "Root"}]},
+    "Attack2": {"fps": 30.0, "events": [{"system": "olaf/anim_ba_swipe_2", "frame": 5, "bone": "Root"}]},
+    "Attack3": {"fps": 30.0, "events": [{"system": "olaf/anim_ba_swipe_3", "frame": 8, "bone": "Root", "scaleTime": true}], "skill": "olaf.ragnarok"}
+  },
+  "ornn": {
+    "Spell3_Dash": {"fps": 30, "events": [{"system": "ornn/anim_e_feet_spin", "bone": "C_Buffbone_GLB_Layout_Loc"}], "skill": "ornn.searing-charge"}
+  },
+  "pantheon": {
+    "Attack1": {"fps": 30, "events": [{"system": "pantheon/anim_ba_1_swipe", "frame": 8, "bone": "Buffbone_Glb_Spear_Loc", "scaleTime": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "pantheon/anim_ba_2_swipe", "frame": 4, "bone": "Root", "scaleTime": true}]},
+    "Attack3": {"fps": 30, "events": [{"system": "pantheon/anim_ba_1_swipe", "frame": 8, "bone": "Buffbone_Glb_Spear_Loc", "scaleTime": true}]}
+  },
+  "reksai": {
+    "Attack1": {"fps": 30.0, "events": [{"system": "reksai/anim_ba1_trail_cas", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc"}]},
+    "Attack2": {"fps": 30.0, "events": [{"system": "reksai/anim_ba2_trail_cas", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc"}]}
+  },
+  "rift_herald": {
+    "SRU_RiftHerald_spinningpunch_anm": {"fps": 30, "events": [{"system": "sru_riftherald/spin_hands", "bone": "l_buffbone_glb_hand_loc", "finish": true}, {"system": "sru_riftherald/spin_hands", "bone": "R_Buffbone_Glb_Hand_Loc", "finish": true}, {"system": "sru_riftherald/swipe", "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "rift_herald.sweeping-strike"}
+  },
+  "sand_soldier": {
+    "Attack1_BASE": {"fps": 60.0, "events": [{"system": "sand_soldier/anim_soldier_cast1_sound"}]},
+    "Attack2_BASE": {"fps": 60.0, "events": [{"system": "sand_soldier/anim_soldier_cast2_sound"}]}
+  },
+  "scuttle_crab": {
+    "Crab_Spawn": {"fps": 30, "events": [{"system": "scuttle_crab/spawn", "bone": "C_Buffbone_Glb_Center_Loc", "finish": true}]},
+    "Run": {"fps": 50, "events": [{"system": "scuttle_crab/foot", "bone": "Buffbone_Cstm_R_Foot", "finish": true, "loop": true}, {"system": "scuttle_crab/foot", "bone": "Buffbone_Cstm_L_Foot", "finish": true, "loop": true}]}
+  },
+  "sett": {
+    "Attack2_Hit": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_01", "endFrame": 60.0, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
+    "Attack1_Hit": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_01", "endFrame": 60.0, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
+    "Spell2_Strong": {"fps": 30, "events": [{"system": "sett/anim_w_max_swipe", "endFrame": 243.0, "bone": "R_Buffbone_Glb_Hand_Loc", "scaleTime": true}], "skill": "sett.haymaker"}
+  },
+  "sion": {
+    "Attack_Tower2": {"fps": 30, "events": [{"system": "sion/anim_ba_trail4", "frame": 7, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
+  },
+  "tibbers": {
+    "annietibbers_attack1": {"fps": 30, "events": [{"system": "airdrop_bear/swipe1", "frame": 9, "bone": "Root"}]},
+    "annietibbers_attack2": {"fps": 30, "events": [{"system": "airdrop_bear/swipe2", "frame": 9, "bone": "Root"}]}
+  },
+  "tristana": {
+    "Attack1": {"fps": 30, "events": [{"system": "tristana/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "tristana/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]}
+  },
+  "twisted_fate": {
+    "Attack1": {"fps": 30, "events": [{"system": "twisted_fate/anim_ba_slash_01", "frame": 6, "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "twisted_fate/anim_ba_slash_02", "frame": 6, "finish": true}]},
+    "Attack3": {"fps": 30, "events": [{"system": "twisted_fate/anim_ba_slash_03", "frame": 6, "finish": true}]},
+    "Attack4": {"fps": 30, "events": [{"system": "twisted_fate/anim_ba_slash_04", "frame": 6, "finish": true}]}
+  },
+  "twitch": {
+    "Attack1": {"fps": 30, "events": [{"system": "twitch/anim_aa_cas", "frame": 7, "bone": "Arrow", "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "twitch/anim_aa_cas", "frame": 7, "bone": "Arrow", "finish": true}]},
+    "Spell4": {"fps": 30, "events": [{"system": "twitch/anim_r_cas", "frame": 8, "bone": "Arrow", "finish": true}], "skill": "twitch.spray-and-pray"}
+  },
+  "void_scuttle_crab": {
+    "Crab_Spawn": {"fps": 30, "events": [{"system": "void_scuttle_crab/spawn", "bone": "C_Buffbone_Glb_Center_Loc", "finish": true}]},
+    "Run": {"fps": 50, "events": [{"system": "void_scuttle_crab/foot", "bone": "Buffbone_Cstm_R_Foot", "finish": true, "loop": true}, {"system": "void_scuttle_crab/foot", "bone": "Buffbone_Cstm_L_Foot", "finish": true, "loop": true}]}
+  },
+  "voidmite": {
+    "SRU_Horde_Mini_Hatch_anm": {"fps": 30, "events": [{"system": "voidmite/hatch", "bone": "HEAD"}]},
+    "SRU_Horde_Mini_Death2_anm": {"fps": 30, "events": [{"system": "voidmite/death", "bone": "HEAD", "frame": 11, "detach": {"clipDuration": 1.33333337, "position": [0.52241379, 0.92259227, -1.61886697], "rotation": [-0.13247624, -0.59891510, 0.77971176, -0.12569983]}}]}
+  },
+  "yorick": {
+    "Spell1": {"fps": 30, "events": [{"system": "yorick/anim_q1_swipe", "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "yorick.last-rites"}
+  }
+}

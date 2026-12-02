@@ -28,7 +28,22 @@ const aatroxBaseEffects = ["aatrox/passive_sheathe", "aatrox/passive_ready", "aa
 const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
   aatroxSwingEvents.Attack1_Ult.system, aatroxSwingEvents.Attack2_Ult.system];
 
+// Order/Chaos is the firing model's faction in Map11, independent of camera seat.
+export const factionMissiles: Record<string, readonly [string, string]> = {
+  ranged_minion: ["sru_orderminionranged/bolt", "sru_chaosminionranged/bolt"],
+  siege_minion: ["sru_orderminionsiege/bolt", "sru_chaosminionsiege/bolt"],
+  princess_tower: ["turret/blue_bolt", "turret/red_bolt"],
+};
+const enragedClaws = ["reksai/buff", "reksai/swipe", "reksai/swipe_second"];
+
 export const unitPresentation: Record<string, UnitPresentation | undefined> = {
+  ...Object.fromEntries(Object.entries(factionMissiles).map(([kind, baseEffects]) => [kind, { baseEffects }])),
+  enraged_reksai: { baseEffects: enragedClaws },
+  tibbers: {
+    baseEffects: ["body", "arm", "hand", "leg", "foot"].map(part => "airdrop_bear/" + part),
+    skillEffects: { "airdrop_bear.furious-arrival": ["airdrop_bear/aura"] },
+  },
+  queen_nest: { skillEffects: { "queen_nest.queen-s-wrath": enragedClaws } },
   jayce: {
     baseEffects: ["ready_m", "ready_r", "stance_m", "stance_r", "stance_hammer",
       "first_hit_m", "first_hit_r", "swap_m", "swap_r"].map(name => "jayce/" + name),

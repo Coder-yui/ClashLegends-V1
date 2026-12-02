@@ -27,7 +27,23 @@ interface Rule {
   deployment_upgrade_id?: string;
   cost?: number;
 }
-const rules: Record<string, Rule> = data;
+export const rules: Readonly<Record<string, Rule>> = data;
+// Fallback outlines use the native OutterRingStart_Add1 birth tint.
+export const freezeRingColors = ["#5ca3ff", "#ff5c5c"] as const;
+export const freezeTicks = data.freeze.duration * 20;
+
+// Geometry in a cast is authoritative. Archived frames only carry the base radius.
+export function spellRadii(s: Pick<Frame["spells"][number], "key" | "radius" | "enhanced" | "skillRadius" | "innerRadius">) {
+  const rule = rules[s.key];
+  const base = s.radius ?? rule?.radius ?? 0;
+  const skill = s.enhanced ? (s.skillRadius ?? rule?.active_skills?.[0]?.radius ?? 0) : 0;
+  const outer = s.key === "freeze" || s.key === "convergent_pulse" ? Math.max(base, skill) : base;
+  let inner = s.innerRadius ?? rule?.inner_radius ?? 0;
+  if (s.key === "freeze" && outer > base) inner = base;
+  if (s.key === "stellar_convergence" && !s.enhanced) inner = 0;
+  return { outer, inner };
+}
+
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
@@ -346,6 +362,7 @@ export function placementAt(
     : frame.gold < frame.costs[slot]
       ? "poor"
       : "legal";
+  const radii = spellRadii({ key, radius: rule.radius, enhanced: !!active, skillRadius: active?.radius });
   return {
     x,
     y,
@@ -355,9 +372,9 @@ export function placementAt(
     inDeploymentZone,
     spell,
     ruin,
-    radius: spell ? Math.max(rule.radius ?? 0, active?.radius ?? 0) : 0,
-    inner:
-      key === "stellar_convergence" && !active ? 0 : (rule.inner_radius ?? 0),
+    radius: spell ? radii.outer : 0,
+    inner: spell ? radii.inner : 0,
+    executePreview: key === "stellar_convergence" && !!active,
     global: !!active?.global_heal,
     range: spell ? (rule.range ?? 0) : 0,
     waveWidth: rule.wave_width ?? 0,
@@ -411,9 +428,12 @@ export function drawPlacement(
   }
   paint(0.16);
   if (p.inner) {
+    ctx.save();
+    if (p.executePreview && p.state === "legal") ctx.strokeStyle = ctx.fillStyle = "#ffd77b";
     ctx.beginPath();
     ctx.arc(0, 0, p.inner, 0, 2 * Math.PI);
     paint(0.15);
+    ctx.restore();
   }
   ctx.setLineDash([]);
   ctx.beginPath();

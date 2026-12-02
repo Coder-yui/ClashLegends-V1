@@ -243,6 +243,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   ),
   princess_tower: teams(
     building("princess_tower", 0.4, "Idle1", "Destroyed", {
+      hand: "joint2",
       surfaceMode: "tower",
       fixedFacing: true,
     }),
@@ -273,6 +274,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   training_dummy: dummy,
   training_unit_dummy: dummy,
   apex_turret: building("apex_turret", 0.66, "Idle1", "Death", {
+    hand: "Buffbone_Glb_Weapon_1",
     groundOffset: 0.11,
     casts: {
       "apex_turret.hextech-piercing-laser": {
