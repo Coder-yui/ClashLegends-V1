@@ -27,6 +27,7 @@ import {
 
 import { type EffectRange, workbenchEffectRange } from "./workbench-effect-range";
 import { previewFloor } from "./battle-terrain";
+import { RestorationHeal, restorationDuration, restorationSystem } from "./restoration-heal";
 import { Choice } from "./controls";
 import { ModelResources } from "./battle-models";
 import { profileFor } from "./battle-motion";
@@ -48,7 +49,7 @@ export default function EffectPreview({
   skills: string[];
   members: string[];
 }) {
-  const related = Array.from(
+  const related = kind === "heal" ? [restorationSystem] : Array.from(
     new Set([
       ...associatedSystems(kind, skills, members),
       ...Object.keys(systems).filter(
@@ -195,7 +196,7 @@ export function EffectInspector({
     const minZ = Math.min(0, ...points.map(p => p[1]));
     const maxZ = Math.max(stripLength, arcZ, ...points.map(p => p[1]));
     const center = (minZ + maxZ) / 2;
-    const halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
+    const halfHeight = name === restorationSystem ? 90 : Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
     const halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
     const elevation = 54 * Math.PI / 180;
     camera.position.set(0, 4000 * Math.sin(elevation), center + 4000 * Math.cos(elevation));
@@ -239,9 +240,59 @@ export function EffectInspector({
     mute(new Set());
     fail("");
     setSkinName("");
-    void library
-      .load(name)
-      .then(async (track) => {
+    let restoration: RestorationHeal | undefined;
+    function animate(duration: number, sample: () => number) {
+      length(duration);
+      const draw = (now: number) => {
+        if (!alive) return;
+        const opt = options.current;
+        if (previous && opt.playing)
+          time.current =
+            (time.current + (now - previous) / 1000) % duration;
+        previous = now;
+        const w = Math.max(1, surface.clientWidth),
+          h = Math.max(1, surface.clientHeight);
+        if (
+          surface.width !== Math.floor(w * renderer.getPixelRatio()) ||
+          surface.height !== Math.floor(h * renderer.getPixelRatio())
+        )
+          renderer.setSize(w, h, false);
+        const span = Math.max(halfHeight, halfWidth * h / w);
+        camera.left = (-span * w) / h;
+        camera.right = -camera.left;
+        camera.top = span;
+        camera.bottom = -camera.top;
+        camera.updateProjectionMatrix();
+        guide.group.visible = false;
+        const drawn = sample();
+        guide.group.visible = opt.showRange;
+        if (opt.showRange) {
+          const r = opt.range;
+          guide.rectangle.visible = !!r?.width;
+          guide.outer.visible = !r?.contours && !guide.rectangle.visible;
+          guide.inner.visible = !!r?.inner;
+          guide.outer.scale.setScalar(r?.radius ?? opt.manualRadius);
+          guide.inner.scale.setScalar(r?.inner ?? 1);
+          guide.rectangle.scale.set(r?.width ?? 1, 1, r?.length ?? 1);
+        }
+        renderer.render(scene, camera);
+        surface.dataset.system = name;
+        surface.dataset.particles = String(drawn);
+        if (now - lastRead > 80) {
+          seek(time.current);
+          lastRead = now;
+        }
+        raf = requestAnimationFrame(draw);
+      };
+      raf = requestAnimationFrame(draw);
+    }
+    if (name === restorationSystem) {
+      const pulse = new RestorationHeal();
+      restoration = pulse;
+      scene.add(pulse.root);
+      animate(restorationDuration, () => pulse.sample(time.current));
+    } else {
+      void library.load(name).then(async (track) => {
         if (!alive) return;
         if (track.layers.some((l) => l.quadType === 11)) {
           const profile =
@@ -257,7 +308,8 @@ export function EffectInspector({
           if (idle) mixer.clipAction(idle).play();
         }
         if (!alive) return;
-        actor = new ParticleActor(name, track);
+        const native = new ParticleActor(name, track);
+        actor = native;
         const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
           (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
         if (flight) actor.setFlightPath(flight);
@@ -271,39 +323,21 @@ export function EffectInspector({
           actor.sources = meshes;
         }
         list(track.layers.map((l) => l.name));
-        length(track.duration);
-        const draw = (now: number) => {
-          if (!alive || !actor) return;
-          const opt = options.current;
-          if (previous && opt.playing)
-            time.current =
-              (time.current + (now - previous) / 1000) % track.duration;
-          previous = now;
-          const w = Math.max(1, surface.clientWidth),
-            h = Math.max(1, surface.clientHeight);
-          if (
-            surface.width !== Math.floor(w * renderer.getPixelRatio()) ||
-            surface.height !== Math.floor(h * renderer.getPixelRatio())
-          )
-            renderer.setSize(w, h, false);
-          const span = Math.max(halfHeight, halfWidth * h / w);
-          camera.left = (-span * w) / h;
-          camera.right = -camera.left;
-          camera.top = span;
-          camera.bottom = -camera.top;
-          camera.updateProjectionMatrix();
+
+        animate(track.duration, () => {
           mixer?.setTime(time.current);
-          camera.getWorldDirection(actor.viewDirection);
+          const opt = options.current;
+          camera.getWorldDirection(native.viewDirection);
           const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || track.missileSpeed !== undefined;
-          actor.innerFraction = opt.range?.innerFraction;
-          actor.fieldRadius = opt.range?.fieldRadius;
-          if (flight) flight.pose(time.current, actor.root.position, actor.root.quaternion);
-          else if (moving) actor.previewMotion(time.current, opt.range?.flight);
-          else actor.root.position.y = opt.range?.height ?? 0;
-          if (opt.range?.tidal) actor.root.quaternion.copy(missileOrientation);
+          native.innerFraction = opt.range?.innerFraction;
+          native.fieldRadius = opt.range?.fieldRadius;
+          if (flight) flight.pose(time.current, native.root.position, native.root.quaternion);
+          else if (moving) native.previewMotion(time.current, opt.range?.flight);
+          else native.root.position.y = opt.range?.height ?? 0;
+          if (opt.range?.tidal) native.root.quaternion.copy(missileOrientation);
           if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
-            actor.root.quaternion.copy(missileOrientation);
-          actor.sample(
+            native.root.quaternion.copy(missileOrientation);
+          native.sample(
             time.current,
             opt.quality,
             opt.muted,
@@ -311,39 +345,20 @@ export function EffectInspector({
             flight && time.current >= flight.seconds ? flight.seconds : Infinity,
             true,
           );
-          guide.group.visible = false;
           backdrop.capture(
             renderer,
             scene,
             camera,
-            actor.root,
-            actor.inputs,
+            native.root,
+            native.inputs,
             body ? [body] : [],
           );
-          guide.group.visible = opt.showRange;
-          if (opt.showRange) {
-            const r = opt.range;
-            guide.rectangle.visible = !!r?.width;
-            guide.outer.visible = !r?.contours && !guide.rectangle.visible;
-            guide.inner.visible = !!r?.inner;
-            guide.outer.scale.setScalar(r?.radius ?? opt.manualRadius);
-            guide.inner.scale.setScalar(r?.inner ?? 1);
-            guide.rectangle.scale.set(r?.width ?? 1, 1, r?.length ?? 1);
-          }
-          renderer.render(scene, camera);
-          surface.dataset.system = name;
-          surface.dataset.particles = String(actor.drawn);
-          if (now - lastRead > 80) {
-            seek(time.current);
-            lastRead = now;
-          }
-          raf = requestAnimationFrame(draw);
-        };
-        raf = requestAnimationFrame(draw);
-      })
-      .catch((e) => {
+          return native.drawn;
+        });
+      }).catch((e) => {
         if (alive) fail(String(e));
       });
+    }
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
@@ -356,6 +371,7 @@ export function EffectInspector({
         body.removeFromParent();
       }
       actor?.dispose();
+      restoration?.dispose();
       backdrop.dispose();
       library.dispose();
       guide.dispose();
@@ -370,13 +386,13 @@ export function EffectInspector({
     <section className="wb-fx">
       <aside>
         <Choice
-          label="原生特效"
+          label={name === restorationSystem ? "项目特效" : "原生特效"}
           value={name}
           onChange={select}
-          items={related.map((id) => ({ id, name: id }))}
+          items={related.map((id) => ({ id, name: id === restorationSystem ? "回血 · 绿色十字" : id }))}
         />
         <div className="wb-fx-settings">
-          <Choice
+          {name !== restorationSystem && <Choice
             label="画质"
             value={quality}
             onChange={(v) => setQuality(v as ParticleQuality)}
@@ -384,7 +400,7 @@ export function EffectInspector({
               { id: "high", name: "高" },
               { id: "low", name: "低" },
             ]}
-          />
+          />}
           <label>
             缩放
             <input
@@ -397,7 +413,7 @@ export function EffectInspector({
             />
           </label>
         </div>
-        <details>
+        {recipe && <details>
           <summary>原生来源</summary>
           <p>按原版发射器定义实时模拟</p>
           <code className="wb-fx-path">
@@ -405,9 +421,9 @@ export function EffectInspector({
             <br />
             {recipe.entry}
           </code>
-        </details>
+        </details>}
         {skinName && <p>附着模型 · {skinName}</p>}
-        <section className="wb-emitters">
+        {layers.length > 0 && <section className="wb-emitters">
           <div className="wb-title">
             <h2>发射器 · {layers.length}</h2>
             {layers.length > pageSize && (
@@ -453,10 +469,10 @@ export function EffectInspector({
                 </label>
               ))}
           </div>
-        </section>
+        </section>}
       </aside>
       <div className="wb-fx-stage">
-        <canvas key={name} ref={canvas} aria-label="原生粒子预览" />
+        <canvas key={name} ref={canvas} aria-label={name === restorationSystem ? "项目回血特效预览" : "原生粒子预览"} />
         <div className="wb-fx-guides">
           <div>
             <button type="button" aria-pressed={showRange} onClick={onToggleRange}>作用半径</button>

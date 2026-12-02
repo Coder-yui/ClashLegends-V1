@@ -114,7 +114,7 @@ try {
     check(recolored(originalPixels, frozenPixels, false) > 25, "frost missing on the paused application frame");
     await step();
     const captured = pose();
-    check(window.hasMark("#a4bed3") && window.hasMark("#7a3cab") && !hasFx("freeze/body"), "missing debuff marks or obsolete full-body frost");
+    check(hasFx("status/attack_slow") && window.hasMark("#7a3cab") && !hasFx("freeze/body"), "missing debuff marks or obsolete full-body frost");
     await apply("stasis");
     const goldPixels = await pixels();
     check(recolored(frozenPixels, goldPixels, true) > 25, "gold missing on the paused application frame");
@@ -140,7 +140,7 @@ try {
     check(originalContrast > 25 * quarter && frozenContrast > originalContrast * 0.4,
       "frost erased the contrast between warm and cool materials " + frozenContrast + "/" + originalContrast);
     await step();
-    check(hasFx("stasis/native/body") && !hasFx("freeze/body") && !window.hasMark("#a4bed3") && !window.hasMark("#7a3cab"), "gold must mask attached marks");
+    check(hasFx("stasis/native/body") && !hasFx("freeze/body") && !hasFx("status/attack_slow") && !window.hasMark("#7a3cab"), "gold must mask attached marks");
     check(pose().clip === captured.clip && pose().time === captured.time && !unit("sett").skill, "pose advanced or cast survived");
     const stasisStart = unit("sett").visual.controlStarts.Stasis;
     await until(() => window.frame.tick === stasisStart + 15);
@@ -162,7 +162,7 @@ try {
     check(Math.min(brightening, darkening) > 3 && window.paint.effects.find(f => f.system === "stasis/native/body")?.particles === 1,
       "expected simultaneous light and dark regions in the single gold layer " + brightening + "/" + darkening);
     await until(() => !unit("sett").controls.includes("Stasis"));
-    check(window.hasMark("#7a3cab") && !window.hasMark("#a4bed3") && !hasFx("sett/warning"), "blind should return, cancelled warning should not");
+    check(window.hasMark("#7a3cab") && !hasFx("status/attack_slow") && !hasFx("sett/warning"), "blind should return, cancelled warning should not");
     // Pause with a live missile, then put its original target in stasis
     // without advancing the simulation. Observe both host and WebGL state.
     for (const [card, homing] of [["ashe", true], ["ziggs", false]]) {

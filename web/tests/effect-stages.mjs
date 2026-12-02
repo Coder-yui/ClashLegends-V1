@@ -152,7 +152,7 @@ for (const id of structures ? [
 ] : derivatives ? [
   "kayn/dash", "kayn/sweep", "kayn/assassin_dash", "kayn/assassin_sweep",
   "reksai/swipe", "reksai/swipe_second", "yorick/ghoul_hit", "voidfish/melee_hit", "voidmite/hit", "tibbers/hit",
-] : roster ? ["airdrop_bear/swipe1", "airdrop_bear/swipe2", "airdrop_bear/impact", "heal/target"] : [
+] : roster ? ["airdrop_bear/swipe1", "airdrop_bear/swipe2", "airdrop_bear/impact", "heal/restoration"] : [
   ...Object.entries(expected).flatMap(([group, names]) =>
     names.map((n) => group + "/" + n),
   ),

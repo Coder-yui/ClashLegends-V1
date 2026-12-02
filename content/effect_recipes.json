@@ -942,12 +942,6 @@
     "seconds": 5,
     "wad": "Champions/Tristana.wad.client"
   },
-  "heal/target": {
-    "entry": "Characters/Janna/Skins/Skin0/Particles/Janna_Base_R_Heal_Tar",
-    "seconds": 2,
-    "wad": "Champions/Janna.wad.client",
-    "liveHz": 30
-  },
   "hecarim/aoe": {
     "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_W_AoE",
     "seconds": 5,
@@ -1056,15 +1050,6 @@
     "entry": "Characters/Shaco/Skins/Skin0/Particles/Shaco_Base_W_Box_Mis",
     "seconds": 2,
     "wad": "Champions/Shaco.wad.client"
-  },
-  "janna/heal": {
-    "entry": "Characters/Janna/Skins/Skin0/Particles/Janna_Base_R_Heal_Tar",
-    "seconds": 2,
-    "wad": "Champions/Janna.wad.client",
-    "liveHz": 30,
-    "nativeAlphaUV": false,
-    "nativeAttachedMaterial": false,
-    "meshVertexColors": false
   },
   "jax/buf": {
     "entry": "Characters/Jax/Skins/Skin0/Particles/Jax_base_E_buf",

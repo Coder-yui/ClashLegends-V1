@@ -514,7 +514,6 @@ export const stagedSystems: Record<string, string[]> = {
   soul_tentacle: ["slam", "indicator_blue", "indicator_red"].map(
     (k) => "soul_tentacle/" + k,
   ),
-  heal: ["heal/target"],
   tibbers: ["airdrop_bear/aura"],
   void_scuttle_crab: [
     "scuttle_crab/void_ward_antenna_wake",

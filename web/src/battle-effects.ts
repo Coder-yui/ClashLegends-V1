@@ -1,11 +1,10 @@
 import { structureStages, structureSystems } from "./structure-effects";
 import { aatroxSwingEvents, unitPresentation } from "./unit-presentation";
-import { airborneHeight } from "./battle-geometry";
 import { eventHeight, homingPosition, resolveTargetPoint, targetEffects, targetPlaneHeight, type BodyAnchor, type ModelPoint, type TargetAnchor, type TargetPoint } from "./battle-anchors";
 import memberKinds from "./model-members.json";
 import { visibleSkill } from "./battle-loadout";
 import { evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
-import { bodyGrowth, effectBody, referenceHeight, rigScaleFactor, worldPerParticleUnit, type EffectBody } from "./effect-size";
+import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, rigScaleFactor, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import { profileFor } from "./battle-motion";
 import {
   effectPhase,
@@ -30,6 +29,9 @@ import { ArrivalModels, arrivalPose, arrivalScale } from "./pantheon-arrival";
 import { BurrowRocks } from "./reksai-rocks";
 import { BaronProjectiles } from "./baron-projectiles";
 import { EvolutionComets } from "./evolution-comets";
+import { BodyGlyphs, slowArrowShader, slowArrowSize } from "./body-glyphs";
+import { sampleSlowRain, slowRainCount } from "./slow-rain";
+import { RestorationHeal, restorationDuration, restorationSystem } from "./restoration-heal";
 import { RewindHistory } from "./rewind-history";
 import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
@@ -108,7 +110,7 @@ const baseHeight: Record<string, number> = {
 // describing a gameplay area (for example Sona's healing zone).
 const bodySystems = new Set([
   "azir/shield", "belveth/dash", "demacian_standard/shield", "garen/silence",
-  "gwen/snip", "janna/heal", "kassadin/vanish", "kayle/blessing", "lulu/growth",
+  "gwen/snip", "kassadin/vanish", "kayle/blessing", "lulu/growth",
   "malzahar/cast", "morgana/rooted", "olaf/r_buf", "olaf/shield",
   "pool_of_reflection/break", "pool_of_reflection/shield", "reksai/buff",
   "reksai/emerge_cast", "sion_w/Shield", "sivir/shield", "solar_flare/mark",
@@ -202,6 +204,8 @@ export class BattleEffects {
   readonly metrics = { instances: 0, particles: 0 };
   quality: ParticleQuality = "high";
   private instances = new Map<string, Instance>();
+  private slowRain = new Map<number, { start: number; rain: BodyGlyphs }>();
+  private restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   private baronShots?: BaronProjectiles;
   private comets?: EvolutionComets;
   private tracks = new Map<string, Track>();
@@ -329,7 +333,6 @@ export class BattleEffects {
     frame: Frame,
     units: Map<number, Unit>,
     launches: Map<number, Launch>,
-    anchor: (id: number) => Vector3 | undefined,
     pointAt: TargetPoint,
     socket?: (id: number, name: string) => Object3D | undefined,
   ) {
@@ -685,25 +688,13 @@ export class BattleEffects {
         );
       }
     } else if (kind === "health") {
-      const d = data as { source: number; target: number; change: number; heal_cast?: number };
-      const u = actor(d.target);
-      // The H-28G wrapper reuses its assembly sparks for its own repair.
-      if (u?.kind === "evolution_turret" && d.source === u.id && d.heal_cast === undefined) return;
-      if (u && (d.change > 0 || d.heal_cast !== undefined)) {
-        const key = d.heal_cast === undefined ? "heal/" + u.id : "heal/" + d.heal_cast + "/" + u.id;
-        const old = this.instances.get(key);
-        if (!old || event.tick - old.start >= 12) {
-          const spell = d.heal_cast !== undefined;
-          const heal = this.place(key, spell ? "heal/target" : "janna/heal", event.tick, 0.32,
-            u, u.facing, frame, spell ? (anchor(u.id)?.y ?? (u.air ? airborneHeight : 0)) : 0);
-          if (heal) {
-            heal.sizeOwner = u.id;
-            if (spell) {
-              heal.owner = u.id;
-              heal.moving = true;
-            }
-          }
-        }
+      const { target, change } = data as { target: number; change: number };
+      const previous = this.restoration.get(target);
+      if (change > 0 && units.has(target) && (!previous || event.tick - previous.start >= restorationDuration * 20)) {
+        const pulse = previous?.pulse ?? new RestorationHeal();
+        if (!previous) this.root.add(pulse.root);
+        pulse.begin(target, event.tick, this.seat);
+        this.restoration.set(target, { start: event.tick, pulse });
       }
     } else if (kind === "damage") {
       const d = data as {
@@ -1301,7 +1292,7 @@ export class BattleEffects {
       // These three cards only add contact/phase actors when their skill is equipped.
       if (!skill && (card === "event_horizon" || card === "solar_flare" || card === "stellar_convergence")) continue;
       // Instantaneous contacts may never appear in the active spell snapshot.
-      if (layers.length || card === "lightning" || card === "zap" || card === "heal") {
+      if (layers.length || card === "lightning" || card === "zap") {
         for (const system of Object.values(phaseEffects[card] ?? {})) this.warm(system);
         for (const system of stagedSystems[card] ?? []) this.warm(system);
       }
@@ -1354,14 +1345,14 @@ export class BattleEffects {
       // Keep essential body materials readable with decorative particles disabled.
       this.cursor = frame.presentation.cursor;
       frame = { ...frame, spells: [], shots: [], waves: [], areas: [], effectPaths: [], soundLayers: [],
-        units: frame.units.filter(u => u.controls.some(c => controlEffects[c])) };
+        units: frame.units.filter(u => u.visual?.attackSlow || u.controls.some(c => controlEffects[c])) };
     }
     const units = new Map(frame.units.map((u) => [u.id, u]));
     for (const item of this.instances.values()) item.seen = false;
     for (const e of frame.cues ?? [])
       if (e.seq > this.cursor && e.tick <= tick) {
         this.cursor = e.seq;
-        this.cues(e, frame, units, launches, anchor, pointAt, socket);
+        this.cues(e, frame, units, launches, pointAt, socket);
       }
     if (!controlsOnly) for (const s of frame.spellTails ?? []) this.spellHistory.set(s.id, s);
     for (const s of frame.spells) this.spellHistory.set(s.id, s);
@@ -2351,6 +2342,47 @@ export class BattleEffects {
     }
     let particles = 0,
       instances = 0;
+    const showSlowRain = (u: Unit | undefined) => u?.visual?.attackSlow && u.hp > 0 &&
+      !u.controls.includes("Stasis") && (u.deployStart ?? 0) <= tick;
+    for (const u of frame.units) {
+      if (!showSlowRain(u)) continue;
+      let item = this.slowRain.get(u.id);
+      if (!item) {
+        const rain = new BodyGlyphs(slowRainCount, slowArrowShader);
+        rain.root.rotation.y = this.seat * Math.PI;
+        this.root.add(rain.root);
+        item = { start: tick, rain };
+        this.slowRain.set(u.id, item);
+      }
+      const { rain } = item;
+      const height = body?.(u.id)?.height ?? estimatedBodyHeight(u.radius);
+      pointAt(u, "center", rain.root.position);
+      // Keep the birth plane level through attack/idle poses, centred horizontally on the torso.
+      rain.root.position.y = pointAt(u, "modelBase", this.delta).y + height * .5;
+      rain.root.scale.setScalar(height);
+      sampleSlowRain(u.id, tick, (i, x, y, z, alpha) => rain.set(i, x, y, z, slowArrowSize, alpha));
+      particles += rain.update();
+      instances++;
+    }
+    for (const [id, { rain }] of this.slowRain) {
+      if (showSlowRain(units.get(id))) continue;
+      rain.dispose();
+      this.slowRain.delete(id);
+    }
+    for (const [id, { start, pulse }] of this.restoration) {
+      const u = units.get(id), age = (tick - start) / 20;
+      if (!u || u.hp <= 0 || age >= restorationDuration) {
+        pulse.dispose();
+        this.restoration.delete(id);
+        continue;
+      }
+      pointAt(u, "modelBase", pulse.root.position);
+      const height = body?.(id)?.height ?? estimatedBodyHeight(u.radius);
+      pulse.root.scale.setScalar(height / (referenceHeight * worldPerParticleUnit));
+      const drawn = pulse.sample(age);
+      particles += drawn;
+      instances += drawn;
+    }
     for (const [key, item] of this.instances) {
       const info = systems[item.name],
         duration = info.duration;
@@ -2459,10 +2491,6 @@ export class BattleEffects {
       const a = item.actor;
       const projection = frame.map.projection;
       a.viewDirection.set(0, -projection, -Math.sqrt(1 - projection * projection));
-      if (item.name === "heal/target" && item.owner !== undefined) {
-        const root = anchor(item.owner);
-        if (root) item.position.copy(root);
-      }
       if (item.followAnchor) {
         const target = units.get(item.followAnchor.id);
         if (target) pointAt(target, item.followAnchor.slot, item.position);
@@ -2544,7 +2572,7 @@ export class BattleEffects {
     Object.assign(this.metrics, { instances, particles });
   }
   trace() {
-    return [...this.instances]
+    const active = [...this.instances]
       .filter(([, i]) => i.actor?.drawn)
       .map(([key, i]) => ({
         key,
@@ -2556,8 +2584,24 @@ export class BattleEffects {
         particles: i.actor!.drawn,
         cutoff: i.cutoff,
       }));
+    for (const [id, { start, pulse }] of this.restoration) {
+      if (!pulse.root.visible) continue;
+      active.push({ key: "heal/" + id, system: restorationSystem, start,
+        scale: pulse.root.scale.toArray(), position: pulse.root.position.toArray(),
+        orientation: pulse.root.quaternion.toArray(), particles: pulse.drawn, cutoff: undefined });
+    }
+    for (const [id, { start, rain }] of this.slowRain) {
+      active.push({ key: "attackSlow/" + id, system: "status/attack_slow", start,
+        scale: rain.root.scale.toArray(), position: rain.root.position.toArray(),
+        orientation: rain.root.quaternion.toArray(), particles: rain.drawn, cutoff: undefined });
+    }
+    return active;
   }
   reset(cursor: number) {
+    for (const { rain } of this.slowRain.values()) rain.dispose();
+    this.slowRain.clear();
+    for (const { pulse } of this.restoration.values()) pulse.dispose();
+    this.restoration.clear();
     this.comets?.dispose();
     this.comets = undefined;
     this.baronShots?.dispose();

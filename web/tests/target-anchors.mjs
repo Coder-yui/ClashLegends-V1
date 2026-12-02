@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-async function inspect(BattleModels, roster, map, seat) {
+async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   const canvas = document.body.appendChild(document.createElement("canvas"));
   canvas.style.cssText = "width:800px;height:720px";
   const view = new BattleModels(canvas, seat);
@@ -107,6 +107,102 @@ async function inspect(BattleModels, roster, map, seat) {
   await draw(27);
   near(fx("phase/3").position.distanceTo(ground), 0, "fixed execute point");
   near(model.root.position.y, rootY, "stable flight root");
+  const small = unit("melee_minion", 93);
+  frame.units.push(small);
+  const healed = [target, small, crystal];
+  for (const u of healed) u.visual = { ...u.visual, attackSlow: true };
+  frame.cues = healed.map((u, i) => ({ seq: 4 + i, tick: 28, fact: { kind: "health",
+    data: { target: u.id, source: 801, change: 25, ...(i && { heal_cast: 120 }) } } }));
+  const pulse = id => view.effects.restoration.get(id);
+  await draw(32, () => healed.every(u => pulse(u.id)));
+  target.x += 15;
+  small.y -= 18;
+  small.radius *= 1.3;
+  frame.cues = [{ seq: 7, tick: 33, fact: { kind: "health", data: { target: target.id, change: 5, heal_cast: 121 } } }];
+  await draw(34);
+  for (const u of healed) {
+    const rig = view.actors.get(u.id), { start, pulse: effect } = pulse(u.id);
+    const bottom = rig.root.position.clone();
+    bottom.y = Math.max(0, bottom.y + rig.bounds.min.y * rig.root.scale.y);
+    near(effect.root.position.distanceTo(bottom), 0, "healing follows " + u.kind);
+    near(effect.root.scale.x, rig.effectBody.height / 80, "healing scale on " + u.kind);
+    near(start, 28, "second heal preserves the active pulse");
+  }
+  const heal = pulse(target.id).pulse;
+  const starts = [], ends = [], first = new Map();
+  for (let step = 0; step <= 80; step++) {
+    heal.sample(step / 100);
+    for (let i = 1; i <= 3; i++) {
+      if (heal.opacity.getX(i) > 0 && !first.has(i)) first.set(i, step);
+      if (!step) starts.push([heal.centers.getX(i), heal.centers.getZ(i)]);
+      if (step === 80) ends.push(heal.centers.getY(i));
+    }
+  }
+  if (new Set(first.values()).size !== 3 || new Set(ends).size !== 3)
+    throw Error("crosses must have distinct launch times and end heights");
+  const [[ax, az], [bx, bz], [cx, cz]] = starts;
+  if (Math.abs((bx-ax)*(cz-az) - (cx-ax)*(bz-az)) < 100) throw Error("crosses share a vertical plane");
+  heal.sample(0.3);
+  await draw(43);
+  if (!healed.every(u => pulse(u.id))) throw Error("last rising cross ended early");
+  frame.cues = [{ seq: 8, tick: 44, fact: { kind: "health", data: { target: small.id, change: 0, heal_cast: 122 } } }];
+  await draw(44);
+  if (healed.some(u => pulse(u.id))) throw Error("expired healing or shield-only pulse");
+  const priorDrops = new Map();
+  const births = new Map(healed.map(u => [u.id, [new Set(), new Set()]]));
+  for (let tick = 60; tick < 100; tick++) {
+    await draw(tick);
+    for (const u of healed) {
+      const rain = view.effects.slowRain.get(u.id).rain, rig = view.actors.get(u.id);
+      const center = rig.bodyPoint("center", v);
+      near(rain.root.position.x, center.x, "torso X");
+      near(rain.root.position.z, center.z, "torso Z");
+      near(rain.root.scale.x, rig.effectBody.height, "rain follows size");
+      if (rain.centers.count !== 10) throw Error("expected eight core drops and two rim drops");
+      const previous = priorDrops.get(u.id), current = [];
+      for (let i = 0; i < rain.centers.count; i++) {
+        const rim = i >= 8, first = rim ? 8 : 0, cadence = rim ? 8 : 2;
+        const birth = (tick + u.id % 16 + (rim ? 1 : 0)) % cadence === 0;
+        const x = rain.centers.getX(i), y = rain.centers.getY(i), z = rain.centers.getZ(i);
+        const alpha = rain.opacity.getX(i), radius = Math.hypot(x, z);
+        if (radius > (rim ? .30001 : .23001) || (rim && radius < .22999))
+          throw Error("drop outside its radial band on " + u.kind);
+        if (birth && i === first) {
+          births.get(u.id)[Number(rim)].add(radius);
+          near(rain.root.position.y + y * rig.effectBody.height,
+            rig.bodyPoint("modelBase", v).y + .90 * rig.effectBody.height, "common world entry plane");
+        } else if (previous) {
+          const old = previous[birth ? i - 1 : i];
+          near(x, old.x, "straight vertical path X");
+          near(z, old.z, "straight vertical path Z");
+          near(y, old.y - .70 / 16, "distance fallen per tick");
+          if (old.y < .05 && alpha >= old.alpha) throw Error("drop must fade");
+        }
+        current.push({ x, y, z, alpha });
+      }
+      priorDrops.set(u.id, current);
+    }
+  }
+  for (const [core, rim] of births.values()) {
+    if (Math.max(...core) < .20) throw Error("core rain never reaches the widened area");
+    if (core.size !== 20 || rim.size !== 5) throw Error("expected fresh core and rim positions at a 4:1 rate");
+  }
+  // The geometry-only view projects the same cylinder and keeps the 30 degree sign legible.
+  const ctx = document.createElement("canvas").getContext("2d");
+  let path = [], arrows = [];
+  ctx.moveTo = (x, y) => { path = [[x, y]]; };
+  ctx.lineTo = (x, y) => { path.push([x, y]); };
+  ctx.stroke = () => { if (ctx.strokeStyle === "#c38f9f") arrows.push(path); };
+  drawHealthBar(ctx, small, true, 0, 0, 1, 0, 45.5, { fallbackSeat: seat });
+  if (arrows.length !== 10) throw Error("fallback rain count");
+  const [left, tip, right] = arrows[0];
+  near(Math.atan2(right[0]-left[0], 2*(tip[1]-left[1])) * 360 / Math.PI, 30, "angle at the tip");
+  view.effects.quality = "off";
+  await draw(115);
+  if (!view.effects.slowRain.has(small.id)) throw Error("status missing with decorative particles off");
+  small.visual.attackSlow = false;
+  await draw(116);
+  if (view.effects.slowRain.has(small.id)) throw Error("rain survived the status");
   view.dispose();
   canvas.remove();
   return heights;
@@ -115,9 +211,9 @@ async function inspect(BattleModels, roster, map, seat) {
 const web = new URL("../", import.meta.url);
 const bundle = await build({ bundle: true, write: false, stdin: {
   resolveDir: fileURLToPath(web),
-  contents: `import { BattleModels } from "./src/battle-models";
+  contents: `import { BattleModels } from "./src/battle-models"; import {drawHealthBar} from "./src/health-bars";
     import roster from "./src/roster-models.json"; import maps from "../content/maps.json";
-    window.inspect = seat => (${inspect})(BattleModels, roster, maps[0], seat);`,
+    window.inspect = seat => (${inspect})(BattleModels, drawHealthBar, roster, maps[0], seat);`,
 } });
 const browser = await chromium.launch({ channel: "chrome" });
 try {

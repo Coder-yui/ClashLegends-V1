@@ -248,8 +248,9 @@ window.replay = async (url) => {
         const h = e.fact.data;
         if (e.fact.kind === "health" && h.heal_cast !== undefined) {
           const key = "heal/" + h.heal_cast + "/" + h.target;
-          const item = fx.instances.get(key);
-          check("target heal follows its recipient", item?.owner === h.target && item.start === e.tick);
+          const pulse = fx.restoration.get(h.target);
+          if (h.change > 0) check("target heal follows its recipient", pulse && pulse.start <= e.tick && e.tick - pulse.start < 16);
+          else check("shield alone does not start a heal", pulse?.start !== e.tick);
           check("one heal per cast and recipient", !healRecipients.has(key));
           healRecipients.add(key);
           if (h.change === 0) shieldsOnly++;

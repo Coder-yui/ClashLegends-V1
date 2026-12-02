@@ -1,6 +1,9 @@
 import type { Point } from "./presentation";
 import type { Unit } from "./battle-field";
 import styles from "./unit-bar-styles.json";
+import { sampleSlowRain, slowArrowHalfHeight, slowArrowHalfWidth, slowArrowStroke, slowRainColor } from "./slow-rain";
+import { airborneHeight } from "./battle-geometry";
+import { estimatedBodyHeight } from "./effect-size";
 
 const native: Record<
   string,
@@ -128,7 +131,8 @@ function drawControlMarks(
 ) {
   const stunned = u.controls.includes("Stun");
   const taunted = u.controls.includes("Taunt");
-  const { blind, attackSlow, moveSlow } = u.visual ?? {};
+  const { blind, moveSlow } = u.visual ?? {};
+  const attackSlow = u.visual?.attackSlow && points?.fallbackSeat !== undefined;
   if (!(stunned || taunted || blind || attackSlow || moveSlow)) return;
   ctx.save();
   ctx.translate(x, feet);
@@ -161,12 +165,26 @@ function drawControlMarks(
     ctx.restore();
   }
   if (attackSlow) {
-    ctx.strokeStyle = "#a4bed3"; ctx.lineWidth = 2;
-    for (let i = 0; i < 4; i++) {
-      const dx = (i < 2 ? -1 : 1) * (10 + (i % 2) * 4);
-      const y = top * 0.5 + ((tick + i * 7) % 20) * 0.6;
-      ctx.beginPath(); ctx.moveTo(dx, y); ctx.lineTo(dx, y + 4); ctx.stroke();
-    }
+    ctx.save();
+    const sign = points.fallbackSeat ? -1 : 1;
+    const height = estimatedBodyHeight(u.radius), vertical = Math.sqrt(1 - projection ** 2);
+    const base = u.air ? Math.max(0, airborneHeight - height / 2) : 0;
+    ctx.translate(0, -(base + height / 2) * vertical);
+    ctx.scale(height, height);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = slowRainColor;
+    ctx.lineWidth = slowArrowStroke;
+    const opacity = ctx.globalAlpha;
+    sampleSlowRain(u.id, tick, (_i, dx, dy, dz, alpha) => {
+      const cx = sign * dx, cy = sign * dz * projection - dy * vertical;
+      ctx.globalAlpha = opacity * alpha;
+      ctx.beginPath();
+      ctx.moveTo(cx - slowArrowHalfWidth, cy - slowArrowHalfHeight);
+      ctx.lineTo(cx, cy + slowArrowHalfHeight);
+      ctx.lineTo(cx + slowArrowHalfWidth, cy - slowArrowHalfHeight);
+      ctx.stroke();
+    });
+    ctx.restore();
   }
   if (moveSlow && !u.inFlight && (u.activity === "Chase" || u.activity === "March")) {
     ctx.strokeStyle = "#f1d06d"; ctx.lineWidth = 2;

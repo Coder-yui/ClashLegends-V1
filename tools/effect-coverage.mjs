@@ -30,7 +30,7 @@ const note = {
   jayce: "炮锤切换、首击和武器挂点。[原皮引用与实测](units/杰斯.md)",
   jinx: "机枪开火、火箭溅射及被动刷新。[原皮引用与实测](units/金克丝.md)",
   airdrop_bear: "区分落地冲击与提伯斯身上的持续火焰",
-  heal: "通用恢复挂在实际受治疗者身上",
+  heal: "实际增加生命时在受疗者模型下缘播放项目自制绿色十字",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
   ashe: "普攻从右手出箭，命中胸部。八箭从弓发射，命中目标中心，每个目标触发一次",
   final_spark: "起点、阵营方向和光束长度",
@@ -98,7 +98,6 @@ for (const [id, rule] of derivatives) {
 const publicUses = new Map([
   ["annie/stunned", "特效工作台独立预览"],
   ["freeze/body", "特效工作台独立预览"],
-  ["janna/heal", "单位常规回复生命，归实际受疗者"],
 ]);
 for (const name of Object.values(controlEffects)) {
   publicUses.set(name, "通用控制状态，归受控目标");

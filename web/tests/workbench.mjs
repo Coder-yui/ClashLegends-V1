@@ -227,6 +227,12 @@ try {
   await button("关闭").click();
   await page.reload();
   await page.getByText("使用「选择对象」添加快捷槽。").waitFor();
+  await pick("heal");
+  await button("特效预览").click();
+  await page.locator('canvas[data-system="heal/restoration"]').waitFor();
+  await button("暂停特效").click();
+  await button("后一 Tick").click();
+  assert.equal(await page.getByLabel("特效时间").getAttribute("max"), "0.8");
   const phone = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
   });
