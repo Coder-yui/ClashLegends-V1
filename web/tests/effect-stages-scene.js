@@ -1,6 +1,8 @@
 import { BattleModels, ModelResources } from "../src/battle-models";
 import { castPack, profileFor } from "../src/battle-motion";
+import { animationClipEffects } from "../src/animation-effects";
 import { Vector3 } from "three";
+import { skinIdleEffects } from "../src/effect-bindings";
 
 const c = document.createElement("canvas");
 c.style.cssText = "width:360px;height:580px";
@@ -20,7 +22,7 @@ window.replay = async (url) => {
     .trim()
     .split("\n")
     .map(JSON.parse);
-  const used = new Set();
+  const used = new Set(), rigs = new Map();
   for (const f of frames)
     for (const u of f.units) {
       const p = profileFor(u);
@@ -28,10 +30,15 @@ window.replay = async (url) => {
         used.add(p.asset);
         const pack = u.equippedSkill && castPack(p, u.equippedSkill);
         if (pack) used.add(pack);
+        rigs.set(p.asset + "/" + (pack ?? ""), [p, u.equippedSkill]);
       }
     }
   await res.prepare([...used]);
   m.reset();
+  // A tight replay loop must also let BattleModels finish adopting each prepared
+  // body. A new summon can enter after all of its particle systems are already warm.
+  for (const [rig, skill] of rigs.values()) m.load(rig, skill);
+  await new Promise(resolve => setTimeout(resolve, 0));
   const tracks = {},
     checks = new Set(),
     errors = new Set(),
@@ -75,18 +82,264 @@ window.replay = async (url) => {
     pictures[key] = c.toDataURL().split(",")[1];
   };
   const id = url.split("/").pop().split("--")[0];
+  const roster = new URLSearchParams(location.search).has("roster");
+  const factions = new URLSearchParams(location.search).has("factions");
+  const attacks = new URLSearchParams(location.search).has("attacks");
+  const detached = new Map();
+  const detachedFrames = new Map();
+  const detachedState = () => [...fx.instances].filter(([key]) => key.startsWith("detached/"))
+    .map(([key, value]) => ({key, start: value.start, age: value.sampleAge, position: value.position.toArray(),
+      rotation: value.rotation.toArray(), drawn: !!value.actor?.drawn }));
+  const castIds = new Set(), splatSeeks = [], deathSeeks = [], cometSeeks = [];
+  const cometSeekError = {};
+  const shrinePositions = new Set();
+  const healRecipients = new Set();
+  let shieldsOnly = 0;
   let jayceRig;
-  for (const f of frames) {
-    m.render(f, f.tick);
+  // Short-lived fist and card trails can start and finish between 20 Hz snapshots.
+  const samples = attacks ? frames.flatMap(f => [0, .25, .5, .75].map(sub => [f, f.tick + sub]))
+    : frames.map(f => [f, f.tick]);
+  for (const [f, tick] of samples) {
+    if (attacks && tick === f.tick) await new Promise(r => setTimeout(r, 0));
+    m.render(f, tick);
     if (fx.preparing) {
       let n = 0;
       while (fx.preparing && n++ < 1500)
         await new Promise((r) => setTimeout(r, 5));
-      m.render(f, f.tick);
+      m.render(f, tick);
     }
-    const tick = f.tick;
     for (const u of f.units) if (u.kind === "ekko") past.set(tick, world(u, f));
     for (const e of f.cues ?? []) registered.set(e.seq, e);
+    if (roster) {
+      for (const path of f.effectPaths ?? []) {
+        if (!path.pose || !["voidmite", "apex_turret"].includes(path.kind) || path.kind !== id) continue;
+        const key = path.kind === "apex_turret" ? "turret-death/" + path.owner
+          : "detached/" + path.owner + "/" + path.start + "/voidmite/death";
+        const part = fx.instances.get(key), elapsed = tick - path.start;
+        if (part && [10, 18, 24].includes(elapsed))
+          deathSeeks.push({f, key, at: part.position.toArray(), q: part.rotation.toArray(), age: part.sampleAge});
+        if (id === "apex_turret" && elapsed < path.pose.cast_end-path.start) {
+          const root = m.actors.get(path.owner)?.socket("Root");
+          check("turret explosion follows Root during collapse", part && root && almost(part.position.toArray(), root.getWorldPosition(new Vector3()).toArray()));
+        }
+      }
+      if (attacks) for (const [key, item] of fx.instances) {
+        if (!key.startsWith("unit/") || !item.seen || item.animation?.lastTick !== tick) continue;
+        const body = m.actors.get(item.owner), pose = body?.playing();
+        const clip = pose && animationClipEffects(pose.profileAsset, pose.clip);
+        const mark = clip?.events[Number(key.split("/").at(-1))];
+        check("particle follows its source animation frame", mark?.system === item.name &&
+          pose.time >= (mark.frame ?? 0) / clip.fps && (mark.endFrame == null || pose.time < mark.endFrame / clip.fps));
+        if (!mark?.bone) continue;
+        const joint = body.socket(mark.bone)?.getWorldPosition(new Vector3());
+        check("particle spawns at its source bone", joint && almost(item.position.toArray(), joint.toArray()));
+      }
+      if (id === "malphite" && f.effectPaths?.some(p => p.kind === "malphite")) {
+        const state = detachedState();
+        if (state.length && tick === f.tick) detachedFrames.set(tick, state);
+        for (const current of state) {
+          const [,owner,start] = current.key.split("/");
+          const path = f.effectPaths.find(p => p.kind === "malphite" && p.owner === Number(owner) && p.start === Number(start));
+          const body = m.actors.get(Number(owner)), clip = animationClipEffects("malphite", "Spell3");
+          const mark = clip.events.find(e => e.detach), hand = body?.socket(mark.bone);
+          if (!detached.has(current.key) && hand && body.playing().clip === "Spell3") {
+            const action = body.actions.get("Spell3"), saved = action.time;
+            action.time = mark.frame / clip.fps;
+            body.mixer.update(0);
+            check("detached E samples the exact authored hand frame", almost(current.position, hand.getWorldPosition(new Vector3()).toArray()));
+            action.time = saved;
+            body.mixer.update(0);
+          }
+          const origin = detached.get(current.key) ?? current.position;
+          detached.set(current.key, origin);
+          check("detached particle keeps its world position", almost(current.position, origin));
+          if (hand && !almost(hand.getWorldPosition(new Vector3()).toArray(), origin)) checks.add("source bone moves away after detachment");
+          if (path && tick > path.pose.cast_end && current.drawn) checks.add("E tail draws after the cast ends");
+        }
+      }
+      if (factions && (id === "ranged_minion" || id === "siege_minion")) {
+        const unit = f.units.find(u => u.kind === id);
+        const actor = unit && m.actors.get(unit.id);
+        if (actor) {
+          const start = unit.visual?.skillBuffStart;
+          check("Baron glaze uses the cast clock and clears on expiry",
+            approach(actor.baronTime.value, start == null ? -1 : (tick - start) / 20));
+          if (start != null && tick === start + 10) capture("baron");
+          if (start == null && tick === 170) capture("expired");
+        }
+        if (f.shots.some(s => s.baron)) check("released Baron missile has its halo", fx.baronShots?.used > 0);
+      }
+      if (id === "evolution_turret") {
+        const owner = f.units.find(u => u.kind === id);
+        const sparks = [...fx.instances.values()].filter(i => i.name === "evolution_turret/spawn");
+        const repairing = owner?.castStart > 0 && tick < owner.castStart + 40;
+        check("assembly sparks belong exclusively to the repair", repairing ? sparks.length === 1 &&
+          sparks[0].start === owner.castStart && approach(sparks[0].scale,.88) : sparks.length === 0);
+        const shots = f.shots.filter(s => s.sourceKind === id), views = fx.comets?.views;
+        check("retire every comet at its authoritative impact", (views?.size ?? 0) === shots.length);
+        for (const shot of shots) {
+          const view = views?.get(shot.id), points = view?.points ?? [];
+          const distance = points.slice(1).reduce((n,p,i) => n + p.distanceTo(points[i]), 0);
+          check("comet carries the authored head and bounded historical ribbon", !!view && points.length <= 32 &&
+            distance <= 85 * .88 + .001 && view.head.geometry.parameters.width === 22 * .88);
+          if (view) trace("evolution_turret/comet", tick, view.head.position.toArray(), [.88,.88,.88], shot.born, composites);
+          if (view && tick - shot.born >= 3) {
+            const kind = f.units.find(u => u.id === shot.target)?.kind;
+            const key = kind === "garen" ? "comet-moving" : "comet";
+            if (!pictures[key]) capture(key);
+          }
+          if (view && [2,4,6].includes(tick - shot.born) && shot.releaseFacing) {
+            const target = f.units.find(u => u.id === shot.target)?.kind;
+            cometSeeks.push({f, id: shot.id, target, origin: view.origin.clone(), head: view.head.position.clone(),
+              points: points.map(p => p.clone())});
+          }
+        }
+        if (repairing && tick === owner.castStart + 4) capture("repair");
+      }
+      for (const u of f.units) {
+        const actor = m.actors.get(u.id);
+        if (u.kind === "tombstone" && actor) {
+          const fog = actor.tombFog;
+          check("tombstone owns its five fog layers", fog?.root.children.length === 5 && fog.root.visible);
+          if (tick === 60) capture("fog");
+        }
+        if (id === "void_gate" && u.kind === "void_spawn_single" && [2,6].includes(tick - u.readyTick)) {
+          const key = "spawn-splat/" + u.id;
+          const splat = fx.instances.get(key);
+          check("gate child leaves its detached entrance after walking", !!splat);
+          if (splat) splatSeeks.push({ f, key, at: splat.position.toArray(), start: splat.start, stop: splat.stop });
+        }
+        if (id === "queen_nest" && u.kind === "nest_reksai")
+          check("ordinary nest queen uses unempowered attacks", ![...fx.instances.values()].some(v => v.owner === u.id && ["reksai/buff", "reksai/swipe", "reksai/swipe_second"].includes(v.name)));
+        if (id === "void_spawn" && u.kind === id && actor) {
+          const start = u.visual?.voidEmpowerStart;
+          check("Void empowerment owns only its Horn light and surface", start == null
+            ? !actor.hornLight?.visible && actor.voidTime.value < 0
+            : actor.hornLight?.parent === actor.socket("Horn") && actor.hornLight.visible && approach(actor.voidTime.value, (tick-start)/20));
+          if (start != null && tick === start + 10) capture("horn");
+        }
+        if (id === "demacian_standard" && u.kind === id && actor) {
+          const marked = fx.instances.get("unit/" + u.id + "/demacian_standard/shield");
+          check("Golden Aegis aura follows its own surviving shield", (u.visual?.goldenAegisStart != null) === !!marked?.seen);
+        }
+        if (id === "queen_nest" && u.kind === "enraged_reksai" && actor) {
+          for (const bone of ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"]) {
+            const mark = fx.instances.get("unit/"+u.id+"/reksai/buff/"+bone);
+            check("nest queen keeps Q on both hand bones", !!mark?.seen && almost(mark.position.toArray(), actor.socket(bone).getWorldPosition(new Vector3()).toArray()));
+          }
+        }
+      }
+      if (id === "tombstone") {
+        for (const actor of m.actors.values()) {
+          if (actor.profile.asset !== "tombstone" || actor.death == null || tick <= actor.death) continue;
+          const amount = actor.tombFog?.root.children[0].material.uniforms.disperse.value;
+          check("tombstone fog dissipates on the death clock", approach(amount, Math.min(1,(tick-actor.death)/actor.profile.death.ticks)));
+          if (tick === actor.death + 8) capture("fog-death");
+        }
+      }
+      if (id === "shurima_guard" && tick === 1) {
+        const soldiers = f.units.filter(u => u.kind === id);
+        const births = [...fx.instances.values()].filter(v => v.name === "azir/spawn");
+        check("six soldiers own six fixed ground entrances", soldiers.length === 6 && births.length === 6 &&
+          soldiers.every(u => births.some(v => v.actionOwner === u.id && almost(v.position.toArray(), world(u,f,2.4)))));
+      }
+      for (const e of f.cues ?? []) {
+        if (e.fact.kind === "spellPlayed" && e.fact.data.key === "airdrop_bear") castIds.add(e.fact.data.id);
+        const h = e.fact.data;
+        if (e.fact.kind === "health" && h.heal_cast !== undefined) {
+          const key = "heal/" + h.heal_cast + "/" + h.target;
+          const item = fx.instances.get(key);
+          check("target heal follows its recipient", item?.owner === h.target && item.start === e.tick);
+          check("one heal per cast and recipient", !healRecipients.has(key));
+          healRecipients.add(key);
+          if (h.change === 0) shieldsOnly++;
+        }
+      }
+      if (id === "airdrop_bear" && url.includes("--0.jsonl") && [20, 26, 32, 47, 85].includes(tick))
+        capture(String(tick));
+      if (id === "heal" && [14, 18].includes(tick)) capture(String(tick));
+      for (const spell of f.spells) {
+        if (spell.key !== "airdrop_bear") continue;
+        const falling = m.actors.get(-spell.id);
+        const t = 1 - (spell.impact - tick) / 10;
+        check("bear appears only during descent", !!falling === (t >= 0 && t < 1));
+        if (falling) check("bear descent height", approach(falling.root.position.y - falling.elevation, 320 * (1 - t*t)));
+      }
+      if (id === "airdrop_bear" || id === "mirror") {
+        const warnings = f.spells.filter(s => s.key === "airdrop_bear" && tick >= s.born && tick < s.impact);
+        const ground = m.ground.mesh, mark = ground.geometry.getAttribute("mark");
+        const live = Array.from({ length: ground.count }, (_, i) => i).filter(i => mark.getW(i) < 0);
+        check("one ground warning per pending bear", live.length === warnings.length);
+        for (const [index, spell] of warnings.entries()) {
+          const i = live[index], p = world(spell.position, f);
+          const matrix = ground.instanceMatrix.array;
+          check("bear warning center radius and seat", mark.getX(i) === spell.radius &&
+            mark.getZ(i) === Number(spell.team === seat) &&
+            approach(matrix[16*i+12], p[0]) && approach(matrix[16*i+14], p[2]));
+        }
+      }
+      for (const a of fx.trace()) {
+        trace(a.system, tick, a.position, a.scale, a.start, tracks);
+        const item = fx.instances.get(a.key);
+        if ((id === "scuttle_crab" || id === "void_scuttle_crab") &&
+            /^scuttle_crab\/(shrine_|void_z_visionring_)/.test(a.system)) {
+          const actor = item.actor;
+          const layerIndex = actor.track.layers.findIndex(layer => layer.name === "sparkles");
+          check("shrine sparkles emit from the original SCB",
+            !!actor.track.layers[layerIndex]?.emissionMeshFile);
+          const batch = actor.batches.get(layerIndex);
+          if (batch?.mesh.visible) {
+            for (let i = 0; i < batch.mesh.geometry.instanceCount; i++) {
+              const offset = i * 40;
+              const x = batch.data.array[offset + 1], z = batch.data.array[offset + 3];
+              shrinePositions.add(Math.round(x) + "/" + Math.round(z));
+            }
+          }
+          if (tick === a.start + 40) capture("shrine");
+        }
+        if (item?.owner !== undefined && a.key.startsWith("unit/")) {
+          const unit = f.units.find(u => u.id === item.owner);
+          const binding = skinIdleEffects(unit?.kind)?.[Number(a.key.split("/").at(-1))];
+          if (binding?.system === a.system) {
+            const owner = m.actors.get(item.owner), start = owner.socket(binding.bone);
+            check("skin idle stays on its source bone", !!start &&
+              almost(start.getWorldPosition(new Vector3()).toArray(), a.position));
+            if (binding.targetBone) {
+              const end = owner.socket(binding.targetBone).getWorldPosition(new Vector3());
+              check("body beam reaches its target bone", approach(end.distanceTo(start.getWorldPosition(new Vector3())),
+                item.beamLength * a.scale[0]));
+            }
+            for (const [key, group] of item.actor.overlays) {
+              const layer = item.actor.track.layers[Number(key.split("/")[0])];
+              if (layer.hostMeshes || layer.alwaysMeshes) {
+                const names = group.hosts.flatMap(host => [host.source.material].flat().map(m => m.name));
+                const expected = {
+                  "pantheon/idle_cape_screenspace": ["Cape"],
+                  "yorick/idle_cape_test": ["Yorick_Cape"],
+                  "fiddlesticks/idle_scythe_glow": ["Weapon"],
+                  "fiddlesticks/idle_demon_arm_fresnel": ["L_Demon_Arm","R_Demon_Arm"],
+                  "aurelionsol/idle_skin_override": ["AurelionSolFX"],
+                }[a.system];
+                if (expected) check("avatar selects the original submesh/" + a.system,
+                  names.length > 0 && names.every(n => expected.includes(n)));
+              }
+            }
+          }
+        }
+        check("finite particle transforms", [...a.position, ...a.scale, ...a.orientation].every(Number.isFinite));
+        check("positive size and valid clock", a.scale.every(n => n > 0) && a.start <= tick);
+        if (id === "queen_nest") check("nest never plays the champion burrow", !/^reksai\/(?:emerge|knockup|travel)/.test(a.system));
+        if (id === "shurima_guard") check("soldier strike never plays emperor projectile impact", a.system !== "azir/hit");
+        if (id === "void_scuttle_crab") check("crab sacrifice leaves its own shrine", a.system !== "void_spawn/burst");
+        if (id === "void_gate" && a.system === "void_spawn/spawn") check("gate child splat is on the landing plane", approach(a.position[1], 0.6));
+        if (a.system.startsWith("airdrop_bear/swipe")) {
+          const bearer = m.actors.get(Number(a.key.split("/")[1]));
+          const root = bearer?.socket("Root");
+          check("bear swipe at attack root", !!root && almost(a.position, root.getWorldPosition(new Vector3()).toArray()));
+        }
+      }
+      continue;
+    }
     if (id === "jayce") {
       const u = f.units.find(u => u.kind === "jayce");
       const actor = m.actors.get(u.id);
@@ -150,7 +403,7 @@ window.replay = async (url) => {
         a.key.startsWith("travel/") ||
         a.key.startsWith("skill-hit/") ||
         a.key.startsWith("portal-end/") ||
-        stage === "laser" ||
+        stage === "charged" ||
         stage === "channel" ||
         a.key.startsWith("spear/") ||
         /^(ready_|stance_)/.test(stage)
@@ -203,7 +456,7 @@ window.replay = async (url) => {
             almost(a.position, world(event.fact.data.position, f)),
         );
       }
-      if (stage === "laser" && group === "heimerdinger") {
+      if (stage === "charged" && group === "heimerdinger") {
         const shot = f.shots.find((s) => s.id === Number(a.key.split("/")[1]));
         if (shot && tick - shot.born >= 2)
           check(
@@ -510,7 +763,73 @@ window.replay = async (url) => {
     )
       capture(String(tick));
   }
-  if (id === "jayce") {
+  if (id === "kayn_assassin" || id === "kayn_slayer") {
+    const prefix = id === "kayn_assassin" ? "kayn/assassin_" : "kayn/";
+    const phase = [...registered.values()].find(e => e.fact.kind === "actionPhase" &&
+      e.fact.data.source.kind === id && e.fact.data.phase === "active:spin");
+    check("dash reaches its native circular slash against a structure", !!tracks[prefix + "dash"] && !!phase &&
+      tracks[prefix + "sweep"]?.start === phase.tick && tracks[prefix + "sweep"].first >= phase.tick);
+  }
+  if (id === "malphite" && detachedFrames.size) {
+    // A seek initializes from one public snapshot with its event cursor advanced.
+    for (const [tick, continuous] of [...detachedFrames].filter((_, i) => i % 3 === 0)) {
+      const f = frames.find(source => source.tick === tick);
+      m.reset(f.presentation.cursor);
+      m.render({ ...f, cues: [] }, tick);
+      const seek = detachedState();
+      check("seek reconstructs every detached E at the same world pose and age", seek.length === continuous.length &&
+        seek.every((v, i) => v.key === continuous[i].key && v.drawn === continuous[i].drawn &&
+          approach(v.age, continuous[i].age) && approach(v.start, continuous[i].start) &&
+          almost(v.position, continuous[i].position) && almost(v.rotation, continuous[i].rotation)));
+    }
+  }
+  if (attacks && id === "malphite") {
+    check("moving E fist leaves a fixed effect", checks.has("source bone moves away after detachment"));
+    check("seek includes the visible E tail", checks.has("E tail draws after the cast ends"));
+  }
+  for (const {f, key, at, start, stop} of splatSeeks) {
+    m.reset(f.presentation.cursor);
+    m.render({...f, cues: []}, f.tick);
+    const splat = fx.instances.get(key);
+    check("seek rebuilds detached gate-child dust at its original position and age",
+      !!splat && almost(at, splat.position.toArray()) && start === splat.start && stop === splat.stop);
+  }
+  for (const {f, key, at, q, age} of deathSeeks) {
+    m.reset(f.presentation.cursor);
+    m.render({...f, cues: []}, f.tick);
+    const part = fx.instances.get(key);
+    check("death particle keeps its source socket and age on direct seek",
+      !!part && almost(at, part.position.toArray()) && almost(q, part.rotation.toArray()) && approach(age, part.sampleAge));
+  }
+  for (const sample of cometSeeks) {
+    m.reset(sample.f.presentation.cursor);
+    m.render({...sample.f, cues: []}, sample.f.tick);
+    const comet = fx.comets?.views.get(sample.id);
+    check("seek recovers the actual Rocket at the release frame", comet && sample.origin.distanceTo(comet.origin) < .02);
+    if (!comet) continue;
+    const axis = comet.head.position.clone().sub(comet.origin), extent = axis.lengthSq();
+    const cut = comet.points[0], section = comet.head.position.clone().sub(cut);
+    const offset = Math.max(...sample.points.map(p => {
+      const u = Math.max(0,Math.min(1,p.clone().sub(cut).dot(section)/Math.max(.001,section.lengthSq())));
+      return cut.clone().addScaledVector(section,u).distanceTo(p);
+    }));
+    const measure = cometSeekError[sample.target] ??= {head: 0, ribbon: 0, samples: 0};
+    measure.samples++;
+    measure.head = Math.max(measure.head, sample.head.distanceTo(comet.head.position));
+    measure.ribbon = Math.max(measure.ribbon, offset);
+    check("seek rebuilds the missing ribbon samples along the recovered shot", comet.points.length > 2 &&
+      comet.points.every(p => p.clone().sub(comet.origin).dot(axis) <= extent + .001));
+  }
+  if (roster && id === "mirror") check("mirror releases the copied spell twice", castIds.size === 2);
+  if ((id === "scuttle_crab" || id === "void_scuttle_crab") && Object.entries(tracks).some(([name, track]) =>
+    /^scuttle_crab\/(shrine_|void_z_visionring_)/.test(name) && track.last - track.first >= 40))
+    check("shrine sparkles occupy distinct positions", shrinePositions.size >= 2);
+  if (roster && id === "heal") {
+    check("global heal reaches the distant ally and local heal stays in radius",
+      healRecipients.size === (url.endsWith("--2.jsonl") ? 2 : 3));
+    check("only overheal marks an unwounded recipient", (shieldsOnly > 0) === url.endsWith("--1.jsonl"));
+  }
+  if (!roster && id === "jayce") {
     for (const tick of [346, 407, 300, 346]) {
       const f = frames.find(frame => frame.tick === tick);
       m.reset(f.presentation.cursor);
@@ -528,6 +847,8 @@ window.replay = async (url) => {
     }
   }
   return {
+    ...(shrinePositions.size && { shrineSamplePositions: shrinePositions.size }),
+    ...(cometSeeks.length && {cometSeekError}),
     tracks,
     composites,
     checks: [...checks],

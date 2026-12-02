@@ -23,7 +23,7 @@ for (const { card, side, point, ruin, members } of cases) {
 }
 const hand = ["olaf", "gold_ward", "solar_flare", "final_spark"];
 const deck = {
-  cards: [...hand, "mirror", "ashe", "freeze", "jinx"],
+  cards: ["stellar_convergence", ...hand, "mirror", "freeze", "jinx"],
   skills: {},
 };
 const browser = await chromium.launch({ channel: "chrome" });
@@ -70,8 +70,10 @@ try {
         return rect.call(this, x, y, w, h);
       };
       CanvasRenderingContext2D.prototype.arc = function (x, y, r, ...rest) {
-        if (this.canvas.classList.contains("battle-overlay"))
+        if (this.canvas.classList.contains("battle-overlay")) {
           window.radii.add(r);
+          if (r === 60 && this.strokeStyle === "#ffd77b") window.goldExecuteRing = true;
+        }
         return original.call(this, x, y, r, ...rest);
       };
     });
@@ -84,7 +86,7 @@ try {
           opponent: "测试席位",
           map: "rift",
           mode: "classic",
-          deck,
+          deck: { ...deck, skills: me ? { stellar_convergence: "stellar_convergence.black-hole-devour" } : {} },
           me,
           playable: true,
           result: null,
@@ -358,6 +360,24 @@ try {
     await letGo();
     assert.equal(plays.length, beforeDrag + 2);
     assert.equal(await page.evaluate(() => window.oldSpellMarker), false);
+    frame.hand = [...hand];
+    frame.hand[2] = "stellar_convergence";
+    frame.spells = [];
+    frame.version++;
+    frame.tick++;
+    socket.send(JSON.stringify(frame));
+    await page.waitForFunction(() => document.querySelectorAll(".battle-hand button")[2]?.textContent.includes("星芒凝汇"));
+    await page.evaluate(() => window.radii.clear());
+    await grab(2);
+    await moveTo(homePoint);
+    await state("legal");
+    await page.waitForFunction(() => window.radii.has(160));
+    assert.equal(await page.evaluate(() => window.radii.has(60)), !!me);
+    assert.equal(await page.evaluate(() => !!window.goldExecuteRing), !!me);
+    if (process.env.SPELL_PREVIEW_EVIDENCE)
+      await page.locator(".battle-input").screenshot({ path: process.env.SPELL_PREVIEW_EVIDENCE + "/aim-" + me + ".png" });
+    await letGo();
+    await cleared();
     assert.deepEqual(errors, []);
     await page.close();
     console.log(

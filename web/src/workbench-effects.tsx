@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   OrthographicCamera,
   Scene,
@@ -6,6 +6,11 @@ import {
   GridHelper,
   AnimationMixer,
   FrontSide,
+  BufferGeometry,
+  Group,
+  LineBasicMaterial,
+  LineLoop,
+  Vector3,
   Mesh,
   type Object3D,
 } from "three";
@@ -15,25 +20,30 @@ import {
   ParticleLibrary,
   ParticleBackdrop,
   missileOrientation,
+  spellFlightPath,
   systems,
   type ParticleQuality,
 } from "./native-particles";
 
+import { type EffectRange, workbenchEffectRange } from "./workbench-effect-range";
 import { previewFloor } from "./battle-terrain";
 import { Choice } from "./controls";
 import { ModelResources } from "./battle-models";
 import { profileFor } from "./battle-motion";
 import recipes from "../../content/effect_recipes.json";
-import { associatedSystems } from "./effect-bindings";
+import { associatedSystems, skinIdleHost } from "./effect-bindings";
 
 const minZoom = 0.2;
 const maxZoom = 4;
+
+type RangeToggle = { showRange: boolean; onToggleRange: () => void };
 
 export default function EffectPreview({
   kind,
   skills,
   members,
-}: {
+  ...rangeToggle
+}: RangeToggle & {
   kind: string;
   skills: string[];
   members: string[];
@@ -51,6 +61,7 @@ export default function EffectPreview({
   return related.length ? (
     <EffectInspector
       key={kind}
+      {...rangeToggle}
       kind={kind}
       members={members}
       related={related}
@@ -71,11 +82,46 @@ function emitterPageSize() {
     ? 12
     : 6;
 }
+function floorRangeGuide(contours: EffectRange["contours"]) {
+  const group = new Group();
+  group.name = "workbench-effect-range";
+  group.visible = false;
+  group.renderOrder = 1e6;
+  const points = Array.from({ length: 192 }, (_, i) => {
+    const angle = 2 * Math.PI * i / 192;
+    return new Vector3(Math.cos(angle), 0, Math.sin(angle));
+  });
+  const ring = new BufferGeometry().setFromPoints(points);
+  const strip = new BufferGeometry().setFromPoints([
+    new Vector3(-0.5, 0, 0), new Vector3(0.5, 0, 0),
+    new Vector3(0.5, 0, 1), new Vector3(-0.5, 0, 1),
+  ]);
+  const line = (color: number) => new LineBasicMaterial({
+    color, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+  });
+  const boundary = line(0x79ffcf), core = line(0xffd77c);
+  const outer = new LineLoop(ring, boundary), inner = new LineLoop(ring, core);
+  const rectangle = new LineLoop(strip, boundary);
+  group.add(outer, inner, rectangle);
+  const outlines = (contours ?? []).map(({ points, center }) => {
+    const geometry = new BufferGeometry().setFromPoints(points.map(([x, z]) => new Vector3(x, 0, z)));
+    const outline = new LineLoop(geometry, center ? core : boundary);
+    group.add(outline);
+    return geometry;
+  });
+  return { group, outer, inner, rectangle, dispose() {
+    for (const outline of outlines) outline.dispose();
+    ring.dispose(); strip.dispose(); boundary.dispose(); core.dispose();
+  } };
+}
+
 export function EffectInspector({
   kind,
   members,
   related,
-}: {
+  showRange,
+  onToggleRange,
+}: RangeToggle & {
   kind: string;
   members: string[];
   related: string[];
@@ -103,11 +149,18 @@ export function EffectInspector({
   const [quality, setQuality] = useState<ParticleQuality>("high"),
     [error, fail] = useState("");
   const [zoom, setZoom] = useState(1);
+  const [enhanced, setEnhanced] = useState(false);
+  const [manualRadius, setManualRadius] = useState(300);
+  const [normalRange, enhancedRange] = useMemo(() => [
+    workbenchEffectRange(kind, name, false), workbenchEffectRange(kind, name, true),
+  ], [kind, name]);
+  const range = enhanced ? enhancedRange ?? normalRange : normalRange ?? enhancedRange;
+  const hasVariant = normalRange && enhancedRange && normalRange.label !== enhancedRange.label;
   const controls = useRef<OrbitControls<OrthographicCamera>>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     time = useRef(0),
-    options = useRef({ playing, muted, quality });
-  options.current = { playing, muted, quality };
+    options = useRef({ playing, muted, quality, range, showRange, manualRadius });
+  options.current = { playing, muted, quality, range, showRange, manualRadius };
   function changeZoom(value: number) {
     const camera = controls.current?.object;
     if (camera) {
@@ -131,9 +184,19 @@ export function EffectInspector({
     }
     const scene = new Scene(),
       camera = new OrthographicCamera(-400, 400, 400, -400, 1, 16000);
-    // Center the long beam along its length. Ordinary effects pivot at the origin.
-    const beam = name === "final_spark/beam";
-    const span = beam ? 2100 : 440, center = beam ? 1450 : 0;
+    // Frame both variants on load so toggling the guide never moves the camera.
+    const maxRadius = Math.max(normalRange?.radius ?? 0, enhancedRange?.radius ?? 0);
+    const stripLength = normalRange?.length ?? 0;
+    const contours = normalRange?.contours ?? enhancedRange?.contours;
+    const points = contours?.flatMap(c => c.points) ?? [];
+    const arc = normalRange?.arc;
+    // Show the whole approach from the foreground to the range guide at (0,0).
+    const arcX = arc ? -0.6 * arc.distance : 0, arcZ = arc ? 0.8 * arc.distance : 0;
+    const minZ = Math.min(0, ...points.map(p => p[1]));
+    const maxZ = Math.max(stripLength, arcZ, ...points.map(p => p[1]));
+    const center = (minZ + maxZ) / 2;
+    const halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
+    const halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
     const elevation = 54 * Math.PI / 180;
     camera.position.set(0, 4000 * Math.sin(elevation), center + 4000 * Math.cos(elevation));
     const orbit = new OrbitControls(camera, surface);
@@ -152,9 +215,15 @@ export function EffectInspector({
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const grid = new GridHelper(4000, 40, 0x566671, 0x34414a);
     const floor = previewFloor();
+    // The guides and the depth floor share Y=0. Paint guides as background
+    // before models and particles so coplanar depth tests cannot break the lines.
+    grid.renderOrder = floor.renderOrder + 1;
+    grid.material.depthTest = false;
+    grid.material.depthWrite = false;
     // The depth-only floor must not hide the effect when viewed from underneath.
     floor.material.side = FrontSide;
-    scene.add(floor, grid);
+    const guide = floorRangeGuide(contours);
+    scene.add(floor, grid, guide.group);
     const library = new ParticleLibrary(),
       backdrop = new ParticleBackdrop(library);
     let body: Object3D | undefined, mixer: AnimationMixer | undefined;
@@ -176,7 +245,7 @@ export function EffectInspector({
         if (!alive) return;
         if (track.layers.some((l) => l.quadType === 11)) {
           const profile =
-            profileFor({ kind: members[0] ?? kind, team: 0 }) ??
+            profileFor({ kind: skinIdleHost(name) ?? members[0] ?? kind, team: 0 }) ??
             profileFor({ kind: "ashe", team: 0 })!;
           const model = await models.body(profile);
           if (!alive) return;
@@ -189,6 +258,9 @@ export function EffectInspector({
         }
         if (!alive) return;
         actor = new ParticleActor(name, track);
+        const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
+          (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
+        if (flight) actor.setFlightPath(flight);
         scene.add(actor.root);
         if (body) {
           const meshes: Mesh[] = [];
@@ -214,24 +286,32 @@ export function EffectInspector({
             surface.height !== Math.floor(h * renderer.getPixelRatio())
           )
             renderer.setSize(w, h, false);
+          const span = Math.max(halfHeight, halfWidth * h / w);
           camera.left = (-span * w) / h;
           camera.right = -camera.left;
           camera.top = span;
           camera.bottom = -camera.top;
           camera.updateProjectionMatrix();
           mixer?.setTime(time.current);
-          const moving = name === "sona/wave" || track.missileSpeed !== undefined;
-          if (moving) actor.previewMotion(time.current);
-          if (name === "ashe/arrow" || name === "ashe/volley")
+          camera.getWorldDirection(actor.viewDirection);
+          const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || track.missileSpeed !== undefined;
+          actor.innerFraction = opt.range?.innerFraction;
+          actor.fieldRadius = opt.range?.fieldRadius;
+          if (flight) flight.pose(time.current, actor.root.position, actor.root.quaternion);
+          else if (moving) actor.previewMotion(time.current, opt.range?.flight);
+          else actor.root.position.y = opt.range?.height ?? 0;
+          if (opt.range?.tidal) actor.root.quaternion.copy(missileOrientation);
+          if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
             actor.root.quaternion.copy(missileOrientation);
           actor.sample(
             time.current,
             opt.quality,
             opt.muted,
             moving,
-            Infinity,
+            flight && time.current >= flight.seconds ? flight.seconds : Infinity,
             true,
           );
+          guide.group.visible = false;
           backdrop.capture(
             renderer,
             scene,
@@ -240,6 +320,16 @@ export function EffectInspector({
             actor.inputs,
             body ? [body] : [],
           );
+          guide.group.visible = opt.showRange;
+          if (opt.showRange) {
+            const r = opt.range;
+            guide.rectangle.visible = !!r?.width;
+            guide.outer.visible = !r?.contours && !guide.rectangle.visible;
+            guide.inner.visible = !!r?.inner;
+            guide.outer.scale.setScalar(r?.radius ?? opt.manualRadius);
+            guide.inner.scale.setScalar(r?.inner ?? 1);
+            guide.rectangle.scale.set(r?.width ?? 1, 1, r?.length ?? 1);
+          }
           renderer.render(scene, camera);
           surface.dataset.system = name;
           surface.dataset.particles = String(actor.drawn);
@@ -268,13 +358,14 @@ export function EffectInspector({
       actor?.dispose();
       backdrop.dispose();
       library.dispose();
+      guide.dispose();
       grid.dispose();
       floor.geometry.dispose();
       floor.material.dispose();
       renderer.dispose();
       if (!surface.isConnected) renderer.forceContextLoss();
     };
-  }, [name]);
+  }, [name, normalRange, enhancedRange]);
   return (
     <section className="wb-fx">
       <aside>
@@ -366,9 +457,24 @@ export function EffectInspector({
       </aside>
       <div className="wb-fx-stage">
         <canvas key={name} ref={canvas} aria-label="原生粒子预览" />
-        <button className="wb-fx-reset" onClick={() => controls.current?.reset()}>
-          复位视角
-        </button>
+        <div className="wb-fx-guides">
+          <div>
+            <button type="button" aria-pressed={showRange} onClick={onToggleRange}>作用半径</button>
+            <button type="button" onClick={() => controls.current?.reset()}>复位视角</button>
+          </div>
+          {showRange && (range ? (
+            <div className="wb-fx-measure">
+              <span>{!normalRange && enhancedRange ? "强化 · " : ""}{range.label}（战场单位）</span>
+              {hasVariant && <button type="button" aria-pressed={enhanced} onClick={() => setEnhanced(!enhanced)}>强化</button>}
+            </div>
+          ) : (
+            <label className="wb-fx-measure">
+              参考半径 {manualRadius}（素材单位）
+              <input aria-label="参考半径（素材单位）" type="range" min={1} max={2000}
+                value={manualRadius} onChange={(e) => setManualRadius(+e.target.value)} />
+            </label>
+          ))}
+        </div>
         {error && <p role="alert">{error}</p>}
         <div className="wb-row">
           <button onClick={() => play(!playing)}>

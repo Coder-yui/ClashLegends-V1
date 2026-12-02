@@ -12,13 +12,19 @@ assert(
   "Pass the workbench frame directory and output directory",
 );
 await mkdir(out, { recursive: true });
+const structures = process.argv.includes("--structures");
 const bundle = await build({
-  entryPoints: [join(web, "tests/effect-stages-scene.js")],
+  entryPoints: [join(web, structures ? "tests/structure-effect-stages.js" : "tests/effect-stages-scene.js")],
   bundle: true,
   write: false,
   minify: true,
 });
 const browser = await chromium.launch({ channel: "chrome" });
+const factions = process.argv.includes("--factions");
+const encounters = process.argv.includes("--encounters");
+const attacks = process.argv.includes("--attacks");
+const derivatives = process.argv.includes("--derivatives");
+const roster = encounters || factions || attacks || derivatives || process.argv.includes("--roster");
 const results = {},
   allErrors = [];
 try {
@@ -54,7 +60,8 @@ try {
         return r.fulfill({ path: join(web, "public", p.slice(6)) });
       return r.abort();
     });
-    await page.goto("http://audit.test/?seat=" + seat);
+    await page.goto("http://audit.test/?seat=" + seat + (roster ? "&roster=1" : "") +
+      (factions ? "&factions=1" : "") + (attacks ? "&attacks=1" : ""));
     for (const f of files.slice(start, start + 6)) {
       const id = f.slice(0, -6);
       const result = await page.evaluate(
@@ -112,14 +119,40 @@ const expected = {
     "field_hit",
   ],
   fiddlesticks: ["channel"],
-  heimerdinger: ["laser"],
+  heimerdinger: ["charged"],
   malzahar: ["portal_end"],
   pantheon: ["spear", "comet", "landing", "slide", "damage", "aftershock"],
   reksai: ["travel", "knockup"],
   void_spawn: ["trail"],
   twistedfate: ["fan", "red", "blue"],
 };
-for (const id of [
+for (const id of structures ? [
+  "turret/blue_idle", "turret/red_idle",
+  "turret/break_1", "turret/break_2", "turret/break_3", "turret/explosion",
+  "nexus/idle", "nexus/explosion", "inhibitor/explosion", "gold_ward/death",
+] : attacks ? [
+  "blitzcrank/hit", "darius/execute_hit", "garen/anim_q_land", "garen/anim_q_sword_trail",
+  "kayle/ranged_hit", "kayn/hit_3", "malphite/cas", "malphite/anim_ba_sweep_02", "malphite/break",
+  "nocturne/anim_ba_02_trail", "pantheon/anim_ba_2_swipe", "reksai/anim_ba2_trail_cas",
+  "samira/ranged_hit", "sett/anim_ba_swipe_01", "sett/anim_w_max_swipe", "tryndamere/crit_hit",
+  ...["01", "02", "03", "04"].map(i => "twisted_fate/anim_ba_slash_" + i), "twistedfate/crit_hit",
+  "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayn/sweep", "reksai/swipe_second",
+  "samira/bullet", "sett/cast_body", "sett/full_body", "sett/max",
+] : encounters ? [
+  "jax/cas", "sion_w/Nova", "aftershock/native/AOE",
+  "voidmite/hatch", "voidmite/death", "apex_turret/beam_cast", "apex_turret/smoke", "apex_turret/death", "evolution_turret/spawn", "evolution_turret/comet",
+  "scuttle_crab/spawn", "scuttle_crab/foot", "void_scuttle_crab/spawn", "void_scuttle_crab/foot",
+  "reksai/buff", "reksai/swipe", "reksai/swipe_second", "azir/spawn",
+  "sru_riftherald/spin_hands", "sru_riftherald/swipe", "void_spawn/trail", "void_spawn/spawn", "demacian_standard/shield",
+  "aurelionsol_r/strong_tell", "aurelionsol_r/strong_missile", "aurelionsol_r/strong_impact", "aurelionsol_r/wave",
+  Number(seat) === 0 ? "aurelionsol_r/tell_enemy" : "aurelionsol_r/tell",
+] : factions ? [
+  "sru_chaosminionranged/bolt", "sru_chaosminionranged/hit",
+  "sru_chaosminionsiege/bolt", "sru_chaosminionsiege/hit", "turret/red_bolt", "turret/red_hit", "voidfish/melee_hit",
+] : derivatives ? [
+  "kayn/dash", "kayn/sweep", "kayn/assassin_dash", "kayn/assassin_sweep",
+  "reksai/swipe", "reksai/swipe_second", "yorick/ghoul_hit", "voidfish/melee_hit", "voidmite/hit", "tibbers/hit",
+] : roster ? ["airdrop_bear/swipe1", "airdrop_bear/swipe2", "airdrop_bear/impact", "heal/target"] : [
   ...Object.entries(expected).flatMap(([group, names]) =>
     names.map((n) => group + "/" + n),
   ),

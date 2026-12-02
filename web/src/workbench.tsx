@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { Card, Catalog } from "./api";
+import type { DeploymentAudio } from "./battle-audio";
 import { Battlefield, type Frame } from "./battle-field";
 import membersData from "./model-members.json";
 import { profileFor, alternateProfile, followupProfile } from "./battle-motion";
@@ -179,6 +180,7 @@ function useLaboratory(connection: number) {
   return { frame, extras, events, error, ended, send };
 }
 function Stage({
+  deploymentAudio,
   children,
   frame,
   point,
@@ -187,6 +189,7 @@ function Stage({
   reset,
 }: {
   children: ReactNode;
+  deploymentAudio?: DeploymentAudio;
   frame: TestFrame;
   point: (x: number, y: number) => void;
   zoom: number;
@@ -296,6 +299,7 @@ function Stage({
         }
       >
         <Battlefield
+          deploymentAudio={deploymentAudio}
           frame={frame}
           me={0}
           playback={frame.lab.paused ? 0 : frame.lab.speed / 4}
@@ -354,6 +358,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
   restart: () => void;
 }) {
   const root = useRef<HTMLElement>(null);
+  const [showRange, setShowRange] = useState(false);
   const [connection, reconnect] = useState(0);
   const { frame, extras, events, error, ended, send } =
     useLaboratory(connection);
@@ -426,6 +431,13 @@ function WorkbenchSession({ catalog, restarted, restart }: {
       : id === "mirror" && spellSkill
         ? "mirror"
         : skill || null;
+  const deploymentKind = dummy ?? card?.id;
+  const deploymentTeam = dummy ? 1 - team : team;
+  const deploymentSkill = dummy ? null : activeSkill;
+  const deploymentAudio = useMemo(
+    () => deploymentKind ? { kind: deploymentKind, team: deploymentTeam, skill: deploymentSkill } : undefined,
+    [deploymentKind, deploymentTeam, deploymentSkill],
+  );
   useEffect(() => {
     try {
       localStorage.setItem(storage, JSON.stringify(slots));
@@ -830,6 +842,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
           <section className="wb-display">
             {frame ? (
               <Stage
+                deploymentAudio={deploymentAudio}
                 frame={frame}
                 point={point}
                 zoom={zoom}
@@ -892,6 +905,8 @@ function WorkbenchSession({ catalog, restarted, restart }: {
       ) : tab === "effects" ? (
         <Suspense fallback={<p>载入原生特效…</p>}>
           <EffectPreview
+            showRange={showRange}
+            onToggleRange={() => setShowRange(v => !v)}
             key={id}
             kind={id}
             skills={card?.skills.map((s) => s.id) ?? []}

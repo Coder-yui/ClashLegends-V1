@@ -8,52 +8,169 @@ fn export_effect_stages() {
     let out = std::env::var("CLASH_EFFECT_FRAMES").unwrap();
     fs::create_dir_all(&out).unwrap();
     let catalog: Value = serde_json::from_str(include_str!("../../content/catalog.json")).unwrap();
-    for (name, team, skill_index) in [
-        ("ekko", Team::Blue, 0),
-        ("ekko", Team::Red, 0),
-        ("blitzcrank", Team::Blue, 0),
-        ("jayce", Team::Blue, 0),
-        ("scarecrow", Team::Blue, 0),
-        ("apex_turret", Team::Blue, 0),
-        ("malzahar", Team::Blue, 1),
-        ("pantheon", Team::Blue, 0),
-        ("pantheon", Team::Red, 0),
-        ("reksai", Team::Blue, 0),
-        ("twisted_fate", Team::Blue, 0),
-        ("twitch", Team::Blue, 0),
-        ("malzahar", Team::Blue, 0),
-        ("void_spawn", Team::Blue, 0),
-        ("pix", Team::Blue, 0),
-        ("gold_ward", Team::Blue, 0),
-        ("void_gate", Team::Blue, 0),
-        ("pillar_of_ice", Team::Blue, 0),
-        ("tristana", Team::Blue, 0),
-        ("sivir", Team::Blue, 0),
-        ("voidfish_ranged", Team::Blue, 0),
-        ("shurima_guard", Team::Blue, 0),
-    ] {
-        let c = catalog["cards"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|c| c["id"] == name)
-            .unwrap();
-        let skill = c["skills"][skill_index]["id"].as_str();
+    let roster_mode = std::env::var("CLASH_EFFECT_ROSTER").ok();
+    let roster = roster_mode.is_some();
+    let encounters = roster_mode.as_deref() == Some("encounters");
+    let attacks = std::env::var_os("CLASH_EFFECT_ATTACKS").is_some();
+    let rules: Value =
+        serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+    let cases = match roster_mode.as_deref() {
+        _ if attacks => [
+            "blitzcrank",
+            "darius",
+            "garen",
+            "kayle",
+            "kayn",
+            "malphite",
+            "nocturne",
+            "pantheon",
+            "reksai",
+            "samira",
+            "sett",
+            "tryndamere",
+            "twisted_fate",
+        ]
+        .into_iter()
+        .map(|name| (name, Team::Blue, 0))
+        .collect(),
+        Some("encounters") => [
+            "aurelionsol",
+            "ivern",
+            "jax",
+            "sion",
+            "sivir",
+            "missfortune",
+            "target_dummy",
+            "queen_nest",
+            "scuttle_crab",
+            "void_scuttle_crab",
+            "void_spawn",
+            "void_gate",
+            "voidmite",
+            "apex_turret",
+            "evolution_turret",
+            "shurima_guard",
+            "graves",
+            "sona",
+            "ziggs",
+            "demacian_standard",
+            "rift_herald",
+            "tombstone",
+        ]
+        .into_iter()
+        .map(|name| (name, Team::Red, 0))
+        .chain(std::iter::once(("queen_nest", Team::Red, 1)))
+        .collect(),
+        Some("factions") => vec![
+            ("ranged_minion", Team::Red, 0),
+            ("siege_minion", Team::Red, 0),
+            ("voidfish", Team::Red, 0),
+            ("ranged_minion_squad", Team::Red, 0),
+            ("minion_squad", Team::Red, 0),
+            ("heavy_minion_squad", Team::Red, 0),
+            ("siege_minion_squad", Team::Red, 0),
+        ],
+        Some("derivatives") => {
+            let mut cases = Vec::new();
+            for (kind, rule) in rules.as_object().unwrap() {
+                if rule["selectable"] == false && rule["hp"].is_number() {
+                    let count = rule["active_skills"].as_array().map_or(0, Vec::len);
+                    cases.extend((0..count.max(1)).map(|index| (kind.as_str(), Team::Blue, index)));
+                }
+            }
+            cases
+        }
+        Some(_) => {
+            let mut cases = Vec::new();
+            for card in catalog["cards"].as_array().unwrap() {
+                let name = card["id"].as_str().unwrap();
+                if rules[name]["type"] == "spell"
+                    && !["airdrop_bear", "heal", "mirror"].contains(&name)
+                {
+                    continue;
+                }
+                let count = card["skills"].as_array().unwrap().len();
+                cases.extend((0..count.max(1)).map(|index| (name, Team::Blue, index)));
+                if name == "airdrop_bear" || name == "heal" {
+                    cases.push((name, Team::Blue, count));
+                }
+            }
+            cases
+        }
+        None => vec![
+            ("ekko", Team::Blue, 0),
+            ("ekko", Team::Red, 0),
+            ("blitzcrank", Team::Blue, 0),
+            ("jayce", Team::Blue, 0),
+            ("scarecrow", Team::Blue, 0),
+            ("apex_turret", Team::Blue, 0),
+            ("malzahar", Team::Blue, 1),
+            ("pantheon", Team::Blue, 0),
+            ("pantheon", Team::Red, 0),
+            ("reksai", Team::Blue, 0),
+            ("twisted_fate", Team::Blue, 0),
+            ("twitch", Team::Blue, 0),
+            ("malzahar", Team::Blue, 0),
+            ("void_spawn", Team::Blue, 0),
+            ("pix", Team::Blue, 0),
+            ("gold_ward", Team::Blue, 0),
+            ("void_gate", Team::Blue, 0),
+            ("pillar_of_ice", Team::Blue, 0),
+            ("tristana", Team::Blue, 0),
+            ("sivir", Team::Blue, 0),
+            ("voidfish_ranged", Team::Blue, 0),
+            ("shurima_guard", Team::Blue, 0),
+        ],
+    };
+    for (name, team, skill_index) in cases {
+        let skill = if roster_mode.as_deref() == Some("derivatives") {
+            let choice = &rules[name]["active_skills"][skill_index];
+            choice["id"].as_str().or_else(|| choice["name"].as_str())
+        } else {
+            catalog["cards"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| c["id"] == name)
+                .and_then(|c| c["skills"][skill_index]["id"].as_str())
+        };
         let mut world = Workbench::new();
-        let origin = Point::new(380., 820.);
-        let opponent = if name == "blitzcrank" {
+        // The red caster and siege minion engage a blue target inside a
+        // standing red lane tower's attack radius.
+        let origin = if encounters {
+            Point::new(380., 340.)
+        } else if attacks {
+            Point::new(380., 940.)
+        } else if roster_mode.as_deref() == Some("factions") {
+            Point::new(300., 440.)
+        } else {
+            Point::new(380., 820.)
+        };
+        let opponent = if (attacks && name == "garen") || (encounters && name == "voidmite") {
+            "training_dummy"
+        } else if encounters || attacks {
+            "training_unit_dummy"
+        } else if name == "blitzcrank" {
             "ashe"
         } else {
             "training_dummy"
         };
-        let gap = if name == "blitzcrank" {
+        let gap = if encounters {
+            if ["graves", "sona", "ziggs"].contains(&name) {
+                -170.
+            } else {
+                -108.
+            }
+        } else if attacks && name == "samira" {
+            165.
+        } else if name == "blitzcrank" {
             164.
         } else if name == "scarecrow" {
             74.
         } else {
             90.
         };
-        if name != "ekko" && name != "twitch" {
+        if roster || (name != "ekko" && name != "twitch") {
             world
                 .deploy(
                     opponent,
@@ -68,7 +185,65 @@ fn export_effect_stages() {
                 .deploy("melee_minion", None, team.enemy(), Point::new(410., 760.))
                 .unwrap();
         }
-        let selected = world.deploy(name, skill, team, origin).unwrap();
+        if roster && !encounters {
+            world
+                .deploy(
+                    "training_unit_dummy",
+                    None,
+                    team.enemy(),
+                    origin + Point::new(110., -66.),
+                )
+                .unwrap();
+            world
+                .deploy(
+                    "training_unit_dummy",
+                    None,
+                    team,
+                    origin + Point::new(-100., 0.),
+                )
+                .unwrap();
+            if name == "heal" {
+                // Inside the local heal but outside the preparatory damage.
+                world
+                    .deploy(
+                        "training_unit_dummy",
+                        None,
+                        team,
+                        origin + Point::new(80., 0.),
+                    )
+                    .unwrap();
+                world
+                    .deploy("melee_minion", None, team, origin + Point::new(-40., 38.))
+                    .unwrap();
+                world
+                    .deploy(
+                        "training_unit_dummy",
+                        None,
+                        team,
+                        origin + Point::new(-170., 0.),
+                    )
+                    .unwrap();
+                world
+                    .deploy("zap", None, team.enemy(), origin + Point::new(-75., 0.))
+                    .unwrap();
+                for _ in 0..12 {
+                    world.step();
+                }
+            }
+            if name == "mirror" {
+                world
+                    .deploy("airdrop_bear", None, team, origin + Point::new(-140., 0.))
+                    .unwrap();
+            }
+        }
+        let unit = if attacks && name == "kayle" {
+            "kayle_ranged"
+        } else {
+            name
+        };
+        let selected = world
+            .deploy(unit, skill, team, origin)
+            .unwrap_or_else(|error| panic!("failed to deploy {name} {skill:?}: {error:?}"));
         let mut lab = Lab {
             world,
             selected,
@@ -82,14 +257,20 @@ fn export_effect_stages() {
         );
         let mut cursor = 0;
         let mut past = origin;
-        for tick in 0..if name == "jayce" {
+        for tick in 0..if roster_mode.as_deref() == Some("factions") {
+            190
+        } else if encounters {
+            305
+        } else if attacks {
+            240
+        } else if name == "jayce" {
             470
         } else if name == "scarecrow" {
             300
         } else {
             145
         } {
-            if tick == 96 && ["ekko", "twitch"].contains(&name) {
+            if !roster && tick == 96 && ["ekko", "twitch"].contains(&name) {
                 lab.world
                     .deploy(
                         "training_dummy",
@@ -100,16 +281,97 @@ fn export_effect_stages() {
                     .unwrap();
             }
             let cast_from = match name {
+                _ if attacks => 162,
                 "ekko" => 100,
                 "jayce" => 310,
                 _ => 55,
             };
             // Recasting Nether Grasp before its empowered attack lands resets the windup.
             let grasp = skill == Some("malzahar.nether-grasp");
+            // Strip Granite Shield or charge Haymaker through real incoming damage.
+            if attacks
+                && ((name == "sett" && tick == 145)
+                    || (name == "malphite" && [90, 110].contains(&tick)))
+            {
+                let field = lab.world.game().view(team).field;
+                let position = field
+                    .units
+                    .iter()
+                    .find(|u| Some(u.id) == selected)
+                    .unwrap()
+                    .position;
+                lab.world
+                    .deploy("lightning", None, team.enemy(), position)
+                    .unwrap();
+            }
+            if encounters && name == "aurelionsol" && tick == 76 {
+                // Deploy after the warning appears so the wave is still under the star on impact.
+                for (x, y) in [
+                    (-40., 150.),
+                    (40., 150.),
+                    (-40., 190.),
+                    (40., 190.),
+                    (0., 210.),
+                ] {
+                    lab.world
+                        .deploy(
+                            "melee_minion",
+                            None,
+                            team.enemy(),
+                            origin + Point::new(x, y),
+                        )
+                        .unwrap();
+                }
+                for _ in 0..2 {
+                    lab.world
+                        .deploy("zap", None, team, origin + Point::new(0., 170.))
+                        .unwrap();
+                }
+            }
+            if encounters && ["sivir", "target_dummy"].contains(&name) && tick == 61 {
+                let field = lab.world.game().view(team).field;
+                if let Some(unit) = field.units.iter().find(|u| Some(u.id) == selected) {
+                    lab.world
+                        .deploy("zap", None, team.enemy(), unit.position)
+                        .unwrap();
+                }
+            }
+            if encounters && name == "evolution_turret" && tick == 100 {
+                let field = lab.world.game().view(team).field;
+                let dummy = field.units.iter().find(|u| u.kind == "training_unit_dummy").unwrap().id;
+                lab.world.kill(dummy).unwrap();
+                lab.world.deploy("garen", None, team.enemy(), origin + Point::new(150., 112.)).unwrap();
+            }
+            if encounters
+                && tick == 150
+                && [
+                    "voidmite",
+                    "apex_turret",
+                    "scuttle_crab",
+                    "queen_nest",
+                    "void_gate",
+                    "void_spawn",
+                    "tombstone",
+                ]
+                .contains(&name)
+            {
+                if let Some(id) = selected {
+                    let _ = lab.world.kill(id);
+                }
+            }
             if name != "void_gate"
+                && (!encounters
+                    || tick == 55
+                    || (name == "rift_herald" && tick == 85)
+                    || (name == "aurelionsol" && tick == 245))
                 && tick >= cast_from
-                && tick % 5 == 0
+                && (if attacks || roster_mode.as_deref() == Some("factions") {
+                    tick == cast_from
+                } else {
+                    tick % 5 == 0
+                })
                 && (!grasp || tick == cast_from)
+                && (!["kayn_assassin", "kayn_slayer"].contains(&name) || tick == cast_from)
                 && (name != "jayce" || [310, 340].contains(&tick))
             {
                 let _ = lab.edit(Edit::Cast);
@@ -144,6 +406,7 @@ fn export_effect_stages() {
                         | "waves"
                         | "areas"
                         | "spells"
+                        | "spellTails"
                         | "summons"
                         | "effectPaths"
                         | "tick"
@@ -155,6 +418,251 @@ fn export_effect_stages() {
                 )
             });
             writeln!(file, "{v}").unwrap();
+        }
+    }
+}
+
+/// Write both seat streams from the same casts for the spell presentation audit.
+#[test]
+#[ignore]
+fn export_card_spell_stages() {
+    let out = std::env::var("CLASH_SPELL_FRAMES").unwrap();
+    fs::create_dir_all(&out).unwrap();
+    let rules: Value =
+        serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+    for (key, rule) in rules.as_object().unwrap() {
+        if rule["type"] != "spell" || matches!(key.as_str(), "airdrop_bear" | "heal" | "mirror") {
+            continue;
+        }
+        for team in TEAMS {
+            let enhanced = team == Team::Red;
+            let skill = enhanced.then(|| rule["active_skills"][0]["id"].as_str().unwrap());
+            let mut world = Workbench::new();
+            let dir = if enhanced { 1. } else { -1. };
+            let at = if key == "medium_lightning" {
+                let tower = world.game().map().sides[team.enemy().index()].towers[0];
+                let center = tower + Point::new(80., 0.);
+                world
+                    .deploy("sun_disc", None, team.enemy(), tower + Point::new(160., 0.))
+                    .unwrap();
+                world
+                    .deploy(
+                        "training_dummy",
+                        None,
+                        team.enemy(),
+                        center + Point::new(0., 80. * dir),
+                    )
+                    .unwrap();
+                world
+                    .deploy(
+                        "training_dummy",
+                        None,
+                        team,
+                        center + Point::new(120., -120. * dir),
+                    )
+                    .unwrap();
+                center
+            } else if matches!(key.as_str(), "mega_inferno_bomb" | "stasis") && !enhanced {
+                // Cover a long diagonal arc as well as the minimum flight time.
+                Point::new(270., 300.)
+            } else {
+                Point::new(340., if enhanced { 460. } else { 820. })
+            };
+            // The second troop's near edge lies between the base and enhanced pulse rings.
+            for (side, dx, dy) in [
+                (team.enemy(), 0., 40.),
+                (team.enemy(), 120., 40.),
+                (team.enemy(), 200., 40.),
+                (
+                    team,
+                    if key == "pool_of_reflection" {
+                        -175.
+                    } else {
+                        -40.
+                    },
+                    0.,
+                ),
+            ] {
+                if key != "medium_lightning" {
+                    // Exercise both air and ground strikes within the same two-target selection.
+                    let kind = if key == "lightning" && side == team.enemy() && dx == 0. {
+                        "anivia"
+                    } else {
+                        "training_unit_dummy"
+                    };
+                    world
+                        .deploy(kind, None, side, at + Point::new(dx, dy * dir))
+                        .unwrap();
+                }
+            }
+            if key == "pool_of_reflection" {
+                let companion = if enhanced { "sion" } else { "pix_single" };
+                for (kind, dx, dy) in [("melee_minion", -55., -20.), (companion, 35., -50.)] {
+                    world
+                        .deploy(kind, None, team, at + Point::new(dx, dy * dir))
+                        .unwrap();
+                }
+            }
+            // Its near edge is ~95 from the centre: Solar Flare slows it, and
+            // the radius-90 follow-up leaves its Sunlight mark to expire.
+            if key == "solar_flare" {
+                world
+                    .deploy(
+                        "training_unit_dummy",
+                        None,
+                        team.enemy(),
+                        at + Point::new(80., 80. * dir),
+                    )
+                    .unwrap();
+            }
+            if key == "stellar_convergence" && enhanced {
+                world
+                    .deploy("melee_minion", None, team.enemy(), at)
+                    .unwrap();
+            }
+            let mut streams = TEAMS.map(|side| presentation::Stream::for_team(side.index()));
+            let mut files = TEAMS.map(|side| {
+                std::io::BufWriter::new(
+                    fs::File::create(format!(
+                        "{out}/{key}-{}-{}.jsonl",
+                        team.index(),
+                        side.index()
+                    ))
+                    .unwrap(),
+                )
+            });
+            let mut cursors = [0; 2];
+            for tick in 0..=205 {
+                if key == "medium_lightning" {
+                    if tick == 39 {
+                        for (kind, dx) in [("sion", -40.), ("ashe", 40.)] {
+                            world
+                                .deploy(kind, None, team, at + Point::new(dx, -80. * dir))
+                                .unwrap();
+                        }
+                        world
+                            .deploy("melee_minion", None, team, at + Point::new(0., 40. * dir))
+                            .unwrap();
+                    }
+                    if tick == 57 && enhanced {
+                        world
+                            .deploy(
+                                "convergent_pulse",
+                                None,
+                                team.enemy(),
+                                at + Point::new(-120., -80. * dir),
+                            )
+                            .unwrap();
+                    }
+                }
+                if key == "severing_bolt" && tick == 31 {
+                    world.deploy("anivia", None, team.enemy(), at).unwrap();
+                }
+                if tick == 5 {
+                    world.deploy(key, skill, team, at).unwrap();
+                }
+                if !enhanced && key == "explosive_cask" && tick == 9 {
+                    world
+                        .deploy(key, None, team, at + Point::new(85., 30.))
+                        .unwrap();
+                }
+                if enhanced
+                    && ((tick == 32 && key == "solar_flare")
+                        || (tick == 38 && key == "stellar_convergence"))
+                {
+                    world.deploy("zap", None, team, at).unwrap();
+                }
+                let facts = world.facts();
+                for seat in TEAMS {
+                    let i = seat.index();
+                    let view = world.game().view(seat);
+                    let stream = &mut streams[i];
+                    stream.advance(&view.field, &facts, &[]);
+                    let mut f = field_frame(world.game(), &view, i, true, stream);
+                    let window = stream.window();
+                    f["cues"] = json!(window["events"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|e| e["seq"].as_u64().unwrap() > cursors[i])
+                        .collect::<Vec<_>>());
+                    cursors[i] = window["cursor"].as_u64().unwrap();
+                    f["presentation"] = json!({"cursor": cursors[i]});
+                    f.as_object_mut().unwrap().retain(|k, _| {
+                        matches!(
+                            k.as_str(),
+                            "units"
+                                | "shots"
+                                | "waves"
+                                | "areas"
+                                | "spells"
+                                | "spellTails"
+                                | "summons"
+                                | "effectPaths"
+                                | "tick"
+                                | "map"
+                                | "soundLayers"
+                                | "cues"
+                                | "presentation"
+                                | "hand"
+                        )
+                    });
+                    writeln!(files[i], "{f}").unwrap();
+                }
+                world.step();
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn export_structure_effect_stages() {
+    let out = std::env::var("CLASH_EFFECT_FRAMES").unwrap();
+    fs::create_dir_all(&out).unwrap();
+    for team in TEAMS {
+        let mut world = Workbench::new();
+        let side = team.index();
+        let initial = world.game().view(team);
+        let find = |kind| {
+            initial
+                .field
+                .units
+                .iter()
+                .find(|u| u.team == team && u.kind == kind)
+                .unwrap()
+                .id
+        };
+        let tower = find("princess_tower");
+        let nexus = find("nexus");
+        let gate = world
+            .deploy("inhibitor", None, team, Point::new(385., 820.))
+            .unwrap()
+            .unwrap();
+        let ward = world
+            .deploy("gold_ward", None, team, Point::new(600., 820.))
+            .unwrap()
+            .unwrap();
+        let mut stream = presentation::Stream::for_team(side);
+        let mut file = fs::File::create(format!("{out}/map-structures-{side}.jsonl")).unwrap();
+        for tick in 0..=325 {
+            use clash_battle_core::classic::workbench::fixtures::damage_structure;
+            match tick {
+                25 | 52 => damage_structure(&mut world, tower, 750),
+                72 => damage_structure(&mut world, gate, 10000),
+                80 => damage_structure(&mut world, ward, 10000),
+                94 => damage_structure(&mut world, tower, 10000),
+                120 => damage_structure(&mut world, nexus, 10000),
+                _ => {}
+            }
+            let facts = world.facts();
+            let view = world.game().view(team);
+            stream.advance(&view.field, &facts, &[]);
+            let mut frame = field_frame(world.game(), &view, side, true, &stream);
+            frame["cues"] = stream.window()["events"].clone();
+            frame["presentation"] = json!({"cursor":stream.history().cursor});
+            writeln!(file, "{frame}").unwrap();
+            world.step();
         }
     }
 }

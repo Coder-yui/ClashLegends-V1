@@ -1,0 +1,736 @@
+import { Color, OrthographicCamera, Scene, WebGLRenderTarget } from "three";
+import { previewFloor } from "../src/battle-terrain";
+import { BattleModels, ModelResources } from "../src/battle-models";
+import { BattleAudio } from "../src/battle-audio";
+import { getMixer } from "../src/audio";
+import { profileFor } from "../src/battle-motion";
+import { associatedSystems } from "../src/effect-bindings";
+
+const canvas = document.body.appendChild(document.createElement("canvas"));
+canvas.style.cssText = "width:440px;height:680px;background:#38483f";
+if (location.search.includes("vfx=low"))
+  canvas.style.cssText = "width:390px;height:640px";
+const resources = new ModelResources();
+const seat = Number(new URLSearchParams(location.search).get("seat"));
+const view = new BattleModels(canvas, seat, true, resources);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Compare the same shield particles with and without the flat lane's depth.
+function shieldGroundPixels(actor, center, shellLayers) {
+  const renderer = view.renderer, probe = new Scene();
+  probe.background = new Color(0x38483f);
+  const floor = previewFloor(), shell = actor.root.clone(true);
+  if (shellLayers) for (const mesh of shell.children) mesh.visible &&= shellLayers.includes(mesh.name);
+  probe.add(floor, shell);
+  const camera = new OrthographicCamera(-75, 75, 75, -75, 1, 1000);
+  camera.position.copy(view.camera.getWorldDirection(center.clone())).multiplyScalar(-500).add(center);
+  camera.lookAt(center);
+  const target = new WebGLRenderTarget(240, 240);
+  const previous = renderer.getRenderTarget();
+  function pixels(ground) {
+    floor.visible = ground;
+    renderer.setRenderTarget(target);
+    renderer.render(probe, camera);
+    const result = new Uint8Array(240 * 240 * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, 240, 240, result);
+    return result;
+  }
+  const clear = pixels(false), withGround = pixels(true);
+  floor.position.y = center.y + 25;
+  const foreground = pixels(true);
+  function difference(image) {
+    let count = 0;
+    for (let i = 0; i < clear.length; i += 4) {
+      if (Math.max(Math.abs(image[i] - clear[i]), Math.abs(image[i+1] - clear[i+1]),
+        Math.abs(image[i+2] - clear[i+2])) > 2) count++;
+    }
+    return count;
+  }
+  renderer.setRenderTarget(previous);
+  target.dispose();
+  floor.geometry.dispose();
+  floor.material.dispose();
+  return { clipped: difference(withGround), occluded: difference(foreground) };
+}
+function checkLightning(frames, spell) {
+  const impact = frames.find(f => f.tick === spell.impact);
+  const events = impact.cues.map(e => e.fact);
+  const disabled = events.filter(e => e.kind === "actionPhase" && e.data.phase === "spell:tower_disable");
+  const ids = disabled.map(e => e.data.target);
+  const targets = ids.map(id => impact.units.find(u => u.id === id));
+  if (targets.map(u => u.kind).sort().join("/") !== "princess_tower/sun_disc")
+    throw Error("Expected independently disabled lane tower and Sun Disc");
+  for (const unit of targets) {
+    const damage = events.find(e => e.kind === "damage" && e.data.target === unit.id);
+    if (damage?.data.requested !== (unit.kind === "sun_disc" ? 240 : 72))
+      throw Error("Lightning damage classification " + unit.kind);
+  }
+  const building = impact.units.find(u => u.kind === "training_dummy" && u.team !== Number(spell.team === "Red"));
+  if (!events.some(e => e.kind === "damage" && e.data.target === building.id && e.data.requested === 240))
+    throw Error("Expected ordinary building damage");
+  const disc = targets.find(u => u.kind === "sun_disc").id;
+  const fires = frames.flatMap(f => f.cues).filter(e => e.fact.kind === "fired" && e.fact.data[0] === disc);
+  if (!fires.some(e => e.tick < impact.tick) || !fires.some(e => e.tick >= impact.tick + 40) ||
+      fires.some(e => e.tick >= impact.tick && e.tick < impact.tick + 40)) throw Error("Sun Disc firing interval");
+  for (const f of frames.filter(f => f.tick >= impact.tick && f.tick <= impact.tick + 40)) {
+    const active = f.tick < impact.tick + 40;
+    if (f.units.some(u => u.controls.includes("Stun") !== (ids.includes(u.id) && active)))
+      throw Error("Unexpected disabled target at " + f.tick);
+  }
+  return targets;
+}
+window.runSpell = async (file, record) => {
+  const frames = (await (await fetch("/frames/" + file)).text())
+    .trim()
+    .split("\n")
+    .map(JSON.parse);
+  const key = file.split("-")[0];
+  const played = frames
+    .flatMap((f) => f.cues)
+    .find((e) => e.fact.kind === "spellPlayed");
+  const spell = played.fact.data;
+  const paths = associatedSystems(key, key === "medium_lightning" && spell.enhanced ? ["medium_lightning.sky-splitter"] : []);
+  const lightningTargets = key === "medium_lightning" ? checkLightning(frames, spell) : [];
+  const traces = [],
+    tracks = {};
+  let audioStart;
+  const audio = new BattleAudio(seat, (event) => {
+    if (event.sound?.kind === key)
+      traces.push({
+        action: event.action,
+        phase: event.sound.phase,
+        tick: event.tick,
+        seq: event.seq,
+        clip: event.clip,
+        audioTime:
+          event.audioTime === undefined
+            ? undefined
+            : event.audioTime - audioStart,
+        owner: event.sound.owner,
+        shown: event.shown,
+        offset: event.offset,
+        reason: event.reason,
+      });
+  });
+  const { context, master } = getMixer();
+  await context.resume();
+  const analyser = context.createAnalyser();
+  master.connect(analyser);
+  const samples = new Float32Array(analyser.fftSize);
+  view.reset();
+  await resources.prepare([
+    ...new Set(
+      frames
+        .flatMap((f) => f.units.map((u) => profileFor(u)?.asset))
+        .filter(Boolean),
+    ),
+  ]);
+  for (const name of paths) view.effects.warm(name);
+  audio.prepare(frames[0], [key]);
+  while (view.effects.preparing || audio.preparing) await wait(10);
+  view.render(frames[0], frames[0].tick);
+  while (view.preparingTerrain) await wait(10);
+  const requiredModels = key === "pool_of_reflection"
+    ? frames[0].units.filter(u => ["melee_minion", "sion", "pix_single"].includes(u.kind))
+    : lightningTargets;
+  if (requiredModels.length) {
+    // Let the battle view attach both teams' prepared models before fast-forwarding.
+    for (let i = 0; requiredModels.some(u => !view.actors.has(u.id)); i++) {
+      if (i === 200) throw Error(key + " target model unavailable");
+      await wait(10);
+      view.render(frames[0], frames[0].tick);
+    }
+  }
+  if (key === "pool_of_reflection" || key === "severing_bolt" || (key === "medium_lightning" && spell.enhanced)) {
+    const camera = view.camera, sign = seat ? -1 : 1;
+    const at = camera.position.clone().set(sign * (spell.position.x - frames[0].map.width / 2), 40,
+      sign * (spell.position.y - frames[0].map.height / 2)).project(camera);
+    const { width, height } = canvas, fraction = 0.47;
+    camera.setViewOffset(width, height, width * (1 + at.x - fraction) / 2,
+      height * (1 - at.y - fraction) / 2, width * fraction, height * fraction);
+  }
+  const arcSpell = key === "mega_inferno_bomb" || key === "stasis";
+  const displayFramesPerTick = arcSpell ? 3 : 1;
+  const stream = record && canvas.captureStream(20 * displayFramesPerTick);
+  const sink = record && context.createMediaStreamDestination();
+  const chunks = [];
+  let closed, recorder;
+  if (record) {
+    master.connect(sink);
+    stream.addTrack(sink.stream.getAudioTracks()[0]);
+    recorder = new MediaRecorder(stream, {
+      mimeType: "video/webm;codecs=vp8,opus",
+      videoBitsPerSecond: 450000,
+    });
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    closed = new Promise((resolve) => {
+      recorder.onstop = resolve;
+    });
+    recorder.start();
+  }
+  audioStart = context.currentTime;
+  const start = performance.now();
+  let peak = 0,
+    picture;
+  let flightFade;
+  const stasisTargets = new Map();
+  const sampleTick =
+    played.tick +
+    ({
+      medium_lightning: spell.enhanced ? 52 : 27,
+      event_horizon: 25,
+      stasis: 5,
+      mega_inferno_bomb: 9,
+      solar_flare: 12,
+      convergent_pulse: 8,
+      final_spark: 20,
+      tidal_wave: 19,
+      lightning: 3,
+      zap: 3,
+      severing_bolt: 21,
+      explosive_cask: 10,
+    }[key] ?? 19);
+  // Keep the full pulse, status and tail windows in the normal-speed recording.
+  const last = Math.min(
+    frames.at(-1).tick,
+    Math.max(spell.end, spell.impact + 55) + (key === "pool_of_reflection" ? 105 : key === "stasis" ? 90 : key === "stellar_convergence" ? 45 : 36),
+  );
+  function checkFreezeRings(tick) {
+    const enemy = Number(spell.team === "Red") !== seat;
+    const rim = ["OutterRingPersist_Alpha5", "OutterRingStart_Add1"];
+    if (view.effects.root.getObjectByName("team-range-ring")) throw Error("Unexpected solid freeze ring");
+    for (const [part, radius, stop] of [
+      ["freeze/iceborn", spell.radius, spell.impact + 60],
+      ["slow-rim", spell.skillRadius, spell.enhanced ? spell.end : spell.impact],
+    ]) {
+      const actor = view.effects.instances.get("spell/" + spell.id + "/" + part)?.actor;
+      if (!!actor !== (tick >= spell.impact && tick < stop)) throw Error("Freeze rim lifetime " + part + "/" + tick);
+      if (!actor) continue;
+      if (Math.abs(actor.root.scale.x * 304 - radius) > 0.01) throw Error("Freeze rim radius");
+      for (const [i, batch] of actor.batches) {
+        if (!batch.mesh.visible) continue;
+        const name = actor.track.layers[i].name;
+        if (part === "slow-rim" && !rim.includes(name)) throw Error("Duplicated ice field layer " + name);
+        const data = batch.data.array, raw = actor.live.rows;
+        const row = actor.live.offsets[i] * actor.track.width;
+        if (!rim.includes(name)) continue;
+        const channels = enemy ? [9, 7, 7, 10] : [7, 8, 9, 10];
+        if (channels.some((c, j) => data[7+j] !== raw[row+c])) throw Error("Freeze native rim RGBA " + name);
+      }
+    }
+  }
+  for (const f of frames) {
+    if (f.tick > last) break;
+    if (record)
+      await wait(Math.max(0, start + f.tick * 50 - performance.now()));
+    audio.prepare(f, [key]);
+    view.render(f, f.tick);
+    if (key === "medium_lightning") {
+      if (f.tick === 39) {
+        for (let i = 0; f.units.some(u => ["ashe", "sion", "melee_minion"].includes(u.kind) && !view.actors.has(u.id)); i++) {
+          if (i === 200) throw Error("Lightning shield model unavailable");
+          await wait(10);
+          view.render(f, f.tick);
+        }
+      }
+      for (const unit of f.units) {
+        const recipient = spell.enhanced && ["ashe", "sion", "melee_minion"].includes(unit.kind);
+        const end = spell.impact + (unit.kind === "sion" ? 25 : 60);
+        const active = recipient && f.tick >= spell.impact && f.tick < end;
+        const start = unit.visual?.lightningShieldStart;
+        const shield = view.effects.instances.get("unit/" + unit.id + "/medium_lightning/shield");
+        if ((start !== undefined) !== active || !!shield !== active) throw Error("Lightning shield lifetime " + unit.kind + "/" + f.tick);
+        if (!active) continue;
+        if (start !== spell.impact || start !== shield.start || unit.shield <= 0 ||
+            (f.tick === spell.impact && unit.shield !== 180)) throw Error("Lightning shield source");
+        const model = view.actors.get(unit.id);
+        const center = model.socket("C_Buffbone_Glb_Center_Loc");
+        if (center && center.getWorldPosition(model.root.position.clone()).distanceTo(shield.position) > 0.01)
+          throw Error("Lightning shield attachment " + unit.kind);
+        if (f.tick > spell.impact + 7 && f.tick < end - 3 && !shield.actor?.drawn)
+          throw Error("Lightning shield failed to render " + unit.kind + "/" + f.tick);
+      }
+    }
+    if (lightningTargets.length && [2, 40, 46].includes(f.tick - spell.impact)) {
+      for (const u of lightningTargets) {
+        const held = view.effects.instances.get("disabled/" + u.id + "/medium_lightning/disabled")?.actor;
+        const age = f.tick - spell.impact;
+        if (age === 46) {
+          if (held) throw Error("Lightning overlay outlived its tail on " + u.kind);
+          continue;
+        }
+        if (!held || Math.abs(held.root.scale.x - u.radius / 325) > 1e-5) throw Error("Wrong lightning target scale");
+        const visible = new Set();
+        for (const [key, group] of held.overlays) {
+          if (group.meshes.some(m => m.visible)) visible.add(held.track.layers[Number(key.split("/")[0])].name);
+        }
+        if (visible.has("Darkening_B") !== (age < 40) || visible.has("EndFlash_A") !== (age === 40))
+          throw Error("Lightning start/recovery material on " + u.kind + " at " + f.tick);
+      }
+    }
+    if (key === "freeze") checkFreezeRings(f.tick);
+    if (key === "mega_inferno_bomb" && f.tick === spell.impact) {
+      const previous = frames.find(frame => frame.tick === f.tick - 1);
+      const regions = new Set(), casterTeam = Number(spell.team === "Red");
+      for (const u of f.units.filter(u => u.kind === "training_unit_dummy" && u.team !== casterTeam)) {
+        const edge = Math.hypot(u.x - spell.position.x, u.y - spell.position.y) - u.radius;
+        const damage = edge <= spell.innerRadius ? 600 : edge <= spell.radius ? 360 : 0;
+        if (previous.units.find(old => old.id === u.id).hp - u.hp !== damage)
+          throw Error("Inferno bomb damage disagrees with the visible radius at " + edge);
+        regions.add(damage);
+      }
+      if (regions.size !== 3) throw Error("Inferno bomb needs targets in all three regions");
+    }
+    if (key === "solar_flare" && f.tick === spell.impact) {
+      const team = Number(spell.team === "Red");
+      const covered = new Set();
+      for (const u of f.units.filter(u => u.kind === "training_unit_dummy" && u.team !== team)) {
+        const edge = Math.hypot(u.x - spell.position.x, u.y - spell.position.y) - u.radius;
+        const region = edge <= spell.innerRadius ? "centre" : edge <= spell.radius ? "outer" : "outside";
+        if (!!u.visual?.controlStarts?.Stun !== (region === "centre") ||
+            !!u.visual?.moveSlow !== (region === "outer") ||
+            !!u.visual?.sunlightUntil !== (spell.enhanced && region !== "outside"))
+          throw Error("Solar Flare " + region + " disagrees with target edge " + edge);
+        covered.add(region);
+      }
+      if (covered.size !== 3) throw Error("Solar Flare needs targets in all three regions");
+    }
+    if (key === "medium_lightning" && [70, 105].includes(f.tick)) {
+      for (const { voice } of audio.layers.values()) {
+        if (voice.sound.phase !== "lightning_shield:sustain" || f.soundLayers.some(l =>
+            l.phase === voice.sound.phase && l.owner === voice.sound.owner)) continue;
+        const source = voice.source, stop = source.stop.bind(source);
+        if (source.loop) throw Error("Lightning shield unexpectedly looped");
+        source.stop = when => {
+          if (Math.abs(when - context.currentTime - 0.2) > 0.01) throw Error("Lightning shield stop delay");
+          source.stop = stop;
+          stop(when);
+        };
+      }
+    }
+    audio.render(f, f.tick, 1, true, f.presentation.cursor);
+    if (key === "stasis") {
+      if (f.tick === played.tick) {
+        const { voice } = [...audio.layers.values()].find(({voice}) => voice.sound.phase === "spell:flight");
+        const gain = voice.gain.gain, ramp = gain.linearRampToValueAtTime.bind(gain);
+        const set = gain.setValueAtTime.bind(gain), stop = voice.source.stop.bind(voice.source);
+        let start, end;
+        gain.setValueAtTime = (value, at) => { start = at; return set(value, at); };
+        gain.linearRampToValueAtTime = (value, at) => { if (value === 0) end = at; return ramp(value, at); };
+        voice.source.stop = at => { flightFade ??= [end-start, at-start]; stop(at); };
+      }
+      for (const u of f.units) {
+        const controlled = u.controls.includes("Stasis");
+        if (f.tick === spell.impact && u.kind === "training_unit_dummy") {
+          const edge = Math.hypot(u.x - spell.position.x, u.y - spell.position.y) - u.radius;
+          if (controlled !== (edge <= spell.radius))
+            throw Error("Stasis radius disagrees with dummy " + u.id + " at distance " + edge);
+        }
+        const body = view.effects.instances.get("unit/" + u.id + "/stasis/native/body")?.actor;
+        if (controlled !== !!body?.drawn) throw Error("Stasis skin disagrees with target " + u.id + " at " + f.tick);
+        if (controlled) stasisTargets.set(u.id, { team: u.team, last: f.tick });
+      }
+    }
+    const counts = new Map();
+    for (const fx of view.effects.trace()) {
+      if (!paths.includes(fx.system)) continue;
+      const trackName = fx.key.endsWith("/slow-rim") ? "freeze/slow-rim" : fx.system;
+      const t = (tracks[trackName] ??= {
+        first: f.tick,
+        last: f.tick,
+        scale: fx.scale[0],
+        axes: fx.scale,
+        layers: new Set(),
+      });
+      t.last = f.tick;
+      counts.set(trackName, (counts.get(trackName) ?? 0) + 1);
+      t.maxInstances = Math.max(t.maxInstances ?? 0, counts.get(trackName));
+      const actor = view.effects.instances.get(fx.key).actor;
+      if (fx.system === "lightning_spells/electrocute" && f.tick === fx.start + 1) {
+        const strike = frames.find(frame => frame.tick === fx.start).cues
+          .find(e => fx.key === "phase/" + e.seq).fact.data;
+        const target = f.units.find(unit => unit.id === strike.target);
+        (t.hitElevations ??= {})[target.kind] = fx.position[1];
+      }
+      if (key === "corrosion" && f.tick === spell.end + 4) {
+        t.tailLayers = [...actor.batches].filter(([, draw]) => draw.mesh.visible)
+          .map(([i]) => actor.track.layers[i].name);
+        t.tailParticles = fx.particles;
+      }
+      if (key === "stasis" && fx.system.includes("/native/landing")) {
+        const distortion = actor.track.layers.findIndex(l => l.name === "distort");
+        if (actor.batches.get(distortion)?.mesh.visible) {
+          t.firstDistortion ??= f.tick;
+          t.lastDistortion = f.tick;
+        }
+      }
+      if (fx.system === "medium_lightning/shield") {
+        const unit = f.units.find(u => u.id === view.effects.instances.get(fx.key).owner);
+        if (unit?.kind === "melee_minion" && [2, 8, 16, 25, 42, 57, 58, 59].includes(f.tick - fx.start)) {
+          (t.depthSamples ??= []).push({tick: f.tick, center: actor.root.position.y, scale: fx.scale[0],
+            ...shieldGroundPixels(actor, actor.root.position, ["StartWipe", "darkBubbleBack", "etheralWaves", "edgeGlow"]),
+            full: shieldGroundPixels(actor, actor.root.position)});
+        }
+      }
+      if (fx.system === "pool_of_reflection/shield" || fx.system === "pool_of_reflection/break") {
+        const entry = view.effects.instances.get(fx.key);
+        const target = view.actors.get(entry.owner);
+        const unit = f.units.find(u => u.id === entry.owner);
+        if (unit && target) {
+          const sockets = ["C_Buffbone_Glb_Center_Loc", "C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc",
+            "Spine2", "Chest", "Spine1", "Spine"];
+          const bone = sockets.map(name => target.socket(name)).find(Boolean);
+          const center = target.root.position.clone();
+          if (bone) bone.getWorldPosition(center);
+          else center.y += target.effectBody.height / 2;
+          const particleCenter = actor.root.position.clone();
+          particleCenter.y += 118 * fx.scale[1];
+          if (center.distanceTo(particleCenter) > 0.001) throw Error("Shield centre " + unit.kind + " at " + f.tick);
+          if (unit.kind === "melee_minion" && [2, 7, 15, 25, 42, 58].includes(f.tick - fx.start)) {
+            (t.depthSamples ??= []).push({tick: f.tick, center: particleCenter.y, bone: center.y,
+              ...shieldGroundPixels(actor, particleCenter)});
+          }
+          const height = target.effectBody.height;
+          const factor = (1 + 0.005 * height / 0.4) / 2;
+          for (const [i, batch] of actor.batches) {
+            if (!batch.mesh.visible) continue;
+            const name = actor.track.layers[i].name;
+            if (["Birth", "Forever", "TURN_OFF"].includes(name)) {
+              const p = batch.mesh.geometry.getAttribute("p0");
+              const actual = batch.mesh.localToWorld(center.clone().set(p.getY(0), p.getZ(0), p.getW(0)));
+              if (actual.distanceTo(center) > 0.05)
+                throw Error("Shield emitter " + unit.kind + "/" + name + " misses centre by " + actual.distanceTo(center));
+            }
+            const width = actor.live.rows[actor.live.offsets[i] * actor.track.width + 4];
+            if (Math.abs(width) < 0.001 || actor.track.layers[i].trail) continue;
+            if (Math.abs(batch.data.array[4] / width - factor) > 0.0001)
+              throw Error("Shield size " + unit.kind + "/" + actor.track.layers[i].name);
+          }
+          (t.bodies ??= {})[unit.kind] ??= { height, centerY: center.y, bone: bone?.name, factor };
+        }
+      }
+      if (fx.system === "severing_bolt/hit" && f.tick === spell.impact + 1) {
+        const contact = frames.find(frame => frame.tick === spell.impact).cues
+          .find(e => fx.key === "spell-contact/" + e.seq).fact.data;
+        const unit = frames.find(frame => frame.tick === spell.impact - 1).units.find(u => u.id === contact.target);
+        if (unit.air && fx.position[1] < 1) throw Error("Grounded airborne bolt contact");
+        (t.hitElevations ??= {})[unit.kind] = fx.position[1];
+      }
+      if (key === "mega_inferno_bomb" && fx.system.includes("/warning") && !t.ringScales) {
+        const radii = ["MaxRange", "CenterRange"].map(name => {
+          const i = actor.track.layers.findIndex(layer => layer.name === name);
+          const draw = actor.batches.get(i), raw = actor.live.rows[actor.live.offsets[i] * actor.track.width + 4];
+          if (draw?.mesh.visible && raw) return draw.data.array[4] / raw;
+        });
+        if (radii.every(Number.isFinite)) t.ringScales = radii;
+      }
+      if (key === "tidal_wave") {
+        const sign = seat ? -1 : 1;
+        const heading = spell.team === "Blue" ? -1 : 1;
+        const distance = fx.system.endsWith("/splash_end") ? spell.range - 100 * t.scale
+          : fx.system.endsWith("/splash") ? 0
+          : Math.min(spell.range, spell.speed * (f.tick - spell.impact) / 20);
+        const x = sign * (spell.position.x - f.map.width / 2);
+        const z = sign * (spell.position.y + heading * distance - f.map.height / 2);
+        if (Math.hypot(fx.position[0] - x, fx.position[1], fx.position[2] - z) > 0.001)
+          throw Error("Tidal wave detached from its battle position at " + f.tick);
+        if (fx.system.endsWith("/splash") && f.tick === spell.impact + 1) {
+          const slot = actor.track.layers.findIndex(l => l.name === "Flash");
+          const mesh = actor.batches.get(slot).mesh;
+          const p = mesh.geometry.getAttribute("p0");
+          const flash = mesh.localToWorld(mesh.position.clone().set(p.getY(0), p.getZ(0), p.getW(0)));
+          if (Math.abs(flash.y - 70 * t.scale) > 0.001 ||
+              Math.abs(flash.z - (z - sign * heading * 50 * t.scale)) > 0.001)
+            throw Error("Tidal splash lost its parent emitter transform");
+          for (const material of actor.track.materials) {
+            if (!material.depthTest || material.depthWrite || material.polygonOffset ||
+                material.uniforms.pushPull.value !== 0 || material.defines.SOFT_DEPTH)
+              throw Error("Tidal splash diverged from native depth settings");
+          }
+        }
+        if (fx.system.endsWith("/wave") && !t.meshAlpha) {
+          t.meshAlpha = {};
+          for (const name of ["WaterBlend", "frontWaveSoftFill"]) {
+            const i = actor.track.layers.findIndex(layer => layer.name === name);
+            const color = actor.track.shapes[i].getAttribute("color");
+            t.meshAlpha[name] = [...new Set(Array.from({ length: color.count },
+              (_, j) => Math.round(color.getW(j) * 255)))].sort((a, b) => a - b);
+          }
+        }
+      }
+      if (fx.system === "solar_flare/mark" || fx.system === "solar_flare/consume") {
+        const target = view.actors.get(view.effects.instances.get(fx.key).owner);
+        const chest = target.socket("C_Buffbone_Glb_Chest_Loc");
+        const position = chest.getWorldPosition(target.root.position.clone());
+        if (actor.root.position.distanceTo(position) > 0.001)
+          throw Error("Sunlight detached from the target dummy's chest at " + f.tick);
+        for (const [i, layer] of actor.track.layers.entries()) {
+          const { rows, offsets } = actor.live;
+          for (let slot = offsets[i]; slot < offsets[i + 1]; slot++) {
+            const at = slot * actor.track.width;
+            // Only flare1 and flare2 travel sideways after leaving the mark.
+            const movingSideways = layer.name === "flare1" || layer.name === "flare2";
+            if (Math.hypot(movingSideways ? 0 : rows[at + 1], rows[at + 2], rows[at + 3]) > 0.001)
+              throw Error("Sunlight particle displaced from the mark: " + layer.name + " at " + f.tick);
+          }
+        }
+      }
+      if (key === "solar_flare" && !t.ringScales && fx.system.includes("/warning")) {
+        const red = fx.system.endsWith("_red");
+        const names = red ? ["ring", "ring1", "ring2", "ring3"] : ["ring1", "ring2", "ring3", "ring4"];
+        const scales = names.map(name => {
+          const i = actor.track.layers.findIndex(layer => layer.name === name);
+          const batch = actor.batches.get(i);
+          if (!batch?.mesh.visible) return;
+          const nativeWidth = actor.live.rows[actor.live.offsets[i] * actor.track.width + 4];
+          if (nativeWidth) return fx.scale[0] * batch.data.array[4] / nativeWidth;
+        });
+        if (scales.every(Number.isFinite)) t.ringScales = scales;
+      }
+      if (fx.system === "solar_flare/impact" && !t.meshAlpha) {
+        t.meshAlpha = {};
+        for (const [i, layer] of actor.track.layers.entries()) {
+          if (!layer.meshFile) continue;
+          const color = actor.track.shapes[i].getAttribute("color");
+          const alpha = Array.from({ length: color.count }, (_, j) => Math.round(color.getW(j) * 255));
+          t.meshAlpha[layer.name] = [...new Set(alpha)].sort((a, b) => a - b);
+        }
+      }
+      if (key === "event_horizon" && /\/(warning|cage)(_red)?$/.test(fx.system)) {
+        const index = actor.track.layers.findIndex(l => l.name === "GroundRing");
+        const ring = actor.batches.get(index);
+        if (ring?.mesh.visible) {
+          const data = ring.data.array;
+          t.ring ??= { x: fx.position[0], y: fx.position[1] + (ring.mesh.position.y + data[2]) * fx.scale[1],
+            z: fx.position[2], radius: fx.scale[0] * data[4] * 348 };
+          t.lastRingTick = f.tick;
+          if (f.tick === spell.impact + 2) t.ringAtRise = data[10];
+        }
+        if (f.tick === spell.impact + 2 && fx.system.includes("/cage")) {
+          t.risingPillars = actor.track.layers.filter((layer, i) =>
+            layer.name.startsWith("runes_BadSantaVeigar") && actor.batches.get(i)?.mesh.visible).length;
+        }
+        if (fx.system.includes("/warning") && f.tick === played.tick + 23) {
+          // After the Orbit dies its child pool has already recycled slots.
+          // Each pair of strip vertices belongs to the same particle serial.
+          const slot = actor.track.layers.findIndex(l => l.name === "SparklesTrail");
+          const strip = actor.batches.get(slot);
+          if (strip?.mesh.visible) {
+            const knots = strip.mesh.geometry.drawRange.count / 6 + 1;
+            const rows = strip.data.array;
+            t.orderedTail = knots > 2;
+            for (let i = 1; i < knots; i++)
+              if (rows[(i - 1) * 80] <= rows[i * 80]) t.orderedTail = false;
+          }
+        }
+      }
+      if (key === "event_horizon" && !t.markerAxes && /\/meteor(_red)?$/.test(fx.system)) {
+        const markerName = fx.system.endsWith("_red") ? "Range2" : "Range";
+        const index = actor.track.layers.findIndex(layer => layer.name === markerName);
+        const marker = actor.batches.get(index);
+        if (marker?.mesh.visible) t.markerAxes = marker.mesh.scale.toArray();
+      }
+      if (fx.system === "freeze/iceborn" && !t.cloudAlpha) {
+        const layers = actor.track.layers;
+        const cloud = layers.findIndex(l => l.name === "Praxis");
+        const colors = actor.track.shapes[cloud].getAttribute("color");
+        t.cloudAlpha = [...new Set(Array.from({ length: colors.count },
+          (_, i) => Math.round(colors.getW(i) * 255)))].sort((a, b) => a - b);
+        const reflection = layers.findIndex(l => l.name === "Reflections");
+        t.projectedReflection = actor.track.materials[reflection].defines.SCREEN_UV === 1 && !!layers[reflection].multFile;
+      }
+      if (key === "convergent_pulse" && !t.meshCheck) {
+        const idx = actor.track.layers.findIndex(l => l.name === (fx.system.endsWith("/pulse") ? "End_FloorAura" : "Start_Trail"));
+        const colors = actor.track.shapes[idx].getAttribute("color");
+        const alphas = Array.from({length:colors.count}, (_, i) => Math.round(colors.getW(i) * 255));
+        t.meshCheck = { alphas: [...new Set(alphas)].sort((a,b) => a-b), position: fx.position };
+      }
+      for (const [index, batch] of actor.batches)
+        if (batch.mesh.visible) t.layers.add(index);
+      for (const [key, group] of actor.overlays) {
+        if (group.meshes.some((mesh) => mesh.visible))
+          t.layers.add(Number(key.split("/")[0]));
+      }
+    }
+    if (f.tick === sampleTick)
+      picture = canvas.toDataURL("image/png").split(",")[1];
+    analyser.getFloatTimeDomainData(samples);
+    for (const v of samples) peak = Math.max(peak, Math.abs(v));
+    if (record && f.tick < last) {
+      for (let sub = 1; sub < displayFramesPerTick; sub++) {
+        const tick = f.tick + sub / displayFramesPerTick;
+        await wait(Math.max(0, start + tick * 50 - performance.now()));
+        view.render(f, tick);
+      }
+    }
+  }
+  let video;
+  if (recorder) {
+    recorder.stop();
+    await closed;
+    const blob = new Blob(chunks);
+    if (blob.size < 1024) throw Error("Empty battle recording");
+    video = await new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result.split(",")[1]);
+      r.readAsDataURL(blob);
+    });
+    master.disconnect(sink);
+    stream.getTracks().forEach((t) => t.stop());
+  }
+  for (const t of Object.values(tracks))
+    t.layers = [...t.layers].sort((a, b) => a - b);
+  let recovery = [];
+  if (key === "corrosion") {
+    const tail = frames.find(frame => frame.tick === spell.end + 4);
+    view.reset(tail.presentation.cursor);
+    view.render({ ...tail, cues: [] }, tail.tick);
+    const restored = view.effects.trace().find(fx => fx.system.startsWith("corrosion/"));
+    if (!restored || restored.particles !== tracks[restored.system].tailParticles)
+      throw Error("Corrosion embers changed after seeking directly into the release");
+    recovery = [restored.system];
+    for (const tick of [played.tick - 1, spell.end + 25]) {
+      const outside = frames.find(frame => frame.tick === tick);
+      view.reset(outside.presentation.cursor);
+      view.render({ ...outside, cues: [] }, tick);
+      if (view.effects.trace().some(fx => fx.system.startsWith("corrosion/")))
+        throw Error("Stale corrosion field at " + tick);
+    }
+  }
+  if (key === "pool_of_reflection") {
+    const mid = frames.find(f => f.tick === played.tick + 24);
+    view.reset(mid.presentation.cursor);
+    view.render({ ...mid, cues: [] }, mid.tick);
+    const shields = [...view.effects.instances.values()].filter(item => item.name === key + "/shield");
+    for (const unit of mid.units.filter(u => u.visual?.poolShield)) {
+      const shield = shields.find(item => item.owner === unit.id);
+      if (!shield?.actor.drawn || shield.start !== unit.visual.poolShieldStart || shield.start >= mid.tick)
+        throw Error("Shield birth lost on seek for " + unit.kind);
+    }
+    const before = frames.find(f => f.tick === played.tick - 1);
+    view.reset(before.presentation.cursor);
+    view.render(before, before.tick);
+    if (view.effects.trace().some(fx => fx.system.startsWith(key + "/")))
+      throw Error("Water or shield survived rewind");
+  }
+
+  if (arcSpell) {
+    const bard = key === "stasis";
+    const start = played.tick, end = spell.impact, middle = start + Math.floor((end - start) / 2);
+    const frameAt = tick => frames.find(f => f.tick === Math.floor(tick));
+    const missile = () => view.effects.instances.get("spell/" + spell.id + (bard ? "/stasis/native/flight" : "/mega_inferno_bomb/missile")).actor;
+    const sign = seat ? -1 : 1, dx = spell.position.x - spell.origin.x, dz = spell.position.y - spell.origin.y;
+    function ribbons(actor) {
+      const result = [];
+      for (const [i, batch] of actor.batches) {
+        if (!actor.track.layers[i].trail || !batch.mesh.visible) continue;
+        const geo = batch.mesh.geometry, vertices = geo.drawRange.count / 3 + 2;
+        if (bard) {
+          const uv = geo.attributes.uv, serial = batch.data.array;
+          for (let v = 0; v < vertices; v += 2) {
+            if (uv.getX(v) !== 0 || (v > 0 && serial[v*40] >= serial[(v-2)*40]))
+              throw Error("Bard trail changed native zero tiling or birth order");
+          }
+        }
+        result.push([actor.track.layers[i].name, ...geo.attributes.position.array.slice(0, 3*vertices),
+          ...geo.attributes.uv.array.slice(0, 2*vertices)]);
+      }
+      return result;
+    }
+    const first = frameAt(start);
+    view.reset(first.presentation.cursor);
+    let original;
+    for (let step = start * 3; step <= (end + 1) * 3; step++) {
+      const tick = step / 3, f = Math.min(1, (tick - start) / (end - start)), frame = frameAt(tick);
+      view.render(frame, tick);
+      const actor = missile(), pos = actor.root.position;
+      const q = frame.map.projection;
+      const height = bard ? q / Math.sqrt(1-q*q) * (160*Math.sin(Math.PI*f) + 60*(1-f)) : (100+920*f)*(1-f);
+      const error = Math.hypot(pos.x - sign*(spell.origin.x + dx*f - frame.map.width/2),
+        pos.y - height, pos.z - sign*(spell.origin.y + dz*f - frame.map.height/2));
+      if (error > 1e-5) throw Error(key + " left the flight arc at " + tick);
+      if (tick === middle) original = ribbons(actor);
+      if (tick >= end && actor.batches.get(0)?.mesh.visible) throw Error(key + " carrier survived impact");
+    }
+    const mid = frameAt(middle);
+    view.reset(mid.presentation.cursor);
+    view.render({ ...mid, cues: [] }, middle);
+    const restored = ribbons(missile());
+    if (restored.length !== (bard ? 2 : 5) || JSON.stringify(restored) !== JSON.stringify(original))
+      throw Error(key + " trail positions or UVs changed after seeking into the flight");
+  }
+  if (key === "tidal_wave") {
+    const middle = frames.find(f => f.tick === spell.end - 4);
+    view.reset(middle.presentation.cursor);
+    view.render({ ...middle, cues: [] }, middle.tick);
+    recovery = view.effects.trace().map(fx => fx.system);
+    for (const f of frames.filter(f => f.tick > middle.tick && f.tick <= spell.end + 2))
+      view.render(f, f.tick);
+    if (!view.effects.trace().some(fx => fx.system === "tidal_wave/splash_end"))
+      throw Error("Tidal end splash lost after seeking into the wave");
+    const before = frames.find(f => f.tick === played.tick - 1);
+    view.reset(before.presentation.cursor);
+    view.render(before, before.tick);
+    if (view.effects.trace().some(fx => fx.system.startsWith("tidal_wave/")))
+      throw Error("Tidal wave persisted across rewind");
+  }
+
+  if (key === "explosive_cask") {
+    // Seek into a live shot without past cues. Then replay its impact and seek
+    // back before the cast, where no old tail may remain.
+    const flying = frames.find(f => f.tick === played.tick + 2);
+    view.reset(flying.presentation.cursor);
+    view.render({ ...flying, cues: [] }, flying.tick);
+    if (!view.effects.trace().some(fx => fx.system === "explosive_cask/flight"))
+      throw new Error("Cask flight lost on seek");
+    const sign = seat ? -1 : 1;
+    const x = sign * (spell.position.x - flying.map.width / 2);
+    const z = sign * (spell.position.y - flying.map.height / 2);
+    const premature = view.effects.root.children.some(o => o.visible &&
+      Math.abs(o.position.x - x) < 1 && Math.abs(o.position.z - z) < 1 &&
+      (o.isMesh || o.name.startsWith("explosive_cask/")));
+    if (premature) throw new Error("Cask drew a ground effect before impact");
+    for (const f of frames.filter(f => f.tick > flying.tick && f.tick <= spell.impact + 1))
+      view.render(f, f.tick);
+    if (!view.effects.trace().some(fx => fx.system === "explosive_cask/native_end"))
+      throw new Error("Cask impact lost on replay");
+    const before = frames.find(f => f.tick === played.tick - 1);
+    view.reset(before.presentation.cursor);
+    view.render(before, before.tick);
+    if (view.effects.trace().some(fx => fx.system.startsWith("explosive_cask/")))
+      throw new Error("Cask persisted across rewind");
+  }
+  if (key === "freeze" || key === "medium_lightning") {
+    const middle = frames.find((f) => f.tick === spell.impact + 12);
+    view.reset(middle.presentation.cursor);
+    view.render({ ...middle, cues: [] }, middle.tick);
+    recovery = view.effects.trace().map((fx) => fx.system);
+    if (key === "freeze") checkFreezeRings(middle.tick);
+    if (key === "medium_lightning" && spell.enhanced) {
+      const cursor = middle.presentation.cursor, first = traces.length;
+      audio.reset(cursor);
+      audio.render({ ...middle, cues: [] }, middle.tick, 1, true, cursor);
+      const restored = traces.splice(first).filter(t => t.phase === "lightning_shield:sustain");
+      if (new Set(restored.map(t => t.owner)).size !== 3 || restored.some(t =>
+          t.action !== "layerStart" || Math.abs(t.offset - (middle.tick - spell.impact) / 20) > 1e-6))
+        throw Error("Shield audio did not resume at its original sample position");
+    }
+  }
+  master.disconnect(analyser);
+  audio.dispose();
+  view.camera.clearViewOffset();
+  return {
+    key,
+    seat,
+    spell,
+    born: played.tick,
+    sampleTick,
+    flightFade,
+    stasisTargets: Object.fromEntries(stasisTargets),
+    traces,
+    tracks,
+    recovery,
+    peak,
+    picture,
+    video,
+  };
+};

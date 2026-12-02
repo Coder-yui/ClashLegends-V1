@@ -581,10 +581,32 @@ main:has(.wb) {
 .wb-fx-stage canvas:active {
   cursor: grabbing;
 }
-.wb-fx-reset {
+.wb-fx-guides {
   position: absolute;
   top: 0.8rem;
   right: 0.8rem;
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+.wb-fx-guides > div {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.wb-fx-guides button, .wb-fx-guides input {
+  pointer-events: auto;
+}
+.wb-fx-measure {
+  background: #17252cf2;
+  color: #e5f8ef;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.3rem;
+  font-size: 0.8rem;
+}
+label.wb-fx-measure {
+  display: grid;
 }
 .wb-fx-stage p {
   position: absolute;
