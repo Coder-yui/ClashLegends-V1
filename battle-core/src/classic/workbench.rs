@@ -197,7 +197,7 @@ impl Workbench {
             form,
             team.index(),
             point,
-            card.skill_key.is_some(),
+            key == "mirror",
             &mut changes,
         )?;
         // Lab edits can arrive between ticks. Resolve the new spell's initial tick
@@ -296,6 +296,69 @@ mod tests {
     use super::*;
 
     #[test]
+    fn severing_bolt_contacts_match_damage_bonuses_once_per_target() {
+        for enhanced in [false, true] {
+            for (isolated, rooted) in [(true, false), (false, true), (true, true), (false, false)] {
+                let mut world = Workbench::new();
+                let at = Point::new(340., 820.);
+                let target = world
+                    .deploy("training_unit_dummy", None, Team::Red, at)
+                    .unwrap()
+                    .unwrap();
+                if !isolated {
+                    world
+                        .deploy(
+                            "training_unit_dummy",
+                            None,
+                            Team::Red,
+                            at + Point::new(40., 0.),
+                        )
+                        .unwrap();
+                }
+                let skill = enhanced.then_some("severing_bolt.severing-thunder");
+                world
+                    .deploy("severing_bolt", skill, Team::Blue, at)
+                    .unwrap();
+                for tick in 0..35 {
+                    if rooted && tick == 25 {
+                        world.control(target, Control::Root).unwrap();
+                    }
+                    world.step();
+                }
+                let facts = world.facts();
+                let contacts: Vec<_> = facts
+                    .iter()
+                    .filter_map(|e| match e.fact {
+                        crate::Fact::SpellContact { target, key, .. } => Some((target, key)),
+                        _ => None,
+                    })
+                    .collect();
+                let expected = if isolated || rooted {
+                    vec![(
+                        target,
+                        if enhanced {
+                            "severing_bolt_passive"
+                        } else {
+                            "severing_bolt"
+                        },
+                    )]
+                } else {
+                    vec![]
+                };
+                assert_eq!(contacts, expected);
+                let damage = match (isolated, rooted, enhanced) {
+                    (true, _, true) => 420,
+                    (true, _, false) | (false, true, true) => 300,
+                    (false, true, false) => 240,
+                    _ => 120,
+                };
+                assert!(facts.iter().any(|e| matches!(e.fact, crate::Fact::Damage {
+                    target: id, requested, .. } if id == target && requested == damage)));
+            }
+        }
+    }
+
+    #[test]
     fn terrain_entry_and_surviving_restoration_shield_publish_actual_healing() {
         let mut world = Workbench::new();
         let kayn = world
@@ -331,6 +394,18 @@ mod tests {
             })
             .collect::<Vec<_>>();
         assert_eq!(health, [(guard, 12), (kayn, 20)]);
+        let battle = &world.game.battle;
+        for id in [guard, kayn] {
+            let start = battle.actors[&id]
+                .visual_state(battle.tick)
+                .heal_pulse_start
+                .unwrap();
+            assert!(start <= battle.tick);
+            assert!(battle.actors[&id]
+                .visual_state(start + crate::vitals::HEAL_PULSE_TICKS)
+                .heal_pulse_start
+                .is_none());
+        }
     }
 
     #[test]
@@ -476,6 +551,9 @@ mod tests {
             .unwrap()
             .unwrap();
         assert!(w.batch(b).unwrap().iter().all(|id| !squad.contains(id)));
+        let mut mirrors = w.game.battle.effect_paths.iter().filter(|p| p.kind == "mirror");
+        assert_eq!(mirrors.next().unwrap().path, vec![Point::new(500., 820.)]);
+        assert!(mirrors.next().is_none());
         for _ in 0..21 {
             w.step();
         }
@@ -483,6 +561,7 @@ mod tests {
         w.cast(a).unwrap();
         w.cast(squad[1]).unwrap();
         w.control(squad[1], Control::Freeze).unwrap();
+        assert!(w.game.battle.effect_paths.iter().all(|p| p.kind != "mirror"));
         assert!(w.game.battle.actors[&squad[1]].has(Control::Freeze));
         assert!(!w.game.battle.actors[&a].has(Control::Freeze));
     }

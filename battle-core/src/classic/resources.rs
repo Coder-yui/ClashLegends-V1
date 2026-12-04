@@ -228,6 +228,9 @@ impl Actor {
         let hyper_charge_until = self.hyper_charge_until(tick);
         let pool_shield_start = self.shields.pool_start();
         crate::model::VisualState {
+            heal_pulse_start: state
+                .heal_pulse_start
+                .filter(|t| tick < t + crate::vitals::HEAL_PULSE_TICKS),
             skill_buff_start: self.skill_buff_start(tick),
             void_empower_start: state.void_empower_start,
             void_birth_origin: state.void_birth_origin.filter(|_| tick < self.ready_tick + 34),

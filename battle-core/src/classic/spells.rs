@@ -150,7 +150,7 @@ impl SpellCast {
         let mut play = |phase, at| battle.action_phase(source, phase, at, None);
         match self.kind {
             Stasis | Cask | InfernoBomb => play("spell:cast", self.origin),
-            Heal | Freeze | SolarFlare | Pool | Horizon | Tidal | Stellar | FinalSpark => {
+            Freeze | SolarFlare | Pool | Horizon | Tidal | Stellar | FinalSpark => {
                 play("spell:cast", self.pos)
             }
             Pulse => {
@@ -212,7 +212,9 @@ impl SpellCast {
                 | CardSpell::Cask
                 | CardSpell::InfernoBomb
                 | CardSpell::MediumLightning => Some("spell:strike"),
-                CardSpell::Bolt | CardSpell::SolarFlare | CardSpell::Bear => Some("spell:impact"),
+                CardSpell::Heal | CardSpell::Bolt | CardSpell::SolarFlare | CardSpell::Bear => {
+                    Some("spell:impact")
+                }
                 CardSpell::Tidal => Some("spell:launch"),
                 _ => None,
             };
@@ -248,7 +250,6 @@ impl SpellCast {
         let sk = self.skill;
         let enhanced = !sk.is_null();
         let radius = number(s, "radius", 0.);
-        let global_heal = sk["global_heal"] == true;
         let origin = game.map.sides[self.team.index()].nexus;
         let battle = &mut game.battle;
         let heading = Point::new(0., if self.team == Team::Blue { -1. } else { 1. });
@@ -285,7 +286,6 @@ impl SpellCast {
                     _ => {
                         (self.pos - a.pos).length()
                             <= radius.max(number(sk, "radius", 0.)) + a.def.radius
-                            || (global_heal && a.team == self.team)
                     }
                 }
             })
@@ -360,21 +360,17 @@ impl SpellCast {
             }
             let a = battle.actors.get_mut(&id).unwrap();
             let mut damage = 0.;
+            let mut contact_key = None;
             let mut control = None;
             let mut slow = None;
             match self.kind {
                 CardSpell::Heal if troop && !a.grievous_wounds => {
-                    let heal = (number(s, "heal_amount", 0.)
-                        * if edge <= radius {
-                            number(sk, "heal_multiplier", 1.)
-                        } else {
-                            1.
-                        })
-                    .round() as i32;
+                    let heal = (number(s, "heal_amount", 0.) * number(sk, "heal_multiplier", 1.))
+                        .round() as i32;
                     changes.push(Change::overheal(
                         game.nexus[self.team.index()],
                         id,
-                        self.id,
+                        sound,
                         heal,
                         number(sk, "overheal_shield_ratio", 0.),
                         tick + ticks(number(sk, "shield_duration", 0.)),
@@ -458,6 +454,13 @@ impl SpellCast {
                         ));
                     }
                     damage = base_damage * multiplier;
+                    if multiplier > 1. {
+                        contact_key = Some(if enhanced {
+                            "severing_bolt_passive"
+                        } else {
+                            self.key
+                        });
+                    }
                 }
                 CardSpell::FinalSpark => {
                     damage = base_damage;
@@ -507,6 +510,7 @@ impl SpellCast {
                     );
                 }
                 CardSpell::Cask => {
+                    contact_key = Some(self.key);
                     damage = base_damage;
                     let _ = battle.resolve_motion(
                         id,
@@ -571,9 +575,10 @@ impl SpellCast {
             if damage > 0. {
                 let change =
                     Change::delivered(game.nexus[self.team.index()], id, -damage.round() as i32);
-                if matches!(self.kind, CardSpell::Cask | CardSpell::Bolt) {
+                if let Some(key) = contact_key {
                     battle.emit(crate::Fact::SpellContact {
-                        key: self.key,
+                        key,
+                        radius: Some(radius),
                         target: id,
                         position: battle.actors[&id].pos,
                     });

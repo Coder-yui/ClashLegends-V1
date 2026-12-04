@@ -431,15 +431,21 @@ fn export_card_spell_stages() {
     let rules: Value =
         serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
     for (key, rule) in rules.as_object().unwrap() {
-        if rule["type"] != "spell" || matches!(key.as_str(), "airdrop_bear" | "heal" | "mirror") {
+        if rule["type"] != "spell" || matches!(key.as_str(), "airdrop_bear" | "mirror") {
             continue;
         }
-        for team in TEAMS {
+        for (team, tower_bolt) in TEAMS.into_iter().flat_map(|team| {
+            [(team, false), (team, true)]
+                .into_iter()
+                .filter(|(_, tower)| !*tower || key == "severing_bolt")
+        }) {
             let enhanced = team == Team::Red;
             let skill = enhanced.then(|| rule["active_skills"][0]["id"].as_str().unwrap());
             let mut world = Workbench::new();
             let dir = if enhanced { 1. } else { -1. };
-            let at = if key == "medium_lightning" {
+            let at = if tower_bolt {
+                world.game().map().sides[team.enemy().index()].towers[0]
+            } else if key == "medium_lightning" {
                 let tower = world.game().map().sides[team.enemy().index()].towers[0];
                 let center = tower + Point::new(80., 0.);
                 world
@@ -483,7 +489,7 @@ fn export_card_spell_stages() {
                     0.,
                 ),
             ] {
-                if key != "medium_lightning" {
+                if key != "medium_lightning" && !tower_bolt {
                     // Exercise both air and ground strikes within the same two-target selection.
                     let kind = if key == "lightning" && side == team.enemy() && dx == 0. {
                         "anivia"
@@ -494,6 +500,15 @@ fn export_card_spell_stages() {
                         .deploy(kind, None, side, at + Point::new(dx, dy * dir))
                         .unwrap();
                 }
+            }
+            if key == "heal" {
+                // Damage one ally before the cast and leave the other at full health.
+                world
+                    .deploy("training_unit_dummy", None, team, at + Point::new(80., 0.))
+                    .unwrap();
+                world
+                    .deploy("zap", None, team.enemy(), at + Point::new(-80., 0.))
+                    .unwrap();
             }
             if key == "pool_of_reflection" {
                 let companion = if enhanced { "sion" } else { "pix_single" };
@@ -521,10 +536,11 @@ fn export_card_spell_stages() {
                     .unwrap();
             }
             let mut streams = TEAMS.map(|side| presentation::Stream::for_team(side.index()));
+            let variant = if tower_bolt { "-tower" } else { "" };
             let mut files = TEAMS.map(|side| {
                 std::io::BufWriter::new(
                     fs::File::create(format!(
-                        "{out}/{key}-{}-{}.jsonl",
+                        "{out}/{key}{variant}-{}-{}.jsonl",
                         team.index(),
                         side.index()
                     ))
@@ -555,8 +571,13 @@ fn export_card_spell_stages() {
                             .unwrap();
                     }
                 }
-                if key == "severing_bolt" && tick == 31 {
-                    world.deploy("anivia", None, team.enemy(), at).unwrap();
+                if key == "severing_bolt" && enhanced && !tower_bolt && tick == 31 {
+                    // Only the rooted air target qualifies in this two-target strike.
+                    let id = world
+                        .deploy("anivia", None, team.enemy(), at)
+                        .unwrap()
+                        .unwrap();
+                    world.control(id, clash_battle_core::Control::Root).unwrap();
                 }
                 if key == "void_summoning" && enhanced && (tick == 31 || tick == 35) {
                     // A sacrifice coincides with the second scheduled birth. Kill a

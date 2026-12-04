@@ -291,6 +291,7 @@ enum Reserved {
         card: Card,
         form: &'static str,
         point: Point,
+        mirror: bool,
     },
     Skill {
         team: Team,
@@ -801,6 +802,7 @@ impl ClassicMatch {
                     card,
                     form,
                     point,
+                    mirror,
                 })
             }
             Intent::Activate { slot, aim } => {
@@ -865,18 +867,18 @@ impl ClassicMatch {
         form: &'static str,
         seat: usize,
         point: Point,
-        equipped: bool,
+        mirror: bool,
         changes: &mut Vec<crate::vitals::Change>,
     ) -> Result<Vec<Id>, MatchError> {
         let team = seat_team(seat);
-        match card.play {
+        let (center, ids) = match card.play {
             Play::Mirror => unreachable!("mirror must resolve its source before deployment"),
             Play::Formation(_) | Play::RosterUnit(_) => {
-                self.deploy_formation(card, form, team, point)
+                self.deploy_formation(card, form, team, point)?
             }
             Play::Unit(make) => {
                 let mut def = make();
-                if !equipped || card.skill_uses == 0 {
+                if card.skill_uses == 0 {
                     def.skill = None;
                 }
                 let pos = self.cell(point, team, Some(&def))?;
@@ -888,7 +890,7 @@ impl ClassicMatch {
                 if card.deploy_ticks > 0 {
                     actor.activity = Activity::Deploying;
                 }
-                Ok(vec![id])
+                (pos, vec![id])
             }
             Play::CardSpell(kind, choice) => {
                 let pos = self.cell(point, team, None)?;
@@ -901,21 +903,36 @@ impl ClassicMatch {
                 let cast = spells::SpellCast::new(
                     self,
                     card.key,
-                    (equipped && card.skill_key.is_some()).then_some(choice),
+                    (card.skill_uses > 0 && card.skill_key.is_some()).then_some(choice),
                     kind,
                     team,
                     pos,
                 );
                 self.battle.owners.insert(cast.id, seat);
                 self.spells.push(cast);
-                Ok(vec![])
+                (pos, vec![])
             }
             Play::Spell(spell) => {
                 let pos = self.cell(point, team, None)?;
                 self.spell(team, pos, spell, changes);
-                Ok(vec![])
+                (pos, vec![])
             }
+        };
+        if mirror {
+            let start = self.battle.tick;
+            self.battle.effect_paths.push(crate::model::EffectPath {
+                owner: self.nexus[team.index()],
+                team,
+                kind: "mirror",
+                target: None,
+                path: vec![center],
+                start,
+                impact: start,
+                end: start + 13,
+                pose: None,
+            });
         }
+        Ok(ids)
     }
     fn execute(
         &mut self,
@@ -929,8 +946,9 @@ impl ClassicMatch {
                 card,
                 form,
                 point,
+                mirror,
             } => {
-                let ids = self.release_card(card, form, seat, point, index < 2, changes)?;
+                let ids = self.release_card(card, form, seat, point, mirror, changes)?;
                 for id in &ids {
                     self.battle.owners.insert(*id, seat);
                 }

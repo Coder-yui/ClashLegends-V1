@@ -95,34 +95,79 @@ fn mixed_formation_costs_once_and_only_transfers_to_its_survivors() {
     assert_eq!(g.players[0].active[0], None);
 }
 #[test]
-fn carried_heal_uses_the_frozen_variant_and_actual_overflow() {
-    let pos = Point::new(260., 820.);
-    for choice in 0..2 {
-        let mut g = game("heal", choice);
-        let friend = g
-            .battle
-            .spawn(Team::Blue, pos, UnitDef::super_minion())
-            .unwrap();
-        let distant = g
-            .battle
-            .spawn(Team::Blue, Point::new(520., 920.), UnitDef::super_minion())
-            .unwrap();
-        for id in [friend, distant] {
-            g.battle.actors.get_mut(&id).unwrap().hp = 620;
-        }
-        play(&mut g, "heal", pos).unwrap();
-        assert_eq!(g.players[0].gold, 7);
-        assert_eq!(g.battle.actors[&friend].hp, 720);
-        assert_eq!(
-            g.battle.actors[&friend].shields.total(),
-            if choice == 1 { 100 } else { 0 }
-        );
-        assert_eq!(
-            g.battle.actors[&distant].hp,
-            if choice == 0 { 720 } else { 620 }
-        );
-        assert_eq!(g.players[0].active[0], None);
+fn redemption_selects_allies_at_impact_and_converts_only_actual_overflow() {
+    let pos = Point::new(360., 740.);
+    let mut g = game("heal", 0);
+    let mut dummy = UnitDef::super_minion();
+    dummy.speed = 0.;
+    dummy.action = crate::Action::Idle;
+    let away = Point::new(570., 740.);
+    let mut spawn = |team, point, hp| {
+        let id = g.battle.spawn(team, point, dummy.clone()).unwrap();
+        g.battle.actors.get_mut(&id).unwrap().hp = hp;
+        id
+    };
+    let leaving = spawn(Team::Blue, pos, 620);
+    let entering = spawn(Team::Blue, away, 620);
+    let full = spawn(Team::Blue, pos, 720);
+    let injured = spawn(Team::Blue, pos, 120);
+    let enemy = spawn(Team::Red, Point::new(360., 440.), 120);
+    let blocked = spawn(Team::Blue, pos, 620);
+    g.battle.actors.get_mut(&blocked).unwrap().grievous_wounds = true;
+    play(&mut g, "heal", pos).unwrap();
+    assert_eq!(g.players[0].gold, 7);
+    for _ in 0..49 {
+        g.step(&[]);
     }
+    assert_eq!(g.battle.actors[&injured].hp, 120);
+    assert_eq!(g.battle.actors[&full].shields.total(), 0);
+    g.battle.actors.get_mut(&leaving).unwrap().pos = away;
+    g.battle.actors.get_mut(&entering).unwrap().pos = pos;
+    g.battle.actors.get_mut(&enemy).unwrap().pos = pos;
+    g.step(&[]);
+    for (id, hp, shield) in [
+        (leaving, 620, 0),
+        (entering, 720, 200),
+        (full, 720, 300),
+        (injured, 420, 0),
+        (enemy, 120, 0),
+        (blocked, 620, 0),
+    ] {
+        let actor = &g.battle.actors[&id];
+        assert_eq!((actor.hp, actor.shields.total()), (hp, shield));
+        assert_eq!(
+            actor.card_state.heal_pulse_start == Some(g.battle.tick),
+            id == entering || id == injured
+        );
+    }
+    let hit_targets: Vec<_> = g.drain_events()
+        .filter_map(|e| match e.fact {
+            Fact::ActionPhase { phase: "spell:hit", source, target, .. } if source.kind == "heal" => target,
+            _ => None,
+        })
+        .collect();
+    assert_eq!(hit_targets, [entering, full, injured]);
+    for _ in 0..59 {
+        g.step(&[]);
+    }
+    assert_eq!(g.battle.actors[&full].shields.total(), 300);
+    g.step(&[]);
+    assert_eq!(g.battle.actors[&full].shields.total(), 0);
+}
+#[test]
+fn redemption_plays_the_ground_impact_on_an_empty_cast() {
+    let mut g = game("heal", 0);
+    let point = Point::new(380., 740.);
+    play(&mut g, "heal", point).unwrap();
+    for _ in 0..50 {
+        g.step(&[]);
+    }
+    let phases: Vec<_> = g.drain_events().filter_map(|e| match e.fact {
+        Fact::ActionPhase { phase, source, position, target } if source.kind == "heal" =>
+            Some((phase, position, target)),
+        _ => None,
+    }).collect();
+    assert_eq!(phases, [("spell:impact", point, None)]);
 }
 #[test]
 fn lightning_strikes_distinct_targets_on_fixed_ticks() {
@@ -209,7 +254,8 @@ fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
             "explosive_cask" | "mega_inferno_bomb" => &["spell:cast", "spell:strike"],
             "stasis" => &["spell:cast", "spell:landing", "spell:strike"],
             "final_spark" => &["spell:cast"],
-            "freeze" | "heal" => &["spell:cast"],
+            "freeze" => &["spell:cast"],
+            "heal" => &["spell:impact", "spell:hit"],
             "lightning" | "zap" => &["spell:strike"],
             "medium_lightning" => &[
                 "spell:cast",
@@ -325,7 +371,7 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         }
         cards.push(*choices[0]);
     }
-    assert!(cards.len() >= 100 && skills >= 106);
+    assert!(cards.len() >= 100 && skills >= 105);
     // Each pair uses disjoint pools, includes all card types and travels through
     // the same rules, costs and end-of-match detection as the service.
     for start in (0..cards.len()).step_by(16) {
@@ -587,8 +633,18 @@ fn mirror_repeats_the_paid_kayle_form_even_with_a_different_balance() {
     let mirror = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
     g.players[0].deck[1] = mirror;
     assert_eq!(play(&mut g, "mirror", p), Err(MatchError::Gold));
+    assert!(g.battle.effect_paths.iter().all(|path| path.kind != "mirror"));
     g.players[0].gold = 6;
     play(&mut g, "mirror", p).unwrap();
+    for viewer in [Team::Blue, Team::Red] {
+        let field = g.battle.snapshot_for(viewer);
+        let mut mirrors = field.effect_paths.iter().filter(|path| path.kind == "mirror");
+        let cast = mirrors.next().unwrap();
+        assert_eq!(cast.team, Team::Blue);
+        assert_eq!(cast.path, vec![p]);
+        assert_eq!((cast.start, cast.end), (g.tick(), g.tick() + 13));
+        assert!(mirrors.next().is_none());
+    }
     assert_eq!(
         g.battle.actors[&g.players[0].active[1].unwrap().caster]
             .def
@@ -1386,7 +1442,7 @@ fn gnar_wallop_stays_planted_in_a_crowd_and_hits_its_marked_strip() {
         .unwrap();
     let mut dummy = target_dummy(500);
     dummy.radius = 1.;
-    let targets = [(215., 37.), (218., 0.), (100., 40.)].map(|(x, y)| {
+    let targets = [(249., 39.), (252., 0.), (100., 42.)].map(|(x, y)| {
         field
             .spawn(Team::Red, pos + Point::new(x, y), dummy.clone())
             .unwrap()
@@ -1408,7 +1464,7 @@ fn gnar_wallop_stays_planted_in_a_crowd_and_hits_its_marked_strip() {
     for tick in 1..24 {
         field.step(&[]);
         let a = &field.actors[&gnar];
-        assert_eq!(a.def.radius, units::unit("rift_herald").radius);
+        assert_eq!(a.def.radius, 30.);
         assert_eq!(a.pos, pos);
         assert!(a.attack.is_none());
         assert_eq!(a.facing, direction);
@@ -1441,7 +1497,7 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
     let gnar = field.spawn(Team::Blue, pos, units::unit("gnar")).unwrap();
     let mut dummy = target_dummy(500);
     dummy.radius = 1.;
-    let targets = [(32., 36.), (222., 36.), (228., 0.), (120., 41.)].map(|(x, y)| {
+    let targets = [(32., 39.), (258., 39.), (261., 0.), (120., 42.)].map(|(x, y)| {
         field
             .spawn(Team::Red, pos + Point::new(x, y), dummy.clone())
             .unwrap()
@@ -1462,8 +1518,8 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
     for _ in 0..11 {
         field.step(&[]);
     }
-    // A size buff arrives after cast start. The strip now spans X 35.1..224.1, Y ±38.
-    let radius = 27. * 1.3;
+    // A size buff arrives after cast start. The strip now spans X 39..259, Y ±40.
+    let radius = 30. * 1.3;
     field.actors.get_mut(&gnar).unwrap().def.radius = radius;
     field.step(&[]);
     assert_eq!(targets.map(|id| field.actors[&id].hp), [500, 380, 500, 500]);

@@ -18,6 +18,12 @@ func _initialize() -> void:
 		var key := String(script.resource_path).get_file().get_basename()
 		var rules: Dictionary = script.definition().gameplay.duplicate(true)
 		rules.erase("description")
+		if key == "heal":
+			rules.active_skills = rules.active_skills.filter(func(s): return s.name == "过量治疗")
+			rules.active_skills[0].erase("global_heal")
+			rules.active_skills[0].overheal_shield_ratio = 1.0
+			rules.erase("duration")
+			rules.spell_windup = 2.5
 		for skill in rules.get("active_skills", []):
 			skill.erase("description")
 			if ids.has(key):
@@ -67,16 +73,28 @@ func _initialize() -> void:
 				block.erase("tower_damage_multiplier")
 	# The browser battle uses a target-specific basic attack for Mega Gnar.
 	cards.gnar.transformed_stats.structure_attack_multiplier = 1.5
-	cards.gnar.transformed_stats.radius = cards.rift_herald.radius
-	cards.gnar.transformed_stats.size_tier = cards.rift_herald.size_tier
-	# Visible rectangle in Skin0 PowProjection at Mega Gnar's 0.36364 particle scale.
+	cards.gnar.radius = 16.0
+	cards.gnar.transformed_stats.radius = 30.0
+	cards.aatrox.radius = 24.0
+	cards.aatrox.transformed_stats.radius = 24.0
+	var tiers: Array = JSON.parse_string(FileAccess.get_file_as_string(args[-1].get_base_dir().path_join("unit_size_tiers.json")))
+	for card in cards.values():
+		for form in [card, card.get("transformed_stats", {})]:
+			var kind: String = form.get("type", card.type)
+			if kind == "building":
+				form.erase("size_tier")
+			elif kind == "unit" and form.has("radius"):
+				for tier in tiers:
+					if form.radius >= tier.min:
+						form.size_tier = tier.id
+	# GnarW MegaLength / MegaWidth in LoL units, at A = 0.01 × 40.
 	for skill in cards.gnar.active_skills:
 		if skill.id == "gnar.rage-burst":
 			# GnarBigW.mCastTime. Spell2 and Spell2_Tran share castFrame 17.
 			skill.impact_delay = 0.6
 			skill.transform_impact_delay = skill.impact_delay
-			skill.length = 189
-			skill.width = 76
+			skill.length = 220
+			skill.width = 80
 	for skill in cards.sett.active_skills:
 		if skill.id == "sett.haymaker":
 			skill.uninterruptible_by = ["stun", "knockback"]

@@ -224,7 +224,8 @@ fn deployments_match_the_preview_fixtures() {
         }
         let result = g.formation_placements(card, card.key, team, point(&case["point"]));
         if let Some(expected) = case["members"].as_array() {
-            let actual: Vec<_> = result.unwrap().into_iter().map(|(pos, ..)| pos).collect();
+            let placements = result.unwrap().members;
+            let actual: Vec<_> = placements.into_iter().map(|(pos, ..)| pos).collect();
             assert_eq!(
                 actual,
                 expected.iter().map(point).collect::<Vec<_>>(),

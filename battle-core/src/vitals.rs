@@ -1,6 +1,9 @@
 //! Integer health and per-source shield layers. Lifesteal reads the receipt from
 //! the exact hit, before corpses are removed from the current batch.
 use crate::{Battle, Control, Fact, Id};
+
+/// Duration of a single three-cross healing animation at 20 Hz.
+pub(crate) const HEAL_PULSE_TICKS: u64 = 16;
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Change {
     pub(crate) credit: Option<usize>,
@@ -9,7 +12,7 @@ pub(crate) struct Change {
     amount: i32,
     steal: u16,
     check_shield: bool,
-    overflow: Option<(Id, f64, u64)>,
+    overflow: Option<(crate::ActionOrigin, f64, u64)>,
     execute: Option<f64>,
     sound: Option<(crate::ActionOrigin, &'static str)>,
     contact: Option<crate::AttackSound>,
@@ -63,7 +66,14 @@ impl Change {
             ..Self::new(source, target, 0)
         }
     }
-    pub fn overheal(source: Id, target: Id, cast: Id, amount: i32, ratio: f64, expiry: u64) -> Self {
+    pub fn overheal(
+        source: Id,
+        target: Id,
+        cast: crate::ActionOrigin,
+        amount: i32,
+        ratio: f64,
+        expiry: u64,
+    ) -> Self {
         Self {
             overflow: Some((cast, ratio, expiry)),
             ..Self::new(source, target, amount)
@@ -327,7 +337,7 @@ impl Battle {
             check_shield,
             overflow,
             execute,
-            sound,
+            mut sound,
             group,
             contact,
             attack,
@@ -479,7 +489,8 @@ impl Battle {
                     a.shields.add(hp, expiry);
                 }
                 if hp > 0 || change > 0 {
-                    heal_cast = Some(cast);
+                    heal_cast = Some(cast.owner);
+                    sound = Some((cast, "spell:hit"));
                 }
             }
             let disabled = a.hp > 0 && a.def.lightning_disables() && a.has(Control::Stun);

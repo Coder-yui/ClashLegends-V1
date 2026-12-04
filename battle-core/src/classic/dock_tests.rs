@@ -152,9 +152,10 @@ fn troops_deployed_between_lanes_cross_the_canal_according_to_their_movement() {
     for key in ["ashe", "corki", "kassadin", "kayn"] {
         let mut game = dock();
         let card = battle_cards().iter().find(|card| card.key == key).unwrap();
-        let id = game
+        let (_, ids) = game
             .deploy_formation(*card, key, Team::Blue, start)
-            .unwrap()[0];
+            .unwrap();
+        let id = ids[0];
         let tower_id = game.towers[Team::Red.index()][0];
         let tower = game.battle.actors[&tower_id].pos;
         let direct_x = start.x + (tower.x - start.x) * (middle_y - start.y) / (tower.y - start.y);

@@ -116,6 +116,7 @@ pub(crate) fn fire(
         let id = out.next_id;
         out.next_id += 1;
         out.shots.push(Projectile {
+            release_radius: a.def.radius,
             release_facing: a.facing,
             baron: a.card_state.buff_spec.is_some_and(|s|
                 s["id"].as_str().is_some_and(|id| id.ends_with(".hand-of-baron"))

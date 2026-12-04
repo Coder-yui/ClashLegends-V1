@@ -1,0 +1,9 @@
+[
+  {"min": 0, "id": "extremely_small", "name": "极小"},
+  {"min": 10, "id": "small", "name": "小"},
+  {"min": 14, "id": "slightly_small", "name": "稍小"},
+  {"min": 18, "id": "medium", "name": "中"},
+  {"min": 22, "id": "slightly_large", "name": "稍大"},
+  {"min": 26, "id": "large", "name": "大"},
+  {"min": 30, "id": "extremely_large", "name": "极大"}
+]

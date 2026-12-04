@@ -293,6 +293,16 @@ impl Battle {
         self.emit(Fact::Summoned { source, child });
     }
     fn emit(&mut self, fact: Fact) {
+        if let Fact::Health { target, change, .. } = fact {
+            if change > 0 {
+                if let Some(actor) = self.actors.get_mut(&target) {
+                    let start = &mut actor.card_state.heal_pulse_start;
+                    if start.is_none_or(|t| self.tick >= t + vitals::HEAL_PULSE_TICKS) {
+                        *start = Some(self.tick);
+                    }
+                }
+            }
+        }
         // These models play a body clip on a resolved event. Keep its time so
         // a client joining during a freeze can sample the same clip.
         let body_event = match fact {

@@ -48,7 +48,7 @@
 		"on_hit_structure_damage": 20,
 		"on_hit_max_health_ratio": 0.1,
 		"passive_first_hit": 0.4,
-		"radius": 21.0,
+		"radius": 24.0,
 		"range": 64.0,
 		"revert_duration": 0.75,
 		"sight": 210.0,
@@ -77,7 +77,7 @@
 			"on_hit_structure_damage": 20,
 			"on_hit_max_health_ratio": 0.1,
 			"passive_first_hit": 0.4,
-			"radius": 21.0,
+			"radius": 24.0,
 			"range": 64.0,
 			"sight": 210.0,
 			"size_tier": "slightly_large",
@@ -388,7 +388,7 @@
 		"radius": 21.0,
 		"range": 240.0,
 		"sight": 280.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 52.0,
 		"type": "unit"
 	},
@@ -434,7 +434,7 @@
 		"radius": 24.0,
 		"range": 32.0,
 		"sight": 240.0,
-		"size_tier": "large",
+		"size_tier": "slightly_large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -614,7 +614,7 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "large",
+		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -651,7 +651,7 @@
 		"radius": 21.0,
 		"range": 35.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -693,7 +693,6 @@
 		"name": "德邦军旗",
 		"radius": 18.0,
 		"range": 0.0,
-		"size_tier": "medium",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -760,7 +759,7 @@
 		"range": 40.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 60.0,
 		"splash_radius": 60.0,
 		"summon_prefer_outward": true,
@@ -830,7 +829,6 @@
 		"projectile_speed": 500.0,
 		"radius": 21.0,
 		"range": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -883,7 +881,7 @@
 		"range": 180.0,
 		"selectable": false,
 		"sight": 250.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -983,7 +981,7 @@
 		"radius": 24.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "large",
+		"size_tier": "slightly_large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -1004,13 +1002,13 @@
 				"id": "gnar.rage-burst",
 				"impact_delay": 0.6,
 				"kind": "dual_form",
-				"length": 189,
+				"length": 220,
 				"max_uses": 1,
 				"name": "怒气爆发",
 				"stun_duration": 1.0,
 				"transform_cast_duration": 1.2,
 				"transform_impact_delay": 0.6,
-				"width": 76
+				"width": 80
 			}
 		],
 		"active_transform_duration": 1.2,
@@ -1028,7 +1026,7 @@
 		"projectile_spawn_at_edge": true,
 		"projectile_spawn_offset": 7.5,
 		"projectile_speed": 420.0,
-		"radius": 15.0,
+		"radius": 16.0,
 		"range": 150.0,
 		"revert_after_hits": 4,
 		"revert_duration": 1.33,
@@ -1051,7 +1049,7 @@
 			"projectile_spawn_at_edge": false,
 			"projectile_spawn_offset": 0.0,
 			"projectile_speed": 0.0,
-			"radius": 27.0,
+			"radius": 30.0,
 			"range": 32.0,
 			"sight": 210.0,
 			"size_tier": "extremely_large",
@@ -1093,7 +1091,6 @@
 		"name": "金币守卫",
 		"radius": 21.0,
 		"range": 0.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -1144,7 +1141,7 @@
 		"range": 120.0,
 		"reload_duration": 2.0,
 		"sight": 240.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 52.0,
 		"type": "unit"
 	},
@@ -1267,34 +1264,23 @@
 			{
 				"cooldown": 0.0,
 				"cost": 1,
-				"global_heal": true,
-				"heal_multiplier": 1.5,
-				"id": "heal.empowered-heal",
-				"kind": "spell_heal",
-				"max_uses": 1,
-				"name": "强化治疗"
-			},
-			{
-				"cooldown": 0.0,
-				"cost": 1,
-				"global_heal": false,
 				"heal_multiplier": 1.5,
 				"id": "heal.overheal",
 				"kind": "spell_heal",
 				"max_uses": 1,
 				"name": "过量治疗",
-				"overheal_shield_ratio": 0.5,
+				"overheal_shield_ratio": 1.0,
 				"shield_duration": 3.0
 			}
 		],
 		"cost": 2,
 		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
-		"duration": 1.2,
 		"heal_amount": 200,
 		"name": "治疗术",
 		"radius": 110.0,
 		"spell_kind": "heal",
+		"spell_windup": 2.5,
 		"type": "spell"
 	},
 	"heavy_minion_squad": {
@@ -1379,7 +1365,7 @@
 		"radius": 21.0,
 		"range": 32.0,
 		"sight": 240.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 76.0,
 		"type": "unit"
 	},
@@ -1561,7 +1547,6 @@
 		"radius": 21.0,
 		"range": 160.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -1601,7 +1586,7 @@
 		"radius": 21.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 60.0,
 		"splash_radius": 35.0,
 		"type": "unit"
@@ -2144,7 +2129,7 @@
 		"radius": 24.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "large",
+		"size_tier": "slightly_large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -2479,7 +2464,7 @@
 		"range": 40.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -2689,7 +2674,7 @@
 		"radius": 24.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "large",
+		"size_tier": "slightly_large",
 		"speed": 44.0,
 		"team_attack_boost_first_delay": 4.0,
 		"team_attack_boost_forge_duration": 1.0,
@@ -2792,7 +2777,6 @@
 		"name": "凛冬之柱",
 		"radius": 21.0,
 		"range": 0.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -3105,7 +3089,7 @@
 		"radius": 21.0,
 		"range": 40.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -3158,7 +3142,7 @@
 		"rush_spawn_spread": 48.0,
 		"rush_speed": 400.0,
 		"sight": 260.0,
-		"size_tier": "extremely_large",
+		"size_tier": "large",
 		"speed": 36.0,
 		"type": "unit"
 	},
@@ -3291,7 +3275,6 @@
 		"range": 180.0,
 		"selectable": true,
 		"sight": 250.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"transform_duration": 0.3,
 		"transformed_stats": {
@@ -3316,7 +3299,7 @@
 			"range": 180.0,
 			"selectable": false,
 			"sight": 250.0,
-			"size_tier": "slightly_large",
+			"size_tier": "medium",
 			"speed": 44.0,
 			"type": "unit"
 		},
@@ -3424,7 +3407,7 @@
 		"radius": 21.0,
 		"range": 40.0,
 		"sight": 210.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"skill_resource_attack_gain": 20.0,
 		"skill_resource_damage_gain_multiplier": 1.0,
 		"skill_resource_decay_delay": 1.0,
@@ -3604,7 +3587,7 @@
 		"radius": 27.0,
 		"range": 40.0,
 		"sight": 240.0,
-		"size_tier": "extremely_large",
+		"size_tier": "large",
 		"speed": 44.0,
 		"transformed_stats": {
 			"attack_lifesteal_ratios": [
@@ -3627,7 +3610,7 @@
 			"radius": 27.0,
 			"range": 40.0,
 			"sight": 240.0,
-			"size_tier": "extremely_large",
+			"size_tier": "large",
 			"speed": 76.0
 		},
 		"type": "unit"
@@ -3746,7 +3729,7 @@
 		"radius": 21.0,
 		"range": 190.0,
 		"sight": 270.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -3788,7 +3771,6 @@
 		"name": "灵魂触手",
 		"radius": 21.0,
 		"range": 160.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -3914,7 +3896,7 @@
 		"range": 32.0,
 		"selectable": true,
 		"sight": 200.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4062,7 +4044,6 @@
 		"projectile_speed": 520.0,
 		"radius": 21.0,
 		"range": 240.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -4082,7 +4063,7 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "large",
+		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4221,7 +4202,7 @@
 		"rage_crit_multiplier": 2.0,
 		"range": 64.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"skill_resource_max": 2.0,
 		"speed": 52.0,
 		"type": "unit"
@@ -4364,7 +4345,6 @@
 		"on_hit_slow_multiplier": 0.7,
 		"radius": 21.0,
 		"range": 100.0,
-		"size_tier": "slightly_large",
 		"speed": 0.0,
 		"type": "building"
 	},
@@ -4441,7 +4421,7 @@
 		"radius": 24.0,
 		"range": 32.0,
 		"sight": 200.0,
-		"size_tier": "large",
+		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"structure_mend_per_second": 45.0,
 		"type": "unit"
@@ -4809,7 +4789,7 @@
 		"radius": 21.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
+		"size_tier": "medium",
 		"speed": 52.0,
 		"splash_radius": 35.0,
 		"type": "unit"

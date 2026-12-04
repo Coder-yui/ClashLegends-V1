@@ -7,8 +7,10 @@ func _initialize() -> void:
 		return
 	# Last argument is V1's public catalog. Resolve legacy names once at import.
 	var ids := {}
+	var heal: Dictionary
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[-1]))
 	for card in catalog.cards:
+		if card.id == "heal": heal = card
 		ids[card.id] = {}
 		for skill in card.skills:
 			ids[card.id][skill.name] = skill.id
@@ -29,14 +31,17 @@ func _initialize() -> void:
 			var count := int(stats.get("spawn_count", 1))
 			sections.append({"title": "召唤物：%s（每批 %d 只）" % [spawn.name,count], "attributes": CardDetails.attributes(spawn, "%d /批" % count)})
 		var choices := []
-		for skill in CardDB.active_skills_for(key):
+		var active_skills := CardDB.active_skills_for(key)
+		for index in active_skills.size():
+			var skill: Dictionary = active_skills[index]
+			if key == "heal" and not ids[key].has(skill.name): continue
 			if not ids.get(key, {}).has(skill.name):
 				push_error("No catalog skill ID for %s / %s" % [key, skill.name])
 				quit(1)
 				return
 			choices.append({
 				"id": ids[key][skill.name],
-				"description": CardDetails.active_choice_description(key, choices.size()),
+				"description": CardDetails.active_choice_description(key, index),
 				"cost": skill.get("cost", 0), "costByUse": skill.get("cost_by_use", []),
 				"uses": skill.get("max_uses", 1), "unlimited": skill.get("unlimited_uses", false),
 				"group": String(skill.get("target_scope", "self")) == "deployment_group",
@@ -48,6 +53,13 @@ func _initialize() -> void:
 			"sections": sections, "passives": CardDetails.passives(stats), "skills": choices}
 		if choices.is_empty():
 			cards[key].activeDescription = CardDetails.active_choice_description(key)
+		if key == "heal":
+			cards[key].brief = heal.description
+			choices[0].description = heal.skills[0].description
+			for attr in sections[0].attributes:
+				if attr.name == "持续时间":
+					attr.name = "落地延迟"
+					attr.value = "2.50秒"
 		if stats.has("skill_resource_full_color"):
 			var full_color: Color = stats.skill_resource_full_color
 			cards[key].resourceColor = "#" + full_color.to_html()

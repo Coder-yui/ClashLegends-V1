@@ -138,7 +138,7 @@ fn shot(p: &clash_battle_core::Projectile) -> Value {
         _ => 0,
     };
     let mut shot = json!({
-        "bounce":bounce,"id":p.id, "born":p.born, "sourceKind":p.source_kind, "team":p.team.index(),
+        "bounce":bounce,"id":p.id, "born":p.born, "releaseRadius":p.release_radius, "sourceKind":p.source_kind, "team":p.team.index(),
         "owner":p.owner, "target":p.target, "origin":p.origin, "position":p.position, "direction":direction,
         "cycle":p.attack_sound.cycle, "segment":p.attack_sound.segment, "buff":p.attack_sound.buff, "empowered":p.attack_sound.empowered, "form":p.attack_sound.form,
         "volley":p.volley.is_some(), "group":p.volley, "action":p.cast_action,

@@ -1,5 +1,5 @@
 {
-  "version": "61bc6190-04a4534c092a",
+  "version": "61bc6190-83ba4ce17422",
   "cards": [
     {
       "id": "aatrox",
@@ -416,21 +416,15 @@
     {
       "id": "heal",
       "name": "治疗术",
-      "description": "恢复范围内友方普通单位的生命，对建筑、防御塔与水晶无效。",
+      "description": "标记目标区域，2.5秒后为圈内友方部队各回复200点生命。",
       "type": "spell",
       "cost": 2,
       "image": "/play/media/heal.webp",
       "skills": [
         {
-          "id": "heal.empowered-heal",
-          "name": "强化治疗",
-          "description": "治疗全场友方普通单位，落点范围内治疗量进一步提高，不提供护盾。",
-          "image": "/play/media/battle/heal_0.webp"
-        },
-        {
           "id": "heal.overheal",
           "name": "过量治疗",
-          "description": "提高范围治疗量，部分溢出治疗转为限时护盾。",
+          "description": "治疗量提高至300点，每个目标溢出的治疗量全额转为护盾，持续3秒。",
           "image": "/play/media/battle/heal_1.webp"
         }
       ]

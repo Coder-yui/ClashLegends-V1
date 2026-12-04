@@ -29,7 +29,7 @@ def save_art(source: Path, filename: str, bounds: tuple[int, int], quality: int)
     return "/play/media/" + filename
 
 
-def public_card(card: dict, previous_skills: dict) -> dict:
+def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
     card_id = card["id"]
     skills = []
     for skill in card["skills"]:
@@ -37,6 +37,8 @@ def public_card(card: dict, previous_skills: dict) -> dict:
         # explicit, card-scoped key which survives deck/option reordering.
         slug = re.sub(r"[^a-z0-9]+", "-", skill["name"]["en"].lower()).strip("-")
         key = card_id + "." + slug
+        if card_id == "heal" and key != "heal.overheal":
+            continue
         skills.append({
             "image": previous_skills.get(key, {}).get("image", "/play/media/battle/" + key + ".webp"),
             "id": card_id + "." + slug,
@@ -58,6 +60,15 @@ def public_card(card: dict, previous_skills: dict) -> dict:
         "image": save_art(image, card_id + ".webp", (300, 420), 80),
         "skills": skills,
     }
+    if card_id == "heal":
+        amount = rule["heal_amount"]
+        ability = rule["active_skills"][0]
+        result["description"] = f"标记目标区域，{rule['spell_windup']:g}秒后为圈内友方部队各回复{amount}点生命。"
+        skills[0]["image"] = previous_skills.get("heal.overheal", {}).get("image", "/play/media/battle/heal_1.webp")
+        skills[0]["description"] = (
+            f"治疗量提高至{amount * ability['heal_multiplier']:g}点，每个目标溢出的治疗量全额转为护盾，"
+            f"持续{ability['shield_duration']:g}秒。"
+        )
     if card["cost"] is None:
         if card_id != "mirror":
             raise ValueError(f"Unmapped variable cost for {card_id}")
@@ -70,11 +81,12 @@ def main():
     MEDIA.mkdir(parents=True, exist_ok=True)
     previous = json.loads(CATALOG.read_text()) if CATALOG.exists() else {"cards": []}
     previous_skills = {s["id"]: s for c in previous["cards"] for s in c["skills"]}
-    cards = [public_card(card, previous_skills) for card in raw["cards"] if card["selectable"]]
+    rules = json.loads((ROOT / "content/battle_rules.json").read_text())
+    cards = [public_card(card, previous_skills, rules.get(card["id"], {}))
+             for card in raw["cards"] if card["selectable"]]
     # A legacy snapshot cannot supply cards first authored in V1. Keep their
     # own catalog records while they still have an active V1 rule definition.
     source_ids = {card["id"] for card in raw["cards"]}
-    rules = json.loads((ROOT / "content/battle_rules.json").read_text())
     cards.extend(card for card in previous["cards"] if card["id"] not in source_ids
                  and card["id"] in rules and rules[card["id"]].get("selectable") is not False)
     for card in cards:
@@ -89,8 +101,10 @@ def main():
         previous = json.loads(CATALOG.read_text())
         old = {s["id"] for c in previous["cards"] for s in c["skills"]}
         new = {s["id"] for c in cards for s in c["skills"]}
-        if old - new:
-            raise ValueError(f"Skill migration required: {sorted(old - new)}")
+        # room_deck maps the retired global heal to the surviving overheal choice.
+        removed = old - new - {"heal.empowered-heal"}
+        if removed:
+            raise ValueError(f"Skill migration required: {sorted(removed)}")
 
     shared = PROMO / "00-公共素材"
     rift = save_art(shared / "竞技场与建筑图片/arena_cinematic_concept_16x9.png",

@@ -226,7 +226,7 @@ try {
   await a.getByRole("heading", { name: "备战", exact: true }).waitFor();
   const c = await json(a, "battle/catalog");
   assert.ok(c.cards.length >= 100);
-  assert.ok(c.cards.reduce((n, card) => n + card.skills.length, 0) >= 106);
+  assert.ok(c.cards.reduce((n, card) => n + card.skills.length, 0) >= 105);
   const slots = a.locator(".prep-slots button"),
     pool = a.locator(".prep-collection button");
   assert.equal(await slots.count(), 8);

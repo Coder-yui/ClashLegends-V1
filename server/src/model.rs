@@ -95,6 +95,11 @@ pub fn battle_catalog() -> Value {
 
 impl Catalog {
     pub fn room_deck(&self, mut deck: Deck) -> Option<Deck> {
+        if let Some(choice) = deck.skills.get_mut("heal") {
+            if choice == "heal.empowered-heal" {
+                *choice = "heal.overheal".into();
+            }
+        }
         deck.skills.retain(|id, _| {
             self.cards
                 .iter()

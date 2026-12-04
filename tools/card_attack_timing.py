@@ -1,6 +1,8 @@
 """Derive the card information shown in preparation and the workbench from combat rules."""
 from card_damage_text import apply_damage_text
 from math import ceil, lcm
+import json
+from pathlib import Path
 
 LABEL = "前摇 / 后摇"
 
@@ -76,6 +78,8 @@ def enrich_card_timings(cards, rules, timings):
         stats = rules[key] if form == "base" else rules[key]["transformed_stats"]
         return basic_text(key, stats, timings[key][form], speed=speed)
 
+    tiers = json.loads((Path(__file__).resolve().parents[1] / "content/unit_size_tiers.json").read_text())
+    size_names = {tier["id"]: tier["name"] for tier in tiers}
     for key, card in cards.items():
         rule = rules[key]
         forms = timings.get(key, {})
@@ -83,12 +87,9 @@ def enrich_card_timings(cards, rules, timings):
         for section in card["sections"]:
             attrs = section["attributes"]
             attrs[:] = [a for a in attrs if a["name"] != LABEL]
-            interval = next((i for i, a in enumerate(attrs) if a["name"] == "攻击间隔"), None)
-            if interval is None:
-                continue
             title = section["title"]
             owner, form = key, "base"
-            if members:
+            if members and "（每只）" in title:
                 owner = next(m for m in members if title.startswith(rules[m]["name"] + " ×"))
             elif title.startswith("召唤物"):
                 owner = rule["spawn_id"]
@@ -96,6 +97,21 @@ def enrich_card_timings(cards, rules, timings):
                 owner = rule["deployment_upgrade_id"]
             elif "变形后" in title:
                 form = "alternate"
+            stats = rules[owner]
+            if form == "alternate":
+                stats = {**stats, **stats["transformed_stats"]}
+            if stats.get("type") in ("building", "unit") and "radius" in stats:
+                index = next((i for i, a in enumerate(attrs) if a["name"] in ("体积", "碰撞半径")), len(attrs))
+                attrs[:] = [a for a in attrs if a["name"] not in ("体积", "碰撞半径", "占地", "体型")]
+                if stats["type"] == "building":
+                    width, depth = stats["footprint_tiles"]
+                    description = {"name": "占地", "value": f"{width}×{depth}格"}
+                else:
+                    description = {"name": "体型", "value": size_names[stats["size_tier"]]}
+                attrs[index:index] = [{"name": "碰撞半径", "value": f'{stats["radius"]:g}'}, description]
+            interval = next((i for i, a in enumerate(attrs) if a["name"] == "攻击间隔"), None)
+            if interval is None:
+                continue
             if owner not in timings:
                 assert rules[owner].get("structure_mend_per_second"), (key, title)
                 attrs[interval]["name"] = "修复方式"
@@ -109,8 +125,6 @@ def enrich_card_timings(cards, rules, timings):
                 mega = rule["transformed_stats"]
                 headbutt = int(mega["damage"] * mega["structure_attack_multiplier"] + 0.5)
                 next(a for a in attrs if a["name"] == "单次伤害")["value"] = f'{mega["damage"]}（对建筑 {headbutt}）'
-                herald_attrs = cards["rift_herald"]["sections"][0]["attributes"]
-                next(a for a in attrs if a["name"] == "体积")["value"] = next(a["value"] for a in herald_attrs if a["name"] == "体积")
             if owner == "twisted_fate":
                 next(a for a in attrs if a["name"] == "单次伤害")["value"] = "62（第五击 93）"
             attrs.insert(interval + 1, {"name": LABEL, "value": text(owner, form)})

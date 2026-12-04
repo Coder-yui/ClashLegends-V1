@@ -368,6 +368,7 @@ impl Actor {
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Projectile {
+    pub release_radius: f64,
     pub release_facing: Point,
     pub baron: bool,
     pub attack_sound: crate::AttackSound,
@@ -420,6 +421,8 @@ pub enum SwordFold {
 #[derive(Clone, Debug, PartialEq, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VisualState {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heal_pulse_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pose_stop: Option<u64>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -653,6 +656,8 @@ pub enum Fact {
     },
     SpellContact {
         key: &'static str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        radius: Option<f64>,
         target: Id,
         position: Point,
     },

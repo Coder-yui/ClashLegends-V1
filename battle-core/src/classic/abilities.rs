@@ -91,6 +91,7 @@ pub(crate) struct State {
     pub(crate) undying: u64,
     pub(crate) counter: Option<(u64, u8, &'static Value)>,
     pub(crate) heal_cycle: Option<u64>,
+    pub(crate) heal_pulse_start: Option<u64>,
     pub(crate) base_key: Option<&'static str>,
     pub(crate) changed_form: bool,
     pub(crate) visual_action: Option<(&'static str, u64, u64)>,

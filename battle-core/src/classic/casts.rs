@@ -472,6 +472,7 @@ impl Battle {
                     Some("jayce.hyper-charge-lightning-field" | "ekko.chronobreak")
                 ) {
                     self.emit(crate::Fact::SpellContact {
+                        radius: None,
                         key: if s["kind"] == "rewind_nova" {
                             "rewind_hit"
                         } else {
@@ -647,6 +648,7 @@ impl Battle {
                 let id = self.next_id;
                 self.next_id += 1;
                 self.shots.push(Projectile {
+                    release_radius: radius,
                     release_facing: ctx.direction,
                     baron: false,
                     attack_sound,

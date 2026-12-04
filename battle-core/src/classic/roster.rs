@@ -130,6 +130,11 @@ fn offsets(n: usize, formation: &str, spacing: f64, team: Team) -> Vec<Point> {
     points
 }
 
+pub(super) struct FormationPlan {
+    pub center: Point,
+    pub members: Vec<(Point, UnitDef, f64, Vec<Point>)>,
+}
+
 impl ClassicMatch {
     pub(super) fn deploy_formation(
         &mut self,
@@ -137,11 +142,11 @@ impl ClassicMatch {
         form: &'static str,
         team: Team,
         point: Point,
-    ) -> Result<Vec<Id>, MatchError> {
-        let placements = self.formation_placements(card, form, team, point)?;
+    ) -> Result<(Point, Vec<Id>), MatchError> {
+        let plan = self.formation_placements(card, form, team, point)?;
         let rule = &rules()[card.key];
-        let mut ids = Vec::with_capacity(placements.len());
-        for (pos, def, pre, path) in placements {
+        let mut ids = Vec::with_capacity(plan.members.len());
+        for (pos, def, pre, path) in plan.members {
             let id = self.battle.spawn(team, pos, def)?;
             let a = self.battle.actors.get_mut(&id).unwrap();
             a.card_state.deployment_group = ids.first().copied().unwrap_or(id);
@@ -187,7 +192,7 @@ impl ClassicMatch {
             ids.push(id);
         }
 
-        Ok(ids)
+        Ok((plan.center, ids))
     }
     pub(super) fn formation_placements(
         &self,
@@ -195,7 +200,7 @@ impl ClassicMatch {
         form: &'static str,
         team: Team,
         point: Point,
-    ) -> Result<Vec<(Point, UnitDef, f64, Vec<Point>)>, MatchError> {
+    ) -> Result<FormationPlan, MatchError> {
         let rule = &rules()[card.key];
         let defs = if matches!(card.play, Play::RosterUnit(_)) {
             vec![super::units::unit(form); rule["deployment_count"].as_u64().unwrap_or(1) as usize]
@@ -333,7 +338,10 @@ impl ClassicMatch {
             };
             placements.push((pos, def, pre, entry_path));
         }
-        Ok(placements)
+        Ok(FormationPlan {
+            center,
+            members: placements,
+        })
     }
 }
 pub(super) fn cast_group(

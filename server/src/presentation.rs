@@ -17,7 +17,7 @@ pub(super) struct Stream {
     winding: BTreeMap<Id, u64>,
     previous: sound::Scene,
     previous_areas: BTreeSet<Id>,
-    corrosion_casts: Vec<(u64, Value)>,
+    spell_tails: Vec<(u64, u64, Value)>,
     events: VecDeque<(u64, u64, Arc<Value>)>,
     cursor: u64,
     last_tick: Option<u64>,
@@ -125,13 +125,14 @@ impl Stream {
                 self.cursor += 1;
                 let mut item = json!({"tick":event.tick,"seq":self.cursor,"fact":event.fact});
                 if let Fact::SpellPlayed {
-                    key: "corrosion", end, team, ..
+                    key: key @ ("corrosion" | "heal" | "lightning"), end, team, ..
                 } = event.fact
                 {
                     let mut field = item["fact"]["data"].clone();
                     field["born"] = json!(event.tick);
                     field["team"] = json!(team.index());
-                    self.corrosion_casts.push((end, field));
+                    let tail_ticks = if key == "heal" { 60 } else { 25 };
+                    self.spell_tails.push((end, end + tail_ticks, field));
                 }
                 if let Fact::ActionPhase { source, phase, .. } = event.fact {
                     if phase.starts_with('@') {
@@ -186,15 +187,14 @@ impl Stream {
         {
             self.events.pop_front();
         }
-        // The final Embers2 particles can live another 1.25 s (25 simulation ticks).
-        self.corrosion_casts.retain(|(end, _)| field.tick < end + 25);
+        self.spell_tails.retain(|(_, expires, _)| field.tick < *expires);
         self.previous = current;
         self.previous_areas = areas;
     }
     pub fn spell_tails(&self, tick: u64) -> impl Iterator<Item = &Value> {
-        self.corrosion_casts
+        self.spell_tails
             .iter()
-            .filter_map(move |(end, spell)| (tick >= *end).then_some(spell))
+            .filter_map(move |(end, _, spell)| (tick >= *end).then_some(spell))
     }
     pub fn layers(&self) -> Vec<Value> {
         self.layers.snapshot()
