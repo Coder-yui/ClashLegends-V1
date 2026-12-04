@@ -144,6 +144,10 @@ const layers = defs.map(({ emitter: e, rank, key }, index) => ({
   texturePath: e.texture?.path,
   ...(options.nativeEmissionMesh !== false && e.emissionMesh && { emissionMeshPath: e.emissionMesh.mesh.path }),
   meshPath: e.mesh?.path,
+  ...(e.mesh?.skinned && e.mesh.animation && {
+    skeletonPath: e.mesh.skeleton.path,
+    animationPath: e.mesh.animation.path,
+  }),
   multPath: e.multTexture?.path,
   colorPath: e.colorTexture?.path,
   ...paletteData(e.palette),

@@ -180,7 +180,7 @@ class NativeAssets:
             }
         return self.indices[wad]
 
-    def publish(self, wad, names, mesh_colors=True):
+    def publish(self, wad, names, mesh_colors=True, animated_meshes=()):
         resolved = {}
         todo = defaultdict(dict)
         for original in names:
@@ -216,10 +216,25 @@ class NativeAssets:
             models = [folder / p for p in paths if p.endswith(".scb")]
             if models:
                 command("dotnet", self.scb, *models)
+            animations = {}
+            for skin, skeleton, clip in animated_meshes:
+                if skin not in paths:
+                    continue
+                # Use only this emitter's clip, even if other ANMs share its WAD folder.
+                with tempfile.TemporaryDirectory(dir=self.tmp) as temp:
+                    work = Path(temp)
+                    shutil.copyfile(folder / clip, work / Path(clip).name)
+                    glb = work / "mesh.glb"
+                    command(self.tools / "lol2gltf", "skn2gltf", "-m", folder / skin,
+                            "-s", folder / skeleton, "-a", work, "-g", glb)
+                    mesh = asset(command("node", ROOT / "tools/vfx/sample_particle_mesh.mjs", glb), ".mesh.json")
+                animations.update(dict.fromkeys((skin, skeleton, clip), mesh))
             for p, h in paths.items():
                 source = folder / p
                 record = dict(wad=src, path=p, chunk=h, sha256=sha(source.read_bytes()))
-                if p.endswith(".tex"):
+                if p in animations:
+                    record["file"] = animations[p]
+                elif p.endswith(".tex"):
                     png = source.with_suffix(".png")
                     command(self.tools / "ltk-tex-utils", "decode", source, "-o", png)
                     record["file"] = asset(png.read_bytes(), ".png")
@@ -291,6 +306,7 @@ def build(options, tmp):
         compiler.read_bytes()
         + Path(__file__).read_bytes()
         + (ROOT / "tools/vfx/read_systems.rs").read_bytes()
+        + (ROOT / "tools/vfx/sample_particle_mesh.mjs").read_bytes()
     )
     final = options.source / "Game/DATA/FINAL"
     native = NativeAssets(final, options.tools, options.scb, tmp)
@@ -365,7 +381,10 @@ def build(options, tmp):
                     if k.endswith("Path") and v
                 }
                 replacements = remapped_paths(header["definition"]["root"], paths, native.index(wad)) if recipe.get("assetRemappingTable") else {}
-                refs = native.publish(wad, sorted({replacements.get(p, p) for p in paths}), recipe.get("meshVertexColors", True))
+                animated = [tuple(layer[k].lower() for k in ("meshPath", "skeletonPath", "animationPath"))
+                            for layer in header["layers"] if layer.get("animationPath")]
+                refs = native.publish(wad, sorted({replacements.get(p, p) for p in paths}),
+                                      recipe.get("meshVertexColors", True), animated)
                 for layer in header["layers"]:
                     if layer["name"] in recipe.get("meshPivotLayers", ()):
                         ref = refs[layer["meshPath"]]

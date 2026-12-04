@@ -2,20 +2,17 @@
   "aatrox/aa_trail_01": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_01",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client",
-    "nativeEmissionMesh": false
+    "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/aa_trail_02": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_02",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client",
-    "nativeEmissionMesh": false
+    "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/aa_trail_03": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_03",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client",
-    "nativeEmissionMesh": false
+    "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/empowered": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_SpeedBuff",
@@ -54,14 +51,12 @@
   "aatrox/r_attack_01": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_01",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client",
-    "nativeEmissionMesh": false
+    "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/r_attack_02": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_02",
     "seconds": 2,
-    "wad": "Champions/Aatrox.wad.client",
-    "nativeEmissionMesh": false
+    "wad": "Champions/Aatrox.wad.client"
   },
   "aatrox/r_fear": {
     "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Fear",
@@ -941,6 +936,27 @@
     ],
     "seconds": 5,
     "wad": "Champions/Tristana.wad.client"
+  },
+  "heal/impact": {
+    "entry": "Items/3107/Particles/Item_Redemption_Heal_AOE",
+    "seconds": 3,
+    "wad": "Global.wad.client"
+  },
+  "heal/impact_red": {
+    "entry": "Items/3107/Particles/Item_Redemption_Heal_AOE_Red",
+    "meshPivotLayers": ["spiral_dark_flat_edge"],
+    "seconds": 3,
+    "wad": "Global.wad.client"
+  },
+  "heal/warning": {
+    "entry": "Items/3107/Particles/Redemption_Ally_Indicator",
+    "seconds": 2.6,
+    "wad": "Global.wad.client"
+  },
+  "heal/warning_red": {
+    "entry": "Items/3107/Particles/Item_Redemption_Indicator_Red",
+    "seconds": 2.6,
+    "wad": "Global.wad.client"
   },
   "hecarim/aoe": {
     "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_W_AoE",
@@ -2120,6 +2136,11 @@
   "severing_bolt/impact": {
     "entry": "Characters/Hwei/Skins/Skin0/Particles/Hwei_Base_Q_W_AoE",
     "seconds": 5,
+    "wad": "Champions/Hwei.wad.client"
+  },
+  "severing_bolt/passive_hit": {
+    "entry": "Characters/Hwei/Skins/Skin0/Particles/Hwei_Base_Passive_Tar",
+    "seconds": 2,
     "wad": "Champions/Hwei.wad.client"
   },
   "severing_bolt/warning": {

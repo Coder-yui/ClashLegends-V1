@@ -23,6 +23,34 @@ def read_json(path):
     return json.loads(path.read_bytes())
 
 
+def bin_field(node, name):
+    hashed = 2166136261
+    for byte in name.lower().encode():
+        hashed = ((hashed ^ byte) * 16777619) & 0xffffffff
+    key = f"0x{hashed:08x}"
+    return next((f["value"] for f in node.get("fields", ()) if f["hash"] == key), {})
+
+
+def native_size_fields(root, emitter_key):
+    # Each parent segment encodes the emitter index and its child slot.
+    path = emitter_key.split(":")
+    for depth, part in enumerate(path):
+        emitters = [e for name in ("complexEmitterDefinitionData", "simpleEmitterDefinitionData")
+                    for e in bin_field(root, name).get("items", ()) if e["type"] == "struct"]
+        index, *slot = map(int, part.split("."))
+        emitter = emitters[index]
+        if depth + 1 == len(path):
+            flex = bin_field(emitter, "FlexShapeDefinition")
+            return {key: value for key, field in (("size", "scaleBirthScaleByBoundObjectSize"),
+                                                  ("offset", "scaleEmitOffsetByBoundObjectSize"))
+                    if (value := bin_field(flex, field).get("value"))}
+        children = bin_field(bin_field(emitter, "childParticleSetDefinition"), "childrenIdentifiers")
+        child = children["items"][slot[0]]
+        root = bin_field(child, "effect")
+        if root.get("type") != "struct":
+            root = bin_field(child, "effectKey")
+
+
 def verify(source, wadtools, reader=None):
     index = read_json(ROOT / "web/src/battle-effect-assets.json")
     recipes = read_json(ROOT / "content/effect_recipes.json")
@@ -79,6 +107,10 @@ def verify(source, wadtools, reader=None):
             check(rule and rule.keys() <= {"size", "offset"}
                   and all(isinstance(v, (float, int)) and v > 0 for v in rule.values()),
                   key + " invalid size response")
+        for i, layer in enumerate(header["layers"]):
+            expected = native_size_fields(header["definition"]["root"], layer["emitterKey"])
+            check(expected == system.get("sizeLayers", {}).get(str(i), {}),
+                  f"{key}/{layer['name']} native size or offset differs")
         for layer in header["layers"]:
             bias = layer["depthBias"]
             check(len(bias) == 2 and all(isinstance(x, (int, float)) for x in bias),
