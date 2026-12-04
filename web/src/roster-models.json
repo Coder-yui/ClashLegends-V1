@@ -2,7 +2,7 @@
   "aatrox": [
     {
       "asset": "aatrox",
-      "scale": 40,
+      "scale": 40.24613867645542,
       "groundOffset": 0,
       "idle": "Idle1",
       "run": "Run_Base",
@@ -94,7 +94,7 @@
     },
     {
       "asset": "aatrox-alt",
-      "scale": 40,
+      "scale": 40.24613867645542,
       "groundOffset": 0,
       "idle": "Aatrox_ULT_Idle_anm",
       "run": "Run_Ult",
@@ -1140,7 +1140,7 @@
   "gnar": [
     {
       "asset": "gnar",
-      "scale": 40,
+      "scale": 34.28591020520118,
       "groundOffset": 0,
       "idle": "Idle1_Base",
       "run": "Run_Base",
@@ -1208,7 +1208,7 @@
     },
     {
       "asset": "gnar-alt",
-      "scale": 40,
+      "scale": 43.99991332017076,
       "groundOffset": 0,
       "idle": "Idle1_Base",
       "run": "Run_Base",
@@ -2106,7 +2106,7 @@
   "jinx": [
     {
       "asset": "jinx",
-      "scale": 40,
+      "scale": 39.34301105833683,
       "groundOffset": 0,
       "idle": "Jinx_Rlauncher_idle1_anm",
       "run": "Jinx_Rlauncher_run_anm",
@@ -2191,7 +2191,7 @@
     },
     {
       "asset": "jinx-alt",
-      "scale": 40,
+      "scale": 39.34301105833683,
       "groundOffset": 0,
       "idle": "Idle1_Base",
       "run": "Run_Base",

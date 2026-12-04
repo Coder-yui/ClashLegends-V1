@@ -994,11 +994,11 @@ export async function loadModel(
         ruin
       ) {
         const nexus = profile.asset.startsWith("nexus-");
-        const radius = openingRadius(profile) / 40;
+        const radius = openingRadius(profile);
         applyCrystalWell(
           o,
-          (radius * 40) / profile.scale,
-          nexus ? 10 / radius : 1e6,
+          radius / profile.scale,
+          nexus ? 400 / 54 : 1e6,
         );
       } else {
         for (const material of [o.material].flat())
@@ -1019,7 +1019,7 @@ export async function loadModel(
     });
     stone.name = "InnerFoundation";
     const floor = new Mesh(
-      new CircleGeometry((1.04 * 40) / profile.scale, 32).rotateX(-Math.PI / 2),
+      new CircleGeometry(openingRadius(profile) / profile.scale, 32).rotateX(-Math.PI / 2),
       stone,
     );
     floor.renderOrder = -101;

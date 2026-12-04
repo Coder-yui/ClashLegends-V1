@@ -2,6 +2,7 @@ import { unitPresentation } from "./unit-presentation.ts";
 import attackNodes from "../../content/attack_nodes.json" with { type: "json" };
 import gnarGraphs from "./gnar-animation-graph.json" with { type: "json" };
 import swordGraph from "./aatrox-animation-graph.json" with { type: "json" };
+import rigScales from "./model-effect-scales.json" with { type: "json" };
 import rosterData from "./roster-models.json" with { type: "json" };
 import type { Unit } from "./battle-field";
 
@@ -242,14 +243,14 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     "Death_Base",
   ),
   princess_tower: teams(
-    building("princess_tower", 0.4, "Idle1", "Destroyed", {
+    building("princess_tower", 0.01 * 40 / rigScales["princess_tower-blue"], "Idle1", "Destroyed", {
       hand: "joint2",
       surfaceMode: "tower",
       fixedFacing: true,
     }),
   ),
   nexus: teams(
-    building("nexus", 0.2136, "Idle1_Base", "Death", {
+    building("nexus", 0.2, "Idle1_Base", "Death", {
       intro: {
         hold: "Nexus_spawn_hold.anm",
         clip: "Nexus_spawn.anm",
@@ -261,7 +262,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     }),
   ),
   inhibitor: teams(
-    building("inhibitor", 30.4, "Idle_Normal1", "Death_Base", {
+    building("inhibitor", 0.0065 * 40 / rigScales["inhibitor-blue"], "Idle_Normal1", "Death_Base", {
       barHeight: 2.61 * 40,
       deploy: "SRUAP_ChaosInhibitor_spawn.anm",
       death: { clip: "Death_Base", ticks: 20, blend: 0, clipEnd: 5 },

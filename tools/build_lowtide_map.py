@@ -109,12 +109,18 @@ def compile_map(layout):
             if abs(cy-height/2) < abs(tower_y-height/2)-2*tile:
                 pockets[enemy][lane].add((x,y))
 
+    tower_radius, nexus_radius = 50, 60
+    # Allow a super minion (radius 21) to muster in front of the nexus.
+    muster_y = 2 * nexus_radius + 24
     landmarks = []
     for team in ("blue", "red"):
         side = layout["teams"][team]
         sign = 1 if team == "blue" else -1
         landmarks.append({
-            **side, "towerRadius": 46, "nexusRadius": 44,
+            "towers": [[max(tower_radius, min(width - tower_radius, x)), y] for x, y in side["towers"]],
+            "nexus": [side["nexus"][0], height - nexus_radius if team == "blue" else nexus_radius],
+            "spawn": [side["spawn"][0], height - muster_y if team == "blue" else muster_y],
+            "towerRadius": tower_radius, "nexusRadius": nexus_radius,
             "front": [[x, height/2 + sign*5*tile] for x in bridges],
             "buildingFront": [[x, height/2 + sign*7*tile] for x in bridges],
         })
@@ -122,7 +128,8 @@ def compile_map(layout):
     return {
         "id": "lowtide-dock", "name": "退潮船坞", "width": width, "height": height,
         "tile": tile, "tileOrigin": [ox, oy], "obstacles": water, "landObstacles": land,
-        "landmarks": landmarks, "lanes": layout["lanes"],
+        "landmarks": landmarks,
+        "lanes": [[[x, max(muster_y, min(height - muster_y, y))] for x, y in lane] for lane in layout["lanes"]],
         "home": tile_zones(banks["blue"]), "redHome": tile_zones(banks["red"]),
         "pockets": [tile_zones(cells) for cells in pockets["blue"]],
         "redPockets": [tile_zones(cells) for cells in pockets["red"]],

@@ -1,17 +1,19 @@
 import * as T from "three";
-import type { Frame } from "./battle-field";
+import type { Frame, Unit } from "./battle-field";
 import { profileFor, type ModelProfile } from "./battle-motion";
 
 export function openingRadius(profile?: ModelProfile) {
-  if (profile?.asset.startsWith("nexus-")) return 54;
-  if (profile?.surfaceMode === "crystal") return 32.8;
-  if (
-    profile?.surfaceMode === "tower" ||
-    profile?.asset.startsWith("sun_disc-")
-  )
-    return 41.6;
+  // Convert the calibrated well in GLB space to its current world radius.
+  if (profile?.asset.startsWith("nexus-")) return profile.scale * (54 / 0.2136);
+  if (profile?.surfaceMode === "crystal") return profile.scale * (32.8 / 30.4);
+  if (profile?.surfaceMode === "tower") return profile.scale * (41.6 / 0.4);
+  if (profile?.asset.startsWith("sun_disc-")) return profile.scale * (41.6 / 0.688);
   return 0;
 }
+
+export type TerrainFrame = Pick<Frame, "map" | "ruinedTowers"> & {
+  units: readonly (Pick<Unit, "kind" | "team" | "x" | "y" | "alternateForm"> & { openingScale?: number })[];
+};
 
 /** Screen-space cutouts let the sunken portion of a structure meet the ground. */
 export class StructureOpenings {
@@ -26,7 +28,7 @@ export class StructureOpenings {
     wells: { value: this.wellData },
     wellCount: { value: 0 },
   };
-  update(frame: Frame, me: number) {
+  update(frame: TerrainFrame, me: number) {
     const { map } = frame;
     const openings: number[] = [];
     const sign = me ? -1 : 1;
@@ -38,10 +40,12 @@ export class StructureOpenings {
         0,
       );
     for (const u of frame.units) {
+      if (u.kind === "sun_disc" && frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y)) continue;
       const radius = openingRadius(profileFor(u));
-      if (radius) add(u.x, u.y, radius);
+      if (radius) add(u.x, u.y, radius * (u.openingScale ?? 1));
     }
-    for (const r of frame.ruinedTowers ?? []) add(r.x, r.y, 41.6);
+    for (const r of frame.ruinedTowers ?? [])
+      add(r.x, r.y, openingRadius(profileFor({ kind: "princess_tower", team: r.team })));
     const count = openings.length / 4;
     if (count > this.wellData.image.width) {
       this.wellData.dispose();

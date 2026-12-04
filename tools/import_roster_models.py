@@ -13,6 +13,8 @@ from source_glb import Model, pack_tracks
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
 GNAR_GRAPH = ROOT / "web/src/gnar-animation-graph.json"
+MODEL_SCALES = ROOT / "web/src/model-effect-scales.json"
+DESIGN_SCALE = {"aatrox": 0.012, "jinx": 0.01, "jayce": 0.01, "gnar": 0.01}
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
 
 
@@ -194,7 +196,8 @@ def profile(key, form, options):
     idle = roles["idle"][0]
     result = {
         "asset": form["asset"],
-        "scale": 40,
+        "scale": (DESIGN_SCALE[key] * 40 / json.loads(MODEL_SCALES.read_text())[form["asset"]]
+                  if key in DESIGN_SCALE else 40),
         "groundOffset": 0,
         "idle": idle,
         "run": roles.get("move", [idle])[0],
@@ -320,8 +323,11 @@ def build(folder):
             # tracks and the complete skeleton. Package locomotion on one rig.
             source = "aatrox-alt" if asset == "aatrox" else asset
             model = Model(folder / (source + ".glb"))
-            if asset == "gnar-alt":
+            if asset in ("gnar", "gnar-alt"):
+                # The Godot view raises the entire rig above the native floor.
                 rig = next(node for node in model.doc["nodes"] if node.get("name") == "Model")
+                rig.pop("translation", None)
+            if asset == "gnar-alt":
                 rig["scale"] = [0.01] * 3
                 split_gnar_rock(model)
             if asset == "aatrox":

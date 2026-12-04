@@ -84,7 +84,8 @@ try {
       check(rig, "missing rig");
       check(Math.abs(rig.getObjectByName("Model").scale.x - (u.alternateForm ? 0.01 : 0.0105)) < 1e-7,
         "wrong model scale");
-      check(u.radius === (u.alternateForm ? 27 : 15), "wrong form collision radius");
+      check(rig.getObjectByName("Model").position.y === 0, "legacy display offset raises Gnar above the floor");
+      check(u.radius === (u.alternateForm ? 30 : 16), "wrong form collision radius");
       const form = u.visual?.formStart !== undefined;
       if (form) {
         check(!u.attack, "attack during form change");
@@ -131,7 +132,7 @@ try {
         if (fx.system in drawnLayers && form) {
           check(fx.system === (u.alternateForm ? "gnar/grow" : "gnar/revert"), "opposite transition effect");
           check(fx.start === u.visual.formStart, "transform effects restarted");
-          check(Math.abs(fx.scale[0] - (u.alternateForm ? 0.363637 : 0.466666)) < 0.001,
+          check(Math.abs(fx.scale[0] - 0.4) < 0.001,
             "wrong form particle scale " + fx.scale);
           const actor = scene.getObjectByName(fx.system);
           actor?.traverse(mesh => {
@@ -216,7 +217,7 @@ try {
         for (const fx of window.paint.effects ?? []) {
           if (fx.start >= started && fx.system.startsWith("gnar/")) {
             observed.add(fx.system);
-            check(Math.abs(fx.scale[0] - 0.363637) < 0.001, "wrong skill particle scale " + fx.system);
+            check(Math.abs(fx.scale[0] - 0.4) < 0.001, "wrong skill particle scale " + fx.system);
           }
           if (fx.system === "gnar/wallop_cracks")
             check(fx.start === started + 12, "wrong impact particle time");

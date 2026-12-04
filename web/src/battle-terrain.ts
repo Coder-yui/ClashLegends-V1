@@ -3,7 +3,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { Frame } from "./battle-field";
-import { StructureOpenings } from "./structure-openings";
+import { StructureOpenings, type TerrainFrame } from "./structure-openings";
 export { openingRadius } from "./structure-openings";
 
 const terrainOrder = -2_000_000_000;
@@ -207,7 +207,7 @@ export class BattleTerrain {
           console.error("战场地形资源加载失败", result.reason);
     });
   }
-  update(frame: Frame, me: number) {
+  update(frame: TerrainFrame, me: number) {
     const { map } = frame;
     const key = [
       map.id,

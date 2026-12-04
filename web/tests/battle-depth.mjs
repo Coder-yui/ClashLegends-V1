@@ -148,6 +148,7 @@ async function check(
   const decal = await load("solar_flare/warning", "Focused_Sun");
   const flame = await load("olaf/r_buff_weap", "FlameBits");
   const cutout = {};
+  const strike = await load("lightning_spells/electrocute", "Arcs"), strikeDepth = {};
   for (const [key, camera] of [
     ["ortho", ortho],
     ["perspective", perspective],
@@ -155,11 +156,11 @@ async function check(
     camera.up.set(0, 0, -1);
     camera.position.set(0, 240, 200);
     camera.lookAt(0, 0, 200);
-    const read = (actor, y) => {
+    const read = (actor, y, channel = 0) => {
       actor.root.position.set(0, y, 200);
       actor.root.visible = true;
-      backdrop.capture(renderer, scene, camera, actor.root, actor.inputs);
-      const r = pixel(camera)[0];
+      backdrop.capture(renderer, scene, camera, actor.root, actor.inputs, [marker]);
+      const r = pixel(camera)[channel];
       actor.root.visible = false;
       return r;
     };
@@ -194,9 +195,20 @@ async function check(
     frame.units = [{ kind: "nexus", x: 400, y: 440, team: 1 }];
     terrain.update(frame, 1);
     aperture[key] = [noWell, magenta(pixel(camera))];
+    marker.visible = false;
+    const opening = pixel(camera)[1];
+    const below = read(strike, -12, 1);
     frame.units = [];
     terrain.update(frame, 1);
+    marker.position.set(0, 30, 200);
+    marker.visible = true;
+    const overModel = read(strike, 12, 1);
     marker.visible = false;
+    terrain.root.position.y = 30;
+    const raised = pixel(camera)[1];
+    const behindTerrain = read(strike, 12, 1);
+    terrain.root.position.y = 0;
+    strikeDepth[key] = { opening, below, overModel, raised, behindTerrain };
   }
   // A disabled-Z ground layer still draws before a character, an ordinary
   // disabled-Z layer draws over it. Test the production order on the framebuffer.
@@ -244,6 +256,7 @@ async function check(
     offset,
     projection,
     cutout,
+    strikeDepth,
     phases,
     err,
   };
@@ -327,6 +340,10 @@ try {
     assert.ok(v.projection[key][0] > 200);
     assert.equal(v.projection[key][1], v.baseline[key]);
     assert.deepEqual(v.cutout[key], [0, 255]);
+    const strike = v.strikeDepth[key];
+    assert.equal(strike.below, strike.opening, "underground lightning leaked through a structure opening");
+    assert.equal(strike.behindTerrain, strike.raised, "raised terrain failed to hide lightning");
+    assert.ok(strike.overModel > 200, "an opaque model hid the lightning");
   }
   assert.deepEqual(v.order, { ground: true, over: false });
 } finally {
