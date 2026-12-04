@@ -1,4 +1,4 @@
-// A binding names the visible part. Each model resolves it in its current pose.
+// Body centres are sampled once per model/form. Heads and mesh surfaces use the current pose.
 import type { Object3D, Vector3 } from "three";
 import type { Frame, Unit } from "./battle-field";
 import { gnar, jayce } from "../../content/battle_rules.json";
@@ -7,13 +7,11 @@ import { estimatedBodyHeight } from "./effect-size";
 
 const chest = ["C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc", "Spine2", "Chest", "Spine1", "Spine"];
 const bodySockets = {
-  chest,
+  torso: chest,
   center: ["C_Buffbone_Glb_Center_Loc", ...chest],
-  restCenter: ["shieldRestCenter", "C_Buffbone_Glb_Center_Loc", ...chest],
   head: ["C_Buffbone_Glb_Head_Loc", "Buffbone_Glb_Head_Loc", "Head"],
-  root: ["Root"],
 };
-export type BodyAnchor = keyof typeof bodySockets | "modelBase";
+export type BodyAnchor = "center" | "head" | "surface" | "modelBase" | "baseOrigin";
 const airPlaneHeights = { ground: 0, targetBase: airborneBaseHeight, targetPlane: airborneHeight };
 type PlaneAnchor = keyof typeof airPlaneHeights;
 export type TargetAnchor = BodyAnchor | PlaneAnchor;
@@ -27,7 +25,7 @@ export function anchorBone(slot: keyof typeof bodySockets, lookup: (name: string
   }
 }
 
-export function targetPlaneHeight(air?: boolean, plane: PlaneAnchor = "targetPlane") {
+function targetPlaneHeight(air?: boolean, plane: PlaneAnchor = "targetPlane") {
   return air ? airPlaneHeights[plane] : 0;
 }
 
@@ -39,7 +37,7 @@ export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame[
   const sign = seat ? -1 : 1;
   let y = targetPlaneHeight(target.air, plane ? slot : "targetPlane");
   if (slot === "modelBase") y = Math.max(0, y - estimatedBodyHeight(target.radius) / 2);
-  else if (!plane && slot !== "root") {
+  else if (!plane && slot !== "baseOrigin") {
     if (!target.air) y += target.radius;
     if (slot === "head") y += target.radius * 0.7;
   }
@@ -48,14 +46,14 @@ export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame[
 
 // Particle origins with a native vertical offset need the opposite translation
 // before playback. Their visible centre still coincides with the selected part.
-export const targetEffects: Record<string, { slot: BodyAnchor; nativeY?: number }> = {
-  "solar_flare/mark": { slot: "chest" },
-  "solar_flare/consume": { slot: "chest" },
-  "medium_lightning/shield": { slot: "center" },
-  "sivir/shield": { slot: "restCenter", nativeY: 85 },
-  "sivir/shield_impact": { slot: "restCenter", nativeY: 85 },
-  "pool_of_reflection/shield": { slot: "center", nativeY: 118 },
-  "pool_of_reflection/break": { slot: "center", nativeY: 118 },
+export const targetCenterOffsets: Readonly<Partial<Record<string, number>>> = {
+  "solar_flare/mark": 0,
+  "solar_flare/consume": 0,
+  "medium_lightning/shield": 0,
+  "sivir/shield": 85,
+  "sivir/shield_impact": 85,
+  "pool_of_reflection/shield": 118,
+  "pool_of_reflection/break": 118,
 };
 
 // These one-shot systems use the event's XZ even if the victim moves or disappears.
@@ -63,6 +61,7 @@ const eventPlanes: Partial<Record<string, PlaneAnchor>> = {
   "stellar_convergence/execute": "ground",
   "lightning_spells/electrocute": "targetPlane",
   "severing_bolt/hit": "targetPlane",
+  "severing_bolt/passive_hit": "targetPlane",
   "jinx/rocket_hit": "targetBase",
   "jinx/rocket_ground": "targetBase",
 };

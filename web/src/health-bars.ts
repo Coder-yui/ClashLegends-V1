@@ -122,7 +122,7 @@ function statuses(
   }
 }
 
-export type ControlPoints = { face?: Point; fallbackSeat?: number };
+export type ControlPoints = { head?: Point; fallbackSeat?: number };
 
 // HUD marks use the model's projected head and the presentation tick on both seats.
 function drawControlMarks(
@@ -151,8 +151,8 @@ function drawControlMarks(
   }
   if (blind) {
     ctx.save();
-    const face = points?.face;
-    ctx.translate(face ? face.x - x : 0, face ? (face.y - feet) * projection : top * 0.85);
+    const headPoint = points?.head;
+    ctx.translate(headPoint ? headPoint.x - x : 0, headPoint ? (headPoint.y - feet) * projection : top * 0.85);
     ctx.beginPath(); ctx.moveTo(-9, 0);
     ctx.quadraticCurveTo(0, -10, 9, 0);
     ctx.quadraticCurveTo(0, 10, -9, 0);

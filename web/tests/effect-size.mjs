@@ -27,10 +27,10 @@ async function scene(BattleModels, map) {
     movementRate: 1000,
   });
   const units = [
-    unit("aatrox", 21, 1),
+    unit("aatrox", 24, 1),
     unit("melee_minion", 12, 2),
     unit("malphite", 24, 3),
-    unit("gnar", 27, 4),
+    unit("gnar", 30, 4),
   ];
   units[3].alternateForm = true;
   const frame = {
@@ -81,8 +81,10 @@ async function scene(BattleModels, map) {
     const particle = fx.actor;
     const row = batch(particle, "Temp_Mesh");
     const point = socket.position.clone();
+    const heightInParticleUnits = actor.effectBody.height / swordScale();
+    const flex = (1 + 0.004 * heightInParticleUnits) / (1 + 0.004 * 200);
     const expected = (z) => socket.localToWorld(
-      point.clone().set(-25, 115, z).divideScalar(1.09),
+      point.clone().set(-25, 115, z).multiplyScalar(flex / 1.09),
     );
     const origin = point.clone().fromArray(row, 1);
     const mesh = particle.track.shapes[0];
@@ -93,11 +95,20 @@ async function scene(BattleModels, map) {
     if (!particle.drawn || Math.abs(depth - 47.74328) > 0.001 ||
         particle.root.localToWorld(origin).distanceTo(expected(-25)) > 0.01 ||
         particle.root.localToWorld(end).distanceTo(expected(-25 - depth * 16 / 3)) > 0.01 ||
-        Math.abs(row[4] - 1.4) > 0.001 ||
-        Math.abs(row[6] - 1.4) > 0.001)
+        Math.abs(row[4] - 1.4 * flex) > 0.001 ||
+        Math.abs(row[6] - 1.4 * flex) > 0.001)
       throw Error(actor.playing().clip + " thrust mesh differs from the native socket offset or dimensions");
   }
-  await draw(100);
+  // First sample is in flight: the shooter has already become Mega Gnar.
+  const shotKey = "shot/977";
+  frame.shots = [{ id: 977, owner: 4, target: 2, team: 0, sourceKind: "gnar", form: false,
+    born: 96, releaseRadius: 16 * 1.3, origin: {x: 420, y: 760}, position: {x: 422, y: 748} }];
+  await draw(100, () => instance(shotKey)?.actor && instance(shotKey).sizeBody);
+  const released = instance(shotKey);
+  if (Math.abs(released.sizeBody.growth - 1.3) > 1e-7 ||
+      Math.abs(released.actor.root.scale.y - .4 * 1.3) > 1e-6)
+    throw Error("In-flight boomerang inherited the current form or lost release growth");
+  frame.shots = [];
   const small = view.actors.get(2),
     large = view.actors.get(3);
   const initialScale = small.root.scale.y;
@@ -221,7 +232,7 @@ async function scene(BattleModels, map) {
   const gnar = units[3];
   gnar.skill = "gnar.rage-burst";
   const wallop = [];
-  for (const [seq, start, radius] of [[8, 109, 27], [9, 114, 35.1]]) {
+  for (const [seq, start, radius] of [[8, 109, 30], [9, 114, 39]]) {
     gnar.radius = radius;
     Object.assign(gnar, { castStart: start - 12, castEnd: start + 12 });
     frame.cues.push({ seq, tick: start, fact: { kind: "skillImpact", data: {
@@ -236,20 +247,20 @@ async function scene(BattleModels, map) {
     const centerZ = gnar.y - map.height / 2;
     const warningEdge = centerZ - warning.root.position.z + 57.734375 * warning.root.scale.z;
     if (Math.abs(warningEdge - radius) > 1e-5 ||
-        Math.abs(centerZ - pit.z - (radius - 27 + 400 * cracks.root.scale.z)) > 1e-5)
+        Math.abs(centerZ - pit.z - (radius - 30 + 400 * cracks.root.scale.z)) > 1e-5)
       throw Error("Wallop ground warning or crater missed its expected position");
     wallop.push({ radius, warningEdge, warningScale: warning.root.scale.x,
       pitDistance: centerZ - pit.z, cracksScale: cracks.root.scale.x });
   }
   if (wallop[1].warningScale !== wallop[0].warningScale ||
       wallop[0].cracksScale !== wallop[1].cracksScale ||
-      Math.abs(wallop[1].pitDistance - wallop[0].pitDistance - 8.1) > 1e-5)
+      Math.abs(wallop[1].pitDistance - wallop[0].pitDistance - 9) > 1e-5)
     throw Error("Wallop growth changed the footprint or failed to move the distant burst");
-  gnar.radius = 27;
+  gnar.radius = 30;
   const restored = small.root.scale.y / initialScale;
   // 26 units in the same area, with 25 simultaneous contacts.
   for (let i = 5; i <= 26; i++)
-    units.push(unit(i % 2 ? "aatrox" : "malphite", i % 2 ? 21 : 24, i, i % 2));
+    units.push(unit(i % 2 ? "aatrox" : "malphite", 24, i, i % 2));
   await draw(119);
   frame.cues = units
     .filter((u) => u.id !== 1)
@@ -387,6 +398,30 @@ async function scene(BattleModels, map) {
   }
   if (speed.duration !== 3 || Math.min(...firstX.values()) >= -50 || Math.max(...firstX.values()) <= 50)
     throw Error("speed streaks lost their three-second window or lateral distribution");
+  // Skin0 samples Basic from the visible sword arc. Without its SCB all
+  // seeds start at X=0. The first ult swing disables Basic in the source.
+  for (const system of ["aa_trail_01", "aa_trail_02", "aa_trail_03", "r_attack_01", "r_attack_02"]) {
+    const track = await view.effects.library.load("aatrox/" + system);
+    const slot = track.layers.findIndex(layer => layer.name === "Basic");
+    if (system === "r_attack_01") {
+      if (slot >= 0) throw Error("disabled ult shards became active");
+      continue;
+    }
+    const mesh = track.layers.find(layer => layer.name === "Trail")?.meshFile;
+    if (!mesh || track.layers[slot]?.emissionMeshFile !== mesh)
+      throw Error(system + " lost its native shard emission surface");
+    const firstShardX = seed => {
+      const run = track.createLive(seed);
+      for (let frame = 0; frame <= track.liveHz * track.duration; frame++) {
+        run.advanceTo(frame / track.liveHz);
+        if (run.offsets[slot + 1] > run.offsets[slot])
+          return run.rows[run.offsets[slot] * track.width + 1];
+      }
+      throw Error(system + " emitted no shards");
+    };
+    if (Math.abs(firstShardX(79) - firstShardX(81)) < 100)
+      throw Error(system + " shards no longer span the blade arc");
+  }
   const swings = [
     ["Passive_Attack_Ult", "passive_trail", 8 / 30],
     ["Attack1_Ult", "r_attack_01", 13 / 33],
@@ -477,7 +512,7 @@ async function scene(BattleModels, map) {
     thrust ||= (trail?.actor?.drawn ?? 0) > 0;
     if (tick === 532 && (Math.abs(swordIntensity.value - 0.375) > 0.0001 ||
         !instance("contact/50") ||
-        instance("contact/50").position.distanceTo(small.bodyPoint("chest", small.root.position.clone())) > 0.001)) throw Error("passive contact or sword decay");
+        instance("contact/50").position.distanceTo(small.bodyPoint("center", small.root.position.clone())) > 0.001)) throw Error("passive contact or sword decay");
     if (tick === 532 && Math.abs(widthFactor(instance("contact/50").actor, "flash") - flashWidths[0]) > 0.0001)
       throw Error("enlarging Aatrox changed the hit size on the same minion");
     if (tick === 535 && swordIntensity.value !== 0) throw Error("sword stayed lit after passive contact");
@@ -520,12 +555,45 @@ async function scene(BattleModels, map) {
   };
 }
 
+// Exercise both kinds of author edits separately from a change to a unit in play.
+function checkPolicies(groups, effectBody, dimensions, calibratedHeight) {
+  const baseScale = .48;
+  const local = calibratedHeight / baseScale;
+  const body = effectBody("ashe", local, baseScale);
+  const editedScene = effectBody("ashe", local, 1.5 * baseScale);
+  const editedMesh = effectBody("ashe", 1.5 * local, baseScale);
+  const close = (actual, expected, msg) => {
+    if (Math.abs(actual - expected) > 1e-7) throw Error(msg + ": " + actual + " vs " + expected);
+  };
+  close(editedMesh.designScale, 1.5, "re-exported mesh size");
+  close(editedScene.designScale, 1.5, "edited scene size");
+  for (const [policy, names] of Object.entries(groups)) {
+    for (const name of names) {
+      const measure = b => dimensions(policy, name, .4, b, 12 * b.growth);
+      const normal = measure(body);
+      for (const factor of [1.3, .75, 1]) {
+        const changed = measure(effectBody("ashe", local, baseScale, factor));
+        const grows = ["rig", "body", "fitted"].includes(policy);
+        const byLayer = ["sourceLayers", "targetLayers"].includes(policy);
+        close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
+        close(changed.boundHeight, normal.boundHeight * (byLayer ? factor : 1), name + " layer");
+      }
+      if (policy === "baseRig" || policy === "body") {
+        close(measure(editedScene).scale, normal.scale * 1.5, name + " scene edit");
+        close(measure(editedMesh).scale, normal.scale * 1.5, name + " mesh edit");
+      }
+    }
+  }
+}
+
 const here = new URL("../", import.meta.url);
 const bundle = await build({
   stdin: {
     resolveDir: fileURLToPath(here),
     contents: `import {BattleModels} from './src/battle-models'; import maps from '../content/maps.json';
-  window.run = () => (${scene})(BattleModels, maps[0]);`,
+  import {sizeGroups} from './src/effect-size-policy'; import {effectBody,particleDimensions} from './src/effect-size';
+  import heights from './src/effect-reference-heights.json';
+  window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe); return (${scene})(BattleModels, maps[0]); };`,
   },
   bundle: true,
   write: false,
@@ -594,11 +662,11 @@ try {
       Math.abs(growth.socket - 1.3) < 0.01,
   );
   assert.equal(restored, 1);
-  assert.ok(Math.abs(casterScale - (0.013 * 40) / 1.09) < 0.00001);
+  assert.ok(Math.abs(casterScale - 0.48) < 0.00001);
   assert.deepEqual(shardSizes[0], shardSizes[1]);
   assert.notDeepEqual(offsets[0], offsets[1]);
   // Use the visible outer contour of the native Leona R warning.
-  assert.equal(areaScale, 150 / 310);
+  assert.equal(areaScale, 150 / 300);
   assert.equal(warningAfter, areaScale);
   assert.ok(
     crowd.actors === 26 &&

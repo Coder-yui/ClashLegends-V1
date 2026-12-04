@@ -110,31 +110,15 @@ export function attackImpact(
   );
 }
 
-const center = new Set([
-  "corki/hit",
-  "lulu/hit",
-  "thorn_spitter/hit",
-  "sett/hit_1",
-  "sett/hit_2",
-]);
-const world = new Set([
-  "darius/execute_hit",
-  "twistedfate/wild_cards_hit",
-  "yorick/ghoul_hit",
-]);
-export function impactAnchor(system: string, segment = 0) {
+// Ground slams and directional bursts retain their event position.
+const world = new Set(["ivern/slam", "darius/execute_hit", "twistedfate/wild_cards_hit"]);
+export function impactAnchor(system: string) {
   if (world.has(system)) return "world";
-  if (system === "pix/hit") return "root";
-  if (system === "teemo/blind_hit") return "head";
-  if (center.has(system) || (system === "masteryi/hit_1" && segment % 3 === 2))
-    return "center";
-  return "chest";
+  return system === "teemo/blind_hit" ? "head" : "center";
 }
 
 export function projectileAnchor(kind: string, hit: HitVariant, team: number): TargetAnchor {
   if (kind === "jinx" && !hit.form) return "targetBase";
-  if (kind === "ashe" && hit.volley) return "center";
-  const system = attackImpact(kind, hit, team);
-  const slot = impactAnchor(system ?? "", hit.segment);
-  return slot === "world" ? "chest" : slot;
+  const slot = impactAnchor(attackImpact(kind, hit, team) ?? "");
+  return slot === "world" ? "center" : slot;
 }

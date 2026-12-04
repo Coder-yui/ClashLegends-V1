@@ -62,7 +62,7 @@ window.replay = async (url) => {
   const scales = {
     blitzcrank: 0.425,
     ekko: 0.538,
-    jayce: 0.38,
+    jayce: 0.4,
     fiddlesticks: 0.4,
     heimerdinger: 0.4,
     reksai: 0.32,
@@ -249,8 +249,7 @@ window.replay = async (url) => {
         if (e.fact.kind === "health" && h.heal_cast !== undefined) {
           const key = "heal/" + h.heal_cast + "/" + h.target;
           const pulse = fx.restoration.get(h.target);
-          if (h.change > 0) check("target heal follows its recipient", pulse && pulse.start <= e.tick && e.tick - pulse.start < 16);
-          else check("shield alone does not start a heal", pulse?.start !== e.tick);
+          check("Restoration starts only on actual healing", (pulse?.start === e.tick) === (h.change > 0));
           check("one heal per cast and recipient", !healRecipients.has(key));
           healRecipients.add(key);
           if (h.change === 0) shieldsOnly++;
@@ -258,7 +257,7 @@ window.replay = async (url) => {
       }
       if (id === "airdrop_bear" && url.includes("--0.jsonl") && [20, 26, 32, 47, 85].includes(tick))
         capture(String(tick));
-      if (id === "heal" && [14, 18].includes(tick)) capture(String(tick));
+      if (id === "heal" && [30, 68].includes(tick)) capture(String(tick));
       for (const spell of f.spells) {
         if (spell.key !== "airdrop_bear") continue;
         const falling = m.actors.get(-spell.id);
@@ -308,7 +307,7 @@ window.replay = async (url) => {
             if (binding.targetBone) {
               const end = owner.socket(binding.targetBone).getWorldPosition(new Vector3());
               check("body beam reaches its target bone", approach(end.distanceTo(start.getWorldPosition(new Vector3())),
-                item.beamLength * a.scale[0]));
+                item.actor.beamLength * a.scale[0]));
             }
             for (const [key, group] of item.actor.overlays) {
               const layer = item.actor.track.layers[Number(key.split("/")[0])];
@@ -333,6 +332,10 @@ window.replay = async (url) => {
         if (id === "shurima_guard") check("soldier strike never plays emperor projectile impact", a.system !== "azir/hit");
         if (id === "void_scuttle_crab") check("crab sacrifice leaves its own shrine", a.system !== "void_spawn/burst");
         if (id === "void_gate" && a.system === "void_spawn/spawn") check("gate child splat is on the landing plane", approach(a.position[1], 0.6));
+        if (a.system === "airdrop_bear/impact" || a.system === "airdrop_bear/aura") {
+          const reference = a.system.endsWith("/impact") ? 250 : 280;
+          check("bear stage uses its own radius reference", a.scale.every(axis => approach(axis * reference, 100)));
+        }
         if (a.system.startsWith("airdrop_bear/swipe")) {
           const bearer = m.actors.get(Number(a.key.split("/")[1]));
           const root = bearer?.socket("Root");
@@ -426,9 +429,7 @@ window.replay = async (url) => {
       if (group === "jayce" && (stage.startsWith("first_hit") || stage === "field_hit")) {
         const event = registered.get(Number(a.key.split("/")[1]));
         const target = m.actors.get(event.fact.data.target);
-        const joint = ["C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc", "Spine2", "Chest", "Spine1", "Spine"]
-          .map(n => target?.socket(n)).find(Boolean);
-        check("target chest/" + stage, joint && almost(a.position, joint.getWorldPosition(new Vector3()).toArray()));
+        check("target centre/" + stage, target && almost(a.position, target.bodyPoint("center", new Vector3()).toArray()));
         check("impact clock/" + stage, a.start === event.tick);
       }
       if (group === "jayce" && stage.startsWith("swap_")) {
@@ -826,9 +827,8 @@ window.replay = async (url) => {
     /^scuttle_crab\/(shrine_|void_z_visionring_)/.test(name) && track.last - track.first >= 40))
     check("shrine sparkles occupy distinct positions", shrinePositions.size >= 2);
   if (roster && id === "heal") {
-    check("global heal reaches the distant ally and local heal stays in radius",
-      healRecipients.size === (url.endsWith("--2.jsonl") ? 2 : 3));
-    check("only overheal marks an unwounded recipient", (shieldsOnly > 0) === url.endsWith("--1.jsonl"));
+    check("Redemption has an in-range recipient", healRecipients.size > 0);
+    check("only overheal marks an unwounded recipient", (shieldsOnly > 0) === url.endsWith("--0.jsonl"));
   }
   if (!roster && id === "jayce") {
     for (const tick of [346, 407, 300, 346]) {

@@ -1,10 +1,12 @@
+import { sourceSize } from "./spell-size-references";
 import { structureSystems } from "./structure-effects";
 import { freezeTicks, spellRadii } from "./deployment-preview";
 import { demacian_standard as standardRule, stellar_convergence as stellarRule, olaf, pix, shurima_guard, void_spawn, voidfish_ranged } from "../../content/battle_rules.json";
-import { explosiveCaskScale, freezeRimLayers, nativeAreaRadius, oriannaFieldHeight, oriannaOrbHeight, voidfishBirth } from "./effect-calibration";
+import { wallopGroundScale, freezeRimLayers, oriannaFieldHeight, oriannaOrbHeight, voidfishBirth } from "./effect-calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
 import { attackImpactSystems } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
+import { profileFor, alternateProfile } from "./battle-motion";
 import modelScales from "./model-effect-scales.json";
 import skinIdleData from "../../content/skin_idle_effects.json";
 import type { Frame } from "./battle-field";
@@ -20,10 +22,11 @@ export function skinIdleEffects(kind: string) {
 export function skinIdleHost(system: string) {
   return Object.keys(skinIdles).find(kind => skinIdles[kind].some(binding => binding.system === system));
 }
-// Both Gnar bodies use 40 battlefield units per GLB unit.
-export const gnarMiniScale = modelScales.gnar * 40;
-export const gnarMegaScale = modelScales["gnar-alt"] * 40;
+// Recover each form’s particle conversion from its baked rig and current scene scale.
+export const gnarMiniScale = modelScales.gnar * profileFor({ kind: "gnar", team: 0 })!.scale;
+export const gnarMegaScale = modelScales["gnar-alt"] * alternateProfile("gnar")!.scale;
 export type SpellLayer = {
+  reference: keyof typeof sourceSize;
   system: string;
   scale: number;
   start: number;
@@ -48,7 +51,7 @@ export const missiles: Record<string, Binding> = {
   ashe: { system: "ashe/arrow", scale: 0.4 },
   anivia: { system: "anivia/missile", scale: 0.44 },
   sona: { system: "sona/basic", scale: 0.4 },
-  jayce: { system: "jayce/bullet", scale: 0.38 },
+  jayce: { system: "jayce/bullet", scale: 0.4 },
   graves: { system: "graves/missile", scale: 0.6 },
   ivern: { system: "ivern/basic", scale: 0.4 },
   samira: { system: "samira/bullet", scale: 0.408 },
@@ -130,114 +133,119 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
     { outer: r, inner } = spellRadii(s);
   const layer = (
     name: string,
-    scale: number,
+    reference: keyof typeof sourceSize,
+    dimension: number,
     start = s.born,
     stop?: number,
-  ): SpellLayer => ({ system: s.key + "/" + name, scale, start, stop });
+  ): SpellLayer => ({ system: s.key + "/" + name, reference, scale: dimension / sourceSize[reference].value, start, stop });
   switch (s.key) {
+    case "heal": {
+      return [
+        layer("warning" + red, "redemption", r, s.born, s.impact),
+        layer("impact" + red, "redemption", r, s.impact),
+      ];
+    }
     case "final_spark":
       return ["cast", "beam"].map((n) => ({
-        ...layer(n, (s.range ?? 800) / 3410),
-        height: (160 * (s.range ?? 800)) / 3410,
+        ...layer(n, "luxLength", s.range ?? 800),
+        height: (160 * (s.range ?? 800)) / sourceSize.luxLength.value,
       }));
     case "solar_flare":
       return [
-        { ...layer("warning" + red, r / nativeAreaRadius.solarFlare, s.born + 5, s.impact), innerFraction: inner / r },
-        layer("impact", r / nativeAreaRadius.solarFlare, s.impact),
+        { ...layer("warning" + red, "solarFlare", r, s.born + 5, s.impact), innerFraction: inner / r },
+        layer("impact", "solarFlare", r, s.impact),
       ];
     case "medium_lightning":
       return [
         layer(
           enemy ? "warning_enemy" : "warning",
-          r / nativeAreaRadius.skySplitter,
+          "skySplitter", r,
           enemy ? Math.max(s.born, s.impact - 20) : s.born,
           s.impact,
         ),
-        layer("strike", r / nativeAreaRadius.skySplitter, s.impact),
+        layer("strike", "skySplitter", r, s.impact),
       ];
     case "event_horizon":
       return [
         // The native one-shot ground ring and Orbit live for 1 s. They overlap
         // the first 0.25 s of the cage as its ring fades in and the pillars rise.
-        layer("warning" + red, r / nativeAreaRadius.eventHorizon),
-        { ...layer("cage" + red, r / nativeAreaRadius.eventHorizon, s.impact, s.end), releaseLayers: cageRelease },
+        layer("warning" + red, "eventHorizon", r),
+        { ...layer("cage" + red, "eventHorizon", r, s.impact, s.end), releaseLayers: cageRelease },
       ];
     case "stellar_convergence":
       return [
-        { ...layer("zone" + red, r / nativeAreaRadius.stellarField, s.born, s.end), lingerAtRest: true },
+        { ...layer("zone" + red, "stellarField", r, s.born, s.end), lingerAtRest: true },
         {
-          ...layer("core" + red, (s.innerRadius ?? stellarRule.inner_radius) / nativeAreaRadius.stellarCore, s.born, s.end),
+          ...layer("core" + red, "stellarCore", s.innerRadius ?? stellarRule.inner_radius, s.born, s.end),
           lingerAtRest: true,
         },
       ];
     case "pool_of_reflection":
       return [
-        { ...layer("area", r / 350, s.born, s.end), lingerAtRest: true },
-        ...(enemy ? [{ ...layer("area_red", r / 318, s.born, s.end), sampleRate: 52 / Math.max(1, s.end - s.born) }] : []),
+        { ...layer("area", "reflection", r, s.born, s.end), lingerAtRest: true },
+        ...(enemy ? [{ ...layer("area_red", "reflection", r, s.born, s.end), sampleRate: 52 / Math.max(1, s.end - s.born) }] : []),
       ];
     case "convergent_pulse": {
-      const scale = r / 378.6847;
+      const scale = r / sourceSize.pulse.value;
       // The floor sits at -30. The same swirl is at +100 in the field system
       // and -50 in the ball system, giving a ball anchor 150 units above it.
       return [
-        { ...layer("pulse", scale), height: oriannaFieldHeight * scale },
-        { ...layer("ball", scale), height: oriannaOrbHeight * scale, mutedLayers: oriannaSharedTrails },
+        { ...layer("pulse", "pulse", r), height: oriannaFieldHeight * scale },
+        { ...layer("ball", "pulse", r), height: oriannaOrbHeight * scale, mutedLayers: oriannaSharedTrails },
       ];
     }
     case "severing_bolt":
       return [
-        layer("warning", r / 225, s.born + 10),
-        ...(enemy ? [layer("warning_red", r / 244, s.born + 10)] : []),
-        layer("impact", r / 225, s.impact),
+        layer("warning", "severingBolt", r, s.born + 10),
+        ...(enemy ? [layer("warning_red", "severingBolt", r, s.born + 10)] : []),
+        layer("impact", "severingBolt", r, s.impact),
       ];
     case "mega_inferno_bomb": {
-      const scale = r / nativeAreaRadius.megaInferno;
       return [
         {
           ...layer(
             enemy ? "warning_enemy" : "warning_ally",
-            scale,
+            "megaInferno", r,
             s.born,
             s.impact,
           ),
           innerFraction: inner / r,
           sampleRate: 30 / Math.max(1, s.impact - s.born),
         },
-        { ...layer("missile", scale, s.born, s.impact), motion: "arc" },
-        layer("impact", scale, s.impact),
+        { ...layer("missile", "megaInferno", r, s.born, s.impact), motion: "arc" },
+        layer("impact", "megaInferno", r, s.impact),
       ];
     }
     case "stasis": {
       const flightTicks = Math.max(1, s.impact - s.born);
-      const scale = r / nativeAreaRadius.stasisWarning;
       // The decal's creation sound is ~0.59 s before the first gold frame.
       // Short flights compress the build-up, then continue at native speed.
       const leadTicks = Math.min(12, Math.max(1, Math.round(flightTicks * 0.6)));
       return [
         {
-          ...layer("native/warning" + red, scale, s.born, s.impact),
+          ...layer("native/warning" + red, "stasis", r, s.born, s.impact),
           sampleRate: Math.max(1, 20 / flightTicks),
         },
         {
-          ...layer("native/flight", 110 / 350, s.born, s.impact),
+          ...layer("native/flight", "stasis", r, s.born, s.impact),
           motion: "arc",
         },
-        { ...layer("native/landing" + red, scale, s.impact - leadTicks), sampleAtImpact: 0.6 },
-        layer("native/impact", r / nativeAreaRadius.stasisImpact, s.impact),
+        { ...layer("native/landing" + red, "stasis", r, s.impact - leadTicks), sampleAtImpact: 0.6 },
+        layer("native/impact", "stasis", r, s.impact),
       ];
     }
     case "freeze":
       return [
         {
-          ...layer("iceborn", (s.radius ?? r) / 304, s.impact, s.impact + freezeTicks),
+          ...layer("iceborn", "iceborn", s.radius ?? r, s.impact, s.impact + freezeTicks),
           sampleRate: 2 / 3,
           redFreezeRim: enemy,
         },
         ...(s.enhanced
           ? [
-              layer("trundle", r / 790, s.impact, s.end),
+              layer("trundle", "frozenDomain", r, s.impact, s.end),
               {
-                ...layer("iceborn", r / 304, s.impact, s.end),
+                ...layer("iceborn", "iceborn", r, s.impact, s.end),
                 part: "slow-rim",
                 onlyLayers: freezeRimLayers,
                 redFreezeRim: enemy,
@@ -247,29 +255,30 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
           : []),
       ];
     case "tidal_wave": {
-      const scale = (s.waveWidth ?? 160) / 600;
+      const scale = (s.waveWidth ?? 160) / sourceSize.tidalWidth.value;
       // The start child gets its offset and rotation from the original parent.
       // The standalone end splash uses its parent's offset at our shorter range.
       return [
-        layer("splash", scale, s.impact),
-        { ...layer("wave", scale, s.impact, s.end), motion: "tidal" },
-        { ...layer("splash_end", scale, s.end), forwardOffset: (s.range ?? 440) - 100 * scale },
+        layer("splash", "tidalWidth", s.waveWidth ?? 160, s.impact),
+        { ...layer("wave", "tidalWidth", s.waveWidth ?? 160, s.impact, s.end), motion: "tidal" },
+        { ...layer("splash_end", "tidalWidth", s.waveWidth ?? 160, s.end), forwardOffset: (s.range ?? 440) - 100 * scale },
       ];
     }
     case "airdrop_bear":
-      return [layer("impact", r / 260, s.impact)];
+      return [layer("impact", "bearImpact", r, s.impact)];
     case "corrosion":
-      return [{ ...layer("area" + red, r / 265, s.impact, s.end), lingerAtRest: true }];
+      return [{ ...layer("area" + red, "corrosion", r, s.impact, s.end), lingerAtRest: true }];
     case "explosive_cask":
       return [
-        { ...layer("flight", explosiveCaskScale, s.born, s.impact), height: 2.4, motion: "arc" },
-        { ...layer("native_end", explosiveCaskScale, s.impact), height: 2.4 },
+        { ...layer("flight", "cask", r, s.born, s.impact), height: 2.4, motion: "arc" },
+        { ...layer("native_end", "cask", r, s.impact), height: 2.4 },
       ];
     case "void_summoning":
       return [
         {
           system: "void_summoning",
-          scale: r / nativeAreaRadius.voidSummoning,
+          reference: "voidSummoning",
+          scale: r / sourceSize.voidSummoning.value,
           start: s.impact,
           stop: s.end,
         },
@@ -315,8 +324,8 @@ export const castEffects: Record<string, Binding[]> = {
   "soul_tentacle.faith-beyond-bounds": [{ system: "soul_tentacle/activation", scale: 0.4 }],
   "kayle.celestial-blessing": [{ system: "kayle/blessing", scale: 0.4 }],
   "gnar.rage-burst": [
-    { system: "gnar/wallop_area", scale: gnarMegaScale },
-    { system: "gnar/swoosh", scale: gnarMegaScale },
+    { system: "gnar/wallop_area", scale: wallopGroundScale },
+    { system: "gnar/swoosh", scale: wallopGroundScale },
   ],
   "sun_disc.solar-aegis": [{ system: "locket", scale: 260 / 800 }],
   "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }],
@@ -420,6 +429,7 @@ export const channelSystems: Record<string, string> = {
 };
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
 export const skillEffects: Record<string, readonly string[]> = {
+  "severing_bolt.severing-thunder": ["severing_bolt/passive_hit"],
   "apex_turret.hextech-piercing-laser": ["heimerdinger/charged"],
   "evolution_turret.hextech-repair": ["evolution_turret/spawn"],
   ...Object.fromEntries(Object.values(unitPresentation).flatMap(p => Object.entries(p?.skillEffects ?? {}))),

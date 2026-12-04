@@ -45,18 +45,32 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
       model.socket("C_Buffbone_Glb_Chest_Loc") ?? model.socket("Chest");
     const y = spine.getWorldPosition(v).y;
     near(y, 100, model.profile.asset);
+    near(model.bodyPoint("center", v).y, 100, "stable flight centre " + model.profile.asset);
     heights[model.profile.asset] = +y.toFixed(3);
   }
-  const model = view.actors.get(target.id);
+  const dragon = units.find(u => u.kind === "aurelionsol"), dragonRig = view.actors.get(dragon.id);
+  const beamKey = "unit/" + dragon.id + "/aurelionsol/idle_body_beam/Neck2/0";
+  const beam = () => view.effects.instances.get(beamKey)?.actor;
+  const originalRadius = dragon.radius;
+  for (const factor of [1, 1.3, .75, 1]) {
+    dragon.radius = originalRadius * factor;
+    await draw(1, beam);
+    const start = dragonRig.socket("Neck2").getWorldPosition(v.clone());
+    const end = dragonRig.socket("Tail2").getWorldPosition(v.clone());
+    near(beam().root.getWorldPosition(v).distanceTo(start), 0, "beam root");
+    near(beam().beamLength * beam().root.getWorldScale(v).z, start.distanceTo(end), "scaled beam endpoint");
+  }
+  let model = view.actors.get(target.id);
   const crystalModel = view.actors.get(crystal.id);
   const crystalPoint = fraction => crystalModel.root.position.y + crystalModel.root.scale.y *
     (crystalModel.bounds.min.y + fraction * (crystalModel.bounds.max.y - crystalModel.bounds.min.y));
   near(crystalModel.bodyPoint("head", v).y, crystalPoint(0.85), "crystal upper body");
-  near(crystalModel.bodyPoint("chest", v).y, crystalPoint(0.5), "crystal body");
+  near(crystalModel.bodyPoint("center", v).y, crystalPoint(0.5), "crystal body");
   target.controls = ["Stun", "Taunt"];
   target.visual = { blind: true, sunlightUntil: 58, lightningShieldStart: 8 };
   const bone = name => model.socket(name).getWorldPosition(v.clone());
   const fx = key => view.effects.instances.get(key);
+  const center = () => model.bodyPoint("center", v.clone());
   const mark = "unit/" + target.id + "/solar_flare/mark";
   const shield = "unit/" + target.id + "/medium_lightning/shield";
   const shot = { id: 77, owner: 801, team: 0, sourceKind: "teemo", target: target.id, born: 1,
@@ -70,9 +84,9 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   const rocketGlyph = view.homingOverlay(rocket, frame, 14);
   near(rocketGlyph.y, map.height / 2 + base.z - base.y * Math.sqrt(1 - map.projection ** 2) / map.projection,
     "particle-off rocket approach at air base");
-  near(fx(mark).position.distanceTo(bone("C_Buffbone_Glb_Chest_Loc")), 0, "sunlight chest");
-  near(fx(shield).position.distanceTo(bone("C_Buffbone_Glb_Center_Loc")), 0, "shield centre");
-  const head = bone("C_Buffbone_Glb_Head_Loc"), face = view.controlPoints.get(target.id).face;
+  near(fx(mark).position.distanceTo(center()), 0, "sunlight centre");
+  near(fx(shield).position.distanceTo(center()), 0, "shield centre");
+  const head = bone("C_Buffbone_Glb_Head_Loc"), face = view.controlPoints.get(target.id).head;
   near(fx("shot/77").position.distanceTo(head), 0, "dart approach");
   const projected = head.clone().project(view.camera);
   const glyph = view.homingOverlay(frame.shots[0], frame, 14);
@@ -90,11 +104,11 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   ];
   await draw(17, () => fx("hit/1")?.actor?.drawn && fx("phase/2")?.actor?.drawn);
   near(fx("hit/1").position.distanceTo(bone("C_Buffbone_Glb_Head_Loc")), 0, "dart contact");
-  near(fx("phase/2").position.distanceTo(bone("C_Buffbone_Glb_Chest_Loc")), 0, "consumption");
+  near(fx("phase/2").position.distanceTo(center()), 0, "consumption");
   target.x += 12;
   target.facing = { x: 1, y: 0 };
   await draw(18);
-  near(fx("phase/2").position.distanceTo(bone("C_Buffbone_Glb_Chest_Loc")), 0, "turning target");
+  near(fx("phase/2").position.distanceTo(center()), 0, "turning target");
   frame.cues = [{ seq: 3, tick: 19, fact: { kind: "actionPhase", data: {
     source: { kind: "stellar_convergence", team: "Blue" }, phase: "spell:execute",
     target: target.id, position: { x: target.x, y: target.y },
@@ -112,13 +126,13 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   const healed = [target, small, crystal];
   for (const u of healed) u.visual = { ...u.visual, attackSlow: true };
   frame.cues = healed.map((u, i) => ({ seq: 4 + i, tick: 28, fact: { kind: "health",
-    data: { target: u.id, source: 801, change: 25, ...(i && { heal_cast: 120 }) } } }));
+    data: { target: u.id, source: 801, change: 25 } } }));
   const pulse = id => view.effects.restoration.get(id);
   await draw(32, () => healed.every(u => pulse(u.id)));
   target.x += 15;
   small.y -= 18;
   small.radius *= 1.3;
-  frame.cues = [{ seq: 7, tick: 33, fact: { kind: "health", data: { target: target.id, change: 5, heal_cast: 121 } } }];
+  frame.cues = [{ seq: 7, tick: 33, fact: { kind: "health", data: { target: target.id, change: 5 } } }];
   await draw(34);
   for (const u of healed) {
     const rig = view.actors.get(u.id), { start, pulse: effect } = pulse(u.id);
@@ -197,12 +211,136 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   if (arrows.length !== 10) throw Error("fallback rain count");
   const [left, tip, right] = arrows[0];
   near(Math.atan2(right[0]-left[0], 2*(tip[1]-left[1])) * 360 / Math.PI, 30, "angle at the tip");
+  // Same frozen, healed and slowed target, inside two independent persistent shields.
+  const baseRadius = 12;
+  small.controls = ["Freeze"];
+  small.visual = { attackSlow: true, controlStarts: { Freeze: 100 },
+    healPulseStart: 100, poolShield: true, poolShieldStart: 100, lightningShieldStart: 100 };
+  frame.cues = [];
+  const poolKey = "unit/" + small.id + "/pool_of_reflection/shield";
+  const thunderKey = "unit/" + small.id + "/medium_lightning/shield";
+  const refs = () => {
+    const rig = view.actors.get(small.id);
+    return [pulse(small.id).pulse.root, view.effects.slowRain.get(small.id).rain.root, rig.flakes,
+      fx(poolKey).actor.root, fx(thunderKey).actor.root];
+  };
+  const read = () => refs().map(root => root.getWorldScale(v).y);
+  const ready = () => pulse(small.id) && fx(poolKey)?.actor?.drawn && fx(thunderKey)?.actor?.drawn;
+  small.radius = baseRadius;
+  await draw(105, ready);
+  const before = read(), same = refs();
+  for (const growth of [1.3, .75, 1]) {
+    small.radius = baseRadius * growth;
+    await draw(106, ready);
+    read().forEach((size, i) => near(size, before[i] * growth, "live target effect " + i));
+    if (refs().some((o,i) => o !== same[i])) throw Error("Growth restarted a target effect");
+    near(pulse(small.id).start, 100, "healing phase");
+    const rig = view.actors.get(small.id);
+    near(rig.flakes.material.uniforms.bodyScale.value, growth, "flake diameter multiplier");
+    const shell = fx(poolKey).actor.root;
+    const shellCenter = shell.localToWorld(v.clone().set(0, 118, 0));
+    near(shellCenter.distanceTo(rig.bodyPoint("center", v)), 0, "scaled shield centre");
+  }
+  small.radius = baseRadius * 1.3;
+  view.reset(8);
+  await draw(107, ready);
+  read().forEach((size,i) => near(size, before[i] * 1.3, "snapshot restored target effect " + i));
+  near(pulse(small.id).start, 100, "snapshot healing phase");
+  small.controls = [];
   view.effects.quality = "off";
   await draw(115);
   if (!view.effects.slowRain.has(small.id)) throw Error("status missing with decorative particles off");
   small.visual.attackSlow = false;
   await draw(116);
   if (view.effects.slowRain.has(small.id)) throw Error("rain survived the status");
+  // A tower keeps firing at one spot while the recipient alternates attack clips.
+  view.effects.quality = "high";
+  model = view.actors.get(target.id);
+  target.controls = [];
+  target.visual = { lightningShieldStart: 117, poolShield: true, poolShieldStart: 117 };
+  const tower = { ...unit("princess_tower", 201), team: 0, structure: true, x: target.x + 90, y: target.y + 130 };
+  frame.units.push(tower);
+  const fixed = center();
+  const liveJoint = bone("C_Buffbone_Glb_Center_Loc");
+  const clips = new Set();
+  const pool = "unit/" + target.id + "/pool_of_reflection/shield";
+  let maxBoneMotion = 0;
+  let seq = 10;
+  for (const [cycle, start] of [[1, 120], [2, 140]]) {
+    const bolt = { id: 300 + cycle, owner: tower.id, sourceKind: tower.kind, team: 0,
+      target: target.id, born: start, origin: {x: tower.x, y: tower.y},
+      position: {x: target.x, y: target.y}, contactApproach: 1 };
+    target.facing = cycle === 1 ? { x: 0, y: 1 } : { x: 1, y: 0 };
+    target.activity = "Windup";
+    target.attack = {cycle, segment: cycle - 1, start, release: start + 8, end: start + 18, released: false};
+    frame.cues = [];
+    frame.shots = [bolt];
+    for (const tick of [start, start + 4, start + 7]) {
+      await draw(tick, () => fx("shot/" + bolt.id)?.actor && fx(shield)?.actor &&
+        fx(pool)?.actor);
+      clips.add(model.playing().clip);
+      maxBoneMotion = Math.max(maxBoneMotion, bone("C_Buffbone_Glb_Center_Loc").distanceTo(liveJoint));
+      near(fx("shot/" + bolt.id).position.distanceTo(fixed), 0, "tower bolt");
+      const glyph = view.homingOverlay(bolt, frame, tick);
+      near(glyph.x, map.width / 2 + fixed.x, "tower glyph X");
+      near(glyph.y, map.height / 2 + fixed.z - fixed.y * Math.sqrt(1 - map.projection ** 2) / map.projection, "tower glyph Y");
+      near(fx(shield).position.distanceTo(fixed), 0, "lightning shell");
+      const shell = fx(pool).actor.root;
+      near(shell.localToWorld(v.clone().set(0, 118, 0)).distanceTo(fixed), 0, "pool shell");
+    }
+    frame.shots = [];
+    frame.cues = [{seq: ++seq, tick: start + 8, fact: {kind: "projectileHit", data: {
+      projectile: bolt.id, source_kind: tower.kind, team: "Blue", target: target.id, position: bolt.position }}}];
+    await draw(start + 9, () => fx("hit/" + seq)?.actor?.drawn);
+    near(fx("hit/" + seq).position.distanceTo(fixed), 0, "tower hit");
+    await draw(start + 13);
+    near(fx("hit/" + seq).position.distanceTo(fixed), 0, "lingering tower hit");
+  }
+  if (clips.size < 2 || maxBoneMotion < 5) throw Error("Stationary attack poses " + [...clips] + ", joint travelled " + maxBoneMotion);
+  const caskEvent = ++seq;
+  frame.cues = [{seq: caskEvent, tick: 155, fact: {kind: "spellContact", data: {
+    key: "explosive_cask", target: target.id, radius: 105, position: {x: target.x, y: target.y}}}}];
+  await draw(156, () => fx("spell-contact/" + caskEvent)?.actor);
+  near(fx("spell-contact/" + caskEvent).position.distanceTo(fixed), 0, "cask contact samples body");
+  target.x += 16;
+  frame.cues = [];
+  await draw(157);
+  near(center().distanceTo(fixed), 16, "centre follows actual movement");
+  near(fx("spell-contact/" + caskEvent).position.distanceTo(fixed), 0, "cask impact stays at contact");
+  const sivir = {...unit("sivir", 202), visual: {buff: true}, radius: 18, x: 300, y: 560};
+  const herald = {...unit("rift_herald", 203), radius: 30, x: 460, y: 590};
+  frame.units.push(sivir, herald);
+  const personal = "unit/" + sivir.id + "/sivir/shield";
+  await draw(160, () => fx(personal)?.actor);
+  for (const u of [tower, herald]) {
+    const rig = view.actors.get(u.id);
+    const y = rig.bodyPoint("center", v).y;
+    const localY = (y - rig.root.position.y) / rig.root.scale.y;
+    const fraction = (localY - rig.bounds.min.y) / (rig.bounds.max.y - rig.bounds.min.y);
+    if (fraction < .3 || fraction > .7) throw Error(u.kind + " targets the base or the crest");
+  }
+  const sivirRig = view.actors.get(sivir.id);
+  const parked = sivirRig.bodyPoint("center", v.clone());
+  near(parked.y - sivirRig.root.position.y, 42.145, "Sivir resting shield height");
+  sivir.facing = {x: 1, y: 0};
+  sivir.activity = "Windup";
+  sivir.attack = {cycle: 1, start: 161, release: 169, end: 179, released: false};
+  const block = ++seq;
+  frame.cues = [{seq: block, tick: 162, fact: {kind: "effectBlocked", data: sivir.id}}];
+  await draw(164, () => fx("blocked/" + block)?.actor);
+  for (const key of [personal, "blocked/" + block]) {
+    const root = fx(key).actor.root;
+    near(root.localToWorld(v.clone().set(0, 85, 0)).distanceTo(parked), 0, "Sivir shell and block");
+  }
+  const impacts = [
+    {kind: "spellContact", data: {key: "rewind_hit", target: sivir.id, position: sivir}},
+    ...[["jax", "counter_strike:hit"], ["xin", "charge:hit"]].map(([kind, phase])=> ({
+      kind: "actionPhase", data: {source: {kind, team: "Blue"},phase, target: sivir.id, position: sivir}})),
+  ];
+  frame.cues = impacts.map(fact => ({seq: ++seq, tick: 165, fact}));
+  const bursts = frame.cues.map(e => (e.fact.kind === "spellContact" ? "skill-hit/" : "phase/") + e.seq);
+  await draw(166, () => bursts.every(key => fx(key)?.actor));
+  for (const key of bursts) near(fx(key).position.distanceTo(parked), 0, "per-target skill contact");
   view.dispose();
   canvas.remove();
   return heights;

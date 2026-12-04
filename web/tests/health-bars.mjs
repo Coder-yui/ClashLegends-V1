@@ -126,7 +126,7 @@ try {
   const full = await readAsheBar();
   assert.equal(full.hp, full.max);
   assert.equal(full.life, 0);
-  for (let i = 0; i < Math.ceil(full.max / 150) + 1; i++)
+  for (let i = 0; i < Math.floor(full.max / 300) + 1; i++)
     await edit({
       action: "deploy",
       card: "heal",

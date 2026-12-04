@@ -1,10 +1,13 @@
 import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
 import { previewFloor } from "../src/battle-terrain";
 import { BattleModels, ModelResources } from "../src/battle-models";
+import { BattleClock } from "../src/battle-clock";
 import { BattleAudio } from "../src/battle-audio";
 import { getMixer } from "../src/audio";
 import { profileFor } from "../src/battle-motion";
 import { associatedSystems } from "../src/effect-bindings";
+import battleRules from "../../content/battle_rules.json";
+import { electrocute, electrocuteHeight, stormsurge, stormsurgeBoltHeight } from "../src/effect-calibration";
 
 const canvas = document.body.appendChild(document.createElement("canvas"));
 canvas.style.cssText = "width:440px;height:680px;background:#38483f";
@@ -57,14 +60,15 @@ function checkVoidfishModelEdits(frame, unit) {
   view.render({ ...frame, cues: [] }, frame.tick);
   const actor = view.actors.get(unit.id);
   const model = actor.root.getObjectByName("Model");
-  const egg = view.effects.instances.get("unit/" + unit.id + "/voidfish_ranged/spawn").actor;
+  const eggKey = "unit/" + unit.id + "/voidfish_ranged/spawn";
+  let egg = view.effects.instances.get(eggKey).actor;
   const origin = model.position.clone(), scale = model.scale.clone(), rotation = model.rotation.clone();
   const original = model.localToWorld(new Vector3(0, 50, 0));
   const originalScale = model.getWorldScale(new Vector3()).y;
-  function sample(tick, units = frame.units) {
+  function sample(tick, units = frame.units, fixedCenter) {
     view.render({ ...frame, cues: [], units }, tick);
-    const center = model.localToWorld(new Vector3(0, 50, 0));
-    if (voidfishTransformError(model, egg) > 0.001) throw Error("Egg missed a model edit at " + tick);
+    const center = fixedCenter ?? model.localToWorld(new Vector3(0, 50, 0));
+    if (!fixedCenter && voidfishTransformError(model, egg) > 0.001) throw Error("Egg missed a model edit at " + tick);
     for (const [i, batch] of egg.batches) {
       if (!batch.mesh.visible || egg.track.layers[i].name === "vecalign") continue;
       const point = batch.mesh.localToWorld(new Vector3().fromArray(batch.data.array, 1));
@@ -80,12 +84,27 @@ function checkVoidfishModelEdits(frame, unit) {
   const rootY = model.getWorldPosition(new Vector3()).y;
   if (Math.abs(afterScale.y - rootY - 1.5 * (original.y - rootY)) > 0.001) throw Error("Egg model scale");
   model.rotation.y += 0.6;
-  const larger = frame.units.map(u => u.id === unit.id ? { ...u, radius: u.radius * 1.25 } : u);
-  sample(frame.tick + 0.6, larger);
-  if (Math.abs(egg.root.scale.y - originalScale * 1.5 * 1.25) > 0.001)
-    throw Error("Egg growth and model scale");
+  const neutral = sample(frame.tick + 0.5);
+  const expectedMatrix = egg.root.matrixWorld.clone();
+  for (const factor of [1.25, .75, 1]) {
+    const resized = frame.units.map(u => u.id === unit.id ? { ...u, radius: u.radius * factor } : u);
+    sample(frame.tick + 0.6, resized, neutral);
+    egg.root.updateWorldMatrix(true, false);
+    if (egg.root.matrixWorld.elements.some((v,i) => Math.abs(v - expectedMatrix.elements[i]) > 0.001) ||
+        Math.abs(egg.root.scale.y - originalScale * 1.5) > 0.001)
+      throw Error("Egg inherited in-match growth " + factor);
+  }
   model.rotation.copy(rotation);
   model.scale.copy(scale);
+  sample(frame.tick + 0.8);
+  const baseMatrix = egg.root.matrixWorld.clone();
+  view.effects.reset(frame.presentation.cursor);
+  const grownAtBirth = frame.units.map(u => u.id === unit.id ? { ...u, radius: u.radius * 1.25 } : u);
+  view.render({ ...frame, cues: [], units: grownAtBirth }, frame.tick + 0.8);
+  egg = view.effects.instances.get(eggKey).actor;
+  egg.root.updateWorldMatrix(true, false);
+  if (egg.root.matrixWorld.elements.some((v,i) => Math.abs(v - baseMatrix.elements[i]) > 0.001))
+    throw Error("Fresh voidfish birth inherited existing growth");
   sample(frame.tick + 0.8);
   const before = voidfishLayerHeights(egg);
   model.scale.y *= 1.5;
@@ -98,6 +117,39 @@ function checkVoidfishModelEdits(frame, unit) {
   model.scale.copy(scale);
   sample(frame.tick + 0.8);
   return { before, after };
+}
+
+// Hold the impact frame fixed. Count only pixels belonging to the visible tower near its centre.
+function towerContactPixels(model, effect) {
+  const { renderer, camera, scene } = view;
+  const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  const body = model.bodyPoint("center", new Vector3());
+  const center = body.clone().project(camera);
+  const side = 64;
+  const x = Math.max(0, Math.min(w - side, Math.round((center.x + 1) * w / 2 - side / 2)));
+  const y = Math.max(0, Math.min(h - side, Math.round((center.y + 1) * h / 2 - side / 2)));
+  function sample() {
+    renderer.render(scene, camera);
+    const pixels = new Uint8Array(side * side * 4);
+    gl.readPixels(x, y, side, side, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    return pixels;
+  }
+  const on = sample();
+  effect.visible = false;
+  const withoutHit = sample();
+  model.root.visible = false;
+  const withoutTower = sample();
+  model.root.visible = true;
+  effect.visible = true;
+  renderer.render(scene, camera);
+  const diff = (a, b, i) => Math.max(...[0, 1, 2].map(c => Math.abs(a[i+c] - b[i+c])));
+  let surface = 0, visible = 0;
+  for (let i = 0; i < on.length; i += 4) {
+    if (diff(withoutHit, withoutTower, i) < 18) continue;
+    surface++;
+    if (diff(on, withoutHit, i) >= 12) visible++;
+  }
+  return { surface, visible, bodyY: body.y };
 }
 
 // Compare the same particles with and without the flat lane's depth.
@@ -172,9 +224,10 @@ window.runSpell = async (file, record) => {
   const key = file.split("-")[0];
   const played = frames
     .flatMap((f) => f.cues)
-    .find((e) => e.fact.kind === "spellPlayed");
+    .find((e) => e.fact.kind === "spellPlayed" && e.fact.data.key === key);
   const spell = played.fact.data;
-  const paths = associatedSystems(key, key === "medium_lightning" && spell.enhanced ? ["medium_lightning.sky-splitter"] : []);
+  const legacyClock = key === "lightning" ? new BattleClock() : undefined;
+  const paths = associatedSystems(key, spell.enhanced ? [battleRules[key].active_skills[0].id] : []);
   const lightningTargets = key === "medium_lightning" ? checkLightning(frames, spell) : [];
   const traces = [],
     tracks = {};
@@ -226,7 +279,7 @@ window.runSpell = async (file, record) => {
       view.render(frames[0], frames[0].tick);
     }
   }
-  if (key === "void_summoning" || key === "pool_of_reflection" || key === "severing_bolt" || (key === "medium_lightning" && spell.enhanced)) {
+  if (key === "heal" || key === "void_summoning" || key === "pool_of_reflection" || key === "severing_bolt" || (key === "medium_lightning" && spell.enhanced)) {
     const camera = view.camera, sign = seat ? -1 : 1;
     const at = camera.position.clone().set(sign * (spell.position.x - frames[0].map.width / 2), 40,
       sign * (spell.position.y - frames[0].map.height / 2)).project(camera);
@@ -258,11 +311,13 @@ window.runSpell = async (file, record) => {
   let peak = 0,
     picture;
   let flightFade;
+  let firstWingPose;
   const stasisTargets = new Map();
   const fishBirths = new Map();
   const sampleTick =
     played.tick +
     ({
+      heal: 54,
       medium_lightning: spell.enhanced ? 52 : 27,
       event_horizon: 25,
       stasis: 5,
@@ -273,7 +328,7 @@ window.runSpell = async (file, record) => {
       tidal_wave: 19,
       lightning: 3,
       zap: 3,
-      severing_bolt: 21,
+      severing_bolt: file.includes("-tower-") ? spell.impact - played.tick + 2 : 21,
       explosive_cask: 10,
     }[key] ?? 19);
   // Keep the full pulse, status and tail windows in the normal-speed recording.
@@ -292,7 +347,7 @@ window.runSpell = async (file, record) => {
       const actor = view.effects.instances.get("spell/" + spell.id + "/" + part)?.actor;
       if (!!actor !== (tick >= spell.impact && tick < stop)) throw Error("Freeze rim lifetime " + part + "/" + tick);
       if (!actor) continue;
-      if (Math.abs(actor.root.scale.x * 304 - radius) > 0.01) throw Error("Freeze rim radius");
+      if (Math.abs(actor.root.scale.x * 300 - radius) > 0.01) throw Error("Freeze rim radius");
       for (const [i, batch] of actor.batches) {
         if (!batch.mesh.visible) continue;
         const name = actor.track.layers[i].name;
@@ -311,6 +366,27 @@ window.runSpell = async (file, record) => {
       await wait(Math.max(0, start + f.tick * 50 - performance.now()));
     audio.prepare(f, [key]);
     view.render(f, f.tick);
+    if (key === "lightning" || key === "zap") {
+      const ground = view.ground.mesh, marks = ground.geometry.getAttribute("mark");
+      const warnings = Array.from({ length: ground.count }, (_, i) => i).filter(i => marks.getW(i) < 0);
+      const active = key === "lightning" && f.tick >= played.tick && f.tick < spell.end + 4;
+      if (warnings.length !== Number(active)) throw Error("Strike warning count at " + f.tick);
+      if (active) {
+        const i = warnings[0], matrix = ground.instanceMatrix.array, sign = seat ? -1 : 1;
+        const alpha = Math.min(1, (spell.end + 4 - f.tick) / 2.4);
+        if (Math.abs(marks.getW(i) + alpha) > 1e-5 || marks.getX(i) !== spell.radius ||
+            marks.getZ(i) !== Number((spell.team === "Red") === Boolean(seat)) ||
+            Math.abs(matrix[i*16+12] - sign * (spell.position.x - f.map.width/2)) > 0.01 ||
+            Math.abs(matrix[i*16+14] - sign * (spell.position.y - f.map.height/2)) > 0.01)
+          throw Error("Strike warning radius, center, team or fade at " + f.tick);
+      }
+      if (legacyClock) {
+        legacyClock.push({ ...f, spellTails: undefined }, f.tick * 50);
+        const sampled = legacyClock.sample(f.tick * 50, 0).frame;
+        if (!!sampled.spellTails?.some(s => s.id === spell.id) !== (active && f.tick >= spell.end))
+          throw Error("Strike warning lost its tail on an older stream at " + f.tick);
+      }
+    }
     if (key === "void_summoning") {
       const fish = f.units.filter(u => u.kind === "voidfish");
       // The prepared GLB still enters the battle view's local cache asynchronously.
@@ -380,8 +456,8 @@ window.runSpell = async (file, record) => {
         if (start !== spell.impact || start !== shield.start || unit.shield <= 0 ||
             (f.tick === spell.impact && unit.shield !== 180)) throw Error("Lightning shield source");
         const model = view.actors.get(unit.id);
-        const center = model.socket("C_Buffbone_Glb_Center_Loc");
-        if (center && center.getWorldPosition(model.root.position.clone()).distanceTo(shield.position) > 0.01)
+        const center = model.bodyPoint("center", new Vector3());
+        if (center.distanceTo(shield.position) > 0.01)
           throw Error("Lightning shield attachment " + unit.kind);
         if (f.tick > spell.impact + 7 && f.tick < end - 3 && !shield.actor?.drawn)
           throw Error("Lightning shield failed to render " + unit.kind + "/" + f.tick);
@@ -445,6 +521,24 @@ window.runSpell = async (file, record) => {
       }
     }
     audio.render(f, f.tick, 1, true, f.presentation.cursor);
+    if (key === "heal") {
+      const voices = [...audio.voices, ...[...audio.layers.values()].map(layer => layer.voice)];
+      for (const v of voices.filter(v => v.sound.kind === key && v.tick === f.tick)) {
+        const t = traces.findLast(t => t.tick === f.tick && t.phase === v.sound.phase &&
+          (t.action === "play" || t.action === "layerStart"));
+        if (!t || v.source.loop) throw Error("Unexpected Redemption audio voice " + v.sound.phase);
+        Object.assign(t, { gain: v.gain.gain.value, cents: v.source.detune.value, pan: v.pan.pan.value });
+        if (record) v.source.addEventListener("ended", () => { t.endedAt = context.currentTime - audioStart; });
+      }
+      if (f.tick === spell.impact + 5) {
+        const healed = frames.find(frame => frame.tick === spell.impact).cues
+          .filter(e => e.fact.kind === "health" && e.fact.data.heal_cast === spell.id && e.fact.data.change > 0)
+          .map(e => e.fact.data.target);
+        const pulses = [...view.effects.restoration.keys()];
+        if (healed.length !== 1 || pulses.length !== 1 || pulses[0] !== healed[0])
+          throw Error("Generic healing effect must follow the wounded recipient");
+      }
+    }
     if (key === "stasis") {
       if (f.tick === played.tick) {
         const { voice } = [...audio.layers.values()].find(({voice}) => voice.sound.phase === "spell:flight");
@@ -482,7 +576,49 @@ window.runSpell = async (file, record) => {
       counts.set(trackName, (counts.get(trackName) ?? 0) + 1);
       t.maxInstances = Math.max(t.maxInstances ?? 0, counts.get(trackName));
       const actor = view.effects.instances.get(fx.key).actor;
-      if (fx.system === "lightning_spells/electrocute" && f.tick === fx.start + 1) {
+      if (fx.system === stormsurge) {
+        if (fx.scale.some(axis => Math.abs(axis * 1050 - spell.radius) > 0.001))
+          throw Error("Stormsurge no longer matches its area of effect");
+        for (const [i, {mesh}] of actor.batches) {
+          const layer = actor.track.layers[i];
+          const aerial = ["DownwardLight1", "Lightning_", "Lightning_2", "Beam_Core"].includes(layer.name);
+          if (aerial) {
+            if (mesh.scale.toArray().some((scale, axis) => Math.abs(scale * fx.scale[axis] * 1500 - stormsurgeBoltHeight) > 0.001))
+              throw Error("Stormsurge ray dimensions: " + layer.name);
+          } else if (mesh.scale.toArray().some(scale => scale !== 1)) throw Error("Stormsurge changed the ground burst");
+        }
+      }
+      if (fx.system.startsWith("heal/impact")) {
+        if (fx.system.endsWith("_red")) {
+          const index = actor.track.layers.findIndex(l => l.name === "spiral_dark_flat_edge");
+          const spiral = actor.batches.get(index)?.mesh;
+          if (spiral?.visible && !t.spiralCentered) {
+            const shape = spiral.geometry;
+            shape.computeBoundingBox();
+            const localCenter = shape.boundingBox.getCenter(new Vector3());
+            if (localCenter.length() > 0.001) throw Error("Redemption spiral rotates off its particle center");
+            t.spiralCentered = true;
+          }
+        }
+        const slot = actor.track.shapes.findIndex(shape => shape.morphAttributes.position?.length);
+        const wing = actor.batches.get(slot)?.mesh;
+        if (wing?.visible) {
+          const pose = wing.geometry.attributes.position.array;
+          firstWingPose ??= pose.slice();
+          t.wingKeys = actor.track.shapes[slot].userData.poseTimes.length;
+          t.wingMovement = Math.max(t.wingMovement ?? 0, ...pose.map((x, i) => Math.abs(x - firstWingPose[i])));
+        }
+      }
+      if (fx.system === electrocute && f.tick === fx.start + 1) {
+        if (actor.root.renderOrder !== 0 || actor.track.materials.some((m, i) =>
+          !m.transparent || m.depthTest || m.depthWrite || !m.defines.TERRAIN_DEPTH_ONLY ||
+          m.userData.beforeLate !== (actor.track.layers[i].phases.colour === "under")))
+          throw Error("Electrocute must keep native order and test only terrain depth");
+        if (fx.scale.some(s => Math.abs(s * 1500 - electrocuteHeight) > 0.001))
+          throw Error("Electrocute must scale uniformly to its strike height");
+        for (const {mesh} of actor.batches.values())
+          if (mesh.scale.x !== 1 || mesh.scale.y !== 1 || mesh.scale.z !== 1)
+            throw Error("Electrocute layer dimensions: " + mesh.name);
         const strike = frames.find(frame => frame.tick === fx.start).cues
           .find(e => fx.key === "phase/" + e.seq).fact.data;
         const target = f.units.find(unit => unit.id === strike.target);
@@ -514,17 +650,12 @@ window.runSpell = async (file, record) => {
         const target = view.actors.get(entry.owner);
         const unit = f.units.find(u => u.id === entry.owner);
         if (unit && target) {
-          const sockets = ["C_Buffbone_Glb_Center_Loc", "C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc",
-            "Spine2", "Chest", "Spine1", "Spine"];
-          const bone = sockets.map(name => target.socket(name)).find(Boolean);
-          const center = target.root.position.clone();
-          if (bone) bone.getWorldPosition(center);
-          else center.y += target.effectBody.height / 2;
+          const center = target.bodyPoint("center", new Vector3());
           const particleCenter = actor.root.position.clone();
           particleCenter.y += 118 * fx.scale[1];
           if (center.distanceTo(particleCenter) > 0.001) throw Error("Shield centre " + unit.kind + " at " + f.tick);
           if (unit.kind === "melee_minion" && [2, 7, 15, 25, 42, 58].includes(f.tick - fx.start)) {
-            (t.depthSamples ??= []).push({tick: f.tick, center: particleCenter.y, bone: center.y,
+            (t.depthSamples ??= []).push({tick: f.tick, center: particleCenter.y, targetY: center.y,
               ...particleGroundPixels(actor, particleCenter)});
           }
           const height = target.effectBody.height;
@@ -543,15 +674,17 @@ window.runSpell = async (file, record) => {
             if (Math.abs(batch.data.array[4] / width - factor) > 0.0001)
               throw Error("Shield size " + unit.kind + "/" + actor.track.layers[i].name);
           }
-          (t.bodies ??= {})[unit.kind] ??= { height, centerY: center.y, bone: bone?.name, factor };
+          (t.bodies ??= {})[unit.kind] ??= { height, centerY: center.y, factor };
         }
       }
-      if (fx.system === "severing_bolt/hit" && f.tick === spell.impact + 1) {
+      if (["severing_bolt/hit", "severing_bolt/passive_hit"].includes(fx.system) && f.tick > spell.impact && f.tick <= spell.impact + 4) {
         const contact = frames.find(frame => frame.tick === spell.impact).cues
           .find(e => fx.key === "spell-contact/" + e.seq).fact.data;
         const unit = frames.find(frame => frame.tick === spell.impact - 1).units.find(u => u.id === contact.target);
         if (unit.air && fx.position[1] < 1) throw Error("Grounded airborne bolt contact");
         (t.hitElevations ??= {})[unit.kind] = fx.position[1];
+        if (unit.kind === "princess_tower")
+          (t.towerSamples ??= []).push({ tick: f.tick, ...towerContactPixels(view.actors.get(unit.id), actor.root) });
       }
       if (key === "mega_inferno_bomb" && fx.system.includes("/warning") && !t.ringScales) {
         const radii = ["MaxRange", "CenterRange"].map(name => {
@@ -597,10 +730,9 @@ window.runSpell = async (file, record) => {
       }
       if (fx.system === "solar_flare/mark" || fx.system === "solar_flare/consume") {
         const target = view.actors.get(view.effects.instances.get(fx.key).owner);
-        const chest = target.socket("C_Buffbone_Glb_Chest_Loc");
-        const position = chest.getWorldPosition(target.root.position.clone());
+        const position = target.bodyPoint("center", new Vector3());
         if (actor.root.position.distanceTo(position) > 0.001)
-          throw Error("Sunlight detached from the target dummy's chest at " + f.tick);
+          throw Error("Sunlight detached from the target dummy's centre at " + f.tick);
         for (const [i, layer] of actor.track.layers.entries()) {
           const { rows, offsets } = actor.live;
           for (let slot = offsets[i]; slot < offsets[i + 1]; slot++) {
@@ -718,6 +850,43 @@ window.runSpell = async (file, record) => {
   for (const t of Object.values(tracks))
     t.layers = [...t.layers].sort((a, b) => a - b);
   let recovery = [];
+  if (key === "severing_bolt") {
+    const before = frames.find(f => f.tick === spell.impact - 1);
+    const impact = frames.find(f => f.tick === spell.impact);
+    const after = frames.find(f => f.tick === spell.impact + 1);
+    view.reset(before.presentation.cursor);
+    view.render(before, before.tick);
+    view.render(impact, impact.tick);
+    view.render(after, after.tick);
+    view.render(after, after.tick);
+    const hits = view.effects.trace().filter(fx => fx.key.startsWith("spell-contact/"));
+    if (hits.length !== 1 || hits[0].system !== (spell.enhanced ? "severing_bolt/passive_hit" : "severing_bolt/hit"))
+      throw Error("Bolt contact did not replay exactly once after rewind");
+  }
+  if (key === "heal") {
+    const suffix = (spell.team === "Red" ? 1 : 0) === seat ? "" : "_red";
+    for (const [tick, expected] of [
+      [spell.impact - 4, ["heal/warning" + suffix]],
+      [spell.impact + 5, ["heal/impact" + suffix, "heal/restoration"]],
+      [played.tick - 1, []],
+    ]) {
+      const frame = frames.find(f => f.tick === tick);
+      view.reset(frame.presentation.cursor);
+      view.render({ ...frame, cues: [] }, tick);
+      const actual = view.effects.trace().map(fx => fx.system).filter(name => name.startsWith("heal/")).sort();
+      if (actual.join() !== expected.sort().join()) throw Error("Redemption seek at " + tick + " got " + actual);
+      if (tick === spell.impact - 4) {
+        const cursor = frame.presentation.cursor, first = traces.length;
+        audio.reset(cursor);
+        audio.render({ ...frame, cues: [] }, tick, 1, true, cursor);
+        const starts = traces.splice(first).filter(t => t.action === "layerStart");
+        for (const [phase, offset] of [["spell:warning", 2.3], ["spell:descent", 0.1]]) {
+          if (!starts.some(t => t.phase === phase && Math.abs(t.offset - offset) < 1e-6))
+            throw Error("Redemption seek missed " + phase);
+        }
+      }
+    }
+  }
   if (key === "void_summoning") {
     const mid = frames.find(f => f.tick === played.tick + 19);
     const u = mid.units.find(u => u.kind === "voidfish");

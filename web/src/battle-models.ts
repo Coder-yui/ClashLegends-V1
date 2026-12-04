@@ -12,6 +12,7 @@ import {
   AnimationClip,
   AnimationMixer,
   Box3,
+  type Camera,
   CircleGeometry,
   Color,
   Plane,
@@ -22,8 +23,10 @@ import {
   Matrix4,
   Object3D,
   OrthographicCamera,
+  Raycaster,
   Scene,
   SkinnedMesh,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
@@ -214,11 +217,18 @@ export function enableStructureShadows(root: Object3D) {
   });
 }
 
-type ModelAsset = GLTF & { bounds: Box3; airBounds?: Box3; flightReferenceY?: number; swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>; worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>> };
+type ModelAsset = GLTF & {
+  bounds: Box3;
+  centerY: number;
+  airBounds?: Box3;
+  airCenterY?: number;
+  swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>;
+  worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>>;
+};
 
 const baronMinions = new Set(["melee_minion", "ranged_minion", "siege_minion", "super_minion"]);
 
-class ActorModel {
+export class ActorModel {
   readonly root: Object3D;
   readonly mixer: AnimationMixer;
   hands: (Object3D | undefined)[] = [];
@@ -288,7 +298,8 @@ class ActorModel {
         this.root.add(this.flakes);
       }
       if (this.flakes) {
-        this.flakes.scale.setScalar(this.effectBody.height / this.root.scale.y);
+        if (this.flakes.scale.y !== this.baseBodyHeight) this.flakes.scale.setScalar(this.baseBodyHeight);
+        this.flakes.material.uniforms.bodyScale.value = this.effectBody.designScale * this.effectBody.growth;
         this.flakes.position.y = this.bounds.min.y;
       }
     }
@@ -384,13 +395,15 @@ class ActorModel {
     }
     return this.effectMeshes;
   }
-  private flightReferenceY?: number;
+  private centerY!: number;
   private flightBlend = 1;
-  get elevation() {
-    if (this.flightReferenceY === undefined) return this.profile.groundOffset;
-    const correction = airborneHeight - this.flightReferenceY * this.root.scale.y;
+  private elevationAt(scale: number) {
+    if (!this.profile.air) return this.profile.groundOffset;
+    const correction = airborneHeight - this.centerY * scale;
     return this.profile.groundOffset + (correction - this.profile.groundOffset) * this.flightBlend;
   }
+
+  get elevation() { return this.elevationAt(this.root.scale.y); }
 
   placeFlight(u: Unit, tick: number) {
     let blend = 1;
@@ -404,24 +417,53 @@ class ActorModel {
     this.flightBlend = blend;
   }
 
-  bodyPoint(slot: BodyAnchor, out: Vector3) {
-    const node = this.bodyBones[slot];
-    if (node) return node.getWorldPosition(out);
+  bodyPoint(slot: BodyAnchor, out: Vector3, camera?: Camera) {
+    if (slot === "surface") {
+      this.bodyPoint("center", out);
+      if (!camera) return out;
+      const screen = out.clone().project(camera);
+      const ray = new Raycaster();
+      ray.setFromCamera(new Vector2(screen.x, screen.y), camera);
+      const meshes: Mesh[] = [];
+      this.root.traverseVisible(node => {
+        if (node instanceof Mesh) meshes.push(node);
+      });
+      const contact = ray.intersectObjects(meshes, false).find(hit => {
+        const material = (hit.object as Mesh).material;
+        return (Array.isArray(material) ? material[hit.face?.materialIndex ?? 0] : material)?.visible;
+      });
+      // Keep the contact just outside the triangle so depth-tested paint clears the tower.
+      if (contact) out.copy(contact.point).addScaledVector(ray.ray.direction, -1);
+      return out;
+    }
+    if (slot === "baseOrigin") {
+      out.copy(this.root.position);
+      out.y += this.elevationAt(this.profile.scale) - this.elevation;
+      return out;
+    }
+    if (slot === "head" && this.headBone) return this.headBone.getWorldPosition(out);
     out.copy(this.root.position);
     if (slot === "modelBase") {
       out.y = Math.max(0, out.y + this.bounds.min.y * this.root.scale.y);
-    } else if (slot !== "root") {
-      const fraction = slot === "head" ? 0.85 : 0.5;
-      out.y += (this.bounds.min.y + fraction * (this.bounds.max.y - this.bounds.min.y)) * this.root.scale.y;
+    } else {
+      const y = slot === "head"
+        ? this.bounds.min.y + 0.85 * (this.bounds.max.y - this.bounds.min.y)
+        : this.centerY;
+      out.y += y * this.root.scale.y;
     }
     return out;
   }
   effectBody: EffectBody;
 
+  private radiusSample?: { kind: string; radius: number; form?: boolean; scale: number };
   resize(u: Unit) {
-    const growth = bodyGrowth(u);
-    if (growth === this.effectBody.growth) return;
+    const last = this.radiusSample;
     const { scale, asset } = this.profile;
+    if (last && last.kind === u.kind && last.radius === u.radius &&
+        last.form === u.alternateForm && last.scale === scale) return;
+    this.radiusSample = { kind: u.kind, radius: u.radius, form: u.alternateForm, scale };
+    const growth = bodyGrowth(u);
+    if (growth === this.effectBody.growth && this.effectBody.baseHeight === this.baseBodyHeight * scale) return;
     this.effectBody = effectBody(asset, this.baseBodyHeight, scale, growth);
     this.root.scale.setScalar(scale * growth);
     this.headOffset = undefined;
@@ -458,7 +500,7 @@ class ActorModel {
   private active?: AnimationAction;
   private key = "";
   private baseMeshes: Mesh[] = [];
-  private bodyBones: Partial<Record<BodyAnchor, Object3D>> = {};
+  private readonly headBone?: Object3D;
   private sockets = new Map<string, Object3D>();
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
   private anchorYaw?: number;
@@ -488,17 +530,7 @@ class ActorModel {
       // bounding spheres can stay outside the camera even after the rig lands.
       if (aatrox && o instanceof SkinnedMesh) o.frustumCulled = false;
     });
-    if (profile.asset === "sivir") {
-      const center = this.socket("C_Buffbone_Glb_Center_Loc");
-      if (center) {
-        const rest = new Object3D();
-        this.root.add(rest);
-        this.root.worldToLocal(center.getWorldPosition(rest.position));
-        this.sockets.set("shieldrestcenter", rest);
-      }
-    }
-    for (const slot of ["chest", "center", "restCenter", "head", "root"] as const)
-      this.bodyBones[slot] = anchorBone(slot, name => this.socket(name));
+    this.headBone = anchorBone("head", name => this.socket(name));
     this.surfaces = modelSurfaces(this.root, profile);
     if (profile.asset.startsWith("sun_disc-"))
       this.root.traverse((o) => {
@@ -540,11 +572,12 @@ class ActorModel {
     this.hands = (profile.hands ?? (profile.hand ? [profile.hand] : [])).map(
       (name) => this.root.getObjectByName(name),
     );
-    this.flightReferenceY = profile.air ? asset.flightReferenceY : undefined;
+    this.centerY = profile.air ? asset.airCenterY ?? asset.centerY : asset.centerY;
     this.bounds = profile.asset === "aatrox-alt" && asset.airBounds ? asset.airBounds : asset.bounds;
     this.headOffset = undefined;
     this.effectBody = effectBody(profile.asset, this.baseBodyHeight,
       profile.scale, this.effectBody.growth);
+    this.root.scale.setScalar(profile.scale * this.effectBody.growth);
     this.worldEnder?.setActive(profile.asset === "aatrox-alt");
     if (this.bladePose) this.bladePose.enabled = !!profile.actions?.transform_active;
     return new MotionSequence(profile, clip => this.actions.get(clip)?.getClip().duration ?? 0);
@@ -905,14 +938,16 @@ function measureBody(asset: GLTF, profile: ModelProfile, box: Box3) {
   });
 }
 
-// Sample once with the idle animation applied. Animated extremities do not
-// change the elevation of the entire model on subsequent frames.
-function flightReference(scene: Object3D, bounds: Box3, profile: ModelProfile) {
-  if (!profile.air) return;
+// Only the height belongs to the target anchor. Keeping XZ on the unit axis
+// makes turning in place as stable as switching attack clips.
+function referenceCenterY(scene: Object3D, bounds: Box3, profile: ModelProfile) {
   const bones = new Map<string, Object3D>();
   scene.traverse(o => { if (o.type === "Bone") bones.set(o.name.toLowerCase(), o); });
   const lookup = (name: string) => bones.get(name.toLowerCase());
-  const bone = (profile.asset === "corki" ? lookup("pelvis") : undefined) ?? anchorBone("chest", lookup);
+  // The towers' centre joint is in the plinth and the Herald's is at foot level.
+  const torso = profile.air || profile.asset.startsWith("princess_tower-") || profile.asset === "rift_herald";
+  const bone = (profile.asset === "corki" ? lookup("pelvis") : undefined)
+    ?? anchorBone(torso ? "torso" : "center", lookup);
   return bone ? bone.getWorldPosition(new Vector3()).y : (bounds.min.y + bounds.max.y) / 2;
 }
 
@@ -1027,11 +1062,13 @@ export async function loadModel(
   }
   measureBody(asset, profile, bounds);
   if (clipAtGround) bounds.min.y = Math.max(0, bounds.min.y);
-  const flightReferenceY = flightReference(asset.scene, bounds, profile);
+  // Sivir's shield was calibrated in the imported resting pose.
+  if (profile.asset === "sivir") mixer.stopAllAction();
+  const centerY = referenceCenterY(asset.scene, bounds, profile);
   mixer.stopAllAction();
   mixer.uncacheRoot(asset.scene);
   try {
-    const model = Object.assign(asset, { bounds, flightReferenceY }) as ModelAsset;
+    const model = Object.assign(asset, { bounds, centerY }) as ModelAsset;
     if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") model.swordMask = await loadPassiveSwordMask();
     model.worldEnderMaps = mode === "review" && model.swordMask ? await loadWorldEnderMaps() : undefined;
     return model;
@@ -1069,11 +1106,11 @@ export class ModelResources {
     body.scene.updateMatrixWorld(true);
     const airBounds = new Box3();
     measureBody(body, air, airBounds);
-    const flightReferenceY = flightReference(body.scene, airBounds, air);
+    const airCenterY = referenceCenterY(body.scene, airBounds, air);
     mixer.stopAllAction();
     mixer.uncacheRoot(body.scene);
     surfaces?.(ground.idle, 0, false);
-    return { ...body, animations: [...body.animations, ...extra], airBounds, flightReferenceY, worldEnderMaps };
+    return { ...body, animations: [...body.animations, ...extra], airBounds, airCenterY, worldEnderMaps };
   }
   body(profile: ModelProfile) {
     const body = sharedBody(profile.asset);
@@ -1158,6 +1195,8 @@ export class BattleModels {
   private orbit?: ReplayCamera;
   private assets = new Map<string, ModelAsset | null>();
   private actors = new Map<number, ActorModel>();
+  private effectBodies = new Map<number, EffectBody>();
+  private resized = new Set<number>();
   private disposed = false;
   private vector = new Vector3();
   private width = 0;
@@ -1374,6 +1413,10 @@ export class BattleModels {
     const { width, height } = frame.map;
     const sign = this.me ? -1 : 1;
     actor.resize(u);
+    if (this.effectBodies.get(u.id) !== actor.effectBody) {
+      this.effectBodies.set(u.id, actor.effectBody);
+      this.resized.add(u.id);
+    }
     actor.placeFlight(u, tick);
     actor.root.visible=true;
     actor.root.position.set(
@@ -1399,7 +1442,7 @@ export class BattleModels {
     const slot = projectileAnchor(shot.sourceKind, shot, shot.team);
     const aim = resolveTargetPoint(target, slot, frame.map, this.me,
       (_id, part, out) => model?.bodyPoint(part, out), new Vector3());
-    const height = this.actors.get(shot.owner)?.bodyPoint("chest", this.vector).y ?? 32;
+    const height = this.actors.get(shot.owner)?.bodyPoint("center", this.vector).y ?? 32;
     homingPosition(shot, target, aim, this.launches.get(shot.id)?.world, height, tick, frame.map, this.me, this.vector);
     return projectBattlePoint(this.vector, frame.map);
   }
@@ -1424,6 +1467,7 @@ export class BattleModels {
     if (this.terrain instanceof LowtideTerrain) this.renderer.shadowMap.needsUpdate = true;
     for (const actor of this.actors.values()) actor.dispose();
     this.actors.clear();
+    this.effectBodies.clear();
     this.launches.clear();
     this.controlPoints.clear();
     this.bars.clear();
@@ -1432,6 +1476,7 @@ export class BattleModels {
   }
 
   render(frame: Frame, tick: number, deathTick = tick, cinema = false, placement?: Placement) {
+    this.resized.clear();
     this.placeGhosts(frame, placement);
     this.metrics.previewModels = this.ghosts.length;
     this.metrics.hitFrames.length = 0;
@@ -1810,13 +1855,15 @@ export class BattleModels {
       if (!u.visual?.blind) continue;
       const actor = this.actors.get(u.id);
       if (actor) this.controlPoints.set(u.id, {
-        face: projectBattlePoint(actor.bodyPoint("head", this.vector), frame.map),
+        head: projectBattlePoint(actor.bodyPoint("head", this.vector), frame.map),
       });
     }
     this.effects.render(
       frame,
       deathTick,
       this.launches,
+      this.effectBodies,
+      this.resized,
       (id, hand) => {
         const actor = this.actors.get(id);
         return hand
@@ -1826,10 +1873,17 @@ export class BattleModels {
       (id) => this.actors.get(id)?.skinMeshes(),
       (id, name) => this.actors.get(id)?.socket(name),
       (id) => this.actors.get(id)?.root,
-      (id) => this.actors.get(id)?.effectBody,
       (id) => this.actors.get(id)?.playing(),
-      (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out),
+      (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out, camera),
+      shot => {
+        if (shot.releaseRadius === undefined) return;
+        const source = { kind: shot.sourceKind, team: shot.team, alternateForm: shot.form, radius: shot.releaseRadius };
+        const profile = profileFor(source);
+        const bounds = profile && this.load(profile)?.bounds;
+        if (profile && bounds) return effectBody(profile.asset, bounds.max.y - bounds.min.y, profile.scale, bodyGrowth(source));
+      },
     );
+    for (const id of this.effectBodies.keys()) if (!this.actors.has(id)) this.effectBodies.delete(id);
     this.terrain.update(frame, this.me);
     // Some effect passes hide the actors. Refresh the cached objective shadows
     // in the final, fully visible scene rather than in a terrain-only pass.

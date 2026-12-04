@@ -183,8 +183,8 @@ try {
     function checkBlast(hit, fx, elevation = 0) {
       const [center, radius] = hit.fact.data.splash;
       const { width, height } = window.frame.map;
-      check(radius === 45 && Math.abs(fx.scale[0] * 497.8384 * 0.4545 - radius) < 0.001 &&
-        fx.scale.every(s => s === fx.scale[0]), "ground ring radius");
+      check(radius === 45 && Math.abs(fx.scale[0] * 250 - radius) < 0.001 &&
+        fx.scale.every(s => s === fx.scale[0]), "Q splash radius");
       check(Math.hypot(fx.position[0] - (center.x - width / 2), fx.position[1] - elevation,
         fx.position[2] - (center.y - height / 2)) < 0.001, "blast drifted from the damage center");
     }
@@ -548,7 +548,7 @@ try {
       window.layerInstances(pose().rig, "jinx/passive_on_kill", "Flash").length, "missing native activation layers");
     const center = window.muzzle(pose().rig, "C_Buffbone_Glb_Center_Loc");
     const burst = activeFx("passive_on_kill")[0], streak = activeFx("passive_buff")[0];
-    const nativeScale = 0.01016699 * 40;
+    const nativeScale = 0.4;
     check([burst, streak].every(fx => fx.scale.every(k => Math.abs(k - nativeScale) < 1e-5)) &&
       Math.hypot(...burst.position.map((v,i) => v - center[i])) < 0.01, "passive scale or center attachment");
     const lines = window.layerInstances(pose().rig, streak.system, "Streaks");

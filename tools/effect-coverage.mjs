@@ -7,13 +7,14 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(join(root, "web/package.json"));
 const json = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
 const { outputFiles } = await require("esbuild").build({
-  entryPoints: [join(root, "web/src/effect-bindings.ts")],
+  stdin: { contents: 'export * from "./effect-bindings"; export * from "./effect-size-policy"; export { modelProfiles } from "./battle-motion";',
+    resolveDir: join(root, "web/src") },
   bundle: true,
   platform: "node",
   format: "esm",
   write: false,
 });
-const { associatedSystems, controlEffects } = await import(
+const { associatedSystems, controlEffects, sizeGroups, sizePolicy, sizeDescription, modelProfiles } = await import(
   "data:text/javascript;base64," +
     Buffer.from(outputFiles[0].contents).toString("base64")
 );
@@ -25,19 +26,20 @@ const derivatives = Object.entries(rules).filter(
   ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
 );
 const note = {
+  severing_bolt: "孤立或硬控命中才有目标粒子，普通显示 QW 光芯，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
   aatrox: "剑轨、被动突刺、开启大灭与击杀刷新。[原皮引用与实测](特效系统.md#剑魔原皮复核)",
   gnar: "形态转换与重击落地。[原皮引用与实测](units/纳尔.md)",
   jayce: "炮锤切换、首击和武器挂点。[原皮引用与实测](units/杰斯.md)",
   jinx: "机枪开火、火箭溅射及被动刷新。[原皮引用与实测](units/金克丝.md)",
   airdrop_bear: "区分落地冲击与提伯斯身上的持续火焰",
-  heal: "实际增加生命时在受疗者模型下缘播放项目自制绿色十字",
+  heal: "救赎预警与落地按观看席位分色，生命实际增加时使用项目通用回血特效。[治疗术复核](units/治疗术.md)",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
   ashe: "普攻从右手出箭，命中胸部。八箭从弓发射，命中目标中心，每个目标触发一次",
   final_spark: "起点、阵营方向和光束长度",
   scarecrow: "切换为费德提克后按公开目标连接汲取",
   anivia: "风暴由独立区域驱动",
   aurelionsol: "普攻双端光束和陨星区域",
-  mirror: "跟随实际复制出的卡牌",
+  mirror: "成功复制时，部署或施法中心的晶片一分为二。友方青蓝、敌方绯红。[镜像法术](units/镜像法术.md)",
   inhibitor: "查看召唤出的单位",
   gold_ward: "查看自身凝滞",
   freeze: "场地使用原生法术效果，单位全身覆冰蓝，轮廓带浅霜",
@@ -65,7 +67,7 @@ const lines = [
   "",
   "资源列按客户端的弹体、施法、状态、动作事件和法术选择器生成，包含编队成员、关联形态和技能变体。实际播放取决于该次部署的技能、目标和战斗事件。[绑定选择器](../../web/src/effect-bindings.ts) · [生成脚本](../../tools/effect-coverage.mjs)",
   "",
-  "12 月的原包引用、战场复测范围和待验证阶段见[部队特效复核](部队特效复核.md)与[法术卡视听复核](法术卡视听复核.md)。专项记录包括[建筑破坏与回放残骸](复核证据/2026-12-02/建筑特效/README.md)和[部队材质深浅底抽查](复核证据/2026-12-02/部队材质/README.md)。",
+  "12 月的原包引用、战场复测范围和待验证阶段见[部队特效复核](部队特效复核.md)与[法术卡视听复核](法术卡视听复核.md)。专项记录包括[建筑破坏与回放残骸](部队与建筑特效复核.md#地图设施与祭坛)和[部队材质深浅底抽查](复核证据/2026-12-02/部队材质/README.md)。",
   "",
   "11 月 21 日的 279 组逐卡快照与双席位专项回放保存在[历史实测](特效实测.md)，可查当时的挂点、坐标、比例、时序与截图。",
   "",
@@ -129,6 +131,21 @@ if (otherSystems.length) {
     if (!publicUses.has(id)) throw Error("System has no card, derived unit or public binding " + id);
     lines.push(`| \`${id}\` | ${publicUses.get(id)} |`);
   }
+}
+const referenceHeights = json("web/src/effect-reference-heights.json");
+for (const profile of modelProfiles) {
+  if (!(referenceHeights[profile.asset] > 0)) throw Error("Missing calibrated model height: " + profile.asset);
+}
+for (const name of Object.keys(systems)) sizePolicy(name);
+lines.push("", "## 全部发布特效的尺寸依据", "",
+  "工作台在每套特效旁显示相同的尺寸策略。下表的字段数按发射器分别统计，某层可以同时声明尺寸和偏移。场地效果沿用原生参考值，受击效果在触发时采样，持续附身状态随持有者的离散体型变化更新。[运行时策略](../../web/src/effect-size-policy.ts) · [尺寸与时机](特效系统.md#体型与粒子缩放)", "",
+  "| 尺寸依据 | 系统数 | 声明尺寸的层 | 声明偏移的层 | 系统 |", "| --- | ---: | ---: | ---: | --- |");
+for (const [policy, names] of Object.entries(sizeGroups)) {
+  const fields = names.flatMap(name => {
+    if (!systems[name]) throw Error("Size policy for unpublished system " + name);
+    return Object.values(systems[name].sizeLayers ?? {});
+  });
+  lines.push(`| ${sizeDescription[policy]} | ${names.length} | ${fields.filter(f => f.size).length} | ${fields.filter(f => f.offset).length} | ${names.map(name => "`" + name + "`").join("、")} |`);
 }
 const destination = join(root, "docs/battle/特效覆盖.md"),
   body = lines.join("\n") + "\n";

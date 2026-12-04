@@ -1,3 +1,4 @@
+import { sourceSize, warningCenterReference } from "./spell-size-references";
 // Materials and geometry are shared. Live particle pools belong to individual effects.
 import type { EmissionSampler, LiveParticles, prepareLive } from "./generated/ltk-particles";
 import * as T from "three";
@@ -9,7 +10,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
     setRandomGenerator(random: () => number): this;
   }
 }
-import { freezeRimLayers, nativeAreaRadius, pillarLayerAge, pillarLayerScale, voidfishBirth } from "./effect-calibration";
+import { depthOverrides, freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
 import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { medium_lightning as thunder } from "../../content/battle_rules.json";
@@ -181,6 +182,9 @@ varying vec3 rimColor;
 #endif
 uniform float pushPull;
 varying float nativeScale;
+#ifdef TERRAIN_DEPTH_ONLY
+ varying float worldHeight;
+#endif
 #ifdef SHIELD_FLOOR
  varying vec2 shieldFloorZW;
 #endif
@@ -189,6 +193,9 @@ varying vec3 decalCenter;
 varying vec4 decalAxes;
 #endif
 vec4 projectParticle(vec4 mv){
+ #ifdef TERRAIN_DEPTH_ONLY
+   worldHeight=cameraPosition.y+dot(viewMatrix[1].xyz,mv.xyz);
+ #endif
   vec3 ray=isOrthographic?vec3(0.,0.,-1.):normalize(mv.xyz);
   mv.xyz+=ray*pushPull*length(modelMatrix[0].xyz);
   return projectionMatrix*mv;
@@ -424,8 +431,13 @@ uniform vec4 softRange;
 uniform vec2 softChannels;
 float viewZ(float depth){return isOrthographic ? orthographicDepthToViewZ(depth,cameraRange.x,cameraRange.y) : perspectiveDepthToViewZ(depth,cameraRange.x,cameraRange.y);}
 #endif
-#ifdef DECAL
+#if defined(DECAL) || defined(TERRAIN_DEPTH_ONLY)
 uniform sampler2D terrainDepth;
+#endif
+#ifdef TERRAIN_DEPTH_ONLY
+varying float worldHeight;
+#endif
+#ifdef DECAL
 uniform mat4 unproject;
 uniform vec2 heightFade;
 varying vec3 decalCenter;
@@ -467,6 +479,11 @@ vec4 sampleCell(sampler2D tex,vec2 uv,vec2 cell,vec2 origin,float mode,bool tran
  varying vec2 shieldFloorZW;
 #endif
 void main(){
+ #ifdef TERRAIN_DEPTH_ONLY
+   // The terrain has openings for sunken structures. Their lane surface is still Y=0.
+   if(worldHeight < -0.001)discard;
+   if(hasBackdrop>.5 && gl_FragCoord.z > texture2D(terrainDepth,gl_FragCoord.xy/screenSize).r + 1./16777215.)discard;
+ #endif
  #ifdef SHIELD_FLOOR
    gl_FragDepth=min(gl_FragCoord.z,0.5+0.5*shieldFloorZW.x/shieldFloorZW.y);
  #endif
@@ -663,6 +680,12 @@ export class ParticleLibrary {
             xyz[j] *= -1;
           }
           g.setAttribute("position", new T.BufferAttribute(xyz, 3));
+          if (d.indices) g.setIndex(d.indices);
+          if (d.poses) {
+            g.userData.poseTimes = d.times;
+            g.morphAttributes.position = d.poses.map((pose: number[]) =>
+              new T.Float32BufferAttribute(pose.map((v, n) => n % 3 === 0 ? -v : v), 3));
+          }
           g.setAttribute("uv", new T.Float32BufferAttribute(d.uv, 2));
           g.setAttribute(
             "color",
@@ -684,13 +707,16 @@ export class ParticleLibrary {
     return promise;
   }
   private async material(l: Layer, system: string) {
+    // QUAD_PS_FixedAlphaUV has no ALPHA_EROSION permutation. A mesh with
+    // separate alpha UVs still uses MESH_PS, which can sample its erosion map.
+    const fixedAlphaQuad = l.fixedAlphaUV && !l.meshFile && l.quadType !== 11;
+    const erosion = fixedAlphaQuad ? undefined : l.erosion;
     const [image, map2, ramp, mask, normal, paletteMap] = await Promise.all(
-      [l.textureFile, l.multFile, l.colorFile, l.erosionFile, l.normalFile, l.paletteFile].map(
+      [l.textureFile, l.multFile, l.colorFile, erosion ? l.erosionFile : undefined, l.normalFile, l.paletteFile].map(
         (f) => this.texture(f),
       ),
     );
-    const erosion = l.erosion,
-      beam = l.beam;
+    const beam = l.beam;
     const rim = l.attachedFresnel ?? l.meshFresnel ?? l.sphereRim;
     const soft = l.soft;
     const warps = l.phases.warpsEarly || l.phases.warpsLate;
@@ -774,7 +800,7 @@ export class ParticleLibrary {
         has: {
           value: new T.Vector4(
             Number(!!l.multFile),
-            Number(!!l.colorFile && !erosion),
+            Number(!!l.colorFile && !erosion && !(fixedAlphaQuad && l.multFile)),
             Number(!!erosion),
             0,
           ),
@@ -886,6 +912,16 @@ export class ParticleLibrary {
       l.phases.warpsEarly ||
       l.phases.colour === "under" ||
       l.blendMode === 3;
+    const override = depthOverrides[system];
+    if (override === "foreground") {
+      m.transparent = true;
+      m.depthTest = false;
+      m.depthWrite = false;
+      m.userData.beforeLate = false;
+    } else if (override === "terrainOnly") {
+      m.depthTest = false;
+      m.defines.TERRAIN_DEPTH_ONLY = 1;
+    }
     if (!this.alive) m.dispose();
     return m;
   }
@@ -958,12 +994,14 @@ export class ParticleLibrary {
       h.layers.map((l) => this.shape(l.meshFile, l.meshPivot)),
     );
     const materials = await Promise.all(h.layers.map((l) => this.material(l, name)));
-    if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" || name === "severing_bolt/warning" || name.startsWith("stasis/native/"))
+    if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" ||
+        name === "severing_bolt/warning" || name.startsWith("stasis/native/") ||
+        name === "heal/impact" || name === "heal/impact_red")
       for (const [i, l] of h.layers.entries())
         if (l.distortion) {
           materials[i].defines.QUAD_DISTORTION = 1;
           if (name.startsWith("stasis/native/"))
-            materials[i].defines.BARD_WARP_RADIUS = name.endsWith("/impact") ? nativeAreaRadius.stasisImpact : nativeAreaRadius.stasisWarning;
+            materials[i].defines.BARD_WARP_RADIUS = sourceSize.stasis.value;
         }
     // The expanding edge of Volibear's shell can cross the lane on a small carrier.
     // Leave its body overlays, ground flash and child sparks at their source depths.
@@ -1104,7 +1142,18 @@ export class ParticleActor {
   private rows: Float32Array;
   private birthPositions: Float32Array;
   private streakCenter?: number;
-  boundHeight = referenceHeight;
+  private height = referenceHeight;
+  private readonly birthSizes: number[] = [];
+  private readonly offsetDeltas: number[] = [];
+  get boundHeight() { return this.height; }
+  set boundHeight(value: number) {
+    if (value === this.height) return;
+    this.height = value;
+    for (const [index, rule] of Object.entries(this.sizeRules ?? {})) {
+      this.birthSizes[+index] = layerSizeFactor(value, rule.size);
+      this.offsetDeltas[+index] = layerSizeFactor(value, rule.offset) - 1;
+    }
+  }
   private readonly sizeRules?: Record<number, LayerSizeRule>;
   onlyLayers?: ReadonlySet<string>;
   redFreezeRim = false;
@@ -1151,6 +1200,7 @@ export class ParticleActor {
     this.birthPositions = this.live.birthPositions;
     this.sizeRules = systems[name]?.sizeLayers;
     this.root.name = name;
+    if (depthOverrides[name] === "foreground") this.root.renderOrder = 1;
   }
   setFlightPath(flight: FlightPath) {
     // Particle births can precede the first displayed frame (seek, late load).
@@ -1246,7 +1296,8 @@ export class ParticleActor {
       if (source.index) geo.setIndex(new T.BufferAttribute(source.index.array, 1));
       for (const attr of ["position", "color", "uv"]) {
         const { array, itemSize, normalized } = source.getAttribute(attr);
-        geo.setAttribute(attr, new T.BufferAttribute(array, itemSize, normalized));
+        const animated = attr === "position" && source.morphAttributes.position;
+        geo.setAttribute(attr, new T.BufferAttribute(animated ? array.slice() : array, itemSize, normalized));
       }
       if (this.track.layers[i].meshFresnel) {
         geo.computeVertexNormals();
@@ -1591,6 +1642,19 @@ export class ParticleActor {
       }
       const batch = this.batch(i, (end - start) * (trail ? 2 : 1), trail),
         geo = batch.mesh.geometry;
+      const shape = t.shapes[i];
+      const poses = shape.morphAttributes.position;
+      if (poses) {
+        const times: number[] = shape.userData.poseTimes;
+        const seconds = age - rows[start * t.width + 38];
+        const next = times.findIndex(time => time >= seconds);
+        const hi = next < 0 ? times.length - 1 : next, lo = Math.max(0, hi - 1);
+        const blend = T.MathUtils.clamp((seconds - times[lo]) / (times[hi] - times[lo] || 1), 0, 1);
+        const dst = geo.getAttribute("position");
+        const a = poses[lo].array, b = poses[hi].array;
+        for (let j = 0; j < a.length; j++) dst.array[j] = a[j] + (b[j] - a[j]) * blend;
+        dst.needsUpdate = true;
+      }
       const exhaust = layer.name === "Explosion_Smoke" ? this.rocketExhaust : undefined;
       if (exhaust) {
         // Rocket_Cas emits smoke at local Z -75. Keep that point on the recorded
@@ -1600,25 +1664,29 @@ export class ParticleActor {
           .divideScalar(this.root.scale.x).add(this.axis.set(0, 0, 75).applyQuaternion(batch.mesh.quaternion));
       }
       if (layer.worldAligned) batch.mesh.quaternion.copy(this.rotationInverse);
+      if (this.name === stormsurge && layer.ray) {
+        // The root fits the ground ring. Give the four aerial rays their own uniform scale.
+        const battlefieldScale = preview ? phaseScales[this.name] : this.root.scale.y;
+        batch.mesh.scale.setScalar(stormsurgeRayScale / battlefieldScale);
+      }
       if (pillar)
         batch.mesh.scale.setScalar(
           pillarLayerScale(layer.name, this.fieldRadius!),
         );
       const rule = this.sizeRules?.[i];
-      const offsetDelta = layerSizeFactor(this.boundHeight, rule?.offset) - 1;
+      const offsetDelta = this.offsetDeltas[i] ?? 0;
       let sizeMultiplier = this.name === "jax/cas" ? 2 : 1;
-      if (layer.name === "CenterRange" && this.name.startsWith("mega_inferno_bomb/warning"))
-        sizeMultiplier = (this.innerFraction ?? 0.5) * 16.8 / 8;
-      // The steady bright contours of Leona R lie at 310 and 109 source units.
-      // Red and green label their two inner layers differently.
-      if (this.innerFraction !== undefined && (
-        (this.name === "solar_flare/warning" && ["ring3", "ring4"].includes(layer.name)) ||
-        (this.name === "solar_flare/warning_red" && ["ring2", "ring3"].includes(layer.name))
-      )) sizeMultiplier = this.innerFraction * nativeAreaRadius.solarFlare / nativeAreaRadius.solarFlareInner;
+      if (this.innerFraction !== undefined) {
+        const inner = warningCenterReference(this.name, layer.name);
+        if (inner) {
+          const outer = inner === "solarFlareInner" ? "solarFlare" : "megaInferno";
+          sizeMultiplier = this.innerFraction * sourceSize[outer].value / sourceSize[inner].value;
+        }
+      }
       const recolorRim = this.redFreezeRim && freezeRimLayers.has(layer.name);
       const particleSize = this.name === voidfishBirth.system && rule?.size
         ? voidfishBirth.selectionDiameter * rule.size
-        : layerSizeFactor(this.boundHeight, rule?.size) * sizeMultiplier;
+        : (this.birthSizes[i] ?? 1) * sizeMultiplier;
       let count = 0,
         distance = 0;
       const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
@@ -1749,6 +1817,7 @@ export class ParticleActor {
         this.drawn += trail ? count / 2 : count;
       }
     }
+    if (this.drawn && depthOverrides[this.name] === "terrainOnly") this.inputs |= terrainInput;
   }
   dispose() {
     this.root.removeFromParent();

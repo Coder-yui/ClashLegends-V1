@@ -1,4 +1,17 @@
-import { explosive_cask as cask } from "../../content/battle_rules.json";
+import { sourceSize } from "./spell-size-references";
+import rules from "../../content/battle_rules.json";
+import { jinxRocket } from "./jinx-effects";
+
+export const electrocute = "lightning_spells/electrocute";
+export const stormsurge = "lightning_spells/stormsurge";
+export const electrocuteHeight = 400;
+export const stormsurgeBoltHeight = 500;
+export const stormsurgeRayScale = stormsurgeBoltHeight / 1500; // Native length of Lightning_ in Large.
+export const depthOverrides: Readonly<Partial<Record<string, "foreground" | "terrainOnly">>> = {
+  [jinxRocket.hit]: "foreground",
+  [jinxRocket.ground]: "foreground",
+  [electrocute]: "terrainOnly",
+};
 
 // Source particle units to battlefield units. The Godot game used 40 battlefield
 // units per metre. Only effects with a fixed project scale belong in this table.
@@ -9,11 +22,6 @@ export const freezeRimLayers = new Set(["OutterRingPersist_Alpha5", "OutterRingS
 export const fixedEffectScale: Readonly<Record<string, number>> = {
   "evolution_turret/spawn": 0.022 * 40,
   "gwen_tristana/rapid": 0.4,
-  "hecarim/aoe": 120 / 517.7974672797,
-  "hecarim/cas": 120 / 517.7974672797,
-  "jack_in_the_box/aoe": 160 / 373,
-  "jayce/swap_m": 0.38,
-  "jayce/swap_r": 0.38,
   "kassadin/idle_blade": 0.0085 * 40,
   "malphite/shield": (0.0085 * 2.5 * 40) / 1.75,
   "malphite/break": (0.0085 * 2.5 * 40) / 1.75,
@@ -47,40 +55,80 @@ export const voidfishBirth = {
 // Source-space coordinates of the near edge relative to the particle origin.
 export const wallopNearEdge = { x: 13.515625, z: 57.734375 };
 export const haymakerNearEdge = 47;
-export const haymakerScale = 0.25;
+export const haymakerScale = rules.sett.active_skills[0].length / (183 / .25);
+// GnarW's MegaLength and MegaWidth describe the same strip for all three ground stages.
+export const wallopGroundScale = rules.gnar.active_skills[0].length / 550;
+export const wallopWidthScale = rules.gnar.active_skills[0].width / (200 * wallopGroundScale);
+export const haymakerWidthScale = rules.sett.active_skills[0].far_width / 194;
 
 // Authored reference dimensions used by combat placement and the effect inspector.
 export const nativeAreaRadius = {
-  jinxRocket: 497.8384 * 0.4545,
+  jinxRocket: sourceSize.jinxRocket.value,
   aniviaStorm: 395.5019,
   malzaharZone: 250,
   gwenMist: 425.593,
   crabShrine: 250.15558,
   fallingStarTell: 350,
-  eventHorizon: 348, // GroundRing bright ridge in both the warning and the formed cage.
-  skySplitter: 304, // Bright ridge shared by E warnings and the GLowWipeIn impact ring.
-  darkMatter: 199, // Bright ridge of meteor Range / Range2 immediately before impact.
-  stellarField: 377.428, // Centreline of the native annular decal mesh.
-  stellarCore: 255.28, // Gold ridge of Ring_Alpha1.
-  megaInferno: 476.0616, // Visible ridge of the warning mesh at its authored scale of 16.8.
-  solarFlare: 310, // Outer warning ridge and the expanded impact energy ring.
-  solarFlareInner: 109, // Bright ridge of the two central warning emitters.
-  stasisWarning: 201, // Bright ridge of Reticle_01.
-  stasisImpact: 310, // Cylinder that emits spark_circle_ground.
-  zap: 1050, // Expanding cylinder edge and CloudDetail at the strike.
-  voidSummoning: 402, // Stable ridge of both Voidglow floor layers (item 223069 has effectRadius 400).
+  darkMatter: sourceSize.darkMatter.value,
+  zap: sourceSize.zap.value,
 };
-// Top-down outer edge of the combined R_End liquid layers at full expansion.
-export const explosiveCaskScale = cask.radius / 350;
-export const nativeLuxBeamWidth = 165;
+// All cask stages use the spell radius.
+export const explosiveCaskScale = rules.explosive_cask.radius / sourceSize.cask.value;
+export const nativeLuxBeamWidth = sourceSize.luxWidth.value;
+
+export const contactScales: Record<string, number> = {
+  "hecarim/qtar": 0.2,
+  "ivern/slam": 0.48,
+  "azir/hit": 0.44,
+  "blitzcrank/etar": 0.425,
+};
 
 export const phaseScales: Record<string, number> = {
-  "lightning_spells/electrocute": 90 / 550,
-  "aftershock/native/AOE": 110 / 311.40326,
-  "ziggs/hit": 0.2,
-  "aurelionsol_r/impact": 92 / 560,
-  "ekko/r-Tar": 140 / 375,
+  [electrocute]: electrocuteHeight / 1500, // Native bolt top above the impact, shared scale for all eight layers.
+  [stormsurge]: rules.zap.radius / nativeAreaRadius.zap,
+  "aftershock/native/AOE": rules.target_dummy.active_skills[0].radius / 311.40326,
+  "ziggs/hit": rules.ziggs.active_skills[0].radius / 200,
+  "aurelionsol_r/impact": rules.aurelionsol.active_skills[0].radius / 560,
+  "ekko/r-Tar": rules.ekko.active_skills[0].radius / 375,
 };
+
+// Preserve the existing artistic margins when an authored gameplay dimension changes.
+// Spell instances which publish their own geometry supply it directly at the call site.
+const hecarimAura = [rules.hecarim.active_skills[0].radius, 517.7974672797] as const;
+const hecarimCleave = [rules.hecarim.attack_self_radius, (199.7413454464 * 1.6)] as const;
+export const ruleEffectDimensions: Readonly<Record<string, readonly [number, number]>> = {
+  "hecarim/aoe": hecarimAura,
+  "hecarim/cas": hecarimAura,
+  "hecarim/qcas": hecarimCleave,
+  "hecarim/qbuf": hecarimCleave,
+  "jack_in_the_box/aoe": [(rules.jack_in_the_box.range + rules.jack_in_the_box.radius), (373 * 181 / 160)],
+  "airdrop_bear/aura": [rules.airdrop_bear.active_skills[0].radius, 280],
+  "garen/spin": [rules.garen.active_skills[1].radius!, 225],
+  "gwen/snip": [rules.gwen.active_skills[0].length!, 337.5],
+  "jax/cas": [rules.jax.active_skills[0].radius, 375],
+  "jayce/field": [rules.jayce.active_skills[0].radius, sourceSize.jayceField.value],
+  "kassadin/appear": [rules.kassadin.active_skills[0].radius, 175],
+  "kayn/sweep": [rules.kayn.active_skills[0].radius, 162.5],
+  "kayn/assassin_sweep": [rules.kayn_assassin.active_skills[0].radius, 162.5],
+  "locket": [(rules.sun_disc.active_skills[0].radius + rules.sun_disc.radius), 800],
+  "malphite/aoe": [rules.malphite.active_skills[0].radius, 400],
+  "nocturne/cleave": [rules.nocturne.active_skills[1].cleave_radius!, 175],
+  "ornn/impact": [rules.ornn.active_skills[0].radius, 205],
+  "powder_keg/explosion": [rules.powder_keg.death_burst_radius, 280],
+  "reksai/emerge": [rules.reksai.deploy_sweep_radius, 200],
+  "samira/cas": [rules.samira.active_skills[0].radius, 600],
+  "scuttle_crab/randuin": [rules.scuttle_crab.active_skills[0].radius, 325],
+  "sion_w/Nova": [rules.sion.active_skills[0].radius, 500],
+  "sona/heal_self": [rules.sona.heal_aura_radius, 400],
+  "sona/wave": [rules.sona.active_skills[0].near_width, 280],
+  "trundle/domain": [rules.pillar_of_ice.debuff_aura_active_radius, 500],
+  "xin_dash/hit": [rules.xin.active_skills[1].charge_impact_radius!, 175],
+  "xinzhao/crescent": [rules.xin.active_skills[0].radius!, 225],
+};
+
+export const ruleEffectScale: Readonly<Record<string, number>> = Object.fromEntries(
+  Object.entries(ruleEffectDimensions).map(([name, [project, source]]) => [name, project / source]),
+);
 
 // Local Y in source units: floor -30, shared start trail +100 (field) / -50 (orb).
 export const oriannaFieldHeight = 30;

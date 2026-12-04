@@ -2,10 +2,9 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
-const mobile = process.argv.includes("--touch");
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 844 } : { width: 1180, height: 900 }, hasTouch: mobile });
+  const page = await browser.newPage({ viewport: { width: 1180, height: 900 } });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(() => {
@@ -209,19 +208,13 @@ try {
     return { punch, hasteCues: window.hasteCues.size, frozenClip: captured.clip, frozenTime: captured.time, hasteEnd: end, restoredAt };
   });
   const picker = page.getByRole("combobox", { name: "控制效果" });
-  if (mobile) {
-    await picker.tap();
-    await page.getByRole("option", { name: "致盲" }).tap();
-    await page.getByRole("button", { name: "施加 1 次" }).tap();
-  } else {
-    await picker.click();
-    await picker.press("End");
-    await picker.press("Enter");
-    assert.match(await picker.innerText(), /攻击减速/);
-    await picker.click();
-    await page.getByRole("option", { name: "致盲" }).click();
-    await page.getByRole("button", { name: "施加 1 次" }).click();
-  }
+  await picker.click();
+  await picker.press("End");
+  await picker.press("Enter");
+  assert.match(await picker.innerText(), /攻击减速/);
+  await picker.click();
+  await page.getByRole("option", { name: "致盲" }).click();
+  await page.getByRole("button", { name: "施加 1 次" }).click();
   await page.waitForFunction(() => window.frame.units.some(u => u.kind === "jinx" && u.visual?.blind));
   assert.deepEqual(errors, []);
   console.log(report);

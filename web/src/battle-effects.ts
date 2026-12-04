@@ -1,19 +1,21 @@
+import { sourceSize } from "./spell-size-references";
 import { structureStages, structureSystems } from "./structure-effects";
 import { aatroxSwingEvents, unitPresentation } from "./unit-presentation";
-import { eventHeight, homingPosition, resolveTargetPoint, targetEffects, targetPlaneHeight, type BodyAnchor, type ModelPoint, type TargetAnchor, type TargetPoint } from "./battle-anchors";
+import { eventHeight, homingPosition, resolveTargetPoint, targetCenterOffsets, type BodyAnchor, type ModelPoint, type TargetAnchor, type TargetPoint } from "./battle-anchors";
 import memberKinds from "./model-members.json";
 import { visibleSkill } from "./battle-loadout";
-import { evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
-import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, rigScaleFactor, worldPerParticleUnit, type EffectBody } from "./effect-size";
+import { soul_tentacle, pillar_of_ice, pantheon, evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
+import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
+import { sizePolicy, type SizePolicy } from "./effect-size-policy";
 import { profileFor } from "./battle-motion";
 import {
   effectPhase,
   explosiveCaskScale,
   emissionTail,
-  fixedEffectScale,
+  contactScales, fixedEffectScale, ruleEffectScale, wallopWidthScale, haymakerWidthScale,
   nativeAreaRadius,
   voidfishBirth,
-  wallopNearEdge, haymakerNearEdge, haymakerScale,
+  wallopNearEdge, wallopGroundScale, haymakerNearEdge, haymakerScale,
   nativeLuxBeamWidth,
   phaseScales,
 } from "./effect-calibration";
@@ -32,6 +34,7 @@ import { EvolutionComets } from "./evolution-comets";
 import { BodyGlyphs, slowArrowShader, slowArrowSize } from "./body-glyphs";
 import { sampleSlowRain, slowRainCount } from "./slow-rain";
 import { RestorationHeal, restorationDuration, restorationSystem } from "./restoration-heal";
+import { MirrorCast } from "./mirror-cast";
 import { RewindHistory } from "./rewind-history";
 import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
@@ -73,6 +76,7 @@ import {
   type Track,
 } from "./native-particles";
 
+const boltCore = new Set(["CORETHICC"]);
 const shockwaveParent = new Set(["Temp_Mesh1"]);
 const jinxExplosion = [["", jinxRocket.hit], ["/ground", jinxRocket.ground]] as const;
 const empty = new Set<string>();
@@ -106,19 +110,6 @@ const baseHeight: Record<string, number> = {
   ziggs: 28,
   thorn_spitter: 50,
 };
-// Opt in body-attached systems. Some effects share the owner's origin while
-// describing a gameplay area (for example Sona's healing zone).
-const bodySystems = new Set([
-  "azir/shield", "belveth/dash", "demacian_standard/shield", "garen/silence",
-  "gwen/snip", "kassadin/vanish", "kayle/blessing", "lulu/growth",
-  "malzahar/cast", "morgana/rooted", "olaf/r_buf", "olaf/shield",
-  "pool_of_reflection/break", "pool_of_reflection/shield", "reksai/buff",
-  "reksai/emerge_cast", "sion_w/Shield", "sivir/shield", "solar_flare/mark",
-  "xin_dash/buff",
-]);
-function bodyAttachment(name: string) {
-  return rigScaleFactor[name] !== undefined || bodySystems.has(name);
-}
 // Both voidling rigs use the same egg. Scattered births have their own entrance.
 function voidfishBirthStart(u: Unit, tick: number) {
   if (deploymentEffects[u.kind] !== voidfishBirth.system) return;
@@ -129,16 +120,6 @@ function voidfishBirthStart(u: Unit, tick: number) {
       u.hp > 0 && !u.controls.includes("Stasis") && u.visual?.action?.[0] !== "scatter_birth")
     return start;
 }
-// Old battlefield units convert to 40 world units per metre. These scales
-// multiply the geometry and curves decoded from the original champion WAD.
-const contactScales: Record<string, number> = {
-  "hecarim/qtar": 0.2,
-  "ivern/slam": 0.48,
-  "azir/hit": 0.44,
-  "jayce/first_hit_m": 0.38,
-  "jayce/first_hit_r": 0.38,
-  "blitzcrank/etar": 0.425,
-};
 export interface Launch {
   exhaust?: Vector3;
   form?: boolean;
@@ -159,12 +140,16 @@ interface Instance {
   rocketExhaust?: RocketExhaust;
   sizeOwner?: number;
   sizeBody?: EffectBody;
-  useRigScale?: boolean;
+  sizePolicy: SizePolicy;
+  liveSize?: boolean;
+  fitRadius?: number;
+  dimensions?: ReturnType<typeof particleDimensions>;
+  calibratedScale?: number;
   followSocket?: { id: number; name: string };
   actor?: ParticleActor;
   redFreezeRim?: boolean;
   owner?: number;
-  beamLength?: number;
+  beamWorldLength?: number;
   onlyLayers?: ReadonlySet<string>;
   mutedLayers?: ReadonlySet<string>;
   ghostSkin?: readonly Mesh[];
@@ -206,6 +191,7 @@ export class BattleEffects {
   private instances = new Map<string, Instance>();
   private slowRain = new Map<number, { start: number; rain: BodyGlyphs }>();
   private restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
+  private mirrors: MirrorCast[] = [];
   private baronShots?: BaronProjectiles;
   private comets?: EvolutionComets;
   private tracks = new Map<string, Track>();
@@ -273,7 +259,7 @@ export class BattleEffects {
     name: string,
     start: number,
     scale: number,
-    point: Point & { radius?: number },
+    point: Point & { radius?: number; id?: number },
     direction: Point,
     frame: Frame,
     height = 0,
@@ -281,7 +267,7 @@ export class BattleEffects {
     moving = false,
     forwardY = false,
   ) {
-    scale = fixedEffectScale[name] ?? scale;
+    scale = ruleEffectScale[name] ?? fixedEffectScale[name] ?? scale;
     if (!systems[name] || scale <= 0) return;
     this.warm(name);
     const sign = this.seat ? -1 : 1;
@@ -293,7 +279,7 @@ export class BattleEffects {
     if (name === "gnar/wallop_area") {
       // PowProjection's alpha-128 front edge and lateral center in native units.
       const forward = (point.radius ?? gnarRules.transformed_stats.radius) - wallopNearEdge.z * scale;
-      const side = wallopNearEdge.x * scale;
+      const side = wallopNearEdge.x * scale * wallopWidthScale;
       this.point.x += sign * (forward * direction.x - side * direction.y);
       this.point.z += sign * (forward * direction.y + side * direction.x);
     }
@@ -309,6 +295,9 @@ export class BattleEffects {
         name,
         start,
         scale,
+        sizePolicy: sizePolicy(name),
+        sizeOwner: point.id,
+        liveSize: persistent,
         position: this.point.clone(),
         rotation: this.orientation.clone(),
         seen: true,
@@ -322,6 +311,11 @@ export class BattleEffects {
       item.scale = scale;
       item.persistent = persistent;
       item.seen = true;
+    }
+    if (name === "gnar/wallop_area" || name === "gnar/swoosh" || name === "gnar/wallop_cracks") {
+      (item.axes ??= new Vector3()).set(scale * wallopWidthScale, scale, scale);
+    } else if (name === "sett/warning" || name === "sett/max" || name === "sett/min") {
+      (item.axes ??= new Vector3()).set(.25 * haymakerWidthScale, scale, scale);
     }
     return item;
   }
@@ -343,9 +337,9 @@ export class BattleEffects {
       fx.moving = true;
       pointAt(target, slot, fx.position);
     };
-    const attachHit = (fx: Instance, target: Unit, segment?: number) => {
+    const attachHit = (fx: Instance, target: Unit) => {
       fx.sizeOwner = target.id;
-      const slot = impactAnchor(fx.name, segment);
+      const slot = impactAnchor(fx.name);
       if (slot !== "world") follow(fx, target, slot);
     };
     if (kind === "spellPlayed") {
@@ -366,7 +360,7 @@ export class BattleEffects {
       if (d.skill === "gnar.rage-burst") {
         const baseRadius = gnarRules.transformed_stats.radius;
         const origin = { x: d.position.x - baseRadius * d.direction.x, y: d.position.y - baseRadius * d.direction.y };
-        this.place("cracks/" + event.seq, "gnar/wallop_cracks", event.tick, gnarMegaScale, origin,
+        this.place("cracks/" + event.seq, "gnar/wallop_cracks", event.tick, wallopGroundScale, origin,
           { x: -d.direction.x, y: -d.direction.y }, frame);
       } else if (d.skill === "sett.haymaker") {
         const p = {
@@ -384,37 +378,39 @@ export class BattleEffects {
         );
       }
     } else if (kind === "spellContact") {
-      const d = data as { key: string; position: Point; target: number };
+      const d = data as { key: string; position: Point; target: number; radius?: number };
       if (d.key === "field_hit" || d.key === "rewind_hit") {
         const target = actor(d.target);
         const fx = this.place(
           "skill-hit/" + event.seq,
           d.key === "field_hit" ? "jayce/field_hit" : "ekko/r-Tar_Impact",
           event.tick,
-          d.key === "field_hit" ? 0.38 : 0.538,
+          d.key === "field_hit" ? worldPerParticleUnit : 0.538,
           d.position,
           this.facing(target?.team ?? 0),
           frame,
-          d.key === "field_hit" ? (target?.radius ?? 18) : 0,
+          target ? pointAt(target, "center", this.delta).y : 0,
         );
         if (fx) {
           fx.sizeOwner = fx.owner = d.target;
-          if (d.key === "field_hit" && target) follow(fx, target, "chest");
+          if (d.key === "field_hit" && target) follow(fx, target, "center");
         }
       }
-      const cask = d.key === "explosive_cask";
-      if (cask || d.key === "severing_bolt") {
-        const hit = this.place(
-          "spell-contact/" + event.seq,
-          cask ? "explosive_cask/hit" : "severing_bolt/hit",
-          event.tick,
-          cask ? explosiveCaskScale : 65 / 225,
-          d.position,
-          cask ? { x: 0, y: 1 } : this.facing(actor(d.target)?.team ?? 0),
-          frame,
-          cask ? 34.4 : eventHeight("severing_bolt/hit", actor(d.target)?.air),
-        );
-        if (hit && !cask) hit.sizeOwner = d.target;
+      if (d.key === "explosive_cask") {
+        const victim = actor(d.target);
+        this.place("spell-contact/" + event.seq, "explosive_cask/hit", event.tick,
+          d.radius === undefined ? explosiveCaskScale : d.radius / sourceSize.cask.value,
+          d.position, { x: 0, y: 1 }, frame, victim ? pointAt(victim, "center", this.delta).y : 0);
+      } else if (d.key === "severing_bolt" || d.key === "severing_bolt_passive") {
+        const system = d.key === "severing_bolt" ? "severing_bolt/hit" : "severing_bolt/passive_hit";
+        const victim = actor(d.target);
+        const hit = this.place("spell-contact/" + event.seq, system, event.tick, worldPerParticleUnit,
+          d.position, this.facing(victim?.team ?? 0), frame, eventHeight(system, victim?.air));
+        if (hit) {
+          hit.sizeOwner = d.target;
+          if (victim?.kind === "princess_tower") pointAt(victim, "surface", hit.position);
+          if (d.key === "severing_bolt") hit.onlyLayers = boltCore;
+        }
       }
     } else if (kind === "effectBlocked") {
       const u = actor(Number(data));
@@ -500,8 +496,7 @@ export class BattleEffects {
         if (d.form ?? sound?.form) return;
         // Earlier recordings carry the primary target center on the hit sound.
         const [center, radius, air = actor(d.target)?.air] = d.splash ?? [sound?.position ?? d.position, jinxRules.splash_radius];
-        // Skin0 Ring_A uses Jinx_Base_Q_Circle.scb, radius 497.8384,
-        // with a maximum uniform scale of 0.4545 in the native scale curve.
+        // Both native systems express the one Q splash recorded by the host.
         const scale = radius / nativeAreaRadius.jinxRocket;
         const height = eventHeight(jinxRocket.hit, air);
         if (flight) {
@@ -516,7 +511,6 @@ export class BattleEffects {
         }
         return;
       }
-      const ashe = d.source_kind === "ashe";
       // Older replays recorded the shot type only on the presentation sound cue.
       const cue = event.sounds?.find(s => s.projectile === d.projectile);
       const volley = d.volley ?? event.sounds?.some((s) => s.phase === "volleyHit");
@@ -525,7 +519,7 @@ export class BattleEffects {
       const nativeHit = attackImpact(d.source_kind, variant, team, target?.structure);
       if (d.baron && target) {
         (this.baronShots ??= new BaronProjectiles(this.root)).impact(
-          d.projectile, pointAt(target, "chest", new Vector3()), event.tick,
+          d.projectile, pointAt(target, "center", new Vector3()), event.tick,
         );
       }
       const sys =
@@ -543,15 +537,13 @@ export class BattleEffects {
           d.position,
           nativeHit ? this.facing(team) : this.facing(target?.team ?? 0),
           frame,
-          targetPlaneHeight(ashe && target?.air) + Math.max(10, target?.radius ?? 16),
+          Math.max(10, target?.radius ?? 16),
         );
-        if (hit) hit.sizeOwner = d.target;
-        if (hit && target && nativeHit) {
-          attachHit(hit, target, variant.segment);
-          if (flight && impactAnchor(nativeHit, variant.segment) === "world") hit.position.y = flight.position.y;
+        if (hit) {
+          hit.sizeOwner = d.target;
+          if (target) attachHit(hit, target);
+          if (flight && impactAnchor(sys) === "world") hit.position.y = flight.position.y;
         }
-        if ((ashe || sys === "jayce/first_hit_r") && hit && target)
-          follow(hit, target, volley ? "center" : "chest");
       }
     } else if (kind === "actionPhase" || kind === "sound") {
       const d = data as {
@@ -601,6 +593,7 @@ export class BattleEffects {
             ) < 0.001,
         );
         const joint = leap && socket?.(leap.owner, "Buffbone_Glb_Channel_Loc");
+        if (burst && leap) burst.sizeOwner = leap.owner;
         if (burst && joint) {
           joint.getWorldPosition(burst.position);
           joint.getWorldQuaternion(burst.rotation);
@@ -642,6 +635,8 @@ export class BattleEffects {
           let scale = phaseScales[id] ?? 0.4;
           if (d.source.kind === "event_horizon") scale = (cast?.skillRadius ?? horizon.active_skills[0].radius) / nativeAreaRadius.darkMatter;
           if (d.source.kind === "zap") scale = (cast?.radius ?? zap.radius) / nativeAreaRadius.zap;
+          const recipient = affected === undefined ? undefined : actor(affected);
+          const targetBurst = id === "jax/tar" || id === "xin_dash/hit";
           const effect = this.place(
             "phase/" + event.seq,
             id,
@@ -650,7 +645,7 @@ export class BattleEffects {
             d.position,
             this.facing(team),
             frame,
-            eventHeight(id, affected === undefined ? undefined : actor(affected)?.air),
+            targetBurst && recipient ? pointAt(recipient, "center", this.delta).y : eventHeight(id, recipient?.air),
           );
           if (effect) {
             effect.owner = affected;
@@ -662,12 +657,9 @@ export class BattleEffects {
               const mark = this.instances.get("unit/" + affected + "/solar_flare/mark");
               const target = actor(affected);
               if (mark) effect.position.copy(mark.position);
-              else if (target) pointAt(target, "chest", effect.position);
+              else if (target) pointAt(target, "center", effect.position);
             }
-            if (id === "malphite/break") {
-              effect.sizeOwner = d.source.owner;
-              effect.useRigScale = true;
-            }
+            if (id === "malphite/break") effect.sizeOwner = d.source.owner;
           }
         }
       }
@@ -689,13 +681,7 @@ export class BattleEffects {
       }
     } else if (kind === "health") {
       const { target, change } = data as { target: number; change: number };
-      const previous = this.restoration.get(target);
-      if (change > 0 && units.has(target) && (!previous || event.tick - previous.start >= restorationDuration * 20)) {
-        const pulse = previous?.pulse ?? new RestorationHeal();
-        if (!previous) this.root.add(pulse.root);
-        pulse.begin(target, event.tick, this.seat);
-        this.restoration.set(target, { start: event.tick, pulse });
-      }
+      if (change > 0 && units.has(target)) this.startHealing(target, event.tick);
     } else if (kind === "damage") {
       const d = data as {
           source: number;
@@ -745,22 +731,15 @@ export class BattleEffects {
           target,
           u.facing,
           frame,
-          system === "aatrox/passive_hit" ? target.radius : 0,
         );
-        if (impact) {
-          impact.sizeOwner = target.id;
-          if (nativeHit === system) attachHit(impact, target, hit?.segment);
-          if (system === "aatrox/passive_hit" || system === "jayce/first_hit_m") {
-            follow(impact, target, "chest");
-          }
-        }
+        if (impact) attachHit(impact, target);
       }
     } else if (kind === "worldEnderBurst") {
       const d = data as { id: number; position: Point; facing: Point };
       const burst = this.place("world-ender/" + event.seq, "aatrox/r_fear", event.tick, 0.4, d.position, d.facing, frame);
       if (burst) {
         burst.sizeOwner = d.id;
-        burst.useRigScale = true;
+
       }
     } else if (kind === "summoned") {
       const { source } = data as { source: number };
@@ -785,7 +764,7 @@ export class BattleEffects {
         );
         if (body) {
           body.stop = event.tick + 16;
-          body.fieldRadius = unit.visual?.slowFieldRadius ?? 110;
+          body.fieldRadius = unit.visual?.slowFieldRadius ?? pillar_of_ice.debuff_aura_radius;
           body.deathAge = 0;
         }
       }
@@ -844,6 +823,7 @@ export class BattleEffects {
           true,
         );
         if (spear) {
+          spear.sizeOwner = d.caster;
           spear.stop = event.tick + 7;
           spear.actionOwner = d.caster;
           spear.thrust = {
@@ -878,13 +858,18 @@ export class BattleEffects {
           );
           if (cast) {
             cast.actionOwner = cast.owner = d.caster;
-            if (bodyAttachment(b.system)) {
-              cast.sizeOwner = d.caster;
-              cast.useRigScale = rigScaleFactor[b.system] !== undefined;
-            }
+            cast.sizeOwner = d.caster;
           }
         }
     }
+  }
+  private startHealing(target: number, tick: number) {
+    const previous = this.restoration.get(target);
+    if (previous && tick < previous.start + restorationDuration * 20) return;
+    const pulse = previous?.pulse ?? new RestorationHeal();
+    if (!previous) this.root.add(pulse.root);
+    pulse.begin(target, tick, this.seat);
+    this.restoration.set(target, { start: tick, pulse });
   }
   private renderPath(
     path: EffectPath,
@@ -1056,7 +1041,8 @@ export class BattleEffects {
         }
         if (tick >= impact) {
           add("reksai/knockup", impact, 0.32, to);
-          add("reksai/emerge_cast", impact, 0.32, to);
+          const emerging = add("reksai/emerge_cast", impact, 0.32, to);
+          if (emerging) emerging.sizeOwner = path.owner;
         }
         break;
       }
@@ -1070,6 +1056,7 @@ export class BattleEffects {
         if (!joint) continue;
         const e = add("void_spawn/" + particle, start, 0.24, from);
         if (e) {
+          e.sizeOwner = path.owner;
           joint.getWorldPosition(e.position);
           e.sampleAge = (23 / 30) * progress;
         }
@@ -1082,6 +1069,7 @@ export class BattleEffects {
         x: to.x - from.x,
         y: to.y - from.y,
       });
+      if (trail) trail.sizeOwner = path.owner;
       if (trail)
         socket?.(path.owner, "Buffbone_Glb_Channel_Loc")?.getWorldPosition(
           trail.position,
@@ -1113,6 +1101,7 @@ export class BattleEffects {
         face,
       );
       if (fist) {
+        fist.sizeOwner = path.owner;
         const head = origin.clone().lerp(tip, f);
         fist.position.copy(head);
         if (!returning)
@@ -1126,7 +1115,7 @@ export class BattleEffects {
           .sub(fist.position)
           .applyQuaternion(fist.rotation.clone().invert())
           .divideScalar(0.425);
-        fist.beamLength = 0;
+        fist.beamWorldLength = 0;
         fist.cableEnd = head
           .sub(fist.position)
           .applyQuaternion(fist.rotation.clone().invert())
@@ -1139,6 +1128,7 @@ export class BattleEffects {
     frame: Frame,
     tick: number,
     root: Object3D,
+    body: EffectBody | undefined,
     socket?: (id: number, name: string) => Object3D | undefined,
   ) {
     const casting =
@@ -1152,7 +1142,7 @@ export class BattleEffects {
       history = new RewindHistory(root);
       this.histories.set(u.id, history);
     }
-    history.capture(Math.floor(tick));
+    history.capture(Math.floor(tick), body);
     const add = (name: string, start: number, scale = 0.538) =>
       this.place(
         "rewind/" + u.id + "/" + name,
@@ -1178,6 +1168,11 @@ export class BattleEffects {
       if (item && p) {
         item.position.copy(p.position);
         item.rotation.copy(p.rotation);
+        item.liveSize = false;
+        if (item.sizeBody !== p.body) {
+          item.sizeBody = p.body;
+          item.dimensions = undefined;
+        }
         if (at < p.tick && ghost && u.visual?.rewindPosition) {
           const pos = u.visual.rewindPosition,
             sign = this.seat ? -1 : 1;
@@ -1227,14 +1222,14 @@ export class BattleEffects {
       }
     }
   }
-  private jinxHasteFlashes(u: Unit, frame: Frame, tick: number, excited: [number, number], center: Object3D, scale: number) {
+  private jinxHasteFlashes(u: Unit, frame: Frame, tick: number, excited: [number, number], center: Object3D) {
     const latest = Math.max(excited[0], excited[1] - Math.round(jinxRules.structure_haste_duration * 20));
     const lifetime = systems[jinxPassive.burst].duration * 20;
     const exit = u.visual?.stasisExit ?? -1;
     if (latest < exit || tick > latest + lifetime) return;
 
     const flash = (start: number, key: string) => {
-      const effect = this.place(key, jinxPassive.burst, start, scale, u, u.facing, frame, 0, true, true);
+      const effect = this.place(key, jinxPassive.burst, start, worldPerParticleUnit, u, u.facing, frame, 0, true, true);
       if (effect) center.getWorldPosition(effect.position);
     };
     let sawLatest = false;
@@ -1322,13 +1317,15 @@ export class BattleEffects {
     frame: Frame,
     tick: number,
     launches: Map<number, Launch>,
+    unitBodies: ReadonlyMap<number, EffectBody>,
+    resized: ReadonlySet<number>,
     anchor: (id: number, hand?: boolean) => Vector3 | undefined,
     skin: (id: number) => readonly Mesh[] | undefined,
     socket?: (id: number, name: string) => Object3D | undefined,
     model?: (id: number) => Object3D | undefined,
-    body?: (id: number) => EffectBody | undefined,
     playing?: (id: number) => { clip?: string; time?: number; cycle?: number; profileAsset?: string; motionKey?: string } | undefined,
     modelPoint?: ModelPoint,
+    releasedBody?: (shot: Frame["shots"][number]) => EffectBody | undefined,
   ) {
     const pointAt: TargetPoint = (target, slot, out) => resolveTargetPoint(target, slot, frame.map, this.seat, modelPoint, out);
     this.needsBackdrop = 0;
@@ -1363,6 +1360,8 @@ export class BattleEffects {
       }
       if (s.key === "medium_lightning" && s.enhanced && tick <= s.impact)
         this.warm("medium_lightning/shield");
+      if (s.key === "severing_bolt" && tick <= s.impact)
+        this.warm(s.enhanced ? "severing_bolt/passive_hit" : "severing_bolt/hit");
       const dir = this.facing(s.team);
       for (const l of spellLayers(s, this.seat)) {
         this.warm(l.system);
@@ -1483,8 +1482,16 @@ export class BattleEffects {
     }
     const burrows = new Set<number>();
     const pantheons = new Set<number>();
+    let mirrorCount = 0;
     for (const path of frame.effectPaths ?? []) {
       if (tick < path.start || tick >= path.end || !path.path.length) continue;
+      if (path.kind === "mirror") {
+        const mirror = this.mirrors[mirrorCount] ??= new MirrorCast();
+        if (!mirror.root.parent) this.root.add(mirror.root);
+        mirror.sample(path, tick, frame.map, this.seat);
+        mirrorCount++;
+        continue;
+      }
       this.renderPath(path, tick, frame, socket);
       if (path.kind === "reksai") {
         burrows.add(path.owner);
@@ -1495,6 +1502,7 @@ export class BattleEffects {
         this.arrivals.show(path, tick, frame, this.seat);
       }
     }
+    while (this.mirrors.length > mirrorCount) this.mirrors.pop()!.dispose();
     this.rocks.retain(burrows);
     this.arrivals.retain(pantheons);
     for (const [id, h] of this.histories)
@@ -1503,6 +1511,9 @@ export class BattleEffects {
         this.histories.delete(id);
       }
     for (const u of frame.units) {
+      const healStart = u.visual?.healPulseStart;
+      if (!controlsOnly && healStart !== undefined && tick >= healStart && tick < healStart + restorationDuration * 20)
+        this.startHealing(u.id, healStart);
       const existed = this.lastUnits.get(u.id);
       if (
         !controlsOnly && !u.controls.includes("Stasis") && u.kind === "twitch" &&
@@ -1547,10 +1558,7 @@ export class BattleEffects {
         if (entry) {
           entry.owner = u.id;
           if (!loop) entry.actionOwner = u.id;
-          if (bone || bodyAttachment(name)) {
-            entry.sizeOwner = u.id;
-            entry.useRigScale = !!bone || rigScaleFactor[name] !== undefined;
-          }
+          entry.liveSize = true;
           if (node) {
             node.getWorldPosition(entry.position);
             if (name === "thorn_spitter/buff")
@@ -1576,13 +1584,20 @@ export class BattleEffects {
       if (stasis || controlsOnly) continue;
       const fishStart = voidfishBirthStart(u, tick);
       if (fishStart !== undefined) {
-        const nativeModel = model?.(u.id)?.getObjectByName(voidfishBirth.modelNode);
-        if (nativeModel) {
+        const root = model?.(u.id);
+        const nativeModel = root?.getObjectByName(voidfishBirth.modelNode);
+        if (nativeModel && root) {
           const egg = attach(voidfishBirth.system, fishStart, 1);
           if (egg) {
-            // Keep the whole egg in the live rig's coordinates while the fish is hidden.
+            // Preserve authored node transforms, including nonuniform scale and local offsets.
             nativeModel.updateWorldMatrix(true, false);
             nativeModel.matrixWorld.decompose(egg.position, egg.rotation, egg.axes ??= new Vector3());
+            const growth = unitBodies.get(u.id)?.growth ?? 1;
+            if (growth !== 1) {
+              egg.axes.divideScalar(growth);
+              egg.position.sub(root.position).divideScalar(growth);
+              egg.position.add(pointAt(u, "baseOrigin", this.delta));
+            }
             egg.moving = false;
           }
         }
@@ -1600,14 +1615,13 @@ export class BattleEffects {
       }
       const idles = skinIdleEffects(u.kind);
       if (idles) {
-        const scale = body?.(u.id)?.nativeScale ?? worldPerParticleUnit;
         for (const [index, binding] of idles.entries()) {
           const target = binding.targetBone && socket?.(u.id, binding.targetBone);
           if (binding.targetBone && !target) continue;
-          const item = attach(binding.system, u.deployStart ?? 0, scale, true, 0, binding.bone, "/" + index);
+          const item = attach(binding.system, u.deployStart ?? 0, worldPerParticleUnit, true, 0, binding.bone, "/" + index);
           if (item && target) {
             const delta = target.getWorldPosition(this.delta).sub(item.position);
-            item.beamLength = delta.length() / scale;
+            item.beamWorldLength = delta.length();
             if (delta.lengthSq()) item.rotation.setFromRotationMatrix(this.aim.lookAt(delta, this.zero, up));
           }
         }
@@ -1624,7 +1638,6 @@ export class BattleEffects {
         if (age >= 0 && age < duration + 0.4 && (u.visual?.poseStop ?? -1) < born) {
           const trail = attach("void_spawn/trail", born, 0.6, true, 0, "Thorax");
           if (trail) {
-            trail.sizeOwner = undefined;
             trail.cutoff = duration;
             trail.sampleAge = age;
           }
@@ -1634,12 +1647,13 @@ export class BattleEffects {
         const birth = u.visual?.voidBirthOrigin ?? (tick < ready ? u : undefined);
         if (birth && age >= 0.6 && age < 2.8 && !this.instances.has(splatKey) && (u.visual?.poseStop ?? -1) < born) {
           // VoidSpawn_Spawn frame 18, C_Buffbone_Glb_Overhead_Loc in the
-          // exported body measures (0, 1.68046882, 0.253710948) at scene scale 40.
+          // exported body measures (0, 1.68046882, 0.253710948) in model space.
           // A seek after the child turned or walked still needs the entrance pose.
           const facing = this.facing(u.team);
-          const landing = { x: birth.x, y: birth.y + facing.y * 0.253710948 * 40 };
+          const landing = { x: birth.x, y: birth.y + facing.y * 0.253710948 * profileFor(u)!.scale };
           const splat = this.place(splatKey, "void_spawn/spawn", splatTick, 0.6, landing, facing, frame, 0.6);
           if (splat) {
+            splat.sizeOwner = u.id;
             splat.stop = ready + (2.8 - duration) * 20;
             splat.actionOwner = u.id;
           }
@@ -1655,11 +1669,9 @@ export class BattleEffects {
           const key = "unit/" + u.id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
           const old = this.instances.get(key);
           const born = old?.start ?? tick - elapsed * 20;
-          const scale = body?.(u.id)?.nativeScale ?? worldPerParticleUnit;
-          const entry = attach(mark.system, born, scale, true, 0, mark.bone, generation);
+          const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
           if (!entry) continue;
           entry.seen = true;
-          entry.useRigScale = false; // The rig conversion above already includes current body growth.
           entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / 20;
           entry.animation = { lastTick: tick, finish: !!mark.finish };
         }
@@ -1688,16 +1700,13 @@ export class BattleEffects {
       if (u.kind === "jinx" && excited && tick >= excited[0] && tick < excited[1]) {
         const center = socket?.(u.id, "C_Buffbone_Glb_Center_Loc");
         if (center) {
-          const scale = body?.(u.id)?.nativeScale ?? worldPerParticleUnit;
           const emissionStart = Math.max(excited[0], u.visual?.stasisExit ?? 0);
-          const streaks = attach(jinxPassive.streaks, excited[0], scale, true, 0, undefined, "/" + emissionStart);
+          const streaks = attach(jinxPassive.streaks, excited[0], worldPerParticleUnit, true, 0, undefined, "/" + emissionStart);
           if (streaks) {
             streaks.emissionFrom = (emissionStart - excited[0]) / 20;
             center.getWorldPosition(streaks.position);
-            // Skin0 emits at Y 100..200, Z 80. Center that band on the torso, just behind it.
-            streaks.position.add(this.delta.set(0, -150, -90).multiplyScalar(scale).applyQuaternion(streaks.rotation));
           }
-          this.jinxHasteFlashes(u, frame, tick, excited, center, scale);
+          this.jinxHasteFlashes(u, frame, tick, excited, center);
         }
       }
       if (u.visual?.lifestealStart != null)
@@ -1722,10 +1731,11 @@ export class BattleEffects {
         }
       }
       if (u.visual?.lightningShieldStart != null) {
-        const height = body?.(u.id)?.height || 2 * u.radius;
-        // The original shield sphere has a radius of 156.478 native units.
-        const scale = Math.max(height * 0.57, u.radius * 1.15) / 156.478;
-        attach("medium_lightning/shield", u.visual.lightningShieldStart, scale);
+        const shield = attach("medium_lightning/shield", u.visual.lightningShieldStart);
+        if (shield && shield.fitRadius !== u.radius) {
+          shield.fitRadius = u.radius;
+          shield.dimensions = undefined;
+        }
       }
       if (u.visual?.poolShield)
         attach(
@@ -1764,7 +1774,7 @@ export class BattleEffects {
       }
       if (u.kind === "ekko") {
         const root = model?.(u.id);
-        if (root) this.rewind(u, frame, tick, root, socket);
+        if (root) this.rewind(u, frame, tick, root, unitBodies.get(u.id), socket);
       }
       if (u.kind === "jayce") {
         const hammer = !!u.alternateForm;
@@ -1781,7 +1791,7 @@ export class BattleEffects {
               name,
               this.instances.get("unit/" + u.id + "/" + name + "/" + bone)
                 ?.start ?? Math.floor(tick),
-              0.38,
+              0.4,
               true,
               0,
               bone,
@@ -1789,7 +1799,7 @@ export class BattleEffects {
         }
         const swap = u.visual?.weaponSwapStart ?? u.visual?.formStart;
         if (swap !== undefined && tick >= swap) {
-          const flash = tick < swap + 20 && attach(hammer ? "jayce/swap_m" : "jayce/swap_r", swap, 0.38, false);
+          const flash = tick < swap + 20 && attach(hammer ? "jayce/swap_m" : "jayce/swap_r", swap, 0.4, false);
           if (flash) {
             flash.rotation.identity();
             flash.sizeOwner = u.id;
@@ -1801,7 +1811,7 @@ export class BattleEffects {
             const stance = attach(
               name,
               swap,
-              0.38,
+              0.4,
               true,
               0,
               hammer ? "BUFFBONE_GLB_WEAPON_1" : "BUFFBONE_CSTM_WEAPON_1",
@@ -1849,7 +1859,10 @@ export class BattleEffects {
           );
         else {
           attach("demacian_standard/flag", land, 0.4, true, 0, "root");
-          if (tick < land + 23) attach("demacian_standard/landing", land);
+          if (tick < land + 23) {
+            const impact = attach("demacian_standard/landing", land);
+            if (impact) impact.liveSize = false;
+          }
         }
         if (u.visual?.goldenAegisStart != null)
           attach("demacian_standard/shield", u.visual.goldenAegisStart);
@@ -1875,7 +1888,7 @@ export class BattleEffects {
           const q = attach(
             n,
             u.attack.start,
-            85 / (199.7413454464 * 1.6),
+            ruleEffectScale[n],
             true,
             0,
           );
@@ -1905,21 +1918,21 @@ export class BattleEffects {
         }
       }
       if (u.visual?.fieldUntil)
-        attach("jayce/field", u.visual.fieldUntil - jayceSkillTicks, 0.38);
+        attach("jayce/field", u.visual.fieldUntil - jayceSkillTicks, ruleEffectScale["jayce/field"]);
       const chargeEnd = u.visual?.hyperChargeUntil;
       if (u.kind === "jayce" && u.visual?.buff) {
         for (const n of [1, 2])
           attach(
             "jayce/w_ready2",
             chargeEnd ? chargeEnd - jayceSkillTicks : since("jayce/w_ready2", "BUFFBONE_CSTM_WEAPON_GAP_" + n),
-            0.38,
+            0.4,
             true,
             0,
             "BUFFBONE_CSTM_WEAPON_GAP_" + n,
           );
       }
       if (u.kind === "tibbers" && u.visual?.burningAura) {
-        const aura = attach("airdrop_bear/aura", u.deployStart ?? 0, 100 / 280);
+        const aura = attach("airdrop_bear/aura", u.deployStart ?? 0, ruleEffectScale["airdrop_bear/aura"]);
         if (aura) socket?.(u.id, "Buffbone_Glb_Ground_Loc")?.getWorldPosition(aura.position);
         for (const [part, bones] of Object.entries(bearFireBones))
           for (const bone of bones)
@@ -1984,9 +1997,9 @@ export class BattleEffects {
           slam ? u.attack.release : u.attack.start,
         );
         if (entry) {
-          const z = 360 / (2 * halfLength);
-          entry.axes = new Vector3(
-            80 / (slam ? 500 : ally ? 240 : 280),
+          const z = soul_tentacle.fixed_attack_length / (2 * halfLength);
+          (entry.axes ??= new Vector3()).set(
+            soul_tentacle.fixed_attack_width / (slam ? 500 : ally ? 240 : 280),
             0.4,
             z,
           );
@@ -2048,7 +2061,7 @@ export class BattleEffects {
                 ? head.localToWorld(new Vector3(0, 5, 10))
                 : anchor(u.id, true);
           if (start) item.position.copy(start);
-          const end = pointAt(target, "chest", new Vector3());
+          const end = pointAt(target, "center", new Vector3());
           if (u.kind === "aurelionsol") {
             const hit = this.place(
               "channel-end/" + u.id + "/" + id,
@@ -2068,7 +2081,7 @@ export class BattleEffects {
             }
           }
           const direction = end.sub(item.position);
-          item.beamLength = direction.length() / item.scale;
+          item.beamWorldLength = direction.length();
           if (direction.lengthSq() > 0)
             item.rotation.setFromRotationMatrix(
               this.aim.lookAt(direction, this.zero, up),
@@ -2084,7 +2097,7 @@ export class BattleEffects {
           name === "void_gate/idle" ? (u.readyTick ?? start) : start,
         );
         if (item && name === "pillar_of_ice/pillar")
-          item.fieldRadius = u.visual?.slowFieldRadius ?? 110;
+          item.fieldRadius = u.visual?.slowFieldRadius ?? pillar_of_ice.debuff_aura_radius;
       }
       if (u.visual?.auraStart != null && u.kind === "sona")
         attach("sona/heal_self", u.visual.auraStart);
@@ -2119,7 +2132,7 @@ export class BattleEffects {
         const target = units.get(s.target);
         if (!target) continue;
         const sign = this.seat ? -1 : 1;
-        const targetPoint = pointAt(target, "chest", new Vector3());
+        const targetPoint = pointAt(target, "center", new Vector3());
         const distance = Math.hypot(s.position.x - s.origin.x, s.position.y - s.origin.y);
         const remaining = Math.hypot(target.x - s.position.x, target.y - s.position.y);
         const travelFraction = Math.min(distance, Math.max(0, tick - s.born) * evolutionRules.projectile_speed / 20) / Math.max(1, distance + remaining);
@@ -2127,10 +2140,11 @@ export class BattleEffects {
         // Both original attacks have this Rocket transform at 12.775/30 s.
         const facing = s.releaseFacing ?? units.get(s.owner)?.facing ?? this.facing(s.team);
         const right = -0.26374914, forward = 5.31622120;
+        const sceneScale = profileFor({kind: s.sourceKind, team: s.team})!.scale;
         const origin = launches.get(s.id)?.world ?? this.point.set(
-          sign * (s.origin.x - frame.map.width / 2 + (forward*facing.x + right*facing.y) * 0.88),
-          60.62328922 * 0.88,
-          sign * (s.origin.y - frame.map.height / 2 + (forward*facing.y - right*facing.x) * 0.88));
+          sign * (s.origin.x - frame.map.width / 2 + (forward*facing.x + right*facing.y) * sceneScale),
+          60.62328922 * sceneScale,
+          sign * (s.origin.y - frame.map.height / 2 + (forward*facing.y - right*facing.x) * sceneScale));
         (this.comets ??= new EvolutionComets(this.root)).show(s.id, origin, targetPoint, progress, s.born, tick);
         this.shots.add(s.id);
         continue;
@@ -2157,7 +2171,7 @@ export class BattleEffects {
       const height =
         launch?.world.y ??
         this.instances.get(key)?.muzzle?.y ??
-        (source?.air ? pointAt(source, "chest", this.delta).y : baseHeight[s.sourceKind]) ?? 32;
+        (source?.air ? pointAt(source, "center", this.delta).y : baseHeight[s.sourceKind]) ?? 32;
       const item = this.place(
         key,
         b.system,
@@ -2177,10 +2191,14 @@ export class BattleEffects {
       );
       if (!item) continue;
       item.shot = true;
-      if (s.sourceKind === "gnar") {
-        // A released boomerang keeps the small rig’s scale if Gnar transforms in flight.
-        item.useRigScale = true;
-        if (!source?.alternateForm) item.sizeBody ??= body?.(s.owner);
+      if ((item.sizePolicy === "rig" || item.sizePolicy === "sourceLayers") && !item.sizeBody) {
+        // Old recordings can recover a size from the shooter while the release form is visible.
+        item.liveSize = false;
+        if (s.releaseRadius !== undefined) item.sizeBody = releasedBody?.(s);
+        else if (s.sourceKind !== "gnar" || !source?.alternateForm) item.sizeBody = unitBodies.get(s.owner);
+        if (item.sizeBody) {
+          item.dimensions = undefined;
+        }
       }
       if (launch && !item.muzzle) item.muzzle = launch.world.clone();
       const sign = this.seat ? -1 : 1;
@@ -2340,8 +2358,8 @@ export class BattleEffects {
       }
       if (item && this.tracks.has(name)) this.areas.add(a.id);
     }
-    let particles = 0,
-      instances = 0;
+    let particles = mirrorCount,
+      instances = mirrorCount;
     const showSlowRain = (u: Unit | undefined) => u?.visual?.attackSlow && u.hp > 0 &&
       !u.controls.includes("Stasis") && (u.deployStart ?? 0) <= tick;
     for (const u of frame.units) {
@@ -2355,11 +2373,10 @@ export class BattleEffects {
         this.slowRain.set(u.id, item);
       }
       const { rain } = item;
-      const height = body?.(u.id)?.height ?? estimatedBodyHeight(u.radius);
-      pointAt(u, "center", rain.root.position);
-      // Keep the birth plane level through attack/idle poses, centred horizontally on the torso.
-      rain.root.position.y = pointAt(u, "modelBase", this.delta).y + height * .5;
-      rain.root.scale.setScalar(height);
+      const height = unitBodies.get(u.id)?.height ?? estimatedBodyHeight(u.radius);
+      pointAt(u, "modelBase", rain.root.position);
+      rain.root.position.y += height * .5;
+      if (rain.root.scale.x !== height) rain.root.scale.setScalar(height);
       sampleSlowRain(u.id, tick, (i, x, y, z, alpha) => rain.set(i, x, y, z, slowArrowSize, alpha));
       particles += rain.update();
       instances++;
@@ -2377,8 +2394,9 @@ export class BattleEffects {
         continue;
       }
       pointAt(u, "modelBase", pulse.root.position);
-      const height = body?.(id)?.height ?? estimatedBodyHeight(u.radius);
-      pulse.root.scale.setScalar(height / (referenceHeight * worldPerParticleUnit));
+      const height = unitBodies.get(id)?.height ?? estimatedBodyHeight(u.radius);
+      const scale = height / (referenceHeight * worldPerParticleUnit);
+      if (pulse.root.scale.x !== scale) pulse.root.scale.setScalar(scale);
       const drawn = pulse.sample(age);
       particles += drawn;
       instances += drawn;
@@ -2436,14 +2454,27 @@ export class BattleEffects {
         this.instances.delete(key);
         continue;
       }
-      const binding = targetEffects[item.name];
-      if (item.sizeOwner !== undefined && (item.persistent || !item.sizeBody))
-        item.sizeBody = body?.(item.sizeOwner) ?? item.sizeBody;
-      if (binding && item.owner !== undefined) {
+      const centerOffset = targetCenterOffsets[item.name];
+      const policy = item.sizePolicy;
+      if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
+          (policy === "body" || policy === "rig" || policy === "baseRig" || policy === "fitted" ||
+           policy === "sourceLayers" || policy === "targetLayers")) {
+        const current = unitBodies.get(item.sizeOwner);
+        if (current && current !== item.sizeBody) {
+          item.sizeBody = current;
+          item.dimensions = undefined;
+        }
+      }
+      if (!item.dimensions || item.calibratedScale !== item.scale) {
+        item.dimensions = particleDimensions(policy, item.name, item.scale, item.sizeBody, item.fitRadius);
+        item.calibratedScale = item.scale;
+      }
+      const dimensions = item.dimensions;
+      if (centerOffset !== undefined && item.owner !== undefined) {
         const target = units.get(item.owner);
         if (target) {
-          pointAt(target, binding.slot, item.position);
-          item.position.y -= (binding.nativeY ?? 0) * item.scale;
+          pointAt(target, "center", item.position);
+          item.position.y -= centerOffset * dimensions.scale;
         }
       }
       if (!item.actor) {
@@ -2453,17 +2484,6 @@ export class BattleEffects {
         if (explosion && !jinxExplosion.every(([, name]) => this.tracks.has(name))) continue;
         item.actor = new ParticleActor(item.name, track, key + "/" + item.start);
         if (item.flight) item.actor.setFlightPath(item.flight);
-        if (explosion) {
-          // A shared transparent group order puts both systems above all models.
-          // Their native pass, rank and blend modes still order the emitters within it.
-          item.actor.root.renderOrder = 1;
-          for (const material of track.materials) {
-            material.transparent = true;
-            material.depthTest = false;
-            material.depthWrite = false;
-            material.userData.beforeLate = false;
-          }
-        }
         this.root.add(item.actor.root);
       }
       if (tick < item.start) {
@@ -2482,9 +2502,9 @@ export class BattleEffects {
             "Buffbone_Glb_Spear_Loc",
           )?.getWorldPosition(new Vector3()) ?? item.position.clone();
         const end = new Vector3(
-          sign * (p.x + d.x * 120 - frame.map.width / 2),
+          sign * (p.x + d.x * pantheon.active_skills[0].length - frame.map.width / 2),
           item.thrust.launch.y,
-          sign * (p.y + d.y * 120 - frame.map.height / 2),
+          sign * (p.y + d.y * pantheon.active_skills[0].length - frame.map.height / 2),
         );
         item.position.copy(item.thrust.launch).lerp(end, f);
       }
@@ -2512,14 +2532,14 @@ export class BattleEffects {
         (item.owner === undefined ? undefined : skin(item.owner));
       a.cableStart = item.cableStart;
       a.cableEnd = item.cableEnd;
-      a.beamLength = item.beamLength ?? 3410;
+      a.beamLength = item.beamWorldLength === undefined ? 3410 : item.beamWorldLength / dimensions.scale;
       if (item.beamFrom !== undefined && item.beamTo !== undefined) {
         const from = anchor(item.beamFrom, true),
           target = units.get(item.beamTo);
         if (from) item.position.copy(from);
         if (target) {
-          pointAt(target, "chest", this.delta).sub(item.position);
-          a.beamLength = this.delta.length() / item.scale;
+          pointAt(target, "center", this.delta).sub(item.position);
+          a.beamLength = this.delta.length() / dimensions.scale;
           if (this.delta.lengthSq())
             item.rotation.setFromRotationMatrix(
               this.aim.lookAt(this.delta, this.zero, up),
@@ -2528,18 +2548,12 @@ export class BattleEffects {
       }
       a.root.position.copy(item.position);
       a.root.quaternion.copy(item.rotation);
-      const rig = item.useRigScale ? rigScaleFactor[item.name] : undefined;
-      const conversion = rig === undefined ? undefined : item.sizeBody?.nativeScale;
-      const growth = item.useRigScale ? item.sizeBody?.growth ?? 1 : 1;
-      const scale = conversion !== undefined && rig !== undefined ? conversion * rig : item.scale * growth;
-      if (item.axes) a.root.scale.copy(item.axes);
-      else a.root.scale.setScalar(scale);
-      // Aatrox's own rig already scales the whole system.
-      // Keep the emitters at their reference response to avoid applying growth twice.
-      const height = rig !== undefined && item.name.startsWith("aatrox/")
-        ? undefined : item.sizeBody?.height;
-      a.boundHeight = height !== undefined && height > 0 && Number.isFinite(height)
-        ? height / (conversion ?? worldPerParticleUnit * growth) : referenceHeight;
+      const tuning = effectTuning[item.name];
+      if (item.axes) a.root.scale.copy(item.axes).multiplyScalar(tuning?.scale ?? 1);
+      else if (a.root.scale.x !== dimensions.scale) a.root.scale.setScalar(dimensions.scale);
+      if (tuning?.offset) a.root.position.add(this.delta.fromArray(tuning.offset)
+        .multiply(a.root.scale).applyQuaternion(a.root.quaternion));
+      a.boundHeight = dimensions.boundHeight;
       a.lingerAtRest = !!item.lingerAtRest;
       a.innerFraction = item.innerFraction;
       a.fieldRadius = item.fieldRadius;
@@ -2579,7 +2593,7 @@ export class BattleEffects {
         system: i.name,
         start: i.start,
         scale: i.actor!.root.scale.toArray(),
-        position: i.position.toArray(),
+        position: i.actor!.root.position.toArray(),
         orientation: i.rotation.toArray(),
         particles: i.actor!.drawn,
         cutoff: i.cutoff,
@@ -2598,6 +2612,8 @@ export class BattleEffects {
     return active;
   }
   reset(cursor: number) {
+    for (const mirror of this.mirrors) mirror.dispose();
+    this.mirrors.length = 0;
     for (const { rain } of this.slowRain.values()) rain.dispose();
     this.slowRain.clear();
     for (const { pulse } of this.restoration.values()) pulse.dispose();

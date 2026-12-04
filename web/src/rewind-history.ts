@@ -1,10 +1,14 @@
 import { Bone, Mesh, Object3D, Quaternion, SkinnedMesh, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 
+import type { EffectBody } from "./effect-size";
+
 interface Pose {
   tick: number;
   position: Vector3;
   rotation: Quaternion;
+  scale: Vector3;
+  body?: EffectBody;
   joints: Float32Array;
 }
 
@@ -25,7 +29,7 @@ export class RewindHistory {
       if (o instanceof Mesh && o.geometry.hasAttribute("uv")) this.skin.push(o);
     });
   }
-  capture(tick: number) {
+  capture(tick: number, body?: EffectBody) {
     const last = this.samples.at(-1);
     if (last?.tick === tick) return;
     if (last && (tick < last.tick || tick - last.tick > 5))
@@ -43,6 +47,8 @@ export class RewindHistory {
       tick,
       position: this.model.getWorldPosition(new Vector3()),
       rotation: this.model.getWorldQuaternion(new Quaternion()),
+      scale: this.model.getWorldScale(outdated?.scale ?? new Vector3()),
+      body,
       joints,
     });
   }
@@ -56,7 +62,7 @@ export class RewindHistory {
     if (!p) return;
     this.ghost.position.copy(p.position);
     this.ghost.quaternion.copy(p.rotation);
-    this.model.getWorldScale(this.ghost.scale);
+    this.ghost.scale.copy(p.scale);
     this.copy.forEach((bone, i) => {
       bone.position.fromArray(p.joints, i * 10);
       bone.quaternion.fromArray(p.joints, i * 10 + 3);

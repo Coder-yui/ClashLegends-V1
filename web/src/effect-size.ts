@@ -1,8 +1,12 @@
 import battleRules from "../../content/battle_rules.json";
 import type { Unit } from "./battle-field";
+import type { SizePolicy } from "./effect-size-policy";
 import scales from "./model-effect-scales.json";
+import heights from "./effect-reference-heights.json";
 
 export type EffectBody = {
+  baseHeight: number;
+  designScale: number;
   height: number;
   growth: number;
   nativeScale?: number;
@@ -31,6 +35,9 @@ export function bodyGrowth(u: Pick<Unit, "kind" | "radius" | "alternateForm">) {
 }
 export type LayerSizeRule = { size?: number; offset?: number };
 const nativeScales: Readonly<Record<string, number>> = scales;
+// Rest heights at the time of art calibration. Keep these fixed when the GLB or
+// scene scale is edited so that either change updates the attached artwork.
+const calibratedHeights: Readonly<Record<string, number>> = heights;
 export function effectBody(
   asset: string,
   localHeight: number,
@@ -38,9 +45,13 @@ export function effectBody(
   growth = 1,
 ): EffectBody {
   const native = nativeScales[asset];
+  const baseHeight = localHeight * sceneScale;
+  const reference = calibratedHeights[asset];
   return {
     growth,
-    height: localHeight * sceneScale * growth,
+    designScale: reference && baseHeight > 0 ? baseHeight / reference : 1,
+    baseHeight,
+    height: baseHeight * growth,
     nativeScale:
       native === undefined ? undefined : native * sceneScale * growth,
   };
@@ -59,52 +70,46 @@ export function layerSizeFactor(height: number, coefficient = 0) {
   return (1 + coefficient * height) / (1 + coefficient * referenceHeight);
 }
 
-// Body- and weapon-local art authored on the same native rig. Explicit artistic
-// reductions are relative to that rig. Gameplay footprints keep their own scale.
-export const rigScaleFactor: Readonly<Record<string, number>> = {
-  "aatrox/aa_trail_01": 1,
-  "aatrox/aa_trail_02": 1,
-  "aatrox/aa_trail_03": 1,
-  "aatrox/empowered": 1,
-  "aatrox/r_fear": 1,
-  "aatrox/passive_trail": 1,
-  "aatrox/passive_sheathe": 1,
-  "aatrox/passive_ready": 1,
-  "aatrox/r_attack_01": 1,
-  "aatrox/r_attack_02": 1,
-  "airdrop_bear/body": 1,
-  "airdrop_bear/arm": 1,
-  "airdrop_bear/hand": 1,
-  "airdrop_bear/leg": 1,
-  "airdrop_bear/foot": 1,
-  "azir/cast1": 1,
-  "azir/cast2": 1,
-  "blitzcrank/ebuf": 1,
-  "garen/strike": 1,
-  "gnar/transform": 1,
-  "gnar/grow": 1,
-  "gnar/revert": 1,
-  "gnar/boomerang": 1,
-  "jayce/ready_m": 0.95,
-  "jayce/ready_r": 0.95,
-  "jayce/stance_m": 0.95,
-  "jayce/stance_r": 0.95,
-  "jayce/stance_hammer": 0.95,
-  "jayce/w_ready2": 0.95,
-  "kassadin/idle_blade": 1,
-  "malphite/shield": 1,
-  "malphite/break": 1,
-  "lulu/growth": 1,
-  "masteryi/rush": 1,
-  "nocturne/shield": 1,
-  "olaf/r_buff_weap": 1,
-  "olaf/cas": 0.6,
-  "olaf/buf_glow": 0.5,
-  "samira/ready": 1,
-  "sett/full_body": 1,
-  "sett/cast_body": 1,
-  "tryndamere/rage": 1,
-  "twitch/spray": 1,
-  "yorick/rites": 1,
-  "ziggs/passive": 1,
+// Adjust a stage relative to its declared basis. Offsets are in that system's
+// native axes, before world rotation. Multiple stages may share the same tuning.
+export type EffectTuning = { scale?: number; offset?: [number, number, number] };
+export const effectTuning: Readonly<Record<string, EffectTuning>> = {
+  "olaf/cas": { scale: .6 },
+  "olaf/buf_glow": { scale: .5 },
+  // Skin0 emits at Y 100..200, Z 80. Place the band just behind the torso.
+  "jinx/passive_buff": { offset: [0, -150, -90] },
 };
+
+// FlexShape's native size and offset curves use their own reference dimensions.
+// For a whole-body effect the root has already applied design scale and growth.
+export function particleDimensions(policy: SizePolicy, name: string, scale: number,
+  body?: EffectBody, radius = 0) {
+  let boundHeight = referenceHeight;
+  if (!body) {
+    if (policy === "fitted") scale = radius * 1.15 / 156.478;
+    return { scale: scale * (effectTuning[name]?.scale ?? 1), boundHeight };
+  }
+  switch (policy) {
+    case "rig": {
+      const conversion = body.nativeScale ?? scale * body.designScale * body.growth;
+      scale = conversion;
+      boundHeight = body.height / conversion;
+      break;
+    }
+    case "body":
+      scale *= body.designScale * body.growth;
+      boundHeight = body.baseHeight / (worldPerParticleUnit * body.designScale);
+      break;
+    case "baseRig":
+      scale *= body.designScale;
+      break;
+    case "targetLayers":
+    case "sourceLayers":
+      boundHeight = body.height / worldPerParticleUnit;
+      break;
+    case "fitted":
+      scale = Math.max(body.height * .57, radius * 1.15) / 156.478;
+      break;
+  }
+  return { scale: scale * (effectTuning[name]?.scale ?? 1), boundHeight };
+}
