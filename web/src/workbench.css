@@ -540,7 +540,6 @@ main:has(.wb) {
 .wb-size-basis { border-left: 2px solid #508c82; padding-left: .6rem; }
 .wb-size-basis p { margin: .15rem 0; overflow-wrap: anywhere; }
 .wb-emitter-list small { display: block; color: #a2cfc6; }
-.wb-fx aside details p { margin: .35rem 0; }
 .wb-fx-settings {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -701,6 +700,18 @@ label.wb-fx-measure {
 }
 
 @media (max-height: 740px) {
+  .wb-fx aside {
+    gap: .3rem;
+  }
+  .wb-fx aside > .choice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .5rem;
+  }
+  .wb-fx aside > .choice .field-label {
+    margin: 0;
+  }
   .wb-battle-tools .wb-deploy,
   .wb-battle-tools .wb-unit {
     display: flex;

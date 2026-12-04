@@ -435,7 +435,6 @@ export function EffectInspector({
         {name === stormsurge && <p>主闪电高度 · {stormsurgeBoltHeight} 战场单位，四层雷光等比缩放</p>}
         {recipe && <details>
           <summary>原生来源</summary>
-          <p>按原版发射器定义实时模拟</p>
           <code className="wb-fx-path">
             {recipe.wad}
             <br />
