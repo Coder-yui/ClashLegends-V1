@@ -4,12 +4,10 @@ import { chromium } from "playwright-core";
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  for (const mobile of [false, true]) {
+  for (const [kind, system] of [["final_spark", "final_spark/beam"], ["jinx", "jinx/rocket_hit"]]) {
     const page = await browser.newPage({
       baseURL: process.env.LOBBY_URL ?? "http://127.0.0.1:4317",
-      viewport: mobile ? { width: 390, height: 844 } : { width: 1200, height: 800 },
-      isMobile: mobile,
-      hasTouch: mobile,
+      viewport: { width: 1200, height: 800 },
     });
     await page.addInitScript(() => {
       window.__THREE_DEVTOOLS__ = new EventTarget();
@@ -23,11 +21,10 @@ try {
         };
       });
     });
-    const kind = mobile ? "jinx" : "final_spark";
-    const system = mobile ? "jinx/rocket_hit" : "final_spark/beam";
     await page.goto("/play/workbench?view=effects&model=" + kind);
     await page.getByRole("combobox", { name: "原生特效" }).click();
     await page.getByRole("option").and(page.locator('[data-value="' + system + '"]')).click();
+    await page.getByText("战场尺寸 · 按玩法范围校准，忽略单位增幅", {exact: true}).waitFor();
     const canvas = page.getByLabel("原生粒子预览");
     await page.waitForFunction(id => window.fxCamera &&
       document.querySelector(".wb-fx canvas")?.dataset.system === id, system);
@@ -55,49 +52,32 @@ try {
       width: box.width - 4, height: box.height * 0.60,
     } });
     const withoutGuide = await sample();
-    if (mobile) await toggle.tap();
-    else { await toggle.focus(); await toggle.press("Space"); }
+    await toggle.focus();
+    await toggle.press("Space");
     await guideVisible(true);
     const scales = await guideDimensions();
     assert.equal(scales.length, 1);
-    if (mobile) assert.ok(Math.abs(scales[0][0] - 497.8384 * 0.4545) < 0.001);
+    if (kind === "jinx") assert.ok(Math.abs(scales[0][0] - 250) < 0.001);
     else assert.deepEqual(scales[0], [165, 1, 3410]);
     assert.deepEqual(await read(), start);
     assert.ok(!withoutGuide.equals(await sample()), "range guide paints the paused canvas");
     const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
-    if (mobile) {
-      const cdp = await page.context().newCDPSession(page);
-      const touch = (type, points) => cdp.send("Input.dispatchTouchEvent", {
-        type, touchPoints: points.map(([x, y], id) => ({ x, y, id })),
-      });
-      await touch("touchStart", [[x, y]]);
-      await touch("touchMove", [[x + 50, y - 35]]);
-      await touch("touchEnd", []);
-      const spread = d => [[x - d, y], [x + d, y]];
-      await touch("touchStart", spread(20));
-      await touch("touchMove", spread(35));
-      await touch("touchEnd", []);
-    } else {
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.mouse.move(x + 90, y - box.height * 0.24, { steps: 8 });
-      await page.mouse.up();
-      await page.mouse.wheel(0, -150);
-    }
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 90, y - box.height * 0.24, { steps: 8 });
+    await page.mouse.up();
+    await page.mouse.wheel(0, -150);
     await page.waitForFunction(() => window.fxCamera.zoom > 1.05);
     const moved = await read();
     assert.ok(Math.abs(moved.position[0] - start.position[0]) > 50);
     assert.ok(Math.abs(moved.position[1] - start.position[1]) > 50);
     assert.ok(Math.abs(Number(await zoom.inputValue()) - moved.zoom) <= 0.051);
     const reset = page.getByRole("button", { name: "复位视角" });
-    if (mobile) await reset.tap();
-    else {
-      await zoom.focus();
-      await zoom.press("End");
-      assert.equal((await read()).zoom, 4);
-      await reset.focus();
-      await reset.press("Enter");
-    }
+    await zoom.focus();
+    await zoom.press("End");
+    assert.equal((await read()).zoom, 4);
+    await reset.focus();
+    await reset.press("Enter");
     const restored = await read();
     for (const prop of ["position", "quaternion"])
       restored[prop].forEach((v, i) => assert.ok(Math.abs(v - start[prop][i]) < 1e-7, prop));
@@ -114,21 +94,33 @@ try {
       await page.waitForFunction(id => document.querySelector(".wb-fx canvas")?.dataset.system === id, effect);
       await guideVisible(true);
     };
-    if (mobile) {
+    if (kind === "jinx") {
+      const basis = page.getByLabel("实战缩放依据");
+      assert.match(await basis.innerText(), /RocketAoERadius/);
+      await pick("jayce", "jayce/field");
+      assert.match(await basis.innerText(), /95 ÷ 250 = 0.38.*亮环实测/);
+      await pick("aatrox", "aatrox/aa_trail_01");
+      assert.match(await basis.innerText(), /A 0.012 × 40 = 0.48/);
+      await pick("aatrox", "aatrox/passive_hit");
+      assert.match(await basis.innerText(), /基础倍率 0.4/);
+      await page.locator(".wb-emitter-list small").filter({hasText: "尺寸 0.005 · 偏移 0.005"}).first().waitFor();
+      await pick("freeze", "freeze/iceborn");
+      assert.match(await basis.innerText(), /减速外缘 137.5 ÷ 300/);
       await pick("sett", "sett/warning");
       const measure = await page.locator(".wb-fx-measure").boundingBox();
-      assert.ok(measure.x >= 0 && measure.x + measure.width <= 390);
+      assert.ok(measure.x >= 0 && measure.x + measure.width <= page.viewportSize().width);
       assert.equal((await guideDimensions()).length, 2);
     } else {
       await pick("convergent_pulse", "convergent_pulse/pulse");
       await page.getByText("半径 105（战场单位）").waitFor();
-      assert.ok(Math.abs((await guideDimensions())[0][0] - 378.6847) < 0.001);
+      assert.ok(Math.abs((await guideDimensions())[0][0] - 415) < 0.001);
       await page.getByRole("button", { name: "强化", exact: true }).click();
       await page.getByText("半径 130（战场单位）").waitFor();
       await pick("mega_inferno_bomb", "mega_inferno_bomb/warning_enemy");
+      assert.match(await page.getByLabel("实战缩放依据").innerText(), /外围 160 ÷ 525[\s\S]*中心 80 ÷ 250/);
       const radii = (await guideDimensions()).map(v => v[0]);
       assert.equal(radii.length, 2);
-      assert.ok(Math.abs(radii[0] - 476.0616) < 1e-6 && Math.abs(radii[1] - 238.0308) < 1e-6);
+      assert.ok(Math.abs(radii[0] - 525) < 1e-6 && Math.abs(radii[1] - 262.5) < 1e-6);
       await pick("mega_inferno_bomb", "mega_inferno_bomb/missile");
       await time.fill("0.4");
       await page.waitForFunction(() => {
@@ -170,12 +162,12 @@ try {
       }
       for (const effect of ["gnar/wallop_area", "gnar/swoosh", "gnar/wallop_cracks"]) {
         await pick("gnar", effect);
-        const [boundary] = await outlines(), scale = 0.36363708;
+        const [boundary] = await outlines(), scale = 0.4;
         const sign = effect.endsWith("cracks") ? -1 : 1;
-        close((boundary[1][0] - boundary[0][0]) * scale, 76);
-        close(sign * (boundary[2][1] - boundary[1][1]) * scale, 189);
+        close((boundary[1][0] - boundary[0][0]) * scale, 80);
+        close(sign * (boundary[2][1] - boundary[1][1]) * scale, 220);
         close((boundary[1][0] + boundary[0][0]) / 2, effect.endsWith("area") ? 13.515625 : 0);
-        close(boundary[0][1], effect.endsWith("area") ? 57.734375 : sign * 27 / scale);
+        close(boundary[0][1], effect.endsWith("area") ? 57.734375 : sign * 30 / scale);
       }
       await pick("gwen", "gwen/snip");
       const [fan, band] = await outlines();
@@ -201,10 +193,9 @@ try {
       await page.getByLabel("参考半径（素材单位）").fill("216");
       await page.waitForFunction(() => window.fxScene.getObjectByName("workbench-effect-range").children[0].scale.x === 216);
     }
-    if (mobile) await toggle.tap();
-    else await toggle.click();
+    await toggle.click();
     await guideVisible(false);
-    console.log(system, mobile ? "touch" : "mouse and keyboard", "orbit, zoom and reset passed");
+    console.log(system, "mouse and keyboard", "orbit, zoom and reset passed");
     await page.close();
   }
 } finally {

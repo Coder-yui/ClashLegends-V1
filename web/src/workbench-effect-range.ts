@@ -1,10 +1,11 @@
+import { sourceSize } from "./spell-size-references";
 import { unitSkillRange, type Contour } from "./workbench-skill-range";
 import type { ArcSpell, PreviewFlight } from "./native-particles";
 import data from "../../content/battle_rules.json";
 import { rules, spellRadii } from "./deployment-preview";
 import { spellLayers, type Spell } from "./effect-bindings";
 import {
-  fixedEffectScale,
+  electrocute, fixedEffectScale, ruleEffectScale,
   nativeAreaRadius,
   nativeLuxBeamWidth,
   phaseScales,
@@ -14,6 +15,8 @@ import {
 // its inverse presentation scale so the label and the floor guide stay in sync.
 export type EffectRange = {
   label: string;
+  scale?: number;
+  notes?: string[];
   contours?: Contour[];
   flight?: PreviewFlight;
   arc?: { kind: ArcSpell; seconds: number; scale: number; distance: number };
@@ -27,24 +30,36 @@ export type EffectRange = {
   tidal?: boolean;
 };
 
+export const formatScale = (value: number) => String(Number(value.toFixed(5)));
+export function scaleRatio(project: number, reference: keyof typeof sourceSize) {
+  const { value, field } = sourceSize[reference];
+  return `${formatScale(project)} ÷ ${value} = ${formatScale(project / value)}（${field}）`;
+}
+
 function circle(radius: number, nativeRadius: number, inner = 0): EffectRange {
   return {
     label: inner ? `外圈 ${radius} · 内圈 ${inner}` : `半径 ${radius}`,
+    scale: radius / nativeRadius,
     radius: nativeRadius,
     inner: (inner * nativeRadius) / radius,
   };
 }
 
 export function workbenchEffectRange(
-  kind: string,
+  selectedKind: string,
   system: string,
   enhanced: boolean,
 ): EffectRange | undefined {
+  const originKind = system === electrocute ? "lightning" : system === "lightning_spells/stormsurge" ? "zap" : system.split("/")[0];
+  const kind = rules[originKind]?.type === "spell" ? originKind : selectedKind;
   const rule = rules[kind];
   if (!rule) return;
   if (rule.type !== "spell") {
     const skill = unitSkillRange(kind, system);
     if (skill) return skill;
+  }
+  if (system === "airdrop_bear/aura") {
+    return enhanced ? circle(data.airdrop_bear.active_skills[0].radius, 280) : undefined;
   }
   if (system === "pillar_of_ice/pillar") {
     const r = enhanced
@@ -60,7 +75,7 @@ export function workbenchEffectRange(
   }
   if (system === "jinx/rocket_hit" || system === "jinx/rocket_ground") {
     const r = data.jinx.splash_radius;
-    return circle(r, nativeAreaRadius.jinxRocket);
+    return { ...circle(r, nativeAreaRadius.jinxRocket), notes: [scaleRatio(r, "jinxRocket")] };
   }
   if (/^scuttle_crab\/(shrine|void_z_visionring)_(red|green)$/.test(system)) {
     const r = system.includes("void_z_")
@@ -71,7 +86,7 @@ export function workbenchEffectRange(
   const r = rule.active_skills?.[0]?.radius;
   if (r) {
     if (system === "hecarim/aoe")
-      return circle(r, r / fixedEffectScale[system]);
+      return circle(r, r / ruleEffectScale[system]);
     if (system === "anivia/storm")
       return circle(r, nativeAreaRadius.aniviaStorm);
     if (system.startsWith("malzahar/grasp_zone"))
@@ -86,11 +101,15 @@ export function workbenchEffectRange(
       kind === "event_horizon" &&
       /^event_horizon\/(meteor|impact)(_red)?$/.test(system)
     )
-      return circle(r, nativeAreaRadius.darkMatter);
+      return enhanced ? { ...circle(r, nativeAreaRadius.darkMatter), notes: [scaleRatio(r, "darkMatter")] } : undefined;
   }
   if (rule.type !== "spell" || !rule.radius) return;
+  if (system === "explosive_cask/hit")
+    return { ...circle(rule.radius, sourceSize.cask.value), notes: [scaleRatio(rule.radius, "cask")] };
+  if (system === electrocute)
+    return { label: `施法选敌半径 ${rule.radius}`, radius: rule.radius / phaseScales[system] };
   if (system === "lightning_spells/stormsurge")
-    return circle(rule.radius, nativeAreaRadius.zap);
+    return { ...circle(rule.radius, nativeAreaRadius.zap), notes: [scaleRatio(rule.radius, "zap")] };
   const origin = { x: 0, y: 0 };
   const spell: Spell = {
     key: kind,
@@ -106,10 +125,20 @@ export function workbenchEffectRange(
     waveWidth: rule.wave_width,
     enhanced,
   };
-  const layer = [...spellLayers(spell, 0), ...spellLayers(spell, 1)].find(
+  const matches = [...spellLayers(spell, 0), ...spellLayers(spell, 1)].filter(
     (l) => l.system === system,
   );
+  const layer = matches[0];
   if (!layer) return;
+  const { outer, inner } = spellRadii(spell);
+  const notes = [...new Set(matches.map(l => {
+    const label = l.part === "slow-rim" ? "减速外缘 " : l.reference === "iceborn" ? "冻结区 " :
+      l.reference === "stellarCore" ? "中心 " : l.innerFraction !== undefined ? "外围 " : "";
+    return label + scaleRatio(l.scale * sourceSize[l.reference].value, l.reference);
+  }))];
+  if (layer.innerFraction !== undefined)
+    notes.push("中心 " + scaleRatio(inner, kind === "solar_flare" ? "solarFlareInner" : "megaInfernoInner"));
+  if (system === "final_spark/beam") notes.push("横向 " + scaleRatio(rule.wave_width!, "luxWidth"));
   if (
     system === "mega_inferno_bomb/missile" ||
     system === "stasis/native/flight"
@@ -117,8 +146,8 @@ export function workbenchEffectRange(
     const kind =
       system === "stasis/native/flight" ? "stasis" : "mega_inferno_bomb";
     const { flight_min_duration: seconds, flight_speed } = data[kind];
-    const { outer, inner } = spellRadii(spell);
     return {
+      notes,
       ...circle(outer, outer / layer.scale, inner),
       arc: {
         kind,
@@ -128,10 +157,11 @@ export function workbenchEffectRange(
       },
     };
   }
-  if (layer.motion === "arc") return;
+
   const height = (layer.height ?? 0) / layer.scale;
   if (rule.range && rule.wave_width) {
     return {
+      scale: layer.scale, notes,
       label: `宽 ${rule.wave_width} · 长 ${rule.range}`,
       width:
         system === "final_spark/beam"
@@ -142,8 +172,8 @@ export function workbenchEffectRange(
       tidal: spell.key === "tidal_wave",
     };
   }
-  const { outer, inner } = spellRadii(spell);
   return {
+    notes,
     ...circle(outer, outer / layer.scale, inner),
     innerFraction: layer.innerFraction,
     height,

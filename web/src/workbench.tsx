@@ -23,6 +23,7 @@ import { Choice, Modal } from "./controls";
 import "./battle.css";
 import "./workbench.css";
 
+const ModelComparison = lazy(() => import("./model-comparison"));
 const PhotoStudio = lazy(() => import("./photo-studio"));
 const EffectPreview = lazy(() => import("./workbench-effects"));
 const AudioPreview = lazy(() => import("./workbench-audio"));
@@ -384,7 +385,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
       if (restarted) return "battle";
       const view = new URLSearchParams(location.search).get("view");
       if (view === "models") return "model";
-      return view === "effects" || view === "photo" ? view : "battle";
+      return view === "comparison" || view === "effects" || view === "photo" ? view : "battle";
     }),
     [alternateId, setAlternateId] = useState(""),
     [memberId, setMemberId] = useState(""),
@@ -537,7 +538,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
     <section className="wb" ref={root}>
       <div className="wb-head">
         <h1>卡牌开发工作台</h1>
-        <button
+        {tab !== "comparison" && <button
           className="wb-object"
           aria-label="选择对象"
           onClick={() => {
@@ -550,7 +551,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
           <span>选择对象</span>
           <b>{object?.name ?? "未选择"}</b>
           <span aria-hidden="true">▾</span>
-        </button>
+        </button>}
         <div className="wb-row">
           <button
             aria-pressed={tab === "battle"}
@@ -563,6 +564,9 @@ function WorkbenchSession({ catalog, restarted, restart }: {
             onClick={() => setTab("model")}
           >
             模型与动作
+          </button>
+          <button aria-pressed={tab === "comparison"} onClick={() => setTab("comparison")}>
+            模型对比
           </button>
           <button aria-pressed={tab === "photo"} onClick={() => setTab("photo")}>
             卡面摄影
@@ -884,6 +888,8 @@ function WorkbenchSession({ catalog, restarted, restart }: {
             </div>
           </section>
         </div>
+      ) : tab === "comparison" ? (
+        <Suspense fallback={<p>加载模型对比…</p>}><ModelComparison /></Suspense>
       ) : tab === "photo" ? (
         <Suspense fallback={<p>载入摄影棚…</p>}>
           <PhotoStudio

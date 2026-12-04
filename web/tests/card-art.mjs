@@ -152,7 +152,6 @@ try {
       () => !document.querySelector(".photo-tools footer button")?.disabled,
     );
     // A spell with no native body can start a shot from a candidate GLB.
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/play/workbench?view=photo&model=freeze");
     const glb = fileURLToPath(
       new URL("../public/media/models/ashe.glb", import.meta.url),
@@ -190,7 +189,7 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await page.screenshot({ path: join(out, "mobile-studio.png") });
+    await page.screenshot({ path: join(out, "desktop-studio.png") });
   }
   assert.deepEqual(errors, []);
   console.log("卡面裁切与拍摄结果", out);

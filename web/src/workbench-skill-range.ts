@@ -2,17 +2,16 @@ import data from "../../content/battle_rules.json";
 import modelScales from "./model-effect-scales.json";
 import {
   castBindings,
-  gnarMegaScale,
   missile,
   phaseEffects,
 } from "./effect-bindings";
 import {
-  fixedEffectScale,
+  fixedEffectScale, ruleEffectScale, wallopWidthScale, haymakerWidthScale,
   haymakerNearEdge,
   haymakerScale,
   nativeAreaRadius,
   phaseScales,
-  wallopNearEdge,
+  wallopGroundScale, wallopNearEdge,
 } from "./effect-calibration";
 import type { PreviewFlight } from "./native-particles";
 import type { EffectRange } from "./workbench-effect-range";
@@ -108,11 +107,11 @@ export function unitSkillRange(
   if (!card?.active_skills) return;
   if (system === "sona/heal_self") {
     const r = data.sona.heal_aura_radius;
-    return { label: `治疗半径 ${r}`, radius: r / 0.4 };
+    return { label: `治疗半径 ${r}`, scale: ruleEffectScale[system], radius: r / ruleEffectScale[system] };
   }
   if (system === "powder_keg/explosion") {
     const r = data.powder_keg.death_burst_radius;
-    return { label: `爆炸半径 ${r}`, radius: r / 0.5 };
+    return { label: `爆炸半径 ${r}`, scale: ruleEffectScale[system], radius: r / ruleEffectScale[system] };
   }
   for (const skill of card.active_skills) {
     if (!skill.id) continue;
@@ -139,7 +138,7 @@ export function unitSkillRange(
     if (!cast && !shot && !phase) continue;
 
     let scale =
-      fixedEffectScale[system] ??
+      ruleEffectScale[system] ?? fixedEffectScale[system] ??
       cast?.scale ??
       shot?.scale ??
       phaseScales[system] ??
@@ -148,7 +147,7 @@ export function unitSkillRange(
       z = (card.radius ?? 0) / scale,
       forward = 1;
     if (kind === "gnar") {
-      scale = gnarMegaScale;
+      scale = wallopGroundScale;
       z = data.gnar.transformed_stats.radius / scale;
       if (system === "gnar/wallop_area") ({ x, z } = wallopNearEdge);
       if (system === "gnar/wallop_cracks") forward = -1;
@@ -252,7 +251,6 @@ export function unitSkillRange(
       if (skill.radius_from_attack_range)
         r = (card.range ?? 0) + (card.radius ?? 0);
       if (system === "xin_dash/hit") r = skill.charge_impact_radius;
-      if (system === "jayce/field") scale = 0.38;
       if (system === "gwen_tristana/mist" && r)
         scale = r / nativeAreaRadius.gwenMist;
       if (
@@ -266,14 +264,17 @@ export function unitSkillRange(
           ].includes(skill.kind ?? ""))
       )
         continue;
-      return { label: `半径 ${r}`, radius: r / scale };
+      return { label: `半径 ${r}`, scale, radius: r / scale };
     }
+    const scaleX = kind === "gnar" ? scale * wallopWidthScale
+      : kind === "sett" && system !== "sett/cast_body" ? .25 * haymakerWidthScale : scale;
+    const scaleZ = scale;
     for (const contour of contours) {
       contour.points = contour.points.map(([px, pz]) => [
-        x + px / scale,
-        forward * (z + pz / scale),
+        x + px / scaleX,
+        forward * (z + pz / scaleZ),
       ]);
     }
-    return { label, contours, flight };
+    return { label, scale, contours, flight };
   }
 }

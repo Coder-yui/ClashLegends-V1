@@ -161,7 +161,6 @@
   width: 100%;
   height: 100%;
   display: block;
-  touch-action: none;
 }
 .wb-view p {
   position: absolute;
@@ -210,26 +209,6 @@ dialog:has(.wb-picker) {
   width: 18px;
   height: 18px;
 }
-@media (max-width: 680px) {
-  dialog:has(.wb-picker) {
-    max-width: calc(100vw - 12px);
-    padding-inline: clamp(8px, 2vw, 14px);
-  }
-  .wb-picker-filters {
-    min-height: 44px;
-  }
-  .wb-picker .wb-categories button {
-    padding-inline: clamp(2px, 1vw, 7px);
-    font-size: clamp(12px, 3.3vw, 14px);
-  }
-  .wb-categories img {
-    display: none;
-  }
-  .wb-picker-filters input {
-    padding-inline: clamp(4px, 1vw, 8px);
-  }
-}
-
 #root:has(.wb) {
   height: 100dvh;
   display: grid;
@@ -322,11 +301,6 @@ main:has(.wb) {
   margin-inline-start: 0.3em;
   color: var(--muted);
   font: 0.8em monospace;
-}
-@media (pointer: coarse) {
-  .wb button kbd {
-    display: none;
-  }
 }
 .wb-preview-controls {
   gap: 0.6rem;
@@ -556,17 +530,24 @@ main:has(.wb) {
   border-radius: 0.55rem;
 }
 .wb-fx aside {
+  overflow: auto;
   padding: clamp(0.55rem, 1.4dvh, 1rem);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.45rem;
 }
+.wb-fx aside > p { margin: 0; }
+.wb-size-basis { border-left: 2px solid #508c82; padding-left: .6rem; }
+.wb-size-basis p { margin: .15rem 0; overflow-wrap: anywhere; }
+.wb-emitter-list small { display: block; color: #a2cfc6; }
+.wb-fx aside details p { margin: .35rem 0; }
 .wb-fx-settings {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.8rem;
   align-items: end;
 }
+.wb-fx-settings .choice { display: flex; align-items: center; gap: .5rem; }
 .wb-fx-settings label {
   white-space: nowrap;
   min-width: 0;
@@ -608,7 +589,6 @@ main:has(.wb) {
   height: 100%;
   min-height: 0;
   display: block;
-  touch-action: none;
   cursor: grab;
 }
 .wb-fx-stage canvas:active {
@@ -672,31 +652,18 @@ label.wb-fx-measure {
   max-width: 100%;
   flex-wrap: wrap;
 }
-@media (pointer: coarse) {
-  .wb-arena-toolbar button,
-  .wb-fx-options label {
-    min-height: 2.75rem;
-  }
-}
 .wb-fx-options label {
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
-@container (max-width: 350px) {
-  .wb-fx-options {
-    order: -1;
-  }
-  .wb-fx-options .choice-list {
-    max-height: min(220px, calc(100cqh - 4rem));
-  }
-}
-
 .wb-fx-path {
+  display: block;
+  max-height: 3.25em;
+  overflow: auto;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
-
-/* Give short screens the full width for descriptions and attribute values. */
 
 .wb-zoom label {
   white-space: nowrap;
@@ -716,83 +683,7 @@ label.wb-fx-measure {
   bottom: 100%;
 }
 
-@media (max-width: 740px) and (min-height: 541px),
-  (max-width: 740px) and (orientation: portrait) {
-  #root:has(.wb) .top {
-    height: 46px;
-  }
-  .wb-head {
-    gap: 0.35rem;
-  }
-  .wb-head > .wb-row {
-    width: 100%;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.25rem;
-  }
-  .wb-head > .wb-row button {
-    padding-inline: 0.08rem;
-    white-space: nowrap;
-    font-size: clamp(11px, 3.1vw, 14px);
-  }
-  .wb-object {
-    margin-left: auto;
-  }
-  .wb-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 0.4rem;
-  }
-  .wb-display {
-    grid-row: 1;
-  }
-  .wb-layout > .wb-tools .choice-list {
-    top: auto;
-    bottom: 100%;
-  }
-  .wb-zoom {
-    padding: 0.2rem 0.55rem;
-  }
-  .wb-tools h2,
-  .wb-tools p {
-    margin-block: 0.2rem;
-  }
-  .wb-tools section,
-  .wb-preview-controls {
-    padding: 0.45rem 0.6rem;
-  }
-  .wb-tool-tabs {
-    padding: 0.25rem 0.5rem;
-  }
-  .wb button {
-    padding: 0.29rem 0.5rem;
-  }
-  .wb-preview-controls {
-    gap: 0.3rem;
-  }
-  .wb-preview-controls .game-list {
-    max-height: clamp(42px, 11dvh, 100px);
-  }
-  .wb-preview-controls small {
-    display: none;
-  }
-  .wb-battle-tools .wb-events {
-    max-height: 22dvh;
-  }
-  .wb-info .prep-detail dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 5px;
-  }
-  .wb-info .prep-detail dl div {
-    padding: 1px 3px;
-  }
-  .wb-clip-catalog {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-height: 741px) and (min-width: 741px) {
+@media (min-height: 741px) {
   .wb-battle-tools section {
     padding: clamp(16px, 2.3dvh, 28px);
   }
@@ -862,12 +753,12 @@ label.wb-fx-measure {
 .wb-battle-tools .wb-slots small {
   margin-right: 0;
 }
-@media (min-width: 741px) and (max-width: 1150px) and (min-height: 541px) {
+@media (max-width: 1150px) {
   .wb-layout:has(.wb-battle-tools) {
     grid-template-columns: minmax(350px, 0.85fr) minmax(0, 1.2fr);
   }
 }
-@media (max-height: 800px) and (orientation: landscape) {
+@media (max-height: 800px) {
   .wb-info {
     padding: 0.5rem 0.75rem;
   }
@@ -912,361 +803,34 @@ label.wb-fx-measure {
   }
 }
 
-@media (max-width: 740px) and (orientation: portrait) {
-  .wb-fx {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 0.4rem;
-  }
-  .wb-fx-stage {
-    grid-row: 1;
-  }
-  .wb-fx aside {
-    gap: 0.35rem;
-  }
-  .wb-fx .choice-list {
-    top: auto;
-    bottom: 100%;
-  }
-  .wb-info {
-    padding: 0.55rem 0.65rem;
-  }
-  .wb-info .prep-detail {
-    font-size: 12.5px;
-    line-height: 1.28;
-  }
-  .wb-info .prep-identity {
-    padding-bottom: 0.2rem;
-    gap: 0.5rem;
-  }
-  .wb-info .prep-identity .prep-card {
-    width: 36px;
-  }
-  .wb-info .prep-identity h3 {
-    font-size: 1.3em;
-    margin-bottom: 0.18rem;
-  }
-  .wb-info .prep-detail h4 {
-    font-size: 1.05em;
-    margin: 0 0 0.14rem;
-  }
-  .wb-info .prep-detail > section {
-    padding: 0.22rem 0;
-  }
-  .wb-info .prep-detail p {
-    margin: 0.16rem 0;
-    line-height: 1.35;
-  }
-  .wb-info .prep-detail dl {
-    gap: 2px 4px;
-  }
-  .wb-info .prep-options img {
-    width: 24px;
-    height: 24px;
-  }
-  .wb-info .prep-detail dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 3px;
-  }
-  .wb-info .prep-detail dl div {
-    flex: 1 0 auto;
-    gap: 6px;
-  }
+.comparison-layout {
+  flex: 1; min-height: 0; display: grid; gap: .65rem;
+  grid-template-columns: minmax(0, 1fr) minmax(195px, 235px);
 }
-
-@media (max-height: 540px) and (orientation: landscape) {
-  .wb-audio-panel:has(.wb-player) {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    padding: 0.5rem;
-    gap: 0.4rem 0.75rem;
-  }
-  .wb-audio-panel .wb-title {
-    grid-column: 1 / -1;
-  }
-  .wb-audio-panel .wb-player {
-    align-content: start;
-    grid-template-columns: minmax(0, 1fr);
-    border-top: 0;
-    padding-top: 0;
-    overflow: auto;
-  }
-  #root:has(.wb) .top {
-    height: 38px;
-  }
-  .wb-layout {
-    display: grid;
-    grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.3fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .wb-battle-tools .wb-deploy > .wb-slots {
-    order: 1;
-  }
-  .wb-battle-tools .wb-deploy > .wb-placement {
-    order: 2;
-  }
-  .wb-battle-tools section > .wb-row {
-    gap: 0.25rem;
-  }
-  .wb-display {
-    grid-column: 2;
-  }
-  .wb-layout:has(.wb-battle-tools) {
-    grid-template-columns: minmax(350px, 1.15fr) minmax(0, 1fr);
-  }
-  .wb-battle-tools section {
-    font-size: 0.8rem;
-  }
-  .wb-preview-controls small {
-    display: none;
-  }
-
-  .wb button {
-    padding: 0.2rem 0.5rem;
-  }
-  .wb-battle-tools .wb-slots button {
-    flex: none;
-  }
-  .wb-battle-tools section > .wb-row,
-  .wb-battle-tools .wb-slots {
-    margin-block: 0;
-  }
-  .wb-tool-tabs,
-  .wb-tools section,
-  .wb-preview-controls {
-    padding: 0.3rem 0.55rem;
-  }
-  .wb-preview-controls {
-    gap: 0.25rem;
-  }
-  .wb-info .prep-identity .prep-card {
-    width: 28px;
-  }
-  .wb-fx {
-    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.1fr);
-  }
-  .wb-fx aside {
-    gap: 0.1rem;
-    font-size: 0.76rem;
-    line-height: 1.28;
-    padding: 0.35rem;
-  }
-  .wb-emitter-list {
-    gap: 0.15rem 0.4rem;
-    margin: 0;
-  }
-  .wb-fx .choice .field-label {
-    display: inline;
-    margin-right: 0.4rem;
-  }
-  .wb-fx .choice {
-    display: flex;
-    align-items: center;
-  }
-  .wb-fx .choice > .field-label {
-    flex: none;
-  }
-  .wb-info .prep-detail {
-    font-size: 12px;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0 0.6rem;
-  }
-  .wb-info .prep-identity {
-    padding: 0;
-    border: 0;
-    gap: 0.5rem;
-  }
-  .wb-info .prep-identity h3 {
-    font-size: 1.15em;
-    margin: 0;
-  }
-  .wb-info .prep-identity + p {
-    margin-right: 8.5rem;
-  }
-  .wb-info .prep-timing-note {
-    grid-column: 1 / -1;
-  }
-  .wb-info .prep-detail > section {
-    grid-column: 1/-1;
-    padding: 0.13rem 0;
-    gap: 1px 0.5rem;
-  }
-  .wb-info .prep-detail dl div {
-    padding: 1px 2px;
-  }
-  .wb-info .prep-detail > section:has(.prep-options) {
-    grid-template-columns: 12% auto minmax(0, 1fr);
-    align-items: center;
-  }
-  .wb-info .prep-detail > section > small {
-    grid-column: 3;
-  }
-  .wb-info .prep-detail > section:has(.prep-options) > p {
-    grid-column: 2/-1;
-  }
-  .wb-info .prep-detail dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 4px;
-  }
-  .wb-info .prep-detail dl div {
-    flex: 1 0 auto;
-    gap: 6px;
-  }
-  .wb-info .prep-detail h4 {
-    align-self: start;
-  }
+.comparison-board {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  background: #192d28; border: 1px solid #405057; border-radius: .55rem;
 }
-
-@media (max-width: 740px) and (max-height: 540px) and (orientation: landscape) {
-  .wb-head {
-    gap: 0.3rem;
-  }
-  .wb-head h1 {
-    font-size: 1rem;
-  }
-  .wb-head > .wb-row {
-    gap: 0.2rem;
-  }
-  .wb-head button {
-    font-size: 0.72rem;
-  }
-  .wb-layout:has(.wb-battle-tools) {
-    grid-template-columns: minmax(360px, 1.65fr) minmax(0, 1fr);
-  }
-  .wb-info {
-    padding: 0.25rem 0.5rem;
-  }
-  .wb-info .prep-detail {
-    line-height: 1.22;
-  }
-  .wb-info .prep-detail > section,
-  .wb-info .prep-detail > section:has(.prep-options) {
-    display: block;
-  }
-  .wb-info .prep-detail h4,
-  .wb-info .prep-detail h4 + p {
-    display: inline;
-  }
-  .wb-info .prep-detail h4 {
-    margin-right: 0.4rem;
-  }
-  .wb-info .prep-detail p {
-    margin: 0;
-    line-height: 1.25;
-  }
-  .wb-info .prep-detail > section:has(dl) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 1px 4px;
-  }
-  .wb-info .prep-detail dl {
-    display: contents;
-  }
-  .wb-info .prep-detail dl div {
-    padding: 0 2px;
-    line-height: 1.2;
-  }
-  .wb-info .prep-options {
-    margin-right: 0.4rem;
-  }
-  .wb-info .prep-options button {
-    padding: 0 0.25rem;
-  }
+.comparison-board canvas { display: block; width: 100%; height: 100%; }
+.comparison-board canvas:focus-visible { outline: 2px solid #d6b577; outline-offset: -3px; }
+.comparison-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.comparison-tag {
+  position: absolute; transform: translate(-50%, calc(-100% - 2px));
+  white-space: nowrap; color: #eee; background: #132429cf; border-radius: 3px;
+  font-size: clamp(9px, .8vw, 13px); padding: 1px 4px;
 }
-
-@media (max-width: 740px) and (max-height: 740px) and (orientation: portrait) {
-  .wb-info {
-    padding: 0.4rem 0.5rem;
-  }
-  .wb-info .prep-detail {
-    font-size: 12px;
-    line-height: 1.24;
-  }
-  .wb-info .prep-identity {
-    min-height: 30px;
-    gap: 0.3rem;
-  }
-  .wb-info .prep-identity .prep-card {
-    width: 23px;
-  }
-  .wb-info .prep-identity h3 {
-    display: inline;
-    margin-right: 0.35rem;
-  }
-  .wb-info .wb-info-open {
-    top: 0.4rem;
-    right: 0.5rem;
-  }
-  .wb-info .prep-detail > section {
-    padding: 0.13rem 0;
-  }
-  .wb-info .prep-detail > section:has(dl) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 1px 3px;
-  }
-  .wb-info .prep-detail dl {
-    display: contents;
-  }
-  .wb-info .prep-detail dl div {
-    padding: 1px 2px;
-    gap: 4px;
-  }
-  .wb-info .prep-detail h4 {
-    display: inline;
-    margin-right: 0.35rem;
-  }
-  .wb-info .prep-detail h4 + p {
-    display: inline;
-  }
-  .wb-info .prep-detail p {
-    margin: 0.1rem 0;
-    line-height: 1.28;
-  }
-  .wb-info .prep-options {
-    margin-right: 0.25rem;
-  }
-  .wb-info .prep-options button {
-    padding: 0.12rem 0.35rem;
-  }
+.comparison-tag.selected { color: #ffe5a7; outline: 1px solid #ddba78; }
+.comparison-controls { overflow: auto; }
+.comparison-controls section { display: grid; gap: .55rem; }
+.comparison-controls h2, .comparison-controls p { margin: 0; }
+.comparison-controls p { color: #aebfc3; font-size: .78rem; line-height: 1.5; }
+.comparison-controls .choice { min-width: 0; }
+.comparison-controls .choice-list { z-index: 8; max-height: min(220px, 25dvh); }
+.comparison-fields { display: grid; gap: .55rem; }
+.comparison-controls input {
+  min-width: 0; border: 1px solid #52626b; border-radius: .3rem;
+  color: #f1e9d6; background: #172027; padding: .38rem .45rem; font: inherit;
 }
-
-@media (max-width: 960px) and (max-height: 540px) and (orientation: landscape) {
-  .wb-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: .35rem;
-  }
-  .wb-head > .wb-row {
-    flex-wrap: nowrap;
-    gap: .2rem;
-  }
-  .wb-head .wb-object {
-    min-width: 0;
-    max-width: 100%;
-    justify-self: start;
-  }
-  .wb-head .wb-object b {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .wb-head .wb-object span {
-    white-space: nowrap;
-  }
-  .wb-head > .wb-row button {
-    padding-inline: .35rem;
-  }
-}
-@media (max-width: 740px) and (max-height: 540px) and (orientation: landscape) {
-  .wb-head .wb-object span:first-of-type {
-    display: none;
-  }
-}
+.comparison-number { justify-content: space-between; font-size: .86rem; }
+.comparison-number input { width: 6.5em; }
+.comparison-error { position: absolute; top: .5rem; left: .5rem; }

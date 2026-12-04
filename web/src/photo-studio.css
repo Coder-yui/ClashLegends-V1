@@ -54,7 +54,6 @@
   width: min(100cqw, 55cqh);
   height: auto;
   aspect-ratio: 308/560;
-  touch-action: none;
   cursor: grab;
   background: repeating-conic-gradient(#273037 0 25%, #303b43 0 50%) 0/18px 18px;
 }
@@ -96,12 +95,4 @@
 .photo-proof .battle-card {
   width: calc(124 * var(--u));
   height: calc(108 * var(--u));
-}
-@media (max-width: 740px) and (orientation: portrait) {
-  .wb-layout.photo-layout {
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .photo-layout .photo-tools {
-    grid-row: 2;
-  }
 }

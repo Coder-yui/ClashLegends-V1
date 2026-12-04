@@ -26,8 +26,10 @@ import {
 } from "./native-particles";
 
 import { type EffectRange, workbenchEffectRange } from "./workbench-effect-range";
+import { layerSizeNote, workbenchSizeNotes } from "./workbench-effect-size";
 import { previewFloor } from "./battle-terrain";
-import { RestorationHeal, restorationDuration, restorationSystem } from "./restoration-heal";
+import { sizeDescription, sizePolicy } from "./effect-size-policy";
+import { depthOverrides, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
 import { ModelResources } from "./battle-models";
 import { profileFor } from "./battle-motion";
@@ -49,7 +51,7 @@ export default function EffectPreview({
   skills: string[];
   members: string[];
 }) {
-  const related = kind === "heal" ? [restorationSystem] : Array.from(
+  const related = Array.from(
     new Set([
       ...associatedSystems(kind, skills, members),
       ...Object.keys(systems).filter(
@@ -68,16 +70,11 @@ export default function EffectPreview({
       related={related}
     />
   ) : (
-    <p className="wb-empty">当前对象暂无已接入的特效。</p>
+    <p className="wb-empty">{kind === "mirror" ? "镜像分晶 · 项目绘制于施放中心，地面画布 112 × 144 战场单位，固定尺寸。" : "当前对象暂无已接入的特效。"}</p>
   );
 }
 
 function emitterPageSize() {
-  if (
-    window.matchMedia("(max-height: 540px) and (orientation: landscape)")
-      .matches
-  )
-    return 4;
   return window.matchMedia("(min-width: 1000px) and (min-height: 740px)")
     .matches
     ? 12
@@ -127,7 +124,7 @@ export function EffectInspector({
   members: string[];
   related: string[];
 }) {
-  const [name, select] = useState(related[0]);
+  const [name, select] = useState(kind === "heal" ? "heal/warning" : related[0]);
   const [firstLayer, setFirstLayer] = useState(0);
   const [pageSize, setPageSize] = useState(emitterPageSize);
   useEffect(() => {
@@ -157,6 +154,17 @@ export function EffectInspector({
   ], [kind, name]);
   const range = enhanced ? enhancedRange ?? normalRange : normalRange ?? enhancedRange;
   const hasVariant = normalRange && enhancedRange && normalRange.label !== enhancedRange.label;
+  const sizeNotes = useMemo(() => workbenchSizeNotes(kind, members, name, normalRange, enhancedRange),
+    [kind, members, name, normalRange, enhancedRange]);
+  const policy = sizePolicy(name);
+  const hasBodyLayers = ["rig", "body", "sourceLayers", "targetLayers"].includes(policy);
+  const layerRules = systems[name].sizeLayers;
+  const variableProperties = Object.values(layerRules ?? {});
+  const follows = [
+    variableProperties.some(layer => layer.size) && "出生尺寸",
+    variableProperties.some(layer => layer.offset) && "出生偏移",
+  ].filter(Boolean).join("和");
+  const layerPolicy = policy === "targetLayers" || policy === "sourceLayers";
   const controls = useRef<OrbitControls<OrthographicCamera>>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     time = useRef(0),
@@ -196,15 +204,24 @@ export function EffectInspector({
     const minZ = Math.min(0, ...points.map(p => p[1]));
     const maxZ = Math.max(stripLength, arcZ, ...points.map(p => p[1]));
     const center = (minZ + maxZ) / 2;
-    const halfHeight = name === restorationSystem ? 90 : Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
-    const halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
     const elevation = 54 * Math.PI / 180;
-    camera.position.set(0, 4000 * Math.sin(elevation), center + 4000 * Math.cos(elevation));
+    let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
+    const halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
+    let focusHeight = 0;
+    if (name === electrocute || name === stormsurge) {
+      // Fit the strike top and the nearest edge of the radius guide in the same view.
+      const highestPoint = name === stormsurge ? 1700 * stormsurgeRayScale : electrocuteHeight;
+      const top = highestPoint / phaseScales[name] * Math.cos(elevation);
+      const bottom = -maxRadius * Math.sin(elevation);
+      focusHeight = (top + bottom) / (2 * Math.cos(elevation));
+      halfHeight = Math.max(halfHeight, (top - bottom) * 0.56);
+    }
+    camera.position.set(0, focusHeight + 4000 * Math.sin(elevation), center + 4000 * Math.cos(elevation));
     const orbit = new OrbitControls(camera, surface);
     orbit.enablePan = false;
     orbit.minZoom = minZoom;
     orbit.maxZoom = maxZoom;
-    orbit.target.set(0, 0, center);
+    orbit.target.set(0, focusHeight, center);
     orbit.update();
     orbit.saveState();
     camera.zoom = zoom;
@@ -240,7 +257,6 @@ export function EffectInspector({
     mute(new Set());
     fail("");
     setSkinName("");
-    let restoration: RestorationHeal | undefined;
     function animate(duration: number, sample: () => number) {
       length(duration);
       const draw = (now: number) => {
@@ -286,79 +302,72 @@ export function EffectInspector({
       };
       raf = requestAnimationFrame(draw);
     }
-    if (name === restorationSystem) {
-      const pulse = new RestorationHeal();
-      restoration = pulse;
-      scene.add(pulse.root);
-      animate(restorationDuration, () => pulse.sample(time.current));
-    } else {
-      void library.load(name).then(async (track) => {
+    void library.load(name).then(async (track) => {
+      if (!alive) return;
+      if (track.layers.some((l) => l.quadType === 11)) {
+        const profile =
+          profileFor({ kind: skinIdleHost(name) ?? members[0] ?? kind, team: 0 }) ??
+          profileFor({ kind: "ashe", team: 0 })!;
+        const model = await models.body(profile);
         if (!alive) return;
-        if (track.layers.some((l) => l.quadType === 11)) {
-          const profile =
-            profileFor({ kind: skinIdleHost(name) ?? members[0] ?? kind, team: 0 }) ??
-            profileFor({ kind: "ashe", team: 0 })!;
-          const model = await models.body(profile);
-          if (!alive) return;
-          body = model.scene;
-          scene.add(body);
-          setSkinName(profile.asset);
-          mixer = new AnimationMixer(body);
-          const idle = model.animations.find((c) => c.name === profile.idle);
-          if (idle) mixer.clipAction(idle).play();
-        }
-        if (!alive) return;
-        const native = new ParticleActor(name, track);
-        actor = native;
-        const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
-          (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
-        if (flight) actor.setFlightPath(flight);
-        scene.add(actor.root);
-        if (body) {
-          const meshes: Mesh[] = [];
-          body.traverse((o) => {
-            if (o instanceof Mesh && o.geometry.getAttribute("uv"))
-              meshes.push(o);
-          });
-          actor.sources = meshes;
-        }
-        list(track.layers.map((l) => l.name));
-
-        animate(track.duration, () => {
-          mixer?.setTime(time.current);
-          const opt = options.current;
-          camera.getWorldDirection(native.viewDirection);
-          const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || track.missileSpeed !== undefined;
-          native.innerFraction = opt.range?.innerFraction;
-          native.fieldRadius = opt.range?.fieldRadius;
-          if (flight) flight.pose(time.current, native.root.position, native.root.quaternion);
-          else if (moving) native.previewMotion(time.current, opt.range?.flight);
-          else native.root.position.y = opt.range?.height ?? 0;
-          if (opt.range?.tidal) native.root.quaternion.copy(missileOrientation);
-          if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
-            native.root.quaternion.copy(missileOrientation);
-          native.sample(
-            time.current,
-            opt.quality,
-            opt.muted,
-            moving,
-            flight && time.current >= flight.seconds ? flight.seconds : Infinity,
-            true,
-          );
-          backdrop.capture(
-            renderer,
-            scene,
-            camera,
-            native.root,
-            native.inputs,
-            body ? [body] : [],
-          );
-          return native.drawn;
+        body = model.scene;
+        scene.add(body);
+        setSkinName(profile.asset);
+        mixer = new AnimationMixer(body);
+        const idle = model.animations.find((c) => c.name === profile.idle);
+        if (idle) mixer.clipAction(idle).play();
+      }
+      if (!alive) return;
+      const native = new ParticleActor(name, track);
+      actor = native;
+      const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
+        (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
+      if (flight) actor.setFlightPath(flight);
+      scene.add(actor.root);
+      if (body) {
+        const meshes: Mesh[] = [];
+        body.traverse((o) => {
+          if (o instanceof Mesh && o.geometry.getAttribute("uv"))
+            meshes.push(o);
         });
-      }).catch((e) => {
-        if (alive) fail(String(e));
+        actor.sources = meshes;
+      }
+      list(track.layers.map((l) => l.name));
+
+      animate(track.duration, () => {
+        mixer?.setTime(time.current);
+        const opt = options.current;
+        camera.getWorldDirection(native.viewDirection);
+        const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || track.missileSpeed !== undefined;
+        native.innerFraction = opt.range?.innerFraction;
+        native.fieldRadius = opt.range?.fieldRadius;
+        if (flight) flight.pose(time.current, native.root.position, native.root.quaternion);
+        else if (moving) native.previewMotion(time.current, opt.range?.flight);
+        else native.root.position.y = opt.range?.height ?? 0;
+        if (opt.range?.tidal) native.root.quaternion.copy(missileOrientation);
+        if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
+          native.root.quaternion.copy(missileOrientation);
+        native.sample(
+          time.current,
+          opt.quality,
+          opt.muted,
+          moving,
+          flight && time.current >= flight.seconds ? flight.seconds : Infinity,
+          true,
+        );
+        backdrop.capture(
+          renderer,
+          scene,
+          camera,
+          native.root,
+          native.inputs,
+          body ? [body] : [],
+        );
+        return native.drawn;
       });
-    }
+    }).catch((e) => {
+      if (alive) fail(String(e));
+    });
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
@@ -371,7 +380,6 @@ export function EffectInspector({
         body.removeFromParent();
       }
       actor?.dispose();
-      restoration?.dispose();
       backdrop.dispose();
       library.dispose();
       guide.dispose();
@@ -386,13 +394,13 @@ export function EffectInspector({
     <section className="wb-fx">
       <aside>
         <Choice
-          label={name === restorationSystem ? "项目特效" : "原生特效"}
+          label="原生特效"
           value={name}
           onChange={select}
-          items={related.map((id) => ({ id, name: id === restorationSystem ? "回血 · 绿色十字" : id }))}
+          items={related.map((id) => ({ id, name: id }))}
         />
         <div className="wb-fx-settings">
-          {name !== restorationSystem && <Choice
+          <Choice
             label="画质"
             value={quality}
             onChange={(v) => setQuality(v as ParticleQuality)}
@@ -400,7 +408,7 @@ export function EffectInspector({
               { id: "high", name: "高" },
               { id: "low", name: "低" },
             ]}
-          />}
+          />
           <label>
             缩放
             <input
@@ -413,6 +421,18 @@ export function EffectInspector({
             />
           </label>
         </div>
+        <p>战场尺寸 · {layerPolicy ? (follows ?
+          `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}身高调整${follows}` :
+          "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
+        <div className="wb-size-basis" aria-label="实战缩放依据">
+          {sizeNotes.map(note => <p key={note}>{note}</p>)}
+          {kind === "heal" && <p>通用治疗十字 · 受治疗者当前身高 ÷ 80</p>}
+          {(kind === "airdrop_bear" || kind === "lightning") && <p>地面预警圈直接取本次施放半径</p>}
+        </div>
+        {depthOverrides[name] === "foreground" && <p>手动绘制设置 · 模型之后绘制，关闭深度测试与深度写入。</p>}
+        {depthOverrides[name] === "terrainOnly" && <p>手动绘制设置 · 关闭模型深度测试，保留地形遮挡和原绘制顺序。</p>}
+        {name === electrocute && <p>雷电起始高度 · 命中点上方 {electrocuteHeight} 战场单位，整组等比缩放</p>}
+        {name === stormsurge && <p>主闪电高度 · {stormsurgeBoltHeight} 战场单位，四层雷光等比缩放</p>}
         {recipe && <details>
           <summary>原生来源</summary>
           <p>按原版发射器定义实时模拟</p>
@@ -451,8 +471,9 @@ export function EffectInspector({
           <div className="wb-emitter-list">
             {layers
               .slice(layerPage * pageSize, (layerPage + 1) * pageSize)
-              .map((n, i) => (
-                <label key={i}>
+              .map((n, i) => {
+                const info = layerSizeNote(name, n, hasBodyLayers ? layerRules?.[layerPage * pageSize + i] : undefined);
+                return <label key={i}>
                   <input
                     type="checkbox"
                     checked={!muted.has(n)}
@@ -465,14 +486,14 @@ export function EffectInspector({
                       })
                     }
                   />
-                  <span>{n}</span>
-                </label>
-              ))}
+                  <span>{n}{info && <small>{info}</small>}</span>
+                </label>;
+              })}
           </div>
         </section>}
       </aside>
       <div className="wb-fx-stage">
-        <canvas key={name} ref={canvas} aria-label={name === restorationSystem ? "项目回血特效预览" : "原生粒子预览"} />
+        <canvas key={name} ref={canvas} aria-label="原生粒子预览" />
         <div className="wb-fx-guides">
           <div>
             <button type="button" aria-pressed={showRange} onClick={onToggleRange}>作用半径</button>

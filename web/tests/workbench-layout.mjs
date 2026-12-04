@@ -1,4 +1,4 @@
-// Exercise the shared picker and the visible controls at desktop and phone sizes.
+// Exercise the shared picker and the visible controls at desktop sizes.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
@@ -35,10 +35,6 @@ try {
   for (const [width, height] of [
     [1366, 768],
     [1024, 640],
-    [390, 844],
-    [844, 390],
-    [375, 667],
-    [667, 375],
   ]) {
     await page.setViewportSize({ width, height });
     for (const [tab, selector] of [
@@ -189,6 +185,14 @@ try {
         JSON.stringify({ width, height, tab, ...metrics }),
       );
     }
+    await button("卡面摄影").click();
+    await page.getByLabel("卡面取景").waitFor();
+    await button("模型对比").click();
+    await page.locator(".comparison-tag:visible").nth(18).waitFor();
+    const board = await page.getByLabel("模型部署网格").boundingBox();
+    const editor = await page.getByRole("spinbutton", { name: "碰撞半径" }).boundingBox();
+    assert.ok(board.width > 450 && board.x + board.width <= editor.x);
+    await button("实战观察").click();
   }
   await button("选择对象").click();
   await page.getByLabel("搜索卡牌").fill("freeze");
