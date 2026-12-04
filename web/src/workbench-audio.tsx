@@ -8,8 +8,8 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
-import { getMixer, playCue, type Cue } from "./audio";
-import sources from "./workbench-audio-sources.json";
+import { cuePeakGain, getMixer, playCue, type Cue } from "./audio";
+import sourceData from "./workbench-audio-sources.json";
 import {
   audioCatalog,
   clipGainDb,
@@ -38,19 +38,62 @@ const eventColors = [
   "#d5b5e7",
 ];
 
-function sourceLabel(id: number, spec: ClipEvent) {
-  if (sources[id].external) return "外来音效";
-  if (sources[id].edit) return "LoL 已加工";
-  if (spec.fade_in || spec.fade_out) return "LoL 播放调校";
-  const db = clipGainDb(id, spec);
-  if (db) return `LoL ${db > 0 ? "+" : ""}${db} dB`;
-  return "LoL 原版直用";
+type ClipSource = {
+  file: string;
+  external?: string;
+  edit?: string;
+  wwise?: string;
+  productionDb?: number;
+  native: {
+    stage: string;
+    db?: number[];
+    appliedDb?: number;
+    fileDb?: number;
+    events?: number[];
+  };
+  layers?: string;
+};
+const sources: ClipSource[] = sourceData;
+const signed = (db: number) => (db > 0 ? "+" : "") + Number(db.toFixed(2));
+const decibels = (db: number) => signed(db) + " dB";
+
+function gainLabels(id: number, spec: ClipEvent) {
+  const { native, productionDb = 0 } = sources[id];
+  const { stage, db, appliedDb = 0 } = native;
+  const runtimeDb = clipGainDb(id, spec);
+  const playbackDb = runtimeDb - appliedDb;
+  let original = "待核实";
+  if (stage === "external") original = "不适用（外来音效）";
+  else if (stage === "client") original = "原文件基准（客户端）";
+  else if (db?.length) {
+    original =
+      (db.length > 1 ? "分层 " : "") + db.map(signed).join(" / ") + " dB";
+  }
+  const project = decibels(productionDb + playbackDb);
+  return { original, project, playbackDb, runtimeDb };
 }
 
 function SourceDetails({ id, spec }: { id: number; spec: ClipEvent }) {
-  const { external, file, edit } = sources[id];
-  const db = clipGainDb(id, spec);
-  const playback = [`增益 ${db > 0 ? "+" : ""}${db} dB`];
+  const {
+    external,
+    file,
+    edit,
+    wwise,
+    native,
+    layers,
+    productionDb = 0,
+  } = sources[id];
+  const { original, project, playbackDb, runtimeDb } = gainLabels(id, spec);
+  const placement: Record<string, string> = {
+    file: "随事件写入文件",
+    client: "以客户端发布文件为基准",
+    playback: `播放时施加 ${decibels(native.appliedDb ?? 0)}`,
+    split: `文件已含 ${decibels(native.fileDb ?? 0)}，播放时补齐 ${decibels(native.appliedDb ?? 0)}`,
+  };
+  const allocation = placement[native.stage];
+  const playback = [`播放节点总增益 ${decibels(runtimeDb)}`];
+  if (spec.pitch_range_cents)
+    playback.push(`对局音高 ±${spec.pitch_range_cents} 音分，试听使用原音高`);
   if (spec.fade_in) playback.push(`进入时淡入 ${spec.fade_in} 秒`);
   if (spec.stop_delay) playback.push(`退出后 ${spec.stop_delay} 秒停止`);
   if (spec.fade_out && !spec.natural_tail) {
@@ -65,6 +108,22 @@ function SourceDetails({ id, spec }: { id: number; spec: ClipEvent }) {
       </dd>
       <dt>素材加工</dt>
       <dd>{edit ?? "未加工，保留原声"}</dd>
+      <dt>原版增益</dt>
+      <dd>
+        {original}
+        {allocation && " · " + allocation}
+        {wwise && " · " + wwise}
+        {!wwise &&
+          !layers &&
+          native.events &&
+          ` · 事件 ${native.events.join("、")}`}
+        {layers && <small className="wb-layer-gains">{layers}</small>}
+      </dd>
+      <dt>项目增益</dt>
+      <dd>
+        {project}（ 制作 {decibels(productionDb)}，额外播放{" "}
+        {decibels(playbackDb)}）
+      </dd>
       <dt>对局播放</dt>
       <dd>{playback.join(" · ")}</dd>
     </dl>
@@ -95,22 +154,25 @@ const ClipCatalog = memo(function ClipCatalog({
         >
           <h3>{name}</h3>
           <div>
-            {spec.pool.map((id, i) => (
-              <button
-                key={i}
-                data-silent
-                aria-label={name + " 变体 " + (i + 1)}
-                aria-description={sourceLabel(id, spec)}
-                aria-pressed={event === e && variant === i}
-                onClick={() => choose(e, i)}
-              >
-                <span aria-hidden="true">▸</span> {i + 1}{" "}
-                <small>{clipSlice(id, spec).duration.toFixed(2)}s</small>
-                <small className="wb-source-label">
-                  {sourceLabel(id, spec)}
-                </small>
-              </button>
-            ))}
+            {spec.pool.map((id, i) => {
+              const { original, project } = gainLabels(id, spec);
+              return (
+                <button
+                  key={i}
+                  data-silent
+                  aria-label={name + " 变体 " + (i + 1)}
+                  aria-description={`原版增益 ${original}，项目增益 ${project}`}
+                  aria-pressed={event === e && variant === i}
+                  onClick={() => choose(e, i)}
+                >
+                  <span aria-hidden="true">▸</span> {i + 1}{" "}
+                  <small>{clipSlice(id, spec).duration.toFixed(2)}s</small>
+                  {sources[id].edit && <small> · 已加工</small>}
+                  <small className="wb-source-label">原版增益 {original}</small>
+                  <small className="wb-project-gain">项目增益 {project}</small>
+                </button>
+              );
+            })}
           </div>
         </section>
       ))}
@@ -351,6 +413,15 @@ export default function AudioPreview({
       <section className="wb-audio-panel">
         <h2>{name}</h2>
         <p>项目合成音。浏览器用正弦波生成这四种提示音。</p>
+        <dl className="wb-source-details">
+          <dt>原版增益</dt>
+          <dd>不适用（项目合成音）</dd>
+          <dt>项目增益</dt>
+          <dd>
+            每个音符的包络峰值 {decibels(20 * Math.log10(cuePeakGain))}（振幅{" "}
+            {cuePeakGain}）
+          </dd>
+        </dl>
         <div className="wb-row">
           {(Object.keys(interfaceCues) as Cue[]).map((cue) => (
             <button key={cue} data-silent onClick={() => void playCue(cue)}>

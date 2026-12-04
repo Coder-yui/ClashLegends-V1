@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import wave
 from collections import defaultdict
-from audio_provenance import build_provenance
+from audio_provenance import add_gain_evidence, build_provenance
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parent / "ClashLegends"
@@ -127,10 +127,18 @@ def main():
     sources = [SOURCE / uri.removeprefix("res://") for uri in paths]
     # Append V1's Skin0 death event after the imported clips to preserve their IDs.
     local_audio = ROOT / "content/audio"
+    # The selected Jinx, Bard and Redemption events each receive -4 dB from init.bnk.
+    native_bus_db = -4
+
+    def native_source(path, event, node, gain):
+        return {"file": str(path), "wwise": (
+            f"{event} · {node} {gain} dB · 共享总线 {native_bus_db} dB"
+        )}
+
     death_file = "units/jinx/Jinx_Death3D_cast_809865623.flac"
     death_clip = len(sources)
     sources.append(local_audio / death_file)
-    provenance.append({"file": death_file})
+    provenance.append(native_source(death_file, "Play_sfx_Jinx_Death3D_cast", "声音层", -12))
     shield_events = {}
     for phase, filename in [
         ("sustain", "VolibearEShield_OnBuffActivate_339842560.flac"),
@@ -151,9 +159,36 @@ def main():
         path = Path("spells/stasis") / f"BardR_statisfull_hit_{media}.flac"
         stasis_clips.append(len(sources))
         sources.append(local_audio / path)
-        provenance.append({"file": path.as_posix()})
+        provenance.append(native_source(path, "Play_sfx_Bard_BardR_statisfull_hit", "声音层",
+                                        -11 if media == 542368823 else -9))
+    # Reuse the old Summoner Heal clip slots so other cards retain their replay IDs.
+    old_heal = resolved["heal/0/0"]["events"]["spell:cast"]["pool"]
+    heal_events = {}
+    for phase, media, index, container_db in (
+        ("warning", "cast_63915315", old_heal[0], -5),
+        ("descent", "descent_549324909", old_heal[1], -5),
+        ("impact", "impact_717090744", old_heal[2], 0),
+    ):
+        path = Path("spells/heal") / f"Redemption_{media}.flac"
+        sources[index] = local_audio / path
+        provenance[index] = native_source(path, "Play_sfx_ItemRedemption_cast", "容器", container_db)
+        event = {"pool": [index], "bus": "Combat", "volume_db": container_db + native_bus_db}
+        if phase != "impact":
+            event["natural_tail"] = True
+        heal_events["spell:" + phase] = event
+    hits = []
+    for media in (1026123370, 195208605, 325892621):
+        path = Path("spells/heal") / f"Redemption_hit_{media}.flac"
+        hits.append(len(sources))
+        sources.append(local_audio / path)
+        provenance.append(native_source(path, "Play_sfx_ItemRedemptionAlly_hit", "容器", -5))
+    heal_events["spell:hit"] = {
+        "pool": hits, "bus": "Combat", "volume_db": -5 + native_bus_db, "pitch_range_cents": 50,
+    }
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
+        if name.split("/")[0] == "heal":
+            data["events"] = heal_events
         # Lux has three longitudinal Wwise anchors. The battlefield stereo mix
         # gives all three the same pan. One complete cast already carries the blast.
         if name.split("/")[0] == "final_spark":
@@ -164,18 +199,19 @@ def main():
             events = data["events"]
             events["spell:landing"] = events["stasis_target:sustain"]
             events["stasis_target:sustain"] = {
-                "pool": stasis_clips[:1], "bus": "Combat", "volume_db": -11, "natural_tail": True,
+                "pool": stasis_clips[:1], "bus": "Combat", "volume_db": -11 + native_bus_db, "natural_tail": True,
             }
             events["stasis_target:resonance"] = {
                 # The 20 ms RMS maxima are at 2.442 and 2.425 s. Use one shared 20 Hz marker.
-                "pool": stasis_clips[1:], "bus": "Combat", "volume_db": -9, "natural_tail": True, "release_peak": 2.45,
+                "pool": stasis_clips[1:], "bus": "Combat", "volume_db": -9 + native_bus_db, "natural_tail": True, "release_peak": 2.45,
             }
         if name.split("/")[0] == "medium_lightning":
             data["events"].update(shield_events)
         if name.split("/")[0] == "jinx":
             events = data["events"]
             events["death:voice"] = events["death"]
-            events["death"] = {"bus": "Combat", "pool": [death_clip], "volume_db": 0.0}
+            # The published FLAC includes the voice gain (-12 dB). Only the bus remains.
+            events["death"] = {"bus": "Combat", "pool": [death_clip], "volume_db": native_bus_db}
         signature = json.dumps(data, sort_keys=True)
         if signature not in unique:
             unique[signature] = len(profiles)
@@ -184,6 +220,7 @@ def main():
     events = event_index(variants, profiles)
     actions_file = ROOT / "content/audio_actions.json"
     events_file = ROOT / "content/audio_events.json"
+    add_gain_evidence(provenance, sources)
     if args.verify:
         if old.get("variants") != variants or old.get("profiles") != json.loads(json.dumps(profiles)):
             raise ValueError("Web profiles differ from the reference configuration")

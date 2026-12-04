@@ -76,6 +76,7 @@ try {
     audio.prepare(base, [
       "medium_lightning",
       "stasis",
+      "jinx",
       "ashe",
       "convergent_pulse",
     ]);
@@ -156,6 +157,10 @@ try {
     });
     frame(6, [], [layer(10), layer(11), layer(12)]);
     frame(7, [], [layer(10), layer(11), layer(12)]);
+    const voiceDb = voice => Number((20 * Math.log10(voice.gain.gain.value)).toFixed(2));
+    const stasisGain = Object.fromEntries([...audio.layers.values()].map(
+      ({ voice }) => [voice.sound.phase, voiceDb(voice)],
+    ));
     const stopped = [];
     for (const { voice } of audio.layers.values()) {
       if (voice.source.loop) throw Error("Looped Bard stasis sample");
@@ -190,6 +195,8 @@ try {
     traces.length = 0;
     frame(4, [contact]);
     const replay = heard(traces).length;
+    frame(5, [sound(104, 50, "death", "jinx")]);
+    const deathGains = [...audio.voices].filter(v => v.sound.kind === "jinx").map(voiceDb).sort((a, b) => a - b);
     audio.dispose();
     return {
       one,
@@ -202,6 +209,7 @@ try {
       layers,
       interrupted, seek, replaced, refresh, legacySeek,
       replay,
+      stasisGain, deathGains,
     };
   });
   assert.deepEqual(
@@ -234,6 +242,8 @@ try {
     ["layerEnd", 12],
   ]);
   assert.equal(result.replay, 1);
+  assert.deepEqual(result.stasisGain, { "stasis_target:sustain": -15, "stasis_target:resonance": -13 });
+  assert.deepEqual(result.deathGains, [-4, 0]); // SFX bus restoration and independent VO.
   assert.deepEqual(result.interrupted, [10, 11]);
   assert.deepEqual(result.seek, [["stasis_target:sustain", 1.5], ["stasis_target:resonance", 1.45]]);
   assert(result.replaced);

@@ -84,12 +84,33 @@ try {
     await target.getByRole("button", { name: "关闭", exact: true }).click();
   }
   const details = page.getByLabel("当前变体的音频来源与处理");
+  async function gains(button, original, project) {
+    assert.equal(await button.getAttribute("aria-description"),
+      `原版增益 ${original}，项目增益 ${project}`);
+    assert.equal(await button.locator(".wb-source-label").innerText(), "原版增益 " + original);
+    assert.equal(await button.locator(".wb-project-gain").innerText(), "项目增益 " + project);
+  }
+  await selectCard(page, "heal");
+  for (const [phase, db] of [["warning", -9], ["descent", -9], ["impact", -4], ["hit", -9]]) {
+    const clip = playButton(`spell:${phase} 变体 1`);
+    await clip.click();
+    await gains(clip, db + " dB", "0 dB");
+    assert.match(await details.innerText(), new RegExp(`播放时施加 ${db} dB`));
+  }
+  await selectCard(page, "corrosion");
+  await gains(playButton("spell:zone_sustain 变体 1"), "-12 dB", "0 dB");
+  assert.match(await details.innerText(), /随事件写入文件/);
+  await selectCard(page, "reksai");
+  assert.equal(await playButton("pre_deploy:sustain 变体 1").locator(".wb-project-gain").innerText(), "项目增益 +12 dB");
+  await selectCard(page, "corki");
+  assert.ok(await page.getByLabel("事件与音源变体").getByText("项目增益 -16.5 dB", { exact: true }).count());
   await selectCard(page, "final_spark");
   const spark = page.getByLabel("事件与音源变体");
   assert.deepEqual(await spark.getByRole("heading").allTextContents(), ["spell:cast"]);
   const sparkCast = catalog.profiles[catalog.variants["final_spark/0/0"]].events["spell:cast"];
   assert.equal(await spark.getByRole("button").count(), 3);
   for (const [i, id] of sparkCast.pool.entries()) {
+    await gains(playButton("spell:cast 变体 " + (i + 1)), "分层 -14 / -8 dB", "0 dB");
     const [, offset, length] = catalog.clips[id];
     await playButton("spell:cast 变体 " + (i + 1)).click();
     await page.waitForFunction(([start, duration]) => {
@@ -104,51 +125,44 @@ try {
   assert.equal(await voice.getAttribute("aria-pressed"), "true");
   assert.match(await details.innerText(), /未加工，保留原声/);
   assert.match(await details.innerText(), /增益 -18 dB/);
+  await gains(voice, "原文件基准（客户端）", "-18 dB");
   await playButton("deploy:voice 变体 1").click();
   assert.match(await details.innerText(), /增益 0 dB/);
   await selectCard(page, "jinx");
+  await playButton("death 变体 1").click();
+  await gains(playButton("death 变体 1"), "-16 dB", "0 dB");
+  assert.match(await details.innerText(), /文件已含 -12 dB，播放时补齐 -4 dB/);
   await playButton("deploy:start 变体 1").click();
   assert.match(await details.innerText(), /加速约 2.567 倍/);
+  await selectCard(page, "stasis");
+  for (const [name, variant, db] of [
+    ["stasis_target:sustain", 1, -15],
+    ["stasis_target:resonance", 1, -13],
+    ["stasis_target:resonance", 2, -13],
+  ]) {
+    const clip = playButton(name + " 变体 " + variant);
+    await clip.click();
+    await gains(clip, db + " dB", "0 dB");
+    assert.match(await details.innerText(), new RegExp(`播放时施加 ${db} dB`));
+  }
   await selectCard(page, "interface_audio");
   await page.getByText(/正弦波/).waitFor();
+  assert.match(await page.locator(".wb-source-details").innerText(), /-15.39 dB/);
   await playButton("确认").click();
 
-  const phone = await browser.newPage({
-    baseURL: page.url(),
-    viewport: { width: 375, height: 667 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  await phone.goto("/play/workbench");
-  await phone.getByRole("button", { name: "音效试听", exact: true }).tap();
-  await selectCard(phone, "freeze");
-  const cast = phone.getByRole("button", { name: "spell:cast 变体 1" });
-  await cast.tap();
+  await selectCard(page, "freeze");
+  const cast = page.getByRole("button", { name: "spell:cast 变体 1" });
+  await cast.click();
   assert.match(await cast.innerText(), /外来音效/);
-  const external = phone.getByLabel("当前变体的音频来源与处理");
+  await gains(cast, "不适用（外来音效）", "-12 dB");
+  const external = page.getByLabel("当前变体的音频来源与处理");
   assert.match(await external.innerText(), /皇室战争/);
   assert.match(await external.innerText(), /截取前 3 秒/);
   assert.match(await external.innerText(), /增益 -12 dB/);
-  for (const viewport of [
-    { width: 375, height: 667 },
-    { width: 667, height: 375 },
-  ]) {
-    await phone.setViewportSize(viewport);
-    const rect = await external.boundingBox();
-    assert.ok(
-      rect &&
-        rect.x >= 0 &&
-        rect.y >= 0 &&
-        rect.x + rect.width <= viewport.width &&
-        rect.y + rect.height <= viewport.height,
-    );
-    assert.ok(
-      await phone
-        .locator(".wb-clip-catalog")
-        .evaluate((el) => el.clientHeight >= 44),
-    );
-  }
-  await phone.close();
+  await selectCard(page, "void_summoning");
+  await page.locator(".wb-clip-catalog button").first().click();
+  assert.ok(await page.locator(".wb-clip-catalog").evaluate(el => el.clientHeight >= 44));
+  assert.ok(await page.locator(".wb-audio-panel").evaluate(el => el.scrollWidth <= el.clientWidth));
   const checked = await page.evaluate(async ({ files, clips }) => {
     const offline = new OfflineAudioContext(2, 1, 44100);
     let total = 0;

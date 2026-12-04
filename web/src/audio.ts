@@ -1,5 +1,6 @@
 import { preferences, subscribePreferences } from "./preferences";
 export type Cue = "click" | "select" | "confirm" | "back";
+export const cuePeakGain = 0.17;
 const notes: Record<Cue, number[][]> = {
   click: [[430, 0, 0.055]],
   select: [
@@ -65,7 +66,7 @@ export async function playCue(cue: Cue) {
       voice.type = "sine";
       voice.frequency.setValueAtTime(pitch, start);
       amp.gain.setValueAtTime(0, start);
-      amp.gain.linearRampToValueAtTime(0.17, start + 0.005);
+      amp.gain.linearRampToValueAtTime(cuePeakGain, start + 0.005);
       amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       voice.connect(amp);
       amp.connect(effects);

@@ -5,6 +5,7 @@ export interface ClipEvent {
   pool: number[];
   volume_db?: number;
   clip_volume_db?: Partial<Record<string, number>>;
+  pitch_range_cents?: number;
   bus?: string;
   owner?: string;
   scope?: string;

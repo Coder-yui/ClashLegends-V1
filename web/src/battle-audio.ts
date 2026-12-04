@@ -425,7 +425,7 @@ export class BattleAudio {
     // Join a delayed transformation at the current pose. Normal on-time cues
     // keep the full original attack transient, including at fractional ticks.
     const elapsed = (shown - item.tick) / 20;
-    const offset = canCatchUp(sound.phase) && elapsed > 0.05 * rate ? elapsed : 0;
+    const offset = canCatchUp(sound.phase) && elapsed > 0.05 * rate ? elapsed * 2 ** (clip.detune / 1200) : 0;
     if (offset >= clip.duration) {
       this.trace?.({ action: "drop", ...item, shown, reason: "clip-ended" });
       return true;
@@ -498,7 +498,9 @@ export class BattleAudio {
       this.load(key);
       return undefined;
     }
-    return { id: clip, buffer, ...slice };
+    // Use different bits for pitch so any of the three hit clips can span the whole range.
+    const detune = spec.pitch_range_cents ? spec.pitch_range_cents * (2 * (variant >>> 8) / 0xffffff - 1) : 0;
+    return { id: clip, buffer, detune, ...slice };
   }
   private stereo(sound: BattleSound, width: number) {
     return sound.kind === "match"
@@ -508,7 +510,7 @@ export class BattleAudio {
   }
   private voice(
     sound: BattleSound,
-    clip: { buffer: AudioBuffer; gain: number },
+    clip: { buffer: AudioBuffer; gain: number; detune: number },
     width: number,
     rate: number,
     family?: string,
@@ -519,6 +521,7 @@ export class BattleAudio {
       pan = context.createStereoPanner();
     source.buffer = clip.buffer;
     source.playbackRate.value = rate;
+    source.detune.value = clip.detune;
     pan.pan.value = this.stereo(sound, width);
     gain.gain.value = clip.gain;
     source.connect(gain).connect(pan);
@@ -574,7 +577,7 @@ export class BattleAudio {
     };
   }
   private updateLayers(frame: Frame, shown: number, rate: number) {
-    const requested = [];
+    const requested: (BattleSound & { loop: boolean })[] = [];
     for (const sound of frame.soundLayers ?? []) {
       if (sound.kind === "stasis" && sound.phase === "stasis_target:sustain") {
         // Without a recorded expiry both stems start together as in the original event.
@@ -617,6 +620,16 @@ export class BattleAudio {
     for (const spell of frame.spells) {
       const flight = shown < spell.impact;
       if (!flight && shown >= spell.end) continue;
+      if (spell.key === "heal") {
+        // Redemption casts at a fixed ground point. Both lead-in layers can
+        // resume mid-clip after a seek, then finish their tails over impact.
+        const warning = { kind: spell.key, team: spell.team, owner: spell.id, position: spell.position,
+          phase: "spell:warning", key: spell.born, loop: false, release: spell.impact };
+        requested.push(warning);
+        const descent = Math.max(spell.born, spell.impact - 6);
+        if (shown >= descent) requested.push({ ...warning, phase: "spell:descent", key: descent });
+        continue;
+      }
       const phase = flight ? "spell:flight" : "spell:zone_sustain";
       // Tower disable hum belongs to each affected tower.
       if (spell.key === "medium_lightning") continue;

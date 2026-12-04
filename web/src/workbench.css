@@ -403,6 +403,9 @@ main:has(.wb) {
   gap: 0.25rem;
 }
 .wb-clip-catalog button {
+  display: block;
+  text-align: left;
+  max-width: 100%;
   color: var(--event-color);
   padding: 0.18rem 0.4rem;
   gap: 0.25rem;
@@ -414,6 +417,13 @@ main:has(.wb) {
 .wb-clip-catalog .wb-source-label {
   display: block;
   color: #e6d3ac;
+}
+.wb-project-gain,
+.wb-layer-gains {
+  display: block;
+}
+.wb-layer-gains {
+  color: #bdc9ce;
 }
 .wb-source-details {
   grid-column: 1 / -1;

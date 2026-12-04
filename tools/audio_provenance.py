@@ -1,6 +1,7 @@
 """Build workbench labels from hash-matched reference audio production records."""
 import hashlib
 import json
+import math
 from pathlib import Path
 
 
@@ -53,6 +54,16 @@ def recipe_parts(row):
     return parts, processing
 
 
+def production_gains(row):
+    processing = row["processing"] if isinstance(row["processing"], dict) else {}
+    for aliases, title in [
+        (("tool_master_gain_db", "wwiser_master_gain_db"), "导出增益"),
+        (("post_gain_db", "gain_db"), "后期增益"),
+    ]:
+        yield title, next((record[key] for record in (processing, row)
+                           for key in aliases if key in record), 0)
+
+
 def production_note(row, translations):
     parts, processing = recipe_parts(row)
     notes = []
@@ -79,16 +90,34 @@ def production_note(row, translations):
                 notes.append(f"淡出 {processing['fade_out_seconds']:g} 秒")
             if processing.get("time_stretch", 1) != 1:
                 notes.append(f"变速 {processing['time_stretch']:g} 倍")
-    for keys, title in [
-        (("tool_master_gain_db", "wwiser_master_gain_db"), "导出增益"),
-        (("post_gain_db", "gain_db"), "后期增益"),
-    ]:
-        value = next((record[key] for record in (processing, row) for key in keys if key in record), 0)
+    for title, value in production_gains(row):
         if value:
             notes.append(f"{title} {value:+g} dB")
     if processing.get("normalization"):
         notes.append("响度归一化")
     return "；".join(dict.fromkeys(notes))
+
+
+def add_gain_evidence(clips, files):
+    evidence = json.loads(Path(__file__).with_name("audio_gain_evidence.json").read_text())
+    if {clip["file"] for clip in clips} != evidence.keys():
+        raise ValueError("Review the original gain evidence for the current clip selection")
+    for clip, file in zip(clips, files, strict=True):
+        entry = evidence[clip["file"]]
+        if hashlib.sha256(file.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError(f"Audio changed since gain review: {file}")
+        native = entry["native"]
+        stage = native["stage"]
+        if stage in {"file", "playback", "split"}:
+            if not native.get("events") or not native.get("db") or not all(map(math.isfinite, native["db"])):
+                raise ValueError(f"Missing original event or layer gain: {file}")
+            if stage != "file" and native["db"] != [native.get("fileDb", 0) + native["appliedDb"]]:
+                raise ValueError(f"Original gain allocation differs from the event: {file}")
+        elif stage not in {"external", "client"} or native.keys() != {"stage"}:
+            raise ValueError(f"Invalid audio source classification: {file}")
+        clip["native"] = native
+        if layers := entry.get("layers"):
+            clip["layers"] = layers
 
 
 def build_provenance(source, paths):
@@ -114,5 +143,7 @@ def build_provenance(source, paths):
             clip["external"] = "《皇室战争》冰冻法术（用户提供）"
         if note := production_note(row, translations):
             clip["edit"] = note
+        if gain := sum(value for _, value in production_gains(row)):
+            clip["productionDb"] = gain
         clips[index] = clip
     return clips
