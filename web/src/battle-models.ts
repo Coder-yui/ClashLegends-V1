@@ -33,7 +33,7 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { jinxWeapon, jinxRocket, jinxShotForm } from "./jinx-effects";
 import { JinxWeaponPose } from "./jinx-weapon";
 import { BattleEffects, type Launch } from "./battle-effects";
-import { states as placementStates, type Placement } from "./deployment-preview";
+import { spellsWithGroundWarnings, states as placementStates, type Placement } from "./deployment-preview";
 import { airdrop_bear as bearRule } from "../../content/battle_rules.json";
 import { projectileAnchor } from "./attack-impact";
 import { anchorBone, homingPosition, projectBattlePoint, resolveTargetPoint, type BodyAnchor } from "./battle-anchors";
@@ -1479,7 +1479,8 @@ export class BattleModels {
       this.orbit = undefined;
     }
     const camera = this.orbit?.camera ?? this.camera;
-    const markCapacity = frame.units.length + frame.spells.length;
+    const groundSpells = spellsWithGroundWarnings(frame, tick);
+    const markCapacity = frame.units.length + groundSpells.length;
     if (markCapacity > this.ground.capacity) {
       this.ground.dispose();
       this.ground = new GroundMarks(
@@ -1488,7 +1489,7 @@ export class BattleModels {
       this.scene.add(this.ground.mesh);
     }
     const deployed = frame.units.filter(u=>(u.deployStart??0)<=tick);
-    this.ground.update(deployed, frame.spells, this.me, width, height, tick);
+    this.ground.update(deployed, groundSpells, this.me, width, height, tick);
     this.controlPoints.clear();
     this.bars.clear();
     const visible = new Set<number>();

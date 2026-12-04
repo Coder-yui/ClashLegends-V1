@@ -1,4 +1,5 @@
 import type { Frame, Unit } from "./battle-field";
+import { groundWarningOpacity, spellsWithGroundWarnings } from "./deployment-preview.ts";
 
 const tickMs = 50;
 
@@ -16,6 +17,13 @@ export class BattleClock {
       !last ||
       frame.baseline !== last.baseline ||
       frame.tick < last.tick;
+    // Older streams drop lightning at its last strike. Carry only its visible tail.
+    if (last && !baseline && (last.spells?.length || last.spellTails?.length)) {
+      const carried = spellsWithGroundWarnings(last, last.tick).filter(s =>
+        s.key === "lightning" && frame.tick >= s.end && groundWarningOpacity(s, frame.tick) > 0 &&
+        !frame.spells?.some(active => active.id === s.id) && !frame.spellTails?.some(tail => tail.id === s.id));
+      if (carried.length) frame = { ...frame, spellTails: [...(frame.spellTails ?? []), ...carried] };
+    }
     if (baseline || frame.tick - last.tick > 12) {
       this.frames = [];
       this.shown = frame.tick;

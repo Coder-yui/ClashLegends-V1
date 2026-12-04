@@ -22,7 +22,6 @@ interface Rule {
     kind?: string;
     id?: string;
     radius?: number;
-    global_heal?: boolean;
   }[];
   deployment_upgrade_id?: string;
   cost?: number;
@@ -31,6 +30,20 @@ export const rules: Readonly<Record<string, Rule>> = data;
 // Fallback outlines use the native OutterRingStart_Add1 birth tint.
 export const freezeRingColors = ["#5ca3ff", "#ff5c5c"] as const;
 export const freezeTicks = data.freeze.duration * 20;
+
+export function groundWarningOpacity(spell: Frame["spells"][number], tick: number) {
+  if (!spell.radius || tick < spell.born) return 0;
+  if (spell.key === "airdrop_bear") return Number(tick < spell.impact);
+  if (spell.key !== "lightning") return 0;
+  const remaining = spell.end + data.lightning.stun_duration * 20 - tick;
+  return Math.min(1, Math.max(0, remaining / (0.12 * 20)));
+}
+
+// The host moves finished casts out of spells on their final strike.
+export function spellsWithGroundWarnings(frame: Frame, tick: number) {
+  const tails = frame.spellTails?.filter(spell => spell.key === "lightning" && groundWarningOpacity(spell, tick) > 0);
+  return tails?.length ? frame.spells.concat(tails) : frame.spells;
+}
 
 // Geometry in a cast is authoritative. Archived frames only carry the base radius.
 export function spellRadii(s: Pick<Frame["spells"][number], "key" | "radius" | "enhanced" | "skillRadius" | "innerRadius">) {
@@ -375,7 +388,6 @@ export function placementAt(
     radius: spell ? radii.outer : 0,
     inner: spell ? radii.inner : 0,
     executePreview: key === "stellar_convergence" && !!active,
-    global: !!active?.global_heal,
     range: spell ? (rule.range ?? 0) : 0,
     waveWidth: rule.wave_width ?? 0,
   };
@@ -412,11 +424,6 @@ export function drawPlacement(
   ctx.beginPath();
   ctx.rect(0, 0, width, height);
   ctx.clip();
-  if (p.global) {
-    ctx.beginPath();
-    ctx.rect(1, 1, width - 2, height - 2);
-    paint(0.08);
-  }
   ctx.translate(x, y);
   ctx.beginPath();
   if (p.range && p.waveWidth) {

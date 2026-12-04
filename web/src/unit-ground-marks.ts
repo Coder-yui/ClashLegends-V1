@@ -8,6 +8,7 @@ import {
 } from "three";
 import type { Frame, Unit } from "./battle-field";
 import { showsTeamRing, visualRadius } from "./health-bars";
+import { groundWarningOpacity } from "./deployment-preview";
 
 export function deployProgress(u: Unit, tick: number) {
   const start = u.deployStart ?? u.since;
@@ -56,7 +57,7 @@ export class GroundMarks {
           if(style.w < 0.) {
             float rim=1.-smoothstep(.9-aa,.9+aa,abs(d-style.x));
             float fill=.08*(1.-smoothstep(style.x-aa,style.x+aa,d));
-            float alpha=max(fill,.85*rim);
+            float alpha=max(fill,.85*rim)*(-style.w);
             if(alpha<=0.) discard;
             gl_FragColor=vec4(mix(vec3(1.,.34,.24),vec3(.28,.68,1.),style.z),alpha);
             return;
@@ -106,16 +107,17 @@ export class GroundMarks {
         Number(disk),
       );
     }
-    // The landing warning belongs to the spell instance, before Tibbers has a body.
+    // One mark per cast, even when successive bolts strike different targets.
     for (const spell of spells) {
-      if (spell.key !== "airdrop_bear" || !spell.radius || tick < spell.born || tick >= spell.impact) continue;
+      const opacity = groundWarningOpacity(spell, tick);
+      if (!opacity || !spell.radius) continue;
       const extent = Math.max(spell.radius + 8, 18);
       const sign = me ? -1 : 1;
       this.transform.makeScale(extent, 1, extent).setPosition(
         sign * (spell.position.x - width / 2), 0.4, sign * (spell.position.y - height / 2),
       );
       this.mesh.setMatrixAt(count, this.transform);
-      this.data.setXYZW(count++, spell.radius, 0, Number(me === spell.team), -1);
+      this.data.setXYZW(count++, spell.radius, 0, Number(me === spell.team), -opacity);
     }
     this.mesh.count = count;
     this.mesh.instanceMatrix.needsUpdate = true;

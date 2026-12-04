@@ -1,4 +1,4 @@
-import { dockDeploymentMask, drawPlacement, freezeRingColors, freezeTicks, spellRadii, states } from "./deployment-preview";
+import { dockDeploymentMask, drawPlacement, freezeRingColors, freezeTicks, groundWarningOpacity, spellRadii, spellsWithGroundWarnings, states } from "./deployment-preview";
 import type { DeploymentField } from "./use-deployment-input";
 import { fieldMargin, fieldPoint } from "./battle-geometry";
 import type { CaptureFrame } from "./video-recording";
@@ -39,6 +39,7 @@ export interface Unit {
     empowered?: boolean;
     buff?: boolean;
     auraStart?: number;
+    healPulseStart?: number;
     sanctuary?: [Point, number, number];
     sunlightUntil?: number;
     burningAura?: boolean;
@@ -138,7 +139,7 @@ export interface Unit {
 export interface EffectPath {
   owner: number;
   team: "Blue" | "Red";
-  kind: "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
+  kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
     "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
   pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
@@ -179,6 +180,7 @@ export interface Frame {
     born: number;
     releaseFacing?: Point;
     contactApproach?: number;
+    releaseRadius?: number;
     segment?: number;
     buff?: boolean;
     baron?: boolean;
@@ -375,10 +377,13 @@ function draw(
     ctx.stroke();
     ctx.restore();
   }
-  for (const spell of frame.spells) {
+  for (const spell of (models ? frame.spells : spellsWithGroundWarnings(frame, tick))) {
     const freeze = spell.key === "freeze";
-    if (spell.key === "airdrop_bear" && !models && tick >= spell.born && tick < spell.impact && spell.radius) {
+    const warning = groundWarningOpacity(spell, tick);
+    if (models && warning && spell.key === "lightning") continue;
+    if (!models && warning && spell.radius) {
       ctx.save();
+      ctx.globalAlpha *= warning;
       const rgb = spell.team === me ? "71,173,255" : "255,87,61";
       ctx.fillStyle = `rgba(${rgb},.08)`;
       ctx.strokeStyle = `rgba(${rgb},.85)`;
