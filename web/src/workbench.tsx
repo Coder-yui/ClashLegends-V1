@@ -370,7 +370,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
     ],
     [catalog, extras],
   );
-  const objects = useMemo(() => [...cards, ...scenery], [cards]);
+  const objects = useMemo(() => [...cards, ...scenery.map(c => ({ ...c, image: cardArt(c) }))], [cards]);
   const [slots, setSlots] = useState(savedSlots),
     [id, setId] = useState(
       () =>

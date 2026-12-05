@@ -1,1 +1,8 @@
-{}
+{
+  "princess_tower": {
+    "image": "/play/media/card-art/princess_tower-2da2c57d28dfb055.webp",
+    "kind": "photo",
+    "source": "princess_tower-card.png",
+    "sourceSha256": "7f71313c9222cf7ca3cf03737309602662087766bb56a318056b145244ae560a"
+  }
+}

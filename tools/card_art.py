@@ -25,7 +25,8 @@ def identities():
     rules = read(ROOT / "content/battle_rules.json")
     extras = {key for key, rule in rules.items()
               if rule.get("selectable") is False and "hp" in rule}
-    return cards, extras
+    # The map tower also has a portrait in the workbench's system object list.
+    return cards, extras | {"princess_tower"}
 
 
 def atomic(path, data):
