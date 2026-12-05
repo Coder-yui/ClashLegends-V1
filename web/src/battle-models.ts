@@ -1226,6 +1226,7 @@ export class BattleModels {
     private collect = false,
     resources?: ModelResources,
     mapId = "rift",
+    private overlay?: HTMLCanvasElement,
   ) {
     this.effects = new BattleEffects(me);
     const quality = new URLSearchParams(location.search).get("vfx");
@@ -1482,7 +1483,20 @@ export class BattleModels {
     this.metrics.hitFrames.length = 0;
     const { width, height, projection } = frame.map;
     const viewWidth = width + 2 * fieldMargin;
-    const viewHeight = height + 2 * fieldMargin;
+    const viewHeight = (height + 2 * fieldMargin) * projection;
+    let left = -viewWidth / 2, right = viewWidth / 2;
+    let top = viewHeight / 2, bottom = -viewHeight / 2;
+    if (this.overlay && !cinema) {
+      // The overlay defines map coordinates. The 3D canvas may show more scenery
+      // on any side, e.g. on a wide screen or when the workbench is panned.
+      const hud = this.overlay.getBoundingClientRect(), scene = this.canvas.getBoundingClientRect();
+      if (hud.width && hud.height && scene.width && scene.height) {
+        left += (scene.left - hud.left) * viewWidth / hud.width;
+        right = left + scene.width * viewWidth / hud.width;
+        top -= (scene.top - hud.top) * viewHeight / hud.height;
+        bottom = top - scene.height * viewHeight / hud.height;
+      }
+    }
     const w = Math.max(
       1,
       Math.round(this.canvas.clientWidth * Math.min(devicePixelRatio, 2)),
@@ -1491,19 +1505,15 @@ export class BattleModels {
       1,
       Math.round(this.canvas.clientHeight * Math.min(devicePixelRatio, 2)),
     );
-    if (
-      w !== this.width ||
-      h !== this.height ||
-      this.camera.right !== viewWidth / 2
-    ) {
+    if (w !== this.width || h !== this.height) {
       this.width = w;
       this.height = h;
       this.renderer.setSize(w, h, false);
+    }
+    if (this.camera.left !== left || this.camera.right !== right ||
+        this.camera.top !== top || this.camera.bottom !== bottom || this.camera.far !== height * 5) {
       Object.assign(this.camera, {
-        left: -viewWidth / 2,
-        right: viewWidth / 2,
-        top: (viewHeight * projection) / 2,
-        bottom: (-viewHeight * projection) / 2,
+        left, right, top, bottom,
         near: 1,
         far: height * 5,
       });

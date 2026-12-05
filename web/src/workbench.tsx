@@ -288,6 +288,9 @@ function Stage({
             "--ground-depth": m.height + 2*m.backMargin,
             "--projection": m.projection,
             "--backdrop-width": m.backdropWidth,
+            "--arena-pan-x": pan.x + "px",
+            "--arena-pan-y": pan.y + "px",
+            "--arena-zoom": zoom,
             transform:
               "translate(" + pan.x + "px," + pan.y + "px) scale(" + zoom + ")",
           } as CSSProperties

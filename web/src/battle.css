@@ -80,6 +80,7 @@ body:has(.battle-layout) #root > header {
   background: #213a32;
 }
 .battle-stage {
+  container-type: size;
   position: absolute;
   inset: 0;
   display: grid;
@@ -127,7 +128,14 @@ body:has(.battle-layout) #root > header {
   );
 }
 .battle-input:not(.cinema) .battle-models {
-  clip-path: var(--terrain-clip, none);
+  /* Keep the playable rectangle for input. Draw the scene to the visible stage,
+     including the part exposed by panning and zooming the workbench. */
+  left: calc(50% - var(--arena-pan-x, 0px) / var(--arena-zoom, 1));
+  top: calc(50% - var(--arena-pan-y, 0px) / var(--arena-zoom, 1));
+  width: max(calc(100cqw / var(--arena-zoom, 1)),
+    calc((var(--map-width) + 2 * var(--field-margin)) * var(--ground-x)));
+  height: max(calc(100cqh / var(--arena-zoom, 1)),
+    calc((var(--map-height) + 2 * var(--field-margin)) * var(--ground-y)));
 }
 .battle-input.cinema,
 .battle-input.cinema .battle-models {

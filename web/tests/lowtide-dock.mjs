@@ -140,6 +140,7 @@ async function watch(touch) {
       true,
     );
   });
+  await page.context().addCookies([{ name: "clash_account", value: "guest", url: baseURL }]);
   await page.goto("/play/");
   return { page, media, live, replay, stats, touch };
 }
@@ -262,7 +263,7 @@ async function deploy(peer, def, me) {
       }, def);
     assert.equal(
       litCells,
-      769,
+      759, // 813 opening cells minus 54 occupied by the surveyed terrain and objectives.
       "opening troop overlay excludes occupied cells on this bank",
     );
     const [left, top, right, bottom] = bounds;
@@ -414,6 +415,14 @@ try {
       .locator(".battle-stage")
       .evaluate((el) => getComputedStyle(el).backgroundImage);
     assert.ok(bg.includes(f.map.terrain));
+    const bounds = await p.locator(".battle-models").evaluate(el => {
+      const scene = el.getBoundingClientRect(), board = el.parentElement.getBoundingClientRect();
+      return { clip: getComputedStyle(el).clipPath, width: scene.width, viewport: innerWidth,
+        beyondTop: board.top - scene.top, beyondBottom: scene.bottom - board.bottom };
+    });
+    assert.equal(bounds.clip, "none");
+    assert.ok(bounds.width >= bounds.viewport - 1 && bounds.beyondTop > 0 && bounds.beyondBottom > 0,
+      "the 3D scene must extend across the visible margins of the playable field");
     // The center crystal is visible on either camera even at the narrow touch width.
     const hud = await p.evaluate(() => {
       const box = (selector) =>

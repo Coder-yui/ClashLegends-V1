@@ -1,4 +1,3 @@
-import { fieldMargin } from "./battle-geometry";
 import type { CSSProperties } from "react";
 import type { CatalogMap } from "./api";
 import type { Frame } from "./battle-field";
@@ -89,7 +88,6 @@ export function battleStageStyle(
       "--ground-y":
         "min(calc((100dvh - var(--tray-height)) / var(--ground-depth)), calc(100vw * var(--projection) / var(--map-width)))",
       "--battle-underlay": "#233136",
-      "--terrain-clip": `inset(calc(${Math.max(0, fieldMargin - map.backMargin)} * var(--ground-y)) 0)`,
     }),
   } as CSSProperties;
 }

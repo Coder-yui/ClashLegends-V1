@@ -170,15 +170,13 @@ function startVideo(
       }
       const bw = (m.width + 2 * fieldMargin) * sx,
         bh = (m.height + 2 * fieldMargin) * sy;
-      if (m.id === "lowtide-dock") {
-        const depth = (m.height + 2 * m.backMargin) * sy;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, cy - depth / 2, w, depth);
-        ctx.clip();
+      const hudBox = hud.getBoundingClientRect(), sceneBox = gl.getBoundingClientRect();
+      if (gl.width && hudBox.width && hudBox.height) {
+        const scaleX = bw / hudBox.width, scaleY = bh / hudBox.height;
+        ctx.drawImage(gl, (w - bw) / 2 + (sceneBox.left - hudBox.left) * scaleX,
+          cy - bh / 2 + (sceneBox.top - hudBox.top) * scaleY,
+          sceneBox.width * scaleX, sceneBox.height * scaleY);
       }
-      if (gl.width > 0) ctx.drawImage(gl, (w - bw) / 2, cy - bh / 2, bw, bh);
-      if (m.id === "lowtide-dock") ctx.restore();
       ctx.drawImage(hud, (w - bw) / 2, cy - bh / 2, bw, bh);
     }
     if (opts.hud) {

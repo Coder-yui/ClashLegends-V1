@@ -649,7 +649,7 @@ export function Battlefield({
       void import("./battle-models")
         .then(({ BattleModels }) => {
           if (!disposed && !models) {
-            models = new BattleModels(gl, me, collect, resources, current.current.frame.map.id);
+            models = new BattleModels(gl, me, collect, resources, current.current.frame.map.id, surface);
             models.reset(current.current.frame.presentation.cursor);
             models.effects.prepare(current.current.frame, current.current.deck, current.current.activeSkills);
           }
