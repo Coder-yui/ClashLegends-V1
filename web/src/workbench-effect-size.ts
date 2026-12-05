@@ -53,7 +53,7 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
-  if (name === "severing_bolt/hit") return ["基础倍率 0.4，条件命中播放 CORETHICC"];
+  if (name === "severing_bolt/hit") return ["基础倍率 0.4，条件命中播放完整 QW 受击（5 层）"];
   if (name === "jayce/field") return [scaleRatio(data.jayce.active_skills[0].radius, "jayceField")];
   if (name === "kayle/native/sword") return [`基础形态弹体绑定 ${missiles.kayle.scale}，远程形态 ${missiles.kayle_ranged.scale}`];
   if (name === "kayle/native/wave") return ["本次剑浪宽度 ÷ 360"];

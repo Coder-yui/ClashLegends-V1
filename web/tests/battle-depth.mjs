@@ -109,7 +109,8 @@ async function check(
     projection = {};
   const library = new ParticleLibrary(),
     backdrop = new ParticleBackdrop(library);
-  const load = async (name, layerName) => {
+  library.hitOcclusion.groundIntersection = terrain.groundIntersection;
+  const load = async (name, layerName, receiver) => {
     const track = await library.load(name);
     const index = track.layers.findIndex((l) => l.name === layerName);
     if (index < 0) throw Error(name + "/" + layerName);
@@ -134,6 +135,10 @@ async function check(
         paletteShifts: [], advanceTo() {},
       }),
     });
+    if (receiver !== undefined) {
+      actor.hitReceiver = receiver;
+      actor.hitOcclusion = library.hitOcclusion;
+    }
     scene.add(actor.root);
     actor.sample(0, "high", new Set(), false);
     actor.root.visible = false;
@@ -142,13 +147,39 @@ async function check(
   const free = await load("sona/wave", "motes");
   const tested = await load("sona/wave", "notetrail");
   const dust = await load("sett/max", "dust1");
+  const softHit = await load("sett/max", "dust1", 1);
+  const projectedHit = await load("solar_flare/warning", "Focused_Sun", 1);
   const push = await load("missfortune_w/left", "Basic3");
   const forward = await load("blitzcrank/ebuf", "glowOverlay");
   const back = await load("aurelionsol_q", "Flash");
   const decal = await load("solar_flare/warning", "Focused_Sun");
   const flame = await load("olaf/r_buff_weap", "FlameBits");
   const cutout = {};
-  const strike = await load("lightning_spells/electrocute", "Arcs"), strikeDepth = {};
+  const strike = await load("lightning_spells/electrocute", "Arcs", 1), strikeDepth = {};
+  const towerPools = (await Promise.all(["blue", "red"].map(async team => {
+    const system = "turret/" + team + "_hit";
+    const track = await library.load(system);
+    const pools = track.layers.filter(layer => layer.name.startsWith("PoolGlow"));
+    const expected = team === "blue" ? ["PoolGlow", "PoolGlow1"] : ["PoolGlow1", "PoolGlow2"];
+    if (track.layers.length !== 6 || pools.length !== 2 ||
+        !expected.every((name, i) => pools.some(layer => layer.name === name && layer.blendMode === [4, 1][i])))
+      throw Error(system + " lost an original hit layer or blend mode");
+    return Promise.all(expected.map(name => load(system, name, 1)));
+  }))).flat();
+  const towerFlashes = await Promise.all(["blue", "red"].map(team =>
+    load("turret/" + team + "_hit", "FlashGlow1", 1)));
+  const contacts = [strike, await load("jinx/rocket_hit", "Flash", 1),
+    await load("jinx/rocket_ground", "prestige_prestigeflash", 1), await load("aatrox/passive_hit", "flash", 1)];
+  // Ground art uses an oriented plane. Put its fixed test quad parallel to the lane.
+  contacts[2].root.rotation.x = -Math.PI / 2;
+  contacts.push(...towerFlashes);
+  const ring = new T.Sprite(new T.SpriteMaterial({color:0xffffff, transparent:true, depthWrite:false}));
+  ring.userData.hitReceiver = 1;
+  library.hitOcclusion.bindSprite(ring);
+  ring.scale.set(16, 16, 1);
+  ring.visible = false;
+  scene.add(ring);
+  contacts.push({root:ring, inputs:0, hitReceiver:1});
   for (const [key, camera] of [
     ["ortho", ortho],
     ["perspective", perspective],
@@ -156,15 +187,19 @@ async function check(
     camera.up.set(0, 0, -1);
     camera.position.set(0, 240, 200);
     camera.lookAt(0, 0, 200);
-    const read = (actor, y, channel = 0) => {
+    const read = (actor, y, channel = 0, characters = [marker]) => {
       actor.root.position.set(0, y, 200);
       actor.root.visible = true;
-      backdrop.capture(renderer, scene, camera, actor.root, actor.inputs, [marker]);
+      backdrop.capture(renderer, scene, camera, actor.root, actor.inputs, characters,
+        actor.hitReceiver === undefined ? undefined : new Map([[1, marker]]));
       const r = pixel(camera)[channel];
       actor.root.visible = false;
       return r;
     };
     baseline[key] = pixel(camera)[0];
+    const towerPool = towerPools.map(actor => [-12, 0.2, 40].map(y => read(actor, y)));
+    const throughGround = [...contacts, softHit].map(actor => read(actor, -12, 1));
+    const towerFlashBelow = towerFlashes.map(actor => read(actor, -12));
     light[key] = [read(free, -18), read(tested, -18), read(tested, 18)];
     soft[key] = [read(dust, 0.2), read(dust, 25), read(dust, 55)];
     offset[key] = [
@@ -200,15 +235,25 @@ async function check(
     const below = read(strike, -12, 1);
     frame.units = [];
     terrain.update(frame, 1);
+    marker.position.set(0, 80, 200);
+    marker.visible = true;
+    const softThroughReceiver = read(softHit, 55, 1);
+    const projectedThroughReceiver = read(projectedHit, 0, 1);
     marker.position.set(0, 30, 200);
     marker.visible = true;
-    const overModel = read(strike, 12, 1);
+    const own = contacts.map(actor => read(actor, 12, 1));
+    const other = marker.clone();
+    other.position.y = 55;
+    scene.add(other);
+    const behindOther = contacts.map(actor => read(actor, 12, 1));
+    const projectedBehindOther = read(projectedHit, 0, 1, [marker, other]);
+    other.removeFromParent();
     marker.visible = false;
     terrain.root.position.y = 30;
     const raised = pixel(camera)[1];
-    const behindTerrain = read(strike, 12, 1);
+    const behindTerrain = contacts.map(actor => read(actor, 12, 1));
     terrain.root.position.y = 0;
-    strikeDepth[key] = { opening, below, overModel, raised, behindTerrain };
+    strikeDepth[key] = { opening, below, own, behindOther, raised, behindTerrain, softThroughReceiver, projectedThroughReceiver, projectedBehindOther, throughGround, towerPool, towerFlashBelow };
   }
   // A disabled-Z ground layer still draws before a character, an ordinary
   // disabled-Z layer draws over it. Test the production order on the framebuffer.
@@ -341,9 +386,19 @@ try {
     assert.equal(v.projection[key][1], v.baseline[key]);
     assert.deepEqual(v.cutout[key], [0, 255]);
     const strike = v.strikeDepth[key];
-    assert.equal(strike.below, strike.opening, "underground lightning leaked through a structure opening");
-    assert.equal(strike.behindTerrain, strike.raised, "raised terrain failed to hide lightning");
-    assert.ok(strike.overModel > 200, "an opaque model hid the lightning");
+    for (const [below, surface, above] of strike.towerPool)
+      assert.ok(above > 200 && below === above && surface === above, "the ground clipped or faded a tower pool");
+    assert.ok(strike.throughGround.every(value => value > 200), "ground blocked a hit, sprite or soft particle");
+    assert.ok(strike.towerFlashBelow.every(value => value > 200), "lane clipped a tower flash");
+    assert.ok(strike.below > 200, "the ground cut off a hit inside a structure opening");
+    assert.ok(strike.softThroughReceiver > 200, "soft particle faded against its receiver");
+    assert.ok(strike.projectedThroughReceiver > 200, "receiver hid projected hit");
+    assert.equal(strike.projectedBehindOther, 0, "projected hit leaked through a foreground unit");
+    for (const [i, own] of strike.own.entries()) {
+      assert.ok(own > 200, "receiver hid hit " + i + ": " + own);
+      assert.equal(strike.behindOther[i], 0, "hit leaked through foreground unit " + i);
+      assert.equal(strike.behindTerrain[i], strike.raised, "hit leaked through terrain " + i);
+    }
   }
   assert.deepEqual(v.order, { ground: true, over: false });
 } finally {

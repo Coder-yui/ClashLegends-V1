@@ -72,6 +72,11 @@ const specialHits: Record<string, { skill: string; system: string }> = {
   },
   twitch: { skill: "twitch.spray-and-pray", system: "twitch/pierce_hit" },
 };
+export const attackHitSystems = [
+  ...Object.values(attacks).flat(), ...Object.values(teamHits).flat(),
+  ...Object.values(specialHits).map(hit => hit.system),
+];
+
 export function attackImpactSystems(kind: string, skills: readonly string[]) {
   const owner = sharedKinds[kind] ?? kind;
   const base = teamHits[owner] ?? attacks[owner];

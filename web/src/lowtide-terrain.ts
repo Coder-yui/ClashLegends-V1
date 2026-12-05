@@ -1,5 +1,6 @@
 // World-space PBR geometry for the working dock, including the beds below the three bridges.
 import * as T from "three";
+import { GroundIntersection } from "./ground-intersection";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -53,6 +54,7 @@ export class LowtideTerrain {
   preparing = true;
   private disposed = false;
   private openings = new StructureOpenings();
+  readonly groundIntersection = new GroundIntersection(1.5);
   private sky?: T.Texture;
   private priorEnvironment?: {
     scene: T.Scene;
@@ -120,6 +122,7 @@ export class LowtideTerrain {
         release(scene);
         return;
       }
+      const groundMaterials = new Set<T.Material>();
       scene.traverse((child) => {
         if (!(child instanceof T.Mesh)) return;
         const materials = [child.material].flat() as T.MeshStandardMaterial[];
@@ -127,6 +130,7 @@ export class LowtideTerrain {
         child.castShadow =
           name === "props.glb" || !child.name.startsWith("Floor");
         for (const material of materials) {
+          if (name === "harbor.glb") groundMaterials.add(material);
           if (material.map)
             material.map.anisotropy = Math.min(
               4,
@@ -233,6 +237,7 @@ export class LowtideTerrain {
           }
         }
       });
+      for (const material of groundMaterials) this.groundIntersection.bind(material);
       this.objects.push(scene);
       this.root.add(scene);
     });

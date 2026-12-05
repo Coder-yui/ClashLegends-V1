@@ -1,18 +1,11 @@
 import { sourceSize } from "./spell-size-references";
 import rules from "../../content/battle_rules.json";
-import { jinxRocket } from "./jinx-effects";
 
 export const electrocute = "lightning_spells/electrocute";
 export const stormsurge = "lightning_spells/stormsurge";
 export const electrocuteHeight = 400;
 export const stormsurgeBoltHeight = 500;
 export const stormsurgeRayScale = stormsurgeBoltHeight / 1500; // Native length of Lightning_ in Large.
-export const depthOverrides: Readonly<Partial<Record<string, "foreground" | "terrainOnly">>> = {
-  [jinxRocket.hit]: "foreground",
-  [jinxRocket.ground]: "foreground",
-  [electrocute]: "terrainOnly",
-};
-
 // Source particle units to battlefield units. The Godot game used 40 battlefield
 // units per metre. Only effects with a fixed project scale belong in this table.
 // Radius-dependent spells retain the scale calculated at the impact or cast.

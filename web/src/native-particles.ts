@@ -1,3 +1,4 @@
+import { HitOcclusion, hitOcclusionShader } from "./hit-occlusion";
 import { sourceSize, warningCenterReference } from "./spell-size-references";
 // Materials and geometry are shared. Live particle pools belong to individual effects.
 import type { EmissionSampler, LiveParticles, prepareLive } from "./generated/ltk-particles";
@@ -10,7 +11,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
     setRandomGenerator(random: () => number): this;
   }
 }
-import { depthOverrides, freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
+import { freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
 import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { medium_lightning as thunder } from "../../content/battle_rules.json";
@@ -143,9 +144,9 @@ export interface Track extends Header {
 const sceneDepthInput = 1,
   terrainInput = 2,
   lateColorInput = 4;
-function inputMask(l: Layer) {
+function inputMask(l: Layer, receiver = false) {
   return (
-    (l.soft
+    (l.soft && !receiver
       ? l.groundLayer || l.phases.warpsEarly
         ? terrainInput
         : sceneDepthInput
@@ -182,20 +183,14 @@ varying vec3 rimColor;
 #endif
 uniform float pushPull;
 varying float nativeScale;
-#ifdef TERRAIN_DEPTH_ONLY
- varying float worldHeight;
-#endif
-#ifdef SHIELD_FLOOR
- varying vec2 shieldFloorZW;
+#ifdef LANE_FLOOR_DEPTH
+ varying vec2 laneFloorZW;
 #endif
 #ifdef DECAL
 varying vec3 decalCenter;
 varying vec4 decalAxes;
 #endif
 vec4 projectParticle(vec4 mv){
- #ifdef TERRAIN_DEPTH_ONLY
-   worldHeight=cameraPosition.y+dot(viewMatrix[1].xyz,mv.xyz);
- #endif
   vec3 ray=isOrthographic?vec3(0.,0.,-1.):normalize(mv.xyz);
   mv.xyz+=ray*pushPull*length(modelMatrix[0].xyz);
   return projectionMatrix*mv;
@@ -340,14 +335,14 @@ void main(){
                (mat3(modelMatrix)*vec3(sa,0.,ca)).xz*size.z);
  gl_Position=vec4(position.xy*2.,0.,1.);
 #endif
- #ifdef SHIELD_FLOOR
+ #ifdef LANE_FLOOR_DEPTH
    // Use the same 0.4-unit lane surface allowance as BattleTerrain.
-   // Only depth changes; the projected shield stays on its target's bone.
+   // Only the tested depth changes; screen position stays at the attachment.
    vec4 floorPlane=vec4(viewMatrix[1].xyz,cameraPosition.y-0.4)*inverse(projectionMatrix);
    float w=gl_Position.w;
    float floorZ=floorPlane.z < -0.00001
      ? -(dot(floorPlane.xy,gl_Position.xy)+floorPlane.w*w)/floorPlane.z : w;
-   shieldFloorZW=vec2(floorZ,w);
+   laneFloorZW=vec2(floorZ,w);
  #endif
  frameUV=vec4(p6.zw,p8.yz);
  #ifdef FIXED_ALPHA_UV
@@ -424,6 +419,9 @@ uniform vec4 paletteMix;
 uniform vec2 paletteShift;
 uniform float paletteRow,paletteAddress;
 #endif
+#ifdef HIT_OCCLUSION
+${hitOcclusionShader}
+#endif
 #ifdef SOFT_DEPTH
 uniform sampler2D sceneDepth;
 uniform vec2 cameraRange;
@@ -431,11 +429,8 @@ uniform vec4 softRange;
 uniform vec2 softChannels;
 float viewZ(float depth){return isOrthographic ? orthographicDepthToViewZ(depth,cameraRange.x,cameraRange.y) : perspectiveDepthToViewZ(depth,cameraRange.x,cameraRange.y);}
 #endif
-#if defined(DECAL) || defined(TERRAIN_DEPTH_ONLY)
+#ifdef DECAL
 uniform sampler2D terrainDepth;
-#endif
-#ifdef TERRAIN_DEPTH_ONLY
-varying float worldHeight;
 #endif
 #ifdef DECAL
 uniform mat4 unproject;
@@ -475,17 +470,17 @@ vec4 sampleCell(sampler2D tex,vec2 uv,vec2 cell,vec2 origin,float mode,bool tran
  vec2 pos=origin+offset;
  return transposeUV?textureGrad(tex,pos.yx,dx.yx,dy.yx):textureGrad(tex,pos,dx,dy);
 }
-#ifdef SHIELD_FLOOR
- varying vec2 shieldFloorZW;
+#ifdef LANE_FLOOR_DEPTH
+ varying vec2 laneFloorZW;
 #endif
 void main(){
- #ifdef TERRAIN_DEPTH_ONLY
-   // The terrain has openings for sunken structures. Their lane surface is still Y=0.
-   if(worldHeight < -0.001)discard;
-   if(hasBackdrop>.5 && gl_FragCoord.z > texture2D(terrainDepth,gl_FragCoord.xy/screenSize).r + 1./16777215.)discard;
+ float testedDepth=gl_FragCoord.z;
+ #ifdef LANE_FLOOR_DEPTH
+   testedDepth=min(testedDepth,0.5+0.5*laneFloorZW.x/laneFloorZW.y);
+   gl_FragDepth=testedDepth;
  #endif
- #ifdef SHIELD_FLOOR
-   gl_FragDepth=min(gl_FragCoord.z,0.5+0.5*shieldFloorZW.x/shieldFloorZW.y);
+ #if defined(HIT_OCCLUSION) && !defined(DECAL)
+   if(hitOccluded(gl_FragCoord.xy/screenSize, testedDepth)) discard;
  #endif
  vec4 c=tint;
  if(warp==0.&&(blendMode==0.||blendMode==2.)){c.rgb*=c.a;c.a=1.;}
@@ -497,6 +492,9 @@ void main(){
  vec2 screen=gl_FragCoord.xy/screenSize;
  float surface=texture2D(terrainDepth,screen).r;
  if(surface>=1.)discard;
+ #ifdef HIT_OCCLUSION
+ if(hitOccluded(screen,surface))discard;
+ #endif
  vec4 point=unproject*vec4(vec3(screen,surface)*2.-1.,1.);
  vec3 ground=point.xyz/point.w;
  vec2 dx=ground.xz-decalCenter.xz;
@@ -541,7 +539,11 @@ void main(){
  #endif
  if(has.z>.5){float m=clamp(dot(sampleCell(mask,frameUV.xy+at*cells,vec2(1.),vec2(0.),erosionAddress,beam),erosionMixer),0.,1.);v.a*=clamp((erosion-m+band.x)*band.y,0.,1.)-clamp((erosion-m)*band.z,0.,1.);}
 #ifdef SOFT_DEPTH
+ #ifdef HIT_OCCLUSION
+ float previous=hitBlockerDepth(gl_FragCoord.xy/screenSize);
+ #else
  float previous=texture2D(sceneDepth,gl_FragCoord.xy/screenSize).r;
+ #endif
  float gap=(viewZ(gl_FragCoord.z)-viewZ(previous))/max(nativeScale,.00001);
  vec2 eased=smoothstep(vec2(0.),vec2(1.),(gap-softRange.xy)*softRange.zw);
  float fade=eased.x-eased.y;
@@ -610,6 +612,7 @@ function quad() {
   return g;
 }
 export class ParticleLibrary {
+  readonly hitOcclusion = new HitOcclusion();
   private readonly plane = quad();
   private readonly white = new T.DataTexture(
     new Uint8Array([255, 255, 255, 255]),
@@ -912,16 +915,6 @@ export class ParticleLibrary {
       l.phases.warpsEarly ||
       l.phases.colour === "under" ||
       l.blendMode === 3;
-    const override = depthOverrides[system];
-    if (override === "foreground") {
-      m.transparent = true;
-      m.depthTest = false;
-      m.depthWrite = false;
-      m.userData.beforeLate = false;
-    } else if (override === "terrainOnly") {
-      m.depthTest = false;
-      m.defines.TERRAIN_DEPTH_ONLY = 1;
-    }
     if (!this.alive) m.dispose();
     return m;
   }
@@ -1008,11 +1001,11 @@ export class ParticleLibrary {
     if (name === "medium_lightning/shield") {
       for (const [i, layer] of h.layers.entries())
         if (materials[i].depthTest && ["StartWipe", "darkBubbleBack", "etheralWaves", "edgeGlow"].includes(layer.name))
-          materials[i].defines.SHIELD_FLOOR = 1;
+          materials[i].defines.LANE_FLOOR_DEPTH = 1;
     }
     if (name === "pool_of_reflection/shield" || name === "pool_of_reflection/break") {
       for (const material of materials)
-        if (material.depthTest) material.defines.SHIELD_FLOOR = 1;
+        if (material.depthTest) material.defines.LANE_FLOOR_DEPTH = 1;
     }
     if (name === "explosive_cask/native_end") {
       const warp = h.layers.findIndex(l => l.name === "DistortFAST");
@@ -1066,6 +1059,7 @@ export class ParticleLibrary {
         (t) => t.dispose(),
         () => {},
       );
+    this.hitOcclusion.dispose();
     this.white.dispose();
     this.plane.dispose();
     this.tracks.clear();
@@ -1134,6 +1128,8 @@ export type RocketExhaust = { tail: T.Vector3; rotation: T.Quaternion };
 export type PreviewFlight = { x: number; z: number; angle: number; distance: number; seconds: number };
 
 export class ParticleActor {
+  hitReceiver?: number;
+  hitOcclusion?: HitOcclusion;
   rocketExhaust?: RocketExhaust;
   private readonly live: LiveParticles;
   private readonly seed: number;
@@ -1200,7 +1196,6 @@ export class ParticleActor {
     this.birthPositions = this.live.birthPositions;
     this.sizeRules = systems[name]?.sizeLayers;
     this.root.name = name;
-    if (depthOverrides[name] === "foreground") this.root.renderOrder = 1;
   }
   setFlightPath(flight: FlightPath) {
     // Particle births can precede the first displayed frame (seek, late load).
@@ -1318,7 +1313,9 @@ export class ParticleActor {
         new T.InterleavedBufferAttribute(data, 4, j * 4),
       );
     const layer = this.track.layers[i];
-    const mesh = new T.Mesh(geo, this.track.materials[i]);
+    const original = this.track.materials[i];
+    const material = this.hitOcclusion?.material(original) ?? original;
+    const mesh = new T.Mesh(geo, material);
     mesh.name = layer.name;
     // Veigar offsets the warning ring and orbit by +20. Anchor their shared
     // boundary at the formed cage's ground plane in both camera views.
@@ -1330,9 +1327,9 @@ export class ParticleActor {
     if (this.name === "void_gate/spit") mesh.renderOrder += 1000 * 4096;
     let secondWarp: T.ShaderMaterial | undefined;
     if (layer.phases.warpsEarly && layer.phases.warpsLate) {
-      secondWarp = this.track.materials[i].clone();
+      secondWarp = material.clone();
       secondWarp.uniforms = {
-        ...this.track.materials[i].uniforms,
+        ...material.uniforms,
         backdrop: this.track.lateScreen,
         backdropEncoded: this.track.lateScreenEncoded,
       };
@@ -1368,10 +1365,23 @@ export class ParticleActor {
       this.animatePalette(mesh, i);
       for (const child of mesh.children) if (child instanceof T.Mesh) this.animatePalette(child, i);
     }
+    this.bindHitMaterial(mesh);
+    for (const child of mesh.children) if (child instanceof T.Mesh) this.bindHitMaterial(child);
     this.root.add(mesh);
     const batch = { mesh, data, capacity, secondWarp };
     this.batches.set(i, batch);
     return batch;
+  }
+  private bindHitMaterial(mesh: T.Mesh) {
+    const occlusion = this.hitOcclusion;
+    if (!occlusion) return;
+    const previous = mesh.onBeforeRender;
+    mesh.onBeforeRender = (...args) => {
+      previous.apply(mesh, args);
+      const material = args[4] as T.ShaderMaterial;
+      material.uniforms.receiverSlot.value = occlusion.slots.get(this.hitReceiver!) ?? 0;
+      material.uniformsNeedUpdate = true;
+    };
   }
   private animatePalette(mesh: T.Mesh, layer: number) {
     const previous = mesh.onBeforeRender;
@@ -1395,7 +1405,7 @@ export class ParticleActor {
       group = undefined;
     }
     if (!group) {
-      const original = this.track.materials[layer],
+      const original = this.hitOcclusion?.material(this.track.materials[layer]) ?? this.track.materials[layer],
         material = original.clone();
       material.uniforms = { ...original.uniforms };
       material.vertexColors = false;
@@ -1450,6 +1460,7 @@ export class ParticleActor {
         mesh.frustumCulled = false;
         mesh.renderOrder = orderOf(this.track.layers[layer]);
         if (this.track.layers[layer].palette?.animated) this.animatePalette(mesh, layer);
+        this.bindHitMaterial(mesh);
         this.root.add(mesh);
         return mesh;
       });
@@ -1479,7 +1490,7 @@ export class ParticleActor {
         );
     });
     if (group.meshes.some((mesh) => mesh.visible)) {
-      this.inputs |= inputMask(this.track.layers[layer]);
+      this.inputs |= inputMask(this.track.layers[layer], !!this.hitOcclusion);
       this.drawn++;
     }
   }
@@ -1810,14 +1821,13 @@ export class ParticleActor {
       } else (geo as T.InstancedBufferGeometry).instanceCount = count;
       batch.mesh.visible = trail ? count >= 4 : count > 0;
       if (batch.mesh.visible) {
-        this.inputs |= inputMask(layer);
+        this.inputs |= inputMask(layer, !!this.hitOcclusion);
         batch.data.clearUpdateRanges();
         batch.data.addUpdateRange(0, count * 40);
         batch.data.needsUpdate = true;
         this.drawn += trail ? count / 2 : count;
       }
     }
-    if (this.drawn && depthOverrides[this.name] === "terrainOnly") this.inputs |= terrainInput;
   }
   dispose() {
     this.root.removeFromParent();
@@ -1845,10 +1855,12 @@ export class ParticleBackdrop {
     effects: T.Object3D,
     needs: number,
     characters: readonly T.Object3D[] = [],
+    hitReceivers?: ReadonlyMap<number, T.Object3D | undefined>,
   ) {
     const lib = this.library;
     lib.hasScreen.value = 0;
-    if (!needs) return;
+    if (hitReceivers && !hitReceivers.size && lib.hitOcclusion.slots.size) lib.hitOcclusion.idle();
+    if (!needs && !hitReceivers?.size) return;
     const size = renderer.getDrawingBufferSize(lib.size.value);
     const view = camera as T.OrthographicCamera | T.PerspectiveCamera;
     lib.cameraRange.value.set(view.near, view.far);
@@ -1900,7 +1912,7 @@ export class ParticleBackdrop {
       if (needs & sceneDepthInput) {
         effects.traverse((o) => {
           if (
-            o instanceof T.Mesh &&
+            (o instanceof T.Mesh || o instanceof T.Sprite) &&
             (!o.material.depthWrite || o.material.defines?.SOFT_DEPTH)
           )
             hide(o);
@@ -1909,9 +1921,10 @@ export class ParticleBackdrop {
         restore();
       }
       lib.hasScreen.value = 1;
+      if (hitReceivers?.size) lib.hitOcclusion.capture(renderer, scene, camera, effects, hitReceivers, size);
       if (needs & lateColorInput) {
         effects.traverse((o) => {
-          if (o instanceof T.Mesh && !o.material.userData.beforeLate) hide(o);
+          if ((o instanceof T.Mesh || o instanceof T.Sprite) && !o.material.userData.beforeLate) hide(o);
         });
         if (previous) {
           lib.screen.value = capture(lateColorInput).texture;

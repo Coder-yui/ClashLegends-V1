@@ -26,7 +26,7 @@ const derivatives = Object.entries(rules).filter(
   ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
 );
 const note = {
-  severing_bolt: "孤立或硬控命中才有目标粒子，普通显示 QW 光芯，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
+  severing_bolt: "孤立或硬控命中才有目标粒子，普通播放 QW 受击全部五层，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
   aatrox: "剑轨、被动突刺、开启大灭与击杀刷新。[原皮引用与实测](特效系统.md#剑魔原皮复核)",
   gnar: "形态转换与重击落地。[原皮引用与实测](units/纳尔.md)",
   jayce: "炮锤切换、首击和武器挂点。[原皮引用与实测](units/杰斯.md)",

@@ -65,13 +65,13 @@ try {
       const uv = trail.geometry.getAttribute("uv");
       return count >= 6 && Math.abs(uv.getX(0) - uv.getX(2)) > 0.00001;
     };
-    window.foregroundBlast = (rig) => {
+    window.receiverBlast = (rig) => {
       const scene = scenes.find(s => s.getObjectById(rig));
       return ["jinx/rocket_hit", "jinx/rocket_ground"].every(name => {
         const group = scene.getObjectByName(name);
-        return group?.renderOrder > 0 && group.children.length && group.children.every(mesh =>
+        return group?.renderOrder === 0 && group.children.length && group.children.every(mesh =>
           mesh.position.lengthSq() === 0 && mesh.material.transparent &&
-          !mesh.material.depthTest && !mesh.material.depthWrite);
+          mesh.material.defines.HIT_OCCLUSION && !mesh.material.depthWrite);
       });
     };
     window.layerInstances = (rig, system, layer) => {
@@ -181,6 +181,7 @@ try {
       check(Math.abs(scales[20] - scales[19]) < 0.09, "barrel handoff " + JSON.stringify(scales));
     }
     function checkBlast(hit, fx, elevation = 0) {
+      check(fx.hitReceiver === hit.fact.data.target, "rocket splash receiver differs from primary target");
       const [center, radius] = hit.fact.data.splash;
       const { width, height } = window.frame.map;
       check(radius === 45 && Math.abs(fx.scale[0] * 250 - radius) < 0.001 &&
@@ -514,8 +515,8 @@ try {
       const ground = window.paint.effects.find(fx => fx.key === "hit/" + hit.seq + "/ground");
       checkBlast(hit, ground);
       checkBlast(hit, burst);
-      check(burst.start === ground.start && window.foregroundBlast(pose().rig),
-        "tower explosion must draw both systems together over the model");
+      check(burst.start === ground.start && window.receiverBlast(pose().rig),
+        "tower explosion must apply receiver occlusion to both systems");
       await step();
       const later = window.paint.effects.find(fx => fx.key === burst.key);
       check(later.position.every((v,i) => v === burst.position[i]), "tower impact drifted");

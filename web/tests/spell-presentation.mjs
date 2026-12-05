@@ -88,13 +88,18 @@ function check(result) {
       assert.equal(hit.maxInstances, 1);
       assert.equal(hit.scale, 0.4);
       if (hit.towerSamples) {
-        assert(hit.hitElevations.princess_tower > hit.towerSamples[0].bodyY);
+        assert.deepEqual(hit.multiReceiverDifferences, {clear:0, nested:0});
+        for (const [name, probe] of Object.entries(hit.occlusion)) {
+          assert(probe.covered >= 20 && probe.leaks === 0, name + " " + JSON.stringify(probe));
+        }
+        assert(Math.abs(hit.hitElevations.princess_tower - hit.towerSamples[0].bodyY) < 0.001);
         assert(hit.towerSamples.some(s => s.visible > 50 && s.visible / s.surface > (spell.enhanced ? 0.5 : 0.01)),
           "Expected visible contact on the tower while the ground strike is playing");
       } else {
-        assert.deepEqual(hit.hitElevations, spell.enhanced ? { anivia: 100 } : { training_unit_dummy: 0 });
+        assert.deepEqual(Object.keys(hit.hitElevations), [spell.enhanced ? "anivia" : "training_unit_dummy"]);
       }
-      assert.equal(hit.layers.length, spell.enhanced ? (mobile ? 7 : 8) : 1);
+      if (spell.enhanced) assert.equal(hit.layers.length, mobile ? 7 : 8);
+      else assert.deepEqual(hit.layers, [0, 1, 2, 3, 4], "Normal QW must draw all five native hit emitters");
       assert(!tracks[key + (spell.enhanced ? "/hit" : "/passive_hit")]);
     } else {
       assert(has("area").last > spell.end);
@@ -435,9 +440,9 @@ try {
       .filter((f) => f.endsWith("-" + seat + ".jsonl"))) {
       const id = file.slice(0, -6);
       const record = !!process.env.SPELL_RECORD && (id.endsWith("-1-0") || id === "heal-1-1");
-      const { picture, video, ...result } = await page.evaluate(
-        ([file, record]) => window.runSpell(file, record),
-        [file, record],
+      const { picture, boltImages, video, ...result } = await page.evaluate(
+        ([file, record, bench]) => window.runSpell(file, record, bench),
+        [file, record, !!process.env.SPELL_BOLT_BENCH],
       );
       console.log(
         id,
@@ -450,6 +455,8 @@ try {
         join(output, id + ".json"),
         JSON.stringify(result, null, 2),
       );
+      for (const [name, image] of Object.entries(boltImages ?? {}))
+        await writeFile(join(output, id + "-" + name + ".png"), Buffer.from(image, "base64"));
       if (picture)
         await writeFile(
           join(output, id + ".png"),

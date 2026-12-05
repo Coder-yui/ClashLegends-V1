@@ -1,7 +1,7 @@
 import { sourceSize } from "./spell-size-references";
 import { structureStages, structureSystems } from "./structure-effects";
 import { aatroxSwingEvents, unitPresentation } from "./unit-presentation";
-import { eventHeight, homingPosition, resolveTargetPoint, targetCenterOffsets, type BodyAnchor, type ModelPoint, type TargetAnchor, type TargetPoint } from "./battle-anchors";
+import { eventHeight, homingPosition, resolveTargetPoint, type BodyAnchor, type ModelPoint, type TargetAnchor, type TargetPoint } from "./battle-anchors";
 import memberKinds from "./model-members.json";
 import { visibleSkill } from "./battle-loadout";
 import { soul_tentacle, pillar_of_ice, pantheon, evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
@@ -47,11 +47,13 @@ import {
   bearFireBones,
   strutBones,
   channelSystems,
-  phaseEffects,
+  phaseEffects, receiverPhases,
   controlEffects,
   impacts,
   volleyImpacts,
   buffEffects,
+  cardAttachments,
+  type TargetAttachment,
   castBindings,
   deathEffects,
   deploymentEffects,
@@ -76,7 +78,6 @@ import {
   type Track,
 } from "./native-particles";
 
-const boltCore = new Set(["CORETHICC"]);
 const shockwaveParent = new Set(["Temp_Mesh1"]);
 const jinxExplosion = [["", jinxRocket.hit], ["/ground", jinxRocket.ground]] as const;
 const empty = new Set<string>();
@@ -137,8 +138,10 @@ interface Instance {
   muzzle?: Vector3;
   aimSlot?: TargetAnchor;
   followAnchor?: { id: number; slot: BodyAnchor };
+  attachment?: TargetAttachment;
   rocketExhaust?: RocketExhaust;
   sizeOwner?: number;
+  hitReceiver?: number;
   sizeBody?: EffectBody;
   sizePolicy: SizePolicy;
   liveSize?: boolean;
@@ -183,6 +186,7 @@ export class BattleEffects {
   readonly library = new ParticleLibrary();
   readonly backdrop = new ParticleBackdrop(this.library);
   needsBackdrop = 0;
+  readonly hitReceivers = new Map<number, Object3D | undefined>();
   readonly shots = new Set<number>();
   readonly spells = new Set<number>();
   readonly areas = new Set<number>();
@@ -319,6 +323,11 @@ export class BattleEffects {
     }
     return item;
   }
+  private placeHit(receiver: number, ...args: Parameters<BattleEffects["place"]>) {
+    const effect = this.place(...args);
+    if (effect) effect.hitReceiver = receiver;
+    return effect;
+  }
   private facing(team: number) {
     return { x: 0, y: team ? 1 : -1 };
   }
@@ -381,7 +390,7 @@ export class BattleEffects {
       const d = data as { key: string; position: Point; target: number; radius?: number };
       if (d.key === "field_hit" || d.key === "rewind_hit") {
         const target = actor(d.target);
-        const fx = this.place(
+        const fx = this.placeHit(d.target,
           "skill-hit/" + event.seq,
           d.key === "field_hit" ? "jayce/field_hit" : "ekko/r-Tar_Impact",
           event.tick,
@@ -398,24 +407,23 @@ export class BattleEffects {
       }
       if (d.key === "explosive_cask") {
         const victim = actor(d.target);
-        this.place("spell-contact/" + event.seq, "explosive_cask/hit", event.tick,
+        this.placeHit(d.target, "spell-contact/" + event.seq, "explosive_cask/hit", event.tick,
           d.radius === undefined ? explosiveCaskScale : d.radius / sourceSize.cask.value,
           d.position, { x: 0, y: 1 }, frame, victim ? pointAt(victim, "center", this.delta).y : 0);
       } else if (d.key === "severing_bolt" || d.key === "severing_bolt_passive") {
         const system = d.key === "severing_bolt" ? "severing_bolt/hit" : "severing_bolt/passive_hit";
         const victim = actor(d.target);
-        const hit = this.place("spell-contact/" + event.seq, system, event.tick, worldPerParticleUnit,
-          d.position, this.facing(victim?.team ?? 0), frame, eventHeight(system, victim?.air));
+        const hit = this.placeHit(d.target, "spell-contact/" + event.seq, system, event.tick, worldPerParticleUnit,
+          d.position, this.facing(victim?.team ?? 0), frame);
         if (hit) {
           hit.sizeOwner = d.target;
-          if (victim?.kind === "princess_tower") pointAt(victim, "surface", hit.position);
-          if (d.key === "severing_bolt") hit.onlyLayers = boltCore;
+          if (victim) follow(hit, victim, "center");
         }
       }
     } else if (kind === "effectBlocked") {
       const u = actor(Number(data));
       if (u?.kind === "sivir") {
-        const blocked = this.place(
+        const blocked = this.placeHit(u.id,
           "blocked/" + event.seq,
           "sivir/shield_impact",
           event.tick,
@@ -424,7 +432,10 @@ export class BattleEffects {
           u.facing,
           frame,
         );
-        if (blocked) blocked.sizeOwner = blocked.owner = u.id;
+        if (blocked) {
+          blocked.sizeOwner = blocked.owner = u.id;
+          blocked.attachment = cardAttachments[u.kind]?.[blocked.name];
+        }
       }
     } else if (kind === "fired" && Array.isArray(data)) {
       const [owner, target, projectile] = data;
@@ -506,7 +517,7 @@ export class BattleEffects {
           flight.cutoff = (event.tick - flight.start) / 20;
         }
         for (const [suffix, system] of jinxExplosion) {
-          this.place("hit/" + event.seq + suffix, system, event.tick, scale, center,
+          this.placeHit(d.target, "hit/" + event.seq + suffix, system, event.tick, scale, center,
             { x: 0, y: 1 }, frame, height);
         }
         return;
@@ -518,8 +529,8 @@ export class BattleEffects {
       const variant = { ...cue, ...d, volley };
       const nativeHit = attackImpact(d.source_kind, variant, team, target?.structure);
       if (d.baron && target) {
-        (this.baronShots ??= new BaronProjectiles(this.root)).impact(
-          d.projectile, pointAt(target, "center", new Vector3()), event.tick,
+        (this.baronShots ??= new BaronProjectiles(this.root, this.library.hitOcclusion)).impact(
+          d.projectile, pointAt(target, "center", new Vector3()), event.tick, d.target,
         );
       }
       const sys =
@@ -529,7 +540,7 @@ export class BattleEffects {
             ? "jayce/first_hit_r"
             : nativeHit ?? impacts[d.source_kind];
       if (sys && d.position) {
-        const hit = this.place(
+        const hit = this.placeHit(d.target,
           "hit/" + event.seq,
           sys,
           event.tick,
@@ -573,7 +584,7 @@ export class BattleEffects {
         );
       }
       if (d.phase === "sacrifice:impact") {
-        const burst = this.place(
+        const burst = this.placeHit(d.source.owner,
           "burst/" + event.seq,
           "void_spawn/burst",
           event.tick,
@@ -627,6 +638,7 @@ export class BattleEffects {
             );
             if (overlay) {
               overlay.owner = tower.id;
+              if (name !== id) overlay.hitReceiver = tower.id;
               overlay.stop = event.tick + thunder.stun_duration * 20 + 6;
             }
           }
@@ -648,7 +660,9 @@ export class BattleEffects {
             targetBurst && recipient ? pointAt(recipient, "center", this.delta).y : eventHeight(id, recipient?.air),
           );
           if (effect) {
+            if (receiverPhases.has(id)) effect.hitReceiver = affected;
             effect.owner = affected;
+            effect.attachment = cardAttachments[d.source.kind]?.[id];
             if (id === "solar_flare/consume" || id === "stellar_convergence/execute")
               effect.sizeOwner = affected;
             if (id === "solar_flare/consume" && affected !== undefined) {
@@ -723,7 +737,7 @@ export class BattleEffects {
         if (u.kind === "jayce" && hit.first && hit.form) system = "jayce/first_hit_m";
       }
       if (system && u && target && d.contact) {
-        const impact = this.place(
+        const impact = this.placeHit(target.id,
           "contact/" + event.seq,
           system,
           event.tick,
@@ -859,6 +873,7 @@ export class BattleEffects {
           if (cast) {
             cast.actionOwner = cast.owner = d.caster;
             cast.sizeOwner = d.caster;
+            cast.attachment = cardAttachments[owner?.kind ?? d.skill.split(".")[0]]?.[b.system];
           }
         }
     }
@@ -1329,6 +1344,7 @@ export class BattleEffects {
   ) {
     const pointAt: TargetPoint = (target, slot, out) => resolveTargetPoint(target, slot, frame.map, this.seat, modelPoint, out);
     this.needsBackdrop = 0;
+    this.hitReceivers.clear();
     this.shots.clear();
     this.baronShots?.begin();
     this.spells.clear();
@@ -1557,6 +1573,7 @@ export class BattleEffects {
         );
         if (entry) {
           entry.owner = u.id;
+          entry.attachment = cardAttachments[u.kind]?.[name];
           if (!loop) entry.actionOwner = u.id;
           entry.liveSize = true;
           if (node) {
@@ -1566,6 +1583,11 @@ export class BattleEffects {
             else node.getWorldQuaternion(entry.rotation);
           }
         }
+        return entry;
+      };
+      const granted = (card: string, name: string, start: number, scale = 0.4) => {
+        const entry = attach(name, start, scale);
+        if (entry) entry.attachment = cardAttachments[card]?.[name];
         return entry;
       };
       const since = (name: string, bone = unitEffectSockets[name]) =>
@@ -1731,25 +1753,28 @@ export class BattleEffects {
         }
       }
       if (u.visual?.lightningShieldStart != null) {
-        const shield = attach("medium_lightning/shield", u.visual.lightningShieldStart);
+        const shield = granted("medium_lightning", "medium_lightning/shield", u.visual.lightningShieldStart);
         if (shield && shield.fitRadius !== u.radius) {
           shield.fitRadius = u.radius;
           shield.dimensions = undefined;
         }
       }
       if (u.visual?.poolShield)
-        attach(
-          "pool_of_reflection/shield",
+        granted(
+          "pool_of_reflection", "pool_of_reflection/shield",
           u.visual.poolShieldStart ?? since("pool_of_reflection/shield"),
           0.5,
         );
       else if (existed?.visual?.poolShield) {
         const burst = this.place("shield-break/" + u.id + "/" + frame.tick, "pool_of_reflection/break",
           frame.tick, 0.5, u, u.facing, frame, anchor(u.id)?.y ?? 0, false, true);
-        if (burst) burst.owner = burst.sizeOwner = u.id;
+        if (burst) {
+          burst.owner = burst.sizeOwner = u.id;
+          burst.attachment = cardAttachments.pool_of_reflection?.[burst.name];
+        }
       }
       if (u.visual?.sunlightUntil)
-        attach("solar_flare/mark", u.visual.sunlightUntil - 50);
+        granted("solar_flare", "solar_flare/mark", u.visual.sunlightUntil - 50);
       if (u.visual?.explosiveShield)
         attach("sion_w/Shield", since("sion_w/Shield"));
       if (
@@ -2063,7 +2088,7 @@ export class BattleEffects {
           if (start) item.position.copy(start);
           const end = pointAt(target, "center", new Vector3());
           if (u.kind === "aurelionsol") {
-            const hit = this.place(
+            const hit = this.placeHit(id,
               "channel-end/" + u.id + "/" + id,
               "aurelionsol_q/end",
               item.start,
@@ -2239,7 +2264,7 @@ export class BattleEffects {
         item.position.lerp(item.muzzle, Math.max(0, 1 - (tick - s.born) / 2));
       if (s.baron) {
         const direction = this.delta.set(sign * dir.x, 0, sign * dir.y).normalize();
-        (this.baronShots ??= new BaronProjectiles(this.root)).flight(
+        (this.baronShots ??= new BaronProjectiles(this.root, this.library.hitOcclusion)).flight(
           item.position, direction, s.sourceKind === "siege_minion" ? 4 : 3, item.muzzle, tick - s.born,
         );
       }
@@ -2454,7 +2479,6 @@ export class BattleEffects {
         this.instances.delete(key);
         continue;
       }
-      const centerOffset = targetCenterOffsets[item.name];
       const policy = item.sizePolicy;
       if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
           (policy === "body" || policy === "rig" || policy === "baseRig" || policy === "fitted" ||
@@ -2470,11 +2494,12 @@ export class BattleEffects {
         item.calibratedScale = item.scale;
       }
       const dimensions = item.dimensions;
-      if (centerOffset !== undefined && item.owner !== undefined) {
+      const attachment = item.attachment;
+      if (attachment && item.owner !== undefined) {
         const target = units.get(item.owner);
         if (target) {
-          pointAt(target, "center", item.position);
-          item.position.y -= centerOffset * dimensions.scale;
+          pointAt(target, attachment.anchor, item.position);
+          item.position.y -= attachment.nativeY * dimensions.scale;
         }
       }
       if (!item.actor) {
@@ -2483,6 +2508,10 @@ export class BattleEffects {
         const explosion = item.name === jinxRocket.hit || item.name === jinxRocket.ground;
         if (explosion && !jinxExplosion.every(([, name]) => this.tracks.has(name))) continue;
         item.actor = new ParticleActor(item.name, track, key + "/" + item.start);
+        if (item.hitReceiver !== undefined) {
+          item.actor.hitReceiver = item.hitReceiver;
+          item.actor.hitOcclusion = this.library.hitOcclusion;
+        }
         if (item.flight) item.actor.setFlightPath(item.flight);
         this.root.add(item.actor.root);
       }
@@ -2575,12 +2604,13 @@ export class BattleEffects {
         item.moving,
         item.cutoff === undefined ? undefined : item.cutoff - cycleOffset + warmup,
       );
+      if (a.drawn && item.hitReceiver !== undefined) this.hitReceivers.set(item.hitReceiver, model?.(item.hitReceiver));
       this.needsBackdrop |= a.inputs;
       particles += a.drawn;
       if (a.drawn) instances++;
     }
     this.trim();
-    this.baronShots?.finish(tick);
+    this.baronShots?.finish(tick, id => this.hitReceivers.set(id, model?.(id)));
     this.comets?.retain(this.shots);
     this.lastUnits = units;
     Object.assign(this.metrics, { instances, particles });
@@ -2591,6 +2621,7 @@ export class BattleEffects {
       .map(([key, i]) => ({
         key,
         system: i.name,
+        ...(i.hitReceiver !== undefined && { hitReceiver: i.hitReceiver }),
         start: i.start,
         scale: i.actor!.root.scale.toArray(),
         position: i.actor!.root.position.toArray(),
@@ -2632,6 +2663,7 @@ export class BattleEffects {
     this.arrivals.retain(new Set());
     this.spellHistory.clear();
     this.needsBackdrop = 0;
+    this.hitReceivers.clear();
     this.shots.clear();
     this.areas.clear();
     this.spells.clear();

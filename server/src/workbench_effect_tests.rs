@@ -501,6 +501,10 @@ fn export_card_spell_stages() {
                         .unwrap();
                 }
             }
+            if tower_bolt {
+                // A separate, real troop for the camera-line occlusion checks.
+                world.deploy("training_unit_dummy", None, team, at + Point::new(160., 0.)).unwrap();
+            }
             if key == "heal" {
                 // Damage one ally before the cast and leave the other at full health.
                 world

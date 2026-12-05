@@ -1,5 +1,6 @@
 // Geometry and cutout masks come from the arena scene that produced the colour bake.
 import * as T from "three";
+import { GroundIntersection } from "./ground-intersection";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { Frame } from "./battle-field";
@@ -35,10 +36,11 @@ varying vec3 world;
 varying vec2 maskUv;
 uniform sampler2D paint,mask,wells;
 uniform int wellCount;
-uniform float cutoff,projected;
+uniform float cutoff,projected,ignoredBelow;
 uniform vec2 extent,angle;
 uniform vec3 plain;
 void main(){
+  if (world.y <= ignoredBelow) discard;
   if (cutoff > 0. && texture2D(mask,maskUv).a < cutoff) discard;
   if (world.y <= .4 && wellCount > 0) {
     vec3 eye = isOrthographic ? vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]) : cameraPosition-world;
@@ -63,12 +65,14 @@ export class BattleTerrain {
   private meshes: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
   private textures = new Set<T.Texture>();
   private openings = new StructureOpenings();
+  readonly groundIntersection = new GroundIntersection(0.4);
   private uniforms = {
     paint: { value: null as T.Texture | null },
     projected: { value: 0 },
     extent: { value: new T.Vector2() },
     angle: { value: new T.Vector2() },
     ...this.openings.uniforms,
+    ignoredBelow: this.groundIntersection.ignoredBelow,
   };
   private material(color: number, mask: T.Texture | null = null, cutoff = 0) {
     if (mask) {

@@ -4,13 +4,35 @@ import { freezeTicks, spellRadii } from "./deployment-preview";
 import { demacian_standard as standardRule, stellar_convergence as stellarRule, olaf, pix, shurima_guard, void_spawn, voidfish_ranged } from "../../content/battle_rules.json";
 import { wallopGroundScale, freezeRimLayers, oriannaFieldHeight, oriannaOrbHeight, voidfishBirth } from "./effect-calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
-import { attackImpactSystems } from "./attack-impact";
+import { attackHitSystems, attackImpactSystems } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
 import { profileFor, alternateProfile } from "./battle-motion";
 import modelScales from "./model-effect-scales.json";
 import skinIdleData from "../../content/skin_idle_effects.json";
+import type { BodyAnchor } from "./battle-anchors";
 import type { Frame } from "./battle-field";
 import { jinxRocket, jinxWeapon } from "./jinx-effects";
+
+export type TargetAttachment = { anchor: BodyAnchor; nativeY: number };
+type CardAttachments = Readonly<Partial<Record<string, TargetAttachment>>>;
+
+// Key by the card that triggered the stage, even when another unit wears it.
+// nativeY is the emitted centre's offset in source units, before particle scaling.
+export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>> = {
+  medium_lightning: { "medium_lightning/shield": { anchor: "shieldBone", nativeY: 0 } },
+  pool_of_reflection: {
+    "pool_of_reflection/shield": { anchor: "shieldBone", nativeY: 118 },
+    "pool_of_reflection/break": { anchor: "shieldBone", nativeY: 118 },
+  },
+  sivir: {
+    "sivir/shield": { anchor: "shieldRest", nativeY: 85 },
+    "sivir/shield_impact": { anchor: "shieldRest", nativeY: 85 },
+  },
+  solar_flare: {
+    "solar_flare/mark": { anchor: "center", nativeY: 0 },
+    "solar_flare/consume": { anchor: "center", nativeY: 0 },
+  },
+};
 
 export type Spell = Frame["spells"][number];
 export type Binding = { system: string; scale: number };
@@ -421,6 +443,22 @@ export const phaseEffects: Record<string, Record<string, string>> = {
   },
   ziggs: { "bomb:impact": "ziggs/hit" },
 };
+// Phases that play at a particular victim. Area casts can also carry an owner or a position.
+export const receiverPhases = new Set([
+  phaseEffects.lightning["spell:strike"], phaseEffects.jax["counter_strike:hit"], phaseEffects.xin["charge:hit"],
+  phaseEffects.solar_flare["spell:sunlight"], phaseEffects.stellar_convergence["spell:execute"],
+  phaseEffects.reksai["deploy:hit"],
+]);
+
+// The standalone effect preview has no combat event from which to read the target.
+export const receiverHitSystems = new Set([
+  ...attackHitSystems, ...Object.values(impacts), ...Object.values(volleyImpacts), ...receiverPhases,
+  "aatrox/passive_hit", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "ekko/r-Tar_Impact",
+  "explosive_cask/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
+  "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
+  "medium_lightning/tower_hit", "medium_lightning/tower_crack",
+]);
+
 export const channelSystems: Record<string, string> = {
   aurelionsol: "aurelionsol_q",
   malzahar: "malzahar/grasp",

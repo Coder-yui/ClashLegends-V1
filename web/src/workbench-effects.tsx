@@ -27,14 +27,15 @@ import {
 
 import { type EffectRange, workbenchEffectRange } from "./workbench-effect-range";
 import { layerSizeNote, workbenchSizeNotes } from "./workbench-effect-size";
+import { GroundIntersection } from "./ground-intersection";
 import { previewFloor } from "./battle-terrain";
 import { sizeDescription, sizePolicy } from "./effect-size-policy";
-import { depthOverrides, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
+import { electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
 import { ModelResources } from "./battle-models";
 import { profileFor } from "./battle-motion";
 import recipes from "../../content/effect_recipes.json";
-import { associatedSystems, skinIdleHost } from "./effect-bindings";
+import { associatedSystems, receiverHitSystems, skinIdleHost } from "./effect-bindings";
 
 const minZoom = 0.2;
 const maxZoom = 4;
@@ -232,7 +233,9 @@ export function EffectInspector({
     renderer.setClearColor(0x18222a);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const grid = new GridHelper(4000, 40, 0x566671, 0x34414a);
+    const intersection = new GroundIntersection(0.4);
     const floor = previewFloor();
+    intersection.bind(floor.material);
     // The guides and the depth floor share Y=0. Paint guides as background
     // before models and particles so coplanar depth tests cannot break the lines.
     grid.renderOrder = floor.renderOrder + 1;
@@ -244,6 +247,7 @@ export function EffectInspector({
     scene.add(floor, grid, guide.group);
     const library = new ParticleLibrary(),
       backdrop = new ParticleBackdrop(library);
+    library.hitOcclusion.groundIntersection = intersection;
     let body: Object3D | undefined, mixer: AnimationMixer | undefined;
     let actor: ParticleActor | undefined,
       alive = true,
@@ -319,6 +323,11 @@ export function EffectInspector({
       }
       if (!alive) return;
       const native = new ParticleActor(name, track);
+      const receivers = receiverHitSystems.has(name) ? new Map([[1, body ?? undefined]]) : undefined;
+      if (receivers) {
+        native.hitReceiver = 1;
+        native.hitOcclusion = library.hitOcclusion;
+      }
       actor = native;
       const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
         (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
@@ -362,6 +371,7 @@ export function EffectInspector({
           native.root,
           native.inputs,
           body ? [body] : [],
+          native.drawn ? receivers : undefined,
         );
         return native.drawn;
       });
@@ -429,8 +439,7 @@ export function EffectInspector({
           {kind === "heal" && <p>通用治疗十字 · 受治疗者当前身高 ÷ 80</p>}
           {(kind === "airdrop_bear" || kind === "lightning") && <p>地面预警圈直接取本次施放半径</p>}
         </div>
-        {depthOverrides[name] === "foreground" && <p>手动绘制设置 · 模型之后绘制，关闭深度测试与深度写入。</p>}
-        {depthOverrides[name] === "terrainOnly" && <p>手动绘制设置 · 关闭模型深度测试，保留地形遮挡和原绘制顺序。</p>}
+        {receiverHitSystems.has(name) && <p>受击遮挡 · 可透过受击者和地面，前景单位和凸起地形仍可遮挡。</p>}
         {name === electrocute && <p>雷电起始高度 · 命中点上方 {electrocuteHeight} 战场单位，整组等比缩放</p>}
         {name === stormsurge && <p>主闪电高度 · {stormsurgeBoltHeight} 战场单位，四层雷光等比缩放</p>}
         {recipe && <details>

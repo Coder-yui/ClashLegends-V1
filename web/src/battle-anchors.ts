@@ -1,4 +1,4 @@
-// Body centres are sampled once per model/form. Heads and mesh surfaces use the current pose.
+// Hits use a stable body centre. Shield shells can follow the posed rig or its resting socket.
 import type { Object3D, Vector3 } from "three";
 import type { Frame, Unit } from "./battle-field";
 import { gnar, jayce } from "../../content/battle_rules.json";
@@ -11,7 +11,7 @@ const bodySockets = {
   center: ["C_Buffbone_Glb_Center_Loc", ...chest],
   head: ["C_Buffbone_Glb_Head_Loc", "Buffbone_Glb_Head_Loc", "Head"],
 };
-export type BodyAnchor = "center" | "head" | "surface" | "modelBase" | "baseOrigin";
+export type BodyAnchor = "center" | "shieldBone" | "shieldRest" | "head" | "modelBase" | "baseOrigin";
 const airPlaneHeights = { ground: 0, targetBase: airborneBaseHeight, targetPlane: airborneHeight };
 type PlaneAnchor = keyof typeof airPlaneHeights;
 export type TargetAnchor = BodyAnchor | PlaneAnchor;
@@ -44,24 +44,10 @@ export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame[
   return out.set(sign * (target.x - map.width / 2), y, sign * (target.y - map.height / 2));
 }
 
-// Particle origins with a native vertical offset need the opposite translation
-// before playback. Their visible centre still coincides with the selected part.
-export const targetCenterOffsets: Readonly<Partial<Record<string, number>>> = {
-  "solar_flare/mark": 0,
-  "solar_flare/consume": 0,
-  "medium_lightning/shield": 0,
-  "sivir/shield": 85,
-  "sivir/shield_impact": 85,
-  "pool_of_reflection/shield": 118,
-  "pool_of_reflection/break": 118,
-};
-
 // These one-shot systems use the event's XZ even if the victim moves or disappears.
 const eventPlanes: Partial<Record<string, PlaneAnchor>> = {
   "stellar_convergence/execute": "ground",
   "lightning_spells/electrocute": "targetPlane",
-  "severing_bolt/hit": "targetPlane",
-  "severing_bolt/passive_hit": "targetPlane",
   "jinx/rocket_hit": "targetBase",
   "jinx/rocket_ground": "targetBase",
 };
@@ -93,7 +79,7 @@ export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vec
     (muzzle?.y ?? height) * hand + aim.y * fraction,
     z + sign * dz * (1 - offset) + ((muzzle?.z ?? z) - z) * hand + (aim.z - sign * (target.y - map.height / 2)) * fraction,
   );
-  if (muzzle && (s.sourceKind === "ashe" || s.sourceKind === "jinx"))
+  if (muzzle && (s.sourceKind === "ashe" || s.sourceKind === "jinx" || s.sourceKind === "princess_tower"))
     out.lerp(muzzle, Math.max(0, 1 - (tick - s.born) / 2));
   if (s.contactApproach) out.lerp(aim, s.contactApproach);
   return out;

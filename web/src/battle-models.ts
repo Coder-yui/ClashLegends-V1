@@ -12,7 +12,6 @@ import {
   AnimationClip,
   AnimationMixer,
   Box3,
-  type Camera,
   CircleGeometry,
   Color,
   Plane,
@@ -23,10 +22,8 @@ import {
   Matrix4,
   Object3D,
   OrthographicCamera,
-  Raycaster,
   Scene,
   SkinnedMesh,
-  Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
@@ -228,6 +225,12 @@ type ModelAsset = GLTF & {
 
 const baronMinions = new Set(["melee_minion", "ranged_minion", "siege_minion", "super_minion"]);
 
+export function referenceAnchorHeight(slot: "modelBase" | "head" | "center", bounds: Box3, centerY: number) {
+  if (slot === "modelBase") return bounds.min.y;
+  if (slot === "head") return bounds.min.y + 0.85 * (bounds.max.y - bounds.min.y);
+  return centerY;
+}
+
 export class ActorModel {
   readonly root: Object3D;
   readonly mixer: AnimationMixer;
@@ -417,23 +420,13 @@ export class ActorModel {
     this.flightBlend = blend;
   }
 
-  bodyPoint(slot: BodyAnchor, out: Vector3, camera?: Camera) {
-    if (slot === "surface") {
-      this.bodyPoint("center", out);
-      if (!camera) return out;
-      const screen = out.clone().project(camera);
-      const ray = new Raycaster();
-      ray.setFromCamera(new Vector2(screen.x, screen.y), camera);
-      const meshes: Mesh[] = [];
-      this.root.traverseVisible(node => {
-        if (node instanceof Mesh) meshes.push(node);
-      });
-      const contact = ray.intersectObjects(meshes, false).find(hit => {
-        const material = (hit.object as Mesh).material;
-        return (Array.isArray(material) ? material[hit.face?.materialIndex ?? 0] : material)?.visible;
-      });
-      // Keep the contact just outside the triangle so depth-tested paint clears the tower.
-      if (contact) out.copy(contact.point).addScaledVector(ray.ray.direction, -1);
+  bodyPoint(slot: BodyAnchor, out: Vector3) {
+    if (slot === "shieldBone" || slot === "shieldRest") {
+      if (slot === "shieldRest" && this.shieldRest)
+        return this.root.localToWorld(out.copy(this.shieldRest));
+      if (this.shieldBone) return this.shieldBone.getWorldPosition(out);
+      out.copy(this.root.position);
+      out.y += (this.bounds.min.y + this.bounds.max.y) * 0.5 * this.root.scale.y;
       return out;
     }
     if (slot === "baseOrigin") {
@@ -443,14 +436,8 @@ export class ActorModel {
     }
     if (slot === "head" && this.headBone) return this.headBone.getWorldPosition(out);
     out.copy(this.root.position);
-    if (slot === "modelBase") {
-      out.y = Math.max(0, out.y + this.bounds.min.y * this.root.scale.y);
-    } else {
-      const y = slot === "head"
-        ? this.bounds.min.y + 0.85 * (this.bounds.max.y - this.bounds.min.y)
-        : this.centerY;
-      out.y += y * this.root.scale.y;
-    }
+    out.y += referenceAnchorHeight(slot, this.bounds, this.centerY) * this.root.scale.y;
+    if (slot === "modelBase") out.y = Math.max(0, out.y);
     return out;
   }
   effectBody: EffectBody;
@@ -501,6 +488,8 @@ export class ActorModel {
   private key = "";
   private baseMeshes: Mesh[] = [];
   private readonly headBone?: Object3D;
+  private readonly shieldBone?: Object3D;
+  private readonly shieldRest?: Vector3;
   private sockets = new Map<string, Object3D>();
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
   private anchorYaw?: number;
@@ -531,6 +520,11 @@ export class ActorModel {
       if (aatrox && o instanceof SkinnedMesh) o.frustumCulled = false;
     });
     this.headBone = anchorBone("head", name => this.socket(name));
+    this.shieldBone = anchorBone("center", name => this.socket(name));
+    if (profile.asset === "sivir") {
+      const center = this.socket("C_Buffbone_Glb_Center_Loc");
+      if (center) this.shieldRest = this.root.worldToLocal(center.getWorldPosition(new Vector3()));
+    }
     this.surfaces = modelSurfaces(this.root, profile);
     if (profile.asset.startsWith("sun_disc-"))
       this.root.traverse((o) => {
@@ -1247,6 +1241,7 @@ export class BattleModels {
     } else {
       this.terrain = new BattleTerrain();
     }
+    this.effects.library.hitOcclusion.groundIntersection = this.terrain.groundIntersection;
     this.scene.add(this.terrain.root, this.field, this.ground.mesh, this.effects.root);
   }
 
@@ -1884,7 +1879,7 @@ export class BattleModels {
       (id, name) => this.actors.get(id)?.socket(name),
       (id) => this.actors.get(id)?.root,
       (id) => this.actors.get(id)?.playing(),
-      (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out, camera),
+      (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out),
       shot => {
         if (shot.releaseRadius === undefined) return;
         const source = { kind: shot.sourceKind, team: shot.team, alternateForm: shot.form, radius: shot.releaseRadius };
@@ -1906,6 +1901,7 @@ export class BattleModels {
       this.effects.root,
       this.effects.needsBackdrop,
       [this.field, this.ground.mesh],
+      this.effects.hitReceivers,
     );
     if (refreshShadows) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, camera);

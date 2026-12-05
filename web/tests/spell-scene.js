@@ -1,4 +1,5 @@
 import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
+import { benchmarkBolt, probeBolt } from "./bolt-occlusion.js";
 import { previewFloor } from "../src/battle-terrain";
 import { BattleModels, ModelResources } from "../src/battle-models";
 import { BattleClock } from "../src/battle-clock";
@@ -216,7 +217,7 @@ function checkLightning(frames, spell) {
   }
   return targets;
 }
-window.runSpell = async (file, record) => {
+window.runSpell = async (file, record, bench) => {
   const frames = (await (await fetch("/frames/" + file)).text())
     .trim()
     .split("\n")
@@ -309,7 +310,7 @@ window.runSpell = async (file, record) => {
   audioStart = context.currentTime;
   const start = performance.now();
   let peak = 0,
-    picture;
+    picture, boltImages;
   let flightFade;
   let firstWingPose;
   const stasisTargets = new Map();
@@ -456,7 +457,7 @@ window.runSpell = async (file, record) => {
         if (start !== spell.impact || start !== shield.start || unit.shield <= 0 ||
             (f.tick === spell.impact && unit.shield !== 180)) throw Error("Lightning shield source");
         const model = view.actors.get(unit.id);
-        const center = model.bodyPoint("center", new Vector3());
+        const center = model.bodyPoint("shieldBone", new Vector3());
         if (center.distanceTo(shield.position) > 0.01)
           throw Error("Lightning shield attachment " + unit.kind);
         if (f.tick > spell.impact + 7 && f.tick < end - 3 && !shield.actor?.drawn)
@@ -610,10 +611,9 @@ window.runSpell = async (file, record) => {
         }
       }
       if (fx.system === electrocute && f.tick === fx.start + 1) {
-        if (actor.root.renderOrder !== 0 || actor.track.materials.some((m, i) =>
-          !m.transparent || m.depthTest || m.depthWrite || !m.defines.TERRAIN_DEPTH_ONLY ||
-          m.userData.beforeLate !== (actor.track.layers[i].phases.colour === "under")))
-          throw Error("Electrocute must keep native order and test only terrain depth");
+        if (actor.root.renderOrder !== 0 || [...actor.batches.values()].some(({mesh}) =>
+          !mesh.material.defines.HIT_OCCLUSION || mesh.material.depthWrite))
+          throw Error("Electrocute must use shared receiver occlusion");
         if (fx.scale.some(s => Math.abs(s * 1500 - electrocuteHeight) > 0.001))
           throw Error("Electrocute must scale uniformly to its strike height");
         for (const {mesh} of actor.batches.values())
@@ -622,6 +622,7 @@ window.runSpell = async (file, record) => {
         const strike = frames.find(frame => frame.tick === fx.start).cues
           .find(e => fx.key === "phase/" + e.seq).fact.data;
         const target = f.units.find(unit => unit.id === strike.target);
+        if (strike.target !== fx.hitReceiver) throw Error("Wrong lightning receiver");
         (t.hitElevations ??= {})[target.kind] = fx.position[1];
       }
       if (key === "corrosion" && f.tick === spell.end + 4) {
@@ -650,7 +651,7 @@ window.runSpell = async (file, record) => {
         const target = view.actors.get(entry.owner);
         const unit = f.units.find(u => u.id === entry.owner);
         if (unit && target) {
-          const center = target.bodyPoint("center", new Vector3());
+          const center = target.bodyPoint("shieldBone", new Vector3());
           const particleCenter = actor.root.position.clone();
           particleCenter.y += 118 * fx.scale[1];
           if (center.distanceTo(particleCenter) > 0.001) throw Error("Shield centre " + unit.kind + " at " + f.tick);
@@ -681,8 +682,18 @@ window.runSpell = async (file, record) => {
         const contact = frames.find(frame => frame.tick === spell.impact).cues
           .find(e => fx.key === "spell-contact/" + e.seq).fact.data;
         const unit = frames.find(frame => frame.tick === spell.impact - 1).units.find(u => u.id === contact.target);
+        const rig = view.actors.get(unit.id);
+        if (rig && rig.bodyPoint("center", new Vector3()).distanceTo(actor.root.position) > 0.001)
+          throw Error("Bolt hit missed receiver body centre");
         if (unit.air && fx.position[1] < 1) throw Error("Grounded airborne bolt contact");
         (t.hitElevations ??= {})[unit.kind] = fx.position[1];
+        if (unit.kind === "princess_tower" && f.tick === spell.impact + 2) {
+          const troop = f.units.find(u => u.kind === "training_unit_dummy");
+          const probe = probeBolt(view, rig, actor, view.actors.get(troop.id), troop.id, unit.id, seat === 0);
+          t.occlusion = probe.results;
+          t.multiReceiverDifferences = probe.parity;
+          boltImages = probe.images;
+        }
         if (unit.kind === "princess_tower")
           (t.towerSamples ??= []).push({ tick: f.tick, ...towerContactPixels(view.actors.get(unit.id), actor.root) });
       }
@@ -1057,8 +1068,14 @@ window.runSpell = async (file, record) => {
   master.disconnect(analyser);
   audio.dispose();
   view.camera.clearViewOffset();
+  let benchmark;
+  if (bench && file === "severing_bolt-tower-1-0.jsonl") {
+    const frame = frames.find(f => f.tick === spell.impact);
+    benchmark = benchmarkBolt(view, frame, frame.cues.find(e => e.fact.kind === "spellContact"));
+  }
   return {
     key,
+    benchmark,
     seat,
     spell,
     born: played.tick,
@@ -1071,6 +1088,7 @@ window.runSpell = async (file, record) => {
     recovery,
     peak,
     picture,
+    boltImages,
     video,
   };
 };
