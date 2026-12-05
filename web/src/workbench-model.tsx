@@ -11,6 +11,8 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { airborneHeight } from "./battle-geometry";
+import { AnchorOverlay, previewAnchors } from "./workbench-model-anchors";
 import { previewFloor, openingRadius } from "./battle-terrain";
 import { ChoiceList } from "./controls";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -20,18 +22,21 @@ import { alternateProfile, attackClipMarker, clipRoles, gnarBlendSeconds, type M
 
 export default function ModelPreview({
   profile,
-  children,
+  children, showAnchors, toggleAnchors,
 }: {
   profile: ModelProfile;
   children: ReactNode;
+  showAnchors: boolean;
+  toggleAnchors: () => void;
 }) {
   const surface = useRef<HTMLCanvasElement>(null);
+  const overlay = useRef<SVGSVGElement>(null);
   const state = useRef({ clip: profile.idle, playing: true, time: 0 });
   const reset = useRef<(() => void) | undefined>(undefined);
-  const [clips, setClips] = useState<{ name: string; duration: number }[]>([]);
+  const [clips, setClips] = useState<{ name: string; duration: number }[]>();
   const [display, setDisplay] = useState({ ...state.current });
   const [error, setError] = useState("");
-  const selected = clips.find((c) => c.name === display.clip);
+  const selected = clips?.find((c) => c.name === display.clip);
   const usage = clipRoles(profile);
   if (profile.asset === "aatrox-alt") usage.set("Aatrox_ULT_anm", "大灭剑身叠加姿势");
   const marker = attackClipMarker(profile, display.clip) ??
@@ -107,7 +112,6 @@ export default function ModelPreview({
         orbit.maxDistance = size * 3;
         orbit.update();
         orbit.saveState();
-        reset.current = () => orbit.reset();
         mixer = new AnimationMixer(asset.scene);
         const blade = worldEnder && applyWorldEnderBlade(mixer);
         const airClips = worldEnder && clipRoles(alternateProfile("aatrox")!);
@@ -128,6 +132,25 @@ export default function ModelPreview({
         );
         const layers = new Map<AnimationAction, { from: number; to: number }>();
         let blendAge = 0, blendDuration = 0.3;
+        const groundY = profile.air ? gltf.centerY - airborneHeight / profile.scale : -profile.groundOffset / profile.scale;
+        let updateAnchors: ReturnType<typeof previewAnchors> | undefined;
+        let lastAnchorDraw = -Infinity, inspecting = false;
+        function fitAnchorView() {
+          if (groundY >= box.min.y) return;
+          const full = box.clone().expandByPoint(new Vector3(0, groundY, 0));
+          const target = full.getCenter(new Vector3());
+          const distance = Math.max(orbit.getDistance(), full.getSize(new Vector3()).length() * 2.05);
+          orbit.maxDistance = Math.max(orbit.maxDistance, distance * 1.5);
+          camera.far = Math.max(camera.far, distance * 3);
+          camera.updateProjectionMatrix();
+          camera.position.sub(orbit.target).normalize().multiplyScalar(distance).add(target);
+          orbit.target.copy(target);
+          orbit.update();
+        }
+        reset.current = () => {
+          orbit.reset();
+          if (inspecting) fitAnchorView();
+        };
         function render(now: number) {
           const s = state.current;
           const clip = asset!.animations.find((c) => c.name === s.clip);
@@ -194,6 +217,16 @@ export default function ModelPreview({
               lastUI = now;
             }
           }
+          const show = overlay.current?.style.display !== "none";
+          if (show && overlay.current) {
+            updateAnchors ??= previewAnchors(overlay.current, gltf, profile, groundY);
+            if (!inspecting) fitAnchorView();
+            if (!inspecting || now - lastAnchorDraw >= 40) {
+              updateAnchors(camera, canvas.clientWidth, canvas.clientHeight);
+              lastAnchorDraw = now;
+            }
+          }
+          inspecting = show;
           last = now;
           renderer.render(scene, camera);
           frame = requestAnimationFrame(render);
@@ -230,7 +263,7 @@ export default function ModelPreview({
             label="动作片段"
             value={display.clip}
             onChange={(clip) => edit({ clip, time: 0, playing: true })}
-            items={clips.map((c) => ({
+            items={(clips ?? []).map((c) => ({
               id: c.name,
               name:
                 c.name +
@@ -284,6 +317,9 @@ export default function ModelPreview({
       <section className="wb-display">
         <div className="wb-view">
           <canvas ref={surface} aria-label="模型观察" />
+          <AnchorOverlay overlay={overlay} visible={showAnchors && !!clips && !error} />
+          <button type="button" className="wb-anchor-toggle" aria-pressed={showAnchors}
+            disabled={!clips || !!error} onClick={toggleAnchors}>特效挂点</button>
           {error && <p role="alert">{error}</p>}
         </div>
       </section>

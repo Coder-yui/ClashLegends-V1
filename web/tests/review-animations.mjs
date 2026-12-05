@@ -60,6 +60,61 @@ try {
     );
     console.log("desktop", model, states.length, name);
   }
+  const toggle = page.getByRole("button", { name: "特效挂点", exact: true });
+  const overlay = page.getByRole("img", { name: "当前模型的通用特效挂点" });
+  const circle = id => overlay.locator(`[data-anchor="${id}"] circle`);
+  const coord = id => circle(id).evaluate(el => [el.cx.baseVal.value, el.cy.baseVal.value]);
+  for (const model of ["garen", "nocturne", "princess_tower", "gnar"]) {
+    await page.goto("/play/workbench?view=models&model=" + model);
+    await page.getByRole("button", { name: "暂停动作" }).click();
+    assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+    await toggle.press("Enter");
+    await overlay.locator('[data-anchor="ground"] circle[cx]').waitFor();
+    assert.equal(await overlay.locator("g:visible").count(), 6);
+    const body = await coord("center");
+    if (model === "nocturne") {
+      assert.ok((await coord("ground"))[1] > (await coord("modelBase"))[1] + 5);
+      const origin = await coord("ground");
+      const canvas = await page.getByLabel("模型观察").boundingBox();
+      const x = canvas.x + canvas.width / 2, y = canvas.y + canvas.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 65, y + 45, { steps: 6 });
+      await page.mouse.up();
+      await page.mouse.wheel(0, -120);
+      await page.waitForFunction(previous => {
+        const dot = document.querySelector('[data-anchor="ground"] circle');
+        return Math.abs(dot.cy.baseVal.value - previous[1]) > 1;
+      }, origin);
+      await page.getByRole("button", { name: "复位视角" }).click();
+      await page.waitForFunction(previous => {
+        const dot = document.querySelector('[data-anchor="ground"] circle');
+        return Math.abs(dot.cy.baseVal.value - previous[1]) < .01;
+      }, origin);
+    }
+    if (model === "garen") {
+      const head = await coord("head");
+      await page.getByRole("listbox", { name: "动作片段" }).locator('[data-value="Dance_Base"]').click();
+      await page.getByLabel("动作时间轴").fill("0.6");
+      await page.waitForFunction(previous => {
+        const dot = document.querySelector('[data-anchor="head"] circle');
+        return Math.hypot(dot.cx.baseVal.value - previous[0], dot.cy.baseVal.value - previous[1]) > 1;
+      }, head);
+      assert.deepEqual(await coord("center"), body);
+    }
+    if (model === "gnar") {
+      await page.getByRole("combobox", { name: "形态", exact: true }).click();
+      await page.getByRole("option", { name: "变身形态", exact: true }).click();
+      await overlay.locator('[data-anchor="ground"] circle[cx]').waitFor();
+      assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+      assert.notDeepEqual(await coord("center"), body);
+    }
+    if (model === "nocturne" && process.env.MODEL_ANCHOR_CAPTURE)
+      await page.locator(".wb-view").screenshot({ path: process.env.MODEL_ANCHOR_CAPTURE });
+    await toggle.click();
+    assert.equal(await overlay.count(), 0);
+    console.log("desktop anchors", model);
+  }
   assert.deepEqual(errors, []);
   await context.close();
 } finally {

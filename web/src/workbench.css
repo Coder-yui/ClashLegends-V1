@@ -845,3 +845,15 @@ label.wb-fx-measure {
 .comparison-number { justify-content: space-between; font-size: .86rem; }
 .comparison-number input { width: 6.5em; }
 .comparison-error { position: absolute; top: .5rem; left: .5rem; }
+
+.wb-anchor-toggle {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+}
+.wb-anchor-toggle[aria-pressed="true"] { color: #ffe3a2; border-color: #cba460; background: #40392a; }
+.wb-anchor-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.wb-anchor-overlay path { fill: none; stroke: currentColor; stroke-width: 1; opacity: .8; }
+.wb-anchor-overlay circle { fill: currentColor; stroke: #1b2328; stroke-width: 1.5; }
+.wb-anchor-overlay [data-anchor="ground"] circle { fill: none; stroke: currentColor; stroke-width: 2; }
+.wb-anchor-overlay text { fill: currentColor; stroke: #19232a; stroke-width: 3px; paint-order: stroke; font: 600 13px sans-serif; dominant-baseline: middle; }

@@ -356,6 +356,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
   restart: () => void;
 }) {
   const root = useRef<HTMLElement>(null);
+  const [showAnchors, setShowAnchors] = useState(false);
   const [showRange, setShowRange] = useState(false);
   const [connection, reconnect] = useState(0);
   const { frame, extras, events, error, ended, send } =
@@ -942,7 +943,8 @@ function WorkbenchSession({ catalog, restarted, restart }: {
         </section>
       ) : profile ? (
         <Suspense fallback={<p>正在加载模型…</p>}>
-          <ModelPreview key={id + "/" + profile.asset} profile={profile}>
+          <ModelPreview key={id + "/" + profile.asset} profile={profile}
+            showAnchors={showAnchors} toggleAnchors={() => setShowAnchors(v => !v)}>
             <section>
               <h2>{object?.name} · 模型</h2>
               {group && group.length > 1 && (
