@@ -1,0 +1,754 @@
+{
+  "sourceVersion": "16.19.8217343+branch.releases-16-19.content.release",
+  "scenario": "两队防御塔持续攻击近战小兵，第二发 T20 出手、T29 命中。蓝方席位，显示频率 60 Hz。两组均保留六层命中效果。endpointErrorPx 为最新绘制的一对带边顶点的中点至弹体原点的屏幕距离。",
+  "towerShots": {
+    "old": [
+      {
+        "team": 0,
+        "tick": 27.333,
+        "shot": 11,
+        "data": [
+          {
+            "layer": "trail2",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail3",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail4",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail5",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail6",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "tick": 27.333,
+        "shot": 12,
+        "data": [
+          {
+            "layer": "trail1",
+            "available": 22,
+            "drawn": 19,
+            "endpointErrorPx": 6.95,
+            "ordered": false,
+            "u": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "tick": 28.333,
+        "shot": 11,
+        "data": [
+          {
+            "layer": "trail2",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail3",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail4",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail5",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail6",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "tick": 28.333,
+        "shot": 12,
+        "data": [
+          {
+            "layer": "trail1",
+            "available": 25,
+            "drawn": 16,
+            "endpointErrorPx": 28.98,
+            "ordered": false,
+            "u": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "tick": 28.667,
+        "shot": 11,
+        "data": [
+          {
+            "layer": "trail2",
+            "available": 26,
+            "drawn": 26,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail3",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail4",
+            "available": 26,
+            "drawn": 26,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail5",
+            "available": 26,
+            "drawn": 25,
+            "endpointErrorPx": 0.6,
+            "ordered": true,
+            "u": [
+              0,
+              0
+            ]
+          },
+          {
+            "layer": "trail6",
+            "available": 26,
+            "drawn": 19,
+            "endpointErrorPx": 0.6,
+            "ordered": false,
+            "u": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "tick": 28.667,
+        "shot": 12,
+        "data": [
+          {
+            "layer": "trail1",
+            "available": 26,
+            "drawn": 15,
+            "endpointErrorPx": 36.02,
+            "ordered": false,
+            "u": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "new": [
+      {
+        "team": 0,
+        "tick": 27.333,
+        "shot": 11,
+        "data": [
+          {
+            "layer": "trail2",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.082098960876465,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail3",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.082098960876465,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail4",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.082098960876465,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail5",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.082098960876465,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail6",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.082098960876465,
+              0.13035154342651367
+            ]
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "tick": 27.333,
+        "shot": 12,
+        "data": [
+          {
+            "layer": "trail1",
+            "available": 22,
+            "drawn": 22,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.093680381774902,
+              0.13061775267124176
+            ]
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "tick": 28.333,
+        "shot": 11,
+        "data": [
+          {
+            "layer": "trail2",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.761333465576172,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail3",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.761333465576172,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail4",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.761333465576172,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail5",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.761333465576172,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail6",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.761333465576172,
+              0.13035154342651367
+            ]
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "tick": 28.333,
+        "shot": 12,
+        "data": [
+          {
+            "layer": "trail1",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.774666786193848,
+              0.13061775267124176
+            ]
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "tick": 28.667,
+        "shot": 11,
+        "data": [
+          {
+            "layer": "trail2",
+            "available": 26,
+            "drawn": 26,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.979193210601807,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail3",
+            "available": 25,
+            "drawn": 25,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.979193210601807,
+              0.3264048099517822
+            ]
+          },
+          {
+            "layer": "trail4",
+            "available": 26,
+            "drawn": 26,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.979193210601807,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail5",
+            "available": 26,
+            "drawn": 26,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.979193210601807,
+              0.13035154342651367
+            ]
+          },
+          {
+            "layer": "trail6",
+            "available": 26,
+            "drawn": 26,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.979193210601807,
+              0.13035154342651367
+            ]
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "tick": 28.667,
+        "shot": 12,
+        "data": [
+          {
+            "layer": "trail1",
+            "available": 26,
+            "drawn": 26,
+            "endpointErrorPx": 0,
+            "ordered": true,
+            "u": [
+              5.993101596832275,
+              0.13061775267124176
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "geometryProbe": {
+    "description": "同一弯曲变速路径按 60 Hz 驱动，0.75 秒停发。高低画质分别核对每层可见几何、出生顺序、截止时刻和 WAKE 纹理坐标。表中数字是实际出图且通过检查的不同发射器数量。",
+    "systems": [
+      {
+        "system": "aurelionsol_r/missile",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_R_Mis"
+      },
+      {
+        "system": "aurelionsol_r/strong_missile",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_R_Calamity_Mis"
+      },
+      {
+        "system": "blitzcrank/qmis",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Blitzcrank/Skins/Skin0/Particles/Blitzcrank_Base_Q_mis"
+      },
+      {
+        "system": "corki/bullet",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_BA_mis"
+      },
+      {
+        "system": "explosive_cask/flight",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Gragas/Skins/Skin0/Particles/Gragas_Base_R_Mis"
+      },
+      {
+        "system": "graves/missile",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Graves/Skins/Skin0/Particles/Graves_Base_BA_mis"
+      },
+      {
+        "system": "ivern/basic",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_BA_Mis"
+      },
+      {
+        "system": "jack_in_the_box/missile",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Shaco/Skins/Skin0/Particles/Shaco_Base_W_Box_Mis"
+      },
+      {
+        "system": "jayce/bullet",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Range_Basic_Mis"
+      },
+      {
+        "system": "jinx/bullet",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Mis"
+      },
+      {
+        "system": "jinx/rocket",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_mis"
+      },
+      {
+        "system": "kayle/native/sword",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_BA_Ranged"
+      },
+      {
+        "system": "kayle/native/wave",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_P_Enraged_Mis_2"
+      },
+      {
+        "system": "lulu/bolt",
+        "layers": 4,
+        "high": 4,
+        "low": 4,
+        "source": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_BA_mis"
+      },
+      {
+        "system": "lulu/pix",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_Pix_BA_mis"
+      },
+      {
+        "system": "malzahar/basic",
+        "layers": 7,
+        "high": 7,
+        "low": 7,
+        "source": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_BA_mis"
+      },
+      {
+        "system": "mega_inferno_bomb/missile",
+        "layers": 5,
+        "high": 5,
+        "low": 5,
+        "source": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_R_mis"
+      },
+      {
+        "system": "missfortune/bullet",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_BA_mis"
+      },
+      {
+        "system": "pantheon/comet",
+        "layers": 4,
+        "high": 4,
+        "low": 4,
+        "source": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_update_missile"
+      },
+      {
+        "system": "pantheon/damage",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Damage_Mis"
+      },
+      {
+        "system": "pantheon/slide",
+        "layers": 6,
+        "high": 6,
+        "low": 6,
+        "source": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Sliding_Comet"
+      },
+      {
+        "system": "pantheon/spear",
+        "layers": 3,
+        "high": 3,
+        "low": 3,
+        "source": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_update_missile"
+      },
+      {
+        "system": "sona/basic",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_BA_Mis"
+      },
+      {
+        "system": "sona/wave",
+        "layers": 5,
+        "high": 5,
+        "low": 5,
+        "source": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_R_Missile"
+      },
+      {
+        "system": "sru_chaosminionsiege/bolt",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/SRU_ChaosMinionSiege/Skins/Skin0/Particles/SRU_ChaosMinionSiege_Base_SRU_Chaos_CanM_BA1"
+      },
+      {
+        "system": "sru_orderminionsiege/bolt",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/SRU_OrderMinionSiege/Skins/Skin0/Particles/SRU_OrderMinionSiege_Base_SRU_Order_CanM_BA1"
+      },
+      {
+        "system": "stasis/native/flight",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Bard/Skins/Skin0/Particles/Bard_Base_R_mis"
+      },
+      {
+        "system": "sun_disc/bolt",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_mis"
+      },
+      {
+        "system": "teemo/blind",
+        "layers": 3,
+        "high": 3,
+        "low": 3,
+        "source": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_Q_mis"
+      },
+      {
+        "system": "teemo/bolt",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_BA_mis"
+      },
+      {
+        "system": "tidal_wave/wave",
+        "layers": 2,
+        "high": 2,
+        "low": 2,
+        "source": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_mis"
+      },
+      {
+        "system": "turret/blue_bolt",
+        "layers": 5,
+        "high": 5,
+        "low": 5,
+        "source": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_BA"
+      },
+      {
+        "system": "turret/red_bolt",
+        "layers": 1,
+        "high": 1,
+        "low": 1,
+        "source": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_BA"
+      },
+      {
+        "system": "ziggs/basic",
+        "layers": 5,
+        "high": 5,
+        "low": 5,
+        "source": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_BA_mis"
+      },
+      {
+        "system": "ziggs/missile",
+        "layers": 4,
+        "high": 4,
+        "low": 4,
+        "source": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Q_mis_01"
+      },
+      {
+        "system": "ziggs/missile2",
+        "layers": 4,
+        "high": 4,
+        "low": 4,
+        "source": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Q_mis_02"
+      },
+      {
+        "system": "ziggs/missile3",
+        "layers": 4,
+        "high": 4,
+        "low": 4,
+        "source": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Q_mis_03"
+      }
+    ]
+  }
+}
