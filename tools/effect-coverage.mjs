@@ -106,7 +106,8 @@ for (const name of Object.values(controlEffects)) {
 }
 for (const name of associatedSystems("princess_tower", [])) {
   const usage = name.endsWith("_idle") ? "防御塔常驻，按塔的阵营选择纹理"
-    : /^turret\/(break_|explosion)/.test(name) ? "防御塔受损或摧毁，归该塔"
+    : name.endsWith("explosion") ? "防御塔摧毁，按塔的阵营选择爆光"
+    : name.startsWith("turret/break_") ? "防御塔受损或摧毁，归该塔"
     : "防御塔普攻，按发射方阵营选择";
   publicUses.set(name, usage);
 }

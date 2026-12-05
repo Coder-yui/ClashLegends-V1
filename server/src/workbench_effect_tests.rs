@@ -675,6 +675,10 @@ fn export_structure_effect_stages() {
         };
         let tower = find("princess_tower");
         let nexus = find("nexus");
+        let tower_pos = initial.field.units.iter().find(|u| u.id == tower).unwrap().position;
+        world
+            .deploy("training_unit_dummy", None, team.enemy(), tower_pos + Point::new(160., 0.))
+            .unwrap();
         let gate = world
             .deploy("inhibitor", None, team, Point::new(385., 820.))
             .unwrap()

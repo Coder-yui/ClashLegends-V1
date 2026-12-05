@@ -30,7 +30,7 @@ import { layerSizeNote, workbenchSizeNotes } from "./workbench-effect-size";
 import { GroundIntersection } from "./ground-intersection";
 import { previewFloor } from "./battle-terrain";
 import { sizeDescription, sizePolicy } from "./effect-size-policy";
-import { electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
+import { continuousEmission, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
 import { ModelResources } from "./battle-models";
 import { profileFor } from "./battle-motion";
@@ -143,6 +143,7 @@ export function EffectInspector({
   const [playing, play] = useState(true),
     [age, seek] = useState(0),
     [duration, length] = useState(1);
+  const continuous = continuousEmission(name);
   const [layers, list] = useState<string[]>([]),
     [muted, mute] = useState(new Set<string>());
   const [quality, setQuality] = useState<ParticleQuality>("high"),
@@ -180,7 +181,7 @@ export function EffectInspector({
     setZoom(value);
   }
   function goto(t: number) {
-    time.current = Math.max(0, Math.min(duration, t));
+    time.current = Math.max(0, continuous ? t : Math.min(duration, t));
     seek(time.current);
   }
   useEffect(() => {
@@ -261,14 +262,22 @@ export function EffectInspector({
     mute(new Set());
     fail("");
     setSkinName("");
+    const resumeClock = () => { previous = 0; };
+    if (continuous) document.addEventListener("visibilitychange", resumeClock);
     function animate(duration: number, sample: () => number) {
-      length(duration);
+      let timelineEnd = duration;
+      length(timelineEnd);
       const draw = (now: number) => {
         if (!alive) return;
         const opt = options.current;
-        if (previous && opt.playing)
-          time.current =
-            (time.current + (now - previous) / 1000) % duration;
+        if (previous && opt.playing) {
+          time.current += (now - previous) / 1000;
+          if (!continuous) time.current %= duration;
+        }
+        if (continuous && time.current > timelineEnd) {
+          timelineEnd = Math.ceil(time.current / duration) * duration;
+          length(timelineEnd);
+        }
         previous = now;
         const w = Math.max(1, surface.clientWidth),
           h = Math.max(1, surface.clientHeight);
@@ -341,17 +350,20 @@ export function EffectInspector({
         });
         actor.sources = meshes;
       }
+      // TurretBasicAttack supplies 1200 native units/s for the isolated missile preview.
+      const turretBolt = name === "turret/red_bolt" || name === "turret/blue_bolt";
+      const previewSpeed = turretBolt ? 1200 : track.missileSpeed;
       list(track.layers.map((l) => l.name));
 
       animate(track.duration, () => {
         mixer?.setTime(time.current);
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);
-        const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || track.missileSpeed !== undefined;
+        const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || previewSpeed !== undefined;
         native.innerFraction = opt.range?.innerFraction;
         native.fieldRadius = opt.range?.fieldRadius;
         if (flight) flight.pose(time.current, native.root.position, native.root.quaternion);
-        else if (moving) native.previewMotion(time.current, opt.range?.flight);
+        else if (moving) native.previewMotion(time.current, opt.range?.flight, previewSpeed);
         else native.root.position.y = opt.range?.height ?? 0;
         if (opt.range?.tidal) native.root.quaternion.copy(missileOrientation);
         if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
@@ -381,6 +393,7 @@ export function EffectInspector({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", resumeClock);
       controls.current = null;
       orbit.removeEventListener("change", syncZoom);
       orbit.dispose();
@@ -399,7 +412,7 @@ export function EffectInspector({
       renderer.dispose();
       if (!surface.isConnected) renderer.forceContextLoss();
     };
-  }, [name, normalRange, enhancedRange]);
+  }, [name, continuous, normalRange, enhancedRange]);
   return (
     <section className="wb-fx">
       <aside>
@@ -542,7 +555,7 @@ export function EffectInspector({
             后一 Tick
           </button>
           <output>
-            {age.toFixed(2)} / {duration.toFixed(2)} s
+            {continuous ? age.toFixed(2) + " s · 持续发射" : age.toFixed(2) + " / " + duration.toFixed(2) + " s"}
           </output>
         </div>
         <input

@@ -148,7 +148,13 @@ const holds: Record<string, number> = {
   "missfortune_w/right": 3,
   "thorn_spitter/buff": 6,
 };
+// Skin0's crystal emitters keep spawning for the lifetime of the tower.
+export function continuousEmission(name: string) {
+  return name === "turret/blue_idle" || name === "turret/red_idle";
+}
+
 export function effectPhase(name: string, age: number, duration: number) {
+  if (continuousEmission(name)) return age;
   // Quiet Temp_Avatar scrolls V at 0.4/s. One tile fits inside its full-alpha plateau.
   if (name === "stasis/native/body") return 0.2 + age % 2.5;
   const loop = loops[name];

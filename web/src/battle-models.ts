@@ -1853,8 +1853,21 @@ export class BattleModels {
         if (actor.structureShadowChanged()) this.renderer.shadowMap.needsUpdate = true;
       }
     }
+    // A map tower's staff socket is stationary, including during damage poses.
+    // Recover the release point when joining or seeking into a shot in flight.
+    const towerShots = new Set<number>();
+    for (const shot of frame.shots) {
+      if (shot.sourceKind !== "princess_tower") continue;
+      towerShots.add(shot.id);
+      if (this.launches.has(shot.id)) continue;
+      const staff = this.actors.get(shot.owner)?.hands[0];
+      if (staff) {
+        const world = staff.getWorldPosition(new Vector3());
+        this.launches.set(shot.id, { world, tick: shot.born, ...projectBattlePoint(world, frame.map) });
+      }
+    }
     for (const [id, launch] of this.launches)
-      if (tick - launch.tick > 3) this.launches.delete(id);
+      if (tick - launch.tick > 3 && !towerShots.has(id)) this.launches.delete(id);
     // HUD marks sample the same pose as their 3D contact effects.
     for (const u of deployed) {
       if (!u.visual?.blind) continue;

@@ -11,7 +11,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
     setRandomGenerator(random: () => number): this;
   }
 }
-import { freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
+import { continuousEmission, freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
 import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { medium_lightning as thunder } from "../../content/battle_rules.json";
@@ -1212,7 +1212,7 @@ export class ParticleActor {
     this.knownPath = true;
     this.oldest = 0;
   }
-  previewMotion(age: number, flight?: PreviewFlight) {
+  previewMotion(age: number, flight?: PreviewFlight, speed = this.track.missileSpeed) {
     if (flight) {
       const { x, z, angle, distance, seconds } = flight;
       const orientation = this.root.quaternion.setFromAxisAngle(this.axis.set(0, 1, 0), angle).multiply(missileOrientation);
@@ -1226,7 +1226,6 @@ export class ParticleActor {
       this.lastAge = age;
       return;
     }
-    const speed = this.track.missileSpeed;
     // Keep the preview camera on the missile, with its travelled path behind it.
     // The wave instead crosses the preview and stops after half a second.
     const zAt = speed !== undefined
@@ -1582,7 +1581,8 @@ export class ParticleActor {
       .applyQuaternion(this.rotationInverse);
     this.drawn = 0;
     this.inputs = 0;
-    this.live.advanceTo(Math.min(age, t.duration));
+    const endTime = continuousEmission(this.name) ? Infinity : t.duration;
+    this.live.advanceTo(Math.min(age, endTime));
     const point = new T.Vector3(),
       prev = new T.Vector3(),
       side = new T.Vector3(),
@@ -1632,7 +1632,7 @@ export class ParticleActor {
       const hide =
         (recovered && (layer.name === "Temp_Avatar" || layer.name === "Darkening_B")) ||
         quality === "off" ||
-        age > t.duration ||
+        age > endTime ||
         muted.has(layer.name) ||
         (!preview && this.name === "sona/wave" && beamFilter.has(layer.name)) ||
         (quality === "low" && !!layer.distortion);
@@ -1728,7 +1728,7 @@ export class ParticleActor {
             point.divideScalar(last - first + 1);
           }
           if (count) distance += prev.distanceTo(point);
-          if (layer.trail?.cutoff && distance >= layer.trail.cutoff) break;
+          if (layer.trail && layer.trail.cutoff > 0 && distance >= layer.trail.cutoff) break;
           side.set(-rows[row + 12], -rows[row + 15], -rows[row + 18]);
           let odometer = rows[row + 39];
           if (moving) {
@@ -1757,6 +1757,9 @@ export class ParticleActor {
             if (this.axis.lengthSq() > 0.000001) {
               side.crossVectors(this.axis, this.cameraLocal).normalize();
               if (count && side.dot(previousSide) < 0) side.negate();
+              if (hostTrail && count && !side.lengthSq()) side.copy(previousSide);
+            } else if (hostTrail && count) {
+              side.copy(previousSide);
             }
           }
           this.axis.copy(side);

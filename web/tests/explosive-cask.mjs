@@ -39,11 +39,19 @@ async function probe(
       ["jinx/rocket", ["ORA_TRAILYUS"]],
       ["jinx/bullet", ["Trail_Darkness"]],
       ["jayce/bullet", ["Trail", "SmokeTrail"]],
+      ["graves/missile", ["Trail4", "Trail5"]],
+      ["kayle/native/sword", ["Trail"]],
+      ["lulu/pix", ["Ribbon_", "Trail_Glow"]],
+      ["turret/red_bolt", ["trail1"]],
+      ["turret/blue_bolt", ["trail2", "trail3", "trail4", "trail5", "trail6"]],
     ]) {
       const missile = await library.load(system);
       for (const quality of ["high", "low"]) {
         const shot = new ParticleActor(system, missile);
-        const scale = 0.3, end = 0.5;
+        // Keep the test path inside the tower and shotgun trails’ 1000-unit cutoff.
+        const scale = system.startsWith("turret/") || system === "graves/missile" ? 0.6 : 0.3;
+        // The shotgun’s short Trail4 has already expired by half a second.
+        const end = system === "graves/missile" ? 0.3 : 0.5;
         shot.root.scale.setScalar(scale);
         const travel = t => 700 * Math.min(t, 0.2) + 1100 * Math.max(0, Math.min(t, end) - 0.2);
         const seen = new Set();
@@ -60,12 +68,22 @@ async function probe(
             for (let j = run.offsets[i]; j < run.offsets[i + 1]; j++)
               if (run.rows[j * 40 + 38] <= (age >= end ? end : Infinity))
                 births.set(run.rows[j * 40], run.rows[j * 40 + 38]);
-            if (knots !== births.size) throw Error(system + " dropped or connected expired knots");
-            let previous;
+            if (knots !== births.size) throw Error(system + "/" + layer.name + " age " + age + " drew " + knots + " of " + births.size + " knots");
+            let previous, lastCenter, walked = 0;
             for (let knot = 0; knot < knots; knot++) {
               const born = births.get(batch.data.array[knot * 80]);
               const u = geo.attributes.uv.getX(knot * 2);
-              const expectedU = travel(born) / (scale * layer.trail.tiling.constant[0]);
+              const tile = layer.trail.tiling.constant[0];
+              let distance = travel(born) / scale;
+              if (layer.trail.mode !== 1) {
+                const position = geo.attributes.position;
+                const center = new T.Vector3().fromBufferAttribute(position, knot * 2)
+                  .lerp(new T.Vector3().fromBufferAttribute(position, knot * 2 + 1), 0.5);
+                if (lastCenter) walked += center.distanceTo(lastCenter);
+                lastCenter = center;
+                distance = walked;
+              }
+              const expectedU = tile > 0 ? distance / tile : 0;
               if (born === undefined || Math.abs(u - expectedU) > 1e-4 ||
                   (previous !== undefined && (layer.trail.smoothing === 2 ? born < previous : born > previous)))
                 throw Error(system + "/" + layer.name + " age " + age + " U " + u + " expected " + expectedU);

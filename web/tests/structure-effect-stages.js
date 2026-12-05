@@ -12,9 +12,6 @@ const systems = new Set([
   "turret/break_1",
   "turret/break_2",
   "turret/break_3",
-  "turret/explosion",
-  "turret/blue_idle",
-  "turret/red_idle",
   "nexus/idle",
   "nexus/explosion",
   "inhibitor/explosion",
@@ -24,7 +21,6 @@ const captureTicks = new Map([
   [56, "turret/break_2"],
   [77, "inhibitor/explosion"],
   [83, "gold_ward/death"],
-  [118, "turret/explosion"],
   [204, "nexus/explosion"],
 ]);
 const seekTicks = [36, 63, 76, 83, 103, 142, 194, 216, 290, 320, 322];
@@ -39,12 +35,31 @@ window.replay = async (url) => {
   const mine = initial.filter((u) => u.team === team);
   const tower = mine.find((u) => u.kind === "princess_tower").id;
   const nexus = mine.find((u) => u.kind === "nexus").id;
+  const faction = team ? "red" : "blue";
+  const idle = "turret/" + faction + "_idle";
+  const bolt = "turret/" + faction + "_bolt";
+  const hit = "turret/" + faction + "_hit";
+  const explosion = team ? "turret/red_explosion" : "turret/explosion";
+  const expected = new Set([...systems, idle, explosion]);
+  const release = frames.find(f => f.shots.some(s => s.owner === tower));
+  const shot = release.shots.find(s => s.owner === tower);
+  const contact = frames.flatMap(f => f.cues).find(e =>
+    e.fact.kind === "projectileHit" && e.fact.data.projectile === shot.id);
+  const middle = Math.floor((release.tick + contact.tick) / 2);
+  const attack = {};
+  captureTicks.set(118, explosion);
+  captureTicks.set(6, idle);
   const tracks = {},
     errors = [],
     pictures = {},
     centers = {},
     checks = [];
   const sequence = new Map();
+  function picture(tick, position) {
+    const ndc = new Vector3(...position).project(battle.camera);
+    centers[tick] = [((ndc.x + 1) * canvas.width) / 2, ((1 - ndc.y) * canvas.height) / 2];
+    pictures[tick] = canvas.toDataURL().split(",")[1];
+  }
   const models = new Map(
     initial
       .map((u) => profileFor(u))
@@ -62,7 +77,7 @@ window.replay = async (url) => {
     "inhibitor",
   ]);
 
-  async function draw(frame) {
+  async function draw(frame, towerScale = 0.4) {
     battle.render(frame, frame.tick, frame.tick);
     if (battle.effects.preparing) {
       for (let i = 0; i < 1200 && battle.effects.preparing; i++)
@@ -71,10 +86,15 @@ window.replay = async (url) => {
     }
     const effects = {};
     for (const [key, item] of battle.effects.instances) {
-      if (!systems.has(item.name) || !item.actor?.drawn) continue;
+      if (!item.actor?.drawn) continue;
       const owner = Number(key.split("/")[1]);
+      if (owner === tower && item.name.endsWith("explosion") && item.name.startsWith("turret/") && item.name !== explosion)
+        errors.push("Wrong faction explosion at " + frame.tick);
+      if (!expected.has(item.name)) continue;
       if (item.name.startsWith("turret/") && owner !== tower) continue;
       if (item.name.startsWith("nexus/") && owner !== nexus) continue;
+      if (item.name.startsWith("turret/") && Math.abs(item.actor.root.scale.x - towerScale) > 1e-6)
+        errors.push("Wrong tower scale for " + item.name);
       effects[key] = {
         name: item.name,
         start: item.start,
@@ -92,6 +112,37 @@ window.replay = async (url) => {
 
   for (const frame of frames) {
     const sample = await draw(frame);
+    if (frame.tick === 201 || frame.tick === 301) {
+      const staff = [...battle.effects.instances.values()].find(item => item.name === idle)?.actor;
+      if (!staff) throw Error("Missing idle on surviving " + faction + " tower");
+      const reference = staff.track.createLive(staff.seed);
+      reference.advanceTo(frame.tick / 20);
+      const count = reference.offsets.at(-1);
+      if (staff.drawn !== count || !reference.rows.subarray(0, count * staff.track.width)
+        .every((value, i) => value === staff.live.rows[i]))
+        errors.push("Tower idle rewound or stopped at " + frame.tick);
+    }
+    if (frame.tick === release.tick || frame.tick === middle) {
+      const item = battle.effects.instances.get("shot/" + shot.id);
+      const staff = battle.actors.get(tower).socket("joint2").getWorldPosition(new Vector3());
+      if (item?.name !== bolt || !item.muzzle || item.muzzle.distanceTo(staff) > 0.001 ||
+          Math.abs(item.actor.root.scale.x - 0.4) > 1e-6)
+        errors.push("Tower projectile did not use the scaled staff at " + frame.tick);
+      if (frame.tick === release.tick && item.position.distanceTo(staff) > 0.001)
+        errors.push("Projectile did not start at the crystal");
+      attack[frame.tick] = { system: item.name, position: item.position.toArray(), muzzle: staff.toArray(),
+        scale: item.actor.root.scale.x, particles: item.actor.drawn };
+    }
+    if (frame.tick === contact.tick + 1) {
+      const item = battle.effects.instances.get("hit/" + contact.seq);
+      const center = battle.actors.get(shot.target).bodyPoint("center", new Vector3());
+      if (item?.name !== hit || item.hitReceiver !== shot.target || item.position.distanceTo(center) > 0.001 ||
+          Math.abs(item.actor.root.scale.x - 0.4) > 1e-6 || !item.actor.drawn)
+        errors.push("Tower impact did not reach the target center");
+      attack[frame.tick] = { system: item.name, position: item.position.toArray(),
+        scale: item.actor.root.scale.x, particles: item.actor.drawn };
+      picture(frame.tick, item.position.toArray());
+    }
     if (seekTicks.includes(frame.tick)) sequence.set(frame.tick, sample);
     for (const part of Object.values(sample.effects)) {
       const stat = (tracks[part.name] ??= {
@@ -102,20 +153,17 @@ window.replay = async (url) => {
       });
       stat.last = frame.tick;
       stat.peak = Math.max(stat.peak, part.particles);
-      if (captureTicks.get(frame.tick) === part.name) {
-        const ndc = new Vector3(...part.position).project(battle.camera);
-        centers[frame.tick] = [
-          ((ndc.x + 1) * canvas.width) / 2,
-          ((1 - ndc.y) * canvas.height) / 2,
-        ];
-        pictures[frame.tick] = canvas.toDataURL().split(",")[1];
-      }
+      if (captureTicks.get(frame.tick) === part.name) picture(frame.tick, part.position);
     }
   }
-  for (const system of [...systems].filter(
-    (s) => s !== (team === 0 ? "turret/red_idle" : "turret/blue_idle"),
-  ))
+  for (const system of expected)
     if (!tracks[system]) errors.push("Missing " + system);
+  const inFlight = frames.find(f => f.tick === middle);
+  battle.reset(inFlight.presentation.cursor);
+  await draw({ ...inFlight, cues: [] });
+  const restored = battle.effects.instances.get("shot/" + shot.id);
+  if (!restored || restored.position.distanceTo(new Vector3(...attack[middle].position)) > 0.001)
+    errors.push("Projectile moved on direct seek");
   for (const [tick, before] of sequence) {
     const frame = frames.find((f) => f.tick === tick);
     battle.reset(frame.presentation.cursor);
@@ -160,5 +208,27 @@ window.replay = async (url) => {
       stage: after.stage,
     });
   }
-  return { tracks, errors, checks, centers, pictures, composites: {} };
+  // Change the tower's base model scale, keeping the same host frames and target.
+  const profile = profileFor(mine.find(u => u.id === tower));
+  const base = profile.scale;
+  const resized = {};
+  try {
+    profile.scale *= 1.25;
+    battle.reset();
+    for (const tick of [middle, contact.tick, contact.tick + 1, 56, 118]) {
+      await draw(frames[tick], 0.5);
+      for (const [key, item] of battle.effects.instances) {
+        if (!item.actor?.drawn || !item.name.startsWith("turret/")) continue;
+        if (key === "shot/" + shot.id || key === "hit/" + contact.seq ||
+            (expected.has(item.name) && Number(key.split("/")[1]) === tower))
+          resized[item.name] = item.actor.root.scale.x;
+      }
+    }
+    for (const system of [idle, bolt, hit, "turret/break_1", "turret/break_2", "turret/break_3", explosion])
+      if (Math.abs((resized[system] ?? 0) - (system === hit ? 0.4 : 0.5)) > 1e-6)
+        errors.push("Wrong response to base scale change for " + system);
+  } finally {
+    profile.scale = base;
+  }
+  return { tracks, errors, checks, attack, resized, centers, pictures, composites: {} };
 };

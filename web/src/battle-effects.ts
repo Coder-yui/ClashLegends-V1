@@ -1,5 +1,5 @@
 import { sourceSize } from "./spell-size-references";
-import { structureStages, structureSystems } from "./structure-effects";
+import { structureStage, structureSystems } from "./structure-effects";
 import { aatroxSwingEvents, unitPresentation } from "./unit-presentation";
 import { eventHeight, homingPosition, resolveTargetPoint, type BodyAnchor, type ModelPoint, type TargetAnchor, type TargetPoint } from "./battle-anchors";
 import memberKinds from "./model-members.json";
@@ -897,10 +897,10 @@ export class BattleEffects {
       to = path.path.at(-1)!;
     const dir = this.facing(path.team === "Blue" ? 0 : 1),
       sign = this.seat ? -1 : 1;
-    const stage = structureStages[path.kind];
+    const team = Number(path.team === "Red");
+    const stage = structureStage(path.kind, team);
     if (stage && path.pose) {
       const kind = path.kind.startsWith("tower_break_") ? "princess_tower" : path.kind;
-      const team = Number(path.team === "Red");
       const profile = profileFor({kind, team})!;
       const scale = effectBody(profile.asset, 0, profile.scale).nativeScale!;
       const tip = kind === "gold_ward" ? socket?.(path.owner, "Ward_Tip") : undefined;

@@ -248,6 +248,7 @@
     "wad": "Champions/AurelionSol.wad.client"
   },
   "aurelionsol_r/missile": {
+    "hostDrivenWake": true,
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_R_Mis",
     "seconds": 4,
     "wad": "Champions/AurelionSol.wad.client"
@@ -258,6 +259,7 @@
     "wad": "Champions/AurelionSol.wad.client"
   },
   "aurelionsol_r/strong_missile": {
+    "hostDrivenWake": true,
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_R_Calamity_Mis",
     "seconds": 4,
     "wad": "Champions/AurelionSol.wad.client"
@@ -365,6 +367,7 @@
     "wad": "Champions/Blitzcrank.wad.client"
   },
   "blitzcrank/qmis": {
+    "hostDrivenWake": true,
     "entry": "Characters/Blitzcrank/Skins/Skin0/Particles/Blitzcrank_Base_Q_mis",
     "seconds": 1.5,
     "wad": "Champions/Blitzcrank.wad.client"
@@ -395,6 +398,7 @@
     "wad": "Champions/Corki.wad.client"
   },
   "corki/bullet": {
+    "hostDrivenWake": true,
     "entry": "Characters/Corki/Skins/Skin0/Particles/Corki_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Corki.wad.client",
@@ -842,6 +846,7 @@
     "wad": "Champions/Graves.wad.client"
   },
   "graves/missile": {
+    "hostDrivenWake": true,
     "entry": "Characters/Graves/Skins/Skin0/Particles/Graves_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Graves.wad.client"
@@ -1037,6 +1042,7 @@
     "wad": "Champions/Ivern.wad.client"
   },
   "ivern/basic": {
+    "hostDrivenWake": true,
     "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_BA_Mis",
     "seconds": 5,
     "wad": "Champions/Ivern.wad.client"
@@ -1063,6 +1069,7 @@
     "liveHz": 60
   },
   "jack_in_the_box/missile": {
+    "hostDrivenWake": true,
     "entry": "Characters/Shaco/Skins/Skin0/Particles/Shaco_Base_W_Box_Mis",
     "seconds": 2,
     "wad": "Champions/Shaco.wad.client"
@@ -1288,11 +1295,14 @@
     "wad": "Champions/Kayle.wad.client"
   },
   "kayle/native/sword": {
+    "hostDrivenWake": true,
+    "missileSpeed": 3500,
     "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_BA_Ranged",
     "seconds": 0.6,
     "wad": "Champions/Kayle.wad.client"
   },
   "kayle/native/wave": {
+    "hostDrivenWake": true,
     "entry": "Characters/Kayle/Skins/Skin0/Particles/Kayle_Base_P_Enraged_Mis_2",
     "seconds": 0.6,
     "wad": "Champions/Kayle.wad.client"
@@ -1357,6 +1367,7 @@
     "wad": "Global.wad.client"
   },
   "lulu/bolt": {
+    "hostDrivenWake": true,
     "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Lulu.wad.client",
@@ -1379,6 +1390,8 @@
     "wad": "Champions/Lulu.wad.client"
   },
   "lulu/pix": {
+    "hostDrivenWake": true,
+    "missileSpeed": 900,
     "entry": "Characters/Lulu/Skins/Skin0/Particles/Lulu_Base_Pix_BA_mis",
     "seconds": 2,
     "wad": "Champions/Lulu.wad.client",
@@ -1420,6 +1433,7 @@
     "wad": "Champions/Malzahar.wad.client"
   },
   "malzahar/basic": {
+    "hostDrivenWake": true,
     "entry": "Characters/Malzahar/Skins/Skin0/Particles/Malzahar_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Malzahar.wad.client",
@@ -1570,6 +1584,7 @@
     "wad": "Champions/MissFortune.wad.client"
   },
   "missfortune/bullet": {
+    "hostDrivenWake": true,
     "entry": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/MissFortune.wad.client",
@@ -1808,6 +1823,7 @@
     "wad": "Champions/Pantheon.wad.client"
   },
   "pantheon/comet": {
+    "hostDrivenWake": true,
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_update_missile",
     "only": [
       "Aura",
@@ -1830,6 +1846,7 @@
     "wad": "Champions/Pantheon.wad.client"
   },
   "pantheon/damage": {
+    "hostDrivenWake": true,
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Damage_Mis",
     "only": [
       "Temp_Mesh1",
@@ -1881,6 +1898,7 @@
     "wad": "Champions/Pantheon.wad.client"
   },
   "pantheon/slide": {
+    "hostDrivenWake": true,
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Sliding_Comet",
     "only": [
       "Pantheon",
@@ -1898,6 +1916,7 @@
     "wad": "Champions/Pantheon.wad.client"
   },
   "pantheon/spear": {
+    "hostDrivenWake": true,
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_update_missile",
     "seconds": 2,
     "wad": "Champions/Pantheon.wad.client",
@@ -2223,6 +2242,7 @@
     "wad": "Champions/Leona.wad.client"
   },
   "sona/basic": {
+    "hostDrivenWake": true,
     "entry": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_BA_Mis",
     "seconds": 5,
     "wad": "Champions/Sona.wad.client"
@@ -2244,6 +2264,7 @@
     "wad": "Champions/Sona.wad.client"
   },
   "sona/wave": {
+    "hostDrivenWake": true,
     "entry": "Characters/Sona/Skins/Skin0/Particles/Sona_Base_R_Missile",
     "motion": "sona-wave",
     "seconds": 2,
@@ -2301,6 +2322,7 @@
     "liveHz": 60
   },
   "sru_chaosminionsiege/bolt": {
+    "hostDrivenWake": true,
     "entry": "Characters/SRU_ChaosMinionSiege/Skins/Skin0/Particles/SRU_ChaosMinionSiege_Base_SRU_Chaos_CanM_BA1",
     "seconds": 2,
     "wad": "Maps/Shipping/Map11.wad.client",
@@ -2325,6 +2347,7 @@
     "liveHz": 60
   },
   "sru_orderminionsiege/bolt": {
+    "hostDrivenWake": true,
     "entry": "Characters/SRU_OrderMinionSiege/Skins/Skin0/Particles/SRU_OrderMinionSiege_Base_SRU_Order_CanM_BA1",
     "seconds": 2,
     "wad": "Maps/Shipping/Map11.wad.client",
@@ -2415,6 +2438,7 @@
     "wad": "Champions/AurelionSol.wad.client"
   },
   "sun_disc/bolt": {
+    "hostDrivenWake": true,
     "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_mis",
     "seconds": 2,
     "wad": "Champions/Azir.wad.client",
@@ -2427,6 +2451,7 @@
     "liveHz": 60
   },
   "teemo/blind": {
+    "hostDrivenWake": true,
     "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_Q_mis",
     "seconds": 2,
     "wad": "Champions/Teemo.wad.client",
@@ -2438,6 +2463,7 @@
     "wad": "Champions/Teemo.wad.client"
   },
   "teemo/bolt": {
+    "hostDrivenWake": true,
     "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_BA_mis",
     "seconds": 2,
     "wad": "Champions/Teemo.wad.client",
@@ -2488,6 +2514,7 @@
     "wad": "Champions/Nami.wad.client"
   },
   "tidal_wave/wave": {
+    "hostDrivenWake": true,
     "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_mis",
     "rootOnly": true,
     "seconds": 3.425,
@@ -2522,6 +2549,7 @@
     "liveHz": 30
   },
   "turret/blue_bolt": {
+    "hostDrivenWake": true,
     "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_BA",
     "seconds": 2,
     "wad": "Maps/Shipping/Map11.wad.client",
@@ -2573,10 +2601,16 @@
     "wad": "Maps/Shipping/Map11.wad.client"
   },
   "turret/red_bolt": {
+    "hostDrivenWake": true,
     "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_BA",
     "seconds": 2,
     "wad": "Maps/Shipping/Map11.wad.client",
     "liveHz": 60
+  },
+  "turret/red_explosion": {
+    "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_Explode",
+    "seconds": 4,
+    "wad": "Maps/Shipping/Map11.wad.client"
   },
   "turret/red_hit": {
     "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_BA_Tar_Champ_02",
@@ -2902,6 +2936,7 @@
     "liveHz": 30
   },
   "ziggs/basic": {
+    "hostDrivenWake": true,
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_BA_mis",
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"
@@ -2927,16 +2962,19 @@
     "wad": "Champions/Ziggs.wad.client"
   },
   "ziggs/missile": {
+    "hostDrivenWake": true,
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Q_mis_01",
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"
   },
   "ziggs/missile2": {
+    "hostDrivenWake": true,
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Q_mis_02",
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"
   },
   "ziggs/missile3": {
+    "hostDrivenWake": true,
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_Q_mis_03",
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"

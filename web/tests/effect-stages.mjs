@@ -128,7 +128,7 @@ const expected = {
 };
 for (const id of structures ? [
   "turret/blue_idle", "turret/red_idle",
-  "turret/break_1", "turret/break_2", "turret/break_3", "turret/explosion",
+  "turret/break_1", "turret/break_2", "turret/break_3", "turret/explosion", "turret/red_explosion",
   "nexus/idle", "nexus/explosion", "inhibitor/explosion", "gold_ward/death",
 ] : attacks ? [
   "blitzcrank/hit", "darius/execute_hit", "garen/anim_q_land", "garen/anim_q_sword_trail",
