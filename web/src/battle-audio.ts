@@ -1,3 +1,4 @@
+import { nexusFragmentEvents } from "./structure-effects";
 import { visibleSkill } from "./battle-loadout";
 import { getMixer } from "./audio";
 import {
@@ -94,6 +95,24 @@ function unitOwns(name: string, spec: ClipEvent) {
     ].includes(name) ||
     name.endsWith(":attack_swing")
   );
+}
+
+type LayerSound = BattleSound & { loop: boolean };
+type FragmentPosition = (owner: number, bone: string) => Point | undefined;
+
+function nexusFragmentSounds(frame: Frame, shown: number, position?: FragmentPosition) {
+  const sounds: LayerSound[] = [];
+  for (const path of frame.effectPaths ?? []) {
+    if (path.kind !== "nexus" || !path.path.length) continue;
+    for (const [frame30, bone] of nexusFragmentEvents) {
+      const start = path.start + frame30 * 20 / 30;
+      // The three one-shot media all finish within the Troy's 2.29 s lifetime.
+      if (shown < start || shown >= start + 2.29 * 20) continue;
+      sounds.push({ kind: "nexus", phase: "fragment:trail", team: Number(path.team === "Red"),
+        owner: path.owner, key: start, position: position?.(path.owner, bone) ?? path.path[0], loop: false });
+    }
+  }
+  return sounds;
 }
 
 // Fetch/decode may fill the cache, but only the
@@ -309,6 +328,8 @@ export class BattleAudio {
     rate: number,
     live: boolean,
     latestCursor: number,
+    visualTick = shown,
+    fragmentPosition?: FragmentPosition,
   ) {
     const enabled =
       live &&
@@ -331,6 +352,7 @@ export class BattleAudio {
     }
     if (frame.result) {
       this.finish(frame, shown);
+      if (this.terminal) this.syncLayers(nexusFragmentSounds(frame, visualTick, fragmentPosition), frame, visualTick, 1);
       return;
     }
     this.heardLive = true;
@@ -339,7 +361,7 @@ export class BattleAudio {
       for (const voice of this.voices) voice.source.playbackRate.value = rate;
       for (const voice of this.tails) voice.source.playbackRate.value = rate;
     }
-    this.updateLayers(frame, shown, rate);
+    this.updateLayers(frame, shown, rate, nexusFragmentSounds(frame, shown, fragmentPosition));
     const now = performance.now();
     const impacts = new Map<string, Point>();
     for (const e of frame.cues ?? []) {
@@ -352,6 +374,8 @@ export class BattleAudio {
         impacts.set(e.tick + "/" + id, position);
       }
       for (const sound of e.sounds ?? []) {
+        // The opening snapshot carries this sound as a recoverable layer.
+        if (e.tick === 0 && sound.kind === "nexus" && sound.phase === "spawn") continue;
         const profile = profileForSound(sound.kind, sound.team, sound.form);
         const lead =
           sound.phase === "windup" ? profile.attack_swing_lead_time : undefined;
@@ -576,9 +600,20 @@ export class BattleAudio {
       }
     };
   }
-  private updateLayers(frame: Frame, shown: number, rate: number) {
-    const requested: (BattleSound & { loop: boolean })[] = [];
+  private updateLayers(frame: Frame, shown: number, rate: number, requested: LayerSound[]) {
+    for (const path of frame.effectPaths ?? []) {
+      if (path.kind === "inhibitor_reinforcements" && path.path.length && shown >= path.start && shown < path.end)
+        requested.push({ kind: "inhibitor", team: Number(path.team === "Red"), owner: path.owner,
+          phase: "activation", key: path.start, position: path.path[0], loop: false });
+    }
     for (const sound of frame.soundLayers ?? []) {
+      // The T0 event is already in the connection baseline. Recover the opening
+      // audio at its current sample on start, unpause or seek, once per nexus.
+      if (sound.kind === "nexus" && sound.phase === "idle:sustain" && sound.key === 0) {
+        const opening = profileForSound("nexus", sound.team).events?.["spawn:start"];
+        if (opening && shown < clipSlice(opening.pool[0], opening).duration * 20)
+          requested.push({ ...sound, phase: "spawn", loop: false });
+      }
       if (sound.kind === "stasis" && sound.phase === "stasis_target:sustain") {
         // Without a recorded expiry both stems start together as in the original event.
         const target = { ...sound, loop: false };
@@ -658,6 +693,9 @@ export class BattleAudio {
         loop: true,
       });
     }
+    this.syncLayers(requested, frame, shown, rate);
+  }
+  private syncLayers(requested: LayerSound[], frame: Frame, shown: number, rate: number) {
     const wanted = new Set<string>();
     for (const sound of requested) {
       const selection = soundEvents(sound)[0];

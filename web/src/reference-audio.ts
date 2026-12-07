@@ -88,7 +88,8 @@ export function soundEvents(s: BattleSound): Selection[] {
       break;
     case "windup":
     case "windup2":
-      if (s.empowered && segment(profile.empowered_swing_by_segment))
+      if (s.baron && events["baron:cast"]) add("baron:cast");
+      else if (s.empowered && segment(profile.empowered_swing_by_segment))
         pool(
           "empowered_swing",
           segment(profile.empowered_swing_by_segment),
@@ -109,6 +110,10 @@ export function soundEvents(s: BattleSound): Selection[] {
         );
       break;
     case "release":
+      if (s.baron && events["baron:release"]) {
+        add("baron:release");
+        break;
+      }
       if (s.first && events["first_strike:missile_cast"])
         add("first_strike:missile_cast");
       else add("attack_missile_cast");
@@ -129,7 +134,8 @@ export function soundEvents(s: BattleSound): Selection[] {
       else add("attack_launch");
       break;
     case "hit":
-      if (s.first && profile.first_strike_hit?.length) {
+      if (s.baron && events["baron:hit"]) add("baron:hit");
+      else if (s.first && profile.first_strike_hit?.length) {
         pool(
           "first_strike_hit",
           profile.first_strike_hit,

@@ -24,6 +24,7 @@ export const sourceSize = {
   voidSummoning: { value: 400, field: "Items/223069 · Range / effectRadius" },
   luxWidth: { value: 165, field: "LuxR · lineWidth（指示器）" },
   luxLength: { value: 3410, field: "LuxR · overrideBaseRange（指示器）" },
+  baronSiege: { value: 200, field: "Hand of Baron · 强化炮车溅射半径（玩法资料）" },
   jinxRocket: { value: 250, field: "JinxQ · RocketAoERadius" },
   jayceField: { value: 250, field: "闪电领域亮环实测约 250，每跳伤害半径待确认" },
   zap: { value: 1050, field: "风暴狂涌 Large 地面扩散边缘实测" },

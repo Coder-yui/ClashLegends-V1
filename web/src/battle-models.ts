@@ -1,3 +1,4 @@
+import { loadNexusTrails, NexusTrails } from "./nexus-trails";
 import { weaponFormsForAsset } from "./unit-presentation";
 import { applyHammerPose } from "./jayce-weapon";
 import { visibleSkill } from "./battle-loadout";
@@ -48,6 +49,7 @@ import { visualRadius, type ControlPoints } from "./health-bars";
 import type { Frame, Unit } from "./battle-field";
 import {
   castPack,
+  attackClipMarker,
   skillPacks,
   sharedBody,
   followupProfile,
@@ -217,13 +219,14 @@ export function enableStructureShadows(root: Object3D) {
 type ModelAsset = GLTF & {
   bounds: Box3;
   centerY: number;
+  releaseSockets?: Vector3[];
+  nexusTrails?: Awaited<ReturnType<typeof loadNexusTrails>>;
   airBounds?: Box3;
   airCenterY?: number;
   swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>;
   worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>>;
 };
 
-const baronMinions = new Set(["melee_minion", "ranged_minion", "siege_minion", "super_minion"]);
 
 export function referenceAnchorHeight(slot: "modelBase" | "head" | "center", bounds: Box3, centerY: number) {
   if (slot === "modelBase") return bounds.min.y;
@@ -234,13 +237,13 @@ export function referenceAnchorHeight(slot: "modelBase" | "head" | "center", bou
 export class ActorModel {
   readonly root: Object3D;
   readonly mixer: AnimationMixer;
+  readonly nexusTrails?: NexusTrails;
   hands: (Object3D | undefined)[] = [];
   private bounds: Box3;
   private readonly baseBodyHeight: number;
   private lastHit = -Infinity;
   private flashStart = -Infinity;
   private surface: "normal" | "hit" | "freeze" | "stasis" | "empowered" = "normal";
-  private baronTime = { value: -1 };
   private voidTime = { value: -1 };
   private hornLight?: ReturnType<typeof voidHornLight>;
   private tombFog?: ReturnType<typeof tombstoneFog>;
@@ -275,9 +278,6 @@ export class ActorModel {
         showEffects && !unit?.controls.includes("Stasis"));
     }
     const age = tick - this.flashStart;
-    const baronStart = unit && baronMinions.has(unit.kind)
-      ? unit.visual?.skillBuffStart : undefined;
-    this.baronTime.value = baronStart !== undefined && showEffects ? (tick - baronStart) / 20 : -1;
     const voidStart = unit?.visual?.voidEmpowerStart;
     this.voidTime.value = voidStart !== undefined && showEffects ? (tick - voidStart) / 20 : -1;
     if (this.voidTime.value >= 0 && !this.hornLight) {
@@ -290,7 +290,7 @@ export class ActorModel {
     }
     const next = !unit ? "normal" : unit.controls.includes("Stasis") ? "stasis"
       : unit.controls.includes("Freeze") ? "freeze" : age >= 0 && age < 1 ? "hit"
-      : this.baronTime.value >= 0 || this.voidTime.value >= 0 ? "empowered" : "normal";
+      : this.voidTime.value >= 0 ? "empowered" : "normal";
     const tower = this.profile.surfaceMode === "tower" || !!this.profile.intro;
     this.white.value = age >= 0 && age < 1 && (next === "hit" || next === "freeze") ? 0.22 * (tower ? 1 - age : 1) : 0;
     this.controlSurface.value = next === "freeze" ? 1 : 0;
@@ -321,31 +321,20 @@ export class ActorModel {
           shader.uniforms.hitWhite = source.name === "Yorick_Cape" ? { value: 0 } : this.white;
           shader.uniforms.controlSurface = this.controlSurface;
           shader.uniforms.frostTime = this.frostTime;
-          shader.uniforms.baronTime = this.baronTime;
           shader.uniforms.voidTime = this.voidTime;
-          shader.uniforms.baronRigScale = { value: this.profile.scale };
-          shader.vertexShader = "varying vec3 surfaceViewPos; varying vec2 surfaceUV, baronPosition; uniform float baronRigScale;\n" +
+          shader.vertexShader = "varying vec3 surfaceViewPos; varying vec2 surfaceUV;\n" +
             shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
               surfaceViewPos = mvPosition.xyz;
-              baronPosition = position.xy * vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)) / baronRigScale;
               #ifdef USE_MAP
                 surfaceUV = vMapUv;
               #else
                 surfaceUV = uv;
               #endif`);
           shader.fragmentShader =
-            "varying vec3 surfaceViewPos; varying vec2 surfaceUV, baronPosition; uniform float hitWhite, controlSurface, frostTime, baronTime, voidTime;\n" +
+            "varying vec3 surfaceViewPos; varying vec2 surfaceUV; uniform float hitWhite, controlSurface, frostTime, voidTime;\n" +
             shader.fragmentShader.replace(
               "#include <opaque_fragment>",
-              `if (baronTime >= 0.) {
-                 vec3 face = cross(dFdx(surfaceViewPos), dFdy(surfaceViewPos));
-                 float rim = pow(1. - clamp(abs(dot(face / max(length(face), .000001), normalize(surfaceViewPos))), 0., 1.), 1.6);
-                 float flow = .5 + .5 * sin(baronPosition.y * .14 - baronTime * 3. + sin(baronPosition.x * .12 + baronTime) * 1.8);
-                 vec3 purple = mix(vec3(.32, .035, .64), vec3(.78, .30, 1.), rim * .75 + flow * .25);
-                 outgoingLight = mix(outgoingLight, sRGBTransferEOTF(vec4(purple, 1.)).rgb,
-                   (.92 + .08 * sin(baronTime * 2.4)) * (.24 + rim * .46 + flow * .12));
-               }
-               if (voidTime >= 0.) {
+              `if (voidTime >= 0.) {
                  vec3 face = cross(dFdx(surfaceViewPos), dFdy(surfaceViewPos));
                  float rim = pow(1. - clamp(abs(dot(face / max(length(face), .000001), normalize(surfaceViewPos))), 0., 1.), 2.2);
                  outgoingLight += vec3(.6,.08,1.) * (.8 + .2*sin(voidTime*3.3)) * (.035 + .5*rim);
@@ -443,7 +432,7 @@ export class ActorModel {
   effectBody: EffectBody;
 
   private radiusSample?: { kind: string; radius: number; form?: boolean; scale: number };
-  resize(u: Unit) {
+  resize(u: Pick<Unit, "kind" | "radius" | "alternateForm">) {
     const last = this.radiusSample;
     const { scale, asset } = this.profile;
     if (last && last.kind === u.kind && last.radius === u.radius &&
@@ -510,6 +499,7 @@ export class ActorModel {
     dock = false,
   ) {
     this.root = clone(asset.scene);
+    if (asset.nexusTrails) this.nexusTrails = new NexusTrails(asset.nexusTrails);
     if (asset.swordMask) this.passiveSword = passiveSwordMaterial(this.root, asset.swordMask, true);
     this.dockMaterials = dock ? applyDockStructureMaterials(this.root, profile) : [];
     const aatrox = profile.asset === "aatrox" || profile.asset === "aatrox-alt";
@@ -837,6 +827,7 @@ export class ActorModel {
   }
 
   dispose() {
+    this.nexusTrails?.dispose();
     this.flakes?.material.dispose();
     this.hornLight?.material.dispose();
     this.tombFog?.dispose();
@@ -855,6 +846,7 @@ export class ActorModel {
 }
 
 export function releaseAsset(asset: GLTF) {
+  (asset as ModelAsset).nexusTrails?.dispose();
   (asset as ModelAsset).swordMask?.dispose();
   for (const texture of (asset as ModelAsset).worldEnderMaps ?? []) texture.dispose();
   asset.scene.traverse((object) => {
@@ -951,6 +943,16 @@ export async function loadModel(
   version?: string,
 ) {
   const asset = await glb(sharedBody(profile.asset) + ".glb", version);
+  if (profile.asset === "ranged-chaos") {
+    // The export kept SKL joint 36 on R_Staff, but its animation channels carry
+    // joint 46's local poses. Neither socket has skin weights. Restore the
+    // left parent and bind pose so the existing clips animate the named socket.
+    const weapon = asset.scene.getObjectByName("Buffbone_Glb_Weapon_1")!;
+    const staff = asset.scene.getObjectByName("L_Staff")!;
+    staff.add(weapon);
+    weapon.position.set(3.5101967, 0, 50.415989);
+    weapon.quaternion.set(0, 0.70710677, -0.70710671, 0).normalize();
+  }
   const castNames = profile.packs
     ? Object.values(profile.packs).flat()
     : Object.values(profile.casts ?? {}).map((a) => a.clip);
@@ -1060,9 +1062,26 @@ export async function loadModel(
   if (profile.asset === "sivir") mixer.stopAllAction();
   const centerY = referenceCenterY(asset.scene, bounds, profile);
   mixer.stopAllAction();
+  // Cache the weapon position at each attack marker for snapshots that arrive
+  // without the fired event. Sample on the shared source before cloning actors.
+  let releaseSockets: Vector3[] | undefined;
+  if (profile.hand && /^(ranged|siege)-(order|chaos)$/.test(profile.asset)) {
+    const bone = asset.scene.getObjectByName(profile.hand)!;
+    releaseSockets = profile.attacks.map(({clip}) => {
+      const action = mixer.clipAction(asset.animations.find(a => a.name === clip)!);
+      action.play();
+      action.time = attackClipMarker(profile, clip)!;
+      mixer.update(0);
+      const point = asset.scene.worldToLocal(bone.getWorldPosition(new Vector3()));
+      mixer.stopAllAction();
+      return point;
+    });
+  }
   mixer.uncacheRoot(asset.scene);
   try {
-    const model = Object.assign(asset, { bounds, centerY }) as ModelAsset;
+    const model = Object.assign(asset, { bounds, centerY, releaseSockets }) as ModelAsset;
+    if (profile.asset.startsWith("nexus-"))
+      model.nexusTrails = await loadNexusTrails(asset.scene, asset.animations.find(c => c.name === profile.death.clip)!, profile.asset === "nexus-red");
     if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") model.swordMask = await loadPassiveSwordMask();
     model.worldEnderMaps = mode === "review" && model.swordMask ? await loadWorldEnderMaps() : undefined;
     return model;
@@ -1471,6 +1490,12 @@ export class BattleModels {
     this.effects.reset(cursor);
   }
 
+  fragmentPosition(owner: number, bone: string, map: Frame["map"]) {
+    const point = this.actors.get(owner)?.socket(bone)?.getWorldPosition(this.vector);
+    if (!point) return;
+    const sign = this.me ? -1 : 1;
+    return { x: map.width / 2 + sign * point.x, y: map.height / 2 + sign * point.z };
+  }
   render(frame: Frame, tick: number, deathTick = tick, cinema = false, placement?: Placement) {
     this.resized.clear();
     this.placeGhosts(frame, placement);
@@ -1679,14 +1704,19 @@ export class BattleModels {
         continue;
       actor.sample(motion, event.tick, false);
       if (fired) {
-        const world = hand!.getWorldPosition(this.vector).clone();
-        this.launches.set(data[2], {
-          world,
-          form: jinxForm,
-          exhaust: jinxForm === false ? actor.socket(jinxRocket.exhaustSocket)?.getWorldPosition(new Vector3()) : undefined,
-          tick: event.tick,
-          ...projectBattlePoint(world, frame.map),
-        });
+        // A late cue has the right clip time but the shooter's newer position and facing.
+        const useReleasePose = tick > event.tick && (u.kind === "siege_minion" || u.kind === "ranged_minion") &&
+          frame.shots.some(shot => shot.id === data[2] && shot.releaseFacing);
+        if (!useReleasePose) {
+          const world = hand!.getWorldPosition(this.vector).clone();
+          this.launches.set(data[2], {
+            world,
+            form: jinxForm,
+            exhaust: jinxForm === false ? actor.socket(jinxRocket.exhaustSocket)?.getWorldPosition(new Vector3()) : undefined,
+            tick: event.tick,
+            ...projectBattlePoint(world, frame.map),
+          });
+        }
         this.metrics.launches++;
       } else {
         this.metrics.meleeContacts++;
@@ -1707,7 +1737,7 @@ export class BattleModels {
     }
     for (const path of frame.effectPaths ?? []) {
       if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus"].includes(path.kind) ||
-          !path.pose || tick < path.start || tick >= path.pose.cast_end) continue;
+          !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
       const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")});
       const actor = profile && this.actorFor(path.owner, profile);
       if (!actor) continue;
@@ -1805,6 +1835,8 @@ export class BattleModels {
           continue;
         }
       }
+      actor.nexusTrails?.update(actor.root, actor.death === undefined || this.effects.quality === "off"
+        ? -1 : (deathTick - actor.death) / 20, this.effects.root);
       const death = actor.deathFollow ?? actor.profile.death;
       const u = units.get(id);
       if (
@@ -1853,21 +1885,40 @@ export class BattleModels {
         if (actor.structureShadowChanged()) this.renderer.shadowMap.needsUpdate = true;
       }
     }
-    // A map tower's staff socket is stationary, including during damage poses.
-    // Recover the release point when joining or seeking into a shot in flight.
-    const towerShots = new Set<number>();
+    // Keep each release point available to both the native particle and 2D view.
+    // On seek, moving weapons need their release pose instead of the current pose.
+    const anchoredShots = new Set<number>();
     for (const shot of frame.shots) {
-      if (shot.sourceKind !== "princess_tower") continue;
-      towerShots.add(shot.id);
+      const tower = shot.sourceKind === "princess_tower";
+      if (!tower && shot.sourceKind !== "ranged_minion" && shot.sourceKind !== "siege_minion") continue;
+      anchoredShots.add(shot.id);
       if (this.launches.has(shot.id)) continue;
-      const staff = this.actors.get(shot.owner)?.hands[0];
-      if (staff) {
-        const world = staff.getWorldPosition(new Vector3());
-        this.launches.set(shot.id, { world, tick: shot.born, ...projectBattlePoint(world, frame.map) });
+      let world: Vector3 | undefined;
+      if (tower) {
+        world = this.actors.get(shot.owner)?.hands[0]?.getWorldPosition(new Vector3());
+      } else {
+        const profile = profileFor({kind: shot.sourceKind, team: shot.team})!;
+        const sockets = this.load(profile)?.releaseSockets;
+        if (!sockets?.length) continue;
+        const segment = shot.cycle ? shot.cycle - 1 : shot.segment ?? 0;
+        const local = sockets[segment % sockets.length];
+        const owner = units.get(shot.owner);
+        const facing = shot.releaseFacing ?? owner?.facing ?? {
+          x: shot.position.x - shot.origin.x, y: shot.position.y - shot.origin.y,
+        };
+        const sign = this.me ? -1 : 1;
+        const yaw = Math.atan2(sign * facing.x, sign * facing.y);
+        const scale = profile.scale * bodyGrowth({kind: shot.sourceKind, radius: shot.releaseRadius ?? owner?.radius ?? 0});
+        world = new Vector3(
+          sign * (shot.origin.x - width / 2) + scale * (local.x * Math.cos(yaw) + local.z * Math.sin(yaw)),
+          profile.groundOffset + scale * local.y,
+          sign * (shot.origin.y - height / 2) + scale * (local.z * Math.cos(yaw) - local.x * Math.sin(yaw)),
+        );
       }
+      if (world) this.launches.set(shot.id, { world, tick: shot.born, ...projectBattlePoint(world, frame.map) });
     }
     for (const [id, launch] of this.launches)
-      if (tick - launch.tick > 3 && !towerShots.has(id)) this.launches.delete(id);
+      if (tick - launch.tick > 3 && !anchoredShots.has(id)) this.launches.delete(id);
     // HUD marks sample the same pose as their 3D contact effects.
     for (const u of deployed) {
       if (!u.visual?.blind) continue;

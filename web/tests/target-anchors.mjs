@@ -309,6 +309,17 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   await draw(157);
   near(center().distanceTo(fixed), 16, "centre follows actual movement");
   near(fx("spell-contact/" + caskEvent).position.distanceTo(fixed), 0, "cask impact stays at contact");
+  const incoming = ++seq, outgoing = ++seq;
+  frame.cues = [[incoming, "teemo"], [outgoing, "ranged_minion"]].map(([id, source]) => ({
+    seq: id, tick: 158, fact: { kind: "projectileHit", data: {
+      projectile: 400 + id, source_kind: source, team: "Blue", target: small.id,
+      position: { x: small.x, y: small.y },
+    } },
+  }));
+  await draw(159, () => fx("hit/" + incoming)?.actor?.drawn);
+  if (fx("hit/" + incoming).name !== "teemo/hit" || fx("hit/" + outgoing))
+    throw Error("Projectile hit on a minion must use the attacker's effect");
+  frame.cues = [];
   const sivir = {...unit("sivir", 202), visual: {buff: true, lightningShieldStart: 160}, radius: 18, x: 300, y: 560};
   const herald = {...unit("rift_herald", 203), radius: 30, x: 460, y: 590};
   frame.units.push(sivir, herald);

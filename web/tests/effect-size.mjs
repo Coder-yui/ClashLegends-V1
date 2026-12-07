@@ -556,7 +556,7 @@ async function scene(BattleModels, map) {
 }
 
 // Exercise both kinds of author edits separately from a change to a unit in play.
-function checkPolicies(groups, effectBody, dimensions, calibratedHeight) {
+function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGrowth) {
   const baseScale = .48;
   const local = calibratedHeight / baseScale;
   const body = effectBody("ashe", local, baseScale);
@@ -567,6 +567,45 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight) {
   };
   close(editedMesh.designScale, 1.5, "re-exported mesh size");
   close(editedScene.designScale, 1.5, "edited scene size");
+  // The caster boxes come from native SKN headers. Changing the project A
+  // changes the root conversion only. At triple size both boxes reach the cap.
+  for (const [asset, system, bound] of [
+    ["ranged-order", "baron/blue_ranged_glow", 180.510608925],
+    ["ranged-chaos", "baron/exalted_buf", 202.491719406],
+  ]) {
+    for (const scale of [.4, .48]) {
+      const host = effectBody(asset, local, scale);
+      const glow = dimensions("rigLayers", system, scale, host);
+      close(glow.boundHeight, bound, asset + " native bound");
+      close(glow.scale, scale, asset + " glow root");
+      close(dimensions("rigLayers", system, scale, effectBody(asset, local, scale, 3)).boundHeight,
+        250, asset + " capped bound");
+    }
+  }
+  // Compare the frame-sized minion and a second, independent growth buff.
+  // Both values follow the SKN box even if the presentation mesh height changes.
+  for (const [asset, baseGrowth, native, stacked] of [
+    ["melee-order", 1.3, 204.997425736, 216.496653456],
+    ["melee-chaos", 1.3, 212.351455787, 226.056892523],
+    ["super-order", 1.15, 228.411040525, 246.934352683],
+    ["super-chaos", 1.15, 230.132253802, 249.171929942],
+  ]) {
+    const surface = asset.startsWith("melee-");
+    const scale = surface ? 1 : .4;
+    for (const [growth, expected] of [[baseGrowth, native], [baseGrowth * 1.3, stacked]]) {
+      const host = effectBody(asset, local * 1.5, baseScale, growth);
+      const result = dimensions(surface ? "surface" : "rigLayers",
+        surface ? "baron/body" : "baron/exalted_buf", scale, host);
+      close(result.boundHeight, expected, asset + " current native bound");
+      close(result.scale, scale, asset + " root scale");
+    }
+  }
+  // Both forms use the same effigy rig. The current battle kind owns growth.
+  for (const factor of [0.75, 1, 1.5]) {
+    const radius = 21 * factor;
+    close(bodyGrowth({kind: "scarecrow", radius}), 1, "building effigy");
+    close(bodyGrowth({kind: "fiddlesticks", radius, alternateForm: true}), factor, "mobile effigy");
+  }
   for (const [policy, names] of Object.entries(groups)) {
     for (const name of names) {
       const measure = b => dimensions(policy, name, .4, b, 12 * b.growth);
@@ -574,7 +613,7 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight) {
       for (const factor of [1.3, .75, 1]) {
         const changed = measure(effectBody("ashe", local, baseScale, factor));
         const grows = ["rig", "body", "fitted"].includes(policy);
-        const byLayer = ["sourceLayers", "targetLayers"].includes(policy);
+        const byLayer = ["sourceLayers", "targetLayers", "rigLayers"].includes(policy) || name === "baron/body";
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
         close(changed.boundHeight, normal.boundHeight * (byLayer ? factor : 1), name + " layer");
       }
@@ -591,9 +630,9 @@ const bundle = await build({
   stdin: {
     resolveDir: fileURLToPath(here),
     contents: `import {BattleModels} from './src/battle-models'; import maps from '../content/maps.json';
-  import {sizeGroups} from './src/effect-size-policy'; import {effectBody,particleDimensions} from './src/effect-size';
+  import {sizeGroups} from './src/effect-size-policy'; import {bodyGrowth,effectBody,particleDimensions} from './src/effect-size';
   import heights from './src/effect-reference-heights.json';
-  window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe); return (${scene})(BattleModels, maps[0]); };`,
+  window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe, bodyGrowth); return (${scene})(BattleModels, maps[0]); };`,
   },
   bundle: true,
   write: false,

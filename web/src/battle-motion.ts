@@ -89,22 +89,13 @@ const ashe: ModelProfile = {
   hand: "R_hand",
   casts: { "ashe.volley": { clip: "Spell2", marker: 9 / 30, blend: 1 } },
 };
-const order: ModelProfile = {
-  asset: "melee-order",
-  deploy: "Idle1",
-  scale: 0.288,
-  groundOffset: -0.56,
-  idle: "Idle1",
-  run: "Run",
-  attacks: attacks(["Attack1", "Attack2"]),
-  death: { clip: "Death", ticks: 10, blend: 0 },
-};
-const chaos: ModelProfile = {
-  ...order,
-  asset: "melee-chaos",
-  scale: 0.252,
-  groundOffset: 1.52,
-};
+// The rig table accounts for Skin0 skinScale and units already baked into the GLB.
+export const laneMinionA = 0.01;
+
+function modelScaleAtA(asset: keyof typeof rigScales, a: number) {
+  return a * 40 / rigScales[asset];
+}
+
 function building(
   asset: string,
   scale: number,
@@ -132,23 +123,37 @@ function teams(base: ModelProfile): [ModelProfile, ModelProfile] {
     asset: base.asset + "-" + team,
   })) as [ModelProfile, ModelProfile];
 }
+function laneBuilding(
+  kind: "princess_tower" | "nexus" | "inhibitor", a: number,
+  idle: string, death: string, options: Partial<ModelProfile>,
+): [ModelProfile, ModelProfile] {
+  const profile = (team: "blue" | "red") => {
+    const asset = `${kind}-${team}` as const;
+    return building(asset, modelScaleAtA(asset, a), idle, death, options);
+  };
+  return [profile("blue"), profile("red")];
+}
+
 function minions(
-  role: string,
-  scale: [number, number],
-  offset: [number, number],
+  role: "melee" | "ranged" | "siege" | "super",
+  footOffsets: [number, number],
   clips: string[],
   death: string,
   hand?: string,
 ): [ModelProfile, ModelProfile] {
-  return ["order", "chaos"].map((side, i) => ({
-    ...order,
-    asset: role + "-" + side,
-    scale: scale[i],
-    groundOffset: offset[i],
-    attacks: attacks(clips),
-    death: { clip: death, ticks: 10, blend: 0 },
-    hand,
-  })) as [ModelProfile, ModelProfile];
+  const profile = (side: "order" | "chaos", index: number): ModelProfile => {
+    const asset = `${role}-${side}` as const;
+    const scale = modelScaleAtA(asset, laneMinionA);
+    return {
+      asset, scale,
+      groundOffset: footOffsets[index] * scale,
+      deploy: "Idle1", idle: "Idle1", run: "Run",
+      attacks: attacks(clips),
+      death: { clip: death, ticks: 10, blend: 0 },
+      hand,
+    };
+  };
+  return [profile("order", 0), profile("chaos", 1)];
 }
 const standardAttacks = ["Attack1", "Attack2"],
   cannonAttacks = ["Attack1_BASE", "Attack2_BASE"];
@@ -218,59 +223,51 @@ const effigy = building(
 );
 const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   ashe,
-  melee_minion: [order, chaos],
+  melee_minion: minions("melee", [-1.944444, 6.031746], standardAttacks, "Death"),
   ranged_minion: minions(
     "ranged",
-    [0.32, 0.3],
-    [-0.88, -1.16],
+    [-2.75, -3.866667],
     standardAttacks,
     "Death",
     "Buffbone_Glb_Weapon_1",
   ),
   siege_minion: minions(
     "siege",
-    [0.484, 0.484],
-    [0.04, 0.54],
+    [0.082645, 1.115702],
     cannonAttacks,
     "Death",
     "Cannon",
   ),
   super_minion: minions(
     "super",
-    [0.548, 0.548],
-    [0.36, -2],
+    [0.656934, -3.649635],
     standardAttacks,
     "Death_Base",
   ),
-  princess_tower: teams(
-    building("princess_tower", 0.01 * 40 / rigScales["princess_tower-blue"], "Idle1", "Destroyed", {
-      hand: "joint2",
-      surfaceMode: "tower",
-      fixedFacing: true,
-    }),
-  ),
-  nexus: teams(
-    building("nexus", 0.2, "Idle1_Base", "Death", {
-      intro: {
-        hold: "Nexus_spawn_hold.anm",
-        clip: "Nexus_spawn.anm",
-        ticks: 5.1666667 * 20,
-      },
-      death: { clip: "Death", ticks: 160, blend: 0 },
-      surfaceMode: "crystal",
-      fixedFacing: true,
-    }),
-  ),
-  inhibitor: teams(
-    building("inhibitor", 0.0065 * 40 / rigScales["inhibitor-blue"], "Idle_Normal1", "Death_Base", {
-      barHeight: 2.61 * 40,
-      deploy: "SRUAP_ChaosInhibitor_spawn.anm",
-      death: { clip: "Death_Base", ticks: 20, blend: 0, clipEnd: 5 },
-      surfaceMode: "crystal",
-      yaw: Math.PI,
-      fixedFacing: true,
-    }),
-  ),
+  princess_tower: laneBuilding("princess_tower", 0.01, "Idle1", "Destroyed", {
+    hand: "joint2",
+    surfaceMode: "tower",
+    fixedFacing: true,
+  }),
+  nexus: laneBuilding("nexus", 0.005, "Idle1_Base", "Death", {
+    intro: {
+      hold: "Nexus_spawn_hold.anm",
+      clip: "Nexus_spawn.anm",
+      ticks: 5.1666667 * 20,
+    },
+    death: { clip: "Death", ticks: 160, blend: 0 },
+    surfaceMode: "crystal",
+    fixedFacing: true,
+  }),
+  inhibitor: laneBuilding("inhibitor", 0.0065, "Idle_Normal1", "Death_Base", {
+    barHeight: 2.61 * 40,
+    deploy: "SRUAP_ChaosInhibitor_spawn.anm",
+    clipBlends: { "SRUAP_ChaosInhibitor_spawn.anm>Idle_Normal1": 0 },
+    death: { clip: "Death_Base", ticks: 20, blend: 0, clipEnd: 5 },
+    surfaceMode: "crystal",
+    yaw: Math.PI,
+    fixedFacing: true,
+  }),
   target_dummy: dummy,
   training_dummy: dummy,
   training_unit_dummy: dummy,
@@ -630,7 +627,8 @@ export function motionFor(
     clip: profile.idle,
     key: "idle",
     idleSeed: u.id,
-    start: u.since,
+    // The opening sequencer enters the idle clip at its own frame zero.
+    start: profile.intro?.ticks ?? u.since,
     blend: profile.intro ? 0 : profile.blends?.idle,
   };
 }
@@ -874,6 +872,13 @@ function rosterMotion(
     };
 }
 
+export function windupProgress(attack: Pick<Motion, "start" | "phaseTick" | "progress">, release: number, tick: number) {
+  const anchor = attack.phaseTick ?? attack.start;
+  const reached = (attack.progress ?? 0) / 1000;
+  const fraction = Math.max(0, tick - anchor) / Math.max(1, release - anchor);
+  return reached + (1 - reached) * fraction;
+}
+
 export function clipTime(motion: Motion, tick: number, duration: number) {
   duration = Math.min(
     duration * (motion.clipRatio ?? 1),
@@ -887,10 +892,7 @@ export function clipTime(motion: Motion, tick: number, duration: number) {
     const marker = Math.min(motion.marker, duration);
     if (tick < motion.release) {
       const from = Math.min(motion.clipStart ?? 0, marker);
-      const anchor = motion.phaseTick ?? motion.start;
-      const reached = (motion.progress ?? 0) / 1000;
-      const fraction = Math.max(0, tick - anchor) / Math.max(1, motion.release - anchor);
-      return from + (marker - from) * (reached + (1 - reached) * fraction);
+      return from + (marker - from) * windupProgress(motion, motion.release, tick);
     }
     const tail = Math.min(
       1,

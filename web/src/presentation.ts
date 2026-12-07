@@ -11,6 +11,7 @@ export interface BattleSound {
   projectile?: number;
   segment?: number;
   empowered?: boolean;
+  baron?: boolean;
   buff?: boolean;
   immune?: boolean;
   first?: boolean;

@@ -148,9 +148,13 @@ const holds: Record<string, number> = {
   "missfortune_w/right": 3,
   "thorn_spitter/buff": 6,
 };
-// Skin0's crystal emitters keep spawning for the lifetime of the tower.
+// Persistent structure and Baron attachments outlive the isolated asset preview window.
 export function continuousEmission(name: string) {
-  return name === "turret/blue_idle" || name === "turret/red_idle";
+  return name === "baron/body" || name === "baron/siege_glow" ||
+    name === "baron/blue_ranged_glow" || name === "baron/exalted_buf" ||
+    name === "turret/blue_idle" || name === "turret/red_idle" ||
+    name === "inhibitor/idle" || name === "inhibitor/blue_idle" ||
+    name === "nexus/idle" || name === "nexus/red_idle";
 }
 
 export function effectPhase(name: string, age: number, duration: number) {

@@ -43,7 +43,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const bard = system.startsWith("stasis/native/");
     const redemption = system.startsWith("heal/");
     const hwei = /^(pool_of_reflection|severing_bolt)\//.test(system);
-    const champion = /^(aatrox|gnar|jayce|jinx)\//.test(system);
+    const nexus = system.startsWith("nexus/");
+    const unit = nexus || /^(aatrox|gnar|jayce|jinx)\//.test(system);
     const host = track.layers.some(l => l.quadType === 11)
       ? new T.Mesh(new T.SphereGeometry(75, 32, 24), new T.MeshBasicMaterial()) : undefined;
     if (host) {
@@ -63,7 +64,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       if (moving) fx.previewMotion(age);
       fx.sample(age, "high", new Set(), moving);
     };
-    const ages = hwei || redemption ? [0.025,0.05,0.1,0.2,0.3,0.5,0.75,0.9,1,1.3,1.5,2,2.5,3,3.5,4.5] : mega || bard ? [0.02, 0.05, 0.1, 0.15, 0.24, 0.35, 0.5, 0.7, 0.9, 1.2, 1.5, 2.1, 2.7] : stellar ? [0.05, 0.15, 0.3, 0.5, 1, 1.5, 2.5, 3.5, 4.5] : champion ? [0, 0.02, 0.04, 0.08, 0.15, 0.26, 0.4, 0.53, 0.57, 0.6, 0.65, 0.7, 0.84, 1.08, 1.5, 2.4] : lux ? [0.05, 0.24, 0.5, 0.77, 0.85, 0.93, 0.95, 1, 1.02, 1.06, 1.08, 1.12, 1.25, 1.45, 1.8, 2.25] :
+    const ages = nexus ? [0.05, 0.15, 0.3, 0.6, 1, 1.5, 2.2, 3, 3.85, 4, 4.05, 4.15, 4.25, 4.5, 4.8, 5.5, 6.25, 7.75, 9, 12]
+      : hwei || redemption ? [0.025,0.05,0.1,0.2,0.3,0.5,0.75,0.9,1,1.3,1.5,2,2.5,3,3.5,4.5] : mega || bard ? [0.02, 0.05, 0.1, 0.15, 0.24, 0.35, 0.5, 0.7, 0.9, 1.2, 1.5, 2.1, 2.7] : stellar ? [0.05, 0.15, 0.3, 0.5, 1, 1.5, 2.5, 3.5, 4.5] : unit ? [0, 0.02, 0.04, 0.08, 0.15, 0.26, 0.4, 0.53, 0.57, 0.6, 0.65, 0.7, 0.84, 1.08, 1.5, 2.4] : lux ? [0.05, 0.24, 0.5, 0.77, 0.85, 0.93, 0.95, 1, 1.02, 1.06, 1.08, 1.12, 1.25, 1.45, 1.8, 2.25] :
       [0.04, 0.15, 0.3, 0.45, 0.6, 0.68, 0.75, 0.85, 0.97, 1.08, 1.25];
     const probe = new T.Scene(), eye = new T.OrthographicCamera(-540, 540, 450, -450, 1, 5000);
     eye.position.set(0, 2400, 1750);
@@ -104,7 +106,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const bare = pixels();
     probe.add(fx.root);
     const result = [];
-    const foreground = redemption && new T.Mesh(
+    const foreground = (nexus || redemption) && new T.Mesh(
       new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ colorWrite: false }),
     );
     if (foreground) foreground.renderOrder = -2_000_000_000;
@@ -117,7 +119,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         if (stellar || hwei) for (const [i, batch] of fx.batches) {
           if (i !== index) batch.mesh.visible = false;
         }
-        if (champion || mega || bard || hwei || redemption) {
+        if (unit || mega || bard || hwei || redemption) {
           const center = fx.root.position.clone();
           const batch = fx.batches.get(index);
           if (batch?.mesh.visible && !layer.trail) {
@@ -127,7 +129,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
           }
           eye.position.copy(center).add(new T.Vector3(1300, 2400, 1750));
           eye.lookAt(center);
-          const span = redemption ? 650 : hwei && system.match(/(area|warning)/) ? 480 : mega && layer.name === "Trigger_" ? 900 : system === "gnar/swoosh" || (mega && system.includes("/warning")) ? 620 : 210;
+          const span = nexus && layer.name === "ringTexture" ? 1500 : redemption ? 650 : hwei && system.match(/(area|warning)/) ? 480 : mega && layer.name === "Trigger_" ? 900 : system === "gnar/swoosh" || (mega && system.includes("/warning")) ? 620 : 210;
           eye.left = eye.bottom = -span;
           eye.right = eye.top = span;
           eye.updateProjectionMatrix();
@@ -194,7 +196,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         for (let i = 0; i < color.count; i++) color.setW(i, 1);
         color.needsUpdate = true;
         vertexFade = difference(original, pixels());
-        if (!champion && !stellar && !mega && !hwei && !bard && !redemption && !layer.sphereRim && !vertexFade) throw Error(layer.name + " lost native vertex alpha");
+        if (!unit && !stellar && !mega && !hwei && !bard && !redemption && !layer.sphereRim && !vertexFade) throw Error(layer.name + " lost native vertex alpha");
         color.array.set(saved);
         color.needsUpdate = true;
       }
@@ -658,7 +660,7 @@ try {
     "gnar/wallop_cracks/Clumps", "gnar/swoosh/Swoosh", "jinx/rocket_ground/Ring_A"]);
   const championFailures = [];
   for (const [system, asset] of Object.entries(catalog)) {
-    if (!/^(aatrox|gnar|heal|jayce|jinx|mega_inferno_bomb|stasis|severing_bolt|pool_of_reflection)\//.test(system)) continue;
+    if (!/^(aatrox|gnar|heal|jayce|jinx|nexus|mega_inferno_bomb|stasis|severing_bolt|pool_of_reflection)\//.test(system)) continue;
     for (const light of [false, true]) {
       const rows = await page.evaluate(([id, light]) => window.layerAlpha(id, light), [system, light]);
       assert.equal(rows.length, asset.layers, system);

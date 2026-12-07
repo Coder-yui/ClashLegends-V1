@@ -140,7 +140,7 @@ export interface EffectPath {
   owner: number;
   team: "Blue" | "Red";
   kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
-    "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
+    "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
   pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
   path: Point[];
@@ -709,7 +709,8 @@ export function Battlefield({
           : tick;
       const free = !!models && shot.current.cinema;
       models?.render(shown, tick, visualTick, free, placement);
-      audio.render(shown, tick, playback, connected, frame.presentation.cursor);
+      audio.render(shown, tick, playback, connected, frame.presentation.cursor, visualTick,
+        (owner, bone) => models?.fragmentPosition(owner, bone, shown.map));
       if (!free) {
         ctx!.setTransform(1, 0, 0, 1, fieldMargin, fieldMargin);
         draw(

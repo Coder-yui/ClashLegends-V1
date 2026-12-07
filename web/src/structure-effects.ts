@@ -10,7 +10,12 @@ const structureStages: Readonly<Record<string, readonly string[]>> = {
 };
 
 const redTowerDeath = ["turret/break_3", "turret/red_explosion"];
+const minionBirth = ["minion/blue_birth", "minion/red_birth"];
+const blueInhibitorDeath = ["inhibitor/blue_explosion"];
+const redNexusDeath = ["nexus/red_explosion"];
 export function structureStage(kind: string, team: number) {
+  if (kind === "inhibitor" && team === 0) return blueInhibitorDeath;
+  if (kind === "nexus" && team === 1) return redNexusDeath;
   return kind === "princess_tower" && team === 1 ? redTowerDeath : structureStages[kind];
 }
 
@@ -24,6 +29,13 @@ export function structureSystems(kind: string) {
       ...structureStages.princess_tower,
       "turret/red_explosion",
     ];
-  if (kind === "nexus") return ["nexus/idle", ...structureStages.nexus];
+  if (kind === "inhibitor") return [...minionBirth, "inhibitor/blue_activation", "inhibitor/activation", "inhibitor/blue_idle", "inhibitor/idle", ...blueInhibitorDeath, ...structureStages.inhibitor];
+  if (kind === "nexus") return [...minionBirth, "nexus/idle", "nexus/red_idle", ...structureStages.nexus, ...redNexusDeath];
   return structureStages[kind] ?? [];
 }
+
+// Map11 Characters/Nexus/Animations/Skin0, Death particle events (30 fps).
+export const nexusFragmentEvents = [
+  [130, "bone_cp2"], [132, "bone_cp15"], [135, "bone_cp8"],
+  [138, "bone_cp12"], [147, "bone_cp10"],
+] as const;

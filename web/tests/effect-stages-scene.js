@@ -1,7 +1,8 @@
 import { BattleModels, ModelResources } from "../src/battle-models";
+import { BattleClock } from "../src/battle-clock";
 import { castPack, profileFor } from "../src/battle-motion";
 import { animationClipEffects } from "../src/animation-effects";
-import { Vector3 } from "three";
+import { Quaternion, Vector3 } from "three";
 import { skinIdleEffects } from "../src/effect-bindings";
 
 const c = document.createElement("canvas");
@@ -84,6 +85,131 @@ window.replay = async (url) => {
   const id = url.split("/").pop().split("--")[0];
   const roster = new URLSearchParams(location.search).has("roster");
   const factions = new URLSearchParams(location.search).has("factions");
+  const baronScenario = factions && ["melee_minion", "ranged_minion", "siege_minion", "super_minion"].includes(id);
+  const baronLayers = new Map();
+  const baronSocket = { samples: 0, maxPositionError: 0, maxAngleRadians: 0 };
+  let baronSizing;
+  const bodyScales = {};
+  const chargeFrames = [];
+  function checkBaronAttachment(unit, sample, mTick, record = false) {
+    const start = unit.visual?.skillBuffStart;
+    const active = start != null;
+    const body = m.actors.get(unit.id);
+    const multiplier = active ? {melee_minion: 1.3, ranged_minion: 1, siege_minion: 1.3, super_minion: 1.15}[id] : 1;
+    if (body) {
+      const modelRatio = body.root.scale.x / profileFor(unit).scale;
+      const baseRadius = {melee_minion: 12, ranged_minion: 12, siege_minion: 18, super_minion: 21}[id];
+      check("Baron radius and rendered body match across activation, steady playback and seek",
+        approach(modelRatio, multiplier, .00001) && approach(unit.radius / baseRadius, multiplier, .00001));
+      const skinScale = {melee_minion: unit.team ? .74 : .70, ranged_minion: unit.team ? .87 : .76,
+        siege_minion: .925, super_minion: 1.05}[id];
+      const modelScale = body.root.scale.x;
+      check("Rendered minion uses project A=0.01 and its own Skin0 scale",
+        approach(modelScale, .01 * 40 * skinScale * multiplier, .00001));
+      bodyScales[active ? "empowered" : "ordinary"] = {radius: unit.radius, modelRatio, modelScale};
+    }
+    const system = {
+      melee_minion: "baron/body",
+      ranged_minion: unit.team ? "baron/exalted_buf" : "baron/blue_ranged_glow",
+      siege_minion: "baron/siege_glow",
+      super_minion: "baron/exalted_buf",
+    }[id];
+    const attached = [...fx.instances].filter(([key]) => key.startsWith("unit/" + unit.id + "/baron/"));
+    const effect = attached.find(([, v]) => v.name === system)?.[1];
+    const charging = id === "siege_minion" && active && unit.activity === "Windup" &&
+      unit.attack && !unit.attack.released && mTick >= unit.attack.start && mTick < unit.attack.release;
+    check("Only the active Baron stages are present", active
+      ? effect?.start === start && attached.length === (charging ? 2 : 1) : attached.length === 0);
+    if (!active || !system) return;
+    if (id === "siege_minion" && effect) {
+      const cast = attached.find(([,v]) => v.name === "baron/siege_cast")?.[1];
+      const layers = actor => [...(actor?.batches ?? [])].filter(([,b]) => b.mesh.visible)
+        .map(([i]) => actor.track.layers[i].name);
+      const ringLayers = layers(effect.actor), castLayers = layers(cast?.actor);
+      check("Only HitBubble persists between cannon attacks", ringLayers.every(n => n === "HitBubble") &&
+        !attached.some(([key]) => key.endsWith("/handglow")) && (!!cast === !!charging));
+      if (charging && cast) {
+        const bone = body.socket("Cannon"), pos = bone.getWorldPosition(new Vector3());
+        const rot = bone.getWorldQuaternion(new Quaternion()).normalize();
+        check("Charge follows the animated Cannon at base particle scale",
+          cast.position.distanceTo(pos) < .001 &&
+            rot.angleTo(cast.rotation.clone().normalize()) < .001 && approach(cast.dimensions?.scale, .4, .00001));
+        check("A mid-windup Baron grant starts the cast at the grant",
+          cast.start === Math.max(start, unit.attack.start));
+        if (mTick === 87 || mTick === 57) check("Charge draws all three cast emitters before firing",
+          castLayers.length === 3 && ringLayers.includes("HitBubble"));
+      }
+      if (record && [54,55,57,59,81,82,85,87,88,91,94].includes(mTick)) chargeFrames.push({
+        tick: mTick, activity: unit.activity, ringLayers, castLayers,
+        ...(cast && {castStart: cast.start, castAge: cast.sampleAge, scale: cast.dimensions.scale,
+          socketError: cast.position.distanceTo(body.socket("Cannon").getWorldPosition(new Vector3()))})
+      });
+    }
+    if (sample) check("Equipped Baron attachment draws", effect?.actor?.drawn > 0);
+    const bone = {ranged_minion: "Buffbone_Glb_Weapon_1", siege_minion: "Cannon",
+      super_minion: "C_Buffbone_Glb_Center_Loc"}[id];
+    if (sample && effect?.actor) {
+      const actor = effect.actor;
+      const skin = [...actor.overlays.values()].flatMap(group =>
+        group.meshes.map((mesh, i) => mesh.matrixWorld.equals(group.hosts[i].source.matrixWorld)));
+      if (id === "ranged_minion") {
+        const staff = body.socket(unit.team ? "L_Staff" : "R_Staff");
+        check("Staff tip is carried by the bone that skins the visible weapon", body.socket(bone)?.parent === staff);
+        if (unit.team) {
+          const joint = body.socket(bone);
+          check("Red staff socket uses joint 46 local translation and orientation",
+            joint.position.distanceTo(new Vector3(3.5101967, 0, 50.415989)) < .01 &&
+            joint.quaternion.angleTo(new Quaternion(0, Math.SQRT1_2, -Math.SQRT1_2, 0)) < .001);
+        }
+        let nearest = Infinity;
+        for (const mesh of body.skinMeshes()) {
+          if (!mesh.isSkinnedMesh) continue;
+          const index = mesh.skeleton.bones.indexOf(staff);
+          const {position, skinIndex, skinWeight} = mesh.geometry.attributes;
+          for (let i = 0; i < position.count; i++) {
+            if (![0,1,2,3].some(k => skinIndex.getComponent(i,k) === index && skinWeight.getComponent(i,k) > .5)) continue;
+            const point = mesh.localToWorld(mesh.getVertexPosition(i, new Vector3()));
+            nearest = Math.min(nearest, point.distanceTo(effect.position));
+          }
+        }
+        baronSocket.nearestStaffVertex = nearest;
+        check("Glow lies inside the visible staff crown", nearest < 5);
+      }
+      if (!bone) check("Melee overlay inherits the posed skin matrix once with no particle conversion",
+        skin.length > 0 && skin.every(Boolean) && actor.root.scale.toArray().every(v => v === 1));
+      else {
+        const expected = .01 * 40;
+        check("Attached native glow uses the host rig conversion once", actor.root.scale.toArray().every(v => approach(v, expected, 0.00001)));
+      }
+      const bound = {
+        melee_minion: [204.997426, 212.351456], ranged_minion: [180.51061, 202.49172],
+        siege_minion: [220.7830, 224.1455], super_minion: [228.411041, 230.132254],
+      }[id][unit.team];
+      for (const [i, layer] of actor.track.layers.entries()) {
+        const size = ["Avatar", "HitBubble"].includes(layer.name) ? bound * .005 : 1;
+        const offset = layer.name === "HitBubble" ? bound * .005 : 1;
+        check("Authored size and offset channels on " + layer.name,
+          approach(actor.birthSizes[i] ?? 1, size, .00001) &&
+          approach(1 + (actor.offsetDeltas[i] ?? 0), offset, .00001));
+      }
+      baronSizing = {system, bone: bone ?? "skinned mesh", rootScale: actor.root.scale.toArray(),
+        boundHeight: actor.boundHeight, skinMeshes: skin.length,
+        layers: actor.track.layers.map((l,i) => ({name:l.name, birthScaleFactor:actor.birthSizes[i] ?? 1,
+          offsetFactor:1+(actor.offsetDeltas[i] ?? 0)}))};
+    }
+    if (bone) {
+      const joint = m.actors.get(unit.id)?.socket(bone);
+      check("Baron weapon attachment has its socket", !!joint && !!effect);
+      if (!joint || !effect) return;
+      const positionError = joint.getWorldPosition(new Vector3()).distanceTo(effect.position);
+      const angle = joint.getWorldQuaternion(new Quaternion()).normalize().angleTo(effect.rotation.clone().normalize());
+      baronSocket.samples++;
+      baronSocket.maxPositionError = Math.max(baronSocket.maxPositionError, positionError);
+      baronSocket.maxAngleRadians = Math.max(baronSocket.maxAngleRadians, angle);
+      check("Baron glow follows the posed weapon position and rotation", positionError < 0.01 && angle < 0.001);
+    }
+  }
+  const minionShots = new Map();
   const attacks = new URLSearchParams(location.search).has("attacks");
   const detached = new Map();
   const detachedFrames = new Map();
@@ -157,17 +283,116 @@ window.replay = async (url) => {
           if (path && tick > path.pose.cast_end && current.drawn) checks.add("E tail draws after the cast ends");
         }
       }
-      if (factions && (id === "ranged_minion" || id === "siege_minion")) {
-        const unit = f.units.find(u => u.kind === id);
-        const actor = unit && m.actors.get(unit.id);
-        if (actor) {
-          const start = unit.visual?.skillBuffStart;
-          check("Baron glaze uses the cast clock and clears on expiry",
-            approach(actor.baronTime.value, start == null ? -1 : (tick - start) / 20));
-          if (start != null && tick === start + 10) capture("baron");
-          if (start == null && tick === 170) capture("expired");
+      if (baronScenario) {
+        for (const shot of f.shots.filter(s => s.sourceKind === id)) {
+          const item = fx.instances.get("shot/" + shot.id);
+          if (!item) continue;
+          const expectedScale = .01 * 40;
+          check("Flight keeps the shooter's base A", approach(item.dimensions?.scale, expectedScale, .00001));
+          if (item.actor && shot.baron && id === "siege_minion") {
+            for (const [i, layer] of item.actor.track.layers.entries()) {
+              const expectedOffset = layer.name === "VoidOrbglow" ? (shot.team ? 224.1455 : 220.7830) * .005 : 1;
+              check("Baron shell only scales the authored glow offset",
+                (item.actor.birthSizes[i] ?? 1) === 1 &&
+                approach(1 + (item.actor.offsetDeltas[i] ?? 0), expectedOffset, .00001));
+            }
+          }
+          if (tick === shot.born) {
+            const body = m.actors.get(shot.owner);
+            const bone = body.profile.hand;
+            const joint = body.socket(bone).getWorldPosition(new Vector3());
+            const pose = body.playing();
+            const fired = f.cues.find(e => e.fact.kind === "fired" && e.fact.data[2] === shot.id);
+            const distance = joint.distanceTo(item.position);
+            minionShots.set(shot.id, {id: shot.id, born: tick, windup: body.lastUnit.attack.start,
+              target: shot.target, baron: !!shot.baron, system: item.name, flightScale: item.dimensions.scale, clip: pose.clip,
+              time: pose.time, bone, socket: joint.toArray(), origin: item.position.toArray(), distance});
+            check("Minion missile is created on its source release marker", fired?.tick === tick &&
+              approach(pose.time, id === "siege_minion" ? 9/30 : 14/30, 0.0001));
+            check("Minion missile starts at the posed weapon socket", distance < 0.01);
+          }
+          const sample = minionShots.get(shot.id);
+          if (sample && item.actor?.drawn && sample.firstDraw === undefined) sample.firstDraw = tick;
+          if (id === "ranged_minion" && tick === shot.born + 2) {
+            const stage = shot.baron ? "baronFlight" : "ordinaryFlight";
+            if (!pictures[stage]) capture(stage);
+            const layers = item.actor?.track.layers ?? [];
+            check("Caster missile binds only its light core to the projectile",
+              layers.length === 2 && layers.some(l => l.name === "LightStreakHIGH" && l.bind === 1) &&
+              layers.some(l => l.name === "MoteStreak" && l.bind === 0));
+          }
+          if (sample && tick === shot.born + 2) sample.inFlight = item.position.toArray();
         }
-        if (f.shots.some(s => s.baron)) check("released Baron missile has its halo", fx.baronShots?.used > 0);
+        if (id === "ranged_minion" && !pictures.baronHit) {
+          const hit = [...fx.instances.values()].find(item =>
+            item.name === "baron/ranged_hit" && item.actor?.drawn && tick === item.start + 2);
+          if (hit) {
+            check("Baron Motes emitter follows the struck body center, with free particles",
+              hit.followAnchor?.id === hit.hitReceiver && hit.followAnchor?.slot === "center" &&
+              hit.actor.track.layers.length === 1 && hit.actor.track.layers[0].name === "Motes" &&
+              hit.actor.track.layers[0].bind === 0);
+            capture("baronHit");
+          }
+        }
+        if (id === "siege_minion" && !pictures.splash &&
+            [...fx.instances.values()].some(item => item.name === "baron/siege_hit" && item.actor?.drawn && tick === item.start + 3))
+          capture("splash");
+        for (const {name, actor} of fx.instances.values()) {
+          if (!actor || !name.startsWith("baron/")) continue;
+          const layers = baronLayers.get(name) ?? new Set();
+          for (const [index, batch] of actor.batches) {
+            if (batch.mesh.visible) layers.add(actor.track.layers[index].name);
+          }
+          for (const [key, group] of actor.overlays) {
+            if (group.meshes.some(mesh => mesh.visible)) layers.add(actor.track.layers[Number(key.split("/")[0])].name);
+          }
+          baronLayers.set(name, layers);
+        }
+        const unit = f.units.find(u => u.kind === id && u.equippedSkill);
+        if (unit) {
+          const start = unit.visual?.skillBuffStart;
+          checkBaronAttachment(unit, tick === start + 10, tick, true);
+          if (start != null && tick === start + 10) {
+            capture("baron");
+          }
+          if (tick === 54) capture("ordinary");
+          if (tick === 170) {
+            check("Permanent Baron keeps its original activation tick", start === 55);
+            capture("permanent");
+          }
+        }
+        for (const {seq, fact} of f.cues ?? []) {
+          const d = fact.data;
+          if (fact.kind === "fired" && id === "siege_minion" && d[0] === unit?.id) {
+            check("Release never creates a detached cannon charge", !fx.instances.has("muzzle/" + seq));
+          }
+          if (fact.kind === "projectileHit" && d.source_kind === id) {
+            check("Only a Baron missile plays its matching target effect",
+              fx.instances.get("hit/" + seq)?.name === (d.baron
+                ? (id === "siege_minion" ? "baron/siege_hit" : "baron/ranged_hit") : undefined));
+            if (d.splash && id === "siege_minion") {
+              const [center, radius, air] = d.splash;
+              const burst = fx.instances.get("hit/" + seq);
+              const sign = seat ? -1 : 1;
+              check("One four-layer shell burst at the recorded splash center",
+                radius === 40 && burst?.hitReceiver === d.target && !burst.followAnchor &&
+                approach(burst.dimensions?.scale, .2, .00001) &&
+                almost(burst.position.toArray(), [sign * (center.x - f.map.width/2), air ? 70 : 0, sign * (center.y - f.map.height/2)]));
+            } else if (d.baron) check("The minion impact belongs to the struck target",
+              fx.instances.get("hit/" + seq)?.sizeOwner === d.target &&
+              approach(fx.instances.get("hit/" + seq)?.dimensions?.scale, .4, .00001));
+          }
+          if (fact.kind === "damage" && d.contact && d.source === unit?.id)
+            check("Melee and super minions have no added contact effect", !fx.instances.has("contact/" + seq));
+          if (fact.kind === "damage" && d.target === unit?.id)
+            check("Receiving damage never creates a Baron shield flash", !fx.instances.has("baron-guard/" + seq));
+        }
+        for (const shot of f.shots.filter(s => s.sourceKind === id)) {
+          const kind = id === "siege_minion" ? "siege" : "ranged";
+          const side = shot.team ? "chaos" : "order";
+          const system = shot.baron ? "baron/" + kind + "_flight" : "sru_" + side + "minion" + kind + "/bolt";
+          check("Minion missile retains its launch-time visual", fx.instances.get("shot/" + shot.id)?.name === system);
+        }
       }
       if (id === "evolution_turret") {
         const owner = f.units.find(u => u.kind === id);
@@ -340,6 +565,21 @@ window.replay = async (url) => {
           const bearer = m.actors.get(Number(a.key.split("/")[1]));
           const root = bearer?.socket("Root");
           check("bear swipe at attack root", !!root && almost(a.position, root.getWorldPosition(new Vector3()).toArray()));
+        }
+      }
+      const newShots = f.shots.filter(s => minionShots.has(s.id) && s.born === tick);
+      if (newShots.length) {
+        const next = frames.find(q => q.tick === tick + 1);
+        const clock = new BattleClock();
+        clock.push(f, 0);
+        clock.push(next, 50);
+        for (const ms of [12.5, 25, 37.5]) {
+          const sub = clock.sample(100 + ms);
+          m.render(sub.frame, sub.tick);
+          for (const shot of newShots) {
+            const item = fx.instances.get("shot/" + shot.id), sample = minionShots.get(shot.id);
+            if (item?.actor?.drawn && sample.firstDraw === undefined) sample.firstDraw = sub.tick;
+          }
         }
       }
       continue;
@@ -765,6 +1005,51 @@ window.replay = async (url) => {
     )
       capture(String(tick));
   }
+  if (baronScenario) {
+    if (id === "ranged_minion") check("Enhanced caster impact was drawn", !!pictures.baronHit);
+    check("Enemy Zap still draws on empowered minions", !!tracks["lightning_spells/stormsurge"]);
+    for (const [shot, sample] of minionShots) {
+      if (!sample.inFlight) continue;
+      const tick = sample.born + 2;
+      const frame = frames.find(f => f.tick === tick);
+      m.reset(frame.presentation.cursor);
+      m.render({...frame, cues: []}, tick);
+      const item = fx.instances.get("shot/" + shot);
+      check("Seeking restores missile size after release", approach(item?.dimensions?.scale, sample.flightScale, .00001));
+      sample.seekMuzzleError = item?.muzzle?.distanceTo(new Vector3(...sample.socket));
+      sample.seekPositionError = item?.position.distanceTo(new Vector3(...sample.inFlight));
+      check("Seeking restores the release socket and flight position", !!item?.muzzle &&
+        almost(item.muzzle.toArray(), sample.socket) && almost(item.position.toArray(), sample.inFlight));
+      const fired = frames.find(f => f.tick === sample.born).cues
+        .find(e => e.fact.kind === "fired" && e.fact.data[2] === shot);
+      m.reset(fired.seq - 1);
+      const moved = frame.units.map(u => u.id === fired.fact.data[0]
+        ? {...u, x: u.x + 32, facing: {x: 1, y: 0}} : u);
+      m.render({...frame, units: moved, cues: [fired]}, tick);
+      const delayed = fx.instances.get("shot/" + shot);
+      check("A delayed release cue keeps the muzzle at the original pose", !!delayed?.muzzle &&
+        almost(delayed.muzzle.toArray(), sample.socket));
+    }
+    for (const tick of [65, 170, 45, 65, 87, 88, 87]) {
+      const frame = frames.find(f => f.tick === tick);
+      m.reset(frame.presentation.cursor);
+      m.render({...frame, cues: []}, tick);
+      const soldier = frame.units.find(u => u.kind === id && u.equippedSkill);
+      if (soldier) {
+        if (tick === 170) check("Seeking past the old Baron timeout preserves its start", soldier.visual?.skillBuffStart === 55);
+        checkBaronAttachment(soldier, true, tick);
+      }
+    }
+    if (id === "siege_minion") {
+      const f = frames.find(v => v.tick === 87);
+      const shooter = f.units.find(u => u.kind === id && u.equippedSkill);
+      const cancel = {...shooter, attack: null, activity: "Idle"};
+      m.render({...f, units: f.units.map(u => u === shooter ? cancel : u), cues: []}, 87.25);
+      checkBaronAttachment(cancel, true, 87.25);
+      check("Interrupted windup creates no projectile or muzzle cue",
+        ![...fx.instances].some(([k,v]) => v.owner === shooter.id && (v.shot || k.startsWith("muzzle/"))));
+    }
+  }
   if (id === "kayn_assassin" || id === "kayn_slayer") {
     const prefix = id === "kayn_assassin" ? "kayn/assassin_" : "kayn/";
     const phase = [...registered.values()].find(e => e.fact.kind === "actionPhase" &&
@@ -848,6 +1133,10 @@ window.replay = async (url) => {
     }
   }
   return {
+    ...(chargeFrames.length && {chargeFrames}),
+    ...(minionShots.size && {minionShots: [...minionShots.values()]}),
+    ...(baronScenario && {baronLayers: Object.fromEntries([...baronLayers].map(([name, layers]) => [name, [...layers]])),
+      baronSizing, bodyScales, ...(baronSocket.samples && {baronSocket})}),
     ...(shrinePositions.size && { shrineSamplePositions: shrinePositions.size }),
     ...(cometSeeks.length && {cometSeekError}),
     tracks,

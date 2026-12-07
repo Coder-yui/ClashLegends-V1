@@ -30,3 +30,14 @@ export function animationEffectSystems(
     .filter((clip) => !clip.skill || skills.includes(clip.skill))
     .flatMap((clip) => clip.events.map((event) => event.system));
 }
+
+// Inspect one authored clip at a time. Simultaneous sockets in that clip share a pose.
+export function animationMount(rig: string, system: string) {
+  for (const [clip, rule] of Object.entries(byRig[sharedRigs[rig] ?? rig] ?? {})) {
+    const events = rule.events.filter(e => e.system === system && !e.detach);
+    if (events.length) {
+      const frame = events[0].frame ?? 0;
+      return { clip, skill: rule.skill, start: frame / rule.fps, sockets: events.filter(e => (e.frame ?? 0) === frame) };
+    }
+  }
+}

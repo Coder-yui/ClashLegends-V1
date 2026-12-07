@@ -58,8 +58,6 @@ const sharedKinds: Record<string, string> = {
   voidfish_ranged_army: "voidfish_ranged",
 };
 const teamHits: Record<string, readonly [string, string]> = {
-  ranged_minion: ["sru_orderminionranged/hit", "sru_chaosminionranged/hit"],
-  siege_minion: ["sru_orderminionsiege/hit", "sru_chaosminionsiege/hit"],
   princess_tower: ["turret/blue_hit", "turret/red_hit"],
 };
 const specialHits: Record<string, { skill: string; system: string }> = {
@@ -72,7 +70,11 @@ const specialHits: Record<string, { skill: string; system: string }> = {
   },
   twitch: { skill: "twitch.spray-and-pray", system: "twitch/pierce_hit" },
 };
+export const baronSiegeHit = "baron/siege_hit";
+export const baronRangedHit = "baron/ranged_hit";
 export const attackHitSystems = [
+  baronRangedHit,
+  baronSiegeHit,
   ...Object.values(attacks).flat(), ...Object.values(teamHits).flat(),
   ...Object.values(specialHits).map(hit => hit.system),
 ];
@@ -86,6 +88,7 @@ export function attackImpactSystems(kind: string, skills: readonly string[]) {
   return systems;
 }
 export type HitVariant = {
+  baron?: boolean;
   segment?: number;
   empowered?: boolean;
   buff?: boolean;
@@ -99,6 +102,8 @@ export function attackImpact(
   targetStructure = false,
 ) {
   const owner = sharedKinds[kind] ?? kind;
+  if (hit.baron && owner === "siege_minion") return baronSiegeHit;
+  if (hit.baron && owner === "ranged_minion") return baronRangedHit;
   const segment = hit.segment ?? 0;
   if (hit.volley)
     return owner === "twisted_fate" ? specialHits[owner].system : undefined;
@@ -123,7 +128,7 @@ export function impactAnchor(system: string) {
 }
 
 export function projectileAnchor(kind: string, hit: HitVariant, team: number): TargetAnchor {
-  if (kind === "jinx" && !hit.form) return "targetBase";
+  if ((kind === "jinx" && !hit.form) || (kind === "siege_minion" && hit.baron)) return "targetBase";
   const slot = impactAnchor(attackImpact(kind, hit, team) ?? "");
   return slot === "world" ? "center" : slot;
 }

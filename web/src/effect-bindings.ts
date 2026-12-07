@@ -4,14 +4,65 @@ import { freezeTicks, spellRadii } from "./deployment-preview";
 import { demacian_standard as standardRule, stellar_convergence as stellarRule, olaf, pix, shurima_guard, void_spawn, voidfish_ranged } from "../../content/battle_rules.json";
 import { wallopGroundScale, freezeRimLayers, oriannaFieldHeight, oriannaOrbHeight, voidfishBirth } from "./effect-calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
-import { attackHitSystems, attackImpactSystems } from "./attack-impact";
+import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
-import { profileFor, alternateProfile } from "./battle-motion";
+import { laneMinionA, profileFor, alternateProfile } from "./battle-motion";
 import modelScales from "./model-effect-scales.json";
 import skinIdleData from "../../content/skin_idle_effects.json";
 import type { BodyAnchor } from "./battle-anchors";
 import type { Frame } from "./battle-field";
 import { jinxRocket, jinxWeapon } from "./jinx-effects";
+
+export const unitEffectSockets: Record<string, string> = {
+  "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
+  "aatrox/passive_ready": "Weapon_Heart",
+  "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
+  "thorn_spitter/buff": "C_Buffbone_Glb_Center_Loc",
+};
+// The mounted buff draws HitBubble. SiegeMin_Cas has its own attack instance.
+const siegeAuraLayers = new Set(["HitBubble"]);
+export const siegeCharge = {
+  cast: "baron/siege_cast",
+  collapseSeconds: .7, // VoidBall and VoidOrbglow reach zero size at this native age.
+};
+const baronFlights: Readonly<Partial<Record<string, string>>> = {
+  ranged_minion: "baron/ranged_flight",
+  siege_minion: "baron/siege_flight",
+};
+
+// Both caster systems draw RangedMin_Glow. The project also uses Exalted_Buf
+// on the super minion, following MinionCharge's center-bone attachment.
+function baronAura(kind: string, team: number) {
+  if (kind === "melee_minion") return "baron/body";
+  if (kind === "super_minion") return "baron/exalted_buf";
+  if (kind === "siege_minion") return "baron/siege_glow";
+  if (kind === "ranged_minion") return team ? "baron/exalted_buf" : "baron/blue_ranged_glow";
+}
+
+export function baronSystems(kind: string) {
+  const names = new Set<string>();
+  for (const team of [0, 1]) {
+    const aura = baronAura(kind, team);
+    if (aura) names.add(aura);
+  }
+  if (kind === "siege_minion") {
+    names.add(baronSiegeHit);
+    names.add(siegeCharge.cast);
+  }
+  const flight = baronFlights[kind];
+  if (flight) names.add(flight);
+  if (kind === "ranged_minion") names.add(baronRangedHit);
+  return [...names];
+}
+
+export function baronMount(kind: string, team: number) {
+  const system = baronAura(kind, team);
+  if (!system) return;
+  const bone = kind === "super_minion" ? "C_Buffbone_Glb_Center_Loc"
+    : kind === "ranged_minion" || kind === "siege_minion" ? profileFor({ kind, team })?.hand : undefined;
+  return { system, bone, scale: system === "baron/body" ? 1 : laneMinionA * 40,
+    onlyLayers: kind === "siege_minion" ? siegeAuraLayers : undefined };
+}
 
 export type TargetAttachment = { anchor: BodyAnchor; nativeY: number };
 type CardAttachments = Readonly<Partial<Record<string, TargetAttachment>>>;
@@ -105,11 +156,17 @@ export const missiles: Record<string, Binding> = {
 export function missile(
   shot: Pick<
     Frame["shots"][number],
-    "sourceKind" | "volley" | "form" | "empowered" | "bounce" | "direction"
+    "sourceKind" | "baron" | "volley" | "form" | "empowered" | "bounce" | "direction" | "releaseRadius"
   > & { id?: number; group?: number | null; team?: number },
 ) {
   const faction = factionMissiles[shot.sourceKind];
-  if (faction) return { system: faction[shot.team === 1 ? 1 : 0], scale: 0.4 };
+  if (faction) {
+    const team = shot.team === 1 ? 1 : 0;
+    const profile = profileFor({ kind: shot.sourceKind, team })!;
+    const scale = (modelScales as Record<string, number>)[profile.asset] * profile.scale;
+    const empowered = shot.baron ? baronFlights[shot.sourceKind] : undefined;
+    return { system: empowered ?? faction[team], scale };
+  }
   if (shot.sourceKind === "apex_turret" && shot.volley)
     return { system: "heimerdinger/charged", scale: 0.4 };
   if (shot.sourceKind === "teemo" && shot.empowered)
@@ -606,6 +663,8 @@ export function associatedSystems(
   const result = new Set<string>();
   const selected = skills.map(skill => effectSkill(kind, skill));
   for (const id of new Set([kind, ...members, ...(relatedForms[kind] ?? [])])) {
+    if (selected.some(skill => skill.endsWith(".hand-of-baron")))
+      for (const system of baronSystems(id)) result.add(system);
     for (const skill of selected)
       for (const binding of castBindings(skill, id)) result.add(binding.system);
     for (const name of [

@@ -1127,6 +1127,12 @@ export type ParticleQuality = "high" | "low" | "off";
 export type RocketExhaust = { tail: T.Vector3; rotation: T.Quaternion };
 export type PreviewFlight = { x: number; z: number; angle: number; distance: number; seconds: number };
 
+// Legacy Baron TROY p-flexscale and p-flexoffset independently multiply their channel.
+function nativeBoundSizeFactor(size: number, coefficient = 0) {
+  const factor = size * coefficient;
+  return factor > 0 ? factor : 1;
+}
+
 export class ParticleActor {
   hitReceiver?: number;
   hitOcclusion?: HitOcclusion;
@@ -1145,9 +1151,10 @@ export class ParticleActor {
   set boundHeight(value: number) {
     if (value === this.height) return;
     this.height = value;
+    const factor = this.name.startsWith("baron/") ? nativeBoundSizeFactor : layerSizeFactor;
     for (const [index, rule] of Object.entries(this.sizeRules ?? {})) {
-      this.birthSizes[+index] = layerSizeFactor(value, rule.size);
-      this.offsetDeltas[+index] = layerSizeFactor(value, rule.offset) - 1;
+      this.birthSizes[+index] = factor(value, rule.size);
+      this.offsetDeltas[+index] = factor(value, rule.offset) - 1;
     }
   }
   private readonly sizeRules?: Record<number, LayerSizeRule>;

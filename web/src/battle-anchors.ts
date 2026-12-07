@@ -1,7 +1,7 @@
 // Hits use a stable body centre. Shield shells can follow the posed rig or its resting socket.
 import type { Object3D, Vector3 } from "three";
 import type { Frame, Unit } from "./battle-field";
-import { gnar, jayce } from "../../content/battle_rules.json";
+import { gnar, jayce, ranged_minion, siege_minion } from "../../content/battle_rules.json";
 import { airborneBaseHeight, airborneHeight } from "./battle-geometry";
 import { estimatedBodyHeight } from "./effect-size";
 
@@ -48,6 +48,7 @@ export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame[
 const eventPlanes: Partial<Record<string, PlaneAnchor>> = {
   "stellar_convergence/execute": "ground",
   "lightning_spells/electrocute": "targetPlane",
+  "baron/siege_hit": "targetBase",
   "jinx/rocket_hit": "targetBase",
   "jinx/rocket_ground": "targetBase",
 };
@@ -63,12 +64,17 @@ export function projectBattlePoint(p: Vector3, map: Frame["map"]) {
 }
 
 // Blend socket offsets onto the host path so a tracking shot can curve as its target moves.
+const releaseSpeeds: Partial<Record<string, number>> = {
+  gnar: gnar.projectile_speed, jayce: jayce.projectile_speed,
+  ranged_minion: ranged_minion.projectile_speed, siege_minion: siege_minion.projectile_speed,
+};
 export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vector3,
   muzzle: Vector3 | undefined, height: number, tick: number, map: Frame["map"], seat: number, out: Vector3) {
   const dx = s.position.x - s.origin.x, dz = s.position.y - s.origin.y;
   const distance = Math.hypot(dx, dz), remaining = Math.hypot(target.x - s.position.x, target.y - s.position.y);
+  const speed = releaseSpeeds[s.sourceKind];
+  if (tick === s.born && muzzle && speed !== undefined) return out.copy(muzzle);
   if (remaining < 0.001) return out.copy(aim);
-  const speed = s.sourceKind === "gnar" ? gnar.projectile_speed : s.sourceKind === "jayce" ? jayce.projectile_speed : undefined;
   const travel = speed === undefined ? distance : Math.min(distance, Math.max(0, tick - s.born) * speed / 20);
   const fraction = travel / Math.max(1, travel + remaining), hand = 1 - fraction;
   const offset = distance > 0 ? (1 - travel / distance) * hand : 0;

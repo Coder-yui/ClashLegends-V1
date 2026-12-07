@@ -62,6 +62,7 @@ try {
     });
     await page.goto("http://audit.test/?seat=" + seat + (roster ? "&roster=1" : "") +
       (factions ? "&factions=1" : "") + (attacks ? "&attacks=1" : ""));
+    if (structures) await page.locator("canvas").click(); // Unlock Web Audio for the nexus lifecycle.
     for (const f of files.slice(start, start + 6)) {
       const id = f.slice(0, -6);
       const result = await page.evaluate(
@@ -129,7 +130,8 @@ const expected = {
 for (const id of structures ? [
   "turret/blue_idle", "turret/red_idle",
   "turret/break_1", "turret/break_2", "turret/break_3", "turret/explosion", "turret/red_explosion",
-  "nexus/idle", "nexus/explosion", "inhibitor/explosion", "gold_ward/death",
+  "minion/blue_birth", "minion/red_birth", "inhibitor/activation", "inhibitor/blue_activation",
+  "nexus/idle", "nexus/explosion", "nexus/red_idle", "nexus/red_explosion", "inhibitor/explosion", "inhibitor/blue_explosion", "inhibitor/idle", "inhibitor/blue_idle", "gold_ward/death",
 ] : attacks ? [
   "blitzcrank/hit", "darius/execute_hit", "garen/anim_q_land", "garen/anim_q_sword_trail",
   "kayle/ranged_hit", "kayn/hit_3", "malphite/cas", "malphite/anim_ba_sweep_02", "malphite/break",
@@ -147,8 +149,11 @@ for (const id of structures ? [
   "aurelionsol_r/strong_tell", "aurelionsol_r/strong_missile", "aurelionsol_r/strong_impact", "aurelionsol_r/wave",
   Number(seat) === 0 ? "aurelionsol_r/tell_enemy" : "aurelionsol_r/tell",
 ] : factions ? [
-  "sru_chaosminionranged/bolt", "sru_chaosminionranged/hit",
-  "sru_chaosminionsiege/bolt", "sru_chaosminionsiege/hit", "turret/red_bolt", "turret/red_hit", "voidfish/melee_hit",
+  "baron/body", "baron/siege_cast", "baron/siege_flight", "baron/siege_hit",
+  "baron/ranged_flight", "baron/ranged_hit",
+  "baron/blue_ranged_glow", "baron/exalted_buf", "baron/siege_glow",
+  "sru_chaosminionranged/bolt",
+  "sru_chaosminionsiege/bolt", "turret/red_bolt", "turret/red_hit", "voidfish/melee_hit",
 ] : derivatives ? [
   "kayn/dash", "kayn/sweep", "kayn/assassin_dash", "kayn/assassin_sweep",
   "reksai/swipe", "reksai/swipe_second", "yorick/ghoul_hit", "voidfish/melee_hit", "voidmite/hit", "tibbers/hit",

@@ -10,6 +10,7 @@ export type EffectBody = {
   height: number;
   growth: number;
   nativeScale?: number;
+  nativeBoxDiagonal?: number;
 };
 type BodyRule = {
   type?: string;
@@ -38,6 +39,25 @@ const nativeScales: Readonly<Record<string, number>> = scales;
 // Rest heights at the time of art calibration. Keep these fixed when the GLB or
 // scene scale is edited so that either change updates the attached artwork.
 const calibratedHeights: Readonly<Record<string, number>> = heights;
+// Map11 Skin0 SKN box spans and skinScale, in native game units before growth.
+const minionBoxes: Readonly<Record<string, readonly [number, number, number, number]>> = {
+  // dx, dy, dz from the SKN header, then skinMeshProperties.skinScale.
+  "melee-order": [191.459946, 102.016747, 135.542126, .7],
+  "melee-chaos": [199.594391, 129.738605, 159.171822, .74],
+  "super-order": [209.767105, 156.440998, 163.475761, 1.05],
+  "super-chaos": [210.341095, 160.658930, 173.426327, 1.05],
+  "siege-order": [133.893265, 132.637854, 198.725487, .925],
+  "siege-chaos": [128.942589, 134.967052, 228.929695, .925],
+  "ranged-order": [161.778961, 93.991478, 146.696266, .76],
+  "ranged-chaos": [177.423981, 89.325088, 148.349812, .87],
+};
+function nativeBoxDiagonal(asset: string, growth: number) {
+  const box = minionBoxes[asset];
+  if (!box) return;
+  const [dx, dy, dz, skinScale] = box;
+  const width = (dx + dz) / 2;
+  return Math.hypot(width, dy, width) * skinScale * growth;
+}
 export function effectBody(
   asset: string,
   localHeight: number,
@@ -49,6 +69,7 @@ export function effectBody(
   const reference = calibratedHeights[asset];
   return {
     growth,
+    nativeBoxDiagonal: nativeBoxDiagonal(asset, growth),
     designScale: reference && baseHeight > 0 ? baseHeight / reference : 1,
     baseHeight,
     height: baseHeight * growth,
@@ -96,6 +117,13 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
       boundHeight = body.height / conversion;
       break;
     }
+    case "surface":
+      if (name === "baron/body" && body.nativeScale)
+        boundHeight = body.height / (body.nativeScale / body.growth);
+      break;
+    case "rigLayers":
+      boundHeight = body.height / scale;
+      break;
     case "body":
       scale *= body.designScale * body.growth;
       boundHeight = body.baseHeight / (worldPerParticleUnit * body.designScale);
@@ -110,6 +138,13 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
     case "fitted":
       scale = Math.max(body.height * .57, radius * 1.15) / 156.478;
       break;
+  }
+  // These mounted Troy systems use the native default group-scale-cap of 250.
+  // Only declared emitter channels consume this value, including Avatar on the skin.
+  if (body.nativeBoxDiagonal !== undefined &&
+      (name === "baron/body" || (policy === "rigLayers" && name.startsWith("baron/")))) {
+    const d = body.nativeBoxDiagonal;
+    boundHeight = d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6);
   }
   return { scale: scale * (effectTuning[name]?.scale ?? 1), boundHeight };
 }

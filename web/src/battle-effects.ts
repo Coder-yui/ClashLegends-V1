@@ -7,7 +7,7 @@ import { visibleSkill } from "./battle-loadout";
 import { soul_tentacle, pillar_of_ice, pantheon, evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
 import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import { sizePolicy, type SizePolicy } from "./effect-size-policy";
-import { profileFor } from "./battle-motion";
+import { laneMinionA, profileFor, windupProgress } from "./battle-motion";
 import {
   effectPhase,
   explosiveCaskScale,
@@ -29,7 +29,6 @@ import {
 } from "three";
 import { ArrivalModels, arrivalPose, arrivalScale } from "./pantheon-arrival";
 import { BurrowRocks } from "./reksai-rocks";
-import { BaronProjectiles } from "./baron-projectiles";
 import { EvolutionComets } from "./evolution-comets";
 import { BodyGlyphs, slowArrowShader, slowArrowSize } from "./body-glyphs";
 import { sampleSlowRain, slowRainCount } from "./slow-rain";
@@ -42,7 +41,7 @@ import { attackImpact, attackImpactSystems, impactAnchor, projectileAnchor, type
 import { animationClipEffects, animationEffectSystems } from "./animation-effects";
 import { jinxMinigun, jinxWeapon, jinxRocket, jinxPassive, jinxShotForm, jinxMinigunCast } from "./jinx-effects";
 import {
-  gnarMiniScale, gnarMegaScale, skillEffects,
+  gnarMiniScale, gnarMegaScale, skillEffects, baronMount, baronSystems, siegeCharge, unitEffectSockets,
   ambientEffects,
   bearFireBones,
   strutBones,
@@ -91,12 +90,6 @@ const zForwardShots = new Set([
   "kayle",
   "kayle_ranged",
 ]);
-const unitEffectSockets: Record<string, string> = {
-  "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
-  "aatrox/passive_ready": "Weapon_Heart",
-  "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
-  "thorn_spitter/buff": "C_Buffbone_Glb_Center_Loc",
-};
 const jayceSkillTicks = jayceRules.active_skills[0].duration * 20;
 const baseHeight: Record<string, number> = {
   apex_turret: 46.75,
@@ -196,7 +189,6 @@ export class BattleEffects {
   private slowRain = new Map<number, { start: number; rain: BodyGlyphs }>();
   private restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   private mirrors: MirrorCast[] = [];
-  private baronShots?: BaronProjectiles;
   private comets?: EvolutionComets;
   private tracks = new Map<string, Track>();
   private lastUse = new Map<string, number>();
@@ -486,7 +478,6 @@ export class BattleEffects {
       this.instances.delete(key);
     } else if (kind === "projectileHit") {
       const d = data as HitVariant & {
-        baron?: boolean;
         source_kind: string;
         team?: "Blue" | "Red";
         first?: boolean;
@@ -501,6 +492,18 @@ export class BattleEffects {
       if (flight?.aimSlot && target) {
         pointAt(target, flight.aimSlot, flight.position);
         flight.cutoff = (event.tick - flight.start) / 20;
+      }
+      if (d.source_kind === "siege_minion" && d.splash) {
+        const [center, radius, air] = d.splash;
+        const system = "baron/siege_hit";
+        const burst = this.placeHit(d.target, "hit/" + event.seq, system, event.tick,
+          radius / sourceSize.baronSiege.value, center, this.facing(d.team === "Red" ? 1 : 0),
+          frame, eventHeight(system, air));
+        if (flight && burst) {
+          flight.position.copy(burst.position);
+          flight.cutoff = (event.tick - flight.start) / 20;
+        }
+        return;
       }
       if (d.source_kind === "jinx") {
         const sound = event.sounds?.find(s => s.kind === "jinx" && s.phase === "hit");
@@ -528,11 +531,6 @@ export class BattleEffects {
       const team = d.team ? Number(d.team === "Red") : (cue?.team ?? (target ? 1 - target.team : 0));
       const variant = { ...cue, ...d, volley };
       const nativeHit = attackImpact(d.source_kind, variant, team, target?.structure);
-      if (d.baron && target) {
-        (this.baronShots ??= new BaronProjectiles(this.root, this.library.hitOcclusion)).impact(
-          d.projectile, pointAt(target, "center", new Vector3()), event.tick, d.target,
-        );
-      }
       const sys =
           volley && volleyImpacts[d.source_kind]
             ? volleyImpacts[d.source_kind]
@@ -551,6 +549,8 @@ export class BattleEffects {
           Math.max(10, target?.radius ?? 16),
         );
         if (hit) {
+          // Older single-target cannon recordings used the receiver for their offset channels.
+          if (sys === "baron/siege_hit") hit.sizePolicy = "targetLayers";
           hit.sizeOwner = d.target;
           if (target) attachHit(hit, target);
           if (flight && impactAnchor(sys) === "world") hit.position.y = flight.position.y;
@@ -898,6 +898,26 @@ export class BattleEffects {
     const dir = this.facing(path.team === "Blue" ? 0 : 1),
       sign = this.seat ? -1 : 1;
     const team = Number(path.team === "Red");
+    if (path.kind === "inhibitor_reinforcements") {
+      const name = team ? "inhibitor/activation" : "inhibitor/blue_activation";
+      if (tick >= start + systems[name].duration * 20) return;
+      const profile = profileFor({kind: "inhibitor", team})!;
+      const item = this.place("inhibitor-activation/" + path.owner, name, start,
+        effectBody(profile.asset, 0, profile.scale).nativeScale!, from, this.facing(team), frame, profile.groundOffset, true);
+      if (item) {
+        // Use the standing crystal's Tower anchor for the detached reinforcement flash.
+        item.rotation.multiply(this.orientation.setFromAxisAngle(up, profile.yaw ?? 0));
+        item.position.add(this.delta.set(-0.002815843, 1.864685204, -0.000541236)
+          .multiplyScalar(profile.scale).applyQuaternion(item.rotation));
+        item.rotation.multiply(this.orientation.set(0.000061037, 0.999999998, 0, 0));
+      }
+      return;
+    }
+    if (path.kind === "minion_birth") {
+      this.place("minion-birth/" + path.owner, team ? "minion/red_birth" : "minion/blue_birth",
+        start, laneMinionA * 40, from, this.facing(team), frame);
+      return;
+    }
     const stage = structureStage(path.kind, team);
     if (stage && path.pose) {
       const kind = path.kind.startsWith("tower_break_") ? "princess_tower" : path.kind;
@@ -1260,6 +1280,7 @@ export class BattleEffects {
   }
   private warmUnit(kind: string, skill?: string | null) {
     if (skill) skill = effectSkill(kind, skill);
+    if (skill?.endsWith(".hand-of-baron")) for (const name of baronSystems(kind)) this.warm(name);
     this.warm(missiles[kind]?.system);
     this.warm(impacts[kind]);
     this.warm(spawnEffects[kind]);
@@ -1346,7 +1367,6 @@ export class BattleEffects {
     this.needsBackdrop = 0;
     this.hitReceivers.clear();
     this.shots.clear();
-    this.baronShots?.begin();
     this.spells.clear();
     this.areas.clear();
     const controlsOnly = this.quality === "off";
@@ -1624,6 +1644,28 @@ export class BattleEffects {
           }
         }
       }
+      if (u.visual?.skillBuffStart != null) {
+        const aura = baronMount(u.kind, u.team);
+        if (aura) {
+          const buffStart = u.visual.skillBuffStart;
+          const auraEffect = attach(aura.system, buffStart, aura.scale, true, 0, aura.bone);
+          if (auraEffect) auraEffect.onlyLayers = aura.onlyLayers;
+          if (u.kind === "siege_minion") {
+            const attack = u.attack;
+            if (u.activity === "Windup" && attack && !attack.released &&
+                tick >= attack.start && tick >= buffStart && tick < attack.release) {
+              const start = Math.max(attack.start, buffStart);
+              const cast = attach(siegeCharge.cast, start, aura.scale, true, 0, aura.bone);
+              if (cast) cast.sampleAge = siegeCharge.collapseSeconds * windupProgress(attack, attack.release, tick);
+            }
+          }
+        }
+      }
+      if (u.kind === "inhibitor") {
+        const profile = profileFor(u)!;
+        attach(u.team === 0 ? "inhibitor/blue_idle" : "inhibitor/idle", u.deployStart ?? 0,
+          effectBody(profile.asset, 0, profile.scale).nativeScale!, true, 0, "Root");
+      }
       if (u.kind === "princess_tower") {
         const profile = profileFor(u)!;
         attach(u.team === 0 ? "turret/blue_idle" : "turret/red_idle", 0,
@@ -1632,7 +1674,7 @@ export class BattleEffects {
       if (u.kind === "nexus") {
         const profile = profileFor(u)!;
         const born = profile.intro!.ticks;
-        if (tick >= born) this.place("nexus-idle/" + u.id, "nexus/idle", born,
+        if (tick >= born) this.place("nexus-idle/" + u.id, u.team === 0 ? "nexus/idle" : "nexus/red_idle", born,
           effectBody(profile.asset, 0, profile.scale).nativeScale!, u, this.facing(u.team), frame, profile.groundOffset, true);
       }
       const idles = skinIdleEffects(u.kind);
@@ -2216,7 +2258,7 @@ export class BattleEffects {
       );
       if (!item) continue;
       item.shot = true;
-      if ((item.sizePolicy === "rig" || item.sizePolicy === "sourceLayers") && !item.sizeBody) {
+      if ((item.sizePolicy === "rig" || item.sizePolicy === "rigLayers" || item.sizePolicy === "sourceLayers") && !item.sizeBody) {
         // Old recordings can recover a size from the shooter while the release form is visible.
         item.liveSize = false;
         if (s.releaseRadius !== undefined) item.sizeBody = releasedBody?.(s);
@@ -2262,12 +2304,6 @@ export class BattleEffects {
       // A newly published shot has already advanced one simulation step.
       if (!homing && (s.sourceKind === "ashe" || s.sourceKind === "jinx") && item.muzzle)
         item.position.lerp(item.muzzle, Math.max(0, 1 - (tick - s.born) / 2));
-      if (s.baron) {
-        const direction = this.delta.set(sign * dir.x, 0, sign * dir.y).normalize();
-        (this.baronShots ??= new BaronProjectiles(this.root, this.library.hitOcclusion)).flight(
-          item.position, direction, s.sourceKind === "siege_minion" ? 4 : 3, item.muzzle, tick - s.born,
-        );
-      }
       if (this.tracks.has(b.system)) this.shots.add(s.id);
     }
     for (const w of frame.waves ?? []) {
@@ -2482,7 +2518,7 @@ export class BattleEffects {
       const policy = item.sizePolicy;
       if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
           (policy === "body" || policy === "rig" || policy === "baseRig" || policy === "fitted" ||
-           policy === "sourceLayers" || policy === "targetLayers")) {
+           policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || item.name === "baron/body")) {
         const current = unitBodies.get(item.sizeOwner);
         if (current && current !== item.sizeBody) {
           item.sizeBody = current;
@@ -2610,7 +2646,6 @@ export class BattleEffects {
       if (a.drawn) instances++;
     }
     this.trim();
-    this.baronShots?.finish(tick, id => this.hitReceivers.set(id, model?.(id)));
     this.comets?.retain(this.shots);
     this.lastUnits = units;
     Object.assign(this.metrics, { instances, particles });
@@ -2651,8 +2686,6 @@ export class BattleEffects {
     this.restoration.clear();
     this.comets?.dispose();
     this.comets = undefined;
-    this.baronShots?.dispose();
-    this.baronShots = undefined;
     for (const i of this.instances.values()) i.actor?.dispose();
     this.cursor = cursor;
     this.instances.clear();
