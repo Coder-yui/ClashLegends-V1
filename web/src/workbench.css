@@ -607,10 +607,11 @@ main:has(.wb) {
   align-items: center;
   gap: 0.35rem;
 }
+.wb-fx-guides .field-label { white-space: nowrap; }
 .wb-fx-guides button, .wb-fx-guides input {
   pointer-events: auto;
 }
-.wb-fx-measure {
+.wb-fx-grid-size, .wb-fx-measure {
   background: #17252cf2;
   color: #e5f8ef;
   padding: 0.2rem 0.45rem;

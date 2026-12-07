@@ -1,6 +1,6 @@
 import models from "./model-effect-scales.json";
 import data from "../../content/battle_rules.json";
-import { profileFor } from "./battle-motion";
+import { laneMinionA, profileFor, type ModelProfile } from "./battle-motion";
 import { castEffects, controlEffects, missile, missiles, skinIdleHost } from "./effect-bindings";
 import { contactScales, electrocute, electrocuteHeight, fixedEffectScale, haymakerScale, haymakerWidthScale, phaseScales, ruleEffectDimensions, ruleEffectScale, stormsurge, stormsurgeBoltHeight, wallopGroundScale, wallopWidthScale } from "./effect-calibration";
 import { effectTuning, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
@@ -13,7 +13,7 @@ const casts = Object.values(castEffects).flat();
 const rigScales: Readonly<Record<string, number>> = models;
 
 // Stage-specific bases used by BattleEffects outside the cast/projectile registries.
-function stageScale(name: string, kind: string) {
+export function stageScale(name: string, kind: string) {
   if (/^missfortune_w\//.test(name)) return .56;
   if (/^twistedfate\/(blue|card|fan|red)$/.test(name)) return .48;
   if (/^olaf\/(r_buf|r_cas|buf_blood)$/.test(name)) return .34;
@@ -33,12 +33,29 @@ function stageScale(name: string, kind: string) {
   return contactScales[name] ?? casts.find(c => c.system === name)?.scale ?? worldPerParticleUnit;
 }
 
-function rigBasis(name: string, kind: string, members: string[]) {
+function rigProfile(name: string, kind: string, members: string[], team: number) {
   const family = name.split("/")[0];
   const host = skinIdleHost(name) ?? (family === "airdrop_bear" ? "tibbers" :
     family === "turret" ? "princess_tower" : profileFor({ kind: family, team: 0 }) ? family : members[0] ?? kind);
   const mega = name === "gnar/grow" || name === "gnar/transform";
-  const profiles = [0, 1].map(team => profileFor({ kind: host, team, alternateForm: mega }));
+  return profileFor({ kind: host, team, alternateForm: mega });
+}
+
+// Battlefield distance represented by one source unit in the isolated viewer.
+export function previewScale(name: string, kind: string, members: string[], team: number,
+  host?: { profile: ModelProfile; scale: number }) {
+  const policy = sizePolicy(name);
+  if (policy === "rigLayers") return laneMinionA * 40;
+  if (policy === "targetLayers") return worldPerParticleUnit;
+  const profile = host?.profile ?? rigProfile(name, kind, members, team);
+  if ((policy === "rig" || policy === "structure") && profile && rigScales[profile.asset]) {
+    return rigScales[profile.asset] * profile.scale * (effectTuning[name]?.scale ?? 1);
+  }
+  return ruleEffectScale[name] ?? fixedEffectScale[name] ?? phaseScales[name] ?? host?.scale ?? stageScale(name, kind);
+}
+
+function rigBasis(name: string, kind: string, members: string[]) {
+  const profiles = [0, 1].map(team => rigProfile(name, kind, members, team));
   const values = new Set(profiles.flatMap(p => p && rigScales[p.asset] ?
     [rigScales[p.asset] * p.scale] : []));
   const tuning = effectTuning[name]?.scale;
@@ -53,6 +70,39 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
+  if (name.startsWith("turret/")) {
+    if (name.endsWith("_hit")) return [`逐目标受击初值 ${formatScale(worldPerParticleUnit)}，挂在受击者主体中心。六层均无体型尺寸或偏移绑定。`];
+    return [...rigBasis(name, kind, members), "初值取防御塔的 A。各层保留素材尺寸和偏移，运动跟随权重按发射器分别读取。"];
+  }
+  if (name === "baron/body") return [
+    `近战兵 A = ${formatScale(laneMinionA)}，模型按 A × skinScale × 40 换算`,
+    "Avatar 的尺寸系数取持有者的原生包围盒。覆层跟随蒙皮一次。",
+    `近战兵在强化时放大至 ${data.melee_minion.active_skills[0].body_scale_multiplier} 倍`,
+  ];
+  if (name === "minion/blue_birth" || name === "minion/red_birth")
+    return [`出生小兵 A ${formatScale(laneMinionA)} × 40 = ${formatScale(laneMinionA * 40)}，在出生位置播放`];
+  if (name === "baron/siege_glow") return [
+    `炮筒光 A × 40 = ${formatScale(laneMinionA * 40)}，跟随本方 Cannon`,
+    "炮筒只挂 HitBubble。原包同组的 handglow 可在独立素材预览查看，其原版触发点待查。",
+    "HitBubble 的尺寸与偏移各乘 0.005 × 原生绑定尺寸",
+    "体型 1.30 时，HitBubble 因子为蓝方 1.1039、红方 1.1207",
+  ];
+  if (name === "baron/siege_cast") return [`蓄力光 A × 40 = ${formatScale(laneMinionA * 40)}，随本方 Cannon 移动和转向`,
+    "球体和旋光按本次普攻前摇进度收束，离膛或中断时结束。"];
+  if (name === "baron/siege_hit") return [scaleRatio(data.siege_minion.active_skills[0].projectile_explosion_radius, "baronSiege"),
+    "每发在世界落点播放一组。Praxis、OmniPraxis 的原版偏移绑定对象待核实，当前保留素材偏移"];
+  const rangedHost = kind === "ranged_minion" || (members.includes("ranged_minion") && !members.includes("super_minion"));
+  if (name === "baron/blue_ranged_glow" || (name === "baron/exalted_buf" && rangedHost)) {
+    const blue = name === "baron/blue_ranged_glow";
+    return [`远程兵杖头光 A × 40 = ${formatScale(laneMinionA * 40)}，强化生效后跟随${blue ? "蓝方右杖武器骨" : "红方左杖武器骨"}`,
+      `项目以持杖者为绑定对象，原版创建倍率待查。体型 1 时尺寸和偏移因子为 ${blue ? "0.90255" : "1.01246"}。`];
+  }
+  if (name === "baron/exalted_buf" && (kind === "super_minion" || members.includes("super_minion"))) return [
+    `中心光 A × 40 = ${formatScale(laneMinionA * 40)}，项目选用 MinionCharge 声明的中心骨`,
+    "HitBubble 的尺寸与偏移取超级兵自身包围盒，体型 1.15 时因子为蓝方 1.14206、红方 1.15066。",
+  ];
+  if (name === "baron/ranged_hit")
+    return [`逐目标受击初值 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。Motes 没有尺寸或偏移绑定。`];
   if (name === "severing_bolt/hit") return ["基础倍率 0.4，条件命中播放完整 QW 受击（5 层）"];
   if (name === "jayce/field") return [scaleRatio(data.jayce.active_skills[0].radius, "jayceField")];
   if (name === "kayle/native/sword") return [`基础形态弹体绑定 ${missiles.kayle.scale}，远程形态 ${missiles.kayle_ranged.scale}`];
@@ -75,6 +125,12 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return [...ordinary.map(s => "普通 · " + s), ...skill.map(s => "强化 · " + s)];
   }
   if (policy === "baseModel") return ["取 Model 节点的世界缩放，各轴分别除以局内增幅"];
+  if (policy === "rigLayers") {
+    return [`A ${formatScale(laneMinionA)} × 40 = ${formatScale(laneMinionA * 40)}`,
+      name.includes("flight") || name.endsWith("/bolt")
+        ? "按发射步取样，仅原生字段指定的层响应射手体型"
+        : "挂点跟随持有者，尺寸与偏移按各发射器的原始字段计算"];
+  }
   if (policy === "rig" || policy === "structure") {
     const values = rigBasis(name, kind, members);
     return values.length ? values : ["取当前骨架的素材换算系数 × 模型场景倍率"];

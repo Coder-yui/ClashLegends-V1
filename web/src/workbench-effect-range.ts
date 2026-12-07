@@ -16,6 +16,7 @@ import {
 export type EffectRange = {
   label: string;
   scale?: number;
+  scaleX?: number;
   notes?: string[];
   contours?: Contour[];
   flight?: PreviewFlight;
@@ -57,6 +58,10 @@ export function workbenchEffectRange(
   if (rule.type !== "spell") {
     const skill = unitSkillRange(kind, system);
     if (skill) return skill;
+  }
+  if (system === "baron/siege_hit") {
+    const radius = data.siege_minion.active_skills[0].projectile_explosion_radius;
+    return { ...circle(radius, sourceSize.baronSiege.value), notes: [scaleRatio(radius, "baronSiege")] };
   }
   if (system === "airdrop_bear/aura") {
     return enhanced ? circle(data.airdrop_bear.active_skills[0].radius, 280) : undefined;
@@ -162,6 +167,7 @@ export function workbenchEffectRange(
   if (rule.range && rule.wave_width) {
     return {
       scale: layer.scale, notes,
+      scaleX: system === "final_spark/beam" ? rule.wave_width / nativeLuxBeamWidth : layer.scale,
       label: `宽 ${rule.wave_width} · 长 ${rule.range}`,
       width:
         system === "final_spark/beam"

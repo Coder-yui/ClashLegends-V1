@@ -908,6 +908,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
       ) : tab === "effects" ? (
         <Suspense fallback={<p>载入原生特效…</p>}>
           <EffectPreview
+            team={team}
             showRange={showRange}
             onToggleRange={() => setShowRange(v => !v)}
             key={id}

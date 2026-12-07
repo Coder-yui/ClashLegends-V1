@@ -44,6 +44,12 @@ try {
       const guide = window.fxScene.getObjectByName("workbench-effect-range");
       return guide.children.filter(o => o.visible).map(o => o.scale.toArray());
     });
+    const gridStep = () => page.evaluate(() => {
+      const grid = window.fxScene.getObjectByProperty("type", "GridHelper");
+      const lines = grid.geometry.getAttribute("position");
+      return (lines.getZ(4) - lines.getZ(0)) * grid.matrixWorld.elements[10];
+    });
+    await page.getByText("每格 40 × 40 战场单位").waitFor();
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");
     const box = await canvas.boundingBox();
     // Compare the paused canvas below the floating controls, excluding all labels.
@@ -58,7 +64,16 @@ try {
     const scales = await guideDimensions();
     assert.equal(scales.length, 1);
     if (kind === "jinx") assert.ok(Math.abs(scales[0][0] - 250) < 0.001);
-    else assert.deepEqual(scales[0], [165, 1, 3410]);
+    else {
+      assert.deepEqual(scales[0], [165, 1, 3410]);
+      const [width, length] = await page.evaluate(() => {
+        const beam = window.fxScene.getObjectByName("workbench-effect-range").children[2];
+        return [beam.matrixWorld.elements[0], beam.matrixWorld.elements[10]];
+      });
+      const step = await gridStep();
+      assert.ok(Math.abs(width / step - 1) < 1e-6 && Math.abs(length / step - 20) < 1e-6,
+        "40 by 800 battlefield units cover one by twenty square cells");
+    }
     assert.deepEqual(await read(), start);
     assert.ok(!withoutGuide.equals(await sample()), "range guide paints the paused canvas");
     const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
@@ -97,6 +112,19 @@ try {
     if (kind === "jinx") {
       const basis = page.getByLabel("实战缩放依据");
       assert.match(await basis.innerText(), /RocketAoERadius/);
+      await pick("siege_minion", "baron/siege_hit");
+      assert.equal((await guideDimensions())[0][0] / await gridStep(), 1, "splash radius covers one map tile");
+      for (const system of ["baron/siege_flight", "baron/siege_glow"]) {
+        await pick("siege_minion", system);
+        assert.equal(await gridStep(), 100, "100 source units at 0.4 per unit");
+      }
+      const mount = page.getByRole("button", { name: "挂载到模型" });
+      await mount.click();
+      await page.waitForFunction(() => document.querySelector("canvas[data-model]")?.dataset.system === "baron/siege_glow");
+      assert.equal(await gridStep(), 40, "mounted rig uses battlefield units directly");
+      await mount.click();
+      await guideVisible(true);
+      assert.equal(await gridStep(), 100);
       await pick("jayce", "jayce/field");
       assert.match(await basis.innerText(), /95 ÷ 250 = 0.38.*亮环实测/);
       await pick("aatrox", "aatrox/aa_trail_01");
@@ -114,8 +142,11 @@ try {
       await pick("convergent_pulse", "convergent_pulse/pulse");
       await page.getByText("半径 105（战场单位）").waitFor();
       assert.ok(Math.abs((await guideDimensions())[0][0] - 415) < 0.001);
+      assert.ok(Math.abs(415 / await gridStep() - 105 / 40) < 1e-6);
       await page.getByRole("button", { name: "强化", exact: true }).click();
       await page.getByText("半径 130（战场单位）").waitFor();
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.ok(Math.abs(415 / await gridStep() - 130 / 40) < 1e-6);
       await pick("mega_inferno_bomb", "mega_inferno_bomb/warning_enemy");
       assert.match(await page.getByLabel("实战缩放依据").innerText(), /外围 160 ÷ 525[\s\S]*中心 80 ÷ 250/);
       const radii = (await guideDimensions()).map(v => v[0]);

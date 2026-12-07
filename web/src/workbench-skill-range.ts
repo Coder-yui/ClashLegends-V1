@@ -275,6 +275,6 @@ export function unitSkillRange(
         forward * (z + pz / scaleZ),
       ]);
     }
-    return { label, scale, contours, flight };
+    return { label, scale, scaleX, contours, flight };
   }
 }

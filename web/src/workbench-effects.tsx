@@ -8,6 +8,8 @@ import {
   FrontSide,
   BufferGeometry,
   Group,
+  Matrix4,
+  HemisphereLight,
   LineBasicMaterial,
   LineLoop,
   Vector3,
@@ -26,21 +28,25 @@ import {
 } from "./native-particles";
 
 import { type EffectRange, workbenchEffectRange } from "./workbench-effect-range";
-import { layerSizeNote, workbenchSizeNotes } from "./workbench-effect-size";
+import { layerSizeNote, previewScale, workbenchSizeNotes } from "./workbench-effect-size";
 import { GroundIntersection } from "./ground-intersection";
 import { previewFloor } from "./battle-terrain";
 import { sizeDescription, sizePolicy } from "./effect-size-policy";
 import { continuousEmission, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
-import { ModelResources } from "./battle-models";
-import { profileFor } from "./battle-motion";
+import { effectTuning, particleDimensions } from "./effect-size";
+import { effectMounts, mountLabel } from "./workbench-effect-mount";
+import { ActorModel, ModelResources } from "./battle-models";
+import { attackClipMarker, castPack, profileFor } from "./battle-motion";
 import recipes from "../../content/effect_recipes.json";
-import { associatedSystems, receiverHitSystems, skinIdleHost } from "./effect-bindings";
+import maps from "../../content/maps.json";
+import { associatedSystems, receiverHitSystems, siegeCharge, skinIdleHost } from "./effect-bindings";
 
 const minZoom = 0.2;
 const maxZoom = 4;
+const mapTile = maps.find(map => map.id === "rift")!.tile;
 
-type RangeToggle = { showRange: boolean; onToggleRange: () => void };
+type RangeToggle = { team?: number; showRange: boolean; onToggleRange: () => void };
 
 export default function EffectPreview({
   kind,
@@ -118,6 +124,7 @@ export function EffectInspector({
   kind,
   members,
   related,
+  team = 0,
   showRange,
   onToggleRange,
 }: RangeToggle & {
@@ -140,6 +147,15 @@ export function EffectInspector({
   const [models] = useState(() => new ModelResources());
   const [skinName, setSkinName] = useState("");
   useEffect(() => () => models.dispose(), [models]);
+  const [onModel, setOnModel] = useState(false);
+  const [hostKey, setHostKey] = useState("");
+  const [surfaceName, setSurfaceName] = useState("");
+  const memberKey = members.join("|");
+  const hasSurface = surfaceName === name;
+  const mounts = useMemo(() => effectMounts(kind, memberKey ? memberKey.split("|") : [], name, hasSurface),
+    [kind, memberKey, name, hasSurface]);
+  const selected = mounts.find(m => mountLabel(m) === hostKey) ?? mounts.find(m => m.team === team) ?? mounts[0];
+  const mount = onModel ? selected : undefined;
   const [playing, play] = useState(true),
     [age, seek] = useState(0),
     [duration, length] = useState(1);
@@ -155,11 +171,13 @@ export function EffectInspector({
     workbenchEffectRange(kind, name, false), workbenchEffectRange(kind, name, true),
   ], [kind, name]);
   const range = enhanced ? enhancedRange ?? normalRange : normalRange ?? enhancedRange;
+  const baseScale = useMemo(() => previewScale(name, kind, members, team, selected),
+    [name, kind, members, team, selected]);
   const hasVariant = normalRange && enhancedRange && normalRange.label !== enhancedRange.label;
   const sizeNotes = useMemo(() => workbenchSizeNotes(kind, members, name, normalRange, enhancedRange),
     [kind, members, name, normalRange, enhancedRange]);
   const policy = sizePolicy(name);
-  const hasBodyLayers = ["rig", "body", "sourceLayers", "targetLayers"].includes(policy);
+  const hasBodyLayers = (["rig", "rigLayers", "body", "sourceLayers", "targetLayers"].includes(policy) || name === "baron/body");
   const layerRules = systems[name].sizeLayers;
   const variableProperties = Object.values(layerRules ?? {});
   const follows = [
@@ -170,8 +188,8 @@ export function EffectInspector({
   const controls = useRef<OrbitControls<OrthographicCamera>>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     time = useRef(0),
-    options = useRef({ playing, muted, quality, range, showRange, manualRadius });
-  options.current = { playing, muted, quality, range, showRange, manualRadius };
+    options = useRef({ playing, muted, quality, range, showRange, manualRadius, baseScale });
+  options.current = { playing, muted, quality, range, showRange, manualRadius, baseScale };
   function changeZoom(value: number) {
     const camera = controls.current?.object;
     if (camera) {
@@ -184,6 +202,12 @@ export function EffectInspector({
     time.current = Math.max(0, continuous ? t : Math.min(duration, t));
     seek(time.current);
   }
+  useEffect(() => {
+    time.current = 0;
+    seek(0);
+    setFirstLayer(0);
+    mute(new Set());
+  }, [name]);
   useEffect(() => {
     const surface = canvas.current!;
     let renderer: WebGLRenderer;
@@ -208,7 +232,7 @@ export function EffectInspector({
     const center = (minZ + maxZ) / 2;
     const elevation = 54 * Math.PI / 180;
     let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
-    const halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
+    let halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
     let focusHeight = 0;
     if (name === electrocute || name === stormsurge) {
       // Fit the strike top and the nearest edge of the radius guide in the same view.
@@ -233,7 +257,9 @@ export function EffectInspector({
     controls.current = orbit;
     renderer.setClearColor(0x18222a);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const grid = new GridHelper(4000, 40, 0x566671, 0x34414a);
+    const grid = new GridHelper(mapTile * 100, 100, 0x566671, 0x34414a);
+    const sourceSpace = new Group();
+    let surfaceScale: number | undefined;
     const intersection = new GroundIntersection(0.4);
     const floor = previewFloor();
     intersection.bind(floor.material);
@@ -245,7 +271,8 @@ export function EffectInspector({
     // The depth-only floor must not hide the effect when viewed from underneath.
     floor.material.side = FrontSide;
     const guide = floorRangeGuide(contours);
-    scene.add(floor, grid, guide.group);
+    scene.add(floor, grid, sourceSpace);
+    sourceSpace.add(guide.group);
     const library = new ParticleLibrary(),
       backdrop = new ParticleBackdrop(library);
     library.hitOcclusion.groundIntersection = intersection;
@@ -255,11 +282,9 @@ export function EffectInspector({
       raf = 0,
       previous = 0,
       lastRead = 0;
-    time.current = 0;
-    seek(0);
+    const mountedActors: ParticleActor[] = [];
+    let rig: ActorModel | undefined;
     list([]);
-    setFirstLayer(0);
-    mute(new Set());
     fail("");
     setSkinName("");
     const resumeClock = () => { previous = 0; };
@@ -270,6 +295,11 @@ export function EffectInspector({
       const draw = (now: number) => {
         if (!alive) return;
         const opt = options.current;
+        // Mounted actors already use battlefield units. Isolated particles and
+        // their range guides use source units; keep the ground ruler square.
+        const scale = mount ? 1 : opt.range?.scale ?? surfaceScale ?? opt.baseScale;
+        grid.scale.setScalar(1 / scale);
+        sourceSpace.scale.x = mount ? 1 : (opt.range?.scaleX ?? scale) / scale;
         if (previous && opt.playing) {
           time.current += (now - previous) / 1000;
           if (!continuous) time.current %= duration;
@@ -286,7 +316,7 @@ export function EffectInspector({
           surface.height !== Math.floor(h * renderer.getPixelRatio())
         )
           renderer.setSize(w, h, false);
-        const span = Math.max(halfHeight, halfWidth * h / w);
+        const span = Math.max(halfHeight, halfWidth * sourceSpace.scale.x * h / w);
         camera.left = (-span * w) / h;
         camera.right = -camera.left;
         camera.top = span;
@@ -294,7 +324,7 @@ export function EffectInspector({
         camera.updateProjectionMatrix();
         guide.group.visible = false;
         const drawn = sample();
-        guide.group.visible = opt.showRange;
+        guide.group.visible = !mount && opt.showRange;
         if (opt.showRange) {
           const r = opt.range;
           guide.rectangle.visible = !!r?.width;
@@ -317,14 +347,107 @@ export function EffectInspector({
     }
     void library.load(name).then(async (track) => {
       if (!alive) return;
-      if (track.layers.some((l) => l.quadType === 11)) {
+      const hasSurface = track.layers.some(l => l.quadType === 11);
+      setSurfaceName(hasSurface ? name : "");
+      if (mount) {
+        const asset = await models.body(mount.profile);
+        const pack = mount.clip && !asset.animations.some(c => c.name === mount.clip)
+          ? castPack(mount.profile, mount.skill) : undefined;
+        const extraClips = pack ? await models.pack(pack) : [];
+        if (!alive) return;
+        const model = new ActorModel(mount.profile, asset);
+        rig = model;
+        model.resize({ kind: mount.kind, radius: mount.radius * mount.growth });
+        body = model.root;
+        body.position.y = model.elevation;
+        const clips = [...asset.animations, ...extraClips];
+        const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
+        if (clip) model.mixer.clipAction(clip).play();
+        const effects = new Group();
+        scene.add(body, effects, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
+        const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
+        halfHeight = Math.max(28, extent.length() * .61);
+        halfWidth = halfHeight;
+        const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
+        orbit.target.copy(focus);
+        camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
+        orbit.update();
+        orbit.saveState();
+        const dimensions = particleDimensions(sizePolicy(name), name, mount.scale, model.effectBody, mount.radius * mount.growth);
+        const receivers = receiverHitSystems.has(name) ? new Map([[1, body]]) : undefined;
+        const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
+          ? attackClipMarker(mount.profile, clip.name) : undefined;
+        const mountedLayers = mount.onlyLayers;
+        const bindings = mount.sockets.map(binding => {
+          const node = binding.bone ? model.socket(binding.bone) : undefined;
+          if (binding.bone && !node) throw new Error("模型缺少挂骨 " + binding.bone);
+          const target = binding.targetBone ? model.socket(binding.targetBone) : undefined;
+          if (binding.targetBone && !target) throw new Error("模型缺少目标挂骨 " + binding.targetBone);
+          const native = new ParticleActor(name, track);
+          mountedActors.push(native);
+          native.root.scale.setScalar(dimensions.scale);
+          native.boundHeight = dimensions.boundHeight;
+          native.sources = model.skinMeshes();
+          native.onlyLayers = mountedLayers;
+          if (receivers) {
+            native.hitReceiver = 1;
+            native.hitOcclusion = library.hitOcclusion;
+          }
+          effects.add(native.root);
+          return { binding, native, node, target };
+        });
+        const offset = new Vector3(), up = new Vector3(0, 1, 0), zero = new Vector3(), aim = new Matrix4();
+        const tuning = effectTuning[name]?.offset;
+        setSkinName(mount.profile.asset);
+        list(track.layers.map(l => l.name).filter(n => !mountedLayers || mountedLayers.has(n)));
+        surface.dataset.model = mount.profile.asset;
+        surface.dataset.scale = String(dimensions.scale);
+        surface.dataset.boundSize = String(dimensions.boundHeight);
+        animate(chargeMarker && clip ? clip.duration : track.duration, () => {
+          const opt = options.current;
+          const poseTime = clip ? time.current % clip.duration : 0;
+          model.mixer.setTime(time.current + (mount.start ?? 0));
+          model.root.updateMatrixWorld(true);
+          let inputs = 0, drawn = 0;
+          for (const {binding, native, node, target} of bindings) {
+            const root = native.root;
+            let particleTime = time.current;
+            if (chargeMarker) {
+              root.visible = poseTime < chargeMarker;
+              if (!root.visible) continue;
+              particleTime = siegeCharge.collapseSeconds * poseTime / chargeMarker;
+            }
+            if (node) {
+              node.getWorldPosition(root.position);
+              node.getWorldQuaternion(root.quaternion).normalize();
+            } else if (binding.anchor) model.bodyPoint(binding.anchor, root.position);
+            else root.position.copy(model.root.position);
+            root.position.y -= (binding.nativeY ?? 0) * dimensions.scale;
+            if (target) {
+              target.getWorldPosition(offset).sub(root.position);
+              native.beamLength = offset.length() / dimensions.scale;
+              if (offset.lengthSq()) root.quaternion.setFromRotationMatrix(aim.lookAt(offset, zero, up));
+            }
+            if (tuning) root.position.add(offset.fromArray(tuning).multiplyScalar(dimensions.scale).applyQuaternion(root.quaternion));
+            camera.getWorldDirection(native.viewDirection);
+            native.sample(particleTime, opt.quality, opt.muted, true);
+            inputs |= native.inputs;
+            drawn += native.drawn;
+          }
+          backdrop.capture(renderer, scene, camera, effects, inputs, [model.root], receivers);
+          return drawn;
+        });
+        return;
+      }
+      if (hasSurface) {
         const profile =
           profileFor({ kind: skinIdleHost(name) ?? members[0] ?? kind, team: 0 }) ??
           profileFor({ kind: "ashe", team: 0 })!;
         const model = await models.body(profile);
         if (!alive) return;
         body = model.scene;
-        scene.add(body);
+        if (sizePolicy(name) === "surface") surfaceScale = profile.scale;
+        sourceSpace.add(body);
         setSkinName(profile.asset);
         mixer = new AnimationMixer(body);
         const idle = model.animations.find((c) => c.name === profile.idle);
@@ -341,7 +464,7 @@ export function EffectInspector({
       const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
         (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
       if (flight) actor.setFlightPath(flight);
-      scene.add(actor.root);
+      sourceSpace.add(actor.root);
       if (body) {
         const meshes: Mesh[] = [];
         body.traverse((o) => {
@@ -402,6 +525,8 @@ export function EffectInspector({
         mixer?.uncacheRoot(body);
         body.removeFromParent();
       }
+      for (const native of mountedActors) native.dispose();
+      rig?.dispose();
       actor?.dispose();
       backdrop.dispose();
       library.dispose();
@@ -412,7 +537,7 @@ export function EffectInspector({
       renderer.dispose();
       if (!surface.isConnected) renderer.forceContextLoss();
     };
-  }, [name, continuous, normalRange, enhancedRange]);
+  }, [name, continuous, normalRange, enhancedRange, mount]);
   return (
     <section className="wb-fx">
       <aside>
@@ -514,13 +639,17 @@ export function EffectInspector({
         </section>}
       </aside>
       <div className="wb-fx-stage">
-        <canvas key={name} ref={canvas} aria-label="原生粒子预览" />
+        <canvas key={name + (mount ? mountLabel(mount) : "")} ref={canvas} aria-label="原生粒子预览" />
         <div className="wb-fx-guides">
           <div>
-            <button type="button" aria-pressed={showRange} onClick={onToggleRange}>作用半径</button>
+            {mounts.length > 0 && <button type="button" aria-pressed={!!mount} onClick={() => setOnModel(v => !v)}>挂载到模型</button>}
+            {!mount && <button type="button" aria-pressed={showRange} onClick={onToggleRange}>作用半径</button>}
             <button type="button" onClick={() => controls.current?.reset()}>复位视角</button>
           </div>
-          {showRange && (range ? (
+          <span className="wb-fx-grid-size">每格 {mapTile} × {mapTile} 战场单位</span>
+          {mount && mounts.length > 1 && <Choice label="挂载模型" value={mountLabel(mount)} onChange={setHostKey}
+            items={mounts.map(m => ({ id: mountLabel(m), name: mountLabel(m) }))} />}
+          {!mount && showRange && (range ? (
             <div className="wb-fx-measure">
               <span>{!normalRange && enhancedRange ? "强化 · " : ""}{range.label}（战场单位）</span>
               {hasVariant && <button type="button" aria-pressed={enhanced} onClick={() => setEnhanced(!enhanced)}>强化</button>}
@@ -555,7 +684,7 @@ export function EffectInspector({
             后一 Tick
           </button>
           <output>
-            {continuous ? age.toFixed(2) + " s · 持续发射" : age.toFixed(2) + " / " + duration.toFixed(2) + " s"}
+            {continuous ? age.toFixed(2) + (name.startsWith("baron/") ? " s · 强化持续至离场" : " s · 持续发射") : age.toFixed(2) + " / " + duration.toFixed(2) + " s"}
           </output>
         </div>
         <input

@@ -111,7 +111,7 @@ function startingLayout() {
     kind: string,
     col: number,
     row: number,
-    scale: number,
+    scale?: number,
     team = 0,
     alt = 0,
   ) {
@@ -120,11 +120,11 @@ function startingLayout() {
     );
   }
   for (const team of [0, 1]) {
-    add("nexus", 1, team ? 1 : 27, 0.005, team);
-    add("inhibitor", 1, team ? 6 : 23, 0.0065, team);
-    add("princess_tower", 1, team ? 11 : 18, 0.01, team);
+    add("nexus", 1, team ? 1 : 27, undefined, team);
+    add("inhibitor", 1, team ? 6 : 23, undefined, team);
+    add("princess_tower", 1, team ? 11 : 18, undefined, team);
     ["melee", "ranged", "siege", "super"].forEach((kind, i) =>
-      add(kind + "_minion", team ? 18 : 13, [27, 20, 11, 4][i], 0.01, team),
+      add(kind + "_minion", team ? 18 : 13, [27, 20, 11, 4][i], undefined, team),
     );
   }
   add("aatrox", 8, 26, 0.012);
