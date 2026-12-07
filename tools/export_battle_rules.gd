@@ -26,6 +26,10 @@ func _initialize() -> void:
 			rules.spell_windup = 2.5
 		for skill in rules.get("active_skills", []):
 			skill.erase("description")
+			if skill.name == "男爵之力":
+				skill.erase("duration")
+				skill.erase("shield_duration")
+				skill.permanent = true
 			if ids.has(key):
 				if not ids[key].has(skill.name):
 					push_error("No catalog skill ID for %s / %s" % [key, skill.name])
@@ -47,6 +51,9 @@ func _initialize() -> void:
 	cards.gnar.defer_during = {"hit_form": ["freeze", "stasis"]}
 	cards.jayce.defer_during = {"timed_form": ["stun", "knockback", "freeze", "stasis", "other_motion"]}
 	cards.aatrox.defer_during = {"timed_form": []}
+	cards.siege_minion.active_skills[0].projectile_explosion_radius = 40.0
+	cards.inhibitor.active_skills[0].cast_duration = 1.5
+	cards.inhibitor.active_skills[0].impact_delay = cards.inhibitor.active_skills[0].cast_duration
 	# World Ender extends its remaining duration on kills in the browser battle.
 	var aatrox: Dictionary = cards.aatrox
 	aatrox.form_lifetime = 10.0

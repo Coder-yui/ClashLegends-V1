@@ -3,6 +3,17 @@ import re
 
 
 def apply_damage_text(card, key, rules):
+    for skill in card.get("skills", []):
+        if skill.get("id") != key + ".hand-of-baron":
+            continue
+        text = skill["description"].split("强化炮车发射的炮弹")[0]
+        text = re.sub(r"持续\s*[45]\s*秒", "持续至该单位离场", text)
+        if "离场" not in text:
+            text += "强化持续至该单位离场。"
+        if key in ("siege_minion", "siege_minion_squad", "heavy_minion_squad"):
+            radius = rules["siege_minion"]["active_skills"][0]["projectile_explosion_radius"]
+            text += f"强化炮车发射的炮弹对主目标及半径 {radius:g} 内的其他敌人造成同额伤害。"
+        skill["description"] = text
     if key == "jayce":
         fixed = rules[key]["transformed_stats"]["form_first_attack_structure_damage"]
         for field in ("description", "brief"):

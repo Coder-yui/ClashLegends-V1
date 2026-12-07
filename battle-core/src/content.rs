@@ -14,28 +14,17 @@ impl UnitDef {
             ..crate::classic::units::unit("ranged_minion")
         }
     }
-    fn baron(self, movement: u16, attack: u16, ticks: u32) -> Self {
-        Self {
-            skill: Some(crate::Skill {
-                aim: crate::AimKind::Instant,
-                cast_range: 0.,
-                shape: crate::Shape::Circle { radius: 0. },
-                effects: vec![crate::Effect::Empower {
-                    movement,
-                    attack,
-                    damage: 1250,
-                    ticks,
-                }],
-                cooldown: 100,
-            }),
-            ..self
-        }
+    fn baron(key: &'static str) -> Self {
+        let mut minion = crate::classic::units::unit(key);
+        let spec = &minion.rules.unwrap()["active_skills"][0];
+        minion.skill = Some(crate::classic::abilities::carried(spec));
+        minion
     }
     pub fn baron_melee() -> Self {
-        Self::melee().baron(1350, 1000, 80)
+        Self::baron("melee_minion")
     }
     pub fn baron_ranged() -> Self {
-        Self::ranged().baron(1000, 1250, 100)
+        Self::baron("ranged_minion")
     }
     pub fn crab() -> Self {
         Self {

@@ -567,6 +567,112 @@ mod tests {
     }
 
     #[test]
+    fn baron_shell_uses_release_state_and_splashes_once_at_the_primary_target() {
+        for team in [Team::Blue, Team::Red] {
+            let mut w = Workbench::new();
+            let at = Point::new(300., 340.);
+            let mut dummy = |side, offset| {
+                let id = w.deploy("training_unit_dummy", None, side, at + offset).unwrap().unwrap();
+                // Place the dummy precisely on either side of the circle after cell snapping.
+                w.game.battle.actors.get_mut(&id).unwrap().pos = at + offset;
+                id
+            };
+            let primary = dummy(team.enemy(), Point::default());
+            let edge = dummy(team.enemy(), Point::new(-58., 0.));
+            dummy(team.enemy(), Point::new(58.01, 0.));
+            dummy(team, Point::new(0., -39.));
+            let cannon = w.deploy("siege_minion", Some("siege_minion.hand-of-baron"), team,
+                Point::new(300., 460.)).unwrap().unwrap();
+            let mut normal = false;
+            let mut empowered = false;
+            let mut past_old_duration = false;
+            for tick in 0..190 {
+                if tick == 60 {
+                    w.cast(cannon).unwrap();
+                }
+                w.step();
+                let facts = w.facts();
+                for event in &facts {
+                    if let crate::Fact::ProjectileHit { source_kind: "siege_minion", target, splash, attack, .. } = event.fact {
+                        assert_eq!(target, primary);
+                        let actual: Vec<_> = facts.iter().filter_map(|e| match e.fact {
+                            crate::Fact::Damage { source, target, requested, .. } if source == cannon =>
+                                Some((target, requested)),
+                            _ => None,
+                        }).collect();
+                        if attack.baron {
+                            assert_eq!(splash, Some((at, 40., false)));
+                            assert_eq!(actual, [(primary, 87), (edge, 87)]);
+                            empowered = true;
+                            past_old_duration |= tick > 160;
+                        } else {
+                            assert_eq!(splash, None);
+                            assert_eq!(actual, [(primary, 58)]);
+                            normal = true;
+                        }
+                    }
+                }
+            }
+            assert!(normal && empowered && past_old_duration);
+        }
+    }
+
+    #[test]
+    fn permanent_baron_and_wild_growth_remain_composed() {
+        let mut w = Workbench::new();
+        let minion = w
+            .deploy("super_minion", Some("super_minion.hand-of-baron"), Team::Blue, Point::new(340., 820.))
+            .unwrap().unwrap();
+        let lulu = w
+            .deploy("lulu", Some("lulu.wild-growth"), Team::Blue, Point::new(370., 820.))
+            .unwrap().unwrap();
+        for _ in 0..25 {
+            w.step();
+        }
+        // Lulu and the super minion cost the same. Her first cast selects herself.
+        w.cast(lulu).unwrap();
+        for _ in 0..21 {
+            w.step();
+        }
+        w.cast(minion).unwrap();
+        w.cast(lulu).unwrap();
+        for _ in 0..6 {
+            w.step();
+        }
+        let actor = &w.game.battle.actors[&minion];
+        assert!((actor.def.radius - 21. * 1.15 * 1.3).abs() < 1e-8);
+        let permanent_hp = actor.def.hp;
+        assert!(permanent_hp > 720);
+        for _ in 0..101 {
+            w.step();
+        }
+        let actor = &w.game.battle.actors[&minion];
+        assert!((actor.def.radius - 21. * 1.15 * 1.3).abs() < 1e-8);
+        assert_eq!(actor.def.hp, permanent_hp);
+        // The enemy tower has damaged the shield during these 101 ticks.
+        assert!((1..140).contains(&actor.shields.total()));
+    }
+
+    #[test]
+    fn minion_card_deployments_do_not_play_crystal_birth_effects() {
+        for team in [Team::Blue, Team::Red] {
+            for card in [
+                "melee_minion", "ranged_minion", "siege_minion", "super_minion",
+                "melee_minion_squad", "ranged_minion_squad", "heavy_minion_squad",
+                "siege_minion_squad", "super_minion_squad", "minion_squad",
+            ] {
+                let mut world = Workbench::new();
+                world.deploy(card, None, team, Point::new(380., 820.)).unwrap().unwrap();
+                for _ in 0..=24 {
+                    assert!(world.game.battle.effect_paths.iter().all(|p| p.kind != "minion_birth"),
+                        "Unexpected crystal birth effect for {card} on {team:?}");
+                    world.step();
+                }
+            }
+        }
+    }
+
+    #[test]
     fn killing_one_member_while_paused_emits_its_death_and_preserves_the_group() {
         let mut world = Workbench::new();
         let id = world

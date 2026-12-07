@@ -10,10 +10,14 @@ pub struct Attack {
     pub(crate) ability: Option<&'static Value>,
     pub(crate) cycle: u32,
     pub(crate) close: bool,
+    pub(crate) buff_splash_radius: f64,
     pub(crate) steal: u16,
 }
 impl Attack {
     pub(crate) fn splash_radius(self) -> f64 {
+        if self.buff_splash_radius > 0. {
+            return self.buff_splash_radius;
+        }
         let rules = self.rules.unwrap_or(&Value::Null);
         let skill = self.ability.unwrap_or(&Value::Null);
         skill["projectile_explosion_radius"]
@@ -81,6 +85,7 @@ impl Attack {
             ability,
             cycle,
             close: false,
+            buff_splash_radius: 0.,
             steal: (steal * 1000.).round() as u16,
         }
     }

@@ -19,7 +19,7 @@ impl CardAbility {
     }
 }
 
-pub(super) fn carried(s: &'static Value) -> Skill {
+pub(crate) fn carried(s: &'static Value) -> Skill {
     Skill {
         aim: crate::AimKind::Instant,
         shape: crate::Shape::Circle { radius: 0. },
@@ -56,8 +56,10 @@ pub(crate) struct State {
     pub(crate) forged: f64,
     pub(crate) forge: crate::control_rules::DeferredTrigger,
     pub(crate) cast_heading: Option<(u64, Point)>,
+    // Expiry, temporary bonus health and temporary radius multiplier.
     growth: Option<(u64, i32, f64)>,
     pub(crate) aura_until: u64,
+    buff_start: u64,
     pub(crate) death_spawn: Option<(u64, &'static str)>,
     reduction: Option<(u64, f64, &'static Value)>,
     pub(crate) on_block: Option<&'static Value>,
@@ -160,8 +162,10 @@ impl Actor {
 
     pub(super) fn skill_buff_start(&self, tick: u64) -> Option<u64> {
         let state = &self.card_state;
-        let (end, spec) = state.buff_spec.map(|spec| (state.aura_until, spec))
-            .or_else(|| state.reduction.map(|(end, _, spec)| (end, spec)))?;
+        if state.buff_spec.is_some() && tick < state.aura_until {
+            return Some(state.buff_start);
+        }
+        let (end, _, spec) = state.reduction?;
         (tick < end).then(|| end.saturating_sub(u64::from(ticks(stat(spec, "duration", 0.)))))
     }
 
@@ -417,6 +421,15 @@ impl Battle {
                 a.reset_attack();
             }
             SkillKind::Buff => {
+                let permanent = s["permanent"] == true;
+                if permanent
+                    && a.card_state.aura_until == u64::MAX
+                    && a.card_state.buff_spec == Some(s)
+                {
+                    return;
+                }
+                let end = if permanent { u64::MAX } else { tick + duration };
+                a.card_state.buff_start = tick;
                 a.card_state.buff_spec = Some(s);
                 if s["control_immunity"] == true {
                     a.card_state.immunity = tick + duration;
@@ -427,10 +440,12 @@ impl Battle {
                     }
                 }
                 if s.get("shield").is_some() {
-                    a.shields.add(
-                        stat(s, "shield", 0.) as i32,
-                        tick + u64::from(ticks(stat(s, "shield_duration", 0.))),
-                    );
+                    let expires = if permanent {
+                        end
+                    } else {
+                        tick + u64::from(ticks(stat(s, "shield_duration", 0.)))
+                    };
+                    a.shields.add(stat(s, "shield", 0.) as i32, expires);
                 }
                 if s.get("heal_ratio").is_some() {
                     a.card_state.lifesteal = Some((tick + duration, stat(s, "heal_ratio", 0.), 1.));
@@ -469,22 +484,27 @@ impl Battle {
                 if s.get("heal_amount").is_some() {
                     changes.push(Change::new(a.id, a.id, stat(s, "heal_amount", 0.) as i32));
                 }
-                if duration > 0 {
-                    a.card_state.aura_until = tick + duration;
+                if end > tick {
+                    a.card_state.aura_until = end;
                     a.empowerment = Some(crate::status::Empowerment {
                         movement: (1000. * stat(s, "speed_multiplier", 1.)).round() as u16,
                         damage: (1000. * stat(s, "damage_multiplier", 1.)).round() as u16,
                         attack: (1000. * stat(s, "attack_speed_multiplier", 1.)).round() as u16,
-                        until: tick + duration,
+                        until: end,
                     });
-                    if let Some(ratio) = s["health_bonus_ratio"].as_f64() {
-                        let (_, old_hp, old_radius) =
-                            a.card_state.growth.unwrap_or((0, a.def.hp, a.def.radius));
-                        let hp = (f64::from(old_hp) * (1. + ratio)).round() as i32;
-                        a.hp += (hp - a.def.hp).max(0);
-                        a.def.hp = hp;
-                        a.def.radius = old_radius * stat(s, "body_scale_multiplier", 1.);
-                        a.card_state.growth = Some((tick + duration, old_hp, old_radius));
+                    if s.get("body_scale_multiplier").is_some()
+                        || s.get("health_bonus_ratio").is_some()
+                    {
+                        let (_, previous_hp_bonus, previous_scale) =
+                            a.card_state.growth.unwrap_or((0, 0, 1.));
+                        let base_hp = a.def.hp - previous_hp_bonus;
+                        let hp_bonus =
+                            (f64::from(base_hp) * stat(s, "health_bonus_ratio", 0.)).round() as i32;
+                        let scale = stat(s, "body_scale_multiplier", 1.);
+                        a.hp += (hp_bonus - previous_hp_bonus).max(0);
+                        a.def.hp = base_hp + hp_bonus;
+                        a.def.radius = a.def.radius / previous_scale * scale;
+                        a.card_state.growth = Some((end, hp_bonus, scale));
                         a.route_goal = None;
                     }
                 }
@@ -653,11 +673,11 @@ impl Battle {
                     a.card_state.ranged_base = None;
                 }
             }
-            if let Some((until, hp, radius)) = a.card_state.growth {
+            if let Some((until, hp_bonus, scale)) = a.card_state.growth {
                 if until <= self.tick {
-                    a.def.hp = hp;
-                    a.hp = a.hp.min(hp);
-                    a.def.radius = radius;
+                    a.def.hp -= hp_bonus;
+                    a.hp = a.hp.min(a.def.hp);
+                    a.def.radius /= scale;
                     a.card_state.growth = None;
                     a.route_goal = None;
                 }

@@ -54,6 +54,61 @@ fn cast(g: &mut ClassicMatch) -> Result<(), MatchError> {
     }])[0]
 }
 #[test]
+fn inhibitor_reinforcements_charge_on_cast_and_resolve_once_after_thirty_ticks() {
+    for control in [
+        None,
+        Some(Control::Stun),
+        Some(Control::Freeze),
+        Some(Control::Stasis),
+    ] {
+        let mut g = game("inhibitor", 0);
+        play(&mut g, "inhibitor", Point::new(380., 820.)).unwrap();
+        let owner = g.players[0].active[0].unwrap().caster;
+        for _ in 0..20 {
+            g.step(&[]);
+        }
+        let gold = g.players[0].gold;
+        cast(&mut g).unwrap();
+        let start = g.battle.actors[&owner].card_state.cast_start;
+        let completes = !matches!(control, Some(Control::Freeze | Control::Stasis));
+        for elapsed in 0..=33 {
+            assert_eq!(g.tick(), start + elapsed);
+            if elapsed == 29 {
+                if let Some(c) = control {
+                    // Freeze/stasis expire before the last check. A cancelled summon cannot resume.
+                    g.battle.control(owner, c, 3).unwrap();
+                }
+            }
+            let frame = g.battle.snapshot();
+            let mut flashes = frame
+                .effect_paths
+                .iter()
+                .filter(|p| p.kind == "inhibitor_reinforcements");
+            assert_eq!(
+                flashes.next().map(|p| (p.owner, p.start, p.impact)),
+                (elapsed < 29 || completes).then_some((owner, start, start + 30)),
+                "{control:?} at +{elapsed}"
+            );
+            assert!(flashes.next().is_none());
+            let children: Vec<_> = frame
+                .units
+                .iter()
+                .filter(|u| u.kind == "super_minion")
+                .collect();
+            assert_eq!(children.len(), usize::from(completes && elapsed >= 30));
+            if let Some(child) = children.first() {
+                assert_eq!(child.ready_tick, start + 30);
+                assert!(frame.effect_paths.iter().any(|p| p.kind == "minion_birth"
+                    && p.owner == child.id
+                    && p.start == start + 30));
+            }
+            assert_eq!(g.players[0].gold, gold - 2);
+            g.step(&[]);
+        }
+    }
+}
+
+#[test]
 fn mixed_formation_costs_once_and_only_transfers_to_its_survivors() {
     let mut g = game("heavy_minion_squad", 0);
     let point = Point::new(260., 820.);

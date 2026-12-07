@@ -143,10 +143,10 @@ fn shot(p: &clash_battle_core::Projectile) -> Value {
         "cycle":p.attack_sound.cycle, "segment":p.attack_sound.segment, "buff":p.attack_sound.buff, "empowered":p.attack_sound.empowered, "form":p.attack_sound.form,
         "volley":p.volley.is_some(), "group":p.volley, "action":p.cast_action,
     });
-    if p.baron {
+    if p.attack_sound.baron {
         shot["baron"] = Value::Bool(true);
     }
-    if p.source_kind == "evolution_turret" {
+    if matches!(p.source_kind, "evolution_turret" | "ranged_minion" | "siege_minion") {
         shot["releaseFacing"] = json!(p.release_facing);
     }
     shot

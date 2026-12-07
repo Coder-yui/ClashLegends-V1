@@ -60,6 +60,12 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
         "image": save_art(image, card_id + ".webp", (300, 420), 80),
         "skills": skills,
     }
+    if card_id == "inhibitor":
+        ability = rule["active_skills"][0]
+        skills[0]["description"] = (
+            f"施放时消耗{ability['cost']}金币，{ability['impact_delay']:g}秒后召唤1个可立即行动的超级兵。"
+            "眩晕期间召唤继续，冰冻或凝滞会打断召唤，已花费的金币不返还。主动召唤不推进被动波次。"
+        )
     if card_id == "heal":
         amount = rule["heal_amount"]
         ability = rule["active_skills"][0]

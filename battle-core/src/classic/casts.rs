@@ -72,6 +72,20 @@ impl Pending {
 }
 
 impl crate::Actor {
+    pub(crate) fn reinforcement_flash(&self, end: u64) -> crate::model::EffectPath {
+        crate::model::EffectPath {
+            owner: self.id,
+            team: self.team,
+            kind: "inhibitor_reinforcements",
+            target: None,
+            path: vec![self.pos],
+            start: self.card_state.cast_start,
+            impact: self.card_state.impact_tick,
+            end,
+            pose: None,
+        }
+    }
+
     pub(crate) fn current_action_stage(&self, tick: u64) -> ActionStage {
         let state = &self.card_state;
         if let Some(sweep) = &state.sweep {
@@ -578,6 +592,12 @@ impl Battle {
         if let Ok(child) = self.spawn_near(ctx.team, ctx.origin + offset, def) {
             self.actors.get_mut(&child).unwrap().ready_tick = self.tick + u64::from(ticks(delay));
             self.summoned(ctx.caster, child);
+            if i == 0 && s["id"] == "inhibitor.super-reinforcements" {
+                let caster = &self.actors[&ctx.caster];
+                // Keep the original 4.603 s sound clock after a successful release.
+                self.effect_paths
+                    .push(caster.reinforcement_flash(caster.card_state.cast_start + 93));
+            }
         }
     }
     pub(super) fn frontal(&mut self, ctx: Origin, s: &'static Value, changes: &mut Vec<Change>) {
@@ -650,7 +670,6 @@ impl Battle {
                 self.shots.push(Projectile {
                     release_radius: radius,
                     release_facing: ctx.direction,
-                    baron: false,
                     attack_sound,
                     cast_action,
                     born: self.tick,

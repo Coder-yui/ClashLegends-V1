@@ -1,5 +1,5 @@
 {
-  "version": "61bc6190-83ba4ce17422",
+  "version": "61bc6190-77d3c1e72231",
   "cards": [
     {
       "id": "aatrox",
@@ -440,7 +440,7 @@
         {
           "id": "heavy_minion_squad.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。强化炮车发射的炮弹对主目标及半径 40 内的其他敌人造成同额伤害。",
           "image": "/play/media/battle/heavy_minion_squad.webp"
         }
       ]
@@ -472,7 +472,7 @@
         {
           "id": "inhibitor.super-reinforcements",
           "name": "超级增援",
-          "description": "立即召唤1个可立即行动的超级兵，不推进被动波次。",
+          "description": "施放时消耗2金币，1.5秒后召唤1个可立即行动的超级兵。眩晕期间召唤继续，冰冻或凝滞会打断召唤，已花费的金币不返还。主动召唤不推进被动波次。",
           "image": "/play/media/battle/inhibitor_0.webp"
         }
       ]
@@ -734,7 +734,7 @@
         {
           "id": "melee_minion.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。",
           "image": "/play/media/battle/melee_minion_0.webp"
         }
       ]
@@ -750,7 +750,7 @@
         {
           "id": "melee_minion_squad.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。",
           "image": "/play/media/battle/melee_minion_squad.webp"
         }
       ]
@@ -766,7 +766,7 @@
         {
           "id": "minion_squad.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。",
           "image": "/play/media/battle/minion_squad.webp"
         }
       ]
@@ -964,7 +964,7 @@
         {
           "id": "ranged_minion.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。",
           "image": "/play/media/battle/ranged_minion_0.webp"
         }
       ]
@@ -980,7 +980,7 @@
         {
           "id": "ranged_minion_squad.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。",
           "image": "/play/media/battle/ranged_minion_squad.webp"
         }
       ]
@@ -1124,7 +1124,7 @@
         {
           "id": "siege_minion.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。强化炮车发射的炮弹对主目标及半径 40 内的其他敌人造成同额伤害。",
           "image": "/play/media/battle/siege_minion.webp"
         }
       ]
@@ -1140,7 +1140,7 @@
         {
           "id": "siege_minion_squad.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。强化炮车发射的炮弹对主目标及半径 40 内的其他敌人造成同额伤害。",
           "image": "/play/media/battle/siege_minion_squad.webp"
         }
       ]
@@ -1284,7 +1284,7 @@
         {
           "id": "super_minion.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。",
           "image": "/play/media/battle/super_minion.webp"
         }
       ]
@@ -1300,7 +1300,7 @@
         {
           "id": "super_minion_squad.hand-of-baron",
           "name": "男爵之力",
-          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。",
+          "description": "强化本次部署的存活成员；不同兵种分别获得各自的伤害、速度或护盾加成。强化持续至该单位离场。",
           "image": "/play/media/battle/super_minion_squad.webp"
         }
       ]

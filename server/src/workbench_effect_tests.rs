@@ -64,6 +64,12 @@ fn export_effect_stages() {
         Some("factions") => vec![
             ("ranged_minion", Team::Red, 0),
             ("siege_minion", Team::Red, 0),
+            ("melee_minion", Team::Red, 0),
+            ("super_minion", Team::Red, 0),
+            ("melee_minion", Team::Blue, 0),
+            ("ranged_minion", Team::Blue, 0),
+            ("siege_minion", Team::Blue, 0),
+            ("super_minion", Team::Blue, 0),
             ("voidfish", Team::Red, 0),
             ("ranged_minion_squad", Team::Red, 0),
             ("minion_squad", Team::Red, 0),
@@ -180,6 +186,12 @@ fn export_effect_stages() {
                 )
                 .unwrap();
         }
+        if roster_mode.as_deref() == Some("factions") && name == "siege_minion" {
+            for offset in [-36., 66.] {
+                world.deploy("training_unit_dummy", None, team.enemy(),
+                    origin + Point::new(offset, -gap)).unwrap();
+            }
+        }
         if name == "scarecrow" {
             world
                 .deploy("melee_minion", None, team.enemy(), Point::new(410., 760.))
@@ -279,6 +291,13 @@ fn export_effect_stages() {
                         Point::new(past.x + 35., past.y - 12.),
                     )
                     .unwrap();
+            }
+            if tick == 78 && roster_mode.as_deref() == Some("factions") &&
+                matches!(name, "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion") {
+                let view = lab.world.game().view(team);
+                if let Some(unit) = view.field.units.iter().find(|u| Some(u.id) == selected) {
+                    lab.world.deploy("zap", None, team.enemy(), unit.position).unwrap();
+                }
             }
             let cast_from = match name {
                 _ if attacks => 162,
@@ -680,7 +699,7 @@ fn export_structure_effect_stages() {
             .deploy("training_unit_dummy", None, team.enemy(), tower_pos + Point::new(160., 0.))
             .unwrap();
         let gate = world
-            .deploy("inhibitor", None, team, Point::new(385., 820.))
+            .deploy("inhibitor", Some("inhibitor.super-reinforcements"), team, Point::new(385., 820.))
             .unwrap()
             .unwrap();
         let ward = world
@@ -689,9 +708,10 @@ fn export_structure_effect_stages() {
             .unwrap();
         let mut stream = presentation::Stream::for_team(side);
         let mut file = fs::File::create(format!("{out}/map-structures-{side}.jsonl")).unwrap();
-        for tick in 0..=325 {
+        for tick in 0..=1221 {
             use clash_battle_core::classic::workbench::fixtures::damage_structure;
             match tick {
+                40 => world.cast(gate).unwrap(),
                 25 | 52 => damage_structure(&mut world, tower, 750),
                 72 => damage_structure(&mut world, gate, 10000),
                 80 => damage_structure(&mut world, ward, 10000),
@@ -708,5 +728,29 @@ fn export_structure_effect_stages() {
             writeln!(file, "{frame}").unwrap();
             world.step();
         }
+    }
+}
+
+/// The workbench suppresses lane waves. Export the first two waves from a normal match.
+#[test]
+#[ignore]
+fn export_nexus_minion_births() {
+    let out = std::env::var("CLASH_EFFECT_FRAMES").unwrap();
+    fs::create_dir_all(&out).unwrap();
+    let deck = clash_battle_core::classic::representative_deck();
+    let mut game = ClassicMatch::new(51, [deck, deck]).unwrap();
+    let mut stream = presentation::Stream::for_team(0);
+    let mut file = fs::File::create(format!("{out}/nexus-wave.jsonl")).unwrap();
+    for _ in 0..140 {
+        let facts: Vec<_> = game.drain_events().collect();
+        let view = game.view(Team::Blue);
+        stream.advance(&view.field, &facts, &[]);
+        if game.tick() >= 90 {
+            let mut frame = field_frame(&game, &view, 0, true, &stream);
+            frame["cues"] = stream.window()["events"].clone();
+            frame["presentation"] = json!({"cursor":stream.history().cursor});
+            writeln!(file, "{frame}").unwrap();
+        }
+        game.step(&[]);
     }
 }

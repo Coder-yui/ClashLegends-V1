@@ -425,6 +425,7 @@ impl ClassicMatch {
                     super::units::unit("ranged_minion")
                 };
                 if let Ok(id) = self.battle.spawn_near(team, pos, def) {
+                    self.battle.crystal_minion_birth(id);
                     if let Some(route) = self.battle.march_lanes[team.index()].get(lane) {
                         let a = self.battle.actors.get_mut(&id).unwrap();
                         a.lane = Some(route.clone());

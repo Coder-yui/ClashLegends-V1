@@ -125,13 +125,21 @@ pub struct AttackSound {
     pub passive: bool,
     pub first: bool,
     pub empowered: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub baron: bool,
     pub buff: bool,
     pub immune: bool,
 }
 impl Actor {
+    pub(crate) fn has_hand_of_baron(&self, tick: u64) -> bool {
+        tick < self.card_state.aura_until && self.card_state.buff_spec
+            .and_then(|s| s["id"].as_str()).is_some_and(|id| id.ends_with(".hand-of-baron"))
+    }
+
     pub(crate) fn attack_sound(&self, tick: u64) -> AttackSound {
         let a = self.attack;
         AttackSound {
+            baron: self.has_hand_of_baron(tick),
             form: self.card_state.changed_form,
             segment: a.map_or(0, |t| t.segment),
             cycle: a.map_or(1, |t| t.cycle),

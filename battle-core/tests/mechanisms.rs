@@ -386,7 +386,7 @@ fn building_seekers_can_pass_head_on_without_changing_goal() {
 }
 
 #[test]
-fn baron_bonus_and_enemy_slow_expire_on_separate_clocks() {
+fn baron_bonus_persists_after_enemy_slow_expires() {
     let mut b = world();
     let a = b
         .spawn(Team::Blue, p(150., 200.), UnitDef::baron_melee())
@@ -422,7 +422,7 @@ fn baron_bonus_and_enemy_slow_expire_on_separate_clocks() {
     let u = unit(&b, a);
     assert_eq!((u.movement_rate, u.attack_rate), (1350, 1000));
     wait(&mut b, 68);
-    assert_eq!(unit(&b, a).damage_rate, 1000);
+    assert_eq!(unit(&b, a).damage_rate, 1250);
 }
 
 #[test]

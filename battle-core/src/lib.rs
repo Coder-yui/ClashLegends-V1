@@ -288,8 +288,29 @@ impl Battle {
             self.owners.insert(child, seat);
         }
     }
+    fn crystal_minion_birth(&mut self, child: Id) {
+        let actor = &self.actors[&child];
+        self.effect_paths.push(model::EffectPath {
+            owner: child,
+            team: actor.team,
+            kind: "minion_birth",
+            target: None,
+            path: vec![actor.pos],
+            start: self.tick,
+            impact: self.tick,
+            end: self.tick + 24,
+            pose: None,
+        });
+    }
     fn summoned(&mut self, source: Id, child: Id) {
         self.inherit_owner(source, child);
+        // Death reinforcements arrive after the producer has left the actor map.
+        if matches!(self.actors[&child].def.key, "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion")
+            && (self.actors.get(&source).is_some_and(|a| a.def.key == "inhibitor")
+                || self.effect_paths.iter().any(|p| p.owner == source && p.kind == "inhibitor"))
+        {
+            self.crystal_minion_birth(child);
+        }
         self.emit(Fact::Summoned { source, child });
     }
     fn emit(&mut self, fact: Fact) {
@@ -341,8 +362,18 @@ impl Battle {
         self.events.drain(..)
     }
     pub fn snapshot(&self) -> Snapshot {
+        // The windup belongs to the pending summon. An interrupt or death removes
+        // it, while a successful release commits the remaining sound tail.
+        let mut effect_paths = self.effect_paths.clone();
+        for job in &self.card_queue {
+            if job.spec["id"] == "inhibitor.super-reinforcements" {
+                if let Some(caster) = self.actors.get(&job.ctx.caster) {
+                    effect_paths.push(caster.reinforcement_flash(job.due));
+                }
+            }
+        }
         Snapshot {
-            effect_paths: self.effect_paths.clone(),
+            effect_paths,
             tick: self.tick,
             projectiles: self.shots.clone(),
             summons: self.summon_flights.iter().map(|f| f.view).collect(),
@@ -522,7 +553,8 @@ impl Battle {
         self.finish_step();
     }
     fn begin_step(&mut self) {
-        self.effect_paths.retain(|p| p.end > self.tick);
+        // The nexus model holds its destroyed pose even after its particle tail ends.
+        self.effect_paths.retain(|p| p.end > self.tick || p.kind == "nexus");
         self.tick += 1;
         if !self.scheduled_phases.is_empty() {
             for (due, source, phase, pos) in std::mem::take(&mut self.scheduled_phases) {

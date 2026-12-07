@@ -92,7 +92,7 @@ pub(crate) fn fire(
     target: Body,
     damage: i32,
     speed: f64,
-    on_hit: crate::classic::Attack,
+    mut on_hit: crate::classic::Attack,
     out: &mut crate::combat::Effects,
 ) {
     let d = (target.pos - a.pos).unit().unwrap_or(a.facing);
@@ -112,15 +112,17 @@ pub(crate) fn fire(
         out.waves
             .push(crate::classic::zones::Wave::new(a, target, s, out.tick));
     }
+    if out.tick < a.card_state.aura_until {
+        on_hit.buff_splash_radius = a.card_state.buff_spec
+            .and_then(|s| s["projectile_explosion_radius"].as_f64())
+            .unwrap_or_default();
+    }
     let mut launch = |trajectory| {
         let id = out.next_id;
         out.next_id += 1;
         out.shots.push(Projectile {
             release_radius: a.def.radius,
             release_facing: a.facing,
-            baron: a.card_state.buff_spec.is_some_and(|s|
-                s["id"].as_str().is_some_and(|id| id.ends_with(".hand-of-baron"))
-                && out.tick < a.card_state.aura_until),
             attack_sound: a.attack_sound(out.tick),
             cast_action: "",
             born: out.tick,
@@ -254,12 +256,12 @@ impl Battle {
                 }
                 changes.push(Change::attack(p.owner, b.id, p.damage, p.on_hit));
                 events.push(Fact::ProjectileHit {
-                    baron: p.baron,
                     attack: p.attack_sound,
                     team: p.team,
                     // The collision point can lie on the hull. Splash damage
                     // is centered on the primary target at impact.
-                    splash: (p.source_kind == "jinx" && !p.attack_sound.form)
+                    splash: ((p.source_kind == "jinx" && !p.attack_sound.form)
+                        || p.on_hit.buff_splash_radius > 0.)
                         .then(|| (b.pos, p.on_hit.splash_radius(), b.layer == Layer::Air)),
                     volley: p.volley.is_some(),
                     position,

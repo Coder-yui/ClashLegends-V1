@@ -370,7 +370,6 @@ impl Actor {
 pub struct Projectile {
     pub release_radius: f64,
     pub release_facing: Point,
-    pub baron: bool,
     pub attack_sound: crate::AttackSound,
     pub cast_action: &'static str,
     pub born: u64,
@@ -730,8 +729,6 @@ pub enum Fact {
     Fired(Id, Id, Id),
     ProjectileLost(Id),
     ProjectileHit {
-        #[serde(skip_serializing_if = "std::ops::Not::not")]
-        baron: bool,
         #[serde(flatten)]
         attack: crate::AttackSound,
         team: Team,
