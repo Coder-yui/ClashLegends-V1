@@ -54,12 +54,20 @@ def world_ender_clips(variants, profiles):
 
 
 def skill_banks(variants, profiles, clips):
-    # These Skin0 events are packed separately. Other banks contain shared sounds.
-    ids = world_ender_clips(variants, profiles)
-    banks = {clips[i][0] for i in ids}
-    if any(bank in banks and i not in ids for i, (bank, _, _) in enumerate(clips)):
-        raise ValueError("Shared audio in a skill-only bank")
-    return {str(bank): "aatrox.world-ender" for bank in sorted(banks)}
+    cannon = profiles[variants["siege_minion/0/0"]]["events"]
+    skills = {
+        "aatrox.world-ender": world_ender_clips(variants, profiles),
+        "siege_minion.hand-of-baron": {
+            i for name, event in cannon.items() if name.startswith("baron:") for i in event["pool"]
+        },
+    }
+    result = {}
+    for skill, ids in skills.items():
+        banks = {clips[i][0] for i in ids}
+        if any(bank in banks and i not in ids for i, (bank, _, _) in enumerate(clips)):
+            raise ValueError(f"Shared audio in a skill-only bank: {skill}")
+        result.update({str(bank): skill for bank in sorted(banks)})
+    return result
 
 
 def verify_banks(manifest, sources):
@@ -185,6 +193,26 @@ def main():
     heal_events["spell:hit"] = {
         "pool": hits, "bus": "Combat", "volume_db": -5 + native_bus_db, "pitch_range_cents": 50,
     }
+    activation_clip = len(sources)
+    activation_file = "units/inhibitor/activation_883199149.flac"
+    sources.append(local_audio / activation_file)
+    provenance.append({"file": activation_file, "wwise": "Play_sfx_Env_sruap_chaos_inhibitor_activation_cast · 原声层 -17 dB"})
+    baron_cannon = {}
+    for phase, callback, gain, media_ids in (
+        ("cast", "OnCast", -41, (708352330, 720926161)),
+        ("release", "OnMissileCast", -33, (943813193, 607678778)),
+        ("hit", "OnHit", -31, (746677523, 368453159, 768630950)),
+    ):
+        pool = []
+        for media in media_ids:
+            path = f"units/siege_minion/baron/{phase}_{media}.flac"
+            pool.append(len(sources))
+            sources.append(local_audio / path)
+            provenance.append({"file": path, "wwise": f"Play_sfx_S5_BaronMinionSiegeAttack_{callback}"})
+        baron_cannon["baron:" + phase] = {
+            "pool": pool, "bus": "Combat", "volume_db": gain,
+            "owner": "unit" if phase == "cast" else "projectile",
+        }
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
         if name.split("/")[0] == "heal":
@@ -205,6 +233,13 @@ def main():
                 # The 20 ms RMS maxima are at 2.442 and 2.425 s. Use one shared 20 Hz marker.
                 "pool": stasis_clips[1:], "bus": "Combat", "volume_db": -9 + native_bus_db, "natural_tail": True, "release_peak": 2.45,
             }
+        if name.split("/")[0] == "inhibitor":
+            data["events"]["activation"] = {"pool": [activation_clip], "bus": "Combat", "volume_db": 0}
+        if name.split("/")[0] == "siege_minion":
+            data.setdefault("events", {}).update(baron_cannon)
+        if name.split("/")[0] == "nexus":
+            # Both skins use the Order missile-launch sound in the fragment Troy.
+            data["events"]["fragment:trail"] = resolved["princess_tower/0/0"]["events"]["attack:launch"]
         if name.split("/")[0] == "medium_lightning":
             data["events"].update(shield_events)
         if name.split("/")[0] == "jinx":

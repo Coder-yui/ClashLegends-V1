@@ -18868,5 +18868,116 @@
         1200380040
       ]
     }
+  },
+  {
+    "file": "units/inhibitor/activation_883199149.flac",
+    "wwise": "Play_sfx_Env_sruap_chaos_inhibitor_activation_cast · 原声层 -17 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -17
+      ],
+      "events": [
+        341453176
+      ]
+    }
+  },
+  {
+    "file": "units/siege_minion/baron/cast_708352330.flac",
+    "wwise": "Play_sfx_S5_BaronMinionSiegeAttack_OnCast",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -41
+      ],
+      "appliedDb": -41,
+      "events": [
+        2351527575
+      ]
+    }
+  },
+  {
+    "file": "units/siege_minion/baron/cast_720926161.flac",
+    "wwise": "Play_sfx_S5_BaronMinionSiegeAttack_OnCast",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -41
+      ],
+      "appliedDb": -41,
+      "events": [
+        2351527575
+      ]
+    }
+  },
+  {
+    "file": "units/siege_minion/baron/release_943813193.flac",
+    "wwise": "Play_sfx_S5_BaronMinionSiegeAttack_OnMissileCast",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -33
+      ],
+      "appliedDb": -33,
+      "events": [
+        3846292019
+      ]
+    }
+  },
+  {
+    "file": "units/siege_minion/baron/release_607678778.flac",
+    "wwise": "Play_sfx_S5_BaronMinionSiegeAttack_OnMissileCast",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -33
+      ],
+      "appliedDb": -33,
+      "events": [
+        3846292019
+      ]
+    }
+  },
+  {
+    "file": "units/siege_minion/baron/hit_746677523.flac",
+    "wwise": "Play_sfx_S5_BaronMinionSiegeAttack_OnHit",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -31
+      ],
+      "appliedDb": -31,
+      "events": [
+        1374813589
+      ]
+    }
+  },
+  {
+    "file": "units/siege_minion/baron/hit_368453159.flac",
+    "wwise": "Play_sfx_S5_BaronMinionSiegeAttack_OnHit",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -31
+      ],
+      "appliedDb": -31,
+      "events": [
+        1374813589
+      ]
+    }
+  },
+  {
+    "file": "units/siege_minion/baron/hit_768630950.flac",
+    "wwise": "Play_sfx_S5_BaronMinionSiegeAttack_OnHit",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -31
+      ],
+      "appliedDb": -31,
+      "events": [
+        1374813589
+      ]
+    }
   }
 ]
