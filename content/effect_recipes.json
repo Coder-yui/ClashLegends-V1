@@ -336,6 +336,69 @@
     "seconds": 1.8,
     "wad": "Champions/Azir.wad.client"
   },
+  "baron/blue_ranged_glow": {
+    "entry": "data/particles/exalted_buf_order.troybin",
+    "troy": "data/particles/exalted_buf_order.troybin",
+    "minionCombat": true,
+    "seconds": 8,
+    "wad": "DATA.wad.client"
+  },
+  "baron/body": {
+    "entry": "data/particles/sru_junglebuff_baron_meleemin_shield.troybin",
+    "troy": "data/particles/sru_junglebuff_baron_meleemin_shield.troybin",
+    "minionCombat": true,
+    "seconds": 8,
+    "wad": "DATA.wad.client"
+  },
+  "baron/ranged_flight": {
+    "entry": "data/particles/sru_baron_cm_ba_mis.troybin",
+    "troy": "data/particles/sru_baron_cm_ba_mis.troybin",
+    "minionCombat": true,
+    "seconds": 4,
+    "wad": "DATA.wad.client"
+  },
+  "baron/ranged_hit": {
+    "entry": "data/particles/sru_baron_cm_ba_tar.troybin",
+    "troy": "data/particles/sru_baron_cm_ba_tar.troybin",
+    "minionCombat": true,
+    "seconds": 1.2,
+    "wad": "DATA.wad.client"
+  },
+  "baron/exalted_buf": {
+    "entry": "data/particles/exalted_buf.troybin",
+    "troy": "data/particles/exalted_buf.troybin",
+    "minionCombat": true,
+    "seconds": 8,
+    "wad": "DATA.wad.client"
+  },
+  "baron/siege_cast": {
+    "entry": "data/particles/sru_junglebuff_baron_siegemin_cas.troybin",
+    "troy": "data/particles/sru_junglebuff_baron_siegemin_cas.troybin",
+    "minionCombat": true,
+    "seconds": 1.5,
+    "wad": "DATA.wad.client"
+  },
+  "baron/siege_flight": {
+    "entry": "data/particles/sru_junglebuff_baron_siegemin_mis.troybin",
+    "troy": "data/particles/sru_junglebuff_baron_siegemin_mis.troybin",
+    "minionCombat": true,
+    "seconds": 4,
+    "wad": "DATA.wad.client"
+  },
+  "baron/siege_glow": {
+    "entry": "data/particles/exalted_buf_siege.troybin",
+    "troy": "data/particles/exalted_buf_siege.troybin",
+    "minionCombat": true,
+    "seconds": 8,
+    "wad": "DATA.wad.client"
+  },
+  "baron/siege_hit": {
+    "entry": "data/particles/sru_junglebuff_baron_siegemin_tar.troybin",
+    "troy": "data/particles/sru_junglebuff_baron_siegemin_tar.troybin",
+    "minionCombat": true,
+    "seconds": 1.8,
+    "wad": "DATA.wad.client"
+  },
   "belveth/dash": {
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Q_Dash",
     "seconds": 2,
@@ -949,7 +1012,9 @@
   },
   "heal/impact_red": {
     "entry": "Items/3107/Particles/Item_Redemption_Heal_AOE_Red",
-    "meshPivotLayers": ["spiral_dark_flat_edge"],
+    "meshPivotLayers": [
+      "spiral_dark_flat_edge"
+    ],
     "seconds": 3,
     "wad": "Global.wad.client"
   },
@@ -1021,20 +1086,40 @@
     "wad": "Champions/Heimerdinger.wad.client",
     "liveHz": 30
   },
+  "inhibitor/activation": {
+    "entry": "data/particles/sruap_chaos_inhibitor_activation_flash.troybin",
+    "troy": "data/particles/sruap_chaos_inhibitor_activation_flash.troybin",
+    "seconds": 1.5,
+    "wad": "DATA.wad.client"
+  },
+  "inhibitor/blue_activation": {
+    "entry": "data/particles/sruap_chaos_inhibitor_activation_flash.troybin#blue",
+    "troy": "data/particles/sruap_chaos_inhibitor_activation_flash.troybin",
+    "seconds": 1.5,
+    "wad": "DATA.wad.client",
+    "teamRecolor": true
+  },
+  "inhibitor/blue_explosion": {
+    "entry": "Characters/Inhibitor/Skins/Skin3/Particles/SRUAP_Chaos_Inhibitor_Explosion",
+    "seconds": 5.7,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "assetRemappingTable": true
+  },
+  "inhibitor/blue_idle": {
+    "entry": "Characters/Inhibitor/Skins/Skin3/Particles/SRUAP_Chaos_Inhibitor_idle",
+    "seconds": 12,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "assetRemappingTable": true
+  },
   "inhibitor/explosion": {
     "entry": "Characters/Inhibitor/Skins/Skin3/Particles/SRUAP_Chaos_Inhibitor_Explosion",
-    "seconds": 4.25,
-    "wad": "Maps/Shipping/Map11.wad.client",
-    "only": [
-      "ground_Burn",
-      "laserRay",
-      "ringTexture",
-      "praxisRing",
-      "clumps",
-      "Sparks_end",
-      "fastCloudSuck",
-      "Explosion_CenterFlare"
-    ]
+    "seconds": 5.7,
+    "wad": "Maps/Shipping/Map11.wad.client"
+  },
+  "inhibitor/idle": {
+    "entry": "Characters/Inhibitor/Skins/Skin3/Particles/SRUAP_Chaos_Inhibitor_idle",
+    "seconds": 12,
+    "wad": "Maps/Shipping/Map11.wad.client"
   },
   "ivern/anim_r_cas_highfive": {
     "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_R_cas_highfive",
@@ -1573,6 +1658,18 @@
     "seconds": 5,
     "wad": "Champions/Ziggs.wad.client"
   },
+  "minion/blue_birth": {
+    "entry": "data/particles/sru_minionspawn_01.troybin",
+    "troy": "data/particles/sru_minionspawn_01.troybin",
+    "seconds": 1.2,
+    "wad": "DATA.wad.client"
+  },
+  "minion/red_birth": {
+    "entry": "data/particles/sru_minionspawn_red_01.troybin",
+    "troy": "data/particles/sru_minionspawn_red_01.troybin",
+    "seconds": 1.2,
+    "wad": "DATA.wad.client"
+  },
   "missfortune/anim_ba_cas": {
     "entry": "Characters/MissFortune/Skins/Skin0/Particles/MissFortune_Base_BA_cas",
     "seconds": 2,
@@ -1623,44 +1720,24 @@
   "nexus/explosion": {
     "entry": "Characters/Nexus/Skins/Skin0/Particles/Nexus_Base_Explosion",
     "seconds": 55,
-    "wad": "Maps/Shipping/Map11.wad.client",
-    "only": [
-      "hitFlash",
-      "CenterFlare_slowbuild",
-      "fastCloudSuck",
-      "LightRays",
-      "CenterFlare",
-      "Explosion_CenterFlare",
-      "Explosion_DustSpikes",
-      "Explosion_Clumps",
-      "explosion_fullblack",
-      "smoke",
-      "Bokeh_Dots",
-      "Praxis",
-      "ring",
-      "GlowMesh",
-      "structureGlow",
-      "GroundScorch",
-      "ringTexture",
-      "runeBinding",
-      "GodCrackRays",
-      "crackGlow",
-      "CircleFire",
-      "FinalSparks",
-      "InhibitorSuck_01",
-      "InhibitorSuck_02",
-      "InhibitorSuck_03",
-      "afterGlow",
-      "softGlow",
-      "DebrisSprites",
-      "distort_in",
-      "distort"
-    ]
+    "wad": "Maps/Shipping/Map11.wad.client"
   },
   "nexus/idle": {
     "entry": "Characters/Nexus/Skins/Skin0/Particles/Nexus_Base_Idle",
     "seconds": 15,
     "wad": "Maps/Shipping/Map11.wad.client"
+  },
+  "nexus/red_explosion": {
+    "entry": "Characters/Nexus/Skins/Skin0/Particles/Nexus_Base_Explosion",
+    "seconds": 55,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "assetRemappingTable": true
+  },
+  "nexus/red_idle": {
+    "entry": "Characters/Nexus/Skins/Skin0/Particles/Nexus_Base_Idle",
+    "seconds": 15,
+    "wad": "Maps/Shipping/Map11.wad.client",
+    "assetRemappingTable": true
   },
   "nocturne/anim_ba_01_trail": {
     "entry": "Characters/Nocturne/Skins/Skin0/Particles/Nocturne_Base_BA_01_Trail",
@@ -2315,21 +2392,9 @@
     "wad": "Maps/Shipping/Map11.wad.client",
     "liveHz": 60
   },
-  "sru_chaosminionranged/hit": {
-    "entry": "Characters/SRU_ChaosMinionRanged/Skins/Skin0/Particles/SRU_ChaosMinionRanged_Base_BA_Tar",
-    "seconds": 2,
-    "wad": "Maps/Shipping/Map11.wad.client",
-    "liveHz": 60
-  },
   "sru_chaosminionsiege/bolt": {
     "hostDrivenWake": true,
     "entry": "Characters/SRU_ChaosMinionSiege/Skins/Skin0/Particles/SRU_ChaosMinionSiege_Base_SRU_Chaos_CanM_BA1",
-    "seconds": 2,
-    "wad": "Maps/Shipping/Map11.wad.client",
-    "liveHz": 60
-  },
-  "sru_chaosminionsiege/hit": {
-    "entry": "Characters/SRU_ChaosMinionSiege/Skins/Skin0/Particles/SRU_ChaosMinionSiege_Base_SRU_Chaos_CanM_Tar",
     "seconds": 2,
     "wad": "Maps/Shipping/Map11.wad.client",
     "liveHz": 60
@@ -2340,21 +2405,9 @@
     "wad": "Maps/Shipping/Map11.wad.client",
     "liveHz": 30
   },
-  "sru_orderminionranged/hit": {
-    "entry": "Characters/SRU_OrderMinionRanged/Skins/Skin0/Particles/SRU_OrderMinionRanged_Base_BA_Tar",
-    "seconds": 2,
-    "wad": "Maps/Shipping/Map11.wad.client",
-    "liveHz": 60
-  },
   "sru_orderminionsiege/bolt": {
     "hostDrivenWake": true,
     "entry": "Characters/SRU_OrderMinionSiege/Skins/Skin0/Particles/SRU_OrderMinionSiege_Base_SRU_Order_CanM_BA1",
-    "seconds": 2,
-    "wad": "Maps/Shipping/Map11.wad.client",
-    "liveHz": 60
-  },
-  "sru_orderminionsiege/hit": {
-    "entry": "Characters/SRU_OrderMinionSiege/Skins/Skin0/Particles/SRU_OrderMinionSiege_Base_SRU_Order_CanM_Tar",
     "seconds": 2,
     "wad": "Maps/Shipping/Map11.wad.client",
     "liveHz": 60

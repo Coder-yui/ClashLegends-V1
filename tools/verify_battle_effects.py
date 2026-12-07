@@ -160,7 +160,16 @@ def verify(source, wadtools, reader=None):
         # local links. Matching TEX bytes alone cannot detect a wrong emitter.
         groups = defaultdict(list)
         for name, origin in history["systems"].items():
-            groups[origin["wad"]].append((name, origin))
+            if recipe := recipes[name].get("troy"):
+                from troy_crystals import read_troy
+                with tempfile.TemporaryDirectory() as tmp:
+                    subprocess.run([wadtools, "extract", "-i", source / "Game/DATA/FINAL" / origin["wad"],
+                                    "-o", tmp, "--hash", origin["binChunk"], "--stats=false"], check=True,
+                                   stdout=subprocess.DEVNULL)
+                    expected = read_troy(Path(tmp) / recipe, recipes[name])
+                    check(expected == published_trees.pop(name), name + " published TROY differs from WAD")
+            else:
+                groups[origin["wad"]].append((name, origin))
         with tempfile.TemporaryDirectory() as tmp:
             for wad, group in groups.items():
                 folder = Path(tmp) / Path(wad).stem

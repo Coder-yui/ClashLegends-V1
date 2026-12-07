@@ -13,6 +13,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+from troy_crystals import read_troy
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "web/public/media/vfx"
@@ -68,9 +69,12 @@ def remapped_paths(root, paths, wad_index):
         return next(row["value"] for row in node["fields"] if row["hash"] == hashed)
 
     sources = {wad_index[path.lower()]: path for path in paths if path.lower() in wad_index}
+    archive_hashes = set(wad_index.values())
     replacements = {}
     for pair in field(root, "assetRemappingTable")["items"]:
         old = field(pair, "oldAsset")["path"]
+        if old not in sources and old in archive_hashes:
+            continue  # Native tables may also cover unused skin assets.
         if old not in sources:
             raise ValueError(f"Unresolved native asset remap {old}")
         replacements[sources[old]] = field(pair, "newAsset")["value"]
@@ -185,7 +189,7 @@ class NativeAssets:
         todo = defaultdict(dict)
         for original in names:
             path = original.lower().replace("\\", "/")
-            if Path(path).suffix in (".dds", ".tga", ".png"):
+            if wad != "DATA.wad.client" and Path(path).suffix in (".dds", ".tga", ".png"):
                 path = str(Path(path).with_suffix(".tex"))
             for src in dict.fromkeys(
                 [wad, "Global.wad.client", "Maps/Shipping/Map11.wad.client"]
@@ -234,6 +238,12 @@ class NativeAssets:
                 record = dict(wad=src, path=p, chunk=h, sha256=sha(source.read_bytes()))
                 if p in animations:
                     record["file"] = animations[p]
+                elif p.endswith(".dds"):
+                    from PIL import Image
+                    png = source.with_suffix(".png")
+                    with Image.open(source) as texture:
+                        texture.convert("RGBA").save(png)
+                    record["file"] = asset(png.read_bytes(), ".png")
                 elif p.endswith(".tex"):
                     png = source.with_suffix(".png")
                     command(self.tools / "ltk-tex-utils", "decode", source, "-o", png)
@@ -331,6 +341,8 @@ def build(options, tmp):
         # a sibling entry can change the serialized tree of an existing recipe.
         requests.write_bytes(compact(entries))
         identity = dict(version=version, reader=reader_digest, wad=stamp(final / wad), entries=entries)
+        if any("troy" in r for r in group.values()):
+            identity.update(troy=sha((ROOT / "tools/troy_crystals.py").read_bytes()), recipes=group)
         tag = folder / "input.json"
         changed = not tag.exists() or json.loads(tag.read_bytes()) != identity
         if changed or not all(
@@ -342,7 +354,17 @@ def build(options, tmp):
                     (folder / (f"{entry_hash(recipe['entry']):08x}.json")).unlink(
                         missing_ok=True
                     )
-            command(reader, final / wad, requests, folder)
+            if all("troy" in r for r in group.values()):
+                files = {r["troy"] for r in group.values()}
+                chunks = native.index(wad)
+                command(options.tools / "wadtools", "extract", "-i", final / wad, "-o", folder,
+                        "--hash", *[chunks[p] for p in sorted(files)], "--stats=false")
+                for r in group.values():
+                    key = f"{entry_hash(r['entry']):08x}"
+                    (folder / (key + ".json")).write_bytes(compact(read_troy(folder / r["troy"], r)))
+                    (folder / (key + ".bin-hash")).write_text(chunks[r["troy"]])
+            else:
+                command(reader, final / wad, requests, folder)
             tag.write_bytes(compact(identity))
         for key, recipe in group.items():
             try:
