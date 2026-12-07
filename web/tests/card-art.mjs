@@ -50,6 +50,18 @@ try {
     ? ["sand_soldier", "heavy_minion_squad", "sun_disc", "sona"]
     : ids) {
     assert.match(id, /^[a-z0-9_-]+$/);
+    if (id === "nexus" || id === "princess_tower") {
+      await page.goto("/play/workbench?model=" + id);
+      const picker = button("选择对象");
+      assert.equal(await picker.locator("img").getAttribute("src"), art[id].image);
+      await picker.click();
+      await button("系统对象").click();
+      const option = page.locator('.wb-grid [data-value="' + id + '"]');
+      assert.equal(await option.locator("img").getAttribute("src"), art[id].image);
+      assert.ok(await readPixels('.wb-grid [data-value="' + id + '"] img') > 12);
+      await option.screenshot({ path: join(out, id + "-system.png") });
+      continue;
+    }
     await page.goto("/play/workbench?view=photo&model=" + id);
     await page.locator(".photo-layout").waitFor();
     const card = catalog.cards.find((c) => c.id === id);
