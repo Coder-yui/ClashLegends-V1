@@ -1,0 +1,3451 @@
+{
+  "说明": "项目工作台宿主帧的浏览器回放。每个席位的 13 个场景均通过。以下保存四种单兵的红蓝测量，帧与检查项来自 effect-stages.mjs --factions。",
+  "席位": {
+    "seat0": {
+      "melee_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.2800000840000252
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.36400010920003273
+          }
+        },
+        "baronLayers": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 204.99742573570697,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 1.024987105768287,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Authored size and offset channels on Avatar",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "melee_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.29600007696002
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.384800100048026
+          }
+        },
+        "baronLayers": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 212.35145578677535,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 1.0617572552017522,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Authored size and offset channels on Avatar",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "ranged_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          }
+        },
+        "baronLayers": {
+          "baron/blue_ranged_glow": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/blue_ranged_glow",
+          "bone": "Buffbone_Glb_Weapon_1",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 180.51060892498953,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.902553024451315,
+              "offsetFactor": 0.902553024451315
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.960464477539063e-08,
+          "nearestStaffVertex": 3.2732631439365
+        },
+        "minionShots": [
+          {
+            "id": 13,
+            "born": 27,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_orderminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "origin": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 27.75,
+            "inFlight": [
+              -69.58491152517065,
+              40.86917362997922,
+              -237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 16,
+            "born": 52,
+            "windup": 45,
+            "target": 7,
+            "baron": false,
+            "system": "sru_orderminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "origin": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 52.75,
+            "inFlight": [
+              -68.19162666929805,
+              39.495252819682364,
+              -239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 18,
+            "born": 73,
+            "windup": 68,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "origin": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 73.5,
+            "inFlight": [
+              -69.58491152517065,
+              40.86917362997922,
+              -237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 21,
+            "born": 87,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "origin": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 87.5,
+            "inFlight": [
+              -68.19162666929805,
+              39.495252819682364,
+              -239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 23,
+            "born": 107,
+            "windup": 102,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "origin": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 107.5,
+            "inFlight": [
+              -69.58491152517065,
+              40.86917362997922,
+              -237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 25,
+            "born": 127,
+            "windup": 122,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "origin": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 127.5,
+            "inFlight": [
+              -68.19162666929805,
+              39.495252819682364,
+              -239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 27,
+            "born": 147,
+            "windup": 142,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "origin": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 147.5,
+            "inFlight": [
+              -69.58491152517065,
+              40.86917362997922,
+              -237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 30,
+            "born": 167,
+            "windup": 162,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "origin": [
+              -72.65978667073335,
+              26.11714287959181,
+              -206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 167.5,
+            "inFlight": [
+              -68.19162666929805,
+              39.495252819682364,
+              -239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 32,
+            "born": 187,
+            "windup": 182,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "origin": [
+              -74.81304508435466,
+              28.240475040959694,
+              -203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              -69.58491152517065,
+              40.86917362997922,
+              -237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Caster missile binds only its light core to the projectile",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Baron Motes emitter follows the struck body center, with free particles",
+          "Permanent Baron keeps its original activation tick",
+          "Enhanced caster impact was drawn",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "ranged_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          }
+        },
+        "baronLayers": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/exalted_buf",
+          "bone": "Buffbone_Glb_Weapon_1",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 202.49171940585268,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.0124585743990502,
+              "offsetFactor": 1.0124585743990502
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.16191365590357e-08,
+          "nearestStaffVertex": 2.6223581113045005
+        },
+        "minionShots": [
+          {
+            "id": 15,
+            "born": 27,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_chaosminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "origin": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 27.5,
+            "inFlight": [
+              -53.69363801829398,
+              36.465080430734396,
+              -243.74345424589228
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          },
+          {
+            "id": 20,
+            "born": 52,
+            "windup": 45,
+            "target": 7,
+            "baron": false,
+            "system": "sru_chaosminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "origin": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 52.5,
+            "inFlight": [
+              -51.163722193056685,
+              40.348961962001866,
+              -242.33265002870237
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 23,
+            "born": 73,
+            "windup": 68,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "origin": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 73.5,
+            "inFlight": [
+              -53.69363801829398,
+              36.465080430734396,
+              -243.74345424589228
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          },
+          {
+            "id": 27,
+            "born": 87,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "origin": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 87.5,
+            "inFlight": [
+              -51.163722193056685,
+              40.348961962001866,
+              -242.33265002870237
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 30,
+            "born": 107,
+            "windup": 102,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "origin": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 107.5,
+            "inFlight": [
+              -53.69363801829398,
+              36.465080430734396,
+              -243.74345424589228
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          },
+          {
+            "id": 33,
+            "born": 127,
+            "windup": 122,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "origin": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 127.5,
+            "inFlight": [
+              -51.163722193056685,
+              40.348961962001866,
+              -242.33265002870237
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 36,
+            "born": 147,
+            "windup": 142,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "origin": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 147.5,
+            "inFlight": [
+              -53.69363801829398,
+              36.465080430734396,
+              -243.74345424589228
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          },
+          {
+            "id": 41,
+            "born": 167,
+            "windup": 162,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "origin": [
+              -46.343934298360324,
+              27.43651155408559,
+              -210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 167.5,
+            "inFlight": [
+              -51.163722193056685,
+              40.348961962001866,
+              -242.33265002870237
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 44,
+            "born": 187,
+            "windup": 182,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "origin": [
+              -50.2538042100907,
+              21.43414918758132,
+              -213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              -53.69363801829398,
+              36.465080430734396,
+              -243.74345424589228
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Caster missile binds only its light core to the projectile",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Red staff socket uses joint 46 local translation and orientation",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Baron Motes emitter follows the struck body center, with free particles",
+          "Permanent Baron keeps its original activation tick",
+          "Enhanced caster impact was drawn",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "siege_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 220.78303286472604,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1039151396492035,
+              "offsetFactor": 1.1039151396492035
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 142,
+          "maxPositionError": 0,
+          "maxAngleRadians": 2.9802322387695312e-08
+        },
+        "minionShots": [
+          {
+            "id": 15,
+            "born": 26,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_orderminionsiege/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00166787025151,
+              16.94181019967495,
+              -217.54330113847783
+            ],
+            "origin": [
+              -60.00166787025151,
+              16.94181019967495,
+              -217.54330113847783
+            ],
+            "distance": 0,
+            "firstDraw": 26.5,
+            "inFlight": [
+              -60.00117309534436,
+              30.90811931752544,
+              -242.0041400351973
+            ],
+            "seekMuzzleError": 3.552713678800501e-15,
+            "seekPositionError": 0
+          },
+          {
+            "id": 18,
+            "born": 59,
+            "windup": 53,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00638254040824,
+              22.01517962046666,
+              -227.63197457938014
+            ],
+            "origin": [
+              -60.00638254040824,
+              22.01517962046666,
+              -227.63197457938014
+            ],
+            "distance": 0,
+            "firstDraw": 59.5,
+            "inFlight": [
+              -60.00448915521537,
+              15.484360785687077,
+              -249.10000125918123
+            ],
+            "seekMuzzleError": 2.929642751054232e-14,
+            "seekPositionError": 0
+          },
+          {
+            "id": 22,
+            "born": 88,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00216823132696,
+              22.015179663889416,
+              -228.80629148002117
+            ],
+            "origin": [
+              -60.00216823132696,
+              22.015179663889416,
+              -228.80629148002117
+            ],
+            "distance": 0,
+            "firstDraw": 88.5,
+            "inFlight": [
+              -60.00152502394767,
+              15.484360816228442,
+              -249.92595620843593
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 25,
+            "born": 121,
+            "windup": 115,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00638254040824,
+              22.01517962046666,
+              -227.63197457938014
+            ],
+            "origin": [
+              -60.00638254040824,
+              22.01517962046666,
+              -227.63197457938014
+            ],
+            "distance": 0,
+            "firstDraw": 121.5,
+            "inFlight": [
+              -60.00448915521537,
+              15.484360785687077,
+              -249.10000125918123
+            ],
+            "seekMuzzleError": 2.929642751054232e-14,
+            "seekPositionError": 0
+          },
+          {
+            "id": 28,
+            "born": 154,
+            "windup": 148,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00216823132696,
+              22.015179663889416,
+              -228.80629148002117
+            ],
+            "origin": [
+              -60.00216823132696,
+              22.015179663889416,
+              -228.80629148002117
+            ],
+            "distance": 0,
+            "firstDraw": 154.5,
+            "inFlight": [
+              -60.00152502394767,
+              15.484360816228442,
+              -249.92595620843593
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 31,
+            "born": 187,
+            "windup": 181,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00638254040824,
+              22.01517962046666,
+              -227.63197457938014
+            ],
+            "origin": [
+              -60.00638254040824,
+              22.01517962046666,
+              -227.63197457938014
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              -60.00448915521537,
+              15.484360785687077,
+              -249.10000125918123
+            ],
+            "seekMuzzleError": 2.929642751054232e-14,
+            "seekPositionError": 0
+          }
+        ],
+        "chargeFrames": [
+          {
+            "tick": 57,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 55,
+            "castAge": 0.4662,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 59,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 81,
+            "activity": "Idle",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 82,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [],
+            "castStart": 82,
+            "castAge": 0,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 85,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.39479999999999993,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 87,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.6579999999999999,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 88,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 91,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 94,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Release never creates a detached cannon charge",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Only HitBubble persists between cannon attacks",
+          "Charge follows the animated Cannon at base particle scale",
+          "A mid-windup Baron grant starts the cast at the grant",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Charge draws all three cast emitters before firing",
+          "Baron shell only scales the authored glow offset",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on handglow",
+          "Authored size and offset channels on HitBubble",
+          "One four-layer shell burst at the recorded splash center",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start",
+          "Interrupted windup creates no projectile or muzzle cue"
+        ]
+      },
+      "siege_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 224.1455206034397,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1207275779669845,
+              "offsetFactor": 1.1207275779669845
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 142,
+          "maxPositionError": 0,
+          "maxAngleRadians": 2.9802322387695312e-08
+        },
+        "minionShots": [
+          {
+            "id": 17,
+            "born": 26,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_chaosminionsiege/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00166787025151,
+              17.324041318342285,
+              -217.5425784591723
+            ],
+            "origin": [
+              -60.00166787025151,
+              17.324041318342285,
+              -217.5425784591723
+            ],
+            "distance": 0,
+            "firstDraw": 26.5,
+            "inFlight": [
+              -60.00117309534436,
+              31.176961300511554,
+              -242.00363173922642
+            ],
+            "seekMuzzleError": 3.552713678800501e-15,
+            "seekPositionError": 3.552713678800501e-15
+          },
+          {
+            "id": 22,
+            "born": 59,
+            "windup": 53,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.0063825322255,
+              22.39741073914692,
+              -227.63197497915246
+            ],
+            "origin": [
+              -60.0063825322255,
+              22.39741073914692,
+              -227.63197497915246
+            ],
+            "distance": 0,
+            "firstDraw": 59.5,
+            "inFlight": [
+              -60.00448914946004,
+              15.753202768682284,
+              -249.1000015403608
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 28,
+            "born": 88,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00216823132696,
+              22.39741078255675,
+              -228.80535199692397
+            ],
+            "origin": [
+              -60.00216823132696,
+              22.39741078255675,
+              -228.80535199692397
+            ],
+            "distance": 0,
+            "firstDraw": 88.5,
+            "inFlight": [
+              -60.00152502394767,
+              15.753202799214558,
+              -249.9252954236738
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 33,
+            "born": 121,
+            "windup": 115,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.0063825322255,
+              22.39741073914692,
+              -227.63197497915246
+            ],
+            "origin": [
+              -60.0063825322255,
+              22.39741073914692,
+              -227.63197497915246
+            ],
+            "distance": 0,
+            "firstDraw": 121.5,
+            "inFlight": [
+              -60.00448914946004,
+              15.753202768682284,
+              -249.1000015403608
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 38,
+            "born": 154,
+            "windup": 148,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.00216823132696,
+              22.39741078255675,
+              -228.80535199692397
+            ],
+            "origin": [
+              -60.00216823132696,
+              22.39741078255675,
+              -228.80535199692397
+            ],
+            "distance": 0,
+            "firstDraw": 154.5,
+            "inFlight": [
+              -60.00152502394767,
+              15.753202799214558,
+              -249.9252954236738
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 43,
+            "born": 187,
+            "windup": 181,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              -60.0063825322255,
+              22.39741073914692,
+              -227.63197497915246
+            ],
+            "origin": [
+              -60.0063825322255,
+              22.39741073914692,
+              -227.63197497915246
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              -60.00448914946004,
+              15.753202768682284,
+              -249.1000015403608
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          }
+        ],
+        "chargeFrames": [
+          {
+            "tick": 57,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 55,
+            "castAge": 0.4662,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 59,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 81,
+            "activity": "Idle",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 82,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [],
+            "castStart": 82,
+            "castAge": 0,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 85,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.39479999999999993,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 87,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.6579999999999999,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 88,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 91,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 94,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Release never creates a detached cannon charge",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Only HitBubble persists between cannon attacks",
+          "Charge follows the animated Cannon at base particle scale",
+          "A mid-windup Baron grant starts the cast at the grant",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Charge draws all three cast emitters before firing",
+          "Baron shell only scales the authored glow offset",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on handglow",
+          "Authored size and offset channels on HitBubble",
+          "One four-layer shell burst at the recorded splash center",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start",
+          "Interrupted windup creates no projectile or muzzle cue"
+        ]
+      },
+      "super_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "baronLayers": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 228.41104052536718,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.142055177099913,
+              "offsetFactor": 1.142055177099913
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "super_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "baronLayers": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 230.1322538017488,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1506612432894603,
+              "offsetFactor": 1.1506612432894603
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      }
+    },
+    "seat1": {
+      "melee_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.2800000840000252
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.36400010920003273
+          }
+        },
+        "baronLayers": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 204.99742573570697,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 1.024987105768287,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Authored size and offset channels on Avatar",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "melee_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.29600007696002
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.384800100048026
+          }
+        },
+        "baronLayers": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 212.35145578677535,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 1.0617572552017522,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Authored size and offset channels on Avatar",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "ranged_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          }
+        },
+        "baronLayers": {
+          "baron/blue_ranged_glow": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/blue_ranged_glow",
+          "bone": "Buffbone_Glb_Weapon_1",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 180.51060892498953,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.902553024451315,
+              "offsetFactor": 0.902553024451315
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.960464477539063e-08,
+          "nearestStaffVertex": 3.2732631439364996
+        },
+        "minionShots": [
+          {
+            "id": 13,
+            "born": 27,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_orderminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "origin": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 27.75,
+            "inFlight": [
+              69.58491152517065,
+              40.86917362997922,
+              237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 16,
+            "born": 52,
+            "windup": 45,
+            "target": 7,
+            "baron": false,
+            "system": "sru_orderminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "origin": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 52.75,
+            "inFlight": [
+              68.19162666929805,
+              39.495252819682364,
+              239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 18,
+            "born": 73,
+            "windup": 68,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "origin": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 73.5,
+            "inFlight": [
+              69.58491152517065,
+              40.86917362997922,
+              237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 21,
+            "born": 87,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "origin": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 87.5,
+            "inFlight": [
+              68.19162666929805,
+              39.495252819682364,
+              239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 23,
+            "born": 107,
+            "windup": 102,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "origin": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 107.5,
+            "inFlight": [
+              69.58491152517065,
+              40.86917362997922,
+              237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 25,
+            "born": 127,
+            "windup": 122,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "origin": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 127.5,
+            "inFlight": [
+              68.19162666929805,
+              39.495252819682364,
+              239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 27,
+            "born": 147,
+            "windup": 142,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "origin": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 147.5,
+            "inFlight": [
+              69.58491152517065,
+              40.86917362997922,
+              237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          },
+          {
+            "id": 30,
+            "born": 167,
+            "windup": 162,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "origin": [
+              72.65978667073335,
+              26.11714287959181,
+              206.4397131319693
+            ],
+            "distance": 0,
+            "firstDraw": 167.5,
+            "inFlight": [
+              68.19162666929805,
+              39.495252819682364,
+              239.46099085009777
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 32,
+            "born": 187,
+            "windup": 182,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "origin": [
+              74.81304508435466,
+              28.240475040959694,
+              203.6005157290485
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              69.58491152517065,
+              40.86917362997922,
+              237.6238631187961
+            ],
+            "seekMuzzleError": 3.1776437161565096e-14,
+            "seekPositionError": 3.1776437161565096e-14
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Caster missile binds only its light core to the projectile",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Baron Motes emitter follows the struck body center, with free particles",
+          "Permanent Baron keeps its original activation tick",
+          "Enhanced caster impact was drawn",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "ranged_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          }
+        },
+        "baronLayers": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/exalted_buf",
+          "bone": "Buffbone_Glb_Weapon_1",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 202.49171940585268,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.0124585743990502,
+              "offsetFactor": 1.0124585743990502
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.16191365590357e-08,
+          "nearestStaffVertex": 2.6223581113044867
+        },
+        "minionShots": [
+          {
+            "id": 15,
+            "born": 27,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_chaosminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "origin": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 27.5,
+            "inFlight": [
+              53.69363801829399,
+              36.465080430734396,
+              243.74345424589228
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 20,
+            "born": 52,
+            "windup": 45,
+            "target": 7,
+            "baron": false,
+            "system": "sru_chaosminionranged/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "origin": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 52.5,
+            "inFlight": [
+              51.163722193056685,
+              40.348961962001866,
+              242.33265002870237
+            ],
+            "seekMuzzleError": 2.929642751054232e-14,
+            "seekPositionError": 2.929642751054232e-14
+          },
+          {
+            "id": 23,
+            "born": 73,
+            "windup": 68,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "origin": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 73.5,
+            "inFlight": [
+              53.69363801829399,
+              36.465080430734396,
+              243.74345424589228
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 27,
+            "born": 87,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "origin": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 87.5,
+            "inFlight": [
+              51.163722193056685,
+              40.348961962001866,
+              242.33265002870237
+            ],
+            "seekMuzzleError": 2.929642751054232e-14,
+            "seekPositionError": 2.929642751054232e-14
+          },
+          {
+            "id": 30,
+            "born": 107,
+            "windup": 102,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "origin": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 107.5,
+            "inFlight": [
+              53.69363801829399,
+              36.465080430734396,
+              243.74345424589228
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 33,
+            "born": 127,
+            "windup": 122,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "origin": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 127.5,
+            "inFlight": [
+              51.163722193056685,
+              40.348961962001866,
+              242.33265002870237
+            ],
+            "seekMuzzleError": 2.929642751054232e-14,
+            "seekPositionError": 2.929642751054232e-14
+          },
+          {
+            "id": 36,
+            "born": 147,
+            "windup": 142,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "origin": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 147.5,
+            "inFlight": [
+              53.69363801829399,
+              36.465080430734396,
+              243.74345424589228
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 41,
+            "born": 167,
+            "windup": 162,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "origin": [
+              46.343934298360324,
+              27.43651155408559,
+              210.87773186254006
+            ],
+            "distance": 0,
+            "firstDraw": 167.5,
+            "inFlight": [
+              51.163722193056685,
+              40.348961962001866,
+              242.33265002870237
+            ],
+            "seekMuzzleError": 2.929642751054232e-14,
+            "seekPositionError": 2.929642751054232e-14
+          },
+          {
+            "id": 44,
+            "born": 187,
+            "windup": 182,
+            "target": 7,
+            "baron": true,
+            "system": "baron/ranged_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1",
+            "time": 0.466667,
+            "bone": "Buffbone_Glb_Weapon_1",
+            "socket": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "origin": [
+              50.253804210090706,
+              21.43414918758132,
+              213.0580656527426
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              53.69363801829399,
+              36.465080430734396,
+              243.74345424589228
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Caster missile binds only its light core to the projectile",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Red staff socket uses joint 46 local translation and orientation",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Baron Motes emitter follows the struck body center, with free particles",
+          "Permanent Baron keeps its original activation tick",
+          "Enhanced caster impact was drawn",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "siege_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 220.78303286472604,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1039151396492035,
+              "offsetFactor": 1.1039151396492035
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 142,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "minionShots": [
+          {
+            "id": 15,
+            "born": 26,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_orderminionsiege/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00166787025151,
+              16.94181019967495,
+              217.54330113847783
+            ],
+            "origin": [
+              60.00166787025151,
+              16.94181019967495,
+              217.54330113847783
+            ],
+            "distance": 0,
+            "firstDraw": 26.5,
+            "inFlight": [
+              60.00117309534436,
+              30.90811931752544,
+              242.0041400351973
+            ],
+            "seekMuzzleError": 3.552713678800501e-15,
+            "seekPositionError": 0
+          },
+          {
+            "id": 18,
+            "born": 59,
+            "windup": 53,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.006382540408254,
+              22.01517962046666,
+              227.63197457938014
+            ],
+            "origin": [
+              60.006382540408254,
+              22.01517962046666,
+              227.63197457938014
+            ],
+            "distance": 0,
+            "firstDraw": 59.5,
+            "inFlight": [
+              60.004489155215374,
+              15.484360785687077,
+              249.10000125918123
+            ],
+            "seekMuzzleError": 2.842170943040401e-14,
+            "seekPositionError": 0
+          },
+          {
+            "id": 22,
+            "born": 88,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00216823132696,
+              22.015179663889416,
+              228.80629148002117
+            ],
+            "origin": [
+              60.00216823132696,
+              22.015179663889416,
+              228.80629148002117
+            ],
+            "distance": 0,
+            "firstDraw": 88.5,
+            "inFlight": [
+              60.00152502394767,
+              15.484360816228442,
+              249.92595620843593
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 25,
+            "born": 121,
+            "windup": 115,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.006382540408254,
+              22.01517962046666,
+              227.63197457938014
+            ],
+            "origin": [
+              60.006382540408254,
+              22.01517962046666,
+              227.63197457938014
+            ],
+            "distance": 0,
+            "firstDraw": 121.5,
+            "inFlight": [
+              60.004489155215374,
+              15.484360785687077,
+              249.10000125918123
+            ],
+            "seekMuzzleError": 2.842170943040401e-14,
+            "seekPositionError": 0
+          },
+          {
+            "id": 28,
+            "born": 154,
+            "windup": 148,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00216823132696,
+              22.015179663889416,
+              228.80629148002117
+            ],
+            "origin": [
+              60.00216823132696,
+              22.015179663889416,
+              228.80629148002117
+            ],
+            "distance": 0,
+            "firstDraw": 154.5,
+            "inFlight": [
+              60.00152502394767,
+              15.484360816228442,
+              249.92595620843593
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 31,
+            "born": 187,
+            "windup": 181,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.006382540408254,
+              22.01517962046666,
+              227.63197457938014
+            ],
+            "origin": [
+              60.006382540408254,
+              22.01517962046666,
+              227.63197457938014
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              60.004489155215374,
+              15.484360785687077,
+              249.10000125918123
+            ],
+            "seekMuzzleError": 2.842170943040401e-14,
+            "seekPositionError": 0
+          }
+        ],
+        "chargeFrames": [
+          {
+            "tick": 57,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 55,
+            "castAge": 0.4662,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 59,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 81,
+            "activity": "Idle",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 82,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [],
+            "castStart": 82,
+            "castAge": 0,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 85,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.39479999999999993,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 87,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.6579999999999999,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 88,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 91,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 94,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Release never creates a detached cannon charge",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Only HitBubble persists between cannon attacks",
+          "Charge follows the animated Cannon at base particle scale",
+          "A mid-windup Baron grant starts the cast at the grant",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Charge draws all three cast emitters before firing",
+          "Baron shell only scales the authored glow offset",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on handglow",
+          "Authored size and offset channels on HitBubble",
+          "One four-layer shell burst at the recorded splash center",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start",
+          "Interrupted windup creates no projectile or muzzle cue"
+        ]
+      },
+      "siege_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 224.1455206034397,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1207275779669845,
+              "offsetFactor": 1.1207275779669845
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 142,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "minionShots": [
+          {
+            "id": 17,
+            "born": 26,
+            "windup": 20,
+            "target": 7,
+            "baron": false,
+            "system": "sru_chaosminionsiege/bolt",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00166787025151,
+              17.324041318342285,
+              217.5425784591723
+            ],
+            "origin": [
+              60.00166787025151,
+              17.324041318342285,
+              217.5425784591723
+            ],
+            "distance": 0,
+            "firstDraw": 26.5,
+            "inFlight": [
+              60.00117309534436,
+              31.176961300511554,
+              242.00363173922642
+            ],
+            "seekMuzzleError": 3.552713678800501e-15,
+            "seekPositionError": 3.552713678800501e-15
+          },
+          {
+            "id": 22,
+            "born": 59,
+            "windup": 53,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00638253222551,
+              22.39741073914692,
+              227.63197497915246
+            ],
+            "origin": [
+              60.00638253222551,
+              22.39741073914692,
+              227.63197497915246
+            ],
+            "distance": 0,
+            "firstDraw": 59.5,
+            "inFlight": [
+              60.00448914946005,
+              15.753202768682284,
+              249.1000015403608
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          },
+          {
+            "id": 28,
+            "born": 88,
+            "windup": 82,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00216823132696,
+              22.39741078255675,
+              228.80535199692397
+            ],
+            "origin": [
+              60.00216823132696,
+              22.39741078255675,
+              228.80535199692397
+            ],
+            "distance": 0,
+            "firstDraw": 88.5,
+            "inFlight": [
+              60.00152502394767,
+              15.753202799214558,
+              249.9252954236738
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 33,
+            "born": 121,
+            "windup": 115,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00638253222551,
+              22.39741073914692,
+              227.63197497915246
+            ],
+            "origin": [
+              60.00638253222551,
+              22.39741073914692,
+              227.63197497915246
+            ],
+            "distance": 0,
+            "firstDraw": 121.5,
+            "inFlight": [
+              60.00448914946005,
+              15.753202768682284,
+              249.1000015403608
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          },
+          {
+            "id": 38,
+            "born": 154,
+            "windup": 148,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack1_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00216823132696,
+              22.39741078255675,
+              228.80535199692397
+            ],
+            "origin": [
+              60.00216823132696,
+              22.39741078255675,
+              228.80535199692397
+            ],
+            "distance": 0,
+            "firstDraw": 154.5,
+            "inFlight": [
+              60.00152502394767,
+              15.753202799214558,
+              249.9252954236738
+            ],
+            "seekMuzzleError": 0,
+            "seekPositionError": 0
+          },
+          {
+            "id": 43,
+            "born": 187,
+            "windup": 181,
+            "target": 7,
+            "baron": true,
+            "system": "baron/siege_flight",
+            "flightScale": 0.4,
+            "clip": "Attack2_BASE",
+            "time": 0.3,
+            "bone": "Cannon",
+            "socket": [
+              60.00638253222551,
+              22.39741073914692,
+              227.63197497915246
+            ],
+            "origin": [
+              60.00638253222551,
+              22.39741073914692,
+              227.63197497915246
+            ],
+            "distance": 0,
+            "firstDraw": 187.5,
+            "inFlight": [
+              60.00448914946005,
+              15.753202768682284,
+              249.1000015403608
+            ],
+            "seekMuzzleError": 7.105427357601002e-15,
+            "seekPositionError": 7.105427357601002e-15
+          }
+        ],
+        "chargeFrames": [
+          {
+            "tick": 57,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 55,
+            "castAge": 0.4662,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 59,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 81,
+            "activity": "Idle",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 82,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [],
+            "castStart": 82,
+            "castAge": 0,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 85,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.39479999999999993,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 87,
+            "activity": "Windup",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": [
+              "VoidBall",
+              "AddBolt",
+              "VoidOrbglow"
+            ],
+            "castStart": 82,
+            "castAge": 0.6579999999999999,
+            "scale": 0.4,
+            "socketError": 0
+          },
+          {
+            "tick": 88,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 91,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          },
+          {
+            "tick": 94,
+            "activity": "Recover",
+            "ringLayers": [
+              "HitBubble"
+            ],
+            "castLayers": []
+          }
+        ],
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Release never creates a detached cannon charge",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Only HitBubble persists between cannon attacks",
+          "Charge follows the animated Cannon at base particle scale",
+          "A mid-windup Baron grant starts the cast at the grant",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Charge draws all three cast emitters before firing",
+          "Baron shell only scales the authored glow offset",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on handglow",
+          "Authored size and offset channels on HitBubble",
+          "One four-layer shell burst at the recorded splash center",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose",
+          "Seeking past the old Baron timeout preserves its start",
+          "Interrupted windup creates no projectile or muzzle cue"
+        ]
+      },
+      "super_minion--Blue--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "baronLayers": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 228.41104052536718,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.142055177099913,
+              "offsetFactor": 1.142055177099913
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      },
+      "super_minion--Red--0": {
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "baronLayers": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "baronSizing": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 230.1322538017488,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1506612432894603,
+              "offsetFactor": 1.1506612432894603
+            }
+          ]
+        },
+        "baronSocket": {
+          "samples": 141,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "checks": [
+          "Baron radius and rendered body match across activation, steady playback and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the active Baron stages are present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Authored size and offset channels on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Permanent Baron keeps its original activation tick",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking past the old Baron timeout preserves its start"
+        ]
+      }
+    }
+  }
+}

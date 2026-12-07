@@ -1,0 +1,1221 @@
+{
+  "sourceVersion": "16.19.8217343",
+  "mapWad": "Maps/Shipping/Map11.wad.client",
+  "troyWad": "DATA.wad.client",
+  "native": {
+    "order": {
+      "skn": "assets/characters/sru_orderminionranged/skins/base/order_minion_caster.skn",
+      "sha256": "44654d4d6ee543bc6587740b4d54f6f06712958bb797f9b56384535a108de680",
+      "skinScale": 0.76,
+      "spans": [
+        161.77896118164062,
+        93.99147844314575,
+        146.6962661743164
+      ],
+      "boxDiagonal": 180.5106092339438,
+      "boundSize": 180.5106092339438,
+      "channelFactor": 0.902553046169719,
+      "bins": [
+        "data/characters/sru_orderminionranged/animations/skin0.bin",
+        "data/characters/sru_orderminionranged/skins/skin0.bin",
+        "data/characters/sru_orderminionranged/sru_orderminionranged.bin",
+        "data/characters/sru_orderminionranged/sru_orderminionranged_multi_skins_skin0_skins_skin1_skins_skin2_skins_skin20_skins_skin21_skins_skin22_skins_skin23_skins_skin24_skins_skin25_skins_skin3_skins_skin4_skins_skin5.bin",
+        "data/characters/sru_orderminionranged/sru_orderminionranged_multi_skins_skin0_skins_skin2_skins_skin20_skins_skin22_skins_skin24_skins_skin3_skins_skin4_skins_skin5.bin"
+      ]
+    },
+    "chaos": {
+      "skn": "assets/characters/sru_chaosminionranged/skins/base/chaos_minion_caster.skn",
+      "sha256": "836d25566a27ccb2342258e0c86a5db94a067da7903fbc6f2697bf40518e17cf",
+      "skinScale": 0.87,
+      "spans": [
+        177.42398071289062,
+        89.3250880241394,
+        148.34981155395508
+      ],
+      "boxDiagonal": 214.95031602219345,
+      "boundSize": 202.49171933703224,
+      "channelFactor": 1.0124585966851611,
+      "bins": [
+        "data/characters/sru_chaosminionranged/animations/skin0.bin",
+        "data/characters/sru_chaosminionranged/skins/skin0.bin",
+        "data/characters/sru_chaosminionranged/sru_chaosminionranged.bin",
+        "data/characters/sru_chaosminionranged/sru_chaosminionranged_multi_skins_skin0_skins_skin10_skins_skin11_skins_skin12_skins_skin13_skins_skin14_skins_skin15_skins_skin16_skins_skin17_skins_skin20_skins_skin22_skins_skin24.bin",
+        "data/characters/sru_chaosminionranged/sru_chaosminionranged_multi_skins_skin0_skins_skin1_skins_skin10_skins_skin11_skins_skin12_skins_skin13_skins_skin14_skins_skin15_skins_skin16_skins_skin17_skins_skin20_skins_skin21_skins_skin22_skins_skin23_skins_skin24_skins_skin25.bin"
+      ]
+    },
+    "data/particles/exalted_buf.troybin": {
+      "HitBubble": {
+        "p-bindtoemitter": "1 1",
+        "p-flexscale": "0.004999999888241291",
+        "p-flexoffset": "0.004999999888241291",
+        "p-scale": "0.3400000035762787 0.3400000035762787 0.3400000035762787",
+        "p-offset": "3 0 3",
+        "p-life": "1",
+        "e-life": "-1",
+        "e-rate": "3"
+      }
+    },
+    "data/particles/exalted_buf_order.troybin": {
+      "HitBubble": {
+        "p-bindtoemitter": "1 1",
+        "p-flexscale": "0.004999999888241291",
+        "p-flexoffset": "0.004999999888241291",
+        "p-scale": "0.3400000035762787 0.3400000035762787 0.5",
+        "p-offset": "-1.0 -2.0 -0.5",
+        "p-life": "1",
+        "e-life": "-1",
+        "e-rate": "3"
+      }
+    },
+    "data/particles/sru_baron_cm_ba_mis.troybin": {
+      "LightStreakHIGH": {
+        "p-bindtoemitter": "1.0 1.0",
+        "p-scale": "55.0 30.0 20.0",
+        "p-life": "-1.0",
+        "e-rate": "1.0"
+      },
+      "MoteStreak": {
+        "p-scale": "70.0 35.0 10.0",
+        "p-offset": "0.0 0.0 0.0",
+        "p-life": "0.30000000000000004",
+        "e-rate": "30.0"
+      }
+    },
+    "data/particles/sru_baron_cm_ba_tar.troybin": {
+      "Motes": {
+        "p-scale": "28.0 25.0 10.0",
+        "p-life": "0.25",
+        "e-life": "0.7000000000000001",
+        "e-rate": "8.0",
+        "single-particle": "1"
+      }
+    }
+  },
+  "published": {
+    "baron/blue_ranged_glow": {
+      "file": "20921f183d2dfc5e2a051821.vfx.gz",
+      "layers": {
+        "HitBubble": 1
+      }
+    },
+    "baron/exalted_buf": {
+      "file": "e2ad8b3d134f53743bdaca12.vfx.gz",
+      "layers": {
+        "HitBubble": 1
+      }
+    },
+    "sru_orderminionranged/bolt": {
+      "file": "98a3d72e9a6018b7a086c88d.vfx.gz",
+      "layers": {
+        "MoteStreak": 0,
+        "LightStreakHIGH": 1
+      }
+    },
+    "sru_chaosminionranged/bolt": {
+      "file": "0ca7b5b215b7a833f9f33a8a.vfx.gz",
+      "layers": {
+        "MoteStreak": 0,
+        "LightStreakHIGH": 1
+      }
+    },
+    "baron/ranged_flight": {
+      "file": "0b9f33f9e06f248a08521398.vfx.gz",
+      "layers": {
+        "MoteStreak": 0,
+        "LightStreakHIGH": 1
+      }
+    },
+    "baron/ranged_hit": {
+      "file": "935cdf22ef22ff78d1be2a23.vfx.gz",
+      "layers": {
+        "Motes": 0
+      }
+    }
+  },
+  "replays": {
+    "Blue / seat 0": {
+      "baronSizing": {
+        "system": "baron/blue_ranged_glow",
+        "bone": "Buffbone_Glb_Weapon_1",
+        "rootScale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "boundHeight": 180.51060892498953,
+        "skinMeshes": 0,
+        "layers": [
+          {
+            "name": "HitBubble",
+            "birthScaleFactor": 0.902553024451315,
+            "offsetFactor": 0.902553024451315
+          }
+        ]
+      },
+      "bodyScales": {
+        "ordinary": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3040001094400394
+        },
+        "empowered": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3040001094400394
+        }
+      },
+      "baronSocket": {
+        "samples": 141,
+        "maxPositionError": 0,
+        "maxAngleRadians": 5.960464477539063e-08,
+        "nearestStaffVertex": 3.2732631439365
+      },
+      "baronLayers": {
+        "baron/blue_ranged_glow": [
+          "HitBubble"
+        ],
+        "baron/ranged_flight": [
+          "MoteStreak",
+          "LightStreakHIGH"
+        ],
+        "baron/ranged_hit": [
+          "Motes"
+        ]
+      },
+      "stages": {
+        "sru_orderminionranged/bolt": {
+          "first": 28,
+          "last": 62,
+          "position": [
+            -72.19897830476266,
+            34.55482433546946,
+            -220.6121894239223
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 27
+        },
+        "baron/blue_ranged_glow": {
+          "first": 56,
+          "last": 190,
+          "position": [
+            -62.90977618321102,
+            8.773198043884703,
+            -212.56990287351218
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 55
+        },
+        "baron/ranged_flight": {
+          "first": 74,
+          "last": 190,
+          "position": [
+            -72.19897830476266,
+            34.55482433546946,
+            -220.6121894239223
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 73
+        },
+        "baron/ranged_hit": {
+          "first": 79,
+          "last": 178,
+          "position": [
+            -60,
+            64.02178770984837,
+            -300
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 78
+        }
+      },
+      "shots": [
+        {
+          "id": 13,
+          "clip": "Attack1",
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 20,
+          "born": 27,
+          "firstDraw": 27.75,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 32
+        },
+        {
+          "id": 16,
+          "clip": "Attack2",
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 45,
+          "born": 52,
+          "firstDraw": 52.75,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 57
+        },
+        {
+          "id": 18,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 68,
+          "born": 73,
+          "firstDraw": 73.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 78
+        },
+        {
+          "id": 21,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 82,
+          "born": 87,
+          "firstDraw": 87.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 92
+        },
+        {
+          "id": 23,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 102,
+          "born": 107,
+          "firstDraw": 107.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 112
+        },
+        {
+          "id": 25,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 122,
+          "born": 127,
+          "firstDraw": 127.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 132
+        },
+        {
+          "id": 27,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 142,
+          "born": 147,
+          "firstDraw": 147.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 152
+        },
+        {
+          "id": 30,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 162,
+          "born": 167,
+          "firstDraw": 167.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 172
+        },
+        {
+          "id": 32,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 182,
+          "born": 187,
+          "firstDraw": 187.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": null
+        }
+      ],
+      "checks": [
+        "Baron radius and rendered body match across activation, steady playback and seek",
+        "Rendered minion uses project A=0.01 and its own Skin0 scale",
+        "Only the active Baron stages are present",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "Flight keeps the shooter's base A",
+        "Minion missile is created on its source release marker",
+        "Minion missile starts at the posed weapon socket",
+        "Minion missile retains its launch-time visual",
+        "Caster missile binds only its light core to the projectile",
+        "Only a Baron missile plays its matching target effect",
+        "Baron weapon attachment has its socket",
+        "Baron glow follows the posed weapon position and rotation",
+        "Equipped Baron attachment draws",
+        "Staff tip is carried by the bone that skins the visible weapon",
+        "Glow lies inside the visible staff crown",
+        "Attached native glow uses the host rig conversion once",
+        "Only the authored body-size channels change on HitBubble",
+        "The minion impact belongs to the struck target",
+        "Receiving damage never creates a Baron shield flash",
+        "Baron Motes emitter follows the struck body center, with free particles",
+        "Permanent Baron keeps its original activation tick",
+        "Enhanced caster impact was drawn",
+        "Enemy Zap still draws on empowered minions",
+        "Seeking restores missile size after release",
+        "Seeking restores the release socket and flight position",
+        "A delayed release cue keeps the muzzle at the original pose",
+        "Seeking past the old Baron timeout preserves its start"
+      ],
+      "errors": []
+    },
+    "Red / seat 0": {
+      "baronSizing": {
+        "system": "baron/exalted_buf",
+        "bone": "L_StaffTip",
+        "rootScale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "boundHeight": 202.49171940585268,
+        "skinMeshes": 0,
+        "layers": [
+          {
+            "name": "HitBubble",
+            "birthScaleFactor": 1.0124585743990502,
+            "offsetFactor": 1.0124585743990502
+          }
+        ]
+      },
+      "bodyScales": {
+        "ordinary": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3480000870000218
+        },
+        "empowered": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3480000870000218
+        }
+      },
+      "baronSocket": {
+        "samples": 141,
+        "maxPositionError": 0,
+        "maxAngleRadians": 5.16191365590357e-08,
+        "nearestStaffVertex": 1.5925187894729558
+      },
+      "baronLayers": {
+        "baron/exalted_buf": [
+          "HitBubble"
+        ],
+        "baron/ranged_flight": [
+          "MoteStreak",
+          "LightStreakHIGH"
+        ],
+        "baron/ranged_hit": [
+          "Motes"
+        ]
+      },
+      "stages": {
+        "sru_chaosminionranged/bolt": {
+          "first": 28,
+          "last": 61,
+          "position": [
+            -49.28510230033748,
+            29.681929746135275,
+            -230.3646281508465
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 27
+        },
+        "baron/exalted_buf": {
+          "first": 56,
+          "last": 190,
+          "position": [
+            -47.650305352963585,
+            12.256710457055888,
+            -220.85783971496056
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 55
+        },
+        "baron/ranged_flight": {
+          "first": 74,
+          "last": 190,
+          "position": [
+            -49.28510230033748,
+            29.681929746135275,
+            -230.3646281508465
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 73
+        },
+        "baron/ranged_hit": {
+          "first": 79,
+          "last": 179,
+          "position": [
+            -60,
+            64.02178770984837,
+            -300
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 78
+        }
+      },
+      "shots": [
+        {
+          "id": 15,
+          "clip": "Attack1",
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 20,
+          "born": 27,
+          "firstDraw": 27.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 32
+        },
+        {
+          "id": 20,
+          "clip": "Attack2",
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 45,
+          "born": 52,
+          "firstDraw": 52.5,
+          "distance": 0,
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hit": 57
+        },
+        {
+          "id": 23,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 68,
+          "born": 73,
+          "firstDraw": 73.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 78
+        },
+        {
+          "id": 27,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 82,
+          "born": 87,
+          "firstDraw": 87.5,
+          "distance": 0,
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hit": 92
+        },
+        {
+          "id": 30,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 102,
+          "born": 107,
+          "firstDraw": 107.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 112
+        },
+        {
+          "id": 33,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 122,
+          "born": 127,
+          "firstDraw": 127.5,
+          "distance": 0,
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hit": 132
+        },
+        {
+          "id": 36,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 142,
+          "born": 147,
+          "firstDraw": 147.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 152
+        },
+        {
+          "id": 41,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 162,
+          "born": 167,
+          "firstDraw": 167.5,
+          "distance": 0,
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hit": 172
+        },
+        {
+          "id": 44,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 182,
+          "born": 187,
+          "firstDraw": 187.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": null
+        }
+      ],
+      "checks": [
+        "Baron radius and rendered body match across activation, steady playback and seek",
+        "Rendered minion uses project A=0.01 and its own Skin0 scale",
+        "Only the active Baron stages are present",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "Flight keeps the shooter's base A",
+        "Minion missile is created on its source release marker",
+        "Minion missile starts at the posed weapon socket",
+        "Minion missile retains its launch-time visual",
+        "Caster missile binds only its light core to the projectile",
+        "Only a Baron missile plays its matching target effect",
+        "Baron weapon attachment has its socket",
+        "Baron glow follows the posed weapon position and rotation",
+        "Equipped Baron attachment draws",
+        "Staff tip is carried by the bone that skins the visible weapon",
+        "Glow lies inside the visible staff crown",
+        "Attached native glow uses the host rig conversion once",
+        "Only the authored body-size channels change on HitBubble",
+        "The minion impact belongs to the struck target",
+        "Receiving damage never creates a Baron shield flash",
+        "Baron Motes emitter follows the struck body center, with free particles",
+        "Permanent Baron keeps its original activation tick",
+        "Enhanced caster impact was drawn",
+        "Enemy Zap still draws on empowered minions",
+        "Seeking restores missile size after release",
+        "Seeking restores the release socket and flight position",
+        "A delayed release cue keeps the muzzle at the original pose",
+        "Seeking past the old Baron timeout preserves its start"
+      ],
+      "errors": []
+    },
+    "Blue / seat 1": {
+      "baronSizing": {
+        "system": "baron/blue_ranged_glow",
+        "bone": "Buffbone_Glb_Weapon_1",
+        "rootScale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "boundHeight": 180.51060892498953,
+        "skinMeshes": 0,
+        "layers": [
+          {
+            "name": "HitBubble",
+            "birthScaleFactor": 0.902553024451315,
+            "offsetFactor": 0.902553024451315
+          }
+        ]
+      },
+      "bodyScales": {
+        "ordinary": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3040001094400394
+        },
+        "empowered": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3040001094400394
+        }
+      },
+      "baronSocket": {
+        "samples": 141,
+        "maxPositionError": 0,
+        "maxAngleRadians": 5.960464477539063e-08,
+        "nearestStaffVertex": 3.2732631439364996
+      },
+      "baronLayers": {
+        "baron/blue_ranged_glow": [
+          "HitBubble"
+        ],
+        "baron/ranged_flight": [
+          "MoteStreak",
+          "LightStreakHIGH"
+        ],
+        "baron/ranged_hit": [
+          "Motes"
+        ]
+      },
+      "stages": {
+        "sru_orderminionranged/bolt": {
+          "first": 28,
+          "last": 62,
+          "position": [
+            72.19897830476266,
+            34.55482433546946,
+            220.6121894239223
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 27
+        },
+        "baron/blue_ranged_glow": {
+          "first": 56,
+          "last": 190,
+          "position": [
+            62.90977618321102,
+            8.773198043884703,
+            212.56990287351218
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 55
+        },
+        "baron/ranged_flight": {
+          "first": 74,
+          "last": 190,
+          "position": [
+            72.19897830476266,
+            34.55482433546946,
+            220.6121894239223
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 73
+        },
+        "baron/ranged_hit": {
+          "first": 79,
+          "last": 178,
+          "position": [
+            60,
+            64.02178770984837,
+            300
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 78
+        }
+      },
+      "shots": [
+        {
+          "id": 13,
+          "clip": "Attack1",
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 20,
+          "born": 27,
+          "firstDraw": 27.75,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 32
+        },
+        {
+          "id": 16,
+          "clip": "Attack2",
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 45,
+          "born": 52,
+          "firstDraw": 52.75,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 57
+        },
+        {
+          "id": 18,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 68,
+          "born": 73,
+          "firstDraw": 73.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 78
+        },
+        {
+          "id": 21,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 82,
+          "born": 87,
+          "firstDraw": 87.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 92
+        },
+        {
+          "id": 23,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 102,
+          "born": 107,
+          "firstDraw": 107.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 112
+        },
+        {
+          "id": 25,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 122,
+          "born": 127,
+          "firstDraw": 127.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 132
+        },
+        {
+          "id": 27,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 142,
+          "born": 147,
+          "firstDraw": 147.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": 152
+        },
+        {
+          "id": 30,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 162,
+          "born": 167,
+          "firstDraw": 167.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 172
+        },
+        {
+          "id": 32,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 182,
+          "born": 187,
+          "firstDraw": 187.5,
+          "distance": 0,
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hit": null
+        }
+      ],
+      "checks": [
+        "Baron radius and rendered body match across activation, steady playback and seek",
+        "Rendered minion uses project A=0.01 and its own Skin0 scale",
+        "Only the active Baron stages are present",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "Flight keeps the shooter's base A",
+        "Minion missile is created on its source release marker",
+        "Minion missile starts at the posed weapon socket",
+        "Minion missile retains its launch-time visual",
+        "Caster missile binds only its light core to the projectile",
+        "Only a Baron missile plays its matching target effect",
+        "Baron weapon attachment has its socket",
+        "Baron glow follows the posed weapon position and rotation",
+        "Equipped Baron attachment draws",
+        "Staff tip is carried by the bone that skins the visible weapon",
+        "Glow lies inside the visible staff crown",
+        "Attached native glow uses the host rig conversion once",
+        "Only the authored body-size channels change on HitBubble",
+        "The minion impact belongs to the struck target",
+        "Receiving damage never creates a Baron shield flash",
+        "Baron Motes emitter follows the struck body center, with free particles",
+        "Permanent Baron keeps its original activation tick",
+        "Enhanced caster impact was drawn",
+        "Enemy Zap still draws on empowered minions",
+        "Seeking restores missile size after release",
+        "Seeking restores the release socket and flight position",
+        "A delayed release cue keeps the muzzle at the original pose",
+        "Seeking past the old Baron timeout preserves its start"
+      ],
+      "errors": []
+    },
+    "Red / seat 1": {
+      "baronSizing": {
+        "system": "baron/exalted_buf",
+        "bone": "L_StaffTip",
+        "rootScale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "boundHeight": 202.49171940585268,
+        "skinMeshes": 0,
+        "layers": [
+          {
+            "name": "HitBubble",
+            "birthScaleFactor": 1.0124585743990502,
+            "offsetFactor": 1.0124585743990502
+          }
+        ]
+      },
+      "bodyScales": {
+        "ordinary": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3480000870000218
+        },
+        "empowered": {
+          "radius": 12,
+          "modelRatio": 1,
+          "modelScale": 0.3480000870000218
+        }
+      },
+      "baronSocket": {
+        "samples": 141,
+        "maxPositionError": 0,
+        "maxAngleRadians": 5.960464477539063e-08,
+        "nearestStaffVertex": 1.5925187894729662
+      },
+      "baronLayers": {
+        "baron/exalted_buf": [
+          "HitBubble"
+        ],
+        "baron/ranged_flight": [
+          "MoteStreak",
+          "LightStreakHIGH"
+        ],
+        "baron/ranged_hit": [
+          "Motes"
+        ]
+      },
+      "stages": {
+        "sru_chaosminionranged/bolt": {
+          "first": 28,
+          "last": 61,
+          "position": [
+            49.285102300337485,
+            29.681929746135275,
+            230.3646281508465
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 27
+        },
+        "baron/exalted_buf": {
+          "first": 56,
+          "last": 190,
+          "position": [
+            47.650305352963585,
+            12.256710457055888,
+            220.85783971496056
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 55
+        },
+        "baron/ranged_flight": {
+          "first": 74,
+          "last": 190,
+          "position": [
+            49.285102300337485,
+            29.681929746135275,
+            230.3646281508465
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 73
+        },
+        "baron/ranged_hit": {
+          "first": 79,
+          "last": 179,
+          "position": [
+            60,
+            64.02178770984837,
+            300
+          ],
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "start": 78
+        }
+      },
+      "shots": [
+        {
+          "id": 15,
+          "clip": "Attack1",
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 20,
+          "born": 27,
+          "firstDraw": 27.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 32
+        },
+        {
+          "id": 20,
+          "clip": "Attack2",
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "windup": 45,
+          "born": 52,
+          "firstDraw": 52.5,
+          "distance": 0,
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hit": 57
+        },
+        {
+          "id": 23,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 68,
+          "born": 73,
+          "firstDraw": 73.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 78
+        },
+        {
+          "id": 27,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 82,
+          "born": 87,
+          "firstDraw": 87.5,
+          "distance": 0,
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hit": 92
+        },
+        {
+          "id": 30,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 102,
+          "born": 107,
+          "firstDraw": 107.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 112
+        },
+        {
+          "id": 33,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 122,
+          "born": 127,
+          "firstDraw": 127.5,
+          "distance": 0,
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hit": 132
+        },
+        {
+          "id": 36,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 142,
+          "born": 147,
+          "firstDraw": 147.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": 152
+        },
+        {
+          "id": 41,
+          "clip": "Attack2",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 162,
+          "born": 167,
+          "firstDraw": 167.5,
+          "distance": 0,
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hit": 172
+        },
+        {
+          "id": 44,
+          "clip": "Attack1",
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "windup": 182,
+          "born": 187,
+          "firstDraw": 187.5,
+          "distance": 0,
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hit": null
+        }
+      ],
+      "checks": [
+        "Baron radius and rendered body match across activation, steady playback and seek",
+        "Rendered minion uses project A=0.01 and its own Skin0 scale",
+        "Only the active Baron stages are present",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "Flight keeps the shooter's base A",
+        "Minion missile is created on its source release marker",
+        "Minion missile starts at the posed weapon socket",
+        "Minion missile retains its launch-time visual",
+        "Caster missile binds only its light core to the projectile",
+        "Only a Baron missile plays its matching target effect",
+        "Baron weapon attachment has its socket",
+        "Baron glow follows the posed weapon position and rotation",
+        "Equipped Baron attachment draws",
+        "Staff tip is carried by the bone that skins the visible weapon",
+        "Glow lies inside the visible staff crown",
+        "Attached native glow uses the host rig conversion once",
+        "Only the authored body-size channels change on HitBubble",
+        "The minion impact belongs to the struck target",
+        "Receiving damage never creates a Baron shield flash",
+        "Baron Motes emitter follows the struck body center, with free particles",
+        "Permanent Baron keeps its original activation tick",
+        "Enhanced caster impact was drawn",
+        "Enemy Zap still draws on empowered minions",
+        "Seeking restores missile size after release",
+        "Seeking restores the release socket and flight position",
+        "A delayed release cue keeps the muzzle at the original pose",
+        "Seeking past the old Baron timeout preserves its start"
+      ],
+      "errors": []
+    }
+  }
+}

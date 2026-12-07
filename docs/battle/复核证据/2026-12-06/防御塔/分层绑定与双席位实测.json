@@ -1,0 +1,433 @@
+{
+  "sourceVersion": "16.19.8217343+branch.releases-16-19.content.release",
+  "wad": "Maps/Shipping/Map11.wad.client",
+  "systems": {
+    "turret/blue_bolt": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_BA",
+      "binChunk": "66aea7a5dee323d5",
+      "renderedLayers": 13,
+      "bindFieldsByLayer": {
+        "bindWeight missing": [
+          "sparkBehind1",
+          "trail2",
+          "trail3",
+          "spark_trail",
+          "trail4",
+          "trail5",
+          "trail6",
+          "spark_trail1"
+        ],
+        "bindWeight = 0.8": [
+          "misGeo1"
+        ],
+        "bindWeight = 1.0": [
+          "bigBright1",
+          "bigBright2",
+          "Temp_Mesh",
+          "RayFront"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/blue_hit": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_BA_Tar_Champ_02",
+      "binChunk": "2ace162d941c5c50",
+      "renderedLayers": 6,
+      "bindFieldsByLayer": {
+        "bindWeight missing": [
+          "PoolGlow",
+          "PoolGlow1"
+        ],
+        "bindWeight = 1.0": [
+          "FlashGlow",
+          "FlashGlow1",
+          "LightRays",
+          "LightRays1"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/blue_idle": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_Sparkles",
+      "binChunk": "61d12ffa87443d88",
+      "renderedLayers": 2,
+      "bindFieldsByLayer": {
+        "bindWeight = 1.0": [
+          "ambientGlow",
+          "sparkles1"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/break_1": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Turret_Order_Break1",
+      "binChunk": "61d12ffa87443d88",
+      "renderedLayers": 3,
+      "bindFieldsByLayer": {
+        "bindWeight = 1.0": [
+          "Ground_DustCloud",
+          "DustCloud"
+        ],
+        "bindWeight missing": [
+          "Clumps1"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/break_2": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Turret_Order_Break2",
+      "binChunk": "61d12ffa87443d88",
+      "renderedLayers": 3,
+      "bindFieldsByLayer": {
+        "bindWeight = 1.0": [
+          "DustCloud",
+          "Ground_DustCloud"
+        ],
+        "bindWeight missing": [
+          "Clumps1"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/break_3": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Turret_Order_Break3",
+      "binChunk": "61d12ffa87443d88",
+      "renderedLayers": 2,
+      "bindFieldsByLayer": {
+        "bindWeight = 1.0": [
+          "Ground_DustCloud"
+        ],
+        "bindWeight missing": [
+          "Clumps1"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/explosion": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_Explode",
+      "binChunk": "af2f09f27463b819",
+      "renderedLayers": 13,
+      "bindFieldsByLayer": {
+        "bindWeight missing": [
+          "Godrays",
+          "GodCrackRays",
+          "GodRaysOnlyBegin",
+          "GodRaysOnly1",
+          "ExplodeRays1",
+          "DebrisSmall2",
+          "DebrisSprites"
+        ],
+        "bindWeight = 1.0": [
+          "PWave",
+          "QuickPop2",
+          "SmokeLinger2",
+          "HiLite3",
+          "SmokeBack3"
+        ],
+        "LegacySimple.particleBind = [1.0, 1.0]": [
+          "DistortWave"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/red_bolt": {
+      "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_BA",
+      "binChunk": "6196fc98498de1a9",
+      "renderedLayers": 4,
+      "bindFieldsByLayer": {
+        "bindWeight missing": [
+          "sparkBehind",
+          "trail1"
+        ],
+        "bindWeight = 1.0": [
+          "misGeo",
+          "bigBright"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/red_explosion": {
+      "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_Explode",
+      "binChunk": "e62c67a459125423",
+      "renderedLayers": 13,
+      "bindFieldsByLayer": {
+        "bindWeight missing": [
+          "Godrays",
+          "GodCrackRays",
+          "GodRaysOnlyBegin",
+          "GodRaysOnly1",
+          "ExplodeRays1",
+          "DebrisSmall2",
+          "DebrisSprites"
+        ],
+        "bindWeight = 1.0": [
+          "PWave",
+          "QuickPop2",
+          "SmokeBack2",
+          "SmokeLinger2",
+          "HiLite3"
+        ],
+        "LegacySimple.particleBind = [1.0, 1.0]": [
+          "DistortWave"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/red_hit": {
+      "entry": "Characters/Turret/Skins/Skin3/Particles/SRU_Chaos_Turret_BA_Tar_Champ_02",
+      "binChunk": "013c4fe006531ad5",
+      "renderedLayers": 6,
+      "bindFieldsByLayer": {
+        "bindWeight missing": [
+          "PoolGlow1",
+          "PoolGlow2"
+        ],
+        "bindWeight = 1.0": [
+          "FlashGlow1",
+          "FlashGlow2",
+          "LightRays1",
+          "LightRays2"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    },
+    "turret/red_idle": {
+      "entry": "Characters/Turret/Skins/Skin0/Particles/SRU_Order_Turret_Sparkles",
+      "binChunk": "61d12ffa87443d88",
+      "renderedLayers": 2,
+      "bindFieldsByLayer": {
+        "bindWeight = 1.0": [
+          "ambientGlow",
+          "sparkles1"
+        ]
+      },
+      "sizeOrOffsetBoundToObject": []
+    }
+  },
+  "stageReplays": [
+    {
+      "seat": 0,
+      "scenario": "map-structures-0",
+      "attack": {
+        "4": {
+          "system": "turret/blue_bolt",
+          "position": [
+            -201.3902047646972,
+            199.44437273028953,
+            327.30705395174397
+          ],
+          "muzzle": [
+            -201.3902047646972,
+            199.44437273028953,
+            327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 0
+        },
+        "7": {
+          "system": "turret/blue_bolt",
+          "position": [
+            -127.16034726323116,
+            128.3475155945579,
+            354.9708506270784
+          ],
+          "muzzle": [
+            -201.3902047646972,
+            199.44437273028953,
+            327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 67
+        },
+        "11": {
+          "system": "turret/blue_hit",
+          "position": [
+            -60,
+            64.02178770984837,
+            380
+          ],
+          "scale": 0.4,
+          "particles": 21
+        }
+      },
+      "scaleAtEquivalentA0.0125": {
+        "turret/blue_idle": 0.5,
+        "turret/blue_bolt": 0.5,
+        "turret/blue_hit": 0.4,
+        "turret/break_1": 0.5,
+        "turret/break_2": 0.5,
+        "turret/break_3": 0.5,
+        "turret/explosion": 0.5
+      },
+      "seekChecks": 23
+    },
+    {
+      "seat": 0,
+      "scenario": "map-structures-1",
+      "attack": {
+        "4": {
+          "system": "turret/red_bolt",
+          "position": [
+            -238.6097952353028,
+            199.44437273028953,
+            -327.30705395174397
+          ],
+          "muzzle": [
+            -238.6097952353028,
+            199.44437273028953,
+            -327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 0
+        },
+        "7": {
+          "system": "turret/red_bolt",
+          "position": [
+            -144.83965273676884,
+            128.3475155945579,
+            -354.9708506270784
+          ],
+          "muzzle": [
+            -238.6097952353028,
+            199.44437273028953,
+            -327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 22
+        },
+        "11": {
+          "system": "turret/red_hit",
+          "position": [
+            -60,
+            64.02178770984837,
+            -380
+          ],
+          "scale": 0.4,
+          "particles": 21
+        }
+      },
+      "scaleAtEquivalentA0.0125": {
+        "turret/red_idle": 0.5,
+        "turret/red_bolt": 0.5,
+        "turret/red_hit": 0.4,
+        "turret/break_1": 0.5,
+        "turret/break_2": 0.5,
+        "turret/break_3": 0.5,
+        "turret/red_explosion": 0.5
+      },
+      "seekChecks": 23
+    },
+    {
+      "seat": 1,
+      "scenario": "map-structures-0",
+      "attack": {
+        "4": {
+          "system": "turret/blue_bolt",
+          "position": [
+            201.3902047646972,
+            199.44437273028953,
+            -327.30705395174397
+          ],
+          "muzzle": [
+            201.3902047646972,
+            199.44437273028953,
+            -327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 0
+        },
+        "7": {
+          "system": "turret/blue_bolt",
+          "position": [
+            127.16034726323116,
+            128.3475155945579,
+            -354.9708506270784
+          ],
+          "muzzle": [
+            201.3902047646972,
+            199.44437273028953,
+            -327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 67
+        },
+        "11": {
+          "system": "turret/blue_hit",
+          "position": [
+            60,
+            64.02178770984837,
+            -380
+          ],
+          "scale": 0.4,
+          "particles": 21
+        }
+      },
+      "scaleAtEquivalentA0.0125": {
+        "turret/blue_idle": 0.5,
+        "turret/blue_bolt": 0.5,
+        "turret/blue_hit": 0.4,
+        "turret/break_1": 0.5,
+        "turret/break_2": 0.5,
+        "turret/break_3": 0.5,
+        "turret/explosion": 0.5
+      },
+      "seekChecks": 23
+    },
+    {
+      "seat": 1,
+      "scenario": "map-structures-1",
+      "attack": {
+        "4": {
+          "system": "turret/red_bolt",
+          "position": [
+            238.6097952353028,
+            199.44437273028953,
+            327.30705395174397
+          ],
+          "muzzle": [
+            238.6097952353028,
+            199.44437273028953,
+            327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 0
+        },
+        "7": {
+          "system": "turret/red_bolt",
+          "position": [
+            144.83965273676884,
+            128.3475155945579,
+            354.9708506270784
+          ],
+          "muzzle": [
+            238.6097952353028,
+            199.44437273028953,
+            327.30705395174397
+          ],
+          "scale": 0.4,
+          "particles": 22
+        },
+        "11": {
+          "system": "turret/red_hit",
+          "position": [
+            60,
+            64.02178770984837,
+            380
+          ],
+          "scale": 0.4,
+          "particles": 21
+        }
+      },
+      "scaleAtEquivalentA0.0125": {
+        "turret/red_idle": 0.5,
+        "turret/red_bolt": 0.5,
+        "turret/red_hit": 0.4,
+        "turret/break_1": 0.5,
+        "turret/break_2": 0.5,
+        "turret/break_3": 0.5,
+        "turret/red_explosion": 0.5
+      },
+      "seekChecks": 23
+    }
+  ]
+}

@@ -1,0 +1,5298 @@
+{
+  "version": "16.19.8217343",
+  "ticksPerSecond": 20,
+  "battle": {
+    "map-structures-0/seat-0": {
+      "opening": {
+        "positionDelta": 0.004687480964497154,
+        "rotationDegrees": 2.0423812200691613
+      },
+      "poses": {
+        "0": {
+          "clip": "Nexus_spawn_hold.anm",
+          "time": 0,
+          "position": [
+            0.00035546803403846324,
+            -5.823632790803954,
+            519.999644553662
+          ],
+          "rotation": [
+            1.5769282548776992e-05,
+            0.9061788112107455,
+            1.004312657450139e-05,
+            0.42289474076080147
+          ]
+        },
+        "35": {
+          "clip": "Nexus_spawn.anm",
+          "time": 1.7500000963825832,
+          "position": [
+            -0.000721701302523794,
+            11.823632417222404,
+            520.0007216572534
+          ],
+          "rotation": [
+            1.672311310595431e-06,
+            0.9985752239560953,
+            1.584759668702989e-06,
+            0.053362178513682496
+          ]
+        },
+        "102": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.100000280886386,
+          "position": [
+            -0.00299319415910739,
+            49.03749981730993,
+            520.002993011469
+          ],
+          "rotation": [
+            7.330035595986724e-07,
+            -0.024384537825038258,
+            6.028404862973108e-05,
+            0.9997026511320031
+          ]
+        },
+        "103": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.150000283640174,
+          "position": [
+            -0.002992526545478435,
+            49.02656230324715,
+            520.0029923438962
+          ],
+          "rotation": [
+            2.505483855157872e-07,
+            -0.008331794628651436,
+            6.078250445385354e-05,
+            0.9999652881493888
+          ]
+        },
+        "104": {
+          "clip": "Idle1_Base",
+          "time": 0.03333329999999961,
+          "position": [
+            -0.0029922404268825885,
+            49.02187482230011,
+            520.002992057795
+          ],
+          "rotation": [
+            -2.9244846767781355e-07,
+            0.00949110488955626,
+            6.13248375816171e-05,
+            0.9999549565691219
+          ]
+        },
+        "105": {
+          "clip": "Idle1_Base",
+          "time": 0.08333329999999961,
+          "position": [
+            -0.0029932418449417166,
+            49.03828105433225,
+            520.002993059152
+          ],
+          "rotation": [
+            -7.660697175419068e-07,
+            0.024720337874040713,
+            6.178252705296776e-05,
+            0.9996944038443576
+          ]
+        },
+        "120": {
+          "clip": "Death",
+          "time": 0,
+          "position": [
+            -8.549590561621347,
+            32.87475147338463,
+            527.3675826886313
+          ],
+          "rotation": [
+            1.0129501317962168e-05,
+            0.39581010487600293,
+            7.974118987048757e-05,
+            0.9183323768749659
+          ]
+        },
+        "200": {
+          "clip": "Death",
+          "time": 4,
+          "position": [
+            1.6506405383524847,
+            69.11011721290586,
+            528.6002517199303
+          ],
+          "rotation": [
+            0.019119450069087666,
+            0.802815845558233,
+            0.010130907069103367,
+            0.5958343422767018
+          ]
+        },
+        "280": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            -61.951800507849306,
+            113.84501733573177,
+            474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "322": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            -61.951800507849306,
+            113.84501733573177,
+            474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "systems": {
+        "nexus/idle": {
+          "start": 103.33333400000001,
+          "first": 104,
+          "last": 119,
+          "peak": 30
+        },
+        "nexus/explosion": {
+          "start": 120,
+          "first": 121,
+          "last": 1200,
+          "peak": 291
+        }
+      },
+      "layers": {
+        "nexus/idle/sparkles1": {
+          "first": 104,
+          "last": 119,
+          "peak": 8
+        },
+        "nexus/idle/structureGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/idle/softGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 3
+        },
+        "nexus/idle/sharpGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 16
+        },
+        "nexus/idle/Temp_Mesh": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/idle/Temp_Mesh1": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/explosion/hitFlash": {
+          "first": 121,
+          "last": 124,
+          "peak": 2
+        },
+        "nexus/explosion/GlowMesh": {
+          "first": 121,
+          "last": 202,
+          "peak": 12
+        },
+        "nexus/explosion/structureGlow": {
+          "first": 121,
+          "last": 231,
+          "peak": 2
+        },
+        "nexus/explosion/GodCrackRays": {
+          "first": 121,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/explosion/distort_in": {
+          "first": 121,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/explosion/InhibitorSuck_01": {
+          "first": 125,
+          "last": 164,
+          "peak": 1
+        },
+        "nexus/explosion/InhibitorSuck_02": {
+          "first": 129,
+          "last": 168,
+          "peak": 1
+        },
+        "nexus/explosion/InhibitorSuck_03": {
+          "first": 137,
+          "last": 182,
+          "peak": 1
+        },
+        "nexus/explosion/CenterFlare_slowbuild": {
+          "first": 140,
+          "last": 190,
+          "peak": 1
+        },
+        "nexus/explosion/LightRays": {
+          "first": 140,
+          "last": 194,
+          "peak": 20
+        },
+        "nexus/explosion/runeBinding": {
+          "first": 140,
+          "last": 218,
+          "peak": 3
+        },
+        "nexus/explosion/fastCloudSuck": {
+          "first": 156,
+          "last": 205,
+          "peak": 2
+        },
+        "nexus/explosion/crackGlow": {
+          "first": 181,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/explosion/FinalSparks": {
+          "first": 196,
+          "last": 418,
+          "peak": 58
+        },
+        "nexus/explosion/explosion_fullblack": {
+          "first": 200,
+          "last": 202,
+          "peak": 1
+        },
+        "nexus/explosion/CenterFlare": {
+          "first": 201,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/explosion/Explosion_CenterFlare": {
+          "first": 201,
+          "last": 207,
+          "peak": 1
+        },
+        "nexus/explosion/Explosion_DustSpikes": {
+          "first": 201,
+          "last": 219,
+          "peak": 15
+        },
+        "nexus/explosion/Explosion_Clumps": {
+          "first": 201,
+          "last": 405,
+          "peak": 151
+        },
+        "nexus/explosion/smoke": {
+          "first": 201,
+          "last": 339,
+          "peak": 45
+        },
+        "nexus/explosion/Bokeh_Dots": {
+          "first": 201,
+          "last": 209,
+          "peak": 16
+        },
+        "nexus/explosion/GroundScorch": {
+          "first": 201,
+          "last": 1200,
+          "peak": 1
+        },
+        "nexus/explosion/ringTexture": {
+          "first": 201,
+          "last": 208,
+          "peak": 1
+        },
+        "nexus/explosion/CircleFire": {
+          "first": 201,
+          "last": 203,
+          "peak": 15
+        },
+        "nexus/explosion/afterGlow": {
+          "first": 201,
+          "last": 280,
+          "peak": 1
+        },
+        "nexus/explosion/softGlow": {
+          "first": 201,
+          "last": 500,
+          "peak": 1
+        },
+        "nexus/explosion/shards1": {
+          "first": 201,
+          "last": 366,
+          "peak": 1
+        },
+        "nexus/explosion/distort": {
+          "first": 201,
+          "last": 216,
+          "peak": 1
+        },
+        "nexus/explosion/Praxis": {
+          "first": 202,
+          "last": 241,
+          "peak": 1
+        },
+        "nexus/explosion/ring": {
+          "first": 204,
+          "last": 263,
+          "peak": 1
+        },
+        "nexus/explosion/DebrisSprites": {
+          "first": 204,
+          "last": 232,
+          "peak": 45
+        }
+      },
+      "scaled": {
+        "nexus/idle": 0.25,
+        "nexus/explosion": 0.25
+      },
+      "survivingIdleCount": {
+        "403": 153,
+        "404": 156,
+        "405": 156,
+        "450": 151
+      },
+      "seekTicks": [
+        36,
+        63,
+        76,
+        83,
+        103,
+        104,
+        119,
+        142,
+        194,
+        216,
+        226,
+        264,
+        280,
+        290,
+        320,
+        322,
+        405,
+        1221
+      ],
+      "fragmentPixelsAt226": {
+        "bone_cp2": 356,
+        "bone_cp15": 327,
+        "bone_cp8": 251,
+        "bone_cp12": 240,
+        "bone_cp10": 205
+      },
+      "audioClock": {
+        "openingClips": [
+          789,
+          792
+        ],
+        "seekOffsets": [
+          4,
+          4
+        ],
+        "terminalDeath": 0,
+        "fragmentStarts": [
+          [
+            206.66666666666669,
+            207,
+            933
+          ],
+          [
+            208,
+            208,
+            932
+          ],
+          [
+            210,
+            210,
+            933
+          ],
+          [
+            212,
+            212,
+            932
+          ],
+          [
+            218,
+            218,
+            933
+          ]
+        ]
+      }
+    },
+    "map-structures-1/seat-0": {
+      "opening": {
+        "positionDelta": 0.004687480964497154,
+        "rotationDegrees": 2.0423812200684477
+      },
+      "poses": {
+        "0": {
+          "clip": "Nexus_spawn_hold.anm",
+          "time": 0,
+          "position": [
+            -0.0003554680340384632,
+            -5.823632790803954,
+            -519.999644553662
+          ],
+          "rotation": [
+            -1.004312657450139e-05,
+            -0.4228947407608013,
+            1.5769282548776992e-05,
+            0.9061788112107456
+          ]
+        },
+        "35": {
+          "clip": "Nexus_spawn.anm",
+          "time": 1.7500000963825832,
+          "position": [
+            0.0007217013025237939,
+            11.823632417222404,
+            -520.0007216572534
+          ],
+          "rotation": [
+            -1.584759668702989e-06,
+            -0.053362178513682426,
+            1.6723113105954314e-06,
+            0.9985752239560953
+          ]
+        },
+        "102": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.100000280886386,
+          "position": [
+            0.0029931941591073894,
+            49.03749981730993,
+            -520.002993011469
+          ],
+          "rotation": [
+            6.0284048629731075e-05,
+            0.9997026511320031,
+            -7.330035595986766e-07,
+            0.024384537825038195
+          ]
+        },
+        "103": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.150000283640174,
+          "position": [
+            0.002992526545478435,
+            49.02656230324715,
+            -520.0029923438962
+          ],
+          "rotation": [
+            6.0782504453853535e-05,
+            0.999965288149389,
+            -2.505483855157894e-07,
+            0.008331794628651374
+          ]
+        },
+        "104": {
+          "clip": "Idle1_Base",
+          "time": 0.03333329999999961,
+          "position": [
+            0.002992240426882588,
+            49.02187482230011,
+            -520.002992057795
+          ],
+          "rotation": [
+            6.132483758161711e-05,
+            0.9999549565691218,
+            2.924484676778093e-07,
+            -0.009491104889556321
+          ]
+        },
+        "105": {
+          "clip": "Idle1_Base",
+          "time": 0.08333329999999961,
+          "position": [
+            0.002993241844941716,
+            49.03828105433225,
+            -520.002993059152
+          ],
+          "rotation": [
+            6.178252705296776e-05,
+            0.9996944038443577,
+            7.660697175419025e-07,
+            -0.02472033787404077
+          ]
+        },
+        "120": {
+          "clip": "Death",
+          "time": 0,
+          "position": [
+            8.549590561621345,
+            32.87475147338463,
+            -527.3675826886313
+          ],
+          "rotation": [
+            7.974118987048756e-05,
+            0.9183323768749658,
+            -1.012950131796218e-05,
+            -0.39581010487600293
+          ]
+        },
+        "200": {
+          "clip": "Death",
+          "time": 4,
+          "position": [
+            -1.6506405383524856,
+            69.11011721290586,
+            -528.6002517199303
+          ],
+          "rotation": [
+            -0.01013170592771805,
+            -0.5958343666395479,
+            0.01911902795590597,
+            0.8028158127321996
+          ]
+        },
+        "280": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            61.951800507849306,
+            113.84501733573177,
+            -474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "322": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            61.951800507849306,
+            113.84501733573177,
+            -474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "systems": {
+        "nexus/red_idle": {
+          "start": 103.33333400000001,
+          "first": 104,
+          "last": 119,
+          "peak": 30
+        },
+        "nexus/red_explosion": {
+          "start": 120,
+          "first": 121,
+          "last": 1200,
+          "peak": 292
+        }
+      },
+      "layers": {
+        "nexus/red_idle/sparkles1": {
+          "first": 104,
+          "last": 119,
+          "peak": 8
+        },
+        "nexus/red_idle/structureGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/red_idle/softGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 3
+        },
+        "nexus/red_idle/sharpGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 16
+        },
+        "nexus/red_idle/Temp_Mesh": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/red_idle/Temp_Mesh1": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/red_explosion/hitFlash": {
+          "first": 121,
+          "last": 124,
+          "peak": 2
+        },
+        "nexus/red_explosion/GlowMesh": {
+          "first": 121,
+          "last": 218,
+          "peak": 12
+        },
+        "nexus/red_explosion/structureGlow": {
+          "first": 121,
+          "last": 246,
+          "peak": 2
+        },
+        "nexus/red_explosion/GodCrackRays": {
+          "first": 121,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/red_explosion/distort_in": {
+          "first": 121,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/red_explosion/InhibitorSuck_01": {
+          "first": 125,
+          "last": 164,
+          "peak": 1
+        },
+        "nexus/red_explosion/InhibitorSuck_02": {
+          "first": 129,
+          "last": 168,
+          "peak": 1
+        },
+        "nexus/red_explosion/InhibitorSuck_03": {
+          "first": 137,
+          "last": 182,
+          "peak": 1
+        },
+        "nexus/red_explosion/CenterFlare_slowbuild": {
+          "first": 140,
+          "last": 190,
+          "peak": 1
+        },
+        "nexus/red_explosion/LightRays": {
+          "first": 140,
+          "last": 198,
+          "peak": 21
+        },
+        "nexus/red_explosion/runeBinding": {
+          "first": 140,
+          "last": 214,
+          "peak": 3
+        },
+        "nexus/red_explosion/fastCloudSuck": {
+          "first": 156,
+          "last": 205,
+          "peak": 2
+        },
+        "nexus/red_explosion/crackGlow": {
+          "first": 181,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/red_explosion/FinalSparks": {
+          "first": 196,
+          "last": 416,
+          "peak": 58
+        },
+        "nexus/red_explosion/explosion_fullblack": {
+          "first": 200,
+          "last": 202,
+          "peak": 1
+        },
+        "nexus/red_explosion/CenterFlare": {
+          "first": 201,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/red_explosion/Explosion_CenterFlare": {
+          "first": 201,
+          "last": 207,
+          "peak": 1
+        },
+        "nexus/red_explosion/Explosion_DustSpikes": {
+          "first": 201,
+          "last": 219,
+          "peak": 15
+        },
+        "nexus/red_explosion/Explosion_Clumps": {
+          "first": 201,
+          "last": 403,
+          "peak": 151
+        },
+        "nexus/red_explosion/smoke": {
+          "first": 201,
+          "last": 337,
+          "peak": 45
+        },
+        "nexus/red_explosion/Bokeh_Dots": {
+          "first": 201,
+          "last": 209,
+          "peak": 16
+        },
+        "nexus/red_explosion/GroundScorch": {
+          "first": 201,
+          "last": 1200,
+          "peak": 1
+        },
+        "nexus/red_explosion/ringTexture": {
+          "first": 201,
+          "last": 208,
+          "peak": 1
+        },
+        "nexus/red_explosion/CircleFire": {
+          "first": 201,
+          "last": 203,
+          "peak": 15
+        },
+        "nexus/red_explosion/afterGlow": {
+          "first": 201,
+          "last": 280,
+          "peak": 1
+        },
+        "nexus/red_explosion/softGlow": {
+          "first": 201,
+          "last": 500,
+          "peak": 1
+        },
+        "nexus/red_explosion/shards1": {
+          "first": 201,
+          "last": 366,
+          "peak": 1
+        },
+        "nexus/red_explosion/distort": {
+          "first": 201,
+          "last": 216,
+          "peak": 1
+        },
+        "nexus/red_explosion/Praxis": {
+          "first": 202,
+          "last": 241,
+          "peak": 1
+        },
+        "nexus/red_explosion/ring": {
+          "first": 204,
+          "last": 263,
+          "peak": 1
+        },
+        "nexus/red_explosion/DebrisSprites": {
+          "first": 204,
+          "last": 232,
+          "peak": 45
+        }
+      },
+      "scaled": {
+        "nexus/red_idle": 0.25,
+        "nexus/red_explosion": 0.25
+      },
+      "survivingIdleCount": {
+        "403": 156,
+        "404": 160,
+        "405": 161,
+        "450": 152
+      },
+      "seekTicks": [
+        36,
+        63,
+        76,
+        83,
+        103,
+        104,
+        119,
+        142,
+        194,
+        216,
+        226,
+        264,
+        280,
+        290,
+        320,
+        322,
+        405,
+        1221
+      ],
+      "fragmentPixelsAt226": {
+        "bone_cp2": 300,
+        "bone_cp15": 185,
+        "bone_cp8": 217,
+        "bone_cp12": 229,
+        "bone_cp10": 178
+      },
+      "audioClock": {
+        "openingClips": [
+          789,
+          792
+        ],
+        "seekOffsets": [
+          4,
+          4
+        ],
+        "terminalDeath": 1,
+        "fragmentStarts": [
+          [
+            206.66666666666669,
+            207,
+            933
+          ],
+          [
+            208,
+            208,
+            932
+          ],
+          [
+            210,
+            210,
+            933
+          ],
+          [
+            212,
+            212,
+            933
+          ],
+          [
+            218,
+            218,
+            932
+          ]
+        ]
+      }
+    },
+    "map-structures-0/seat-1": {
+      "opening": {
+        "positionDelta": 0.004687480964497154,
+        "rotationDegrees": 2.0423812200684477
+      },
+      "poses": {
+        "0": {
+          "clip": "Nexus_spawn_hold.anm",
+          "time": 0,
+          "position": [
+            -0.0003554680340384632,
+            -5.823632790803954,
+            -519.999644553662
+          ],
+          "rotation": [
+            -1.004312657450139e-05,
+            -0.4228947407608013,
+            1.5769282548776992e-05,
+            0.9061788112107456
+          ]
+        },
+        "35": {
+          "clip": "Nexus_spawn.anm",
+          "time": 1.7500000963825832,
+          "position": [
+            0.0007217013025237939,
+            11.823632417222404,
+            -520.0007216572534
+          ],
+          "rotation": [
+            -1.584759668702989e-06,
+            -0.053362178513682426,
+            1.6723113105954314e-06,
+            0.9985752239560953
+          ]
+        },
+        "102": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.100000280886386,
+          "position": [
+            0.0029931941591073894,
+            49.03749981730993,
+            -520.002993011469
+          ],
+          "rotation": [
+            6.0284048629731075e-05,
+            0.9997026511320031,
+            -7.330035595986766e-07,
+            0.024384537825038195
+          ]
+        },
+        "103": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.150000283640174,
+          "position": [
+            0.002992526545478435,
+            49.02656230324715,
+            -520.0029923438962
+          ],
+          "rotation": [
+            6.0782504453853535e-05,
+            0.999965288149389,
+            -2.505483855157894e-07,
+            0.008331794628651374
+          ]
+        },
+        "104": {
+          "clip": "Idle1_Base",
+          "time": 0.03333329999999961,
+          "position": [
+            0.002992240426882588,
+            49.02187482230011,
+            -520.002992057795
+          ],
+          "rotation": [
+            6.132483758161711e-05,
+            0.9999549565691218,
+            2.924484676778093e-07,
+            -0.009491104889556321
+          ]
+        },
+        "105": {
+          "clip": "Idle1_Base",
+          "time": 0.08333329999999961,
+          "position": [
+            0.002993241844941716,
+            49.03828105433225,
+            -520.002993059152
+          ],
+          "rotation": [
+            6.178252705296776e-05,
+            0.9996944038443577,
+            7.660697175419025e-07,
+            -0.02472033787404077
+          ]
+        },
+        "120": {
+          "clip": "Death",
+          "time": 0,
+          "position": [
+            8.549590561621345,
+            32.87475147338463,
+            -527.3675826886313
+          ],
+          "rotation": [
+            7.974118987048756e-05,
+            0.9183323768749658,
+            -1.012950131796218e-05,
+            -0.39581010487600293
+          ]
+        },
+        "200": {
+          "clip": "Death",
+          "time": 4,
+          "position": [
+            -1.6506405383524856,
+            69.11011721290586,
+            -528.6002517199303
+          ],
+          "rotation": [
+            -0.01013170592771805,
+            -0.5958343666395479,
+            0.01911902795590597,
+            0.8028158127321996
+          ]
+        },
+        "280": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            61.951800507849306,
+            113.84501733573177,
+            -474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "322": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            61.951800507849306,
+            113.84501733573177,
+            -474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "systems": {
+        "nexus/idle": {
+          "start": 103.33333400000001,
+          "first": 104,
+          "last": 119,
+          "peak": 30
+        },
+        "nexus/explosion": {
+          "start": 120,
+          "first": 121,
+          "last": 1200,
+          "peak": 291
+        }
+      },
+      "layers": {
+        "nexus/idle/sparkles1": {
+          "first": 104,
+          "last": 119,
+          "peak": 8
+        },
+        "nexus/idle/structureGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/idle/softGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 3
+        },
+        "nexus/idle/sharpGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 16
+        },
+        "nexus/idle/Temp_Mesh": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/idle/Temp_Mesh1": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/explosion/hitFlash": {
+          "first": 121,
+          "last": 124,
+          "peak": 2
+        },
+        "nexus/explosion/GlowMesh": {
+          "first": 121,
+          "last": 202,
+          "peak": 12
+        },
+        "nexus/explosion/structureGlow": {
+          "first": 121,
+          "last": 231,
+          "peak": 2
+        },
+        "nexus/explosion/GodCrackRays": {
+          "first": 121,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/explosion/distort_in": {
+          "first": 121,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/explosion/InhibitorSuck_01": {
+          "first": 125,
+          "last": 164,
+          "peak": 1
+        },
+        "nexus/explosion/InhibitorSuck_02": {
+          "first": 129,
+          "last": 168,
+          "peak": 1
+        },
+        "nexus/explosion/InhibitorSuck_03": {
+          "first": 137,
+          "last": 182,
+          "peak": 1
+        },
+        "nexus/explosion/CenterFlare_slowbuild": {
+          "first": 140,
+          "last": 190,
+          "peak": 1
+        },
+        "nexus/explosion/LightRays": {
+          "first": 140,
+          "last": 194,
+          "peak": 20
+        },
+        "nexus/explosion/runeBinding": {
+          "first": 140,
+          "last": 218,
+          "peak": 3
+        },
+        "nexus/explosion/fastCloudSuck": {
+          "first": 156,
+          "last": 205,
+          "peak": 2
+        },
+        "nexus/explosion/crackGlow": {
+          "first": 181,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/explosion/FinalSparks": {
+          "first": 196,
+          "last": 418,
+          "peak": 58
+        },
+        "nexus/explosion/explosion_fullblack": {
+          "first": 200,
+          "last": 202,
+          "peak": 1
+        },
+        "nexus/explosion/CenterFlare": {
+          "first": 201,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/explosion/Explosion_CenterFlare": {
+          "first": 201,
+          "last": 207,
+          "peak": 1
+        },
+        "nexus/explosion/Explosion_DustSpikes": {
+          "first": 201,
+          "last": 219,
+          "peak": 15
+        },
+        "nexus/explosion/Explosion_Clumps": {
+          "first": 201,
+          "last": 405,
+          "peak": 151
+        },
+        "nexus/explosion/smoke": {
+          "first": 201,
+          "last": 339,
+          "peak": 45
+        },
+        "nexus/explosion/Bokeh_Dots": {
+          "first": 201,
+          "last": 209,
+          "peak": 16
+        },
+        "nexus/explosion/GroundScorch": {
+          "first": 201,
+          "last": 1200,
+          "peak": 1
+        },
+        "nexus/explosion/ringTexture": {
+          "first": 201,
+          "last": 208,
+          "peak": 1
+        },
+        "nexus/explosion/CircleFire": {
+          "first": 201,
+          "last": 203,
+          "peak": 15
+        },
+        "nexus/explosion/afterGlow": {
+          "first": 201,
+          "last": 280,
+          "peak": 1
+        },
+        "nexus/explosion/softGlow": {
+          "first": 201,
+          "last": 500,
+          "peak": 1
+        },
+        "nexus/explosion/shards1": {
+          "first": 201,
+          "last": 366,
+          "peak": 1
+        },
+        "nexus/explosion/distort": {
+          "first": 201,
+          "last": 216,
+          "peak": 1
+        },
+        "nexus/explosion/Praxis": {
+          "first": 202,
+          "last": 241,
+          "peak": 1
+        },
+        "nexus/explosion/ring": {
+          "first": 204,
+          "last": 263,
+          "peak": 1
+        },
+        "nexus/explosion/DebrisSprites": {
+          "first": 204,
+          "last": 232,
+          "peak": 45
+        }
+      },
+      "scaled": {
+        "nexus/idle": 0.25,
+        "nexus/explosion": 0.25
+      },
+      "survivingIdleCount": {
+        "403": 153,
+        "404": 156,
+        "405": 156,
+        "450": 151
+      },
+      "seekTicks": [
+        36,
+        63,
+        76,
+        83,
+        103,
+        104,
+        119,
+        142,
+        194,
+        216,
+        226,
+        264,
+        280,
+        290,
+        320,
+        322,
+        405,
+        1221
+      ],
+      "fragmentPixelsAt226": {
+        "bone_cp2": 414,
+        "bone_cp15": 341,
+        "bone_cp8": 299,
+        "bone_cp12": 332,
+        "bone_cp10": 202
+      },
+      "audioClock": {
+        "openingClips": [
+          789,
+          792
+        ],
+        "seekOffsets": [
+          4,
+          4
+        ],
+        "terminalDeath": 0,
+        "fragmentStarts": [
+          [
+            206.66666666666669,
+            207,
+            933
+          ],
+          [
+            208,
+            208,
+            932
+          ],
+          [
+            210,
+            210,
+            933
+          ],
+          [
+            212,
+            212,
+            932
+          ],
+          [
+            218,
+            218,
+            933
+          ]
+        ]
+      }
+    },
+    "map-structures-1/seat-1": {
+      "opening": {
+        "positionDelta": 0.004687480964497154,
+        "rotationDegrees": 2.0423812200691613
+      },
+      "poses": {
+        "0": {
+          "clip": "Nexus_spawn_hold.anm",
+          "time": 0,
+          "position": [
+            0.00035546803403846324,
+            -5.823632790803954,
+            519.999644553662
+          ],
+          "rotation": [
+            1.5769282548776992e-05,
+            0.9061788112107455,
+            1.004312657450139e-05,
+            0.42289474076080147
+          ]
+        },
+        "35": {
+          "clip": "Nexus_spawn.anm",
+          "time": 1.7500000963825832,
+          "position": [
+            -0.000721701302523794,
+            11.823632417222404,
+            520.0007216572534
+          ],
+          "rotation": [
+            1.672311310595431e-06,
+            0.9985752239560953,
+            1.584759668702989e-06,
+            0.053362178513682496
+          ]
+        },
+        "102": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.100000280886386,
+          "position": [
+            -0.00299319415910739,
+            49.03749981730993,
+            520.002993011469
+          ],
+          "rotation": [
+            7.330035595986724e-07,
+            -0.024384537825038258,
+            6.028404862973108e-05,
+            0.9997026511320031
+          ]
+        },
+        "103": {
+          "clip": "Nexus_spawn.anm",
+          "time": 5.150000283640174,
+          "position": [
+            -0.002992526545478435,
+            49.02656230324715,
+            520.0029923438962
+          ],
+          "rotation": [
+            2.505483855157872e-07,
+            -0.008331794628651436,
+            6.078250445385354e-05,
+            0.9999652881493888
+          ]
+        },
+        "104": {
+          "clip": "Idle1_Base",
+          "time": 0.03333329999999961,
+          "position": [
+            -0.0029922404268825885,
+            49.02187482230011,
+            520.002992057795
+          ],
+          "rotation": [
+            -2.9244846767781355e-07,
+            0.00949110488955626,
+            6.13248375816171e-05,
+            0.9999549565691219
+          ]
+        },
+        "105": {
+          "clip": "Idle1_Base",
+          "time": 0.08333329999999961,
+          "position": [
+            -0.0029932418449417166,
+            49.03828105433225,
+            520.002993059152
+          ],
+          "rotation": [
+            -7.660697175419068e-07,
+            0.024720337874040713,
+            6.178252705296776e-05,
+            0.9996944038443576
+          ]
+        },
+        "120": {
+          "clip": "Death",
+          "time": 0,
+          "position": [
+            -8.549590561621347,
+            32.87475147338463,
+            527.3675826886313
+          ],
+          "rotation": [
+            1.0129501317962168e-05,
+            0.39581010487600293,
+            7.974118987048757e-05,
+            0.9183323768749659
+          ]
+        },
+        "200": {
+          "clip": "Death",
+          "time": 4,
+          "position": [
+            1.6506405383524847,
+            69.11011721290586,
+            528.6002517199303
+          ],
+          "rotation": [
+            0.019119450069087666,
+            0.802815845558233,
+            0.010130907069103367,
+            0.5958343422767018
+          ]
+        },
+        "280": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            -61.951800507849306,
+            113.84501733573177,
+            474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "322": {
+          "clip": "Death",
+          "time": 8,
+          "position": [
+            -61.951800507849306,
+            113.84501733573177,
+            474.60749183075563
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "systems": {
+        "nexus/red_idle": {
+          "start": 103.33333400000001,
+          "first": 104,
+          "last": 119,
+          "peak": 30
+        },
+        "nexus/red_explosion": {
+          "start": 120,
+          "first": 121,
+          "last": 1200,
+          "peak": 292
+        }
+      },
+      "layers": {
+        "nexus/red_idle/sparkles1": {
+          "first": 104,
+          "last": 119,
+          "peak": 8
+        },
+        "nexus/red_idle/structureGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/red_idle/softGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 3
+        },
+        "nexus/red_idle/sharpGoldGlow": {
+          "first": 104,
+          "last": 119,
+          "peak": 16
+        },
+        "nexus/red_idle/Temp_Mesh": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/red_idle/Temp_Mesh1": {
+          "first": 104,
+          "last": 119,
+          "peak": 1
+        },
+        "nexus/red_explosion/hitFlash": {
+          "first": 121,
+          "last": 124,
+          "peak": 2
+        },
+        "nexus/red_explosion/GlowMesh": {
+          "first": 121,
+          "last": 218,
+          "peak": 12
+        },
+        "nexus/red_explosion/structureGlow": {
+          "first": 121,
+          "last": 246,
+          "peak": 2
+        },
+        "nexus/red_explosion/GodCrackRays": {
+          "first": 121,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/red_explosion/distort_in": {
+          "first": 121,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/red_explosion/InhibitorSuck_01": {
+          "first": 125,
+          "last": 164,
+          "peak": 1
+        },
+        "nexus/red_explosion/InhibitorSuck_02": {
+          "first": 129,
+          "last": 168,
+          "peak": 1
+        },
+        "nexus/red_explosion/InhibitorSuck_03": {
+          "first": 137,
+          "last": 182,
+          "peak": 1
+        },
+        "nexus/red_explosion/CenterFlare_slowbuild": {
+          "first": 140,
+          "last": 190,
+          "peak": 1
+        },
+        "nexus/red_explosion/LightRays": {
+          "first": 140,
+          "last": 198,
+          "peak": 21
+        },
+        "nexus/red_explosion/runeBinding": {
+          "first": 140,
+          "last": 214,
+          "peak": 3
+        },
+        "nexus/red_explosion/fastCloudSuck": {
+          "first": 156,
+          "last": 205,
+          "peak": 2
+        },
+        "nexus/red_explosion/crackGlow": {
+          "first": 181,
+          "last": 200,
+          "peak": 1
+        },
+        "nexus/red_explosion/FinalSparks": {
+          "first": 196,
+          "last": 416,
+          "peak": 58
+        },
+        "nexus/red_explosion/explosion_fullblack": {
+          "first": 200,
+          "last": 202,
+          "peak": 1
+        },
+        "nexus/red_explosion/CenterFlare": {
+          "first": 201,
+          "last": 210,
+          "peak": 1
+        },
+        "nexus/red_explosion/Explosion_CenterFlare": {
+          "first": 201,
+          "last": 207,
+          "peak": 1
+        },
+        "nexus/red_explosion/Explosion_DustSpikes": {
+          "first": 201,
+          "last": 219,
+          "peak": 15
+        },
+        "nexus/red_explosion/Explosion_Clumps": {
+          "first": 201,
+          "last": 403,
+          "peak": 151
+        },
+        "nexus/red_explosion/smoke": {
+          "first": 201,
+          "last": 337,
+          "peak": 45
+        },
+        "nexus/red_explosion/Bokeh_Dots": {
+          "first": 201,
+          "last": 209,
+          "peak": 16
+        },
+        "nexus/red_explosion/GroundScorch": {
+          "first": 201,
+          "last": 1200,
+          "peak": 1
+        },
+        "nexus/red_explosion/ringTexture": {
+          "first": 201,
+          "last": 208,
+          "peak": 1
+        },
+        "nexus/red_explosion/CircleFire": {
+          "first": 201,
+          "last": 203,
+          "peak": 15
+        },
+        "nexus/red_explosion/afterGlow": {
+          "first": 201,
+          "last": 280,
+          "peak": 1
+        },
+        "nexus/red_explosion/softGlow": {
+          "first": 201,
+          "last": 500,
+          "peak": 1
+        },
+        "nexus/red_explosion/shards1": {
+          "first": 201,
+          "last": 366,
+          "peak": 1
+        },
+        "nexus/red_explosion/distort": {
+          "first": 201,
+          "last": 216,
+          "peak": 1
+        },
+        "nexus/red_explosion/Praxis": {
+          "first": 202,
+          "last": 241,
+          "peak": 1
+        },
+        "nexus/red_explosion/ring": {
+          "first": 204,
+          "last": 263,
+          "peak": 1
+        },
+        "nexus/red_explosion/DebrisSprites": {
+          "first": 204,
+          "last": 232,
+          "peak": 45
+        }
+      },
+      "scaled": {
+        "nexus/red_idle": 0.25,
+        "nexus/red_explosion": 0.25
+      },
+      "survivingIdleCount": {
+        "403": 156,
+        "404": 160,
+        "405": 161,
+        "450": 152
+      },
+      "seekTicks": [
+        36,
+        63,
+        76,
+        83,
+        103,
+        104,
+        119,
+        142,
+        194,
+        216,
+        226,
+        264,
+        280,
+        290,
+        320,
+        322,
+        405,
+        1221
+      ],
+      "fragmentPixelsAt226": {
+        "bone_cp2": 255,
+        "bone_cp15": 177,
+        "bone_cp8": 173,
+        "bone_cp12": 151,
+        "bone_cp10": 191
+      },
+      "audioClock": {
+        "openingClips": [
+          789,
+          792
+        ],
+        "seekOffsets": [
+          4,
+          4
+        ],
+        "terminalDeath": 1,
+        "fragmentStarts": [
+          [
+            206.66666666666669,
+            207,
+            933
+          ],
+          [
+            208,
+            208,
+            932
+          ],
+          [
+            210,
+            210,
+            933
+          ],
+          [
+            212,
+            212,
+            933
+          ],
+          [
+            218,
+            218,
+            932
+          ]
+        ]
+      }
+    }
+  },
+  "singleEmitterPixels": {
+    "nexus/idle": [
+      {
+        "name": "sparkles1",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "b2a23a51ae8a1a47dcb75e72.png",
+        "emissionMeshFile": "58aad6fcf0e4ae76117e148c.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 6517,
+          "peakTime": 7.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 6506,
+          "peakTime": 7.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "structureGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "7dd9e01b7ca8a7b6bf3194e5.png",
+        "meshFile": "20176e85de66ef6e71e4d133.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 13946,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 21790,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 13944,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 21790,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "softGoldGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "094be11986f4bedbbfdadaaa.png",
+        "emissionMeshFile": "e4d02a1431c498ce2406a64b.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 13546,
+          "peakTime": 6.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 13546
+        },
+        "light": {
+          "peak": 13546,
+          "peakTime": 6.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 13546
+        }
+      },
+      {
+        "name": "sharpGoldGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "094be11986f4bedbbfdadaaa.png",
+        "emissionMeshFile": "e4d02a1431c498ce2406a64b.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 453,
+          "peakTime": 12,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 453
+        },
+        "light": {
+          "peak": 452,
+          "peakTime": 12,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 452
+        }
+      },
+      {
+        "name": "Temp_Mesh",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "dd7ec11b572770e74f431f29.png",
+        "meshFile": "f7e61834a597ad7f15500114.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 59058,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 6694,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 59040,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 5612,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Temp_Mesh1",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "eb6395d82ad4d6d5fbe75834.png",
+        "meshFile": "f7e61834a597ad7f15500114.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 55389,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 9014,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 55372,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 7434,
+          "frontPixels": 0
+        }
+      }
+    ],
+    "nexus/explosion": [
+      {
+        "name": "hitFlash",
+        "pass": 1,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "0e22e71fac54a17f5c836aa5.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "CenterFlare_slowbuild",
+        "pass": 5,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "3c0321caff1c0bda2e817ddb.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "fastCloudSuck",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "99b812371898312a2083479e.png",
+        "meshFile": "b89155abb80ffe11c733859a.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 59788,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 50423,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 61664,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 56463,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "LightRays",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "8956b09847b8d8571671afd5.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 21719,
+          "peakTime": 3,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 21719
+        },
+        "light": {
+          "peak": 21719,
+          "peakTime": 3,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 21719
+        }
+      },
+      {
+        "name": "CenterFlare",
+        "pass": 25,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "3c0321caff1c0bda2e817ddb.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "Explosion_CenterFlare",
+        "pass": 25,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "3c0321caff1c0bda2e817ddb.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "Explosion_DustSpikes",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "0f44aa6c12584a62165fa200.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 3629,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 4039,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Explosion_Clumps",
+        "pass": 11,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "6411bfba5c7cd95c6059eca1.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 399,
+          "peakTime": 4.8,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 399
+        },
+        "light": {
+          "peak": 528,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 528
+        }
+      },
+      {
+        "name": "explosion_fullblack",
+        "pass": 100,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "1dfde56432f39e9857206123.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "smoke",
+        "pass": 10,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "f5d6d8bd89d9288b2cfba8f9.png",
+        "emissionMeshFile": "a0005cd04f3b74bb6e2bee36.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 54732,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 59873,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Bokeh_Dots",
+        "pass": 20,
+        "blendMode": 0,
+        "miscRenderFlags": 1,
+        "textureFile": "1f590d6e7e24de75790ffa30.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 7728,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 7728
+        },
+        "light": {
+          "peak": 7728,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 7728
+        }
+      },
+      {
+        "name": "Praxis",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "99b812371898312a2083479e.png",
+        "meshFile": "ecf476e0f1617c445cb67e52.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 44114,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 42299,
+          "frontPixels": 44114
+        },
+        "light": {
+          "peak": 54352,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 54114,
+          "frontPixels": 54352
+        }
+      },
+      {
+        "name": "ring",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "99b812371898312a2083479e.png",
+        "meshFile": "ac863608563a6ac56f8d2238.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 1126,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 724,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 2875,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 2458,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "GlowMesh",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "dd7ec11b572770e74f431f29.png",
+        "meshFile": "f7e61834a597ad7f15500114.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 65514,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 11396,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 65514,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 4411,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "structureGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "fe092b6990232ab252d65daf.png",
+        "meshFile": "20176e85de66ef6e71e4d133.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 42926,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 42158,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 42926,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 40290,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "GroundScorch",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "8a59000cea6a3672c97e7726.png",
+        "meshFile": "08292a9bc6f973d9806d287d.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 29269,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 44661,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 32791,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 48697,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "ringTexture",
+        "pass": 3,
+        "blendMode": 0,
+        "miscRenderFlags": 1,
+        "textureFile": "4a8ea6e36ea2e6780ca511b9.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 7930,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 7930
+        },
+        "light": {
+          "peak": 7930,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 7930
+        }
+      },
+      {
+        "name": "runeBinding",
+        "pass": 24,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "d0d1e32fcf5043f9a4dd1993.png",
+        "meshFile": "6a3a7318231f331ac2d2584d.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 36175,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 14241,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 36175,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 10993,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "GodCrackRays",
+        "pass": 2,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "0a94f40f8852f0f344577bb3.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 56258,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 56258
+        },
+        "light": {
+          "peak": 56258,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 56258
+        }
+      },
+      {
+        "name": "crackGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "9acec52a43a19310d6e1967a.png",
+        "meshFile": "318b45e240d5ba534a139448.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 20305,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 20301,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "CircleFire",
+        "pass": 101,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "1f590d6e7e24de75790ffa30.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65501,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65501
+        },
+        "light": {
+          "peak": 65501,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65501
+        }
+      },
+      {
+        "name": "FinalSparks",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "b2a23a51ae8a1a47dcb75e72.png",
+        "emissionMeshFile": "a0005cd04f3b74bb6e2bee36.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 494,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 494
+        },
+        "light": {
+          "peak": 494,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 494
+        }
+      },
+      {
+        "name": "InhibitorSuck_01",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "c2cc2047ce51a6bc66a51618.png",
+        "meshFile": "f4d78640e21b8dc7d90b3cf1.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 92,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 942,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 92,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 941,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "InhibitorSuck_02",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "c2cc2047ce51a6bc66a51618.png",
+        "meshFile": "e9a2301040e98f6380b77934.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 13907,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 16758,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 13905,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 16302,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "InhibitorSuck_03",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "c2cc2047ce51a6bc66a51618.png",
+        "meshFile": "5d1c50c1cf615cf89074dde5.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 16256,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 16314,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 16255,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 16094,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "afterGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "c2cc2047ce51a6bc66a51618.png",
+        "meshFile": "b85af42d4b2c87d23214e838.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 48095,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 20933,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 48070,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 20760,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "softGlow",
+        "pass": 3,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "d4329c7e42531336989a576c.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 27800,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 27800
+        },
+        "light": {
+          "peak": 27800,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 27800
+        }
+      },
+      {
+        "name": "DebrisSprites",
+        "pass": 3,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "10e421edbbea27db3a5031b3.png",
+        "emissionMeshFile": "eece418849ad6e19c015bec3.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 20087,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 20087
+        },
+        "light": {
+          "peak": 20385,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 20385
+        }
+      },
+      {
+        "name": "shards1",
+        "pass": 100,
+        "blendMode": 3,
+        "miscRenderFlags": 0,
+        "textureFile": "e5c77de45be76ab9ae7c833d.png",
+        "meshFile": "e53481afbc3183924a4cadc2.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 3121,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 3121,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "distort_in",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "9d1c0afae3a4040376460a18.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": null,
+          "warpsEarly": false,
+          "warpsLate": true
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 20288,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 20288
+        },
+        "light": {
+          "peak": 21352,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 21352
+        }
+      },
+      {
+        "name": "distort",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "9d1c0afae3a4040376460a18.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": null,
+          "warpsEarly": false,
+          "warpsLate": true
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 1433,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 1433
+        },
+        "light": {
+          "peak": 2569,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 2569
+        }
+      }
+    ],
+    "nexus/red_idle": [
+      {
+        "name": "sparkles1",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "0aba86c8b7d9b2ebe9e38262.png",
+        "emissionMeshFile": "58aad6fcf0e4ae76117e148c.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 6416,
+          "peakTime": 7.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 6412,
+          "peakTime": 7.75,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "structureGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "777d13af37852dd5f0dc65f9.png",
+        "meshFile": "20176e85de66ef6e71e4d133.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 13946,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 21790,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 13944,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 21790,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "softGoldGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "094be11986f4bedbbfdadaaa.png",
+        "emissionMeshFile": "e4d02a1431c498ce2406a64b.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 13546,
+          "peakTime": 6.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 13546
+        },
+        "light": {
+          "peak": 13546,
+          "peakTime": 6.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 13546
+        }
+      },
+      {
+        "name": "sharpGoldGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "094be11986f4bedbbfdadaaa.png",
+        "emissionMeshFile": "e4d02a1431c498ce2406a64b.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 453,
+          "peakTime": 12,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 453
+        },
+        "light": {
+          "peak": 452,
+          "peakTime": 12,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 452
+        }
+      },
+      {
+        "name": "Temp_Mesh",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "7e1e1041c6d962cc42768e61.png",
+        "meshFile": "f7e61834a597ad7f15500114.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 58530,
+          "peakTime": 6.25,
+          "residual": 0,
+          "vertexFade": 4441,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 58505,
+          "peakTime": 6.25,
+          "residual": 0,
+          "vertexFade": 2463,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Temp_Mesh1",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "dd54352764fde25f718cf204.png",
+        "meshFile": "f7e61834a597ad7f15500114.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 55389,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 8523,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 55376,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 6735,
+          "frontPixels": 0
+        }
+      }
+    ],
+    "nexus/red_explosion": [
+      {
+        "name": "hitFlash",
+        "pass": 1,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "0e22e71fac54a17f5c836aa5.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "CenterFlare_slowbuild",
+        "pass": 5,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "84f795392b6dd1b89f7a22a1.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "fastCloudSuck",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "99b812371898312a2083479e.png",
+        "meshFile": "b89155abb80ffe11c733859a.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 59788,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 50423,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 61664,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 56463,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "LightRays",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "bf39ea6f412370438bcfac57.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 22161,
+          "peakTime": 3,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 22161
+        },
+        "light": {
+          "peak": 22161,
+          "peakTime": 3,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 22161
+        }
+      },
+      {
+        "name": "CenterFlare",
+        "pass": 25,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "84f795392b6dd1b89f7a22a1.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "Explosion_CenterFlare",
+        "pass": 25,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "84f795392b6dd1b89f7a22a1.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "Explosion_DustSpikes",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "0f44aa6c12584a62165fa200.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 3629,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 4039,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Explosion_Clumps",
+        "pass": 11,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "6411bfba5c7cd95c6059eca1.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 399,
+          "peakTime": 4.8,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 399
+        },
+        "light": {
+          "peak": 528,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 528
+        }
+      },
+      {
+        "name": "explosion_fullblack",
+        "pass": 100,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "1dfde56432f39e9857206123.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65536,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        },
+        "light": {
+          "peak": 65536,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65536
+        }
+      },
+      {
+        "name": "smoke",
+        "pass": 10,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "ec078faa67140d2bf515115b.png",
+        "emissionMeshFile": "a0005cd04f3b74bb6e2bee36.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 58577,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 59567,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Bokeh_Dots",
+        "pass": 20,
+        "blendMode": 0,
+        "miscRenderFlags": 1,
+        "textureFile": "9dba4f40b8a46dffa794ac8a.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 8079,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 8079
+        },
+        "light": {
+          "peak": 8079,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 8079
+        }
+      },
+      {
+        "name": "Praxis",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "99b812371898312a2083479e.png",
+        "meshFile": "ecf476e0f1617c445cb67e52.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 44114,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 42299,
+          "frontPixels": 44114
+        },
+        "light": {
+          "peak": 54352,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 54114,
+          "frontPixels": 54352
+        }
+      },
+      {
+        "name": "ring",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "99b812371898312a2083479e.png",
+        "meshFile": "ac863608563a6ac56f8d2238.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 1126,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 724,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 2875,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 2458,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "GlowMesh",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "7e1e1041c6d962cc42768e61.png",
+        "meshFile": "f7e61834a597ad7f15500114.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 65315,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 10670,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 65310,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 3582,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "structureGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "088d900b349d4c533932f8ae.png",
+        "meshFile": "20176e85de66ef6e71e4d133.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 42926,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 42852,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 42926,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 32164,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "GroundScorch",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 0,
+        "textureFile": "8a59000cea6a3672c97e7726.png",
+        "meshFile": "08292a9bc6f973d9806d287d.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 29269,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 44661,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 32791,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 48697,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "ringTexture",
+        "pass": 3,
+        "blendMode": 0,
+        "miscRenderFlags": 1,
+        "textureFile": "422240c9ad41ffc93620b75c.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 5504,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 5504
+        },
+        "light": {
+          "peak": 5504,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 5504
+        }
+      },
+      {
+        "name": "runeBinding",
+        "pass": 24,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "c57f16a0a47282db55e2f05c.png",
+        "meshFile": "6a3a7318231f331ac2d2584d.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 31622,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 9219,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 31622,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 7927,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "GodCrackRays",
+        "pass": 2,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "47e9fad2ec17ca4cc85f5c21.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 44553,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 44553
+        },
+        "light": {
+          "peak": 44553,
+          "peakTime": 4,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 44553
+        }
+      },
+      {
+        "name": "crackGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "59944d49dca0629080c8df8c.png",
+        "meshFile": "318b45e240d5ba534a139448.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 19183,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 19181,
+          "peakTime": 3.85,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "CircleFire",
+        "pass": 101,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "9dba4f40b8a46dffa794ac8a.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 65511,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65511
+        },
+        "light": {
+          "peak": 65511,
+          "peakTime": 4.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 65511
+        }
+      },
+      {
+        "name": "FinalSparks",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "0aba86c8b7d9b2ebe9e38262.png",
+        "emissionMeshFile": "a0005cd04f3b74bb6e2bee36.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 480,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 480
+        },
+        "light": {
+          "peak": 480,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 480
+        }
+      },
+      {
+        "name": "InhibitorSuck_01",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "70a4e446defbfcb562f945ac.png",
+        "meshFile": "f4d78640e21b8dc7d90b3cf1.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 31,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 781,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 31,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 781,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "InhibitorSuck_02",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "70a4e446defbfcb562f945ac.png",
+        "meshFile": "e9a2301040e98f6380b77934.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 8178,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 8922,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 8177,
+          "peakTime": 2.2,
+          "residual": 0,
+          "vertexFade": 8164,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "InhibitorSuck_03",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "70a4e446defbfcb562f945ac.png",
+        "meshFile": "5d1c50c1cf615cf89074dde5.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 12793,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 12447,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 12792,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 11986,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "afterGlow",
+        "pass": 0,
+        "blendMode": 4,
+        "miscRenderFlags": 0,
+        "textureFile": "70a4e446defbfcb562f945ac.png",
+        "meshFile": "b85af42d4b2c87d23214e838.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 41284,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 17017,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 41280,
+          "peakTime": 5.5,
+          "residual": 0,
+          "vertexFade": 16764,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "softGlow",
+        "pass": 3,
+        "blendMode": 4,
+        "miscRenderFlags": 1,
+        "textureFile": "6e55d43b240efa4ff36bc632.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 18768,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 18768
+        },
+        "light": {
+          "peak": 18768,
+          "peakTime": 4.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 18768
+        }
+      },
+      {
+        "name": "DebrisSprites",
+        "pass": 3,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "10e421edbbea27db3a5031b3.png",
+        "emissionMeshFile": "eece418849ad6e19c015bec3.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 20087,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 20087
+        },
+        "light": {
+          "peak": 20385,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 20385
+        }
+      },
+      {
+        "name": "shards1",
+        "pass": 100,
+        "blendMode": 3,
+        "miscRenderFlags": 0,
+        "textureFile": "d98cb7aabb143973cb831dab.png",
+        "meshFile": "e53481afbc3183924a4cadc2.mesh.json",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthTest": true,
+        "dark": {
+          "peak": 3121,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peak": 3121,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "distort_in",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "9d1c0afae3a4040376460a18.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": null,
+          "warpsEarly": false,
+          "warpsLate": true
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 20288,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 20288
+        },
+        "light": {
+          "peak": 21352,
+          "peakTime": 4.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 21352
+        }
+      },
+      {
+        "name": "distort",
+        "pass": 0,
+        "blendMode": 1,
+        "miscRenderFlags": 1,
+        "textureFile": "9d1c0afae3a4040376460a18.png",
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "groundLayer": false,
+        "phases": {
+          "colour": null,
+          "warpsEarly": false,
+          "warpsLate": true
+        },
+        "depthTest": false,
+        "dark": {
+          "peak": 1433,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 1433
+        },
+        "light": {
+          "peak": 2569,
+          "peakTime": 4.25,
+          "residual": 0,
+          "vertexFade": 0,
+          "frontPixels": 2569
+        }
+      }
+    ]
+  },
+  "workbench": {
+    "high": {
+      "effects": {
+        "nexus/idle": {
+          "tick": 103.82899999999951,
+          "key": "nexus-idle/5",
+          "system": "nexus/idle",
+          "start": 103.33333400000001,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            520
+          ],
+          "orientation": [
+            0,
+            1,
+            0,
+            6.123233995736766e-17
+          ],
+          "particles": 6
+        },
+        "nexus/red_idle": {
+          "tick": 103.82899999999951,
+          "key": "nexus-idle/6",
+          "system": "nexus/red_idle",
+          "start": 103.33333400000001,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            -520
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "particles": 6
+        },
+        "nexus/explosion": {
+          "tick": 106.49499999999944,
+          "key": "structure/5/106/nexus/explosion",
+          "system": "nexus/explosion",
+          "start": 106,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            520
+          ],
+          "orientation": [
+            0,
+            1,
+            0,
+            6.123233995736766e-17
+          ],
+          "particles": 6
+        },
+        "nexus/red_explosion": {
+          "tick": 108.49499999999938,
+          "key": "structure/6/108/nexus/red_explosion",
+          "system": "nexus/red_explosion",
+          "start": 108,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            -520
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "particles": 6
+        }
+      },
+      "poses": {
+        "nexus-blue/Nexus_spawn_hold.anm": {
+          "tick": 0,
+          "time": 0
+        },
+        "nexus-red/Nexus_spawn_hold.anm": {
+          "tick": 0,
+          "time": 0
+        },
+        "nexus-blue/Nexus_spawn.anm": {
+          "tick": 0.14612499999999992,
+          "time": 0.0073062504023972815
+        },
+        "nexus-red/Nexus_spawn.anm": {
+          "tick": 0.14612499999999992,
+          "time": 0.0073062504023972815
+        },
+        "nexus-blue/Idle1_Base": {
+          "tick": 103.49599999999953,
+          "time": 0.008133299999975918
+        },
+        "nexus-red/Idle1_Base": {
+          "tick": 103.49599999999953,
+          "time": 0.008133299999975918
+        },
+        "nexus-blue/Death": {
+          "tick": 106.16199999999944,
+          "time": 0.008099999999971885
+        },
+        "nexus-red/Death": {
+          "tick": 108.16199999999938,
+          "time": 0.008099999999969043
+        }
+      }
+    },
+    "low": {
+      "effects": {
+        "nexus/idle": {
+          "tick": 103.66699999999999,
+          "key": "nexus-idle/5",
+          "system": "nexus/idle",
+          "start": 103.33333400000001,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            520
+          ],
+          "orientation": [
+            0,
+            1,
+            0,
+            6.123233995736766e-17
+          ],
+          "particles": 6
+        },
+        "nexus/red_idle": {
+          "tick": 103.66699999999999,
+          "key": "nexus-idle/6",
+          "system": "nexus/red_idle",
+          "start": 103.33333400000001,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            -520
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "particles": 6
+        },
+        "nexus/explosion": {
+          "tick": 106.33399999999997,
+          "key": "structure/5/106/nexus/explosion",
+          "system": "nexus/explosion",
+          "start": 106,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            520
+          ],
+          "orientation": [
+            0,
+            1,
+            0,
+            6.123233995736766e-17
+          ],
+          "particles": 6
+        },
+        "nexus/red_explosion": {
+          "tick": 109.334,
+          "key": "structure/6/109/nexus/red_explosion",
+          "system": "nexus/red_explosion",
+          "start": 109,
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "position": [
+            0,
+            0,
+            -520
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "particles": 6
+        }
+      },
+      "poses": {
+        "nexus-blue/Nexus_spawn_hold.anm": {
+          "tick": 0,
+          "time": 0
+        },
+        "nexus-red/Nexus_spawn_hold.anm": {
+          "tick": 0,
+          "time": 0
+        },
+        "nexus-blue/Nexus_spawn.anm": {
+          "tick": 0.1867499999999996,
+          "time": 0.009337500514269908
+        },
+        "nexus-red/Nexus_spawn.anm": {
+          "tick": 0.1867499999999996,
+          "time": 0.009337500514269908
+        },
+        "nexus-blue/Idle1_Base": {
+          "tick": 103.334,
+          "time": 3.3299999999769624e-05
+        },
+        "nexus-red/Idle1_Base": {
+          "tick": 103.334,
+          "time": 3.3299999999769624e-05
+        },
+        "nexus-blue/Death": {
+          "tick": 106.16699999999997,
+          "time": 0.008349999999998659
+        },
+        "nexus-red/Death": {
+          "tick": 109,
+          "time": 0
+        }
+      }
+    }
+  },
+  "legacyTroy": {
+    "wad": "DATA.wad.client",
+    "chunk": "501ed507ff639f26",
+    "sha256": "cd7449a6f4255fbb7d9fd5e2eab8e123ee03752b5faca00540d804e82c774bb8",
+    "textures": {
+      "sru_chaos_trail.dds": "0e925e81295cfa5f8fbd8f3e363d2baa6e93c937d330aa54adfdc9451d142d1c",
+      "sru_order_trail.dds": "9cef9fe1a593fe60c10899551a4f5a04acba670d7a440e587e5856d207c6789d"
+    },
+    "events30fps": [
+      [
+        130,
+        "bone_cp2"
+      ],
+      [
+        132,
+        "bone_cp15"
+      ],
+      [
+        135,
+        "bone_cp8"
+      ],
+      [
+        138,
+        "bone_cp12"
+      ],
+      [
+        147,
+        "bone_cp10"
+      ]
+    ]
+  },
+  "nexusAudio": {
+    "clipComparison": [
+      {
+        "team": 0,
+        "phase": "death",
+        "file": "world/order/play_sfx_env_global_eog_ordernexus_death_oc_r1.wav",
+        "event": [
+          854049063
+        ],
+        "decibels": [
+          -20,
+          -18,
+          -15,
+          -14,
+          -10
+        ],
+        "mixDb": 0.0,
+        "samples": 426173,
+        "seconds": 9.663786848072561,
+        "pcmSha256": "ef31d4850985f7d3c261b088e53dd94c5afca7874be57a3baef8802c892eba8e"
+      },
+      {
+        "team": 0,
+        "phase": "idle:sustain",
+        "file": "world/order/play_sfx_env_sruap_order_nexus_alive_loop_r1.wav",
+        "event": [
+          2400685163
+        ],
+        "decibels": [
+          -24
+        ],
+        "mixDb": 0.0,
+        "samples": 248916,
+        "seconds": 5.644353741496599,
+        "pcmSha256": "84c7329ba6ac2269301addb6886d4a7fa9bc1e2d0be8a0656a2e777316b941de"
+      },
+      {
+        "team": 0,
+        "phase": "spawn:start",
+        "file": "world/order/play_sfx_env_sruap_order_nexus_spawn_r1.wav",
+        "event": [
+          2817262864
+        ],
+        "decibels": [
+          -18
+        ],
+        "mixDb": 0.0,
+        "samples": 850093,
+        "seconds": 19.276485260770976,
+        "pcmSha256": "a3b23d1abf981f87e5620c8ca228b80863561514cef56fb3e6756a9cf993e832"
+      },
+      {
+        "team": 1,
+        "phase": "death",
+        "file": "world/chaos/play_sfx_env_global_eog_chaosnexus_death_cast_r1.wav",
+        "event": [
+          1773150868
+        ],
+        "decibels": [
+          -19,
+          -18,
+          -14,
+          -10
+        ],
+        "mixDb": 0.0,
+        "samples": 518857,
+        "seconds": 11.76546485260771,
+        "pcmSha256": "3d4aad645321bd88e4215f1292b53e88fb6a807af05f7c53db54cd47b3bf558e"
+      },
+      {
+        "team": 1,
+        "phase": "idle:sustain",
+        "file": "world/chaos/play_sfx_env_sruap_chaos_nexus_alive_loop_r1.wav",
+        "event": [
+          719870219
+        ],
+        "decibels": [
+          -24
+        ],
+        "mixDb": 0.0,
+        "samples": 271962,
+        "seconds": 6.166938775510204,
+        "pcmSha256": "a7ed24c4716243900377e2ca8a0ada3a0551c35a12c430bd3a7ad44b977bb50c"
+      },
+      {
+        "team": 1,
+        "phase": "spawn:start",
+        "file": "world/chaos/play_sfx_env_sruap_chaos_nexus_spawn_r1.wav",
+        "event": [
+          700336752
+        ],
+        "decibels": [
+          -17
+        ],
+        "mixDb": 0.0,
+        "samples": 604876,
+        "seconds": 13.716009070294785,
+        "pcmSha256": "809aa921471e2ba21acd60d70b3691e547377ee5749e6800ad485951ee38f37b"
+      }
+    ],
+    "workbenchAt1x": {
+      "effects": {
+        "nexus/idle": 103.83200000000024,
+        "nexus/red_idle": 103.83200000000024,
+        "nexus/explosion": 245.49399999999733,
+        "nexus/red_explosion": 345.4899999999973
+      },
+      "sampledMasterPeak": 0.23951710760593414,
+      "trace": [
+        {
+          "action": "baseline",
+          "tick": 0,
+          "shown": 0
+        },
+        {
+          "action": "layerStart",
+          "clip": 789,
+          "audioTime": 0.5333333333333333,
+          "cue": "spawn:start",
+          "tick": 0,
+          "shown": 0,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": false,
+            "owner": 5,
+            "phase": "spawn",
+            "position": {
+              "x": 360,
+              "y": 1160
+            },
+            "team": 0
+          },
+          "offset": 0
+        },
+        {
+          "action": "layerStart",
+          "clip": 788,
+          "audioTime": 0.5333333333333333,
+          "cue": "idle:sustain",
+          "tick": 0,
+          "shown": 0,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": true,
+            "owner": 5,
+            "phase": "idle:sustain",
+            "position": {
+              "x": 360,
+              "y": 1160
+            },
+            "team": 0
+          },
+          "offset": 0
+        },
+        {
+          "action": "layerStart",
+          "clip": 792,
+          "audioTime": 0.5333333333333333,
+          "cue": "spawn:start",
+          "tick": 0,
+          "shown": 0,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": false,
+            "owner": 6,
+            "phase": "spawn",
+            "position": {
+              "x": 360,
+              "y": 120
+            },
+            "team": 1
+          },
+          "offset": 0
+        },
+        {
+          "action": "layerStart",
+          "clip": 791,
+          "audioTime": 0.5333333333333333,
+          "cue": "idle:sustain",
+          "tick": 0,
+          "shown": 0,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": true,
+            "owner": 6,
+            "phase": "idle:sustain",
+            "position": {
+              "x": 360,
+              "y": 120
+            },
+            "team": 1
+          },
+          "offset": 0
+        },
+        {
+          "action": "layerEnd",
+          "tick": 245,
+          "shown": 245.15999999999732,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": false,
+            "owner": 5,
+            "phase": "spawn",
+            "position": {
+              "x": 360,
+              "y": 1160
+            },
+            "team": 0
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 245,
+          "shown": 245.15999999999732,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": true,
+            "owner": 5,
+            "phase": "idle:sustain",
+            "position": {
+              "x": 360,
+              "y": 1160
+            },
+            "team": 0
+          }
+        },
+        {
+          "action": "play",
+          "tick": 245,
+          "sound": {
+            "cycle": 1,
+            "key": 245,
+            "kind": "nexus",
+            "owner": 5,
+            "phase": "death",
+            "position": {
+              "x": 360,
+              "y": 1160
+            },
+            "segment": 0,
+            "team": 0
+          },
+          "shown": 245.15999999999732,
+          "offset": 0,
+          "clip": 787,
+          "audioTime": 12.821333333333333
+        },
+        {
+          "action": "layerEnd",
+          "tick": 274,
+          "shown": 274.493999999997,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": false,
+            "owner": 6,
+            "phase": "spawn",
+            "position": {
+              "x": 360,
+              "y": 120
+            },
+            "team": 1
+          }
+        },
+        {
+          "action": "layerStart",
+          "clip": 931,
+          "audioTime": 17.152,
+          "cue": "fragment:trail",
+          "tick": 331.6666666666667,
+          "shown": 331.82399999999717,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 331.6666666666667,
+            "position": {
+              "x": 400.61735796586294,
+              "y": 1208.137513580727
+            },
+            "loop": false
+          },
+          "offset": 0.007866666666524224
+        },
+        {
+          "action": "layerStart",
+          "clip": 931,
+          "audioTime": 17.216,
+          "cue": "fragment:trail",
+          "tick": 333,
+          "shown": 333.15599999999716,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 333,
+            "position": {
+              "x": 308.11377000276,
+              "y": 1213.0215550304038
+            },
+            "loop": false
+          },
+          "offset": 0.007799999999858187
+        },
+        {
+          "action": "layerStart",
+          "clip": 933,
+          "audioTime": 17.317333333333334,
+          "cue": "fragment:trail",
+          "tick": 335,
+          "shown": 335.1559999999972,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 335,
+            "position": {
+              "x": 400.0605085741073,
+              "y": 1218.119835605527
+            },
+            "loop": false
+          },
+          "offset": 0.007799999999861029
+        },
+        {
+          "action": "layerStart",
+          "clip": 931,
+          "audioTime": 17.418666666666667,
+          "cue": "fragment:trail",
+          "tick": 337,
+          "shown": 337.1559999999972,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 337,
+            "position": {
+              "x": 329.080005625906,
+              "y": 1220.2251268196633
+            },
+            "loop": false
+          },
+          "offset": 0.007799999999861029
+        },
+        {
+          "action": "layerStart",
+          "clip": 932,
+          "audioTime": 17.717333333333332,
+          "cue": "fragment:trail",
+          "tick": 343,
+          "shown": 343.1579999999973,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 343,
+            "position": {
+              "x": 370.1470273222705,
+              "y": 1247.3199678041465
+            },
+            "loop": false
+          },
+          "offset": 0.007899999999864349
+        },
+        {
+          "action": "layerEnd",
+          "tick": 345,
+          "shown": 345.1579999999973,
+          "sound": {
+            "form": false,
+            "key": 0,
+            "kind": "nexus",
+            "loop": true,
+            "owner": 6,
+            "phase": "idle:sustain",
+            "position": {
+              "x": 360,
+              "y": 120
+            },
+            "team": 1
+          }
+        },
+        {
+          "action": "play",
+          "tick": 345,
+          "sound": {
+            "cycle": 1,
+            "key": 345,
+            "kind": "nexus",
+            "owner": 6,
+            "phase": "death",
+            "position": {
+              "x": 360,
+              "y": 120
+            },
+            "segment": 0,
+            "team": 1
+          },
+          "shown": 345.1579999999973,
+          "offset": 0,
+          "clip": 790,
+          "audioTime": 17.824
+        },
+        {
+          "action": "layerEnd",
+          "tick": 377,
+          "shown": 377.48799999999767,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 331.6666666666667,
+            "position": {
+              "x": 298.0481994921507,
+              "y": 1114.6074918307556
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 378,
+          "shown": 378.8219999999977,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 333,
+            "position": {
+              "x": 323.35364610642006,
+              "y": 1092.5064439255618
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 380,
+          "shown": 380.8219999999977,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 335,
+            "position": {
+              "x": 306.7181060409,
+              "y": 1089.5066930001062
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 382,
+          "shown": 382.81999999999766,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 337,
+            "position": {
+              "x": 343.40361331490186,
+              "y": 1072.0392954842814
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 388,
+          "shown": 388.82199999999773,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 0,
+            "owner": 5,
+            "key": 343,
+            "position": {
+              "x": 325.1912805736384,
+              "y": 1121.3316739569968
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerStart",
+          "clip": 932,
+          "audioTime": 22.154666666666667,
+          "cue": "fragment:trail",
+          "tick": 431.6666666666667,
+          "shown": 431.81999999999783,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 431.6666666666667,
+            "position": {
+              "x": 319.412104807374,
+              "y": 71.85482781696714
+            },
+            "loop": false
+          },
+          "offset": 0.007666666666557376
+        },
+        {
+          "action": "layerStart",
+          "clip": 932,
+          "audioTime": 22.218666666666667,
+          "cue": "fragment:trail",
+          "tick": 433,
+          "shown": 433.1519999999979,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 433,
+            "position": {
+              "x": 411.8914571696042,
+              "y": 67.0044927166116
+            },
+            "loop": false
+          },
+          "offset": 0.00759999999989418
+        },
+        {
+          "action": "layerStart",
+          "clip": 931,
+          "audioTime": 22.32,
+          "cue": "fragment:trail",
+          "tick": 435,
+          "shown": 435.1519999999979,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 435,
+            "position": {
+              "x": 319.96222160296327,
+              "y": 61.86526760612935
+            },
+            "loop": false
+          },
+          "offset": 0.00759999999989418
+        },
+        {
+          "action": "layerStart",
+          "clip": 932,
+          "audioTime": 22.416,
+          "cue": "fragment:trail",
+          "tick": 437,
+          "shown": 437.1519999999979,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 437,
+            "position": {
+              "x": 390.9636987471017,
+              "y": 59.81405189722466
+            },
+            "loop": false
+          },
+          "offset": 0.00759999999989418
+        },
+        {
+          "action": "layerStart",
+          "clip": 932,
+          "audioTime": 22.72,
+          "cue": "fragment:trail",
+          "tick": 443,
+          "shown": 443.1519999999979,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 443,
+            "position": {
+              "x": 349.92321926057673,
+              "y": 32.67737827583073
+            },
+            "loop": false
+          },
+          "offset": 0.00759999999989418
+        },
+        {
+          "action": "layerEnd",
+          "tick": 477,
+          "shown": 477.4839999999981,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 431.6666666666667,
+            "position": {
+              "x": 421.9518005078493,
+              "y": 165.39250816924437
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 478,
+          "shown": 478.8179999999981,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 433,
+            "position": {
+              "x": 396.64635389357994,
+              "y": 187.49355607443812
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 480,
+          "shown": 480.8179999999981,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 435,
+            "position": {
+              "x": 413.2818939591,
+              "y": 190.4933069998939
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 482,
+          "shown": 482.81799999999816,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 437,
+            "position": {
+              "x": 376.59638668509814,
+              "y": 207.9607045157187
+            },
+            "loop": false
+          }
+        },
+        {
+          "action": "layerEnd",
+          "tick": 488,
+          "shown": 488.81799999999816,
+          "sound": {
+            "kind": "nexus",
+            "phase": "fragment:trail",
+            "team": 1,
+            "owner": 6,
+            "key": 443,
+            "position": {
+              "x": 394.8087194263616,
+              "y": 158.66832604300305
+            },
+            "loop": false
+          }
+        }
+      ],
+      "host": [
+        {
+          "tick": 0,
+          "s": {
+            "cycle": 1,
+            "deploy": false,
+            "key": 5,
+            "kind": "nexus",
+            "owner": 5,
+            "phase": "spawn",
+            "position": {
+              "x": 360,
+              "y": 1160
+            },
+            "segment": 0,
+            "team": 0
+          }
+        },
+        {
+          "tick": 0,
+          "s": {
+            "cycle": 1,
+            "deploy": false,
+            "key": 6,
+            "kind": "nexus",
+            "owner": 6,
+            "phase": "spawn",
+            "position": {
+              "x": 360,
+              "y": 120
+            },
+            "segment": 0,
+            "team": 1
+          }
+        },
+        {
+          "tick": 245,
+          "s": {
+            "cycle": 1,
+            "key": 245,
+            "kind": "nexus",
+            "owner": 5,
+            "phase": "death",
+            "position": {
+              "x": 360,
+              "y": 1160
+            },
+            "segment": 0,
+            "team": 0
+          }
+        },
+        {
+          "tick": 345,
+          "s": {
+            "cycle": 1,
+            "key": 345,
+            "kind": "nexus",
+            "owner": 6,
+            "phase": "death",
+            "position": {
+              "x": 360,
+              "y": 120
+            },
+            "segment": 0,
+            "team": 1
+          }
+        }
+      ]
+    }
+  }
+}

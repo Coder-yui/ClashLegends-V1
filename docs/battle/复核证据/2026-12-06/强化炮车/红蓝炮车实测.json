@@ -1,0 +1,576 @@
+{
+  "Blue": {
+    "impacts": [
+      {
+        "tick": 32,
+        "projectile": 15,
+        "primary": 7,
+        "splash": null,
+        "damage": {
+          "7": 58
+        }
+      },
+      {
+        "tick": 65,
+        "projectile": 18,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      },
+      {
+        "tick": 94,
+        "projectile": 22,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      },
+      {
+        "tick": 127,
+        "projectile": 25,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      },
+      {
+        "tick": 160,
+        "projectile": 28,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      }
+    ],
+    "viewers": {
+      "0": {
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 220.78303286472604,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1039151396492035,
+              "offsetFactor": 1.1039151396492035
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 2.9802322387695312e-08
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "explosion": {
+          "first": 66,
+          "last": 175,
+          "position": [
+            -60,
+            0,
+            -300
+          ],
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "start": 65
+        }
+      },
+      "1": {
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 220.78303286472604,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1039151396492035,
+              "offsetFactor": 1.1039151396492035
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "explosion": {
+          "first": 66,
+          "last": 175,
+          "position": [
+            60,
+            0,
+            300
+          ],
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "start": 65
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "training_dummy",
+        "id": 7,
+        "x": 300.0,
+        "y": 340.0,
+        "radius": 18.0,
+        "team": 1
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 8,
+        "x": 260.0,
+        "y": 340.0,
+        "radius": 18.0,
+        "team": 1
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 9,
+        "x": 380.0,
+        "y": 340.0,
+        "radius": 18.0,
+        "team": 1
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 10,
+        "x": 420.0,
+        "y": 380.0,
+        "radius": 18.0,
+        "team": 1
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 11,
+        "x": 220.0,
+        "y": 460.0,
+        "radius": 18.0,
+        "team": 0
+      }
+    ]
+  },
+  "Red": {
+    "impacts": [
+      {
+        "tick": 32,
+        "projectile": 17,
+        "primary": 7,
+        "splash": null,
+        "damage": {
+          "7": 58
+        }
+      },
+      {
+        "tick": 65,
+        "projectile": 22,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      },
+      {
+        "tick": 94,
+        "projectile": 28,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      },
+      {
+        "tick": 127,
+        "projectile": 33,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      },
+      {
+        "tick": 160,
+        "projectile": 38,
+        "primary": 7,
+        "splash": [
+          {
+            "x": 300.0,
+            "y": 340.0
+          },
+          40.0,
+          false
+        ],
+        "damage": {
+          "7": 87,
+          "8": 87
+        }
+      }
+    ],
+    "viewers": {
+      "0": {
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 224.1455206034397,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1207275779669845,
+              "offsetFactor": 1.1207275779669845
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 2.9802322387695312e-08
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "explosion": {
+          "first": 66,
+          "last": 172,
+          "position": [
+            -60,
+            0,
+            -300
+          ],
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "start": 65
+        }
+      },
+      "1": {
+        "baronSizing": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 224.1455206034397,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 1.1207275779669845,
+              "offsetFactor": 1.1207275779669845
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "baronSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        },
+        "baronLayers": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "explosion": {
+          "first": 66,
+          "last": 172,
+          "position": [
+            60,
+            0,
+            300
+          ],
+          "scale": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "start": 65
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "training_dummy",
+        "id": 7,
+        "x": 300.0,
+        "y": 340.0,
+        "radius": 18.0,
+        "team": 0
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 8,
+        "x": 260.0,
+        "y": 340.0,
+        "radius": 18.0,
+        "team": 0
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 9,
+        "x": 380.0,
+        "y": 340.0,
+        "radius": 18.0,
+        "team": 0
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 10,
+        "x": 420.0,
+        "y": 380.0,
+        "radius": 18.0,
+        "team": 0
+      },
+      {
+        "kind": "training_unit_dummy",
+        "id": 11,
+        "x": 220.0,
+        "y": 460.0,
+        "radius": 18.0,
+        "team": 1
+      }
+    ]
+  }
+}

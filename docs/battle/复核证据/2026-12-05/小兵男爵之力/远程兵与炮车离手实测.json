@@ -1,0 +1,1968 @@
+{
+  "tickMs": 50,
+  "visibleSamplingMs": 12.5,
+  "releaseAndSeek": {
+    "0": {
+      "ranged_minion--Blue--0": [
+        {
+          "id": 13,
+          "born": 27,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "origin": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 27.75,
+          "inFlight": [
+            -69.58491152517065,
+            40.86917362997922,
+            -237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 32
+        },
+        {
+          "id": 16,
+          "born": 52,
+          "windup": 45,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "origin": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 52.75,
+          "inFlight": [
+            -68.19162666929805,
+            39.495252819682364,
+            -239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 57
+        },
+        {
+          "id": 18,
+          "born": 73,
+          "windup": 68,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "origin": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 73.5,
+          "inFlight": [
+            -69.58491152517065,
+            40.86917362997922,
+            -237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 78
+        },
+        {
+          "id": 21,
+          "born": 87,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "origin": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 87.5,
+          "inFlight": [
+            -68.19162666929805,
+            39.495252819682364,
+            -239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 92
+        },
+        {
+          "id": 23,
+          "born": 107,
+          "windup": 102,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "origin": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 107.5,
+          "inFlight": [
+            -69.58491152517065,
+            40.86917362997922,
+            -237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 112
+        },
+        {
+          "id": 25,
+          "born": 127,
+          "windup": 122,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "origin": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 127.5,
+          "inFlight": [
+            -68.19162666929805,
+            39.495252819682364,
+            -239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 132
+        },
+        {
+          "id": 27,
+          "born": 147,
+          "windup": 142,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "origin": [
+            -74.81304508435466,
+            28.240475040959694,
+            -203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 147.5,
+          "inFlight": [
+            -69.58491152517065,
+            40.86917362997922,
+            -237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 152
+        },
+        {
+          "id": 30,
+          "born": 171,
+          "windup": 164,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "origin": [
+            -72.65978667073335,
+            26.11714287959181,
+            -206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 171.75,
+          "inFlight": [
+            -68.19162666929805,
+            39.495252819682364,
+            -239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 176
+        }
+      ],
+      "ranged_minion--Red--0": [
+        {
+          "id": 15,
+          "born": 27,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "origin": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 27.5,
+          "inFlight": [
+            -51.58115180740802,
+            37.04047073835951,
+            -245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 32
+        },
+        {
+          "id": 20,
+          "born": 52,
+          "windup": 45,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "origin": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 52.5,
+          "inFlight": [
+            -49.23772676389384,
+            40.82387975697788,
+            -244.13254874426298
+          ],
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hitTick": 57
+        },
+        {
+          "id": 23,
+          "born": 73,
+          "windup": 68,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "origin": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 73.5,
+          "inFlight": [
+            -51.58115180740802,
+            37.04047073835951,
+            -245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 78
+        },
+        {
+          "id": 27,
+          "born": 87,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "origin": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 87.5,
+          "inFlight": [
+            -49.23772676389384,
+            40.82387975697788,
+            -244.13254874426298
+          ],
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hitTick": 92
+        },
+        {
+          "id": 30,
+          "born": 107,
+          "windup": 102,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "origin": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 107.5,
+          "inFlight": [
+            -51.58115180740802,
+            37.04047073835951,
+            -245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 112
+        },
+        {
+          "id": 33,
+          "born": 127,
+          "windup": 122,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "origin": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 127.5,
+          "inFlight": [
+            -49.23772676389384,
+            40.82387975697788,
+            -244.13254874426298
+          ],
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hitTick": 132
+        },
+        {
+          "id": 36,
+          "born": 147,
+          "windup": 142,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "origin": [
+            -46.989052793266936,
+            22.32338875391104,
+            -215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 147.5,
+          "inFlight": [
+            -51.58115180740802,
+            37.04047073835951,
+            -245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 152
+        },
+        {
+          "id": 41,
+          "born": 171,
+          "windup": 164,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "origin": [
+            -43.36739590783593,
+            28.17047541904853,
+            -213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 171.5,
+          "inFlight": [
+            -49.23772676389384,
+            40.82387975697788,
+            -244.13254874426298
+          ],
+          "seekMuzzleError": 1.464821375527116e-14,
+          "seekPositionError": 1.4210854715202004e-14,
+          "hitTick": 176
+        }
+      ],
+      "siege_minion--Blue--0": [
+        {
+          "id": 13,
+          "born": 26,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00166787025151,
+            16.94181019967495,
+            -217.54330113847783
+          ],
+          "origin": [
+            -60.00166787025151,
+            16.94181019967495,
+            -217.54330113847783
+          ],
+          "distance": 0,
+          "firstDraw": 26.5,
+          "inFlight": [
+            -60.00117309534436,
+            30.90811931752544,
+            -242.0041400351973
+          ],
+          "seekMuzzleError": 3.552713678800501e-15,
+          "seekPositionError": 0,
+          "hitTick": 32
+        },
+        {
+          "id": 16,
+          "born": 59,
+          "windup": 53,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00638254040824,
+            22.01517962046666,
+            -227.63197457938014
+          ],
+          "origin": [
+            -60.00638254040824,
+            22.01517962046666,
+            -227.63197457938014
+          ],
+          "distance": 0,
+          "firstDraw": 59.5,
+          "inFlight": [
+            -60.00448915521537,
+            34.47647005846506,
+            -249.10000125918123
+          ],
+          "seekMuzzleError": 2.929642751054232e-14,
+          "seekPositionError": 0,
+          "hitTick": 65
+        },
+        {
+          "id": 20,
+          "born": 88,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00216823132696,
+            22.015179663889416,
+            -228.80629148002117
+          ],
+          "origin": [
+            -60.00216823132696,
+            22.015179663889416,
+            -228.80629148002117
+          ],
+          "distance": 0,
+          "firstDraw": 88.5,
+          "inFlight": [
+            -60.00152502394767,
+            34.476470089006426,
+            -249.92595620843593
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 94
+        },
+        {
+          "id": 23,
+          "born": 121,
+          "windup": 115,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00638254040824,
+            22.01517962046666,
+            -227.63197457938014
+          ],
+          "origin": [
+            -60.00638254040824,
+            22.01517962046666,
+            -227.63197457938014
+          ],
+          "distance": 0,
+          "firstDraw": 121.5,
+          "inFlight": [
+            -60.00448915521537,
+            34.47647005846506,
+            -249.10000125918123
+          ],
+          "seekMuzzleError": 2.929642751054232e-14,
+          "seekPositionError": 0,
+          "hitTick": 127
+        },
+        {
+          "id": 26,
+          "born": 154,
+          "windup": 148,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00216823132696,
+            22.015179663889416,
+            -228.80629148002117
+          ],
+          "origin": [
+            -60.00216823132696,
+            22.015179663889416,
+            -228.80629148002117
+          ],
+          "distance": 0,
+          "firstDraw": 154.5,
+          "inFlight": [
+            -60.00152502394767,
+            34.476470089006426,
+            -249.92595620843593
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 160
+        },
+        {
+          "id": 29,
+          "born": 187,
+          "windup": 181,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00490964646789,
+            16.94181016627283,
+            -216.639980445677
+          ],
+          "origin": [
+            -60.00490964646789,
+            16.94181016627283,
+            -216.639980445677
+          ],
+          "distance": 0,
+          "firstDraw": 187.5,
+          "inFlight": [
+            -60.00345319631952,
+            30.90811929403208,
+            -241.36879007423212
+          ],
+          "seekMuzzleError": 2.95110562224397e-14,
+          "seekPositionError": 2.95110562224397e-14,
+          "hitTick": null
+        }
+      ],
+      "siege_minion--Red--0": [
+        {
+          "id": 15,
+          "born": 26,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00166787025151,
+            17.324041318342285,
+            -217.5425784591723
+          ],
+          "origin": [
+            -60.00166787025151,
+            17.324041318342285,
+            -217.5425784591723
+          ],
+          "distance": 0,
+          "firstDraw": 26.5,
+          "inFlight": [
+            -60.00117309534436,
+            31.176961300511554,
+            -242.00363173922642
+          ],
+          "seekMuzzleError": 3.552713678800501e-15,
+          "seekPositionError": 3.552713678800501e-15,
+          "hitTick": 32
+        },
+        {
+          "id": 20,
+          "born": 59,
+          "windup": 53,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.0063825322255,
+            22.39741073914692,
+            -227.63197497915246
+          ],
+          "origin": [
+            -60.0063825322255,
+            22.39741073914692,
+            -227.63197497915246
+          ],
+          "distance": 0,
+          "firstDraw": 59.5,
+          "inFlight": [
+            -60.00448914946004,
+            34.74531204146027,
+            -249.1000015403608
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 65
+        },
+        {
+          "id": 26,
+          "born": 88,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00216823132696,
+            22.39741078255675,
+            -228.80535199692397
+          ],
+          "origin": [
+            -60.00216823132696,
+            22.39741078255675,
+            -228.80535199692397
+          ],
+          "distance": 0,
+          "firstDraw": 88.5,
+          "inFlight": [
+            -60.00152502394767,
+            34.745312071992544,
+            -249.9252954236738
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 94
+        },
+        {
+          "id": 31,
+          "born": 121,
+          "windup": 115,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.0063825322255,
+            22.39741073914692,
+            -227.63197497915246
+          ],
+          "origin": [
+            -60.0063825322255,
+            22.39741073914692,
+            -227.63197497915246
+          ],
+          "distance": 0,
+          "firstDraw": 121.5,
+          "inFlight": [
+            -60.00448914946004,
+            34.74531204146027,
+            -249.1000015403608
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 127
+        },
+        {
+          "id": 36,
+          "born": 154,
+          "windup": 148,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.00216823132696,
+            22.39741078255675,
+            -228.80535199692397
+          ],
+          "origin": [
+            -60.00216823132696,
+            22.39741078255675,
+            -228.80535199692397
+          ],
+          "distance": 0,
+          "firstDraw": 154.5,
+          "inFlight": [
+            -60.00152502394767,
+            34.745312071992544,
+            -249.9252954236738
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 160
+        },
+        {
+          "id": 41,
+          "born": 187,
+          "windup": 181,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            -60.004909640173466,
+            17.32404128495011,
+            -216.6399807531942
+          ],
+          "origin": [
+            -60.004909640173466,
+            17.32404128495011,
+            -216.6399807531942
+          ],
+          "distance": 0,
+          "firstDraw": 187.5,
+          "inFlight": [
+            -60.00345319189234,
+            31.176961277025192,
+            -241.36879029052415
+          ],
+          "seekMuzzleError": 7.105427357601002e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hitTick": null
+        }
+      ]
+    },
+    "1": {
+      "ranged_minion--Blue--0": [
+        {
+          "id": 13,
+          "born": 27,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "origin": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 27.75,
+          "inFlight": [
+            69.58491152517065,
+            40.86917362997922,
+            237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 32
+        },
+        {
+          "id": 16,
+          "born": 52,
+          "windup": 45,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "origin": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 52.75,
+          "inFlight": [
+            68.19162666929805,
+            39.495252819682364,
+            239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 57
+        },
+        {
+          "id": 18,
+          "born": 73,
+          "windup": 68,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "origin": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 73.5,
+          "inFlight": [
+            69.58491152517065,
+            40.86917362997922,
+            237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 78
+        },
+        {
+          "id": 21,
+          "born": 87,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "origin": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 87.5,
+          "inFlight": [
+            68.19162666929805,
+            39.495252819682364,
+            239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 92
+        },
+        {
+          "id": 23,
+          "born": 107,
+          "windup": 102,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "origin": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 107.5,
+          "inFlight": [
+            69.58491152517065,
+            40.86917362997922,
+            237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 112
+        },
+        {
+          "id": 25,
+          "born": 127,
+          "windup": 122,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "origin": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 127.5,
+          "inFlight": [
+            68.19162666929805,
+            39.495252819682364,
+            239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 132
+        },
+        {
+          "id": 27,
+          "born": 147,
+          "windup": 142,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "origin": [
+            74.81304508435466,
+            28.240475040959694,
+            203.6005157290485
+          ],
+          "distance": 0,
+          "firstDraw": 147.5,
+          "inFlight": [
+            69.58491152517065,
+            40.86917362997922,
+            237.6238631187961
+          ],
+          "seekMuzzleError": 3.1776437161565096e-14,
+          "seekPositionError": 3.1776437161565096e-14,
+          "hitTick": 152
+        },
+        {
+          "id": 30,
+          "born": 171,
+          "windup": 164,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "Buffbone_Glb_Weapon_1",
+          "socket": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "origin": [
+            72.65978667073335,
+            26.11714287959181,
+            206.4397131319693
+          ],
+          "distance": 0,
+          "firstDraw": 171.75,
+          "inFlight": [
+            68.19162666929805,
+            39.495252819682364,
+            239.46099085009777
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 176
+        }
+      ],
+      "ranged_minion--Red--0": [
+        {
+          "id": 15,
+          "born": 27,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "origin": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 27.5,
+          "inFlight": [
+            51.58115180740802,
+            37.04047073835951,
+            245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 32
+        },
+        {
+          "id": 20,
+          "born": 52,
+          "windup": 45,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "origin": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 52.5,
+          "inFlight": [
+            49.23772676389384,
+            40.82387975697788,
+            244.13254874426298
+          ],
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hitTick": 57
+        },
+        {
+          "id": 23,
+          "born": 73,
+          "windup": 68,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "origin": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 73.5,
+          "inFlight": [
+            51.58115180740802,
+            37.04047073835951,
+            245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 78
+        },
+        {
+          "id": 27,
+          "born": 87,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "origin": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 87.5,
+          "inFlight": [
+            49.23772676389384,
+            40.82387975697788,
+            244.13254874426298
+          ],
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hitTick": 92
+        },
+        {
+          "id": 30,
+          "born": 107,
+          "windup": 102,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "origin": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 107.5,
+          "inFlight": [
+            51.58115180740802,
+            37.04047073835951,
+            245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 112
+        },
+        {
+          "id": 33,
+          "born": 127,
+          "windup": 122,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "origin": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 127.5,
+          "inFlight": [
+            49.23772676389384,
+            40.82387975697788,
+            244.13254874426298
+          ],
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hitTick": 132
+        },
+        {
+          "id": 36,
+          "born": 147,
+          "windup": 142,
+          "target": 7,
+          "baron": true,
+          "system": "baron/ranged_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "origin": [
+            46.98905279326694,
+            22.32338875391104,
+            215.4427627545993
+          ],
+          "distance": 0,
+          "firstDraw": 147.5,
+          "inFlight": [
+            51.58115180740802,
+            37.04047073835951,
+            245.28649354709364
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 152
+        },
+        {
+          "id": 41,
+          "born": 171,
+          "windup": 164,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionranged/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2",
+          "time": 0.466667,
+          "bone": "L_StaffTip",
+          "socket": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "origin": [
+            43.36739590783593,
+            28.17047541904853,
+            213.65939351386098
+          ],
+          "distance": 0,
+          "firstDraw": 171.5,
+          "inFlight": [
+            49.23772676389384,
+            40.82387975697788,
+            244.13254874426298
+          ],
+          "seekMuzzleError": 7.944109290391274e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hitTick": 176
+        }
+      ],
+      "siege_minion--Blue--0": [
+        {
+          "id": 13,
+          "born": 26,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00166787025151,
+            16.94181019967495,
+            217.54330113847783
+          ],
+          "origin": [
+            60.00166787025151,
+            16.94181019967495,
+            217.54330113847783
+          ],
+          "distance": 0,
+          "firstDraw": 26.5,
+          "inFlight": [
+            60.00117309534436,
+            30.90811931752544,
+            242.0041400351973
+          ],
+          "seekMuzzleError": 3.552713678800501e-15,
+          "seekPositionError": 0,
+          "hitTick": 32
+        },
+        {
+          "id": 16,
+          "born": 59,
+          "windup": 53,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.006382540408254,
+            22.01517962046666,
+            227.63197457938014
+          ],
+          "origin": [
+            60.006382540408254,
+            22.01517962046666,
+            227.63197457938014
+          ],
+          "distance": 0,
+          "firstDraw": 59.5,
+          "inFlight": [
+            60.004489155215374,
+            34.47647005846506,
+            249.10000125918123
+          ],
+          "seekMuzzleError": 2.842170943040401e-14,
+          "seekPositionError": 0,
+          "hitTick": 65
+        },
+        {
+          "id": 20,
+          "born": 88,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00216823132696,
+            22.015179663889416,
+            228.80629148002117
+          ],
+          "origin": [
+            60.00216823132696,
+            22.015179663889416,
+            228.80629148002117
+          ],
+          "distance": 0,
+          "firstDraw": 88.5,
+          "inFlight": [
+            60.00152502394767,
+            34.476470089006426,
+            249.92595620843593
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 94
+        },
+        {
+          "id": 23,
+          "born": 121,
+          "windup": 115,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.006382540408254,
+            22.01517962046666,
+            227.63197457938014
+          ],
+          "origin": [
+            60.006382540408254,
+            22.01517962046666,
+            227.63197457938014
+          ],
+          "distance": 0,
+          "firstDraw": 121.5,
+          "inFlight": [
+            60.004489155215374,
+            34.47647005846506,
+            249.10000125918123
+          ],
+          "seekMuzzleError": 2.842170943040401e-14,
+          "seekPositionError": 0,
+          "hitTick": 127
+        },
+        {
+          "id": 26,
+          "born": 154,
+          "windup": 148,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00216823132696,
+            22.015179663889416,
+            228.80629148002117
+          ],
+          "origin": [
+            60.00216823132696,
+            22.015179663889416,
+            228.80629148002117
+          ],
+          "distance": 0,
+          "firstDraw": 154.5,
+          "inFlight": [
+            60.00152502394767,
+            34.476470089006426,
+            249.92595620843593
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 160
+        },
+        {
+          "id": 29,
+          "born": 187,
+          "windup": 181,
+          "target": 7,
+          "baron": false,
+          "system": "sru_orderminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00490964646789,
+            16.94181016627283,
+            216.639980445677
+          ],
+          "origin": [
+            60.00490964646789,
+            16.94181016627283,
+            216.639980445677
+          ],
+          "distance": 0,
+          "firstDraw": 187.5,
+          "inFlight": [
+            60.00345319631952,
+            30.90811929403208,
+            241.36879007423212
+          ],
+          "seekMuzzleError": 2.864289338439558e-14,
+          "seekPositionError": 2.864289338439558e-14,
+          "hitTick": null
+        }
+      ],
+      "siege_minion--Red--0": [
+        {
+          "id": 15,
+          "born": 26,
+          "windup": 20,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00166787025151,
+            17.324041318342285,
+            217.5425784591723
+          ],
+          "origin": [
+            60.00166787025151,
+            17.324041318342285,
+            217.5425784591723
+          ],
+          "distance": 0,
+          "firstDraw": 26.5,
+          "inFlight": [
+            60.00117309534436,
+            31.176961300511554,
+            242.00363173922642
+          ],
+          "seekMuzzleError": 3.552713678800501e-15,
+          "seekPositionError": 3.552713678800501e-15,
+          "hitTick": 32
+        },
+        {
+          "id": 20,
+          "born": 59,
+          "windup": 53,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00638253222551,
+            22.39741073914692,
+            227.63197497915246
+          ],
+          "origin": [
+            60.00638253222551,
+            22.39741073914692,
+            227.63197497915246
+          ],
+          "distance": 0,
+          "firstDraw": 59.5,
+          "inFlight": [
+            60.00448914946005,
+            34.74531204146027,
+            249.1000015403608
+          ],
+          "seekMuzzleError": 7.105427357601002e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hitTick": 65
+        },
+        {
+          "id": 26,
+          "born": 88,
+          "windup": 82,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00216823132696,
+            22.39741078255675,
+            228.80535199692397
+          ],
+          "origin": [
+            60.00216823132696,
+            22.39741078255675,
+            228.80535199692397
+          ],
+          "distance": 0,
+          "firstDraw": 88.5,
+          "inFlight": [
+            60.00152502394767,
+            34.745312071992544,
+            249.9252954236738
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 94
+        },
+        {
+          "id": 31,
+          "born": 121,
+          "windup": 115,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00638253222551,
+            22.39741073914692,
+            227.63197497915246
+          ],
+          "origin": [
+            60.00638253222551,
+            22.39741073914692,
+            227.63197497915246
+          ],
+          "distance": 0,
+          "firstDraw": 121.5,
+          "inFlight": [
+            60.00448914946005,
+            34.74531204146027,
+            249.1000015403608
+          ],
+          "seekMuzzleError": 7.105427357601002e-15,
+          "seekPositionError": 7.105427357601002e-15,
+          "hitTick": 127
+        },
+        {
+          "id": 36,
+          "born": 154,
+          "windup": 148,
+          "target": 7,
+          "baron": true,
+          "system": "baron/siege_flight",
+          "flightScale": 0.4,
+          "clip": "Attack1_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.00216823132696,
+            22.39741078255675,
+            228.80535199692397
+          ],
+          "origin": [
+            60.00216823132696,
+            22.39741078255675,
+            228.80535199692397
+          ],
+          "distance": 0,
+          "firstDraw": 154.5,
+          "inFlight": [
+            60.00152502394767,
+            34.745312071992544,
+            249.9252954236738
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": 160
+        },
+        {
+          "id": 41,
+          "born": 187,
+          "windup": 181,
+          "target": 7,
+          "baron": false,
+          "system": "sru_chaosminionsiege/bolt",
+          "flightScale": 0.4,
+          "clip": "Attack2_BASE",
+          "time": 0.3,
+          "bone": "Cannon",
+          "socket": [
+            60.004909640173466,
+            17.32404128495011,
+            216.6399807531942
+          ],
+          "origin": [
+            60.004909640173466,
+            17.32404128495011,
+            216.6399807531942
+          ],
+          "distance": 0,
+          "firstDraw": 187.5,
+          "inFlight": [
+            60.00345319189234,
+            31.176961277025192,
+            241.36879029052415
+          ],
+          "seekMuzzleError": 0,
+          "seekPositionError": 0,
+          "hitTick": null
+        }
+      ]
+    }
+  },
+  "rangeTrials": {
+    "ranged_minion/near": [
+      {
+        "team": 0,
+        "baron": false,
+        "distance": 56.57,
+        "born": 27,
+        "hit": 29
+      },
+      {
+        "team": 1,
+        "baron": false,
+        "distance": 56.57,
+        "born": 27,
+        "hit": 29
+      },
+      {
+        "team": 0,
+        "baron": true,
+        "distance": 56.57,
+        "born": 52,
+        "hit": 54
+      },
+      {
+        "team": 1,
+        "baron": true,
+        "distance": 56.57,
+        "born": 52,
+        "hit": 54
+      },
+      {
+        "team": 0,
+        "baron": true,
+        "distance": 56.57,
+        "born": 72,
+        "hit": 74
+      },
+      {
+        "team": 1,
+        "baron": true,
+        "distance": 56.57,
+        "born": 72,
+        "hit": 74
+      }
+    ],
+    "ranged_minion/far": [
+      {
+        "team": 0,
+        "baron": false,
+        "distance": 144.22,
+        "born": 27,
+        "hit": 34
+      },
+      {
+        "team": 1,
+        "baron": false,
+        "distance": 144.22,
+        "born": 27,
+        "hit": 34
+      },
+      {
+        "team": 0,
+        "baron": true,
+        "distance": 144.22,
+        "born": 52,
+        "hit": 59
+      },
+      {
+        "team": 1,
+        "baron": true,
+        "distance": 144.22,
+        "born": 52,
+        "hit": 59
+      },
+      {
+        "team": 0,
+        "baron": true,
+        "distance": 144.22,
+        "born": 72,
+        "hit": 79
+      },
+      {
+        "team": 1,
+        "baron": true,
+        "distance": 144.22,
+        "born": 72,
+        "hit": 79
+      }
+    ],
+    "siege_minion/near": [
+      {
+        "team": 0,
+        "baron": false,
+        "distance": 56.57,
+        "born": 26,
+        "hit": 28
+      },
+      {
+        "team": 1,
+        "baron": false,
+        "distance": 56.57,
+        "born": 26,
+        "hit": 28
+      },
+      {
+        "team": 0,
+        "baron": true,
+        "distance": 56.57,
+        "born": 59,
+        "hit": 60
+      },
+      {
+        "team": 1,
+        "baron": true,
+        "distance": 56.57,
+        "born": 59,
+        "hit": 60
+      }
+    ],
+    "siege_minion/far": [
+      {
+        "team": 0,
+        "baron": false,
+        "distance": 144.22,
+        "born": 26,
+        "hit": 33
+      },
+      {
+        "team": 1,
+        "baron": false,
+        "distance": 144.22,
+        "born": 26,
+        "hit": 33
+      },
+      {
+        "team": 0,
+        "baron": true,
+        "distance": 144.22,
+        "born": 59,
+        "hit": 66
+      },
+      {
+        "team": 1,
+        "baron": true,
+        "distance": 144.22,
+        "born": 59,
+        "hit": 66
+      }
+    ]
+  }
+}

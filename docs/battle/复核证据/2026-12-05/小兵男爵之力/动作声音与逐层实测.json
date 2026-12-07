@@ -1,0 +1,2785 @@
+{
+  "version": "16.19.8217343+branch.releases-16-19.content.release",
+  "tickRate": 20,
+  "seats": {
+    "0": {
+      "melee_minion--Blue--0": {
+        "emitters": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "systems": {
+          "baron/body": {
+            "first": 56,
+            "last": 134,
+            "position": [
+              -60,
+              -0.5444444833333449,
+              -238
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 111.68887826178701,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 0.5584443788267303,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.2800000840000252
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.36400010920003273
+          }
+        }
+      },
+      "melee_minion--Red--0": {
+        "emitters": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "systems": {
+          "baron/body": {
+            "first": 56,
+            "last": 134,
+            "position": [
+              -60,
+              1.785397280203293,
+              -238
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 134.48744844172552,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 0.672437227178484,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.29600007696002
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.384800100048026
+          }
+        }
+      },
+      "ranged_minion--Blue--0": {
+        "emitters": {
+          "baron/blue_ranged_glow": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "systems": {
+          "baron/blue_ranged_glow": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              -62.90977618321102,
+              8.773198043884703,
+              -212.56990287351218
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/ranged_flight": {
+            "first": 74,
+            "last": 156,
+            "position": [
+              -72.19897830476266,
+              34.55482433546946,
+              -220.6121894239223
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 73
+          },
+          "baron/ranged_hit": {
+            "first": 79,
+            "last": 159,
+            "position": [
+              -60,
+              64.02178770984837,
+              -300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 78
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/blue_ranged_glow",
+          "bone": "Buffbone_Glb_Weapon_1",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 93.7474952139448,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.46873746559262497,
+              "offsetFactor": 0.46873746559262497
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.960464477539063e-08,
+          "nearestStaffVertex": 3.273274458467788
+        }
+      },
+      "ranged_minion--Red--0": {
+        "emitters": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "systems": {
+          "baron/exalted_buf": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              -47.650305352963585,
+              12.256710457055888,
+              -220.85783971496056
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/ranged_flight": {
+            "first": 74,
+            "last": 155,
+            "position": [
+              -49.28510230033748,
+              29.681929746135275,
+              -230.3646281508465
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 73
+          },
+          "baron/ranged_hit": {
+            "first": 79,
+            "last": 158,
+            "position": [
+              -60,
+              64.02178770984837,
+              -300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 78
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/exalted_buf",
+          "bone": "L_StaffTip",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 110.89102848421356,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.5544551300280296,
+              "offsetFactor": 0.5544551300280296
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.16191365590357e-08,
+          "nearestStaffVertex": 1.5925610549389688
+        }
+      },
+      "siege_minion--Blue--0": {
+        "emitters": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "systems": {
+          "baron/siege_glow": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              -59.97848788914955,
+              22.01424868261222,
+              -211.1367625400967
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/siege_cast": {
+            "first": 60,
+            "last": 173,
+            "position": [
+              -60.00638254040824,
+              22.01517962046666,
+              -227.63197457938014
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_flight": {
+            "first": 60,
+            "last": 165,
+            "position": [
+              -60.0054358478118,
+              28.24582483946586,
+              -238.36598791928068
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_hit": {
+            "first": 66,
+            "last": 174,
+            "position": [
+              -60,
+              64.02178770984837,
+              -300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 65
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Baron shell only scales the authored glow offset",
+          "Baron muzzle flash snapshots the cannon size at release",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on handglow",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 165.77061678454152,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.8288530653963975,
+              "offsetFactor": 0.8288530653963975
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 2.9802322387695312e-08
+        }
+      },
+      "siege_minion--Red--0": {
+        "emitters": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "systems": {
+          "baron/siege_glow": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              -60.042840440928124,
+              22.396479801279582,
+              -211.58159367635375
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/siege_cast": {
+            "first": 60,
+            "last": 173,
+            "position": [
+              -60.0063825322255,
+              22.39741073914692,
+              -227.63197497915246
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_flight": {
+            "first": 60,
+            "last": 164,
+            "position": [
+              -60.00543584084277,
+              28.571361390303593,
+              -238.36598825975665
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_hit": {
+            "first": 66,
+            "last": 171,
+            "position": [
+              -60,
+              64.02178770984837,
+              -300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 65
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Baron shell only scales the authored glow offset",
+          "Baron muzzle flash snapshots the cannon size at release",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on handglow",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 168.74652699079334,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.8437326160950727,
+              "offsetFactor": 0.8437326160950727
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 2.9802322387695312e-08
+        }
+      },
+      "super_minion--Blue--0": {
+        "emitters": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "systems": {
+          "baron/exalted_buf": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              -60,
+              42.54974386818212,
+              -240.9033117481276
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 187.25871433223054,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.9362935507333605,
+              "offsetFactor": 0.9362935507333605
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        }
+      },
+      "super_minion--Red--0": {
+        "emitters": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "systems": {
+          "baron/exalted_buf": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              -60,
+              40.74098440886086,
+              -240.9033117481276
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 189.79304845255749,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.9489652210517614,
+              "offsetFactor": 0.9489652210517614
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        }
+      }
+    },
+    "1": {
+      "melee_minion--Blue--0": {
+        "emitters": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "systems": {
+          "baron/body": {
+            "first": 56,
+            "last": 134,
+            "position": [
+              60,
+              -0.5444444833333449,
+              238
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 111.68887826178701,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 0.5584443788267303,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.2800000840000252
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.36400010920003273
+          }
+        }
+      },
+      "melee_minion--Red--0": {
+        "emitters": {
+          "baron/body": [
+            "Avatar"
+          ]
+        },
+        "systems": {
+          "baron/body": {
+            "first": 56,
+            "last": 134,
+            "position": [
+              60,
+              1.785397280203293,
+              238
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Equipped Baron attachment draws",
+          "Melee overlay inherits the posed skin matrix once with no particle conversion",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 134.48744844172552,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 0.672437227178484,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.29600007696002
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.384800100048026
+          }
+        }
+      },
+      "ranged_minion--Blue--0": {
+        "emitters": {
+          "baron/blue_ranged_glow": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "systems": {
+          "baron/blue_ranged_glow": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              62.90977618321102,
+              8.773198043884703,
+              212.56990287351218
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/ranged_flight": {
+            "first": 74,
+            "last": 156,
+            "position": [
+              72.19897830476266,
+              34.55482433546946,
+              220.6121894239223
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 73
+          },
+          "baron/ranged_hit": {
+            "first": 79,
+            "last": 159,
+            "position": [
+              60,
+              64.02178770984837,
+              300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 78
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/blue_ranged_glow",
+          "bone": "Buffbone_Glb_Weapon_1",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 93.7474952139448,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.46873746559262497,
+              "offsetFactor": 0.46873746559262497
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3040001094400394
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.960464477539063e-08,
+          "nearestStaffVertex": 3.273274458467788
+        }
+      },
+      "ranged_minion--Red--0": {
+        "emitters": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ],
+          "baron/ranged_flight": [
+            "MoteStreak",
+            "LightStreakHIGH"
+          ],
+          "baron/ranged_hit": [
+            "Motes"
+          ]
+        },
+        "systems": {
+          "baron/exalted_buf": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              47.650305352963585,
+              12.256710457055888,
+              220.85783971496056
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/ranged_flight": {
+            "first": 74,
+            "last": 155,
+            "position": [
+              49.285102300337485,
+              29.681929746135275,
+              230.3646281508465
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 73
+          },
+          "baron/ranged_hit": {
+            "first": 79,
+            "last": 158,
+            "position": [
+              60,
+              64.02178770984837,
+              300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 78
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Staff tip is carried by the bone that skins the visible weapon",
+          "Glow lies inside the visible staff crown",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/exalted_buf",
+          "bone": "L_StaffTip",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 110.89102848421356,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.5544551300280296,
+              "offsetFactor": 0.5544551300280296
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3480000870000218
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 5.960464477539063e-08,
+          "nearestStaffVertex": 1.5925610549389644
+        }
+      },
+      "siege_minion--Blue--0": {
+        "emitters": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "systems": {
+          "baron/siege_glow": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              59.97848788914955,
+              22.01424868261222,
+              211.1367625400967
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/siege_cast": {
+            "first": 60,
+            "last": 173,
+            "position": [
+              60.006382540408254,
+              22.01517962046666,
+              227.63197457938014
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_flight": {
+            "first": 60,
+            "last": 165,
+            "position": [
+              60.00543584781182,
+              28.24582483946586,
+              238.36598791928068
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_hit": {
+            "first": 66,
+            "last": 174,
+            "position": [
+              60,
+              64.02178770984837,
+              300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 65
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Baron shell only scales the authored glow offset",
+          "Baron muzzle flash snapshots the cannon size at release",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on handglow",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 165.77061678454152,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.8288530653963975,
+              "offsetFactor": 0.8288530653963975
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        }
+      },
+      "siege_minion--Red--0": {
+        "emitters": {
+          "baron/siege_glow": [
+            "handglow",
+            "HitBubble"
+          ],
+          "baron/siege_cast": [
+            "VoidBall",
+            "AddBolt",
+            "VoidOrbglow"
+          ],
+          "baron/siege_flight": [
+            "VoidBall",
+            "DarkBackdrop",
+            "AddBolt",
+            "VoidOrbglow",
+            "wave2"
+          ],
+          "baron/siege_hit": [
+            "VoidSlash",
+            "Glow",
+            "Praxis",
+            "OmniPraxis"
+          ]
+        },
+        "systems": {
+          "baron/siege_glow": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              60.042840440928124,
+              22.396479801279582,
+              211.58159367635375
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          },
+          "baron/siege_cast": {
+            "first": 60,
+            "last": 173,
+            "position": [
+              60.00638253222551,
+              22.39741073914692,
+              227.63197497915246
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_flight": {
+            "first": 60,
+            "last": 164,
+            "position": [
+              60.00543584084278,
+              28.571361390303593,
+              238.36598825975665
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 59
+          },
+          "baron/siege_hit": {
+            "first": 66,
+            "last": 171,
+            "position": [
+              60,
+              64.02178770984837,
+              300
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 65
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Flight keeps the shooter's base A",
+          "Minion missile is created on its source release marker",
+          "Minion missile starts at the posed weapon socket",
+          "Minion missile retains its launch-time visual",
+          "Only a Baron missile plays its matching target effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Baron shell only scales the authored glow offset",
+          "Baron muzzle flash snapshots the cannon size at release",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on handglow",
+          "Only the authored body-size channels change on HitBubble",
+          "The minion impact belongs to the struck target",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions",
+          "Seeking restores missile size after release",
+          "Seeking restores the release socket and flight position",
+          "A delayed release cue keeps the muzzle at the original pose"
+        ],
+        "placement": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 168.74652699079334,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.8437326160950727,
+              "offsetFactor": 0.8437326160950727
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.3700000277500021
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.4810000360750027
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        }
+      },
+      "super_minion--Blue--0": {
+        "emitters": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "systems": {
+          "baron/exalted_buf": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              60,
+              42.54974386818212,
+              240.9033117481276
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 187.25871433223054,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.9362935507333605,
+              "offsetFactor": 0.9362935507333605
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        }
+      },
+      "super_minion--Red--0": {
+        "emitters": {
+          "baron/exalted_buf": [
+            "HitBubble"
+          ]
+        },
+        "systems": {
+          "baron/exalted_buf": {
+            "first": 56,
+            "last": 154,
+            "position": [
+              60,
+              40.74098440886086,
+              240.9033117481276
+            ],
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "start": 55
+          }
+        },
+        "checks": [
+          "Baron radius and rendered body match at activation, expiry and seek",
+          "Rendered minion uses project A=0.01 and its own Skin0 scale",
+          "Only the minion's own Baron attachment is present",
+          "finite particle transforms",
+          "positive size and valid clock",
+          "Melee and super minions have no added contact effect",
+          "Baron weapon attachment has its socket",
+          "Baron glow follows the posed weapon position and rotation",
+          "Equipped Baron attachment draws",
+          "Attached native glow uses the host rig conversion once",
+          "Only the authored body-size channels change on HitBubble",
+          "Receiving damage never creates a Baron shield flash",
+          "Enemy Zap still draws on empowered minions"
+        ],
+        "placement": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "boundHeight": 189.79304845255749,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.9489652210517614,
+              "offsetFactor": 0.9489652210517614
+            }
+          ]
+        },
+        "bodyScales": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.4200001113000295
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.4830001279950339
+          }
+        },
+        "weaponSocket": {
+          "samples": 101,
+          "maxPositionError": 0,
+          "maxAngleRadians": 0
+        }
+      }
+    }
+  },
+  "recordings": {
+    "melee_minion": {
+      "events": {
+        "firstEmpoweredAttack": {
+          "seq": 39,
+          "tick": 59,
+          "data": {
+            "absorbed": 0,
+            "contact": {
+              "baron": true,
+              "buff": true,
+              "cycle": 2,
+              "empowered": false,
+              "first": false,
+              "form": false,
+              "immune": false,
+              "segment": 1
+            },
+            "killed": false,
+            "lost": 53,
+            "requested": 53,
+            "source": 7,
+            "target": 8
+          }
+        }
+      },
+      "drawnMinionSystems": [
+        "baron/body"
+      ],
+      "animationClips": [
+        "melee-order/Idle1",
+        "melee-chaos/Idle1",
+        "melee-order/Run",
+        "melee-chaos/Run",
+        "melee-order/Attack1",
+        "melee-chaos/Attack1",
+        "melee-order/Attack2",
+        "melee-chaos/Attack2",
+        "melee-order/Death",
+        "melee-chaos/Death"
+      ],
+      "masterPeak": 0.08876859396696091,
+      "audio": [
+        {
+          "step": 31,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 732,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 31.08
+        },
+        {
+          "step": 31,
+          "team": 1,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 745,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 31.08
+        },
+        {
+          "step": 39,
+          "team": 0,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 729,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 39.08
+        },
+        {
+          "step": 39,
+          "team": 1,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 742,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 39.08
+        },
+        {
+          "step": 51,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 736,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 51.08
+        },
+        {
+          "step": 51,
+          "team": 1,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 748,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 51.08
+        },
+        {
+          "step": 59,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 730,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 59.08
+        },
+        {
+          "step": 59,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 742,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 59.08
+        },
+        {
+          "step": 71,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 732,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 71.08
+        },
+        {
+          "step": 71,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 744,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 71.08
+        },
+        {
+          "step": 79,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 729,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 79.33
+        },
+        {
+          "step": 79,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 742,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 79.33
+        },
+        {
+          "step": 91,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 736,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 91.33
+        },
+        {
+          "step": 91,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 749,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 91.33
+        },
+        {
+          "step": 99,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 729,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 99.33
+        },
+        {
+          "step": 99,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 742,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 99.33
+        },
+        {
+          "step": 111,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 733,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 111.24
+        },
+        {
+          "step": 111,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 746,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 111.24
+        },
+        {
+          "step": 119,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 731,
+          "file": "melee_minion-order-de1c283591b0.flac",
+          "observedStep": 119.24
+        },
+        {
+          "step": 119,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 741,
+          "file": "melee_minion-chaos-adfc205a43f6.flac",
+          "observedStep": 119.24
+        }
+      ],
+      "sourceWwiseEvents": {
+        "3950242428": "play_sfx_sru_chaosminionmelee_sru_chaosminionmeleebasicattack2_oncast",
+        "2519567700": "play_sfx_sru_chaosminionmelee_sru_chaosminionmeleebasicattack2_onhit",
+        "2456298340": "play_sfx_sru_chaosminionmelee_sru_chaosminionmeleebasicattack_oncast",
+        "1729807580": "play_sfx_sru_orderminionmelee_sru_orderminionmeleebasicattack2_oncast",
+        "532994356": "play_sfx_sru_orderminionmelee_sru_orderminionmeleebasicattack2_onhit",
+        "2999831236": "play_sfx_sru_orderminionmelee_sru_orderminionmeleebasicattack_oncast"
+      }
+    },
+    "ranged_minion": {
+      "events": {
+        "firstEmpoweredAttack": {
+          "seq": 59,
+          "tick": 78,
+          "data": {
+            "baron": true,
+            "buff": true,
+            "cycle": 3,
+            "empowered": false,
+            "first": false,
+            "form": false,
+            "immune": false,
+            "position": {
+              "x": 140,
+              "y": 596
+            },
+            "projectile": 13,
+            "segment": 2,
+            "source_kind": "ranged_minion",
+            "target": 8,
+            "team": "Blue"
+          }
+        }
+      },
+      "drawnMinionSystems": [
+        "baron/blue_ranged_glow",
+        "baron/exalted_buf",
+        "baron/ranged_flight",
+        "baron/ranged_hit",
+        "sru_chaosminionranged/bolt",
+        "sru_orderminionranged/bolt"
+      ],
+      "animationClips": [
+        "ranged-order/Idle1",
+        "ranged-chaos/Idle1",
+        "ranged-order/Attack1",
+        "ranged-chaos/Attack1",
+        "ranged-order/Attack2",
+        "ranged-chaos/Attack2",
+        "ranged-order/Death",
+        "ranged-chaos/Death"
+      ],
+      "masterPeak": 0.12386606633663177,
+      "audio": [
+        {
+          "step": 20,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 956,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 20.16
+        },
+        {
+          "step": 20,
+          "team": 1,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 963,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 20.16
+        },
+        {
+          "step": 32,
+          "team": 0,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 953,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 32.16
+        },
+        {
+          "step": 32,
+          "team": 1,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 960,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 32.16
+        },
+        {
+          "step": 45,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 955,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 45.16
+        },
+        {
+          "step": 45,
+          "team": 1,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 962,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 45.16
+        },
+        {
+          "step": 57,
+          "team": 0,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 954,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 57.16
+        },
+        {
+          "step": 57,
+          "team": 1,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 958,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 57.16
+        },
+        {
+          "step": 68,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 957,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 68.16
+        },
+        {
+          "step": 68,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 962,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 68.16
+        },
+        {
+          "step": 78,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 953,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 78.16
+        },
+        {
+          "step": 78,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 958,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 78.16
+        },
+        {
+          "step": 88,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 957,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 88.16
+        },
+        {
+          "step": 88,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 962,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 88.16
+        },
+        {
+          "step": 98,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 953,
+          "file": "ranged_minion-order-85448d55bb49.flac",
+          "observedStep": 98.16
+        },
+        {
+          "step": 98,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 959,
+          "file": "ranged_minion-chaos-af7d402563db.flac",
+          "observedStep": 98.16
+        }
+      ],
+      "sourceWwiseEvents": {
+        "3881201356": "play_sfx_sru_chaosminionranged_sru_chaosminionrangedbasicattack2_oncast",
+        "2396066020": "play_sfx_sru_chaosminionranged_sru_chaosminionrangedbasicattack2_onhit",
+        "2863652004": "play_sfx_sru_orderminionranged_sru_orderminionrangedbasicattack2_oncast",
+        "2516427340": "play_sfx_sru_orderminionranged_sru_orderminionrangedbasicattack2_onhit"
+      }
+    },
+    "siege_minion": {
+      "events": {
+        "firstEmpoweredAttack": {
+          "seq": 43,
+          "tick": 64,
+          "data": {
+            "baron": true,
+            "buff": true,
+            "cycle": 2,
+            "empowered": false,
+            "first": false,
+            "form": false,
+            "immune": false,
+            "position": {
+              "x": 140,
+              "y": 607.4
+            },
+            "projectile": 11,
+            "segment": 1,
+            "source_kind": "siege_minion",
+            "target": 8,
+            "team": "Blue"
+          }
+        }
+      },
+      "drawnMinionSystems": [
+        "baron/siege_cast",
+        "baron/siege_flight",
+        "baron/siege_glow",
+        "baron/siege_hit",
+        "sru_chaosminionsiege/bolt",
+        "sru_orderminionsiege/bolt"
+      ],
+      "animationClips": [
+        "siege-order/Idle1",
+        "siege-chaos/Idle1",
+        "siege-order/Attack1_BASE",
+        "siege-chaos/Attack1_BASE",
+        "siege-order/Attack2_BASE",
+        "siege-chaos/Attack2_BASE"
+      ],
+      "masterPeak": 0.1274658739566803,
+      "audio": [
+        {
+          "step": 20,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1080,
+          "file": "siege_minion-order-6eeca86f76c4.flac",
+          "observedStep": 20.17
+        },
+        {
+          "step": 26,
+          "team": 1,
+          "phase": "release",
+          "baron": false,
+          "selection": "attack_missile_cast",
+          "clip": 1087,
+          "file": "siege_minion-chaos-05d2e5ca949d.flac",
+          "observedStep": 26.17
+        },
+        {
+          "step": 32,
+          "team": 0,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1077,
+          "file": "siege_minion-order-6eeca86f76c4.flac",
+          "observedStep": 32.17
+        },
+        {
+          "step": 32,
+          "team": 1,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1084,
+          "file": "siege_minion-chaos-05d2e5ca949d.flac",
+          "observedStep": 32.17
+        },
+        {
+          "step": 53,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1080,
+          "file": "siege_minion-order-6eeca86f76c4.flac",
+          "observedStep": 53.16
+        },
+        {
+          "step": 59,
+          "team": 0,
+          "phase": "release",
+          "baron": true,
+          "selection": "baron:release",
+          "clip": 1557,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 59.17
+        },
+        {
+          "step": 59,
+          "team": 1,
+          "phase": "release",
+          "baron": true,
+          "selection": "baron:release",
+          "clip": 1557,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 59.17
+        },
+        {
+          "step": 64,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "baron:hit",
+          "clip": 1561,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 64.16
+        },
+        {
+          "step": 64,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "baron:hit",
+          "clip": 1559,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 64.16
+        },
+        {
+          "step": 86,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "baron:cast",
+          "clip": 1556,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 86.16
+        },
+        {
+          "step": 86,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "baron:cast",
+          "clip": 1556,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 86.16
+        },
+        {
+          "step": 92,
+          "team": 0,
+          "phase": "release",
+          "baron": true,
+          "selection": "baron:release",
+          "clip": 1558,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 92.16
+        },
+        {
+          "step": 92,
+          "team": 1,
+          "phase": "release",
+          "baron": true,
+          "selection": "baron:release",
+          "clip": 1558,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 92.16
+        },
+        {
+          "step": 97,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "baron:hit",
+          "clip": 1560,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 97.16
+        },
+        {
+          "step": 97,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "baron:hit",
+          "clip": 1559,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 97.16
+        },
+        {
+          "step": 119,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "baron:cast",
+          "clip": 1556,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 119.16
+        },
+        {
+          "step": 119,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "baron:cast",
+          "clip": 1556,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 119.16
+        },
+        {
+          "step": 125,
+          "team": 0,
+          "phase": "release",
+          "baron": true,
+          "selection": "baron:release",
+          "clip": 1558,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 125.16
+        },
+        {
+          "step": 125,
+          "team": 1,
+          "phase": "release",
+          "baron": true,
+          "selection": "baron:release",
+          "clip": 1558,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 125.16
+        },
+        {
+          "step": 130,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "baron:hit",
+          "clip": 1560,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 130.16
+        },
+        {
+          "step": 130,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "baron:hit",
+          "clip": 1560,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 130.16
+        },
+        {
+          "step": 152,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "baron:cast",
+          "clip": 1556,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 152.16
+        },
+        {
+          "step": 152,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "baron:cast",
+          "clip": 1556,
+          "file": "siege_minion-baron-6fd81d403bee.flac",
+          "observedStep": 152.16
+        },
+        {
+          "step": 158,
+          "team": 1,
+          "phase": "release",
+          "baron": false,
+          "selection": "attack_missile_cast",
+          "clip": 1086,
+          "file": "siege_minion-chaos-05d2e5ca949d.flac",
+          "observedStep": 158.16
+        },
+        {
+          "step": 164,
+          "team": 0,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1078,
+          "file": "siege_minion-order-6eeca86f76c4.flac",
+          "observedStep": 164.16
+        },
+        {
+          "step": 164,
+          "team": 1,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1084,
+          "file": "siege_minion-chaos-05d2e5ca949d.flac",
+          "observedStep": 164.16
+        }
+      ],
+      "sourceWwiseEvents": {
+        "2351527575": "Play_sfx_S5_BaronMinionSiegeAttack_OnCast",
+        "1374813589": "Play_sfx_S5_BaronMinionSiegeAttack_OnHit",
+        "3846292019": "Play_sfx_S5_BaronMinionSiegeAttack_OnMissileCast",
+        "2998416022": "play_sfx_sru_chaosminionsiege_sru_chaosminionsiegebasicattack_onhit",
+        "2858937692": "play_sfx_sru_chaosminionsiege_sru_chaosminionsiegebasicattack_onmissilecast",
+        "1828033034": "play_sfx_sru_orderminionsiege_sru_orderminionsiegebasicattack_oncast",
+        "2658307326": "play_sfx_sru_orderminionsiege_sru_orderminionsiegebasicattack_onhit"
+      }
+    },
+    "super_minion": {
+      "events": {
+        "firstEmpoweredAttack": {
+          "seq": 39,
+          "tick": 58,
+          "data": {
+            "absorbed": 97,
+            "contact": {
+              "baron": true,
+              "buff": true,
+              "cycle": 2,
+              "empowered": false,
+              "first": false,
+              "form": false,
+              "immune": false,
+              "segment": 1
+            },
+            "killed": false,
+            "lost": 0,
+            "requested": 97,
+            "source": 7,
+            "target": 8
+          }
+        }
+      },
+      "drawnMinionSystems": [
+        "baron/exalted_buf"
+      ],
+      "animationClips": [
+        "super-order/Idle1",
+        "super-chaos/Idle1",
+        "super-order/Run",
+        "super-chaos/Run",
+        "super-order/Attack1",
+        "super-chaos/Attack1",
+        "super-order/Attack2",
+        "super-chaos/Attack2"
+      ],
+      "masterPeak": 0.10728210210800171,
+      "audio": [
+        {
+          "step": 28,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1226,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 28.17
+        },
+        {
+          "step": 28,
+          "team": 1,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1237,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 28.17
+        },
+        {
+          "step": 35,
+          "team": 0,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1225,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 35.17
+        },
+        {
+          "step": 35,
+          "team": 1,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1234,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 35.17
+        },
+        {
+          "step": 51,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1230,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 51.17
+        },
+        {
+          "step": 51,
+          "team": 1,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1239,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 51.17
+        },
+        {
+          "step": 58,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1224,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 58.17
+        },
+        {
+          "step": 58,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1232,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 58.17
+        },
+        {
+          "step": 74,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1227,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 74.16
+        },
+        {
+          "step": 74,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1236,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 74.16
+        },
+        {
+          "step": 81,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1223,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 81.16
+        },
+        {
+          "step": 81,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1234,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 81.16
+        },
+        {
+          "step": 97,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1231,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 97.16
+        },
+        {
+          "step": 97,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1238,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 97.16
+        },
+        {
+          "step": 104,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1225,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 104.16
+        },
+        {
+          "step": 104,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1233,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 104.16
+        },
+        {
+          "step": 120,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1226,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 120.16
+        },
+        {
+          "step": 120,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1235,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 120.16
+        },
+        {
+          "step": 127,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1223,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 127.16
+        },
+        {
+          "step": 127,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1232,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 127.16
+        },
+        {
+          "step": 143,
+          "team": 0,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1230,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 143.16
+        },
+        {
+          "step": 143,
+          "team": 1,
+          "phase": "windup",
+          "baron": true,
+          "selection": "attack_swing",
+          "clip": 1239,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 143.16
+        },
+        {
+          "step": 150,
+          "team": 0,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1224,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 150.16
+        },
+        {
+          "step": 150,
+          "team": 1,
+          "phase": "hit",
+          "baron": true,
+          "selection": "attack_hit",
+          "clip": 1234,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 150.16
+        },
+        {
+          "step": 166,
+          "team": 0,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1228,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 166.16
+        },
+        {
+          "step": 166,
+          "team": 1,
+          "phase": "windup",
+          "baron": false,
+          "selection": "attack_swing",
+          "clip": 1237,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 166.16
+        },
+        {
+          "step": 173,
+          "team": 0,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1223,
+          "file": "super_minion-order-af720fb56422.flac",
+          "observedStep": 173.16
+        },
+        {
+          "step": 173,
+          "team": 1,
+          "phase": "hit",
+          "baron": false,
+          "selection": "attack_hit",
+          "clip": 1232,
+          "file": "super_minion-chaos-a3162d2a2c9a.flac",
+          "observedStep": 173.16
+        }
+      ],
+      "sourceWwiseEvents": {
+        "1347524046": "play_sfx_sru_chaosminionsuper_sru_chaosminionsuperbasicattack2_oncast",
+        "4234911002": "play_sfx_sru_chaosminionsuper_sru_chaosminionsuperbasicattack2_onhit",
+        "2342324534": "play_sfx_sru_chaosminionsuper_sru_chaosminionsuperbasicattack_oncast",
+        "521526550": "play_sfx_sru_orderminionsuper_sru_orderminionsuperbasicattack2_oncast",
+        "3537132338": "play_sfx_sru_orderminionsuper_sru_orderminionsuperbasicattack2_onhit",
+        "4287046350": "play_sfx_sru_orderminionsuper_sru_orderminionsuperbasicattack_oncast"
+      }
+    }
+  }
+}

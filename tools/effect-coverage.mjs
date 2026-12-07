@@ -40,7 +40,7 @@ const note = {
   anivia: "风暴由独立区域驱动",
   aurelionsol: "普攻双端光束和陨星区域",
   mirror: "成功复制时，部署或施法中心的晶片一分为二。友方青蓝、敌方绯红。[镜像法术](units/镜像法术.md)",
-  inhibitor: "查看召唤出的单位",
+  inhibitor: "部署完成进入待机，施放超级增援时水晶闪光，摧毁时播放碎晶。产兵、技能和死亡增援各在小兵出生点播放一次。[专项复核](units/高地水晶.md)",
   gold_ward: "查看自身凝滞",
   freeze: "场地使用原生法术效果，单位全身覆冰蓝，轮廓带浅霜",
   ivern: "查看召唤单位小菊",
@@ -49,6 +49,8 @@ const note = {
   voidfish_ranged: "查看增益到期与死亡衍生物",
   kayle: "远程形态与独立攻击波",
 };
+for (const kind of ["melee_minion", "ranged_minion", "siege_minion", "super_minion"])
+  note[kind] = "近战兵覆层、远程兵杖头光、炮车炮筒光，超级兵试用中心骨增益光。远程兵与炮车各用对应的强化弹体及命中。参见[红蓝小兵实战与原包取舍](units/小兵男爵之力.md)。";
 const referenced = new Set();
 function systemList(id, skills) {
   const names = associatedSystems(id, skills, members[id] ?? []);

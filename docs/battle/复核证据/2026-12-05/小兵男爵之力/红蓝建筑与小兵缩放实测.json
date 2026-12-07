@@ -1,0 +1,1132 @@
+{
+  "tileSize": 40,
+  "workbench": {
+    "princess_tower": [
+      "turret/blue_idle",
+      "A 0.01 × 40 = 0.4"
+    ],
+    "inhibitor": [
+      "inhibitor/idle",
+      "A 0.0065 × 40 = 0.26"
+    ],
+    "nexus": [
+      "nexus/idle",
+      "A 0.005 × 40 = 0.2"
+    ]
+  },
+  "seats": {
+    "0": {
+      "structures": {
+        "map-structures-0": {
+          "models": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "effects": {
+            "turret/blue_idle": 0.4,
+            "turret/red_idle": 0.4,
+            "inhibitor/blue_idle": 0.26,
+            "turret/blue_bolt": 0.4,
+            "turret/blue_hit": 0.4,
+            "minion/blue_birth": 0.4,
+            "turret/break_1": 0.4,
+            "inhibitor/blue_activation": 0.26,
+            "turret/break_2": 0.4,
+            "inhibitor/blue_explosion": 0.26,
+            "turret/break_3": 0.4,
+            "turret/explosion": 0.4,
+            "nexus/idle": 0.2,
+            "nexus/red_idle": 0.2,
+            "nexus/explosion": 0.2,
+            "turret/red_bolt": 0.4,
+            "turret/red_hit": 0.4
+          }
+        },
+        "map-structures-1": {
+          "models": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "effects": {
+            "turret/blue_idle": 0.4,
+            "turret/red_idle": 0.4,
+            "inhibitor/idle": 0.26,
+            "turret/blue_bolt": 0.4,
+            "turret/red_bolt": 0.4,
+            "turret/red_hit": 0.4,
+            "turret/blue_hit": 0.4,
+            "minion/red_birth": 0.4,
+            "turret/break_1": 0.4,
+            "inhibitor/activation": 0.26,
+            "turret/break_2": 0.4,
+            "inhibitor/explosion": 0.26,
+            "turret/break_3": 0.4,
+            "turret/red_explosion": 0.4,
+            "nexus/idle": 0.2,
+            "nexus/red_idle": 0.2,
+            "nexus/red_explosion": 0.2,
+            "turret/explosion": 0.4
+          }
+        }
+      },
+      "minions": {
+        "melee_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.2800000840000252
+            },
+            "empowered": {
+              "radius": 15.6,
+              "modelRatio": 1.3,
+              "modelScale": 0.36400010920003273
+            }
+          },
+          "baron": {
+            "system": "baron/body",
+            "bone": "skinned mesh",
+            "rootScale": [
+              1,
+              1,
+              1
+            ],
+            "boundHeight": 111.68887826178701,
+            "skinMeshes": 1,
+            "layers": [
+              {
+                "name": "Avatar",
+                "birthScaleFactor": 0.5584443788267303,
+                "offsetFactor": 1
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/body": 1
+          }
+        },
+        "melee_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.29600007696002
+            },
+            "empowered": {
+              "radius": 15.6,
+              "modelRatio": 1.3,
+              "modelScale": 0.384800100048026
+            }
+          },
+          "baron": {
+            "system": "baron/body",
+            "bone": "skinned mesh",
+            "rootScale": [
+              1,
+              1,
+              1
+            ],
+            "boundHeight": 134.48744844172552,
+            "skinMeshes": 1,
+            "layers": [
+              {
+                "name": "Avatar",
+                "birthScaleFactor": 0.672437227178484,
+                "offsetFactor": 1
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/body": 1
+          }
+        },
+        "ranged_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3040001094400394
+            },
+            "empowered": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3040001094400394
+            }
+          },
+          "baron": {
+            "system": "baron/blue_ranged_glow",
+            "bone": "Buffbone_Glb_Weapon_1",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 93.7474952139448,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.46873746559262497,
+                "offsetFactor": 0.46873746559262497
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_orderminionranged/bolt": 0.4,
+            "baron/blue_ranged_glow": 0.4,
+            "baron/ranged_flight": 0.4,
+            "baron/ranged_hit": 0.4
+          }
+        },
+        "ranged_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3480000870000218
+            },
+            "empowered": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3480000870000218
+            }
+          },
+          "baron": {
+            "system": "baron/exalted_buf",
+            "bone": "L_StaffTip",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 110.89102848421356,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.5544551300280296,
+                "offsetFactor": 0.5544551300280296
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_chaosminionranged/bolt": 0.4,
+            "baron/exalted_buf": 0.4,
+            "baron/ranged_flight": 0.4,
+            "baron/ranged_hit": 0.4
+          }
+        },
+        "siege_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 18,
+              "modelRatio": 1,
+              "modelScale": 0.3700000277500021
+            },
+            "empowered": {
+              "radius": 23.4,
+              "modelRatio": 1.2999999999999998,
+              "modelScale": 0.4810000360750027
+            }
+          },
+          "baron": {
+            "system": "baron/siege_glow",
+            "bone": "Cannon",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 165.77061678454152,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "handglow",
+                "birthScaleFactor": 1,
+                "offsetFactor": 1
+              },
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.8288530653963975,
+                "offsetFactor": 0.8288530653963975
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_orderminionsiege/bolt": 0.4,
+            "baron/siege_glow": 0.4,
+            "baron/siege_cast": 0.4,
+            "baron/siege_flight": 0.4,
+            "baron/siege_hit": 0.4
+          }
+        },
+        "siege_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 18,
+              "modelRatio": 1,
+              "modelScale": 0.3700000277500021
+            },
+            "empowered": {
+              "radius": 23.4,
+              "modelRatio": 1.2999999999999998,
+              "modelScale": 0.4810000360750027
+            }
+          },
+          "baron": {
+            "system": "baron/siege_glow",
+            "bone": "Cannon",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 168.74652699079334,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "handglow",
+                "birthScaleFactor": 1,
+                "offsetFactor": 1
+              },
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.8437326160950727,
+                "offsetFactor": 0.8437326160950727
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_chaosminionsiege/bolt": 0.4,
+            "baron/siege_glow": 0.4,
+            "baron/siege_cast": 0.4,
+            "baron/siege_flight": 0.4,
+            "baron/siege_hit": 0.4
+          }
+        },
+        "super_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 21,
+              "modelRatio": 1,
+              "modelScale": 0.4200001113000295
+            },
+            "empowered": {
+              "radius": 24.15,
+              "modelRatio": 1.15,
+              "modelScale": 0.4830001279950339
+            }
+          },
+          "baron": {
+            "system": "baron/exalted_buf",
+            "bone": "C_Buffbone_Glb_Center_Loc",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 187.25871433223054,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.9362935507333605,
+                "offsetFactor": 0.9362935507333605
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/exalted_buf": 0.4
+          }
+        },
+        "super_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 21,
+              "modelRatio": 1,
+              "modelScale": 0.4200001113000295
+            },
+            "empowered": {
+              "radius": 24.15,
+              "modelRatio": 1.15,
+              "modelScale": 0.4830001279950339
+            }
+          },
+          "baron": {
+            "system": "baron/exalted_buf",
+            "bone": "C_Buffbone_Glb_Center_Loc",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 189.79304845255749,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.9489652210517614,
+                "offsetFactor": 0.9489652210517614
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/exalted_buf": 0.4
+          }
+        }
+      }
+    },
+    "1": {
+      "structures": {
+        "map-structures-0": {
+          "models": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "effects": {
+            "turret/blue_idle": 0.4,
+            "turret/red_idle": 0.4,
+            "inhibitor/blue_idle": 0.26,
+            "turret/blue_bolt": 0.4,
+            "turret/blue_hit": 0.4,
+            "minion/blue_birth": 0.4,
+            "turret/break_1": 0.4,
+            "inhibitor/blue_activation": 0.26,
+            "turret/break_2": 0.4,
+            "inhibitor/blue_explosion": 0.26,
+            "turret/break_3": 0.4,
+            "turret/explosion": 0.4,
+            "nexus/idle": 0.2,
+            "nexus/red_idle": 0.2,
+            "nexus/explosion": 0.2,
+            "turret/red_bolt": 0.4,
+            "turret/red_hit": 0.4
+          }
+        },
+        "map-structures-1": {
+          "models": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "effects": {
+            "turret/blue_idle": 0.4,
+            "turret/red_idle": 0.4,
+            "inhibitor/idle": 0.26,
+            "turret/blue_bolt": 0.4,
+            "turret/red_bolt": 0.4,
+            "turret/red_hit": 0.4,
+            "turret/blue_hit": 0.4,
+            "minion/red_birth": 0.4,
+            "turret/break_1": 0.4,
+            "inhibitor/activation": 0.26,
+            "turret/break_2": 0.4,
+            "inhibitor/explosion": 0.26,
+            "turret/break_3": 0.4,
+            "turret/red_explosion": 0.4,
+            "nexus/idle": 0.2,
+            "nexus/red_idle": 0.2,
+            "nexus/red_explosion": 0.2,
+            "turret/explosion": 0.4
+          }
+        }
+      },
+      "minions": {
+        "melee_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.2800000840000252
+            },
+            "empowered": {
+              "radius": 15.6,
+              "modelRatio": 1.3,
+              "modelScale": 0.36400010920003273
+            }
+          },
+          "baron": {
+            "system": "baron/body",
+            "bone": "skinned mesh",
+            "rootScale": [
+              1,
+              1,
+              1
+            ],
+            "boundHeight": 111.68887826178701,
+            "skinMeshes": 1,
+            "layers": [
+              {
+                "name": "Avatar",
+                "birthScaleFactor": 0.5584443788267303,
+                "offsetFactor": 1
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/body": 1
+          }
+        },
+        "melee_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.29600007696002
+            },
+            "empowered": {
+              "radius": 15.6,
+              "modelRatio": 1.3,
+              "modelScale": 0.384800100048026
+            }
+          },
+          "baron": {
+            "system": "baron/body",
+            "bone": "skinned mesh",
+            "rootScale": [
+              1,
+              1,
+              1
+            ],
+            "boundHeight": 134.48744844172552,
+            "skinMeshes": 1,
+            "layers": [
+              {
+                "name": "Avatar",
+                "birthScaleFactor": 0.672437227178484,
+                "offsetFactor": 1
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/body": 1
+          }
+        },
+        "ranged_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3040001094400394
+            },
+            "empowered": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3040001094400394
+            }
+          },
+          "baron": {
+            "system": "baron/blue_ranged_glow",
+            "bone": "Buffbone_Glb_Weapon_1",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 93.7474952139448,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.46873746559262497,
+                "offsetFactor": 0.46873746559262497
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_orderminionranged/bolt": 0.4,
+            "baron/blue_ranged_glow": 0.4,
+            "baron/ranged_flight": 0.4,
+            "baron/ranged_hit": 0.4
+          }
+        },
+        "ranged_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3480000870000218
+            },
+            "empowered": {
+              "radius": 12,
+              "modelRatio": 1,
+              "modelScale": 0.3480000870000218
+            }
+          },
+          "baron": {
+            "system": "baron/exalted_buf",
+            "bone": "L_StaffTip",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 110.89102848421356,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.5544551300280296,
+                "offsetFactor": 0.5544551300280296
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_chaosminionranged/bolt": 0.4,
+            "baron/exalted_buf": 0.4,
+            "baron/ranged_flight": 0.4,
+            "baron/ranged_hit": 0.4
+          }
+        },
+        "siege_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 18,
+              "modelRatio": 1,
+              "modelScale": 0.3700000277500021
+            },
+            "empowered": {
+              "radius": 23.4,
+              "modelRatio": 1.2999999999999998,
+              "modelScale": 0.4810000360750027
+            }
+          },
+          "baron": {
+            "system": "baron/siege_glow",
+            "bone": "Cannon",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 165.77061678454152,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "handglow",
+                "birthScaleFactor": 1,
+                "offsetFactor": 1
+              },
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.8288530653963975,
+                "offsetFactor": 0.8288530653963975
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_orderminionsiege/bolt": 0.4,
+            "baron/siege_glow": 0.4,
+            "baron/siege_cast": 0.4,
+            "baron/siege_flight": 0.4,
+            "baron/siege_hit": 0.4
+          }
+        },
+        "siege_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 18,
+              "modelRatio": 1,
+              "modelScale": 0.3700000277500021
+            },
+            "empowered": {
+              "radius": 23.4,
+              "modelRatio": 1.2999999999999998,
+              "modelScale": 0.4810000360750027
+            }
+          },
+          "baron": {
+            "system": "baron/siege_glow",
+            "bone": "Cannon",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 168.74652699079334,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "handglow",
+                "birthScaleFactor": 1,
+                "offsetFactor": 1
+              },
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.8437326160950727,
+                "offsetFactor": 0.8437326160950727
+              }
+            ]
+          },
+          "drawnScale": {
+            "sru_chaosminionsiege/bolt": 0.4,
+            "baron/siege_glow": 0.4,
+            "baron/siege_cast": 0.4,
+            "baron/siege_flight": 0.4,
+            "baron/siege_hit": 0.4
+          }
+        },
+        "super_minion--Blue--0": {
+          "model": {
+            "ordinary": {
+              "radius": 21,
+              "modelRatio": 1,
+              "modelScale": 0.4200001113000295
+            },
+            "empowered": {
+              "radius": 24.15,
+              "modelRatio": 1.15,
+              "modelScale": 0.4830001279950339
+            }
+          },
+          "baron": {
+            "system": "baron/exalted_buf",
+            "bone": "C_Buffbone_Glb_Center_Loc",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 187.25871433223054,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.9362935507333605,
+                "offsetFactor": 0.9362935507333605
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/exalted_buf": 0.4
+          }
+        },
+        "super_minion--Red--0": {
+          "model": {
+            "ordinary": {
+              "radius": 21,
+              "modelRatio": 1,
+              "modelScale": 0.4200001113000295
+            },
+            "empowered": {
+              "radius": 24.15,
+              "modelRatio": 1.15,
+              "modelScale": 0.4830001279950339
+            }
+          },
+          "baron": {
+            "system": "baron/exalted_buf",
+            "bone": "C_Buffbone_Glb_Center_Loc",
+            "rootScale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "boundHeight": 189.79304845255749,
+            "skinMeshes": 0,
+            "layers": [
+              {
+                "name": "HitBubble",
+                "birthScaleFactor": 0.9489652210517614,
+                "offsetFactor": 0.9489652210517614
+              }
+            ]
+          },
+          "drawnScale": {
+            "baron/exalted_buf": 0.4
+          }
+        }
+      }
+    }
+  },
+  "minionWorkbench": {
+    "melee_minion": {
+      "baron/body": [
+        "近战兵 A = 0.01，模型按 A × skinScale × 40 换算",
+        "Avatar 直接绘在蒙皮上，随近战兵放大至 1.3 倍"
+      ]
+    },
+    "ranged_minion": {
+      "baron/blue_ranged_glow": [
+        "A 0.01 × 40 = 0.4",
+        "挂点跟随持有者，尺寸与偏移按各发射器的原始字段计算"
+      ],
+      "baron/exalted_buf": [
+        "A 0.01 × 40 = 0.4",
+        "挂点跟随持有者，尺寸与偏移按各发射器的原始字段计算"
+      ],
+      "sru_orderminionranged/bolt": [
+        "A 0.01 × 40 = 0.4",
+        "按发射步取样，仅原生字段指定的层响应射手体型"
+      ],
+      "sru_chaosminionranged/bolt": [
+        "A 0.01 × 40 = 0.4",
+        "按发射步取样，仅原生字段指定的层响应射手体型"
+      ],
+      "baron/ranged_flight": [
+        "A 0.01 × 40 = 0.4",
+        "按发射步取样，仅原生字段指定的层响应射手体型"
+      ],
+      "baron/ranged_hit": [
+        "逐目标受击倍率 0.4"
+      ]
+    },
+    "siege_minion": {
+      "baron/siege_glow": [
+        "A 0.01 × 40 = 0.4",
+        "挂点跟随持有者，尺寸与偏移按各发射器的原始字段计算"
+      ],
+      "baron/siege_cast": [
+        "A 0.01 × 40 = 0.4",
+        "按发射步取样，仅原生字段指定的层响应射手体型"
+      ],
+      "sru_orderminionsiege/bolt": [
+        "A 0.01 × 40 = 0.4",
+        "按发射步取样，仅原生字段指定的层响应射手体型"
+      ],
+      "sru_chaosminionsiege/bolt": [
+        "A 0.01 × 40 = 0.4",
+        "按发射步取样，仅原生字段指定的层响应射手体型"
+      ],
+      "baron/siege_flight": [
+        "A 0.01 × 40 = 0.4",
+        "按发射步取样，仅原生字段指定的层响应射手体型"
+      ],
+      "baron/siege_hit": [
+        "逐目标受击倍率 0.4"
+      ]
+    },
+    "super_minion": {
+      "baron/exalted_buf": [
+        "A 0.01 × 40 = 0.4",
+        "挂点跟随持有者，尺寸与偏移按各发射器的原始字段计算"
+      ]
+    },
+    "inhibitor": {
+      "minion/blue_birth": [
+        "出生小兵 A 0.01 × 40 = 0.4，在出生位置播放"
+      ],
+      "minion/red_birth": [
+        "出生小兵 A 0.01 × 40 = 0.4，在出生位置播放"
+      ]
+    }
+  },
+  "isolatedScaleTrial": {
+    "projectA": 0.01,
+    "trialA": 0.0125,
+    "seat": 0,
+    "minions": {
+      "melee_minion--Blue--0": {
+        "model": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.3500001050000315
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.45500013650004095
+          }
+        },
+        "baron": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 111.68887826178702,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 0.5584443788267303,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "drawnScale": {
+          "baron/body": 1
+        }
+      },
+      "melee_minion--Red--0": {
+        "model": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.370000096200025
+          },
+          "empowered": {
+            "radius": 15.6,
+            "modelRatio": 1.3,
+            "modelScale": 0.48100012506003254
+          }
+        },
+        "baron": {
+          "system": "baron/body",
+          "bone": "skinned mesh",
+          "rootScale": [
+            1,
+            1,
+            1
+          ],
+          "boundHeight": 134.48744844172555,
+          "skinMeshes": 1,
+          "layers": [
+            {
+              "name": "Avatar",
+              "birthScaleFactor": 0.6724372271784841,
+              "offsetFactor": 1
+            }
+          ]
+        },
+        "drawnScale": {
+          "baron/body": 1
+        }
+      },
+      "ranged_minion--Blue--0": {
+        "model": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.38000013680004924
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.38000013680004924
+          }
+        },
+        "baron": {
+          "system": "baron/blue_ranged_glow",
+          "bone": "Buffbone_Glb_Weapon_1",
+          "rootScale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "boundHeight": 93.7474952139448,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.46873746559262497,
+              "offsetFactor": 0.46873746559262497
+            }
+          ]
+        },
+        "drawnScale": {
+          "sru_orderminionranged/bolt": 0.5,
+          "baron/blue_ranged_glow": 0.5,
+          "baron/ranged_flight": 0.5,
+          "baron/ranged_hit": 0.4
+        }
+      },
+      "ranged_minion--Red--0": {
+        "model": {
+          "ordinary": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.4350001087500272
+          },
+          "empowered": {
+            "radius": 12,
+            "modelRatio": 1,
+            "modelScale": 0.4350001087500272
+          }
+        },
+        "baron": {
+          "system": "baron/exalted_buf",
+          "bone": "L_StaffTip",
+          "rootScale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "boundHeight": 110.89102848421356,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.5544551300280296,
+              "offsetFactor": 0.5544551300280296
+            }
+          ]
+        },
+        "drawnScale": {
+          "sru_chaosminionranged/bolt": 0.5,
+          "baron/exalted_buf": 0.5,
+          "baron/ranged_flight": 0.5,
+          "baron/ranged_hit": 0.4
+        }
+      },
+      "siege_minion--Blue--0": {
+        "model": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.4625000346875026
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.6012500450937533
+          }
+        },
+        "baron": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "boundHeight": 165.77061678454152,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.8288530653963975,
+              "offsetFactor": 0.8288530653963975
+            }
+          ]
+        },
+        "drawnScale": {
+          "sru_orderminionsiege/bolt": 0.5,
+          "baron/siege_glow": 0.5,
+          "baron/siege_cast": 0.5,
+          "baron/siege_flight": 0.5,
+          "baron/siege_hit": 0.4
+        }
+      },
+      "siege_minion--Red--0": {
+        "model": {
+          "ordinary": {
+            "radius": 18,
+            "modelRatio": 1,
+            "modelScale": 0.4625000346875026
+          },
+          "empowered": {
+            "radius": 23.4,
+            "modelRatio": 1.2999999999999998,
+            "modelScale": 0.6012500450937533
+          }
+        },
+        "baron": {
+          "system": "baron/siege_glow",
+          "bone": "Cannon",
+          "rootScale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "boundHeight": 168.7465269907933,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "handglow",
+              "birthScaleFactor": 1,
+              "offsetFactor": 1
+            },
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.8437326160950726,
+              "offsetFactor": 0.8437326160950726
+            }
+          ]
+        },
+        "drawnScale": {
+          "sru_chaosminionsiege/bolt": 0.5,
+          "baron/siege_glow": 0.5,
+          "baron/siege_cast": 0.5,
+          "baron/siege_flight": 0.5,
+          "baron/siege_hit": 0.4
+        }
+      },
+      "super_minion--Blue--0": {
+        "model": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.5250001391250368
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.6037501599937923
+          }
+        },
+        "baron": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "boundHeight": 187.25871433223054,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.9362935507333605,
+              "offsetFactor": 0.9362935507333605
+            }
+          ]
+        },
+        "drawnScale": {
+          "baron/exalted_buf": 0.5
+        }
+      },
+      "super_minion--Red--0": {
+        "model": {
+          "ordinary": {
+            "radius": 21,
+            "modelRatio": 1,
+            "modelScale": 0.5250001391250368
+          },
+          "empowered": {
+            "radius": 24.15,
+            "modelRatio": 1.15,
+            "modelScale": 0.6037501599937923
+          }
+        },
+        "baron": {
+          "system": "baron/exalted_buf",
+          "bone": "C_Buffbone_Glb_Center_Loc",
+          "rootScale": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "boundHeight": 189.79304845255754,
+          "skinMeshes": 0,
+          "layers": [
+            {
+              "name": "HitBubble",
+              "birthScaleFactor": 0.9489652210517616,
+              "offsetFactor": 0.9489652210517616
+            }
+          ]
+        },
+        "drawnScale": {
+          "baron/exalted_buf": 0.5
+        }
+      }
+    },
+    "crystalBirth": {
+      "minion/blue_birth": 0.5,
+      "minion/red_birth": 0.5
+    }
+  }
+}

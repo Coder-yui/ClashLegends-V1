@@ -1,0 +1,475 @@
+{
+  "说明": "20 Hz 项目工作台战斗。ringLayers、handLayers、castLayers 为实际绘制层，castAge 为施放光素材内秒数，socketError 为特效根节点至当前 Cannon 的战场距离。",
+  "席位0": {
+    "Blue": [
+      {
+        "tick": 57,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 55,
+        "castAge": 0.4662,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 59,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 81,
+        "activity": "Idle",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 82,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": [],
+        "castStart": 82,
+        "castAge": 0,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 85,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.39479999999999993,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 87,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.6579999999999999,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 88,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 91,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 94,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      }
+    ],
+    "Red": [
+      {
+        "tick": 57,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 55,
+        "castAge": 0.4662,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 59,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 81,
+        "activity": "Idle",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 82,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": [],
+        "castStart": 82,
+        "castAge": 0,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 85,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.39479999999999993,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 87,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.6579999999999999,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 88,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 91,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 94,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      }
+    ]
+  },
+  "席位1": {
+    "Blue": [
+      {
+        "tick": 57,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 55,
+        "castAge": 0.4662,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 59,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 81,
+        "activity": "Idle",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 82,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": [],
+        "castStart": 82,
+        "castAge": 0,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 85,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.39479999999999993,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 87,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.6579999999999999,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 88,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 91,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 94,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      }
+    ],
+    "Red": [
+      {
+        "tick": 57,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 55,
+        "castAge": 0.4662,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 59,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 81,
+        "activity": "Idle",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 82,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": [],
+        "castStart": 82,
+        "castAge": 0,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 85,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.39479999999999993,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 87,
+        "activity": "Windup",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [
+          "handglow"
+        ],
+        "castLayers": [
+          "VoidBall",
+          "AddBolt",
+          "VoidOrbglow"
+        ],
+        "castStart": 82,
+        "castAge": 0.6579999999999999,
+        "scale": 0.4,
+        "socketError": 0
+      },
+      {
+        "tick": 88,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 91,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      },
+      {
+        "tick": 94,
+        "activity": "Recover",
+        "ringLayers": [
+          "HitBubble"
+        ],
+        "handLayers": [],
+        "castLayers": []
+      }
+    ]
+  }
+}
