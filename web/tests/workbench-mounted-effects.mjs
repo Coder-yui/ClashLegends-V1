@@ -65,10 +65,11 @@ try {
   assert.equal(await toggle.count(), 0);
   await choose("原生特效", "baron/siege_hit");
   assert.equal(await toggle.count(), 0);
+  await page.getByRole("checkbox", {name: /handglow/}).waitFor();
   for (const [kind, system, asset] of [
     ["melee_minion", "baron/body", "melee-order"],
     ["ranged_minion", "baron/blue_ranged_glow", "ranged-order"],
-    ["super_minion", "baron/exalted_buf", "super-order"],
+    ["super_minion", "baron/body", "super-order"],
   ]) {
     await button("选择对象").click();
     await dialog.locator('[data-value="' + kind + '"]').click();

@@ -1,12 +1,12 @@
 import models from "./model-effect-scales.json";
 import data from "../../content/battle_rules.json";
 import { laneMinionA, profileFor, type ModelProfile } from "./battle-motion";
-import { castEffects, controlEffects, missile, missiles, skinIdleHost } from "./effect-bindings";
+import { castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
 import { contactScales, electrocute, electrocuteHeight, fixedEffectScale, haymakerScale, haymakerWidthScale, phaseScales, ruleEffectDimensions, ruleEffectScale, stormsurge, stormsurgeBoltHeight, wallopGroundScale, wallopWidthScale } from "./effect-calibration";
-import { effectTuning, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
+import { effectTuning, isStaffCrystalGlow, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
 import { sizePolicy } from "./effect-size-policy";
 import { arrivalScale } from "./pantheon-arrival";
-import { warningCenterReference } from "./spell-size-references";
+import { sourceSize, warningCenterReference } from "./spell-size-references";
 import { formatScale, scaleRatio, type EffectRange } from "./workbench-effect-range";
 
 const casts = Object.values(castEffects).flat();
@@ -45,6 +45,8 @@ function rigProfile(name: string, kind: string, members: string[], team: number)
 export function previewScale(name: string, kind: string, members: string[], team: number,
   host?: { profile: ModelProfile; scale: number }) {
   const policy = sizePolicy(name);
+  if (name === "baron/siege_hit") return data.siege_minion.active_skills[0].projectile_explosion_radius / sourceSize.baronSiege.value;
+  if (isStaffCrystalGlow(name)) return staffCrystalScale;
   if (policy === "rigLayers") return laneMinionA * 40;
   if (policy === "targetLayers") return worldPerParticleUnit;
   const profile = host?.profile ?? rigProfile(name, kind, members, team);
@@ -75,32 +77,27 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return [...rigBasis(name, kind, members), "初值取防御塔的 A。各层保留素材尺寸和偏移，运动跟随权重按发射器分别读取。"];
   }
   if (name === "baron/body") return [
-    `近战兵 A = ${formatScale(laneMinionA)}，模型按 A × skinScale × 40 换算`,
+    `近战兵和超级兵 A = ${formatScale(laneMinionA)}，模型按 A × skinScale × 40 换算`,
     "Avatar 的尺寸系数取持有者的原生包围盒。覆层跟随蒙皮一次。",
-    `近战兵在强化时放大至 ${data.melee_minion.active_skills[0].body_scale_multiplier} 倍`,
+    `近战兵在强化时放大至 ${data.melee_minion.active_skills[0].body_scale_multiplier} 倍，超级兵为 ${data.super_minion.active_skills[0].body_scale_multiplier} 倍`,
   ];
   if (name === "minion/blue_birth" || name === "minion/red_birth")
     return [`出生小兵 A ${formatScale(laneMinionA)} × 40 = ${formatScale(laneMinionA * 40)}，在出生位置播放`];
   if (name === "baron/siege_glow") return [
     `炮筒光 A × 40 = ${formatScale(laneMinionA * 40)}，跟随本方 Cannon`,
-    "炮筒只挂 HitBubble。原包同组的 handglow 可在独立素材预览查看，其原版触发点待查。",
+    "炮筒持续播放 HitBubble。强化炮弹落点爆炸合入同组的 handglow 白光。",
     "HitBubble 的尺寸与偏移各乘 0.005 × 原生绑定尺寸",
     "体型 1.30 时，HitBubble 因子为蓝方 1.1039、红方 1.1207",
   ];
   if (name === "baron/siege_cast") return [`蓄力光 A × 40 = ${formatScale(laneMinionA * 40)}，随本方 Cannon 移动和转向`,
     "球体和旋光按本次普攻前摇进度收束，离膛或中断时结束。"];
   if (name === "baron/siege_hit") return [scaleRatio(data.siege_minion.active_skills[0].projectile_explosion_radius, "baronSiege"),
-    "每发在世界落点播放一组。Praxis、OmniPraxis 的原版偏移绑定对象待核实，当前保留素材偏移"];
-  const rangedHost = kind === "ranged_minion" || (members.includes("ranged_minion") && !members.includes("super_minion"));
-  if (name === "baron/blue_ranged_glow" || (name === "baron/exalted_buf" && rangedHost)) {
+    "每发在世界落点播放一组五层爆炸，handglow 白光与紫色中心光 Glow 同高。Praxis、OmniPraxis 的原版偏移绑定对象待核实，当前保留素材偏移"];
+  if (isStaffCrystalGlow(name)) {
     const blue = name === "baron/blue_ranged_glow";
-    return [`远程兵杖头光 A × 40 = ${formatScale(laneMinionA * 40)}，强化生效后跟随${blue ? "蓝方右杖武器骨" : "红方左杖武器骨"}`,
-      `项目以持杖者为绑定对象，原版创建倍率待查。体型 1 时尺寸和偏移因子为 ${blue ? "0.90255" : "1.01246"}。`];
+    return [`按${blue ? "蓝方右杖" : "红方左杖"}水晶大小校准杖头光，两队共用倍率 ${staffCrystalScale}。`,
+      `两队 HitBubble 使用相同的网格尺寸。出生偏移跟随本方持杖者，体型 1 时偏移因子为 ${blue ? "0.90255" : "1.01246"}。`];
   }
-  if (name === "baron/exalted_buf" && (kind === "super_minion" || members.includes("super_minion"))) return [
-    `中心光 A × 40 = ${formatScale(laneMinionA * 40)}，项目选用 MinionCharge 声明的中心骨`,
-    "HitBubble 的尺寸与偏移取超级兵自身包围盒，体型 1.15 时因子为蓝方 1.14206、红方 1.15066。",
-  ];
   if (name === "baron/ranged_hit")
     return [`逐目标受击初值 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。Motes 没有尺寸或偏移绑定。`];
   if (name === "severing_bolt/hit") return ["基础倍率 0.4，条件命中播放完整 QW 受击（5 层）"];

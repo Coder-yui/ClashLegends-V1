@@ -51,7 +51,7 @@ func _initialize() -> void:
 	cards.gnar.defer_during = {"hit_form": ["freeze", "stasis"]}
 	cards.jayce.defer_during = {"timed_form": ["stun", "knockback", "freeze", "stasis", "other_motion"]}
 	cards.aatrox.defer_during = {"timed_form": []}
-	cards.siege_minion.active_skills[0].projectile_explosion_radius = 40.0
+	cards.siege_minion.active_skills[0].projectile_explosion_radius = 80.0
 	cards.inhibitor.active_skills[0].cast_duration = 1.5
 	cards.inhibitor.active_skills[0].impact_delay = cards.inhibitor.active_skills[0].cast_duration
 	# World Ender extends its remaining duration on kills in the browser battle.

@@ -112,7 +112,7 @@ window.replay = async (url) => {
       melee_minion: "baron/body",
       ranged_minion: unit.team ? "baron/exalted_buf" : "baron/blue_ranged_glow",
       siege_minion: "baron/siege_glow",
-      super_minion: "baron/exalted_buf",
+      super_minion: "baron/body",
     }[id];
     const attached = [...fx.instances].filter(([key]) => key.startsWith("unit/" + unit.id + "/baron/"));
     const effect = attached.find(([, v]) => v.name === system)?.[1];
@@ -127,7 +127,7 @@ window.replay = async (url) => {
         .map(([i]) => actor.track.layers[i].name);
       const ringLayers = layers(effect.actor), castLayers = layers(cast?.actor);
       check("Only HitBubble persists between cannon attacks", ringLayers.every(n => n === "HitBubble") &&
-        !attached.some(([key]) => key.endsWith("/handglow")) && (!!cast === !!charging));
+        !castLayers.includes("handglow") && (!!cast === !!charging));
       if (charging && cast) {
         const bone = body.socket("Cannon"), pos = bone.getWorldPosition(new Vector3());
         const rot = bone.getWorldQuaternion(new Quaternion()).normalize();
@@ -146,8 +146,7 @@ window.replay = async (url) => {
       });
     }
     if (sample) check("Equipped Baron attachment draws", effect?.actor?.drawn > 0);
-    const bone = {ranged_minion: "Buffbone_Glb_Weapon_1", siege_minion: "Cannon",
-      super_minion: "C_Buffbone_Glb_Center_Loc"}[id];
+    const bone = {ranged_minion: "Buffbone_Glb_Weapon_1", siege_minion: "Cannon"}[id];
     if (sample && effect?.actor) {
       const actor = effect.actor;
       const skin = [...actor.overlays.values()].flatMap(group =>
@@ -172,13 +171,24 @@ window.replay = async (url) => {
             nearest = Math.min(nearest, point.distanceTo(effect.position));
           }
         }
+        const batch = actor.batches.get(0);
+        if (batch?.mesh.visible) {
+          const particle = batch.data.array;
+          // Native X/Y grow by at most 10%, Z stays fixed across the particle lifetime.
+          const base = .34 * .18;
+          const worldAxes = Array.from(particle.slice(4, 7), v => v * actor.root.scale.x);
+          check("Both caster glows share crystal mesh dimensions throughout the pulse",
+            worldAxes.slice(0,2).every(v => v >= base - .0001 && v <= base * 1.1 + .0001) &&
+            approach(worldAxes[2], base, .0001));
+          baronSocket.glowMeshScale = worldAxes;
+        }
         baronSocket.nearestStaffVertex = nearest;
         check("Glow lies inside the visible staff crown", nearest < 5);
       }
-      if (!bone) check("Melee overlay inherits the posed skin matrix once with no particle conversion",
+      if (!bone) check("Baron overlay inherits the posed skin matrix once with no particle conversion",
         skin.length > 0 && skin.every(Boolean) && actor.root.scale.toArray().every(v => v === 1));
       else {
-        const expected = .01 * 40;
+        const expected = id === "ranged_minion" ? .18 : .4;
         check("Attached native glow uses the host rig conversion once", actor.root.scale.toArray().every(v => approach(v, expected, 0.00001)));
       }
       const bound = {
@@ -186,7 +196,7 @@ window.replay = async (url) => {
         siege_minion: [220.7830, 224.1455], super_minion: [228.411041, 230.132254],
       }[id][unit.team];
       for (const [i, layer] of actor.track.layers.entries()) {
-        const size = ["Avatar", "HitBubble"].includes(layer.name) ? bound * .005 : 1;
+        const size = id !== "ranged_minion" && ["Avatar", "HitBubble"].includes(layer.name) ? bound * .005 : 1;
         const offset = layer.name === "HitBubble" ? bound * .005 : 1;
         check("Authored size and offset channels on " + layer.name,
           approach(actor.birthSizes[i] ?? 1, size, .00001) &&
@@ -334,9 +344,29 @@ window.replay = async (url) => {
             capture("baronHit");
           }
         }
-        if (id === "siege_minion" && !pictures.splash &&
-            [...fx.instances.values()].some(item => item.name === "baron/siege_hit" && item.actor?.drawn && tick === item.start + 3))
-          capture("splash");
+        if (id === "siege_minion" && !pictures.splash) {
+          const burst = [...fx.instances.values()].find(item =>
+            item.name === "baron/siege_hit" && item.actor?.drawn && tick === item.start + 3);
+          if (burst) {
+            const heights = new Map();
+            for (const [i, batch] of burst.actor.batches) {
+              const name = burst.actor.track.layers[i].name;
+              if (!batch.mesh.visible || (name !== "handglow" && name !== "Glow")) continue;
+              const positions = batch.data.array;
+              batch.mesh.updateWorldMatrix(true, false);
+              const ys = Array.from({length: batch.mesh.geometry.instanceCount}, (_, n) => {
+                const pos = new Vector3().fromArray(positions, n * 40 + 1);
+                return pos.applyMatrix4(batch.mesh.matrixWorld).y;
+              });
+              heights.set(name, ys);
+            }
+            const white = heights.get("handglow"), purple = heights.get("Glow");
+            check("All white impact particles share the purple core's world height",
+              white?.length && purple?.length && [...white, ...purple].every(y =>
+                approach(y, burst.position.y + 85 * burst.dimensions.scale, .001)));
+            capture("splash");
+          }
+        }
         for (const {name, actor} of fx.instances.values()) {
           if (!actor || !name.startsWith("baron/")) continue;
           const layers = baronLayers.get(name) ?? new Set();
@@ -374,9 +404,9 @@ window.replay = async (url) => {
               const [center, radius, air] = d.splash;
               const burst = fx.instances.get("hit/" + seq);
               const sign = seat ? -1 : 1;
-              check("One four-layer shell burst at the recorded splash center",
-                radius === 40 && burst?.hitReceiver === d.target && !burst.followAnchor &&
-                approach(burst.dimensions?.scale, .2, .00001) &&
+              check("One five-layer shell burst at the recorded splash center",
+                radius === 80 && burst?.actor?.track.layers.length === 5 && burst.hitReceiver === d.target && !burst.followAnchor &&
+                approach(burst.dimensions?.scale, .4, .00001) &&
                 almost(burst.position.toArray(), [sign * (center.x - f.map.width/2), air ? 70 : 0, sign * (center.y - f.map.height/2)]));
             } else if (d.baron) check("The minion impact belongs to the struck target",
               fx.instances.get("hit/" + seq)?.sizeOwner === d.target &&

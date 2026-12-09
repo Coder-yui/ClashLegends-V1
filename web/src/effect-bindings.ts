@@ -30,11 +30,11 @@ const baronFlights: Readonly<Partial<Record<string, string>>> = {
   siege_minion: "baron/siege_flight",
 };
 
-// Both caster systems draw RangedMin_Glow. The project also uses Exalted_Buf
-// on the super minion, following MinionCharge's center-bone attachment.
+// Both teams use the same world size for the staff crystal glow.
+export const staffCrystalScale = .18;
+
 function baronAura(kind: string, team: number) {
-  if (kind === "melee_minion") return "baron/body";
-  if (kind === "super_minion") return "baron/exalted_buf";
+  if (kind === "melee_minion" || kind === "super_minion") return "baron/body";
   if (kind === "siege_minion") return "baron/siege_glow";
   if (kind === "ranged_minion") return team ? "baron/exalted_buf" : "baron/blue_ranged_glow";
 }
@@ -58,9 +58,10 @@ export function baronSystems(kind: string) {
 export function baronMount(kind: string, team: number) {
   const system = baronAura(kind, team);
   if (!system) return;
-  const bone = kind === "super_minion" ? "C_Buffbone_Glb_Center_Loc"
-    : kind === "ranged_minion" || kind === "siege_minion" ? profileFor({ kind, team })?.hand : undefined;
-  return { system, bone, scale: system === "baron/body" ? 1 : laneMinionA * 40,
+  if (system === "baron/body") return { system, scale: 1 };
+  const bone = profileFor({ kind, team })?.hand;
+  const scale = kind === "ranged_minion" ? staffCrystalScale : laneMinionA * 40;
+  return { system, bone, scale,
     onlyLayers: kind === "siege_minion" ? siegeAuraLayers : undefined };
 }
 

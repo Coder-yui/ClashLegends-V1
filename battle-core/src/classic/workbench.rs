@@ -578,8 +578,8 @@ mod tests {
                 id
             };
             let primary = dummy(team.enemy(), Point::default());
-            let edge = dummy(team.enemy(), Point::new(-58., 0.));
-            dummy(team.enemy(), Point::new(58.01, 0.));
+            let edge = dummy(team.enemy(), Point::new(-98., 0.));
+            dummy(team.enemy(), Point::new(98.01, 0.));
             dummy(team, Point::new(0., -39.));
             let cannon = w.deploy("siege_minion", Some("siege_minion.hand-of-baron"), team,
                 Point::new(300., 460.)).unwrap().unwrap();
@@ -601,7 +601,7 @@ mod tests {
                             _ => None,
                         }).collect();
                         if attack.baron {
-                            assert_eq!(splash, Some((at, 40., false)));
+                            assert_eq!(splash, Some((at, 80., false)));
                             assert_eq!(actual, [(primary, 87), (edge, 87)]);
                             empowered = true;
                             past_old_duration |= tick > 160;

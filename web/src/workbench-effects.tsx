@@ -23,7 +23,7 @@ import {
   ParticleBackdrop,
   missileOrientation,
   spellFlightPath,
-  systems,
+  systems, particleSizeRules,
   type ParticleQuality,
 } from "./native-particles";
 
@@ -178,7 +178,7 @@ export function EffectInspector({
     [kind, members, name, normalRange, enhancedRange]);
   const policy = sizePolicy(name);
   const hasBodyLayers = (["rig", "rigLayers", "body", "sourceLayers", "targetLayers"].includes(policy) || name === "baron/body");
-  const layerRules = systems[name].sizeLayers;
+  const layerRules = particleSizeRules(name);
   const variableProperties = Object.values(layerRules ?? {});
   const follows = [
     variableProperties.some(layer => layer.size) && "出生尺寸",

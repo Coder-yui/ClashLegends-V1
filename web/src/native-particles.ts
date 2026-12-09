@@ -12,7 +12,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
   }
 }
 import { continuousEmission, freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
-import { layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
+import { isStaffCrystalGlow, layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { medium_lightning as thunder } from "../../content/battle_rules.json";
 
@@ -21,6 +21,13 @@ export const systems: Record<
   string,
   { file: string; duration: number; layers: number; sizeLayers?: Record<number, LayerSizeRule> }
 > = index.systems;
+
+export function particleSizeRules(name: string): Record<number, LayerSizeRule> | undefined {
+  const rules = systems[name]?.sizeLayers;
+  // Staff glows share a physical mesh size. Only the offset channel uses the individual host.
+  if (rules && isStaffCrystalGlow(name)) return { 0: { offset: rules[0]?.offset } };
+  return rules;
+}
 
 type UV = {
   center?: number[];
@@ -49,6 +56,7 @@ const arrivalGround: Record<string, Record<string, number>> = {
   aftershock: { Temp_GroundGlow: 2, Temp_GroundGlow1: 2, Temp_GroundGlow2: 2 },
 };
 export interface Layer {
+  emitterKey?: string;
   name: string;
   worldAligned?: boolean;
   birthOrientation?: boolean;
@@ -130,6 +138,25 @@ type Header = {
   liveHz: number;
   layers: Layer[];
 };
+// The impact composition reads emitter names, spawn offsets and lifetime from the packed BIN.
+type PackedField<T> = { hash: string; value: T };
+type PackedValue = {
+  type: string;
+  value?: unknown;
+  values?: number[];
+  fields?: PackedField<PackedValue>[];
+};
+type PackedEmitter = { fields: PackedField<PackedValue>[] };
+
+function spawnOffset(emitter?: PackedEmitter) {
+  const shape = emitter?.fields.find(f => f.hash === "0x3bf0b4ed")?.value;
+  const translation = shape?.fields?.find(f => f.hash === "0xe5f268dd")?.value;
+  return translation?.fields?.find(f => f.hash === "0xb4b427aa")?.value.values;
+}
+type PackedHeader = Header & {
+  definition: { root: { fields: PackedField<{ items?: PackedEmitter[] }>[] } };
+};
+
 export interface Track extends Header {
   createLive: ReturnType<typeof prepareLive>;
   createShards?: ReturnType<typeof prepareLive>;
@@ -938,7 +965,7 @@ export class ParticleLibrary {
         () => {},
       );
   }
-  private async decode(name: string): Promise<Track> {
+  private async readDefinition(name: string) {
     const res = await this.read(systems[name].file);
     // Static hosts serve either a gzip file or an HTTP gzip response which
     // fetch has already decoded. Inspect the payload before unpacking it.
@@ -955,9 +982,34 @@ export class ParticleLibrary {
     const version = view.getUint32(4, true);
     if (view.getUint32(0) !== 0x43564658 || version !== 2 || buf.byteLength !== 12 + Math.ceil(n / 4) * 4)
       throw Error("Invalid particle definition: " + name);
-    const { definition, ...h }: Header & { definition: unknown } = JSON.parse(
-      new TextDecoder().decode(new Uint8Array(buf, 12, n)),
-    );
+    const header: PackedHeader = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 12, n)));
+    return { header, bytes: n };
+  }
+
+  private async decode(name: string): Promise<Track> {
+    const { header, bytes } = await this.readDefinition(name);
+    const { definition, ...h } = header;
+    if (name === "baron/siege_hit") {
+      // Compose the white flash into the splash instance before simulation, including in previews.
+      const glow = (await this.readDefinition("baron/siege_glow")).header;
+      const emitters = (source: typeof header) => source.definition.root.fields
+        .find(f => f.hash === "0x868eb76a")?.value.items; // complexEmitterDefinitionData
+      const hit = emitters(header);
+      const named = (emitters: PackedEmitter[] | undefined, name: string) =>
+        emitters?.find(e => e.fields.some(f => f.hash === "0x3d25b8ce" && f.value.value === name));
+      const flash = named(emitters(glow), "handglow");
+      const flashOffset = spawnOffset(flash);
+      const coreOffset = spawnOffset(named(hit, "Glow"));
+      const layer = glow.layers.find(l => l.name === "handglow");
+      if (!hit || !flash || !layer || flashOffset?.length !== 3 || coreOffset?.length !== 3)
+        throw Error("Missing Baron impact emitter or spawn offset");
+      // readDefinition returns a fresh copy. Only the impact variant inherits the purple core's height.
+      flashOffset[1] = coreOffset[1];
+      h.layers.push({ ...layer, emitterKey: String(hit.length) });
+      // Emit for a short impact pulse. Born particles retain their native lifetime and colour curve.
+      hit.push({ ...flash, fields: [...flash.fields.filter(f => f.hash !== "0x5212abee"),
+        {hash: "0x5212abee", value: {type: "number", value: .15}}] }); // lifetime
+    }
     const { prepareLive } = await import("./generated/ltk-particles");
     const emissionMeshes = new Map<number, EmissionSampler>();
     await Promise.all(h.layers.map(async (layer, index) => {
@@ -979,7 +1031,7 @@ export class ParticleLibrary {
         },
       });
     }));
-    const createLive = prepareLive(definition, h.layers, h, systems[name].sizeLayers, emissionMeshes);
+    const createLive = prepareLive(definition, h.layers, h, particleSizeRules(name), emissionMeshes);
     const createShards = name === "reksai/knockup"
       ? prepareLive(definition, [{ name: "rockShard_Spike", bind: 0 }], h) : undefined;
     const streakCenters = new Map<number, number>();
@@ -1038,7 +1090,7 @@ export class ParticleLibrary {
         }
       }
     }
-    return { ...h, createLive, createShards, definitionBytes: n, streakCenters, lateScreen: this.screen,
+    return { ...h, createLive, createShards, definitionBytes: bytes, streakCenters, lateScreen: this.screen,
       lateScreenEncoded: this.screenEncoded, shapes, materials };
   }
   dispose() {
@@ -1201,7 +1253,7 @@ export class ParticleActor {
     this.live = track.createLive(this.seed);
     this.rows = this.live.rows;
     this.birthPositions = this.live.birthPositions;
-    this.sizeRules = systems[name]?.sizeLayers;
+    this.sizeRules = particleSizeRules(name);
     this.root.name = name;
   }
   setFlightPath(flight: FlightPath) {
@@ -1817,6 +1869,10 @@ export class ParticleActor {
             for (let axis = 4; axis < 7; axis++)
               batch.data.array[offset + axis] *= particleSize;
           }
+          // The shared glow mesh has a 0.5 birth length on blue and 0.34 on red.
+          // Match the red length in particle-local space before the animated socket rotates.
+          if (this.name === "baron/blue_ranged_glow" && layer.name === "HitBubble")
+            batch.data.array[offset + 6] *= .34 / .5;
           if (this.deathAge !== undefined)
             batch.data.array[offset + 10] *= Math.max(
               0,

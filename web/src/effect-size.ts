@@ -82,6 +82,10 @@ export function effectBody(
 // existing sample. Normalize the response so even large authored coefficients
 // stay proportional to the change in body size.
 export const referenceHeight = 200;
+
+export function isStaffCrystalGlow(name: string) {
+  return name === "baron/blue_ranged_glow" || name === "baron/exalted_buf";
+}
 export const worldPerParticleUnit = 0.4;
 // Used until the visible rig provides its measured height.
 export function estimatedBodyHeight(radius: number) {

@@ -590,12 +590,10 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
     ["super-order", 1.15, 228.411040525, 246.934352683],
     ["super-chaos", 1.15, 230.132253802, 249.171929942],
   ]) {
-    const surface = asset.startsWith("melee-");
-    const scale = surface ? 1 : .4;
+    const scale = 1;
     for (const [growth, expected] of [[baseGrowth, native], [baseGrowth * 1.3, stacked]]) {
       const host = effectBody(asset, local * 1.5, baseScale, growth);
-      const result = dimensions(surface ? "surface" : "rigLayers",
-        surface ? "baron/body" : "baron/exalted_buf", scale, host);
+      const result = dimensions("surface", "baron/body", scale, host);
       close(result.boundHeight, expected, asset + " current native bound");
       close(result.scale, scale, asset + " root scale");
     }
