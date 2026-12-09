@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 from card_attack_timing import enrich_card_timings
 
+from lol_client import WAD_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 MODELS = ROOT / "web/public/media/models"
@@ -320,7 +322,7 @@ def generate(source):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--final", type=Path, default=Path.home() / "Downloads/LOL_Asset_Source/Game/DATA/FINAL")
+    p.add_argument("--final", type=Path, default=WAD_ROOT)
     p.add_argument("--check", action="store_true")
     args = p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:

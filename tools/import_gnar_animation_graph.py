@@ -6,6 +6,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from lol_client import WAD_ROOT
+
 from import_aatrox_animation_graph import node_id
 
 OUTPUT = Path(__file__).resolve().parents[1] / "web/src/gnar-animation-graph.json"
@@ -97,7 +99,7 @@ def extract(source, character, paths):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("characters", type=Path, help="decoded data/characters directory")
-    parser.add_argument("--wad", type=Path, default=Path.home() / "Downloads/LOL_Asset_Source/Game/DATA/FINAL/Champions/Gnar.wad.client")
+    parser.add_argument("--wad", type=Path, default=WAD_ROOT / "Champions/Gnar.wad.client")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     raw = subprocess.check_output(["wadtools", "list", "-i", args.wad, "-F", "json"], text=True)

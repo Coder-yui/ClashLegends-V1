@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import tempfile
 
+from lol_client import CLIENT_ROOT
+
 from import_battle_effects import ROOT, NativeAssets, command, publishing_lock, replace_file
 
 
@@ -37,8 +39,8 @@ def build(source, tools, scb, tmp):
                       "color":tmp/"color.png", "stars":tmp/"stars.png"}.items():
         data = path.read_bytes()
         name = hashlib.sha256(data).hexdigest()[:24] + path.suffix
-        # The spear and the native particles use the same character colour texture.
-        folder = "vfx" if key == "color" else "arrival"
+        # Both textures are shared with the native particles.
+        folder = "vfx" if path.suffix == ".png" else "arrival"
         dest = media / folder
         dest.mkdir(parents=True, exist_ok=True)
         replace_file(dest / name, data)
@@ -52,7 +54,7 @@ def build(source, tools, scb, tmp):
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source",type=Path,default=Path.home()/"Downloads/LOL_Asset_Source")
+    parser.add_argument("--source",type=Path,default=CLIENT_ROOT)
     parser.add_argument("--tools",type=Path,default=Path.home()/"Tools/lol-asset-tools/bin")
     parser.add_argument("--scb",type=Path,default=Path.home()/"Tools/lol-scb-export/bin/Debug/net10.0/lol-scb-export.dll")
     args=parser.parse_args()

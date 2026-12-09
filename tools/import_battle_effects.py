@@ -15,6 +15,8 @@ import subprocess
 import tempfile
 from troy_crystals import read_troy
 
+from lol_client import CLIENT_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "web/public/media/vfx"
 REVISION = "712ddd1ecf725b6fc45aff7e629ee63e8137f13e"
@@ -501,7 +503,7 @@ if __name__ == "__main__":
     parser.add_argument("--ltk", type=Path, required=True)
     parser.add_argument("--reader", type=Path)
     parser.add_argument(
-        "--source", type=Path, default=Path.home() / "Downloads/LOL_Asset_Source"
+        "--source", type=Path, default=CLIENT_ROOT
     )
     parser.add_argument(
         "--tools", type=Path, default=Path.home() / "Tools/lol-asset-tools/bin"

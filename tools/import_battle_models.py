@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import tempfile
 
+from lol_client import CLIENT_ROOT
+
 
 DEST = Path(__file__).resolve().parents[1] / "web/public/media/models"
 MINIONS = "Maps/Shipping/Map11.wad.client"
@@ -92,7 +94,7 @@ def build(root, tmp, name, character, package, mesh, texture, material):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="League install root containing Game/DATA/FINAL")
+    parser.add_argument("source", type=Path, nargs="?", default=CLIENT_ROOT, help="League install root containing Game/DATA/FINAL")
     parser.add_argument("--only", nargs="+", choices=[m[0] for m in MODELS])
     args = parser.parse_args()
     for model in MODELS:

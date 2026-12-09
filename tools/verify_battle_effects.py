@@ -10,6 +10,8 @@ import struct
 import subprocess
 import tempfile
 
+from lol_client import CLIENT_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "web/public/media/vfx"
 
@@ -227,7 +229,7 @@ def verify(source, wadtools, reader=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path)
+    parser.add_argument("--source", type=Path, nargs="?", const=CLIENT_ROOT, help="Compare with the installed client or the specified matching source build")
     parser.add_argument(
         "--wadtools",
         type=Path,

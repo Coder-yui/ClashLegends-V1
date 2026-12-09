@@ -10,13 +10,14 @@ import struct
 import subprocess
 import tempfile
 
+from lol_client import WAD_ROOT
+
 from import_roster_models import shared_body
 from import_review_animations import ORIGINS
 from import_battle_effects import replace_file
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
-DEFAULT_SOURCE = Path.home() / "Downloads/LOL_Asset_Source/Game/DATA/FINAL"
 
 
 def run(*args):
@@ -125,5 +126,5 @@ def generate(final):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--final", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--final", type=Path, default=WAD_ROOT)
     generate(parser.parse_args().final)

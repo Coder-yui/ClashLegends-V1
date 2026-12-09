@@ -14,6 +14,8 @@ import struct
 import subprocess
 import tempfile
 
+from lol_client import CLIENT_ROOT
+
 from import_roster_models import shared_body
 from import_battle_models import MODELS
 from import_building_models import SOURCES
@@ -340,7 +342,7 @@ def verify_pack(path, expected, body):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "source", type=Path, help="League installation containing Game/DATA/FINAL"
+        "source", type=Path, nargs="?", default=CLIENT_ROOT, help="League installation containing Game/DATA/FINAL"
     )
     parser.add_argument(
         "assets", type=Path, help="Reference checkout's assets directory"

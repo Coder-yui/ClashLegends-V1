@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import tempfile
 
+from lol_client import CLIENT_ROOT
+
 from import_battle_effects import ROOT, NativeAssets, command, entry_hash, sha
 
 ENTRY = "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Burrowed_W_cas_knockup"
@@ -45,7 +47,7 @@ def build(source, tools, work, tmp):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source",type=Path,default=Path.home()/"Downloads/LOL_Asset_Source")
+    parser.add_argument("--source",type=Path,default=CLIENT_ROOT)
     parser.add_argument("--tools",type=Path,default=Path.home()/"Tools/lol-asset-tools/bin")
     parser.add_argument("--work",type=Path,required=True)
     args = parser.parse_args()
