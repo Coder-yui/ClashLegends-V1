@@ -34,7 +34,7 @@ import { previewFloor } from "./battle-terrain";
 import { sizeDescription, sizePolicy } from "./effect-size-policy";
 import { continuousEmission, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
-import { effectTuning, particleDimensions } from "./effect-size";
+import { effectBody, effectTuning, particleDimensions } from "./effect-size";
 import { effectMounts, mountLabel } from "./workbench-effect-mount";
 import { ActorModel, ModelResources } from "./battle-models";
 import { attackClipMarker, castPack, profileFor } from "./battle-motion";
@@ -455,6 +455,11 @@ export function EffectInspector({
       }
       if (!alive) return;
       const native = new ParticleActor(name, track);
+      if (policy === "rigLayers" && name.startsWith("jayce/")) {
+        native.boundHeight = particleDimensions(policy, name, baseScale, effectBody("jayce", 0, 1)).boundHeight;
+      } else if (name === "aatrox/passive_trail") {
+        native.boundHeight = particleDimensions(policy, name, baseScale, effectBody("aatrox", 0, 1)).boundHeight;
+      }
       const receivers = receiverHitSystems.has(name) ? new Map([[1, body ?? undefined]]) : undefined;
       if (receivers) {
         native.hitReceiver = 1;
@@ -570,7 +575,7 @@ export function EffectInspector({
           </label>
         </div>
         <p>战场尺寸 · {layerPolicy ? (follows ?
-          `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}身高调整${follows}` :
+          `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${name === "aatrox/passive_hit" ? "的原生绑定尺寸" : "身高"}调整${follows}` :
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
         <div className="wb-size-basis" aria-label="实战缩放依据">
           {sizeNotes.map(note => <p key={note}>{note}</p>)}

@@ -5,7 +5,7 @@ import type { BodyAnchor } from "./battle-anchors";
 import { profileFor, type ModelProfile } from "./battle-motion";
 import {
   ambientEffects, baronMount, bearFireBones, buffEffects, cardAttachments, castBindings, siegeCharge, skinIdleEffects, skinIdleHost,
-  strutBones, unitEffectSockets,
+  jayceEffectSockets, strutBones, unitEffectSockets,
 } from "./effect-bindings";
 import { ruleEffectScale } from "./effect-calibration";
 import { effectBody, worldPerParticleUnit } from "./effect-size";
@@ -33,9 +33,7 @@ const socketStages: Record<string, string[]> = {
   "pix/siphon": ["spine"], "ziggs/passive": ["Bomb"],
   "void_spawn/trail": ["Thorax"], "voidfish_ranged/regeneration": ["Root"], "voidfish_ranged/regeneration_glow": ["Head"],
   "reksai/buff": ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"],
-  "jayce/w_ready2": ["BUFFBONE_CSTM_WEAPON_GAP_1", "BUFFBONE_CSTM_WEAPON_GAP_2"],
-  "jayce/ready_m": ["BUFFBONE_GLB_WEAPON_1"], "jayce/ready_r": ["BUFFBONE_CSTM_WEAPON_1", "BUFFBONE_CSTM_WEAPON_GAP_1", "BUFFBONE_CSTM_WEAPON_GAP_2"],
-  "jayce/stance_m": ["BUFFBONE_GLB_WEAPON_1"], "jayce/stance_hammer": ["BUFFBONE_CSTM_WEAPON_1"], "jayce/stance_r": ["BUFFBONE_CSTM_WEAPON_1"],
+  ...jayceEffectSockets,
 };
 const attachedScales: Record<string, number> = {
   "azir/cast1": .44, "azir/cast2": .44, "void_spawn/trail": .6,
@@ -50,7 +48,8 @@ for (const [side, bone] of Object.entries(strutBones)) {
 export function effectMounts(kind: string, members: string[], name: string, surface: boolean) {
   const choices: PreviewMount[] = [];
   const attachment = cardAttachments[kind]?.[name];
-  const receiver = attackHitSystems.includes(name) && impactAnchor(name) !== "world" && sizePolicy(name) !== "range";
+  const hitSlot = impactAnchor(name);
+  const receiver = attackHitSystems.includes(name) && hitSlot !== "world" && sizePolicy(name) !== "range";
   const family = name.split("/")[0];
   const sourceHost = skinIdleHost(name) ?? (family === "airdrop_bear" ? "tibbers" : undefined);
   const candidates = sourceHost ? [sourceHost] : members.length ? [...members] : [kind];
@@ -58,7 +57,7 @@ export function effectMounts(kind: string, members: string[], name: string, surf
   const hosts = [...new Set(candidates.filter((k): k is string => !!k && !!profileFor({kind: k, team: 0})))];
   if (!hosts.length && (receiver || attachment || surface)) hosts.push("melee_minion");
   for (const host of hosts) for (const team of [0, 1]) {
-    const profile = profileFor({kind: host, team, alternateForm: name === "jayce/stance_m" || name === "jayce/ready_m" || name === "gnar/grow" || name === "gnar/transform"})!;
+    const profile = profileFor({kind: host, team, alternateForm: name.startsWith("jayce/swipe_") || name === "jayce/stance_m" || name === "jayce/ready_m" || name === "gnar/grow" || name === "gnar/transform"})!;
     const aura = baronMount(host, team);
     const base = { kind: host, profile, team, radius: unitRules[host]?.radius ?? 18, growth: 1,
       scale: stageScale(name, host) };
@@ -81,7 +80,7 @@ export function effectMounts(kind: string, members: string[], name: string, surf
     } else if (idle?.length) choices.push({...base, scale: worldPerParticleUnit, sockets: idle});
     else if (action) choices.push({...base, scale: worldPerParticleUnit, sockets: action.sockets, clip: action.clip, skill: action.skill, start: action.start});
     else if (attachment) choices.push({...base, sockets: [attachment]});
-    else if (receiver) choices.push({...base, scale: worldPerParticleUnit, sockets: [{anchor: impactAnchor(name) === "head" ? "head" : "center"}]});
+    else if (receiver) choices.push({...base, scale: worldPerParticleUnit, sockets: [{anchor: hitSlot}]});
     else if (socketStages[name] || unitEffectSockets[name] || buffEffects[host] === name || ambientEffects[host]?.includes(name) || cast || surface ||
         ["body", "fitted", "surface"].includes(sizePolicy(name))) {
       const bones = socketStages[name] ?? [unitEffectSockets[name]];

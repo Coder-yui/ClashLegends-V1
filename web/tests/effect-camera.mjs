@@ -1,5 +1,6 @@
 // Exercise the actual inspector while a particle frame is paused.
 import assert from "node:assert/strict";
+import artScales from "../src/model-art-scales.json" with { type: "json" };
 import { chromium } from "playwright-core";
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -113,10 +114,10 @@ try {
       const basis = page.getByLabel("实战缩放依据");
       assert.match(await basis.innerText(), /RocketAoERadius/);
       await pick("siege_minion", "baron/siege_hit");
-      assert.equal((await guideDimensions())[0][0] / await gridStep(), 1, "splash radius covers one map tile");
+      assert.equal((await guideDimensions())[0][0] / await gridStep(), 1.5, "60-unit splash radius covers one and a half 40-unit map tiles");
       for (const system of ["baron/siege_flight", "baron/siege_glow"]) {
         await pick("siege_minion", system);
-        assert.equal(await gridStep(), 100, "100 source units at 0.4 per unit");
+        assert.ok(Math.abs(await gridStep() - 1 / artScales.siege_minion) < .01, "40 battlefield units in native particle space");
       }
       const mount = page.getByRole("button", { name: "挂载到模型" });
       await mount.click();
@@ -124,13 +125,13 @@ try {
       assert.equal(await gridStep(), 40, "mounted rig uses battlefield units directly");
       await mount.click();
       await guideVisible(true);
-      assert.equal(await gridStep(), 100);
+      assert.ok(Math.abs(await gridStep() - 1 / artScales.siege_minion) < .01);
       await pick("jayce", "jayce/field");
       assert.match(await basis.innerText(), /95 ÷ 250 = 0.38.*亮环实测/);
       await pick("aatrox", "aatrox/aa_trail_01");
-      assert.match(await basis.innerText(), /A 0.012 × 40 = 0.48/);
+      assert.ok((await basis.innerText()).includes(`A ${artScales.aatrox} × 40 = ${Number((artScales.aatrox * 40).toFixed(5))}`));
       await pick("aatrox", "aatrox/passive_hit");
-      assert.match(await basis.innerText(), /基础倍率 0.4/);
+      assert.match(await basis.innerText(), /受击初值 0\.4/);
       await page.locator(".wb-emitter-list small").filter({hasText: "尺寸 0.005 · 偏移 0.005"}).first().waitFor();
       await pick("freeze", "freeze/iceborn");
       assert.match(await basis.innerText(), /减速外缘 137.5 ÷ 300/);

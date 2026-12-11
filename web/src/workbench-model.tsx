@@ -11,7 +11,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { airborneHeight } from "./battle-geometry";
+import { flightElevation } from "./battle-geometry";
 import { AnchorOverlay, previewAnchors } from "./workbench-model-anchors";
 import { previewFloor, openingRadius } from "./battle-terrain";
 import { ChoiceList } from "./controls";
@@ -132,7 +132,8 @@ export default function ModelPreview({
         );
         const layers = new Map<AnimationAction, { from: number; to: number }>();
         let blendAge = 0, blendDuration = 0.3;
-        const groundY = profile.air ? gltf.centerY - airborneHeight / profile.scale : -profile.groundOffset / profile.scale;
+        const rootY = profile.air ? flightElevation(gltf.centerY, gltf.flightBaseY ?? box.min.y, profile.scale) : profile.groundOffset;
+        const groundY = -rootY / profile.scale;
         let updateAnchors: ReturnType<typeof previewAnchors> | undefined;
         let lastAnchorDraw = -Infinity, inspecting = false;
         function fitAnchorView() {

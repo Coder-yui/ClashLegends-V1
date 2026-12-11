@@ -160,9 +160,7 @@ export function comparisonScene(
     if (d.actor) {
       const factor = sceneScale(p, s);
       d.actor.root.scale.setScalar(factor);
-      d.actor.root.position.y = s.profile.air
-        ? d.actor.elevation
-        : (s.profile.groundOffset * factor) / s.profile.scale;
+      d.actor.root.position.y = d.actor.elevation;
     }
   }
   async function load(d: Display) {

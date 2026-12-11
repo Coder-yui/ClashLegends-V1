@@ -10,7 +10,7 @@ import {
 export const board = maps.find((m) => m.id === "training-crossing")!;
 export const cols = board.width / board.tile,
   rows = board.height / board.tile;
-export const storageKey = "workbench.model-comparison.v2";
+const storageKey = "workbench.model-comparison.v2";
 
 interface Rule {
   type: string;
@@ -85,11 +85,14 @@ export interface Piece {
   scale: number;
   radius: number;
 }
+function defaultScale(spec: Spec) {
+  return spec.native ? (spec.profile.scale * spec.native) / 40 : 1;
+}
 export function piece(
   spec: Spec,
   col: number,
   row: number,
-  scale = spec.native ? (spec.profile.scale * spec.native) / 40 : 1,
+  scale = defaultScale(spec),
 ): Piece {
   return {
     id: Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) =>
@@ -127,13 +130,22 @@ function startingLayout() {
       add(kind + "_minion", team ? 18 : 13, [27, 20, 11, 4][i], undefined, team),
     );
   }
-  add("aatrox", 8, 26, 0.012);
-  add("jayce", 8, 22, 0.01);
+  add("aatrox", 8, 26);
+  add("jayce", 8, 22);
   add("jinx", 8, 18, 0.01);
   add("gnar", 8, 11, 0.01);
   add("gnar", 8, 5, 0.01, 0, 1);
   return result;
 }
+// Persist explicit size edits. Pieces at the profile default follow later art configuration edits.
+export function saveLayout(pieces: Piece[]) {
+  const saved = pieces.map(p => {
+    const scale = defaultScale(specs.get(p.spec)!);
+    return Math.abs(p.scale - scale) < 1e-12 ? { ...p, scale: null } : p;
+  });
+  localStorage.setItem(storageKey, JSON.stringify(saved));
+}
+
 export function loadLayout(): Piece[] {
   try {
     const saved = localStorage.getItem(storageKey);
@@ -143,6 +155,7 @@ export function loadLayout(): Piece[] {
       new Set(values.map((p) => p.id)).size === values.length &&
       values.every((p) => {
         const s = specs.get(p.spec);
+        if (s && p.scale === null) p.scale = defaultScale(s);
         return (
           s &&
           typeof p.id === "string" &&

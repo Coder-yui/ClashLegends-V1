@@ -9,7 +9,7 @@ import {
   piece,
   rows,
   specs,
-  storageKey,
+  saveLayout,
   type Piece,
 } from "./model-comparison-data";
 import { comparisonScene } from "./model-comparison-scene";
@@ -102,7 +102,7 @@ export default function ModelComparison() {
   }, [pieces, selected]);
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(pieces));
+      saveLayout(pieces);
     } catch {
       report("当前浏览器无法保存对比布局。");
     }
