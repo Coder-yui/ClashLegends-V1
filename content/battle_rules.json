@@ -3499,7 +3499,7 @@
 				"max_uses": 2,
 				"name": "男爵之力",
 				"permanent": true,
-				"projectile_explosion_radius": 80.0
+				"projectile_explosion_radius": 60.0
 			}
 		],
 		"building_only": false,

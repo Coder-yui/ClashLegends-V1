@@ -202,9 +202,9 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         checkpoints,
         [
             (100, 14, 18033, 5, 1),
-            (1000, 15, 16879, 44, 1),
-            (2000, 16, 16208, 87, 1),
-            (4223, 27, 13254, 184, 2),
+            (1000, 14, 16767, 44, 1),
+            (2000, 16, 17317, 87, 1),
+            (5510, 32, 15758, 240, 3),
         ]
     );
     assert!(record.commands.len() > 30);

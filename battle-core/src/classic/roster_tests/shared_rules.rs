@@ -306,3 +306,110 @@ fn rhaast_spin_uses_its_own_percentage_component_on_every_target() {
     assert_eq!(battle.actors[&targets[0]].hp, 2000 - 90 - 60);
     assert_eq!(battle.actors[&targets[1]].hp, 2000 - 90 - 35);
 }
+
+#[test]
+fn permanent_growth_survives_each_form_without_granting_health_twice() {
+    let lulu = &roster::rules()["lulu"]["active_skills"][0];
+    for key in ["aatrox", "jayce", "gnar", "jinx", "scarecrow"] {
+        for start_in_alt in [false, true] {
+            if key == "scarecrow" && !start_in_alt {
+                continue; // Only the mobile form can receive Wild Growth.
+            }
+            let mut battle = practice_field();
+            let id = battle
+                .spawn(Team::Blue, Point::new(300., 300.), units::unit(key))
+                .unwrap();
+            if start_in_alt {
+                assert!(battle.switch_card_form(id, false));
+            }
+            let unit = battle.actors.get_mut(&id).unwrap();
+            let hp_bonus = (f64::from(unit.def.hp) * 0.3).round() as i32;
+            assert!(unit.apply_permanent_growth(lulu));
+            unit.hp = 150; // A switch can grant the form's own increase, never the growth bonus again.
+            for _ in 0..4 {
+                let before = &battle.actors[&id];
+                let old_hp = before.hp;
+                let old_max = before.def.hp;
+                let entering = !before.card_state.changed_form;
+                assert!(battle.switch_card_form(id, false));
+                let rule = &roster::rules()[key];
+                let base = if entering {
+                    &rule["transformed_stats"]
+                } else {
+                    rule
+                };
+                let max = base["hp"].as_i64().unwrap() as i32 + hp_bonus;
+                let grant = if entering && matches!(key, "gnar" | "aatrox") {
+                    (max - old_max).max(0)
+                } else {
+                    0
+                };
+                let view = battle
+                    .snapshot()
+                    .units
+                    .into_iter()
+                    .find(|u| u.id == id)
+                    .unwrap();
+                assert!(
+                    (view.radius - base["radius"].as_f64().unwrap() * 1.3).abs() < 1e-9,
+                    "{key}"
+                );
+                assert_eq!(
+                    (view.hp, view.max_hp),
+                    ((old_hp + grant).min(max), max),
+                    "{key}"
+                );
+                assert!(!battle
+                    .actors
+                    .get_mut(&id)
+                    .unwrap()
+                    .apply_permanent_growth(lulu));
+            }
+        }
+    }
+}
+
+#[test]
+fn scheduled_revert_keeps_growth_received_in_either_form() {
+    let spec = &roster::rules()["lulu"]["active_skills"][0];
+    for grow_before in [true, false] {
+        let mut battle = practice_field();
+        let base = UnitDef::melee();
+        let alternate = UnitDef::ranged();
+        let id = battle
+            .spawn(Team::Blue, Point::new(300., 300.), base.clone())
+            .unwrap();
+        if grow_before {
+            assert!(battle
+                .actors
+                .get_mut(&id)
+                .unwrap()
+                .apply_permanent_growth(spec));
+        }
+        battle
+            .transform(
+                id,
+                crate::Transform {
+                    form: UnitDef::ranged,
+                    health: crate::HealthOnChange::Keep,
+                    lock: 0,
+                    revert_after: Some(2),
+                },
+            )
+            .unwrap();
+        let actor = battle.actors.get_mut(&id).unwrap();
+        if !grow_before {
+            assert!(actor.apply_permanent_growth(spec));
+        }
+        let bonus =
+            (f64::from(if grow_before { base.hp } else { alternate.hp }) * 0.3).round() as i32;
+        assert_eq!(actor.def.hp, alternate.hp + bonus);
+        assert!((actor.def.radius - alternate.radius * 1.3).abs() < 1e-9);
+        battle.step(&[]);
+        battle.step(&[]);
+        let actor = &battle.actors[&id];
+        assert_eq!(actor.def.key, base.key);
+        assert_eq!(actor.def.hp, base.hp + bonus);
+        assert!((actor.def.radius - base.radius * 1.3).abs() < 1e-9);
+    }
+}

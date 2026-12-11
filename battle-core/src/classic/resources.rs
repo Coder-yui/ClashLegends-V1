@@ -24,6 +24,21 @@ impl PositionHistory {
     }
 }
 impl Actor {
+    pub(super) fn apply_permanent_growth(&mut self, spec: &Value) -> bool {
+        if self.card_state.permanent_growth.is_some() {
+            return false;
+        }
+        let growth = crate::forms::BodyGrowth {
+            bonus_hp: (f64::from(self.def.hp) * stat(spec, "health_bonus_ratio", 0.)).round() as i32,
+            radius_scale: stat(spec, "body_scale_multiplier", 1.),
+        };
+        growth.apply(&mut self.def);
+        self.hp += growth.bonus_hp;
+        self.card_state.permanent_growth = Some(growth);
+        self.route_goal = None;
+        true
+    }
+
     pub(crate) fn gain_resource(&mut self, amount: f64, tick: u64) {
         let Some(s) = self.def.rules else {
             return;
@@ -158,7 +173,7 @@ impl Battle {
                 b.team == team
                     && b.def.role == Role::Troop
                     && b.def.key != "anivia_egg"
-                    && !b.card_state.permanent_growth
+                    && b.card_state.permanent_growth.is_none()
                     && Body::from(*b).allows(team, pos)
                     && (b.pos - pos).length() <= stat(s, "radius", 0.)
             })
@@ -175,12 +190,7 @@ impl Battle {
         };
         let a = self.actors.get_mut(&id).unwrap();
         let center = a.pos;
-        let add = (f64::from(a.def.hp) * stat(s, "health_bonus_ratio", 0.)).round() as i32;
-        a.def.hp += add;
-        a.hp += add;
-        a.def.radius *= stat(s, "body_scale_multiplier", 1.);
-        a.card_state.permanent_growth = true;
-        a.route_goal = None;
+        a.apply_permanent_growth(s);
         let ids: Vec<_> = self
             .actors
             .values()
@@ -332,15 +342,10 @@ impl Actor {
             weapon_swap_start: state
                 .form_transition
                 .filter(|f| self.last_pose_stop.is_none_or(|stop| f.start > stop))
-                .filter(|f| {
-                    match self.def.key {
-                        "jinx" => tick < f.start + crate::TICKS_PER_SECOND,
-                        // Six emission ticks plus the Skin0 stance glow's 1.5 s tail.
-                        "jayce" => tick < f.start + 36,
-                        _ => false,
-                    }
-                })
+                .filter(|f| matches!(self.def.key, "jinx" | "jayce") && tick < f.start + crate::TICKS_PER_SECOND)
                 .map(|f| f.start),
+            weapon_stance_start: (self.def.key == "jayce")
+                .then(|| state.form_transition.map_or(self.deploy_start, |f| f.start)),
             form_ticks: form.map(|f| u64::from(f.ticks)),
             form_haste: state.form_haste.map(|h| (h.start, h.end)),
             structure_haste: state.structure_haste.filter(|&(_, end)| {

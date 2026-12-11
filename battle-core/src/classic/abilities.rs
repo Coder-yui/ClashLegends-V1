@@ -108,12 +108,21 @@ pub(crate) struct State {
     pub(crate) structure_hits: std::collections::BTreeMap<Id, u64>,
     pub(crate) blast_ratio: f64,
     pub(crate) skip_reward: bool,
-    pub(crate) permanent_growth: bool,
+    pub(super) permanent_growth: Option<crate::forms::BodyGrowth>,
     pub(crate) void_empower_start: Option<u64>,
     pub(crate) void_birth_origin: Option<Point>,
     pub(crate) buff_spec: Option<&'static Value>,
 }
 impl State {
+    pub(crate) fn body_growth(&self) -> crate::forms::BodyGrowth {
+        let mut growth = self.permanent_growth.unwrap_or_default();
+        if let Some((_, bonus_hp, scale)) = self.growth {
+            growth.bonus_hp += bonus_hp;
+            growth.radius_scale *= scale;
+        }
+        growth
+    }
+
     pub(crate) fn for_rules(def: &crate::UnitDef) -> Self {
         use crate::control_rules::{Blockers, DeferredTrigger};
         let rule = def.rules;
@@ -316,16 +325,10 @@ impl Battle {
                 }
             }
             SkillKind::SacrificeEmpower => {
-                if a.card_state.permanent_growth {
+                if !a.apply_permanent_growth(s) {
                     return;
                 }
-                a.card_state.permanent_growth = true;
                 a.card_state.void_empower_start = Some(tick);
-                let bonus =
-                    (f64::from(a.def.hp) * stat(s, "health_bonus_ratio", 0.)).round() as i32;
-                a.def.hp += bonus;
-                a.hp += bonus;
-                a.def.radius *= stat(s, "body_scale_multiplier", 1.);
                 a.empowerment = Some(crate::status::Empowerment {
                     until: u64::MAX,
                     damage: (1000. * stat(s, "damage_multiplier", 1.)).round() as u16,

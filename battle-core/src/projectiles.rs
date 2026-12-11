@@ -284,9 +284,8 @@ impl Battle {
                         return false;
                     };
                     let d = b.pos - p.position;
-                    if d.length() <= step + p.radius + b.radius {
-                        let distance = (d.length() - p.radius - b.radius).max(0.);
-                        hit(b, p.position + d.unit().unwrap_or_default() * distance);
+                    if d.length() <= step {
+                        hit(b, b.pos);
                         false
                     } else {
                         p.position = p.position + d.unit().unwrap_or_default() * step;

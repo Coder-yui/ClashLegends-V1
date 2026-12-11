@@ -921,6 +921,7 @@ impl ClassicMatch {
         if mirror {
             let start = self.battle.tick;
             self.battle.effect_paths.push(crate::model::EffectPath {
+                source_kind: None,
                 owner: self.nexus[team.index()],
                 team,
                 kind: "mirror",

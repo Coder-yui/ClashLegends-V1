@@ -101,6 +101,10 @@ impl Battle {
             },
             spec,
         );
+        // A living unit keeps its growth. Death forms use their own revival stats.
+        if a.hp > 0 {
+            a.card_state.body_growth().apply(&mut def);
+        }
         def.skill = a.def.skill.clone();
         let grant = entering && matches!(key, "gnar" | "aatrox");
         let carry_passive =

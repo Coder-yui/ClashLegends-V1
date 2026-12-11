@@ -30,6 +30,7 @@ fn dock_waves_share_the_muster_point_but_take_three_separate_roads() {
                 .filter(|p| p.kind == "minion_birth" && p.owner == a.id)
                 .collect();
             assert_eq!(births.len(), 1);
+            assert_eq!(births[0].source_kind, Some(a.def.key));
             assert_eq!((births[0].team, births[0].path.as_slice()), (team, &[a.pos][..]));
         }
         assert!(ids[own].iter().all(|&id| id != 0));

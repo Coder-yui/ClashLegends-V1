@@ -32,6 +32,49 @@ fn release(field: &mut Battle, owner: Id, target: Id, delivery: Delivery) -> Id 
 }
 
 #[test]
+fn cannon_can_fire_at_edge_of_range_and_hits_only_at_target_center() {
+    let mut field = practice_field();
+    let origin = Point::new(220., 300.);
+    let mut cannon = units::unit("siege_minion");
+    cannon.speed = 0.;
+    let mut tower = target_dummy(500);
+    tower.radius = 50.;
+    let aim = origin + Point::new(cannon.radius + cannon.range + tower.radius, 0.);
+    let owner = field.spawn(Team::Blue, origin, cannon).unwrap();
+    let target = field
+        .spawn(Team::Red, aim + Point::new(1., 0.), tower)
+        .unwrap();
+    for _ in 0..20 {
+        field.step(&[]);
+    }
+    assert_eq!(field.actors[&owner].card_state.swing, 0);
+    field.actors.get_mut(&target).unwrap().pos = aim;
+    let mut crossed_edge = false;
+    for _ in 0..60 {
+        field.step(&[]);
+        if let Some(shot) = field.shots.iter().find(|s| s.owner == owner) {
+            crossed_edge |= (shot.position - aim).length() < 50.;
+            assert_eq!(field.actors[&target].hp, 500);
+        }
+        let hit = field.drain_events().find_map(|e| match e.fact {
+            Fact::ProjectileHit {
+                target: id,
+                position,
+                ..
+            } if id == target => Some(position),
+            _ => None,
+        });
+        if let Some(position) = hit {
+            assert!(crossed_edge);
+            assert_eq!(position, aim);
+            assert_eq!(field.actors[&target].hp, 442);
+            return;
+        }
+    }
+    panic!("cannon did not hit from the edge of its range");
+}
+
+#[test]
 fn only_homing_follows_a_moving_target_and_only_it_loses_lock() {
     let mut field = practice_field();
     let pos = Point::new(300., 300.);
@@ -169,11 +212,12 @@ fn a_brief_stasis_cancels_a_released_hook_and_an_in_flight_forge_grant() {
     );
     field.actors.get_mut(&target).unwrap().pos.y += 34.;
     field.step(&[]);
-    assert_eq!(field.effect_paths[0].path[1], field.actors[&target].pos);
+    let hook = field.effect_paths.iter().find(|p| p.kind == "hook").unwrap();
+    assert_eq!(hook.path[1], field.actors[&target].pos);
     assert_eq!(field.grants.len(), 1);
     field.control(target, Control::Stasis, 1).unwrap();
     field.remove_control(target, Control::Stasis, 0).unwrap();
-    assert!(field.effect_paths.is_empty() && field.grants.is_empty());
+    assert!(field.effect_paths.iter().all(|p| p.kind != "hook") && field.grants.is_empty());
     for _ in 0..30 {
         field.step(&[]);
     }

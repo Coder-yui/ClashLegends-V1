@@ -74,6 +74,7 @@ impl Pending {
 impl crate::Actor {
     pub(crate) fn reinforcement_flash(&self, end: u64) -> crate::model::EffectPath {
         crate::model::EffectPath {
+            source_kind: None,
             owner: self.id,
             team: self.team,
             kind: "inhibitor_reinforcements",
@@ -439,6 +440,7 @@ impl Battle {
         };
         if s["id"] == "malphite.ground-slam" {
             self.effect_paths.push(crate::model::EffectPath {
+                source_kind: None,
                 owner: ctx.caster,
                 team: ctx.team,
                 kind: "malphite",

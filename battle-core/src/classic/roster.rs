@@ -169,6 +169,7 @@ impl ClassicMatch {
                 a.ready_tick += u64::from(super::units::ticks(pre));
                 if matches!(card.key, "pantheon" | "reksai") {
                     self.battle.effect_paths.push(crate::model::EffectPath {
+                        source_kind: None,
                         owner: id,
                         team,
                         kind: card.key,

@@ -381,6 +381,7 @@ impl Battle {
         }
         let impact = self.tick + u64::from(ticks(stat(s, "auto_pull_flight", 0.3)));
         self.effect_paths.push(crate::model::EffectPath {
+            source_kind: None,
             owner: ctx.caster,
             team: ctx.team,
             kind: "hook",

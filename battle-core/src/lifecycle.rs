@@ -143,6 +143,7 @@ impl Battle {
             };
             if let Some((clip, tail)) = death_window {
                 self.effect_paths.push(crate::model::EffectPath {
+                    source_kind: None,
                     owner: id,
                     team: a.team,
                     kind: a.def.key,

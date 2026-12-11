@@ -465,6 +465,7 @@ impl Battle {
                 let next = stage(a.hp);
                 if next > stage(before) {
                     self.effect_paths.push(crate::model::EffectPath {
+                        source_kind: None,
                         owner: target, team: a.team, kind: if next == 1 { "tower_break_1" } else { "tower_break_2" },
                         target: None, path: vec![a.pos], start: self.tick, impact: self.tick, end: self.tick + 200,
                         pose: Some(crate::model::ReleasedPose { facing: a.facing, radius: a.def.radius, cast_end: self.tick + 200 }),

@@ -509,6 +509,8 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weapon_swap_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub weapon_stance_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub form_ticks: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_haste: Option<(u64, u64)>,
@@ -606,6 +608,8 @@ pub struct UnitView {
 /// Public visual paths with an independent lifetime (including after the source despawns).
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct EffectPath {
+    #[serde(rename = "sourceKind", skip_serializing_if = "Option::is_none")]
+    pub source_kind: Option<&'static str>,
     pub owner: Id,
     pub team: Team,
     pub kind: &'static str,

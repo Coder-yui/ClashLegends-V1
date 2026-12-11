@@ -163,6 +163,13 @@ impl Battle {
             return Err(Error::InvalidPoint);
         }
         self.next_id += 1;
+        if matches!(a.def.key, "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion") {
+            self.effect_paths.push(model::EffectPath {
+                source_kind: Some(a.def.key),
+                owner: id, team, kind: "minion_birth", target: None,
+                path: vec![pos], start: self.tick, impact: self.tick, end: self.tick + 24, pose: None,
+            });
+        }
         self.actors.insert(id, a);
         self.emit(Fact::Spawned(id));
         Ok(id)
@@ -288,29 +295,8 @@ impl Battle {
             self.owners.insert(child, seat);
         }
     }
-    fn crystal_minion_birth(&mut self, child: Id) {
-        let actor = &self.actors[&child];
-        self.effect_paths.push(model::EffectPath {
-            owner: child,
-            team: actor.team,
-            kind: "minion_birth",
-            target: None,
-            path: vec![actor.pos],
-            start: self.tick,
-            impact: self.tick,
-            end: self.tick + 24,
-            pose: None,
-        });
-    }
     fn summoned(&mut self, source: Id, child: Id) {
         self.inherit_owner(source, child);
-        // Death reinforcements arrive after the producer has left the actor map.
-        if matches!(self.actors[&child].def.key, "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion")
-            && (self.actors.get(&source).is_some_and(|a| a.def.key == "inhibitor")
-                || self.effect_paths.iter().any(|p| p.owner == source && p.kind == "inhibitor"))
-        {
-            self.crystal_minion_birth(child);
-        }
         self.emit(Fact::Summoned { source, child });
     }
     fn emit(&mut self, fact: Fact) {
@@ -726,6 +712,7 @@ impl Battle {
                 + (from.def.rules.unwrap()["sacrifice_delay"].as_f64().unwrap() * 20.).ceil()
                     as u64;
             self.effect_paths.push(model::EffectPath {
+                source_kind: None,
                 owner: source,
                 team: from.team,
                 kind: "sacrifice",

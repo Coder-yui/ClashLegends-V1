@@ -1,4 +1,30 @@
 use crate::{movement, space::Query, Battle, Error, Fact, Id, Team, UnitDef};
+/// The health grant is fixed when received. Radius always uses the current form's base.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct BodyGrowth {
+    pub bonus_hp: i32,
+    pub radius_scale: f64,
+}
+impl Default for BodyGrowth {
+    fn default() -> Self {
+        Self {
+            bonus_hp: 0,
+            radius_scale: 1.,
+        }
+    }
+}
+impl BodyGrowth {
+    pub(crate) fn apply(self, def: &mut UnitDef) {
+        def.hp += self.bonus_hp;
+        def.radius *= self.radius_scale;
+    }
+    fn base_form(self, mut def: UnitDef) -> UnitDef {
+        def.hp -= self.bonus_hp;
+        def.radius /= self.radius_scale;
+        def
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub enum HealthOnChange {
     Keep,
@@ -88,10 +114,18 @@ impl Battle {
         Ok(old)
     }
     pub(crate) fn transform(&mut self, id: Id, t: Transform) -> Result<(), Error> {
-        let old = self.replace_form(id, (t.form)(), t.health, Some(t.lock))?;
+        let growth = self
+            .actors
+            .get(&id)
+            .ok_or(Error::NoTarget)?
+            .card_state
+            .body_growth();
+        let mut form = (t.form)();
+        growth.apply(&mut form);
+        let old = self.replace_form(id, form, t.health, Some(t.lock))?;
         if let Some(duration) = t.revert_after {
             self.actors.get_mut(&id).unwrap().revert = Some(Revert {
-                form: old,
+                form: growth.base_form(old),
                 due: self.tick + u64::from(duration),
                 health: HealthOnChange::Keep,
             });
@@ -123,7 +157,7 @@ impl Battle {
         a.hidden_until = 0;
         a.blind = 0;
         a.revert = Some(Revert {
-            form: old,
+            form: a.card_state.body_growth().base_form(old),
             due: self.tick + u64::from(r.hatch_after),
             health: HealthOnChange::Full,
         });
@@ -140,7 +174,8 @@ impl Battle {
                     .map(|r| (a.id, r.clone()))
             })
             .collect();
-        for (id, r) in due {
+        for (id, mut r) in due {
+            self.actors[&id].card_state.body_growth().apply(&mut r.form);
             let _ = self.replace_form(id, r.form, r.health, Some(0));
         }
     }

@@ -578,8 +578,8 @@ mod tests {
                 id
             };
             let primary = dummy(team.enemy(), Point::default());
-            let edge = dummy(team.enemy(), Point::new(-98., 0.));
-            dummy(team.enemy(), Point::new(98.01, 0.));
+            let edge = dummy(team.enemy(), Point::new(-78., 0.));
+            dummy(team.enemy(), Point::new(78.01, 0.));
             dummy(team, Point::new(0., -39.));
             let cannon = w.deploy("siege_minion", Some("siege_minion.hand-of-baron"), team,
                 Point::new(300., 460.)).unwrap().unwrap();
@@ -601,7 +601,7 @@ mod tests {
                             _ => None,
                         }).collect();
                         if attack.baron {
-                            assert_eq!(splash, Some((at, 80., false)));
+                            assert_eq!(splash, Some((at, 60., false)));
                             assert_eq!(actual, [(primary, 87), (edge, 87)]);
                             empowered = true;
                             past_old_duration |= tick > 160;
@@ -654,7 +654,7 @@ mod tests {
     }
 
     #[test]
-    fn minion_card_deployments_do_not_play_crystal_birth_effects() {
+    fn minion_card_deployments_play_one_birth_at_each_members_position() {
         for team in [Team::Blue, Team::Red] {
             for card in [
                 "melee_minion", "ranged_minion", "siege_minion", "super_minion",
@@ -663,9 +663,20 @@ mod tests {
             ] {
                 let mut world = Workbench::new();
                 world.deploy(card, None, team, Point::new(380., 820.)).unwrap().unwrap();
-                for _ in 0..=24 {
-                    assert!(world.game.battle.effect_paths.iter().all(|p| p.kind != "minion_birth"),
-                        "Unexpected crystal birth effect for {card} on {team:?}");
+                let battle = &world.game.battle;
+                let members: Vec<_> = battle.actors.values().filter(|a| a.team == team && !a.def.role.structure())
+                    .map(|a| (a.id, a.pos)).collect();
+                assert!(!members.is_empty());
+                for tick in 0..=25 {
+                    let births: Vec<_> = world.game.battle.effect_paths.iter()
+                        .filter(|p| p.kind == "minion_birth").collect();
+                    assert_eq!(births.len(), if tick <= 24 { members.len() } else { 0 }, "{card} {team:?}");
+                    if tick <= 24 {
+                        for &(id, pos) in &members {
+                            assert!(births.iter().any(|p| p.owner == id && p.team == team && p.path == [pos]
+                                && p.start == 0 && p.impact == 0 && p.end == 24), "{card} {id}");
+                        }
+                    }
                     world.step();
                 }
             }
