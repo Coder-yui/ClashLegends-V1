@@ -499,7 +499,7 @@ try {
         check(direction?.[1] > 0.1 && origin[1] < 100, "minigun failed to aim up at an airborne unit");
       } else {
         const targetHeight = origin[1] + direction[1] * Math.hypot(dx, dz) / Math.hypot(direction[0], direction[2]);
-        check(Math.abs(targetHeight - 70) < 1, "rocket muzzle aimed at height " + targetHeight);
+        check(Math.abs(targetHeight - 100) < 1, "rocket muzzle aimed at height " + targetHeight);
       }
     }
     for (const team of [0, 1]) {

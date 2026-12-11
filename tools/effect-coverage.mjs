@@ -29,7 +29,7 @@ const note = {
   severing_bolt: "孤立或硬控命中才有目标粒子，普通播放 QW 受击全部五层，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
   aatrox: "剑轨、被动突刺、开启大灭与击杀刷新。[原皮引用与实测](特效系统.md#剑魔原皮复核)",
   gnar: "形态转换与重击落地。[原皮引用与实测](units/纳尔.md)",
-  jayce: "炮锤切换、首击和武器挂点。[原皮引用与实测](units/杰斯.md)",
+  jayce: "双形态常驻肩光、炮形态常驻武器电弧、换形闪光、挥锤轨迹、被动首击和双形态 W。[原皮引用与实测](units/杰斯.md)",
   jinx: "机枪开火、火箭溅射及被动刷新。[原皮引用与实测](units/金克丝.md)",
   airdrop_bear: "区分落地冲击与提伯斯身上的持续火焰",
   heal: "救赎预警与落地按观看席位分色，生命实际增加时使用项目通用回血特效。[治疗术复核](units/治疗术.md)",
@@ -50,7 +50,7 @@ const note = {
   kayle: "远程形态与独立攻击波",
 };
 for (const kind of ["melee_minion", "ranged_minion", "siege_minion", "super_minion"])
-  note[kind] = "近战兵覆层、远程兵杖头光、炮车炮筒光，超级兵试用中心骨增益光。远程兵与炮车各用对应的强化弹体及命中。参见[红蓝小兵实战与原包取舍](units/小兵男爵之力.md)。";
+  note[kind] = "按阵营在每个小兵的出生点播放一次出生光。近战兵和超级兵共用蒙皮覆层，远程兵挂杖头光，炮车挂炮筒光。远程兵与炮车各用对应的强化弹体及命中。参见[红蓝小兵实战与原包取舍](units/小兵男爵之力.md)。";
 const referenced = new Set();
 function systemList(id, skills) {
   const names = associatedSystems(id, skills, members[id] ?? []);
@@ -65,7 +65,7 @@ const published = Object.values(systems);
 const lines = [
   "# 经典模式特效核对表",
   "",
-  `目录包含 ${cards.length} 张卡牌、${skillsCount} 个可选技能及 ${derivatives.length} 个工作台衍生物与独立形态。当前发布清单有 ${published.length} 套原生系统、${published.reduce((n, s) => n + s.layers, 0).toLocaleString("en-US")} 个绘制层，素材版本为 \`${sourceVersion}\`。`,
+  `目录包含 ${cards.length} 张卡牌、${skillsCount} 个可选技能及 ${derivatives.length} 个工作台衍生物与独立形态。当前发布清单有 ${published.length} 套原生系统、${published.reduce((n, s) => n + s.layers, 0).toLocaleString("en-US")} 个绘制层，发布时记录的素材版本为 \`${sourceVersion}\`。`,
   "",
   "资源列按客户端的弹体、施法、状态、动作事件和法术选择器生成，包含编队成员、关联形态和技能变体。实际播放取决于该次部署的技能、目标和战斗事件。[绑定选择器](../../web/src/effect-bindings.ts) · [生成脚本](../../tools/effect-coverage.mjs)",
   "",

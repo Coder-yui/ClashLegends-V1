@@ -1,3 +1,5 @@
+import artScales from "./model-art-scales.json";
+
 // Map11 Skin0 tower fragments already play as NativeBreak1/2/3 on the tower model.
 // The CVFX bindings add the corresponding dust and debris sprites.
 const structureStages: Readonly<Record<string, readonly string[]>> = {
@@ -19,7 +21,12 @@ export function structureStage(kind: string, team: number) {
   return kind === "princess_tower" && team === 1 ? redTowerDeath : structureStages[kind];
 }
 
+export function isLaneMinion(kind?: string): kind is Extract<keyof typeof artScales, `${string}_minion`> {
+  return !!kind && kind.endsWith("_minion") && Object.hasOwn(artScales, kind);
+}
+
 export function structureSystems(kind: string) {
+  if (isLaneMinion(kind)) return minionBirth;
   if (kind === "princess_tower")
     return [
       "turret/blue_idle",

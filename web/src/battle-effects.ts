@@ -1,13 +1,14 @@
+import artScales from "./model-art-scales.json";
 import { sourceSize } from "./spell-size-references";
-import { structureStage, structureSystems } from "./structure-effects";
+import { isLaneMinion, structureStage, structureSystems } from "./structure-effects";
 import { aatroxSwingEvents, unitPresentation } from "./unit-presentation";
-import { eventHeight, homingPosition, resolveTargetPoint, type BodyAnchor, type ModelPoint, type TargetAnchor, type TargetPoint } from "./battle-anchors";
+import { eventHeight, homingPosition, resolveTargetPoint, type BodyAnchor, type ModelPoint, type TargetPoint } from "./battle-anchors";
 import memberKinds from "./model-members.json";
 import { visibleSkill } from "./battle-loadout";
 import { soul_tentacle, pillar_of_ice, pantheon, evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
-import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
+import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, isAatroxFlex, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import { sizePolicy, type SizePolicy } from "./effect-size-policy";
-import { laneMinionA, profileFor, windupProgress } from "./battle-motion";
+import { profileFor, windupProgress } from "./battle-motion";
 import {
   effectPhase,
   explosiveCaskScale,
@@ -37,13 +38,13 @@ import { MirrorCast } from "./mirror-cast";
 import { RewindHistory } from "./rewind-history";
 import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
-import { attackImpact, attackImpactSystems, impactAnchor, projectileAnchor, type HitVariant } from "./attack-impact";
+import { attackImpact, attackImpactSystems, impactAnchor, jayceFirstHits, type HitVariant } from "./attack-impact";
 import { animationClipEffects, animationEffectSystems } from "./animation-effects";
 import { jinxMinigun, jinxWeapon, jinxRocket, jinxPassive, jinxShotForm, jinxMinigunCast } from "./jinx-effects";
 import {
   gnarMiniScale, gnarMegaScale, skillEffects, baronMount, baronSystems, siegeCharge, unitEffectSockets,
   ambientEffects,
-  bearFireBones,
+  bearFireBones, jayceEffectSockets,
   strutBones,
   channelSystems,
   phaseEffects, receiverPhases,
@@ -129,7 +130,7 @@ interface Instance {
   position: Vector3;
   rotation: Quaternion;
   muzzle?: Vector3;
-  aimSlot?: TargetAnchor;
+  homing?: boolean;
   followAnchor?: { id: number; slot: BodyAnchor };
   attachment?: TargetAttachment;
   rocketExhaust?: RocketExhaust;
@@ -441,7 +442,7 @@ export class BattleEffects {
         const sign = this.seat ? -1 : 1;
         const origin = launch?.world ?? socket?.(owner, weapon.socket)?.getWorldPosition(new Vector3()) ??
           new Vector3(sign * (u.x - frame.map.width / 2), u.radius, sign * (u.y - frame.map.height / 2));
-        const aim = enemy ? pointAt(enemy, projectileAnchor("jinx", { form: gun }, u.team), new Vector3()) :
+        const aim = enemy ? pointAt(enemy, "center", new Vector3()) :
           this.delta.set(sign * direction.x, 0, sign * direction.y).add(origin);
         const cast = gun ? jinxMinigunCast(origin.distanceTo(aim)) : jinxRocket.cast;
         const flash = this.place("muzzle/" + event.seq, cast, event.tick, 0.4,
@@ -489,20 +490,16 @@ export class BattleEffects {
       };
       const flight = this.instances.get("shot/" + d.projectile);
       const target = actor(d.target);
-      if (flight?.aimSlot && target) {
-        pointAt(target, flight.aimSlot, flight.position);
+      if (flight?.homing && target) {
+        pointAt(target, "center", flight.position);
         flight.cutoff = (event.tick - flight.start) / 20;
       }
       if (d.source_kind === "siege_minion" && d.splash) {
         const [center, radius, air] = d.splash;
         const system = "baron/siege_hit";
-        const burst = this.placeHit(d.target, "hit/" + event.seq, system, event.tick,
+        this.placeHit(d.target, "hit/" + event.seq, system, event.tick,
           radius / sourceSize.baronSiege.value, center, this.facing(d.team === "Red" ? 1 : 0),
           frame, eventHeight(system, air));
-        if (flight && burst) {
-          flight.position.copy(burst.position);
-          flight.cutoff = (event.tick - flight.start) / 20;
-        }
         return;
       }
       if (d.source_kind === "jinx") {
@@ -513,12 +510,6 @@ export class BattleEffects {
         // Both native systems express the one Q splash recorded by the host.
         const scale = radius / nativeAreaRadius.jinxRocket;
         const height = eventHeight(jinxRocket.hit, air);
-        if (flight) {
-          const sign = this.seat ? -1 : 1;
-          flight.position.set(sign * (center.x - frame.map.width / 2), height,
-            sign * (center.y - frame.map.height / 2));
-          flight.cutoff = (event.tick - flight.start) / 20;
-        }
         for (const [suffix, system] of jinxExplosion) {
           this.placeHit(d.target, "hit/" + event.seq + suffix, system, event.tick, scale, center,
             { x: 0, y: 1 }, frame, height);
@@ -534,8 +525,8 @@ export class BattleEffects {
       const sys =
           volley && volleyImpacts[d.source_kind]
             ? volleyImpacts[d.source_kind]
-            : d.source_kind === "jayce" && (d.first ?? event.sounds?.some(s => s.phase === "hit" && s.first))
-            ? "jayce/first_hit_r"
+            : d.source_kind === "jayce" && (d.first ?? cue?.first)
+            ? jayceFirstHits.cannon
             : nativeHit ?? impacts[d.source_kind];
       if (sys && d.position) {
         const hit = this.placeHit(d.target,
@@ -544,7 +535,7 @@ export class BattleEffects {
           event.tick,
           contactScales[sys] ?? 0.4,
           d.position,
-          nativeHit ? this.facing(team) : this.facing(target?.team ?? 0),
+          sys === nativeHit ? this.facing(team) : this.facing(target?.team ?? 0),
           frame,
           Math.max(10, target?.radius ?? 16),
         );
@@ -734,7 +725,7 @@ export class BattleEffects {
         }
         if (u.kind === "hecarim") system = "hecarim/qtar";
         if (u.kind === "daisy" && hit.cycle % 3 === 0) system = "ivern/slam";
-        if (u.kind === "jayce" && hit.first && hit.form) system = "jayce/first_hit_m";
+        if (u.kind === "jayce" && hit.form && hit.first) system = jayceFirstHits.hammer;
       }
       if (system && u && target && d.contact) {
         const impact = this.placeHit(target.id,
@@ -914,8 +905,12 @@ export class BattleEffects {
       return;
     }
     if (path.kind === "minion_birth") {
-      this.place("minion-birth/" + path.owner, team ? "minion/red_birth" : "minion/blue_birth",
-        start, laneMinionA * 40, from, this.facing(team), frame);
+      const kind = path.sourceKind ?? frame.units.find(u => u.id === path.owner)?.kind ?? this.lastUnits.get(path.owner)?.kind;
+      // Older snapshots may contain only the flash after its owner has despawned.
+      const key = "minion-birth/" + path.owner;
+      const scale = isLaneMinion(kind) ? artScales[kind] * 40 : this.instances.get(key)?.scale ?? worldPerParticleUnit;
+      this.place(key, team ? "minion/red_birth" : "minion/blue_birth",
+        start, scale, from, this.facing(team), frame);
       return;
     }
     const stage = structureStage(path.kind, team);
@@ -969,7 +964,7 @@ export class BattleEffects {
       const growth = bodyGrowth({ kind: path.kind, radius: path.pose.radius });
       const scale = effectBody(path.kind, 0, profile.scale, growth).nativeScale!;
       const item = this.place("detached/" + path.owner + "/" + start + "/" + mark.system,
-        mark.system, born, scale, from, path.pose.facing, frame, profile.groundOffset, true);
+        mark.system, born, scale, from, path.pose.facing, frame, profile.groundOffset * growth, true);
       if (!item) return;
       if (profile.yaw) item.rotation.multiply(this.orientation.setFromAxisAngle(up, profile.yaw));
       item.position.add(this.delta.fromArray(native.position).multiplyScalar(profile.scale * growth).applyQuaternion(item.rotation));
@@ -1737,6 +1732,8 @@ export class BattleEffects {
           if (!entry) continue;
           entry.seen = true;
           entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / 20;
+          // The last sword overlay particle stays skinned while its life curve finishes.
+          if (mark.system === "aatrox/passive_sheathe") entry.lingerAtRest = true;
           entry.animation = { lastTick: tick, finish: !!mark.finish };
         }
       }
@@ -1752,14 +1749,6 @@ export class BattleEffects {
       }
       if (u.kind === "aatrox" && u.visual?.deathbringerReady)
         attach("aatrox/passive_ready", since("aatrox/passive_ready"));
-      if (u.kind === "aatrox") {
-        const pose = playing?.(u.id);
-        if (pose?.clip === "Aatrox_ReSheath_fullbody_anm" && pose.time !== undefined && pose.time >= 24 / 30) {
-          const age = pose.time - 24 / 30;
-          const fx = attach("aatrox/passive_sheathe", Math.round(tick - age * 20), 0.4, false, 0, "C_Buffbone_GLB_Layout_Loc");
-          if (fx) fx.sampleAge = age;
-        }
-      }
       const excited = u.visual?.structureHaste;
       if (u.kind === "jinx" && excited && tick >= excited[0] && tick < excited[1]) {
         const center = socket?.(u.id, "C_Buffbone_Glb_Center_Loc");
@@ -1847,43 +1836,22 @@ export class BattleEffects {
         const hammer = !!u.alternateForm;
         if (u.visual?.firstReady) {
           const name = hammer ? "jayce/ready_m" : "jayce/ready_r";
-          for (const bone of hammer
-            ? ["BUFFBONE_GLB_WEAPON_1"]
-            : [
-                "BUFFBONE_CSTM_WEAPON_1",
-                "BUFFBONE_CSTM_WEAPON_GAP_1",
-                "BUFFBONE_CSTM_WEAPON_GAP_2",
-              ])
-            attach(
-              name,
-              this.instances.get("unit/" + u.id + "/" + name + "/" + bone)
-                ?.start ?? Math.floor(tick),
-              0.4,
-              true,
-              0,
-              bone,
-            );
+          for (const bone of jayceEffectSockets[name])
+            attach(name, since(name, bone), 0.4, true, 0, bone);
         }
         const swap = u.visual?.weaponSwapStart ?? u.visual?.formStart;
-        if (swap !== undefined && tick >= swap) {
-          const flash = tick < swap + 20 && attach(hammer ? "jayce/swap_m" : "jayce/swap_r", swap, 0.4, false);
+        const stance = hammer ? ["jayce/stance_m"] as const : ["jayce/stance_r", "jayce/stance_hammer"] as const;
+        for (const name of stance) {
+          const bone = jayceEffectSockets[name][0];
+          const start = u.visual?.weaponStanceStart ?? swap ?? since(name, bone);
+          attach(name, start, 0.4, true, 0, bone);
+        }
+        if (swap !== undefined && tick >= swap && tick < swap + 20) {
+          const flash = attach(hammer ? "jayce/swap_m" : "jayce/swap_r", swap, 0.4, false);
           if (flash) {
             flash.rotation.identity();
             flash.sizeOwner = u.id;
             flash.stop = swap + 20;
-          }
-          for (const name of hammer
-            ? ["jayce/stance_m"]
-            : ["jayce/stance_r", "jayce/stance_hammer"]) {
-            const stance = attach(
-              name,
-              swap,
-              0.4,
-              true,
-              0,
-              hammer ? "BUFFBONE_GLB_WEAPON_1" : "BUFFBONE_CSTM_WEAPON_1",
-            );
-            if (stance && tick >= swap + 6) stance.cutoff = 0.3;
           }
         }
       }
@@ -1988,15 +1956,10 @@ export class BattleEffects {
         attach("jayce/field", u.visual.fieldUntil - jayceSkillTicks, ruleEffectScale["jayce/field"]);
       const chargeEnd = u.visual?.hyperChargeUntil;
       if (u.kind === "jayce" && u.visual?.buff) {
-        for (const n of [1, 2])
-          attach(
-            "jayce/w_ready2",
-            chargeEnd ? chargeEnd - jayceSkillTicks : since("jayce/w_ready2", "BUFFBONE_CSTM_WEAPON_GAP_" + n),
-            0.4,
-            true,
-            0,
-            "BUFFBONE_CSTM_WEAPON_GAP_" + n,
-          );
+        for (const bone of jayceEffectSockets["jayce/w_ready2"]) {
+          const start = chargeEnd ? chargeEnd - jayceSkillTicks : since("jayce/w_ready2", bone);
+          attach("jayce/w_ready2", start, 0.4, true, 0, bone);
+        }
       }
       if (u.kind === "tibbers" && u.visual?.burningAura) {
         const aura = attach("airdrop_bear/aura", u.deployStart ?? 0, ruleEffectScale["airdrop_bear/aura"]);
@@ -2200,10 +2163,12 @@ export class BattleEffects {
         if (!target) continue;
         const sign = this.seat ? -1 : 1;
         const targetPoint = pointAt(target, "center", new Vector3());
-        const distance = Math.hypot(s.position.x - s.origin.x, s.position.y - s.origin.y);
-        const remaining = Math.hypot(target.x - s.position.x, target.y - s.position.y);
-        const travelFraction = Math.min(distance, Math.max(0, tick - s.born) * evolutionRules.projectile_speed / 20) / Math.max(1, distance + remaining);
-        const progress = travelFraction + (1 - travelFraction) * (s.contactApproach ?? 0);
+        const pos = s.contact?.from ?? s.position;
+        const distance = Math.hypot(pos.x - s.origin.x, pos.y - s.origin.y);
+        const remaining = Math.hypot(target.x - pos.x, target.y - pos.y);
+        const age = Math.max(0, (s.contact?.tick ?? tick) - s.born);
+        const travelFraction = Math.min(distance, age * evolutionRules.projectile_speed / 20) / Math.max(1, distance + remaining);
+        const progress = travelFraction + (1 - travelFraction) * (s.contact?.fraction ?? 0);
         // Both original attacks have this Rocket transform at 12.775/30 s.
         const facing = s.releaseFacing ?? units.get(s.owner)?.facing ?? this.facing(s.team);
         const right = -0.26374914, forward = 5.31622120;
@@ -2282,8 +2247,8 @@ export class BattleEffects {
       }
 
       if (homing) {
-        item.aimSlot = projectileAnchor(s.sourceKind, s, s.team);
-        const targetPoint = pointAt(target, item.aimSlot, new Vector3());
+        item.homing = true;
+        const targetPoint = pointAt(target, "center", new Vector3());
         homingPosition(s, target, targetPoint, item.muzzle, height, tick, frame.map, this.seat, item.position);
         const facing = targetPoint.sub(item.position);
         if (facing.lengthSq() > 0) {
@@ -2657,6 +2622,7 @@ export class BattleEffects {
         key,
         system: i.name,
         ...(i.hitReceiver !== undefined && { hitReceiver: i.hitReceiver }),
+        ...(isAatroxFlex(i.name) && { boundSize: i.actor!.boundHeight }),
         start: i.start,
         scale: i.actor!.root.scale.toArray(),
         position: i.actor!.root.position.toArray(),

@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
 GNAR_GRAPH = ROOT / "web/src/gnar-animation-graph.json"
 MODEL_SCALES = ROOT / "web/src/model-effect-scales.json"
-DESIGN_SCALE = {"aatrox": 0.012, "jinx": 0.01, "jayce": 0.01, "gnar": 0.01}
+DESIGN_SCALE = {"jinx": 0.01, "gnar": 0.01,
+                **json.loads((ROOT / "web/src/model-art-scales.json").read_text())}
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
 
 

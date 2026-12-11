@@ -1,4 +1,7 @@
 {
+  "aatrox": {
+    "Aatrox_ReSheath_fullbody_anm": {"fps": 30, "events": [{"system": "aatrox/passive_sheathe", "frame": 24, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
+  },
   "apex_turret": {
     "Attack1": {"fps": 30, "events": [{"system": "apex_turret/smoke", "frame": 8, "finish": true}]},
     "Attack_Beam": {"fps": 30, "events": [{"system": "apex_turret/beam_cast", "frame": 12, "bone": "AlienInvader_Ring3", "finish": true}], "skill": "apex_turret.hextech-piercing-laser"}
@@ -34,6 +37,10 @@
   },
   "ivern": {
     "Spell4": {"fps": 30, "events": [{"system": "ivern/anim_r_cas_highfive", "frame": 10, "bone": "R_Middle1"}], "skill": "ivern.daisy"}
+  },
+  "jayce": {
+    "Attack1": {"fps": 30, "events": [{"system": "jayce/swipe_l", "frame": 7, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "jayce/swipe_r", "frame": 7, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
   },
   "kassadin": {
     "Attack1": {"fps": 30, "events": [{"system": "kassadin/anim_ba_trail01", "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},

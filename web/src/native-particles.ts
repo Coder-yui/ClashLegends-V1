@@ -13,7 +13,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
   }
 }
 import { continuousEmission, freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
-import { isStaffCrystalGlow, layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
+import { usesNativeBoundSize, isStaffCrystalGlow, layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { medium_lightning as thunder } from "../../content/battle_rules.json";
 
@@ -172,14 +172,21 @@ export interface Track extends Header {
 const sceneDepthInput = 1,
   terrainInput = 2,
   lateColorInput = 4;
-function inputMask(l: Layer, receiver = false) {
+// These audited hits keep the receiver exemption but retain each emitter's terrain test.
+// The two tower PoolGlow layers have a separately accepted walking-surface exemption.
+const nativeHitTerrain = new Set(["aatrox/passive_hit", "baron/siege_hit",
+  "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit"]);
+function testsHitTerrain(system: string, l: Layer) {
+  return nativeHitTerrain.has(system) && !(l.miscRenderFlags & 1);
+}
+function inputMask(l: Layer, receiver: boolean, system: string) {
   return (
     (l.soft && !receiver
       ? l.groundLayer || l.phases.warpsEarly
         ? terrainInput
         : sceneDepthInput
       : 0) |
-    (l.phases.warpsEarly || l.projection ? terrainInput : 0) |
+    (l.phases.warpsEarly || l.projection || (receiver && testsHitTerrain(system, l)) ? terrainInput : 0) |
     (l.phases.warpsLate ? lateColorInput : 0)
   );
 }
@@ -447,6 +454,9 @@ uniform vec4 paletteMix;
 uniform vec2 paletteShift;
 uniform float paletteRow,paletteAddress;
 #endif
+#if defined(DECAL) || defined(HIT_TEST_TERRAIN)
+uniform sampler2D terrainDepth;
+#endif
 #ifdef HIT_OCCLUSION
 ${hitOcclusionShader}
 #endif
@@ -456,9 +466,6 @@ uniform vec2 cameraRange;
 uniform vec4 softRange;
 uniform vec2 softChannels;
 float viewZ(float depth){return isOrthographic ? orthographicDepthToViewZ(depth,cameraRange.x,cameraRange.y) : perspectiveDepthToViewZ(depth,cameraRange.x,cameraRange.y);}
-#endif
-#ifdef DECAL
-uniform sampler2D terrainDepth;
 #endif
 #ifdef DECAL
 uniform mat4 unproject;
@@ -758,6 +765,7 @@ export class ParticleLibrary {
         : [0, 0];
     const m = new T.ShaderMaterial({
       defines: {
+        ...(testsHitTerrain(system, l) ? { HIT_TEST_TERRAIN: 1 } : {}),
         ...(warps ? { WARP: 1 } : {}),
         ...(l.name === "SparklesTrail" && l.trail?.mode === 1 && l.cell[0] === 1 / 24 ? { CONTINUOUS_TRAIL_U: 1 } : {}),
         ...(rim ? { SPHERE_RIM: 1 } : {}),
@@ -1189,7 +1197,7 @@ export type ParticleQuality = "high" | "low" | "off";
 export type RocketExhaust = { tail: T.Vector3; rotation: T.Quaternion };
 export type PreviewFlight = { x: number; z: number; angle: number; distance: number; seconds: number };
 
-// Legacy Baron TROY p-flexscale and p-flexoffset independently multiply their channel.
+// Each declared native size or offset coefficient multiplies its own channel.
 function nativeBoundSizeFactor(size: number, coefficient = 0) {
   const factor = size * coefficient;
   return factor > 0 ? factor : 1;
@@ -1206,14 +1214,14 @@ export class ParticleActor {
   private rows: Float32Array;
   private birthPositions: Float32Array;
   private streakCenter?: number;
-  private height = referenceHeight;
+  private height = NaN;
   private readonly birthSizes: number[] = [];
   private readonly offsetDeltas: number[] = [];
   get boundHeight() { return this.height; }
   set boundHeight(value: number) {
     if (value === this.height) return;
     this.height = value;
-    const factor = this.name.startsWith("baron/") ? nativeBoundSizeFactor : layerSizeFactor;
+    const factor = this.name.startsWith("baron/") || usesNativeBoundSize(this.name) ? nativeBoundSizeFactor : layerSizeFactor;
     for (const [index, rule] of Object.entries(this.sizeRules ?? {})) {
       this.birthSizes[+index] = factor(value, rule.size);
       this.offsetDeltas[+index] = factor(value, rule.offset) - 1;
@@ -1264,6 +1272,7 @@ export class ParticleActor {
     this.rows = this.live.rows;
     this.birthPositions = this.live.birthPositions;
     this.sizeRules = particleSizeRules(name);
+    this.boundHeight = referenceHeight;
     this.root.name = name;
   }
   setFlightPath(flight: FlightPath) {
@@ -1558,7 +1567,7 @@ export class ParticleActor {
         );
     });
     if (group.meshes.some((mesh) => mesh.visible)) {
-      this.inputs |= inputMask(this.track.layers[layer], !!this.hitOcclusion);
+      this.inputs |= inputMask(this.track.layers[layer], !!this.hitOcclusion, this.name);
       this.drawn++;
     }
   }
@@ -1897,7 +1906,7 @@ export class ParticleActor {
       } else (geo as T.InstancedBufferGeometry).instanceCount = count;
       batch.mesh.visible = trail ? count >= 4 : count > 0;
       if (batch.mesh.visible) {
-        this.inputs |= inputMask(layer, !!this.hitOcclusion);
+        this.inputs |= inputMask(layer, !!this.hitOcclusion, this.name);
         batch.data.clearUpdateRanges();
         batch.data.addUpdateRange(0, count * 40);
         batch.data.needsUpdate = true;

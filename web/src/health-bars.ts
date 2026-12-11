@@ -2,7 +2,7 @@ import type { Point } from "./presentation";
 import type { Unit } from "./battle-field";
 import styles from "./unit-bar-styles.json";
 import { sampleSlowRain, slowArrowHalfHeight, slowArrowHalfWidth, slowArrowStroke, slowRainColor } from "./slow-rain";
-import { airborneHeight } from "./battle-geometry";
+import { flightElevation } from "./battle-geometry";
 import { estimatedBodyHeight } from "./effect-size";
 
 const native: Record<
@@ -168,7 +168,7 @@ function drawControlMarks(
     ctx.save();
     const sign = points.fallbackSeat ? -1 : 1;
     const height = estimatedBodyHeight(u.radius), vertical = Math.sqrt(1 - projection ** 2);
-    const base = u.air ? Math.max(0, airborneHeight - height / 2) : 0;
+    const base = u.air ? flightElevation(height / 2, 0, 1) : 0;
     ctx.translate(0, -(base + height / 2) * vertical);
     ctx.scale(height, height);
     ctx.lineJoin = "round";

@@ -66,6 +66,7 @@ export interface Unit {
     castResource?: number;
     formStart?: number;
     weaponSwapStart?: number;
+    weaponStanceStart?: number;
     formTicks?: number;
     formHaste?: [number, number];
     structureHaste?: [number, number];
@@ -137,6 +138,7 @@ export interface Unit {
   frozen: boolean;
 }
 export interface EffectPath {
+  sourceKind?: string;
   owner: number;
   team: "Blue" | "Red";
   kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
@@ -179,7 +181,7 @@ export interface Frame {
   shots: {
     born: number;
     releaseFacing?: Point;
-    contactApproach?: number;
+    contact?: { from: Point; tick: number; fraction: number };
     releaseRadius?: number;
     segment?: number;
     buff?: boolean;

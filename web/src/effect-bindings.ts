@@ -1,3 +1,4 @@
+import artScales from "./model-art-scales.json";
 import { sourceSize } from "./spell-size-references";
 import { structureSystems } from "./structure-effects";
 import { freezeTicks, spellRadii } from "./deployment-preview";
@@ -6,7 +7,7 @@ import { wallopGroundScale, freezeRimLayers, oriannaFieldHeight, oriannaOrbHeigh
 import { factionMissiles, unitPresentation } from "./unit-presentation";
 import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
-import { laneMinionA, profileFor, alternateProfile } from "./battle-motion";
+import { profileFor, alternateProfile } from "./battle-motion";
 import modelScales from "./model-effect-scales.json";
 import skinIdleData from "../../content/skin_idle_effects.json";
 import type { BodyAnchor } from "./battle-anchors";
@@ -18,6 +19,16 @@ export const unitEffectSockets: Record<string, string> = {
   "aatrox/passive_ready": "Weapon_Heart",
   "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
   "thorn_spitter/buff": "C_Buffbone_Glb_Center_Loc",
+};
+export const jayceEffectSockets = {
+  "jayce/stance_m": ["BUFFBONE_CSTM_SHOULDER"],
+  "jayce/stance_r": ["BUFFBONE_CSTM_SHOULDER"],
+  "jayce/stance_hammer": ["BUFFBONE_CSTM_WEAPON_1"],
+  "jayce/ready_m": ["BUFFBONE_CSTM_WEAPON_1"],
+  // JayceHyperChargeRangedAttack declares all three attachments for PassiveReadyRange.
+  "jayce/ready_r": ["BUFFBONE_CSTM_WEAPON_1", "BUFFBONE_CSTM_WEAPON_GAP_1", "BUFFBONE_CSTM_WEAPON_GAP_2"],
+  // JayceHyperCharge declares GAP_1 for Hex_Buff_Ready2. The project adds the opposite vent.
+  "jayce/w_ready2": ["BUFFBONE_CSTM_WEAPON_GAP_1", "BUFFBONE_CSTM_WEAPON_GAP_2"],
 };
 // The mounted buff draws HitBubble. SiegeMin_Cas has its own attack instance.
 const siegeAuraLayers = new Set(["HitBubble"]);
@@ -31,7 +42,7 @@ const baronFlights: Readonly<Partial<Record<string, string>>> = {
 };
 
 // Both teams use the same world size for the staff crystal glow.
-export const staffCrystalScale = .18;
+export const staffCrystalScale = artScales.ranged_minion * 40 * .45;
 
 function baronAura(kind: string, team: number) {
   if (kind === "melee_minion" || kind === "super_minion") return "baron/body";
@@ -60,7 +71,7 @@ export function baronMount(kind: string, team: number) {
   if (!system) return;
   if (system === "baron/body") return { system, scale: 1 };
   const bone = profileFor({ kind, team })?.hand;
-  const scale = kind === "ranged_minion" ? staffCrystalScale : laneMinionA * 40;
+  const scale = kind === "ranged_minion" ? staffCrystalScale : artScales.siege_minion * 40;
   return { system, bone, scale,
     onlyLayers: kind === "siege_minion" ? siegeAuraLayers : undefined };
 }
@@ -125,7 +136,7 @@ export const missiles: Record<string, Binding> = {
   ashe: { system: "ashe/arrow", scale: 0.4 },
   anivia: { system: "anivia/missile", scale: 0.44 },
   sona: { system: "sona/basic", scale: 0.4 },
-  jayce: { system: "jayce/bullet", scale: 0.4 },
+  jayce: { system: "jayce/bullet", scale: artScales.jayce * 40 },
   graves: { system: "graves/missile", scale: 0.6 },
   ivern: { system: "ivern/basic", scale: 0.4 },
   samira: { system: "samira/bullet", scale: 0.408 },
@@ -511,7 +522,7 @@ export const receiverPhases = new Set([
 // The standalone effect preview has no combat event from which to read the target.
 export const receiverHitSystems = new Set([
   ...attackHitSystems, ...Object.values(impacts), ...Object.values(volleyImpacts), ...receiverPhases,
-  "aatrox/passive_hit", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "ekko/r-Tar_Impact",
+  "aatrox/passive_hit", "jayce/field_hit", "ekko/r-Tar_Impact",
   "explosive_cask/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
   "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
   "medium_lightning/tower_hit", "medium_lightning/tower_crack",

@@ -1,0 +1,11 @@
+{
+  "jayce": 0.01,
+  "aatrox": 0.012,
+  "melee_minion": 0.01,
+  "ranged_minion": 0.01,
+  "siege_minion": 0.01,
+  "super_minion": 0.01,
+  "nexus": 0.005,
+  "inhibitor": 0.0065,
+  "princess_tower": 0.01
+}

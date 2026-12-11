@@ -1,10 +1,11 @@
 // Use real GLBs, native particle definitions and the battle event/render path.
 import assert from "node:assert/strict";
+import artScales from "../src/model-art-scales.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-async function scene(BattleModels, map) {
+async function scene(BattleModels, map, aatroxScale) {
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "width:520px;height:680px";
   document.body.append(canvas);
@@ -67,11 +68,8 @@ async function scene(BattleModels, map) {
     return actor.batches.get(index).data.array;
   };
   const instance = (key) => view.effects.instances.get(key);
-  // Derive the expected scale from the rendered model, independently of the
-  // particle binding. Skin0 has skinScale 1.09; each SKL unit is 0.013 GLB units.
-  const swordScale = () => view.actors.get(1).root.scale.y * 0.013 / 1.09;
   const checkSelfScale = (fx) => {
-    if (fx?.actor && Math.abs(fx.actor.root.scale.y - swordScale()) > 0.00001)
+    if (fx?.actor && Math.abs(fx.actor.root.scale.y - aatroxScale) > 0.00001)
       throw Error("effect does not match Aatrox's current rig: " + fx.name);
   };
   // At contact the particle is 0.1 s into its 0.3 s life. Reconstruct the
@@ -81,10 +79,11 @@ async function scene(BattleModels, map) {
     const particle = fx.actor;
     const row = batch(particle, "Temp_Mesh");
     const point = socket.position.clone();
-    const heightInParticleUnits = actor.effectBody.height / swordScale();
-    const flex = (1 + 0.004 * heightInParticleUnits) / (1 + 0.004 * 200);
+    const growth = actor.effectBody.growth;
+    const diagonal = Math.hypot(130, 250, 130) * 1.09 * growth;
+    const flex = 0.004 * Math.min(250, 200 + (diagonal - 200) / 6);
     const expected = (z) => socket.localToWorld(
-      point.clone().set(-25, 115, z).multiplyScalar(flex / 1.09),
+      point.clone().set(-25, 115, z).multiplyScalar(flex / (1.09 * growth)),
     );
     const origin = point.clone().fromArray(row, 1);
     const mesh = particle.track.shapes[0];
@@ -148,7 +147,7 @@ async function scene(BattleModels, map) {
       throw Error("passive hit inherited the caster's scale");
     for (const actor of [first, second]) {
       for (const layer of actor.track.layers) {
-        const expected = ["flash", "flash1"].includes(layer.name) ? (1 + 0.005 * actor.boundHeight) / 2 : 1;
+        const expected = ["flash", "flash1"].includes(layer.name) ? 0.005 * actor.boundHeight : 1;
         if (!(Math.abs(widthFactor(actor, layer.name) - expected) < 1e-5))
           throw Error("wrong target-size response for " + layer.name);
       }
@@ -162,8 +161,15 @@ async function scene(BattleModels, map) {
     large: large.effectBody.height,
     megaGnarGrowth: view.actors.get(4).effectBody.growth,
   };
-  units[1].radius *= 1.3; // Same snapshot value sent by Wild Growth, including on reconnect.
-  await draw(102);
+  // The point calibrated to floor level must stay there as the ground rig changes size.
+  const floorLocalY = -small.profile.groundOffset / initialScale;
+  const minionRadius = units[1].radius;
+  for (const factor of [1, .7, 1.3]) {
+    units[1].radius = minionRadius * factor;
+    await draw(102);
+    const floor = small.root.localToWorld(small.root.position.clone().set(0, floorLocalY, 0));
+    if (Math.abs(floor.y) > 1e-6) throw Error("minion ground offset at growth " + factor);
+  }
   const growth = {
     model: small.root.scale.y / initialScale,
     socket: socketHeight() / initialHead,
@@ -358,7 +364,7 @@ async function scene(BattleModels, map) {
       for (const cue of frame.cues) {
         const fx = instance("world-ender/" + cue.seq);
         checkSelfScale(fx);
-        checkFearScale(fx, casterScale * growth);
+        checkFearScale(fx, casterScale);
         const point = cue.fact.data.position;
         if (fx.start !== cue.tick || !fx.actor?.drawn || fx.actor.track.layers.length !== 8 ||
             fx.position.x !== point.x - map.width / 2 || fx.position.y !== 0 ||
@@ -601,7 +607,7 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
   // Both forms use the same effigy rig. The current battle kind owns growth.
   for (const factor of [0.75, 1, 1.5]) {
     const radius = 21 * factor;
-    close(bodyGrowth({kind: "scarecrow", radius}), 1, "building effigy");
+    close(bodyGrowth({kind: "scarecrow", radius}), factor, "growth retained on return to building effigy");
     close(bodyGrowth({kind: "fiddlesticks", radius, alternateForm: true}), factor, "mobile effigy");
   }
   for (const [policy, names] of Object.entries(groups)) {
@@ -613,7 +619,11 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
         const grows = ["rig", "body", "fitted"].includes(policy);
         const byLayer = ["sourceLayers", "targetLayers", "rigLayers"].includes(policy) || name === "baron/body";
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
-        close(changed.boundHeight, normal.boundHeight * (byLayer ? factor : 1), name + " layer");
+        const nativeBound = name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
+          name === "baron/body" || (policy === "rigLayers" && name.startsWith("baron/"));
+        const d = body.nativeBoxDiagonal * factor;
+        close(changed.boundHeight, nativeBound ? (d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6))
+          : normal.boundHeight * (byLayer ? factor : 1), name + " layer");
       }
       if (policy === "baseRig" || policy === "body") {
         close(measure(editedScene).scale, normal.scale * 1.5, name + " scene edit");
@@ -630,7 +640,7 @@ const bundle = await build({
     contents: `import {BattleModels} from './src/battle-models'; import maps from '../content/maps.json';
   import {sizeGroups} from './src/effect-size-policy'; import {bodyGrowth,effectBody,particleDimensions} from './src/effect-size';
   import heights from './src/effect-reference-heights.json';
-  window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe, bodyGrowth); return (${scene})(BattleModels, maps[0]); };`,
+  window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe, bodyGrowth); return (${scene})(BattleModels, maps[0], ${artScales.aatrox * 40}); };`,
   },
   bundle: true,
   write: false,
@@ -692,14 +702,14 @@ try {
   assert.ok(dustWidths[0] > 0 && dustWidths[0] === dustWidths[1]);
   assert.ok(
     growth.flash > flashWidths[0] &&
-      Math.abs(growth.oldHeight * 0.4 - native.small) < 0.001,
+      Math.abs(growth.oldHeight * 0.005 - flashWidths[0]) < 0.00001,
   );
   assert.ok(
     Math.abs(growth.model - 1.3) < 0.00001 &&
       Math.abs(growth.socket - 1.3) < 0.01,
   );
   assert.equal(restored, 1);
-  assert.ok(Math.abs(casterScale - 0.48) < 0.00001);
+  assert.ok(Math.abs(casterScale - artScales.aatrox * 40) < 0.00001);
   assert.deepEqual(shardSizes[0], shardSizes[1]);
   assert.notDeepEqual(offsets[0], offsets[1]);
   // Use the visible outer contour of the native Leona R warning.

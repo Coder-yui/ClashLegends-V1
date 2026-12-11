@@ -112,6 +112,7 @@ const expected = {
   ],
   jayce: [
     "bullet", "first_hit_m", "first_hit_r", "swap_m", "swap_r", "field", "w_ready2",
+    "swipe_l", "swipe_r",
     "ready_m",
     "ready_r",
     "stance_m",

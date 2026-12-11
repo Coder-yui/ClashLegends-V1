@@ -18,6 +18,7 @@ export function animationClipEffects(rig: string, clip: string) {
 }
 
 const sharedRigs: Record<string, string> = {
+  "jayce-alt": "jayce",
   nest_reksai: "reksai",
   olaf_single: "olaf",
   shurima_guard: "sand_soldier",

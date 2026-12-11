@@ -40,6 +40,7 @@
     "seconds": 2,
     "wad": "Champions/Aatrox.wad.client",
     "liveHz": 30,
+    "hostSubmeshes": true,
     "nativeAttachedMaterial": false
   },
   "aatrox/passive_trail": {
@@ -350,6 +351,13 @@
     "seconds": 8,
     "wad": "DATA.wad.client"
   },
+  "baron/exalted_buf": {
+    "entry": "data/particles/exalted_buf.troybin",
+    "troy": "data/particles/exalted_buf.troybin",
+    "minionCombat": true,
+    "seconds": 8,
+    "wad": "DATA.wad.client"
+  },
   "baron/ranged_flight": {
     "entry": "data/particles/sru_baron_cm_ba_mis.troybin",
     "troy": "data/particles/sru_baron_cm_ba_mis.troybin",
@@ -362,13 +370,6 @@
     "troy": "data/particles/sru_baron_cm_ba_tar.troybin",
     "minionCombat": true,
     "seconds": 1.2,
-    "wad": "DATA.wad.client"
-  },
-  "baron/exalted_buf": {
-    "entry": "data/particles/exalted_buf.troybin",
-    "troy": "data/particles/exalted_buf.troybin",
-    "minionCombat": true,
-    "seconds": 8,
     "wad": "DATA.wad.client"
   },
   "baron/siege_cast": {
@@ -1203,14 +1204,12 @@
   "jayce/first_hit_m": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_P_charged_hit",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client",
-    "meshFresnel": false
+    "wad": "Champions/Jayce.wad.client"
   },
   "jayce/first_hit_r": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_P_charged_hit_ranged",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client",
-    "meshFresnel": false
+    "wad": "Champions/Jayce.wad.client"
   },
   "jayce/ready_m": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_PassiveReadyMelee",
@@ -1240,16 +1239,22 @@
   "jayce/swap_m": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Model_Swap",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client",
-    "nativeScreenUV": false,
-    "nativeAttachedMaterial": false
+    "wad": "Champions/Jayce.wad.client"
   },
   "jayce/swap_r": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Model_Swap2",
     "seconds": 6,
-    "wad": "Champions/Jayce.wad.client",
-    "nativeScreenUV": false,
-    "nativeAttachedMaterial": false
+    "wad": "Champions/Jayce.wad.client"
+  },
+  "jayce/swipe_l": {
+    "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_BasicAttack_Swipe_L_01",
+    "seconds": 3,
+    "wad": "Champions/Jayce.wad.client"
+  },
+  "jayce/swipe_r": {
+    "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_BasicAttack_Swipe_R_01",
+    "seconds": 3,
+    "wad": "Champions/Jayce.wad.client"
   },
   "jayce/w_ready2": {
     "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Hex_Buff_Ready2",

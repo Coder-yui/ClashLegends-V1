@@ -2,6 +2,7 @@ import { unitPresentation } from "./unit-presentation.ts";
 import attackNodes from "../../content/attack_nodes.json" with { type: "json" };
 import gnarGraphs from "./gnar-animation-graph.json" with { type: "json" };
 import swordGraph from "./aatrox-animation-graph.json" with { type: "json" };
+import artScales from "./model-art-scales.json" with { type: "json" };
 import rigScales from "./model-effect-scales.json" with { type: "json" };
 import rosterData from "./roster-models.json" with { type: "json" };
 import type { Unit } from "./battle-field";
@@ -90,10 +91,8 @@ const ashe: ModelProfile = {
   casts: { "ashe.volley": { clip: "Spell2", marker: 9 / 30, blend: 1 } },
 };
 // The rig table accounts for Skin0 skinScale and units already baked into the GLB.
-export const laneMinionA = 0.01;
-
-function modelScaleAtA(asset: keyof typeof rigScales, a: number) {
-  return a * 40 / rigScales[asset];
+function modelScaleAtA(asset: keyof typeof rigScales, kind: keyof typeof artScales) {
+  return artScales[kind] * 40 / rigScales[asset];
 }
 
 function building(
@@ -124,12 +123,12 @@ function teams(base: ModelProfile): [ModelProfile, ModelProfile] {
   })) as [ModelProfile, ModelProfile];
 }
 function laneBuilding(
-  kind: "princess_tower" | "nexus" | "inhibitor", a: number,
+  kind: "princess_tower" | "nexus" | "inhibitor",
   idle: string, death: string, options: Partial<ModelProfile>,
 ): [ModelProfile, ModelProfile] {
   const profile = (team: "blue" | "red") => {
     const asset = `${kind}-${team}` as const;
-    return building(asset, modelScaleAtA(asset, a), idle, death, options);
+    return building(asset, modelScaleAtA(asset, kind), idle, death, options);
   };
   return [profile("blue"), profile("red")];
 }
@@ -143,7 +142,7 @@ function minions(
 ): [ModelProfile, ModelProfile] {
   const profile = (side: "order" | "chaos", index: number): ModelProfile => {
     const asset = `${role}-${side}` as const;
-    const scale = modelScaleAtA(asset, laneMinionA);
+    const scale = modelScaleAtA(asset, `${role}_minion`);
     return {
       asset, scale,
       groundOffset: footOffsets[index] * scale,
@@ -244,12 +243,12 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     standardAttacks,
     "Death_Base",
   ),
-  princess_tower: laneBuilding("princess_tower", 0.01, "Idle1", "Destroyed", {
+  princess_tower: laneBuilding("princess_tower", "Idle1", "Destroyed", {
     hand: "joint2",
     surfaceMode: "tower",
     fixedFacing: true,
   }),
-  nexus: laneBuilding("nexus", 0.005, "Idle1_Base", "Death", {
+  nexus: laneBuilding("nexus", "Idle1_Base", "Death", {
     intro: {
       hold: "Nexus_spawn_hold.anm",
       clip: "Nexus_spawn.anm",
@@ -259,7 +258,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     surfaceMode: "crystal",
     fixedFacing: true,
   }),
-  inhibitor: laneBuilding("inhibitor", 0.0065, "Idle_Normal1", "Death_Base", {
+  inhibitor: laneBuilding("inhibitor", "Idle_Normal1", "Death_Base", {
     barHeight: 2.61 * 40,
     deploy: "SRUAP_ChaosInhibitor_spawn.anm",
     clipBlends: { "SRUAP_ChaosInhibitor_spawn.anm>Idle_Normal1": 0 },
@@ -402,7 +401,15 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     death: { clip: "Death", ticks: 44, blend: 0, holdEnd: true },
   }),
 };
-const roster = rosterData as unknown as Record<string, ModelProfile[]>;
+const roster: Record<string, ModelProfile[]> = {
+  ...rosterData as unknown as Record<string, ModelProfile[]>,
+  jayce: (rosterData.jayce as unknown as ModelProfile[]).map(profile => ({
+    ...profile, scale: modelScaleAtA(profile.asset as "jayce" | "jayce-alt", "jayce"),
+  })),
+  aatrox: (rosterData.aatrox as unknown as ModelProfile[]).map(profile => ({
+    ...profile, scale: modelScaleAtA(profile.asset as "aatrox" | "aatrox-alt", "aatrox"),
+  })),
+};
 // Exit keeps the winged rig and switches off the sword extension layer.
 const aatroxExit: ModelProfile = {
   ...roster.aatrox[1],

@@ -136,7 +136,7 @@ export class BattleClock {
           const impact = impacts.get(p.id);
           if (!q && impact && !p.direction) {
             const blend = Math.min(1, (tick - a.tick) / (impact.tick - a.tick));
-            return { ...p, contactApproach: blend, position: {
+            return { ...p, contact: { from: p.position, tick: a.tick, fraction: blend }, position: {
               x: p.position.x + (impact.x - p.position.x) * blend,
               y: p.position.y + (impact.y - p.position.y) * blend,
             } };

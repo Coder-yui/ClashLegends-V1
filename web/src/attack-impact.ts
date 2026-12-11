@@ -1,4 +1,3 @@
-import type { TargetAnchor } from "./battle-anchors";
 // Skin0 SpellObject.mHitEffectKey variants, in the order of content/attack_nodes.json.
 // The host's release segment survives changes of target, form or buff in flight.
 type Variants = string | readonly string[];
@@ -72,7 +71,9 @@ const specialHits: Record<string, { skill: string; system: string }> = {
 };
 export const baronSiegeHit = "baron/siege_hit";
 export const baronRangedHit = "baron/ranged_hit";
+export const jayceFirstHits = { hammer: "jayce/first_hit_m", cannon: "jayce/first_hit_r" };
 export const attackHitSystems = [
+  ...Object.values(jayceFirstHits),
   baronRangedHit,
   baronSiegeHit,
   ...Object.values(attacks).flat(), ...Object.values(teamHits).flat(),
@@ -125,10 +126,4 @@ const world = new Set(["ivern/slam", "darius/execute_hit", "twistedfate/wild_car
 export function impactAnchor(system: string) {
   if (world.has(system)) return "world";
   return system === "teemo/blind_hit" ? "head" : "center";
-}
-
-export function projectileAnchor(kind: string, hit: HitVariant, team: number): TargetAnchor {
-  if ((kind === "jinx" && !hit.form) || (kind === "siege_minion" && hit.baron)) return "targetBase";
-  const slot = impactAnchor(attackImpact(kind, hit, team) ?? "");
-  return slot === "world" ? "center" : slot;
 }

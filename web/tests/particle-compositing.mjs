@@ -34,6 +34,9 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
   // Use the actual system on patterned terrain. A flat clear color would make
   // the refraction invisible and hide a lost distortion mask.
   window.layerAlpha = async (system, light) => {
+    const swipe = system.startsWith("jayce/swipe_");
+    const size = swipe ? 768 : 256;
+    if (swipe) renderer.setSize(size, size);
     const track = await library.load(system);
     const fx = new ParticleActor(system, track);
     const lux = system.startsWith("final_spark/"), beam = system === "final_spark/beam";
@@ -48,6 +51,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const host = track.layers.some(l => l.quadType === 11)
       ? new T.Mesh(new T.SphereGeometry(75, 32, 24), new T.MeshBasicMaterial()) : undefined;
     if (host) {
+      if (system === "aatrox/passive_sheathe") host.material.name = "Sword";
       host.position.y = fx.root.position.y;
       fx.sources = [host];
     }
@@ -80,27 +84,27 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const tile = document.createElement("canvas");
     tile.width = tile.height = 16;
     const ctx = tile.getContext("2d");
-    ctx.fillStyle = light ? "#a9ae97" : "#202c38";
+    ctx.fillStyle = swipe ? (light ? "#888" : "#000") : (light ? "#a9ae97" : "#202c38");
     ctx.fillRect(0, 0, 16, 16);
-    ctx.fillStyle = light ? "#dadbc1" : "#435363";
+    ctx.fillStyle = swipe ? (light ? "#fff" : "#999") : (light ? "#dadbc1" : "#435363");
     ctx.fillRect(0, 0, 8, 8);
     ctx.fillRect(8, 8, 8, 8);
     const pattern = new T.CanvasTexture(tile);
     pattern.wrapS = pattern.wrapT = T.RepeatWrapping;
-    pattern.repeat.set(8, 8);
+    pattern.repeat.setScalar(swipe ? 32 : 8);
     pattern.colorSpace = T.SRGBColorSpace;
     probe.background = pattern;
     const gl = renderer.getContext();
     const pixels = () => {
       renderer.render(probe, eye);
-      const data = new Uint8Array(256 * 256 * 4);
-      gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      const data = new Uint8Array(size * size * 4);
+      gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, data);
       return data;
     };
     const difference = (a, b) => {
       let changed = 0;
       for (let i = 0; i < a.length; i += 4)
-        if (Math.max(Math.abs(a[i]-b[i]), Math.abs(a[i+1]-b[i+1]), Math.abs(a[i+2]-b[i+2])) > 2) changed++;
+        if (Math.max(Math.abs(a[i]-b[i]), Math.abs(a[i+1]-b[i+1]), Math.abs(a[i+2]-b[i+2])) > (swipe ? 0 : 2)) changed++;
       return changed;
     };
     const bare = pixels();
@@ -264,6 +268,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     host?.geometry.dispose();
     host?.material.dispose();
     fx.dispose();
+    if (swipe) renderer.setSize(256, 256);
     return result;
   };
   // A mean over a circle still detects the correct radius with half its arcs missing.
@@ -442,6 +447,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const effect = new ParticleActor(name, track);
     const geometry = new T.PlaneGeometry(2, 2);
     const host = new T.Mesh(geometry, new T.MeshBasicMaterial());
+    if (name === "aatrox/passive_sheathe") host.material.name = "Sword";
     effect.sources = [host];
     const probe = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 5);
     eye.position.z = 2;

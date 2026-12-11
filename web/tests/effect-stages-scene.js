@@ -405,8 +405,8 @@ window.replay = async (url) => {
               const burst = fx.instances.get("hit/" + seq);
               const sign = seat ? -1 : 1;
               check("One five-layer shell burst at the recorded splash center",
-                radius === 80 && burst?.actor?.track.layers.length === 5 && burst.hitReceiver === d.target && !burst.followAnchor &&
-                approach(burst.dimensions?.scale, .4, .00001) &&
+                radius === 60 && burst?.actor?.track.layers.length === 5 && burst.hitReceiver === d.target && !burst.followAnchor &&
+                approach(burst.dimensions?.scale, .3, .00001) &&
                 almost(burst.position.toArray(), [sign * (center.x - f.map.width/2), air ? 70 : 0, sign * (center.y - f.map.height/2)]));
             } else if (d.baron) check("The minion impact belongs to the struck target",
               fx.instances.get("hit/" + seq)?.sizeOwner === d.target &&
@@ -632,12 +632,35 @@ window.replay = async (url) => {
       for (const e of f.cues ?? []) {
         const { kind, data } = e.fact;
         if (kind === "projectileHit" && data.source_kind === "jayce")
-          check("only passive shots create impacts", fx.instances.has("hit/" + e.seq) === !!data.first);
+          check("cannon impact matches released attack", fx.instances.get("hit/" + e.seq)?.name ===
+            (data.first ? "jayce/first_hit_r" : undefined));
         if (kind === "damage" && data.source === u.id && data.contact)
-          check("only passive hammer creates impact", fx.instances.has("contact/" + e.seq) === !!data.contact.first);
+          check("only the first hammer contact after switching has an impact", fx.instances.get("contact/" + e.seq)?.name ===
+            (data.contact.first ? "jayce/first_hit_m" : undefined));
+      }
+      if (actor?.socket("BUFFBONE_CSTM_SHOULDER")) {
+        const shoulder = u.alternateForm ? "stance_m" : "stance_r";
+        const prefix = "unit/" + u.id + "/jayce/";
+        const active = [...fx.instances.values()].filter(item => item.owner === u.id && item.name.startsWith("jayce/stance_"));
+        const light = fx.instances.get(prefix + shoulder + "/BUFFBONE_CSTM_SHOULDER");
+        const arc = fx.instances.get(prefix + "stance_hammer/BUFFBONE_CSTM_WEAPON_1");
+        check("only current form attachments persist", active.length === (u.alternateForm ? 1 : 2) &&
+          light?.seen && light.cutoff === undefined && (u.alternateForm ? !arc : arc?.seen && arc.cutoff === undefined));
+        if ([155, 318, 468].includes(tick))
+          check("stance particles keep drawing beyond six seconds/" + tick,
+            active.every(item => item.actor?.drawn > 0 && item.actor.lastAge > 6));
+        if (u.alternateForm && u.visual?.firstReady)
+          check("hammer passive follows custom weapon socket", fx.instances.get(prefix + "ready_m/BUFFBONE_CSTM_WEAPON_1")?.seen);
+      }
+      if (actor && u.visual?.firstReady && !u.alternateForm) {
+        const prefix = "unit/" + u.id + "/jayce/ready_r/BUFFBONE_CSTM_WEAPON_";
+        check("cannon passive follows weapon and both gaps", ["1", "GAP_1", "GAP_2"]
+          .every(suffix => fx.instances.get(prefix + suffix)?.seen));
       }
       if (u.visual?.fieldUntil && u.visual?.hyperChargeUntil && actor) {
         const active = [...fx.instances.values()].filter(v => v.seen);
+        const prefix = "unit/" + u.id + "/jayce/w_ready2/BUFFBONE_CSTM_WEAPON_GAP_";
+        check("cannon W follows both gaps", [1, 2].every(n => fx.instances.get(prefix + n)?.seen));
         check("field and both vents coexist", active.filter(v => v.name === "jayce/w_ready2").length === 2 &&
           active.filter(v => v.name === "jayce/field").length === 1);
       }
@@ -964,7 +987,7 @@ window.replay = async (url) => {
         const [_, unit, hero, stage, bone] = a.key.split("/");
         const joint = m.actors.get(Number(unit))?.socket(bone);
         check(
-          "weapon/" + stage + "/" + bone,
+          "socket/" + stage + "/" + bone,
           joint &&
             almost(a.position, joint.getWorldPosition(new Vector3()).toArray()),
         );
@@ -1153,6 +1176,12 @@ window.replay = async (url) => {
       const live = [...fx.instances.values()];
       const count = name => live.filter(fx => fx.name === "jayce/" + name);
       const overlap = tick === 346;
+      const u = f.units.find(u => u.kind === "jayce");
+      const stance = live.filter(item => item.name.startsWith("jayce/stance_"));
+      check("seek restores current stance", count(u.alternateForm ? "stance_m" : "stance_r").length === 1 &&
+        count(u.alternateForm ? "stance_r" : "stance_m").length === 0 && count("stance_hammer").length === Number(!u.alternateForm));
+      if (u.visual?.weaponStanceStart !== undefined)
+        check("seek retains stance emission phase", stance.every(item => item.start === u.visual.weaponStanceStart));
       check("seek restores field phase", count("field").length === Number(overlap) &&
         (!overlap || count("field")[0].start === 310));
       check("seek restores both vent phases", count("w_ready2").length === (overlap ? 2 : 0) &&

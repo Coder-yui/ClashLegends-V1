@@ -2,7 +2,7 @@
 import type { Object3D, Vector3 } from "three";
 import type { Frame, Unit } from "./battle-field";
 import { gnar, jayce, ranged_minion, siege_minion } from "../../content/battle_rules.json";
-import { airborneBaseHeight, airborneHeight } from "./battle-geometry";
+import { airborneBaseHeight, airborneHeight, flightElevation } from "./battle-geometry";
 import { estimatedBodyHeight } from "./effect-size";
 
 const chest = ["C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc", "Spine2", "Chest", "Spine1", "Spine"];
@@ -14,7 +14,7 @@ const bodySockets = {
 export type BodyAnchor = "center" | "shieldBone" | "shieldRest" | "head" | "modelBase" | "baseOrigin";
 const airPlaneHeights = { ground: 0, targetBase: airborneBaseHeight, targetPlane: airborneHeight };
 type PlaneAnchor = keyof typeof airPlaneHeights;
-export type TargetAnchor = BodyAnchor | PlaneAnchor;
+type TargetAnchor = BodyAnchor | PlaneAnchor;
 export type ModelPoint = (id: number, slot: BodyAnchor, out: Vector3) => Vector3 | undefined;
 export type TargetPoint = (target: Unit, slot: TargetAnchor, out: Vector3) => Vector3;
 
@@ -36,9 +36,13 @@ export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame[
   if (!plane && modelPoint?.(target.id, slot, out)) return out;
   const sign = seat ? -1 : 1;
   let y = targetPlaneHeight(target.air, plane ? slot : "targetPlane");
-  if (slot === "modelBase") y = Math.max(0, y - estimatedBodyHeight(target.radius) / 2);
+  if (target.air && !plane && slot !== "baseOrigin") {
+    const halfHeight = estimatedBodyHeight(target.radius) / 2;
+    const base = flightElevation(halfHeight, 0, 1);
+    y = slot === "modelBase" ? base : base + halfHeight + (slot === "head" ? target.radius * .7 : 0);
+  } else if (slot === "modelBase") y = 0;
   else if (!plane && slot !== "baseOrigin") {
-    if (!target.air) y += target.radius;
+    y += target.radius;
     if (slot === "head") y += target.radius * 0.7;
   }
   return out.set(sign * (target.x - map.width / 2), y, sign * (target.y - map.height / 2));
@@ -70,12 +74,14 @@ const releaseSpeeds: Partial<Record<string, number>> = {
 };
 export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vector3,
   muzzle: Vector3 | undefined, height: number, tick: number, map: Frame["map"], seat: number, out: Vector3) {
-  const dx = s.position.x - s.origin.x, dz = s.position.y - s.origin.y;
-  const distance = Math.hypot(dx, dz), remaining = Math.hypot(target.x - s.position.x, target.y - s.position.y);
+  // In the hit interval, interpolate once from the previous rendered position to the body centre.
+  const pos = s.contact?.from ?? s.position;
+  const sampleTick = s.contact?.tick ?? tick;
+  const dx = pos.x - s.origin.x, dz = pos.y - s.origin.y;
+  const distance = Math.hypot(dx, dz), remaining = Math.hypot(target.x - pos.x, target.y - pos.y);
   const speed = releaseSpeeds[s.sourceKind];
-  if (tick === s.born && muzzle && speed !== undefined) return out.copy(muzzle);
   if (remaining < 0.001) return out.copy(aim);
-  const travel = speed === undefined ? distance : Math.min(distance, Math.max(0, tick - s.born) * speed / 20);
+  const travel = speed === undefined ? distance : Math.min(distance, Math.max(0, sampleTick - s.born) * speed / 20);
   const fraction = travel / Math.max(1, travel + remaining), hand = 1 - fraction;
   const offset = distance > 0 ? (1 - travel / distance) * hand : 0;
   const sign = seat ? -1 : 1;
@@ -86,7 +92,7 @@ export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vec
     z + sign * dz * (1 - offset) + ((muzzle?.z ?? z) - z) * hand + (aim.z - sign * (target.y - map.height / 2)) * fraction,
   );
   if (muzzle && (s.sourceKind === "ashe" || s.sourceKind === "jinx" || s.sourceKind === "princess_tower"))
-    out.lerp(muzzle, Math.max(0, 1 - (tick - s.born) / 2));
-  if (s.contactApproach) out.lerp(aim, s.contactApproach);
+    out.lerp(muzzle, Math.max(0, 1 - (sampleTick - s.born) / 2));
+  if (s.contact) out.lerp(aim, s.contact.fraction);
   return out;
 }

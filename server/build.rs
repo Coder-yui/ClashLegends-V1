@@ -57,6 +57,7 @@ fn main() {
     for path in [
         "../web/public/media",
         "../web/src/roster-models.json",
+        "../web/src/model-art-scales.json",
         "../web/src/model-members.json",
         "../web/src/battle-audio-banks.json",
         "../web/src/battle-effect-assets.json",

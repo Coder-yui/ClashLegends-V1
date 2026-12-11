@@ -1,9 +1,11 @@
+import artScales from "./model-art-scales.json";
+import { isLaneMinion } from "./structure-effects";
 import models from "./model-effect-scales.json";
 import data from "../../content/battle_rules.json";
-import { laneMinionA, profileFor, type ModelProfile } from "./battle-motion";
+import { profileFor, type ModelProfile } from "./battle-motion";
 import { castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
 import { contactScales, electrocute, electrocuteHeight, fixedEffectScale, haymakerScale, haymakerWidthScale, phaseScales, ruleEffectDimensions, ruleEffectScale, stormsurge, stormsurgeBoltHeight, wallopGroundScale, wallopWidthScale } from "./effect-calibration";
-import { effectTuning, isStaffCrystalGlow, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
+import { aatroxParticleScale, effectTuning, isStaffCrystalGlow, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
 import { sizePolicy } from "./effect-size-policy";
 import { arrivalScale } from "./pantheon-arrival";
 import { sourceSize, warningCenterReference } from "./spell-size-references";
@@ -41,13 +43,23 @@ function rigProfile(name: string, kind: string, members: string[], team: number)
   return profileFor({ kind: host, team, alternateForm: mega });
 }
 
+function birthPreviewKind(kind: string, members: string[]) {
+  return isLaneMinion(kind) ? kind : members.find(isLaneMinion) ?? "melee_minion";
+}
+
+function minionEmitterKind(name: string) {
+  return name.includes("ranged") || isStaffCrystalGlow(name) ? "ranged_minion" : "siege_minion";
+}
+
 // Battlefield distance represented by one source unit in the isolated viewer.
 export function previewScale(name: string, kind: string, members: string[], team: number,
   host?: { profile: ModelProfile; scale: number }) {
   const policy = sizePolicy(name);
   if (name === "baron/siege_hit") return data.siege_minion.active_skills[0].projectile_explosion_radius / sourceSize.baronSiege.value;
+  if (name === "minion/blue_birth" || name === "minion/red_birth") return artScales[birthPreviewKind(kind, members)] * 40;
   if (isStaffCrystalGlow(name)) return staffCrystalScale;
-  if (policy === "rigLayers") return laneMinionA * 40;
+  if (policy === "rigLayers" && name.startsWith("jayce/")) return artScales.jayce * 40;
+  if (policy === "rigLayers") return name.startsWith("aatrox/") ? aatroxParticleScale : artScales[minionEmitterKind(name)] * 40;
   if (policy === "targetLayers") return worldPerParticleUnit;
   const profile = host?.profile ?? rigProfile(name, kind, members, team);
   if ((policy === "rig" || policy === "structure") && profile && rigScales[profile.asset]) {
@@ -72,30 +84,38 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
+  if (name === "aatrox/passive_sheathe") return ["收剑红光只绘制在 Sword 子网格上，继承剑的蒙皮变换一次。"];
+  if (name === "aatrox/passive_hit") return ["受击初值 0.4。两层闪光的出生尺寸与偏移各乘受击者的原生绑定尺寸 × 0.005。"];
+  if (name.startsWith("aatrox/") && policy === "rigLayers") return [
+    `A ${formatScale(artScales.aatrox)} × 40 = ${formatScale(aatroxParticleScale)}，独立粒子整组保持这个尺寸。`,
+    ...(name === "aatrox/passive_trail" ? ["Temp_Mesh 的出生尺寸和偏移各乘剑魔的原生绑定尺寸 × 0.004。"] : []),
+  ];
   if (name.startsWith("turret/")) {
     if (name.endsWith("_hit")) return [`逐目标受击初值 ${formatScale(worldPerParticleUnit)}，挂在受击者主体中心。六层均无体型尺寸或偏移绑定。`];
     return [...rigBasis(name, kind, members), "初值取防御塔的 A。各层保留素材尺寸和偏移，运动跟随权重按发射器分别读取。"];
   }
   if (name === "baron/body") return [
-    `近战兵和超级兵 A = ${formatScale(laneMinionA)}，模型按 A × skinScale × 40 换算`,
+    `近战兵 A = ${formatScale(artScales.melee_minion)}，超级兵 A = ${formatScale(artScales.super_minion)}，模型按 A × skinScale × 40 换算`,
     "Avatar 的尺寸系数取持有者的原生包围盒。覆层跟随蒙皮一次。",
     `近战兵在强化时放大至 ${data.melee_minion.active_skills[0].body_scale_multiplier} 倍，超级兵为 ${data.super_minion.active_skills[0].body_scale_multiplier} 倍`,
   ];
-  if (name === "minion/blue_birth" || name === "minion/red_birth")
-    return [`出生小兵 A ${formatScale(laneMinionA)} × 40 = ${formatScale(laneMinionA * 40)}，在出生位置播放`];
+  if (name === "minion/blue_birth" || name === "minion/red_birth") {
+    const host = birthPreviewKind(kind, members);
+    return [`当前预览取${data[host].name} A ${formatScale(artScales[host])} × 40 = ${formatScale(artScales[host] * 40)}。实战取本次出生兵种的 A。`];
+  }
   if (name === "baron/siege_glow") return [
-    `炮筒光 A × 40 = ${formatScale(laneMinionA * 40)}，跟随本方 Cannon`,
+    `炮筒光 A × 40 = ${formatScale(artScales.siege_minion * 40)}，跟随本方 Cannon`,
     "炮筒持续播放 HitBubble。强化炮弹落点爆炸合入同组的 handglow 白光。",
     "HitBubble 的尺寸与偏移各乘 0.005 × 原生绑定尺寸",
     "体型 1.30 时，HitBubble 因子为蓝方 1.1039、红方 1.1207",
   ];
-  if (name === "baron/siege_cast") return [`蓄力光 A × 40 = ${formatScale(laneMinionA * 40)}，随本方 Cannon 移动和转向`,
+  if (name === "baron/siege_cast") return [`蓄力光 A × 40 = ${formatScale(artScales.siege_minion * 40)}，随本方 Cannon 移动和转向`,
     "球体和旋光按本次普攻前摇进度收束，离膛或中断时结束。"];
   if (name === "baron/siege_hit") return [scaleRatio(data.siege_minion.active_skills[0].projectile_explosion_radius, "baronSiege"),
     "每发在世界落点播放一组五层爆炸，handglow 白光与紫色中心光 Glow 同高。Praxis、OmniPraxis 的原版偏移绑定对象待核实，当前保留素材偏移"];
   if (isStaffCrystalGlow(name)) {
     const blue = name === "baron/blue_ranged_glow";
-    return [`按${blue ? "蓝方右杖" : "红方左杖"}水晶大小校准杖头光，两队共用倍率 ${staffCrystalScale}。`,
+    return [`按${blue ? "蓝方右杖" : "红方左杖"}水晶大小校准杖头光，两队共用倍率 ${formatScale(staffCrystalScale)}。`,
       `两队 HitBubble 使用相同的网格尺寸。出生偏移跟随本方持杖者，体型 1 时偏移因子为 ${blue ? "0.90255" : "1.01246"}。`];
   }
   if (name === "baron/ranged_hit")
@@ -123,7 +143,8 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   }
   if (policy === "baseModel") return ["取 Model 节点的世界缩放，各轴分别除以局内增幅"];
   if (policy === "rigLayers") {
-    return [`A ${formatScale(laneMinionA)} × 40 = ${formatScale(laneMinionA * 40)}`,
+    const a = name.startsWith("jayce/") ? artScales.jayce : artScales[minionEmitterKind(name)];
+    return [`A ${formatScale(a)} × 40 = ${formatScale(a * 40)}`,
       name.includes("flight") || name.endsWith("/bolt")
         ? "按发射步取样，仅原生字段指定的层响应射手体型"
         : "挂点跟随持有者，尺寸与偏移按各发射器的原始字段计算"];

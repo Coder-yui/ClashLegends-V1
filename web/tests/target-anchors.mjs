@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
+async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
   const canvas = document.body.appendChild(document.createElement("canvas"));
   canvas.style.cssText = "width:800px;height:720px";
   const view = new BattleModels(canvas, seat);
@@ -17,7 +17,8 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   const units = Object.entries(roster).flatMap(([kind, forms]) => forms.flatMap((p, i) => {
     if (!p.air || unique.has(p.asset)) return [];
     unique.add(p.asset);
-    return [{ ...unit(kind, unique.size), air: true, alternateForm: !!i }];
+    const radius = (i ? rules[kind].transformed_stats?.radius : undefined) ?? rules[kind].radius;
+    return [{ ...unit(kind, unique.size), radius, air: true, alternateForm: !!i }];
   }));
   const crystal = { ...unit("nexus", 92), structure: true };
   const target = units.find(u => u.kind === "nocturne");
@@ -38,16 +39,35 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   };
   await draw(0);
   const heights = {};
-  for (const u of units) {
-    const model = view.actors.get(u.id);
-    model.sample({ key: "reference", clip: model.profile.idle, start: 0, blend: 0 }, 0, false);
-    const spine = (u.kind === "corki" ? model.socket("pelvis") : undefined) ??
-      model.socket("C_Buffbone_Glb_Chest_Loc") ?? model.socket("Chest");
-    const y = spine.getWorldPosition(v).y;
-    near(y, 100, model.profile.asset);
-    near(model.bodyPoint("center", v).y, 100, "stable flight centre " + model.profile.asset);
-    heights[model.profile.asset] = +y.toFixed(3);
+  const radius = new Map(units.map(u => [u.id, u.radius]));
+  for (const growth of [1, 1.3, .75, 1]) {
+    for (const u of units) u.radius = radius.get(u.id) * growth;
+    await draw(0);
+    for (const u of units) {
+      const model = view.actors.get(u.id);
+      model.sample({ key: "reference", clip: model.profile.idle, start: 0, blend: 0 }, 0, false);
+      const spine = (u.kind === "corki" ? model.socket("pelvis") : undefined) ??
+        model.socket("C_Buffbone_Glb_Chest_Loc") ?? model.socket("Chest");
+      const chest = spine.getWorldPosition(v).y;
+      const base = model.root.position.y + model.flightBaseY * model.root.scale.y;
+      near(Math.min(chest - 100, base - 40), 0, "reference flight height " + model.profile.asset);
+      near(model.bodyPoint("center", v).y, chest, "flight target " + model.profile.asset);
+      if (growth === 1) heights[model.profile.asset] = { chest: +chest.toFixed(1), base: +base.toFixed(1) };
+      if (["aatrox", "kayle", "kayle_ranged", "malzahar"].includes(u.kind)) {
+        for (const name of ["L_Foot", "R_Foot", "L_Toe", "R_Toe"]) {
+          if (model.socket(name).getWorldPosition(v).y < 39.999) throw Error(model.profile.asset + " low sole " + name);
+        }
+      }
+    }
   }
+  const sword = units.find(u => u.kind === "aatrox"), winged = view.actors.get(sword.id);
+  const flightY = winged.elevation;
+  for (const entering of [true, false]) for (const age of [0, 5, 10]) {
+    winged.placeFlight({ ...sword, alternateForm: entering, visual: {formStart: 0, formTicks: 10} }, age);
+    const progress = entering ? age / 10 : 1 - age / 10;
+    near(winged.elevation, winged.profile.groundOffset * (1 - progress) + flightY * progress, "World Ender transition");
+  }
+  winged.placeFlight(sword, 10);
   const dragon = units.find(u => u.kind === "aurelionsol"), dragonRig = view.actors.get(dragon.id);
   const beamKey = "unit/" + dragon.id + "/aurelionsol/idle_body_beam/Neck2/0";
   const beam = () => view.effects.instances.get(beamKey)?.actor;
@@ -76,25 +96,32 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   const shield = "unit/" + target.id + "/medium_lightning/shield";
   const shot = { id: 77, owner: 801, team: 0, sourceKind: "teemo", target: target.id, born: 1,
     empowered: true, origin: { x: target.x, y: target.y + 150 }, position: { x: target.x, y: target.y + 12 } };
-  const rocket = { ...shot, id: 78, sourceKind: "jinx", empowered: false, contactApproach: 1 };
-  frame.shots = [{ ...shot, contactApproach: 1 }, rocket];
+  const rocket = { ...shot, id: 78, sourceKind: "jinx", empowered: false, contact: { from: shot.position, tick: 13, fraction: 1 } };
+  frame.shots = [{ ...shot, contact: { from: shot.position, tick: 13, fraction: 1 } }, rocket];
   await draw(14, () => fx(mark)?.actor?.drawn && fx(shield)?.actor?.drawn && fx("shot/77")?.actor && fx("shot/78")?.actor);
-  const base = model.root.position.clone();
-  base.y = 70;
-  near(fx("shot/78").position.distanceTo(base), 0, "rocket approach at air base");
+  const body = center();
+  near(fx("shot/78").position.distanceTo(body), 0, "rocket approach at body centre");
   const rocketGlyph = view.homingOverlay(rocket, frame, 14);
-  near(rocketGlyph.y, map.height / 2 + base.z - base.y * Math.sqrt(1 - map.projection ** 2) / map.projection,
-    "particle-off rocket approach at air base");
+  near(rocketGlyph.y, map.height / 2 + body.z - body.y * Math.sqrt(1 - map.projection ** 2) / map.projection,
+    "particle-off rocket approach at body centre");
   near(fx(mark).position.distanceTo(center()), 0, "sunlight centre");
   near(fx(shield).position.distanceTo(bone("C_Buffbone_Glb_Center_Loc")), 0, "shield joint");
   const head = bone("C_Buffbone_Glb_Head_Loc"), face = view.controlPoints.get(target.id).head;
-  near(fx("shot/77").position.distanceTo(head), 0, "dart approach");
+  near(fx("shot/77").position.distanceTo(center()), 0, "dart approach");
   const projected = head.clone().project(view.camera);
   const glyph = view.homingOverlay(frame.shots[0], frame, 14);
-  near(glyph.x, face.x, "particle-off dart X");
-  near(glyph.y, face.y, "particle-off dart Y");
+  near(glyph.x, rocketGlyph.x, "particle-off dart X");
+  near(glyph.y, rocketGlyph.y, "particle-off dart Y");
   near(face.x, map.width / 2 + projected.x * (view.camera.right - view.camera.left) / 2, "face X");
   near(face.y, map.height / 2 - projected.y * view.camera.top / map.projection, "face Y");
+  // Sample an entire final interval. The shot must cross its midpoint exactly once.
+  const cannon = { ...shot, sourceKind: "siege_minion", born: 2 };
+  const start = view.homingOverlay(cannon, frame, 14);
+  const end = view.homingOverlay({ ...cannon, position: target }, frame, 15);
+  const half = view.homingOverlay({ ...cannon, position: {x: target.x, y: target.y + 6},
+    contact: {from: cannon.position, tick: 14, fraction: 0.5} }, frame, 14.5);
+  near(half.x, (start.x + end.x) / 2, "cannon final half-step X");
+  near(half.y, (start.y + end.y) / 2, "cannon final half-step Y");
   frame.shots = [];
   delete target.visual.sunlightUntil;
   frame.cues = [
@@ -230,6 +257,7 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   small.radius = baseRadius;
   await draw(105, ready);
   const before = read(), same = refs();
+  const baseFlakeScale = view.actors.get(small.id).flakes.material.uniforms.bodyScale.value;
   for (const growth of [1.3, .75, 1]) {
     small.radius = baseRadius * growth;
     await draw(106, ready);
@@ -237,7 +265,7 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
     if (refs().some((o,i) => o !== same[i])) throw Error("Growth restarted a target effect");
     near(pulse(small.id).start, 100, "healing phase");
     const rig = view.actors.get(small.id);
-    near(rig.flakes.material.uniforms.bodyScale.value, growth, "flake diameter multiplier");
+    near(rig.flakes.material.uniforms.bodyScale.value, baseFlakeScale * growth, "flake diameter multiplier");
     const shell = fx(poolKey).actor.root;
     const shellCenter = shell.localToWorld(v.clone().set(0, 118, 0));
     near(shellCenter.distanceTo(rig.socket("C_Buffbone_Glb_Center_Loc").getWorldPosition(v)), 0, "scaled shield joint");
@@ -270,7 +298,7 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
   for (const [cycle, start] of [[1, 120], [2, 140]]) {
     const bolt = { id: 300 + cycle, owner: tower.id, sourceKind: tower.kind, team: 0,
       target: target.id, born: start, origin: {x: tower.x, y: tower.y},
-      position: {x: target.x, y: target.y}, contactApproach: 1 };
+      position: {x: target.x, y: target.y} };
     target.facing = cycle === 1 ? { x: 0, y: 1 } : { x: 1, y: 0 };
     target.activity = "Windup";
     target.attack = {cycle, segment: cycle - 1, start, release: start + 8, end: start + 18, released: false};
@@ -333,6 +361,10 @@ async function inspect(BattleModels, drawHealthBar, roster, map, seat) {
     const fraction = (localY - rig.bounds.min.y) / (rig.bounds.max.y - rig.bounds.min.y);
     if (fraction < .3 || fraction > .7) throw Error(u.kind + " targets the base or the crest");
   }
+  const towerRig = view.actors.get(tower.id);
+  const headY = towerRig.socket("C_Buffbone_Glb_Head_Loc").getWorldPosition(v).y;
+  const footY = towerRig.bodyPoint("modelBase", v).y;
+  near(towerRig.bodyPoint("center", v).y, (footY + headY) / 2, "tower statue midpoint");
   const sivirRig = view.actors.get(sivir.id);
   const parked = sivirRig.bodyPoint("center", v.clone());
   near(parked.y - sivirRig.root.position.y, 42.145, "Sivir resting shield height");
@@ -371,8 +403,8 @@ const web = new URL("../", import.meta.url);
 const bundle = await build({ bundle: true, write: false, stdin: {
   resolveDir: fileURLToPath(web),
   contents: `import { BattleModels } from "./src/battle-models"; import {drawHealthBar} from "./src/health-bars";
-    import roster from "./src/roster-models.json"; import maps from "../content/maps.json";
-    window.inspect = seat => (${inspect})(BattleModels, drawHealthBar, roster, maps[0], seat);`,
+    import roster from "./src/roster-models.json"; import rules from "../content/battle_rules.json"; import maps from "../content/maps.json";
+    window.inspect = seat => (${inspect})(BattleModels, drawHealthBar, roster, rules, maps[0], seat);`,
 } });
 const browser = await chromium.launch({ channel: "chrome" });
 try {

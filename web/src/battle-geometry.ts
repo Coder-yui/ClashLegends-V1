@@ -3,6 +3,12 @@
 export const fieldMargin = 160;
 export const airborneHeight = 100;
 export const airborneBaseHeight = 70;
+export const flightClearance = 40;
+
+// Local reference heights come from the loaded rig. The result is a world-space root Y.
+export function flightElevation(chestY: number, undersideY: number, scale: number) {
+  return Math.max(airborneHeight - chestY * scale, flightClearance - undersideY * scale);
+}
 
 export function fieldPoint(
   el: HTMLElement,

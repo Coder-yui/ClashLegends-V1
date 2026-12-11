@@ -100,8 +100,8 @@ for (const sourceKind of ["jinx", "jayce", "gnar", "teemo", "corki"]) {
   arrival.push({ ...frame(5, 7, 460), cues: [hit] }, 150);
   const sample = arrival.sample(225).frame;
   assert.deepEqual(sample.shots.map(s => s.position), [{ x: 39, y: 7 }, shot.position]);
-  assert.equal(sample.shots[0].contactApproach, 0.5);
-  assert.equal(sample.shots[1].contactApproach, undefined);
+  assert.deepEqual(sample.shots[0].contact, { from: shot.position, tick: 4, fraction: 0.5 });
+  assert.equal(sample.shots[1].contact, undefined);
   assert.deepEqual(sample.cues, []);
   assert.deepEqual(arrival.sample(250).frame.shots, []);
 }

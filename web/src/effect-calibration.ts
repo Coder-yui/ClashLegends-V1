@@ -148,9 +148,10 @@ const holds: Record<string, number> = {
   "missfortune_w/right": 3,
   "thorn_spitter/buff": 6,
 };
-// Persistent structure and Baron attachments outlive the isolated asset preview window.
+// These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
-  return name === "baron/body" || name === "baron/siege_glow" ||
+  return name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
+    name === "baron/body" || name === "baron/siege_glow" ||
     name === "baron/blue_ranged_glow" || name === "baron/exalted_buf" ||
     name === "turret/blue_idle" || name === "turret/red_idle" ||
     name === "inhibitor/idle" || name === "inhibitor/blue_idle" ||

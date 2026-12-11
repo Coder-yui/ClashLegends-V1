@@ -173,6 +173,17 @@ async function check(
   // Ground art uses an oriented plane. Put its fixed test quad parallel to the lane.
   contacts[2].root.rotation.x = -Math.PI / 2;
   contacts.push(...towerFlashes);
+  const nativeHits = [];
+  for (const system of ["jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "aatrox/passive_hit", "baron/siege_hit"]) {
+    const track = await library.load(system);
+    for (const layer of track.layers) {
+      const actor = await load(system, layer.name, 1);
+      // Aim rays at the probe pixel and fit the native dome between the two sampling heights.
+      if (layer.quadType === 2) actor.track.materials[0].uniforms.flags.value.y = 1;
+      if (layer.meshFile) actor.root.scale.setScalar(0.015);
+      nativeHits.push({ actor, key: system + "/" + layer.name, tested: !(layer.miscRenderFlags & 1) });
+    }
+  }
   const ring = new T.Sprite(new T.SpriteMaterial({color:0xffffff, transparent:true, depthWrite:false}));
   ring.userData.hitReceiver = 1;
   library.hitOcclusion.bindSprite(ring);
@@ -180,6 +191,9 @@ async function check(
   ring.visible = false;
   scene.add(ring);
   contacts.push({root:ring, inputs:0, hitReceiver:1});
+  const foregroundContacts = [...contacts, ...nativeHits
+    .filter(({ key }) => ["jayce/field_hit/Electricity", "aatrox/passive_hit/burst_end", "baron/siege_hit/handglow"].includes(key))
+    .map(({ actor }) => actor)];
   for (const [key, camera] of [
     ["ortho", ortho],
     ["perspective", perspective],
@@ -197,6 +211,23 @@ async function check(
       return r;
     };
     baseline[key] = pixel(camera)[0];
+    // Ring meshes have a hollow centre. Inspect their full footprint against
+    // the same unlit frame, rather than sampling only the pixel at the anchor.
+    const empty = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+    const pixels = new Uint8Array(empty.length);
+    const readFrame = bytes => gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight,
+      gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    readFrame(empty);
+    const litPixels = (actor, height) => {
+      read(actor, height);
+      readFrame(pixels);
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4)
+        if ([0, 1, 2].some(c => Math.abs(pixels[i + c] - empty[i + c]) > 2)) count++;
+      return count;
+    };
+    const nativeGround = nativeHits.map(({actor, key, tested}) =>
+      ({ key, tested, below: litPixels(actor, -80), above: litPixels(actor, 80) }));
     const towerPool = towerPools.map(actor => [-12, 0.2, 40].map(y => read(actor, y)));
     const throughGround = [...contacts, softHit].map(actor => read(actor, -12, 1));
     const towerFlashBelow = towerFlashes.map(actor => read(actor, -12));
@@ -241,19 +272,19 @@ async function check(
     const projectedThroughReceiver = read(projectedHit, 0, 1);
     marker.position.set(0, 30, 200);
     marker.visible = true;
-    const own = contacts.map(actor => read(actor, 12, 1));
+    const own = foregroundContacts.map(actor => read(actor, 12, 1));
     const other = marker.clone();
     other.position.y = 55;
     scene.add(other);
-    const behindOther = contacts.map(actor => read(actor, 12, 1));
+    const behindOther = foregroundContacts.map(actor => read(actor, 12, 1));
     const projectedBehindOther = read(projectedHit, 0, 1, [marker, other]);
     other.removeFromParent();
     marker.visible = false;
     terrain.root.position.y = 30;
     const raised = pixel(camera)[1];
-    const behindTerrain = contacts.map(actor => read(actor, 12, 1));
+    const behindTerrain = foregroundContacts.map(actor => read(actor, 12, 1));
     terrain.root.position.y = 0;
-    strikeDepth[key] = { opening, below, own, behindOther, raised, behindTerrain, softThroughReceiver, projectedThroughReceiver, projectedBehindOther, throughGround, towerPool, towerFlashBelow };
+    strikeDepth[key] = { opening, below, own, behindOther, raised, behindTerrain, softThroughReceiver, projectedThroughReceiver, projectedBehindOther, throughGround, towerPool, towerFlashBelow, nativeGround };
   }
   // A disabled-Z ground layer still draws before a character, an ordinary
   // disabled-Z layer draws over it. Test the production order on the framebuffer.
@@ -386,6 +417,11 @@ try {
     assert.equal(v.projection[key][1], v.baseline[key]);
     assert.deepEqual(v.cutout[key], [0, 255]);
     const strike = v.strikeDepth[key];
+    for (const layer of strike.nativeGround) {
+      assert.ok(layer.above > 0, key + " invisible control: " + layer.key);
+      if (layer.tested) assert.equal(layer.below, 0, key + " leaked through terrain: " + layer.key);
+      else assert.ok(layer.below > 0, key + " clipped against terrain: " + layer.key);
+    }
     for (const [below, surface, above] of strike.towerPool)
       assert.ok(above > 200 && below === above && surface === above, "the ground clipped or faded a tower pool");
     assert.ok(strike.throughGround.every(value => value > 200), "ground blocked a hit, sprite or soft particle");

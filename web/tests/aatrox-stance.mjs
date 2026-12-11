@@ -204,7 +204,7 @@ try {
         "Attack1,Attack2,Attack3,Passive_Attack,Attack2,Attack3,Attack2,Passive_Attack",
       "two ground cycles " + clips,
     );
-    check(releases.join() === "26,48,70,92,114,136,158,180", "changed 2D release ticks");
+    check(releases.join() === "25,47,69,91,113,135,157,179", "changed 2D release ticks: " + releases.join());
     summary.ground = { clips, releases };
     console.log("two ground cycles", clips.join());
 
@@ -355,14 +355,21 @@ try {
     );
     summary.ultimate = { cast, clips, exit: window.frame.tick };
 
-    await scene("surround", "aatrox.world-ender");
+    // Isolate kill credit from tower fire, then introduce the two victims
+    // when both a five-second addition and a capped refresh are observable.
+    await edit({ action: "clear" });
+    await edit({ action: "deploy", card: "aatrox", skill: "aatrox.world-ender", team: 0, x: 460, y: 1140 });
     await until(() => window.frame.tick >= 35);
     await edit({ action: "cast" });
     await step();
     let end = sword().visual.worldEnder[1],
       renewals = [];
+    await until(() => window.frame.tick >= end - 95);
+    const victimsNear = { x: sword().x, y: sword().y };
+    for (const dx of [-30, 30]) await deploy("ranged_minion", 1, victimsNear.x + dx, victimsNear.y - 34);
     await until(() => {
-      const next = sword().visual.worldEnder[1];
+      const next = sword().visual.worldEnder?.[1];
+      check(next !== undefined, "ultimate expired before the two credited kills: " + JSON.stringify(renewals));
       if (next !== end) {
         const left = end - window.frame.tick;
         const expected = Math.min(200, left + 100);

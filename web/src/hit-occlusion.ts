@@ -17,6 +17,9 @@ uniform float receiverSlot, multipleReceivers;
 ${readSlot}
 float hitBlockerDepth(vec2 uv) {
   float limit = texture2D(blockerDepth,uv).r;
+  #ifdef HIT_TEST_TERRAIN
+  limit = min(limit, texture2D(terrainDepth,uv).r);
+  #endif
   if (multipleReceivers > .5 && readSlot(texture2D(receiverIds,uv).rgb) != receiverSlot)
     limit = min(limit, texture2D(receiverDepth,uv).r);
   return limit;
