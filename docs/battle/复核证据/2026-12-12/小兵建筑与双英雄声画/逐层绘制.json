@@ -1,0 +1,7986 @@
+{
+ "aatrox/aa_trail_01/dark": [
+  {
+   "name": "Trail",
+   "peak": 3611,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 3952,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "bright_trail",
+   "peak": 1465,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 291,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/aa_trail_01/light": [
+  {
+   "name": "Trail",
+   "peak": 4128,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 4576,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "bright_trail",
+   "peak": 1917,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 158,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 291,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/aa_trail_02/dark": [
+  {
+   "name": "Trail",
+   "peak": 7633,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 5900,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 364,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/aa_trail_02/light": [
+  {
+   "name": "Trail",
+   "peak": 8866,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 198,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 5900,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 364,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/aa_trail_03/dark": [
+  {
+   "name": "Trail",
+   "peak": 2783,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 1973,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 883,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 291,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/aa_trail_03/light": [
+  {
+   "name": "Trail",
+   "peak": 3252,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 5,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 1973,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 883,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 291,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/empowered/dark": [
+  {
+   "name": "SpeedStreaks",
+   "peak": 812,
+   "peakTime": 0.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end_dar",
+   "peak": 1532,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/empowered/light": [
+  {
+   "name": "SpeedStreaks",
+   "peak": 812,
+   "peakTime": 0.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end_dar",
+   "peak": 1831,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/passive_hit/dark": [
+  {
+   "name": "flash",
+   "peak": 6061,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "DustSpikes1",
+   "peak": 3483,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "DustSpikes2",
+   "peak": 2044,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "flash1",
+   "peak": 18601,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end",
+   "peak": 9251,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end1",
+   "peak": 61747,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/passive_hit/light": [
+  {
+   "name": "flash",
+   "peak": 6073,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "DustSpikes1",
+   "peak": 4004,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "DustSpikes2",
+   "peak": 2218,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "flash1",
+   "peak": 22644,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end",
+   "peak": 10320,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end1",
+   "peak": 61747,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/passive_ready/dark": [
+  {
+   "name": "Basic",
+   "peak": 6761,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/passive_ready/light": [
+  {
+   "name": "Basic",
+   "peak": 6761,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/passive_sheathe/dark": [
+  {
+   "name": "Avatar",
+   "peak": 2821,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 5324,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true
+  }
+ ],
+ "aatrox/passive_sheathe/light": [
+  {
+   "name": "Avatar",
+   "peak": 3407,
+   "peakTime": 0.57,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 5324,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true
+  }
+ ],
+ "aatrox/passive_trail/dark": [
+  {
+   "name": "Temp_Mesh",
+   "peak": 5044,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 3781,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/passive_trail/light": [
+  {
+   "name": "Temp_Mesh",
+   "peak": 5221,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 4163,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/r_attack_01/dark": [
+  {
+   "name": "Trail",
+   "peak": 4824,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 2468,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 73,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/r_attack_01/light": [
+  {
+   "name": "Trail",
+   "peak": 5168,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 2462,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 73,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/r_attack_02/dark": [
+  {
+   "name": "Trail",
+   "peak": 5990,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 310,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 288,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/r_attack_02/light": [
+  {
+   "name": "Trail",
+   "peak": 6723,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 8,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Trail1",
+   "peak": 310,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Basic",
+   "peak": 288,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/r_fear/dark": [
+  {
+   "name": "DarkBackground",
+   "peak": 65536,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "distort",
+   "peak": 7323,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Shockwave",
+   "peak": 8975,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Nova",
+   "peak": 44005,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "mesh",
+   "peak": 57852,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 19639,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end",
+   "peak": 11384,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end_dar",
+   "peak": 6229,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Swirls",
+   "peak": 8467,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 557,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "aatrox/r_fear/light": [
+  {
+   "name": "DarkBackground",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "distort",
+   "peak": 7931,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Shockwave",
+   "peak": 7394,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Nova",
+   "peak": 52777,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "mesh",
+   "peak": 58833,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 23388,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end",
+   "peak": 11381,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "burst_end_dar",
+   "peak": 6621,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Swirls",
+   "peak": 9234,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 696,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "baron/blue_ranged_glow/dark": [
+  {
+   "name": "HitBubble",
+   "peak": 1928,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 1928,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  }
+ ],
+ "baron/blue_ranged_glow/light": [
+  {
+   "name": "HitBubble",
+   "peak": 1921,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 1928,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  }
+ ],
+ "baron/body/dark": [
+  {
+   "name": "Avatar",
+   "peak": 6628,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "baron/body/light": [
+  {
+   "name": "Avatar",
+   "peak": 6628,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "baron/exalted_buf/dark": [
+  {
+   "name": "HitBubble",
+   "peak": 1952,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 1882,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  }
+ ],
+ "baron/exalted_buf/light": [
+  {
+   "name": "HitBubble",
+   "peak": 1945,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 1874,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  }
+ ],
+ "baron/ranged_flight/dark": [
+  {
+   "name": "MoteStreak",
+   "peak": 1691,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightStreakHIGH",
+   "peak": 1077,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "baron/ranged_flight/light": [
+  {
+   "name": "MoteStreak",
+   "peak": 1686,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightStreakHIGH",
+   "peak": 1074,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "baron/ranged_hit/dark": [
+  {
+   "name": "Motes",
+   "peak": 7152,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7152
+  }
+ ],
+ "baron/ranged_hit/light": [
+  {
+   "name": "Motes",
+   "peak": 7146,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7146
+  }
+ ],
+ "baron/siege_cast/dark": [
+  {
+   "name": "VoidBall",
+   "peak": 1763,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "AddBolt",
+   "peak": 12550,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "VoidOrbglow",
+   "peak": 3973,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 3973
+  }
+ ],
+ "baron/siege_cast/light": [
+  {
+   "name": "VoidBall",
+   "peak": 1882,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "AddBolt",
+   "peak": 12537,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "VoidOrbglow",
+   "peak": 3973,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 3973
+  }
+ ],
+ "baron/siege_flight/dark": [
+  {
+   "name": "VoidBall",
+   "peak": 1575,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "DarkBackdrop",
+   "peak": 11661,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "AddBolt",
+   "peak": 18365,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 18365
+  },
+  {
+   "name": "VoidOrbglow",
+   "peak": 2113,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2113
+  },
+  {
+   "name": "wave2",
+   "peak": 4256,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "baron/siege_flight/light": [
+  {
+   "name": "VoidBall",
+   "peak": 1591,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "DarkBackdrop",
+   "peak": 11661,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "AddBolt",
+   "peak": 18343,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 18343
+  },
+  {
+   "name": "VoidOrbglow",
+   "peak": 2113,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2113
+  },
+  {
+   "name": "wave2",
+   "peak": 4256,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "baron/siege_glow/dark": [
+  {
+   "name": "handglow",
+   "peak": 6391,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "HitBubble",
+   "peak": 2697,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 1720,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 2749,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  }
+ ],
+ "baron/siege_glow/light": [
+  {
+   "name": "handglow",
+   "peak": 6390,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "HitBubble",
+   "peak": 2711,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 1772,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 2722,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  }
+ ],
+ "baron/siege_hit/dark": [
+  {
+   "name": "VoidSlash",
+   "peak": 4505,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 4357,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 7810,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 4505
+  },
+  {
+   "name": "Glow",
+   "peak": 20481,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20481
+  },
+  {
+   "name": "Praxis",
+   "peak": 18169,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 6809,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 18169
+  },
+  {
+   "name": "OmniPraxis",
+   "peak": 4969,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 2308,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4969
+  },
+  {
+   "name": "handglow",
+   "peak": 5488,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "baron/siege_hit/light": [
+  {
+   "name": "VoidSlash",
+   "peak": 4709,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 4644,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 7679,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 4709
+  },
+  {
+   "name": "Glow",
+   "peak": 20481,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20481
+  },
+  {
+   "name": "Praxis",
+   "peak": 18168,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 6384,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 18168
+  },
+  {
+   "name": "OmniPraxis",
+   "peak": 4922,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 2220,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4922
+  },
+  {
+   "name": "handglow",
+   "peak": 5486,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/activation/dark": [
+  {
+   "name": "littleray",
+   "peak": 7194,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7194
+  }
+ ],
+ "inhibitor/activation/light": [
+  {
+   "name": "littleray",
+   "peak": 7194,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7194
+  }
+ ],
+ "inhibitor/blue_activation/dark": [
+  {
+   "name": "littleray",
+   "peak": 7195,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7195
+  }
+ ],
+ "inhibitor/blue_activation/light": [
+  {
+   "name": "littleray",
+   "peak": 7195,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7195
+  }
+ ],
+ "inhibitor/blue_explosion/dark": [
+  {
+   "name": "ground_Burn",
+   "peak": 65521,
+   "peakTime": 0.4666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65521
+  },
+  {
+   "name": "laserRay",
+   "peak": 60535,
+   "peakTime": 0.23333333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 60535
+  },
+  {
+   "name": "ringTexture",
+   "peak": 416,
+   "peakTime": 0.35,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "praxisRing",
+   "peak": 46245,
+   "peakTime": 0.36666666666666664,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 23247,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "clumps",
+   "peak": 40675,
+   "peakTime": 0.18333333333333332,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 40675
+  },
+  {
+   "name": "Sparks_end",
+   "peak": 2723,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 28968,
+   "peakTime": 0.11666666666666667,
+   "residual": 0,
+   "vertexFade": 36995,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "shards1",
+   "peak": 2879,
+   "peakTime": 0.5166666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/blue_explosion/light": [
+  {
+   "name": "ground_Burn",
+   "peak": 65536,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "laserRay",
+   "peak": 60535,
+   "peakTime": 0.23333333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 60535
+  },
+  {
+   "name": "ringTexture",
+   "peak": 416,
+   "peakTime": 0.35,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "praxisRing",
+   "peak": 46234,
+   "peakTime": 0.36666666666666664,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 23247,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "clumps",
+   "peak": 40675,
+   "peakTime": 0.18333333333333332,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 40675
+  },
+  {
+   "name": "Sparks_end",
+   "peak": 2723,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 24372,
+   "peakTime": 0.11666666666666667,
+   "residual": 0,
+   "vertexFade": 34563,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "shards1",
+   "peak": 2879,
+   "peakTime": 0.5166666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/blue_idle/dark": [
+  {
+   "name": "ambientGlow",
+   "peak": 13761,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13761
+  },
+  {
+   "name": "fireLine",
+   "peak": 14150,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 14150
+  },
+  {
+   "name": "sparkles1",
+   "peak": 3066,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "runeBinding",
+   "peak": 9188,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 4320,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 37244,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 36604,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/blue_idle/light": [
+  {
+   "name": "ambientGlow",
+   "peak": 13761,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13761
+  },
+  {
+   "name": "fireLine",
+   "peak": 14150,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 14150
+  },
+  {
+   "name": "sparkles1",
+   "peak": 3063,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "runeBinding",
+   "peak": 9187,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 4198,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 37244,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 36604,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/explosion/dark": [
+  {
+   "name": "ground_Burn",
+   "peak": 65521,
+   "peakTime": 0.4666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65521
+  },
+  {
+   "name": "laserRay",
+   "peak": 60535,
+   "peakTime": 0.23333333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 60535
+  },
+  {
+   "name": "ringTexture",
+   "peak": 306,
+   "peakTime": 0.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "praxisRing",
+   "peak": 39893,
+   "peakTime": 0.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 21748,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "clumps",
+   "peak": 41767,
+   "peakTime": 0.18333333333333332,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 41767
+  },
+  {
+   "name": "Sparks_end",
+   "peak": 2666,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 28968,
+   "peakTime": 0.11666666666666667,
+   "residual": 0,
+   "vertexFade": 36995,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "shards1",
+   "peak": 2879,
+   "peakTime": 0.5166666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/explosion/light": [
+  {
+   "name": "ground_Burn",
+   "peak": 65536,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "laserRay",
+   "peak": 60535,
+   "peakTime": 0.23333333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 60535
+  },
+  {
+   "name": "ringTexture",
+   "peak": 306,
+   "peakTime": 0.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "praxisRing",
+   "peak": 39881,
+   "peakTime": 0.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 21748,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "clumps",
+   "peak": 41767,
+   "peakTime": 0.18333333333333332,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 41767
+  },
+  {
+   "name": "Sparks_end",
+   "peak": 2666,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 24372,
+   "peakTime": 0.11666666666666667,
+   "residual": 0,
+   "vertexFade": 34563,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "shards1",
+   "peak": 2879,
+   "peakTime": 0.5166666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/idle/dark": [
+  {
+   "name": "ambientGlow",
+   "peak": 13701,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13701
+  },
+  {
+   "name": "fireLine",
+   "peak": 12389,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 12389
+  },
+  {
+   "name": "sparkles1",
+   "peak": 3052,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "runeBinding",
+   "peak": 8644,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 2913,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 37244,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 38436,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "inhibitor/idle/light": [
+  {
+   "name": "ambientGlow",
+   "peak": 13701,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13701
+  },
+  {
+   "name": "fireLine",
+   "peak": 12389,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 12389
+  },
+  {
+   "name": "sparkles1",
+   "peak": 3051,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "runeBinding",
+   "peak": 8638,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 2494,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 37244,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 38436,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "jayce/bullet/dark": [
+  {
+   "name": "Trail",
+   "peak": 256,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "LongLightning_Muzzle",
+   "peak": 999,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GroundGlow",
+   "peak": 19949,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 1718,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "SoftHead",
+   "peak": 902,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Sparks",
+   "peak": 235,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "SmokeTrail",
+   "peak": 1062,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/bullet/light": [
+  {
+   "name": "Trail",
+   "peak": 263,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "LongLightning_Muzzle",
+   "peak": 999,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GroundGlow",
+   "peak": 19949,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 1714,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "SoftHead",
+   "peak": 902,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Sparks",
+   "peak": 235,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "SmokeTrail",
+   "peak": 1829,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/field/dark": [
+  {
+   "name": "GlowJayce",
+   "peak": 23697,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "AoE_Glow",
+   "peak": 40446,
+   "peakTime": 0.53,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Inner",
+   "peak": 5555,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Around",
+   "peak": 7831,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_AoE_Telegraph",
+   "peak": 19151,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity_Jayce",
+   "peak": 1457,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Pulse",
+   "peak": 45777,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Edge",
+   "peak": 4984,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Edge1",
+   "peak": 5910,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/field/light": [
+  {
+   "name": "GlowJayce",
+   "peak": 23697,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "AoE_Glow",
+   "peak": 40446,
+   "peakTime": 0.53,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Inner",
+   "peak": 5549,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Around",
+   "peak": 7823,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_AoE_Telegraph",
+   "peak": 19151,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity_Jayce",
+   "peak": 1457,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Pulse",
+   "peak": 45766,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Edge",
+   "peak": 4980,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Edge1",
+   "peak": 5896,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/field_hit/dark": [
+  {
+   "name": "Electricity",
+   "peak": 1287,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowJayce",
+   "peak": 19946,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 4176,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/field_hit/light": [
+  {
+   "name": "Electricity",
+   "peak": 1286,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowJayce",
+   "peak": 19946,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 4176,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/first_hit_m/dark": [
+  {
+   "name": "LightningGlow_Dark",
+   "peak": 14064,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike",
+   "peak": 1978,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike1",
+   "peak": 943,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 10094,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "LongFlash",
+   "peak": 3,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Glow",
+   "peak": 6686,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Smoke",
+   "peak": 7378,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Dome_Energy_Big",
+   "peak": 3973,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 223,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 403,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/first_hit_m/light": [
+  {
+   "name": "LightningGlow_Dark",
+   "peak": 14064,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike",
+   "peak": 1978,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike1",
+   "peak": 943,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 10094,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "LongFlash",
+   "peak": 3,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Glow",
+   "peak": 6686,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Smoke",
+   "peak": 8349,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Dome_Energy_Big",
+   "peak": 3972,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 210,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 403,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/first_hit_r/dark": [
+  {
+   "name": "SmokeDOwn",
+   "peak": 5626,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Energy",
+   "peak": 2239,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "EnergyWide",
+   "peak": 2996,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GLowDown",
+   "peak": 2111,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Dome_Energy_Big",
+   "peak": 5017,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Glow2",
+   "peak": 7085,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 10759,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker1",
+   "peak": 32898,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 10322,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "ScrollingBlur",
+   "peak": 4313,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/first_hit_r/light": [
+  {
+   "name": "SmokeDOwn",
+   "peak": 6638,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Energy",
+   "peak": 2239,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "EnergyWide",
+   "peak": 2996,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GLowDown",
+   "peak": 2111,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Dome_Energy_Big",
+   "peak": 5017,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Glow2",
+   "peak": 7085,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 10759,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker1",
+   "peak": 32898,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 11450,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "ScrollingBlur",
+   "peak": 4313,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/ready_m/dark": [
+  {
+   "name": "GlowSubtleLarge",
+   "peak": 4451,
+   "peakTime": 2.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 2735,
+   "peakTime": 1.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 3185,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 787,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/ready_m/light": [
+  {
+   "name": "GlowSubtleLarge",
+   "peak": 4451,
+   "peakTime": 2.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 2958,
+   "peakTime": 0.57,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 3185,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 786,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/ready_r/dark": [
+  {
+   "name": "LongLightning",
+   "peak": 329,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 2170,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 664,
+   "peakTime": 0.84,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 1374,
+   "peakTime": 0.53,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/ready_r/light": [
+  {
+   "name": "LongLightning",
+   "peak": 328,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flicker",
+   "peak": 2170,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 663,
+   "peakTime": 0.84,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 1544,
+   "peakTime": 0.53,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/stance_hammer/dark": [
+  {
+   "name": "LongLightning",
+   "peak": 353,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtle",
+   "peak": 1296,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/stance_hammer/light": [
+  {
+   "name": "LongLightning",
+   "peak": 353,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtle",
+   "peak": 1296,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/stance_m/dark": [
+  {
+   "name": "Electricity",
+   "peak": 281,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 316,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 226,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtle",
+   "peak": 992,
+   "peakTime": 0.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow1",
+   "peak": 478,
+   "peakTime": 1.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/stance_m/light": [
+  {
+   "name": "Electricity",
+   "peak": 281,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtleDark",
+   "peak": 320,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 226,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtle",
+   "peak": 992,
+   "peakTime": 0.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow1",
+   "peak": 478,
+   "peakTime": 1.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  }
+ ],
+ "jayce/stance_r/dark": [
+  {
+   "name": "GlowSubtleDark",
+   "peak": 320,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtle",
+   "peak": 950,
+   "peakTime": 0.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 252,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 289,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow1",
+   "peak": 477,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "base",
+   "peak": 4,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/stance_r/light": [
+  {
+   "name": "GlowSubtleDark",
+   "peak": 320,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "GlowSubtle",
+   "peak": 950,
+   "peakTime": 0.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow",
+   "peak": 252,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 287,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Glow1",
+   "peak": 477,
+   "peakTime": 0.65,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "base",
+   "peak": 4,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swap_m/dark": [
+  {
+   "name": "avatar",
+   "peak": 6628,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike",
+   "peak": 2387,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike_Late",
+   "peak": 1145,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Small",
+   "peak": 17880,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 1192,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swap_m/light": [
+  {
+   "name": "avatar",
+   "peak": 6628,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike",
+   "peak": 2387,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Lightning_Strike_Late",
+   "peak": 1145,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Small",
+   "peak": 17880,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 1191,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swap_r/dark": [
+  {
+   "name": "SmokeDOwn",
+   "peak": 2478,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "avatar",
+   "peak": 6628,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Energy",
+   "peak": 2026,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "FlashSmall",
+   "peak": 23498,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 1277,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "EnergyWide",
+   "peak": 2779,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "ScrollingBlur",
+   "peak": 3926,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swap_r/light": [
+  {
+   "name": "SmokeDOwn",
+   "peak": 2841,
+   "peakTime": 0.04,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "avatar",
+   "peak": 6628,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Energy",
+   "peak": 2026,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "FlashSmall",
+   "peak": 23498,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Flash_Big",
+   "peak": 65536,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false
+  },
+  {
+   "name": "Electricity",
+   "peak": 1275,
+   "peakTime": 0.4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "EnergyWide",
+   "peak": 2779,
+   "peakTime": 0.02,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "ScrollingBlur",
+   "peak": 3926,
+   "peakTime": 0.08,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swipe_l/dark": [
+  {
+   "name": "Temp_Mesh5",
+   "peak": 610,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 2326,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Temp_Mesh6",
+   "peak": 5175,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 5621,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swipe_l/light": [
+  {
+   "name": "Temp_Mesh5",
+   "peak": 355,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 2061,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Temp_Mesh6",
+   "peak": 3424,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 3234,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swipe_r/dark": [
+  {
+   "name": "Temp_Mesh10",
+   "peak": 1894,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 1079,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Temp_Mesh11",
+   "peak": 14816,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 5777,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/swipe_r/light": [
+  {
+   "name": "Temp_Mesh10",
+   "peak": 1349,
+   "peakTime": 0.26,
+   "residual": 0,
+   "vertexFade": 734,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  },
+  {
+   "name": "Temp_Mesh11",
+   "peak": 9840,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 3120,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/w_ready2/dark": [
+  {
+   "name": "Vents",
+   "peak": 1488,
+   "peakTime": 0.84,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "jayce/w_ready2/light": [
+  {
+   "name": "Vents",
+   "peak": 1486,
+   "peakTime": 0.84,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false
+  }
+ ],
+ "minion/blue_birth/dark": [
+  {
+   "name": "fireLine",
+   "peak": 7853,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "groundFlare",
+   "peak": 5172,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5172
+  },
+  {
+   "name": "sparkles1",
+   "peak": 1321,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "groundBlack",
+   "peak": 8571,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 8571
+  },
+  {
+   "name": "Praxis",
+   "peak": 5466,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 7235,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "minion/blue_birth/light": [
+  {
+   "name": "fireLine",
+   "peak": 7853,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "groundFlare",
+   "peak": 5172,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5172
+  },
+  {
+   "name": "sparkles1",
+   "peak": 1321,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "groundBlack",
+   "peak": 11187,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 11187
+  },
+  {
+   "name": "Praxis",
+   "peak": 5462,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 7225,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "minion/red_birth/dark": [
+  {
+   "name": "fireLine",
+   "peak": 9276,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "groundFlare",
+   "peak": 5645,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5645
+  },
+  {
+   "name": "sparkles1",
+   "peak": 726,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Praxis",
+   "peak": 4181,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 5669,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "minion/red_birth/light": [
+  {
+   "name": "fireLine",
+   "peak": 9276,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "groundFlare",
+   "peak": 5645,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5645
+  },
+  {
+   "name": "sparkles1",
+   "peak": 726,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Praxis",
+   "peak": 4178,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 5644,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "nexus/explosion/dark": [
+  {
+   "name": "hitFlash",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "CenterFlare_slowbuild",
+   "peak": 65536,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 59788,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 50423,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightRays",
+   "peak": 21719,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 21719
+  },
+  {
+   "name": "CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_DustSpikes",
+   "peak": 3629,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_Clumps",
+   "peak": 399,
+   "peakTime": 4.8,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 270,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 399
+  },
+  {
+   "name": "explosion_fullblack",
+   "peak": 65536,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "smoke",
+   "peak": 54732,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 62226,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "Bokeh_Dots",
+   "peak": 7728,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7728
+  },
+  {
+   "name": "Praxis",
+   "peak": 44114,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 42299,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 44114
+  },
+  {
+   "name": "ring",
+   "peak": 1126,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 724,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GlowMesh",
+   "peak": 65514,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 11396,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 43038,
+   "peakTime": 1.5666666666666667,
+   "residual": 0,
+   "vertexFade": 42212,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GroundScorch",
+   "peak": 29269,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 44661,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "ringTexture",
+   "peak": 7930,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7930
+  },
+  {
+   "name": "runeBinding",
+   "peak": 36175,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 14241,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 56258,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 56258
+  },
+  {
+   "name": "crackGlow",
+   "peak": 20305,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "CircleFire",
+   "peak": 65501,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65501
+  },
+  {
+   "name": "FinalSparks",
+   "peak": 494,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 494
+  },
+  {
+   "name": "InhibitorSuck_01",
+   "peak": 116,
+   "peakTime": 1.7666666666666666,
+   "residual": 0,
+   "vertexFade": 1141,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_02",
+   "peak": 15357,
+   "peakTime": 1.85,
+   "residual": 0,
+   "vertexFade": 18327,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_03",
+   "peak": 16440,
+   "peakTime": 1.5166666666666666,
+   "residual": 0,
+   "vertexFade": 16249,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "afterGlow",
+   "peak": 48095,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 20933,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGlow",
+   "peak": 27800,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 27800
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 20087,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20087
+  },
+  {
+   "name": "shards1",
+   "peak": 3121,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "distort_in",
+   "peak": 20288,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20288
+  },
+  {
+   "name": "distort",
+   "peak": 1433,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 1433
+  }
+ ],
+ "nexus/explosion/light": [
+  {
+   "name": "hitFlash",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "CenterFlare_slowbuild",
+   "peak": 65536,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 61664,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 56463,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightRays",
+   "peak": 21719,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 21719
+  },
+  {
+   "name": "CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_DustSpikes",
+   "peak": 4039,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_Clumps",
+   "peak": 528,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 305,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 528
+  },
+  {
+   "name": "explosion_fullblack",
+   "peak": 65536,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "smoke",
+   "peak": 59873,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 63221,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "Bokeh_Dots",
+   "peak": 7728,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7728
+  },
+  {
+   "name": "Praxis",
+   "peak": 54352,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 54114,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 54352
+  },
+  {
+   "name": "ring",
+   "peak": 2875,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 2458,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GlowMesh",
+   "peak": 65514,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 4411,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 43038,
+   "peakTime": 1.5666666666666667,
+   "residual": 0,
+   "vertexFade": 40466,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GroundScorch",
+   "peak": 32791,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 48697,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "ringTexture",
+   "peak": 7930,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 7930
+  },
+  {
+   "name": "runeBinding",
+   "peak": 36175,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 10993,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 56258,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 56258
+  },
+  {
+   "name": "crackGlow",
+   "peak": 20301,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "CircleFire",
+   "peak": 65501,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65501
+  },
+  {
+   "name": "FinalSparks",
+   "peak": 494,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 494
+  },
+  {
+   "name": "InhibitorSuck_01",
+   "peak": 116,
+   "peakTime": 1.7666666666666666,
+   "residual": 0,
+   "vertexFade": 1139,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_02",
+   "peak": 15357,
+   "peakTime": 1.85,
+   "residual": 0,
+   "vertexFade": 17824,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_03",
+   "peak": 16436,
+   "peakTime": 1.5166666666666666,
+   "residual": 0,
+   "vertexFade": 15962,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "afterGlow",
+   "peak": 48070,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 20760,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGlow",
+   "peak": 27800,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 27800
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 20385,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20385
+  },
+  {
+   "name": "shards1",
+   "peak": 3121,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "distort_in",
+   "peak": 21352,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 21352
+  },
+  {
+   "name": "distort",
+   "peak": 2569,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2569
+  }
+ ],
+ "nexus/idle/dark": [
+  {
+   "name": "sparkles1",
+   "peak": 6517,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 13946,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 21790,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGoldGlow",
+   "peak": 13546,
+   "peakTime": 6.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13546
+  },
+  {
+   "name": "sharpGoldGlow",
+   "peak": 453,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 453
+  },
+  {
+   "name": "Temp_Mesh",
+   "peak": 59058,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 6694,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Temp_Mesh1",
+   "peak": 55389,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 9014,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "nexus/idle/light": [
+  {
+   "name": "sparkles1",
+   "peak": 6506,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 13944,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 21790,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGoldGlow",
+   "peak": 13546,
+   "peakTime": 6.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13546
+  },
+  {
+   "name": "sharpGoldGlow",
+   "peak": 452,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 452
+  },
+  {
+   "name": "Temp_Mesh",
+   "peak": 59040,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 5612,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Temp_Mesh1",
+   "peak": 55372,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 7434,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "nexus/red_explosion/dark": [
+  {
+   "name": "hitFlash",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "CenterFlare_slowbuild",
+   "peak": 65536,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 59788,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 50423,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightRays",
+   "peak": 22161,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 22161
+  },
+  {
+   "name": "CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_DustSpikes",
+   "peak": 3629,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_Clumps",
+   "peak": 399,
+   "peakTime": 4.8,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 270,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 399
+  },
+  {
+   "name": "explosion_fullblack",
+   "peak": 65536,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "smoke",
+   "peak": 58577,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 62226,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "Bokeh_Dots",
+   "peak": 8079,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 8079
+  },
+  {
+   "name": "Praxis",
+   "peak": 44114,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 42299,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 44114
+  },
+  {
+   "name": "ring",
+   "peak": 1126,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 724,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GlowMesh",
+   "peak": 65428,
+   "peakTime": 1.7333333333333334,
+   "residual": 0,
+   "vertexFade": 5387,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 43038,
+   "peakTime": 1.5666666666666667,
+   "residual": 0,
+   "vertexFade": 42660,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GroundScorch",
+   "peak": 29269,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 44661,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "ringTexture",
+   "peak": 5504,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5504
+  },
+  {
+   "name": "runeBinding",
+   "peak": 31622,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 9219,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 44553,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 44553
+  },
+  {
+   "name": "crackGlow",
+   "peak": 19183,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "CircleFire",
+   "peak": 65511,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65511
+  },
+  {
+   "name": "FinalSparks",
+   "peak": 480,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 480
+  },
+  {
+   "name": "InhibitorSuck_01",
+   "peak": 66,
+   "peakTime": 1.8166666666666667,
+   "residual": 0,
+   "vertexFade": 717,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_02",
+   "peak": 11945,
+   "peakTime": 1.95,
+   "residual": 0,
+   "vertexFade": 14105,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_03",
+   "peak": 12871,
+   "peakTime": 1.5166666666666666,
+   "residual": 0,
+   "vertexFade": 12933,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "afterGlow",
+   "peak": 41284,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 17017,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGlow",
+   "peak": 18768,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 18768
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 20087,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20087
+  },
+  {
+   "name": "shards1",
+   "peak": 3121,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "distort_in",
+   "peak": 20288,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20288
+  },
+  {
+   "name": "distort",
+   "peak": 1433,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 1433
+  }
+ ],
+ "nexus/red_explosion/light": [
+  {
+   "name": "hitFlash",
+   "peak": 65536,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "CenterFlare_slowbuild",
+   "peak": 65536,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "fastCloudSuck",
+   "peak": 61664,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 56463,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightRays",
+   "peak": 22161,
+   "peakTime": 3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 22161
+  },
+  {
+   "name": "CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_CenterFlare",
+   "peak": 65536,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "Explosion_DustSpikes",
+   "peak": 4039,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Explosion_Clumps",
+   "peak": 528,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 305,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 528
+  },
+  {
+   "name": "explosion_fullblack",
+   "peak": 65536,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "smoke",
+   "peak": 59567,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 63221,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": true,
+   "frontPixels": 0
+  },
+  {
+   "name": "Bokeh_Dots",
+   "peak": 8079,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 8079
+  },
+  {
+   "name": "Praxis",
+   "peak": 54352,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 54114,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 54352
+  },
+  {
+   "name": "ring",
+   "peak": 2875,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 2458,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GlowMesh",
+   "peak": 65422,
+   "peakTime": 1.7333333333333334,
+   "residual": 0,
+   "vertexFade": 2661,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 43038,
+   "peakTime": 1.5666666666666667,
+   "residual": 0,
+   "vertexFade": 31356,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GroundScorch",
+   "peak": 32791,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 48697,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "ringTexture",
+   "peak": 5504,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5504
+  },
+  {
+   "name": "runeBinding",
+   "peak": 31622,
+   "peakTime": 2.2,
+   "residual": 0,
+   "vertexFade": 7927,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 44553,
+   "peakTime": 4,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 44553
+  },
+  {
+   "name": "crackGlow",
+   "peak": 19181,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "CircleFire",
+   "peak": 65511,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65511
+  },
+  {
+   "name": "FinalSparks",
+   "peak": 480,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 480
+  },
+  {
+   "name": "InhibitorSuck_01",
+   "peak": 66,
+   "peakTime": 1.8166666666666667,
+   "residual": 0,
+   "vertexFade": 717,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_02",
+   "peak": 11944,
+   "peakTime": 1.95,
+   "residual": 0,
+   "vertexFade": 12586,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "InhibitorSuck_03",
+   "peak": 12870,
+   "peakTime": 1.5166666666666666,
+   "residual": 0,
+   "vertexFade": 12444,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "afterGlow",
+   "peak": 41280,
+   "peakTime": 5.5,
+   "residual": 0,
+   "vertexFade": 16764,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGlow",
+   "peak": 18768,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 18768
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 20385,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20385
+  },
+  {
+   "name": "shards1",
+   "peak": 3121,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "distort_in",
+   "peak": 21352,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 21352
+  },
+  {
+   "name": "distort",
+   "peak": 2569,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2569
+  }
+ ],
+ "nexus/red_idle/dark": [
+  {
+   "name": "sparkles1",
+   "peak": 6416,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 13946,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 21790,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGoldGlow",
+   "peak": 13546,
+   "peakTime": 6.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13546
+  },
+  {
+   "name": "sharpGoldGlow",
+   "peak": 453,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 453
+  },
+  {
+   "name": "Temp_Mesh",
+   "peak": 58530,
+   "peakTime": 6.25,
+   "residual": 0,
+   "vertexFade": 4441,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Temp_Mesh1",
+   "peak": 55389,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 8523,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "nexus/red_idle/light": [
+  {
+   "name": "sparkles1",
+   "peak": 6412,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "structureGlow",
+   "peak": 13944,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 21790,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "softGoldGlow",
+   "peak": 13546,
+   "peakTime": 6.25,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13546
+  },
+  {
+   "name": "sharpGoldGlow",
+   "peak": 452,
+   "peakTime": 12,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 452
+  },
+  {
+   "name": "Temp_Mesh",
+   "peak": 58505,
+   "peakTime": 6.25,
+   "residual": 0,
+   "vertexFade": 2463,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Temp_Mesh1",
+   "peak": 55376,
+   "peakTime": 4.25,
+   "residual": 0,
+   "vertexFade": 6735,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_chaosminionranged/bolt/dark": [
+  {
+   "name": "MoteStreak",
+   "peak": 287,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightStreakHIGH",
+   "peak": 358,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_chaosminionranged/bolt/light": [
+  {
+   "name": "MoteStreak",
+   "peak": 285,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightStreakHIGH",
+   "peak": 364,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_chaosminionsiege/bolt/dark": [
+  {
+   "name": "Circle",
+   "peak": 1913,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Violet",
+   "peak": 508,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Trail1",
+   "peak": 776,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Trail",
+   "peak": 640,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_chaosminionsiege/bolt/light": [
+  {
+   "name": "Circle",
+   "peak": 1943,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Violet",
+   "peak": 508,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Trail1",
+   "peak": 775,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Trail",
+   "peak": 659,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_orderminionranged/bolt/dark": [
+  {
+   "name": "MoteStreak",
+   "peak": 457,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightStreakHIGH",
+   "peak": 603,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_orderminionranged/bolt/light": [
+  {
+   "name": "MoteStreak",
+   "peak": 457,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "LightStreakHIGH",
+   "peak": 868,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_orderminionsiege/bolt/dark": [
+  {
+   "name": "Circle",
+   "peak": 1564,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Violet",
+   "peak": 420,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Sparks",
+   "peak": 4005,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4005
+  },
+  {
+   "name": "Trail1",
+   "peak": 737,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Trail2",
+   "peak": 576,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "sru_orderminionsiege/bolt/light": [
+  {
+   "name": "Circle",
+   "peak": 1592,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Violet",
+   "peak": 420,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Sparks",
+   "peak": 4005,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4005
+  },
+  {
+   "name": "Trail1",
+   "peak": 775,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Trail2",
+   "peak": 618,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "turret/blue_bolt/dark": [
+  {
+   "name": "sparkBehind1",
+   "peak": 5809,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail2",
+   "peak": 4129,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail3",
+   "peak": 3488,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "misGeo1",
+   "peak": 2241,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 828,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "bigBright1",
+   "peak": 1265,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 1265
+  },
+  {
+   "name": "bigBright2",
+   "peak": 20089,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20089
+  },
+  {
+   "name": "Temp_Mesh",
+   "peak": 2140,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 1812,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "spark_trail",
+   "peak": 1642,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail4",
+   "peak": 2657,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail5",
+   "peak": 4600,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail6",
+   "peak": 7521,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "spark_trail1",
+   "peak": 4478,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "RayFront",
+   "peak": 6604,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "noSoftForeground": 6604,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "turret/blue_bolt/light": [
+  {
+   "name": "sparkBehind1",
+   "peak": 6650,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail2",
+   "peak": 4709,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail3",
+   "peak": 3488,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "misGeo1",
+   "peak": 2235,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 744,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "bigBright1",
+   "peak": 1265,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 1265
+  },
+  {
+   "name": "bigBright2",
+   "peak": 20089,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20089
+  },
+  {
+   "name": "Temp_Mesh",
+   "peak": 2139,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 964,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "spark_trail",
+   "peak": 1640,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail4",
+   "peak": 2657,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail5",
+   "peak": 4600,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail6",
+   "peak": 7516,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "spark_trail1",
+   "peak": 4478,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "RayFront",
+   "peak": 6604,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "noSoftForeground": 6604,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "turret/blue_hit/dark": [
+  {
+   "name": "PoolGlow",
+   "peak": 18983,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "PoolGlow1",
+   "peak": 24139,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "FlashGlow",
+   "peak": 22807,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 22807
+  },
+  {
+   "name": "FlashGlow1",
+   "peak": 3577,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 3577
+  },
+  {
+   "name": "LightRays",
+   "peak": 5611,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5611
+  },
+  {
+   "name": "LightRays1",
+   "peak": 13196,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13196
+  }
+ ],
+ "turret/blue_hit/light": [
+  {
+   "name": "PoolGlow",
+   "peak": 18983,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "PoolGlow1",
+   "peak": 36829,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "FlashGlow",
+   "peak": 22807,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 22807
+  },
+  {
+   "name": "FlashGlow1",
+   "peak": 3577,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 3577
+  },
+  {
+   "name": "LightRays",
+   "peak": 5611,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5611
+  },
+  {
+   "name": "LightRays1",
+   "peak": 13196,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 13196
+  }
+ ],
+ "turret/blue_idle/dark": [
+  {
+   "name": "ambientGlow",
+   "peak": 20187,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20187
+  },
+  {
+   "name": "sparkles1",
+   "peak": 1826,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "turret/blue_idle/light": [
+  {
+   "name": "ambientGlow",
+   "peak": 20187,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 20187
+  },
+  {
+   "name": "sparkles1",
+   "peak": 1826,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "turret/break_1/dark": [
+  {
+   "name": "Ground_DustCloud",
+   "peak": 24077,
+   "peakTime": 3.85,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "DustCloud",
+   "peak": 11270,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Clumps1",
+   "peak": 121,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 295,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 121
+  }
+ ],
+ "turret/break_1/light": [
+  {
+   "name": "Ground_DustCloud",
+   "peak": 35981,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "DustCloud",
+   "peak": 14323,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Clumps1",
+   "peak": 238,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 368,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 238
+  }
+ ],
+ "turret/break_2/dark": [
+  {
+   "name": "DustCloud",
+   "peak": 15272,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Ground_DustCloud",
+   "peak": 25532,
+   "peakTime": 4.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Clumps1",
+   "peak": 255,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 572,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 255
+  }
+ ],
+ "turret/break_2/light": [
+  {
+   "name": "DustCloud",
+   "peak": 17809,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Ground_DustCloud",
+   "peak": 38059,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Clumps1",
+   "peak": 378,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 510,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 378
+  }
+ ],
+ "turret/break_3/dark": [
+  {
+   "name": "Ground_DustCloud",
+   "peak": 37177,
+   "peakTime": 4.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Clumps1",
+   "peak": 140,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 344,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 140
+  }
+ ],
+ "turret/break_3/light": [
+  {
+   "name": "Ground_DustCloud",
+   "peak": 46641,
+   "peakTime": 4.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "Clumps1",
+   "peak": 255,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "maskProbe": {
+    "heldPixels": 401,
+    "shiftedPixels": 0
+   },
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": true,
+   "frontPixels": 255
+  }
+ ],
+ "turret/explosion/dark": [
+  {
+   "name": "Godrays",
+   "peak": 11178,
+   "peakTime": 0.95,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 45262,
+   "peakTime": 0.8666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 45262
+  },
+  {
+   "name": "GodRaysOnlyBegin",
+   "peak": 65532,
+   "peakTime": 0.9166666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65532
+  },
+  {
+   "name": "GodRaysOnly1",
+   "peak": 65536,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "PWave",
+   "peak": 63973,
+   "peakTime": 1.0333333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 63973
+  },
+  {
+   "name": "QuickPop2",
+   "peak": 65536,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "ExplodeRays1",
+   "peak": 51782,
+   "peakTime": 1.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 51782
+  },
+  {
+   "name": "SmokeLinger2",
+   "peak": 61982,
+   "peakTime": 1.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 61982
+  },
+  {
+   "name": "HiLite3",
+   "peak": 48125,
+   "peakTime": 1.2666666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 48125
+  },
+  {
+   "name": "DebrisSmall2",
+   "peak": 4823,
+   "peakTime": 1.2666666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4823
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 5713,
+   "peakTime": 1.2,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5713
+  },
+  {
+   "name": "SmokeBack3",
+   "peak": 50222,
+   "peakTime": 1.9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 50222
+  },
+  {
+   "name": "DistortWave",
+   "peak": 2037,
+   "peakTime": 1.1833333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2037
+  }
+ ],
+ "turret/explosion/light": [
+  {
+   "name": "Godrays",
+   "peak": 11178,
+   "peakTime": 0.95,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 45262,
+   "peakTime": 0.8666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 45262
+  },
+  {
+   "name": "GodRaysOnlyBegin",
+   "peak": 65532,
+   "peakTime": 0.9166666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65532
+  },
+  {
+   "name": "GodRaysOnly1",
+   "peak": 65536,
+   "peakTime": 1.5,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "PWave",
+   "peak": 63973,
+   "peakTime": 1.0333333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 63973
+  },
+  {
+   "name": "QuickPop2",
+   "peak": 65536,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "ExplodeRays1",
+   "peak": 51781,
+   "peakTime": 1.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 51781
+  },
+  {
+   "name": "SmokeLinger2",
+   "peak": 65536,
+   "peakTime": 1.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "HiLite3",
+   "peak": 48123,
+   "peakTime": 1.2666666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 48123
+  },
+  {
+   "name": "DebrisSmall2",
+   "peak": 4832,
+   "peakTime": 1.2666666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4832
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 5830,
+   "peakTime": 1.2,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5830
+  },
+  {
+   "name": "SmokeBack3",
+   "peak": 65536,
+   "peakTime": 1.9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "DistortWave",
+   "peak": 2563,
+   "peakTime": 1.1833333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2563
+  }
+ ],
+ "turret/red_bolt/dark": [
+  {
+   "name": "sparkBehind",
+   "peak": 8536,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail1",
+   "peak": 3627,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "misGeo",
+   "peak": 658,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 353,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "bigBright",
+   "peak": 10669,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 10669
+  }
+ ],
+ "turret/red_bolt/light": [
+  {
+   "name": "sparkBehind",
+   "peak": 9271,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "trail1",
+   "peak": 3626,
+   "peakTime": 0.6,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "misGeo",
+   "peak": 657,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 296,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "bigBright",
+   "peak": 10669,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 10669
+  }
+ ],
+ "turret/red_explosion/dark": [
+  {
+   "name": "Godrays",
+   "peak": 10851,
+   "peakTime": 0.95,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 21812,
+   "peakTime": 0.8666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 21812
+  },
+  {
+   "name": "GodRaysOnlyBegin",
+   "peak": 64614,
+   "peakTime": 0.9166666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 64614
+  },
+  {
+   "name": "GodRaysOnly1",
+   "peak": 65536,
+   "peakTime": 1.1666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "PWave",
+   "peak": 59709,
+   "peakTime": 1.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 59709
+  },
+  {
+   "name": "QuickPop2",
+   "peak": 65536,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "ExplodeRays1",
+   "peak": 50731,
+   "peakTime": 1.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 50731
+  },
+  {
+   "name": "SmokeBack2",
+   "peak": 61697,
+   "peakTime": 1.8166666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 61697
+  },
+  {
+   "name": "SmokeLinger2",
+   "peak": 65495,
+   "peakTime": 1.9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65495
+  },
+  {
+   "name": "HiLite3",
+   "peak": 41760,
+   "peakTime": 1.2833333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 41760
+  },
+  {
+   "name": "DebrisSmall2",
+   "peak": 4545,
+   "peakTime": 1.1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4545
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 2272,
+   "peakTime": 1.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2272
+  },
+  {
+   "name": "DistortWave",
+   "peak": 2037,
+   "peakTime": 1.1833333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2037
+  }
+ ],
+ "turret/red_explosion/light": [
+  {
+   "name": "Godrays",
+   "peak": 10850,
+   "peakTime": 0.95,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "GodCrackRays",
+   "peak": 21812,
+   "peakTime": 0.8666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 21812
+  },
+  {
+   "name": "GodRaysOnlyBegin",
+   "peak": 64614,
+   "peakTime": 0.9166666666666666,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 64614
+  },
+  {
+   "name": "GodRaysOnly1",
+   "peak": 65536,
+   "peakTime": 1.1666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "PWave",
+   "peak": 59709,
+   "peakTime": 1.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 59709
+  },
+  {
+   "name": "QuickPop2",
+   "peak": 65536,
+   "peakTime": 1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "ExplodeRays1",
+   "peak": 50729,
+   "peakTime": 1.3333333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 50729
+  },
+  {
+   "name": "SmokeBack2",
+   "peak": 62798,
+   "peakTime": 1.9166666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 62798
+  },
+  {
+   "name": "SmokeLinger2",
+   "peak": 65536,
+   "peakTime": 1.7,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 65536
+  },
+  {
+   "name": "HiLite3",
+   "peak": 41755,
+   "peakTime": 1.2833333333333334,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 41755
+  },
+  {
+   "name": "DebrisSmall2",
+   "peak": 4545,
+   "peakTime": 1.1,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 4545
+  },
+  {
+   "name": "DebrisSprites",
+   "peak": 2347,
+   "peakTime": 1.0666666666666667,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2347
+  },
+  {
+   "name": "DistortWave",
+   "peak": 2563,
+   "peakTime": 1.1833333333333333,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 2563
+  }
+ ],
+ "turret/red_hit/dark": [
+  {
+   "name": "PoolGlow1",
+   "peak": 12457,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "PoolGlow2",
+   "peak": 31271,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "FlashGlow1",
+   "peak": 32056,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 32056
+  },
+  {
+   "name": "FlashGlow2",
+   "peak": 3142,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 3142
+  },
+  {
+   "name": "LightRays1",
+   "peak": 5713,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5713
+  },
+  {
+   "name": "LightRays2",
+   "peak": 14675,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 14675
+  }
+ ],
+ "turret/red_hit/light": [
+  {
+   "name": "PoolGlow1",
+   "peak": 12457,
+   "peakTime": 0.15,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "PoolGlow2",
+   "peak": 40479,
+   "peakTime": 0.3,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  },
+  {
+   "name": "FlashGlow1",
+   "peak": 32056,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 32056
+  },
+  {
+   "name": "FlashGlow2",
+   "peak": 3142,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 3142
+  },
+  {
+   "name": "LightRays1",
+   "peak": 5713,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 5713
+  },
+  {
+   "name": "LightRays2",
+   "peak": 14675,
+   "peakTime": 0.05,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 14675
+  }
+ ],
+ "turret/red_idle/dark": [
+  {
+   "name": "ambientGlow",
+   "peak": 17459,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 17459
+  },
+  {
+   "name": "sparkles1",
+   "peak": 1773,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ],
+ "turret/red_idle/light": [
+  {
+   "name": "ambientGlow",
+   "peak": 17459,
+   "peakTime": 9,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 1,
+   "materialDepthTest": false,
+   "fixedMask": false,
+   "frontPixels": 17459
+  },
+  {
+   "name": "sparkles1",
+   "peak": 1772,
+   "peakTime": 7.75,
+   "residual": 0,
+   "vertexFade": 0,
+   "reverseFace": 0,
+   "sourceFlags": 0,
+   "materialDepthTest": true,
+   "fixedMask": false,
+   "frontPixels": 0
+  }
+ ]
+}

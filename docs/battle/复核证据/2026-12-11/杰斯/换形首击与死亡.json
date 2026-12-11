@@ -1,0 +1,369 @@
+{
+  "客户端构建": "16.24.8451217+branch.releases-16-24.content.release",
+  "场景": "本地工作台，蓝方杰斯与璐璐对红方训练假人。按宿主事件序号对照实际绘制的受击实例，死亡后继续观察 78 个宿主步。",
+  "实战": [
+    {
+      "体型": "普通",
+      "换形及半径": [
+        {
+          "tick": 0,
+          "radius": 18,
+          "hammer": false
+        },
+        {
+          "tick": 180,
+          "radius": 18,
+          "hammer": true
+        },
+        {
+          "tick": 340,
+          "radius": 18,
+          "hammer": false
+        }
+      ],
+      "攻击命中": [
+        {
+          "步": 27,
+          "事件实例键": "hit/33",
+          "类别": "部署首击",
+          "目标": 7,
+          "受击粒子": "jayce/first_hit_r",
+          "整组倍率": 0.4
+        },
+        {
+          "步": 55,
+          "事件实例键": "hit/50",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 83,
+          "事件实例键": "hit/87",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 111,
+          "事件实例键": "hit/127",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 139,
+          "事件实例键": "hit/169",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 167,
+          "事件实例键": "hit/213",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 215,
+          "事件实例键": "contact/288",
+          "类别": "转锤首击",
+          "目标": 7,
+          "受击粒子": "jayce/first_hit_m",
+          "整组倍率": 0.4
+        },
+        {
+          "步": 237,
+          "事件实例键": "contact/337",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 259,
+          "事件实例键": "contact/386",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 281,
+          "事件实例键": "contact/432",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 303,
+          "事件实例键": "contact/484",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 325,
+          "事件实例键": "contact/546",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 343,
+          "事件实例键": "hit/598",
+          "类别": "转炮首击",
+          "目标": 7,
+          "受击粒子": "jayce/first_hit_r",
+          "整组倍率": 0.4
+        },
+        {
+          "步": 347,
+          "事件实例键": "hit/619",
+          "类别": "炮 W 后续连射",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 357,
+          "事件实例键": "hit/661",
+          "类别": "炮 W 后续连射",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 367,
+          "事件实例键": "hit/694",
+          "类别": "炮 W 后续连射",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 395,
+          "事件实例键": "hit/781",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        }
+      ],
+      "退场": {
+        "击杀指令步": 415,
+        "形态": "炮",
+        "死亡路径数": 0,
+        "死亡粒子实例数": 0
+      }
+    },
+    {
+      "体型": "增大 30%",
+      "换形及半径": [
+        {
+          "tick": 0,
+          "radius": 18,
+          "hammer": false
+        },
+        {
+          "tick": 57,
+          "radius": 23.400000000000002,
+          "hammer": false
+        },
+        {
+          "tick": 180,
+          "radius": 23.400000000000002,
+          "hammer": true
+        },
+        {
+          "tick": 340,
+          "radius": 23.400000000000002,
+          "hammer": false
+        }
+      ],
+      "攻击命中": [
+        {
+          "步": 27,
+          "事件实例键": "hit/33",
+          "类别": "部署首击",
+          "目标": 7,
+          "受击粒子": "jayce/first_hit_r",
+          "整组倍率": 0.4
+        },
+        {
+          "步": 55,
+          "事件实例键": "hit/49",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 83,
+          "事件实例键": "hit/83",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 111,
+          "事件实例键": "hit/124",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 139,
+          "事件实例键": "hit/166",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 167,
+          "事件实例键": "hit/210",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 213,
+          "事件实例键": "contact/282",
+          "类别": "转锤首击",
+          "目标": 7,
+          "受击粒子": "jayce/first_hit_m",
+          "整组倍率": 0.4
+        },
+        {
+          "步": 235,
+          "事件实例键": "contact/331",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 257,
+          "事件实例键": "contact/380",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 279,
+          "事件实例键": "contact/428",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 301,
+          "事件实例键": "contact/475",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 323,
+          "事件实例键": "contact/538",
+          "类别": "普通锤",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 343,
+          "事件实例键": "hit/597",
+          "类别": "转炮首击",
+          "目标": 7,
+          "受击粒子": "jayce/first_hit_r",
+          "整组倍率": 0.4
+        },
+        {
+          "步": 347,
+          "事件实例键": "hit/615",
+          "类别": "炮 W 后续连射",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 357,
+          "事件实例键": "hit/658",
+          "类别": "炮 W 后续连射",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 367,
+          "事件实例键": "hit/693",
+          "类别": "炮 W 后续连射",
+          "目标": 7,
+          "受击粒子": null
+        },
+        {
+          "步": 395,
+          "事件实例键": "hit/777",
+          "类别": "普通炮",
+          "目标": 7,
+          "受击粒子": null
+        }
+      ],
+      "退场": {
+        "击杀指令步": 500,
+        "形态": "锤",
+        "死亡路径数": 0,
+        "死亡粒子实例数": 0
+      }
+    }
+  ],
+  "回放": [
+    {
+      "条件": "普通·蓝方视角",
+      "通过检查数": 50,
+      "挂点及触发检查": [
+        "cannon impact matches released attack",
+        "only the first hammer contact after switching has an impact",
+        "target centre/first_hit_m",
+        "impact clock/first_hit_m",
+        "target centre/field_hit",
+        "impact clock/field_hit",
+        "target centre/first_hit_r",
+        "impact clock/first_hit_r"
+      ]
+    },
+    {
+      "条件": "普通·红方视角",
+      "通过检查数": 50,
+      "挂点及触发检查": [
+        "cannon impact matches released attack",
+        "only the first hammer contact after switching has an impact",
+        "target centre/first_hit_m",
+        "impact clock/first_hit_m",
+        "target centre/field_hit",
+        "impact clock/field_hit",
+        "target centre/first_hit_r",
+        "impact clock/first_hit_r"
+      ]
+    },
+    {
+      "条件": "单独增大杰斯 30%",
+      "通过检查数": 50,
+      "挂点及触发检查": [
+        "cannon impact matches released attack",
+        "only the first hammer contact after switching has an impact",
+        "target centre/first_hit_m",
+        "impact clock/first_hit_m",
+        "target centre/field_hit",
+        "impact clock/field_hit",
+        "target centre/first_hit_r",
+        "impact clock/first_hit_r"
+      ]
+    },
+    {
+      "条件": "单独增大受击者 30%",
+      "通过检查数": 50,
+      "挂点及触发检查": [
+        "cannon impact matches released attack",
+        "only the first hammer contact after switching has an impact",
+        "target centre/first_hit_m",
+        "impact clock/first_hit_m",
+        "target centre/field_hit",
+        "impact clock/field_hit",
+        "target centre/first_hit_r",
+        "impact clock/first_hit_r"
+      ]
+    }
+  ]
+}

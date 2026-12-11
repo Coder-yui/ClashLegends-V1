@@ -1,0 +1,348 @@
+{
+ "preload": {
+  "workbench": [
+   {
+    "action": "play",
+    "tick": 0,
+    "shown": 0,
+    "clip": 738,
+    "msAfterDecode": 50.69999980926514,
+    "owner": 7
+   },
+   {
+    "action": "play",
+    "tick": 3,
+    "shown": 3,
+    "clip": 740,
+    "msAfterDecode": 338.80000019073486,
+    "owner": 8
+   },
+   {
+    "action": "play",
+    "tick": 8,
+    "shown": 8.165999999999999,
+    "clip": 739,
+    "msAfterDecode": 552.4000000953674,
+    "owner": 9
+   },
+   {
+    "action": "play",
+    "tick": 13,
+    "shown": 13.168000000000001,
+    "clip": 739,
+    "msAfterDecode": 802.9000000953674,
+    "owner": 10
+   },
+   {
+    "action": "play",
+    "tick": 18,
+    "shown": 18.168000000000003,
+    "clip": 739,
+    "msAfterDecode": 1054.5,
+    "owner": 11
+   },
+   {
+    "action": "play",
+    "tick": 23,
+    "shown": 23.168000000000003,
+    "clip": 740,
+    "msAfterDecode": 1304.0999999046326,
+    "owner": 12
+   },
+   {
+    "action": "play",
+    "tick": 28,
+    "shown": 28.168000000000003,
+    "clip": 739,
+    "msAfterDecode": 1553.4000000953674,
+    "owner": 13
+   },
+   {
+    "action": "play",
+    "tick": 33,
+    "shown": 33.16600000000001,
+    "clip": 739,
+    "msAfterDecode": 1803.4000000953674,
+    "owner": 14
+   },
+   {
+    "action": "play",
+    "tick": 38,
+    "shown": 38.16600000000003,
+    "clip": 739,
+    "msAfterDecode": 2053.5999999046326,
+    "owner": 15
+   },
+   {
+    "action": "play",
+    "tick": 43,
+    "shown": 43.16800000000003,
+    "clip": 740,
+    "msAfterDecode": 2303,
+    "owner": 16
+   }
+  ],
+  "controlled": [
+   {
+    "scenario": "warm-on-time",
+    "loadedBefore": true,
+    "out": [
+     {
+      "action": "play",
+      "tick": 0,
+      "shown": 0,
+      "clip": 739,
+      "decoded": true
+     }
+    ]
+   },
+   {
+    "scenario": "held-on-time",
+    "loadedBefore": false,
+    "out": [
+     {
+      "action": "drop",
+      "reason": "bank-timeout",
+      "tick": 0,
+      "shown": 2.4,
+      "decoded": true
+     }
+    ]
+   },
+   {
+    "scenario": "warm-late",
+    "loadedBefore": true,
+    "out": [
+     {
+      "action": "drop",
+      "reason": "late",
+      "tick": 0,
+      "shown": 1.37425,
+      "decoded": true
+     }
+    ]
+   }
+  ]
+ },
+ "seek": {
+  "jayce": {
+   "300": [],
+   "325": [
+    {
+     "action": "layerStart",
+     "phase": "persistent_area:sustain",
+     "owner": 8,
+     "start": 311,
+     "shown": 325,
+     "clip": 527,
+     "offset": 0.7
+    }
+   ],
+   "350": [
+    {
+     "action": "layerStart",
+     "phase": "active_buff:sustain",
+     "owner": 8,
+     "start": 341,
+     "shown": 350,
+     "clip": 512,
+     "offset": 0.45
+    },
+    {
+     "action": "layerStart",
+     "phase": "persistent_area:sustain",
+     "owner": 8,
+     "start": 311,
+     "shown": 350,
+     "clip": 527,
+     "offset": 1.95
+    }
+   ],
+   "400": []
+  },
+  "inhibitor": {
+   "35": [
+    {
+     "action": "layerStart",
+     "phase": "idle:sustain",
+     "owner": 8,
+     "start": 20,
+     "shown": 35,
+     "clip": 442,
+     "offset": 0.75
+    }
+   ],
+   "55": [
+    {
+     "action": "layerStart",
+     "phase": "activation",
+     "owner": 8,
+     "start": 40,
+     "shown": 55,
+     "clip": 1554,
+     "offset": 0.75
+    }
+   ],
+   "73": [
+    {
+     "action": "layerStart",
+     "phase": "activation",
+     "owner": 8,
+     "start": 40,
+     "shown": 73,
+     "clip": 1554,
+     "offset": 1.65
+    }
+   ],
+   "150": []
+  },
+  "nexus": {
+   "80": [
+    {
+     "action": "layerStart",
+     "phase": "spawn",
+     "owner": 5,
+     "start": 0,
+     "shown": 80,
+     "clip": 789,
+     "offset": 4
+    },
+    {
+     "action": "layerStart",
+     "phase": "idle:sustain",
+     "owner": 5,
+     "start": 0,
+     "shown": 80,
+     "clip": 788,
+     "offset": 4
+    },
+    {
+     "action": "layerStart",
+     "phase": "spawn",
+     "owner": 6,
+     "start": 0,
+     "shown": 80,
+     "clip": 792,
+     "offset": 4
+    },
+    {
+     "action": "layerStart",
+     "phase": "idle:sustain",
+     "owner": 6,
+     "start": 0,
+     "shown": 80,
+     "clip": 791,
+     "offset": 4
+    }
+   ],
+   "119": [
+    {
+     "action": "layerStart",
+     "phase": "spawn",
+     "owner": 5,
+     "start": 0,
+     "shown": 119,
+     "clip": 789,
+     "offset": 5.95
+    },
+    {
+     "action": "layerStart",
+     "phase": "idle:sustain",
+     "owner": 5,
+     "start": 0,
+     "shown": 119,
+     "clip": 788,
+     "offset": 0.3056462585034012
+    },
+    {
+     "action": "layerStart",
+     "phase": "spawn",
+     "owner": 6,
+     "start": 0,
+     "shown": 119,
+     "clip": 792,
+     "offset": 5.95
+    },
+    {
+     "action": "layerStart",
+     "phase": "idle:sustain",
+     "owner": 6,
+     "start": 0,
+     "shown": 119,
+     "clip": 791,
+     "offset": 5.95
+    }
+   ],
+   "230": [
+    {
+     "action": "layerStart",
+     "phase": "fragment:trail",
+     "owner": 6,
+     "start": 206.66666666666669,
+     "shown": 230,
+     "clip": 933,
+     "offset": 1.1666666666666656
+    },
+    {
+     "action": "layerStart",
+     "phase": "fragment:trail",
+     "owner": 6,
+     "start": 208,
+     "shown": 230,
+     "clip": 932,
+     "offset": 1.1
+    },
+    {
+     "action": "layerStart",
+     "phase": "fragment:trail",
+     "owner": 6,
+     "start": 210,
+     "shown": 230,
+     "clip": 933,
+     "offset": 1
+    },
+    {
+     "action": "layerStart",
+     "phase": "fragment:trail",
+     "owner": 6,
+     "start": 212,
+     "shown": 230,
+     "clip": 933,
+     "offset": 0.9
+    },
+    {
+     "action": "layerStart",
+     "phase": "fragment:trail",
+     "owner": 6,
+     "start": 218,
+     "shown": 230,
+     "clip": 932,
+     "offset": 0.6
+    },
+    {
+     "action": "layerStart",
+     "phase": "spawn",
+     "owner": 5,
+     "start": 0,
+     "shown": 230,
+     "clip": 789,
+     "offset": 11.5
+    },
+    {
+     "action": "layerStart",
+     "phase": "idle:sustain",
+     "owner": 5,
+     "start": 0,
+     "shown": 230,
+     "clip": 788,
+     "offset": 0.21129251700680207
+    }
+   ]
+  },
+  "siege_minion": {
+   "45": [],
+   "65": [],
+   "98": []
+  }
+ }
+}

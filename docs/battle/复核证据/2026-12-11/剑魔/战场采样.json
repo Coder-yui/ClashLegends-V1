@@ -1,0 +1,365 @@
+{
+  "content-metadata.json": {
+    "version": "16.24.8451217+branch.releases-16-24.content.release"
+  },
+  "code-metadata.json": {
+    "version": "16.24.8451217+branch.releases-16-24.code.public"
+  },
+  "environment": "本地 4317 工作台，Chrome 桌面，固定观察视角，宿主暂停后逐步。firstDraw 表示战场渲染器首次报告非零绘制数量。",
+  "scenarios": [
+    {
+      "team": 0,
+      "cast": 24,
+      "seen": {
+        "aatrox/empowered": 25,
+        "aatrox/passive_ready": 26,
+        "aatrox/r_fear": 30,
+        "aatrox/passive_trail": 50,
+        "aatrox/passive_hit": 53
+      },
+      "instances": {
+        "unit/8/aatrox/empowered/C_Buffbone_Glb_Center_Loc": {
+          "system": "aatrox/empowered",
+          "start": 24,
+          "firstDraw": 25,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "unit/8/aatrox/passive_ready/Weapon_Heart": {
+          "system": "aatrox/passive_ready",
+          "start": 25,
+          "firstDraw": 26,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "world-ender/30": {
+          "system": "aatrox/r_fear",
+          "start": 29,
+          "firstDraw": 30,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "unit/8/aatrox/passive_trail/C_Buffbone_GLB_Layout_Loc": {
+          "system": "aatrox/passive_trail",
+          "start": 44,
+          "firstDraw": 50,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "contact/43": {
+          "system": "aatrox/passive_hit",
+          "start": 52,
+          "firstDraw": 53,
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ]
+        },
+        "world-ender/46": {
+          "system": "aatrox/r_fear",
+          "start": 52,
+          "firstDraw": 53,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        }
+      },
+      "hits": [
+        [
+          52,
+          "Passive_Attack_Ult",
+          true
+        ]
+      ],
+      "bursts": [
+        {
+          "tick": 29,
+          "opening": true,
+          "position": {
+            "x": 380,
+            "y": 820
+          },
+          "visible": []
+        },
+        {
+          "tick": 52,
+          "opening": false,
+          "position": {
+            "x": 380,
+            "y": 820
+          },
+          "visible": [
+            29
+          ]
+        }
+      ],
+      "ending": 61
+    },
+    {
+      "team": 1,
+      "cast": 24,
+      "seen": {
+        "aatrox/empowered": 25,
+        "aatrox/passive_ready": 26,
+        "aatrox/r_fear": 30,
+        "aatrox/passive_trail": 50,
+        "aatrox/passive_hit": 53
+      },
+      "instances": {
+        "unit/8/aatrox/empowered/C_Buffbone_Glb_Center_Loc": {
+          "system": "aatrox/empowered",
+          "start": 24,
+          "firstDraw": 25,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "unit/8/aatrox/passive_ready/Weapon_Heart": {
+          "system": "aatrox/passive_ready",
+          "start": 25,
+          "firstDraw": 26,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "world-ender/30": {
+          "system": "aatrox/r_fear",
+          "start": 29,
+          "firstDraw": 30,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "unit/8/aatrox/passive_trail/C_Buffbone_GLB_Layout_Loc": {
+          "system": "aatrox/passive_trail",
+          "start": 44,
+          "firstDraw": 50,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        },
+        "contact/43": {
+          "system": "aatrox/passive_hit",
+          "start": 52,
+          "firstDraw": 53,
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ]
+        },
+        "world-ender/46": {
+          "system": "aatrox/r_fear",
+          "start": 52,
+          "firstDraw": 53,
+          "scale": [
+            0.48000000000000004,
+            0.48000000000000004,
+            0.48000000000000004
+          ]
+        }
+      },
+      "hits": [
+        [
+          52,
+          "Passive_Attack_Ult",
+          true
+        ]
+      ],
+      "bursts": [
+        {
+          "tick": 29,
+          "opening": true,
+          "position": {
+            "x": 380,
+            "y": 460
+          },
+          "visible": []
+        },
+        {
+          "tick": 52,
+          "opening": false,
+          "position": {
+            "x": 380,
+            "y": 460
+          },
+          "visible": [
+            29
+          ]
+        }
+      ],
+      "ending": 61
+    }
+  ],
+  "movingSheathe": {
+    "setup": "duel 场景；首击后移除目标，等待移动收剑。submittedMeshes 来自收剑覆层的屏幕绘制调用，tintAlpha 为传入着色器的粒子顶点色透明度，最终像素还会乘纹理。",
+    "start": 84,
+    "samples": [
+      {
+        "tick": 101,
+        "clip": "Aatrox_ReSheath_fullbody_anm",
+        "clipSeconds": 0.822,
+        "effectStart": null,
+        "drawnParticles": 0,
+        "submittedMeshes": null
+      },
+      {
+        "tick": 102,
+        "clip": "Aatrox_ReSheath_fullbody_anm",
+        "clipSeconds": 0.87,
+        "effectStart": 101,
+        "drawnParticles": 1,
+        "submittedMeshes": [
+          {
+            "slot": "Body",
+            "tintAlpha": 0.476190447807312
+          },
+          {
+            "slot": "Sword",
+            "tintAlpha": 0.476190447807312
+          },
+          {
+            "slot": "Shoulder",
+            "tintAlpha": 0.476190447807312
+          }
+        ]
+      },
+      {
+        "tick": 103,
+        "clip": "Aatrox_ReSheath_fullbody_anm",
+        "clipSeconds": 0.918,
+        "effectStart": 101,
+        "drawnParticles": 1,
+        "submittedMeshes": [
+          {
+            "slot": "Body",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Sword",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Shoulder",
+            "tintAlpha": 0.9523809552192688
+          }
+        ]
+      },
+      {
+        "tick": 104,
+        "clip": "Aatrox_sheath_run01_anm",
+        "clipSeconds": 0,
+        "effectStart": 101,
+        "drawnParticles": 1,
+        "submittedMeshes": [
+          {
+            "slot": "Body",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Sword",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Shoulder",
+            "tintAlpha": 0.9523809552192688
+          }
+        ]
+      },
+      {
+        "tick": 109,
+        "clip": "Aatrox_sheath_run01_anm",
+        "clipSeconds": 0.25,
+        "effectStart": 101,
+        "drawnParticles": 1,
+        "submittedMeshes": [
+          {
+            "slot": "Body",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Sword",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Shoulder",
+            "tintAlpha": 0.9523809552192688
+          }
+        ]
+      },
+      {
+        "tick": 129,
+        "clip": "Aatrox_sheath_run01_anm",
+        "clipSeconds": 1.25,
+        "effectStart": 101,
+        "drawnParticles": 1,
+        "submittedMeshes": [
+          {
+            "slot": "Body",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Sword",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Shoulder",
+            "tintAlpha": 0.9523809552192688
+          }
+        ]
+      },
+      {
+        "tick": 141,
+        "clip": "Aatrox_sheath_run01_anm",
+        "clipSeconds": 1.85,
+        "effectStart": 101,
+        "drawnParticles": 1,
+        "submittedMeshes": [
+          {
+            "slot": "Body",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Sword",
+            "tintAlpha": 0.9523809552192688
+          },
+          {
+            "slot": "Shoulder",
+            "tintAlpha": 0.9523809552192688
+          }
+        ]
+      },
+      {
+        "tick": 142,
+        "clip": "Aatrox_sheath_run01_anm",
+        "clipSeconds": 1.9,
+        "effectStart": null,
+        "drawnParticles": 0,
+        "submittedMeshes": []
+      }
+    ]
+  }
+}

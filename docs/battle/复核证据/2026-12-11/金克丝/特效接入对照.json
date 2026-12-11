@@ -1,0 +1,509 @@
+{
+  "source": {
+    "version": "16.24.8451217+branch.releases-16-24.content.release"
+  },
+  "nativeSystems": {
+    "jinx/bullet": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Mis",
+      "emitters": [
+        {
+          "name": "bullet",
+          "enabled": true
+        },
+        {
+          "name": "ORA_TRAILYUS",
+          "enabled": false
+        },
+        {
+          "name": "feather",
+          "enabled": true
+        },
+        {
+          "name": "Trail_Darkness",
+          "enabled": true
+        },
+        {
+          "name": "Trail_Glow",
+          "enabled": false
+        }
+      ]
+    },
+    "jinx/bullet_cast_close": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_PointBlank",
+      "emitters": [
+        {
+          "name": "Muzzle_Flash",
+          "enabled": true
+        },
+        {
+          "name": "Flash",
+          "enabled": true
+        },
+        {
+          "name": "bullet",
+          "enabled": true
+        },
+        {
+          "name": "bullet_Shell",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/bullet_cast_long": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Long",
+      "emitters": [
+        {
+          "name": "Muzzle_Flash",
+          "enabled": true
+        },
+        {
+          "name": "Flash",
+          "enabled": true
+        },
+        {
+          "name": "bullet",
+          "enabled": true
+        },
+        {
+          "name": "bullet_Shell",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/bullet_cast_medium": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Medium",
+      "emitters": [
+        {
+          "name": "Muzzle_Flash",
+          "enabled": true
+        },
+        {
+          "name": "Flash",
+          "enabled": true
+        },
+        {
+          "name": "bullet",
+          "enabled": true
+        },
+        {
+          "name": "bullet_Shell",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/bullet_cast_short": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Minigun_Cas_Short",
+      "emitters": [
+        {
+          "name": "Muzzle_Flash",
+          "enabled": true
+        },
+        {
+          "name": "Flash",
+          "enabled": true
+        },
+        {
+          "name": "bullet",
+          "enabled": true
+        },
+        {
+          "name": "bullet_Shell",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/passive_buff": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Passive_Buff",
+      "emitters": [
+        {
+          "name": "Streaks",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/passive_on_kill": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Passive_Buff_OnKill",
+      "emitters": [
+        {
+          "name": "Cloud",
+          "enabled": true
+        },
+        {
+          "name": "Flash",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/rocket": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_mis",
+      "emitters": [
+        {
+          "name": "missle",
+          "enabled": true
+        },
+        {
+          "name": "Flash",
+          "enabled": false
+        },
+        {
+          "name": "trail",
+          "enabled": false
+        },
+        {
+          "name": "Projected",
+          "enabled": true
+        },
+        {
+          "name": "feather",
+          "enabled": true
+        },
+        {
+          "name": "feather1",
+          "enabled": true
+        },
+        {
+          "name": "feather2",
+          "enabled": true
+        },
+        {
+          "name": "feather3",
+          "enabled": true
+        },
+        {
+          "name": "feather4",
+          "enabled": true
+        },
+        {
+          "name": "ORA_TRAILYUS",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/rocket_cast": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_Cas",
+      "emitters": [
+        {
+          "name": "MuzzleFlash",
+          "enabled": true
+        },
+        {
+          "name": "Explosion_Smoke",
+          "enabled": true
+        },
+        {
+          "name": "Flash",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/rocket_ground": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_GroundAOE",
+      "emitters": [
+        {
+          "name": "Ring_A",
+          "enabled": true
+        },
+        {
+          "name": "prestige_prestigeflash",
+          "enabled": true
+        },
+        {
+          "name": "SmokeHeat",
+          "enabled": false
+        },
+        {
+          "name": "Sparks",
+          "enabled": false
+        },
+        {
+          "name": "Trigger_",
+          "enabled": true
+        },
+        {
+          "name": "crater",
+          "enabled": true
+        },
+        {
+          "name": "ring_glow",
+          "enabled": false
+        },
+        {
+          "name": "shockwaves",
+          "enabled": false
+        },
+        {
+          "name": "smoke",
+          "enabled": false
+        },
+        {
+          "name": "SmokeHeat1",
+          "enabled": false
+        },
+        {
+          "name": "SPARKS_SIDES",
+          "enabled": false,
+          "size": 0.004000000189989805,
+          "offset": 0.004000000189989805
+        },
+        {
+          "name": "shockwaves_out",
+          "enabled": true
+        },
+        {
+          "name": "poolSphere_large",
+          "enabled": true
+        },
+        {
+          "name": "poolSphere_small1",
+          "enabled": true
+        },
+        {
+          "name": "Glow",
+          "enabled": true
+        },
+        {
+          "name": "shockwaves_in",
+          "enabled": true
+        },
+        {
+          "name": "shockwaves_in1",
+          "enabled": true
+        },
+        {
+          "name": "Sand_Burst",
+          "enabled": true
+        }
+      ]
+    },
+    "jinx/rocket_hit": {
+      "entry": "Characters/Jinx/Skins/Skin0/Particles/Jinx_Base_Q_Rocket_tar",
+      "emitters": [
+        {
+          "name": "Explosion_Smoke",
+          "enabled": false,
+          "size": 0.004999999888241291,
+          "offset": 0.004999999888241291
+        },
+        {
+          "name": "Explosion_01_Add",
+          "enabled": false,
+          "offset": 0.004999999888241291
+        },
+        {
+          "name": "Flash",
+          "enabled": true,
+          "size": 0.004999999888241291
+        },
+        {
+          "name": "Ring",
+          "enabled": false,
+          "size": 0.004999999888241291,
+          "offset": 0.004999999888241291
+        },
+        {
+          "name": "Ring_A",
+          "enabled": false
+        },
+        {
+          "name": "Distort",
+          "enabled": false
+        },
+        {
+          "name": "Sparks",
+          "enabled": true
+        },
+        {
+          "name": "CenterOrb_in",
+          "enabled": false
+        },
+        {
+          "name": "CenterOrb_in1",
+          "enabled": false
+        },
+        {
+          "name": "SnowFlash",
+          "enabled": false
+        },
+        {
+          "name": "poolSphere_small",
+          "enabled": false
+        },
+        {
+          "name": "ring_glow",
+          "enabled": false
+        },
+        {
+          "name": "poolSphere_small1",
+          "enabled": false
+        },
+        {
+          "name": "poolSphere_small2",
+          "enabled": false
+        },
+        {
+          "name": "EnergyLower",
+          "enabled": true,
+          "size": 0.004999999888241291
+        }
+      ]
+    }
+  },
+  "battle": {
+    "regression": "web/tests/jinx-switcheroo.mjs",
+    "regressionSystems": 11,
+    "releaseMuzzleError": {
+      "minigun": 0,
+      "rocket": 0
+    },
+    "growthScenario": "20 Hz 本地工作台；两轮各推进 175 步。金克丝与璐璐同队，攻击敌方军旗和训练假人。增大组只采集增幅生效后新建且已绘制粒子的实例。",
+    "growthComparison": [
+      {
+        "grow": false,
+        "radii": [
+          {
+            "t": 0,
+            "radius": 18,
+            "gun": false
+          },
+          {
+            "t": 89,
+            "radius": 18,
+            "gun": true
+          }
+        ],
+        "seen": {
+          "jinx/rocket": {
+            "tick": 24,
+            "start": 24,
+            "radius": 18,
+            "scale": 0.4
+          },
+          "jinx/rocket_cast": {
+            "tick": 25,
+            "start": 24,
+            "radius": 18,
+            "scale": 0.39999999999999997
+          },
+          "jinx/rocket_hit": {
+            "tick": 30,
+            "start": 29,
+            "radius": 18,
+            "scale": 0.18
+          },
+          "jinx/rocket_ground": {
+            "tick": 30,
+            "start": 29,
+            "radius": 18,
+            "scale": 0.18
+          },
+          "jinx/passive_buff": {
+            "tick": 60,
+            "start": 59,
+            "radius": 18,
+            "scale": 0.39999999999999997
+          },
+          "jinx/passive_on_kill": {
+            "tick": 60,
+            "start": 59,
+            "radius": 18,
+            "scale": 0.39999999999999997
+          },
+          "jinx/bullet": {
+            "tick": 98,
+            "start": 98,
+            "radius": 18,
+            "scale": 0.4
+          },
+          "jinx/bullet_cast_medium": {
+            "tick": 99,
+            "start": 98,
+            "radius": 18,
+            "scale": 0.39999999999999997
+          },
+          "jinx/bullet_cast_long": {
+            "tick": 142,
+            "start": 141,
+            "radius": 18,
+            "scale": 0.39999999999999997
+          }
+        }
+      },
+      {
+        "grow": true,
+        "radii": [
+          {
+            "t": 0,
+            "radius": 18,
+            "gun": false
+          },
+          {
+            "t": 29,
+            "radius": 23.400000000000002,
+            "gun": false
+          },
+          {
+            "t": 89,
+            "radius": 23.400000000000002,
+            "gun": true
+          }
+        ],
+        "seen": {
+          "jinx/rocket_hit": {
+            "tick": 30,
+            "start": 29,
+            "radius": 23.400000000000002,
+            "scale": 0.18
+          },
+          "jinx/rocket_ground": {
+            "tick": 30,
+            "start": 29,
+            "radius": 23.400000000000002,
+            "scale": 0.18
+          },
+          "jinx/rocket": {
+            "tick": 54,
+            "start": 54,
+            "radius": 23.400000000000002,
+            "scale": 0.4
+          },
+          "jinx/rocket_cast": {
+            "tick": 55,
+            "start": 54,
+            "radius": 23.400000000000002,
+            "scale": 0.52
+          },
+          "jinx/passive_buff": {
+            "tick": 60,
+            "start": 59,
+            "radius": 23.400000000000002,
+            "scale": 0.52
+          },
+          "jinx/passive_on_kill": {
+            "tick": 60,
+            "start": 59,
+            "radius": 23.400000000000002,
+            "scale": 0.52
+          },
+          "jinx/bullet": {
+            "tick": 98,
+            "start": 98,
+            "radius": 23.400000000000002,
+            "scale": 0.4
+          },
+          "jinx/bullet_cast_medium": {
+            "tick": 99,
+            "start": 98,
+            "radius": 23.400000000000002,
+            "scale": 0.52
+          },
+          "jinx/bullet_cast_long": {
+            "tick": 142,
+            "start": 141,
+            "radius": 23.400000000000002,
+            "scale": 0.52
+          }
+        }
+      }
+    ]
+  }
+}

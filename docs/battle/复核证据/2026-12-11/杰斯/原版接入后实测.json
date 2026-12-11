@@ -1,0 +1,811 @@
+{
+  "台服构建": "16.24.8451217+branch.releases-16-24.content.release",
+  "战场": "工作台两场均为蓝方杰斯、璐璐对红方训练假人。增大场使用狂野生长，分别在第305、345步使用锤W、炮W。单独用工作台击杀普通炮形态、增大锤形态，记录死亡动作和退场。",
+  "实战": [
+    {
+      "grow": false,
+      "forms": [
+        {
+          "tick": 0,
+          "radius": 18,
+          "hammer": false
+        },
+        {
+          "tick": 180,
+          "radius": 18,
+          "hammer": true
+        },
+        {
+          "tick": 340,
+          "radius": 18,
+          "hammer": false
+        }
+      ],
+      "casts": [
+        305,
+        345
+      ],
+      "seen": {
+        "jayce/ready_r": {
+          "tick": 3,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/ready_r/BUFFBONE_CSTM_WEAPON_1"
+        },
+        "jayce/bullet": {
+          "tick": 22,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "shot/10"
+        },
+        "jayce/first_hit_r": {
+          "tick": 28,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "hit/33"
+        },
+        "jayce/hit_r": {
+          "tick": 56,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "hit/50"
+        },
+        "jayce/ready_m": {
+          "tick": 181,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/ready_m/BUFFBONE_GLB_WEAPON_1"
+        },
+        "jayce/swap_m": {
+          "tick": 181,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/swap_m"
+        },
+        "jayce/stance_m": {
+          "tick": 181,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/stance_m/BUFFBONE_GLB_WEAPON_1"
+        },
+        "jayce/first_hit_m": {
+          "tick": 216,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "contact/288"
+        },
+        "jayce/hit_m2": {
+          "tick": 238,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "contact/337"
+        },
+        "jayce/swipe_r": {
+          "tick": 238,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/swipe_r/C_Buffbone_GLB_Layout_Loc/swing:233:attack/Attack2/0"
+        },
+        "jayce/hit_m1": {
+          "tick": 260,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "contact/386"
+        },
+        "jayce/swipe_l": {
+          "tick": 260,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/swipe_l/C_Buffbone_GLB_Layout_Loc/swing:255:attack/Attack1/0"
+        },
+        "jayce/field": {
+          "tick": 306,
+          "radius": 18,
+          "scale": 0.38,
+          "key": "unit/8/jayce/field"
+        },
+        "jayce/field_hit": {
+          "tick": 316,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "skill-hit/518"
+        },
+        "jayce/swap_r": {
+          "tick": 341,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/swap_r"
+        },
+        "jayce/stance_r": {
+          "tick": 341,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/stance_r/BUFFBONE_CSTM_WEAPON_1"
+        },
+        "jayce/stance_hammer": {
+          "tick": 341,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/stance_hammer/BUFFBONE_CSTM_WEAPON_1"
+        },
+        "jayce/w_ready2": {
+          "tick": 346,
+          "radius": 18,
+          "scale": 0.4,
+          "key": "unit/8/jayce/w_ready2/BUFFBONE_CSTM_WEAPON_GAP_1"
+        }
+      },
+      "deathPaths": [
+        {
+          "end": 491,
+          "impact": 415,
+          "kind": "jayce",
+          "owner": 8,
+          "path": [
+            {
+              "x": 380,
+              "y": 768
+            }
+          ],
+          "pose": {
+            "alternate_form": false,
+            "cast_end": 431,
+            "facing": {
+              "x": 0,
+              "y": -1
+            },
+            "radius": 18
+          },
+          "start": 415,
+          "target": null,
+          "team": "Blue"
+        }
+      ],
+      "death": {
+        "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1": {
+          "start": 415.94117647058823,
+          "first": 417,
+          "scale": 0.4,
+          "position": [
+            -23.074858745565244,
+            70.43863180872948,
+            140.73695378862007
+          ],
+          "last": 475
+        },
+        "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2": {
+          "start": 415.94117647058823,
+          "first": 417,
+          "scale": 0.4,
+          "position": [
+            -13.528741642375955,
+            89.95126042172456,
+            118.55875666251376
+          ],
+          "last": 475
+        },
+        "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1": {
+          "start": 415.94117647058823,
+          "first": 417,
+          "scale": 0.4,
+          "position": [
+            -23.41599476066313,
+            83.98814388808705,
+            130.52206156460886
+          ],
+          "last": 475
+        },
+        "death/8/415/jayce/death_burst/BUFFBONE_CSTM_WEAPON_1": {
+          "start": 425.7563025210084,
+          "first": 427,
+          "scale": 0.4,
+          "position": [
+            14.19736672789908,
+            26.090570972999366,
+            222.51104378414496
+          ],
+          "last": 438
+        }
+      }
+    },
+    {
+      "grow": true,
+      "forms": [
+        {
+          "tick": 0,
+          "radius": 18,
+          "hammer": false
+        },
+        {
+          "tick": 57,
+          "radius": 23.400000000000002,
+          "hammer": false
+        },
+        {
+          "tick": 180,
+          "radius": 23.400000000000002,
+          "hammer": true
+        },
+        {
+          "tick": 340,
+          "radius": 23.400000000000002,
+          "hammer": false
+        }
+      ],
+      "casts": [
+        305,
+        345
+      ],
+      "seen": {
+        "jayce/hit_r": {
+          "tick": 57,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "hit/49"
+        },
+        "jayce/bullet": {
+          "tick": 78,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "shot/17"
+        },
+        "jayce/ready_m": {
+          "tick": 181,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/ready_m/BUFFBONE_GLB_WEAPON_1"
+        },
+        "jayce/swap_m": {
+          "tick": 181,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/swap_m"
+        },
+        "jayce/stance_m": {
+          "tick": 181,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/stance_m/BUFFBONE_GLB_WEAPON_1"
+        },
+        "jayce/first_hit_m": {
+          "tick": 214,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "contact/282"
+        },
+        "jayce/hit_m2": {
+          "tick": 236,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "contact/331"
+        },
+        "jayce/swipe_r": {
+          "tick": 236,
+          "radius": 23.400000000000002,
+          "scale": 0.52,
+          "key": "unit/8/jayce/swipe_r/C_Buffbone_GLB_Layout_Loc/swing:231:attack/Attack2/0"
+        },
+        "jayce/hit_m1": {
+          "tick": 258,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "contact/380"
+        },
+        "jayce/swipe_l": {
+          "tick": 258,
+          "radius": 23.400000000000002,
+          "scale": 0.52,
+          "key": "unit/8/jayce/swipe_l/C_Buffbone_GLB_Layout_Loc/swing:253:attack/Attack1/0"
+        },
+        "jayce/field": {
+          "tick": 306,
+          "radius": 23.400000000000002,
+          "scale": 0.38,
+          "key": "unit/8/jayce/field"
+        },
+        "jayce/field_hit": {
+          "tick": 316,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "skill-hit/514"
+        },
+        "jayce/ready_r": {
+          "tick": 341,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/ready_r/BUFFBONE_CSTM_WEAPON_1"
+        },
+        "jayce/swap_r": {
+          "tick": 341,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/swap_r"
+        },
+        "jayce/stance_r": {
+          "tick": 341,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/stance_r/BUFFBONE_CSTM_WEAPON_1"
+        },
+        "jayce/stance_hammer": {
+          "tick": 341,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/stance_hammer/BUFFBONE_CSTM_WEAPON_1"
+        },
+        "jayce/first_hit_r": {
+          "tick": 344,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "hit/597"
+        },
+        "jayce/w_ready2": {
+          "tick": 346,
+          "radius": 23.400000000000002,
+          "scale": 0.4,
+          "key": "unit/8/jayce/w_ready2/BUFFBONE_CSTM_WEAPON_GAP_1"
+        }
+      },
+      "deathPaths": [
+        {
+          "end": 576,
+          "impact": 500,
+          "kind": "jayce",
+          "owner": 8,
+          "path": [
+            {
+              "x": 380,
+              "y": 773.4
+            }
+          ],
+          "pose": {
+            "alternate_form": true,
+            "cast_end": 516,
+            "facing": {
+              "x": 0,
+              "y": -0.9999999999999999
+            },
+            "radius": 23.400000000000002
+          },
+          "start": 500,
+          "target": null,
+          "team": "Blue"
+        }
+      ],
+      "death": {
+        "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1": {
+          "start": 500.94117647058823,
+          "first": 502,
+          "scale": 0.4,
+          "position": [
+            -35.997316369234824,
+            91.57022135134834,
+            149.95803992520607
+          ],
+          "last": 560
+        },
+        "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2": {
+          "start": 500.94117647058823,
+          "first": 502,
+          "scale": 0.4,
+          "position": [
+            -23.58736413508874,
+            116.93663854824193,
+            121.12638366126787
+          ],
+          "last": 560
+        },
+        "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1": {
+          "start": 500.94117647058823,
+          "first": 502,
+          "scale": 0.4,
+          "position": [
+            -36.440793188862074,
+            109.18458705451317,
+            136.6786800339915
+          ],
+          "last": 560
+        },
+        "death/8/500/jayce/death_burst/BUFFBONE_CSTM_WEAPON_1": {
+          "start": 510.7563025210084,
+          "first": 512,
+          "scale": 0.4,
+          "position": [
+            12.456576746268802,
+            33.917742264899175,
+            256.26435691938843
+          ],
+          "last": 523
+        }
+      }
+    }
+  ],
+  "两席位重放": {
+    "宿主步数": 470,
+    "普通体型通过项": [
+      56,
+      56
+    ],
+    "增大30%通过项": 56,
+    "检查": [
+      "same rig through both swaps",
+      "weapon track leaves body free",
+      "finite/turret/blue_idle",
+      "finite/turret/red_idle",
+      "finite/jayce/ready_r",
+      "size/jayce/ready_r",
+      "weapon/ready_r/BUFFBONE_CSTM_WEAPON_1",
+      "weapon/ready_r/BUFFBONE_CSTM_WEAPON_GAP_1",
+      "weapon/ready_r/BUFFBONE_CSTM_WEAPON_GAP_2",
+      "release samples source marker",
+      "passive attack pose",
+      "finite/jayce/bullet",
+      "cannon impact matches released attack",
+      "finite/jayce/first_hit_r",
+      "target centre/first_hit_r",
+      "impact clock/first_hit_r",
+      "finite/jayce/hit_r",
+      "chest/hit_r",
+      "finite/nexus/idle",
+      "finite/nexus/red_idle",
+      "finite/jayce/ready_m",
+      "size/jayce/ready_m",
+      "weapon/ready_m/BUFFBONE_GLB_WEAPON_1",
+      "finite/jayce/swap_m",
+      "finite/jayce/stance_m",
+      "size/jayce/stance_m",
+      "weapon/stance_m/BUFFBONE_GLB_WEAPON_1",
+      "hammer impact matches contact segment",
+      "finite/jayce/first_hit_m",
+      "target centre/first_hit_m",
+      "impact clock/first_hit_m",
+      "finite/jayce/hit_m2",
+      "chest/hit_m2",
+      "finite/jayce/swipe_r",
+      "finite/jayce/hit_m1",
+      "chest/hit_m1",
+      "finite/jayce/swipe_l",
+      "finite/jayce/field",
+      "finite/jayce/field_hit",
+      "size/jayce/field_hit",
+      "target centre/field_hit",
+      "impact clock/field_hit",
+      "field and both vents coexist",
+      "finite/jayce/swap_r",
+      "finite/jayce/stance_r",
+      "size/jayce/stance_r",
+      "weapon/stance_r/BUFFBONE_CSTM_WEAPON_1",
+      "finite/jayce/stance_hammer",
+      "size/jayce/stance_hammer",
+      "weapon/stance_hammer/BUFFBONE_CSTM_WEAPON_1",
+      "finite/jayce/w_ready2",
+      "weapon/w_ready2/BUFFBONE_CSTM_WEAPON_GAP_1",
+      "weapon/w_ready2/BUFFBONE_CSTM_WEAPON_GAP_2",
+      "seek restores field phase",
+      "seek restores both vent phases",
+      "seek restores swap without replaying hits"
+    ]
+  },
+  "分层抽样": {
+    "jayce/swap_m": {
+      "普通": {
+        "tick": 181,
+        "start": 180,
+        "size": 0.4,
+        "base": 233.67748849666071,
+        "owner": 8,
+        "asset": 402.06493097996423,
+        "bodyHeight": 71.6814827683483,
+        "layers": [
+          [
+            "Flash_Small",
+            0.7010324715835975,
+            1
+          ]
+        ]
+      },
+      "同帧只增大杰斯30%": {
+        "tick": 181,
+        "start": 180,
+        "size": 0.4,
+        "base": 250,
+        "owner": 8,
+        "asset": 522.6844102739535,
+        "bodyHeight": 93.1859275988528,
+        "layers": [
+          [
+            "Flash_Small",
+            0.750000006519258,
+            1
+          ]
+        ]
+      }
+    },
+    "jayce/swap_r": {
+      "普通": {
+        "tick": 341,
+        "start": 340,
+        "size": 0.4,
+        "base": 233.67748849666071,
+        "owner": 8,
+        "asset": 402.06493097996423,
+        "bodyHeight": 71.6814827683483,
+        "layers": [
+          [
+            "FlashSmall",
+            0.7010324715835975,
+            1
+          ]
+        ]
+      },
+      "同帧只增大杰斯30%": {
+        "tick": 341,
+        "start": 340,
+        "size": 0.4,
+        "base": 250,
+        "owner": 8,
+        "asset": 522.6844102739535,
+        "bodyHeight": 93.1859275988528,
+        "layers": [
+          [
+            "FlashSmall",
+            0.750000006519258,
+            1
+          ]
+        ]
+      }
+    },
+    "jayce/hit_r": {
+      "普通": {
+        "tick": 53,
+        "start": 52,
+        "size": 0.4,
+        "base": 208.70159829862456,
+        "owner": 7,
+        "asset": 252.20958979174728,
+        "bodyHeight": 130.1790894277553,
+        "layers": [
+          [
+            "Flicker",
+            0.6261048003381919,
+            1
+          ]
+        ]
+      },
+      "同帧只增大杰斯30%": {
+        "tick": 53,
+        "start": 52,
+        "size": 0.4,
+        "base": 208.70159829862456,
+        "owner": 7,
+        "asset": 252.20958979174728,
+        "bodyHeight": 130.1790894277553,
+        "layers": [
+          [
+            "Flicker",
+            0.6261048003381919,
+            1
+          ]
+        ]
+      }
+    },
+    "jayce/first_hit_r": {
+      "普通": {
+        "tick": 25,
+        "start": 24,
+        "size": 0.4,
+        "base": 208.70159829862456,
+        "owner": 7,
+        "asset": 252.20958979174728,
+        "bodyHeight": 130.1790894277553,
+        "layers": [
+          [
+            "GLowDown",
+            0.6261048003381919,
+            1.0435079681689017
+          ],
+          [
+            "Flicker1",
+            0.6261048003381919,
+            1
+          ]
+        ]
+      },
+      "同帧只增大杰斯30%": {
+        "tick": 25,
+        "start": 24,
+        "size": 0.4,
+        "base": 208.70159829862456,
+        "owner": 7,
+        "asset": 252.20958979174728,
+        "bodyHeight": 130.1790894277553,
+        "layers": [
+          [
+            "GLowDown",
+            0.6261048003381919,
+            1.0435079681689017
+          ],
+          [
+            "Flicker1",
+            0.6261048003381919,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "死亡快照恢复": [
+    [
+      {
+        "tick": 419,
+        "visible": true,
+        "keys": [
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1",
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2",
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1"
+        ]
+      },
+      {
+        "tick": 427,
+        "visible": true,
+        "keys": [
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1",
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2",
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1",
+          "death/8/415/jayce/death_burst/BUFFBONE_CSTM_WEAPON_1"
+        ]
+      },
+      {
+        "tick": 434,
+        "visible": false,
+        "keys": [
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1",
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2",
+          "death/8/415/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1",
+          "death/8/415/jayce/death_burst/BUFFBONE_CSTM_WEAPON_1"
+        ]
+      }
+    ],
+    [
+      {
+        "tick": 504,
+        "visible": true,
+        "keys": [
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1",
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2",
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1"
+        ]
+      },
+      {
+        "tick": 512,
+        "visible": true,
+        "keys": [
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1",
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2",
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1",
+          "death/8/500/jayce/death_burst/BUFFBONE_CSTM_WEAPON_1"
+        ]
+      },
+      {
+        "tick": 519,
+        "visible": false,
+        "keys": [
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_1",
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_GAP_2",
+          "death/8/500/jayce/death_weapon/BUFFBONE_CSTM_WEAPON_1",
+          "death/8/500/jayce/death_burst/BUFFBONE_CSTM_WEAPON_1"
+        ]
+      }
+    ]
+  ],
+  "材质": {
+    "系统": 20,
+    "发射器": 108,
+    "弱折射测量": [
+      {
+        "system": "jayce/swipe_l",
+        "light": false,
+        "rows": [
+          {
+            "name": "Temp_Mesh5",
+            "peak": 610,
+            "peakTime": 0.26,
+            "residual": 0,
+            "vertexFade": 2326,
+            "reverseFace": 0,
+            "fixedMask": false
+          },
+          {
+            "name": "Temp_Mesh6",
+            "peak": 5175,
+            "peakTime": 0.15,
+            "residual": 0,
+            "vertexFade": 5621,
+            "reverseFace": 0,
+            "fixedMask": false
+          }
+        ],
+        "count": 2,
+        "failed": []
+      },
+      {
+        "system": "jayce/swipe_l",
+        "light": true,
+        "rows": [
+          {
+            "name": "Temp_Mesh5",
+            "peak": 355,
+            "peakTime": 0.26,
+            "residual": 0,
+            "vertexFade": 2061,
+            "reverseFace": 0,
+            "fixedMask": false
+          },
+          {
+            "name": "Temp_Mesh6",
+            "peak": 3424,
+            "peakTime": 0.15,
+            "residual": 0,
+            "vertexFade": 3234,
+            "reverseFace": 0,
+            "fixedMask": false
+          }
+        ],
+        "count": 2,
+        "failed": []
+      },
+      {
+        "system": "jayce/swipe_r",
+        "light": false,
+        "rows": [
+          {
+            "name": "Temp_Mesh10",
+            "peak": 1894,
+            "peakTime": 0.26,
+            "residual": 0,
+            "vertexFade": 1079,
+            "reverseFace": 0,
+            "fixedMask": false
+          },
+          {
+            "name": "Temp_Mesh11",
+            "peak": 14816,
+            "peakTime": 0.15,
+            "residual": 0,
+            "vertexFade": 5777,
+            "reverseFace": 0,
+            "fixedMask": false
+          }
+        ],
+        "count": 2,
+        "failed": []
+      },
+      {
+        "system": "jayce/swipe_r",
+        "light": true,
+        "rows": [
+          {
+            "name": "Temp_Mesh10",
+            "peak": 1349,
+            "peakTime": 0.26,
+            "residual": 0,
+            "vertexFade": 734,
+            "reverseFace": 0,
+            "fixedMask": false
+          },
+          {
+            "name": "Temp_Mesh11",
+            "peak": 9840,
+            "peakTime": 0.15,
+            "residual": 0,
+            "vertexFade": 3120,
+            "reverseFace": 0,
+            "fixedMask": false
+          }
+        ],
+        "count": 2,
+        "failed": []
+      }
+    ]
+  }
+}

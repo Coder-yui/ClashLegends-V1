@@ -1,0 +1,4658 @@
+{
+ "像素探针说明": "正交及透视分别将一层置于实际行走地形之上、之下，以同镜头关闭该层的画面作底。below、above 是 RGB 任一通道差超过 2/255 的像素数。",
+ "逐层路面像素": {
+  "ortho": [
+   {
+    "key": "jayce/first_hit_m/LightningGlow_Dark",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/Lightning_Strike",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/Lightning_Strike1",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/Flicker",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/LongFlash",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/Lightning_Glow",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/Flash_Big",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/Smoke",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_m/Dome_Energy_Big",
+    "tested": true,
+    "below": 0,
+    "above": 2644
+   },
+   {
+    "key": "jayce/first_hit_m/Glow",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/SmokeDOwn",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/Energy",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/EnergyWide",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/GLowDown",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/Flash_Big",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/Dome_Energy_Big",
+    "tested": true,
+    "below": 0,
+    "above": 2644
+   },
+   {
+    "key": "jayce/first_hit_r/Lightning_Glow2",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/Glow",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/Flicker1",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/GlowSubtleDark",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/first_hit_r/ScrollingBlur",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/field_hit/Electricity",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "jayce/field_hit/GlowJayce",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "jayce/field_hit/Flicker",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "aatrox/passive_hit/flash",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "aatrox/passive_hit/DustSpikes1",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "aatrox/passive_hit/DustSpikes2",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "aatrox/passive_hit/flash1",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "aatrox/passive_hit/burst_end",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "aatrox/passive_hit/burst_end1",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   },
+   {
+    "key": "baron/siege_hit/VoidSlash",
+    "tested": false,
+    "below": 33,
+    "above": 33
+   },
+   {
+    "key": "baron/siege_hit/Glow",
+    "tested": false,
+    "below": 5776,
+    "above": 5776
+   },
+   {
+    "key": "baron/siege_hit/Praxis",
+    "tested": false,
+    "below": 26491,
+    "above": 26491
+   },
+   {
+    "key": "baron/siege_hit/OmniPraxis",
+    "tested": false,
+    "below": 26491,
+    "above": 26491
+   },
+   {
+    "key": "baron/siege_hit/handglow",
+    "tested": true,
+    "below": 0,
+    "above": 5776
+   }
+  ],
+  "perspective": [
+   {
+    "key": "jayce/first_hit_m/LightningGlow_Dark",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/Lightning_Strike",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/Lightning_Strike1",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/Flicker",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/LongFlash",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/Lightning_Glow",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/Flash_Big",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/Smoke",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_m/Dome_Energy_Big",
+    "tested": true,
+    "below": 0,
+    "above": 1652
+   },
+   {
+    "key": "jayce/first_hit_m/Glow",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/SmokeDOwn",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/Energy",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/EnergyWide",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/GLowDown",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/Flash_Big",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/Dome_Energy_Big",
+    "tested": true,
+    "below": 0,
+    "above": 1652
+   },
+   {
+    "key": "jayce/first_hit_r/Lightning_Glow2",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/Glow",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/Flicker1",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/GlowSubtleDark",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/first_hit_r/ScrollingBlur",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/field_hit/Electricity",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "jayce/field_hit/GlowJayce",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "jayce/field_hit/Flicker",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "aatrox/passive_hit/flash",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "aatrox/passive_hit/DustSpikes1",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "aatrox/passive_hit/DustSpikes2",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "aatrox/passive_hit/flash1",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "aatrox/passive_hit/burst_end",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "aatrox/passive_hit/burst_end1",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   },
+   {
+    "key": "baron/siege_hit/VoidSlash",
+    "tested": false,
+    "below": 4,
+    "above": 20
+   },
+   {
+    "key": "baron/siege_hit/Glow",
+    "tested": false,
+    "below": 900,
+    "above": 3600
+   },
+   {
+    "key": "baron/siege_hit/Praxis",
+    "tested": false,
+    "below": 4168,
+    "above": 16670
+   },
+   {
+    "key": "baron/siege_hit/OmniPraxis",
+    "tested": false,
+    "below": 4168,
+    "above": 16670
+   },
+   {
+    "key": "baron/siege_hit/handglow",
+    "tested": true,
+    "below": 0,
+    "above": 3600
+   }
+  ]
+ },
+ "塔池光": {
+  "ortho": [
+   [
+    255,
+    255,
+    255
+   ],
+   [
+    255,
+    255,
+    255
+   ],
+   [
+    255,
+    255,
+    255
+   ],
+   [
+    255,
+    255,
+    255
+   ]
+  ],
+  "perspective": [
+   [
+    255,
+    255,
+    255
+   ],
+   [
+    255,
+    255,
+    255
+   ],
+   [
+    255,
+    255,
+    255
+   ],
+   [
+    255,
+    255,
+    255
+   ]
+  ]
+ },
+ "前方单位遮挡通道读数": {
+  "ortho": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "perspective": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "杰斯实战说明": "对当前暂停的同一场景绘制三次，只切换受击层的完整地形测深或隐藏整组。corrected、previous 是相对隐藏组的可见像素数；changed 比较新旧画面。",
+ "炮首击打近战兵": [
+  {
+   "tick": 24,
+   "height": 12.70444699415622,
+   "mats": 8,
+   "corrected": 17109,
+   "previous": 17109,
+   "changed": 0
+  },
+  {
+   "tick": 25,
+   "height": 12.70444699415622,
+   "mats": 8,
+   "corrected": 15341,
+   "previous": 15341,
+   "changed": 180
+  },
+  {
+   "tick": 26,
+   "height": 12.70444699415622,
+   "mats": 8,
+   "corrected": 14927,
+   "previous": 16030,
+   "changed": 1902
+  },
+  {
+   "tick": 27,
+   "height": 12.70444699415622,
+   "mats": 7,
+   "corrected": 14274,
+   "previous": 14274,
+   "changed": 22
+  },
+  {
+   "tick": 28,
+   "height": 12.70444699415622,
+   "mats": 7,
+   "corrected": 13466,
+   "previous": 13466,
+   "changed": 38
+  },
+  {
+   "tick": 29,
+   "height": 12.70444699415622,
+   "mats": 7,
+   "corrected": 12132,
+   "previous": 12132,
+   "changed": 118
+  },
+  {
+   "tick": 30,
+   "height": 12.70444699415622,
+   "mats": 5,
+   "corrected": 10201,
+   "previous": 10199,
+   "changed": 324
+  },
+  {
+   "tick": 31,
+   "height": 12.70444699415622,
+   "mats": 3,
+   "corrected": 5370,
+   "previous": 5776,
+   "changed": 580
+  },
+  {
+   "tick": 32,
+   "height": 12.70444699415622,
+   "mats": 3,
+   "corrected": 2860,
+   "previous": 3720,
+   "changed": 860
+  }
+ ],
+ "锤首击打近战兵": [
+  {
+   "tick": 185,
+   "height": 12.70444699415622,
+   "mats": 4,
+   "corrected": 13258,
+   "previous": 13258,
+   "changed": 0
+  },
+  {
+   "tick": 186,
+   "height": 12.70444699415622,
+   "mats": 6,
+   "corrected": 13703,
+   "previous": 13703,
+   "changed": 0
+  },
+  {
+   "tick": 187,
+   "height": 12.70444699415622,
+   "mats": 5,
+   "corrected": 13092,
+   "previous": 13092,
+   "changed": 0
+  },
+  {
+   "tick": 188,
+   "height": 12.70444699415622,
+   "mats": 5,
+   "corrected": 11796,
+   "previous": 11796,
+   "changed": 0
+  },
+  {
+   "tick": 189,
+   "height": 12.70444699415622,
+   "mats": 5,
+   "corrected": 9950,
+   "previous": 9950,
+   "changed": 0
+  },
+  {
+   "tick": 190,
+   "height": 12.70444699415622,
+   "mats": 5,
+   "corrected": 5283,
+   "previous": 5283,
+   "changed": 0
+  },
+  {
+   "tick": 191,
+   "height": 12.70444699415622,
+   "mats": 3,
+   "corrected": 4147,
+   "previous": 4147,
+   "changed": 0
+  },
+  {
+   "tick": 192,
+   "height": 12.70444699415622,
+   "mats": 3,
+   "corrected": 3699,
+   "previous": 3699,
+   "changed": 0
+  },
+  {
+   "tick": 193,
+   "height": 12.70444699415622,
+   "mats": 3,
+   "corrected": 1862,
+   "previous": 1862,
+   "changed": 0
+  },
+  {
+   "tick": 194,
+   "height": 12.70444699415622,
+   "mats": 3,
+   "corrected": 320,
+   "previous": 320,
+   "changed": 0
+  },
+  {
+   "tick": 195,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 227,
+   "previous": 227,
+   "changed": 0
+  },
+  {
+   "tick": 196,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 142,
+   "previous": 142,
+   "changed": 0
+  },
+  {
+   "tick": 197,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 74,
+   "previous": 74,
+   "changed": 0
+  },
+  {
+   "tick": 198,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 43,
+   "previous": 43,
+   "changed": 0
+  },
+  {
+   "tick": 199,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 25,
+   "previous": 25,
+   "changed": 0
+  },
+  {
+   "tick": 200,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 14,
+   "previous": 14,
+   "changed": 0
+  },
+  {
+   "tick": 201,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 9,
+   "previous": 9,
+   "changed": 0
+  },
+  {
+   "tick": 202,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 8,
+   "previous": 8,
+   "changed": 0
+  },
+  {
+   "tick": 203,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 6,
+   "previous": 6,
+   "changed": 0
+  },
+  {
+   "tick": 204,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 4,
+   "previous": 4,
+   "changed": 0
+  },
+  {
+   "tick": 205,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 0,
+   "previous": 0,
+   "changed": 0
+  },
+  {
+   "tick": 206,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 0,
+   "previous": 0,
+   "changed": 0
+  },
+  {
+   "tick": 207,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 0,
+   "previous": 0,
+   "changed": 0
+  },
+  {
+   "tick": 208,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 0,
+   "previous": 0,
+   "changed": 0
+  },
+  {
+   "tick": 209,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 0,
+   "previous": 0,
+   "changed": 0
+  },
+  {
+   "tick": 210,
+   "height": 12.70444699415622,
+   "mats": 1,
+   "corrected": 0,
+   "previous": 0,
+   "changed": 0
+  }
+ ],
+ "杰斯对照": {
+  "普通蓝席": {
+   "阶段": {
+    "jayce/stance_r": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/stance_hammer": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/ready_r": {
+     "tick": 2,
+     "start": 1,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/bullet": {
+     "tick": 22,
+     "start": 22,
+     "size": 0.4,
+     "base": 0,
+     "layers": []
+    },
+    "jayce/first_hit_r": {
+     "tick": 25,
+     "start": 24,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "GLowDown",
+       0.6261048003381919,
+       1.0435079681689017
+      ],
+      [
+       "Flicker1",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/ready_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/stance_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/swap_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": [
+      [
+       "Flash_Small",
+       0.7010324715835975,
+       1
+      ]
+     ]
+    },
+    "jayce/first_hit_m": {
+     "tick": 189,
+     "start": 188,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swipe_r": {
+     "tick": 211,
+     "start": 208.66666666666666,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/swipe_l": {
+     "tick": 233,
+     "start": 230.66666666666666,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/field": {
+     "tick": 311,
+     "start": 310,
+     "size": 0.38,
+     "base": 0,
+     "owner": 8,
+     "layers": []
+    },
+    "jayce/field_hit": {
+     "tick": 321,
+     "start": 320,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swap_r": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": [
+      [
+       "FlashSmall",
+       0.7010324715835975,
+       1
+      ]
+     ]
+    },
+    "jayce/w_ready2": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    }
+   },
+   "错误": []
+  },
+  "普通红席": {
+   "阶段": {
+    "jayce/stance_r": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/stance_hammer": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/ready_r": {
+     "tick": 2,
+     "start": 1,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/bullet": {
+     "tick": 22,
+     "start": 22,
+     "size": 0.4,
+     "base": 0,
+     "layers": []
+    },
+    "jayce/first_hit_r": {
+     "tick": 25,
+     "start": 24,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "GLowDown",
+       0.6261048003381919,
+       1.0435079681689017
+      ],
+      [
+       "Flicker1",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/ready_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/stance_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/swap_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": [
+      [
+       "Flash_Small",
+       0.7010324715835975,
+       1
+      ]
+     ]
+    },
+    "jayce/first_hit_m": {
+     "tick": 189,
+     "start": 188,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swipe_r": {
+     "tick": 211,
+     "start": 208.66666666666666,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/swipe_l": {
+     "tick": 233,
+     "start": 230.66666666666666,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/field": {
+     "tick": 311,
+     "start": 310,
+     "size": 0.38,
+     "base": 0,
+     "owner": 8,
+     "layers": []
+    },
+    "jayce/field_hit": {
+     "tick": 321,
+     "start": 320,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swap_r": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": [
+      [
+       "FlashSmall",
+       0.7010324715835975,
+       1
+      ]
+     ]
+    },
+    "jayce/w_ready2": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    }
+   },
+   "错误": []
+  },
+  "出手者增大30%": {
+   "阶段": {
+    "jayce/stance_r": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    },
+    "jayce/stance_hammer": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    },
+    "jayce/ready_r": {
+     "tick": 2,
+     "start": 1,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    },
+    "jayce/bullet": {
+     "tick": 22,
+     "start": 22,
+     "size": 0.4,
+     "base": 0,
+     "layers": []
+    },
+    "jayce/first_hit_r": {
+     "tick": 25,
+     "start": 24,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "GLowDown",
+       0.6261048003381919,
+       1.0435079681689017
+      ],
+      [
+       "Flicker1",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/ready_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    },
+    "jayce/stance_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    },
+    "jayce/swap_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": [
+      [
+       "Flash_Small",
+       0.750000006519258,
+       1
+      ]
+     ]
+    },
+    "jayce/first_hit_m": {
+     "tick": 189,
+     "start": 188,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swipe_r": {
+     "tick": 211,
+     "start": 208.66666666666666,
+     "size": 0.52,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    },
+    "jayce/swipe_l": {
+     "tick": 233,
+     "start": 230.66666666666666,
+     "size": 0.52,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    },
+    "jayce/field": {
+     "tick": 311,
+     "start": 310,
+     "size": 0.38,
+     "base": 0,
+     "owner": 8,
+     "layers": []
+    },
+    "jayce/field_hit": {
+     "tick": 321,
+     "start": 320,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swap_r": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": [
+      [
+       "FlashSmall",
+       0.750000006519258,
+       1
+      ]
+     ]
+    },
+    "jayce/w_ready2": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 250,
+     "owner": 8,
+     "asset": 522.6844102739535,
+     "bodyHeight": 93.1859275988528,
+     "layers": []
+    }
+   },
+   "错误": []
+  },
+  "受击者增大30%": {
+   "阶段": {
+    "jayce/stance_r": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/stance_hammer": {
+     "tick": 1,
+     "start": 0,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/ready_r": {
+     "tick": 2,
+     "start": 1,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/bullet": {
+     "tick": 22,
+     "start": 22,
+     "size": 0.4,
+     "base": 0,
+     "layers": []
+    },
+    "jayce/first_hit_r": {
+     "tick": 25,
+     "start": 24,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "GLowDown",
+       0.6261048003381919,
+       1.0435079681689017
+      ],
+      [
+       "Flicker1",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/ready_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/stance_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/swap_m": {
+     "tick": 181,
+     "start": 180,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": [
+      [
+       "Flash_Small",
+       0.7010324715835975,
+       1
+      ]
+     ]
+    },
+    "jayce/first_hit_m": {
+     "tick": 189,
+     "start": 188,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swipe_r": {
+     "tick": 211,
+     "start": 208.66666666666666,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/swipe_l": {
+     "tick": 233,
+     "start": 230.66666666666666,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    },
+    "jayce/field": {
+     "tick": 311,
+     "start": 310,
+     "size": 0.38,
+     "base": 0,
+     "owner": 8,
+     "layers": []
+    },
+    "jayce/field_hit": {
+     "tick": 321,
+     "start": 320,
+     "size": 0.4,
+     "base": 208.70159829862456,
+     "owner": 7,
+     "asset": 252.20958979174728,
+     "bodyHeight": 130.1790894277553,
+     "layers": [
+      [
+       "Flicker",
+       0.6261048003381919,
+       1
+      ]
+     ]
+    },
+    "jayce/swap_r": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": [
+      [
+       "FlashSmall",
+       0.7010324715835975,
+       1
+      ]
+     ]
+    },
+    "jayce/w_ready2": {
+     "tick": 341,
+     "start": 340,
+     "size": 0.4,
+     "base": 233.67748849666071,
+     "owner": 8,
+     "asset": 402.06493097996423,
+     "bodyHeight": 71.6814827683483,
+     "layers": []
+    }
+   },
+   "错误": []
+  }
+ },
+ "剑魔": {
+  "连续命中与续时": {
+   "ground": {
+    "clips": [
+     "Attack1",
+     "Attack2",
+     "Attack3",
+     "Passive_Attack",
+     "Attack2",
+     "Attack3",
+     "Attack2",
+     "Passive_Attack"
+    ],
+    "releases": [
+     25,
+     47,
+     69,
+     91,
+     113,
+     135,
+     157,
+     179
+    ]
+   },
+   "ultimate": {
+    "cast": 28,
+    "clips": [
+     "Passive_Attack_Ult",
+     "Attack1_Ult",
+     "Attack2_Ult",
+     "Passive_Attack_Ult"
+    ],
+    "exit": 248
+   },
+   "renewals": [
+    [
+     64,
+     164
+    ],
+    [
+     120,
+     200
+    ]
+   ],
+   "combatClock": {
+    "hitTick": 23,
+    "controlTick": 81,
+    "damageTick": 121,
+    "foldEnd": 294
+   }
+  },
+  "普通": {
+   "bursts": [
+    {
+     "tick": 29,
+     "opening": true
+    },
+    {
+     "tick": 74,
+     "opening": false
+    }
+   ],
+   "ground": [
+    {
+     "tick": 44,
+     "radius": 24,
+     "system": "aatrox/aa_trail_02",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      19.9998722656702,
+      0,
+      169.22184300058828
+     ]
+    },
+    {
+     "tick": 66,
+     "radius": 24,
+     "system": "aatrox/aa_trail_03",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      19.9998722656702,
+      0,
+      169.22184300058828
+     ]
+    },
+    {
+     "tick": 89,
+     "radius": 24,
+     "system": "aatrox/passive_ready",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      -43.84245300510578,
+      47.584929796061644,
+      116.4742171280121
+     ]
+    },
+    {
+     "tick": 108,
+     "radius": 24,
+     "system": "aatrox/passive_trail",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "bound": 223.04190502536454,
+     "position": [
+      19.9998722656702,
+      0,
+      169.22184300058828
+     ]
+    },
+    {
+     "tick": 111,
+     "radius": 24,
+     "system": "aatrox/passive_hit",
+     "scale": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bound": 208.70159829862456,
+     "position": [
+      20,
+      64.02178770984837,
+      60
+     ]
+    }
+   ],
+   "air": [
+    {
+     "tick": 25,
+     "radius": 24,
+     "system": "aatrox/empowered",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      22.967531086804875,
+      152.58702482572193,
+      197.67958852687028
+     ]
+    },
+    {
+     "tick": 26,
+     "radius": 24,
+     "system": "aatrox/passive_ready",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      8.71102821911247,
+      239.32863950652785,
+      163.5131800997171
+     ]
+    },
+    {
+     "tick": 30,
+     "radius": 24,
+     "system": "aatrox/r_fear",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      20,
+      0,
+      193.4799999999999
+     ]
+    },
+    {
+     "tick": 50,
+     "radius": 24,
+     "system": "aatrox/passive_trail",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "bound": 223.04190502536454,
+     "position": [
+      19.9998722656702,
+      59.57066271405664,
+      169.22184300058828
+     ]
+    },
+    {
+     "tick": 53,
+     "radius": 24,
+     "system": "aatrox/passive_hit",
+     "scale": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bound": 208.70159829862456,
+     "position": [
+      20,
+      64.02178770984837,
+      60
+     ]
+    },
+    {
+     "tick": 75,
+     "radius": 24,
+     "system": "aatrox/r_attack_01",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      19.9998722656702,
+      19.381021912940486,
+      169.22184300058828
+     ]
+    },
+    {
+     "tick": 94,
+     "radius": 24,
+     "system": "aatrox/r_attack_02",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      19.9998722656702,
+      19.381021912940486,
+      169.22184300058828
+     ]
+    }
+   ],
+   "fold": [
+    {
+     "tick": 98,
+     "radius": 24,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 99,
+     "radius": 24,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 100,
+     "radius": 24,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 101,
+     "radius": 24,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 102,
+     "radius": 24,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [
+      [
+       "Sword",
+       0.476190447807312,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 103,
+     "radius": 24,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [
+      [
+       "Sword",
+       0.9523809552192688,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 104,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 105,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 106,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 107,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 108,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 109,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 110,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 111,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 112,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 113,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       0.9523809552192688,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 114,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       0.476190447807312,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 115,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       0.23809517920017242,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 116,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 117,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 118,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 119,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 120,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 121,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 122,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 123,
+     "radius": 24,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    }
+   ]
+  },
+  "放大30%": {
+   "bursts": [
+    {
+     "tick": 74,
+     "opening": false
+    }
+   ],
+   "ground": [
+    {
+     "tick": 41,
+     "radius": 31.200000000000003,
+     "system": "aatrox/aa_trail_02",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      19.999833945371257,
+      0,
+      177.3883959007648
+     ]
+    },
+    {
+     "tick": 63,
+     "radius": 31.200000000000003,
+     "system": "aatrox/aa_trail_03",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      19.999833945371257,
+      0,
+      177.3883959007648
+     ]
+    },
+    {
+     "tick": 86,
+     "radius": 31.200000000000003,
+     "system": "aatrox/passive_ready",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      -62.995687488956335,
+      61.86044902360385,
+      108.81591510714955
+     ]
+    },
+    {
+     "tick": 105,
+     "radius": 31.200000000000003,
+     "system": "aatrox/passive_trail",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "bound": 239.9544765329739,
+     "position": [
+      19.999833945371257,
+      0,
+      177.3883959007648
+     ]
+    },
+    {
+     "tick": 108,
+     "radius": 31.200000000000003,
+     "system": "aatrox/passive_hit",
+     "scale": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bound": 208.70159829862456,
+     "position": [
+      20,
+      64.02178770984837,
+      60
+     ]
+    }
+   ],
+   "air": [
+    {
+     "tick": 30,
+     "radius": 31.200000000000003,
+     "system": "aatrox/passive_ready",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      34.32698123365814,
+      290.2990765042357,
+      168.91354076416658
+     ]
+    },
+    {
+     "tick": 30,
+     "radius": 31.200000000000003,
+     "system": "aatrox/empowered",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      23.301747599299063,
+      170.72142844280265,
+      172.1939040842568
+     ]
+    },
+    {
+     "tick": 30,
+     "radius": 31.200000000000003,
+     "system": "aatrox/r_fear",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      20,
+      0,
+      193.4799999999999
+     ]
+    },
+    {
+     "tick": 50,
+     "radius": 31.200000000000003,
+     "system": "aatrox/passive_trail",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "bound": 239.9544765329739,
+     "position": [
+      21.183684773082256,
+      65.44186152827363,
+      176.58906982953812
+     ]
+    },
+    {
+     "tick": 53,
+     "radius": 31.200000000000003,
+     "system": "aatrox/passive_hit",
+     "scale": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bound": 208.70159829862456,
+     "position": [
+      20,
+      64.02178770984837,
+      60
+     ]
+    },
+    {
+     "tick": 87,
+     "radius": 31.200000000000003,
+     "system": "aatrox/r_attack_01",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      23.196244622616927,
+      13.195328486822632,
+      177.33341427176424
+     ]
+    },
+    {
+     "tick": 106,
+     "radius": 31.200000000000003,
+     "system": "aatrox/r_attack_02",
+     "scale": [
+      0.48,
+      0.48,
+      0.48
+     ],
+     "position": [
+      23.196244622616927,
+      13.195328486822632,
+      177.33341427176424
+     ]
+    }
+   ],
+   "fold": [
+    {
+     "tick": 98,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 99,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 100,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 101,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 102,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [
+      [
+       "Sword",
+       0.476190447807312,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 103,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_ReSheath_fullbody_anm",
+     "host": [
+      [
+       "Sword",
+       0.9523809552192688,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 104,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 105,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 106,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 107,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 108,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 109,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 110,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 111,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 112,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       1,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 113,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       0.9523809552192688,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 114,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       0.476190447807312,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 115,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [
+      [
+       "Sword",
+       0.23809517920017242,
+       1,
+       1
+      ]
+     ],
+     "particles": 1
+    },
+    {
+     "tick": 116,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 117,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 118,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 119,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 120,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 121,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 122,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    },
+    {
+     "tick": 123,
+     "radius": 31.200000000000003,
+     "clip": "Aatrox_sheath_run01_anm",
+     "host": [],
+     "particles": 0
+    }
+   ]
+  },
+  "地面首刀场景": {
+   "aatrox/aa_trail_01": {
+    "tick": 22,
+    "radius": 24,
+    "scale": [
+     0.48,
+     0.48,
+     0.48
+    ],
+    "particles": 2
+   },
+   "aatrox/aa_trail_02": {
+    "tick": 45,
+    "radius": 24,
+    "scale": [
+     0.48,
+     0.48,
+     0.48
+    ],
+    "particles": 2
+   },
+   "aatrox/aa_trail_03": {
+    "tick": 67,
+    "radius": 24,
+    "scale": [
+     0.48,
+     0.48,
+     0.48
+    ],
+    "particles": 2
+   },
+   "aatrox/passive_ready": {
+    "tick": 68,
+    "radius": 24,
+    "scale": [
+     0.48,
+     0.48,
+     0.48
+    ],
+    "particles": 1
+   },
+   "aatrox/passive_trail": {
+    "tick": 87,
+    "radius": 24,
+    "scale": [
+     0.48,
+     0.48,
+     0.48
+    ],
+    "particles": 1
+   },
+   "aatrox/passive_hit": {
+    "tick": 90,
+    "radius": 24,
+    "scale": [
+     0.4,
+     0.4,
+     0.4
+    ],
+    "particles": 51
+   }
+  }
+ },
+ "双席位回放": {
+  "buildings-0": {
+   "map-structures-0": {
+    "检查数": 23,
+    "实际系统": [
+     "gold_ward/death",
+     "inhibitor/blue_activation",
+     "inhibitor/blue_explosion",
+     "inhibitor/blue_idle",
+     "minion/blue_birth",
+     "nexus/explosion",
+     "nexus/idle",
+     "turret/blue_idle",
+     "turret/break_1",
+     "turret/break_2",
+     "turret/break_3",
+     "turret/explosion"
+    ],
+    "错误": []
+   },
+   "map-structures-1": {
+    "检查数": 23,
+    "实际系统": [
+     "gold_ward/death",
+     "inhibitor/activation",
+     "inhibitor/explosion",
+     "inhibitor/idle",
+     "minion/red_birth",
+     "nexus/red_explosion",
+     "nexus/red_idle",
+     "turret/break_1",
+     "turret/break_2",
+     "turret/break_3",
+     "turret/red_explosion",
+     "turret/red_idle"
+    ],
+    "错误": []
+   }
+  },
+  "buildings-1": {
+   "map-structures-0": {
+    "检查数": 23,
+    "实际系统": [
+     "gold_ward/death",
+     "inhibitor/blue_activation",
+     "inhibitor/blue_explosion",
+     "inhibitor/blue_idle",
+     "minion/blue_birth",
+     "nexus/explosion",
+     "nexus/idle",
+     "turret/blue_idle",
+     "turret/break_1",
+     "turret/break_2",
+     "turret/break_3",
+     "turret/explosion"
+    ],
+    "错误": []
+   },
+   "map-structures-1": {
+    "检查数": 23,
+    "实际系统": [
+     "gold_ward/death",
+     "inhibitor/activation",
+     "inhibitor/explosion",
+     "inhibitor/idle",
+     "minion/red_birth",
+     "nexus/red_explosion",
+     "nexus/red_idle",
+     "turret/break_1",
+     "turret/break_2",
+     "turret/break_3",
+     "turret/red_explosion",
+     "turret/red_idle"
+    ],
+    "错误": []
+   }
+  },
+  "minions-0": {
+   "heavy_minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/body",
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "melee_minion--Blue--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "melee_minion--Red--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/body",
+     "baron/exalted_buf",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "ranged_minion--Blue--0": {
+    "检查数": 29,
+    "实际系统": [
+     "baron/blue_ranged_glow",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_orderminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "ranged_minion--Red--0": {
+    "检查数": 30,
+    "实际系统": [
+     "baron/exalted_buf",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "ranged_minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/exalted_buf",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "siege_minion--Blue--0": {
+    "检查数": 32,
+    "实际系统": [
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_orderminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "siege_minion--Red--0": {
+    "检查数": 32,
+    "实际系统": [
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "siege_minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "super_minion--Blue--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "super_minion--Red--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "voidfish--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle",
+     "voidfish/melee_hit",
+     "voidfish_ranged/spawn"
+    ],
+    "错误": []
+   }
+  },
+  "minions-1": {
+   "heavy_minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/body",
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "melee_minion--Blue--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "melee_minion--Red--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/body",
+     "baron/exalted_buf",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "ranged_minion--Blue--0": {
+    "检查数": 29,
+    "实际系统": [
+     "baron/blue_ranged_glow",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_orderminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "ranged_minion--Red--0": {
+    "检查数": 30,
+    "实际系统": [
+     "baron/exalted_buf",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "ranged_minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/exalted_buf",
+     "baron/ranged_flight",
+     "baron/ranged_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionranged/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "siege_minion--Blue--0": {
+    "检查数": 32,
+    "实际系统": [
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_orderminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "siege_minion--Red--0": {
+    "检查数": 32,
+    "实际系统": [
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "siege_minion_squad--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "baron/siege_cast",
+     "baron/siege_flight",
+     "baron/siege_glow",
+     "baron/siege_hit",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "sru_chaosminionsiege/bolt",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "super_minion--Blue--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/blue_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "super_minion--Red--0": {
+    "检查数": 13,
+    "实际系统": [
+     "baron/body",
+     "lightning_spells/stormsurge",
+     "minion/red_birth",
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle"
+    ],
+    "错误": []
+   },
+   "voidfish--Red--0": {
+    "检查数": 2,
+    "实际系统": [
+     "nexus/idle",
+     "nexus/red_idle",
+     "turret/blue_idle",
+     "turret/red_bolt",
+     "turret/red_hit",
+     "turret/red_idle",
+     "voidfish/melee_hit",
+     "voidfish_ranged/spawn"
+    ],
+    "错误": []
+   }
+  }
+ },
+ "建筑逐层实绘": {
+  "inhibitor/activation/dark": [
+   [
+    "littleray",
+    7518
+   ]
+  ],
+  "inhibitor/activation/light": [
+   [
+    "littleray",
+    7518
+   ]
+  ],
+  "inhibitor/blue_activation/dark": [
+   [
+    "littleray",
+    7526
+   ]
+  ],
+  "inhibitor/blue_activation/light": [
+   [
+    "littleray",
+    7526
+   ]
+  ],
+  "inhibitor/blue_explosion/dark": [
+   [
+    "ground_Burn",
+    65457
+   ],
+   [
+    "laserRay",
+    53223
+   ],
+   [
+    "ringTexture",
+    371
+   ],
+   [
+    "praxisRing",
+    38203
+   ],
+   [
+    "clumps",
+    37639
+   ],
+   [
+    "Sparks_end",
+    2723
+   ],
+   [
+    "fastCloudSuck",
+    26482
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "shards1",
+    2813
+   ]
+  ],
+  "inhibitor/blue_explosion/light": [
+   [
+    "ground_Burn",
+    65536
+   ],
+   [
+    "laserRay",
+    53223
+   ],
+   [
+    "ringTexture",
+    371
+   ],
+   [
+    "praxisRing",
+    38199
+   ],
+   [
+    "clumps",
+    37639
+   ],
+   [
+    "Sparks_end",
+    2723
+   ],
+   [
+    "fastCloudSuck",
+    20248
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "shards1",
+    2813
+   ]
+  ],
+  "inhibitor/blue_idle/dark": [
+   [
+    "ambientGlow",
+    13761
+   ],
+   [
+    "fireLine",
+    14150
+   ],
+   [
+    "sparkles1",
+    3066
+   ],
+   [
+    "runeBinding",
+    9188
+   ],
+   [
+    "structureGlow",
+    37244
+   ]
+  ],
+  "inhibitor/blue_idle/light": [
+   [
+    "ambientGlow",
+    13761
+   ],
+   [
+    "fireLine",
+    14150
+   ],
+   [
+    "sparkles1",
+    3063
+   ],
+   [
+    "runeBinding",
+    9187
+   ],
+   [
+    "structureGlow",
+    37244
+   ]
+  ],
+  "inhibitor/explosion/dark": [
+   [
+    "ground_Burn",
+    65457
+   ],
+   [
+    "laserRay",
+    53223
+   ],
+   [
+    "ringTexture",
+    290
+   ],
+   [
+    "praxisRing",
+    35904
+   ],
+   [
+    "clumps",
+    38962
+   ],
+   [
+    "Sparks_end",
+    2666
+   ],
+   [
+    "fastCloudSuck",
+    26482
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "shards1",
+    2813
+   ]
+  ],
+  "inhibitor/explosion/light": [
+   [
+    "ground_Burn",
+    65536
+   ],
+   [
+    "laserRay",
+    53223
+   ],
+   [
+    "ringTexture",
+    290
+   ],
+   [
+    "praxisRing",
+    35892
+   ],
+   [
+    "clumps",
+    38962
+   ],
+   [
+    "Sparks_end",
+    2666
+   ],
+   [
+    "fastCloudSuck",
+    20248
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "shards1",
+    2813
+   ]
+  ],
+  "inhibitor/idle/dark": [
+   [
+    "ambientGlow",
+    13701
+   ],
+   [
+    "fireLine",
+    12389
+   ],
+   [
+    "sparkles1",
+    3052
+   ],
+   [
+    "runeBinding",
+    8644
+   ],
+   [
+    "structureGlow",
+    37244
+   ]
+  ],
+  "inhibitor/idle/light": [
+   [
+    "ambientGlow",
+    13701
+   ],
+   [
+    "fireLine",
+    12389
+   ],
+   [
+    "sparkles1",
+    3051
+   ],
+   [
+    "runeBinding",
+    8638
+   ],
+   [
+    "structureGlow",
+    37244
+   ]
+  ],
+  "minion/blue_birth/dark": [
+   [
+    "fireLine",
+    7853
+   ],
+   [
+    "groundFlare",
+    5172
+   ],
+   [
+    "sparkles1",
+    1728
+   ],
+   [
+    "groundBlack",
+    8571
+   ],
+   [
+    "Praxis",
+    5912
+   ]
+  ],
+  "minion/blue_birth/light": [
+   [
+    "fireLine",
+    7853
+   ],
+   [
+    "groundFlare",
+    5172
+   ],
+   [
+    "sparkles1",
+    1728
+   ],
+   [
+    "groundBlack",
+    11187
+   ],
+   [
+    "Praxis",
+    5907
+   ]
+  ],
+  "minion/red_birth/dark": [
+   [
+    "fireLine",
+    9276
+   ],
+   [
+    "groundFlare",
+    5645
+   ],
+   [
+    "sparkles1",
+    726
+   ],
+   [
+    "Praxis",
+    4486
+   ]
+  ],
+  "minion/red_birth/light": [
+   [
+    "fireLine",
+    9276
+   ],
+   [
+    "groundFlare",
+    5645
+   ],
+   [
+    "sparkles1",
+    726
+   ],
+   [
+    "Praxis",
+    4483
+   ]
+  ],
+  "nexus/explosion/dark": [
+   [
+    "hitFlash",
+    65536
+   ],
+   [
+    "CenterFlare_slowbuild",
+    65536
+   ],
+   [
+    "fastCloudSuck",
+    59788
+   ],
+   [
+    "LightRays",
+    21719
+   ],
+   [
+    "CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_DustSpikes",
+    3629
+   ],
+   [
+    "Explosion_Clumps",
+    399
+   ],
+   [
+    "explosion_fullblack",
+    65536
+   ],
+   [
+    "smoke",
+    54732
+   ],
+   [
+    "Bokeh_Dots",
+    7728
+   ],
+   [
+    "Praxis",
+    44114
+   ],
+   [
+    "ring",
+    1126
+   ],
+   [
+    "GlowMesh",
+    65514
+   ],
+   [
+    "structureGlow",
+    42926
+   ],
+   [
+    "GroundScorch",
+    29269
+   ],
+   [
+    "ringTexture",
+    7930
+   ],
+   [
+    "runeBinding",
+    36175
+   ],
+   [
+    "GodCrackRays",
+    56258
+   ],
+   [
+    "crackGlow",
+    20305
+   ],
+   [
+    "CircleFire",
+    65501
+   ],
+   [
+    "FinalSparks",
+    494
+   ],
+   [
+    "InhibitorSuck_01",
+    92
+   ],
+   [
+    "InhibitorSuck_02",
+    13907
+   ],
+   [
+    "InhibitorSuck_03",
+    16256
+   ],
+   [
+    "afterGlow",
+    48095
+   ],
+   [
+    "softGlow",
+    27800
+   ],
+   [
+    "DebrisSprites",
+    20087
+   ],
+   [
+    "shards1",
+    3121
+   ],
+   [
+    "distort_in",
+    20288
+   ],
+   [
+    "distort",
+    1433
+   ]
+  ],
+  "nexus/explosion/light": [
+   [
+    "hitFlash",
+    65536
+   ],
+   [
+    "CenterFlare_slowbuild",
+    65536
+   ],
+   [
+    "fastCloudSuck",
+    61664
+   ],
+   [
+    "LightRays",
+    21719
+   ],
+   [
+    "CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_DustSpikes",
+    4039
+   ],
+   [
+    "Explosion_Clumps",
+    528
+   ],
+   [
+    "explosion_fullblack",
+    65536
+   ],
+   [
+    "smoke",
+    59873
+   ],
+   [
+    "Bokeh_Dots",
+    7728
+   ],
+   [
+    "Praxis",
+    54352
+   ],
+   [
+    "ring",
+    2875
+   ],
+   [
+    "GlowMesh",
+    65514
+   ],
+   [
+    "structureGlow",
+    42926
+   ],
+   [
+    "GroundScorch",
+    32791
+   ],
+   [
+    "ringTexture",
+    7930
+   ],
+   [
+    "runeBinding",
+    36175
+   ],
+   [
+    "GodCrackRays",
+    56258
+   ],
+   [
+    "crackGlow",
+    20301
+   ],
+   [
+    "CircleFire",
+    65501
+   ],
+   [
+    "FinalSparks",
+    494
+   ],
+   [
+    "InhibitorSuck_01",
+    92
+   ],
+   [
+    "InhibitorSuck_02",
+    13905
+   ],
+   [
+    "InhibitorSuck_03",
+    16255
+   ],
+   [
+    "afterGlow",
+    48070
+   ],
+   [
+    "softGlow",
+    27800
+   ],
+   [
+    "DebrisSprites",
+    20385
+   ],
+   [
+    "shards1",
+    3121
+   ],
+   [
+    "distort_in",
+    21352
+   ],
+   [
+    "distort",
+    2569
+   ]
+  ],
+  "nexus/idle/dark": [
+   [
+    "sparkles1",
+    6517
+   ],
+   [
+    "structureGlow",
+    13946
+   ],
+   [
+    "softGoldGlow",
+    13546
+   ],
+   [
+    "sharpGoldGlow",
+    453
+   ],
+   [
+    "Temp_Mesh",
+    59058
+   ],
+   [
+    "Temp_Mesh1",
+    55389
+   ]
+  ],
+  "nexus/idle/light": [
+   [
+    "sparkles1",
+    6506
+   ],
+   [
+    "structureGlow",
+    13944
+   ],
+   [
+    "softGoldGlow",
+    13546
+   ],
+   [
+    "sharpGoldGlow",
+    452
+   ],
+   [
+    "Temp_Mesh",
+    59040
+   ],
+   [
+    "Temp_Mesh1",
+    55372
+   ]
+  ],
+  "nexus/red_explosion/dark": [
+   [
+    "hitFlash",
+    65536
+   ],
+   [
+    "CenterFlare_slowbuild",
+    65536
+   ],
+   [
+    "fastCloudSuck",
+    59788
+   ],
+   [
+    "LightRays",
+    22161
+   ],
+   [
+    "CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_DustSpikes",
+    3629
+   ],
+   [
+    "Explosion_Clumps",
+    399
+   ],
+   [
+    "explosion_fullblack",
+    65536
+   ],
+   [
+    "smoke",
+    58577
+   ],
+   [
+    "Bokeh_Dots",
+    8079
+   ],
+   [
+    "Praxis",
+    44114
+   ],
+   [
+    "ring",
+    1126
+   ],
+   [
+    "GlowMesh",
+    65315
+   ],
+   [
+    "structureGlow",
+    42926
+   ],
+   [
+    "GroundScorch",
+    29269
+   ],
+   [
+    "ringTexture",
+    5504
+   ],
+   [
+    "runeBinding",
+    31622
+   ],
+   [
+    "GodCrackRays",
+    44553
+   ],
+   [
+    "crackGlow",
+    19183
+   ],
+   [
+    "CircleFire",
+    65511
+   ],
+   [
+    "FinalSparks",
+    480
+   ],
+   [
+    "InhibitorSuck_01",
+    31
+   ],
+   [
+    "InhibitorSuck_02",
+    8314
+   ],
+   [
+    "InhibitorSuck_03",
+    12793
+   ],
+   [
+    "afterGlow",
+    41284
+   ],
+   [
+    "softGlow",
+    18768
+   ],
+   [
+    "DebrisSprites",
+    20087
+   ],
+   [
+    "shards1",
+    3121
+   ],
+   [
+    "distort_in",
+    20288
+   ],
+   [
+    "distort",
+    1433
+   ]
+  ],
+  "nexus/red_explosion/light": [
+   [
+    "hitFlash",
+    65536
+   ],
+   [
+    "CenterFlare_slowbuild",
+    65536
+   ],
+   [
+    "fastCloudSuck",
+    61664
+   ],
+   [
+    "LightRays",
+    22161
+   ],
+   [
+    "CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_CenterFlare",
+    65536
+   ],
+   [
+    "Explosion_DustSpikes",
+    4039
+   ],
+   [
+    "Explosion_Clumps",
+    528
+   ],
+   [
+    "explosion_fullblack",
+    65536
+   ],
+   [
+    "smoke",
+    59567
+   ],
+   [
+    "Bokeh_Dots",
+    8079
+   ],
+   [
+    "Praxis",
+    54352
+   ],
+   [
+    "ring",
+    2875
+   ],
+   [
+    "GlowMesh",
+    65310
+   ],
+   [
+    "structureGlow",
+    42926
+   ],
+   [
+    "GroundScorch",
+    32791
+   ],
+   [
+    "ringTexture",
+    5504
+   ],
+   [
+    "runeBinding",
+    31622
+   ],
+   [
+    "GodCrackRays",
+    44553
+   ],
+   [
+    "crackGlow",
+    19181
+   ],
+   [
+    "CircleFire",
+    65511
+   ],
+   [
+    "FinalSparks",
+    480
+   ],
+   [
+    "InhibitorSuck_01",
+    31
+   ],
+   [
+    "InhibitorSuck_02",
+    8314
+   ],
+   [
+    "InhibitorSuck_03",
+    12792
+   ],
+   [
+    "afterGlow",
+    41280
+   ],
+   [
+    "softGlow",
+    18768
+   ],
+   [
+    "DebrisSprites",
+    20385
+   ],
+   [
+    "shards1",
+    3121
+   ],
+   [
+    "distort_in",
+    21352
+   ],
+   [
+    "distort",
+    2569
+   ]
+  ],
+  "nexus/red_idle/dark": [
+   [
+    "sparkles1",
+    6416
+   ],
+   [
+    "structureGlow",
+    13946
+   ],
+   [
+    "softGoldGlow",
+    13546
+   ],
+   [
+    "sharpGoldGlow",
+    453
+   ],
+   [
+    "Temp_Mesh",
+    58530
+   ],
+   [
+    "Temp_Mesh1",
+    55389
+   ]
+  ],
+  "nexus/red_idle/light": [
+   [
+    "sparkles1",
+    6412
+   ],
+   [
+    "structureGlow",
+    13944
+   ],
+   [
+    "softGoldGlow",
+    13546
+   ],
+   [
+    "sharpGoldGlow",
+    452
+   ],
+   [
+    "Temp_Mesh",
+    58505
+   ],
+   [
+    "Temp_Mesh1",
+    55376
+   ]
+  ],
+  "turret/blue_bolt/dark": [
+   [
+    "sparkBehind1",
+    1692
+   ],
+   [
+    "trail2",
+    3280
+   ],
+   [
+    "trail3",
+    1897
+   ],
+   [
+    "misGeo1",
+    1179
+   ],
+   [
+    "bigBright1",
+    1265
+   ],
+   [
+    "bigBright2",
+    20089
+   ],
+   [
+    "Temp_Mesh",
+    2140
+   ],
+   [
+    "spark_trail",
+    1505
+   ],
+   [
+    "trail4",
+    1976
+   ],
+   [
+    "trail5",
+    3574
+   ],
+   [
+    "trail6",
+    6266
+   ],
+   [
+    "spark_trail1",
+    3806
+   ],
+   [
+    "RayFront",
+    6604
+   ]
+  ],
+  "turret/blue_bolt/light": [
+   [
+    "sparkBehind1",
+    1718
+   ],
+   [
+    "trail2",
+    3748
+   ],
+   [
+    "trail3",
+    1896
+   ],
+   [
+    "misGeo1",
+    1175
+   ],
+   [
+    "bigBright1",
+    1265
+   ],
+   [
+    "bigBright2",
+    20089
+   ],
+   [
+    "Temp_Mesh",
+    2139
+   ],
+   [
+    "spark_trail",
+    1503
+   ],
+   [
+    "trail4",
+    1974
+   ],
+   [
+    "trail5",
+    3574
+   ],
+   [
+    "trail6",
+    6272
+   ],
+   [
+    "spark_trail1",
+    3805
+   ],
+   [
+    "RayFront",
+    6604
+   ]
+  ],
+  "turret/blue_hit/dark": [
+   [
+    "PoolGlow",
+    18983
+   ],
+   [
+    "PoolGlow1",
+    24139
+   ],
+   [
+    "FlashGlow",
+    22807
+   ],
+   [
+    "FlashGlow1",
+    3577
+   ],
+   [
+    "LightRays",
+    5611
+   ],
+   [
+    "LightRays1",
+    16109
+   ]
+  ],
+  "turret/blue_hit/light": [
+   [
+    "PoolGlow",
+    18983
+   ],
+   [
+    "PoolGlow1",
+    36829
+   ],
+   [
+    "FlashGlow",
+    22807
+   ],
+   [
+    "FlashGlow1",
+    3577
+   ],
+   [
+    "LightRays",
+    5611
+   ],
+   [
+    "LightRays1",
+    16109
+   ]
+  ],
+  "turret/blue_idle/dark": [
+   [
+    "ambientGlow",
+    20187
+   ],
+   [
+    "sparkles1",
+    1826
+   ]
+  ],
+  "turret/blue_idle/light": [
+   [
+    "ambientGlow",
+    20187
+   ],
+   [
+    "sparkles1",
+    1826
+   ]
+  ],
+  "turret/break_1/dark": [
+   [
+    "Ground_DustCloud",
+    24077
+   ],
+   [
+    "DustCloud",
+    11270
+   ],
+   [
+    "Clumps1",
+    121
+   ]
+  ],
+  "turret/break_1/light": [
+   [
+    "Ground_DustCloud",
+    35981
+   ],
+   [
+    "DustCloud",
+    14323
+   ],
+   [
+    "Clumps1",
+    238
+   ]
+  ],
+  "turret/break_2/dark": [
+   [
+    "DustCloud",
+    15272
+   ],
+   [
+    "Ground_DustCloud",
+    25532
+   ],
+   [
+    "Clumps1",
+    255
+   ]
+  ],
+  "turret/break_2/light": [
+   [
+    "DustCloud",
+    17809
+   ],
+   [
+    "Ground_DustCloud",
+    38059
+   ],
+   [
+    "Clumps1",
+    378
+   ]
+  ],
+  "turret/break_3/dark": [
+   [
+    "Ground_DustCloud",
+    37177
+   ],
+   [
+    "Clumps1",
+    157
+   ]
+  ],
+  "turret/break_3/light": [
+   [
+    "Ground_DustCloud",
+    46641
+   ],
+   [
+    "Clumps1",
+    285
+   ]
+  ],
+  "turret/explosion/dark": [
+   [
+    "Godrays",
+    10431
+   ],
+   [
+    "GodCrackRays",
+    45186
+   ],
+   [
+    "GodRaysOnlyBegin",
+    64990
+   ],
+   [
+    "GodRaysOnly1",
+    65536
+   ],
+   [
+    "PWave",
+    57675
+   ],
+   [
+    "QuickPop2",
+    65536
+   ],
+   [
+    "ExplodeRays1",
+    2002
+   ],
+   [
+    "SmokeLinger2",
+    60183
+   ],
+   [
+    "HiLite3",
+    48125
+   ],
+   [
+    "DebrisSmall2",
+    1078
+   ],
+   [
+    "DebrisSprites",
+    2169
+   ],
+   [
+    "SmokeBack3",
+    44473
+   ],
+   [
+    "DistortWave",
+    2037
+   ]
+  ],
+  "turret/explosion/light": [
+   [
+    "Godrays",
+    10431
+   ],
+   [
+    "GodCrackRays",
+    45186
+   ],
+   [
+    "GodRaysOnlyBegin",
+    64990
+   ],
+   [
+    "GodRaysOnly1",
+    65536
+   ],
+   [
+    "PWave",
+    57675
+   ],
+   [
+    "QuickPop2",
+    65536
+   ],
+   [
+    "ExplodeRays1",
+    2002
+   ],
+   [
+    "SmokeLinger2",
+    63480
+   ],
+   [
+    "HiLite3",
+    48123
+   ],
+   [
+    "DebrisSmall2",
+    1080
+   ],
+   [
+    "DebrisSprites",
+    2235
+   ],
+   [
+    "SmokeBack3",
+    50183
+   ],
+   [
+    "DistortWave",
+    2563
+   ]
+  ],
+  "turret/red_bolt/dark": [
+   [
+    "sparkBehind",
+    4231
+   ],
+   [
+    "trail1",
+    2639
+   ],
+   [
+    "misGeo",
+    658
+   ],
+   [
+    "bigBright",
+    10669
+   ]
+  ],
+  "turret/red_bolt/light": [
+   [
+    "sparkBehind",
+    4385
+   ],
+   [
+    "trail1",
+    2638
+   ],
+   [
+    "misGeo",
+    657
+   ],
+   [
+    "bigBright",
+    10669
+   ]
+  ],
+  "turret/red_explosion/dark": [
+   [
+    "Godrays",
+    10050
+   ],
+   [
+    "GodCrackRays",
+    21720
+   ],
+   [
+    "GodRaysOnlyBegin",
+    63968
+   ],
+   [
+    "GodRaysOnly1",
+    65019
+   ],
+   [
+    "PWave",
+    41904
+   ],
+   [
+    "QuickPop2",
+    65536
+   ],
+   [
+    "ExplodeRays1",
+    1908
+   ],
+   [
+    "SmokeBack2",
+    51684
+   ],
+   [
+    "SmokeLinger2",
+    61111
+   ],
+   [
+    "HiLite3",
+    41760
+   ],
+   [
+    "DebrisSmall2",
+    1446
+   ],
+   [
+    "DebrisSprites",
+    533
+   ],
+   [
+    "DistortWave",
+    2037
+   ]
+  ],
+  "turret/red_explosion/light": [
+   [
+    "Godrays",
+    10050
+   ],
+   [
+    "GodCrackRays",
+    21720
+   ],
+   [
+    "GodRaysOnlyBegin",
+    63968
+   ],
+   [
+    "GodRaysOnly1",
+    65019
+   ],
+   [
+    "PWave",
+    41904
+   ],
+   [
+    "QuickPop2",
+    65536
+   ],
+   [
+    "ExplodeRays1",
+    1906
+   ],
+   [
+    "SmokeBack2",
+    53767
+   ],
+   [
+    "SmokeLinger2",
+    63429
+   ],
+   [
+    "HiLite3",
+    41755
+   ],
+   [
+    "DebrisSmall2",
+    1570
+   ],
+   [
+    "DebrisSprites",
+    557
+   ],
+   [
+    "DistortWave",
+    2563
+   ]
+  ],
+  "turret/red_hit/dark": [
+   [
+    "PoolGlow1",
+    12457
+   ],
+   [
+    "PoolGlow2",
+    31271
+   ],
+   [
+    "FlashGlow1",
+    32056
+   ],
+   [
+    "FlashGlow2",
+    3142
+   ],
+   [
+    "LightRays1",
+    5713
+   ],
+   [
+    "LightRays2",
+    17203
+   ]
+  ],
+  "turret/red_hit/light": [
+   [
+    "PoolGlow1",
+    12457
+   ],
+   [
+    "PoolGlow2",
+    40479
+   ],
+   [
+    "FlashGlow1",
+    32056
+   ],
+   [
+    "FlashGlow2",
+    3142
+   ],
+   [
+    "LightRays1",
+    5713
+   ],
+   [
+    "LightRays2",
+    17203
+   ]
+  ],
+  "turret/red_idle/dark": [
+   [
+    "ambientGlow",
+    17459
+   ],
+   [
+    "sparkles1",
+    1773
+   ]
+  ],
+  "turret/red_idle/light": [
+   [
+    "ambientGlow",
+    17459
+   ],
+   [
+    "sparkles1",
+    1772
+   ]
+  ]
+ }
+}

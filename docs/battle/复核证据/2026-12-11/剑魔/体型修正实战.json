@@ -1,0 +1,1080 @@
+{
+  "build": "16.24.8451217+branch.releases-16-24.content.release",
+  "client": "项目桌面 Chrome 实战工作台，20 Hz 宿主、最高画质",
+  "sourceRuns": [
+    {
+      "radius": 24,
+      "openingAttack": {
+        "aatrox/aa_trail_01": {
+          "tick": 32,
+          "clip": "Attack1",
+          "radius": 24,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/aa_trail_02": {
+          "tick": 55,
+          "clip": "Attack2",
+          "radius": 24,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/aa_trail_03": {
+          "tick": 77,
+          "clip": "Attack3",
+          "radius": 24,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/passive_ready": {
+          "tick": 78,
+          "clip": "Attack3",
+          "radius": 24,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/passive_trail": {
+          "tick": 97,
+          "clip": "Passive_Attack",
+          "radius": 24,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bound": 223.04190502536454
+        },
+        "aatrox/passive_hit": {
+          "tick": 100,
+          "clip": "Passive_Attack",
+          "radius": 24,
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "bound": 208.70159829862456
+        }
+      },
+      "contactScreenshotTick": 99,
+      "worldEnderAgainstDummy": [
+        {
+          "tick": 25,
+          "radius": 24,
+          "system": "aatrox/empowered",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            22.967531086804875,
+            149.75380596006187,
+            197.67958852687028
+          ]
+        },
+        {
+          "tick": 26,
+          "radius": 24,
+          "system": "aatrox/passive_ready",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            8.711028219112563,
+            233.66220177520765,
+            163.5131800997171
+          ]
+        },
+        {
+          "tick": 30,
+          "radius": 24,
+          "system": "aatrox/r_fear",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            20,
+            0,
+            193.4799999999999
+          ]
+        },
+        {
+          "tick": 50,
+          "radius": 24,
+          "system": "aatrox/passive_trail",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bound": 223.04190502536454,
+          "position": [
+            19.9998722656702,
+            2.9062854008542516,
+            169.22184300058828
+          ]
+        },
+        {
+          "tick": 53,
+          "radius": 24,
+          "system": "aatrox/passive_hit",
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "bound": 208.70159829862456,
+          "position": [
+            20,
+            64.02178770984837,
+            60
+          ]
+        },
+        {
+          "tick": 75,
+          "radius": 24,
+          "system": "aatrox/r_attack_01",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            19.9998722656702,
+            -37.28335540026191,
+            169.22184300058828
+          ]
+        },
+        {
+          "tick": 94,
+          "radius": 24,
+          "system": "aatrox/r_attack_02",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            19.9998722656702,
+            -37.28335540026191,
+            169.22184300058828
+          ]
+        }
+      ],
+      "worldEnderAgainstRangedMinions": {
+        "unit/8/aatrox/empowered/C_Buffbone_Glb_Center_Loc": {
+          "tick": 25,
+          "radius": 24,
+          "system": "aatrox/empowered",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "unit/8/aatrox/passive_ready/Weapon_Heart": {
+          "tick": 26,
+          "radius": 24,
+          "system": "aatrox/passive_ready",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "world-ender/25": {
+          "tick": 30,
+          "radius": 24,
+          "system": "aatrox/r_fear",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "unit/8/aatrox/passive_trail/C_Buffbone_GLB_Layout_Loc": {
+          "tick": 50,
+          "radius": 24,
+          "system": "aatrox/passive_trail",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bound": 223.04190502536454
+        },
+        "contact/38": {
+          "tick": 53,
+          "radius": 24,
+          "system": "aatrox/passive_hit",
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "bound": 202.49171940585268
+        },
+        "world-ender/53": {
+          "tick": 75,
+          "radius": 24,
+          "system": "aatrox/r_fear",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        }
+      },
+      "fold": [
+        {
+          "tick": 98,
+          "radius": 24,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 99,
+          "radius": 24,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 100,
+          "radius": 24,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 101,
+          "radius": 24,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 102,
+          "radius": 24,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [
+            [
+              "Sword",
+              0.476190447807312,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 103,
+          "radius": 24,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [
+            [
+              "Sword",
+              0.9523809552192688,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 104,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 105,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 106,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 107,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 108,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 109,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 110,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 111,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 112,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 113,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              0.9523809552192688,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 114,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              0.476190447807312,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 115,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              0.23809517920017242,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 116,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 117,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 118,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 119,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 120,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 121,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 122,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 123,
+          "radius": 24,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        }
+      ]
+    },
+    {
+      "radius": 31.2,
+      "openingAttack": {
+        "aatrox/aa_trail_01": {
+          "tick": 32,
+          "clip": "Attack1",
+          "radius": 31.200000000000003,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/aa_trail_02": {
+          "tick": 55,
+          "clip": "Attack2",
+          "radius": 31.200000000000003,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/aa_trail_03": {
+          "tick": 77,
+          "clip": "Attack3",
+          "radius": 31.200000000000003,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/passive_ready": {
+          "tick": 78,
+          "clip": "Attack3",
+          "radius": 31.200000000000003,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "aatrox/passive_trail": {
+          "tick": 97,
+          "clip": "Passive_Attack",
+          "radius": 31.200000000000003,
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bound": 239.9544765329739
+        },
+        "aatrox/passive_hit": {
+          "tick": 100,
+          "clip": "Passive_Attack",
+          "radius": 31.200000000000003,
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "bound": 208.70159829862456
+        }
+      },
+      "contactScreenshotTick": 99,
+      "worldEnderAgainstDummy": [
+        {
+          "tick": 30,
+          "radius": 31.200000000000003,
+          "system": "aatrox/passive_ready",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            34.32698123365818,
+            262.79996935208686,
+            168.91354076416658
+          ]
+        },
+        {
+          "tick": 30,
+          "radius": 31.200000000000003,
+          "system": "aatrox/empowered",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            23.301747599299063,
+            143.22232129065375,
+            172.19390408425676
+          ]
+        },
+        {
+          "tick": 30,
+          "radius": 31.200000000000003,
+          "system": "aatrox/r_fear",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            20,
+            0,
+            193.4799999999999
+          ]
+        },
+        {
+          "tick": 50,
+          "radius": 31.200000000000003,
+          "system": "aatrox/passive_trail",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bound": 239.9544765329739,
+          "position": [
+            21.183684773082256,
+            -26.221828978889477,
+            176.58906982953812
+          ]
+        },
+        {
+          "tick": 53,
+          "radius": 31.200000000000003,
+          "system": "aatrox/passive_hit",
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "bound": 208.70159829862456,
+          "position": [
+            20,
+            64.02178770984837,
+            60
+          ]
+        },
+        {
+          "tick": 87,
+          "radius": 31.200000000000003,
+          "system": "aatrox/r_attack_01",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            23.196244622616927,
+            -78.46836202034049,
+            177.33341427176424
+          ]
+        },
+        {
+          "tick": 106,
+          "radius": 31.200000000000003,
+          "system": "aatrox/r_attack_02",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "position": [
+            23.196244622616927,
+            -78.46836202034049,
+            177.33341427176424
+          ]
+        }
+      ],
+      "worldEnderAgainstRangedMinions": {
+        "unit/8/aatrox/passive_ready/Weapon_Heart": {
+          "tick": 30,
+          "radius": 31.200000000000003,
+          "system": "aatrox/passive_ready",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "unit/8/aatrox/empowered/C_Buffbone_Glb_Center_Loc": {
+          "tick": 30,
+          "radius": 31.200000000000003,
+          "system": "aatrox/empowered",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "world-ender/41": {
+          "tick": 30,
+          "radius": 31.200000000000003,
+          "system": "aatrox/r_fear",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        },
+        "unit/8/aatrox/passive_trail/C_Buffbone_GLB_Layout_Loc": {
+          "tick": 50,
+          "radius": 31.200000000000003,
+          "system": "aatrox/passive_trail",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ],
+          "bound": 239.9544765329739
+        },
+        "contact/55": {
+          "tick": 53,
+          "radius": 31.200000000000003,
+          "system": "aatrox/passive_hit",
+          "scale": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "bound": 202.49171940585268
+        },
+        "world-ender/82": {
+          "tick": 75,
+          "radius": 31.200000000000003,
+          "system": "aatrox/r_fear",
+          "scale": [
+            0.48,
+            0.48,
+            0.48
+          ]
+        }
+      },
+      "fold": [
+        {
+          "tick": 98,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 99,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 100,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 101,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 102,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [
+            [
+              "Sword",
+              0.476190447807312,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 103,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_ReSheath_fullbody_anm",
+          "host": [
+            [
+              "Sword",
+              0.9523809552192688,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 104,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 105,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 106,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 107,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 108,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 109,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 110,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 111,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 112,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              1,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 113,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              0.9523809552192688,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 114,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              0.476190447807312,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 115,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [
+            [
+              "Sword",
+              0.23809517920017242,
+              1,
+              1
+            ]
+          ],
+          "particles": 1
+        },
+        {
+          "tick": 116,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 117,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 118,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 119,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 120,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 121,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 122,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        },
+        {
+          "tick": 123,
+          "radius": 31.200000000000003,
+          "clip": "Aatrox_sheath_run01_anm",
+          "host": [],
+          "particles": 0
+        }
+      ]
+    }
+  ],
+  "targetRuns": [
+    {
+      "tick": 116,
+      "sourceRadius": 24,
+      "target": "malphite",
+      "targetRadius": 24,
+      "system": "aatrox/passive_hit",
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "bound": 225.68454249810185
+    },
+    {
+      "tick": 130,
+      "sourceRadius": 24,
+      "target": "malphite",
+      "targetRadius": 31.200000000000003,
+      "system": "aatrox/passive_hit",
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "bound": 243.3899052475324
+    }
+  ]
+}

@@ -1,0 +1,1626 @@
+{
+  "sourceCheck": {
+    "client": "16.24.8451217+branch.releases-16-24.content.release",
+    "publication": "16.19.8217343+branch.releases-16-19.content.release",
+    "verifiedSystems": 36,
+    "verifiedDependencies": 200
+  },
+  "hostBeforeUpdate": {
+    "siege_minion/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "siege_minion"
+        ]
+      ],
+      "births": {},
+      "lights": {},
+      "events": {
+        "28": [
+          62,
+          40
+        ]
+      },
+      "hits": {
+        "hit/28": [
+          62,
+          [
+            0.2,
+            0.2,
+            0.2
+          ],
+          14
+        ]
+      }
+    }
+  },
+  "hostAfterUpdate": {
+    "siege_minion/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "siege_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 820
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {
+        "28": [
+          62,
+          80
+        ]
+      },
+      "hits": {
+        "hit/28": [
+          62,
+          [
+            0.4,
+            0.4,
+            0.4
+          ],
+          14
+        ]
+      },
+      "mounts": {
+        "8": "baron/siege_glow"
+      }
+    },
+    "melee_minion/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "melee_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 820
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body"
+      }
+    },
+    "ranged_minion/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "ranged_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 820
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/blue_ranged_glow"
+      }
+    },
+    "super_minion/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "super_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 820
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body"
+      }
+    },
+    "melee_minion_squad/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "melee_minion"
+        ],
+        [
+          9,
+          "melee_minion"
+        ],
+        [
+          10,
+          "melee_minion"
+        ],
+        [
+          11,
+          "melee_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 399.7989898732233,
+            "y": 800.2010101267766
+          },
+          "Blue"
+        ],
+        "9": [
+          0,
+          {
+            "x": 399.7989898732233,
+            "y": 839.7989898732234
+          },
+          "Blue"
+        ],
+        "10": [
+          0,
+          {
+            "x": 360.2010101267767,
+            "y": 839.7989898732234
+          },
+          "Blue"
+        ],
+        "11": [
+          0,
+          {
+            "x": 360.2010101267767,
+            "y": 800.2010101267766
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/11": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/body",
+        "10": "baron/body",
+        "11": "baron/body"
+      }
+    },
+    "ranged_minion_squad/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "ranged_minion"
+        ],
+        [
+          9,
+          "ranged_minion"
+        ],
+        [
+          10,
+          "ranged_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 802
+          },
+          "Blue"
+        ],
+        "9": [
+          0,
+          {
+            "x": 400.7846096908265,
+            "y": 838
+          },
+          "Blue"
+        ],
+        "10": [
+          0,
+          {
+            "x": 359.2153903091735,
+            "y": 838
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/blue_ranged_glow",
+        "9": "baron/blue_ranged_glow",
+        "10": "baron/blue_ranged_glow"
+      }
+    },
+    "heavy_minion_squad/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "super_minion"
+        ],
+        [
+          9,
+          "siege_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 780.50001
+          },
+          "Blue"
+        ],
+        "9": [
+          0,
+          {
+            "x": 380,
+            "y": 870
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {
+        "42": [
+          65,
+          80
+        ]
+      },
+      "hits": {
+        "hit/42": [
+          65,
+          [
+            0.4,
+            0.4,
+            0.4
+          ],
+          14
+        ]
+      },
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/siege_glow"
+      }
+    },
+    "siege_minion_squad/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "siege_minion"
+        ],
+        [
+          9,
+          "siege_minion"
+        ],
+        [
+          10,
+          "siege_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 794.02
+          },
+          "Blue"
+        ],
+        "9": [
+          0,
+          {
+            "x": 409.99911998709297,
+            "y": 845.98
+          },
+          "Blue"
+        ],
+        "10": [
+          0,
+          {
+            "x": 350.00088001290703,
+            "y": 845.98
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {
+        "58": [
+          61,
+          80
+        ]
+      },
+      "hits": {
+        "hit/58": [
+          61,
+          [
+            0.4,
+            0.4,
+            0.4
+          ],
+          14
+        ]
+      },
+      "mounts": {
+        "8": "baron/siege_glow",
+        "9": "baron/siege_glow",
+        "10": "baron/siege_glow"
+      }
+    },
+    "super_minion_squad/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "super_minion"
+        ],
+        [
+          9,
+          "super_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 330,
+            "y": 820
+          },
+          "Blue"
+        ],
+        "9": [
+          0,
+          {
+            "x": 430,
+            "y": 820
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/body"
+      }
+    },
+    "minion_squad/0": {
+      "team": 0,
+      "units": [
+        [
+          8,
+          "melee_minion"
+        ],
+        [
+          9,
+          "melee_minion"
+        ],
+        [
+          10,
+          "ranged_minion"
+        ],
+        [
+          11,
+          "ranged_minion"
+        ],
+        [
+          12,
+          "ranged_minion"
+        ],
+        [
+          13,
+          "melee_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 776
+          },
+          "Blue"
+        ],
+        "9": [
+          0,
+          {
+            "x": 418.10511776651526,
+            "y": 798
+          },
+          "Blue"
+        ],
+        "10": [
+          0,
+          {
+            "x": 418.1051177665153,
+            "y": 842
+          },
+          "Blue"
+        ],
+        "11": [
+          0,
+          {
+            "x": 380,
+            "y": 864
+          },
+          "Blue"
+        ],
+        "12": [
+          0,
+          {
+            "x": 341.89488223348474,
+            "y": 842
+          },
+          "Blue"
+        ],
+        "13": [
+          0,
+          {
+            "x": 341.8948822334847,
+            "y": 798
+          },
+          "Blue"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/11": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/12": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ],
+        "minion-birth/13": [
+          0,
+          "minion/blue_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/body",
+        "10": "baron/blue_ranged_glow",
+        "11": "baron/blue_ranged_glow",
+        "12": "baron/blue_ranged_glow",
+        "13": "baron/body"
+      }
+    },
+    "siege_minion/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "siege_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 460
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {
+        "28": [
+          65,
+          80
+        ]
+      },
+      "hits": {
+        "hit/28": [
+          65,
+          [
+            0.4,
+            0.4,
+            0.4
+          ],
+          14
+        ]
+      },
+      "mounts": {
+        "8": "baron/siege_glow"
+      }
+    },
+    "melee_minion/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "melee_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 460
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body"
+      }
+    },
+    "ranged_minion/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "ranged_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 460
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/exalted_buf"
+      }
+    },
+    "super_minion/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "super_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 460
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body"
+      }
+    },
+    "melee_minion_squad/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "melee_minion"
+        ],
+        [
+          9,
+          "melee_minion"
+        ],
+        [
+          10,
+          "melee_minion"
+        ],
+        [
+          11,
+          "melee_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 360.2010101267767,
+            "y": 479.7989898732233
+          },
+          "Red"
+        ],
+        "9": [
+          0,
+          {
+            "x": 360.2010101267767,
+            "y": 440.2010101267767
+          },
+          "Red"
+        ],
+        "10": [
+          0,
+          {
+            "x": 399.7989898732233,
+            "y": 440.2010101267767
+          },
+          "Red"
+        ],
+        "11": [
+          0,
+          {
+            "x": 399.7989898732233,
+            "y": 479.7989898732233
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/11": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/body",
+        "10": "baron/body",
+        "11": "baron/body"
+      }
+    },
+    "ranged_minion_squad/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "ranged_minion"
+        ],
+        [
+          9,
+          "ranged_minion"
+        ],
+        [
+          10,
+          "ranged_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 478
+          },
+          "Red"
+        ],
+        "9": [
+          0,
+          {
+            "x": 359.2153903091735,
+            "y": 442
+          },
+          "Red"
+        ],
+        "10": [
+          0,
+          {
+            "x": 400.7846096908265,
+            "y": 442
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/exalted_buf",
+        "9": "baron/exalted_buf",
+        "10": "baron/exalted_buf"
+      }
+    },
+    "heavy_minion_squad/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "super_minion"
+        ],
+        [
+          9,
+          "siege_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 510
+          },
+          "Red"
+        ],
+        "9": [
+          0,
+          {
+            "x": 380,
+            "y": 410
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {
+        "44": [
+          68,
+          80
+        ]
+      },
+      "hits": {
+        "hit/44": [
+          68,
+          [
+            0.4,
+            0.4,
+            0.4
+          ],
+          14
+        ]
+      },
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/siege_glow"
+      }
+    },
+    "siege_minion_squad/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "siege_minion"
+        ],
+        [
+          9,
+          "siege_minion"
+        ],
+        [
+          10,
+          "siege_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 485.98
+          },
+          "Red"
+        ],
+        "9": [
+          0,
+          {
+            "x": 350.00088001290703,
+            "y": 434.02
+          },
+          "Red"
+        ],
+        "10": [
+          0,
+          {
+            "x": 409.99911998709297,
+            "y": 434.02
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {
+        "58": [
+          63,
+          80
+        ]
+      },
+      "hits": {
+        "hit/58": [
+          63,
+          [
+            0.4,
+            0.4,
+            0.4
+          ],
+          14
+        ]
+      },
+      "mounts": {
+        "8": "baron/siege_glow",
+        "9": "baron/siege_glow",
+        "10": "baron/siege_glow"
+      }
+    },
+    "super_minion_squad/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "super_minion"
+        ],
+        [
+          9,
+          "super_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 430,
+            "y": 460
+          },
+          "Red"
+        ],
+        "9": [
+          0,
+          {
+            "x": 330,
+            "y": 460
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/body"
+      }
+    },
+    "minion_squad/1": {
+      "team": 1,
+      "units": [
+        [
+          8,
+          "melee_minion"
+        ],
+        [
+          9,
+          "melee_minion"
+        ],
+        [
+          10,
+          "ranged_minion"
+        ],
+        [
+          11,
+          "ranged_minion"
+        ],
+        [
+          12,
+          "ranged_minion"
+        ],
+        [
+          13,
+          "melee_minion"
+        ]
+      ],
+      "births": {
+        "8": [
+          0,
+          {
+            "x": 380,
+            "y": 504
+          },
+          "Red"
+        ],
+        "9": [
+          0,
+          {
+            "x": 341.89488223348474,
+            "y": 482
+          },
+          "Red"
+        ],
+        "10": [
+          0,
+          {
+            "x": 341.8948822334847,
+            "y": 438
+          },
+          "Red"
+        ],
+        "11": [
+          0,
+          {
+            "x": 380,
+            "y": 416
+          },
+          "Red"
+        ],
+        "12": [
+          0,
+          {
+            "x": 418.10511776651526,
+            "y": 438
+          },
+          "Red"
+        ],
+        "13": [
+          0,
+          {
+            "x": 418.1051177665153,
+            "y": 482
+          },
+          "Red"
+        ]
+      },
+      "lights": {
+        "minion-birth/8": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/9": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/10": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/11": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/12": [
+          0,
+          "minion/red_birth",
+          0.4
+        ],
+        "minion-birth/13": [
+          0,
+          "minion/red_birth",
+          0.4
+        ]
+      },
+      "events": {},
+      "hits": {},
+      "mounts": {
+        "8": "baron/body",
+        "9": "baron/body",
+        "10": "baron/exalted_buf",
+        "11": "baron/exalted_buf",
+        "12": "baron/exalted_buf",
+        "13": "baron/body"
+      }
+    }
+  },
+  "sampleFormats": {
+    "units": "[单位编号, 兵种]",
+    "births": "按单位编号记录 [出生步, 世界落点, 阵营]",
+    "lights": "按实例键记录 [出生步, 绘制系统, 倍率]",
+    "events": "按命中序号记录 [命中步, 宿主半径]",
+    "hits": "按实例键记录 [命中步, 根节点三轴倍率, 采样时实绘粒子数]",
+    "mounts": "施放后按单位编号记录实际绘制的持续系统"
+  },
+  "replayBySeat": {
+    "0": {
+      "unitScenarios": [
+        "heavy_minion_squad--Red--0",
+        "melee_minion--Blue--0",
+        "melee_minion--Red--0",
+        "minion_squad--Red--0",
+        "ranged_minion--Blue--0",
+        "ranged_minion--Red--0",
+        "ranged_minion_squad--Red--0",
+        "siege_minion--Blue--0",
+        "siege_minion--Red--0",
+        "siege_minion_squad--Red--0",
+        "super_minion--Blue--0",
+        "super_minion--Red--0",
+        "voidfish--Red--0"
+      ],
+      "structures": {
+        "map-structures-0": {
+          "sampledSeekTicks": [
+            20,
+            21,
+            36,
+            40,
+            63,
+            69,
+            70,
+            76,
+            83,
+            103,
+            104,
+            119,
+            142,
+            194,
+            216,
+            226,
+            264,
+            280,
+            290,
+            320,
+            322,
+            405,
+            1221
+          ],
+          "trailPixelsAt226": {
+            "bone_cp2": 356,
+            "bone_cp15": 327,
+            "bone_cp8": 251,
+            "bone_cp12": 240,
+            "bone_cp10": 205
+          },
+          "modelScale": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "attack": {
+            "4": {
+              "system": "turret/blue_bolt",
+              "position": [
+                -201.3902047646972,
+                199.44437273028953,
+                327.30705395174397
+              ],
+              "muzzle": [
+                -201.3902047646972,
+                199.44437273028953,
+                327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 0
+            },
+            "7": {
+              "system": "turret/blue_bolt",
+              "position": [
+                -127.16034726323116,
+                128.3475155945579,
+                354.9708506270784
+              ],
+              "muzzle": [
+                -201.3902047646972,
+                199.44437273028953,
+                327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 67
+            },
+            "11": {
+              "system": "turret/blue_hit",
+              "position": [
+                -60,
+                64.02178770984837,
+                380
+              ],
+              "scale": 0.4,
+              "particles": 21
+            }
+          }
+        },
+        "map-structures-1": {
+          "sampledSeekTicks": [
+            20,
+            21,
+            36,
+            40,
+            63,
+            69,
+            70,
+            76,
+            83,
+            103,
+            104,
+            119,
+            142,
+            194,
+            216,
+            226,
+            264,
+            280,
+            290,
+            320,
+            322,
+            405,
+            1221
+          ],
+          "trailPixelsAt226": {
+            "bone_cp2": 300,
+            "bone_cp15": 185,
+            "bone_cp8": 218,
+            "bone_cp12": 229,
+            "bone_cp10": 178
+          },
+          "modelScale": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "attack": {
+            "4": {
+              "system": "turret/red_bolt",
+              "position": [
+                -238.6097952353028,
+                199.44437273028953,
+                -327.30705395174397
+              ],
+              "muzzle": [
+                -238.6097952353028,
+                199.44437273028953,
+                -327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 0
+            },
+            "7": {
+              "system": "turret/red_bolt",
+              "position": [
+                -144.83965273676884,
+                128.3475155945579,
+                -354.9708506270784
+              ],
+              "muzzle": [
+                -238.6097952353028,
+                199.44437273028953,
+                -327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 22
+            },
+            "11": {
+              "system": "turret/red_hit",
+              "position": [
+                -60,
+                64.02178770984837,
+                -380
+              ],
+              "scale": 0.4,
+              "particles": 21
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "unitScenarios": [
+        "heavy_minion_squad--Red--0",
+        "melee_minion--Blue--0",
+        "melee_minion--Red--0",
+        "minion_squad--Red--0",
+        "ranged_minion--Blue--0",
+        "ranged_minion--Red--0",
+        "ranged_minion_squad--Red--0",
+        "siege_minion--Blue--0",
+        "siege_minion--Red--0",
+        "siege_minion_squad--Red--0",
+        "super_minion--Blue--0",
+        "super_minion--Red--0",
+        "voidfish--Red--0"
+      ],
+      "structures": {
+        "map-structures-0": {
+          "sampledSeekTicks": [
+            20,
+            21,
+            36,
+            40,
+            63,
+            69,
+            70,
+            76,
+            83,
+            103,
+            104,
+            119,
+            142,
+            194,
+            216,
+            226,
+            264,
+            280,
+            290,
+            320,
+            322,
+            405,
+            1221
+          ],
+          "trailPixelsAt226": {
+            "bone_cp2": 414,
+            "bone_cp15": 341,
+            "bone_cp8": 299,
+            "bone_cp12": 332,
+            "bone_cp10": 202
+          },
+          "modelScale": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "attack": {
+            "4": {
+              "system": "turret/blue_bolt",
+              "position": [
+                201.3902047646972,
+                199.44437273028953,
+                -327.30705395174397
+              ],
+              "muzzle": [
+                201.3902047646972,
+                199.44437273028953,
+                -327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 0
+            },
+            "7": {
+              "system": "turret/blue_bolt",
+              "position": [
+                127.16034726323116,
+                128.3475155945579,
+                -354.9708506270784
+              ],
+              "muzzle": [
+                201.3902047646972,
+                199.44437273028953,
+                -327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 67
+            },
+            "11": {
+              "system": "turret/blue_hit",
+              "position": [
+                60,
+                64.02178770984837,
+                -380
+              ],
+              "scale": 0.4,
+              "particles": 21
+            }
+          }
+        },
+        "map-structures-1": {
+          "sampledSeekTicks": [
+            20,
+            21,
+            36,
+            40,
+            63,
+            69,
+            70,
+            76,
+            83,
+            103,
+            104,
+            119,
+            142,
+            194,
+            216,
+            226,
+            264,
+            280,
+            290,
+            320,
+            322,
+            405,
+            1221
+          ],
+          "trailPixelsAt226": {
+            "bone_cp2": 255,
+            "bone_cp15": 177,
+            "bone_cp8": 173,
+            "bone_cp12": 151,
+            "bone_cp10": 191
+          },
+          "modelScale": {
+            "princess_tower": 0.36000003600000363,
+            "nexus": 0.2,
+            "inhibitor": 30.588235294117645
+          },
+          "attack": {
+            "4": {
+              "system": "turret/red_bolt",
+              "position": [
+                238.6097952353028,
+                199.44437273028953,
+                327.30705395174397
+              ],
+              "muzzle": [
+                238.6097952353028,
+                199.44437273028953,
+                327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 0
+            },
+            "7": {
+              "system": "turret/red_bolt",
+              "position": [
+                144.83965273676884,
+                128.3475155945579,
+                354.9708506270784
+              ],
+              "muzzle": [
+                238.6097952353028,
+                199.44437273028953,
+                327.30705395174397
+              ],
+              "scale": 0.4,
+              "particles": 22
+            },
+            "11": {
+              "system": "turret/red_hit",
+              "position": [
+                60,
+                64.02178770984837,
+                380
+              ],
+              "scale": 0.4,
+              "particles": 21
+            }
+          }
+        }
+      }
+    }
+  }
+}

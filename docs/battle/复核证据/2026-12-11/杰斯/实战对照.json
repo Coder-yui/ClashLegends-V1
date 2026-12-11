@@ -1,0 +1,415 @@
+{
+  "复验构建": "16.24.8451217+branch.releases-16-24.content.release",
+  "工作台": {
+    "场景": "两场均部署蓝方杰斯、璐璐与红方训练假人，暂停逐步推进到 415 步。在 305 和 345 步分别主动施放两种 W。第二场用璐璐狂野生长增大杰斯。表中步号是该体型下第一次采到绘制的步，不代表动作标记。",
+    "普通形态变化": [
+      {
+        "tick": 0,
+        "radius": 18,
+        "hammer": false
+      },
+      {
+        "tick": 180,
+        "radius": 18,
+        "hammer": true
+      },
+      {
+        "tick": 340,
+        "radius": 18,
+        "hammer": false
+      }
+    ],
+    "增大形态变化": [
+      {
+        "tick": 0,
+        "radius": 18,
+        "hammer": false
+      },
+      {
+        "tick": 57,
+        "radius": 23.400000000000002,
+        "hammer": false
+      },
+      {
+        "tick": 180,
+        "radius": 23.400000000000002,
+        "hammer": true
+      },
+      {
+        "tick": 340,
+        "radius": 23.400000000000002,
+        "hammer": false
+      }
+    ]
+  },
+  "系统": {
+    "jayce/bullet": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Range_Basic_Mis",
+      "层数": 7,
+      "关闭深度测试": [],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 22,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "shot/10"
+      },
+      "增大30%": {
+        "tick": 78,
+        "radius": 23.400000000000002,
+        "scale": 0.4,
+        "key": "shot/17"
+      }
+    },
+    "jayce/field": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_StaticStormShock",
+      "层数": 9,
+      "关闭深度测试": [
+        "GlowJayce",
+        "AoE_Glow",
+        "Lightning_Inner",
+        "Lightning_AoE_Telegraph",
+        "Pulse",
+        "Lightning_Edge",
+        "Lightning_Edge1"
+      ],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 306,
+        "radius": 18,
+        "scale": 0.38,
+        "key": "unit/8/jayce/field"
+      },
+      "增大30%": {
+        "tick": 306,
+        "radius": 23.400000000000002,
+        "scale": 0.38,
+        "key": "unit/8/jayce/field"
+      }
+    },
+    "jayce/field_hit": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_StaticStorm_Hit",
+      "层数": 3,
+      "关闭深度测试": [
+        "GlowJayce",
+        "Flicker"
+      ],
+      "绑定对象系数": {
+        "Flicker": {
+          "size": 0.003
+        }
+      },
+      "普通": {
+        "tick": 316,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "skill-hit/518"
+      },
+      "增大30%": {
+        "tick": 316,
+        "radius": 23.400000000000002,
+        "scale": 0.4,
+        "key": "skill-hit/514"
+      }
+    },
+    "jayce/first_hit_m": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_P_charged_hit",
+      "层数": 10,
+      "关闭深度测试": [
+        "Flicker",
+        "LongFlash",
+        "Flash_Big",
+        "Glow"
+      ],
+      "绑定对象系数": {
+        "Flicker": {
+          "size": 0.003
+        }
+      },
+      "普通": {
+        "tick": 216,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "contact/288"
+      },
+      "增大30%": {
+        "tick": 214,
+        "radius": 23.400000000000002,
+        "scale": 0.4,
+        "key": "contact/282"
+      }
+    },
+    "jayce/first_hit_r": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_P_charged_hit_ranged",
+      "层数": 11,
+      "关闭深度测试": [
+        "Flash_Big",
+        "Glow",
+        "Flicker1"
+      ],
+      "绑定对象系数": {
+        "GLowDown": {
+          "size": 0.003,
+          "offset": 0.005
+        },
+        "Flicker1": {
+          "size": 0.003
+        }
+      },
+      "普通": {
+        "tick": 28,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "hit/33"
+      },
+      "增大30%": {
+        "tick": 344,
+        "radius": 23.400000000000002,
+        "scale": 0.4,
+        "key": "hit/597"
+      }
+    },
+    "jayce/ready_m": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_PassiveReadyMelee",
+      "层数": 4,
+      "关闭深度测试": [],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 181,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/ready_m/BUFFBONE_GLB_WEAPON_1"
+      },
+      "增大30%": {
+        "tick": 181,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/ready_m/BUFFBONE_GLB_WEAPON_1"
+      }
+    },
+    "jayce/ready_r": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_PassiveReadyRange",
+      "层数": 4,
+      "关闭深度测试": [],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 2,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/ready_r/BUFFBONE_CSTM_WEAPON_1"
+      },
+      "增大30%": {
+        "tick": 341,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/ready_r/BUFFBONE_CSTM_WEAPON_1"
+      }
+    },
+    "jayce/stance_hammer": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Stance_Range_Hammer",
+      "层数": 2,
+      "关闭深度测试": [],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 341,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/stance_hammer/BUFFBONE_CSTM_WEAPON_1"
+      },
+      "增大30%": {
+        "tick": 341,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/stance_hammer/BUFFBONE_CSTM_WEAPON_1"
+      }
+    },
+    "jayce/stance_m": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Stance_Melee",
+      "层数": 5,
+      "关闭深度测试": [
+        "Glow1"
+      ],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 181,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/stance_m/BUFFBONE_GLB_WEAPON_1"
+      },
+      "增大30%": {
+        "tick": 181,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/stance_m/BUFFBONE_GLB_WEAPON_1"
+      }
+    },
+    "jayce/stance_r": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Stance_Range",
+      "层数": 6,
+      "关闭深度测试": [
+        "Glow1"
+      ],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 341,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/stance_r/BUFFBONE_CSTM_WEAPON_1"
+      },
+      "增大30%": {
+        "tick": 341,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/stance_r/BUFFBONE_CSTM_WEAPON_1"
+      }
+    },
+    "jayce/swap_m": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Model_Swap",
+      "层数": 6,
+      "关闭深度测试": [
+        "Flash_Big",
+        "Flash_Small"
+      ],
+      "绑定对象系数": {
+        "Flash_Small": {
+          "size": 0.003
+        }
+      },
+      "普通": {
+        "tick": 181,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/swap_m"
+      },
+      "增大30%": {
+        "tick": 181,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/swap_m"
+      }
+    },
+    "jayce/swap_r": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Model_Swap2",
+      "层数": 8,
+      "关闭深度测试": [
+        "FlashSmall",
+        "Flash_Big"
+      ],
+      "绑定对象系数": {
+        "FlashSmall": {
+          "size": 0.003
+        }
+      },
+      "普通": {
+        "tick": 341,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/swap_r"
+      },
+      "增大30%": {
+        "tick": 341,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/swap_r"
+      }
+    },
+    "jayce/w_ready2": {
+      "原包路径": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_Hex_Buff_Ready2",
+      "层数": 1,
+      "关闭深度测试": [],
+      "绑定对象系数": {},
+      "普通": {
+        "tick": 346,
+        "radius": 18,
+        "scale": 0.4,
+        "key": "unit/8/jayce/w_ready2/BUFFBONE_CSTM_WEAPON_GAP_1"
+      },
+      "增大30%": {
+        "tick": 346,
+        "radius": 23.400000000000002,
+        "scale": 0.52,
+        "key": "unit/8/jayce/w_ready2/BUFFBONE_CSTM_WEAPON_GAP_1"
+      }
+    }
+  },
+  "宿主帧回放": {
+    "总步数": 470,
+    "两席位通过的检查数": [
+      48,
+      48
+    ],
+    "换形蒙皮可见区间": {
+      "swap_m/avatar": [
+        185,
+        188
+      ],
+      "swap_r/avatar": [
+        345,
+        348
+      ]
+    },
+    "项目逐层输入抽样": {
+      "jayce/swap_m": {
+        "tick": 181,
+        "start": 180,
+        "size": 0.4,
+        "base": 179.20370692087076,
+        "owner": 8,
+        "asset": 402.06493097996423,
+        "bodyHeight": 71.6814827683483,
+        "layers": [
+          [
+            "Flash_Small",
+            0.9610069502647944,
+            1
+          ]
+        ]
+      },
+      "jayce/first_hit_r": {
+        "tick": 25,
+        "start": 24,
+        "size": 0.4,
+        "base": 325.4477235693882,
+        "owner": 7,
+        "asset": 252.20958979174728,
+        "bodyHeight": 130.1790894277553,
+        "layers": [
+          [
+            "GLowDown",
+            1.235214482970456,
+            1.3136193054185015
+          ],
+          [
+            "Flicker1",
+            1.235214482970456,
+            1
+          ]
+        ]
+      }
+    },
+    "同一战斗帧只增大杰斯30%的换锤抽样": {
+      "tick": 181,
+      "start": 180,
+      "size": 0.52,
+      "base": 179.20370692087076,
+      "owner": 8,
+      "asset": 522.6844102739535,
+      "bodyHeight": 93.1859275988528,
+      "layers": [
+        [
+          "Flash_Small",
+          0.9610069502647944,
+          1
+        ]
+      ]
+    }
+  },
+  "材质回归": {
+    "背景": [
+      "亮",
+      "暗"
+    ],
+    "每个背景逐层绘制数": 76,
+    "零透明度残留或不可见层": []
+  }
+}
