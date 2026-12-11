@@ -41,7 +41,7 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
             continue
         skills.append({
             "image": previous_skills.get(key, {}).get("image", "/play/media/battle/" + key + ".webp"),
-            "id": card_id + "." + slug,
+            "id": key,
             "name": skill["name"]["zh"],
             "description": (
                 "切换武器并重置旧普攻后摇，换枪时可以移动，不能攻击；机枪命中叠攻速，换武器清空层数。"
@@ -103,14 +103,11 @@ def main():
 
     # Existing released skill IDs can be referenced by saved presets. Changes
     # require an explicit migration, even if they arose from copy edits.
-    if CATALOG.exists():
-        previous = json.loads(CATALOG.read_text())
-        old = {s["id"] for c in previous["cards"] for s in c["skills"]}
-        new = {s["id"] for c in cards for s in c["skills"]}
-        # room_deck maps the retired global heal to the surviving overheal choice.
-        removed = old - new - {"heal.empowered-heal"}
-        if removed:
-            raise ValueError(f"Skill migration required: {sorted(removed)}")
+    new = {s["id"] for c in cards for s in c["skills"]}
+    # room_deck maps the retired global heal to the surviving overheal choice.
+    removed = previous_skills.keys() - new - {"heal.empowered-heal"}
+    if removed:
+        raise ValueError(f"Skill migration required: {sorted(removed)}")
 
     shared = PROMO / "00-公共素材"
     rift = save_art(shared / "竞技场与建筑图片/arena_cinematic_concept_16x9.png",
