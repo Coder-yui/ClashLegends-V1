@@ -1,7 +1,7 @@
 use rand::seq::{IndexedRandom, SliceRandom};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use crate::{fail, id, Result};
 
@@ -90,6 +90,10 @@ pub fn battle_catalog() -> Value {
     catalog["defaultDeck"] =
         json!(clash_battle_core::classic::representative_deck().map(|card| card.key));
     catalog["version"] = json!(clash_battle_core::classic::replay::CONTENT_VERSION);
+    catalog["startup"] = json!({
+        "assetVersion": env!("BATTLE_ASSETS"),
+        "models": public_model_resources(),
+    });
     catalog
 }
 
@@ -418,18 +422,20 @@ pub(crate) struct MatchResources<'a> {
     pub active_skills: BTreeMap<&'a str, &'a str>,
 }
 
-/// The private part of the manifest can only depend on this seat's frozen deck.
-pub(crate) fn match_resources(deck: &Value, team: usize) -> MatchResources<'_> {
+fn model_index() -> &'static Value {
     static INDEX: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
-    let index = INDEX.get_or_init(|| {
+    INDEX.get_or_init(|| {
         serde_json::from_str(include_str!("../../content/model_resources.json")).unwrap()
-    });
-    let mut files = std::collections::BTreeSet::new();
-    let mut add = |paths: &'static Value| {
-        if let Some(paths) = paths.as_array() {
-            files.extend(paths.iter().filter_map(Value::as_str));
-        }
-    };
+    })
+}
+
+fn model_paths(paths: &'static Value) -> impl Iterator<Item = &'static str> {
+    paths.as_array().into_iter().flatten().filter_map(Value::as_str)
+}
+
+fn public_model_resources() -> BTreeSet<&'static str> {
+    let index = model_index();
+    let mut files = BTreeSet::new();
     for id in [
         "princess_tower",
         "nexus",
@@ -439,19 +445,26 @@ pub(crate) fn match_resources(deck: &Value, team: usize) -> MatchResources<'_> {
         "siege_minion",
     ] {
         for side in [0, 1] {
-            add(&index[id][side]["base"]);
+            files.extend(model_paths(&index[id][side]["base"]));
         }
     }
+    files
+}
+
+/// The private part of the manifest can only depend on this seat's frozen deck.
+pub(crate) fn match_resources(deck: &Value, team: usize) -> MatchResources<'_> {
+    let index = model_index();
+    let mut files = public_model_resources();
     let cards = deck["cards"].as_array().unwrap();
     let mut active_skills = BTreeMap::new();
     let active_mirror = cards.iter().take(2).any(|c| c == "mirror");
     for (slot, id) in cards.iter().filter_map(Value::as_str).enumerate() {
         let entry = &index[id][team];
-        add(&entry["base"]);
+        files.extend(model_paths(&entry["base"]));
         if slot < 2 || active_mirror {
             if let Some(skill) = deck["skills"][id].as_str() {
                 active_skills.insert(id, skill);
-                add(&entry[skill]);
+                files.extend(model_paths(&entry[skill]));
             }
         }
     }

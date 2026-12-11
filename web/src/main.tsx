@@ -11,6 +11,7 @@ import { RoomPage } from "./room-page";
 import { Recordings, ReplayPage } from "./recordings";
 import { MatchPage } from "./match-page";
 import { MatchLoading } from "./match-loading";
+import { prepareGame, preparedGameVersion } from "./game-startup";
 import {
   lazy,
   Suspense,
@@ -52,6 +53,9 @@ function App({ url }: { url: string }) {
     lock = useRef(false),
     previous = useRef<Room | undefined>(undefined);
   const [boot, setBoot] = useState(false);
+  const [firstLaunch] = useState(() => !preparedGameVersion);
+  const [startupAttempt, setStartupAttempt] = useState(0);
+  const [startupProgress, setStartupProgress] = useState<{ completed: number; total: number }>();
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -107,7 +111,12 @@ function App({ url }: { url: string }) {
         );
         if (!active) return;
         setCatalog(c);
-        await refresh();
+        await Promise.all([
+          refresh(),
+          !page && c.startup && prepareGame(c.startup, (completed, total) => {
+            if (active) setStartupProgress({ completed, total });
+          }),
+        ]);
         if (active) {
           setBoot(true);
           if (invite) setDialog("join");
@@ -120,7 +129,7 @@ function App({ url }: { url: string }) {
     return () => {
       active = false;
     };
-  }, [refresh]);
+  }, [refresh, startupAttempt]);
   useEffect(() => {
     if (!boot) return;
     let stopped = false,
@@ -247,6 +256,22 @@ function App({ url }: { url: string }) {
     catalog?.workbench &&
     session &&
     (!session.accountsEnabled || session.role === "admin");
+  if (hall && !boot && (firstLaunch || (catalog?.startup && preparedGameVersion !== catalog.startup.assetVersion))) {
+    return (
+      <MatchLoading
+        game
+        error={err}
+        status={startupProgress ? "正在准备战场引擎和公共单位模型…" : "正在连接大厅…"}
+        progress={startupProgress}
+      >
+        <button onClick={() => {
+          setError("");
+          setStartupProgress(undefined);
+          setStartupAttempt(n => n + 1);
+        }}>重新加载资源</button>
+      </MatchLoading>
+    );
+  }
   if (page === "matches" && (!catalog || !session || (!match && !boot))) {
     return <MatchLoading error={err} />;
   }

@@ -1,4 +1,5 @@
 import { loadNexusTrails, NexusTrails } from "./nexus-trails";
+import { modelBytes } from "./game-startup";
 import { weaponFormsForAsset } from "./unit-presentation";
 import { applyHammerPose } from "./jayce-weapon";
 import { visibleSkill } from "./battle-loadout";
@@ -868,24 +869,12 @@ export function releaseAsset(asset: GLTF) {
 }
 
 async function glb(file: string, version?: string, path = "/play/media/models/") {
-  const url =
-    path + file + (version ? "?v=" + encodeURIComponent(version) : "");
-  const abort = new AbortController();
-  const timeout = window.setTimeout(() => abort.abort(), 60_000);
-  let bytes: ArrayBuffer;
-  try {
-    const response = await fetch(url, { signal: abort.signal });
-    if (!response.ok)
-      throw new Error("模型 " + file + " HTTP " + response.status);
-    bytes = await response.arrayBuffer();
-    if (file.endsWith(".gz") && new DataView(bytes).getUint16(0) === 0x1f8b) {
-      const stream = new Blob([bytes])
-        .stream()
-        .pipeThrough(new DecompressionStream("gzip"));
-      bytes = await new Response(stream).arrayBuffer();
-    }
-  } finally {
-    window.clearTimeout(timeout);
+  let bytes = await modelBytes(file, version, path);
+  if (file.endsWith(".gz") && new DataView(bytes).getUint16(0) === 0x1f8b) {
+    const stream = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    bytes = await new Response(stream).arrayBuffer();
   }
   const asset = await new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)

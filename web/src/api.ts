@@ -38,6 +38,7 @@ export interface CatalogMap {
 }
 export interface Catalog {
   workbench?: boolean;
+  startup?: { assetVersion: string; models: string[] };
   cards: Card[];
   version: string;
   defaultDeck: string[];

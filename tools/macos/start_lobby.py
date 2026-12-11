@@ -59,6 +59,7 @@ def build():
         run("npm", "--prefix", "web", "ci")
     index = web / "dist/index.html"
     inputs = [web / name for name in ("index.html", "package.json", "package-lock.json", "vite.config.ts", "tsconfig.json")]
+    inputs.extend((ROOT / "content").glob("*.json"))
     for folder in ("src", "public"):
         inputs.extend((web / folder).rglob("*"))
     if not index.exists() or any(p.exists() and p.stat().st_mtime > index.stat().st_mtime for p in inputs):
