@@ -6,6 +6,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 import gzip
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -54,6 +55,33 @@ def asset(data, extension):
     if not file.exists():
         replace_file(file, data)
     return name
+
+
+def texture_key(data):
+    from PIL import Image
+    with Image.open(BytesIO(data)) as image:
+        # Only compare plain eight-bit textures. Colour profiles, palettes and
+        # animation metadata can change how the browser renders the same samples.
+        if data[24] == 8 and image.mode in ("RGB", "RGBA") and not image.info and image.n_frames == 1:
+            return image.size, sha(image.convert("RGBA").tobytes())
+    return sha(data)
+
+
+class PublishedTextures:
+    def __init__(self):
+        self.by_pixels = None
+
+    def publish(self, png):
+        data = png.read_bytes()
+        name = sha(data)[:24] + ".png"
+        if (OUTPUT / name).is_file():
+            return name
+        if self.by_pixels is None:
+            self.by_pixels = {texture_key(f.read_bytes()): f.name for f in sorted(OUTPUT.glob("*.png"))}
+        key = texture_key(data)
+        if key not in self.by_pixels:
+            self.by_pixels[key] = asset(data, ".png")
+        return self.by_pixels[key]
 
 
 def entry_hash(name):
@@ -172,6 +200,7 @@ class NativeAssets:
     def __init__(self, final, tools, scb, tmp):
         self.final, self.tools, self.scb, self.tmp = final, tools, scb, tmp
         self.indices, self.published = {}, {}
+        self.textures = PublishedTextures()
 
     def index(self, wad):
         if wad not in self.indices:
@@ -245,11 +274,11 @@ class NativeAssets:
                     png = source.with_suffix(".png")
                     with Image.open(source) as texture:
                         texture.convert("RGBA").save(png)
-                    record["file"] = asset(png.read_bytes(), ".png")
+                    record["file"] = self.textures.publish(png)
                 elif p.endswith(".tex"):
                     png = source.with_suffix(".png")
                     command(self.tools / "ltk-tex-utils", "decode", source, "-o", png)
-                    record["file"] = asset(png.read_bytes(), ".png")
+                    record["file"] = self.textures.publish(png)
                 elif p.endswith(".scb"):
                     record["file"] = asset(
                         (colored_scb(source) if mesh_colors else None)

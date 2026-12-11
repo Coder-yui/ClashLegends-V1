@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 from lol_client import CLIENT_ROOT
+from import_battle_effects import texture_key
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "web/public/media/vfx"
@@ -131,12 +132,18 @@ def verify(source, wadtools, reader=None):
                 if field.endswith("File"):
                     check(value in dependencies, key + " untraced " + value)
         layers += len(header["layers"])
+    texture_files = {}
     for file in files:
+        data = (MEDIA / file).read_bytes()
         check(
-            hashlib.sha256((MEDIA / file).read_bytes()).hexdigest()[:24]
+            hashlib.sha256(data).hexdigest()[:24]
             == file.split(".")[0],
             file,
         )
+        if file.endswith(".png"):
+            key = texture_key(data)
+            prior = texture_files.setdefault(key, file)
+            check(prior == file, f"Duplicate published texture: {prior} and {file}")
     check(
         files == {f.name for f in MEDIA.iterdir() if f.is_file()},
         "Unreferenced published files",

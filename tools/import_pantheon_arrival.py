@@ -7,7 +7,7 @@ import tempfile
 
 from lol_client import CLIENT_ROOT
 
-from import_battle_effects import ROOT, NativeAssets, command, publishing_lock, replace_file
+from import_battle_effects import ROOT, NativeAssets, PublishedTextures, command, publishing_lock, replace_file
 
 
 def build(source, tools, scb, tmp):
@@ -34,13 +34,17 @@ def build(source, tools, scb, tmp):
     for key in ["color", "stars"]:
         command(tools / "ltk-tex-utils", "decode", paths[key], "-o", tmp / (key+".png"))
     media = ROOT / "web/public/media"
+    (media / "vfx").mkdir(parents=True, exist_ok=True)
     outputs = {}
+    textures = PublishedTextures()
     for key, path in {"spear": paths["spear"].with_suffix(".glb"), "proxy":tmp/"silhouette.glb",
                       "color":tmp/"color.png", "stars":tmp/"stars.png"}.items():
+        if path.suffix == ".png":
+            outputs[key] = "vfx/" + textures.publish(path)
+            continue
         data = path.read_bytes()
         name = hashlib.sha256(data).hexdigest()[:24] + path.suffix
-        # Both textures are shared with the native particles.
-        folder = "vfx" if path.suffix == ".png" else "arrival"
+        folder = "arrival"
         dest = media / folder
         dest.mkdir(parents=True, exist_ok=True)
         replace_file(dest / name, data)

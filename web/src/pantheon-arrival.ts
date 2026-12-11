@@ -13,12 +13,12 @@ import {
   Quaternion,
   SkinnedMesh,
   SRGBColorSpace,
-  TextureLoader,
   Vector3,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import assets from "./pantheon-arrival-assets.json";
+import { loadEffectTexture } from "./effect-texture";
 import type { EffectPath, Frame } from "./battle-field";
 
 const scale = (40 * 0.0075 * 1.05) / 1.3;
@@ -66,14 +66,13 @@ export function arrivalPose(
 
 async function loadAssets() {
   const gltf = new GLTFLoader(),
-    tex = new TextureLoader(),
     url = (k: keyof typeof assets.files) =>
       "/play/media/" + assets.files[k];
   const [spear, proxy, color, stars] = await Promise.all([
     gltf.loadAsync(url("spear")),
     gltf.loadAsync(url("proxy")),
-    tex.loadAsync(url("color")),
-    tex.loadAsync(url("stars")),
+    loadEffectTexture(assets.files.color),
+    loadEffectTexture(assets.files.stars),
   ]);
   for (const t of [color, stars]) {
     t.flipY = false;

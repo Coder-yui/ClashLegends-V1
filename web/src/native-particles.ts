@@ -1,4 +1,5 @@
 import { HitOcclusion, hitOcclusionShader } from "./hit-occlusion";
+import { loadEffectTexture } from "./effect-texture";
 import { sourceSize, warningCenterReference } from "./spell-size-references";
 // Materials and geometry are shared. Live particle pools belong to individual effects.
 import type { EmissionSampler, LiveParticles, prepareLive } from "./generated/ltk-particles";
@@ -649,6 +650,7 @@ export class ParticleLibrary {
   private readonly textures = new Map<string, Promise<T.Texture>>();
   private readonly shapes = new Map<string, Promise<T.BufferGeometry>>();
   private readonly tracks = new Map<string, Promise<Track>>();
+  private siegeGlow?: ReturnType<ParticleLibrary["readDefinition"]>;
   private controller = new AbortController();
   private alive = true;
   readonly earlyScreen = { value: null as T.Texture | null };
@@ -667,8 +669,7 @@ export class ParticleLibrary {
     if (!file) return Promise.resolve(this.white);
     let promise = this.textures.get(file);
     if (!promise) {
-      promise = new T.TextureLoader()
-        .loadAsync(base + file)
+      promise = loadEffectTexture("vfx/" + file)
         .then((tex) => {
           tex.flipY = false;
           tex.wrapS = tex.wrapT = T.RepeatWrapping;
@@ -691,24 +692,24 @@ export class ParticleLibrary {
       throw Error("VFX resource " + file + " HTTP " + response.status);
     return response;
   }
-  private shape(file?: string, pivot?: Layer["meshPivot"]) {
+  private shape(file?: string, pivot?: Layer["meshPivot"]): Promise<T.BufferGeometry> {
     if (!file) return Promise.resolve(this.plane);
     const key = pivot ? file + "/" + pivot.join(",") : file;
     let promise = this.shapes.get(key);
     if (!promise) {
-      promise = this.read(file)
+      const geometry = pivot
+        ? this.shape(file).then(base => {
+            const g = base.clone();
+            g.translate(pivot[0], -pivot[1], -pivot[2]);
+            if (!this.alive) g.dispose();
+            return g;
+          })
+        : this.read(file)
         .then((r) => r.json())
         .then((d) => {
           const g = new T.BufferGeometry();
           const xyz = new Float32Array(d.vertices);
-          for (let j = 0; j < xyz.length; j += 3) {
-            if (pivot) {
-              xyz[j] -= pivot[0];
-              xyz[j + 1] -= pivot[1];
-              xyz[j + 2] -= pivot[2];
-            }
-            xyz[j] *= -1;
-          }
+          for (let j = 0; j < xyz.length; j += 3) xyz[j] *= -1;
           g.setAttribute("position", new T.BufferAttribute(xyz, 3));
           if (d.indices) g.setIndex(d.indices);
           if (d.poses) {
@@ -727,11 +728,11 @@ export class ParticleLibrary {
           );
           if (!this.alive) g.dispose();
           return g;
-        })
-        .catch((e) => {
-          this.shapes.delete(key);
-          throw e;
         });
+      promise = geometry.catch((e) => {
+        this.shapes.delete(key);
+        throw e;
+      });
       this.shapes.set(key, promise);
     }
     return promise;
@@ -986,24 +987,32 @@ export class ParticleLibrary {
     return { header, bytes: n };
   }
 
+  private siegeGlowDefinition() {
+    return this.siegeGlow ??= this.readDefinition("baron/siege_glow").catch(error => {
+      this.siegeGlow = undefined;
+      throw error;
+    });
+  }
+
   private async decode(name: string): Promise<Track> {
-    const { header, bytes } = await this.readDefinition(name);
+    const { header, bytes } = await (name === "baron/siege_glow"
+      ? this.siegeGlowDefinition() : this.readDefinition(name));
     const { definition, ...h } = header;
     if (name === "baron/siege_hit") {
       // Compose the white flash into the splash instance before simulation, including in previews.
-      const glow = (await this.readDefinition("baron/siege_glow")).header;
+      const glow = (await this.siegeGlowDefinition()).header;
       const emitters = (source: typeof header) => source.definition.root.fields
         .find(f => f.hash === "0x868eb76a")?.value.items; // complexEmitterDefinitionData
       const hit = emitters(header);
       const named = (emitters: PackedEmitter[] | undefined, name: string) =>
         emitters?.find(e => e.fields.some(f => f.hash === "0x3d25b8ce" && f.value.value === name));
-      const flash = named(emitters(glow), "handglow");
+      const flash = structuredClone(named(emitters(glow), "handglow"));
       const flashOffset = spawnOffset(flash);
       const coreOffset = spawnOffset(named(hit, "Glow"));
       const layer = glow.layers.find(l => l.name === "handglow");
       if (!hit || !flash || !layer || flashOffset?.length !== 3 || coreOffset?.length !== 3)
         throw Error("Missing Baron impact emitter or spawn offset");
-      // readDefinition returns a fresh copy. Only the impact variant inherits the purple core's height.
+      // The impact copy inherits the purple core's height. The shared glow keeps its native offset.
       flashOffset[1] = coreOffset[1];
       h.layers.push({ ...layer, emitterKey: String(hit.length) });
       // Emit for a short impact pulse. Born particles retain their native lifetime and colour curve.
@@ -1115,6 +1124,7 @@ export class ParticleLibrary {
     this.white.dispose();
     this.plane.dispose();
     this.tracks.clear();
+    this.siegeGlow = undefined;
     this.shapes.clear();
     this.textures.clear();
   }
