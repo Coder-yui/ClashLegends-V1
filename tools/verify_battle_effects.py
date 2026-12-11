@@ -2,6 +2,7 @@
 
 import argparse
 from collections import defaultdict
+from fnmatch import fnmatchcase
 import gzip
 import hashlib
 import json
@@ -54,7 +55,7 @@ def native_size_fields(root, emitter_key):
             root = bin_field(child, "effectKey")
 
 
-def verify(source, wadtools, reader=None):
+def verify(source, wadtools, reader=None, patterns=()):
     index = read_json(ROOT / "web/src/battle-effect-assets.json")
     recipes = read_json(ROOT / "content/effect_recipes.json")
     history = read_json(ROOT / "content/effect_provenance.json")
@@ -63,6 +64,19 @@ def verify(source, wadtools, reader=None):
         systems.keys() == recipes.keys() == history["systems"].keys(),
         "Different system lists",
     )
+    selected = set(systems)
+    if patterns:
+        check(source and reader, "--system requires --source and --reader")
+        selected = set()
+        for pattern in patterns:
+            matches = {name for name in systems if fnmatchcase(name, pattern)}
+            check(matches, f"No published systems match {pattern}")
+            selected.update(matches)
+    if source:
+        version = read_json(source / "Game/content-metadata.json")["version"]
+        check(index["sourceVersion"] == history["sourceVersion"], "Published version differs from provenance")
+        check(version == index["sourceVersion"] or reader,
+              f"Client {version} differs from publication {index['sourceVersion']}. Supply --reader to compare definitions and dependencies.")
     files = set()
     inputs = defaultdict(dict)
     layers = 0
@@ -75,18 +89,19 @@ def verify(source, wadtools, reader=None):
             key,
         )
         dependencies = {d["file"] for d in origin["dependencies"]}
-        for record in origin["dependencies"]:
-            inputs[record["wad"]][record["chunk"]] = record
+        if key in selected:
+            for record in origin["dependencies"]:
+                inputs[record["wad"]][record["chunk"]] = record
         files.add(system["file"])
         files.update(dependencies)
         with gzip.open(MEDIA / system["file"], "rb") as stream:
-            magic, version, size = struct.unpack("<4sII", stream.read(12))
-            check(magic == b"CVFX" and version == 2, key + " invalid native definition")
+            magic, format_version, size = struct.unpack("<4sII", stream.read(12))
+            check(magic == b"CVFX" and format_version == 2, key + " invalid native definition")
             header = json.loads(stream.read(size))
             stream.read(-size % 4)
             check(header["definition"]["root"]["type"] == "struct", key + " missing BIN tree")
             check(header["duration"] == system["duration"] and header["liveHz"] > 0, key + " invalid clock")
-            if reader:
+            if reader and key in selected:
                 # Restore the reader's native JSON shape. The importer adds an asset URL
                 # to resolved paths so the evaluator can bind their runtime textures.
                 definition = header["definition"]
@@ -151,8 +166,9 @@ def verify(source, wadtools, reader=None):
     companions = {}
     for manifest in ["pantheon-arrival-assets.json", "reksai-rock-assets.json"]:
         data = read_json(ROOT / "web/src" / manifest)
-        for record in data["inputs"].values():
-            inputs[data["wad"]][record["chunk"]] = record
+        if not patterns:
+            for record in data["inputs"].values():
+                inputs[data["wad"]][record["chunk"]] = record
         for file in data["files"].values():
             path = Path(file)
             if path.parent == Path("vfx"):
@@ -170,6 +186,8 @@ def verify(source, wadtools, reader=None):
         groups = defaultdict(list)
         for name, origin in history["systems"].items():
             if recipe := recipes[name].get("troy"):
+                if name not in selected:
+                    continue
                 from troy_crystals import read_troy
                 with tempfile.TemporaryDirectory() as tmp:
                     subprocess.run([wadtools, "extract", "-i", source / "Game/DATA/FINAL" / origin["wad"],
@@ -181,24 +199,25 @@ def verify(source, wadtools, reader=None):
                 groups[origin["wad"]].append((name, origin))
         with tempfile.TemporaryDirectory() as tmp:
             for wad, group in groups.items():
+                if not any(name in selected for name, _ in group):
+                    continue
                 folder = Path(tmp) / Path(wad).stem
                 folder.mkdir()
                 request = folder / "requests.json"
                 request.write_text(json.dumps([s["entry"] for _, s in group]))
                 subprocess.run([reader, source / "Game/DATA/FINAL" / wad, request, folder], check=True)
                 for name, origin in group:
+                    if name not in selected:
+                        continue
                     key = origin["entryHash"]
-                    check((folder / (key + ".bin-hash")).read_text() == origin["binChunk"], origin["entry"])
+                    # A later client can move the same entry into a different merged BIN.
+                    if version == origin.get("sourceVersion", history["sourceVersion"]):
+                        check((folder / (key + ".bin-hash")).read_text() == origin["binChunk"], origin["entry"])
                     tree = (folder / (key + ".json")).read_bytes()
                     check(json.loads(tree) == published_trees.pop(name), name + " published BIN differs from WAD")
                     check(hashlib.sha256(tree).hexdigest() == origin["resolvedTreeSHA256"], origin["entry"])
-        print(f"{len(systems)} original WAD system definitions verified")
+        print(f"{len(selected)} original WAD system definitions verified against {version}")
     if source:
-        version = read_json(source / "Game/content-metadata.json")["version"]
-        check(
-            version == index["sourceVersion"] == history["sourceVersion"],
-            "Source version differs",
-        )
         with tempfile.TemporaryDirectory() as folder:
             for wad, records in inputs.items():
                 output = Path(folder) / Path(wad).stem
@@ -243,5 +262,7 @@ if __name__ == "__main__":
         default=Path.home() / "Tools/lol-asset-tools/bin/wadtools",
     )
     parser.add_argument("--reader", type=Path, help="Re-resolve every BIN system with the import reader")
+    parser.add_argument("--system", action="append", default=[], metavar="PATTERN",
+                        help="Compare matching system definitions and dependencies against the source (repeatable)")
     args = parser.parse_args()
-    verify(args.source, args.wadtools, args.reader)
+    verify(args.source, args.wadtools, args.reader, args.system)

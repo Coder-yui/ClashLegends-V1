@@ -4,6 +4,10 @@
 
 在大厅选择「创建组队房」进入 2v2。打开备战页的「房间」，房主可以在指定空位添加或移除电脑玩家，也可以复制邀请码。真人可以移到空席，房主可以与其他席位换位。四个席位坐满且所有真人准备后开局。每位玩家独立使用八张卡、金币和主动技能，两名队友共用防御塔、水晶和兵线。金币守卫收益归部署者，虚空迅捷蟹的两金币归击杀者，团队防御塔或兵线完成击杀时两位队友各得一金币。
 
+## LoL 资源来源
+
+模型、动作、粒子、纹理、卡面、普通音效均从已安装的台服 Mac 客户端读取。默认目录为 `/Applications/League of Legends.app/Contents/LoL`，构建号取 `Game/content-metadata.json`，游戏资源包在 `Game/DATA/FINAL`。中文语音使用保留的国服库 `~/Downloads/LoL-zh_CN-Voice`，包括英雄台词、选禁语音、地图播报及解码所需的同构建 `init.bnk`。网页运行时加载项目发布的资源。提取、转换及打包各阶段的输入见[原皮特效接入](docs/tools/原皮特效接入.md)和[音效接入检查清单](docs/tools/音效接入检查清单.md)。
+
 ## 独立 2D 内核
 
 [内核结构与运行说明](docs/battle/README.md) · [交互矩阵](docs/battle/机制矩阵.md) · [旧版主动技能索引](docs/battle/旧版主动技能索引.md)。运行 `cargo run --locked --release -p clash-battle-core --example classic` 可让两个机器人使用手牌和主动技能打完一局。运行 `cargo run --locked -p clash-lobby --example battle_view` 后，多个浏览器可在[本地对局观察页](http://127.0.0.1:4318/)观看同一局。大厅中的真人对局由 Rust 宿主按每秒 20 个逻辑步推进。
