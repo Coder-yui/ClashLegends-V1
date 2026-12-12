@@ -114,7 +114,7 @@ pub(crate) struct Block {
     pub radius: f64,
     pub layer: Layer,
 }
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TerrainPassage {
     Ordinary,
     River,
@@ -131,6 +131,7 @@ impl crate::UnitDef {
         }
     }
 }
+#[derive(Clone, Copy)]
 pub(crate) struct Query<'a> {
     pub terrain: TerrainPassage,
     pub map: &'a Arena,
@@ -190,6 +191,103 @@ impl Query<'_> {
             (a + d * t - c.center).length() >= self.radius + c.radius
         })
     }
+    /// Contact motion can slide, unlike a charge or a knockback. Sweep the
+    /// full segment even if its endpoint happens to be legal beyond a corner.
+    pub(crate) fn slide(&self, start: Point, delta: Point) -> Point {
+        let end = start + delta;
+        if self.clear(start, end) {
+            return end;
+        }
+        let len = delta.length();
+        if len < 1e-9 {
+            return start;
+        }
+        let mut at = 1.;
+        let mut normal = Point::default();
+        let mut hit = |t: f64, n: Point| {
+            if t >= -1e-9 && t <= at && n.dot(delta) < 0. {
+                at = t.max(0.);
+                normal = n;
+            }
+        };
+        let x = Point::new(1., 0.);
+        let y = Point::new(0., 1.);
+        let bounds = self.map.bounds(self.radius);
+        for (p, d, lo, hi, axis) in [
+            (start.x, delta.x, bounds.min.x, bounds.max.x, x),
+            (start.y, delta.y, bounds.min.y, bounds.max.y, y),
+        ] {
+            if d < 0. {
+                hit((lo - p) / d, axis)
+            }
+            if d > 0. {
+                hit((hi - p) / d, axis * -1.)
+            }
+        }
+        for r in self.obstacles() {
+            if let Some((t, _)) = r.interval(start, delta) {
+                if !(0. ..=1.).contains(&t) {
+                    continue;
+                }
+                let p = start + delta * t;
+                let normal =
+                    if (p.x - r.min.x).abs().min((p.x - r.max.x).abs()) < 1e-8 && delta.x != 0. {
+                        x * -delta.x.signum()
+                    } else {
+                        y * -delta.y.signum()
+                    };
+                hit(t, normal)
+            }
+        }
+        for b in self.circles() {
+            let rel = start - b.center;
+            let dot = rel.dot(delta);
+            let d2 = delta.dot(delta);
+            let disc = dot * dot - d2 * (rel.dot(rel) - (b.radius + self.radius).powi(2));
+            if dot < 0. && disc >= 0. {
+                let t = (-dot - disc.sqrt()) / d2;
+                if let Some(n) = (rel + delta * t).unit() {
+                    hit(t, n)
+                }
+            }
+        }
+        let stop = start + delta * (at - 1e-6 / len).max(0.);
+        if normal == Point::default() || !self.clear(start, stop) {
+            return self.clip_travel(start, end);
+        }
+        let tangent = (delta - normal * normal.dot(delta)) * (1. - at);
+        if tangent.dot(tangent) < 1e-16 {
+            stop
+        } else {
+            self.clip_travel(stop, stop + tangent)
+        }
+    }
+
+    /// Growth may shift a center locally, but must not relocate it through a
+    /// wall to an unrelated free pocket. The old body must clear the path.
+    pub(crate) fn fit_growth(
+        &self,
+        start: Point,
+        old: f64,
+        forward: f64,
+        fixed: bool,
+    ) -> Option<Point> {
+        if self.legal(start) {
+            return Some(start);
+        }
+        if fixed {
+            return None;
+        }
+        let prior = Query {
+            radius: old,
+            ..*self
+        };
+        let limit = 2. * (self.radius - old).max(0.) + 0.0001;
+        self.nearest_if(start, forward, |p| {
+            (p - start).length() <= limit && prior.clear(start, p)
+        })
+    }
+
     /// Last reachable point on the segment before terrain, a blocking body, or the map edge.
     pub(crate) fn clip_travel(&self, start: Point, end: Point) -> Point {
         start + (end - start) * self.travel_fraction(start, end)
@@ -246,7 +344,15 @@ impl Query<'_> {
     /// outside the excluded shapes is either a projection or an intersection
     /// of two boundaries. Include a tiny separation at excluded boundaries.
     pub fn nearest(&self, desired: Point, forward: f64) -> Option<Point> {
-        if self.legal(desired) {
+        self.nearest_if(desired, forward, |_| true)
+    }
+    pub(crate) fn nearest_if(
+        &self,
+        desired: Point,
+        forward: f64,
+        accept: impl Fn(Point) -> bool,
+    ) -> Option<Point> {
+        if self.legal(desired) && accept(desired) {
             return Some(desired);
         }
         let field = self.map.bounds(self.radius);
@@ -284,7 +390,7 @@ impl Query<'_> {
         let mut best: Option<(f64, Point)> = None;
         let mut consider = |p: Point| {
             let d = (p - desired).length();
-            if best.is_some_and(|(dist, _)| d > dist + 1e-8) || !self.legal(p) {
+            if best.is_some_and(|(dist, _)| d > dist + 1e-8) || !accept(p) || !self.legal(p) {
                 return;
             }
             let better = best.is_none_or(|(dist, prev)| {

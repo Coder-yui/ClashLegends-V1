@@ -169,7 +169,7 @@ impl Battle {
             if a.has(Control::Root) || sweep.interrupts.intersects(blockers) {
                 continue;
             }
-            let pos = a.pos;
+            let pos = a.contact.sweep_end.unwrap_or(a.pos);
             if let Some(dash) = sweep.resume_after_push {
                 // Forced travel never deals damage along the knockback path.
                 sweep.start = pos;

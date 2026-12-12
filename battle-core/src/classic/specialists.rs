@@ -182,6 +182,7 @@ impl Battle {
                         q.nearest(pos, if team == crate::Team::Blue { -1. } else { 1. })
                     {
                         a.pos = p;
+                        a.contact.rejoin = true;
                         a.card_state.in_terrain = false;
                         a.route_goal = None;
                     }
@@ -197,9 +198,8 @@ impl Battle {
             }
             let a = self.actors.get_mut(&id).unwrap();
             if s.get("charge_distance").is_some() {
-                let prev = a.card_state.last_step.replace(a.pos);
                 if !a.disabled() && matches!(a.activity, Activity::Chase | Activity::March) {
-                    a.card_state.marched += (a.pos - prev.unwrap_or(a.pos)).length();
+                    a.card_state.marched += a.contact.walked;
                 } else if a.disabled() {
                     a.card_state.marched = 0.;
                 }

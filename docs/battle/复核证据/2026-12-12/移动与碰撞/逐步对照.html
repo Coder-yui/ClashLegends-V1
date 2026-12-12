@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>移动与碰撞 · 逐步对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#e6edf4;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:970px;padding:28px 20px;margin:auto}
+h1{font-size:26px;margin:0 0 15px}p{margin:10px 0;color:#c1d0db}small,footer{color:#9db2c3;font-size:13px}
+nav,section,.controls,header{display:flex;gap:10px;align-items:center}header{justify-content:space-between}section{align-items:stretch;gap:16px;margin:18px 0}
+button{font:inherit;border:1px solid #405468;background:#1c2b39;color:inherit;padding:7px 15px;border-radius:7px;cursor:pointer}
+button:hover{background:#314457}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:#b5e8dc;color:#123333;border-color:#b5e8dc;font-weight:600}
+article{flex:1;background:#182633;border:1px solid #2d4150;border-radius:12px;overflow:hidden}h2{font-size:16px;margin:12px 16px;color:var(--c)}article:first-child{--c:#ffb483}article:last-child{--c:#75ddca}
+svg{display:block;width:100%;background:#12202c}svg text{fill:#bfd0dd;font-size:12px}
+.summary{padding:10px 15px;display:flex;justify-content:space-between;gap:6px;align-items:center}.summary b{color:var(--c);font-size:19px}output{font-weight:600;min-width:64px;text-align:center}
+.controls{justify-content:center;flex-wrap:wrap}#play{min-width:86px}footer{border-top:1px solid #324252;margin-top:15px;padding-top:10px}
+@media(max-width:680px){main{padding:15px 10px}section{flex-direction:column;gap:10px}svg{max-height:210px}header{display:block}button{padding:6px 10px}h1{font-size:22px}h2{margin:6px 12px}.summary{padding:6px 12px}.controls{gap:5px}footer{font-size:12px}}
+</style>
+<main>
+<header><h1>移动与碰撞 · 逐步对照</h1><small>晴昼峡谷　/　20 步每秒</small></header>
+<nav><button id="turn">桥头转圈</button><button id="grow">贴岸变大</button></nav>
+<p id="intro"></p>
+<section>
+<article><h2>现行规则</h2><div></div></article>
+<article><h2 id="variant"></h2><div></div></article>
+</section>
+<div class="controls">
+<button id="start">回到开头</button><button id="prev">上一步</button>
+<output id="step"></output><button id="next">下一步</button><button id="play">慢放</button>
+</div>
+<p id="note"></p>
+<footer>2026-12-12　·　基线 42f7f43　·　位置与朝向取自 Rust 内核步末快照。仅显示被观察单位与关键地形，省略其余参战者。试验在临时副本中进行，未合入游戏。左右方向键可逐步查看。</footer>
+</main>
+<script>
+const observations = [[[[210.492416,570.214148,-0.195635,0.980677],[209.956128,570.187166,-0.998737,-0.050249],[209.943292,569.995356,-0.06677,-0.997768],[209.999495,569.986493,0.987794,-0.155764],[210.002451,569.999682,0.218674,0.975798],[210.000063,570.00032,-0.966166,0.257923],[209.999973,570.000006,-0.275807,-0.961213],[210.0,569.999999,0.961665,-0.274227],[210.0,570.0,0.254636,0.967037]],[[208.569317,572.636882,-0.476894,0.878961],[207.138633,575.273763,-0.476894,0.878961],[205.70795,577.910645,-0.476894,0.878961],[204.854818,580.523101,-0.476894,0.878961],[204.05171,582.768344,-0.52828,0.84907],[206.293472,584.817626,0.561572,0.827428],[207.412011,587.216509,0.045994,0.998942],[207.902291,586.917538,0.045994,0.998942],[206.165127,584.881651,-0.787665,-0.616103]]],[[[94,640,0,-1],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0],[94.0,640.0,0.0,-1.0]],[[94,640,0,-1],[96.824342,636.139493,0.302304,-0.953212],[98.048674,632.278987,0.302304,-0.953212],[99.273005,628.41848,0.302304,-0.953212],[100.497337,624.557973,0.302304,-0.953212],[101.721669,620.697467,0.302304,-0.953212],[102.946001,616.83696,0.302304,-0.953212],[104.170333,612.976453,0.302304,-0.953212],[105.394665,609.115947,0.302304,-0.953212],[106.618996,605.25544,0.302304,-0.953212],[107.843328,601.394934,0.302304,-0.953212],[109.06766,597.534427,0.302304,-0.953212],[110.291992,593.67392,0.302304,-0.953212],[111.516324,589.813414,0.302304,-0.953212],[112.740656,585.952907,0.302304,-0.953212],[113.964987,582.0924,0.302304,-0.953212],[115.189319,578.231894,0.302304,-0.953212],[116.413651,574.371387,0.302304,-0.953212],[117.637983,570.51088,0.302304,-0.953212],[118.862315,566.650374,0.302304,-0.953212],[120.086647,562.789867,0.302304,-0.953212],[121.310978,558.92936,0.302304,-0.953212],[121.982672,556.811406,0.302304,-0.953212],[121.982672,556.811406,0.302304,-0.953212]]]];
+const el=id=>document.getElementById(id);
+let growth=false,index=0,timer=null;
+const last=()=>growth?23:8;
+function showScene(rows,trial){
+  const history=rows.slice(0,index+1),[x,y,dx,dy]=history.at(-1);
+  let travel=0,turn=0;
+  for(let i=1;i<history.length;i++){
+    const [a,b,c,d]=history[i-1], [e,f,g,h]=history[i];
+    travel+=Math.hypot(a-e,b-f);
+    turn+=Math.atan2(c*h-d*g,c*g+d*h)*180/Math.PI;
+  }
+  const k=growth?1.22:4, X=v=>growth?160+(v-80)*k:230+(v-210)*k,Y=v=>growth?32+(v-500)*k:93+(v-570)*k;
+  const cx=X(x), cy=Y(y),r=(growth?(index===0?12:15.6):12)*k;
+  let bg='',metrics='';
+  if(growth){
+    bg='<path d="M0 154H160V252H0ZM306.4 154H440V252H306.4Z" fill="#1d4b66"/><path d="M160 154V252M306.4 154V252" stroke="#80c4e4"/><text x="98" y="210">河道</text><text x="258" y="231">桥面</text><circle cx="233.2" cy="32" r="14.64" stroke="#abbac8" fill="#314251"/><text x="258" y="36">目标</text>';
+    if(index && !trial)bg+='<path d="M158 203H160" stroke="#ff805d" stroke-width="15"/><text x="25" y="241" style="fill:#ffb483">压入河岸 1.60</text>';
+    metrics='<span>半径 <b>'+(r/k).toFixed(1)+'</b></span><span>'+(index===0?'施放前':trial&&index===23?'开始攻击':'追击')+'</span>';
+  }else{
+    bg='<path d="M190 213H440V260H190Z" fill="#1d4b66"/><path d="M190 260V213H440" fill="none" stroke="#80c4e4"/><text x="374" y="241">河岸</text><text x="122" y="238">桥面</text><path d="M230 93L130 44H33" stroke="#8397ac" stroke-dasharray="3 4" fill="none"/><text x="33" y="37">旧路点 (210, 570)</text>';
+    metrics='<span>净转角 <b>'+Math.abs(turn).toFixed(0)+'°</b></span>';
+  }
+  const path=history.map(([a,b])=>X(a)+','+Y(b)).join(' ');
+  const angle=Math.atan2(dy,dx)*180/Math.PI;
+  return '<svg role="img" aria-label="单位中心位于 '+x.toFixed(2)+'，'+y.toFixed(2)+'" viewBox="0 0 440 260">'+bg+
+    '<polyline points="'+path+'" fill="none" stroke="var(--c)" stroke-width="2.4"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="var(--c)" fill-opacity=".14" stroke="var(--c)" stroke-width="2"/>'+
+    (growth?'':'<path d="M223 93H237M230 86V100" stroke="#cbdce8" stroke-width="2"/>')+
+    '<g transform="translate('+cx+' '+cy+') rotate('+angle+')" fill="var(--c)"><circle r="3"/><path d="M0 0H'+(r+6)+'" stroke="var(--c)" stroke-width="3"/><path d="M'+(r+12)+' 0l-11 -6v12z"/></g></svg>'+
+    '<div class="summary">'+metrics+'<span>走距 <b>'+travel.toFixed(2)+'</b></span></div>';
+}
+function draw(){
+  document.querySelectorAll('article > div').forEach((node,i)=>{
+    if(node.parentElement.tagName==='ARTICLE')node.innerHTML=showScene(observations[+growth][i],i);
+  });
+  el('step').textContent='第 '+(index+(growth?0:218))+' 步';
+  el('prev').disabled=el('start').disabled=index===0;
+  el('next').disabled=index===last();
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='慢放'}
+function move(n){stop();index=Math.max(0,Math.min(last(),n));draw()}
+function choose(g){
+  growth=g;
+  el('grow').setAttribute('aria-pressed',g);el('turn').setAttribute('aria-pressed',!g);
+  el('variant').textContent=g?'试验 · 增大后先校正中心':'试验 · 一步能到就结束路段';
+  el('intro').textContent=g?'近战兵在桥边施放男爵之力。圆圈表示实际身体，蓝色区域为河道。两边的起点、目标和技能相同。':'64 人桥头测试。第 218 至 226 步，62 号兵一直追击同一目标。箭头表示朝向，十字表示中间路点。';
+  el('note').textContent=g?'左侧的圆心一直停在 (94, 640)，到第 80 步仍未移动。右侧先向桥心移 1.6，再按原速度规则推进，第 23 步开始攻击。走距包含位置校正。':'从第 217 步开始只改 62 号兵的到点处理。右侧离开了路点，但第 226 步又选回该点。净转角按相邻朝向的有符号夹角累加后取绝对值。';
+  move(last());
+}
+el('turn').onclick=()=>choose(false);el('grow').onclick=()=>choose(true);
+el('start').onclick=()=>move(0);el('prev').onclick=()=>move(index-1);el('next').onclick=()=>move(index+1);
+el('play').onclick=()=>{
+  if(timer){stop();return}
+  if(index===last())move(0);
+  el('play').textContent='暂停';
+  timer=setInterval(()=>{index++;draw();if(index===last())stop()},growth?190:420);
+};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')move(index+1);if(e.key==='ArrowLeft')move(index-1)});
+choose(false);
+</script>
+</html>

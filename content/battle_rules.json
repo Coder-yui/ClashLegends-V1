@@ -993,6 +993,7 @@
 				"cast_locks": [
 					"movement",
 					"attack",
+					"contact",
 					"facing"
 				],
 				"cooldown": 8.0,

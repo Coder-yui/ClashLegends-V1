@@ -66,16 +66,36 @@ impl Battle {
         let q = Query {
             terrain: def.terrain_passage(),
             map: &self.map,
-            blocks: &blocks,
+            blocks: if def.terrain_passage() == crate::space::TerrainPassage::All {
+                &[]
+            } else {
+                &blocks
+            },
             id,
             layer: def.layer,
             radius: def.radius,
         };
-        let pos = q
-            .nearest(a.pos, if a.team == Team::Blue { -1. } else { 1. })
-            .ok_or(Error::InvalidPoint)?;
+        let (pos, radius) = if a.def.layer == def.layer
+            && a.def.terrain_passage() == def.terrain_passage()
+            && def.radius > a.def.radius
+            && a.flight.is_none()
+        {
+            crate::contact::fit(&q, a.pos, a.def.radius, a.team, def.role.structure())
+                .ok_or(Error::InvalidPoint)?
+        } else {
+            (
+                q.nearest(a.pos, if a.team == Team::Blue { -1. } else { 1. })
+                    .ok_or(Error::InvalidPoint)?,
+                def.radius,
+            )
+        };
         let a = self.actors.get_mut(&id).unwrap();
-        let old = std::mem::replace(&mut a.def, def);
+        let mut old = std::mem::replace(&mut a.def, def);
+        if let Some(r) = a.contact.requested.take() {
+            old.radius = r
+        }
+        a.contact.requested = (radius < a.def.radius).then_some(a.def.radius);
+        a.def.radius = radius;
         a.card_state.sync_specialists(&a.def);
         if a.def.role != crate::Role::Troop {
             a.lane = None;
@@ -96,7 +116,6 @@ impl Battle {
         a.reset_attack();
         a.target = None;
         a.route_goal = None;
-        a.avoidance_turn = 0.;
         a.flight = None;
         a.production = crate::classic::production::Production::from_def(&a.def);
         a.decay_carry = 0;

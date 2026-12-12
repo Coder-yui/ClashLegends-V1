@@ -15,6 +15,7 @@ mod lifecycle;
 pub use lifecycle::{Lifecycle, SpawnBatch};
 mod model;
 mod movement;
+mod contact;
 mod navigation;
 pub mod path_search;
 mod projectiles;
@@ -170,6 +171,7 @@ impl Battle {
                 path: vec![pos], start: self.tick, impact: self.tick, end: self.tick + 24, pose: None,
             });
         }
+        a.placed();
         self.actors.insert(id, a);
         self.emit(Fact::Spawned(id));
         Ok(id)
@@ -628,6 +630,7 @@ impl Battle {
     fn finish_step(&mut self) {
         self.lifecycle_step();
         self.advance_production();
+        contact::resolve(&self.map, &mut self.actors, self.tick, false);
         let view = targeting::Perception::new(&self.actors);
         for a in self.actors.values_mut() {
             if let Some(src) = a.controls.source(Control::Taunt) {
@@ -760,6 +763,7 @@ impl Battle {
         self.advance_waves();
         self.advance_sweeps();
         self.projectile_step();
+        contact::resolve(&self.map, &mut self.actors, self.tick, false);
         let mut transitions = vec![];
         for a in self.actors.values_mut() {
             a.finish_action_pose(self.tick);

@@ -51,6 +51,10 @@ func _initialize() -> void:
 	cards.gnar.defer_during = {"hit_form": ["freeze", "stasis"]}
 	cards.jayce.defer_during = {"timed_form": ["stun", "knockback", "freeze", "stasis", "other_motion"]}
 	cards.aatrox.defer_during = {"timed_form": []}
+	# Preserve the browser rules for Hand of Baron when rebuilding from Godot.
+	cards.melee_minion.active_skills[0].body_scale_multiplier = 1.3
+	cards.siege_minion.active_skills[0].body_scale_multiplier = 1.3
+	cards.super_minion.active_skills[0].body_scale_multiplier = 1.15
 	cards.siege_minion.active_skills[0].projectile_explosion_radius = 60.0
 	cards.inhibitor.active_skills[0].cast_duration = 1.5
 	cards.inhibitor.active_skills[0].impact_delay = cards.inhibitor.active_skills[0].cast_duration
@@ -97,6 +101,7 @@ func _initialize() -> void:
 	# GnarW MegaLength / MegaWidth in LoL units, at A = 0.01 × 40.
 	for skill in cards.gnar.active_skills:
 		if skill.id == "gnar.rage-burst":
+			skill.cast_locks = ["movement", "attack", "contact", "facing"]
 			# GnarBigW.mCastTime. Spell2 and Spell2_Tran share castFrame 17.
 			skill.impact_delay = 0.6
 			skill.transform_impact_delay = skill.impact_delay

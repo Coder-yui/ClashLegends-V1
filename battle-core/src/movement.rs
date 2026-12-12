@@ -30,56 +30,72 @@ pub(crate) fn query<'a>(map: &'a Arena, blocks: &'a [Block], a: &Actor) -> Query
         radius: a.def.radius,
     }
 }
-/// ContactA lateral steering uses only peers already touching the actor.
-fn steer(a: &mut Actor, dir: Point, view: &Perception, intents: &BTreeMap<Id, Point>) -> Point {
-    let side = Point::new(-dir.y, dir.x);
-    if a.avoidance_turn == 0. {
-        let mut first: Option<(Id, f64)> = None;
-        view.nearby(a.pos, a.def.radius, |b| {
-            if b.id == a.id || a.def.layer != b.layer || b.transit {
-                return;
-            }
-            let relative = b.pos - a.pos;
-            if relative.length() > a.def.radius + b.radius || relative.dot(dir) <= 0. {
-                return;
-            }
-            let along = intents.get(&b.id).map_or(0., |d| d.dot(dir));
-            if !b.isolated
-                && (along > 0.
-                    || (a.team != b.team
-                        && !(a.def.buildings_only && b.buildings_only && along < 0.)))
-            {
-                return;
-            }
-            let offset = relative.dot(side);
-            let sign = if offset.abs() >= 0.001 {
-                -offset.signum()
-            } else if a.team != b.team || a.id > b.id {
-                1.
-            } else {
-                -1.
-            };
-            if first.is_none_or(|(id, _)| b.id < id) {
-                first = Some((b.id, sign));
-            }
-        });
-        if let Some((_, sign)) = first {
-            a.avoidance_turn = sign * 200. / 256.;
-        }
-    }
-    a.avoidance_turn = a.avoidance_turn.signum() * (a.avoidance_turn.abs() - 10. / 256.).max(0.);
-    (dir * (1. - a.avoidance_turn.abs()) + side * a.avoidance_turn)
-        .unit()
-        .unwrap_or(dir)
+#[derive(Clone, Copy)]
+struct Intent {
+    delta: Point,
+    target: Option<Body>,
+    step: f64,
+    waypoint: bool,
 }
-fn walk(
-    q: &Query,
-    a: &mut Actor,
-    target: Body,
-    tick: u64,
+
+/// Redirect only the part of a step that would press into a peer. Read
+/// unmodified intents for both actors. No turn is carried across ticks.
+fn steer(
+    a: &Actor,
+    intent: Intent,
     view: &Perception,
-    intents: &BTreeMap<Id, Point>,
-) {
+    intents: &BTreeMap<Id, Intent>,
+    actors: &BTreeMap<Id, Actor>,
+    max_step: f64,
+) -> Point {
+    let delta = intent.delta;
+    if intent.target.is_none() || intent.waypoint || !crate::contact::solid(a) {
+        return delta;
+    }
+    let speed = delta.length();
+    if speed < 1e-8 {
+        return delta;
+    }
+    let e = delta * (1. / speed);
+    let right = Point::new(-e.y, e.x);
+    let (mut sum, mut load) = (0., 0f64);
+    view.nearby(a.pos, a.def.radius + speed + max_step, |b| {
+        if a.id == b.id || a.def.layer != b.layer || !crate::contact::solid(&actors[&b.id]) {
+            return;
+        }
+        let rel = b.pos - a.pos;
+        let d = rel.length();
+        if d < 1e-8 {
+            return;
+        }
+        let n = rel * (1. / d);
+        let front = e.dot(n);
+        let other = intents.get(&b.id).map_or(Point::default(), |i| i.delta);
+        let closing = (delta - other).dot(n);
+        if front <= 0. || closing <= 0. || d > a.def.radius + b.radius + closing + 1e-6 {
+            return;
+        }
+        let side = right.dot(n);
+        let bias = if a.team == b.team && other.dot(e) > 1e-8 {
+            (-side / 0.32).clamp(-1., 1.)
+        } else if side > 1e-7 {
+            -1.
+        } else {
+            1.
+        };
+        let weight = front * front * (closing / speed).min(1.);
+        sum += weight * bias;
+        load += weight;
+    });
+    let angle = (sum / load.max(1.)).clamp(-0.7, 0.7);
+    if angle == 0. {
+        return delta;
+    }
+    let (sin, cos) = angle.sin_cos();
+    (e * cos + right * sin) * speed
+}
+
+fn intent(q: &Query, a: &mut Actor, target: Body, tick: u64, step: f64) -> Option<Intent> {
     let mut goal = target.pos;
     let mut reach = a.def.range + a.def.radius + target.radius;
     // The assigned tower remains the strategic target for every troop. A unit
@@ -106,53 +122,58 @@ fn walk(
             }
         }
     }
-    if a.route_goal.is_none_or(|p| (p - goal).length() > 8.)
+
+    // Reuse the corridor, not a stale point on the attack circle. The
+    // nearest reachable edge changes as the crowd pushes the attacker.
+    let direct = || {
+        let diff = goal - a.pos;
+        let len = diff.length();
+        let dir = diff.unit()?;
+        let endpoint = a.pos + dir * (len - reach).max(0.);
+        q.clear(a.pos, endpoint).then_some(endpoint)
+    };
+    if let Some(edge) = direct() {
+        a.route.clear();
+        a.route.push_back(edge);
+        a.route_goal = Some(goal);
+    } else if a.route_goal.is_none_or(|p| (p - goal).length() > 8.)
         || (a.route.is_empty() && tick >= a.replan)
+        || a.route.front().is_some_and(|p| !q.clear(a.pos, *p))
+        || a.route
+            .back()
+            .is_some_and(|p| (*p - goal).length() > reach + 1e-6 && tick >= a.replan)
     {
         a.route = crate::navigation::route(q, a.pos, goal, reach);
         if a.route.is_empty() && goal != target.pos {
-            // A deployed structure may cover a landmark. Keep to the same lane.
             a.lane_step += 1;
             a.route_goal = None;
-            return;
+            return None;
         }
         a.route_goal = Some(goal);
         a.replan = tick + 10;
     }
-    if let Some(&next) = a.route.front() {
-        let delta = next - a.pos;
-        let len = delta.length();
-        if let Some(dir) = delta.unit() {
-            let dir = if a
-                .def
-                .rules
-                .is_some_and(|s| s["permanent_unit_phasing"] == true)
-            {
-                dir
-            } else {
-                steer(a, dir, view, intents)
-            };
-            let p = a.pos
-                + dir
-                    * len.min(
-                        a.def.speed * f64::from(a.rates().0)
-                            / f64::from(crate::status::NORMAL)
-                            / TICKS_PER_SECOND as f64,
-                    );
-            if !q.clear(a.pos, p) {
-                a.route_goal = None;
-                return;
-            }
-            if p != a.pos {
-                cancel_recovery_on_walk(a, target, tick);
-                a.pos = p;
-            }
-            a.facing = dir;
-        }
-        if (next - a.pos).length() < 1e-8 {
-            a.route.pop_front();
+    while a.route.len() > 1 && q.clear(a.pos, a.route[1]) {
+        a.route.pop_front();
+    }
+    let next = *a.route.front()?;
+    let delta = next - a.pos;
+    let len = delta.length();
+    let waypoint = len <= step && a.route.len() > 1;
+    if len <= step {
+        a.route.pop_front();
+        if a.route.is_empty() {
+            a.route_goal = None
         }
     }
+    if len < 1e-9 {
+        return None;
+    }
+    Some(Intent {
+        delta: delta * (step.min(len) / len),
+        target: Some(target),
+        step,
+        waypoint,
+    })
 }
 fn cancel_recovery_on_walk(a: &mut Actor, target: Body, tick: u64) {
     if a.next_attack <= a.attack_clock {
@@ -226,7 +247,7 @@ fn fly(q: &Query, a: &mut Actor, tick: u64) -> Option<Fact> {
     a.flight = Some(flight);
     None
 }
-fn forward(team: Team) -> f64 {
+pub(crate) fn forward(team: Team) -> f64 {
     if team == Team::Blue {
         -1.
     } else {
@@ -239,56 +260,35 @@ pub(crate) fn advance(
     tick: u64,
     facts: &mut Vec<Fact>,
 ) {
+    use crate::motion::MotionKind;
+    crate::contact::resolve(map, actors, tick, false);
     let blocks = blockers(actors);
-    let destinations: BTreeMap<_, _> = actors
-        .iter()
-        .filter_map(|(&id, a)| Some((id, Body::from(actors.get(&a.target?)?))))
-        .collect();
-    let peers = Perception::new(actors);
-    let intents = actors
-        .values()
-        .filter(|a| {
-            matches!(a.activity, Activity::March | Activity::Chase)
-                && !a.has(Control::Root)
-                && !a.disabled()
-        })
-        .filter_map(|a| {
-            let dest = a
-                .route
-                .front()
-                .copied()
-                .or_else(|| destinations.get(&a.id).map(|b| b.pos))?;
-            Some((a.id, (dest - a.pos).unit()?))
-        })
-        .collect();
-    let has_knocks = actors.values().any(|a| {
-        a.flight
-            .is_some_and(|f| f.kind == crate::motion::MotionKind::Knockback)
-    });
-    let starts = if has_knocks {
-        actors.iter().map(|(&id, a)| (id, a.pos)).collect()
-    } else {
-        BTreeMap::new()
-    };
+    let view = Perception::new(actors);
+    let mut intents = BTreeMap::new();
+    let mut max_step = 0f64;
+    let mut has_knocks = false;
     for a in actors.values_mut() {
-        if a.flight
-            .is_some_and(|f| f.kind == crate::motion::MotionKind::Knockback)
-        {
+        a.contact.walked = 0.;
+        a.contact.sweep_end = None;
+        if let Some(f) = a.flight {
+            has_knocks |= f.kind == MotionKind::Knockback;
             continue;
         }
-        let q = query(map, &blocks, a);
-        if a.flight.is_some() {
-            if let Some(f) = fly(&q, a, tick) {
-                facts.push(f)
-            }
-            continue;
-        }
-        if let Some((end, heading)) = a.card_state.cast_heading {
+        let step = a.def.speed * f64::from(a.rates().0)
+            / f64::from(crate::status::NORMAL)
+            / TICKS_PER_SECOND as f64;
+        if let Some((end, dir)) = a.card_state.cast_heading {
             if tick < end && !a.disabled() && !a.has(Control::Root) {
-                let pos = a.pos + heading * (a.def.speed * f64::from(a.rates().0) / 20000.);
-                if q.clear(a.pos, pos) {
-                    a.pos = pos;
-                }
+                intents.insert(
+                    a.id,
+                    Intent {
+                        delta: dir * step,
+                        target: None,
+                        step,
+                        waypoint: false,
+                    },
+                );
+                max_step = max_step.max(step);
                 continue;
             }
             a.card_state.cast_heading = None;
@@ -297,83 +297,105 @@ pub(crate) fn advance(
             && !a.disabled()
             && !a.has(Control::Root)
             && a.card_state.move_lock <= tick
-            && a.def.speed > 0.
+            && step > 0.
         {
-            if let Some(b) = destinations.get(&a.id) {
-                walk(&q, a, *b, tick, &peers, &intents)
+            if let Some(target) = a.target.and_then(|id| view.bodies.get(&id)) {
+                if let Some(i) = intent(&query(map, &blocks, a), a, *target, tick, step) {
+                    intents.insert(a.id, i);
+                    max_step = max_step.max(step);
+                }
             }
         }
     }
+    let mut moves: Vec<_> = intents
+        .iter()
+        .map(|(&id, &i)| {
+            let a = &actors[&id];
+            let d = steer(a, i, &view, &intents, actors, max_step);
+            (id, i, d, a.pos, Point::default())
+        })
+        .collect();
+    let starts = if has_knocks {
+        actors
+            .iter()
+            .filter(|(_, a)| crate::contact::solid(a))
+            .map(|(&id, a)| (id, a.pos))
+            .collect()
+    } else {
+        BTreeMap::new()
+    };
     for a in actors.values_mut() {
+        if a.flight.is_some_and(|f| f.kind != MotionKind::Knockback) {
+            if let Some(f) = fly(&query(map, &blocks, a), a, tick) {
+                facts.push(f)
+            }
+            if a.card_state.sweep.is_some() {
+                a.contact.sweep_end = Some(a.pos)
+            }
+        }
+    }
+    // Subdivide unusually fast continuous motion so two bodies cannot
+    // exchange centers in one integration step. Skill traversals have their
+    // own sweep policy and advance just once, independent of subdivision.
+    let mut fields = BTreeMap::new();
+    let mut radius = f64::INFINITY;
+    let mut max_shift = 0f64;
+    for a in actors.values_mut() {
+        if crate::contact::solid(a) {
+            radius = radius.min(a.def.radius);
+        }
         let shift = std::mem::take(&mut a.field_shift);
         if shift != Point::default() && a.flight.is_none() && !a.has(Control::Stasis) {
-            let q = query(map, &blocks, a);
-            if q.clear(a.pos, a.pos + shift) {
-                a.pos = a.pos + shift;
-            }
+            max_shift = max_shift.max(shift.length());
+            fields.insert(a.id, (shift, Point::default()));
+        }
+    }
+    let parts = ((max_step + max_shift) / (0.8 * radius))
+        .ceil()
+        .clamp(1., 64.) as usize;
+    let portion = 1. / parts as f64;
+    for part in 0..parts {
+        for &mut (id, _, d, _, ref mut walked) in &mut moves {
+            let a = actors.get_mut(&id).unwrap();
+            let next = query(map, &blocks, a).slide(a.pos, d * portion);
+            *walked = *walked + (next - a.pos);
+            a.pos = next;
+        }
+        for (&id, (shift, applied)) in &mut fields {
+            let a = actors.get_mut(&id).unwrap();
+            let next = query(map, &blocks, a).slide(a.pos, *shift * portion);
+            *applied = *applied + (next - a.pos);
+            a.pos = next;
+        }
+        if part + 1 < parts {
+            crate::contact::resolve(map, actors, tick, true);
         }
     }
     if has_knocks {
-        knockbacks(map, &blocks, actors, &starts, tick, facts);
+        knockbacks(map, &blocks, actors, &starts, tick, facts)
     }
-    // Accumulate same-layer corrections against a common positional snapshot.
-    let view = Perception::new(actors);
-    let mut shifts: BTreeMap<Id, (Point, u32)> = BTreeMap::new();
-    for a in actors.values().filter(|a| mobile(a)) {
-        view.nearby(a.pos, a.def.radius, |b| {
-            if b.id <= a.id || b.layer != a.def.layer || !mobile(&actors[&b.id]) {
-                return;
-            }
-            let delta = b.pos - a.pos;
-            let overlap = a.def.radius + b.radius - delta.length();
-            if overlap <= 0. {
-                return;
-            }
-            let dir = delta
-                .unit()
-                .unwrap_or(Point::new(if a.team == Team::Blue { 1. } else { -1. }, 0.));
-            let other = &actors[&b.id];
-            let mass_b = other.def.mass;
-            let total = a.def.mass + mass_b;
-            // Wallop fixes its ground indicator at cast start. Nearby bodies
-            // yield to the enlarged caster until the slam animation ends.
-            let anchored =
-                |actor: &Actor| actor.def.key == "gnar" && actor.card_state.move_lock > tick;
-            let shares = match (anchored(a), anchored(other)) {
-                (false, false) => (-mass_b / total, a.def.mass / total),
-                (true, false) => (0., 1.),
-                (false, true) => (-1., 0.),
-                (true, true) => return,
-            };
-            for (id, part) in [(a.id, shares.0), (b.id, shares.1)] {
-                if part == 0. {
-                    continue;
-                }
-                let s = shifts.entry(id).or_default();
-                s.0 = s.0 + dir * (overlap.min(12.) * part);
-                s.1 += 1;
-            }
-        })
-    }
-    for (id, (delta, count)) in shifts {
+    // Landing and other transitions receive the same initial settlement as
+    // births before the normal full-crowd pass.
+    crate::contact::resolve(map, actors, tick, false);
+    crate::contact::resolve(map, actors, tick, true);
+    for (id, intent, _, start, walked) in moves {
+        let (Some(target), Some(dir)) = (intent.target, walked.unit()) else {
+            continue;
+        };
+        let len = walked.length();
         let a = actors.get_mut(&id).unwrap();
-        let q = query(map, &blocks, a);
-        let d = delta * (1. / count as f64);
-        let p = a.pos + d.unit().unwrap_or_default() * d.length().min(6.);
-        if q.clear(a.pos, p) {
-            a.pos = p
+        // Do not credit pushes, external fields or the part cancelled by a
+        // collision. The projected distance is capped at our own contribution.
+        let net = a.pos - start - fields.get(&id).map_or(Point::default(), |v| v.1);
+        let progress = net.dot(dir).clamp(0., len);
+        a.contact.walked = progress;
+        if progress > 1e-8 {
+            cancel_recovery_on_walk(a, target, tick);
+            if progress >= intent.step * 0.1 {
+                a.facing = dir
+            }
         }
     }
-}
-fn mobile(a: &Actor) -> bool {
-    !a.def.role.structure()
-        && !a
-            .def
-            .rules
-            .is_some_and(|s| s["permanent_unit_phasing"] == true)
-        && !a.has(Control::Stasis)
-        && a.flight
-            .is_none_or(|f| f.kind == crate::motion::MotionKind::Knockback)
 }
 pub(crate) fn settle(map: &Arena, blocks: &[Block], a: &mut Actor) -> bool {
     let q = query(map, blocks, a);
@@ -417,8 +439,8 @@ fn knockbacks(
         for b in actors.values().filter(|b| {
             b.id != id
                 && b.def.layer == a.def.layer
-                && !b.def.role.structure()
-                && b.flight.is_none_or(|f| f.kind == MotionKind::Knockback)
+                && starts.contains_key(&b.id)
+                && starts.contains_key(&id)
         }) {
             let other = steps
                 .get(&b.id)

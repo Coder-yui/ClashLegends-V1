@@ -32,6 +32,8 @@ impl Actor {
             bonus_hp: (f64::from(self.def.hp) * stat(spec, "health_bonus_ratio", 0.)).round() as i32,
             radius_scale: stat(spec, "body_scale_multiplier", 1.),
         };
+        self.def.radius = self.nominal_radius();
+        self.contact.requested = None;
         growth.apply(&mut self.def);
         self.hp += growth.bonus_hp;
         self.card_state.permanent_growth = Some(growth);

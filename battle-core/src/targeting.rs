@@ -11,8 +11,6 @@ pub(crate) struct Body {
     pub isolated: bool,
     pub hidden: bool,
     pub dormant: bool,
-    pub buildings_only: bool,
-    pub transit: bool,
     pub sanctuary: Option<crate::status::Sanctuary>,
 }
 impl From<&Actor> for Body {
@@ -27,8 +25,6 @@ impl From<&Actor> for Body {
             isolated: a.has(Control::Stasis) || a.card_state.untargetable > 0,
             hidden: a.hidden_until > 0,
             dormant: a.card_state.dormant,
-            buildings_only: a.def.buildings_only,
-            transit: a.flight.is_some(),
             sanctuary: a.sanctuary,
         }
     }

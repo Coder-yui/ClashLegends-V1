@@ -46,7 +46,7 @@ pub(crate) struct State {
     pub(crate) bleed: std::collections::BTreeMap<Id, super::marks::Bleed>,
     pub(crate) sweep: Option<super::maneuvers::Sweep>,
     pub(crate) prepared_charge: Option<&'static Value>,
-    pub(crate) last_step: Option<Point>,
+    pub(crate) anchor_cast: bool,
     pub(crate) marched: f64,
     pub(crate) rush_used: bool,
     pub(crate) landing_due: Option<u64>,
@@ -506,9 +506,8 @@ impl Battle {
                         let scale = stat(s, "body_scale_multiplier", 1.);
                         a.hp += (hp_bonus - previous_hp_bonus).max(0);
                         a.def.hp = base_hp + hp_bonus;
-                        a.def.radius = a.def.radius / previous_scale * scale;
+                        a.set_radius(a.nominal_radius() / previous_scale * scale);
                         a.card_state.growth = Some((end, hp_bonus, scale));
-                        a.route_goal = None;
                     }
                 }
                 if s["untargetable"] == true && duration > 0 {
@@ -680,9 +679,8 @@ impl Battle {
                 if until <= self.tick {
                     a.def.hp -= hp_bonus;
                     a.hp = a.hp.min(a.def.hp);
-                    a.def.radius /= scale;
+                    a.set_radius(a.nominal_radius() / scale);
                     a.card_state.growth = None;
-                    a.route_goal = None;
                 }
             }
             if let Some((due, _, s)) = a.card_state.reduction {

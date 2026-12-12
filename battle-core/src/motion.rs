@@ -146,6 +146,7 @@ impl Battle {
         let duration = (distance / speed * TICKS_PER_SECOND as f64).ceil() as u64;
         let lock_until = first_tick.saturating_add(duration.saturating_sub(1));
         let a = self.actors.get_mut(&id).unwrap();
+        a.contact.rejoin |= kind != MotionKind::Knockback;
         a.flight = Some(Flight {
             policy,
             kind,
@@ -237,6 +238,7 @@ impl Battle {
             .ok_or(Error::InvalidPoint)?;
         let a = self.actors.get_mut(&id).unwrap();
         a.pos = end;
+        a.contact.rejoin = true;
         a.flight = None;
         a.route_goal = None;
         a.cancel_attack();

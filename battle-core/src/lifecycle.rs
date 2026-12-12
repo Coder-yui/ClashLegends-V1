@@ -130,6 +130,11 @@ impl Battle {
                 continue;
             }
             let a = self.actors.remove(&id).unwrap();
+            if a.def.role.structure() || a.has(Control::Stasis) {
+                for other in self.actors.values_mut() {
+                    other.route_goal = None;
+                }
+            }
             // These death animations or map particles outlast the combat actor.
             // Record the final facing and origin so seeking into their tails works.
             let death_window = match a.def.key {

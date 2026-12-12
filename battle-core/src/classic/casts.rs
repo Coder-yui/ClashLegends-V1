@@ -175,6 +175,9 @@ impl Battle {
         if s["cast_move_forward"] == true {
             a.card_state.cast_heading = Some((end, ctx.direction));
         }
+        a.card_state.anchor_cast = s["cast_locks"]
+            .as_array()
+            .is_some_and(|locks| locks.iter().any(|lock| lock == "contact"));
         a.card_state.cast_start = self.tick;
         a.card_state.cast_interrupts =
             Blockers::cast_interrupts(s, SkillPhase::Cast).expect("validated cast policy");
