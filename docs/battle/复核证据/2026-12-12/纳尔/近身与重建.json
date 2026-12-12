@@ -1,0 +1,56 @@
+{
+  "shots": [
+    {
+      "projectile": 13,
+      "release": 22,
+      "bodies": [],
+      "trails": [],
+      "hit": 22
+    },
+    {
+      "projectile": 11,
+      "release": 22,
+      "bodies": [],
+      "trails": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "hit": 23
+    },
+    {
+      "projectile": 11,
+      "release": 22,
+      "bodies": [
+        23
+      ],
+      "trails": [
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "hit": 24
+    }
+  ],
+  "scales": {
+    "gnar/boomerang": 0.5200000000000001,
+    "gnar/grow": 0.52,
+    "gnar/transform": 0.52,
+    "gnar/wallop_area": 0.4,
+    "gnar/swoosh": 0.4,
+    "gnar/wallop_cracks": 0.4,
+    "gnar/revert": 0.5200000000000001
+  },
+  "start": 56,
+  "impact": 68,
+  "recovery": {
+    "tick": 70,
+    "before": [
+      68
+    ],
+    "after": []
+  }
+}

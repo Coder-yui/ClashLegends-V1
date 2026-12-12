@@ -1,0 +1,313 @@
+{
+  "launches": [
+    {
+      "clip": "Gnar_Attack1_anm",
+      "cycle": 1,
+      "born": 22,
+      "bone": "L_Buffbone_Glb_Hand_Loc",
+      "origin": [
+        4.720117662776175,
+        29.74034072074494,
+        248.33884665833267
+      ],
+      "delta": 0,
+      "before": [
+        10.276438512675748,
+        42.20632144405528,
+        194.39744787348442
+      ],
+      "after": [
+        10.276438512675748,
+        42.206321444055284,
+        194.39744787348445
+      ]
+    },
+    {
+      "clip": "Gnar_Attack2_anm",
+      "cycle": 2,
+      "born": 39,
+      "bone": "R_Buffbone_Glb_Hand_Loc",
+      "origin": [
+        22.326280078960107,
+        32.058158527718106,
+        261.4763844492639
+      ],
+      "delta": 0,
+      "before": [
+        21.48036005024734,
+        43.681296412129115,
+        202.75769919498612
+      ],
+      "after": [
+        21.48036005024735,
+        43.681296412129115,
+        202.75769919498612
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "projectile": 13,
+      "release": 22,
+      "bodies": [],
+      "trails": [],
+      "hit": 22
+    },
+    {
+      "projectile": 11,
+      "release": 22,
+      "bodies": [],
+      "trails": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "hit": 23
+    },
+    {
+      "projectile": 11,
+      "release": 22,
+      "bodies": [
+        23
+      ],
+      "trails": [
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "hit": 24
+    }
+  ],
+  "scales": {
+    "gnar/boomerang": 0.4,
+    "gnar/grow": 0.4,
+    "gnar/transform": 0.4,
+    "gnar/wallop_area": 0.4,
+    "gnar/swoosh": 0.4,
+    "gnar/wallop_cracks": 0.4,
+    "gnar/slam": 0.4,
+    "gnar/revert": 0.4
+  },
+  "start": 56,
+  "impact": 68,
+  "recovery": {
+    "tick": 70,
+    "before": [
+      68
+    ],
+    "after": [
+      68
+    ]
+  },
+  "casts": [
+    {
+      "targets": 0,
+      "restores": [],
+      "impacts": 1,
+      "contacts": [],
+      "victims": [],
+      "slams": [],
+      "cracks": 1,
+      "sounds": 0
+    },
+    {
+      "targets": 1,
+      "restores": [],
+      "impacts": 1,
+      "contacts": [
+        7
+      ],
+      "victims": [
+        7
+      ],
+      "slams": [
+        [
+          20,
+          0,
+          100
+        ]
+      ],
+      "cracks": 1,
+      "sounds": 1
+    },
+    {
+      "targets": 2,
+      "restores": [
+        {
+          "tick": 39,
+          "effects": [
+            {
+              "key": "cracks/46",
+              "start": 37,
+              "position": [
+                20,
+                0,
+                260
+              ],
+              "particles": 62
+            },
+            {
+              "key": "skill-hit/47",
+              "start": 37,
+              "position": [
+                20,
+                0,
+                100
+              ],
+              "particles": 61
+            },
+            {
+              "key": "skill-hit/49",
+              "start": 37,
+              "position": [
+                20,
+                0,
+                180
+              ],
+              "particles": 65
+            }
+          ]
+        },
+        {
+          "tick": 63,
+          "effects": [
+            {
+              "key": "cracks/46",
+              "start": 37,
+              "position": [
+                20,
+                0,
+                260
+              ],
+              "particles": 17
+            },
+            {
+              "key": "skill-hit/47",
+              "start": 37,
+              "position": [
+                20,
+                0,
+                100
+              ],
+              "particles": 1
+            },
+            {
+              "key": "skill-hit/49",
+              "start": 37,
+              "position": [
+                20,
+                0,
+                180
+              ],
+              "particles": 1
+            }
+          ]
+        },
+        {
+          "tick": 78,
+          "effects": [
+            {
+              "key": "cracks/46",
+              "start": 37,
+              "position": [
+                20,
+                0,
+                260
+              ],
+              "particles": 1
+            }
+          ]
+        }
+      ],
+      "impacts": 1,
+      "contacts": [
+        7,
+        8
+      ],
+      "victims": [
+        7,
+        8
+      ],
+      "slams": [
+        [
+          20,
+          0,
+          100
+        ],
+        [
+          20,
+          0,
+          180
+        ]
+      ],
+      "cracks": 1,
+      "sounds": 1
+    }
+  ],
+  "flightRestore": {
+    "t": 24,
+    "fx": [
+      {
+        "system": "gnar/boomerang",
+        "start": 22,
+        "key": "shot/9",
+        "scale": 0.4,
+        "position": [
+          10.276438512675748,
+          42.20632144405528,
+          194.39744787348442
+        ],
+        "n": 13
+      }
+    ],
+    "recovered": [
+      {
+        "system": "gnar/boomerang",
+        "start": 22,
+        "key": "shot/9",
+        "scale": 0.4,
+        "position": [
+          10.276438512675748,
+          42.206321444055284,
+          194.39744787348445
+        ],
+        "n": 13
+      }
+    ]
+  },
+  "wallop": [
+    {
+      "radius": 30,
+      "warningEdge": 30,
+      "pitDistance": 160
+    },
+    {
+      "radius": 39,
+      "warningEdge": 39,
+      "pitDistance": 169
+    }
+  ],
+  "wallopReceivers": [
+    {
+      "model": "melee_minion",
+      "bound": 176.91119570326296,
+      "hitSpikeFactor": 0.8845559785163148,
+      "groupScale": 0.4,
+      "translation": 24,
+      "groundDisplacement": 0,
+      "whiteFlashDisplacement": 24
+    },
+    {
+      "model": "malphite",
+      "bound": 225.68454249810185,
+      "hitSpikeFactor": 1.1284227124905093,
+      "groupScale": 0.4,
+      "translation": 24,
+      "groundDisplacement": 0,
+      "whiteFlashDisplacement": 24
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+[
+  {
+    "grow": false,
+    "radii": [
+      {
+        "t": 0,
+        "radius": 18,
+        "gun": false
+      },
+      {
+        "t": 89,
+        "radius": 18,
+        "gun": true
+      }
+    ],
+    "seen": {
+      "jinx/rocket": {
+        "tick": 24,
+        "start": 24,
+        "radius": 18,
+        "scale": 0.4
+      },
+      "jinx/rocket_cast": {
+        "tick": 25,
+        "start": 24,
+        "radius": 18,
+        "scale": 0.4
+      },
+      "jinx/rocket_hit": {
+        "tick": 30,
+        "start": 29,
+        "radius": 18,
+        "scale": 0.18
+      },
+      "jinx/rocket_ground": {
+        "tick": 30,
+        "start": 29,
+        "radius": 18,
+        "scale": 0.18
+      },
+      "jinx/passive_buff": {
+        "tick": 60,
+        "start": 59,
+        "radius": 18,
+        "scale": 0.4
+      },
+      "jinx/passive_on_kill": {
+        "tick": 60,
+        "start": 59,
+        "radius": 18,
+        "scale": 0.4
+      },
+      "jinx/bullet": {
+        "tick": 98,
+        "start": 98,
+        "radius": 18,
+        "scale": 0.4
+      },
+      "jinx/bullet_cast_medium": {
+        "tick": 99,
+        "start": 98,
+        "radius": 18,
+        "scale": 0.4
+      },
+      "jinx/bullet_cast_long": {
+        "tick": 142,
+        "start": 141,
+        "radius": 18,
+        "scale": 0.4
+      }
+    }
+  },
+  {
+    "grow": true,
+    "radii": [
+      {
+        "t": 0,
+        "radius": 18,
+        "gun": false
+      },
+      {
+        "t": 29,
+        "radius": 23.400000000000002,
+        "gun": false
+      },
+      {
+        "t": 89,
+        "radius": 23.400000000000002,
+        "gun": true
+      }
+    ],
+    "seen": {
+      "jinx/rocket_hit": {
+        "tick": 30,
+        "start": 29,
+        "radius": 23.400000000000002,
+        "scale": 0.18
+      },
+      "jinx/rocket_ground": {
+        "tick": 30,
+        "start": 29,
+        "radius": 23.400000000000002,
+        "scale": 0.18
+      },
+      "jinx/rocket": {
+        "tick": 54,
+        "start": 54,
+        "radius": 23.400000000000002,
+        "scale": 0.4
+      },
+      "jinx/rocket_cast": {
+        "tick": 55,
+        "start": 54,
+        "radius": 23.400000000000002,
+        "scale": 0.4
+      },
+      "jinx/passive_buff": {
+        "tick": 60,
+        "start": 59,
+        "radius": 23.400000000000002,
+        "scale": 0.4
+      },
+      "jinx/passive_on_kill": {
+        "tick": 60,
+        "start": 59,
+        "radius": 23.400000000000002,
+        "scale": 0.4
+      },
+      "jinx/bullet": {
+        "tick": 98,
+        "start": 98,
+        "radius": 23.400000000000002,
+        "scale": 0.4
+      },
+      "jinx/bullet_cast_medium": {
+        "tick": 99,
+        "start": 98,
+        "radius": 23.400000000000002,
+        "scale": 0.4
+      },
+      "jinx/bullet_cast_long": {
+        "tick": 142,
+        "start": 141,
+        "radius": 23.400000000000002,
+        "scale": 0.4
+      }
+    }
+  }
+]

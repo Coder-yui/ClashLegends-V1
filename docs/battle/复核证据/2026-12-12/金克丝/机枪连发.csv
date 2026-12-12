@@ -1,0 +1,17 @@
+发起方,攻击序号,动作,出手步,事件号,逻辑弹ID,枪口系统,飞行系统,出手弹头数,命中步,同步伤害次数
+0,1,Attack1,31,24,9,jinx/bullet_cast_medium,jinx/bullet,2,35,1
+0,2,Attack2,49,32,10,jinx/bullet_cast_medium,jinx/bullet,2,53,1
+0,3,Attack1,65,40,11,jinx/bullet_cast_medium,jinx/bullet,2,69,1
+0,4,Attack2,80,48,12,jinx/bullet_cast_medium,jinx/bullet,2,84,1
+0,5,Attack1,94,56,13,jinx/bullet_cast_medium,jinx/bullet,2,98,1
+0,6,Attack2,108,64,14,jinx/bullet_cast_medium,jinx/bullet,2,112,1
+0,7,Attack1,122,72,15,jinx/bullet_cast_medium,jinx/bullet,2,126,1
+0,8,Attack2,136,80,16,jinx/bullet_cast_medium,jinx/bullet,2,140,1
+1,1,Attack1,31,24,9,jinx/bullet_cast_medium,jinx/bullet,2,35,1
+1,2,Attack2,49,32,10,jinx/bullet_cast_medium,jinx/bullet,2,53,1
+1,3,Attack1,65,40,11,jinx/bullet_cast_medium,jinx/bullet,2,69,1
+1,4,Attack2,80,48,12,jinx/bullet_cast_medium,jinx/bullet,2,84,1
+1,5,Attack1,94,56,13,jinx/bullet_cast_medium,jinx/bullet,2,98,1
+1,6,Attack2,108,64,14,jinx/bullet_cast_medium,jinx/bullet,2,112,1
+1,7,Attack1,122,72,15,jinx/bullet_cast_medium,jinx/bullet,2,126,1
+1,8,Attack2,136,80,16,jinx/bullet_cast_medium,jinx/bullet,2,140,1
