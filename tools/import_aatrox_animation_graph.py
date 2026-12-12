@@ -30,9 +30,7 @@ def node_id(name):
     return value
 
 
-def extract(source):
-    names = {value: name for name, value in HASHED.items()}
-    names.update({node_id(name): name for name in NAMED})
+def directed_edges(source, names):
     declared = {node_id(key) for key in re.findall(
         r'^            ("[^"]+"|0x\w+) = \w+ClipData \{', source, re.M)}
     if missing := names.keys() - declared:
@@ -54,6 +52,12 @@ def extract(source):
     if not times or not bridges:
         raise ValueError("missing Skin0 blend data")
     return {"seconds": times, "bridges": bridges}
+
+
+def extract(source):
+    names = {value: name for name, value in HASHED.items()}
+    names.update({node_id(name): name for name in NAMED})
+    return directed_edges(source, names)
 
 
 if __name__ == "__main__":

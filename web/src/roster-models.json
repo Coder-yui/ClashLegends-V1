@@ -1179,12 +1179,6 @@
         ],
         "idle_enter": [
           "Idle1_In2"
-        ],
-        "idle_variants": [
-          "Gnar_Idle1_ALT_D_anm",
-          "Idle1_Alt_A",
-          "Idle1_Alt_B",
-          "Idle1_Alt_C"
         ]
       },
       "actions": {
@@ -1201,6 +1195,7 @@
       "air": false,
       "deploy": "Respawn",
       "hands": [
+        "L_Buffbone_Glb_Hand_Loc",
         "R_Buffbone_Glb_Hand_Loc"
       ],
       "packs": {},
@@ -1236,9 +1231,6 @@
         "death": [
           "GnarBig_Death_anm"
         ],
-        "deploy": [
-          "Idle1_Base"
-        ],
         "idle": [
           "Idle1_Base"
         ],
@@ -1247,9 +1239,6 @@
         ],
         "idle_enter": [
           "Idle1_In"
-        ],
-        "idle_variants": [
-          "Idle1_Alt_A"
         ],
         "transform_stopped": [
           "gnar_runtime_Rage_Stop_Transform"
@@ -1295,7 +1284,6 @@
         "immediate": false,
         "ticks": 16.0
       },
-      "deploy": "Idle1_Base",
       "packs": {
         "gnar.rage-burst": [
           "GnarBig_Spell2_anm",
@@ -2022,16 +2010,7 @@
           "Ranged_Run"
         ]
       },
-      "actions": {
-        "transform": {
-          "clips": [
-            "Ranged_Passive"
-          ],
-          "durations": [
-            0.3
-          ]
-        }
-      },
+      "actions": {},
       "casts": {},
       "air": false,
       "hands": [
@@ -2082,18 +2061,12 @@
         ],
         "move": [
           "Run"
+        ],
+        "hammer_pose": [
+          "Melee_Passive"
         ]
       },
-      "actions": {
-        "transform": {
-          "clips": [
-            "Melee_Passive"
-          ],
-          "durations": [
-            0.3
-          ]
-        }
-      },
+      "actions": {},
       "casts": {},
       "air": false,
       "hands": [
@@ -2162,21 +2135,12 @@
       "hands": [
         "Cstm_Buffbone_Rocket_Launcher"
       ],
-      "transitions": {
-        "attack>idle": {
-          "clip": "Rlauncher_Idlein1"
-        },
-        "locomotion>idle": {
-          "clip": "Rlauncher_Idlein1"
-        }
-      },
       "packs": {
         "jinx.switcheroo": [
           "Attack1",
           "Attack2",
           "Death",
           "Idle1_Base",
-          "IdleIn1",
           "Jinx_minigun_run_in_anm",
           "Run_Base",
           "launcher_spell1_weapon2_anm",
@@ -2216,9 +2180,6 @@
         "death": [
           "Death"
         ],
-        "deploy": [
-          "Respawn"
-        ],
         "idle": [
           "Idle1_Base"
         ],
@@ -2243,25 +2204,15 @@
       },
       "casts": {},
       "air": false,
-      "deploy": "Respawn",
       "hands": [
         "Cstm_Buffbone_Minigun"
       ],
-      "transitions": {
-        "attack>idle": {
-          "clip": "IdleIn1"
-        },
-        "locomotion>idle": {
-          "clip": "IdleIn1"
-        }
-      },
       "packs": {
         "jinx.switcheroo": [
           "Attack1",
           "Attack2",
           "Death",
           "Idle1_Base",
-          "IdleIn1",
           "Jinx_minigun_run_in_anm",
           "Run_Base",
           "launcher_spell1_weapon2_anm",
@@ -3543,7 +3494,7 @@
   "pantheon": [
     {
       "asset": "pantheon",
-      "scale": 40,
+      "scale": 38.095238095238095,
       "groundOffset": 0,
       "idle": "Idle1",
       "run": "Run_Base",
@@ -3608,50 +3559,157 @@
         "pantheon.comet-spear": {
           "clip": "Spell1_Hit",
           "action": "spear_tap",
-          "marker": 0.3
+          "marker": 0.25
         }
       },
       "air": false,
       "deploy": "Spell4_Hit",
       "transitions": {
+        "Attack1>idle": {
+          "clip": "IdleIn_To_Idle"
+        },
         "Attack1>full_resource_move": {
           "clip": "Attack1_To_PassiveRun"
+        },
+        "Attack1_To_PassiveRun>idle": {
+          "clip": "IdleIn"
+        },
+        "Attack2>idle": {
+          "clip": "IdleIn_To_Idle"
         },
         "Attack2>full_resource_move": {
           "clip": "Attack2_To_PassiveRun"
         },
+        "Attack2_To_PassiveRun>idle": {
+          "clip": "IdleIn"
+        },
+        "Attack3>idle": {
+          "clip": "IdleIn_To_Idle"
+        },
         "Attack3>full_resource_move": {
           "clip": "Attack3_To_PassiveRun"
         },
-        "Spell1_Hit>full_resource_move": {
-          "clip": "Spell1_Hit_To_Passiverun"
+        "Attack3_To_PassiveRun>idle": {
+          "clip": "IdleIn"
+        },
+        "Run_Base>idle": {
+          "clip": "IdleIn"
+        },
+        "Run_Passive>idle": {
+          "clip": "IdleIn"
         },
         "Spell1_Hit>idle": {
           "clip": "Spell1_Hit_Toidle"
         },
         "Spell1_Hit>run": {
           "clip": "Spell1_Hit_Torun"
+        },
+        "Spell1_Hit>full_resource_move": {
+          "clip": "Spell1_Hit_To_Passiverun"
+        },
+        "Spell1_Hit_To_Passiverun>idle": {
+          "clip": "IdleIn"
+        },
+        "Spell1_Hit_Torun>idle": {
+          "clip": "IdleIn"
         }
       },
+      "clipBlends": {
+        "Attack1>Attack1": 1.0,
+        "Attack1>Attack1_To_PassiveRun": 2.0,
+        "Attack1>Attack2": 1.0,
+        "Attack1>Attack3": 1.0,
+        "Attack1>Death": 0.0,
+        "Attack1>IdleIn_To_Idle": 1.0,
+        "Attack1>Spell1_Hit": 0.0,
+        "Attack1_To_PassiveRun>Attack1": 1.0,
+        "Attack1_To_PassiveRun>Attack2": 1.0,
+        "Attack1_To_PassiveRun>Attack3": 1.0,
+        "Attack1_To_PassiveRun>IdleIn": 1.6,
+        "Attack1_To_PassiveRun>Spell1_Hit": 0.0,
+        "Attack2>Attack1": 1.0,
+        "Attack2>Attack2": 1.0,
+        "Attack2>Attack2_To_PassiveRun": 2.0,
+        "Attack2>Attack3": 1.0,
+        "Attack2>Death": 0.0,
+        "Attack2>Spell1_Hit": 0.0,
+        "Attack2_To_PassiveRun>Attack1": 1.0,
+        "Attack2_To_PassiveRun>Attack2": 1.0,
+        "Attack2_To_PassiveRun>Attack3": 1.0,
+        "Attack2_To_PassiveRun>IdleIn": 1.6,
+        "Attack2_To_PassiveRun>Spell1_Hit": 0.0,
+        "Attack3>Attack1": 1.0,
+        "Attack3>Attack2": 1.0,
+        "Attack3>Attack3": 1.0,
+        "Attack3>Attack3_To_PassiveRun": 2.0,
+        "Attack3>Spell1_Hit": 0.0,
+        "Attack3_To_PassiveRun>Attack1": 1.0,
+        "Attack3_To_PassiveRun>Attack2": 1.0,
+        "Attack3_To_PassiveRun>Attack3": 1.0,
+        "Attack3_To_PassiveRun>IdleIn": 1.6,
+        "Attack3_To_PassiveRun>Spell1_Hit": 0.0,
+        "Death>Attack1": 1.0,
+        "Death>Attack2": 1.0,
+        "Death>Attack3": 1.0,
+        "Death>Death": 0.0,
+        "Death>Spell1_Hit": 0.0,
+        "Idle1>Attack1": 1.0,
+        "Idle1>Attack2": 1.0,
+        "Idle1>Attack3": 1.0,
+        "Idle1>Death": 0.0,
+        "Idle1>Idle1": 0.0,
+        "Idle1>Spell1_Hit": 0.0,
+        "IdleIn>Attack1": 1.0,
+        "IdleIn>Attack2": 1.0,
+        "IdleIn>Attack3": 1.0,
+        "IdleIn>Spell1_Hit": 0.0,
+        "IdleIn_To_Idle>Attack1": 1.0,
+        "Run_Base>Attack1": 1.0,
+        "Run_Base>Attack2": 1.0,
+        "Run_Base>Attack3": 1.0,
+        "Run_Base>Death": 0.0,
+        "Run_Base>IdleIn": 1.6,
+        "Run_Base>Run_Base": 0.0,
+        "Run_Base>Spell1_Hit": 0.0,
+        "Run_Passive>Attack1": 1.0,
+        "Run_Passive>Attack2": 1.0,
+        "Run_Passive>Attack3": 1.0,
+        "Run_Passive>Death": 0.0,
+        "Run_Passive>IdleIn": 1.6,
+        "Run_Passive>Run_Passive": 0.0,
+        "Run_Passive>Spell1_Hit": 0.0,
+        "Spell1_Hit>Attack1": 1.0,
+        "Spell1_Hit>Attack2": 1.0,
+        "Spell1_Hit>Attack3": 1.0,
+        "Spell1_Hit>Spell1_Hit": 0.0,
+        "Spell1_Hit>Spell1_Hit_Toidle": 0.0,
+        "Spell1_Hit>Spell1_Hit_Torun": 0.0,
+        "Spell1_Hit_To_Passiverun>Attack1": 1.0,
+        "Spell1_Hit_To_Passiverun>Attack2": 1.0,
+        "Spell1_Hit_To_Passiverun>Attack3": 1.0,
+        "Spell1_Hit_To_Passiverun>IdleIn": 1.6,
+        "Spell1_Hit_To_Passiverun>Spell1_Hit": 0.0,
+        "Spell1_Hit_Toidle>Attack1": 1.0,
+        "Spell1_Hit_Toidle>Attack2": 1.0,
+        "Spell1_Hit_Toidle>Attack3": 1.0,
+        "Spell1_Hit_Toidle>Spell1_Hit": 0.0,
+        "Spell1_Hit_Torun>Attack1": 1.0,
+        "Spell1_Hit_Torun>Attack2": 1.0,
+        "Spell1_Hit_Torun>Attack3": 1.0,
+        "Spell1_Hit_Torun>IdleIn": 1.6,
+        "Spell1_Hit_Torun>Spell1_Hit": 0.0,
+        "Spell4_Hit>Attack1": 1.0,
+        "Spell4_Hit>Attack2": 1.0,
+        "Spell4_Hit>Attack3": 1.0,
+        "Spell4_Hit>Spell1_Hit": 0.0,
+        "Spell4_Hit>Spell4_Hit_ToIdle": 0.0,
+        "Spell4_Hit_ToIdle>Attack1": 1.0,
+        "Spell4_Hit_ToIdle>Attack2": 1.0,
+        "Spell4_Hit_ToIdle>Attack3": 1.0,
+        "Spell4_Hit_ToIdle>Run_Passive": 0.0,
+        "Spell4_Hit_ToIdle>Spell1_Hit": 0.0
+      },
       "timing": {
-        "attack_clip_ranges": [
-          [
-            0.0,
-            0.9
-          ],
-          [
-            0.0,
-            0.9
-          ],
-          [
-            0.0,
-            0.9
-          ],
-          [
-            0.0,
-            0.9
-          ]
-        ],
         "deploy_durations": [
           0.3,
           0.7
@@ -4778,7 +4836,7 @@
   "tibbers": [
     {
       "asset": "tibbers",
-      "scale": 40,
+      "scale": 40.615397112429875,
       "groundOffset": 0,
       "idle": "annietibbers_idle1",
       "run": "annietibbers_run",
@@ -5215,7 +5273,7 @@
   "voidfish": [
     {
       "asset": "voidfish",
-      "scale": 40,
+      "scale": 37.142857142857146,
       "groundOffset": 0,
       "idle": "Idle1",
       "run": "Run",
@@ -5265,7 +5323,7 @@
   "voidfish_ranged": [
     {
       "asset": "voidfish_ranged",
-      "scale": 40,
+      "scale": 37.142857142857146,
       "groundOffset": 0,
       "idle": "ranged_idle",
       "run": "ranged_run",
@@ -5316,7 +5374,7 @@
   "voidfish_ranged_army": [
     {
       "asset": "voidfish_ranged",
-      "scale": 40,
+      "scale": 37.142857142857146,
       "groundOffset": 0,
       "idle": "ranged_idle",
       "run": "ranged_run",
@@ -5367,7 +5425,7 @@
   "voidfish_ranged_single": [
     {
       "asset": "voidfish_ranged",
-      "scale": 40,
+      "scale": 37.142857142857146,
       "groundOffset": 0,
       "idle": "ranged_idle",
       "run": "ranged_run",

@@ -1,0 +1,110 @@
+{
+  "client": "/Applications/League of Legends.app/Contents/LoL",
+  "content": "16.24.8451217+branch.releases-16-24.content.release",
+  "code": "16.24.8451217+branch.releases-16-24.code.public",
+  "wad": "Champions/Pantheon.wad.client",
+  "files": {
+    "data/characters/pantheon/animations/skin0.bin": {
+      "sha256": "2c27a12d78a27d43dc2b88d505125f66dff81fc9f12a7c36517f58affa20982e",
+      "registeredSha256": "2c27a12d78a27d43dc2b88d505125f66dff81fc9f12a7c36517f58affa20982e",
+      "unchanged": true
+    },
+    "data/characters/pantheon/pantheon.bin": {
+      "sha256": "bd69cd22533c6c18000151dacd146715e1cbc1f3a49b4e5181bdf9df0c4dc201",
+      "registeredSha256": "4f7718db1590bcc11f000817229e1e8c88c7749a945371ea9b7aaedd9e0371a9",
+      "unchanged": false
+    },
+    "data/characters/pantheon/skins/skin0.bin": {
+      "sha256": "e3d6a164d3143176cbcc300174927b55b0db78248cf346232239630770011c39"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_death.anm": {
+      "sha256": "65694119644d4e56eb730add2829aa8d5b0ffb28e02c9c1ccb32d96be2504c95"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_idlein.anm": {
+      "sha256": "7d5fdfaed5b8163478244e2057b18e76d2116dfa8b5cd31704a7588903c23dd8"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_run_base.anm": {
+      "sha256": "3ce27008224b323256872d33032f4571f69ead249cda725ed44167c3ada10ef3"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_run_haste.anm": {
+      "sha256": "f55ca14e7c82c21854ea6a2dc5a24e7ff68c8e5b5bec23033e101c46c6f96dcd"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_run_passive.anm": {
+      "sha256": "9b9484d6d7af88f077c5962eb63cbed05a6bd288c28365955c0eedb2e56a68a2"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_run_slow.anm": {
+      "sha256": "39a90ba02d1654421c37f2a2e009efb725ac3370cfd6790d5a4e1e1b936b31df"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_spell1_hit_toidle.anm": {
+      "sha256": "1c52236509cfd058965fe89dae9dfb236c684493950a95820f15ab32a79afb7a"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_spell4_hit_toidle.anm": {
+      "sha256": "537e46ff7f2522743a0f51c8daebac0273e346d9974f3fbb415f7b891d2a3122"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_turn_0.anm": {
+      "sha256": "7f40c95844357d52ee4a1ac30176441eb7a56862ad417ce3ad2e0abd1c53dc0b"
+    },
+    "assets/characters/pantheon/skins/base/animations/pantheon_walk.anm": {
+      "sha256": "d300155761fbc239688ed77273a03097994f16d3633ec6cb84e97f48aaedd462"
+    },
+    "assets/characters/pantheon/skins/base/pantheon_base.skl": {
+      "sha256": "25ddeae65d5dac6483b8428ac6bcef86b89e85538653bdcca896a6d6c7173978"
+    },
+    "assets/characters/pantheon/skins/base/pantheon_base.skn": {
+      "sha256": "311ccac2d4ac977052913fd381f673e572dc83113612cd4fb7c1c36319006032"
+    },
+    "assets/characters/pantheon/skins/base/particles/pantheon_base_q_hold_spear.scb": {
+      "sha256": "4a785d88c753d4c9918e4258fce93e928700a37e4cb91b279e98f8837ab29f50",
+      "registeredSha256": "4a785d88c753d4c9918e4258fce93e928700a37e4cb91b279e98f8837ab29f50",
+      "unchanged": true
+    },
+    "assets/characters/pantheon/skins/base/particles/pantheon_base_spell4_slide.skl": {
+      "sha256": "0735ec420ad50b91a6905bee25391f5f5833613e2abb2c66560cde5ca1ee2a32",
+      "registeredSha256": "0735ec420ad50b91a6905bee25391f5f5833613e2abb2c66560cde5ca1ee2a32",
+      "unchanged": true
+    },
+    "assets/characters/pantheon/skins/base/particles/pantheon_base_spell4_slide.skn": {
+      "sha256": "08950f6aedd94d4a55481313dcafa21e625ca996539a55d849c7665c0983469d",
+      "registeredSha256": "08950f6aedd94d4a55481313dcafa21e625ca996539a55d849c7665c0983469d",
+      "unchanged": true
+    },
+    "assets/characters/pantheon/skins/base/particles/pantheon_spell4_fly.anm": {
+      "sha256": "652bfee0b44cba980bcf117ae151d1597e56b873ff2a3fda5bdce1f88370d9c0",
+      "registeredSha256": "652bfee0b44cba980bcf117ae151d1597e56b873ff2a3fda5bdce1f88370d9c0",
+      "unchanged": true
+    },
+    "assets/characters/pantheon/skins/base/particles/pantheon_spell4_slide.anm": {
+      "sha256": "003542e3cd8245067cd5331c0139e9c60a94f8dbe4ed695c849858cf68e28528",
+      "registeredSha256": "003542e3cd8245067cd5331c0139e9c60a94f8dbe4ed695c849858cf68e28528",
+      "unchanged": true
+    }
+  },
+  "project": {
+    "web/public/media/models/pantheon.glb": {
+      "sha256": "0259d02e6fb5391a3e48d6323aac851e69172785c76bee5d5741e25aeee0c693",
+      "clips": 14,
+      "meshMaterials": [
+        "L_Arm_Only",
+        "HeadHelmet",
+        "Helmet",
+        "Pantheon_Base_Mat",
+        "L_Arm",
+        "Cape",
+        "Spear2",
+        "Shield2"
+      ]
+    },
+    "web/public/media/models/pantheon-comet-spear.glb": {
+      "sha256": "9dfb72f3f35dab0a4c7b6c128cd787ef91861a5540ba9eb3d4df5d9c41c98172",
+      "clips": 4
+    },
+    "web/public/review-animations/89aa4c8234a08c50b0c37ddb.glb.gz": {
+      "sha256": "89aa4c8234a08c50b0c37ddb607a8a09a8d057b051c4ea667bcba27d0a489f0f",
+      "clips": 70
+    },
+    "web/public/review-animations/d4626dd0af3c313502a6ad99.glb.gz": {
+      "sha256": "d4626dd0af3c313502a6ad99d76bf1fefbb16542694f58c51197157be4ffad6f",
+      "clips": 3
+    }
+  }
+}

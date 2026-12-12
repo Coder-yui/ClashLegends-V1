@@ -1,0 +1,337 @@
+// Optional workbench comparison. Run with PANTHEON_MOTION_TRACE=<dir> node web/tests/pantheon-battle.mjs.
+// Add --check-continuity to enforce the seek and freeze invariants during repairs.
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+export async function auditMotion(page, dir) {
+  const report = await page.evaluate(async () => {
+    const { edit } = window;
+    const rows = [],
+      captured = [],
+      resets = [];
+    const samples = {
+      run: [24, 31, 40, 63, 80, 141, 163, 196],
+      "q-run": [54, 60, 79, 81, 100],
+      "q-idle": [62, 109],
+      "q-fullmove": [87, 96, 118, 129],
+      "a2-passive": [104, 106, 124, 141, 150, 172],
+      "a1-passive": [125, 128],
+      "a3-passive": [159, 169],
+      "a3-stop": [98, 121, 145],
+      "a1-move": [48, 49, 56, 65],
+    };
+    const time = () => window.frame.tick;
+    let id, dummy, scenario, team;
+    const wait = () => new Promise(requestAnimationFrame);
+    const round = (x) => (x === undefined ? undefined : +x.toFixed(4));
+    const select = (id) => edit({ action: "select", id });
+    const control = (kind) => edit({ action: "control", kind });
+    const kill = async (who) => {
+      await select(who);
+      await edit({ action: "kill", id: who });
+      if (who !== id) await select(id);
+    };
+    async function start(name, side = 0, withDummy = false, withSkill = true) {
+      await edit({ action: "clear" });
+      scenario = name;
+      team = side;
+      const y = team ? 460 : 820;
+      if (withDummy) {
+        await edit({
+          action: "deploy",
+          team: 1 - team,
+          card: "training_unit_dummy",
+          x: 380,
+          y: y + (team ? 80 : -80),
+        });
+        dummy = window.frame.lab.selected;
+      }
+      await edit({
+        action: "deploy",
+        team,
+        card: "pantheon",
+        skill: withSkill ? "pantheon.comet-spear" : undefined,
+        x: 380,
+        y,
+      });
+      id =
+        window.frame.units.find((u) => u.kind === "pantheon")?.id ??
+        window.frame.effectPaths.find((p) => p.kind === "pantheon").owner;
+      await select(id);
+    }
+    const pose = () => window.paint?.actions?.find((a) => a.id === id);
+    function proxyRig() {
+      let proxy;
+      for (const scene of window.scenes) {
+        if (!scene?.visible) continue;
+        scene.traverseVisible((o) => {
+          if (o.isSkinnedMesh && o.renderOrder >= 650000000 && o.renderOrder < 651000000) proxy = o;
+        });
+      }
+      return proxy;
+    }
+    // The front skirt shares the body material with the boots. Sample both.
+    const footIndices = new WeakMap();
+    function footVertices(mesh) {
+      const geometry = mesh.geometry;
+      if (!footIndices.has(geometry)) {
+        const { position, skinIndex, skinWeight } = geometry.attributes;
+        const feet = new Set();
+        for (let i = 0; i < position.count; i++) {
+          for (let c = 0; c < 4; c++) {
+            if (
+              skinWeight.getComponent(i, c) > 0.5 &&
+              /^[LR]_(Toe|Foot)$/i.test(mesh.skeleton.bones[skinIndex.getComponent(i, c)].name)
+            )
+              feet.add(i);
+          }
+        }
+        footIndices.set(geometry, feet);
+      }
+      return footIndices.get(geometry);
+    }
+    async function sample() {
+      const f = window.frame,
+        t = time(),
+        u = f.units.find((u) => u.id === id);
+      for (let i = 0; i < 150 && (window.paint?.tick !== t || (u && t >= u.deployStart && !pose())); i++)
+        await wait();
+      if (window.paint.tick !== t) throw Error(scenario + " " + t + " stale");
+      const p = pose(),
+        rig = p && window.rig(p.rig);
+      if (u && t >= u.deployStart && !rig) throw Error(scenario + " missing live model at " + t);
+      const proxy = t <= 26 ? proxyRig() : null;
+      const events = f.presentation.events
+        .filter((e) => e.tick === t)
+        .filter((e) => e.fact.kind !== "health")
+        .map((e) => (e.fact.kind === "damage" ? "damage" + e.fact.data.requested : e.fact.kind))
+        .join("+");
+      const row = {
+        scenario,
+        team,
+        tick: t,
+        activity: u?.activity,
+        controls: u?.controls?.join("+"),
+        energy: u?.bar?.resource?.[0],
+        movementRate: u?.movementRate,
+        clip: p?.clip,
+        frame: p ? round(p.time * 30) : undefined,
+        event: events,
+        x: round(u?.x),
+        y: round(u?.y),
+        angle: u ? round((180 * Math.atan2(u.facing.x, u.facing.y)) / Math.PI) : undefined,
+        outgoing: p?.outgoing.map((o) => o.clip + "=" + o.weight.toFixed(2)).join("+"),
+        proxy: proxy ? (proxy.renderOrder > 650000000 ? "fly" : "slide") : "",
+        opacity: round(proxy?.material?.opacity),
+        helmetGap: undefined,
+        helmetAngle: undefined,
+        head: undefined,
+        leftFoot: undefined,
+        rightFoot: undefined,
+        bodyY: round(rig?.position.y),
+        key: p?.motionKey,
+        bodyMinY: undefined,
+        footMinY: undefined,
+        headGap: undefined,
+        proxyZ: undefined,
+      };
+      if (proxy) {
+        row.proxyZ = round(proxy.getWorldPosition(proxy.position.clone()).z);
+      }
+      if (rig) {
+        const bone = (n) => rig.getObjectByName(n);
+        const pos = (n) => bone(n)?.getWorldPosition(rig.position.clone());
+        const a = pos("C_Helmet"),
+          b = pos("C_Helmet_Snap");
+        if (a && b) row.helmetGap = round(a.distanceTo(b));
+        const rot = (n) => bone(n)?.getWorldQuaternion(rig.quaternion.clone());
+        if (a && b) row.helmetAngle = round((rot("C_Helmet").angleTo(rot("C_Helmet_Snap")) * 180) / Math.PI);
+        row.headGap = round(pos("Head")?.distanceTo(a));
+        if (["run", "q-run", "a2-passive"].includes(scenario) && p.clip !== "Death") {
+          let foot = Infinity,
+            low = Infinity;
+          const v = rig.position.clone();
+          rig.traverseVisible((o) => {
+            if (!o.isSkinnedMesh || o.material.name !== "Pantheon_Base_Mat") return;
+            const indices = footVertices(o);
+            for (let i = 0; i < o.geometry.attributes.position.count; i++) {
+              const y = o.localToWorld(o.getVertexPosition(i, v)).y;
+              low = Math.min(low, y);
+              if (indices.has(i)) foot = Math.min(foot, y);
+            }
+          });
+          if (Number.isFinite(low)) row.bodyMinY = round(low);
+          if (Number.isFinite(foot)) row.footMinY = round(foot);
+        }
+        const mats = [];
+        rig.traverseVisible((o) => {
+          if (o.isSkinnedMesh) mats.push(o.material.name);
+        });
+        row.head = mats
+          .filter((m) => /head|helm/i.test(m))
+          .sort()
+          .join("+");
+        row.leftFoot = round(pos("L_Foot")?.y);
+        row.rightFoot = round(pos("R_Foot")?.y);
+      }
+      rows.push(row);
+      if (samples[scenario]?.includes(t)) captured.push({ snapshot: structuredClone(f), row, id });
+    }
+    async function advance(to, root = false) {
+      while (time() < to) {
+        if (root && time() % 14 === 0) await control("root");
+        await edit({ action: "step" });
+        await sample();
+      }
+    }
+    await start("run", 0, false, false);
+    await advance(51);
+    await control("moveSlow");
+    await advance(74);
+    await control("root");
+    await advance(143, true);
+    await advance(166);
+    await control("stun");
+    await advance(190);
+    await kill(id);
+    await advance(210);
+    await start("q-run", 1);
+    await advance(49);
+    await edit({ action: "cast" });
+    await advance(83);
+    await edit({ action: "cast" });
+    await advance(96);
+    await control("root");
+    await advance(109);
+    await start("q-idle");
+    await advance(48);
+    await control("root");
+    await advance(49);
+    await edit({ action: "cast" });
+    await advance(144, true);
+    await start("q-fullmove", 0, true);
+    await advance(85);
+    await edit({ action: "cast" });
+    await kill(dummy);
+    await advance(120);
+    await control("moveSlow");
+    await advance(126);
+    await control("root");
+    await advance(132);
+    await start("a2-passive", 1, true);
+    await advance(103);
+    await kill(dummy);
+    await advance(128);
+    await control("freeze");
+    await advance(151);
+    await control("stasis");
+    await advance(174);
+    await start("a1-passive", 0, true);
+    await advance(121);
+    await kill(dummy);
+    await advance(126);
+    await control("root");
+    await advance(131);
+    await start("a3-passive", 1, true);
+    await advance(157);
+    await kill(dummy);
+    await advance(180);
+    await start("a1-move", 0, true);
+    await advance(49);
+    await kill(dummy);
+    await advance(52);
+    await edit({ action: "cast" });
+    await advance(54);
+    await control("stun");
+    await advance(77);
+    await start("q-enhanced", 1, true);
+    await advance(103);
+    await edit({ action: "cast" });
+    await kill(dummy);
+    await advance(132);
+    await start("a3-stop", 0, true);
+    await advance(85);
+    await control("root");
+    await kill(dummy);
+    await advance(151, true);
+    await start("a2-turn", 1, true);
+    await advance(103);
+    await kill(dummy);
+    await advance(108);
+    await control("root");
+    await advance(111);
+    await start("a3-turn", 0, true);
+    await advance(157);
+    await kill(dummy);
+    await advance(162);
+    await control("root");
+    await advance(165);
+    await start("q-passive-turn", 1, true);
+    await advance(85);
+    await edit({ action: "cast" });
+    await kill(dummy);
+    await advance(96);
+    await control("root");
+    await advance(102);
+    // A new lab epoch resets BattleClock/ActorModel, just like a replay baseline.
+    // Keep exactly the captured unit, pose, and presentation window.
+    let epoch = 5000;
+    for (const entry of captured) {
+      const { snapshot, row } = entry;
+      id = entry.id;
+      snapshot.lab.epoch = ++epoch;
+      window.replaySnapshot(snapshot);
+      for (let i = 0; i < 120 && window.paint?.tick !== snapshot.tick; i++) await wait();
+      await wait();
+      await wait();
+      if (snapshot.units.some((u) => u.id === id && snapshot.tick >= u.deployStart)) {
+        for (let i = 0; i < 120 && !pose(); i++) await wait();
+        if (!pose()) throw Error("Missing isolated model " + row.scenario + " " + row.tick);
+      }
+      if (window.paint?.tick !== snapshot.tick) throw Error("Failed to present isolated snapshot");
+      const fresh = pose();
+      resets.push({
+        scenario: row.scenario,
+        tick: row.tick,
+        live: row.clip ?? "-",
+        liveFrame: row.frame ?? "",
+        fresh: fresh?.clip ?? "-",
+        freshFrame: fresh ? round(fresh.time * 30) : "",
+        outgoing: row.outgoing ?? "",
+        freshOutgoing: fresh?.outgoing.map((o) => o.clip).join("+") ?? "",
+      });
+    }
+    return { rows, resets };
+  });
+  await mkdir(dir, { recursive: true });
+  for (const [name, records] of [
+    ["动作实测", report.rows],
+    ["快照对比", report.resets],
+  ]) {
+    const keys = Object.keys(records[0]);
+    const csv = [keys.join(","), ...records.map((r) => keys.map((k) => r[k]).join(","))].join("\n") + "\n";
+    await writeFile(join(dir, name + ".csv"), csv);
+  }
+  const missing = report.resets.filter((r) => r.live !== r.fresh);
+  const phase = report.resets.filter((r) => r.live === r.fresh && Math.abs(r.liveFrame - r.freshFrame) > 0.01);
+  const skips = [];
+  for (const [i, b] of report.rows.entries()) {
+    const a = report.rows[i - 1];
+    if (!a || a.scenario !== b.scenario || a.clip !== b.clip || !/^Run_/.test(a.clip)) continue;
+    if (!/Freeze|Stasis/.test(a.controls) || b.controls) continue;
+    // Cyclic wrap is allowed. A held pose must not advance through the duration of control.
+    if (b.frame - a.frame > (1.5 * b.movementRate) / 1000 + 0.01)
+      skips.push([a.scenario, b.tick, a.controls, a.frame, b.frame]);
+  }
+  console.log({
+    steps: report.rows.length,
+    resets: report.resets.length,
+    differentClip: missing.length,
+    differentFrame: phase.length,
+    skips,
+  });
+  if (process.argv.includes("--check-continuity")) {
+    assert.deepEqual({ missing, phase, skips }, { missing: [], phase: [], skips: [] });
+  }
+}

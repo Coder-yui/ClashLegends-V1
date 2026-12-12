@@ -192,7 +192,8 @@
     "packs": [],
     "review": [
       "528746184c0530d2ee66aeaf",
-      "0b52f7bfbf740aa61e210573"
+      "0b52f7bfbf740aa61e210573",
+      "1939e43dd851bf2e9c63dedd"
     ],
     "aliases": {
       "Attack1_BASE": "Gnar_Attack1_anm",
@@ -209,7 +210,8 @@
     ],
     "review": [
       "8be3bf4844b42c72a4ba20b2",
-      "bf5de7937a9937ff47849bac"
+      "bf5de7937a9937ff47849bac",
+      "efc401706b17916538e0e858"
     ],
     "aliases": {
       "Attack1_BASE": "GnarBig_Attack1_anm",
@@ -325,7 +327,8 @@
       "jayce-hyper-charge-lightning-field"
     ],
     "review": [
-      "192b93303b3947d1786d27dd"
+      "192b93303b3947d1786d27dd",
+      "c2cccccd86cb41d6f7c308f6"
     ],
     "aliases": {}
   },
@@ -342,7 +345,9 @@
     ],
     "review": [
       "242f3ff6a225e93aa914034f",
-      "2d372d3b48c61f064f851bae"
+      "2d372d3b48c61f064f851bae",
+      "54c9c9b10fdc7702e764716c",
+      "068166969cc1b8821b6831e0"
     ],
     "aliases": {
       "Idle3_BASE": "Jinx_minigun_idle3_anm",
@@ -356,7 +361,9 @@
     ],
     "review": [
       "242f3ff6a225e93aa914034f",
-      "2d372d3b48c61f064f851bae"
+      "2d372d3b48c61f064f851bae",
+      "54c9c9b10fdc7702e764716c",
+      "068166969cc1b8821b6831e0"
     ],
     "aliases": {
       "Idle3_BASE": "Jinx_minigun_idle3_anm",
@@ -587,7 +594,7 @@
       "pantheon-comet-spear"
     ],
     "review": [
-      "e518a932a998c732c557291a",
+      "89aa4c8234a08c50b0c37ddb",
       "d4626dd0af3c313502a6ad99"
     ],
     "aliases": {}

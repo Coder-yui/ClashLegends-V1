@@ -60,6 +60,51 @@ try {
     );
     console.log("desktop", model, states.length, name);
   }
+  for (const [kind, forms] of [
+    ["pantheon", [["IdleIn_To_Idle", "Idle2", "Crit"]]],
+    ["gnar", [
+      ["Idle1_In2", "Idle1_Alt_A", "Idle1_Alt_B", "Idle1_Alt_C", "Gnar_Idle1_ALT_D_anm"],
+      ["Idle1_In", "Idle1_Alt_A"],
+    ]],
+    ["jinx", [
+      ["Jinx_Rlauncher_idle1_anm", "Rlauncher_Idlein1", "IdleIn1"],
+      ["Idle1_Base", "Rlauncher_Idlein1", "IdleIn1", "Respawn"],
+    ]],
+    ["jayce", [["Ranged_Run", "Ranged_Passive"], ["Melee_Passive", "Jayce_melee_idle2_anm"]]],
+    ["aatrox", [["Idle_in_sheath", "Passive_Idle"], ["Aatrox_ULT_Idle_anm", "ULT_Idlein"]]],
+  ]) {
+    await page.goto("/play/workbench?view=models&model=" + kind);
+    const clips = page.getByRole("listbox", { name: "动作片段" });
+    for (const [i, [active, ...unused]] of forms.entries()) {
+      if (i) {
+        await page.getByRole("combobox", { name: "形态", exact: true }).click();
+        await page.getByRole("option", { name: "变身形态", exact: true }).click();
+      }
+      const green = clips.locator('[data-value="' + active + '"][data-bound="true"]');
+      await green.waitFor();
+      const color = await green.evaluate(el => getComputedStyle(el).color);
+      if (kind === "pantheon") {
+        await clips.locator('[data-value="IdleIn"][data-bound="true"]').click();
+        for (const [name, frame, last] of [["Attack1", 8.97, 80], ["Attack2", 7.8, 80],
+          ["Attack3", 7.8, 82], ["Spell1_Hit", 7.5, 11]]) {
+          await clips.locator('[data-value="' + name + '"][data-bound="true"]').click();
+          await page.getByRole("button", { name: /定位出手/ }).click();
+          const slider = page.getByLabel("动作时间轴");
+          assert.ok(Math.abs(Number(await slider.inputValue()) - frame / 30) < .001, name + " marker");
+          assert.ok(Math.abs(Number(await slider.getAttribute("max")) - last / 30) < .001, name + " length");
+        }
+      }
+      for (const name of unused) {
+        const option = clips.locator('[data-value="' + name + '"]');
+        assert.equal(await option.getAttribute("data-bound"), "false", name);
+        assert.match(await option.innerText(), /未接入/);
+        assert.notEqual(await option.evaluate(el => getComputedStyle(el).color), color, name);
+        await option.click();
+        assert.equal(await option.getAttribute("aria-selected"), "true");
+      }
+    }
+    console.log("Active and review-only clips", kind);
+  }
   const toggle = page.getByRole("button", { name: "特效挂点", exact: true });
   const overlay = page.getByRole("img", { name: "当前模型的通用特效挂点" });
   const circle = id => overlay.locator(`[data-anchor="${id}"] circle`);

@@ -32,11 +32,10 @@ import {
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { jinxWeapon, jinxRocket, jinxShotForm } from "./jinx-effects";
+import { jinxWeapon, jinxShotForm } from "./jinx-effects";
 import { JinxWeaponPose } from "./jinx-weapon";
 import { BattleEffects, type Launch } from "./battle-effects";
-import { spellsWithGroundWarnings, states as placementStates, type Placement } from "./deployment-preview";
-import { airdrop_bear as bearRule } from "../../content/battle_rules.json";
+import { bearFallProgress, spellsWithGroundWarnings, states as placementStates, type Placement } from "./deployment-preview";
 import { anchorBone, homingPosition, projectBattlePoint, resolveTargetPoint, type BodyAnchor } from "./battle-anchors";
 import { airborneHeight, fieldMargin, flightElevation } from "./battle-geometry";
 import { ReplayCamera } from "./replay-camera";
@@ -681,6 +680,9 @@ export class ActorModel {
       ? this.maskedAction(motion.gait, true) : undefined;
     const action = gait ? this.maskedAction(motion.clip, false) : this.actions.get(motion.clip)!;
     const duration = action.getClip().duration;
+    // Release events sample the motion before the sequence derives the end
+    // from clip length. A swing with an explicit clock is already a one-shot.
+    const looping = motion.end === undefined && !motion.playback;
     const sameTick = this.previousTick === tick;
     const delta = Math.max(0, tick - (this.previousTick ?? tick));
     this.previousTick = tick;
@@ -698,8 +700,7 @@ export class ActorModel {
       motion.key === this.key &&
       this.weaponPose?.time === weaponTime &&
       (!weaponClip || weaponClip === this.weaponPose?.clip) &&
-      (motion.end === undefined ||
-        action.time === clipTime(motion, tick, duration))
+      (looping || action.time === clipTime(motion, tick, duration))
     )
       return;
     this.weaponPose?.restore();
@@ -755,7 +756,7 @@ export class ActorModel {
       this.loopTime += (delta * (motion.rate ?? 1)) / 20;
     }
     action.time =
-      motion.end === undefined
+      looping
         ? duration > 0
           ? this.loopTime % duration
           : 0
@@ -787,7 +788,11 @@ export class ActorModel {
         this.weaponPose = new JinxWeaponPose(weaponClip, this.root);
       this.weaponPose.sample(weaponTime);
     }
-    this.surfaces?.(motion.clip, action.time, this.profile.asset === "aatrox-alt");
+    this.applyClipVisibility(motion.clip, action.time);
+  }
+
+  applyClipVisibility(clip: string, seconds: number) {
+    this.surfaces?.(clip, seconds, this.profile.asset === "aatrox-alt");
   }
 
   restoreTowerBreak(stage: number, start: number, tick: number) {
@@ -1118,9 +1123,11 @@ export async function loadModel(
   // Cache the weapon position at each attack marker for snapshots that arrive
   // without the fired event. Sample on the shared source before cloning actors.
   let releaseSockets: Vector3[] | undefined;
-  if (profile.hand && /^(ranged|siege)-(order|chaos)$/.test(profile.asset)) {
-    const bone = asset.scene.getObjectByName(profile.hand)!;
-    releaseSockets = profile.attacks.map(({clip}) => {
+  const releaseHands = profile.asset === "gnar" ? profile.hands :
+    /^(ranged|siege)-(order|chaos)$/.test(profile.asset) && profile.hand ? [profile.hand] : undefined;
+  if (releaseHands?.length) {
+    releaseSockets = profile.attacks.map(({clip}, i) => {
+      const bone = asset.scene.getObjectByName(releaseHands[i % releaseHands.length])!;
       const action = mixer.clipAction(asset.animations.find(a => a.name === clip)!);
       action.play();
       action.time = attackClipMarker(profile, clip)!;
@@ -1651,8 +1658,7 @@ export class BattleModels {
       const profile = profileFor({ kind: "tibbers", team: spell.team });
       if (!profile) continue;
       this.load(profile);
-      const fallTicks = bearRule.duration * 20;
-      const progress = 1 - (spell.impact - tick) / fallTicks;
+      const progress = bearFallProgress(spell, tick);
       if (progress < 0) continue;
       // The descent has no combat body. The host spawns the troop on impact.
       const id = -spell.id;
@@ -1738,18 +1744,21 @@ export class BattleModels {
       const owner = fired ? data[0] : (data as { source: number }).source;
       const actor = this.actors.get(owner);
       const u = units.get(owner) ?? actor?.lastUnit;
-      const wildCard = fired && u?.kind === "twisted_fate" &&
-        frame.shots.some((shot) => shot.id === data[2] && shot.volley);
-      const volley = fired && u?.kind === "ashe" && data[1] === 0;
-      const jinxForm = fired && u?.kind === "jinx"
-        ? jinxShotForm(frame, data[2], u.alternateForm) : undefined;
-      const hand = jinxForm !== undefined ? actor?.socket(jinxWeapon(jinxForm).socket) : volley
-        ? actor?.socket("Bow_01")
-        : wildCard
-          ? actor?.socket("R_Hand")
-          : actor?.hands[((u?.attack?.cycle ?? 1) - 1) % actor.hands.length];
-      if (!actor || !u || (fired && !hand) || (strike && hand)) continue;
+      if (!actor || !u) continue;
       const motion = motionFor(u, actor.profile, event.tick);
+      const attackIndex = u.kind === "gnar" && motion.segment !== undefined
+        ? motion.segment : (u.attack?.cycle ?? 1) - 1;
+      const wildCard = fired && u.kind === "twisted_fate" &&
+        frame.shots.some((shot) => shot.id === data[2] && shot.volley);
+      const volley = fired && u.kind === "ashe" && data[1] === 0;
+      const jinxForm = fired && u.kind === "jinx"
+        ? jinxShotForm(frame, data[2], u.alternateForm) : undefined;
+      const hand = jinxForm !== undefined ? actor.socket(jinxWeapon(jinxForm).socket) : volley
+        ? actor.socket("Bow_01")
+        : wildCard
+          ? actor.socket("R_Hand")
+          : actor.hands[attackIndex % actor.hands.length];
+      if ((fired && !hand) || (strike && hand)) continue;
       if (
         (!fired && motion.release !== event.tick) ||
         (!fired && motion.marker === undefined)
@@ -1758,14 +1767,13 @@ export class BattleModels {
       actor.sample(motion, event.tick, false);
       if (fired) {
         // A late cue has the right clip time but the shooter's newer position and facing.
-        const useReleasePose = tick > event.tick && (u.kind === "siege_minion" || u.kind === "ranged_minion") &&
+        const useReleasePose = tick > event.tick && (u.kind === "gnar" || u.kind === "siege_minion" || u.kind === "ranged_minion") &&
           frame.shots.some(shot => shot.id === data[2] && shot.releaseFacing);
         if (!useReleasePose) {
           const world = hand!.getWorldPosition(this.vector).clone();
           this.launches.set(data[2], {
             world,
             form: jinxForm,
-            exhaust: jinxForm === false ? actor.socket(jinxRocket.exhaustSocket)?.getWorldPosition(new Vector3()) : undefined,
             tick: event.tick,
             ...projectBattlePoint(world, frame.map),
           });
@@ -1913,7 +1921,7 @@ export class BattleModels {
           false,
         );
       } else if (u && visible.has(id)) {
-        const ended = !!frame.result && u.kind === "aatrox";
+        const ended = !!frame.result && (u.kind === "aatrox" || u.kind === "pantheon");
         const sampleTick = ended ? deathTick : u.frozenPose?.tick ?? tick;
         const frozen = !ended && (u.frozen || u.controls.includes("Stasis"));
         const heldEvent = u.frozenPose?.bodyEvent;
@@ -1943,7 +1951,7 @@ export class BattleModels {
     const anchoredShots = new Set<number>();
     for (const shot of frame.shots) {
       const tower = shot.sourceKind === "princess_tower";
-      if (!tower && shot.sourceKind !== "ranged_minion" && shot.sourceKind !== "siege_minion") continue;
+      if (!tower && shot.sourceKind !== "gnar" && shot.sourceKind !== "ranged_minion" && shot.sourceKind !== "siege_minion") continue;
       anchoredShots.add(shot.id);
       if (this.launches.has(shot.id)) continue;
       let world: Vector3 | undefined;

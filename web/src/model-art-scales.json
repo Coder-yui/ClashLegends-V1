@@ -1,6 +1,13 @@
 {
+  "pantheon": 0.01,
+  "gnar": 0.01,
+  "gnar-alt": 0.01,
+  "jinx": 0.01,
   "jayce": 0.01,
   "aatrox": 0.012,
+  "tibbers": 0.011,
+  "voidfish": 0.013,
+  "voidfish_ranged": 0.013,
   "melee_minion": 0.01,
   "ranged_minion": 0.01,
   "siege_minion": 0.01,

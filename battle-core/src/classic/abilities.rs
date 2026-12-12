@@ -67,6 +67,7 @@ pub(crate) struct State {
     pub(crate) aura_attack: u16,
     pub(crate) first_targets: std::collections::BTreeSet<Id>,
     pub(crate) swing: u32,
+    pub(crate) swing_playback: Option<Box<crate::model::SwingPlayback>>,
     pub(crate) held_passive_swings: u32,
     pub(crate) empowered: Option<(&'static Value, u8)>,
     pub(crate) lifesteal: Option<(u64, f64, f64)>,

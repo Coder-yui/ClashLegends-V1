@@ -88,6 +88,12 @@ func _initialize() -> void:
 	cards.gnar.transformed_stats.radius = 30.0
 	cards.aatrox.radius = 24.0
 	cards.aatrox.transformed_stats.radius = 24.0
+	cards.pantheon.radius = 22.0
+	cards.tibbers.radius = 25.0
+	for fish in ["voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"]:
+		cards[fish].radius = 17.0
+	# First swing fallback only. The calibrated node table owns the rotation.
+	cards.pantheon.first_hit = cards.pantheon.interval * (0.30 - 0.1096875)
 	var tiers: Array = JSON.parse_string(FileAccess.get_file_as_string(args[-1].get_base_dir().path_join("unit_size_tiers.json")))
 	for card in cards.values():
 		for form in [card, card.get("transformed_stats", {})]:

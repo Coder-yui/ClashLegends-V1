@@ -295,6 +295,143 @@ impl Workbench {
 mod tests {
     use super::*;
 
+    fn pantheon_at_max_range() -> (Workbench, Id, Id) {
+        let mut w = Workbench::new();
+        let dummy = w
+            .deploy(
+                "training_unit_dummy",
+                None,
+                Team::Red,
+                Point::new(380., 740.),
+            )
+            .unwrap()
+            .unwrap();
+        let id = w
+            .deploy(
+                "pantheon",
+                Some("pantheon.comet-spear"),
+                Team::Blue,
+                Point::new(380., 820.),
+            )
+            .unwrap()
+            .unwrap();
+        (w, id, dummy)
+    }
+
+    #[test]
+    fn pantheon_scales_the_windup_and_continues_from_the_release_pose() {
+        for rate in [500_u16, 1000, 1250, 1500, 2000] {
+            let (mut w, id, dummy) = pantheon_at_max_range();
+            w.game.battle.actors.get_mut(&id).unwrap().empowerment =
+                Some(crate::status::Empowerment {
+                    movement: 1000,
+                    attack: rate,
+                    damage: 1000,
+                    until: 200,
+                });
+            for _ in 0..46 {
+                w.step();
+            }
+            let first = w.game.battle.actors[&id].attack.unwrap();
+            let steps = 3426_u64.div_ceil(u64::from(rate));
+            assert_eq!(first.windup_units, 3426);
+            assert_eq!(first.release, first.start + steps - 1);
+            let before = w.game.battle.actors[&dummy].hp;
+            while w.game.tick() < first.release {
+                assert_eq!(w.game.battle.actors[&dummy].hp, before);
+                w.step();
+            }
+            assert_eq!(w.game.battle.actors[&dummy].hp, before - 72);
+            let pose = w.game.battle.actors[&id]
+                .card_state
+                .swing_playback
+                .as_ref()
+                .unwrap();
+            assert_eq!(
+                (pose.tick, pose.rate, pose.elapsed),
+                (first.release, rate, 0)
+            );
+            w.apply_debuff(id, "attackSlow").unwrap();
+            w.step();
+            let pose = w.game.battle.actors[&id]
+                .card_state
+                .swing_playback
+                .as_ref()
+                .unwrap();
+            assert_eq!(pose.tick, first.release + 1);
+            assert_eq!((pose.rate, pose.elapsed), (rate / 2, u64::from(rate)));
+        }
+    }
+
+    #[test]
+    fn pantheon_preserves_only_released_stationary_swings() {
+        let (mut w, id, dummy) = pantheon_at_max_range();
+        for _ in 0..46 {
+            w.step();
+        }
+        let first = w.game.battle.actors[&id].attack.unwrap();
+        assert_eq!((first.start, first.release, first.segment), (46, 49, 0));
+        let before = w.game.battle.actors[&dummy].hp;
+        w.control(id, Control::Freeze).unwrap();
+        for _ in 0..10 {
+            w.step();
+            assert!(w.game.battle.actors[&id]
+                .card_state
+                .swing_playback
+                .is_none());
+        }
+        assert_eq!(w.game.battle.actors[&dummy].hp, before);
+        for _ in 0..12 {
+            w.step();
+            if w.game.battle.actors[&id].attack.is_some() {
+                break;
+            }
+        }
+        let retry = w.game.battle.actors[&id].attack.unwrap();
+        assert_eq!(retry.segment, 0);
+        assert!(!retry.released);
+        w.apply_debuff(id, "attackSlow").unwrap();
+        w.step();
+        let slowed = w.game.battle.actors[&id].attack.unwrap();
+        assert_eq!(slowed.release, retry.start + 5);
+        assert!(slowed.progress > 0 && slowed.progress < 1000);
+        while w.game.tick() < slowed.release {
+            assert_eq!(w.game.battle.actors[&dummy].hp, before);
+            w.step();
+        }
+        assert_eq!(w.game.battle.actors[&dummy].hp, before - 72);
+        w.control(id, Control::Root).unwrap();
+        w.kill(dummy).unwrap();
+        w.step();
+        let actor = &w.game.battle.actors[&id];
+        assert!(actor.attack.is_none());
+        let pose = actor.card_state.swing_playback.as_ref().unwrap();
+        assert_eq!((pose.windup, pose.rate, pose.elapsed), (3426, 500, 0));
+        assert_eq!(pose.release, slowed.release);
+        // Another target is already in reach, but we still owe recovery time.
+        w.deploy(
+            "training_unit_dummy",
+            None,
+            Team::Red,
+            Point::new(380., 740.),
+        )
+        .unwrap();
+        w.step();
+        let actor = &w.game.battle.actors[&id];
+        assert_eq!(actor.activity, crate::Activity::Recover);
+        assert!(actor.attack.is_none());
+        assert_eq!(
+            actor.card_state.swing_playback.as_ref().unwrap().release,
+            slowed.release
+        );
+        w.control(id, Control::Stun).unwrap();
+        w.step();
+        assert!(w.game.battle.actors[&id]
+            .card_state
+            .swing_playback
+            .is_none());
+    }
+
     #[test]
     fn severing_bolt_contacts_match_damage_bonuses_once_per_target() {
         for enhanced in [false, true] {

@@ -31,6 +31,11 @@ export const rules: Readonly<Record<string, Rule>> = data;
 export const freezeRingColors = ["#5ca3ff", "#ff5c5c"] as const;
 export const freezeTicks = data.freeze.duration * 20;
 
+// Negative during windup, then 0 at the start of the fall and 1 at impact.
+export function bearFallProgress(spell: Pick<Frame["spells"][number], "impact">, tick: number) {
+  return 1 - (spell.impact - tick) / (data.airdrop_bear.duration * 20);
+}
+
 export function groundWarningOpacity(spell: Frame["spells"][number], tick: number) {
   if (!spell.radius || tick < spell.born) return 0;
   if (spell.key === "airdrop_bear") return Number(tick < spell.impact);

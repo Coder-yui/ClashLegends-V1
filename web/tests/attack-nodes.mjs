@@ -16,6 +16,9 @@ for (const [key, card] of Object.entries(cards)) {
 }
 const phaseText = (key, section = 0) =>
   cards[key].sections[section].attributes.find(a => a.name === "前摇 / 后摇").value;
+assert.equal(phaseText("pantheon"), "0.17 / 0.73 秒");
+assert.deepEqual(catalog.profiles.pantheon.attack.map(n => n.markerUs), [299000, 260000, 260000, 260000]);
+assert.deepEqual(timings.pantheon.base.attack, Array(4).fill(190312));
 assert.equal(phaseText("ashe"), "0.14 / 0.86 秒");
 assert.equal(phaseText("sett"), "左拳 0.30 / 0.30 秒；右拳 0.30 / 1.10 秒");
 assert.equal(phaseText("samira"), "远程 0.25 / 1.15 秒；近战 0.25 / 0.75 秒");

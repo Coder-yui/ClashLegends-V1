@@ -132,9 +132,9 @@ function startingLayout() {
   }
   add("aatrox", 8, 26);
   add("jayce", 8, 22);
-  add("jinx", 8, 18, 0.01);
-  add("gnar", 8, 11, 0.01);
-  add("gnar", 8, 5, 0.01, 0, 1);
+  add("jinx", 8, 18);
+  add("gnar", 8, 11);
+  add("gnar", 8, 5, undefined, 0, 1);
   return result;
 }
 // Persist explicit size edits. Pieces at the profile default follow later art configuration edits.

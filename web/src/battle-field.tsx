@@ -23,6 +23,15 @@ export interface Unit {
   deployStart?: number;
   alternateForm?: boolean;
   visual?: {
+    swingPlayback?: {
+      start: number;
+      release: number;
+      segment: number;
+      windup: number;
+      tick: number;
+      elapsed: number;
+      rate: number;
+    };
     action?: [string, number, number];
     firstReady?: boolean;
     rewindReady?: boolean;

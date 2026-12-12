@@ -225,6 +225,43 @@ impl Battle {
 }
 
 impl Actor {
+    /// Preserve the animation clock for replay seeks without keeping a target
+    /// or extending the combat recovery. Movement and new actions can interrupt.
+    pub(crate) fn update_swing_playback(&mut self, tick: u64) {
+        let stationary = matches!(
+            self.activity,
+            crate::Activity::Idle | crate::Activity::Recover
+        ) || (matches!(
+            self.activity,
+            crate::Activity::March | crate::Activity::Chase
+        ) && self.has(crate::Control::Root));
+        if !stationary || self.disabled() {
+            self.card_state.swing_playback = None;
+            return;
+        }
+        let Some(attack) = self.attack.filter(|attack| attack.released) else {
+            return; // Stationary after target loss. Continue at the last rate.
+        };
+        let rate = self.rates().1;
+        if attack.release == tick {
+            self.card_state.swing_playback = Some(Box::new(crate::model::SwingPlayback {
+                start: attack.start,
+                release: tick,
+                segment: attack.segment,
+                windup: attack.windup_units,
+                tick,
+                elapsed: 0,
+                rate,
+            }));
+        } else if let Some(clock) = self.card_state.swing_playback.as_mut() {
+            if clock.rate != rate {
+                clock.elapsed += (tick - clock.tick) * u64::from(clock.rate);
+                clock.tick = tick;
+                clock.rate = rate;
+            }
+        }
+    }
+
     pub(crate) fn visual_state(&self, tick: u64) -> crate::model::VisualState {
         let state = &self.card_state;
         let max = self
@@ -240,6 +277,7 @@ impl Actor {
         let hyper_charge_until = self.hyper_charge_until(tick);
         let pool_shield_start = self.shields.pool_start();
         crate::model::VisualState {
+            swing_playback: state.swing_playback.clone(),
             heal_pulse_start: state
                 .heal_pulse_start
                 .filter(|t| tick < t + crate::vitals::HEAL_PULSE_TICKS),

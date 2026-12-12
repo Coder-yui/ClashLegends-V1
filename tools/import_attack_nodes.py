@@ -192,11 +192,35 @@ def sample(source, owner, asset, binding, graph, clip):
     return float(frame[1]) / fps, ref
 
 
+def pantheon_windup(source):
+    # Common and all 16 Map11 GameModeConstants entries in 16.24 give
+    # gcd_AttackDelayCastPercent = 0.30. See 潘森/原版普攻时序.md.
+    data = source.read("pantheon")
+    basic = data.split("basicAttack: embed = AttackSlotData {", 1)[1].split("extraAttacks:", 1)[0]
+    extra = data.split("extraAttacks: list[embed] = {", 1)[1].split("critAttacks:", 1)[0]
+    offset = re.search(r"mAttackDelayCastOffsetPercent: option\[f32\] = \{ ([-\d.]+) \}", basic)
+    # Recheck inheritance when the client adds a slot or timing override.
+    def fields(block):
+        return set(re.findall(r"^ +(\w+): ", block, re.M))
+
+    if (not offset or fields(basic) != {"mAttackDelayCastOffsetPercent", "mAttackProbability"}
+            or fields(extra) != {"mAttackName", "mAttackProbability"}
+            or extra.count("AttackSlotData {") != 1 or '"PantheonBasicAttack2"' not in extra):
+        raise ValueError("Pantheon attack slots changed, review attack timing")
+    for suffix in ("", "2", "3"):
+        name, spell = source.spell("pantheon", "PantheonBasicAttack" + suffix)
+        if ("useAnimatorFramerate: bool = true" in spell
+                or fields(spell) & {"mAnimationWinddownName", "mAnimationLeadOutName", "mAnimationLoopName"}):
+            raise ValueError(f"{name} animation playback changed, review rate and transitions")
+    return 0.30 + float(offset[1])
+
+
 def calibrate(source, profile, stats):
     asset = profile["asset"]
     owner = OWNERS.get(asset, asset)
     graph = source.read(GRAPH_OWNERS.get(asset, owner), graph=True)
     lengths = clip_lengths(profile)
+    slot_ratio = pantheon_windup(source) if asset == "pantheon" else None
     result = {}
     for role in ROLES:
         clips = profile["roles"].get(role, [])
@@ -227,8 +251,6 @@ def calibrate(source, profile, stats):
                 ref += " / shared release 14/30"
             if asset == "tryndamere":
                 marker = 0.4 + marker * 1.07 / (32 / 30)
-            if asset == "pantheon":
-                window = profile["timing"]["attack_clip_ranges"][i][1]
             if asset in SPLIT:
                 ranges = profile.get("timing", {}).get("attack_clip_ranges", [])
                 end = ranges[i][1] if i < len(ranges) and ranges[i] else window
@@ -252,6 +274,11 @@ def calibrate(source, profile, stats):
                 assert "mAttackCastTime: option[f32] = { 0.5 }" in source.read(owner)
                 ratio = 0.5 / 2
                 ref += " + AttackSlot 0.5/2"
+            elif slot_ratio is not None:
+                # BasicAttack2 inherits the base slot. The project also uses
+                # its clock for Attack3, which has no separate ordinary slot.
+                ratio = slot_ratio
+                ref += f" / basicAttack windup {ratio}" if clip != "Attack3" else " / project uses basicAttack windup"
             else:
                 ratio = marker / window
             if not 0 <= marker <= window + 0.001 or not 0 < ratio <= 1:

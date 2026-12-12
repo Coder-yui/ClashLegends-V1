@@ -417,9 +417,24 @@ pub enum SwordFold {
     PassiveStanding,
 }
 
+/// After release, advance one castFrame's worth of animation per windup
+/// units of the attack clock. This can outlive the combat target.
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+pub struct SwingPlayback {
+    pub start: u64,
+    pub release: u64,
+    pub segment: u32,
+    pub windup: u64,
+    pub tick: u64,
+    pub elapsed: u64,
+    pub rate: u16,
+}
+
 #[derive(Clone, Debug, PartialEq, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VisualState {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub swing_playback: Option<Box<SwingPlayback>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub heal_pulse_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]

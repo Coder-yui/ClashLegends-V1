@@ -1,0 +1,237 @@
+// Public workbench command stream + final skinned mesh at the host's damage tick.
+import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
+import { chromium } from "playwright-core";
+
+const base = process.env.LOBBY_URL ?? "http://127.0.0.1:4317";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 840 } });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => {
+    if (/THREE.PropertyBinding|WebGLProgram: Shader Error|Battle model unavailable/.test(m.text())) errors.push(m.text());
+  });
+  await page.addInitScript(() => {
+    const scenes = [];
+    window.__THREE_DEVTOOLS__ = new EventTarget();
+    window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
+      if (detail.isScene) scenes.push(detail);
+    });
+    window.scenes = scenes;
+    window.rig = id => scenes.map(s => s.getObjectById(id)).find(Boolean);
+    document.addEventListener("battle-render", e => window.paint = e.detail, true);
+    const Socket = WebSocket;
+    window.WebSocket = class extends Socket {
+      constructor(...args) {
+        super(...args);
+        if (!String(args[0]).endsWith("/workbench/live")) return;
+        // Feed a previously received lab snapshot back to the page only.
+        window.replaySnapshot = frame => this.dispatchEvent(
+          new MessageEvent("message", { data: JSON.stringify(frame) }));
+        let pending;
+        window.edit = cmd => new Promise((resolve, reject) => {
+          pending = { resolve, reject };
+          this.send(JSON.stringify(cmd));
+        });
+        this.addEventListener("message", e => {
+          const f = JSON.parse(e.data);
+          if (f.type === "error") pending?.reject(Error(f.message));
+          if (f.type !== "frame") return;
+          window.frame = f;
+          pending?.resolve();
+          pending = undefined;
+        });
+      }
+    };
+  });
+  await page.goto(base + "/play/workbench?animationTrace");
+  await page.getByRole("button", { name: "暂停战斗" }).click();
+  await page.waitForFunction(() => window.frame?.lab.paused);
+  const report = await page.evaluate(async () => {
+    const { edit } = window;
+    const unit = () => window.frame.units.find(u => u.kind === "pantheon");
+    const pose = () => window.paint?.actions?.find(a => a.id === unit()?.id);
+    const tick = () => window.frame.tick;
+    const check = (value, why) => {
+      if (!value) throw Error(why + " " + JSON.stringify({ tick: tick(), unit: unit(), pose: pose() }));
+    };
+    const rows = [], releases = [], casts = [];
+    const markers = { Attack1: 8.97, Attack2: 7.8, Attack3: 7.8 };
+    let scenario = "normal";
+    const events = kind => window.frame.presentation.events.filter(e => e.tick === tick() && e.fact.kind === kind)
+      .map(e => e.fact.data).filter(d => (d.source ?? d.caster) === unit().id);
+    const select = id => edit({ action: "select", id });
+    async function step() {
+      await edit({ action: "step" });
+      if (tick() < unit().deployStart) return;
+      for (let i = 0; i < 180 && (window.paint?.tick !== tick() || !pose()); i++)
+        await new Promise(requestAnimationFrame);
+      check(window.paint.tick === tick() && pose(), "missing paint");
+      const p = pose(), u = unit();
+      const rig = window.rig(p.rig);
+      check(u.radius === 22 && Math.abs(rig.scale.x * .0105 - .4) < 1e-6, "wrong radius or A");
+      const clock = u.visual.swingPlayback;
+      const attack = u.attack ?? clock;
+      const damage = events("damage").map(d => d.requested);
+      const strike = events("attackReleased");
+      const impact = u.skill === "pantheon.comet-spear" && tick() === u.impactTick;
+      const point = rig.getObjectByName("Buffbone_Glb_Spear_Loc").getWorldPosition(rig.position.clone()).sub(rig.position);
+      const row = { team: u.team, tick: tick(), activity: u.activity, clip: p.clip, seconds: +p.time.toFixed(6),
+        start: attack?.start, release: attack?.release, end: attack?.end, damage: damage.join("+"),
+        event: strike.length ? "attackReleased" : impact ? "Q damage" : "",
+        forward: +(point.x * u.facing.x + point.z * u.facing.y).toFixed(3), height: +point.y.toFixed(3),
+        outgoing: p.outgoing.map(o => o.clip + "=" + o.weight.toFixed(2)).join("+"),
+        scenario, frame: +(p.time * 30).toFixed(4), rate: clock?.rate, progress: u.attack?.progress,
+        maxMarkerError: strike.length ? window.paint.maxMarkerError : undefined };
+      rows.push(row);
+      if (clock && markers[p.clip]) {
+        const elapsed = clock.elapsed + (tick() - clock.tick) * clock.rate;
+        check(clock.windup === 3426 && Math.abs(p.time * 30 - markers[p.clip] * (1 + elapsed / 3426)) < .001,
+          "incorrect animation speed after release");
+      }
+      if (strike.length || impact) {
+        check(!p.outgoing.length && damage.length === 1, "mixed contact or duplicate damage");
+        const target = window.frame.units.find(v => v.kind === "training_unit_dummy");
+        check(Math.abs(Math.hypot(target.x - u.x, target.y - u.y) - 80) < .01, "not at range boundary");
+        // Closest point of any projected triangle edge to the dummy's ground centre.
+        const name = p.clip === "Attack2" ? "Shield2" : "Spear2";
+        let mesh;
+        rig.traverse(o => { if (o.material?.name === name && o.isSkinnedMesh) mesh = o; });
+        check(mesh?.visible, "missing " + name);
+        const vertices = [], { index, attributes } = mesh.geometry;
+        for (let i = 0; i < attributes.position.count; i++) {
+          const v = mesh.localToWorld(mesh.getVertexPosition(i, point)).sub(rig.position);
+          vertices.push([v.x + u.x - target.x, v.z + u.y - target.y]);
+        }
+        let nearest = Infinity;
+        for (let i = 0; i < index.count; i++) {
+          const [x, z] = vertices[index.getX(i)], [b, c] = vertices[index.getX(i % 3 === 2 ? i - 2 : i + 1)];
+          const dx = b - x, dz = c - z;
+          const t = Math.min(1, Math.max(0, -(x * dx + z * dz) / (dx * dx + dz * dz || 1)));
+          nearest = Math.min(nearest, Math.hypot(x + dx * t, z + dz * t));
+        }
+        row.meshDistance = +nearest.toFixed(2);
+        // The first and third authored markers precede contact at maximum range.
+        // Record that discrepancy without moving the source marker.
+        const distance = { Attack1: 45.23, Attack2: .75, Attack3: 39.25, Spell1_Hit: 1.65 }[p.clip];
+        check(Math.abs(nearest - distance) < .1, name + " projection " + nearest);
+      }
+      if (strike.length) {
+        const expected = markers[p.clip];
+        check(window.paint.meleeContacts > 0 && window.paint.maxMarkerError < .001,
+          "event pose differs from displayed pose " + window.paint.maxMarkerError);
+        check(strike.length === 1 && damage[0] === 72 && attack.release === tick() &&
+          Math.abs(p.time * 30 - expected) < .001, "wrong strike");
+        releases.push(row);
+      }
+      if (impact) {
+        check(p.clip === "Spell1_Hit" && Math.abs(p.time - .25) < 1e-6 && tick() - u.castStart === 6, "wrong Q");
+        casts.push(row);
+      }
+    }
+    async function until(ok, limit = 130) {
+      for (let i = 0; i < limit && !ok(); i++) await step();
+      check(ok(), "timeout: " + ok);
+    }
+    async function deploy(team, withFlag = false) {
+      await edit({ action: "clear" });
+      const y = team ? 460 : 820;
+      if (withFlag)
+        await edit({ action: "deploy", team, card: "demacian_standard", skill: "demacian_standard.golden-aegis", x: 500, y });
+      await edit({ action: "deploy", team: 1 - team, card: "training_unit_dummy", x: 380, y: y + (team ? 80 : -80) });
+      const dummy = window.frame.lab.selected;
+      await edit({ action: "deploy", team, card: "pantheon", skill: "pantheon.comet-spear", x: 380, y });
+      return dummy;
+    }
+    for (const team of [0, 1]) {
+      const dummy = await deploy(team);
+      const start = releases.length;
+      const firstRow = rows.length;
+      await until(() => releases.length === start + 4);
+      const hits = releases.slice(start);
+      const clips = rows.slice(firstRow).filter((r, i, list) => r.clip !== list[i - 1]?.clip);
+      check(clips.map(r => r.clip).join() === "Spell4_Hit,Spell4_Hit_ToIdle,Attack1,Attack2,Attack3,Attack2",
+        "unexpected transition in deployment or rotation");
+      check(clips.slice(0, 3).map(r => r.tick).join() === "26,32,46", "deployment duration");
+      check(hits.map(h => h.clip).join() === "Attack1,Attack2,Attack3,Attack2", "wrong rotation");
+      check(hits.every((h, i) => h.tick === hits[0].tick + 18 * i), "wrong cadence");
+      check(hits.every(h => h.tick - h.start === 3), "wrong windups");
+      check(unit().visual.full, "missing resource");
+      for (const [i, h] of hits.slice(0, -1).entries()) {
+        const recovery = rows.slice(firstRow).filter(r => r.tick >= h.tick && r.tick < hits[i + 1].start);
+        check(recovery.length === 15 && recovery.every(r => r.clip === h.clip &&
+          Math.abs(r.frame - markers[h.clip] * (1 + (r.tick - h.tick) / 3.426)) < .001),
+          "truncated or overextended recovery");
+      }
+      if (!team) {
+        // Four stacks, then an ordinary cast. Step past the unlock of each.
+        for (const damage of [240, 120]) {
+          await edit({ action: "cast" });
+          const at = tick();
+          await until(() => tick() === at + 8);
+          check(casts.at(-1)?.tick === at + 6 && casts.at(-1)?.damage === String(damage), "Q impact");
+          check(pose().clip !== "Spell1_Hit", "cast lock");
+        }
+      }
+      if (!team) await until(() => unit().attack?.released && unit().attack.release === tick());
+      // Pin in place as the target disappears. Renew Root through the entire
+      // recovery, then let the unit walk again.
+      const last = releases.at(-1);
+      await edit({ action: "control", kind: "root" });
+      await select(dummy);
+      await edit({ action: "kill", id: dummy });
+      await select(unit().id);
+      const settle = [];
+      while (tick() < last.end + 45) {
+        if ((tick() - last.tick) % 15 === 14) await edit({ action: "control", kind: "root" });
+        await step();
+        check(!unit().attack && unit().visual.swingPlayback?.start === last.start, "lost standing recovery");
+        if (settle.at(-1) !== pose().clip) settle.push(pose().clip);
+        if (tick() === last.tick + 22) check(pose().time > last.seconds * 7 && pose().clip === last.clip, "truncated return");
+      }
+      check(settle.join() === [last.clip, "IdleIn_To_Idle", "Idle1"].join(), "wrong idle path: " + settle);
+      await until(() => pose().clip === (unit().visual.full ? "Run_Passive" : "Run_Base"));
+      check(!unit().visual.swingPlayback, "stale recovery on movement");
+    }
+    scenario = "attackSlow";
+    await deploy(0);
+    const start = releases.length;
+    await until(() => unit().activity === "Windup");
+    check(unit().attack.release === 49, "initial deadline");
+    await edit({ action: "control", kind: "attackSlow" });
+    await step();
+    check(unit().attack.release === 51, "revised deadline");
+    await until(() => releases.length === start + 2);
+    const [slowed, normal] = releases.slice(start);
+    check(slowed.tick === 51 && slowed.rate === 500 && normal.rate === 1000 &&
+      normal.tick - normal.start === 3, "slow and recovery");
+    const segment = rows.filter(r => r.scenario === scenario && r.tick >= slowed.start && r.tick < normal.start);
+    check(segment.every((r, i) => !i || r.frame > segment[i - 1].frame), "frame reversed on speed change");
+    const delta = t => segment.find(r => r.tick === t + 1).frame - segment.find(r => r.tick === t).frame;
+    check(Math.abs(delta(67) - delta(60) * 2) < .001, "rate did not double after slow expired");
+    scenario = "hasteAura";
+    await deploy(0, true);
+    const boosted = releases.length;
+    await until(() => releases.length === boosted + 4);
+    const fast = releases.slice(boosted);
+    check(fast.every((h, i) => h.rate === 1250 && h.tick === h.start + 2 &&
+      h.tick === fast[0].tick + i * 15), "wrong cadence in the 25% haste aura");
+    check(fast.map(h => h.clip).join() === "Attack1,Attack2,Attack3,Attack2", "wrong boosted rotation");
+    return { rows, releases, casts };
+  });
+  if (process.env.PANTHEON_MOTION_TRACE) {
+    const { auditMotion } = await import("./pantheon-motion.mjs");
+    await auditMotion(page, process.env.PANTHEON_MOTION_TRACE);
+  }
+  assert.deepEqual(errors, []);
+  if (process.env.PANTHEON_TRACE) {
+    const keys = [...Object.keys(report.rows[0]), "meshDistance"];
+    await writeFile(process.env.PANTHEON_TRACE,
+      [keys.join(","), ...report.rows.map(row => keys.map(k => row[k]).join(","))].join("\n") + "\n");
+  }
+  console.log("Both teams completed the rotation and returned to idle.", [...report.releases, ...report.casts]
+    .map(r => [r.team, r.tick, r.clip, r.seconds, r.damage, r.meshDistance]));
+} finally {
+  await browser.close();
+}

@@ -530,10 +530,10 @@
     },
     "pantheon": {
       "attack": [
-        {"clip": "Attack1", "markerUs": 299000, "source": "PantheonBasicAttack 8.97/30"},
-        {"clip": "Attack2", "markerUs": 260000, "source": "PantheonBasicAttack2 7.8/30"},
-        {"clip": "Attack3", "markerUs": 260000, "source": "PantheonBasicAttack3 7.8/30"},
-        {"clip": "Attack2", "markerUs": 260000, "source": "PantheonBasicAttack2 7.8/30"}
+        {"clip": "Attack1", "markerUs": 299000, "source": "PantheonBasicAttack 8.97/30 / basicAttack windup 0.1903125"},
+        {"clip": "Attack2", "markerUs": 260000, "source": "PantheonBasicAttack2 7.8/30 / basicAttack windup 0.1903125"},
+        {"clip": "Attack3", "markerUs": 260000, "source": "PantheonBasicAttack3 7.8/30 / project uses basicAttack windup"},
+        {"clip": "Attack2", "markerUs": 260000, "source": "PantheonBasicAttack2 7.8/30 / basicAttack windup 0.1903125"}
       ]
     },
     "pix": {

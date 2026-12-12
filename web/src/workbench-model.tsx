@@ -18,7 +18,7 @@ import { ChoiceList } from "./controls";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { loadModel, releaseAsset, modelSurfaces } from "./battle-models";
-import { alternateProfile, attackClipMarker, clipRoles, gnarBlendSeconds, type ModelProfile } from "./battle-motion";
+import { alternateProfile, attackClipMarker, clipRoles, gnarBlendSeconds, motionBlendTicks, type ModelProfile } from "./battle-motion";
 
 export default function ModelPreview({
   profile,
@@ -161,7 +161,9 @@ export default function ModelPreview({
             const body = overlay ? asset!.animations.find(c => c.name === "Aatrox_ULT_Idle_anm")! : clip;
             const action = mixer!.clipAction(body);
             if (active !== s.clip) {
-              blendDuration = gnarBlendSeconds(profile.asset, active, s.clip) ?? 0.3;
+              blendDuration = profile.asset === "pantheon"
+                ? motionBlendTicks(profile, active, { clip: s.clip }) / 20
+                : gnarBlendSeconds(profile.asset, active, s.clip) ?? 0.3;
               blendAge = active ? 0 : blendDuration;
               for (const [layer, weights] of layers) {
                 weights.from = layer.getEffectiveWeight();

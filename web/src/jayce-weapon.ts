@@ -41,7 +41,7 @@ const hammerJoints = new Set([
 // Both passive clips are single poses. Composing the static weapon channels
 // into the default track preserves its duration and leaves the limbs animated.
 export function applyHammerPose(clips: AnimationClip[], profile: ModelProfile) {
-  const hammer = clips.find((clip) => clip.name === "Melee_Passive");
+  const hammer = clips.find((clip) => clip.name === profile.roles?.hammer_pose?.[0]);
   if (!hammer) throw Error("缺少杰斯原皮战锤姿势 Melee_Passive");
   const pose = new Map(
     hammer.tracks

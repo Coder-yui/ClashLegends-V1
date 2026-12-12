@@ -681,6 +681,9 @@ impl Battle {
                     &mut out,
                 )
             }
+            if a.def.key == "pantheon" {
+                a.update_swing_playback(self.tick);
+            }
             let cycle = out.facts[start..]
                 .iter()
                 .any(|f| matches!(f, Fact::AttackStarted(_, _)));

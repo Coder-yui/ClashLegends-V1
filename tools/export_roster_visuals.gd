@@ -95,9 +95,9 @@ func bake(path: String, key: String, form: int, idle: String) -> String:
 	if node.has_method("prepare_visual_animations"): node.prepare_visual_animations()
 	if node.has_method("set_visual_form"): node.set_visual_form(form)
 	if node.has_method("set_visual_clip"): node.set_visual_clip(idle)
-	# Both small-form attack clips release the visible weapon from the right hand.
+	# GnarBasicAttack and GnarBasicAttack2 use different missile start bones.
 	if key == "gnar":
-		launch_bones[key] = ["R_Buffbone_Glb_Hand_Loc"]
+		launch_bones[key] = ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"]
 	elif node.has_method("get_attack_launch_bones") and not node.get_attack_launch_bones().is_empty():
 		launch_bones[key] = Array(node.get_attack_launch_bones())
 	elif node.has_method("create_projectile_anchor"):

@@ -17,6 +17,8 @@ MODEL_SCALES = ROOT / "web/src/model-effect-scales.json"
 DESIGN_SCALE = {"jinx": 0.01, "gnar": 0.01,
                 **json.loads((ROOT / "web/src/model-art-scales.json").read_text())}
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
+# Animation time in the original clip can differ from the 20 Hz impact delay.
+CAST_MARKERS = {"gnar.rage-burst": 17 / 30, "pantheon.comet-spear": 0.25}
 
 
 SHARED_FORM_PACKS = {
@@ -27,6 +29,42 @@ SHARED_FORM_PACKS = {
 
 def shared_body(asset):
     return SHARED_FORM_PACKS[asset][0] if asset in SHARED_FORM_PACKS else asset
+
+
+def pantheon_animations(legacy):
+    """Keep the held attack pose and the return to idle on the same ANM."""
+    from import_aatrox_animation_graph import directed_edges, node_id
+    from import_attack_nodes import Source
+    from lol_client import WAD_ROOT
+
+    attacks = set(legacy["attack"])
+    goals = {"Idle1": "idle", "Run_Base": "move", "Run_Passive": "full_resource_move"}
+    nodes = attacks | set(goals) | {
+        "Death", "IdleIn", "IdleIn_To_Idle", "Spell4_Hit", "Spell4_Hit_ToIdle",
+        "Spell1_Hit", "Spell1_Hit_Toidle", "Spell1_Hit_Torun", "Spell1_Hit_To_Passiverun",
+        "Attack1_To_PassiveRun", "Attack2_To_PassiveRun", "Attack3_To_PassiveRun",
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Source(WAD_ROOT, Path(tmp))
+        graph = directed_edges(source.read("pantheon", graph=True), {node_id(n): n for n in nodes})
+        _, tap = source.spell("pantheon", "PantheonQTap")
+        assert 'mAnimationName: string = "spell1_hit"' in tap and "spellCastTime: f32 = 0.25" in tap
+    bridges = {}
+    for edge, clip in sorted(graph["bridges"].items()):
+        origin, target = edge.split(">")
+        # The deployment sequencer already plays Spell4_Hit_ToIdle.
+        if target in goals and origin != "Spell4_Hit":
+            bridges[origin + ">" + goals[target]] = clip
+    blends = {}
+    for edge, seconds in sorted(graph["seconds"].items()):
+        origin, target = edge.split(">")
+        if (target in attacks or target in goals or target in ("Spell1_Hit", "Death")
+                or edge == "Spell4_Hit>Spell4_Hit_ToIdle"
+                or any(bridges.get(origin + ">" + g) == target for g in goals.values())):
+            blends[edge] = seconds
+    anim = dict(legacy, transitions=bridges, clip_blends=blends)
+    anim.pop("attack_clip_ranges", None)
+    return anim
 
 
 def clips(value):
@@ -87,6 +125,8 @@ def skill_owner(key, skills, role, action=False):
 
 def profile(key, form, options):
     anim = form["visual_animations"]
+    if key == "pantheon":
+        anim = pantheon_animations(anim)
     skills = [
         {**s, **next(r for r in options if r["name"] == s["name"])}
         for s in form["skills"]
@@ -107,7 +147,9 @@ def profile(key, form, options):
             "transition_blends",
         ) or role.startswith("death_followup"):
             continue
-        if key == "aatrox" and (role == "empowered_idle" or (form["asset"] == "aatrox-alt" and role == "deploy")):
+        if role == "deploy" and form["asset"] in ("aatrox-alt", "gnar-alt", "jinx-alt"):
+            continue  # These forms are reached by changing stance after deployment.
+        if key == "aatrox" and role == "empowered_idle":
             continue
         if key == "gnar" and role == "move_enter":
             continue  # Read the actual Run sequencer below for both forms.
@@ -124,10 +166,10 @@ def profile(key, form, options):
         if entry := graph["run"][:-1]:
             roles["move_enter"] = entry
             bind(None, entry)
-        idle = graph["idle"]
-        roles["idle_enter"] = idle["entry"][:1]
-        roles["idle_variants"] = sorted({c for choice in idle["choices"] for c in choice["clips"]} - set(roles["idle"]))
-        bind(None, idle["entry"] + roles["idle_variants"])
+        # The source selector stays in the graph for review. Only the lead-in
+        # and the form's existing idle loop are used on the battlefield.
+        roles["idle_enter"] = graph["idle"]["entry"][:1]
+        bind(None, roles["idle_enter"])
     if form["asset"] == "gnar-alt":
         roles["transform_stopped"] = ["gnar_runtime_Rage_Stop_Transform"]
         bind(None, roles["transform_stopped"])
@@ -150,6 +192,13 @@ def profile(key, form, options):
     for name, value in anim.get("visual_actions", {}).items():
         sequence = clips(value)
         if not sequence:
+            continue
+        if key == "jayce" and name == "transform":
+            # Hammer joints are composed into the body tracks. The cannon's
+            # Blank mask has no weighted joints and needs no pose clip.
+            if form["asset"] == "jayce-alt":
+                roles["hammer_pose"] = sequence
+                bind(None, sequence)
             continue
         owner = skill_owner(key, skills, name, True)
         bind(owner, sequence)
@@ -176,10 +225,13 @@ def profile(key, form, options):
                     casts[owner] = {
                         "clip": sequence[0],
                         "action": name,
-                        # GnarBigW.castFrame in both 30 fps Skin0 animations.
-                        "marker": 17 / 30 if owner == "gnar.rage-burst" else s.get("impact_delay", 0),
+                        "marker": CAST_MARKERS.get(owner, s.get("impact_delay", 0)),
                     }
     for edge, value in ({} if key == "aatrox" else anim.get("transitions", {})).items():
+        # These Jinx labels describe roles. Playback matches source clip
+        # names, so neither label is a reachable transition.
+        if key == "jinx" and edge in ("attack>idle", "locomotion>idle"):
+            continue
         source, target = edge.split(">", 1)
         names = clips(value)
         if not names:
@@ -195,10 +247,12 @@ def profile(key, form, options):
             **({"blend": spec["blend_in"] * 20} if "blend_in" in spec else {}),
         }
     idle = roles["idle"][0]
+    # Deployment variants and regeneration spawns share the same ranged fish rig.
+    scale_key = "voidfish_ranged" if form["asset"] == "voidfish_ranged" else key
     result = {
         "asset": form["asset"],
-        "scale": (DESIGN_SCALE[key] * 40 / json.loads(MODEL_SCALES.read_text())[form["asset"]]
-                  if key in DESIGN_SCALE else 40),
+        "scale": (DESIGN_SCALE[scale_key] * 40 / json.loads(MODEL_SCALES.read_text())[form["asset"]]
+                  if scale_key in DESIGN_SCALE else 40),
         "groundOffset": 0,
         "idle": idle,
         "run": roles.get("move", [idle])[0],
