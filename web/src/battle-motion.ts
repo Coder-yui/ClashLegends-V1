@@ -7,7 +7,7 @@ import rigScales from "./model-effect-scales.json" with { type: "json" };
 import rosterData from "./roster-models.json" with { type: "json" };
 import type { Unit } from "./battle-field";
 
-export interface ActionClip {
+interface ActionClip {
   clip: string;
   ticks?: number;
   blend?: number;

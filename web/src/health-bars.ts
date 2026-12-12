@@ -24,7 +24,7 @@ export function visualRadius(u: Unit) {
   );
 }
 
-export function barLayout(width: number, health: number, shield: number) {
+function barLayout(width: number, health: number, shield: number) {
   const scale = width / Math.max(1, (health + shield) / 1.5);
   return {
     normal: Math.min(health, 1) * scale,

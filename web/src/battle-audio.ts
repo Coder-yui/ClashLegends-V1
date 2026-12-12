@@ -48,7 +48,7 @@ interface Voice {
   tick: number;
   pan: StereoPannerNode;
 }
-export type SoundTrace = {
+type SoundTrace = {
   action:
     | "play"
     | "cancel"

@@ -57,7 +57,7 @@ const arrivalGround: Record<string, Record<string, number>> = {
   },
   aftershock: { Temp_GroundGlow: 2, Temp_GroundGlow1: 2, Temp_GroundGlow2: 2 },
 };
-export interface Layer {
+interface Layer {
   emitterKey?: string;
   name: string;
   worldAligned?: boolean;

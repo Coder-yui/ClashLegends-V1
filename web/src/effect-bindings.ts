@@ -98,7 +98,7 @@ export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>>
 };
 
 export type Spell = Frame["spells"][number];
-export type Binding = { system: string; scale: number };
+type Binding = { system: string; scale: number };
 type SkinIdle = { system: string; bone: string; targetBone?: string };
 const skinIdles: Record<string, SkinIdle[]> = skinIdleData;
 export function skinIdleEffects(kind: string) {
@@ -113,7 +113,7 @@ export const gnarMegaScale = modelScales["gnar-alt"] * alternateProfile("gnar")!
 // Skin0's complete downward arc extends along local -Z, opposite the rig's +Z.
 // Keep the mesh at the cast origin. Its vertices already describe the hand travel.
 export const wallopSwing = { system: "gnar/swoosh", yaw: Math.PI, scale: gnarMegaScale };
-export type SpellLayer = {
+type SpellLayer = {
   reference: keyof typeof sourceSize;
   system: string;
   scale: number;

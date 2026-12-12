@@ -107,7 +107,7 @@ export function layerSizeFactor(height: number, coefficient = 0) {
 
 // Adjust a stage relative to its declared basis. Offsets are in that system's
 // native axes, before world rotation. Multiple stages may share the same tuning.
-export type EffectTuning = { scale?: number; offset?: [number, number, number] };
+type EffectTuning = { scale?: number; offset?: [number, number, number] };
 export const effectTuning: Readonly<Record<string, EffectTuning>> = {
   "olaf/cas": { scale: .6 },
   "olaf/buf_glow": { scale: .5 },

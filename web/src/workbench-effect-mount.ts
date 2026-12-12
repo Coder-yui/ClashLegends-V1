@@ -16,7 +16,7 @@ import { workbenchEffectRange } from "./workbench-effect-range";
 import { stageScale } from "./workbench-effect-size";
 
 type Socket = { ground?: boolean; x?: number; z?: number; bone?: string; targetBone?: string; anchor?: BodyAnchor; nativeY?: number; yaw?: number };
-export type PreviewMount = {
+type PreviewMount = {
   kind: string; team: number; profile: ModelProfile; radius: number; growth: number;
   flight?: { distance: number; seconds: number };
   motion?: Motion; label?: string; alternateForm?: boolean;

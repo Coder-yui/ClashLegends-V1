@@ -10,7 +10,7 @@ import type { Frame, Unit } from "./battle-field";
 import { showsTeamRing, visualRadius } from "./health-bars";
 import { bearFallProgress, groundWarningOpacity } from "./deployment-preview";
 
-export function deployProgress(u: Unit, tick: number) {
+function deployProgress(u: Unit, tick: number) {
   const start = u.deployStart ?? u.since;
   const end = u.readyTick ?? 0;
   if (

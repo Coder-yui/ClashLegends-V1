@@ -130,7 +130,7 @@ let previous: Preferences | null = null;
 let pending = false;
 let saving: Promise<void> | undefined;
 let syncMessage = "";
-export function preferenceStatus() {
+function preferenceStatus() {
   return syncMessage;
 }
 export function configurePreferences(s: Session) {

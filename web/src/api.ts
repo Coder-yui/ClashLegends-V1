@@ -49,7 +49,7 @@ export interface Deck {
   cards: string[];
   skills: Record<string, string>;
 }
-export interface Preset {
+interface Preset {
   battleDeck: Deck | null;
   id: string;
   name: string;
@@ -60,7 +60,7 @@ export interface Slot {
   name: string;
   deck: Deck;
 }
-export interface Profile {
+interface Profile {
   avatar: string;
   bio: string;
 }

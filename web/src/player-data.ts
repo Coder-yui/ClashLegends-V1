@@ -10,7 +10,7 @@ import {
 
 export const guestKey = "clashlegends.guest.v1";
 export const slotKeys: SlotKey[] = ["slot0", "slot1", "slot2", "slot3"];
-export const blankDeck = (): Deck => ({ cards: Array(8).fill(""), skills: {} });
+const blankDeck = (): Deck => ({ cards: Array(8).fill(""), skills: {} });
 export const defaultName = (n: number) => "卡组 " + (n + 1);
 export function fieldsFor(s: Session): PlayerFields {
   if (s.role) return s.fields ?? {};

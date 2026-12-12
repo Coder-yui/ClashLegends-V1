@@ -6,7 +6,7 @@ import {
   type PointerEvent,
 } from "react";
 
-export type CardOrigin = { id: string; slot: number | null };
+type CardOrigin = { id: string; slot: number | null };
 type Destination = number | "pool" | null;
 interface CardDrag {
   source: CardOrigin;
