@@ -754,6 +754,14 @@ impl Battle {
             if self.consume_effect_shield(id) {
                 continue;
             }
+            if s["id"] == "gnar.rage-burst" {
+                self.emit(crate::Fact::SpellContact {
+                    key: "gnar_wallop_hit",
+                    radius: None,
+                    target: id,
+                    position: self.actors[&id].pos,
+                });
+            }
             let bonus = if s["applies_on_hit_passive"] == true {
                 Attack {
                     rules: self.actors[&ctx.caster].def.rules,

@@ -90,6 +90,10 @@ pub(super) fn field_frame(
             "locked":b.locked, "cooldownLeft":b.cooldown_left, "cooldownTotal":b.cooldown_total, "freeRecast":b.free_recast
         }))),
     });
+    let impacts = stream.impact_tails().collect::<Vec<_>>();
+    if !impacts.is_empty() {
+        frame["impactTails"] = json!(impacts);
+    }
     let tails = stream.spell_tails(game.tick()).collect::<Vec<_>>();
     if !tails.is_empty() {
         frame["spellTails"] = json!(tails);
@@ -146,7 +150,7 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
     if p.attack_sound.baron {
         shot["baron"] = Value::Bool(true);
     }
-    if matches!(p.source_kind, "evolution_turret" | "ranged_minion" | "siege_minion") {
+    if matches!(p.source_kind, "evolution_turret" | "ranged_minion" | "siege_minion" | "gnar") {
         shot["releaseFacing"] = json!(p.release_facing);
     }
     shot

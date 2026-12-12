@@ -17,7 +17,9 @@ pub(super) struct Stream {
     winding: BTreeMap<Id, u64>,
     previous: sound::Scene,
     previous_areas: BTreeSet<Id>,
+    pool_shields: BTreeSet<Id>,
     spell_tails: Vec<(u64, u64, Value)>,
+    impact_tails: Vec<(u64, Value)>,
     events: VecDeque<(u64, u64, Arc<Value>)>,
     cursor: u64,
     last_tick: Option<u64>,
@@ -124,15 +126,46 @@ impl Stream {
             if visible {
                 self.cursor += 1;
                 let mut item = json!({"tick":event.tick,"seq":self.cursor,"fact":event.fact});
-                if let Fact::SpellPlayed {
-                    key: key @ ("corrosion" | "heal" | "lightning"), end, team, ..
-                } = event.fact
-                {
-                    let mut field = item["fact"]["data"].clone();
-                    field["born"] = json!(event.tick);
-                    field["team"] = json!(team.index());
-                    let tail_ticks = if key == "heal" { 60 } else { 25 };
-                    self.spell_tails.push((end, end + tail_ticks, field));
+                // Rebuild visible particles on seek without replaying sounds or changing
+                // the cursor. Lifetimes are upper bounds in 20 Hz steps, shortened by
+                // the renderer when the last native emitter finishes.
+                let lifetime = match event.fact {
+                    Fact::SkillImpact { skill: "gnar.rage-burst", .. } => 80,
+                    Fact::SpellContact { key: "gnar_wallop_hit" | "severing_bolt" | "severing_bolt_passive", .. } => 40,
+                    Fact::SpellContact { key: "explosive_cask", .. } => 60,
+                    Fact::ActionPhase { source, phase, .. } if source.spell => match (source.kind, phase) {
+                        ("lightning", "spell:strike") => 22,
+                        ("zap", "spell:strike") => 42,
+                        ("medium_lightning", "spell:tower_disable") => 46,
+                        ("event_horizon", "spell:meteor" | "spell:impact")
+                        | ("solar_flare", "spell:sunlight") => 100,
+                        ("stellar_convergence", "spell:execute") => 140,
+                        _ => 0,
+                    },
+                    _ => 0,
+                };
+                if lifetime > 0 {
+                    self.impact_tails.push((event.tick + lifetime, item.clone()));
+                }
+                if let Fact::SpellPlayed { key, end, team, .. } = event.fact {
+                    let tail_ticks = match key {
+                        "lightning" => 4,
+                        "event_horizon" => 13,
+                        "corrosion" => 32, // Includes the unlooped sound release.
+                        "stasis" | "stellar_convergence" => 40,
+                        "tidal_wave" => 41,
+                        "explosive_cask" => 43,
+                        "heal" | "medium_lightning" => 60,
+                        "convergent_pulse" | "airdrop_bear" | "solar_flare" | "severing_bolt"
+                        | "mega_inferno_bomb" | "final_spark" | "pool_of_reflection" => 100,
+                        _ => 0,
+                    };
+                    if tail_ticks > 0 {
+                        let mut field = item["fact"]["data"].clone();
+                        field["born"] = json!(event.tick);
+                        field["team"] = json!(team.index());
+                        self.spell_tails.push((end, end + tail_ticks, field));
+                    }
                 }
                 if let Fact::ActionPhase { source, phase, .. } = event.fact {
                     if phase.starts_with('@') {
@@ -167,6 +200,20 @@ impl Stream {
                 ));
             }
         }
+        // Shield loss is a visual state transition. Stasis can mute the sound
+        // independently, so an audio edge is not sufficient to reconstruct it.
+        let mut shields = BTreeSet::new();
+        for u in &field.units {
+            if u.visual.pool_shield {
+                shields.insert(u.id);
+            } else if self.pool_shields.contains(&u.id) {
+                self.impact_tails.push((field.tick + 120, json!({
+                    "tick": field.tick, "seq": self.cursor,
+                    "fact": {"kind": "poolShieldBreak", "data": u.id}
+                })));
+            }
+        }
+        self.pool_shields = shields;
         self.winding = next;
         let mut edges = self.layers.advance(field, &self.previous, facts);
         edges.extend(current.landings(&self.previous, self.last_tick, field.tick));
@@ -188,8 +235,12 @@ impl Stream {
             self.events.pop_front();
         }
         self.spell_tails.retain(|(_, expires, _)| field.tick < *expires);
+        self.impact_tails.retain(|(expires, _)| field.tick < *expires);
         self.previous = current;
         self.previous_areas = areas;
+    }
+    pub fn impact_tails(&self) -> impl Iterator<Item = &Value> {
+        self.impact_tails.iter().map(|(_, impact)| impact)
     }
     pub fn spell_tails(&self, tick: u64) -> impl Iterator<Item = &Value> {
         self.spell_tails
@@ -297,6 +348,46 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn wallop_snapshot_restores_only_unexpired_visuals_after_a_seek() {
+        use clash_battle_core::classic::workbench::Workbench;
+        let mut world = Workbench::new();
+        let victims = [740., 820.].map(|y| {
+            world.deploy("training_unit_dummy", None, Team::Red, Point::new(380., y)).unwrap().unwrap()
+        });
+        let caster = world
+            .deploy("gnar", Some("gnar.rage-burst"), Team::Blue, Point::new(380., 900.))
+            .unwrap()
+            .unwrap();
+        let mut frames = Vec::new();
+        for tick in 0..=117 {
+            if tick == 25 {
+                world.cast(caster).unwrap();
+            }
+            frames.push((world.game().view(Team::Blue).field, world.facts()));
+            world.step();
+        }
+        // Like replay seeking, reconstruct a fresh stream up to each requested tick.
+        for (seek, count) in [(117, 0), (116, 1), (77, 1), (76, 3), (39, 3), (36, 0)] {
+            let mut stream = Stream::default();
+            for (field, facts) in &frames[..=seek] {
+                stream.advance(field, facts, &[]);
+            }
+            let tails: Vec<_> = stream.impact_tails().collect();
+            assert_eq!(tails.len(), count, "tick {seek}");
+            assert!(tails.iter().all(|v| v["tick"] == 37 && v.get("sounds").is_none()));
+            if count > 0 {
+                assert_eq!(tails[0]["fact"]["kind"], "skillImpact");
+            }
+            if count > 1 {
+                for (tail, target) in tails[1..].iter().zip(victims) {
+                    assert_eq!(tail["fact"]["data"]["key"], "gnar_wallop_hit");
+                    assert_eq!(tail["fact"]["data"]["target"], target);
+                }
+            }
+        }
+    }
+
     #[test]
     fn predeployment_arrival_plays_once_on_the_landing_tick() {
         use clash_battle_core::classic::workbench::Workbench;

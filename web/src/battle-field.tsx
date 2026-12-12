@@ -269,6 +269,7 @@ export interface Frame {
     speed?: number;
   }[];
   spellTails?: Frame["spells"];
+  impactTails?: BattleEvent[];
   pending: [number, number, number | null][];
   hand: string[];
   handForms?: (string | null)[];

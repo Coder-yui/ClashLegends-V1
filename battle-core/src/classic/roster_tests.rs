@@ -1552,7 +1552,7 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
     let gnar = field.spawn(Team::Blue, pos, units::unit("gnar")).unwrap();
     let mut dummy = target_dummy(500);
     dummy.radius = 1.;
-    let targets = [(32., 39.), (258., 39.), (261., 0.), (120., 42.)].map(|(x, y)| {
+    let targets = [(32., 39.), (258., 39.), (261., 0.), (120., 42.), (100., 0.)].map(|(x, y)| {
         field
             .spawn(Team::Red, pos + Point::new(x, y), dummy.clone())
             .unwrap()
@@ -1574,20 +1574,32 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
         field.step(&[]);
     }
     // A size buff arrives after cast start. The strip now spans X 39..259, Y ±40.
+    // A protected unit inside the strip must not emit a Wallop contact.
+    field.actors.get_mut(&targets[4]).unwrap().effect_shield_until = 100;
     let radius = 30. * 1.3;
     field.actors.get_mut(&gnar).unwrap().def.radius = radius;
     field.step(&[]);
-    assert_eq!(targets.map(|id| field.actors[&id].hp), [500, 380, 500, 500]);
+    assert_eq!(targets.map(|id| field.actors[&id].hp), [500, 380, 500, 500, 500]);
+    let mut contacts = Vec::new();
     let impacts: Vec<_> = field
         .drain_events()
         .filter_map(|event| match event.fact {
             Fact::SkillImpact {
                 caster, position, ..
             } if caster == gnar => Some(position),
+            Fact::SpellContact {
+                key: "gnar_wallop_hit",
+                target,
+                ..
+            } => {
+                contacts.push(target);
+                None
+            }
             _ => None,
         })
         .collect();
     assert_eq!(impacts, [pos + direction * radius]);
+    assert_eq!(contacts, [targets[1]]);
 }
 
 #[test]

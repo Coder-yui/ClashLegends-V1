@@ -66,6 +66,7 @@ fn export_effect_stages() {
     let roster_mode = std::env::var("CLASH_EFFECT_ROSTER").ok();
     let roster = roster_mode.is_some();
     let encounters = roster_mode.as_deref() == Some("encounters");
+    let summons = roster_mode.as_deref() == Some("summons");
     let attacks = std::env::var_os("CLASH_EFFECT_ATTACKS").is_some();
     let rules: Value =
         serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
@@ -131,6 +132,10 @@ fn export_effect_stages() {
             ("heavy_minion_squad", Team::Red, 0),
             ("siege_minion_squad", Team::Red, 0),
         ],
+        Some("summons") => ["tibbers", "voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"]
+            .into_iter()
+            .map(|kind| (kind, Team::Blue, 0))
+            .collect(),
         Some("derivatives") => {
             let mut cases = Vec::new();
             for (kind, rule) in rules.as_object().unwrap() {
@@ -184,7 +189,7 @@ fn export_effect_stages() {
         ],
     };
     for (name, team, skill_index) in cases {
-        let skill = if roster_mode.as_deref() == Some("derivatives") {
+        let skill = if matches!(roster_mode.as_deref(), Some("derivatives" | "summons")) {
             let choice = &rules[name]["active_skills"][skill_index];
             choice["id"].as_str().or_else(|| choice["name"].as_str())
         } else {
@@ -354,6 +359,10 @@ fn export_effect_stages() {
                     lab.world.deploy("zap", None, team.enemy(), unit.position).unwrap();
                 }
             }
+            if summons && tick == 72 && name == "voidfish_ranged_army" {
+                // Exercise the replacement's separate model and collision definition.
+                lab.world.kill(selected.unwrap()).unwrap();
+            }
             let cast_from = match name {
                 _ if attacks => 162,
                 "ekko" => 100,
@@ -439,7 +448,7 @@ fn export_effect_stages() {
                     || (name == "rift_herald" && tick == 85)
                     || (name == "aurelionsol" && tick == 245))
                 && tick >= cast_from
-                && (if attacks || roster_mode.as_deref() == Some("factions") {
+                && (if attacks || summons || roster_mode.as_deref() == Some("factions") {
                     tick == cast_from
                 } else {
                     tick % 5 == 0
@@ -505,7 +514,7 @@ fn export_card_spell_stages() {
     let rules: Value =
         serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
     for (key, rule) in rules.as_object().unwrap() {
-        if rule["type"] != "spell" || matches!(key.as_str(), "airdrop_bear" | "mirror") {
+        if rule["type"] != "spell" || key == "mirror" {
             continue;
         }
         for (team, tower_bolt) in TEAMS.into_iter().flat_map(|team| {
@@ -626,7 +635,17 @@ fn export_card_spell_stages() {
                 )
             });
             let mut cursors = [0; 2];
-            for tick in 0..=205 {
+            let last_tick = if key == "airdrop_bear" { 320 } else { 205 };
+            for tick in 0..=last_tick {
+                if key == "airdrop_bear" && matches!(tick, 60 | 280) {
+                    let field = world.game().view(team).field;
+                    let bear = field.units.iter().find(|u| u.kind == "tibbers").unwrap();
+                    if tick == 60 {
+                        world.control(bear.id, clash_battle_core::Control::Stasis).unwrap();
+                    } else {
+                        world.kill(bear.id).unwrap();
+                    }
+                }
                 if key == "medium_lightning" {
                     if tick == 39 {
                         for (kind, dx) in [("sion", -40.), ("ashe", 40.)] {
@@ -711,6 +730,7 @@ fn export_card_spell_stages() {
                                 | "areas"
                                 | "spells"
                                 | "spellTails"
+                                | "impactTails"
                                 | "summons"
                                 | "effectPaths"
                                 | "tick"
