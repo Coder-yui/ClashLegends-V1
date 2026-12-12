@@ -1,0 +1,1353 @@
+{
+  "publishedVersion": "16.19.8217343+branch.releases-16-19.content.release",
+  "referenceVersion": "16.24.8451217+branch.releases-16-24.content.release",
+  "verification": [
+    "9 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+    "522 systems, 3524 emitters, 2706 published files verified",
+    "32 original WAD dependency chunks verified"
+  ],
+  "wad": "Champions/Annie.wad.client",
+  "idleParticlesEffects": [
+    {
+      "key": "AnnieTibbers_Idle_head",
+      "bone": "head",
+      "system": "AnnieTibbers_Base_Idle_head"
+    },
+    {
+      "key": "AnnieTibbers_Idle_body",
+      "bone": "spine1",
+      "system": "AnnieTibbers_Base_Idle_body"
+    },
+    {
+      "key": "AnnieTibbers_Idle_arm",
+      "bone": "R_Elbow",
+      "system": "AnnieTibbers_Base_Idle_arm"
+    },
+    {
+      "key": "AnnieTibbers_Idle_arm",
+      "bone": "L_Elbow",
+      "system": "AnnieTibbers_Base_Idle_arm"
+    },
+    {
+      "key": "AnnieTibbers_Idle_hand",
+      "bone": "R_Buffbone_Glb_hand_Loc",
+      "system": "AnnieTibbers_Base_Idle_hand"
+    },
+    {
+      "key": "AnnieTibbers_Idle_hand",
+      "bone": "L_Buffbone_Glb_hand_Loc",
+      "system": "AnnieTibbers_Base_Idle_hand"
+    },
+    {
+      "key": "AnnieTibbers_Idle_leg",
+      "bone": "R_KneeLower",
+      "system": "AnnieTibbers_Base_Idle_leg"
+    },
+    {
+      "key": "AnnieTibbers_Idle_leg",
+      "bone": "L_KneeLower",
+      "system": "AnnieTibbers_Base_Idle_leg"
+    },
+    {
+      "key": "AnnieTibbers_Idle_foot",
+      "bone": "R_foot",
+      "system": "AnnieTibbers_Base_Idle_foot"
+    },
+    {
+      "key": "AnnieTibbers_Idle_foot",
+      "bone": "L_foot",
+      "system": "AnnieTibbers_Base_Idle_foot"
+    },
+    {
+      "key": "AnnieTibbers_Idle_Ground",
+      "bone": "Buffbone_Glb_Ground_Loc",
+      "system": "AnnieTibbers_Base_Idle_Ground"
+    }
+  ],
+  "head": {
+    "binChunk": "d015b884a4c5b9e2",
+    "emitters": 0
+  },
+  "swipes": {
+    "Attack1": {
+      "sourceKey": "AnnieTibbers_BA_ArmSwipe_01",
+      "source": "AnnieTibbers_Base_BA_ArmSwipe_01",
+      "frame": 9,
+      "bone": "Root",
+      "project": {
+        "system": "airdrop_bear/swipe1",
+        "frame": 9,
+        "bone": "Root"
+      },
+      "tick": 38,
+      "originalMappingWithXReflection": {
+        "system": "airdrop_bear/swipe1",
+        "BaseLayerU20": -27.791,
+        "BaseLayerU80": 78.052
+      },
+      "swappedMappingWithXReflection": {
+        "system": "airdrop_bear/swipe2",
+        "BaseLayerU20": 70.847,
+        "BaseLayerU80": -2.842
+      },
+      "current": {
+        "system": "airdrop_bear/swipe1",
+        "BaseLayerU20": 67.725,
+        "BaseLayerU80": -45.541,
+        "heightU20": 88.152,
+        "heightU80": 58.849,
+        "front": 92.624
+      },
+      "clip": {
+        "path": "assets/characters/annietibbers/skins/base/animations/annietibbers_attack1.anm",
+        "hash64": "f80af1ec2c40b7e0",
+        "sha256": "651e0d3ecf7673ac11e94100aff88c9f01767735d2fc18161cb3fd974a19a650",
+        "fps": 30.0,
+        "side": "R",
+        "samples": {
+          "9": {
+            "root": [
+              5.6003,
+              46.9822,
+              1.3203
+            ],
+            "hand": [
+              -47.9945,
+              61.8264,
+              -94.2072
+            ],
+            "claw": [
+              -72.8841,
+              45.9967,
+              -99.172
+            ]
+          },
+          "10": {
+            "root": [
+              4.0785,
+              44.6795,
+              10.3718
+            ],
+            "hand": [
+              17.8255,
+              142.4202,
+              -93.7206
+            ],
+            "claw": [
+              -10.2338,
+              146.6239,
+              -103.1929
+            ]
+          },
+          "11": {
+            "root": [
+              2.334,
+              42.2142,
+              18.7665
+            ],
+            "hand": [
+              85.3612,
+              175.3181,
+              -1.9455
+            ],
+            "claw": [
+              66.1859,
+              194.5641,
+              -14.4601
+            ]
+          },
+          "12": {
+            "root": [
+              0.5896,
+              41.6473,
+              19.447
+            ],
+            "hand": [
+              -28.289,
+              46.303,
+              113.1965
+            ],
+            "claw": [
+              -26.754,
+              35.3851,
+              141.0023
+            ]
+          },
+          "13": {
+            "root": [
+              -0.9322,
+              41.4636,
+              19.9493
+            ],
+            "hand": [
+              -59.3978,
+              47.5457,
+              95.1318
+            ],
+            "claw": [
+              -82.4867,
+              39.3904,
+              112.3107
+            ]
+          }
+        }
+      },
+      "mesh": {
+        "path": "assets/characters/annietibbers/skins/base/particles/attack1_geo.scb",
+        "sha256": "94db769f32bf3e78ae3887aa6cb082d1cc894114de634362e630d08dcb2a1475",
+        "exported": "69f9dd287c578a9240ab517d.mesh.json",
+        "vertices": 66,
+        "triangleCorners": 252,
+        "matchingXYZ": 252,
+        "matchingReflectedX": 0,
+        "runtimeMirrorX": false,
+        "birthYaw": 0
+      },
+      "solo": [
+        {
+          "tick": 8,
+          "xYFront": [
+            59.623,
+            88.508
+          ],
+          "pixels": 3847
+        },
+        {
+          "tick": 9,
+          "xYFront": [
+            38.88,
+            60.802
+          ],
+          "pixels": 7199
+        },
+        {
+          "tick": 10,
+          "xYFront": [
+            16.525,
+            50.598
+          ],
+          "pixels": 6764
+        },
+        {
+          "tick": 11,
+          "xYFront": [
+            15.206,
+            53.899
+          ],
+          "pixels": 4167
+        },
+        {
+          "tick": 12,
+          "xYFront": [
+            14.751,
+            52.736
+          ],
+          "pixels": 1129
+        }
+      ]
+    },
+    "Attack2": {
+      "sourceKey": "AnnieTibbers_BA_ArmSwipe_02",
+      "source": "AnnieTibbers_Base_BA_ArmSwipe_02",
+      "frame": 9,
+      "bone": "Root",
+      "project": {
+        "system": "airdrop_bear/swipe2",
+        "frame": 9,
+        "bone": "Root"
+      },
+      "tick": 54,
+      "originalMappingWithXReflection": {
+        "system": "airdrop_bear/swipe2",
+        "BaseLayerU20": 51.05,
+        "BaseLayerU80": 53.45
+      },
+      "swappedMappingWithXReflection": {
+        "system": "airdrop_bear/swipe1",
+        "BaseLayerU20": 21.94,
+        "BaseLayerU80": 85.558
+      },
+      "current": {
+        "system": "airdrop_bear/swipe2",
+        "BaseLayerU20": -9.514,
+        "BaseLayerU80": 77.134,
+        "heightU20": 52.197,
+        "heightU80": 77.248,
+        "front": 60.591
+      },
+      "clip": {
+        "path": "assets/characters/annietibbers/skins/base/animations/annietibbers_attack2.anm",
+        "hash64": "89f62ed6c890a1f7",
+        "sha256": "3331e939590cf37234415d82e9d4fb0cf9ae59a81558f3847574b0928b7437bd",
+        "fps": 30.0,
+        "side": "L",
+        "samples": {
+          "9": {
+            "root": [
+              7.4187,
+              42.0826,
+              6.6066
+            ],
+            "hand": [
+              -83.0882,
+              115.9251,
+              -20.4378
+            ],
+            "claw": [
+              -77.997,
+              128.5821,
+              -47.0575
+            ]
+          },
+          "10": {
+            "root": [
+              11.8229,
+              44.3261,
+              10.3179
+            ],
+            "hand": [
+              -90.0666,
+              89.139,
+              63.2248
+            ],
+            "claw": [
+              -114.5041,
+              95.5195,
+              47.199
+            ]
+          },
+          "11": {
+            "root": [
+              15.0059,
+              46.7735,
+              13.2132
+            ],
+            "hand": [
+              -14.793,
+              118.9949,
+              148.1547
+            ],
+            "claw": [
+              -32.7802,
+              124.5669,
+              171.3957
+            ]
+          },
+          "12": {
+            "root": [
+              16.4755,
+              47.1626,
+              14.1429
+            ],
+            "hand": [
+              127.0781,
+              139.5679,
+              40.5253
+            ],
+            "claw": [
+              149.6161,
+              158.3117,
+              46.4783
+            ]
+          },
+          "13": {
+            "root": [
+              16.5316,
+              47.5116,
+              14.0397
+            ],
+            "hand": [
+              116.7535,
+              145.1153,
+              13.6039
+            ],
+            "claw": [
+              138.0207,
+              164.299,
+              4.9768
+            ]
+          }
+        }
+      },
+      "mesh": {
+        "path": "assets/characters/annietibbers/skins/base/particles/attack2_geo.scb",
+        "sha256": "bad77f0eadcff7e7cd681f6dfbfacc00da82788a31770a291a9b320783c2c31a",
+        "exported": "4f5fef22c7db8e458395a777.mesh.json",
+        "vertices": 60,
+        "triangleCorners": 228,
+        "matchingXYZ": 228,
+        "matchingReflectedX": 0,
+        "runtimeMirrorX": false,
+        "birthYaw": 180
+      },
+      "solo": [
+        {
+          "tick": 32,
+          "xYFront": [
+            12.968,
+            62.384
+          ],
+          "pixels": 9084
+        },
+        {
+          "tick": 33,
+          "xYFront": [
+            37.156,
+            61.347
+          ],
+          "pixels": 6360
+        },
+        {
+          "tick": 34,
+          "xYFront": [
+            31.774,
+            62.747
+          ],
+          "pixels": 4262
+        },
+        {
+          "tick": 35,
+          "xYFront": [
+            41.74,
+            69.642
+          ],
+          "pixels": 1682
+        },
+        {
+          "tick": 36,
+          "xYFront": [
+            67.384,
+            77.142
+          ],
+          "pixels": 98
+        }
+      ]
+    }
+  },
+  "systems": {
+    "airdrop_bear/arm": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_Idle_arm",
+      "binChunk": "7d6f6a9d79d800f9",
+      "resolvedTreeSHA256": "f1f88dc8df2e862fbc1320f1d65353703cdf5d4deeb96690afe4a403625f5def",
+      "disabled": [
+        "Fire_01"
+      ],
+      "layers": [
+        {
+          "index": 1,
+          "name": "FireCards",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": true
+        },
+        {
+          "index": 2,
+          "name": "Glow",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 3,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": false
+        }
+      ]
+    },
+    "airdrop_bear/aura": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_Idle_Ground",
+      "binChunk": "7d6f6a9d79d800f9",
+      "resolvedTreeSHA256": "b12277f857ac86570c861ef04b188a4a773aea063248ae80e80846986d0f8555",
+      "disabled": [
+        "Radiations_ADD",
+        "Flashes_Projected",
+        "Flashes_Projected1",
+        "Radiations_BLEND"
+      ],
+      "layers": [
+        {
+          "index": 4,
+          "name": "ErodingSmoke",
+          "quadType": 0,
+          "blend": 1,
+          "pass": -15,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0.6,
+          "birthOrientation": true
+        },
+        {
+          "index": 5,
+          "name": "Flames1",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 10,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0.6,
+          "birthOrientation": true
+        },
+        {
+          "index": 6,
+          "name": "BrightShockwave",
+          "quadType": 1,
+          "blend": 4,
+          "pass": -99,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 1,
+          "birthOrientation": true
+        },
+        {
+          "index": 7,
+          "name": "Flashes_Projected2",
+          "quadType": 1,
+          "blend": 4,
+          "pass": 0,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 1,
+          "birthOrientation": true
+        }
+      ]
+    },
+    "airdrop_bear/body": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_Idle_body",
+      "binChunk": "7d6f6a9d79d800f9",
+      "resolvedTreeSHA256": "85e27b30d693b0109ca76fb9b121e4dfad8101f993d5cc8159dcf656b6164b10",
+      "disabled": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "Flames",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 10,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": true
+        },
+        {
+          "index": 1,
+          "name": "Embers",
+          "quadType": 0,
+          "blend": 0,
+          "pass": 0,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0.4,
+          "birthOrientation": true
+        }
+      ]
+    },
+    "airdrop_bear/foot": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_Idle_foot",
+      "binChunk": "7d6f6a9d79d800f9",
+      "resolvedTreeSHA256": "61597459641c697fe695c69ccbba02db61bcee2402465967424e3a2da6055886",
+      "disabled": [
+        "Fire_01"
+      ],
+      "layers": [
+        {
+          "index": 1,
+          "name": "FireCards",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": true
+        },
+        {
+          "index": 2,
+          "name": "Glow",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 3,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": false
+        }
+      ]
+    },
+    "airdrop_bear/hand": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_Idle_hand",
+      "binChunk": "7d6f6a9d79d800f9",
+      "resolvedTreeSHA256": "5ab2ab1076fdb31f72f287aa3408c68ccc4936a10c502e29c4ceb49ee66ff5e3",
+      "disabled": [
+        "Fire_01"
+      ],
+      "layers": [
+        {
+          "index": 1,
+          "name": "FireCards",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": true
+        },
+        {
+          "index": 2,
+          "name": "Glow",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 3,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": false
+        }
+      ]
+    },
+    "airdrop_bear/impact": {
+      "entry": "Characters/Annie/Skins/Skin0/Particles/Annie_Base_R_cas",
+      "binChunk": "18b80f4fe97d7593",
+      "resolvedTreeSHA256": "7ccff816b47794d028079bf3a4ba4375c46dd7568b032bd9370510a2d0793624",
+      "disabled": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "BG",
+          "quadType": 1,
+          "blend": 1,
+          "pass": -150,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 1,
+          "name": "BrightShockwave",
+          "quadType": 1,
+          "blend": 4,
+          "pass": -25,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 2,
+          "name": "BurstNova",
+          "quadType": 3,
+          "blend": 4,
+          "pass": -50,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 3,
+          "name": "DarkShockwave",
+          "quadType": 1,
+          "blend": 1,
+          "pass": -75,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 4,
+          "name": "ErodingSmoke",
+          "quadType": 0,
+          "blend": 1,
+          "pass": -15,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 5,
+          "name": "Flames",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 10,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 6,
+          "name": "Flash",
+          "quadType": 1,
+          "blend": 0,
+          "pass": 40,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 7,
+          "name": "Glow",
+          "quadType": 1,
+          "blend": 0,
+          "pass": 20,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 8,
+          "name": "Basic",
+          "quadType": 1,
+          "blend": 4,
+          "pass": -50,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 9,
+          "name": "scorchedGround",
+          "quadType": 1,
+          "blend": 1,
+          "pass": -5000,
+          "flags": 1,
+          "depthTest": false,
+          "ground": true,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null
+        },
+        {
+          "index": 10,
+          "name": "Temp_Ray",
+          "quadType": 2,
+          "blend": 4,
+          "pass": 50,
+          "flags": 1,
+          "depthTest": false,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null,
+          "rate": 2,
+          "single": true,
+          "baseLifetime": 0.25,
+          "velocity": [
+            0,
+            -500,
+            0
+          ],
+          "baseScale": [
+            100,
+            100,
+            50
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "tint": [
+            1,
+            0.4392157,
+            0.039215688,
+            1
+          ],
+          "radius": null,
+          "samples": {
+            "36": {
+              "count": 2,
+              "order": 650204811,
+              "firstCenter": [
+                0,
+                -16.6667,
+                0
+              ],
+              "firstSize": [
+                333.3333,
+                166.6667,
+                0
+              ],
+              "firstAlpha": 0.94733
+            },
+            "37": {
+              "count": 2,
+              "order": 650204811,
+              "firstCenter": [
+                0,
+                -41.6667,
+                0
+              ],
+              "firstSize": [
+                253.3333,
+                366.6667,
+                0
+              ],
+              "firstAlpha": 0.31533
+            },
+            "38": {
+              "count": 2,
+              "order": 650204811,
+              "firstCenter": [
+                0,
+                -66.6667,
+                0
+              ],
+              "firstSize": [
+                186.6667,
+                540,
+                6.6667
+              ],
+              "firstAlpha": 0.15166
+            },
+            "39": {
+              "count": 2,
+              "order": 650204811,
+              "firstCenter": [
+                0,
+                -91.6667,
+                0
+              ],
+              "firstSize": [
+                146.6667,
+                660,
+                26.6667
+              ],
+              "firstAlpha": 0.08166
+            }
+          }
+        },
+        {
+          "index": 11,
+          "name": "Temp_Ray_ALPHA",
+          "quadType": 2,
+          "blend": 1,
+          "pass": 49,
+          "flags": 1,
+          "depthTest": false,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null,
+          "rate": 2,
+          "single": true,
+          "baseLifetime": 0.25,
+          "velocity": [
+            0,
+            -500,
+            0
+          ],
+          "baseScale": [
+            180,
+            70,
+            50
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "tint": [
+            0.11372549,
+            0.050980393,
+            0.2509804,
+            1
+          ],
+          "radius": null,
+          "samples": {
+            "36": {
+              "count": 2,
+              "order": 650200714,
+              "firstCenter": [
+                0,
+                -16.6667,
+                0
+              ],
+              "firstSize": [
+                600,
+                116.6667,
+                0
+              ],
+              "firstAlpha": 0.98039
+            },
+            "37": {
+              "count": 2,
+              "order": 650200714,
+              "firstCenter": [
+                0,
+                -41.6667,
+                0
+              ],
+              "firstSize": [
+                456,
+                256.6667,
+                0
+              ],
+              "firstAlpha": 0.7451
+            },
+            "38": {
+              "count": 2,
+              "order": 650200714,
+              "firstCenter": [
+                0,
+                -66.6667,
+                0
+              ],
+              "firstSize": [
+                336,
+                378,
+                6.6667
+              ],
+              "firstAlpha": 0.5098
+            },
+            "39": {
+              "count": 2,
+              "order": 650200714,
+              "firstCenter": [
+                0,
+                -91.6667,
+                0
+              ],
+              "firstSize": [
+                264,
+                462,
+                26.6667
+              ],
+              "firstAlpha": 0.27451
+            }
+          }
+        },
+        {
+          "index": 12,
+          "name": "Temp_Ray2",
+          "quadType": 2,
+          "blend": 4,
+          "pass": 51,
+          "flags": 1,
+          "depthTest": false,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null,
+          "rate": 6,
+          "single": true,
+          "baseLifetime": 0.25,
+          "velocity": [
+            0,
+            500,
+            0
+          ],
+          "baseScale": [
+            35,
+            150,
+            50
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "tint": [
+            1,
+            0.4392157,
+            0.039215688,
+            1
+          ],
+          "radius": 200,
+          "samples": {
+            "36": {
+              "count": 6,
+              "order": 650208909,
+              "firstCenter": [
+                91.5697,
+                7.631,
+                165.6963
+              ],
+              "firstSize": [
+                54.129,
+                287.9545,
+                0
+              ],
+              "firstAlpha": 0.8954
+            },
+            "37": {
+              "count": 6,
+              "order": 650208909,
+              "firstCenter": [
+                91.5697,
+                19.0776,
+                165.6963
+              ],
+              "firstSize": [
+                36.2114,
+                500.6241,
+                6.2984
+              ],
+              "firstAlpha": 0.56812
+            },
+            "38": {
+              "count": 6,
+              "order": 650208909,
+              "firstCenter": [
+                91.5697,
+                30.5241,
+                165.6963
+              ],
+              "firstSize": [
+                29.6087,
+                555.3484,
+                23.3838
+              ],
+              "firstAlpha": 0.34601
+            },
+            "39": {
+              "count": 4,
+              "order": 650208909,
+              "firstCenter": [
+                91.5697,
+                41.9707,
+                165.6963
+              ],
+              "firstSize": [
+                23.006,
+                610.0728,
+                40.4691
+              ],
+              "firstAlpha": 0.1239
+            }
+          }
+        },
+        {
+          "index": 13,
+          "name": "Temp_Ray3",
+          "quadType": 2,
+          "blend": 4,
+          "pass": 50,
+          "flags": 1,
+          "depthTest": false,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true,
+          "texture": null,
+          "rate": 2,
+          "single": true,
+          "baseLifetime": 0.25,
+          "velocity": [
+            0,
+            -500,
+            0
+          ],
+          "baseScale": [
+            100,
+            100,
+            50
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "tint": [
+            1,
+            0.4392157,
+            0.039215688,
+            1
+          ],
+          "radius": null,
+          "samples": {
+            "36": {
+              "count": 2,
+              "order": 650204812,
+              "firstCenter": [
+                0,
+                -16.6667,
+                0
+              ],
+              "firstSize": [
+                333.3333,
+                166.6667,
+                0
+              ],
+              "firstAlpha": 0.94733
+            },
+            "37": {
+              "count": 2,
+              "order": 650204812,
+              "firstCenter": [
+                0,
+                -41.6667,
+                0
+              ],
+              "firstSize": [
+                253.3333,
+                366.6667,
+                0
+              ],
+              "firstAlpha": 0.31533
+            },
+            "38": {
+              "count": 2,
+              "order": 650204812,
+              "firstCenter": [
+                0,
+                -66.6667,
+                0
+              ],
+              "firstSize": [
+                186.6667,
+                540,
+                6.6667
+              ],
+              "firstAlpha": 0.15166
+            },
+            "39": {
+              "count": 2,
+              "order": 650204812,
+              "firstCenter": [
+                0,
+                -91.6667,
+                0
+              ],
+              "firstSize": [
+                146.6667,
+                660,
+                26.6667
+              ],
+              "firstAlpha": 0.08166
+            }
+          }
+        }
+      ],
+      "equalExceptEmitterName": [
+        10,
+        13
+      ]
+    },
+    "airdrop_bear/leg": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_Idle_leg",
+      "binChunk": "7d6f6a9d79d800f9",
+      "resolvedTreeSHA256": "86cf9de178a3b6f580ad8c8dcb7bcdc84d0fe7a86bd773a7f1504482817512e4",
+      "disabled": [
+        "Fire_01"
+      ],
+      "layers": [
+        {
+          "index": 1,
+          "name": "FireCards",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": true
+        },
+        {
+          "index": 2,
+          "name": "Glow",
+          "quadType": 0,
+          "blend": 4,
+          "pass": 3,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 1,
+          "birthOrientation": false
+        }
+      ]
+    },
+    "airdrop_bear/swipe1": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA_ArmSwipe_01",
+      "binChunk": "6865a7fcc8c64434",
+      "resolvedTreeSHA256": "50fa18094cfe31e24f3ec46ad39a44fc6aeb72a292c40d92e9cff642dc4f8b9e",
+      "disabled": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "BaseLayer",
+          "quadType": 3,
+          "blend": 1,
+          "pass": 1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true
+        },
+        {
+          "index": 1,
+          "name": "BaseLayer1",
+          "quadType": 3,
+          "blend": 4,
+          "pass": -1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true
+        },
+        {
+          "index": 2,
+          "name": "BaseLayer2",
+          "quadType": 3,
+          "blend": 4,
+          "pass": 2,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true
+        }
+      ]
+    },
+    "airdrop_bear/swipe2": {
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA_ArmSwipe_02",
+      "binChunk": "6865a7fcc8c64434",
+      "resolvedTreeSHA256": "729e33ebdc06030623ede5535149a2ce0849e9c4de7d3803ccec0bdfe745c73a",
+      "disabled": [],
+      "layers": [
+        {
+          "index": 0,
+          "name": "BaseLayer",
+          "quadType": 3,
+          "blend": 1,
+          "pass": 1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true
+        },
+        {
+          "index": 1,
+          "name": "BaseLayer1",
+          "quadType": 3,
+          "blend": 4,
+          "pass": -1,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true
+        },
+        {
+          "index": 2,
+          "name": "BaseLayer2",
+          "quadType": 3,
+          "blend": 4,
+          "pass": 2,
+          "flags": 0,
+          "depthTest": true,
+          "ground": false,
+          "bind": 0,
+          "birthOrientation": true
+        }
+      ]
+    }
+  },
+  "groundT36": {
+    "bone": [
+      0,
+      0.9994451604013658,
+      0,
+      0.03330722669764245
+    ],
+    "old": {
+      "position": [
+        -17.144099748065695,
+        0.40615396218891137,
+        -182.7934593417735
+      ],
+      "orientation": [
+        0,
+        -0.03330722669764245,
+        0,
+        0.9994451604013658
+      ]
+    },
+    "current": {
+      "position": [
+        -17.144099748065695,
+        0.40615396218891137,
+        -182.7934593417735
+      ],
+      "orientation": [
+        0,
+        0.9994451604013658,
+        0,
+        0.03330722669764245
+      ]
+    },
+    "oldErrorDegrees": 180.0
+  },
+  "tibbersSkeleton": {
+    "path": "assets/characters/annietibbers/skins/base/annietibbers.skl",
+    "sha256": "bbe2cb45aee8f04e9c8498792efa52b5abb016cfd9a4805be26bd15ed855e11a",
+    "localX": {
+      "L_Clavicle": {
+        "SKL_X": -17.96021,
+        "GLB_X": -17.96021
+      },
+      "L_Shoulder": {
+        "SKL_X": -27.47477,
+        "GLB_X": -27.47477
+      },
+      "L_Hand": {
+        "SKL_X": -40.35037,
+        "GLB_X": -40.35037
+      },
+      "R_Clavicle": {
+        "SKL_X": 17.96021,
+        "GLB_X": 17.96021
+      },
+      "R_Shoulder": {
+        "SKL_X": 27.4748,
+        "GLB_X": 27.4748
+      },
+      "R_Hand": {
+        "SKL_X": 40.35046,
+        "GLB_X": 40.35046
+      }
+    }
+  }
+}
