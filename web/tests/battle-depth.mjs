@@ -168,19 +168,32 @@ async function check(
   }))).flat();
   const towerFlashes = await Promise.all(["blue", "red"].map(team =>
     load("turret/" + team + "_hit", "FlashGlow1", 1)));
-  const contacts = [strike, await load("jinx/rocket_hit", "Flash", 1),
+  const contacts = [strike, await load("jinx/rocket_hit", "EnergyLower", 1),
     await load("jinx/rocket_ground", "prestige_prestigeflash", 1), await load("aatrox/passive_hit", "flash", 1)];
   // Ground art uses an oriented plane. Put its fixed test quad parallel to the lane.
   contacts[2].root.rotation.x = -Math.PI / 2;
   contacts.push(...towerFlashes);
   const nativeHits = [];
-  for (const system of ["jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "aatrox/passive_hit", "baron/siege_hit"]) {
+  for (const system of ["gnar/slam", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "aatrox/passive_hit",
+    "baron/siege_hit", "jinx/rocket_hit", "jinx/rocket_ground", "explosive_cask/hit",
+    "severing_bolt/hit", "severing_bolt/passive_hit", "solar_flare/consume", "stellar_convergence/execute",
+    "medium_lightning/tower_crack", "medium_lightning/tower_hit", "lightning_spells/electrocute"]) {
     const track = await library.load(system);
     for (const layer of track.layers) {
+      // Refraction cannot shift a uniform background. The textured
+      // compositing probe covers this emitter independently.
+      if (system === "severing_bolt/passive_hit" && layer.name === "Distort") continue;
       const actor = await load(system, layer.name, 1);
+      if (layer.quadType === 11) actor.sources = [new T.Mesh(new T.SphereGeometry(8))];
       // Aim rays at the probe pixel and fit the native dome between the two sampling heights.
       if (layer.quadType === 2) actor.track.materials[0].uniforms.flags.value.y = 1;
       if (layer.meshFile) actor.root.scale.setScalar(0.015);
+      // The fixed test particle has identity axes. Face the ground quads toward
+      // the overhead camera and fit the hollow ring inside the orthographic view.
+      if (system === "jinx/rocket_ground" || system === "gnar/slam" || layer.quadType === 1) {
+        if (layer.quadType === 1) actor.root.rotation.x = -Math.PI / 2;
+        if (layer.name === "Ring_A") actor.root.scale.setScalar(0.003);
+      }
       nativeHits.push({ actor, key: system + "/" + layer.name, tested: !(layer.miscRenderFlags & 1) });
     }
   }
@@ -192,7 +205,7 @@ async function check(
   scene.add(ring);
   contacts.push({root:ring, inputs:0, hitReceiver:1});
   const foregroundContacts = [...contacts, ...nativeHits
-    .filter(({ key }) => ["jayce/field_hit/Electricity", "aatrox/passive_hit/burst_end", "baron/siege_hit/handglow"].includes(key))
+    .filter(({ key }) => ["jayce/field_hit/Electricity", "aatrox/passive_hit/burst_end", "baron/siege_hit/handglow", "jinx/rocket_hit/Flash"].includes(key))
     .map(({ actor }) => actor)];
   for (const [key, camera] of [
     ["ortho", ortho],
@@ -203,6 +216,10 @@ async function check(
     camera.lookAt(0, 0, 200);
     const read = (actor, y, channel = 0, characters = [marker]) => {
       actor.root.position.set(0, y, 200);
+      if (actor.sources) {
+        actor.sources[0].position.copy(actor.root.position);
+        actor.sample(0, "high", new Set(), false);
+      }
       actor.root.visible = true;
       backdrop.capture(renderer, scene, camera, actor.root, actor.inputs, characters,
         actor.hitReceiver === undefined ? undefined : new Map([[1, marker]]));
@@ -424,7 +441,8 @@ try {
     }
     for (const [below, surface, above] of strike.towerPool)
       assert.ok(above > 200 && below === above && surface === above, "the ground clipped or faded a tower pool");
-    assert.ok(strike.throughGround.every(value => value > 200), "ground blocked a hit, sprite or soft particle");
+    assert.equal(strike.throughGround[0], strike.raised, "Electrocute Arcs leaked through the lane");
+    assert.ok(strike.throughGround.slice(1).every(value => value > 200), "ground blocked a hit, sprite or soft particle");
     assert.ok(strike.towerFlashBelow.every(value => value > 200), "lane clipped a tower flash");
     assert.ok(strike.below > 200, "the ground cut off a hit inside a structure opening");
     assert.ok(strike.softThroughReceiver > 200, "soft particle faded against its receiver");

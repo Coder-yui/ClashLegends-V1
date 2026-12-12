@@ -5,6 +5,9 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
+import art from "../src/model-art-scales.json" with { type: "json" };
+import catalog from "../../content/catalog.json" with { type: "json" };
+import banks from "../src/battle-audio-banks.json" with { type: "json" };
 
 const [frames, output] = process.argv.slice(2);
 assert(
@@ -28,6 +31,7 @@ const browser = await chromium.launch({
   ],
 });
 const errors = [];
+const covered = new Map();
 const mobile = !!process.env.SPELL_MOBILE;
 function check(result) {
   const { key, seat, spell, tracks, traces, recovery } = result;
@@ -35,6 +39,49 @@ function check(result) {
   function has(name) {
     assert(tracks[key + "/" + name], key + " missing visible " + name);
     return tracks[key + "/" + name];
+  }
+  if (key === "airdrop_bear" || key === "void_summoning") {
+    assert(result.childTraces.some(t => t.phase === "hit" && t.action === "play"), key + " needs an audible attack");
+    assert(!tracks["tibbers/hit"] && !tracks["voidfish/melee_hit"]);
+    for (const [name, track] of Object.entries(tracks)) {
+      const a = name === "voidfish_ranged/spawn" ? art.voidfish :
+        /^airdrop_bear\/(body|arm|hand|leg|foot|swipe1|swipe2)$/.test(name) ? art.tibbers : undefined;
+      if (a) assert(track.axes.every(v => Math.abs(v - a * 40) < 1e-5), name + " art scale " + track.axes);
+    }
+  }
+  if (key === "airdrop_bear") {
+    assert.equal(has("impact").first, spell.impact + 1);
+    assert.equal(has("impact").scale, spell.radius / 250);
+    assert.equal(has("impact").maxInstances, 1);
+    assert.equal(has("impact").layers.length, 14);
+    assert.deepEqual(result.bearAudit.rays.map(({name, pass, blend, count}) => [name, pass, blend, count]), [
+      ["Temp_Ray_ALPHA", 49, 1, 2], ["Temp_Ray", 50, 4, 2],
+      ["Temp_Ray3", 50, 4, 2], ["Temp_Ray2", 51, 4, 6],
+    ]);
+    assert.equal(Object.keys(result.bearAudit.swipes).length, 2);
+    for (const { system, hand, nextHand, handY, nextHandY, arcs } of Object.values(result.bearAudit.swipes)) {
+      assert.equal(arcs.length, 3, system);
+      for (const { front, from, to, fromY, toY } of arcs) {
+        assert.ok(front > 0, system + " behind its caster");
+        assert.ok((to - from) * (nextHand - hand) > 0, system + " runs against the paw");
+        assert.ok((toY - fromY) * (nextHandY - handY) > 0, system + " reversed vertical sweep");
+      }
+    }
+    assert.equal(Object.keys(result.bearAudit.sockets).length, spell.enhanced ? 10 : 0);
+    const hit = traces.find(t => t.phase === "spell:impact");
+    assert.deepEqual(hit.position, spell.position);
+    assert.deepEqual(traces.map(t => [t.phase, t.tick]), [["spell:cast", 25], ["spell:impact", 35],
+      ...(spell.enhanced ? [["spell:enraged", 35]] : [])]);
+    const aura = result.childTraces.filter(t => t.phase === "burning_aura:sustain");
+    assert.deepEqual(aura.map(t => [t.action, t.shown]), spell.enhanced ?
+      [["layerStart", 35], ["layerEnd", 60], ["layerStart", 81], ["layerEnd", 280]] : []);
+    if (spell.enhanced) {
+      assert.equal(aura[0].clip, aura[2].clip);
+      assert.equal(aura[2].offset, 2.3);
+      for (const part of ["arm", "hand", "foot", "leg"]) assert.equal(has(part).maxInstances, 2);
+      assert.equal(has("aura").scale, spell.skillRadius / 280);
+      assert(has("swipe1") && has("swipe2"));
+    }
   }
   const variants = {
     heal: ["warning", "warning_red"],
@@ -179,7 +226,8 @@ function check(result) {
   }
   if (key === "explosive_cask") {
     const scale = spell.radius / 350;
-    for (const part of ["flight", "native_end", "hit"])
+    for (const axis of has("hit").axes) assert(Math.abs(axis - 0.4) < 1e-6);
+    for (const part of ["flight", "native_end"])
       for (const axis of has(part).axes) assert(Math.abs(axis - scale) < 1e-6);
   }
   if (key === "explosive_cask" && !spell.enhanced) {
@@ -209,6 +257,7 @@ function check(result) {
       assert(Math.abs(scale * 275 - spell.radius) < 0.01);
   }
   if (key === "event_horizon") {
+    assert.deepEqual(traces.filter(t => t.phase === "spell:hit").map(t => t.tick), [spell.impact]);
     const suffix = enemy ? "_red" : "";
     const before = has("warning" + suffix).ring, after = has("cage" + suffix).ring;
     for (const axis of ["x", "y", "z"]) assert(Math.abs(before[axis] - after[axis]) < 0.01);
@@ -270,6 +319,7 @@ function check(result) {
     ]);
   }
   if (key === "solar_flare") {
+    assert.deepEqual(traces.filter(t => t.phase === "spell:warning").map(t => t.tick), [result.born + 5]);
     const warning = has(enemy ? "warning_red" : "warning"), impact = has("impact");
     assert.deepEqual(impact.axes, warning.axes);
     for (const [i, scale] of warning.ringScales.entries())
@@ -349,6 +399,10 @@ function check(result) {
     assert.equal(has("disabled").layers.length, 8);
     assert.equal(has("strike").layers.length, 16);
     assert.equal(has(enemy ? "warning_enemy" : "warning").layers.length, enemy ? 5 : 12);
+    const panners = phase => traces.filter(t => t.phase === phase && t.action !== "layerEnd").map(t => t.pan).sort();
+    const activation = panners("spell:tower_disable");
+    assert.equal(new Set(activation).size, 2, "Each tower has its own activation sound");
+    assert.deepEqual(activation, panners("spell:zone_sustain"));
     for (const phase of ["layerStart","layerEnd"])
       assert.equal(new Set(traces.filter(t => t.action === phase && t.phase === "spell:zone_sustain").map(t => t.owner)).size, 2);
   }
@@ -468,6 +522,7 @@ try {
           Buffer.from(video, "base64"),
         );
       check(result);
+      covered.set(id, result.traces.filter(t => t.action === "play" || t.action === "layerStart"));
       assert(
         Object.keys(result.tracks).length,
         id + " needs a visible spell system",
@@ -486,3 +541,27 @@ try {
   await browser.close();
 }
 assert.deepEqual(errors, []);
+if (process.env.SPELL_FULL) {
+  let phases = 0;
+  for (const { id, type } of catalog.cards) {
+    if (type !== "spell" || id === "mirror") continue;
+    for (const team of [0, 1]) {
+      const profile = banks.profiles[banks.variants[id + "/0/" + team]];
+      const traces = [0, 1].flatMap(seat => {
+        const name = [id, team, seat].join("-");
+        assert(covered.has(name), "Missing spell scene " + name);
+        return covered.get(name);
+      });
+      for (const [phase, { pool }] of Object.entries(profile.events)) {
+        // Some cues require an enhanced cast, or an ally/enemy listening seat.
+        const plays = traces.filter(t => t.phase === phase);
+        if (team === 1) {
+          assert(plays.length, id + " unobserved " + phase);
+          phases++;
+        }
+        for (const play of plays) assert(pool.includes(play.clip), id + " wrong pool " + phase);
+      }
+    }
+  }
+  console.log(covered.size, "scenes,", phases, "spell audio phases verified");
+}

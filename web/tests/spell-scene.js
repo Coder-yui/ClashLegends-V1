@@ -1,4 +1,5 @@
 import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
+import { checkBearWarning, checkBearFire, checkBearEffect } from "./tibbers-scene.js";
 import { benchmarkBolt, probeBolt } from "./bolt-occlusion.js";
 import { previewFloor } from "../src/battle-terrain";
 import { BattleModels, ModelResources } from "../src/battle-models";
@@ -7,6 +8,10 @@ import { BattleAudio } from "../src/battle-audio";
 import { getMixer } from "../src/audio";
 import { profileFor } from "../src/battle-motion";
 import { associatedSystems } from "../src/effect-bindings";
+import members from "../src/model-members.json";
+import boxes from "../src/native-unit-boxes.json";
+import art from "../src/model-art-scales.json";
+import baked from "../src/model-effect-scales.json";
 import battleRules from "../../content/battle_rules.json";
 import { electrocute, electrocuteHeight, stormsurge, stormsurgeBoltHeight } from "../src/effect-calibration";
 
@@ -227,15 +232,44 @@ window.runSpell = async (file, record, bench) => {
     .flatMap((f) => f.cues)
     .find((e) => e.fact.kind === "spellPlayed" && e.fact.data.key === key);
   const spell = played.fact.data;
+  const bearAudit = key === "airdrop_bear" ? { cast: played.tick, warning: {}, sockets: {}, swipes: {} } : undefined;
   const legacyClock = key === "lightning" ? new BattleClock() : undefined;
-  const paths = associatedSystems(key, spell.enhanced ? [battleRules[key].active_skills[0].id] : []);
+  const paths = associatedSystems(key, spell.enhanced ? [battleRules[key].active_skills[0].id] : [], members[key]);
   const lightningTargets = key === "medium_lightning" ? checkLightning(frames, spell) : [];
-  const traces = [],
+  const seekSamples = new Map();
+  const sampleTicks = new Set([spell.impact + 3, spell.end + 3, played.tick + 7,
+    ...({pool_of_reflection: [89], solar_flare: [34], event_horizon: [48], airdrop_bear: [31, 63, 95],
+      lightning: [28], medium_lightning: [87], stellar_convergence: [42], tidal_wave: [34],
+      void_summoning: [32], explosive_cask: [11, 21]}[key] ?? [])]);
+  const snapshots = () => view.effects.trace().filter(fx => paths.includes(fx.system) &&
+    /^(spell\/|phase\/|spell-contact\/|disabled\/|shield-break\/|unit\/)/.test(fx.key))
+    .map(({ key, system, start, hitReceiver }) => [key, system, start, hitReceiver]).sort();
+  const traces = [], childTraces = [],
     tracks = {};
-  let audioStart;
+  let audioStart, measuring = false;
+  // Also probe the individual signal before same-family mixing. A quiet loop
+  // or two coincident copies can be inseparable in the encoded master track.
+  const meters = new Map(), buffer = new Float32Array(8192);
+  function readMeters() {
+    for (const [meter, t] of meters) {
+      meter.getFloatTimeDomainData(buffer);
+      let max = 0;
+      for (const v of buffer) max = Math.max(max, Math.abs(v));
+      t.voicePeak = Math.max(t.voicePeak, max);
+    }
+  }
   const audio = new BattleAudio(seat, (event) => {
-    if (event.sound?.kind === key)
-      traces.push({
+    if (event.sound?.kind === key || members[key]?.includes(event.sound?.kind)) {
+      // Two towers can share a cast, tick and clip, but have separate panners.
+      const voice = event.action === "play" ? [...audio.voices].find(v => v.sound === event.sound)
+        : event.action === "layerStart" ? [...audio.layers.values()].find(l => l.voice.sound === event.sound)?.voice
+        : undefined;
+      const trace = {
+        ...(voice && { gain: voice.gain.gain.value, pan: voice.pan.pan.value, cents: voice.source.detune.value,
+          loop: voice.source.loop, ...(voice.source.loop &&
+            { loopSeconds: voice.source.loopEnd - voice.source.loopStart }) }),
+        kind: event.sound.kind,
+        position: event.sound.position,
         action: event.action,
         phase: event.sound.phase,
         tick: event.tick,
@@ -249,7 +283,16 @@ window.runSpell = async (file, record, bench) => {
         shown: event.shown,
         offset: event.offset,
         reason: event.reason,
-      });
+      };
+      (event.sound.kind === key ? traces : childTraces).push(trace);
+      if (measuring && voice && (trace.kind === key || ["death", "spawn", "burning_aura:sustain"].includes(trace.phase))) {
+        const meter = context.createAnalyser();
+        meter.fftSize = buffer.length;
+        voice.pan.connect(meter);
+        trace.voicePeak = 0;
+        meters.set(meter, trace);
+      }
+    }
   });
   const { context, master } = getMixer();
   await context.resume();
@@ -307,6 +350,7 @@ window.runSpell = async (file, record, bench) => {
     });
     recorder.start();
   }
+  measuring = !!record;
   audioStart = context.currentTime;
   const start = performance.now();
   let peak = 0,
@@ -318,6 +362,7 @@ window.runSpell = async (file, record, bench) => {
   const sampleTick =
     played.tick +
     ({
+      airdrop_bear: 34,
       heal: 54,
       medium_lightning: spell.enhanced ? 52 : 27,
       event_horizon: 25,
@@ -335,7 +380,7 @@ window.runSpell = async (file, record, bench) => {
   // Keep the full pulse, status and tail windows in the normal-speed recording.
   const last = Math.min(
     frames.at(-1).tick,
-    Math.max(spell.end, spell.impact + 55) + (key === "pool_of_reflection" ? 105 : key === "stasis" ? 90 : key === "stellar_convergence" ? 45 : 36),
+    key === "airdrop_bear" ? 320 : Math.max(spell.end, spell.impact + 55) + (key === "pool_of_reflection" ? 105 : key === "stasis" ? 90 : key === "stellar_convergence" ? 45 : 36),
   );
   function checkFreezeRings(tick) {
     const enemy = Number(spell.team === "Red") !== seat;
@@ -367,6 +412,25 @@ window.runSpell = async (file, record, bench) => {
       await wait(Math.max(0, start + f.tick * 50 - performance.now()));
     audio.prepare(f, [key]);
     view.render(f, f.tick);
+    if (key === "airdrop_bear") {
+      checkBearWarning(view, seat, f, spell, f.tick, bearAudit);
+      const falling = f.tick >= spell.impact - battleRules[key].duration * 20 && f.tick < spell.impact;
+      if (falling && !view.actors.has(-spell.id)) {
+        await wait(0);
+        view.render(f, f.tick);
+      }
+      if (view.actors.has(-spell.id) !== falling) throw Error("Bear descent " + f.tick);
+      const bear = f.units.find(u => u.kind === "tibbers");
+      if (!!bear !== (f.tick >= spell.impact && f.tick < 280)) throw Error("Bear spawn " + f.tick);
+      const body = view.actors.get(falling ? -spell.id : bear?.id);
+      if ((bear && bear.radius !== 25) || (body && Math.abs(body.root.scale.y * baked.tibbers - art.tibbers * 40) > 1e-5))
+        throw Error("Tibbers landing and active model must share the configured A");
+      const fire = !!bear && spell.enhanced && (f.tick < 60 || f.tick >= 81);
+      const flames = [...view.effects.instances.values()].filter(e => /^airdrop_bear\/(arm|leg|foot|hand|body|aura)$/.test(e.name));
+      if (flames.length !== (fire ? 10 : 0) || flames.some(e => e.owner !== bear.id))
+        throw Error("Bear fire mounts " + f.tick + " " + flames.length);
+      if (fire) checkBearFire(body, flames, bearAudit);
+    }
     if (key === "lightning" || key === "zap") {
       const ground = view.ground.mesh, marks = ground.geometry.getAttribute("mark");
       const warnings = Array.from({ length: ground.count }, (_, i) => i).filter(i => marks.getW(i) < 0);
@@ -375,7 +439,7 @@ window.runSpell = async (file, record, bench) => {
       if (active) {
         const i = warnings[0], matrix = ground.instanceMatrix.array, sign = seat ? -1 : 1;
         const alpha = Math.min(1, (spell.end + 4 - f.tick) / 2.4);
-        if (Math.abs(marks.getW(i) + alpha) > 1e-5 || marks.getX(i) !== spell.radius ||
+        if (Math.abs(marks.getW(i) + alpha) > 1e-5 || marks.getX(i) !== spell.radius || marks.getY(i) !== 0 ||
             marks.getZ(i) !== Number((spell.team === "Red") === Boolean(seat)) ||
             Math.abs(matrix[i*16+12] - sign * (spell.position.x - f.map.width/2)) > 0.01 ||
             Math.abs(matrix[i*16+14] - sign * (spell.position.y - f.map.height/2)) > 0.01)
@@ -390,6 +454,7 @@ window.runSpell = async (file, record, bench) => {
     }
     if (key === "void_summoning") {
       const fish = f.units.filter(u => u.kind === "voidfish");
+      if (fish.some(u => u.radius !== 17)) throw Error("Unexpected voidfish collision radius");
       // The prepared GLB still enters the battle view's local cache asynchronously.
       if (fish.some(u => !view.actors.has(u.id))) {
         await wait(0);
@@ -422,7 +487,9 @@ window.runSpell = async (file, record, bench) => {
           if (!!batch.mesh.material.defines.CAMERA_FACING_MESH !== aimed)
             throw Error("Voidfish SCB camera alignment " + layer.name);
           const coefficient = egg.actor.sizeRules?.[i]?.size;
-          const factor = coefficient ? 140 * coefficient : 1;
+          const [x, y, z, skinScale] = boxes[profileFor(u).asset];
+          const diagonal = Math.hypot((x + z) / 2, y, (x + z) / 2) * skinScale;
+          const factor = coefficient ? diagonal * coefficient : 1;
           if (Math.abs(data[4] - raw[offset + 4] * factor) > 0.001)
             throw Error("Voidfish birth size " + layer.name);
           if (layer.name === "vecalign") continue; // Spray travels away from the egg.
@@ -521,14 +588,23 @@ window.runSpell = async (file, record, bench) => {
         };
       }
     }
+    if (sampleTicks.has(f.tick)) seekSamples.set(f.tick, snapshots());
+    const startTrace = traces.length;
+    const startChild = childTraces.length;
     audio.render(f, f.tick, 1, true, f.presentation.cursor);
+    if (measuring) readMeters();
+    for (const t of [...traces.slice(startTrace), ...childTraces.slice(startChild)]) {
+      if (t.action !== "play" && t.action !== "layerStart") continue;
+      const expectedPan = Math.max(-1, Math.min(1, t.position.x * 2 / f.map.width - 1)) * (seat ? -0.65 : 0.65);
+      if (!Number.isFinite(t.pan) || Math.abs(t.pan - expectedPan) > 1e-6)
+        throw Error("Unexpected stereo position " + JSON.stringify(t));
+    }
     if (key === "heal") {
       const voices = [...audio.voices, ...[...audio.layers.values()].map(layer => layer.voice)];
       for (const v of voices.filter(v => v.sound.kind === key && v.tick === f.tick)) {
         const t = traces.findLast(t => t.tick === f.tick && t.phase === v.sound.phase &&
           (t.action === "play" || t.action === "layerStart"));
         if (!t || v.source.loop) throw Error("Unexpected Redemption audio voice " + v.sound.phase);
-        Object.assign(t, { gain: v.gain.gain.value, cents: v.source.detune.value, pan: v.pan.pan.value });
         if (record) v.source.addEventListener("ended", () => { t.endedAt = context.currentTime - audioStart; });
       }
       if (f.tick === spell.impact + 5) {
@@ -567,16 +643,22 @@ window.runSpell = async (file, record, bench) => {
       if (!paths.includes(fx.system)) continue;
       const trackName = fx.key.endsWith("/slow-rim") ? "freeze/slow-rim" : fx.system;
       const t = (tracks[trackName] ??= {
-        first: f.tick,
-        last: f.tick,
+        start: fx.start, first: f.tick,
+        last: f.tick, layerWindows: {},
         scale: fx.scale[0],
         axes: fx.scale,
         layers: new Set(),
       });
       t.last = f.tick;
+      t.firstPosition ??= fx.position;
+      if (fx.particles > (t.peakParticles ?? 0)) {
+        t.peakParticles = fx.particles;
+        t.peakTick = f.tick;
+      }
       counts.set(trackName, (counts.get(trackName) ?? 0) + 1);
       t.maxInstances = Math.max(t.maxInstances ?? 0, counts.get(trackName));
       const actor = view.effects.instances.get(fx.key).actor;
+      if (bearAudit) checkBearEffect(view, fx, spell, f.tick, bearAudit);
       if (fx.system === stormsurge) {
         if (fx.scale.some(axis => Math.abs(axis * 1050 - spell.radius) > 0.001))
           throw Error("Stormsurge no longer matches its area of effect");
@@ -660,7 +742,10 @@ window.runSpell = async (file, record, bench) => {
               ...particleGroundPixels(actor, particleCenter)});
           }
           const height = target.effectBody.height;
-          const factor = (1 + 0.005 * height / 0.4) / 2;
+          const [x, y, z, skinScale] = boxes[profileFor(unit).asset];
+          const d = Math.hypot((x + z) / 2, y, (x + z) / 2) * skinScale * target.effectBody.growth;
+          const factor = .005 * (d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6));
+          if (fx.scale.some(s => Math.abs(s - .5) > 1e-6)) throw Error("Pool group inherited owner growth");
           for (const [i, batch] of actor.batches) {
             if (!batch.mesh.visible) continue;
             const name = actor.track.layers[i].name;
@@ -825,11 +910,17 @@ window.runSpell = async (file, record, bench) => {
         const alphas = Array.from({length:colors.count}, (_, i) => Math.round(colors.getW(i) * 255));
         t.meshCheck = { alphas: [...new Set(alphas)].sort((a,b) => a-b), position: fx.position };
       }
+      const layerDraw = (index, particles) => {
+        t.layers.add(index);
+        const w = (t.layerWindows[index] ??= [f.tick, f.tick, f.tick, particles]);
+        if (particles > w[3]) { w[1] = f.tick; w[3] = particles; }
+        w[2] = f.tick;
+      };
       for (const [index, batch] of actor.batches)
-        if (batch.mesh.visible) t.layers.add(index);
-      for (const [key, group] of actor.overlays) {
-        if (group.meshes.some((mesh) => mesh.visible))
-          t.layers.add(Number(key.split("/")[0]));
+        if (batch.mesh.visible) layerDraw(index, batch.mesh.geometry.instanceCount ?? 1);
+      for (const [id, group] of actor.overlays) {
+        const visible = group.meshes.filter(mesh => mesh.visible).length;
+        if (visible) layerDraw(Number(id.split("/")[0]), visible);
       }
     }
     if (f.tick === sampleTick)
@@ -846,6 +937,11 @@ window.runSpell = async (file, record, bench) => {
   }
   let video;
   if (recorder) {
+    measuring = false;
+    readMeters();
+    for (const t of meters.values())
+      if (!(t.voicePeak > 0)) throw Error("Silent recorded layer " + JSON.stringify(t));
+    meters.clear();
     recorder.stop();
     await closed;
     const blob = new Blob(chunks);
@@ -860,6 +956,57 @@ window.runSpell = async (file, record, bench) => {
   }
   for (const t of Object.values(tracks))
     t.layers = [...t.layers].sort((a, b) => a - b);
+  // Compare direct entry with continuous playback on either side of the
+  // impact. Drop every history cue, then deliver the same snapshot twice.
+  const seek = [];
+  for (const [tick, expected] of seekSamples) {
+    const f = { ...frames[tick], cues: [] };
+    if (f.impactTails?.some(e => e.sounds)) throw Error("Retained combat sound");
+    view.reset(f.presentation.cursor);
+    for (let pass = 0; pass < 2; pass++) {
+      view.render(f, tick);
+      const seen = snapshots();
+      if (JSON.stringify(seen) !== JSON.stringify(expected))
+        throw Error(file + " seek " + tick + "/" + pass + " expected " + JSON.stringify(expected) + " saw " + JSON.stringify(seen));
+    }
+    seek.push([tick, ...expected.map(e => e[1])]);
+  }
+  if (bearAudit) {
+    for (const tick of [spell.impact - 0.25, spell.impact - 4.5, spell.impact]) {
+      const f = { ...frames[Math.floor(tick)], cues: [] };
+      view.reset(f.presentation.cursor);
+      view.render(f, tick);
+      checkBearWarning(view, seat, f, spell, tick, bearAudit);
+    }
+  }
+  const resumed = [];
+  if (key === "heal" || key === "corrosion") {
+    const tick = spell.end + 3, f = { ...frames[tick], cues: [] };
+    const start = traces.length;
+    audio.render(f, tick, 0, false, f.presentation.cursor);
+    audio.render(f, tick, 1, true, f.presentation.cursor);
+    audio.render(f, tick, 1, true, f.presentation.cursor);
+    const restored = traces.splice(start);
+    resumed.push(...restored.filter(t => t.action === "layerStart"));
+    if (restored.some(t => t.action === "play") || resumed.length !== 1 ||
+        resumed[0].offset !== (tick - (key === "heal" ? spell.impact - 6 : played.tick)) / 20)
+      throw Error("Natural tail seek " + JSON.stringify(restored));
+    if (spell.enhanced && seat === 0) {
+      const events = [];
+      const cold = new BattleAudio(seat, event => { if (event.sound?.kind === key) events.push(event); });
+      try {
+        cold.prepare(f, []);
+        cold.render(f, tick, 1, true, f.presentation.cursor);
+        while (cold.preparing) await wait(10);
+        for (const step of [tick + 1, tick + 2]) cold.render(frames[step], step, 1, true, f.presentation.cursor);
+        if (events.length !== 1 || events[0].action !== "layerStart" ||
+            Math.abs(events[0].offset - resumed[0].offset - .05) > .001)
+          throw Error("Cold release did not resume at the decoded frame " + JSON.stringify(events));
+      } finally {
+        cold.dispose();
+      }
+    }
+  }
   let recovery = [];
   if (key === "severing_bolt") {
     const before = frames.find(f => f.tick === spell.impact - 1);
@@ -1081,9 +1228,11 @@ window.runSpell = async (file, record, bench) => {
     born: played.tick,
     sampleTick,
     flightFade,
+    ...(bearAudit && { bearAudit }),
     ...(fishBirths.size && { fishBirths: Object.fromEntries(fishBirths) }),
     stasisTargets: Object.fromEntries(stasisTargets),
     traces,
+    childTraces, seek, resumed,
     tracks,
     recovery,
     peak,

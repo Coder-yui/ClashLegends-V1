@@ -47,7 +47,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const redemption = system.startsWith("heal/");
     const hwei = /^(pool_of_reflection|severing_bolt)\//.test(system);
     const nexus = system.startsWith("nexus/");
-    const unit = nexus || /^(aatrox|gnar|jayce|jinx)\//.test(system);
+    const summon = /^(airdrop_bear|voidfish_ranged|void_summoning)(?:\/|$)/.test(system);
+    const unit = nexus || summon || /^(aatrox|gnar|jayce|jinx)\//.test(system);
     const host = track.layers.some(l => l.quadType === 11)
       ? new T.Mesh(new T.SphereGeometry(75, 32, 24), new T.MeshBasicMaterial()) : undefined;
     if (host) {
@@ -110,7 +111,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const bare = pixels();
     probe.add(fx.root);
     const result = [];
-    const foreground = (nexus || redemption) && new T.Mesh(
+    const foreground = (nexus || redemption || summon) && new T.Mesh(
       new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ colorWrite: false }),
     );
     if (foreground) foreground.renderOrder = -2_000_000_000;
@@ -133,7 +134,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
           }
           eye.position.copy(center).add(new T.Vector3(1300, 2400, 1750));
           eye.lookAt(center);
-          const span = nexus && layer.name === "ringTexture" ? 1500 : redemption ? 650 : hwei && system.match(/(area|warning)/) ? 480 : mega && layer.name === "Trigger_" ? 900 : system === "gnar/swoosh" || (mega && system.includes("/warning")) ? 620 : 210;
+          // The central crop misses both Voidglow rings on the 525-unit summon field.
+          const span = system === "void_summoning" ? 620 : nexus && layer.name === "ringTexture" ? 1500 : redemption ? 650 : hwei && system.match(/(area|warning)/) ? 480 : mega && layer.name === "Trigger_" ? 900 : system === "gnar/swoosh" || (mega && system.includes("/warning")) ? 620 : 210;
           eye.left = eye.bottom = -span;
           eye.right = eye.top = span;
           eye.updateProjectionMatrix();
@@ -666,7 +668,7 @@ try {
     "gnar/wallop_cracks/Clumps", "gnar/swoosh/Swoosh", "jinx/rocket_ground/Ring_A"]);
   const championFailures = [];
   for (const [system, asset] of Object.entries(catalog)) {
-    if (!/^(aatrox|gnar|heal|jayce|jinx|nexus|mega_inferno_bomb|stasis|severing_bolt|pool_of_reflection)\//.test(system)) continue;
+    if (!/^(aatrox|airdrop_bear|gnar|heal|jayce|jinx|nexus|mega_inferno_bomb|stasis|severing_bolt|pool_of_reflection|voidfish_ranged|void_summoning)(?:\/|$)/.test(system)) continue;
     for (const light of [false, true]) {
       const rows = await page.evaluate(([id, light]) => window.layerAlpha(id, light), [system, light]);
       assert.equal(rows.length, asset.layers, system);
@@ -735,6 +737,7 @@ try {
     ["void_summoning", "Shockwaves1", 227, "terrain"],
     ["event_horizon/impact", "Distort1", 8, "terrain"],
     ["event_horizon/impact", "Distort1", 17, "rift", "bare"],
+    ["severing_bolt/passive_hit", "Distort", 7, "rift", "bare"],
   ]) {
     const photos = [];
     for (const background of [mode, reference]) {
@@ -785,10 +788,9 @@ try {
     0,
     "refraction of flat terrain preserves its color",
   );
-  assert.ok(
-    results[4].different > 50 && results[4].different < (256 * 256) / 2,
-    "refraction must visibly distort a bounded part of the textured map",
-  );
+  for (const result of results.slice(4))
+    assert.ok(result.different > 50 && result.different < (256 * 256) / 2,
+      result.name + " must visibly distort a bounded part of the textured map");
   for (const [id, frame, probes] of [
     [
       "ashe/hit",

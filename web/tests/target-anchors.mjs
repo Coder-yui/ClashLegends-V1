@@ -258,10 +258,15 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
   await draw(105, ready);
   const before = read(), same = refs();
   const baseFlakeScale = view.actors.get(small.id).flakes.material.uniforms.bodyScale.value;
+  function checkSizes(growth, stage) {
+    read().forEach((size, i) => near(size, before[i] * (i === 3 ? 1 : growth), stage + " target effect " + i));
+    const d = view.actors.get(small.id).effectBody.nativeBoxDiagonal;
+    near(fx(poolKey).actor.boundHeight, d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6), stage + " shield binding");
+  }
   for (const growth of [1.3, .75, 1]) {
     small.radius = baseRadius * growth;
     await draw(106, ready);
-    read().forEach((size, i) => near(size, before[i] * growth, "live target effect " + i));
+    checkSizes(growth, "live");
     if (refs().some((o,i) => o !== same[i])) throw Error("Growth restarted a target effect");
     near(pulse(small.id).start, 100, "healing phase");
     const rig = view.actors.get(small.id);
@@ -273,7 +278,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
   small.radius = baseRadius * 1.3;
   view.reset(8);
   await draw(107, ready);
-  read().forEach((size,i) => near(size, before[i] * 1.3, "snapshot restored target effect " + i));
+  checkSizes(1.3, "snapshot restored");
   near(pulse(small.id).start, 100, "snapshot healing phase");
   small.controls = [];
   view.effects.quality = "off";

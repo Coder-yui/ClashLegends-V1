@@ -105,8 +105,8 @@ async function scene(BattleModels, map, aatroxScale) {
   await draw(100, () => instance(shotKey)?.actor && instance(shotKey).sizeBody);
   const released = instance(shotKey);
   if (Math.abs(released.sizeBody.growth - 1.3) > 1e-7 ||
-      Math.abs(released.actor.root.scale.y - .4 * 1.3) > 1e-6)
-    throw Error("In-flight boomerang inherited the current form or lost release growth");
+      Math.abs(released.actor.root.scale.y - .4) > 1e-6)
+    throw Error("In-flight boomerang must keep its release body and base particle scale");
   frame.shots = [];
   const small = view.actors.get(2),
     large = view.actors.get(3);
@@ -545,9 +545,43 @@ async function scene(BattleModels, map, aatroxScale) {
   dead.root.traverse(mesh => {
     if (mesh.material?.name === "Wings" && mesh.visible) throw Error("death left the wings visible");
   });
+  // Footprint stays fixed while the white overlay follows each original skin.
+  const victims = units.filter(u => u.id === 2 || u.id === 3);
+  frame.cues = victims.map((u, i) => ({ seq: 55 + i, tick: 620, fact: { kind: "spellContact",
+    data: { key: "gnar_wallop_hit", target: u.id, position: { x: u.x, y: u.y } } } }));
+  await draw(622, () => victims.every((_, i) => instance("skill-hit/" + (55 + i))?.actor?.drawn));
+  const receivers = victims.map((u, i) => {
+    const slam = instance("skill-hit/" + (55 + i)).actor;
+    const body = view.actors.get(u.id);
+    const origin = slam.root.position.clone();
+    if (slam.hitReceiver !== u.id || origin.y !== 0 || Math.abs(origin.x - u.x + map.width / 2) > .001 ||
+        Math.abs(origin.z - u.y + map.height / 2) > .001 || slam.root.scale.x !== .4 ||
+        slam.sources !== body.skinMeshes()) throw Error("wrong Wallop receiver " + u.id);
+    const widths = {};
+    for (const layer of slam.track.layers) {
+      if (layer.quadType === 11) continue;
+      const expected = ["Hit", "Spike"].includes(layer.name) ? .005 * slam.boundHeight : 1;
+      widths[layer.name] = widthFactor(slam, layer.name);
+      if (!(Math.abs(widths[layer.name] - expected) < 1e-5))
+        throw Error("Wallop receiver scaling " + layer.name);
+    }
+    const group = [...slam.overlays.values()][0];
+    const flash = group?.meshes.find(m => m.visible && m.isSkinnedMesh);
+    if (!flash || !slam.sources.some(m => m.skeleton === flash.skeleton))
+      throw Error("missing Wallop skinned overlay");
+    u.x += 24;
+    return { slam, origin, flash, oldX: flash.matrixWorld.elements[12], widths };
+  });
+  await draw(623);
+  const wallopReceivers = receivers.map(({ slam, origin, flash, oldX, widths }) => {
+    if (!flash.visible || slam.root.position.distanceTo(origin) > .001 ||
+        Math.abs(flash.matrixWorld.elements[12] - oldX - 24) > .001)
+      throw Error("Wallop footprint moved or WhiteFlash detached");
+    return { target: slam.hitReceiver, bound: slam.boundHeight, widths };
+  });
   return {
     native,
-    wallop,
+    wallop, wallopReceivers,
     flashWidths,
     dustWidths,
     growth,
@@ -619,7 +653,10 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
         const grows = ["rig", "body", "fitted"].includes(policy);
         const byLayer = ["sourceLayers", "targetLayers", "rigLayers"].includes(policy) || name === "baron/body";
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
-        const nativeBound = name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
+        const nativeBound = ["voidfish_ranged/spawn", "explosive_cask/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
+          "medium_lightning/disabled", "medium_lightning/tower_hit", "pool_of_reflection/shield",
+          "pool_of_reflection/break", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute"].includes(name) ||
+          name === "gnar/slam" || name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
           name === "baron/body" || (policy === "rigLayers" && name.startsWith("baron/"));
         const d = body.nativeBoxDiagonal * factor;
         close(changed.boundHeight, nativeBound ? (d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6))

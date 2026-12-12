@@ -1,6 +1,7 @@
 // Exercise the actual picker, both rigs and per-layer controls in the workbench.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import art from "../src/model-art-scales.json" with { type: "json" };
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -14,6 +15,7 @@ try {
     await page.getByRole("option", {name, exact: true}).click();
   };
   const seek = async seconds => {
+    if (await button("暂停特效").isVisible()) await button("暂停特效").click();
     await page.getByRole("slider", {name: "特效时间"}).evaluate((slider, value) => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(slider, value);
       slider.dispatchEvent(new Event("input", {bubbles: true}));
@@ -62,10 +64,12 @@ try {
   await toggle.click();
   assert.equal(await toggle.getAttribute("aria-pressed"), "false");
   await choose("原生特效", "baron/siege_flight");
-  assert.equal(await toggle.count(), 0);
+  await toggle.click();
+  await page.locator('canvas[data-model="siege-chaos"][data-system="baron/siege_flight"]').waitFor();
   await choose("原生特效", "baron/siege_hit");
-  assert.equal(await toggle.count(), 0);
+  await page.locator('canvas[data-model="super-order"][data-system="baron/siege_hit"]').waitFor();
   await page.getByRole("checkbox", {name: /handglow/}).waitFor();
+  await toggle.click();
   for (const [kind, system, asset] of [
     ["melee_minion", "baron/body", "melee-order"],
     ["ranged_minion", "baron/blue_ranged_glow", "ranged-order"],
@@ -78,8 +82,99 @@ try {
     await toggle.click();
     await page.waitForFunction(asset => Number(document.querySelector('canvas[data-model="' + asset + '"]')?.dataset.particles) > 0, asset);
   }
+  await button("选择对象").click();
+  await dialog.locator('[data-value="jinx"]').click();
+  await dialog.getByRole("button", {name: "关闭"}).click();
+  for (const stage of ["rocket_cast", "bullet_cast_close", "bullet_cast_short", "bullet_cast_medium",
+    "bullet_cast_long", "passive_on_kill", "passive_buff"]) {
+    await choose("原生特效", "jinx/" + stage);
+    if (stage === "rocket_cast") await toggle.click();
+    const asset = stage.startsWith("bullet_") ? "jinx-alt" : "jinx";
+    const canvas = page.locator('canvas[data-model="' + asset + '"]');
+    await canvas.waitFor();
+    await seek(.05);
+    assert.equal(Number(await canvas.getAttribute("data-scale")), .4, stage);
+    assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, stage);
+  }
+  await choose("原生特效", "jinx/bullet");
+  const bullet = page.locator('canvas[data-model="jinx-alt"][data-system="jinx/bullet"]');
+  await bullet.waitFor();
+  await seek(.1);
+  assert.ok(Number(await bullet.getAttribute("data-particles")) > 0);
+  await button("选择对象").click();
+  await dialog.locator('[data-value="aatrox"]').click();
+  await dialog.getByRole("button", {name: "关闭"}).click();
+  for (const [stage, asset] of [["aa_trail_01", "aatrox"], ["r_attack_01", "aatrox-alt"], ["passive_hit", "super-order"]]) {
+    await choose("原生特效", "aatrox/" + stage);
+    if (stage === "aa_trail_01") await toggle.click();
+    const canvas = page.locator(`canvas[data-model="${asset}"][data-system="aatrox/${stage}"]`);
+    await canvas.waitFor();
+    await seek(.1);
+    assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, stage);
+  }
+  await button("选择对象").click();
+  await dialog.locator('[data-value="gnar"]').click();
+  await dialog.getByRole("button", {name: "关闭"}).click();
+  await choose("原生特效", "gnar/slam");
+  if (await toggle.getAttribute("aria-pressed") !== "true") await toggle.click();
+  const receiver = page.locator('canvas[data-model="super-order"][data-system="gnar/slam"]');
+  await receiver.waitFor();
+  await seek(.1);
+  assert.equal(Number(await receiver.getAttribute("data-scale")), .4);
+  assert.ok(Number(await receiver.getAttribute("data-bound-size")) > 200);
+  assert.ok(Number(await receiver.getAttribute("data-particles")) > 0);
+  assert.equal(await page.getByRole("checkbox", {name: "WhiteFlash"}).count(), 1);
+  await choose("挂载模型", "红方 · 超级兵");
+  await page.locator('canvas[data-model="super-chaos"][data-system="gnar/slam"]').waitFor();
+  await choose("原生特效", "gnar/boomerang");
+  for (const segment of [1, 2]) {
+    await choose("挂载模型", "蓝方 · 纳尔 · 普攻 " + segment);
+    const shot = page.locator('canvas[data-model="gnar"][data-system="gnar/boomerang"]');
+    await shot.waitFor();
+    await seek(.1);
+    assert.ok(Number(await shot.getAttribute("data-particles")) > 0);
+  }
+  await choose("原生特效", "gnar/swoosh");
+  if (await toggle.getAttribute("aria-pressed") !== "true") await toggle.click();
+  for (const pose of ["蓝方 · 大纳尔 · 重击", "红方 · 纳尔 · 变身重击"]) {
+    await choose("挂载模型", pose);
+    const swing = page.locator('canvas[data-model="gnar-alt"][data-system="gnar/swoosh"]');
+    await swing.waitFor();
+    await seek(.6);
+    assert.equal(Number(await swing.getAttribute("data-scale")), .4);
+    assert.equal(Number(await swing.getAttribute("data-particles")), 1);
+    await seek(.4);
+    assert.equal(Number(await swing.getAttribute("data-particles")), 0);
+  }
+  for (const [kind, part, expected, time] of [
+    ["pool_of_reflection", "shield", .5, .3],
+    ["explosive_cask", "hit", .4, .1],
+    ["solar_flare", "mark", .4, .3],
+    ["severing_bolt", "passive_hit", .4, .1],
+    ["medium_lightning", "tower_hit", 50 / 325, .1],
+    ["airdrop_bear", "arm", art.tibbers * 40, .4],
+    ["airdrop_bear", "aura", 100 / 280, .4],
+    ["airdrop_bear", "swipe1", art.tibbers * 40, .1],
+    ["airdrop_bear", "swipe2", art.tibbers * 40, .1],
+  ]) {
+    await button("选择对象").click();
+    await dialog.locator('[data-value="' + kind + '"]').click();
+    await dialog.getByRole("button", {name: "关闭"}).click();
+    const system = kind + "/" + part;
+    await choose("原生特效", system);
+    if (part.startsWith("swipe")) {
+      const attack = part === "swipe1" ? "Attack1 · 右爪下扫" : "Attack2 · 左爪上撩";
+      await page.getByText(attack + " · 挂点 Root · 动作开始后 0.3 秒", {exact: true}).waitFor();
+    }
+    if (await toggle.getAttribute("aria-pressed") !== "true") await toggle.click();
+    const canvas = page.locator('canvas[data-model][data-system="' + system + '"]');
+    await canvas.waitFor();
+    await seek(time);
+    if (expected) assert.ok(Math.abs(Number(await canvas.getAttribute("data-scale")) - expected) < 1e-5, system);
+    assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system);
+  }
   assert.deepEqual(errors, []);
-  console.log("Red and blue cannon attachments, scale, per-layer switches and detached stages passed.");
+  console.log("Mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, and super minion receivers passed.");
 } finally {
   await browser.close();
 }

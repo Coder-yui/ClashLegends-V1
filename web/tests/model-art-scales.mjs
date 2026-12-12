@@ -13,21 +13,52 @@ const { outputFiles } = await build({
   stdin: {
     resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
     contents: `export { profileFor } from "./battle-motion";
-      export { missile, baronMount } from "./effect-bindings";
+      export { missile, baronMount, associatedSystems } from "./effect-bindings";
+      export { attackImpact } from "./attack-impact";
       export { particleDimensions } from "./effect-size";
       export { previewScale } from "./workbench-effect-size";
       export { default as baked } from "./model-effect-scales.json";
       export { BattleEffects } from "./battle-effects";`,
   },
 });
-const { profileFor, missile, baronMount, particleDimensions, previewScale, baked, BattleEffects } =
+const { profileFor, missile, baronMount, associatedSystems, attackImpact, particleDimensions, previewScale, baked, BattleEffects } =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 const near = (a, b, label) => assert.ok(Math.abs(a - b) < 1e-8, label + ": " + a + " vs " + b);
 
 for (const [kind, a] of Object.entries(art)) for (const team of [0, 1]) {
-  const unit = { kind, team }, expected = a * 40;
+  const unit = kind === "gnar-alt" ? { kind: "gnar", alternateForm: true, team } : { kind, team };
+  const expected = a * 40;
   const profile = profileFor(unit);
   near(profile.scale * baked[profile.asset], expected, profile.asset);
+  if (["tibbers", "voidfish", "voidfish_ranged"].includes(kind)) {
+    const ranged = kind === "voidfish_ranged";
+    for (const id of ranged ? [kind, "voidfish_ranged_single", "voidfish_ranged_army"] : [kind]) {
+      const rig = profileFor({kind: id, team});
+      near(rig.scale * baked[rig.asset], expected, id + " body");
+      for (const segment of [0, 1]) assert.equal(attackImpact(id, {segment}, team), undefined);
+      const systems = associatedSystems(id, ranged ? [id + ".void-regeneration"] : []);
+      assert(!systems.some(s => s.endsWith("/hit") || s.endsWith("/melee_hit")));
+      if (kind === "tibbers") {
+        near(previewScale("airdrop_bear/arm", id, [], team), expected, "bear flame");
+        near(previewScale("airdrop_bear/swipe1", id, [], team), expected, "bear swipe");
+      } else {
+        near(previewScale("voidfish_ranged/spawn", id, [], team), expected, id + " egg");
+        if (ranged) {
+          near(missile({sourceKind: id}).scale, expected, id + " flight");
+          for (const phase of ["regeneration", "regeneration_glow"]) {
+            const name = "voidfish_ranged/" + phase;
+            near(previewScale(name, id, [], team), expected, name);
+            near(particleDimensions("rigLayers", name, .4).scale, expected, name);
+          }
+        } else for (const source of ["void_summoning", "belveth"])
+          near(previewScale("voidfish_ranged/spawn", source, [id], team), expected, source + " egg");
+      }
+    }
+  }
+  if (kind === "jinx") {
+    const gun = profileFor({ ...unit, alternateForm: true });
+    near(gun.scale * baked[gun.asset], expected, "minigun model");
+  }
   if (kind === "aatrox") {
     for (const form of [{ alternateForm: true }, { visual: { formStart: 10, formTicks: 15 } }]) {
       const alt = profileFor({ ...unit, ...form }, 11);
@@ -68,4 +99,4 @@ for (const [kind, a] of Object.entries(art)) for (const team of [0, 1]) {
     near(previewScale(system, kind, [], team), expected, system);
   }
 }
-console.log("Distinct A values verified for nine owners, both teams and Aatrox/Jayce forms.");
+console.log("Distinct A values verified for", Object.keys(art).length, "scale settings, both teams and forms.");

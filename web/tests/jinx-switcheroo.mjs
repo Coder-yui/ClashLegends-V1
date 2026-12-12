@@ -339,6 +339,13 @@ try {
       shots.push({ gun: alternate ? "minigun" : "rocket", release: release - start, muzzleError,
         barrelAtUnlock: scales[8], barrelAtRelease: scales[release - start], barrelAtEnd: scales[20] });
     }
+    const checkSmokeOrigin = () => {
+      const muzzle = window.muzzle(pose().rig, "Cstm_Buffbone_Rocket_Launcher");
+      const direction = window.castDirection(pose().rig, "jinx/rocket_cast");
+      const outlet = window.smokeOutlet(pose().rig);
+      check(outlet && Math.hypot(...outlet.map((v,i) => v - muzzle[i] + 75 * 0.4 * direction[i])) < 0.01,
+        "smoke did not use the native -75 offset from the launcher");
+    };
     for (const [from, to] of [
       [[260, 740], [480, 740]],
       [[380, 960], [380, 740]],
@@ -347,14 +354,10 @@ try {
       await edit({ action: "deploy", card: "training_dummy", team: 1, x: to[0], y: to[1] });
       await edit({ action: "deploy", card: "jinx", team: 0, x: from[0], y: from[1] });
       await until(() => window.frame.shots.some(s => s.sourceKind === "jinx"));
-      const releaseTail = window.muzzle(pose().rig, "Rocket_Launcher_End");
       await step();
       const muzzle = window.muzzle(pose().rig, "Cstm_Buffbone_Rocket_Launcher");
       const layer = name => window.layerInstances(pose().rig, "jinx/rocket_cast", name);
-      const outlet = window.smokeOutlet(pose().rig);
-      const recoilTail = window.muzzle(pose().rig, "Rocket_Launcher_End");
-      check(outlet && Math.hypot(...outlet.map((v,i) => v - releaseTail[i])) < 0.01 &&
-        Math.hypot(...outlet.map((v,i) => v - recoilTail[i])) > 1, "exhaust did not keep the release-frame breech");
+      checkSmokeOrigin();
       const directionAtRelease = window.castDirection(pose().rig, "jinx/rocket_cast");
       const signedDistance = p => p.world.reduce((sum, v, i) => sum + (v - muzzle[i]) * directionAtRelease[i], 0);
       const flames = layer("MuzzleFlash"), smoke = layer("Explosion_Smoke"), flare = layer("Flash");
@@ -430,11 +433,14 @@ try {
       e.fact.kind === "fired" && e.fact.data[0] === unit().id && unit().alternateForm);
     await until(release);
     const pointBlank = release().fact.data[2];
-    check(window.frame.presentation.events.some(e => e.tick === window.frame.tick &&
-      e.fact.kind === "projectileHit" && e.fact.data.projectile === pointBlank) &&
+    const impact = window.frame.presentation.events.find(e => e.tick === window.frame.tick &&
+      e.fact.kind === "projectileHit" && e.fact.data.projectile === pointBlank);
+    check(impact &&
       !window.frame.shots.some(s => s.id === pointBlank), "expected same-tick impact");
     check(window.paint.effects.some(fx => fx.key === "shot/" + pointBlank && fx.system === "jinx/bullet"),
       "point-blank minigun lost its projectile");
+    const noHit = () => !window.paint.effects.some(fx => fx.key === "hit/" + impact.seq || fx.key.startsWith("hit/" + impact.seq + "/"));
+    check(noHit(), "ordinary minigun impact emitted a hit effect");
     const bullets = window.layerInstances(pose().rig, "jinx/bullet", "bullet");
     check(bullets.length === 2 && Math.hypot(...bullets[0].position.map((v,i) => v - bullets[1].position[i])) > 1,
       "expected two spatially distinct rendered missile heads");
@@ -443,6 +449,7 @@ try {
       e.fact.data.source === unit().id && e.tick === releaseTick);
     check(damage.length === 1, "bullet burst resolved damage more than once");
     await step();
+    check(noHit(), "ordinary minigun impact emitted a delayed hit effect");
     check(!window.paint.effects.some(fx => fx.key === "shot/" + pointBlank), "point-blank bullet lingered");
     const flash = window.paint.effects.find(fx => fx.start === releaseTick && fx.system.startsWith("jinx/bullet_cast_"));
     check(flash?.system === "jinx/bullet_cast_close", "missing close-range gun flash");
@@ -455,17 +462,27 @@ try {
     await step();
     for (const p of layer("bullet")) tracers.add(p.id);
     check(tracers.size >= 2, "missing successive muzzle tracers");
-    for (const distance of [120, 160, 200]) {
+    // The four Cas systems have their own tracers. Each shot also has one
+    // independent Mis system, including the same-tick impact checked above.
+    for (const [distance, variant] of [[80, "close"], [120, "short"], [160, "medium"], [200, "long"]]) {
       await edit({ action: "clear" });
       await edit({ action: "deploy", card: "training_dummy", team: 1, x: 380, y: 740 });
       await edit({ action: "deploy", card: "jinx", skill: "jinx.switcheroo", team: 0, x: 380, y: 740 + distance });
       await until(() => window.frame.tick >= unit().readyTick);
       await edit({ action: "cast" });
       await until(release);
-      const seq = release().seq;
+      const {seq, tick, fact} = release();
+      const missile = window.paint.effects.filter(fx => fx.key === "shot/" + fact.data[2]);
+      check(missile.length === 1 && missile[0].system === "jinx/bullet" &&
+        window.layerInstances(pose().rig, "jinx/bullet", "bullet").length === 2,
+        "expected one missile with two heads at " + distance);
       await step();
-      const gun = window.paint.effects.find(fx => fx.key === "muzzle/" + seq);
-      check(gun?.system.startsWith("jinx/bullet_cast_"), "missing ranged muzzle burst at " + distance);
+      const casts = window.paint.effects.filter(fx => fx.start === tick && fx.system.startsWith("jinx/bullet_cast_"));
+      check(casts.length === 1 && casts[0].key === "muzzle/" + seq &&
+        casts[0].system === "jinx/bullet_cast_" + variant, "wrong muzzle burst at " + distance);
+      for (const layer of ["Muzzle_Flash", "Flash", "bullet", "bullet_Shell"])
+        check(window.layerInstances(pose().rig, casts[0].system, layer).length,
+          "missing " + variant + " layer " + layer);
       if (distance === 200) {
         await step();
         check(window.darkTrail(pose().rig), "dark missile trail has no strip or moving texture coordinates");
@@ -481,7 +498,6 @@ try {
       const aimedShot = () => window.frame.presentation.events.find(e => e.tick === window.frame.tick &&
         e.fact.kind === "fired" && e.fact.data[0] === unit().id && e.fact.data[1] === target);
       await until(aimedShot);
-      const airborneShotTail = window.muzzle(pose().rig, "Rocket_Launcher_End");
       const fired = aimedShot(), origin = window.muzzle(pose().rig,
         alternate ? "Cstm_Buffbone_Minigun" : "Cstm_Buffbone_Rocket_Launcher");
       const victim = window.frame.units.find(u => u.id === target);
@@ -489,11 +505,7 @@ try {
       const dz = victim.y - window.frame.map.height / 2 - origin[2];
       await step();
       const cast = window.paint.effects.find(fx => fx.key === "muzzle/" + fired.seq);
-      if (!alternate) {
-        const outlet = window.smokeOutlet(pose().rig);
-        check(outlet && Math.hypot(...outlet.map((v,i) => v - airborneShotTail[i])) < 0.01,
-          "airborne aim displaced smoke from the breech");
-      }
+      if (!alternate) checkSmokeOrigin();
       const direction = cast && window.castDirection(pose().rig, cast.system);
       if (alternate) {
         check(direction?.[1] > 0.1 && origin[1] < 100, "minigun failed to aim up at an airborne unit");
@@ -553,8 +565,9 @@ try {
     check([burst, streak].every(fx => fx.scale.every(k => Math.abs(k - nativeScale) < 1e-5)) &&
       Math.hypot(...burst.position.map((v,i) => v - center[i])) < 0.01, "passive scale or center attachment");
     const lines = window.layerInstances(pose().rig, streak.system, "Streaks");
-    check(lines.length && lines.every(p => Math.abs(p.world[1] - center[1]) < 51 * nativeScale),
-      "new lines spawned outside the torso band");
+    check(Math.abs(streak.position[1]) < 0.01 && lines.length &&
+      lines.every(p => p.position[1] >= 100 && p.position[1] <= 200 && p.position[2] >= 69 && p.position[2] <= 81),
+      "unexpected native speed line offsets " + JSON.stringify([streak, lines]));
     await edit({ action: "deploy", card: "demacian_standard", team: 1, x: 380, y: 740 });
     await until(() => excited()?.[1] > initialEnd);
     const refreshed = window.frame.tick;
@@ -578,6 +591,35 @@ try {
     const end = excited()[1];
     await until(() => window.frame.tick >= end);
     check(!excited() && activeFx("passive_buff").every(fx => fx.cutoff !== undefined), "expired passive kept emitting");
+    // Recheck new casts and passive particles while Wild Growth is active.
+    await edit({action: "clear"});
+    await edit({action: "deploy", card: "demacian_standard", team: 1, x: 380, y: 740});
+    await edit({action: "deploy", card: "jinx", skill: "jinx.switcheroo", team: 0, x: 380, y: 880});
+    await edit({action: "deploy", card: "lulu", skill: "lulu.wild-growth", team: 0, x: 400, y: 910});
+    await until(() => window.frame.tick >= 24);
+    await edit({action: "cast"});
+    await until(() => unit().radius > 23);
+    const grownAt = window.frame.tick;
+    const grownEffects = new Set();
+    for (let i = 0; i < 80; i++) {
+      for (const fx of window.paint.effects) {
+        if (!fx.system.startsWith("jinx/") || fx.start < grownAt || !fx.particles) continue;
+        check(unit().radius > 23, "growth expired before sampling");
+        const splash = ["jinx/rocket_hit", "jinx/rocket_ground"].includes(fx.system);
+        check(fx.scale.every(k => Math.abs(k - (splash ? 0.18 : nativeScale)) < 1e-5), "unexpected grown scale " + fx.system);
+        grownEffects.add(fx.system);
+      }
+      if (grownEffects.has("jinx/passive_buff") && !unit().alternateForm) {
+        await edit({action: "deploy", card: "training_dummy", team: 1, x: 380, y: 740});
+        await edit({action: "select", id: unit().id});
+        await edit({action: "cast"});
+      }
+      if ([...grownEffects].some(s => s.startsWith("jinx/bullet_cast_"))) break;
+      await step();
+    }
+    for (const system of ["rocket_cast", "rocket", "rocket_hit", "rocket_ground", "passive_on_kill", "passive_buff", "bullet"])
+      check(grownEffects.has("jinx/" + system), "no grown sample " + system);
+    check([...grownEffects].some(s => s.startsWith("jinx/bullet_cast_")), "no grown minigun cast");
     return { effects: [...effects].filter((id) => id.startsWith("jinx/")).sort(), shots };
   });
   assert.deepEqual(

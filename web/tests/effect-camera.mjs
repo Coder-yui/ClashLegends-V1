@@ -38,7 +38,7 @@ try {
       zoom: window.fxCamera.zoom,
     }));
     const start = await read();
-    const toggle = page.getByRole("button", { name: "作用半径" });
+    const toggle = page.getByRole("button", { name: "显示作用范围" });
     const guideVisible = visible => page.waitForFunction(v =>
       window.fxScene.getObjectByName("workbench-effect-range")?.visible === v, visible);
     const guideDimensions = () => page.evaluate(() => {
@@ -101,14 +101,16 @@ try {
     assert.equal(Number(await zoom.inputValue()), 1);
     assert.equal(Number(await time.inputValue()), 0.17);
     await page.getByRole("button", { name: "播放特效" }).waitFor();
-    const pick = async (card, effect) => {
+    const pick = async (card, effect, hasRange = true) => {
       await page.getByRole("button", { name: "选择对象" }).click();
       await page.getByRole("dialog").locator('[data-value="' + card + '"]').click();
       await page.getByRole("button", { name: "关闭", exact: true }).click();
       await page.getByRole("combobox", { name: "原生特效" }).click();
       await page.getByRole("option").and(page.locator('[data-value="' + effect + '"]')).click();
       await page.waitForFunction(id => document.querySelector(".wb-fx canvas")?.dataset.system === id, effect);
-      await guideVisible(true);
+      assert.equal(await toggle.count(), hasRange ? 1 : 0, effect);
+      await guideVisible(hasRange);
+      if (!hasRange) assert.equal(await page.locator(".wb-fx-measure").count(), 0);
     };
     if (kind === "jinx") {
       const basis = page.getByLabel("实战缩放依据");
@@ -116,7 +118,7 @@ try {
       await pick("siege_minion", "baron/siege_hit");
       assert.equal((await guideDimensions())[0][0] / await gridStep(), 1.5, "60-unit splash radius covers one and a half 40-unit map tiles");
       for (const system of ["baron/siege_flight", "baron/siege_glow"]) {
-        await pick("siege_minion", system);
+        await pick("siege_minion", system, false);
         assert.ok(Math.abs(await gridStep() - 1 / artScales.siege_minion) < .01, "40 battlefield units in native particle space");
       }
       const mount = page.getByRole("button", { name: "挂载到模型" });
@@ -124,16 +126,18 @@ try {
       await page.waitForFunction(() => document.querySelector("canvas[data-model]")?.dataset.system === "baron/siege_glow");
       assert.equal(await gridStep(), 40, "mounted rig uses battlefield units directly");
       await mount.click();
-      await guideVisible(true);
+      await page.locator('canvas[data-system="baron/siege_glow"]:not([data-model])').waitFor();
+      await guideVisible(false);
       assert.ok(Math.abs(await gridStep() - 1 / artScales.siege_minion) < .01);
       await pick("jayce", "jayce/field");
       assert.match(await basis.innerText(), /95 ÷ 250 = 0.38.*亮环实测/);
-      await pick("aatrox", "aatrox/aa_trail_01");
+      await pick("aatrox", "aatrox/aa_trail_01", false);
       assert.ok((await basis.innerText()).includes(`A ${artScales.aatrox} × 40 = ${Number((artScales.aatrox * 40).toFixed(5))}`));
-      await pick("aatrox", "aatrox/passive_hit");
+      await pick("aatrox", "aatrox/passive_hit", false);
       assert.match(await basis.innerText(), /受击初值 0\.4/);
       await page.locator(".wb-emitter-list small").filter({hasText: "尺寸 0.005 · 偏移 0.005"}).first().waitFor();
       await pick("freeze", "freeze/iceborn");
+      assert.equal(await mount.count(), 0);
       assert.match(await basis.innerText(), /减速外缘 137.5 ÷ 300/);
       await pick("sett", "sett/warning");
       const measure = await page.locator(".wb-fx-measure").boundingBox();
@@ -200,6 +204,24 @@ try {
         close(sign * (boundary[2][1] - boundary[1][1]) * scale, 220);
         close((boundary[1][0] + boundary[0][0]) / 2, effect.endsWith("area") ? 13.515625 : 0);
         close(boundary[0][1], effect.endsWith("area") ? 57.734375 : sign * 30 / scale);
+        const mount = page.getByRole("button", { name: "挂载到模型" });
+        await mount.click();
+        await page.locator(`canvas[data-model="gnar-alt"][data-system="${effect}"]`).waitFor();
+        await guideVisible(true);
+        const corners = await page.evaluate(() => {
+          const line = window.fxScene.getObjectByName("workbench-effect-range").children.find(c => c.visible);
+          const points = line.geometry.getAttribute("position");
+          return Array.from({length: points.count}, (_, i) => {
+            const p = line.localToWorld(line.position.clone().fromBufferAttribute(points, i));
+            return [p.x, p.z];
+          });
+        });
+        for (const [i, [x, z]] of corners.entries()) {
+          close(x, sign * [-40, 40, 40, -40][i]);
+          close(z, i < 2 ? 30 : 250);
+        }
+        await mount.click();
+        await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
       }
       await pick("gwen", "gwen/snip");
       const [fan, band] = await outlines();
@@ -216,14 +238,17 @@ try {
       await page.getByText("冲刺宽 40 · 最远 120（战场单位）", { exact: true }).waitFor();
       await pick("kayn_assassin", "kayn/assassin_sweep");
       close((await guideDimensions())[0][0], 65 / 0.4);
-      // The base card also lists its growth forms' systems for inspection.
-      for (const foreign of ["kayn/assassin_dash", "kayn/assassin_sweep"]) {
-        await pick("kayn", foreign);
-        await page.getByLabel("参考半径（素材单位）").waitFor();
-      }
-      await pick("jinx", "jinx/bullet");
-      await page.getByLabel("参考半径（素材单位）").fill("216");
-      await page.waitForFunction(() => window.fxScene.getObjectByName("workbench-effect-range").children[0].scale.x === 216);
+      await pick("jinx", "jinx/bullet", false);
+      await pick("gnar", "gnar/slam", false);
+      await pick("jinx", "jinx/rocket_ground");
+      await page.getByRole("button", { name: "挂载到模型" }).click();
+      await page.waitForFunction(() => document.querySelector("canvas[data-model]")?.dataset.model === "super-order");
+      await guideVisible(true);
+      const radius = await page.evaluate(() => {
+        const ring = window.fxScene.getObjectByName("workbench-effect-range").children[0];
+        return ring.getWorldScale(ring.scale.clone()).x;
+      });
+      close(radius, 45);
     }
     await toggle.click();
     await guideVisible(false);

@@ -4,6 +4,8 @@ import { castPack, profileFor } from "../src/battle-motion";
 import { animationClipEffects } from "../src/animation-effects";
 import { Quaternion, Vector3 } from "three";
 import { skinIdleEffects } from "../src/effect-bindings";
+import art from "../src/model-art-scales.json";
+import baked from "../src/model-effect-scales.json";
 
 const c = document.createElement("canvas");
 c.style.cssText = "width:360px;height:580px";
@@ -83,6 +85,7 @@ window.replay = async (url) => {
     pictures[key] = c.toDataURL().split(",")[1];
   };
   const id = url.split("/").pop().split("--")[0];
+  const summon = id === "tibbers" || id.startsWith("voidfish") ? { hits: 0, ids: new Set() } : undefined;
   const roster = new URLSearchParams(location.search).has("roster");
   const factions = new URLSearchParams(location.search).has("factions");
   const baronScenario = factions && ["melee_minion", "ranged_minion", "siege_minion", "super_minion"].includes(id);
@@ -243,6 +246,33 @@ window.replay = async (url) => {
       while (fx.preparing && n++ < 1500)
         await new Promise((r) => setTimeout(r, 5));
       m.render(f, tick);
+    }
+    if (summon) {
+      for (const u of f.units.filter(unit => unit.kind === id ||
+          (id === "voidfish_ranged_army" && unit.kind === "voidfish_ranged_single"))) {
+        const body = m.actors.get(u.id);
+        if (!body) continue;
+        const asset = profileFor(u).asset;
+        const scale = baked[asset] * body.root.scale.y;
+        check("Summon model uses its own A", approach(scale, art[asset] * 40, 1e-5));
+        check("Summon collision radius", u.radius === (id === "tibbers" ? 25 : 17));
+        if (u.kind !== id) summon.replacement = u.id;
+        else summon.ids.add(u.id);
+        Object.assign(summon, { asset, scale, radius: u.radius });
+      }
+      for (const cue of f.cues ?? []) {
+        if (cue.sounds?.some(s => s.phase === "hit" && (s.kind === id || (summon.replacement && s.owner === summon.replacement)))) {
+          summon.hits++;
+          check("Attack resolves without a target particle", !fx.instances.has("hit/" + cue.seq));
+        }
+      }
+      for (const effect of fx.instances.values()) {
+        check("No summon hit particle", !["tibbers/hit", "voidfish/melee_hit", "voidfish_ranged/hit"].includes(effect.name));
+        if (effect.name === "voidfish_ranged/regeneration" && effect.actor) {
+          summon.regenerationBound = effect.actor.boundHeight;
+          check("Regeneration reads the original box", approach(effect.actor.boundHeight, 195.82358, .001));
+        }
+      }
     }
     for (const u of f.units) if (u.kind === "ekko") past.set(tick, world(u, f));
     for (const e of f.cues ?? []) registered.set(e.seq, e);
@@ -668,6 +698,8 @@ window.replay = async (url) => {
     const paths = f.effectPaths ?? [];
     for (const a of fx.trace()) {
       trace(a.system, tick, a.position, a.scale, a.start, tracks);
+      if (summon && /^(voidfish_ranged\/|airdrop_bear\/swipe)/.test(a.system))
+        check("Summon effect initial scale/" + a.system, a.scale.every(v => approach(v, summon.scale, 1e-5)));
       tracks[a.system].orientation ??= a.orientation;
       tracks[a.system].key ??= a.key;
       check(
@@ -1192,6 +1224,7 @@ window.replay = async (url) => {
     }
   }
   return {
+    ...(summon && { summon: { ...summon, ids: [...summon.ids] } }),
     ...(chargeFrames.length && {chargeFrames}),
     ...(minionShots.size && {minionShots: [...minionShots.values()]}),
     ...(baronScenario && {baronLayers: Object.fromEntries([...baronLayers].map(([name, layers]) => [name, [...layers]])),

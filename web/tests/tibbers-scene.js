@@ -1,0 +1,108 @@
+import { Vector3 } from "three";
+import battleRules from "../../content/battle_rules.json";
+
+// Skin0 idleParticlesEffects. The head has no emitters.
+const bearSockets = {
+  body: ["spine1"], arm: ["R_Elbow", "L_Elbow"],
+  hand: ["R_Buffbone_Glb_hand_Loc", "L_Buffbone_Glb_hand_Loc"],
+  leg: ["R_KneeLower", "L_KneeLower"], foot: ["R_foot", "L_foot"],
+  aura: ["Buffbone_Glb_Ground_Loc"],
+};
+
+export function checkBearWarning(view, seat, frame, spell, tick, audit) {
+  const ground = view.ground.mesh, marks = ground.geometry.getAttribute("mark");
+  const warnings = Array.from({ length: ground.count }, (_, i) => i).filter(i => marks.getW(i) < 0);
+  const active = tick >= audit.cast && tick < spell.impact;
+  if (warnings.length !== Number(active)) throw Error("Bear warning count at " + tick);
+  if (!active) return;
+  const i = warnings[0], matrix = ground.instanceMatrix.array, sign = seat ? -1 : 1;
+  const left = spell.impact - tick, duration = battleRules.airdrop_bear.duration * 20;
+  const inner = left > duration ? 0 : spell.radius * left / duration;
+  if (marks.getX(i) !== spell.radius || Math.abs(marks.getY(i) - inner) > 1e-5 ||
+      marks.getZ(i) !== Number((spell.team === "Red") === Boolean(seat)) ||
+      Math.abs(matrix[i*16+12] - sign * (spell.position.x - frame.map.width/2)) > 0.01 ||
+      Math.abs(matrix[i*16+14] - sign * (spell.position.y - frame.map.height/2)) > 0.01)
+    throw Error("Bear outer boundary, sweep or position at " + tick);
+  if (left <= duration + 1) audit.warning[tick] = [marks.getX(i), marks.getY(i)];
+}
+
+export function checkBearFire(body, flames, audit) {
+  for (const [part, bones] of Object.entries(bearSockets)) {
+    const matches = flames.filter(e => e.name === "airdrop_bear/" + part);
+    for (const bone of bones) {
+      const node = body.socket(bone);
+      if (!node) throw Error("Missing bear bone " + bone);
+      const position = node.getWorldPosition(new Vector3());
+      const rotation = node.getWorldQuaternion(body.root.quaternion.clone()).normalize();
+      const i = matches.findIndex(e => {
+        const root = e.actor?.root;
+        return root?.visible && root.position.distanceTo(position) < 0.001 &&
+          rotation.angleTo(root.quaternion.clone().normalize()) < 0.001;
+      });
+      if (i < 0) throw Error("Bear fire pose " + part + "/" + bone);
+      matches.splice(i, 1);
+      audit.sockets[bone] = (audit.sockets[bone] ?? 0) + 1;
+    }
+  }
+}
+
+// Project the SCB in the same order as the particle vertex shader. The flame
+// travels along increasing U. Sample the arc away from its narrow end caps.
+function measureArc(mesh, origin, forward, side) {
+  const { position, uv, p0 } = mesh.geometry.attributes, row = p0.data.array;
+  const samples = [[], [], []], heights = [[], [], []], point = new Vector3();
+  for (let i = 0; i < position.count; i++) {
+    const band = [0.2, 0.5, 0.8].findIndex(u => Math.abs(uv.getX(i) - u) <= 0.05);
+    if (band < 0) continue;
+    const x = position.getX(i) * row[4], y = position.getY(i) * row[5], z = position.getZ(i) * row[6];
+    const project = j => row[1+j] + row[12+3*j]*x + row[13+3*j]*y + row[14+3*j]*z;
+    mesh.localToWorld(point.set(project(0), project(1), project(2))).sub(origin);
+    samples[band].push(point.dot(band === 1 ? forward : side));
+    heights[band].push(point.y);
+  }
+  const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
+  const [from, front, to] = samples.map(mean);
+  return { vertices: position.count, from, front, to, fromY: mean(heights[0]), toY: mean(heights[2]) };
+}
+
+export function checkBearEffect(view, fx, spell, tick, audit) {
+  const { actor, owner } = view.effects.instances.get(fx.key);
+  if (fx.system.startsWith("airdrop_bear/swipe")) {
+    const first = fx.system === "airdrop_bear/swipe1";
+    const clip = first ? "annietibbers_attack1" : "annietibbers_attack2";
+    if (!fx.key.includes("/Root/") || !fx.key.includes("/" + clip + "/"))
+      throw Error("Bear claw on wrong animation " + fx.key);
+    const body = view.actors.get(owner);
+    const root = body.socket("Root");
+    const position = root.getWorldPosition(new Vector3());
+    const rotation = root.getWorldQuaternion(actor.root.quaternion.clone()).normalize();
+    if (actor.root.position.distanceTo(position) > 0.001 ||
+        rotation.angleTo(actor.root.quaternion.clone().normalize()) > 0.001)
+      throw Error("Bear swipe detached from Root " + fx.key);
+    const previous = audit.swipes[clip];
+    if (previous && tick !== previous.tick + 1) return;
+    const origin = body.root.getWorldPosition(new Vector3());
+    const forward = body.root.getWorldDirection(new Vector3());
+    const side = new Vector3(forward.z, 0, -forward.x);
+    const bone = (first ? "R" : "L") + "_Buffbone_Glb_hand_Loc";
+    const paw = body.socket(bone).getWorldPosition(new Vector3()).sub(origin);
+    const hand = paw.dot(side);
+    if (previous) {
+      previous.nextHand = hand;
+      previous.nextHandY = paw.y;
+    } else {
+      const arcs = [...actor.batches.values()].filter(b => b.mesh.visible)
+        .map(b => measureArc(b.mesh, origin, forward, side));
+      audit.swipes[clip] = { system: fx.system, tick, root: position.toArray(), bone, hand, handY: paw.y, arcs };
+    }
+  }
+  if (fx.system === "airdrop_bear/impact" && tick === spell.impact + 1) {
+    const rays = actor.track.layers.flatMap((l, i) => {
+      if (!l.ray) return [];
+      const mesh = actor.batches.get(i)?.mesh;
+      if (!mesh?.visible || mesh.material.depthTest) throw Error("Missing bear ray " + l.name);
+      return [{ name: l.name, pass: l.pass, blend: l.blendMode, count: mesh.geometry.instanceCount, order: mesh.renderOrder }];
+    });
+    audit.rays = rays.sort((a, b) => a.order - b.order);
+  }
+}

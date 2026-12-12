@@ -20,11 +20,13 @@ const bundle = await build({
   minify: true,
 });
 const browser = await chromium.launch({ channel: "chrome" });
+const summons = process.argv.includes("--summons");
+const mobile = process.argv.includes("--mobile");
 const factions = process.argv.includes("--factions");
 const encounters = process.argv.includes("--encounters");
 const attacks = process.argv.includes("--attacks");
 const derivatives = process.argv.includes("--derivatives");
-const roster = encounters || factions || attacks || derivatives || process.argv.includes("--roster");
+const roster = summons || encounters || factions || attacks || derivatives || process.argv.includes("--roster");
 const results = {},
   allErrors = [];
 try {
@@ -32,7 +34,9 @@ try {
     .filter((f) => f.endsWith(".jsonl"))
     .sort();
   for (let start = 0; start < files.length; start += 6) {
-    const page = await browser.newPage();
+    const page = await browser.newPage(mobile ? {
+      viewport: {width: 390, height: 844}, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    } : {});
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
@@ -60,7 +64,7 @@ try {
         return r.fulfill({ path: join(web, "public", p.slice(6)) });
       return r.abort();
     });
-    await page.goto("http://audit.test/?seat=" + seat + (roster ? "&roster=1" : "") +
+    await page.goto("http://audit.test/?seat=" + seat + (mobile ? "&vfx=low" : "") + (roster ? "&roster=1" : "") +
       (factions ? "&factions=1" : "") + (attacks ? "&attacks=1" : ""));
     if (structures) await page.locator("canvas").click(); // Unlock Web Audio for the nexus lifecycle.
     for (const f of files.slice(start, start + 6)) {
@@ -133,6 +137,9 @@ for (const id of structures ? [
   "turret/break_1", "turret/break_2", "turret/break_3", "turret/explosion", "turret/red_explosion",
   "minion/blue_birth", "minion/red_birth", "inhibitor/activation", "inhibitor/blue_activation",
   "nexus/idle", "nexus/explosion", "nexus/red_idle", "nexus/red_explosion", "inhibitor/explosion", "inhibitor/blue_explosion", "inhibitor/idle", "inhibitor/blue_idle", "gold_ward/death",
+] : summons ? [
+  "airdrop_bear/swipe1", "airdrop_bear/swipe2", "voidfish_ranged/spawn",
+  "voidfish_ranged/missile", "voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow",
 ] : attacks ? [
   "blitzcrank/hit", "darius/execute_hit", "garen/anim_q_land", "garen/anim_q_sword_trail",
   "kayle/ranged_hit", "kayn/hit_3", "malphite/cas", "malphite/anim_ba_sweep_02", "malphite/break",
@@ -154,10 +161,10 @@ for (const id of structures ? [
   "baron/ranged_flight", "baron/ranged_hit",
   "baron/blue_ranged_glow", "baron/exalted_buf", "baron/siege_glow",
   "sru_chaosminionranged/bolt",
-  "sru_chaosminionsiege/bolt", "turret/red_bolt", "turret/red_hit", "voidfish/melee_hit",
+  "sru_chaosminionsiege/bolt", "turret/red_bolt", "turret/red_hit", "voidfish_ranged/spawn",
 ] : derivatives ? [
   "kayn/dash", "kayn/sweep", "kayn/assassin_dash", "kayn/assassin_sweep",
-  "reksai/swipe", "reksai/swipe_second", "yorick/ghoul_hit", "voidfish/melee_hit", "voidmite/hit", "tibbers/hit",
+  "reksai/swipe", "reksai/swipe_second", "yorick/ghoul_hit", "voidfish_ranged/spawn", "voidmite/hit", "airdrop_bear/swipe1",
 ] : roster ? [
   "airdrop_bear/swipe1", "airdrop_bear/swipe2", "airdrop_bear/impact", "heal/restoration",
   Number(seat) === 0 ? "heal/warning" : "heal/warning_red",
@@ -181,6 +188,18 @@ for (const id of structures ? [
   "twitch/stealth_exit",
 ])
   if (!observed.has(id)) allErrors.push("Missing " + id);
+if (summons) {
+  for (const [id, result] of Object.entries(results)) {
+    assert(result.summon?.hits > 0, id + " must land attacks");
+    const expected = id.startsWith("voidfish_ranged_army--") ? 6 : id.startsWith("voidfish_ranged--") ? 3 : 1;
+    assert.equal(result.summon.ids.length, expected, id);
+    if (expected === 6) assert(result.summon.replacement, id + " must spawn a new single fish after death");
+    if (id.startsWith("voidfish_ranged")) {
+      for (const phase of ["missile", "regeneration", "regeneration_glow"])
+        assert(result.tracks["voidfish_ranged/" + phase], id + " missing " + phase);
+    }
+  }
+}
 assert.deepEqual(allErrors, []);
 console.log(
   filesSummary(results) +
