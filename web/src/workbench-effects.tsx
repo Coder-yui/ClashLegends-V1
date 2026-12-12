@@ -23,24 +23,24 @@ import {
   ParticleBackdrop,
   missileOrientation,
   spellFlightPath,
-  systems, particleSizeRules,
+  systems, particleSizeRules, nativeHitTerrain,
   type ParticleQuality,
 } from "./native-particles";
 
 import { type EffectRange, workbenchEffectRange } from "./workbench-effect-range";
-import { layerSizeNote, previewScale, workbenchSizeNotes } from "./workbench-effect-size";
+import { fishBirthAsset, layerSizeNote, previewScale, workbenchSizeNotes } from "./workbench-effect-size";
 import { GroundIntersection } from "./ground-intersection";
 import { previewFloor } from "./battle-terrain";
 import { sizeDescription, sizePolicy } from "./effect-size-policy";
 import { continuousEmission, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
-import { effectBody, effectTuning, particleDimensions } from "./effect-size";
+import { effectBody, effectTuning, particleDimensions, usesNativeBoundSize } from "./effect-size";
 import { effectMounts, mountLabel } from "./workbench-effect-mount";
 import { ActorModel, ModelResources } from "./battle-models";
-import { attackClipMarker, castPack, profileFor } from "./battle-motion";
+import { attackClipMarker, castPack, clipTime, profileFor } from "./battle-motion";
 import recipes from "../../content/effect_recipes.json";
 import maps from "../../content/maps.json";
-import { associatedSystems, receiverHitSystems, siegeCharge, skinIdleHost } from "./effect-bindings";
+import { associatedSystems, receiverHitSystems, siegeCharge, skinIdleHost, wallopSwing } from "./effect-bindings";
 
 const minZoom = 0.2;
 const maxZoom = 4;
@@ -149,24 +149,22 @@ export function EffectInspector({
   useEffect(() => () => models.dispose(), [models]);
   const [onModel, setOnModel] = useState(false);
   const [hostKey, setHostKey] = useState("");
-  const [surfaceName, setSurfaceName] = useState("");
   const memberKey = members.join("|");
-  const hasSurface = surfaceName === name;
-  const mounts = useMemo(() => effectMounts(kind, memberKey ? memberKey.split("|") : [], name, hasSurface),
-    [kind, memberKey, name, hasSurface]);
+  const mounts = useMemo(() => effectMounts(kind, memberKey ? memberKey.split("|") : [], name),
+    [kind, memberKey, name]);
   const selected = mounts.find(m => mountLabel(m) === hostKey) ?? mounts.find(m => m.team === team) ?? mounts[0];
   const mount = onModel ? selected : undefined;
+  const swipe = selected?.profile.asset === "tibbers" && name.startsWith("airdrop_bear/swipe") ? selected : undefined;
   const [playing, play] = useState(true),
     [age, seek] = useState(0),
     [duration, length] = useState(1);
-  const continuous = continuousEmission(name);
+  const continuous = !mount?.flight && continuousEmission(name);
   const [layers, list] = useState<string[]>([]),
     [muted, mute] = useState(new Set<string>());
   const [quality, setQuality] = useState<ParticleQuality>("high"),
     [error, fail] = useState("");
   const [zoom, setZoom] = useState(1);
   const [enhanced, setEnhanced] = useState(false);
-  const [manualRadius, setManualRadius] = useState(300);
   const [normalRange, enhancedRange] = useMemo(() => [
     workbenchEffectRange(kind, name, false), workbenchEffectRange(kind, name, true),
   ], [kind, name]);
@@ -188,8 +186,8 @@ export function EffectInspector({
   const controls = useRef<OrbitControls<OrthographicCamera>>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     time = useRef(0),
-    options = useRef({ playing, muted, quality, range, showRange, manualRadius, baseScale });
-  options.current = { playing, muted, quality, range, showRange, manualRadius, baseScale };
+    options = useRef({ playing, muted, quality, range, showRange, baseScale });
+  options.current = { playing, muted, quality, range, showRange, baseScale };
   function changeZoom(value: number) {
     const camera = controls.current?.object;
     if (camera) {
@@ -290,6 +288,10 @@ export function EffectInspector({
     const resumeClock = () => { previous = 0; };
     if (continuous) document.addEventListener("visibilitychange", resumeClock);
     function animate(duration: number, sample: () => number) {
+      if (!continuous && time.current > duration) {
+        time.current = 0;
+        seek(0);
+      }
       let timelineEnd = duration;
       length(timelineEnd);
       const draw = (now: number) => {
@@ -300,6 +302,7 @@ export function EffectInspector({
         const scale = mount ? 1 : opt.range?.scale ?? surfaceScale ?? opt.baseScale;
         grid.scale.setScalar(1 / scale);
         sourceSpace.scale.x = mount ? 1 : (opt.range?.scaleX ?? scale) / scale;
+        sourceSpace.scale.y = mount ? 1 : (opt.range?.scaleY ?? scale) / scale;
         if (previous && opt.playing) {
           time.current += (now - previous) / 1000;
           if (!continuous) time.current %= duration;
@@ -324,15 +327,24 @@ export function EffectInspector({
         camera.updateProjectionMatrix();
         guide.group.visible = false;
         const drawn = sample();
-        guide.group.visible = !mount && opt.showRange;
-        if (opt.showRange) {
-          const r = opt.range;
-          guide.rectangle.visible = !!r?.width;
-          guide.outer.visible = !r?.contours && !guide.rectangle.visible;
-          guide.inner.visible = !!r?.inner;
-          guide.outer.scale.setScalar(r?.radius ?? opt.manualRadius);
-          guide.inner.scale.setScalar(r?.inner ?? 1);
-          guide.rectangle.scale.set(r?.width ?? 1, 1, r?.length ?? 1);
+        const r = opt.range;
+        guide.group.visible = !!r && opt.showRange;
+        if (r && opt.showRange) {
+          guide.rectangle.visible = !!r.width;
+          guide.outer.visible = !!r.radius;
+          guide.inner.visible = !!r.inner;
+          guide.outer.scale.setScalar(r.radius ?? 1);
+          guide.inner.scale.setScalar(r.inner ?? 1);
+          guide.rectangle.scale.set(r.width ?? 1, 1, r.length ?? 1);
+          if (mount) {
+            // Ground contours follow the decal pivot. A weapon's local rotation
+            // (e.g. Mega Gnar's swing) must not turn the forward hit area around.
+            const socket = mount.sockets[0];
+            guide.group.position.set(socket.x ?? 0, 0, socket.z ?? 0);
+            guide.group.rotation.y = socket.ground ? socket.yaw ?? 0 : 0;
+            const z = r.scale ?? mount.scale;
+            guide.group.scale.set(r.scaleX ?? z, 1, z);
+          }
         }
         renderer.render(scene, camera);
         surface.dataset.system = name;
@@ -348,27 +360,29 @@ export function EffectInspector({
     void library.load(name).then(async (track) => {
       if (!alive) return;
       const hasSurface = track.layers.some(l => l.quadType === 11);
-      setSurfaceName(hasSurface ? name : "");
       if (mount) {
-        const asset = await models.body(mount.profile);
+        const asset = mount.profile.asset === "aatrox-alt" ? await models.worldEnder() : await models.body(mount.profile);
         const pack = mount.clip && !asset.animations.some(c => c.name === mount.clip)
           ? castPack(mount.profile, mount.skill) : undefined;
         const extraClips = pack ? await models.pack(pack) : [];
         if (!alive) return;
         const model = new ActorModel(mount.profile, asset);
         rig = model;
-        model.resize({ kind: mount.kind, radius: mount.radius * mount.growth });
+        model.resize({ kind: mount.kind, radius: mount.radius * mount.growth, alternateForm: mount.alternateForm });
         body = model.root;
         body.position.y = model.elevation;
         const clips = [...asset.animations, ...extraClips];
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
-        if (clip) model.mixer.clipAction(clip).play();
+        const action = clip && model.mixer.clipAction(clip).play();
         const effects = new Group();
         scene.add(body, effects, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
-        halfHeight = Math.max(28, extent.length() * .61);
+        const reach = Math.max(...[normalRange, enhancedRange].map(r => r ?
+          Math.max(r.radius ?? 0, r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
+        halfHeight = Math.max(28, extent.length() * .61, reach * 1.14, (mount.flight?.distance ?? 0) * .8);
         halfWidth = halfHeight;
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
+        if (mount.flight) focus.z += mount.flight.distance / 2;
         orbit.target.copy(focus);
         camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
         orbit.update();
@@ -378,6 +392,10 @@ export function EffectInspector({
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
           ? attackClipMarker(mount.profile, clip.name) : undefined;
         const mountedLayers = mount.onlyLayers;
+        if (mount.flight) {
+          model.mixer.setTime(mount.start ?? 0);
+          model.root.updateMatrixWorld(true);
+        }
         const bindings = mount.sockets.map(binding => {
           const node = binding.bone ? model.socket(binding.bone) : undefined;
           if (binding.bone && !node) throw new Error("模型缺少挂骨 " + binding.bone);
@@ -394,7 +412,9 @@ export function EffectInspector({
             native.hitOcclusion = library.hitOcclusion;
           }
           effects.add(native.root);
-          return { binding, native, node, target };
+          const release = mount.flight && node ? node.getWorldPosition(new Vector3()) : undefined;
+          const flight = release && mount.flight ? { ...mount.flight, angle: 0, x: release.x, y: release.y, z: release.z } : undefined;
+          return { binding, native, node, target, flight };
         });
         const offset = new Vector3(), up = new Vector3(0, 1, 0), zero = new Vector3(), aim = new Matrix4();
         const tuning = effectTuning[name]?.offset;
@@ -403,13 +423,18 @@ export function EffectInspector({
         surface.dataset.model = mount.profile.asset;
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
-        animate(chargeMarker && clip ? clip.duration : track.duration, () => {
+        const duration = mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? mount.motion.end / 20 :
+          chargeMarker && clip ? clip.duration : track.duration;
+        animate(duration, () => {
           const opt = options.current;
-          const poseTime = clip ? time.current % clip.duration : 0;
-          model.mixer.setTime(time.current + (mount.start ?? 0));
+          model.mixer.setTime(mount.motion && clip
+            ? clipTime(mount.motion, time.current * 20, clip.duration)
+            : time.current + (mount.start ?? 0));
+          const poseTime = action?.time ?? 0;
+          if (clip) model.applyClipVisibility(clip.name, poseTime);
           model.root.updateMatrixWorld(true);
           let inputs = 0, drawn = 0;
-          for (const {binding, native, node, target} of bindings) {
+          for (const {binding, native, node, target, flight} of bindings) {
             const root = native.root;
             let particleTime = time.current;
             if (chargeMarker) {
@@ -417,12 +442,22 @@ export function EffectInspector({
               if (!root.visible) continue;
               particleTime = siegeCharge.collapseSeconds * poseTime / chargeMarker;
             }
-            if (node) {
-              node.getWorldPosition(root.position);
-              node.getWorldQuaternion(root.quaternion).normalize();
-            } else if (binding.anchor) model.bodyPoint(binding.anchor, root.position);
-            else root.position.copy(model.root.position);
-            root.position.y -= (binding.nativeY ?? 0) * dimensions.scale;
+            if (opt.range) {
+              const scale = opt.range.scale ?? dimensions.scale;
+              root.scale.set(opt.range.scaleX ?? scale, scale, scale);
+              native.innerFraction = opt.range.innerFraction;
+              native.fieldRadius = opt.range.fieldRadius;
+            }
+            if (flight) native.previewMotion(particleTime, flight);
+            else {
+              if (binding.ground) root.position.set(binding.x ?? 0, 0, binding.z ?? 0);
+              else if (node) node.getWorldPosition(root.position);
+              else if (binding.anchor) model.bodyPoint(binding.anchor, root.position);
+              else root.position.copy(model.root.position);
+              if (binding.yaw !== undefined) root.rotation.set(0, binding.yaw, 0);
+              else if (node) node.getWorldQuaternion(root.quaternion).normalize();
+              root.position.y -= (binding.nativeY ?? 0) * dimensions.scale;
+            }
             if (target) {
               target.getWorldPosition(offset).sub(root.position);
               native.beamLength = offset.length() / dimensions.scale;
@@ -439,23 +474,35 @@ export function EffectInspector({
         });
         return;
       }
+      const native = new ParticleActor(name, track);
       if (hasSurface) {
         const profile =
-          profileFor({ kind: skinIdleHost(name) ?? members[0] ?? kind, team: 0 }) ??
+          profileFor({ kind: receiverHitSystems.has(name) ? "super_minion" : skinIdleHost(name) ?? members[0] ?? kind, team }) ??
           profileFor({ kind: "ashe", team: 0 })!;
         const model = await models.body(profile);
         if (!alive) return;
         body = model.scene;
         if (sizePolicy(name) === "surface") surfaceScale = profile.scale;
-        sourceSpace.add(body);
+        if (receiverHitSystems.has(name)) {
+          // In the isolated preview the particle group supplies the outer scale.
+          const host = new Group();
+          host.scale.setScalar(profile.scale / baseScale);
+          host.position.y = profile.groundOffset / baseScale;
+          host.add(body);
+          sourceSpace.add(host);
+          native.boundHeight = particleDimensions(policy, name, baseScale, effectBody(profile.asset, 0, 1)).boundHeight;
+        } else sourceSpace.add(body);
         setSkinName(profile.asset);
         mixer = new AnimationMixer(body);
         const idle = model.animations.find((c) => c.name === profile.idle);
         if (idle) mixer.clipAction(idle).play();
       }
       if (!alive) return;
-      const native = new ParticleActor(name, track);
-      if (policy === "rigLayers" && name.startsWith("jayce/")) {
+      if (policy === "baseModel") {
+        native.boundHeight = particleDimensions(policy, name, baseScale, effectBody(fishBirthAsset(kind), 0, 1)).boundHeight;
+      } else if (name === "voidfish_ranged/regeneration") {
+        native.boundHeight = particleDimensions(policy, name, baseScale, effectBody("voidfish_ranged", 0, 1)).boundHeight;
+      } else if (policy === "rigLayers" && name.startsWith("jayce/")) {
         native.boundHeight = particleDimensions(policy, name, baseScale, effectBody("jayce", 0, 1)).boundHeight;
       } else if (name === "aatrox/passive_trail") {
         native.boundHeight = particleDimensions(policy, name, baseScale, effectBody("aatrox", 0, 1)).boundHeight;
@@ -469,6 +516,7 @@ export function EffectInspector({
       const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
         (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
       if (flight) actor.setFlightPath(flight);
+      if (name === wallopSwing.system) actor.root.rotation.y = wallopSwing.yaw;
       sourceSpace.add(actor.root);
       if (body) {
         const meshes: Mesh[] = [];
@@ -481,7 +529,7 @@ export function EffectInspector({
       // TurretBasicAttack supplies 1200 native units/s for the isolated missile preview.
       const turretBolt = name === "turret/red_bolt" || name === "turret/blue_bolt";
       const previewSpeed = turretBolt ? 1200 : track.missileSpeed;
-      list(track.layers.map((l) => l.name));
+      list(track.layers.map(l => l.name));
 
       animate(track.duration, () => {
         mixer?.setTime(time.current);
@@ -575,14 +623,18 @@ export function EffectInspector({
           </label>
         </div>
         <p>战场尺寸 · {layerPolicy ? (follows ?
-          `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${name === "aatrox/passive_hit" ? "的原生绑定尺寸" : "身高"}调整${follows}` :
+          `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${usesNativeBoundSize(name) ? "的原生绑定尺寸" : "身高"}调整${follows}` :
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
         <div className="wb-size-basis" aria-label="实战缩放依据">
           {sizeNotes.map(note => <p key={note}>{note}</p>)}
           {kind === "heal" && <p>通用治疗十字 · 受治疗者当前身高 ÷ 80</p>}
-          {(kind === "airdrop_bear" || kind === "lightning") && <p>地面预警圈直接取本次施放半径</p>}
+          {swipe && <p>{swipe.clip === "annietibbers_attack1" ? "Attack1 · 右爪下扫" : "Attack2 · 左爪上撩"} · 挂点 {swipe.sockets[0].bone} · 动作开始后 {swipe.start} 秒</p>}
+          {kind === "airdrop_bear" && !swipe && <p>外圈标出本次施放半径。提伯斯下落时，内圈从外沿收至落点。</p>}
+          {kind === "lightning" && <p>地面预警圈直接取本次施放半径</p>}
         </div>
-        {receiverHitSystems.has(name) && <p>受击遮挡 · 可透过受击者和地面，前景单位和凸起地形仍可遮挡。</p>}
+        {receiverHitSystems.has(name) && <p>受击遮挡 · {nativeHitTerrain.has(name)
+          ? "可透过受击者，地面按各层原生深度设置遮挡，前景单位仍可遮挡。"
+          : "可透过受击者和地面，前景单位和凸起地形仍可遮挡。"}</p>}
         {name === electrocute && <p>雷电起始高度 · 命中点上方 {electrocuteHeight} 战场单位，整组等比缩放</p>}
         {name === stormsurge && <p>主闪电高度 · {stormsurgeBoltHeight} 战场单位，四层雷光等比缩放</p>}
         {recipe && <details>
@@ -648,24 +700,18 @@ export function EffectInspector({
         <div className="wb-fx-guides">
           <div>
             {mounts.length > 0 && <button type="button" aria-pressed={!!mount} onClick={() => setOnModel(v => !v)}>挂载到模型</button>}
-            {!mount && <button type="button" aria-pressed={showRange} onClick={onToggleRange}>作用半径</button>}
+            {range && <button type="button" aria-pressed={showRange} onClick={onToggleRange}>显示作用范围</button>}
             <button type="button" onClick={() => controls.current?.reset()}>复位视角</button>
           </div>
           <span className="wb-fx-grid-size">每格 {mapTile} × {mapTile} 战场单位</span>
           {mount && mounts.length > 1 && <Choice label="挂载模型" value={mountLabel(mount)} onChange={setHostKey}
             items={mounts.map(m => ({ id: mountLabel(m), name: mountLabel(m) }))} />}
-          {!mount && showRange && (range ? (
+          {range && showRange && (
             <div className="wb-fx-measure">
               <span>{!normalRange && enhancedRange ? "强化 · " : ""}{range.label}（战场单位）</span>
               {hasVariant && <button type="button" aria-pressed={enhanced} onClick={() => setEnhanced(!enhanced)}>强化</button>}
             </div>
-          ) : (
-            <label className="wb-fx-measure">
-              参考半径 {manualRadius}（素材单位）
-              <input aria-label="参考半径（素材单位）" type="range" min={1} max={2000}
-                value={manualRadius} onChange={(e) => setManualRadius(+e.target.value)} />
-            </label>
-          ))}
+          )}
         </div>
         {error && <p role="alert">{error}</p>}
         <div className="wb-row">

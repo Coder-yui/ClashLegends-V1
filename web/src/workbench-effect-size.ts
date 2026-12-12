@@ -1,9 +1,10 @@
+import { jinxParticleScale } from "./jinx-effects";
 import artScales from "./model-art-scales.json";
 import { isLaneMinion } from "./structure-effects";
 import models from "./model-effect-scales.json";
 import data from "../../content/battle_rules.json";
 import { profileFor, type ModelProfile } from "./battle-motion";
-import { castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
+import { gnarMiniScale, gnarMegaScale, wallopSwing, castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
 import { contactScales, electrocute, electrocuteHeight, fixedEffectScale, haymakerScale, haymakerWidthScale, phaseScales, ruleEffectDimensions, ruleEffectScale, stormsurge, stormsurgeBoltHeight, wallopGroundScale, wallopWidthScale } from "./effect-calibration";
 import { aatroxParticleScale, effectTuning, isStaffCrystalGlow, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
 import { sizePolicy } from "./effect-size-policy";
@@ -14,8 +15,18 @@ import { formatScale, scaleRatio, type EffectRange } from "./workbench-effect-ra
 const casts = Object.values(castEffects).flat();
 const rigScales: Readonly<Record<string, number>> = models;
 
+export function fishBirthAsset(kind: string) {
+  return kind.startsWith("voidfish_ranged") ? "voidfish_ranged" : "voidfish";
+}
+
 // Stage-specific bases used by BattleEffects outside the cast/projectile registries.
 export function stageScale(name: string, kind: string) {
+  if (name === "voidfish_ranged/spawn") return artScales[fishBirthAsset(kind)] * 40;
+  if (name.startsWith("voidfish_ranged/")) return artScales.voidfish_ranged * 40;
+  if (name === wallopSwing.system) return wallopSwing.scale;
+  if (name === "gnar/grow" || name === "gnar/transform") return gnarMegaScale;
+  if (name === "gnar/revert" || name === "gnar/boomerang") return gnarMiniScale;
+  if (name.startsWith("jinx/") && sizePolicy(name) !== "range") return jinxParticleScale;
   if (/^missfortune_w\//.test(name)) return .56;
   if (/^twistedfate\/(blue|card|fan|red)$/.test(name)) return .48;
   if (/^olaf\/(r_buf|r_cas|buf_blood)$/.test(name)) return .34;
@@ -39,7 +50,7 @@ function rigProfile(name: string, kind: string, members: string[], team: number)
   const family = name.split("/")[0];
   const host = skinIdleHost(name) ?? (family === "airdrop_bear" ? "tibbers" :
     family === "turret" ? "princess_tower" : profileFor({ kind: family, team: 0 }) ? family : members[0] ?? kind);
-  const mega = name === "gnar/grow" || name === "gnar/transform";
+  const mega = name === wallopSwing.system || name === "gnar/grow" || name === "gnar/transform";
   return profileFor({ kind: host, team, alternateForm: mega });
 }
 
@@ -58,9 +69,16 @@ export function previewScale(name: string, kind: string, members: string[], team
   if (name === "baron/siege_hit") return data.siege_minion.active_skills[0].projectile_explosion_radius / sourceSize.baronSiege.value;
   if (name === "minion/blue_birth" || name === "minion/red_birth") return artScales[birthPreviewKind(kind, members)] * 40;
   if (isStaffCrystalGlow(name)) return staffCrystalScale;
+  if (name.startsWith("jinx/") && policy !== "range") return jinxParticleScale;
+  if (name.startsWith("voidfish_ranged/")) return stageScale(name, kind);
+  if (policy === "rigLayers" && name.startsWith("airdrop_bear/")) {
+    const profile = profileFor({ kind: "tibbers", team })!;
+    return rigScales[profile.asset] * profile.scale;
+  }
+  if (policy === "rigLayers" && name.startsWith("gnar/")) return stageScale(name, kind);
   if (policy === "rigLayers" && name.startsWith("jayce/")) return artScales.jayce * 40;
   if (policy === "rigLayers") return name.startsWith("aatrox/") ? aatroxParticleScale : artScales[minionEmitterKind(name)] * 40;
-  if (policy === "targetLayers") return worldPerParticleUnit;
+  if (policy === "targetLayers") return name.startsWith("pool_of_reflection/") ? stageScale(name, kind) : worldPerParticleUnit;
   const profile = host?.profile ?? rigProfile(name, kind, members, team);
   if ((policy === "rig" || policy === "structure") && profile && rigScales[profile.asset]) {
     return rigScales[profile.asset] * profile.scale * (effectTuning[name]?.scale ?? 1);
@@ -84,6 +102,18 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
+  if (name.startsWith("jinx/") && policy !== "range")
+    return [`A ${formatScale(artScales.jinx)} × 40 = ${formatScale(jinxParticleScale)}，局内体型只改变挂点，不改变粒子尺寸。`];
+  if (name === wallopSwing.system) return [
+    ...rigBasis(name, kind, members),
+    "大纳尔挥拳轨迹。沿施法方向从上往下扫，使用原生弧形网格。地面矩形仅标示判定范围。",
+  ];
+  if (name === "gnar/slam") return [
+    "每个命中目标脚下播放一次，受击初值 0.4。地裂留在命中位置，WhiteFlash 贴合目标蒙皮。",
+    "Hit 和 Spike 的出生尺寸乘以目标原生绑定尺寸 × 0.005。",
+  ];
+  if (name.startsWith("gnar/") && policy === "rigLayers")
+    return [...rigBasis(name, kind, members), "挂点随体型变化，粒子保持基础尺寸。"];
   if (name === "aatrox/passive_sheathe") return ["收剑红光只绘制在 Sword 子网格上，继承剑的蒙皮变换一次。"];
   if (name === "aatrox/passive_hit") return ["受击初值 0.4。两层闪光的出生尺寸与偏移各乘受击者的原生绑定尺寸 × 0.005。"];
   if (name.startsWith("aatrox/") && policy === "rigLayers") return [
@@ -120,6 +150,18 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   }
   if (name === "baron/ranged_hit")
     return [`逐目标受击初值 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。Motes 没有尺寸或偏移绑定。`];
+  if (name === "explosive_cask/hit")
+    return ["受击初值 0.4，命中时取目标主体中心。击退后留在命中点，尺寸和偏移分别按发射器声明计算。"];
+  if (name.startsWith("pool_of_reflection/") && policy === "targetLayers")
+    return ["整组 0.5，原生中心上移 118 后对齐护盾挂点。各层出生尺寸乘受盾者原生绑定尺寸 × 0.005。"];
+  if (name.startsWith("airdrop_bear/") && policy === "rigLayers")
+    return [`火焰与挥爪取提伯斯 A ${formatScale(artScales.tibbers)} × 40 = ${formatScale(artScales.tibbers * 40)}。挂点跟随骨骼。`];
+  if (name.startsWith("voidfish_ranged/")) {
+    const a = policy === "baseModel" ? artScales[fishBirthAsset(kind)] : artScales.voidfish_ranged;
+    const binding = policy === "baseModel" ? "鱼卵跟随基础 Model 节点，忽略局内体型。" :
+      policy === "rigLayers" ? "再生光跟随挂骨，按原生包围盒分别换算声明的尺寸与偏移。" : "弹体保留发射时的尺寸。";
+    return [`A ${formatScale(a)} × 40 = ${formatScale(a * 40)}。${binding}`];
+  }
   if (name === "severing_bolt/hit") return ["基础倍率 0.4，条件命中播放完整 QW 受击（5 层）"];
   if (name === "jayce/field") return [scaleRatio(data.jayce.active_skills[0].radius, "jayceField")];
   if (name === "kayle/native/sword") return [`基础形态弹体绑定 ${missiles.kayle.scale}，远程形态 ${missiles.kayle_ranged.scale}`];
@@ -130,7 +172,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (name === "medium_lightning/shield") return ["倍率取身高 × 0.57 与碰撞半径 × 1.15 的较大值，再除以 156.478"];
   if (name.startsWith("medium_lightning/") && policy === "structure") return ["受击建筑的碰撞半径 ÷ 325"];
   if (name === "airdrop_bear/aura") return [`强化灼烧半径 ${data.airdrop_bear.active_skills[0].radius} ÷ 280 = ${formatScale(ruleEffectScale[name])}（原皮火圈实测）`];
-  if (/^gnar\/(swoosh|wallop_area|wallop_cracks)$/.test(name)) {
+  if (/^gnar\/(wallop_area|wallop_cracks)$/.test(name)) {
     const rule = data.gnar.active_skills[0];
     return [`长度 ${rule.length} ÷ 550 = ${formatScale(wallopGroundScale)}，宽度 ${rule.width} ÷ 200 = ${formatScale(wallopGroundScale * wallopWidthScale)}（GnarW · MegaLength / MegaWidth）`];
   }
@@ -141,7 +183,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     if (ordinary.join() === skill.join()) return ordinary;
     return [...ordinary.map(s => "普通 · " + s), ...skill.map(s => "强化 · " + s)];
   }
-  if (policy === "baseModel") return ["取 Model 节点的世界缩放，各轴分别除以局内增幅"];
+  if (policy === "baseModel") return ["整组取基础 Model 节点，各层出生尺寸按原生包围盒和声明系数计算"];
   if (policy === "rigLayers") {
     const a = name.startsWith("jayce/") ? artScales.jayce : artScales[minionEmitterKind(name)];
     return [`A ${formatScale(a)} × 40 = ${formatScale(a * 40)}`,

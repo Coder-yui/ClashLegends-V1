@@ -67,7 +67,7 @@ export const unitPresentation: Record<string, UnitPresentation | undefined> = {
   },
   gnar: {
     baseEffects: ["gnar/grow", "gnar/revert", "gnar/transform"],
-    skillEffects: { "gnar.rage-burst": ["gnar/wallop_cracks"] },
+    skillEffects: { "gnar.rage-burst": ["gnar/wallop_cracks", "gnar/slam"] },
     revealedSkill: u => u.alternateForm && u.visual?.activeForm ? "gnar.rage-burst" : undefined,
   },
   aatrox: {

@@ -12,7 +12,7 @@ import modelScales from "./model-effect-scales.json";
 import skinIdleData from "../../content/skin_idle_effects.json";
 import type { BodyAnchor } from "./battle-anchors";
 import type { Frame } from "./battle-field";
-import { jinxRocket, jinxWeapon } from "./jinx-effects";
+import { jinxParticleScale, jinxRocket, jinxWeapon } from "./jinx-effects";
 
 export const unitEffectSockets: Record<string, string> = {
   "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
@@ -110,6 +110,9 @@ export function skinIdleHost(system: string) {
 // Recover each form’s particle conversion from its baked rig and current scene scale.
 export const gnarMiniScale = modelScales.gnar * profileFor({ kind: "gnar", team: 0 })!.scale;
 export const gnarMegaScale = modelScales["gnar-alt"] * alternateProfile("gnar")!.scale;
+// Skin0's complete downward arc extends along local -Z, opposite the rig's +Z.
+// Keep the mesh at the cast origin. Its vertices already describe the hand travel.
+export const wallopSwing = { system: "gnar/swoosh", yaw: Math.PI, scale: gnarMegaScale };
 export type SpellLayer = {
   reference: keyof typeof sourceSize;
   system: string;
@@ -131,6 +134,7 @@ export type SpellLayer = {
   motion?: "arc" | "tidal";
   forwardOffset?: number;
 };
+const rangedFishMissile = { system: "voidfish_ranged/missile", scale: artScales.voidfish_ranged * 40 };
 export const missiles: Record<string, Binding> = {
   gnar: { system: "gnar/boomerang", scale: gnarMiniScale },
   ashe: { system: "ashe/arrow", scale: 0.4 },
@@ -142,9 +146,9 @@ export const missiles: Record<string, Binding> = {
   samira: { system: "samira/bullet", scale: 0.408 },
   thorn_spitter: { system: "thorn_spitter/missile", scale: 0.5333 },
   tristana: { system: "gwen_tristana/missile", scale: 0.4 },
-  voidfish_ranged_army: { system: "voidfish_ranged/missile", scale: 0.56 },
-  voidfish_ranged: { system: "voidfish_ranged/missile", scale: 0.56 },
-  voidfish_ranged_single: { system: "voidfish_ranged/missile", scale: 0.56 },
+  voidfish_ranged_army: rangedFishMissile,
+  voidfish_ranged: rangedFishMissile,
+  voidfish_ranged_single: rangedFishMissile,
   jack_in_the_box: { system: "jack_in_the_box/missile", scale: 0.28 },
   kayle_ranged: { system: "kayle/native/sword", scale: 0.12 },
   ziggs: { system: "ziggs/basic", scale: 0.56 },
@@ -152,7 +156,7 @@ export const missiles: Record<string, Binding> = {
   pix: { system: "lulu/pix", scale: 0.4 },
   pix_single: { system: "lulu/pix", scale: 0.4 },
   corki: { system: "corki/bullet", scale: 0.4 },
-  jinx: { system: jinxRocket.flight, scale: 0.4 },
+  jinx: { system: jinxRocket.flight, scale: jinxParticleScale },
   teemo: { system: "teemo/bolt", scale: 0.4 },
   sivir: { system: "sivir/blade", scale: 0.4 },
   twitch: { system: "twitch/bolt", scale: 0.4 },
@@ -186,7 +190,7 @@ export function missile(
   if (shot.sourceKind === "twitch" && shot.direction)
     return { system: "twitch/pierce", scale: 0.4 };
   if (shot.sourceKind === "jinx")
-    return { system: jinxWeapon(shot.form).flight, scale: 0.4 };
+    return { system: jinxWeapon(shot.form).flight, scale: jinxParticleScale };
   if (shot.sourceKind === "twisted_fate") {
     const cards = ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"];
     return {
@@ -416,7 +420,7 @@ export const castEffects: Record<string, Binding[]> = {
   "kayle.celestial-blessing": [{ system: "kayle/blessing", scale: 0.4 }],
   "gnar.rage-burst": [
     { system: "gnar/wallop_area", scale: wallopGroundScale },
-    { system: "gnar/swoosh", scale: wallopGroundScale },
+    wallopSwing,
   ],
   "sun_disc.solar-aegis": [{ system: "locket", scale: 260 / 800 }],
   "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }],
@@ -522,7 +526,7 @@ export const receiverPhases = new Set([
 // The standalone effect preview has no combat event from which to read the target.
 export const receiverHitSystems = new Set([
   ...attackHitSystems, ...Object.values(impacts), ...Object.values(volleyImpacts), ...receiverPhases,
-  "aatrox/passive_hit", "jayce/field_hit", "ekko/r-Tar_Impact",
+  "aatrox/passive_hit", "gnar/slam", "jayce/field_hit", "ekko/r-Tar_Impact",
   "explosive_cask/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
   "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
   "medium_lightning/tower_hit", "medium_lightning/tower_crack",
@@ -535,6 +539,7 @@ export const channelSystems: Record<string, string> = {
   scarecrow: "fiddlesticks/tether",
 };
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
+const rangedFishRegeneration = ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"];
 export const skillEffects: Record<string, readonly string[]> = {
   "severing_bolt.severing-thunder": ["severing_bolt/passive_hit"],
   "apex_turret.hextech-piercing-laser": ["heimerdinger/charged"],
@@ -546,7 +551,8 @@ export const skillEffects: Record<string, readonly string[]> = {
   "olaf.vicious-strikes": ["olaf/cas", "olaf/shield", "olaf/buf_glow", "olaf/buf_blood"],
   "olaf.ragnarok": ["olaf/r_cas", "olaf/r_buf", "olaf/r_buff_weap"],
   "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
-  "voidfish_ranged.void-regeneration": ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"],
+  "voidfish_ranged.void-regeneration": rangedFishRegeneration,
+  "voidfish_ranged_army.void-regeneration": rangedFishRegeneration,
   "ashe.volley": ["ashe/volley", volleyImpacts.ashe],
   "anivia.glacial-storm": ["anivia/storm", "anivia/storm_red"],
   "aurelionsol.falling-star-the-skies-descend": [
@@ -732,12 +738,14 @@ export function associatedSystems(
 
 // Skin0 idleParticlesEffects and the reference character wrappers name these
 // sockets explicitly. A missing socket must not move its emitter to the feet.
+// AnnieTibbers_Idle_head resolves to an empty system.
 export const bearFireBones = {
-  body: ["spine1"],
-  arm: ["R_Elbow", "L_Elbow"],
-  hand: ["R_Buffbone_Glb_hand_Loc", "L_Buffbone_Glb_hand_Loc"],
-  leg: ["R_KneeLower", "L_KneeLower"],
-  foot: ["R_foot", "L_foot"],
+  "airdrop_bear/aura": ["Buffbone_Glb_Ground_Loc"],
+  "airdrop_bear/body": ["spine1"],
+  "airdrop_bear/arm": ["R_Elbow", "L_Elbow"],
+  "airdrop_bear/hand": ["R_Buffbone_Glb_hand_Loc", "L_Buffbone_Glb_hand_Loc"],
+  "airdrop_bear/leg": ["R_KneeLower", "L_KneeLower"],
+  "airdrop_bear/foot": ["R_foot", "L_foot"],
 };
 export const strutBones = {
   left: "buffbone_cstm_weapon_2",

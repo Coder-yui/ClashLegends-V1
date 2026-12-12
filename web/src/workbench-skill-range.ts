@@ -1,7 +1,7 @@
 import data from "../../content/battle_rules.json";
 import modelScales from "./model-effect-scales.json";
 import {
-  castBindings,
+  castBindings, wallopSwing,
   missile,
   phaseEffects,
 } from "./effect-bindings";
@@ -147,7 +147,7 @@ export function unitSkillRange(
       z = (card.radius ?? 0) / scale,
       forward = 1;
     if (kind === "gnar") {
-      scale = wallopGroundScale;
+      scale = system === wallopSwing.system ? wallopSwing.scale : wallopGroundScale;
       z = data.gnar.transformed_stats.radius / scale;
       if (system === "gnar/wallop_area") ({ x, z } = wallopNearEdge);
       if (system === "gnar/wallop_cracks") forward = -1;
@@ -266,7 +266,7 @@ export function unitSkillRange(
         continue;
       return { label: `半径 ${r}`, scale, radius: r / scale };
     }
-    const scaleX = kind === "gnar" ? scale * wallopWidthScale
+    const scaleX = kind === "gnar" && system !== wallopSwing.system ? scale * wallopWidthScale
       : kind === "sett" && system !== "sett/cast_body" ? .25 * haymakerWidthScale : scale;
     const scaleZ = scale;
     for (const contour of contours) {

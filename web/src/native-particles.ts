@@ -15,7 +15,8 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
 import { continuousEmission, freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
 import { usesNativeBoundSize, isStaffCrystalGlow, layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
-import { medium_lightning as thunder } from "../../content/battle_rules.json";
+import { jinxMinigun, jinxParticleScale, jinxRocket } from "./jinx-effects";
+import { jinx, medium_lightning as thunder } from "../../content/battle_rules.json";
 
 const base = "/play/media/vfx/";
 export const systems: Record<
@@ -174,8 +175,11 @@ const sceneDepthInput = 1,
   lateColorInput = 4;
 // These audited hits keep the receiver exemption but retain each emitter's terrain test.
 // The two tower PoolGlow layers have a separately accepted walking-surface exemption.
-const nativeHitTerrain = new Set(["aatrox/passive_hit", "baron/siege_hit",
-  "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit"]);
+export const nativeHitTerrain: ReadonlySet<string> = new Set(["aatrox/passive_hit", "baron/siege_hit",
+  "explosive_cask/hit", "severing_bolt/hit", "severing_bolt/passive_hit",
+  "solar_flare/consume", "stellar_convergence/execute", "lightning_spells/electrocute",
+  "medium_lightning/tower_hit", "medium_lightning/tower_crack",
+  "jinx/rocket_hit", "jinx/rocket_ground", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "gnar/slam"]);
 function testsHitTerrain(system: string, l: Layer) {
   return nativeHitTerrain.has(system) && !(l.miscRenderFlags & 1);
 }
@@ -699,15 +703,15 @@ export class ParticleLibrary {
       throw Error("VFX resource " + file + " HTTP " + response.status);
     return response;
   }
-  private shape(file?: string, pivot?: Layer["meshPivot"]): Promise<T.BufferGeometry> {
+  private shape(file?: string, pivot?: Layer["meshPivot"], mirrorX = true): Promise<T.BufferGeometry> {
     if (!file) return Promise.resolve(this.plane);
-    const key = pivot ? file + "/" + pivot.join(",") : file;
+    const key = (mirrorX ? "" : "native-x/") + file + (pivot ? "/" + pivot.join(",") : "");
     let promise = this.shapes.get(key);
     if (!promise) {
       const geometry = pivot
-        ? this.shape(file).then(base => {
+        ? this.shape(file, undefined, mirrorX).then(base => {
             const g = base.clone();
-            g.translate(pivot[0], -pivot[1], -pivot[2]);
+            g.translate(mirrorX ? pivot[0] : -pivot[0], -pivot[1], -pivot[2]);
             if (!this.alive) g.dispose();
             return g;
           })
@@ -716,13 +720,13 @@ export class ParticleLibrary {
         .then((d) => {
           const g = new T.BufferGeometry();
           const xyz = new Float32Array(d.vertices);
-          for (let j = 0; j < xyz.length; j += 3) xyz[j] *= -1;
+          if (mirrorX) for (let j = 0; j < xyz.length; j += 3) xyz[j] *= -1;
           g.setAttribute("position", new T.BufferAttribute(xyz, 3));
           if (d.indices) g.setIndex(d.indices);
           if (d.poses) {
             g.userData.poseTimes = d.times;
             g.morphAttributes.position = d.poses.map((pose: number[]) =>
-              new T.Float32BufferAttribute(pose.map((v, n) => n % 3 === 0 ? -v : v), 3));
+              new T.Float32BufferAttribute(pose.map((v, n) => mirrorX && n % 3 === 0 ? -v : v), 3));
           }
           g.setAttribute("uv", new T.Float32BufferAttribute(d.uv, 2));
           g.setAttribute(
@@ -786,7 +790,7 @@ export class ParticleLibrary {
       fragmentShader: fragment,
       vertexColors: true,
       transparent: true,
-      // Particle SCB positions are mirrored in X, reversing their winding.
+      // Culled SCBs use the mirrored X basis, reversing their winding.
       side: l.meshFace === "back" ? T.FrontSide : l.meshFace === "front" || l.sphereRim ? T.BackSide : T.DoubleSide,
       forceSinglePass: true,
       depthWrite: false,
@@ -1006,6 +1010,9 @@ export class ParticleLibrary {
     const { header, bytes } = await (name === "baron/siege_glow"
       ? this.siegeGlowDefinition() : this.readDefinition(name));
     const { definition, ...h } = header;
+    // The trail emitter measures distance in source units, before the actor scales it.
+    if (name === jinxRocket.flight) h.missileSpeed = jinx.projectile_speed / jinxParticleScale;
+    if (name === jinxMinigun.flight) h.missileSpeed = jinx.transformed_stats.projectile_speed / jinxParticleScale;
     if (name === "baron/siege_hit") {
       // Compose the white flash into the splash instance before simulation, including in previews.
       const glow = (await this.siegeGlowDefinition()).header;
@@ -1052,8 +1059,11 @@ export class ParticleLibrary {
     const createShards = name === "reksai/knockup"
       ? prepareLive(definition, [{ name: "rockShard_Spike", bind: 0 }], h) : undefined;
     const streakCenters = new Map<number, number>();
+    // Tibbers' GLB retains the SKL's X axis. Both double-sided swipe meshes
+    // are authored in that same space, including attack2's 180° birth yaw.
+    const mirrorX = name !== "airdrop_bear/swipe1" && name !== "airdrop_bear/swipe2";
     const shapes = await Promise.all(
-      h.layers.map((l) => this.shape(l.meshFile, l.meshPivot)),
+      h.layers.map((l) => this.shape(l.meshFile, l.meshPivot, mirrorX)),
     );
     const materials = await Promise.all(h.layers.map((l) => this.material(l, name)));
     if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" ||
@@ -1149,18 +1159,19 @@ export type FlightPath = {
   seconds: number;
   pose(age: number, position: T.Vector3, orientation: T.Quaternion): void;
 };
-export type ArcSpell = "stasis" | "mega_inferno_bomb";
+export type ArcSpell = "stasis" | "mega_inferno_bomb" | "explosive_cask";
 export function spellFlightPath(kind: ArcSpell, x: number, z: number, dx: number, dz: number, seconds: number, heightScale = 1): FlightPath {
-  const bard = kind === "stasis";
-  const launch = (bard ? 60 : 100) * heightScale, peak = (bard ? 160 : 230) * heightScale;
+  const cask = kind === "explosive_cask", sine = kind !== "mega_inferno_bomb";
+  const launch = (cask ? 45 : sine ? 60 : 100) * heightScale;
+  const peak = (cask ? 140 : sine ? 160 : 230) * heightScale;
   const aim = new T.Matrix4(), tangent = new T.Vector3(), zero = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   return {
     seconds,
     pose(age, position, orientation) {
       const f = T.MathUtils.clamp(age / seconds, 0, 1);
-      const arc = bard ? Math.sin(Math.PI * f) : 4 * f * (1 - f);
-      const slope = bard ? Math.PI * Math.cos(Math.PI * f) : 4 * (1 - 2 * f);
-      position.set(x + dx * f, launch * (1 - f) + peak * arc, z + dz * f);
+      const arc = sine ? Math.sin(Math.PI * f) : 4 * f * (1 - f);
+      const slope = sine ? Math.PI * Math.cos(Math.PI * f) : 4 * (1 - 2 * f);
+      position.set(x + dx * f, launch * (1 - f) + peak * arc + (cask ? 2.4 : 0), z + dz * f);
       tangent.set(dx, peak * slope - launch, dz);
       orientation.setFromRotationMatrix(aim.lookAt(zero, tangent, up));
     },
@@ -1194,8 +1205,7 @@ function overlaySlots(layer: Layer, source: T.Mesh, material: T.ShaderMaterial) 
   return { source, visible: selection(allowed), hidden: selection(always), showHidden: always.some(Boolean) };
 }
 export type ParticleQuality = "high" | "low" | "off";
-export type RocketExhaust = { tail: T.Vector3; rotation: T.Quaternion };
-export type PreviewFlight = { x: number; z: number; angle: number; distance: number; seconds: number };
+export type PreviewFlight = { x: number; y?: number; z: number; angle: number; distance: number; seconds: number };
 
 // Each declared native size or offset coefficient multiplies its own channel.
 function nativeBoundSizeFactor(size: number, coefficient = 0) {
@@ -1206,7 +1216,6 @@ function nativeBoundSizeFactor(size: number, coefficient = 0) {
 export class ParticleActor {
   hitReceiver?: number;
   hitOcclusion?: HitOcclusion;
-  rocketExhaust?: RocketExhaust;
   private readonly live: LiveParticles;
   private readonly seed: number;
   private readonly timedRuns = new Map<string, LiveParticles>();
@@ -1297,7 +1306,7 @@ export class ParticleActor {
       this.path = [0, Math.min(age, seconds), age].map(t => {
         const travel = distance * Math.min(t / seconds, 1);
         return { age: t, distance: travel, orientation,
-          position: new T.Vector3(x + travel * Math.sin(angle), this.name === "sona/wave" ? 0 : referenceHeight, z + travel * Math.cos(angle)) };
+          position: new T.Vector3(x + travel * Math.sin(angle), flight.y ?? (this.name === "sona/wave" ? 0 : referenceHeight), z + travel * Math.cos(angle)) };
       });
       this.root.position.copy(this.path[2].position);
       this.oldest = 0;
@@ -1744,14 +1753,6 @@ export class ParticleActor {
         for (let j = 0; j < a.length; j++) dst.array[j] = a[j] + (b[j] - a[j]) * blend;
         dst.needsUpdate = true;
       }
-      const exhaust = layer.name === "Explosion_Smoke" ? this.rocketExhaust : undefined;
-      if (exhaust) {
-        // Rocket_Cas emits smoke at local Z -75. Keep that point on the recorded
-        // breech and its velocity in the barrel frame as the muzzle recoils.
-        batch.mesh.quaternion.multiplyQuaternions(this.rotationInverse, exhaust.rotation);
-        batch.mesh.position.copy(exhaust.tail).sub(this.root.position).applyQuaternion(this.rotationInverse)
-          .divideScalar(this.root.scale.x).add(this.axis.set(0, 0, 75).applyQuaternion(batch.mesh.quaternion));
-      }
       if (layer.worldAligned) batch.mesh.quaternion.copy(this.rotationInverse);
       if (this.name === stormsurge && layer.ray) {
         // The root fits the ground ring. Give the four aerial rays their own uniform scale.
@@ -1762,7 +1763,6 @@ export class ParticleActor {
         batch.mesh.scale.setScalar(
           pillarLayerScale(layer.name, this.fieldRadius!),
         );
-      const rule = this.sizeRules?.[i];
       const offsetDelta = this.offsetDeltas[i] ?? 0;
       let sizeMultiplier = this.name === "jax/cas" ? 2 : 1;
       if (this.innerFraction !== undefined) {
@@ -1773,9 +1773,7 @@ export class ParticleActor {
         }
       }
       const recolorRim = this.redFreezeRim && freezeRimLayers.has(layer.name);
-      const particleSize = this.name === voidfishBirth.system && rule?.size
-        ? voidfishBirth.selectionDiameter * rule.size
-        : (this.birthSizes[i] ?? 1) * sizeMultiplier;
+      const particleSize = (this.birthSizes[i] ?? 1) * sizeMultiplier;
       let count = 0,
         distance = 0;
       const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
@@ -1791,7 +1789,7 @@ export class ParticleActor {
         this.localPoint(
           row,
           trail ? 0 : this.name === "sivir/shield" ? 1 : layer.bind,
-          moving && !exhaust,
+          moving,
           point, offsetDelta,
         );
         if (trail) {

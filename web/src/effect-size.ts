@@ -1,3 +1,4 @@
+import { jinxParticleScale } from "./jinx-effects";
 import artScales from "./model-art-scales.json";
 import battleRules from "../../content/battle_rules.json";
 import type { Unit } from "./battle-field";
@@ -80,8 +81,16 @@ export function isAatroxFlex(name: string) {
   return name === "aatrox/passive_trail" || name === "aatrox/passive_hit";
 }
 
+// Only attached systems have a native owner. A world-area emitter with
+// the same coefficient has no target box to sample.
+const spellBoundSystems = new Set([
+  "voidfish_ranged/spawn", "voidfish_ranged/regeneration", "explosive_cask/hit", "severing_bolt/passive_hit",
+  "medium_lightning/disabled", "medium_lightning/tower_hit",
+  "pool_of_reflection/shield", "pool_of_reflection/break",
+  "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
+]);
 export function usesNativeBoundSize(name: string) {
-  return isAatroxFlex(name) || name.startsWith("jayce/");
+  return isAatroxFlex(name) || name.startsWith("jayce/") || name === "gnar/slam" || spellBoundSystems.has(name);
 }
 
 export function isStaffCrystalGlow(name: string) {
@@ -102,8 +111,6 @@ export type EffectTuning = { scale?: number; offset?: [number, number, number] }
 export const effectTuning: Readonly<Record<string, EffectTuning>> = {
   "olaf/cas": { scale: .6 },
   "olaf/buf_glow": { scale: .5 },
-  // Skin0 emits at Y 100..200, Z 80. Place the band just behind the torso.
-  "jinx/passive_buff": { offset: [0, -150, -90] },
 };
 
 // FlexShape's native size and offset curves use their own reference dimensions.
@@ -111,6 +118,8 @@ export const effectTuning: Readonly<Record<string, EffectTuning>> = {
 export function particleDimensions(policy: SizePolicy, name: string, scale: number,
   body?: EffectBody, radius = 0) {
   const nativeBound = usesNativeBoundSize(name);
+  if (policy === "rigLayers" && name.startsWith("jinx/")) scale = jinxParticleScale;
+  if (policy === "rigLayers" && name.startsWith("voidfish_ranged/")) scale = artScales.voidfish_ranged * 40;
   if (policy === "rigLayers" && name.startsWith("jayce/")) scale = artScales.jayce * 40;
   if (policy === "rigLayers" && name.startsWith("aatrox/")) scale = aatroxParticleScale;
   let boundHeight = nativeBound ? 0 : referenceHeight;
@@ -130,6 +139,7 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
         boundHeight = body.height / (body.nativeScale / body.growth);
       break;
     case "rigLayers":
+      if (name.startsWith("airdrop_bear/") && body.nativeScale) scale = body.nativeScale / body.growth;
       boundHeight = body.height / scale;
       break;
     case "body":

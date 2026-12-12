@@ -1,30 +1,35 @@
+import artScales from "./model-art-scales.json" with { type: "json" };
 import type { Frame } from "./battle-field";
 
+export const jinxParticleScale = artScales.jinx * 40;
 export const jinxRocket = {
   flight: "jinx/rocket",
   cast: "jinx/rocket_cast",
   hit: "jinx/rocket_hit",
   ground: "jinx/rocket_ground",
   socket: "Cstm_Buffbone_Rocket_Launcher",
-  exhaustSocket: "Rocket_Launcher_End",
 };
-export const jinxPassive = { streaks: "jinx/passive_buff", burst: "jinx/passive_on_kill" };
+export const jinxPassive = { socket: "C_Buffbone_Glb_Center_Loc", streaks: "jinx/passive_buff", burst: "jinx/passive_on_kill" };
 export const jinxMinigun = { flight: "jinx/bullet", socket: "Cstm_Buffbone_Minigun" };
 export const jinxWeapon = (alternate = false) => alternate ? jinxMinigun : jinxRocket;
-// Measured travel of each Skin0 cast's bullet particles at battlefield scale 0.4.
-// Select the nearest authored reach; the spell BIN does not expose its cutoffs.
+// Skin0 Cas.bullet travels along -Z with a 1.5–2.0 speed multiplier.
+// Choose the nearest nominal reach. Midpoints are a project approximation.
+const tracerReach = (speed: number, lifetime: number) => speed * 1.75 * lifetime * jinxParticleScale;
 const minigunCasts = [
-  { system: "jinx/bullet_cast_close", reach: 61 },
-  { system: "jinx/bullet_cast_short", reach: 107 },
-  { system: "jinx/bullet_cast_medium", reach: 148 },
-  { system: "jinx/bullet_cast_long", reach: 190 },
+  { system: "jinx/bullet_cast_close", reach: tracerReach(1200, 0.08) },
+  { system: "jinx/bullet_cast_short", reach: tracerReach(1400, 0.10) },
+  { system: "jinx/bullet_cast_medium", reach: tracerReach(1450, 0.14) },
+  { system: "jinx/bullet_cast_long", reach: tracerReach(1680, 0.17) },
 ];
 export const jinxMinigunSystems = [jinxMinigun.flight, ...minigunCasts.map(c => c.system)];
 export const jinxBaseAttachments = [jinxRocket.cast, jinxRocket.ground, jinxPassive.streaks, jinxPassive.burst];
 
 export function jinxMinigunCast(distance: number) {
-  return minigunCasts.reduce((best, next) =>
-    Math.abs(next.reach - distance) < Math.abs(best.reach - distance) ? next : best).system;
+  for (let i = 1; i < minigunCasts.length; i++) {
+    const previous = minigunCasts[i - 1];
+    if (distance <= (previous.reach + minigunCasts[i].reach) / 2) return previous.system;
+  }
+  return minigunCasts.at(-1)!.system;
 }
 
 export function jinxShotForm(frame: Frame, projectile: number, fallback = false) {

@@ -28,10 +28,10 @@ const derivatives = Object.entries(rules).filter(
 const note = {
   severing_bolt: "孤立或硬控命中才有目标粒子，普通播放 QW 受击全部五层，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
   aatrox: "剑轨、被动突刺、开启大灭与击杀刷新。[原皮引用与实测](特效系统.md#剑魔原皮复核)",
-  gnar: "形态转换与重击落地。[原皮引用与实测](units/纳尔.md)",
+  gnar: "形态转换、重击地裂与逐目标受击。[原皮引用与实测](units/纳尔.md)",
   jayce: "双形态常驻肩光、炮形态常驻武器电弧、换形闪光、挥锤轨迹、被动首击和双形态 W。[原皮引用与实测](units/杰斯.md)",
   jinx: "机枪开火、火箭溅射及被动刷新。[原皮引用与实测](units/金克丝.md)",
-  airdrop_bear: "区分落地冲击与提伯斯身上的持续火焰",
+  airdrop_bear: "落地、强化灼烧、体火和挥爪分开。提伯斯普攻无命中粒子。",
   heal: "救赎预警与落地按观看席位分色，生命实际增加时使用项目通用回血特效。[治疗术复核](units/治疗术.md)",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
   ashe: "普攻从右手出箭，命中胸部。八箭从弓发射，命中目标中心，每个目标触发一次",
@@ -45,8 +45,9 @@ const note = {
   freeze: "场地使用原生法术效果，单位全身覆冰蓝，轮廓带浅霜",
   ivern: "查看召唤单位小菊",
   pix: "吸血回复按实际治疗事件触发",
-  voidfish_ranged_army: "查看编队成员和死亡衍生物",
-  voidfish_ranged: "查看增益到期与死亡衍生物",
+  void_summoning: "近战鱼有出生卵，普攻无命中粒子。",
+  voidfish_ranged_army: "六只鱼分别出生、发射和再生，普攻无命中粒子。",
+  voidfish_ranged: "三只鱼分别出生、发射和再生，普攻无命中粒子。",
   kayle: "远程形态与独立攻击波",
 };
 for (const kind of ["melee_minion", "ranged_minion", "siege_minion", "super_minion"])

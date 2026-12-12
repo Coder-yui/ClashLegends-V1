@@ -25,7 +25,6 @@ const attacks: Record<string, Variants> = {
   sion: "sion/tower_hit",
   sona: "sona/hit",
   teemo: "teemo/hit",
-  tibbers: "tibbers/hit",
   tryndamere: ["tryndamere/hit", "tryndamere/hit", "tryndamere/crit_hit"],
   twisted_fate: [
     "twistedfate/hit",
@@ -44,8 +43,6 @@ const attacks: Record<string, Variants> = {
   jack_in_the_box: "jack_in_the_box/hit",
   thorn_spitter: "thorn_spitter/hit",
   pix: "pix/hit",
-  voidfish_ranged: "voidfish_ranged/hit",
-  voidfish: "voidfish/melee_hit",
   voidmite: "voidmite/hit",
 };
 const sharedKinds: Record<string, string> = {
@@ -53,8 +50,6 @@ const sharedKinds: Record<string, string> = {
   pix_single: "pix",
   kayn_assassin: "kayn",
   kayn_slayer: "kayn",
-  voidfish_ranged_single: "voidfish_ranged",
-  voidfish_ranged_army: "voidfish_ranged",
 };
 const teamHits: Record<string, readonly [string, string]> = {
   princess_tower: ["turret/blue_hit", "turret/red_hit"],

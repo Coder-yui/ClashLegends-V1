@@ -5,7 +5,7 @@ import data from "../../content/battle_rules.json";
 import { rules, spellRadii } from "./deployment-preview";
 import { spellLayers, type Spell } from "./effect-bindings";
 import {
-  electrocute, fixedEffectScale, ruleEffectScale,
+  electrocute, fixedEffectScale, ruleEffectScale, ruleEffectDimensions,
   nativeAreaRadius,
   nativeLuxBeamWidth,
   phaseScales,
@@ -17,6 +17,7 @@ export type EffectRange = {
   label: string;
   scale?: number;
   scaleX?: number;
+  scaleY?: number;
   notes?: string[];
   contours?: Contour[];
   flight?: PreviewFlight;
@@ -56,6 +57,19 @@ export function workbenchEffectRange(
   const rule = rules[kind];
   if (!rule) return;
   if (rule.type !== "spell") {
+    if (system === "jax/buf" || system === "sona/cast" || system === "sett/cast_body") return;
+    if (system === "kayn/assassin_dash" || system === "kayn/assassin_sweep")
+      return unitSkillRange("kayn_assassin", system);
+    if (/^soul_tentacle\/(slam|indicator_blue|indicator_red)$/.test(system)) {
+      const { fixed_attack_width: width, fixed_attack_length: length } = data.soul_tentacle;
+      const slam = system.endsWith("/slam"), blue = system.endsWith("_blue");
+      const w = slam ? 500 : blue ? 240 : 280, l = slam ? 1035 : blue ? 1012 : 1081;
+      const start = (slam ? 430 : 460) - l / 2;
+      return { label: `宽 ${width} · 长 ${length}`, scale: length / l, scaleX: width / w, scaleY: .4,
+        contours: [{ points: [[-w / 2, start], [w / 2, start], [w / 2, start + l], [-w / 2, start + l]] }] };
+    }
+    if (["hecarim/qcas", "hecarim/qbuf", "nocturne/cleave", "reksai/emerge", "trundle/domain"].includes(system))
+      return circle(...ruleEffectDimensions[system]);
     const skill = unitSkillRange(kind, system);
     if (skill) return skill;
   }
@@ -82,8 +96,8 @@ export function workbenchEffectRange(
     const r = data.jinx.splash_radius;
     return { ...circle(r, nativeAreaRadius.jinxRocket), notes: [scaleRatio(r, "jinxRocket")] };
   }
-  if (/^scuttle_crab\/(shrine|void_z_visionring)_(red|green)$/.test(system)) {
-    const r = system.includes("void_z_")
+  if (/^scuttle_crab\/((shrine|void_z_visionring)_(red|green)|(normal|void)_ward_antenna_wake)$/.test(system)) {
+    const r = system.includes("void_")
       ? data.void_scuttle_crab.death_heal_radius
       : data.scuttle_crab.death_heal_radius;
     return circle(r, nativeAreaRadius.crabShrine);
@@ -92,13 +106,18 @@ export function workbenchEffectRange(
   if (r) {
     if (system === "hecarim/aoe")
       return circle(r, r / ruleEffectScale[system]);
-    if (system === "anivia/storm")
+    if (system === "anivia/storm" || system === "anivia/storm_red")
       return circle(r, nativeAreaRadius.aniviaStorm);
     if (system.startsWith("malzahar/grasp_zone"))
       return circle(r, nativeAreaRadius.malzaharZone);
     if (system === "aftershock/native/AOE" || system === "ekko/r-Tar")
       return circle(r, r / phaseScales[system]);
-    if (/^aurelionsol_r\/(strong_)?tell$/.test(system))
+    if (system === "aurelionsol_r/wave") {
+      const { shockwave_end_radius: radius, shockwave_duration: seconds } = data.aurelionsol.active_skills[0];
+      return { ...circle(radius, 30.553667 * (14.977777 + 61.333333 * seconds)), label: `最大半径 ${radius}` };
+    }
+    if (/^aurelionsol_r\/(strong_)?missile$/.test(system)) return circle(r, 420);
+    if (/^aurelionsol_r\/((strong_)?tell|tell_enemy)$/.test(system))
       return circle(r, nativeAreaRadius.fallingStarTell);
     if (/^aurelionsol_r\/(strong_)?impact$/.test(system))
       return circle(r, r / phaseScales["aurelionsol_r/impact"]);
@@ -109,8 +128,6 @@ export function workbenchEffectRange(
       return enhanced ? { ...circle(r, nativeAreaRadius.darkMatter), notes: [scaleRatio(r, "darkMatter")] } : undefined;
   }
   if (rule.type !== "spell" || !rule.radius) return;
-  if (system === "explosive_cask/hit")
-    return { ...circle(rule.radius, sourceSize.cask.value), notes: [scaleRatio(rule.radius, "cask")] };
   if (system === electrocute)
     return { label: `施法选敌半径 ${rule.radius}`, radius: rule.radius / phaseScales[system] };
   if (system === "lightning_spells/stormsurge")

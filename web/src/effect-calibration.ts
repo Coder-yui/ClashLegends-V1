@@ -41,7 +41,6 @@ export const fixedEffectScale: Readonly<Record<string, number>> = {
 export const voidfishBirth = {
   system: "voidfish_ranged/spawn",
   modelNode: "Model", // Both voidling GLBs keep the native rig under this node.
-  selectionDiameter: 140, // BelvethVoidling.selectionRadius = 70.
   revealSeconds: 0.72, // Egg_Voidling starts at 0.2 s and lives for 0.5 s.
 };
 
@@ -65,8 +64,6 @@ export const nativeAreaRadius = {
   darkMatter: sourceSize.darkMatter.value,
   zap: sourceSize.zap.value,
 };
-// All cask stages use the spell radius.
-export const explosiveCaskScale = rules.explosive_cask.radius / sourceSize.cask.value;
 export const nativeLuxBeamWidth = sourceSize.luxWidth.value;
 
 export const contactScales: Record<string, number> = {

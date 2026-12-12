@@ -597,6 +597,7 @@ main:has(.wb) {
   position: absolute;
   top: 0.8rem;
   right: 0.8rem;
+  max-width: calc(100% - 1.6rem);
   display: grid;
   justify-items: end;
   gap: 0.25rem;
@@ -604,11 +605,13 @@ main:has(.wb) {
 }
 .wb-fx-guides > div {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
   align-items: center;
   gap: 0.35rem;
 }
 .wb-fx-guides .field-label { white-space: nowrap; }
-.wb-fx-guides button, .wb-fx-guides input {
+.wb-fx-guides button {
   pointer-events: auto;
 }
 .wb-fx-grid-size, .wb-fx-measure {
@@ -617,9 +620,6 @@ main:has(.wb) {
   padding: 0.2rem 0.45rem;
   border-radius: 0.3rem;
   font-size: 0.8rem;
-}
-label.wb-fx-measure {
-  display: grid;
 }
 .wb-fx-stage p {
   position: absolute;

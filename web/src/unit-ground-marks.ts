@@ -8,7 +8,7 @@ import {
 } from "three";
 import type { Frame, Unit } from "./battle-field";
 import { showsTeamRing, visualRadius } from "./health-bars";
-import { groundWarningOpacity } from "./deployment-preview";
+import { bearFallProgress, groundWarningOpacity } from "./deployment-preview";
 
 export function deployProgress(u: Unit, tick: number) {
   const start = u.deployStart ?? u.since;
@@ -57,9 +57,16 @@ export class GroundMarks {
           if(style.w < 0.) {
             float rim=1.-smoothstep(.9-aa,.9+aa,abs(d-style.x));
             float fill=.08*(1.-smoothstep(style.x-aa,style.x+aa,d));
-            float alpha=max(fill,.85*rim)*(-style.w);
+            float sweep=0.;
+            if(style.y>0.) {
+              float edge=abs(d-style.y);
+              sweep=1.-smoothstep(1.6-aa,1.6+aa,edge);
+              sweep=max(sweep,.35*(1.-smoothstep(0.,7.,edge)));
+            }
+            float alpha=max(max(fill,.85*rim),sweep)*(-style.w);
             if(alpha<=0.) discard;
-            gl_FragColor=vec4(mix(vec3(1.,.34,.24),vec3(.28,.68,1.),style.z),alpha);
+            vec3 team=mix(vec3(1.,.34,.24),vec3(.28,.68,1.),style.z);
+            gl_FragColor=vec4(mix(team,vec3(1.),.45*sweep),alpha);
             return;
           }
           float disk=style.w*(1.-smoothstep(max(style.x,16.8)-aa,max(style.x,16.8)+aa,d));
@@ -117,7 +124,9 @@ export class GroundMarks {
         sign * (spell.position.x - width / 2), 0.4, sign * (spell.position.y - height / 2),
       );
       this.mesh.setMatrixAt(count, this.transform);
-      this.data.setXYZW(count++, spell.radius, 0, Number(me === spell.team), -opacity);
+      const fall = spell.key === "airdrop_bear" ? bearFallProgress(spell, tick) : -1;
+      const inner = fall < 0 ? 0 : spell.radius * (1 - fall);
+      this.data.setXYZW(count++, spell.radius, inner, Number(me === spell.team), -opacity);
     }
     this.mesh.count = count;
     this.mesh.instanceMatrix.needsUpdate = true;

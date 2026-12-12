@@ -6,12 +6,11 @@ import { eventHeight, homingPosition, resolveTargetPoint, type BodyAnchor, type 
 import memberKinds from "./model-members.json";
 import { visibleSkill } from "./battle-loadout";
 import { soul_tentacle, pillar_of_ice, pantheon, evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
-import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, isAatroxFlex, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
+import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, isAatroxFlex, usesNativeBoundSize, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import { sizePolicy, type SizePolicy } from "./effect-size-policy";
 import { profileFor, windupProgress } from "./battle-motion";
 import {
   effectPhase,
-  explosiveCaskScale,
   emissionTail,
   contactScales, fixedEffectScale, ruleEffectScale, wallopWidthScale, haymakerWidthScale,
   nativeAreaRadius,
@@ -40,9 +39,9 @@ import type { EffectPath, Frame, Unit } from "./battle-field";
 import type { BattleEvent, Point } from "./presentation";
 import { attackImpact, attackImpactSystems, impactAnchor, jayceFirstHits, type HitVariant } from "./attack-impact";
 import { animationClipEffects, animationEffectSystems } from "./animation-effects";
-import { jinxMinigun, jinxWeapon, jinxRocket, jinxPassive, jinxShotForm, jinxMinigunCast } from "./jinx-effects";
+import { jinxParticleScale, jinxMinigun, jinxWeapon, jinxRocket, jinxPassive, jinxShotForm, jinxMinigunCast } from "./jinx-effects";
 import {
-  gnarMiniScale, gnarMegaScale, skillEffects, baronMount, baronSystems, siegeCharge, unitEffectSockets,
+  gnarMiniScale, gnarMegaScale, wallopSwing, skillEffects, baronMount, baronSystems, siegeCharge, unitEffectSockets,
   ambientEffects,
   bearFireBones, jayceEffectSockets,
   strutBones,
@@ -72,7 +71,6 @@ import {
   missileOrientation,
   systems,
   type ParticleQuality,
-  type RocketExhaust,
   type FlightPath,
   spellFlightPath,
   type Track,
@@ -116,7 +114,6 @@ function voidfishBirthStart(u: Unit, tick: number) {
     return start;
 }
 export interface Launch {
-  exhaust?: Vector3;
   form?: boolean;
   tick: number;
   x: number;
@@ -133,7 +130,6 @@ interface Instance {
   homing?: boolean;
   followAnchor?: { id: number; slot: BodyAnchor };
   attachment?: TargetAttachment;
-  rocketExhaust?: RocketExhaust;
   sizeOwner?: number;
   hitReceiver?: number;
   sizeBody?: EffectBody;
@@ -282,7 +278,7 @@ export class BattleEffects {
     }
     this.orientation.setFromAxisAngle(
       up,
-      Math.atan2(direction.x * sign, direction.y * sign),
+      Math.atan2(direction.x * sign, direction.y * sign) + (name === wallopSwing.system ? wallopSwing.yaw : 0),
     );
     if (forwardY) this.orientation.multiply(missileOrientation);
     let item = this.instances.get(key);
@@ -309,7 +305,7 @@ export class BattleEffects {
       item.persistent = persistent;
       item.seen = true;
     }
-    if (name === "gnar/wallop_area" || name === "gnar/swoosh" || name === "gnar/wallop_cracks") {
+    if (name === "gnar/wallop_area" || name === "gnar/wallop_cracks") {
       (item.axes ??= new Vector3()).set(scale * wallopWidthScale, scale, scale);
     } else if (name === "sett/warning" || name === "sett/max" || name === "sett/min") {
       (item.axes ??= new Vector3()).set(.25 * haymakerWidthScale, scale, scale);
@@ -320,6 +316,15 @@ export class BattleEffects {
     const effect = this.place(...args);
     if (effect) effect.hitReceiver = receiver;
     return effect;
+  }
+  private poolBreak(u: Unit, start: number, frame: Frame) {
+    const key = "shield-break/" + u.id + "/" + start;
+    if (this.instances.has(key)) return;
+    const burst = this.place(key, "pool_of_reflection/break", start, 0.5, u, u.facing, frame, 0, false, true);
+    if (burst) {
+      burst.owner = burst.sizeOwner = u.id;
+      burst.attachment = cardAttachments.pool_of_reflection?.[burst.name];
+    }
   }
   private facing(team: number) {
     return { x: 0, y: team ? 1 : -1 };
@@ -362,8 +367,9 @@ export class BattleEffects {
       if (d.skill === "gnar.rage-burst") {
         const baseRadius = gnarRules.transformed_stats.radius;
         const origin = { x: d.position.x - baseRadius * d.direction.x, y: d.position.y - baseRadius * d.direction.y };
-        this.place("cracks/" + event.seq, "gnar/wallop_cracks", event.tick, wallopGroundScale, origin,
-          { x: -d.direction.x, y: -d.direction.y }, frame);
+        // The shared crater extends along local -Z even on a miss.
+        const backward = { x: -d.direction.x, y: -d.direction.y };
+        this.place("cracks/" + event.seq, "gnar/wallop_cracks", event.tick, wallopGroundScale, origin, backward, frame);
       } else if (d.skill === "sett.haymaker") {
         const p = {
           x: d.position.x - haymakerNearEdge * haymakerScale * d.direction.x,
@@ -381,7 +387,13 @@ export class BattleEffects {
       }
     } else if (kind === "spellContact") {
       const d = data as { key: string; position: Point; target: number; radius?: number };
-      if (d.key === "field_hit" || d.key === "rewind_hit") {
+      if (d.key === "gnar_wallop_hit") {
+        // Keep debris and cracks at the contact footprint. Only WhiteFlash uses
+        // the moving skin. Hit and Spike take the receiver's native dimensions.
+        const fx = this.placeHit(d.target, "skill-hit/" + event.seq, "gnar/slam", event.tick,
+          worldPerParticleUnit, d.position, this.facing(actor(d.target)?.team ?? 0), frame);
+        if (fx) fx.owner = fx.sizeOwner = d.target;
+      } else if (d.key === "field_hit" || d.key === "rewind_hit") {
         const target = actor(d.target);
         const fx = this.placeHit(d.target,
           "skill-hit/" + event.seq,
@@ -400,9 +412,10 @@ export class BattleEffects {
       }
       if (d.key === "explosive_cask") {
         const victim = actor(d.target);
-        this.placeHit(d.target, "spell-contact/" + event.seq, "explosive_cask/hit", event.tick,
-          d.radius === undefined ? explosiveCaskScale : d.radius / sourceSize.cask.value,
+        const hit = this.placeHit(d.target, "spell-contact/" + event.seq, "explosive_cask/hit", event.tick,
+          worldPerParticleUnit,
           d.position, { x: 0, y: 1 }, frame, victim ? pointAt(victim, "center", this.delta).y : 0);
+        if (hit) hit.sizeOwner = d.target;
       } else if (d.key === "severing_bolt" || d.key === "severing_bolt_passive") {
         const system = d.key === "severing_bolt" ? "severing_bolt/hit" : "severing_bolt/passive_hit";
         const victim = actor(d.target);
@@ -445,24 +458,19 @@ export class BattleEffects {
         const aim = enemy ? pointAt(enemy, "center", new Vector3()) :
           this.delta.set(sign * direction.x, 0, sign * direction.y).add(origin);
         const cast = gun ? jinxMinigunCast(origin.distanceTo(aim)) : jinxRocket.cast;
-        const flash = this.place("muzzle/" + event.seq, cast, event.tick, 0.4,
+        const flash = this.place("muzzle/" + event.seq, cast, event.tick, jinxParticleScale,
           u, direction, frame, u.radius, false, true);
         if (flash) {
           flash.position.copy(origin);
           // Minigun tracers use -Z. Fishbones uses +Z for its flash and -Z for rear exhaust.
           flash.rotation.setFromRotationMatrix(gun ? this.aim.lookAt(origin, aim, up) : this.aim.lookAt(aim, origin, up));
           flash.followSocket = { id: owner, name: weapon.socket };
-          if (!gun) {
-            const tail = launch?.exhaust ?? socket?.(owner, jinxRocket.exhaustSocket)?.getWorldPosition(new Vector3());
-            if (tail && tail.distanceToSquared(origin) > 0.0001)
-              flash.rocketExhaust = { tail, rotation: new Quaternion().setFromRotationMatrix(this.aim.lookAt(origin, tail, up)) };
-          }
         }
         // A point-blank missile may already have hit before its first snapshot.
         if (gun && !frame.shots.some(s => s.id === projectile) &&
           frame.cues?.some(e => e.fact.kind === "projectileHit" && e.tick === event.tick &&
             (e.fact.data as { projectile: number }).projectile === projectile)) {
-          const bullet = this.place("shot/" + projectile, weapon.flight, event.tick, 0.4,
+          const bullet = this.place("shot/" + projectile, weapon.flight, event.tick, jinxParticleScale,
             u, direction, frame, u.radius, false, false, true);
           if (bullet) {
             bullet.position.copy(origin);
@@ -504,6 +512,7 @@ export class BattleEffects {
       }
       if (d.source_kind === "jinx") {
         const sound = event.sounds?.find(s => s.kind === "jinx" && s.phase === "hit");
+        // Ordinary minigun hits intentionally have no impact burst. Only rockets splash.
         if (d.form ?? sound?.form) return;
         // Earlier recordings carry the primary target center on the hit sound.
         const [center, radius, air = actor(d.target)?.air] = d.splash ?? [sound?.position ?? d.position, jinxRules.splash_radius];
@@ -1259,7 +1268,7 @@ export class BattleEffects {
     if (latest < exit || tick > latest + lifetime) return;
 
     const flash = (start: number, key: string) => {
-      const effect = this.place(key, jinxPassive.burst, start, worldPerParticleUnit, u, u.facing, frame, 0, true, true);
+      const effect = this.place(key, jinxPassive.burst, start, jinxParticleScale, u, u.facing, frame, 0, true, true);
       if (effect) center.getWorldPosition(effect.position);
     };
     let sawLatest = false;
@@ -1295,6 +1304,18 @@ export class BattleEffects {
   prepare(frame: Frame, deck?: readonly string[], activeSkills?: Readonly<Record<string, string>>) {
     this.warm("stasis/native/body");
     if (this.quality === "off") return;
+    // Opposing casts and restored snapshots may never be in our own hand.
+    for (const spell of [...frame.spells, ...(frame.spellTails ?? [])]) {
+      for (const layer of spellLayers(spell, this.seat)) this.warm(layer.system);
+      for (const member of (memberKinds as Record<string, string[]>)[spell.key] ?? []) this.warmUnit(member);
+      if (spell.key === "airdrop_bear" && spell.enhanced) this.warm("airdrop_bear/aura");
+      if (spell.key === "severing_bolt") this.warm(spell.enhanced ? "severing_bolt/passive_hit" : "severing_bolt/hit");
+      if (!spell.enhanced && ["event_horizon", "solar_flare", "stellar_convergence"].includes(spell.key)) continue;
+      for (const system of Object.values(phaseEffects[spell.key] ?? {}))
+        this.warm(spell.key === "event_horizon" && spell.team !== this.seat ? system + "_red" : system);
+      for (const system of stagedSystems[spell.key] ?? []) this.warm(system);
+      if (spell.enhanced && spell.key === "medium_lightning") this.warm("medium_lightning/shield");
+    }
     for (const card of deck ?? frame.hand) {
       const skill = activeSkills?.[card];
       this.warmUnit(card, skill);
@@ -1384,6 +1405,27 @@ export class BattleEffects {
       }
     if (!controlsOnly) for (const s of frame.spellTails ?? []) this.spellHistory.set(s.id, s);
     for (const s of frame.spells) this.spellHistory.set(s.id, s);
+    // Retained facts have no sounds. A seek restores them at their original
+    // age. A live frame must not recreate a contact or restart a refreshed tower.
+    if (!controlsOnly) for (const e of frame.impactTails ?? []) {
+      if (e.tick > tick) continue;
+      const { kind, data } = e.fact;
+      if (kind === "poolShieldBreak") {
+        const u = units.get(Number(data));
+        if (u) this.poolBreak(u, e.tick, frame);
+        continue;
+      }
+      const d = data as { key?: string; target?: number; phase?: string };
+      if (d.phase === "spell:tower_disable") {
+        const current = this.instances.get("disabled/" + d.target + "/medium_lightning/tower_hit");
+        if (current && current.start >= e.tick) continue;
+      } else {
+        const prefix = kind === "skillImpact" ? "cracks/" : kind === "actionPhase" ? "phase/" :
+          d.key === "gnar_wallop_hit" ? "skill-hit/" : "spell-contact/";
+        if (this.instances.has(prefix + e.seq)) continue;
+      }
+      this.cues(e, frame, units, launches, pointAt, socket);
+    }
     for (const [id, s] of this.spellHistory) {
       if (tick > s.end + 100) {
         this.spellHistory.delete(id);
@@ -1405,23 +1447,7 @@ export class BattleEffects {
         const age = (tick - l.start) / 20;
         let p = s.position,
           height = l.height ?? 0;
-        let flightSlope: number | undefined;
-        if (l.motion === "arc" && s.key === "explosive_cask") {
-          const f = Math.min(
-            1,
-            (tick - s.born) / Math.max(1, s.impact - s.born),
-          );
-          p = {
-            x: s.origin.x + (s.position.x - s.origin.x) * f,
-            y: s.origin.y + (s.position.y - s.origin.y) * f,
-          };
-          const q = frame.map.projection;
-          const screenToHeight = q / Math.sqrt(1 - q * q);
-          const peak = 140;
-          const launch = 45;
-          height += screenToHeight * (Math.sin(f * Math.PI) * peak + (1 - f) * launch);
-          flightSlope = screenToHeight * (Math.PI * Math.cos(f * Math.PI) * peak - launch);
-        } else if (l.motion === "tidal")
+        if (l.motion === "tidal")
           p = {
             x: p.x,
             y: p.y + dir.y * Math.min(s.range ?? 440, (s.speed ?? 320) * age),
@@ -1452,7 +1478,7 @@ export class BattleEffects {
           s.key === "tidal_wave",
         );
         if (item) {
-          if ((s.key === "mega_inferno_bomb" || s.key === "stasis") && l.motion === "arc") {
+          if ((s.key === "mega_inferno_bomb" || s.key === "stasis" || s.key === "explosive_cask") && l.motion === "arc") {
             if (!item.flight) {
               const sign = this.seat ? -1 : 1;
               const q = frame.map.projection;
@@ -1460,10 +1486,25 @@ export class BattleEffects {
                 sign * (s.origin.x - frame.map.width / 2), sign * (s.origin.y - frame.map.height / 2),
                 sign * (s.position.x - s.origin.x), sign * (s.position.y - s.origin.y),
                 Math.max(1, s.impact - s.born) / 20,
-                s.key === "stasis" ? q / Math.sqrt(1 - q*q) : 1,
+                s.key === "mega_inferno_bomb" ? 1 : q / Math.sqrt(1 - q*q),
               );
             }
             item.flight.pose(age, item.position, item.rotation);
+          }
+          if (l.motion === "tidal" && !item.flight) {
+            // Unbound spray needs the carrier's position at birth, even
+            // when there was no previous frame (late load or replay seek).
+            const sign = this.seat ? -1 : 1;
+            const x = sign * (s.position.x - frame.map.width / 2);
+            const z = sign * (s.position.y - frame.map.height / 2);
+            const rotation = item.rotation.clone();
+            item.flight = {
+              seconds: (s.end - l.start) / 20,
+              pose(time, position, orientation) {
+                position.set(x, height, z + sign * dir.y * Math.min(s.range ?? 440, (s.speed ?? 320) * time));
+                orientation.copy(rotation);
+              },
+            };
           }
           item.innerFraction = l.innerFraction;
           item.redFreezeRim = l.redFreezeRim;
@@ -1483,18 +1524,6 @@ export class BattleEffects {
               : l.sampleAtImpact * (tick - l.start) / Math.max(1, s.impact - l.start);
           } else if (l.sampleRate !== undefined || l.sampleOffset !== undefined)
             item.sampleAge = age * (l.sampleRate ?? 1) + (l.sampleOffset ?? 0);
-          if (flightSlope !== undefined) {
-            const sign = this.seat ? -1 : 1;
-            const tangent = this.delta.set(
-              sign * (s.position.x - s.origin.x),
-              flightSlope,
-              sign * (s.position.y - s.origin.y),
-            );
-            if (tangent.lengthSq())
-              item.rotation.setFromRotationMatrix(
-                this.aim.lookAt(this.zero, tangent, up),
-              );
-          }
         }
         if (item && this.tracks.has(item.name)) this.spells.add(id);
       }
@@ -1751,23 +1780,22 @@ export class BattleEffects {
         attach("aatrox/passive_ready", since("aatrox/passive_ready"));
       const excited = u.visual?.structureHaste;
       if (u.kind === "jinx" && excited && tick >= excited[0] && tick < excited[1]) {
-        const center = socket?.(u.id, "C_Buffbone_Glb_Center_Loc");
-        if (center) {
-          const emissionStart = Math.max(excited[0], u.visual?.stasisExit ?? 0);
-          const streaks = attach(jinxPassive.streaks, excited[0], worldPerParticleUnit, true, 0, undefined, "/" + emissionStart);
-          if (streaks) {
-            streaks.emissionFrom = (emissionStart - excited[0]) / 20;
-            center.getWorldPosition(streaks.position);
-          }
-          this.jinxHasteFlashes(u, frame, tick, excited, center);
+        // Streaks already emits at native Y 100..200, Z 80 relative to the unit.
+        const emissionStart = Math.max(excited[0], u.visual?.stasisExit ?? 0);
+        const streaks = attach(jinxPassive.streaks, excited[0], jinxParticleScale, true, 0, undefined, "/" + emissionStart);
+        if (streaks) {
+          streaks.emissionFrom = (emissionStart - excited[0]) / 20;
+          pointAt(u, "modelBase", streaks.position);
         }
+        const center = socket?.(u.id, jinxPassive.socket);
+        if (center) this.jinxHasteFlashes(u, frame, tick, excited, center);
       }
       if (u.visual?.lifestealStart != null)
         attach("pix/siphon", u.visual.lifestealStart, 0.4, true, 0, "spine");
       if (u.visual?.regenerationUntil && tick < u.visual.regenerationUntil) {
         const start = Math.min(since("voidfish_ranged/regeneration_glow", "Head"), u.visual.regenerationUntil - 60);
-        attach("voidfish_ranged/regeneration", start, 0.4, true, 0, "Root");
-        attach("voidfish_ranged/regeneration_glow", start, 0.4, true, 0, "Head");
+        attach("voidfish_ranged/regeneration", start, artScales.voidfish_ranged * 40, true, 0, "Root");
+        attach("voidfish_ranged/regeneration_glow", start, artScales.voidfish_ranged * 40, true, 0, "Head");
       }
       if (u.visual?.sandWardUntil && tick < u.visual.sandWardUntil)
         attach("azir/shield", Math.min(since("azir/shield", "Root"), u.visual.sandWardUntil - 40), 0.4, true, 0, "Root");
@@ -1796,14 +1824,9 @@ export class BattleEffects {
           u.visual.poolShieldStart ?? since("pool_of_reflection/shield"),
           0.5,
         );
-      else if (existed?.visual?.poolShield) {
-        const burst = this.place("shield-break/" + u.id + "/" + frame.tick, "pool_of_reflection/break",
-          frame.tick, 0.5, u, u.facing, frame, anchor(u.id)?.y ?? 0, false, true);
-        if (burst) {
-          burst.owner = burst.sizeOwner = u.id;
-          burst.attachment = cardAttachments.pool_of_reflection?.[burst.name];
-        }
-      }
+      else if (existed?.visual?.poolShield && !frame.impactTails?.some(e =>
+        e.fact.kind === "poolShieldBreak" && e.fact.data === u.id && e.tick > (existed.visual?.poolShieldStart ?? 0)))
+        this.poolBreak(u, frame.tick, frame);
       if (u.visual?.sunlightUntil)
         granted("solar_flare", "solar_flare/mark", u.visual.sunlightUntil - 50);
       if (u.visual?.explosiveShield)
@@ -1962,18 +1985,9 @@ export class BattleEffects {
         }
       }
       if (u.kind === "tibbers" && u.visual?.burningAura) {
-        const aura = attach("airdrop_bear/aura", u.deployStart ?? 0, ruleEffectScale["airdrop_bear/aura"]);
-        if (aura) socket?.(u.id, "Buffbone_Glb_Ground_Loc")?.getWorldPosition(aura.position);
-        for (const [part, bones] of Object.entries(bearFireBones))
+        for (const [name, bones] of Object.entries(bearFireBones))
           for (const bone of bones)
-            attach(
-              "airdrop_bear/" + part,
-              u.deployStart ?? 0,
-              0.4,
-              true,
-              0,
-              bone,
-            );
+            attach(name, u.deployStart ?? 0, ruleEffectScale[name] ?? worldPerParticleUnit, true, 0, bone);
       }
       if (u.kind === "kassadin")
         attach(
@@ -2483,7 +2497,7 @@ export class BattleEffects {
       const policy = item.sizePolicy;
       if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
           (policy === "body" || policy === "rig" || policy === "baseRig" || policy === "fitted" ||
-           policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || item.name === "baron/body")) {
+           policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || usesNativeBoundSize(item.name) || item.name === "baron/body")) {
         const current = unitBodies.get(item.sizeOwner);
         if (current && current !== item.sizeBody) {
           item.sizeBody = current;
@@ -2556,7 +2570,6 @@ export class BattleEffects {
       }
       a.onlyLayers = item.onlyLayers;
       a.redFreezeRim = !!item.redFreezeRim;
-      a.rocketExhaust = item.rocketExhaust;
       a.sources =
         item.ghostSkin ??
         (item.owner === undefined ? undefined : skin(item.owner));

@@ -870,6 +870,12 @@
     "wad": "Champions/Gnar.wad.client",
     "liveHz": 30
   },
+  "gnar/slam": {
+    "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_hit",
+    "seconds": 2,
+    "wad": "Champions/Gnar.wad.client",
+    "liveHz": 30
+  },
   "gnar/swoosh": {
     "entry": "Characters/Gnar/Skins/Skin0/Particles/GnarBig_Base_W_Swoosh",
     "seconds": 2,
@@ -2554,12 +2560,6 @@
     "seconds": 2,
     "wad": "Champions/Zyra.wad.client"
   },
-  "tibbers/hit": {
-    "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA",
-    "seconds": 2,
-    "wad": "Champions/Annie.wad.client",
-    "liveHz": 60
-  },
   "tidal_wave/splash": {
     "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_mis",
     "childOf": "Parent_StartSplash1",
@@ -2872,18 +2872,6 @@
     "entry": "Items/223069/Particles/223069_Indicator_On",
     "seconds": 8,
     "wad": "Global.wad.client"
-  },
-  "voidfish/melee_hit": {
-    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_Melee_BA_Tar",
-    "seconds": 2,
-    "wad": "Champions/Belveth.wad.client",
-    "liveHz": 60
-  },
-  "voidfish_ranged/hit": {
-    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_BA_Tar",
-    "seconds": 2,
-    "wad": "Champions/Belveth.wad.client",
-    "liveHz": 60
   },
   "voidfish_ranged/missile": {
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_BA_Mis",
