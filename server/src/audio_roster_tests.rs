@@ -4,7 +4,11 @@ use clash_battle_core::{
     Point, Team,
 };
 
-type Evidence = BTreeMap<String, Value>;
+#[derive(Default)]
+struct Evidence {
+    sounds: BTreeMap<String, Value>,
+    frames: BTreeMap<String, Value>,
+}
 
 fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &mut Evidence) {
     let facts = world.facts();
@@ -28,37 +32,54 @@ fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &m
         if let Some(c) = obj.get_mut("cycle") {
             *c = json!(c.as_u64().unwrap_or(1).min(12));
         }
-        witnessed.entry(sig.to_string()).or_insert(sig);
-    }
-    for shot in view
-        .field
-        .projectiles
-        .into_iter()
-        .filter(|shot| shot.volley.is_none())
-    {
-        let sig = json!({"kind":shot.source_kind,"team":shot.team.index(),"form":shot.attack_sound.form,"cycle":shot.attack_sound.cycle,"phase":"projectileFlight"});
-        witnessed.entry(sig.to_string()).or_insert(sig);
-    }
-    for area in view.field.areas {
-        if let Some((s, phase, _)) = area.audio {
-            let sig = json!({"kind":s.kind,"team":s.team.index(),"form":s.form,"phase":phase});
-            witnessed.entry(sig.to_string()).or_insert(sig);
+        let key = sig.to_string();
+        if sound.get("loop").is_some() {
+            witnessed
+                .frames
+                .entry(key)
+                .or_insert_with(|| json!({"start":view.field.tick, "soundLayers":[sound]}));
+        } else {
+            witnessed.sounds.entry(key).or_insert(sig);
         }
     }
-    for v in world.game().spell_views() {
-        let tick = world.game().tick();
-        if tick < v["end"].as_u64().unwrap() {
-            let phase = if tick < v["impact"].as_u64().unwrap() {
-                "spell:flight"
-            } else {
-                "spell:zone_sustain"
-            };
-            if v["key"] == "medium_lightning" {
-                continue;
-            }
-            let sig = json!({"kind":v["key"],"team":v["team"],"phase":phase});
-            witnessed.entry(sig.to_string()).or_insert(sig);
+    // Retain actual frame inputs. The browser owns the cue selection and
+    // continues its visual clock after the simulation stops at nexus death.
+    for path in &view.field.effect_paths {
+        if matches!(path.kind, "nexus" | "inhibitor_reinforcements") {
+            let key = format!("path/{}/{}", path.kind, path.team.index());
+            witnessed.frames.entry(key).or_insert_with(
+                || json!({"start":path.start, "end":path.end, "effectPaths":[path]}),
+            );
         }
+    }
+    for shot in &view.field.projectiles {
+        let sound = &shot.attack_sound;
+        let key = format!(
+            "shot/{}/{}/{}/{}/{}",
+            shot.source_kind,
+            shot.team.index(),
+            sound.form,
+            sound.cycle,
+            shot.volley.is_some()
+        );
+        witnessed.frames.entry(key).or_insert_with(
+            || json!({"start":view.field.tick, "shots":[super::super::battle_frame::shot(shot)]}),
+        );
+    }
+    for area in &view.field.areas {
+        if let Some((s, phase, _)) = &area.audio {
+            let key = format!("area/{}/{}/{}/{}", s.kind, s.team.index(), s.form, phase);
+            witnessed
+                .frames
+                .entry(key)
+                .or_insert_with(|| json!({"start":view.field.tick, "areas":[area]}));
+        }
+    }
+    for spell in world.game().spell_views() {
+        let key = format!("spell/{}/{}", spell["key"], spell["team"]);
+        witnessed.frames.entry(key).or_insert_with(
+            || json!({"start":spell["born"], "end":spell["end"], "spells":[spell]}),
+        );
     }
 }
 
@@ -167,7 +188,7 @@ fn specialist_encounters(witnessed: &mut Evidence) -> usize {
 #[test]
 #[ignore = "full roster audio audit"]
 fn exercise_audio_roster() {
-    let mut witnessed: BTreeMap<String, Value> = BTreeMap::new();
+    let mut witnessed = Evidence::default();
     let mut loadouts = 0;
     let mut cases: Vec<_> = battle_cards()
         .iter()
@@ -277,8 +298,13 @@ fn exercise_audio_roster() {
             }
             observe(world, &mut detailed_stream, Team::Blue, &mut witnessed);
         });
-    assert!(loadouts >= 100 && witnessed.len() > 200);
+    assert!(loadouts >= 100 && witnessed.sounds.len() + witnessed.frames.len() > 200);
     if let Ok(path) = std::env::var("CLASH_AUDIO_AUDIT") {
-        std::fs::write(path,json!({"loadouts":catalog_count,"cases":loadouts,"sounds":witnessed.into_values().collect::<Vec<_>>()}).to_string()).unwrap();
+        let report = json!({
+            "loadouts":catalog_count, "cases":loadouts,
+            "sounds":witnessed.sounds.into_values().collect::<Vec<_>>(),
+            "frames":witnessed.frames.into_values().collect::<Vec<_>>(),
+        });
+        std::fs::write(path, report.to_string()).unwrap();
     }
 }

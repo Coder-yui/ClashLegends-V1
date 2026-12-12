@@ -2,14 +2,17 @@
 // the device mixer so this also works on a headless host without speakers.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+const base = process.env.LOBBY_URL ?? "http://127.0.0.1:4317";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const context = await browser.newContext({
-    baseURL: process.env.LOBBY_URL ?? "http://127.0.0.1:4317",
+    baseURL: base,
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
   });
+  // Exercise local storage migration without modifying a signed-in account.
+  await context.addCookies([{ name: "clash_account", value: "guest", url: base }]);
   const problems = [];
   context.on("dialog", async (d) => {
     problems.push(d.type());

@@ -121,7 +121,7 @@ fn unit(u: &clash_battle_core::UnitView) -> Value {
     }
     result
 }
-fn shot(p: &clash_battle_core::Projectile) -> Value {
+pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
     use clash_battle_core::Trajectory;
     let direction = match &p.trajectory {
         Trajectory::Line { direction, .. } | Trajectory::Ground { direction, .. } => {

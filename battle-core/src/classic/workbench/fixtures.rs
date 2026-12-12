@@ -260,13 +260,44 @@ pub fn audio_encounters(mut visit: impl FnMut(bool, &mut Workbench)) -> usize {
             }
         });
     }
-    for (kind, distance) in [("samira", 50.), ("samira", 165.), ("yorick", 50.)] {
+    // Twisted Fate needs one uninterrupted five-attack rotation to reach Crit.
+    for (kind, distance) in [
+        ("samira", 50.),
+        ("samira", 165.),
+        ("yorick", 50.),
+        ("twisted_fate", 160.),
+    ] {
         run(&mut |scene| {
             let id = scene.unit(kind, 0, pos);
             scene.ready(id, 0.);
             let p = scene.world.game.battle.actors[&id].pos;
             scene.target(p - Point::new(0., distance), 10000);
             scene.step(220);
+        });
+    }
+    // The crowded encounters keep stationary weapons firing and can kill or
+    // re-cast buffs before their natural end. Let each clock run in isolation.
+    run(&mut |scene| {
+        let id = scene.unit("apex_turret", 0, pos);
+        scene.step(60);
+        // A distant structure still gives a turret a march order. Freeze
+        // temporarily interrupts that order and exposes its idle layer.
+        scene.world.control(id, crate::Control::Freeze).unwrap();
+        scene.step(2);
+    });
+    for kind in ["missfortune", "soul_tentacle", "tryndamere", "queen_nest"] {
+        run(&mut |scene| {
+            let id = scene.unit(kind, 0, pos);
+            scene.ready(id, 0.);
+            scene.step(2);
+            scene.cast(id);
+            scene.step(180);
+            if matches!(kind, "tryndamere" | "queen_nest") {
+                // Rage has expired and the queen has left the nest.
+                let source = scene.target(pos - Point::new(0., 110.), 10000);
+                scene.damage(source, id, 9999);
+                scene.step(1);
+            }
         });
     }
     for team in [Team::Red, Team::Blue] {

@@ -15,6 +15,8 @@ async function visitor(mobile = false) {
       ? { width: 390, height: 844 }
       : { width: 1280, height: 900 },
   });
+  // Each visitor has its own seat, including when local auto-admin is enabled.
+  await ctx.addCookies([{ name: "clash_account", value: "guest", url: base }]);
   ctx.on("dialog", async (d) => {
     errors.push("Unexpected system dialog: " + d.type());
     await d.dismiss();
@@ -314,9 +316,10 @@ try {
   assert.equal(visible.seats.length, 2);
   assert.ok(
     visible.seats.every(
-      (x) => Object.keys(x).sort().join(",") === "ai,name,online,ready",
+      (x) => Object.keys(x).sort().join(",") === "ai,name,online,ready,slot",
     ),
   );
+  assert.deepEqual(visible.seats.map((seat) => seat.slot), [0, 1]);
   // Edit the guest seat independently. A previous tab must not be able to
   // confirm an older loadout after another tab changes its card order.
   if (process.env.PREP_DESKTOP_SCREENSHOT)

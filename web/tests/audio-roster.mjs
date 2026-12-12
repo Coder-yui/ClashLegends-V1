@@ -26,13 +26,17 @@ try {
     );
   const evidence = JSON.parse(await readFile(path));
   const built = await build({
-    entryPoints: ["web/src/reference-audio.ts"],
+    stdin: {
+      contents: 'export * from "./reference-audio"; export { frameLayerSounds } from "./battle-audio-layers";',
+      resolveDir: join(process.cwd(), "web/src"),
+    },
     bundle: true,
     format: "esm",
     write: false,
   });
   const {
     audioCatalog: c,
+    frameLayerSounds,
     soundEvents,
     profileSelections,
   } = await import(
@@ -57,17 +61,20 @@ try {
   for (const p of c.profiles)
     for (const { spec } of profileSelections(p))
       for (const id of spec.pool) available.add(id);
-  for (const s of [...evidence.sounds, ...heard]) {
+  // Sample each distinct host input over its declared lifetime, including
+  // fragment sounds scheduled after the last simulation tick.
+  const sounds = [...evidence.sounds, ...heard];
+  for (const { start, end = start + 1, ...input } of evidence.frames) {
+    const frame = { shots: [], areas: [], spells: [], ...input };
+    for (let tick = start; tick < end; tick++)
+      sounds.push(...frameLayerSounds(frame, tick));
+  }
+  for (const s of sounds) {
     const i =
       c.variants[[s.kind, Number(!!s.form), s.team].join("/")] ??
       c.variants[[s.kind, 0, s.team].join("/")] ??
       c.variants[s.kind + "/0/0"];
     const row = rows.get(s.kind + "/" + i);
-    if (
-      s.phase === "projectileFlight" &&
-      !c.profiles[i]?.attack_launch_until_impact
-    )
-      continue;
     if (row)
       for (const { name, spec } of soundEvents(s))
         if (!s.cue || s.cue === name) {

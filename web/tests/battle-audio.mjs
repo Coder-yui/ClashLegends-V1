@@ -13,11 +13,13 @@ const browser = await chromium.launch({
   ],
 });
 const errors = [];
-async function seat() {
+async function seat(guest = false) {
   const context = await browser.newContext({
     baseURL: base,
     viewport: { width: 640, height: 640 },
   });
+  // Match players need independent identities even on the auto-admin local host.
+  if (guest) await context.addCookies([{ name: "clash_account", value: "guest", url: base }]);
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => {
@@ -473,8 +475,8 @@ async function layers() {
   await p.context().close();
 }
 async function match(kind) {
-  const blue = await seat();
-  const red = kind === "friend" ? await seat() : null;
+  const blue = await seat(true);
+  const red = kind === "friend" ? await seat(true) : null;
   const players = red ? [blue, red] : [blue];
   const room = await api(blue, "rooms", { kind, mode: "classic", map: "rift" });
   if (red) await api(red, "join", { code: room.code });
