@@ -104,6 +104,11 @@ try {
   assert.equal(await playButton("pre_deploy:sustain 变体 1").locator(".wb-project-gain").innerText(), "项目增益 +12 dB");
   await selectCard(page, "corki");
   assert.ok(await page.getByLabel("事件与音源变体").getByText("项目增益 -16.5 dB", { exact: true }).count());
+  await selectCard(page, "solar_flare");
+  const warning = playButton("spell:warning 变体 1");
+  await warning.click();
+  await gains(warning, "-9 dB", "0 dB");
+  assert.match(await details.innerText(), /LeonaSolarFlare_buffactivate/);
   await selectCard(page, "final_spark");
   const spark = page.getByLabel("事件与音源变体");
   assert.deepEqual(await spark.getByRole("heading").allTextContents(), ["spell:cast"]);

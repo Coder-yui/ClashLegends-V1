@@ -193,6 +193,9 @@ impl SpellCast {
                 _ => {}
             }
         }
+        if self.kind == CardSpell::SolarFlare && tick == self.born + ticks(0.25) {
+            game.battle.action_phase(sound, "spell:warning", self.pos, None);
+        }
         if self.kind == CardSpell::MediumLightning
             && tick == self.impact.saturating_sub(20).max(self.born)
         {
@@ -215,6 +218,8 @@ impl SpellCast {
                 CardSpell::Heal | CardSpell::Bolt | CardSpell::SolarFlare | CardSpell::Bear => {
                     Some("spell:impact")
                 }
+                // VeigarEventHorizon_buffactivate belongs to the cage, including empty casts.
+                CardSpell::Horizon => Some("spell:hit"),
                 CardSpell::Tidal => Some("spell:launch"),
                 _ => None,
             };

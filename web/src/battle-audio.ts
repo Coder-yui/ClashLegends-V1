@@ -1,4 +1,10 @@
-import { nexusFragmentEvents } from "./structure-effects";
+import memberKinds from "./model-members.json";
+import {
+  frameLayerSounds,
+  nexusFragmentSounds,
+  type FragmentPosition,
+  type LayerSound,
+} from "./battle-audio-layers";
 import { visibleSkill } from "./battle-loadout";
 import { getMixer } from "./audio";
 import {
@@ -97,24 +103,6 @@ function unitOwns(name: string, spec: ClipEvent) {
   );
 }
 
-type LayerSound = BattleSound & { loop: boolean };
-type FragmentPosition = (owner: number, bone: string) => Point | undefined;
-
-function nexusFragmentSounds(frame: Frame, shown: number, position?: FragmentPosition) {
-  const sounds: LayerSound[] = [];
-  for (const path of frame.effectPaths ?? []) {
-    if (path.kind !== "nexus" || !path.path.length) continue;
-    for (const [frame30, bone] of nexusFragmentEvents) {
-      const start = path.start + frame30 * 20 / 30;
-      // The three one-shot media all finish within the Troy's 2.29 s lifetime.
-      if (shown < start || shown >= start + 2.29 * 20) continue;
-      sounds.push({ kind: "nexus", phase: "fragment:trail", team: Number(path.team === "Red"),
-        owner: path.owner, key: start, position: position?.(path.owner, bone) ?? path.path[0], loop: false });
-    }
-  }
-  return sounds;
-}
-
 // Fetch/decode may fill the cache, but only the
 // presentation clock can start a voice, including after reconnect or suspension.
 export class BattleAudio {
@@ -128,6 +116,8 @@ export class BattleAudio {
   private voices = new Set<Voice>();
   private layers = new Map<string, { voice: Voice; spec: ClipEvent }>();
   private tails = new Set<Voice>();
+  private restoreTails = true;
+  private pendingTails: LayerSound[] = [];
   private heardLive = false;
   private terminal?: {
     destroyed: BattleSound[];
@@ -234,12 +224,19 @@ export class BattleAudio {
       }
     }
     this.warm("match", 0);
-    if (deployment) this.warm(deployment.kind, deployment.team, false, deployment.skill);
-    for (const id of deck ?? frame.hand) this.warm(id, this.me, false, activeSkills?.[id]);
+    const warmCard = (id: string, team: number, skill?: string | null) => {
+      this.warm(id, team, false, skill);
+      for (const child of (memberKinds as Record<string, string[]>)[id] ?? [])
+        if (child !== id) this.warm(child, team, false, skill);
+    };
+    if (deployment) warmCard(deployment.kind, deployment.team, deployment.skill);
+    for (const id of deck ?? frame.hand) warmCard(id, this.me, activeSkills?.[id]);
     for (const u of frame.units)
       this.warm(u.audioKind ?? u.kind, u.team, u.alternateForm, visibleSkill(u));
     for (const l of frame.soundLayers ?? []) this.warm(l.kind, l.team, l.form);
-    for (const spell of frame.spells) this.warm(spell.key, spell.team);
+    for (const spell of frame.spells) warmCard(spell.key, spell.team);
+    for (const spell of frame.spellTails ?? [])
+      if (spell.key === "corrosion" || spell.key === "heal") this.warm(spell.key, spell.team);
     for (const shot of frame.shots)
       this.warm(shot.sourceKind, shot.team, shot.form);
     this.trim();
@@ -272,6 +269,8 @@ export class BattleAudio {
   }
   reset(cursor: number) {
     this.cursor = cursor;
+    this.restoreTails = true;
+    this.pendingTails.length = 0;
     this.playedGroups.clear();
     this.familyBuses.clear();
     this.heardLive = false;
@@ -348,7 +347,7 @@ export class BattleAudio {
           shown,
         });
       this.enabled = !!enabled;
-      return;
+      if (!enabled) return;
     }
     if (frame.result) {
       this.finish(frame, shown);
@@ -361,7 +360,10 @@ export class BattleAudio {
       for (const voice of this.voices) voice.source.playbackRate.value = rate;
       for (const voice of this.tails) voice.source.playbackRate.value = rate;
     }
-    this.updateLayers(frame, shown, rate, nexusFragmentSounds(frame, shown, fragmentPosition));
+    const requested = frameLayerSounds(frame, shown, this.restoreTails, fragmentPosition);
+    this.restoreTails = false;
+    if (this.pendingTails.length) requested.push(...this.pendingTails.splice(0));
+    this.syncLayers(requested, frame, shown, rate);
     const now = performance.now();
     const impacts = new Map<string, Point>();
     for (const e of frame.cues ?? []) {
@@ -600,101 +602,6 @@ export class BattleAudio {
       }
     };
   }
-  private updateLayers(frame: Frame, shown: number, rate: number, requested: LayerSound[]) {
-    for (const path of frame.effectPaths ?? []) {
-      if (path.kind === "inhibitor_reinforcements" && path.path.length && shown >= path.start && shown < path.end)
-        requested.push({ kind: "inhibitor", team: Number(path.team === "Red"), owner: path.owner,
-          phase: "activation", key: path.start, position: path.path[0], loop: false });
-    }
-    for (const sound of frame.soundLayers ?? []) {
-      // The T0 event is already in the connection baseline. Recover the opening
-      // audio at its current sample on start, unpause or seek, once per nexus.
-      if (sound.kind === "nexus" && sound.phase === "idle:sustain" && sound.key === 0) {
-        const opening = profileForSound("nexus", sound.team).events?.["spawn:start"];
-        if (opening && shown < clipSlice(opening.pool[0], opening).duration * 20)
-          requested.push({ ...sound, phase: "spawn", loop: false });
-      }
-      if (sound.kind === "stasis" && sound.phase === "stasis_target:sustain") {
-        // Without a recorded expiry both stems start together as in the original event.
-        const target = { ...sound, loop: false };
-        requested.push(target, { ...target, phase: "stasis_target:resonance" });
-      } else requested.push(sound);
-    }
-    for (const shot of frame.shots) {
-      if (
-        !shot.volley &&
-        profileForSound(shot.sourceKind, shot.team, shot.form)
-          .attack_launch_until_impact
-      )
-        requested.push({
-          kind: shot.sourceKind,
-          form: shot.form,
-          cycle: shot.cycle,
-          team: shot.team,
-          owner: shot.id,
-          phase: "projectileFlight",
-          position: shot.position,
-          key: shot.born,
-          loop: false,
-        });
-    }
-    for (const area of frame.areas) {
-      if (!area.audio) continue;
-      const [origin, phase, start] = area.audio;
-      requested.push({
-        kind: origin.kind,
-        team: origin.team === "Blue" ? 0 : 1,
-        form: origin.form,
-        owner: area.id,
-        phase,
-        position: area.position,
-        key: start,
-        loop: true,
-      });
-    }
-    for (const spell of frame.spells) {
-      const flight = shown < spell.impact;
-      if (!flight && shown >= spell.end) continue;
-      if (spell.key === "heal") {
-        // Redemption casts at a fixed ground point. Both lead-in layers can
-        // resume mid-clip after a seek, then finish their tails over impact.
-        const warning = { kind: spell.key, team: spell.team, owner: spell.id, position: spell.position,
-          phase: "spell:warning", key: spell.born, loop: false, release: spell.impact };
-        requested.push(warning);
-        const descent = Math.max(spell.born, spell.impact - 6);
-        if (shown >= descent) requested.push({ ...warning, phase: "spell:descent", key: descent });
-        continue;
-      }
-      const phase = flight ? "spell:flight" : "spell:zone_sustain";
-      // Tower disable hum belongs to each affected tower.
-      if (spell.key === "medium_lightning") continue;
-      const progress = flight
-        ? Math.max(
-            0,
-            Math.min(
-              1,
-              (shown - spell.born) / Math.max(1, spell.impact - spell.born),
-            ),
-          )
-        : 1;
-      const pos = flight
-        ? {
-            x: spell.origin.x + (spell.position.x - spell.origin.x) * progress,
-            y: spell.origin.y + (spell.position.y - spell.origin.y) * progress,
-          }
-        : spell.position;
-      requested.push({
-        kind: spell.key,
-        team: spell.team,
-        owner: spell.id,
-        phase,
-        position: pos,
-        key: flight ? spell.born : spell.impact,
-        loop: true,
-      });
-    }
-    this.syncLayers(requested, frame, shown, rate);
-  }
   private syncLayers(requested: LayerSound[], frame: Frame, shown: number, rate: number) {
     const wanted = new Set<string>();
     for (const sound of requested) {
@@ -729,16 +636,23 @@ export class BattleAudio {
         continue;
       }
       if (this.layers.size >= 24) continue;
-      const clip = this.clip(sound, spec);
-      if (!clip) continue;
       if (peak !== undefined && shown < start) continue;
       const elapsed = Math.max(0, (shown - start) / 20);
+      const clip = this.clip(sound, spec);
+      if (!clip) {
+        // A seek may be the first request for the bank. Retry only while
+        // the original release still has samples left to play.
+        if (sound.restoreTail && spec.pool.some(id => elapsed < clipSlice(id, spec).duration))
+          this.pendingTails.push(sound);
+        continue;
+      }
       const loop = sound.loop && !spec.natural_tail;
       if (!loop && elapsed >= clip.duration) continue;
       const offset = loop ? elapsed % clip.duration : elapsed;
       const voice = this.voice(sound, clip, frame.map.width, rate, soundFamily(selection));
       voice.tick = start;
-      this.layers.set(id, { voice, spec });
+      if (sound.restoreTail) this.tails.add(voice);
+      else this.layers.set(id, { voice, spec });
       if (spec.fade_in && elapsed < spec.fade_in) {
         const now = voice.source.context.currentTime;
         voice.gain.gain.setValueAtTime(

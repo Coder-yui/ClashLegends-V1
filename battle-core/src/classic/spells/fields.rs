@@ -174,7 +174,6 @@ impl SpellCast {
                     )
                     .is_ok()
                 {
-                    battle.action_phase(sound, "spell:hit", pos, Some(id));
                     if !sk.is_null() && self.matter.is_none() && self.contacted.is_empty() {
                         self.contacted.insert(id);
                         self.matter =

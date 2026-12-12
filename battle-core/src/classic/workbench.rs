@@ -433,6 +433,35 @@ mod tests {
     }
 
     #[test]
+    fn spell_creation_audio_belongs_to_the_cast_even_when_empty_or_crowded() {
+        for (key, cue, due) in [
+            ("event_horizon", "spell:hit", 15),
+            ("solar_flare", "spell:warning", 5),
+        ] {
+            for count in 0..=2 {
+                let mut world = Workbench::new();
+                let at = Point::new(340., 820.);
+                for dx in [-120., 120.].into_iter().take(count) {
+                    world.deploy("training_unit_dummy", None, Team::Red, at + Point::new(dx, 0.)).unwrap();
+                }
+                world.deploy(key, None, Team::Blue, at).unwrap();
+                let mut starts = Vec::new();
+                for _ in 0..90 {
+                    for event in world.facts() {
+                        if let crate::Fact::ActionPhase { source, phase, position, target } = event.fact {
+                            if source.kind == key && phase == cue {
+                                starts.push((event.tick, position, target));
+                            }
+                        }
+                    }
+                    world.step();
+                }
+                assert_eq!(starts, [(due, at, None)], "{key}, {count} targets");
+            }
+        }
+    }
+
+    #[test]
     fn severing_bolt_contacts_match_damage_bonuses_once_per_target() {
         for enhanced in [false, true] {
             for (isolated, rooted) in [(true, false), (false, true), (true, true), (false, false)] {

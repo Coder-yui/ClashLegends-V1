@@ -3297,84 +3297,6 @@
     "layers": "WEM 3793796（-8 dB）、WEM 763860472（-14 dB）"
   },
   {
-    "file": "units/final_spark/end_1.wav",
-    "native": {
-      "stage": "file",
-      "db": [
-        -12
-      ],
-      "events": [
-        203817467
-      ]
-    }
-  },
-  {
-    "file": "units/final_spark/end_2.wav",
-    "native": {
-      "stage": "file",
-      "db": [
-        -12
-      ],
-      "events": [
-        203817467
-      ]
-    }
-  },
-  {
-    "file": "units/final_spark/end_3.wav",
-    "native": {
-      "stage": "file",
-      "db": [
-        -12
-      ],
-      "events": [
-        203817467
-      ]
-    }
-  },
-  {
-    "file": "units/final_spark/middle_1.wav",
-    "native": {
-      "stage": "file",
-      "db": [
-        -12,
-        -11
-      ],
-      "events": [
-        398611427
-      ]
-    },
-    "layers": "WEM 103796073（-12 dB）、WEM 25979506（-11 dB）"
-  },
-  {
-    "file": "units/final_spark/middle_2.wav",
-    "native": {
-      "stage": "file",
-      "db": [
-        -12,
-        -11
-      ],
-      "events": [
-        398611427
-      ]
-    },
-    "layers": "WEM 266892436（-12 dB）、WEM 40380380（-11 dB）"
-  },
-  {
-    "file": "units/final_spark/middle_3.wav",
-    "native": {
-      "stage": "file",
-      "db": [
-        -12,
-        -11
-      ],
-      "events": [
-        398611427
-      ]
-    },
-    "layers": "WEM 25979506（-11 dB）、WEM 3793796（-12 dB）"
-  },
-  {
     "file": "units/freeze/play_sfx_cr_freeze_spell_cast_first3s.wav",
     "external": "《皇室战争》冰冻法术（用户提供）",
     "edit": "从原长约 3.863 秒截取前 3 秒，ADPCM 转为 16 位 PCM",
@@ -18977,6 +18899,20 @@
       "appliedDb": -31,
       "events": [
         1374813589
+      ]
+    }
+  },
+  {
+    "file": "spells/solar_flare/LeonaSolarFlare_buffactivate_909451855.flac",
+    "wwise": "Play_sfx_Leona_LeonaSolarFlare_buffactivate · 声音层 -5 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -9
+      ],
+      "appliedDb": -9,
+      "events": [
+        3267035985
       ]
     }
   }

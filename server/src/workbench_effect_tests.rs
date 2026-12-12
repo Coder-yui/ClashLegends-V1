@@ -1,6 +1,61 @@
 use super::*;
 use std::{fs, io::Write};
 
+#[test]
+fn empty_spell_casts_do_not_emit_phantom_target_effects() {
+    let rules: Value = serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+    let mut checked = 0;
+    for (key, rule) in rules.as_object().unwrap() {
+        if rule["type"] != "spell" || key == "mirror" {
+            continue;
+        }
+        for skill in [None, rule["active_skills"][0]["id"].as_str()] {
+            let mut world = Workbench::new();
+            let at = Point::new(340., 820.);
+            world.deploy(key, skill, Team::Blue, at).unwrap();
+            let mut phases = Vec::new();
+            let mut casts = 0;
+            for _ in 0..=170 {
+                for event in world.facts() {
+                    use clash_battle_core::Fact;
+                    match event.fact {
+                        Fact::SpellPlayed { key: card, .. } if card == key => casts += 1,
+                        Fact::SpellContact { key: contact, .. } => {
+                            panic!("empty cast {key} produced {contact}")
+                        }
+                        Fact::ActionPhase { source, phase, target, .. } if source.kind == key => {
+                            assert_eq!(target, None, "empty {key} {phase}");
+                            phases.push(phase);
+                        }
+                        _ => {}
+                    }
+                }
+                world.step();
+            }
+            assert_eq!(casts, 1, "{key}");
+            let count = |name: &str| phases.iter().filter(|&&p| p == name).count();
+            assert_eq!(count("spell:hit"), usize::from(key == "event_horizon"), "{key}");
+            let warns = matches!(key.as_str(), "solar_flare" | "severing_bolt" | "medium_lightning");
+            assert_eq!(count("spell:warning"), usize::from(warns), "{key}");
+            assert_eq!(count("spell:warning_enemy"), usize::from(key == "medium_lightning"), "{key}");
+            for name in ["spell:meteor", "spell:sunlight", "spell:execute", "spell:tower_disable"] {
+                assert_eq!(count(name), 0, "{key} {name}");
+            }
+            match key.as_str() {
+                "lightning" => assert_eq!(count("spell:strike"), 0),
+                "zap" => assert_eq!(count("spell:strike"), 1 + usize::from(skill.is_some())),
+                "medium_lightning" | "stasis" | "mega_inferno_bomb" | "explosive_cask" =>
+                    assert_eq!(count("spell:strike"), 1, "{key}"),
+                "airdrop_bear" | "solar_flare" | "severing_bolt" | "heal" =>
+                    assert_eq!(count("spell:impact"), 1, "{key}"),
+                _ => {}
+            }
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 38);
+}
+
 /// Export genuine workbench frames for the WebGL stage regression.
 #[test]
 #[ignore]

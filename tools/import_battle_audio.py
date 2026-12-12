@@ -130,12 +130,17 @@ def main():
             return {resolve(key): resolve(item) for key, item in value.items()}
         return value
 
+    # Lux's three longitudinal anchors share one stereo position. Keep the
+    # complete cast only, before allocating clip IDs and packing the bank.
+    for name, profile in legacy.items():
+        if name.split("/")[0] == "final_spark":
+            profile["events"] = {"spell:cast": profile["events"]["spell:cast"]}
     resolved = {name: resolve(profile) for name, profile in sorted(legacy.items())}
     provenance = build_provenance(SOURCE, paths)
     sources = [SOURCE / uri.removeprefix("res://") for uri in paths]
     # Append V1's Skin0 death event after the imported clips to preserve their IDs.
     local_audio = ROOT / "content/audio"
-    # The selected Jinx, Bard and Redemption events each receive -4 dB from init.bnk.
+    # The selected Jinx, Bard, Leona and Redemption events each receive -4 dB from init.bnk.
     native_bus_db = -4
 
     def native_source(path, event, node, gain):
@@ -213,14 +218,20 @@ def main():
             "pool": pool, "bus": "Combat", "volume_db": gain,
             "owner": "unit" if phase == "cast" else "projectile",
         }
+    # Both warning variants carry the same soundOnCreateDefault.
+    solar_warning = len(sources)
+    path = Path("spells/solar_flare/LeonaSolarFlare_buffactivate_909451855.flac")
+    sources.append(local_audio / path)
+    provenance.append(native_source(path, "Play_sfx_Leona_LeonaSolarFlare_buffactivate", "声音层", -5))
+
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
+        if name.split("/")[0] == "solar_flare":
+            data["events"]["spell:warning"] = {
+                "pool": [solar_warning], "bus": "Combat", "volume_db": -5 + native_bus_db,
+            }
         if name.split("/")[0] == "heal":
             data["events"] = heal_events
-        # Lux has three longitudinal Wwise anchors. The battlefield stereo mix
-        # gives all three the same pan. One complete cast already carries the blast.
-        if name.split("/")[0] == "final_spark":
-            data["events"] = {"spell:cast": data["events"]["spell:cast"]}
         if name.split("/")[0] == "stasis":
             # BardR_explo stops the missile container with a 500 ms linear transition.
             data["events"]["spell:flight"]["fade_out"] = 0.5
