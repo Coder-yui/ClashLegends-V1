@@ -243,7 +243,8 @@ try {
     await until(() => hits().length);
     await remove(hits()[0].fact.data.target);
     await until(() => pose()?.clip === "Aatrox_ReSheath_fullbody_anm");
-    await deploy("training_dummy", 1, sword().x + 40, sword().y);
+    // Leave room for both footprints while remaining within attack range.
+    await deploy("training_dummy", 1, sword().x + 75, sword().y);
     await until(() => hits().length);
     check(
       pose().clip === "Attack2",

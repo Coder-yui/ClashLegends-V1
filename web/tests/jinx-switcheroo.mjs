@@ -32,6 +32,12 @@ try {
       rigById(rig)?.getObjectByName("L_Foot")
         ?.quaternion.toArray()
         .join(",");
+    window.stride = (rig, facing) => {
+      const model = rigById(rig);
+      const foot = side => model.getObjectByName(side + "_Foot").getWorldPosition(model.position.clone());
+      const delta = foot("R").sub(foot("L"));
+      return delta.x * facing.x + delta.z * facing.y;
+    };
     window.barrel = (rig) => rigById(rig).getObjectByName("Minigun_Barrel1").scale.z;
     window.rocketFlightGeometry = (rig) => {
       const scene = scenes.find(s => s.getObjectById(rig));
@@ -189,6 +195,31 @@ try {
       check(Math.hypot(fx.position[0] - (center.x - width / 2), fx.position[1] - elevation,
         fx.position[2] - (center.y - height / 2)) < 0.001, "blast drifted from the damage center");
     }
+    async function checkRunEntrance(gun) {
+      const entry = gun ? "Jinx_minigun_run_in_anm" : "Jinx_Rlauncher_run_in_anm";
+      const run = gun ? "Run_Base" : "Jinx_Rlauncher_run_anm";
+      await until(() => pose()?.clip === entry);
+      const start = window.frame.tick;
+      await until(() => pose().clip === run, 12);
+      check(window.frame.tick === start + 10, "wrong entrance length " + entry);
+      for (let i = 0; i <= 2; i++) {
+        if (i) await step();
+        check(pose().clip === run && Math.abs(pose().time - i / 20) < 1e-5, "wrong stride phase " + run);
+        check(window.stride(pose().rig, unit().facing) > 0, "feet crossed during entrance blend " + run);
+      }
+    }
+    // The minigun is reached by switching in place. Remove the target to
+    // trigger a fresh start instead of the continuous stride of a moving swap.
+    await edit({ action: "clear" });
+    await edit({ action: "deploy", card: "training_unit_dummy", team: 1, x: 380, y: 740 });
+    const dummy = window.frame.lab.selected;
+    await edit({ action: "deploy", card: "jinx", team: 0, skill: "jinx.switcheroo", x: 380, y: 820 });
+    await until(() => window.frame.tick >= unit().readyTick + 2);
+    await edit({ action: "cast" });
+    await until(() => unit().alternateForm && window.frame.tick > unit().castStart + 20);
+    await edit({ action: "select", id: dummy });
+    await edit({ action: "kill", id: dummy });
+    await checkRunEntrance(true);
     await edit({ action: "clear" });
     await edit({
       action: "deploy",
@@ -198,7 +229,7 @@ try {
       x: 140,
       y: 1140,
     });
-    await until(() => pose()?.clip === "Jinx_Rlauncher_run_anm");
+    await checkRunEntrance(false);
     const rig = pose().rig;
     for (const [alternate, upper] of [
       [true, "launcher_spell1_weapon2_anm"],

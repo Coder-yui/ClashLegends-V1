@@ -1117,18 +1117,22 @@ export class MotionSequence {
       return next;
     }
     if (profile.asset === "aatrox") {
+      const heldRun = goal.key.startsWith("sword:") && (goal.clip === "Run_Base" || goal.clip === "Passive_Run");
       if (this.goal !== goal.key) {
         const from = this.bridge && tick < this.bridge.end! ? this.bridge.clip : this.lastClip;
         // Drawing and folding are snapshot poses. Only insert a graph bridge
         // for entering a held run. Stops and new attacks can interrupt any clip.
-        const clip = goal.key.startsWith("sword:") &&
-          (goal.clip === "Run_Base" || goal.clip === "Passive_Run") &&
-          swordBridge[from + ">" + goal.clip];
+        const clip = heldRun && swordBridge[from + ">" + goal.clip];
         this.bridge = clip ? this.once({ clip }, tick, "bridge:" + clip + ":" + tick) : undefined;
+        // A completed draw can end in the same chase that started it.
+        const drawEnd = this.displayed?.key.startsWith("draw:") ? this.displayed.end : undefined;
+        this.locomotionStart = this.bridge?.end ??
+          (drawEnd !== undefined && tick >= drawEnd ? Math.max(drawEnd, goal.start) : goal.start);
         this.goal = goal.key;
         this.lastClip = goal.clip;
       }
-      this.displayed = this.bridge && tick < this.bridge.end! ? this.bridge : goal;
+      this.displayed = this.bridge && tick < this.bridge.end! ? this.bridge :
+        heldRun ? { ...goal, start: this.locomotionStart } : goal;
       return this.displayed;
     }
     const roles = profile.roles;
@@ -1190,7 +1194,9 @@ export class MotionSequence {
       this.bridge = bridge
         ? this.once(bridge, tick, "bridge:" + tick)
         : undefined;
-      if (profile.asset === "pantheon") this.locomotionStart = this.bridge?.end ?? goal.start;
+      // A one-shot entrance consumes movement time, not loop time. Keep its
+      // exact end so a sample between ticks advances only by the overshoot.
+      this.locomotionStart = this.bridge?.end ?? goal.start;
       if (edge) this.outBlend = edge.outBlend;
       this.goal = goal.key;
     }
@@ -1200,7 +1206,7 @@ export class MotionSequence {
       next = this.bridge;
     } else {
       this.event = this.bridge = undefined;
-      if (profile.asset === "pantheon" && goal.end === undefined)
+      if (goal.end === undefined && (move || goal.key.endsWith("_move") || profile.asset === "pantheon"))
         next = { ...goal, start: this.locomotionStart };
       if (goal.clip === profile.channel && profile.channelEnter) {
         const sequence = (this.channelRetarget &&
@@ -1231,7 +1237,7 @@ export class MotionSequence {
         );
         if (period > 0) {
           const rate = goal.rate || 1;
-          let phase = (Math.max(0, tick - goal.start) * rate) % period;
+          let phase = (Math.max(0, tick - next.start) * rate) % period;
           for (const clip of cycle) {
             const length = this.duration(clip) * 20;
             if (phase < length) {
