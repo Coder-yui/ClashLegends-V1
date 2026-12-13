@@ -461,12 +461,17 @@ window.runSpell = async (file, record, bench) => {
         view.render(f, f.tick);
       }
       const eggs = [...view.effects.instances.values()].filter(e => e.name === "voidfish_ranged/spawn");
+      const lights = [...view.effects.instances.values()].filter(e => e.name === "voidfish/idle_teeth");
       const deploying = fish.filter(u => f.tick - u.deployStart < 16);
       if (eggs.length !== deploying.length) throw Error("Unexpected voidfish egg count at " + f.tick);
       for (const u of fish) {
         const model = view.actors.get(u.id);
         const age = f.tick - u.deployStart;
         if (model.root.visible !== (age >= 15)) throw Error("Voidfish body reveal at " + f.tick);
+        const glow = lights.find(e => e.owner === u.id);
+        if (!!glow !== model.root.visible || (glow && (!glow.actor?.drawn ||
+            glow.position.distanceTo(model.socket("Teeth").getWorldPosition(new Vector3())) > .001)))
+          throw Error("Voidfish teeth light at " + f.tick + "/" + u.id);
         if (age >= 16) continue;
         const egg = eggs.find(e => e.owner === u.id);
         if (egg?.start !== u.deployStart || !egg.actor) throw Error("Missing voidfish egg at " + f.tick);
@@ -1053,6 +1058,7 @@ window.runSpell = async (file, record, bench) => {
     view.render({ ...mid, cues: [] }, mid.tick);
     const [egg] = eggs();
     if (eggs().length !== 1 || egg.start !== u.deployStart || view.actors.get(u.id).root.visible ||
+        view.effects.trace().some(e => e.system === "voidfish/idle_teeth") ||
         egg.position[1] !== fishBirths.get(u.id).rootY ||
         !view.effects.root.getObjectByName("Egg_Voidling")?.visible)
       throw Error("Voidfish egg did not recover at its original height and age");

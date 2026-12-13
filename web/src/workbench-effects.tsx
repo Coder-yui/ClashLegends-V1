@@ -35,6 +35,8 @@ import { previewFloor } from "./battle-terrain";
 import { sizeDescription, sizePolicy } from "./effect-size-policy";
 import { continuousEmission, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
+import { VoidRegeneration } from "./void-regeneration";
+import { voidfish_ranged_single } from "../../content/battle_rules.json";
 import { effectBody, effectTuning, particleDimensions, usesNativeBoundSize } from "./effect-size";
 import { effectMounts, mountLabel } from "./workbench-effect-mount";
 import { ActorModel, ModelResources } from "./battle-models";
@@ -166,6 +168,7 @@ export function EffectInspector({
     [error, fail] = useState("");
   const [zoom, setZoom] = useState(1);
   const [enhanced, setEnhanced] = useState(false);
+  const [showRegeneration, setShowRegeneration] = useState(true);
   const [normalRange, enhancedRange] = useMemo(() => [
     workbenchEffectRange(kind, name, false), workbenchEffectRange(kind, name, true),
   ], [kind, name]);
@@ -187,8 +190,8 @@ export function EffectInspector({
   const controls = useRef<OrbitControls<OrthographicCamera>>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     time = useRef(0),
-    options = useRef({ playing, muted, quality, range, showRange, baseScale });
-  options.current = { playing, muted, quality, range, showRange, baseScale };
+    options = useRef({ playing, muted, quality, range, showRange, baseScale, showRegeneration });
+  options.current = { playing, muted, quality, range, showRange, baseScale, showRegeneration };
   function changeZoom(value: number) {
     const camera = controls.current?.object;
     if (camera) {
@@ -282,6 +285,7 @@ export function EffectInspector({
       previous = 0,
       lastRead = 0;
     const mountedActors: ParticleActor[] = [];
+    let regeneration: VoidRegeneration | undefined;
     let rig: ActorModel | undefined;
     list([]);
     fail("");
@@ -376,6 +380,10 @@ export function EffectInspector({
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
         const action = clip && model.mixer.clipAction(clip).play();
         const effects = new Group();
+        if (name === "voidfish_ranged/regeneration") {
+          regeneration = new VoidRegeneration();
+          effects.add(regeneration.root);
+        }
         scene.add(body, effects, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
         const reach = Math.max(...[normalRange, enhancedRange].map(r => r ?
@@ -424,7 +432,8 @@ export function EffectInspector({
         surface.dataset.model = mount.profile.asset;
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
-        const duration = mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? mount.motion.end / 20 :
+        const duration = regeneration ? voidfish_ranged_single.active_skills[0].duration :
+          mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? mount.motion.end / 20 :
           chargeMarker && clip ? clip.duration : track.duration;
         animate(duration, () => {
           const opt = options.current;
@@ -469,6 +478,13 @@ export function EffectInspector({
             native.sample(particleTime, opt.quality, opt.muted, true);
             inputs |= native.inputs;
             drawn += native.drawn;
+          }
+          if (regeneration) {
+            regeneration.root.visible = opt.showRegeneration;
+            if (opt.showRegeneration) {
+              regeneration.root.position.copy(bindings[0].native.root.position);
+              drawn += regeneration.sample(time.current, duration, model.effectBody.height);
+            }
           }
           backdrop.capture(renderer, scene, camera, effects, inputs, [model.root], receivers);
           return drawn;
@@ -580,6 +596,7 @@ export function EffectInspector({
         body.removeFromParent();
       }
       for (const native of mountedActors) native.dispose();
+      regeneration?.dispose();
       rig?.dispose();
       actor?.dispose();
       backdrop.dispose();
@@ -701,6 +718,8 @@ export function EffectInspector({
         <div className="wb-fx-guides">
           <div>
             {mounts.length > 0 && <button type="button" aria-pressed={!!mount} onClick={() => setOnModel(v => !v)}>挂载到模型</button>}
+            {mount && name === "voidfish_ranged/regeneration" &&
+              <button type="button" aria-pressed={showRegeneration} onClick={() => setShowRegeneration(v => !v)}>自制持续光</button>}
             {range && <button type="button" aria-pressed={showRange} onClick={onToggleRange}>显示作用范围</button>}
             <button type="button" onClick={() => controls.current?.reset()}>复位视角</button>
           </div>

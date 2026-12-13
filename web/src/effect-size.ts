@@ -119,6 +119,7 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
   body?: EffectBody, radius = 0) {
   const nativeBound = usesNativeBoundSize(name);
   if (policy === "rigLayers" && name.startsWith("jinx/")) scale = jinxParticleScale;
+  if (name === "voidfish/idle_teeth") scale = artScales.voidfish * 40;
   if (policy === "rigLayers" && name.startsWith("voidfish_ranged/")) scale = artScales.voidfish_ranged * 40;
   if (policy === "rigLayers" && name.startsWith("jayce/")) scale = artScales.jayce * 40;
   if (policy === "rigLayers" && name.startsWith("aatrox/")) scale = aatroxParticleScale;

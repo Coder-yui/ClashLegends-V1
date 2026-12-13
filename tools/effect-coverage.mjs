@@ -45,9 +45,9 @@ const note = {
   freeze: "场地使用原生法术效果，单位全身覆冰蓝，轮廓带浅霜",
   ivern: "查看召唤单位小菊",
   pix: "吸血回复按实际治疗事件触发",
-  void_summoning: "近战鱼有出生卵，普攻无命中粒子。",
-  voidfish_ranged_army: "六只鱼分别出生、发射和再生，普攻无命中粒子。",
-  voidfish_ranged: "三只鱼分别出生、发射和再生，普攻无命中粒子。",
+  void_summoning: "近战鱼显形时亮起牙齿常驻光，普攻无命中粒子。",
+  voidfish_ranged_army: "六只鱼各自挂牙齿光，普攻无命中粒子。再生冲击后接自制持续光，期间阵亡的成员原地重新孵化。",
+  voidfish_ranged: "三只鱼各自挂牙齿光，普攻无命中粒子。再生冲击后接自制持续光，期间阵亡的成员原地重新孵化。",
   kayle: "远程形态与独立攻击波",
 };
 for (const kind of ["melee_minion", "ranged_minion", "siege_minion", "super_minion"])

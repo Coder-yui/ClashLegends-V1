@@ -35,7 +35,7 @@ const socketStages: Record<string, string[]> = {
   ...bearFireBones,
   "demacian_standard/flag": ["root"],
   "pix/siphon": ["spine"], "ziggs/passive": ["Bomb"],
-  "void_spawn/trail": ["Thorax"], "voidfish_ranged/regeneration": ["Root"], "voidfish_ranged/regeneration_glow": ["Head"],
+  "void_spawn/trail": ["Thorax"],
   "reksai/buff": ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"],
   ...jayceEffectSockets,
 };
@@ -102,7 +102,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
     }
     return choices;
   }
-  if (spell && !receiverHitSystems.has(name) &&
+  if (spell && !receiverHitSystems.has(name) && !skinIdleHost(name) &&
       !(kind === "airdrop_bear" && (socketStages[name] || name.startsWith("airdrop_bear/swipe")))) return choices;
   const range = workbenchEffectRange(kind, name, false) ?? workbenchEffectRange(kind, name, true);
   const scale = range?.scale ?? ruleEffectScale[name] ?? fixedEffectScale[name] ?? phaseScales[name] ?? stageScale(name, kind);
@@ -217,6 +217,8 @@ export function effectMounts(kind: string, members: string[], name: string) {
     } else if (name === structure) {
       choices.push({...base, scale: effectBody(profile.asset, 0, profile.scale).nativeScale ?? base.scale, sockets:
         [{bone: host === "princess_tower" ? "joint2" : host === "inhibitor" ? "Root" : undefined}]});
+    } else if (name === "voidfish_ranged/regeneration") {
+      choices.push({...base, sockets: [{bone: unitEffectSockets[name], yaw: 0}]});
     } else if (idle?.length) choices.push({...base, scale: worldPerParticleUnit, sockets: idle});
     else if (action) {
       const skill = Object.keys(profile.packs ?? profile.casts ?? {}).find(id => effectSkill(host, id) === action.skill);

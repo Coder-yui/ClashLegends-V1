@@ -44,7 +44,7 @@ function check(result) {
     assert(result.childTraces.some(t => t.phase === "hit" && t.action === "play"), key + " needs an audible attack");
     assert(!tracks["tibbers/hit"] && !tracks["voidfish/melee_hit"]);
     for (const [name, track] of Object.entries(tracks)) {
-      const a = name === "voidfish_ranged/spawn" ? art.voidfish :
+      const a = name === "voidfish_ranged/spawn" || name === "voidfish/idle_teeth" ? art.voidfish :
         /^airdrop_bear\/(body|arm|hand|leg|foot|swipe1|swipe2)$/.test(name) ? art.tibbers : undefined;
       if (a) assert(track.axes.every(v => Math.abs(v - a * 40) < 1e-5), name + " art scale " + track.axes);
     }

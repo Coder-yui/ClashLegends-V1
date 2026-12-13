@@ -43,13 +43,15 @@ for (const [kind, a] of Object.entries(art)) for (const team of [0, 1]) {
         near(previewScale("airdrop_bear/swipe1", id, [], team), expected, "bear swipe");
       } else {
         near(previewScale("voidfish_ranged/spawn", id, [], team), expected, id + " egg");
+        const teeth = kind + "/idle_teeth";
+        assert(associatedSystems(id, []).includes(teeth), id + " teeth light without a skill");
+        near(previewScale(teeth, id, [], team), expected, teeth);
+        near(particleDimensions("rigLayers", teeth, .4).scale, expected, teeth);
         if (ranged) {
           near(missile({sourceKind: id}).scale, expected, id + " flight");
-          for (const phase of ["regeneration", "regeneration_glow"]) {
-            const name = "voidfish_ranged/" + phase;
-            near(previewScale(name, id, [], team), expected, name);
-            near(particleDimensions("rigLayers", name, .4).scale, expected, name);
-          }
+          const name = "voidfish_ranged/regeneration";
+          near(previewScale(name, id, [], team), expected, name);
+          near(particleDimensions("rigLayers", name, .4).scale, expected, name);
         } else for (const source of ["void_summoning", "belveth"])
           near(previewScale("voidfish_ranged/spawn", source, [id], team), expected, source + " egg");
       }

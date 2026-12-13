@@ -156,6 +156,9 @@ try {
     ["airdrop_bear", "aura", 100 / 280, .4],
     ["airdrop_bear", "swipe1", art.tibbers * 40, .1],
     ["airdrop_bear", "swipe2", art.tibbers * 40, .1],
+    ["voidfish", "idle_teeth", art.voidfish * 40, 1.15],
+    ["voidfish_ranged", "idle_teeth", art.voidfish_ranged * 40, 1.15],
+    ["voidfish_ranged", "regeneration", art.voidfish_ranged * 40, .1],
   ]) {
     await button("选择对象").click();
     await dialog.locator('[data-value="' + kind + '"]').click();
@@ -172,9 +175,20 @@ try {
     await seek(time);
     if (expected) assert.ok(Math.abs(Number(await canvas.getAttribute("data-scale")) - expected) < 1e-5, system);
     assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system);
+    if (part === "regeneration") {
+      const lights = button("自制持续光");
+      await seek(1.2);
+      assert.ok(Number(await canvas.getAttribute("data-particles")) > 0);
+      await lights.click();
+      await seek(1.2);
+      assert.equal(Number(await canvas.getAttribute("data-particles")), 0);
+      await lights.click();
+      await seek(.1);
+      assert.ok(Number(await canvas.getAttribute("data-particles")) > 0);
+    }
   }
   assert.deepEqual(errors, []);
-  console.log("Mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, and super minion receivers passed.");
+  console.log("Mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
 } finally {
   await browser.close();
 }

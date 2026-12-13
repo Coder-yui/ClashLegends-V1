@@ -75,6 +75,12 @@
   "twitch": [
     {"system": "twitch/idle", "bone": "root"}
   ],
+  "voidfish": [
+    {"system": "voidfish/idle_teeth", "bone": "Teeth"}
+  ],
+  "voidfish_ranged": [
+    {"system": "voidfish_ranged/idle_teeth", "bone": "Teeth"}
+  ],
   "voidling": [
     {"system": "voidling/idle_voidling_head", "bone": "BUFFBONE_GLB_HEAD"}
   ],

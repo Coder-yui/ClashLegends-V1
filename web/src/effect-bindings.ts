@@ -19,6 +19,7 @@ export const unitEffectSockets: Record<string, string> = {
   "aatrox/passive_ready": "Weapon_Heart",
   "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
   "thorn_spitter/buff": "C_Buffbone_Glb_Center_Loc",
+  "voidfish_ranged/regeneration": "Root",
 };
 export const jayceEffectSockets = {
   "jayce/stance_m": ["BUFFBONE_CSTM_SHOULDER"],
@@ -102,6 +103,7 @@ type Binding = { system: string; scale: number };
 type SkinIdle = { system: string; bone: string; targetBone?: string };
 const skinIdles: Record<string, SkinIdle[]> = skinIdleData;
 export function skinIdleEffects(kind: string) {
+  if (kind === "voidfish_ranged_single" || kind === "voidfish_ranged_army") return skinIdles.voidfish_ranged;
   return skinIdles[kind === "fiddlesticks" ? "scarecrow" : kind];
 }
 export function skinIdleHost(system: string) {
@@ -539,7 +541,7 @@ export const channelSystems: Record<string, string> = {
   scarecrow: "fiddlesticks/tether",
 };
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
-const rangedFishRegeneration = ["voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow"];
+const rangedFishRegeneration = ["voidfish_ranged/regeneration"];
 export const skillEffects: Record<string, readonly string[]> = {
   "severing_bolt.severing-thunder": ["severing_bolt/passive_hit"],
   "apex_turret.hextech-piercing-laser": ["heimerdinger/charged"],

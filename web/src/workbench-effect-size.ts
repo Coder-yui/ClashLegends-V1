@@ -22,6 +22,7 @@ export function fishBirthAsset(kind: string) {
 // Stage-specific bases used by BattleEffects outside the cast/projectile registries.
 export function stageScale(name: string, kind: string) {
   if (name === "voidfish_ranged/spawn") return artScales[fishBirthAsset(kind)] * 40;
+  if (name === "voidfish/idle_teeth") return artScales.voidfish * 40;
   if (name.startsWith("voidfish_ranged/")) return artScales.voidfish_ranged * 40;
   if (name === wallopSwing.system) return wallopSwing.scale;
   if (name === "gnar/grow" || name === "gnar/transform") return gnarMegaScale;
@@ -70,7 +71,7 @@ export function previewScale(name: string, kind: string, members: string[], team
   if (name === "minion/blue_birth" || name === "minion/red_birth") return artScales[birthPreviewKind(kind, members)] * 40;
   if (isStaffCrystalGlow(name)) return staffCrystalScale;
   if (name.startsWith("jinx/") && policy !== "range") return jinxParticleScale;
-  if (name.startsWith("voidfish_ranged/")) return stageScale(name, kind);
+  if (name === "voidfish/idle_teeth" || name.startsWith("voidfish_ranged/")) return stageScale(name, kind);
   if (policy === "rigLayers" && name.startsWith("airdrop_bear/")) {
     const profile = profileFor({ kind: "tibbers", team })!;
     return rigScales[profile.asset] * profile.scale;
@@ -156,10 +157,12 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return ["整组 0.5，原生中心上移 118 后对齐护盾挂点。各层出生尺寸乘受盾者原生绑定尺寸 × 0.005。"];
   if (name.startsWith("airdrop_bear/") && policy === "rigLayers")
     return [`火焰与挥爪取提伯斯 A ${formatScale(artScales.tibbers)} × 40 = ${formatScale(artScales.tibbers * 40)}。挂点跟随骨骼。`];
-  if (name.startsWith("voidfish_ranged/")) {
-    const a = policy === "baseModel" ? artScales[fishBirthAsset(kind)] : artScales.voidfish_ranged;
+  if (name === "voidfish/idle_teeth" || name.startsWith("voidfish_ranged/")) {
+    const a = artScales[fishBirthAsset(policy === "baseModel" ? kind : name)];
     const binding = policy === "baseModel" ? "鱼卵跟随基础 Model 节点，忽略局内体型。" :
-      policy === "rigLayers" ? "再生光跟随挂骨，按原生包围盒分别换算声明的尺寸与偏移。" : "弹体保留发射时的尺寸。";
+      name.endsWith("/idle_teeth") ? "形态常驻光跟随 Teeth，保留原生偏移和尺寸。" :
+      name === "voidfish_ranged/regeneration" ? "再生冲击只跟随 Root 的位置，保持世界朝向。挂载到模型后，0.6 秒起显示随鱼身体型缩放的自制持续光。" :
+      "弹体保留发射时的尺寸。";
     return [`A ${formatScale(a)} × 40 = ${formatScale(a * 40)}。${binding}`];
   }
   if (name === "severing_bolt/hit") return ["基础倍率 0.4，条件命中播放完整 QW 受击（5 层）"];

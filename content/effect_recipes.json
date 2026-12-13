@@ -2873,17 +2873,22 @@
     "seconds": 8,
     "wad": "Global.wad.client"
   },
+  "voidfish/idle_teeth": {
+    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Idle_Voidling_Head_Melee",
+    "seconds": 3,
+    "wad": "Champions/Belveth.wad.client"
+  },
+  "voidfish_ranged/idle_teeth": {
+    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Idle_Voidling_Head_Ranged",
+    "seconds": 3,
+    "wad": "Champions/Belveth.wad.client"
+  },
   "voidfish_ranged/missile": {
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_BA_Mis",
     "wad": "Champions/Belveth.wad.client"
   },
   "voidfish_ranged/regeneration": {
     "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform_Impact",
-    "seconds": 3,
-    "wad": "Champions/Belveth.wad.client"
-  },
-  "voidfish_ranged/regeneration_glow": {
-    "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Idle_Voidling_Head_Ranged",
     "seconds": 3,
     "wad": "Champions/Belveth.wad.client"
   },

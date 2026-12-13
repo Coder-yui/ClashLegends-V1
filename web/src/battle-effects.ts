@@ -34,6 +34,7 @@ import { EvolutionComets } from "./evolution-comets";
 import { BodyGlyphs, slowArrowShader, slowArrowSize } from "./body-glyphs";
 import { sampleSlowRain, slowRainCount } from "./slow-rain";
 import { RestorationHeal, restorationDuration, restorationSystem } from "./restoration-heal";
+import { impactSeconds, regenerationSystem, VoidRegeneration } from "./void-regeneration";
 import { MirrorCast } from "./mirror-cast";
 import { RewindHistory } from "./rewind-history";
 import type { EffectPath, Frame, Unit } from "./battle-field";
@@ -186,6 +187,7 @@ export class BattleEffects {
   private instances = new Map<string, Instance>();
   private slowRain = new Map<number, { start: number; rain: BodyGlyphs }>();
   private restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
+  private regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
   private mirrors: MirrorCast[] = [];
   private comets?: EvolutionComets;
   private tracks = new Map<string, Track>();
@@ -1566,6 +1568,8 @@ export class BattleEffects {
     while (this.mirrors.length > mirrorCount) this.mirrors.pop()!.dispose();
     this.rocks.retain(burrows);
     this.arrivals.retain(pantheons);
+    let particles = mirrorCount, instances = mirrorCount;
+    for (const { lights } of this.regeneration.values()) lights.root.visible = false;
     for (const [id, h] of this.histories)
       if (!units.has(id)) {
         h.dispose();
@@ -1623,7 +1627,8 @@ export class BattleEffects {
           entry.liveSize = true;
           if (node) {
             node.getWorldPosition(entry.position);
-            if (name === "thorn_spitter/buff")
+            // World-aligned attachments take the socket position, never the pose's tilt.
+            if (name === "thorn_spitter/buff" || name === "voidfish_ranged/regeneration")
               entry.rotation.setFromAxisAngle(up, this.seat ? Math.PI : 0);
             else node.getWorldQuaternion(entry.rotation);
           }
@@ -1703,7 +1708,8 @@ export class BattleEffects {
           effectBody(profile.asset, 0, profile.scale).nativeScale!, u, this.facing(u.team), frame, groundElevation(profile), true);
       }
       const idles = skinIdleEffects(u.kind);
-      if (idles) {
+      // The teeth are hidden with the fish until its egg opens.
+      if (idles && (fishStart === undefined || tick - fishStart >= voidfishBirth.revealSeconds * 20)) {
         for (const [index, binding] of idles.entries()) {
           const target = binding.targetBone && socket?.(u.id, binding.targetBone);
           if (binding.targetBone && !target) continue;
@@ -1793,10 +1799,30 @@ export class BattleEffects {
       }
       if (u.visual?.lifestealStart != null)
         attach("pix/siphon", u.visual.lifestealStart, 0.4, true, 0, "spine");
-      if (u.visual?.regenerationUntil && tick < u.visual.regenerationUntil) {
-        const start = Math.min(since("voidfish_ranged/regeneration_glow", "Head"), u.visual.regenerationUntil - 60);
-        attach("voidfish_ranged/regeneration", start, artScales.voidfish_ranged * 40, true, 0, "Root");
-        attach("voidfish_ranged/regeneration_glow", start, artScales.voidfish_ranged * 40, true, 0, "Head");
+      const start = u.visual?.regenerationStart, until = u.visual?.regenerationUntil;
+      if (start !== undefined && until !== undefined && u.hp > 0 && tick >= start && tick < until) {
+        const age = (tick - start) / 20;
+        const name = "voidfish_ranged/regeneration";
+        if (age < impactSeconds) {
+          attach(name, start, artScales.voidfish_ranged * 40);
+        } else {
+          const node = socket?.(u.id, unitEffectSockets[name]);
+          if (node) {
+            let item = this.regeneration.get(u.id);
+            if (!item) {
+              item = { start, lights: new VoidRegeneration() };
+              item.lights.root.rotation.y = this.seat * Math.PI;
+              this.root.add(item.lights.root);
+              this.regeneration.set(u.id, item);
+            }
+            item.start = start;
+            const { lights } = item;
+            node.getWorldPosition(lights.root.position);
+            const height = unitBodies.get(u.id)?.height ?? estimatedBodyHeight(u.radius);
+            particles += lights.sample(age, (until - start) / 20, height);
+            if (lights.drawn) instances++;
+          }
+        }
       }
       if (u.visual?.sandWardUntil && tick < u.visual.sandWardUntil)
         attach("azir/shield", Math.min(since("azir/shield", "Root"), u.visual.sandWardUntil - 40), 0.4, true, 0, "Root");
@@ -2399,8 +2425,6 @@ export class BattleEffects {
       }
       if (item && this.tracks.has(name)) this.areas.add(a.id);
     }
-    let particles = mirrorCount,
-      instances = mirrorCount;
     const showSlowRain = (u: Unit | undefined) => u?.visual?.attackSlow && u.hp > 0 &&
       !u.controls.includes("Stasis") && (u.deployStart ?? 0) <= tick;
     for (const u of frame.units) {
@@ -2421,6 +2445,11 @@ export class BattleEffects {
       sampleSlowRain(u.id, tick, (i, x, y, z, alpha) => rain.set(i, x, y, z, slowArrowSize, alpha));
       particles += rain.update();
       instances++;
+    }
+    for (const [id, { lights }] of this.regeneration) {
+      if (lights.root.visible) continue;
+      lights.dispose();
+      this.regeneration.delete(id);
     }
     for (const [id, { rain }] of this.slowRain) {
       if (showSlowRain(units.get(id))) continue;
@@ -2650,6 +2679,12 @@ export class BattleEffects {
         scale: pulse.root.scale.toArray(), position: pulse.root.position.toArray(),
         orientation: pulse.root.quaternion.toArray(), particles: pulse.drawn, cutoff: undefined });
     }
+    for (const [id, { start, lights }] of this.regeneration) {
+      if (!lights.root.visible) continue;
+      active.push({ key: "regeneration/" + id, system: regenerationSystem, start,
+        scale: lights.root.scale.toArray(), position: lights.root.position.toArray(),
+        orientation: lights.root.quaternion.toArray(), particles: lights.drawn, cutoff: undefined });
+    }
     for (const [id, { start, rain }] of this.slowRain) {
       active.push({ key: "attackSlow/" + id, system: "status/attack_slow", start,
         scale: rain.root.scale.toArray(), position: rain.root.position.toArray(),
@@ -2662,6 +2697,8 @@ export class BattleEffects {
     this.mirrors.length = 0;
     for (const { rain } of this.slowRain.values()) rain.dispose();
     this.slowRain.clear();
+    for (const { lights } of this.regeneration.values()) lights.dispose();
+    this.regeneration.clear();
     for (const { pulse } of this.restoration.values()) pulse.dispose();
     this.restoration.clear();
     this.comets?.dispose();

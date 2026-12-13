@@ -24,7 +24,7 @@ export const sizeGroups = {
     "turret/blue_bolt", "turret/red_bolt",
   ],
   rigLayers: [
-    "voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow",
+    "voidfish/idle_teeth", "voidfish_ranged/idle_teeth", "voidfish_ranged/regeneration",
     "airdrop_bear/arm", "airdrop_bear/body", "airdrop_bear/foot", "airdrop_bear/hand", "airdrop_bear/leg", "airdrop_bear/swipe1", "airdrop_bear/swipe2",
     "gnar/boomerang", "gnar/grow", "gnar/revert", "gnar/swoosh", "gnar/transform",
     "jinx/bullet_cast_close", "jinx/bullet_cast_long", "jinx/bullet_cast_medium", "jinx/bullet_cast_short", "jinx/rocket_cast",

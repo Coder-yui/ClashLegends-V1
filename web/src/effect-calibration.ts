@@ -148,6 +148,7 @@ const holds: Record<string, number> = {
 // These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
   return name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
+    name === "voidfish/idle_teeth" || name === "voidfish_ranged/idle_teeth" ||
     name === "baron/body" || name === "baron/siege_glow" ||
     name === "baron/blue_ranged_glow" || name === "baron/exalted_buf" ||
     name === "turret/blue_idle" || name === "turret/red_idle" ||
