@@ -1,5 +1,12 @@
 //! Timers and child creation shared by cards, summoned structures and waves.
-use crate::{Actor, Battle, Control, Fact, Id, Point, Team, UnitDef};
+use crate::{classic::units, Activity, Actor, Battle, Control, Fact, Id, Point, Team, UnitDef};
+
+impl Actor {
+    pub(crate) fn begin_deployment(&mut self, ticks: u32) {
+        self.ready_tick = self.deploy_start + u64::from(ticks);
+        self.activity = Activity::Deploying;
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct SpawnBatch {
@@ -168,13 +175,14 @@ impl Battle {
                 self.extend_form_on_kill(killer, &a);
             }
             self.card_death(&a, &mut blasts);
-            if let Some((until, key)) = a.card_state.death_spawn {
-                if until > self.tick {
-                    if let Ok(child) =
-                        self.spawn_near(a.team, a.pos, crate::classic::units::unit(key))
-                    {
-                        self.summoned(a.id, child);
-                    }
+            if let Some(spawn) = a.card_state.death_spawn.filter(|s| self.tick < s.until) {
+                // Deploy a fresh, unskilled unit at the death site. Only the seat carries over.
+                if let Ok(child) = self.spawn_near(a.team, a.pos, units::unit(spawn.key)) {
+                    self.actors
+                        .get_mut(&child)
+                        .unwrap()
+                        .begin_deployment(units::deploy_ticks(spawn.key));
+                    self.summoned(a.id, child);
                 }
             }
             self.cancel_owned_areas(id);

@@ -1532,7 +1532,7 @@
     {
       "id": "voidfish_ranged",
       "name": "远程虚空鱼",
-      "description": "三角编队的远程空军，可用虚空再生为本批成员提供限时死亡替换。",
+      "description": "三角编队的远程空军。开启虚空再生后，阵亡的成员会在原地重新孵化。",
       "type": "unit",
       "cost": 3,
       "image": "/play/media/voidfish_ranged.webp",
@@ -1540,7 +1540,7 @@
         {
           "id": "voidfish_ranged.void-regeneration",
           "name": "虚空再生",
-          "description": "限时标记本批存活成员，期间被击杀则原地生成新鱼；新鱼不继承再生或主动资格。",
+          "description": "本批存活成员获得 3 秒虚空再生。期间阵亡的成员在原地化卵，1 秒后新鱼可行动。新鱼不继承再生和主动技能。",
           "image": "/play/media/battle/voidfish_ranged_0.webp"
         }
       ]
@@ -1556,7 +1556,7 @@
         {
           "id": "voidfish_ranged_army.void-regeneration",
           "name": "虚空再生",
-          "description": "限时标记本批存活成员，期间被击杀则原地生成新鱼；新鱼不继承再生或主动资格。",
+          "description": "本批存活成员获得 3 秒虚空再生。期间阵亡的成员在原地化卵，1 秒后新鱼可行动。新鱼不继承再生和主动技能。",
           "image": "/play/media/battle/voidfish_ranged_army_0.webp"
         }
       ]

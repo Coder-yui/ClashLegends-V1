@@ -1,6 +1,6 @@
 //! Executable card choices and formation deployment from the evaluated reference rules.
 use super::{Card, ClassicMatch, MatchError, Play};
-use crate::{space::Query, Activity, Aim, Cast, Control, Id, Point, Team, UnitDef};
+use crate::{space::Query, Aim, Cast, Control, Id, Point, Team, UnitDef};
 use serde_json::Value;
 use std::sync::OnceLock;
 
@@ -57,7 +57,7 @@ pub fn battle_cards() -> &'static [Card] {
                     deploy_ticks: if spell.is_some() {
                         0
                     } else {
-                        super::units::ticks(super::units::stat(rule, "deploy_time", 1.))
+                        super::units::deploy_ticks(key)
                     },
                     skill_key: active.and_then(|s| s["id"].as_str()),
                     skill_cost: active.and_then(|s| s["cost"].as_u64()).unwrap_or(0) as u8,
@@ -151,7 +151,7 @@ impl ClassicMatch {
             let a = self.battle.actors.get_mut(&id).unwrap();
             a.card_state.deployment_group = ids.first().copied().unwrap_or(id);
             a.card_state.equipped_skill = card.skill_key.filter(|_| a.def.skill.is_some());
-            a.ready_tick = self.battle.tick + u64::from(card.deploy_ticks);
+            a.begin_deployment(card.deploy_ticks);
             if pre > 0. {
                 let landed = self.battle.tick + u64::from(super::units::ticks(pre));
                 a.card_state.entry = Some((
@@ -189,7 +189,6 @@ impl ClassicMatch {
                     self.battle.tick + 1
                 });
             }
-            a.activity = Activity::Deploying;
             ids.push(id);
         }
 

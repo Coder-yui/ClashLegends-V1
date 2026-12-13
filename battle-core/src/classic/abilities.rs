@@ -31,6 +31,13 @@ pub(crate) fn carried(s: &'static Value) -> Skill {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct DeathSpawn {
+    pub start: u64,
+    pub until: u64,
+    pub key: &'static str,
+}
+
 #[derive(Default, Debug, Clone)]
 pub(crate) struct State {
     pub(crate) lifesteal_start: Option<u64>,
@@ -60,7 +67,7 @@ pub(crate) struct State {
     growth: Option<(u64, i32, f64)>,
     pub(crate) aura_until: u64,
     buff_start: u64,
-    pub(crate) death_spawn: Option<(u64, &'static str)>,
+    pub(crate) death_spawn: Option<DeathSpawn>,
     reduction: Option<(u64, f64, &'static Value)>,
     pub(crate) on_block: Option<&'static Value>,
     pub(crate) dormant: bool,
@@ -517,7 +524,11 @@ impl Battle {
                 }
             }
             SkillKind::DeathSpawn => {
-                a.card_state.death_spawn = Some((tick + duration, s["spawn_id"].as_str().unwrap()));
+                a.card_state.death_spawn = Some(DeathSpawn {
+                    start: tick,
+                    until: tick + duration,
+                    key: s["spawn_id"].as_str().unwrap(),
+                });
             }
             SkillKind::RestorationShield => {
                 a.shields.restoration(

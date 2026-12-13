@@ -10,6 +10,9 @@ pub(super) fn stat(v: &Value, k: &str, default: f64) -> f64 {
 pub(super) fn ticks(seconds: f64) -> u32 {
     (seconds * 20.).ceil() as u32
 }
+pub(crate) fn deploy_ticks(key: &str) -> u32 {
+    ticks(stat(&rules()[key], "deploy_time", 1.))
+}
 pub(crate) fn unit(key: &'static str) -> UnitDef {
     from_stats(key, &rules()[key])
 }

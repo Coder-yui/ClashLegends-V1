@@ -276,6 +276,7 @@ impl Actor {
         });
         let hyper_charge_until = self.hyper_charge_until(tick);
         let pool_shield_start = self.shields.pool_start();
+        let regeneration = state.death_spawn.filter(|s| tick < s.until);
         crate::model::VisualState {
             swing_playback: state.swing_playback.clone(),
             heal_pulse_start: state
@@ -301,7 +302,8 @@ impl Actor {
             } else {
                 None
             },
-            regeneration_until: state.death_spawn.filter(|v| v.0 > tick).map(|v| v.0),
+            regeneration_start: regeneration.map(|s| s.start),
+            regeneration_until: regeneration.map(|s| s.until),
             lifesteal_start: state.lifesteal_start,
             sand_ward_until: self.shields.restoration_until(),
             hyper_charge_until,

@@ -36,6 +36,7 @@ export interface Unit {
     firstReady?: boolean;
     rewindReady?: boolean;
     rewindPosition?:Point;
+    regenerationStart?: number;
     regenerationUntil?: number;
     lifestealStart?: number;
     skillBuffStart?: number;

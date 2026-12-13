@@ -174,7 +174,7 @@ impl Workbench {
                     key,
                     play: Play::RosterUnit(choice),
                     cost: 0,
-                    deploy_ticks: units::ticks(units::stat(rule, "deploy_time", 1.)),
+                    deploy_ticks: units::deploy_ticks(key),
                     skill_key: rule["active_skills"][choice]["id"]
                         .as_str()
                         .or(rule["active_skills"][choice]["name"].as_str()),
@@ -847,6 +847,133 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn void_regeneration_redeploys_each_fish_once_at_its_death_site() {
+        for (key, skill, count) in [
+            ("voidfish_ranged_single", "虚空再生", 1),
+            ("voidfish_ranged", "voidfish_ranged.void-regeneration", 3),
+            (
+                "voidfish_ranged_army",
+                "voidfish_ranged_army.void-regeneration",
+                6,
+            ),
+        ] {
+            let mut w = Workbench::new();
+            let first = w
+                .deploy(key, Some(skill), Team::Blue, Point::new(380., 820.))
+                .unwrap()
+                .unwrap();
+            let originals = w.batch(first).unwrap().to_vec();
+            assert_eq!(originals.len(), count);
+            let deploy = w.game.battle.actors[&first].ready_tick;
+            assert_eq!(deploy, 20);
+            for _ in 0..=deploy {
+                w.step();
+            }
+            w.cast(first).unwrap();
+            let start = w.game.tick();
+            let mut children = Vec::new();
+            for id in originals {
+                // The lab normally has no seats. Simulate blue's second player.
+                w.game.battle.owners.insert(id, 2);
+                let b = &w.game.battle;
+                let a = &b.actors[&id];
+                let v = a.visual_state(start);
+                assert_eq!(v.regeneration_start, Some(start));
+                assert_eq!(v.regeneration_until, Some(start + 60));
+                let (pos, seat) = (a.pos, b.owners[&id]);
+                w.kill(id).unwrap();
+                let child = w
+                    .facts()
+                    .into_iter()
+                    .find_map(|e| match e.fact {
+                        crate::Fact::Summoned { source, child } if source == id => Some(child),
+                        _ => None,
+                    })
+                    .unwrap();
+                let b = &w.game.battle;
+                assert!(!b.actors.contains_key(&id));
+                let new = &b.actors[&child];
+                assert_eq!(new.def.key, "voidfish_ranged_single");
+                assert_eq!(
+                    (new.team, new.pos, b.owners[&child]),
+                    (Team::Blue, pos, seat)
+                );
+                assert_eq!((new.deploy_start, new.ready_tick), (start, start + deploy));
+                assert_eq!(new.hp, new.def.hp);
+                assert!(new.def.skill.is_none() && new.card_state.equipped_skill.is_none());
+                assert!(new.card_state.death_spawn.is_none() && w.batch(child).is_none());
+                children.push(child);
+            }
+            for _ in 0..deploy {
+                for id in &children {
+                    let a = &w.game.battle.actors[id];
+                    assert!(matches!(a.activity, crate::Activity::Deploying));
+                    assert!(a.target.is_none());
+                }
+                w.step();
+            }
+            for id in children {
+                assert!(!matches!(
+                    w.game.battle.actors[&id].activity,
+                    crate::Activity::Deploying
+                ));
+                assert!(w.cast(id).is_err());
+                w.kill(id).unwrap();
+            }
+            assert!(!w
+                .game
+                .battle
+                .actors
+                .values()
+                .any(|a| a.def.key == "voidfish_ranged_single"));
+        }
+    }
+
+    #[test]
+    fn void_regeneration_expiry_only_prevents_new_eggs() {
+        let mut w = Workbench::new();
+        let id = w
+            .deploy(
+                "voidfish_ranged",
+                Some("voidfish_ranged.void-regeneration"),
+                Team::Blue,
+                Point::new(380., 940.),
+            )
+            .unwrap()
+            .unwrap();
+        let group = w.batch(id).unwrap().to_vec();
+        for _ in 0..21 {
+            w.step();
+        }
+        w.cast(id).unwrap();
+        for _ in 0..59 {
+            w.step();
+        }
+        w.kill(id).unwrap();
+        w.step();
+        let survivor = &w.game.battle.actors[&group[1]];
+        assert_eq!(
+            survivor.visual_state(w.game.tick()).regeneration_until,
+            None
+        );
+        w.kill(group[1]).unwrap();
+        for _ in 0..20 {
+            w.step();
+        }
+        let mut children = w
+            .game
+            .battle
+            .actors
+            .values()
+            .filter(|a| a.def.key == "voidfish_ranged_single");
+        assert!(!matches!(
+            children.next().unwrap().activity,
+            crate::Activity::Deploying
+        ));
+        assert!(children.next().is_none());
     }
 
     #[test]

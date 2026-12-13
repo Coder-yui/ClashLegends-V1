@@ -452,6 +452,8 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rewind_position: Option<Point>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub regeneration_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub regeneration_until: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skill_buff_start: Option<u64>,
