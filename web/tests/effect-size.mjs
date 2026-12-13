@@ -162,7 +162,7 @@ async function scene(BattleModels, map, aatroxScale) {
     megaGnarGrowth: view.actors.get(4).effectBody.growth,
   };
   // The point calibrated to floor level must stay there as the ground rig changes size.
-  const floorLocalY = -small.profile.groundOffset / initialScale;
+  const floorLocalY = -small.root.position.y / initialScale;
   const minionRadius = units[1].radius;
   for (const factor of [1, .7, 1.3]) {
     units[1].radius = minionRadius * factor;

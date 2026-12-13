@@ -2,19 +2,18 @@
 import type { Object3D, Vector3 } from "three";
 import type { Frame, Unit } from "./battle-field";
 import { gnar, jayce, ranged_minion, siege_minion } from "../../content/battle_rules.json";
-import { airborneBaseHeight, airborneHeight, flightElevation } from "./battle-geometry";
+import { flightElevation } from "./model-height";
+import { profileFor } from "./battle-motion";
+import { airborneCenterHeight, airborneGroundHeight } from "./battle-geometry";
 import { estimatedBodyHeight } from "./effect-size";
 
 const chest = ["C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc", "Spine2", "Chest", "Spine1", "Spine"];
 const bodySockets = {
-  torso: chest,
   center: ["C_Buffbone_Glb_Center_Loc", ...chest],
   head: ["C_Buffbone_Glb_Head_Loc", "Buffbone_Glb_Head_Loc", "Head"],
 };
 export type BodyAnchor = "center" | "shieldBone" | "shieldRest" | "head" | "modelBase" | "baseOrigin";
-const airPlaneHeights = { ground: 0, targetBase: airborneBaseHeight, targetPlane: airborneHeight };
-type PlaneAnchor = keyof typeof airPlaneHeights;
-type TargetAnchor = BodyAnchor | PlaneAnchor;
+type TargetAnchor = BodyAnchor | "ground";
 export type ModelPoint = (id: number, slot: BodyAnchor, out: Vector3) => Vector3 | undefined;
 export type TargetPoint = (target: Unit, slot: TargetAnchor, out: Vector3) => Vector3;
 
@@ -25,20 +24,16 @@ export function anchorBone(slot: keyof typeof bodySockets, lookup: (name: string
   }
 }
 
-function targetPlaneHeight(air?: boolean, plane: PlaneAnchor = "targetPlane") {
-  return air ? airPlaneHeights[plane] : 0;
-}
-
 // The plane belongs to the combat event. Its XZ never inherits animated bone offsets.
 export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame["map"], seat: number,
   modelPoint: ModelPoint | undefined, out: Vector3) {
-  const plane = slot === "ground" || slot === "targetPlane" || slot === "targetBase";
+  const plane = slot === "ground";
   if (!plane && modelPoint?.(target.id, slot, out)) return out;
   const sign = seat ? -1 : 1;
-  let y = targetPlaneHeight(target.air, plane ? slot : "targetPlane");
+  let y = target.air && !plane ? airborneCenterHeight : 0;
   if (target.air && !plane && slot !== "baseOrigin") {
     const halfHeight = estimatedBodyHeight(target.radius) / 2;
-    const base = flightElevation(halfHeight, 0, 1);
+    const base = flightElevation(halfHeight, 0, 1, profileFor(target)?.asset);
     y = slot === "modelBase" ? base : base + halfHeight + (slot === "head" ? target.radius * .7 : 0);
   } else if (slot === "modelBase") y = 0;
   else if (!plane && slot !== "baseOrigin") {
@@ -49,15 +44,14 @@ export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame[
 }
 
 // These one-shot systems use the event's XZ even if the victim moves or disappears.
-const eventPlanes: Partial<Record<string, PlaneAnchor>> = {
-  "stellar_convergence/execute": "ground",
-  "lightning_spells/electrocute": "targetPlane",
-  "baron/siege_hit": "targetBase",
-  "jinx/rocket_hit": "targetBase",
-  "jinx/rocket_ground": "targetBase",
-};
+const airborneGroundEffects = new Set([
+  "lightning_spells/electrocute",
+  "baron/siege_hit",
+  "jinx/rocket_hit",
+  "jinx/rocket_ground",
+]);
 export function eventHeight(system: string, air?: boolean) {
-  return targetPlaneHeight(air, eventPlanes[system] ?? "ground");
+  return air && airborneGroundEffects.has(system) ? airborneGroundHeight : 0;
 }
 
 export function projectBattlePoint(p: Vector3, map: Frame["map"]) {

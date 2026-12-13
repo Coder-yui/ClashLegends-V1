@@ -1,3 +1,4 @@
+import { groundElevation } from "./model-height";
 import artScales from "./model-art-scales.json";
 import { sourceSize } from "./spell-size-references";
 import { isLaneMinion, structureStage, structureSystems } from "./structure-effects";
@@ -903,7 +904,7 @@ export class BattleEffects {
       if (tick >= start + systems[name].duration * 20) return;
       const profile = profileFor({kind: "inhibitor", team})!;
       const item = this.place("inhibitor-activation/" + path.owner, name, start,
-        effectBody(profile.asset, 0, profile.scale).nativeScale!, from, this.facing(team), frame, profile.groundOffset, true);
+        effectBody(profile.asset, 0, profile.scale).nativeScale!, from, this.facing(team), frame, groundElevation(profile), true);
       if (item) {
         // Use the standing crystal's Tower anchor for the detached reinforcement flash.
         item.rotation.multiply(this.orientation.setFromAxisAngle(up, profile.yaw ?? 0));
@@ -932,7 +933,7 @@ export class BattleEffects {
       for (const name of stage) {
         if (tick - start >= systems[name].duration * 20) continue;
         const item = this.place("structure/" + path.owner + "/" + start + "/" + name, name, start,
-          scale, from, profile.fixedFacing ? this.facing(team) : path.pose.facing, frame, profile.groundOffset);
+          scale, from, profile.fixedFacing ? this.facing(team) : path.pose.facing, frame, groundElevation(profile));
         if (!item) continue;
         if (tip) {
           tip.getWorldPosition(item.position);
@@ -947,7 +948,7 @@ export class BattleEffects {
     if (path.kind === "apex_turret" && path.pose) {
       const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")})!;
       const item = this.place("turret-death/" + path.owner, "apex_turret/death", start,
-        effectBody(profile.asset, 0, profile.scale).nativeScale!, from, path.pose.facing, frame, profile.groundOffset, true);
+        effectBody(profile.asset, 0, profile.scale).nativeScale!, from, path.pose.facing, frame, groundElevation(profile), true);
       if (!item) return;
       const root = socket?.(path.owner, "Root");
       if (root) {
@@ -973,7 +974,7 @@ export class BattleEffects {
       const growth = bodyGrowth({ kind: path.kind, radius: path.pose.radius });
       const scale = effectBody(path.kind, 0, profile.scale, growth).nativeScale!;
       const item = this.place("detached/" + path.owner + "/" + start + "/" + mark.system,
-        mark.system, born, scale, from, path.pose.facing, frame, profile.groundOffset * growth, true);
+        mark.system, born, scale, from, path.pose.facing, frame, groundElevation(profile, profile.scale * growth), true);
       if (!item) return;
       if (profile.yaw) item.rotation.multiply(this.orientation.setFromAxisAngle(up, profile.yaw));
       item.position.add(this.delta.fromArray(native.position).multiplyScalar(profile.scale * growth).applyQuaternion(item.rotation));
@@ -1699,7 +1700,7 @@ export class BattleEffects {
         const profile = profileFor(u)!;
         const born = profile.intro!.ticks;
         if (tick >= born) this.place("nexus-idle/" + u.id, u.team === 0 ? "nexus/idle" : "nexus/red_idle", born,
-          effectBody(profile.asset, 0, profile.scale).nativeScale!, u, this.facing(u.team), frame, profile.groundOffset, true);
+          effectBody(profile.asset, 0, profile.scale).nativeScale!, u, this.facing(u.team), frame, groundElevation(profile), true);
       }
       const idles = skinIdleEffects(u.kind);
       if (idles) {

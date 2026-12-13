@@ -437,7 +437,7 @@ window.replay = async (url) => {
               check("One five-layer shell burst at the recorded splash center",
                 radius === 60 && burst?.actor?.track.layers.length === 5 && burst.hitReceiver === d.target && !burst.followAnchor &&
                 approach(burst.dimensions?.scale, .3, .00001) &&
-                almost(burst.position.toArray(), [sign * (center.x - f.map.width/2), air ? 70 : 0, sign * (center.y - f.map.height/2)]));
+                almost(burst.position.toArray(), [sign * (center.x - f.map.width/2), air ? 90 : 0, sign * (center.y - f.map.height/2)]));
             } else if (d.baron) check("The minion impact belongs to the struck target",
               fx.instances.get("hit/" + seq)?.sizeOwner === d.target &&
               approach(fx.instances.get("hit/" + seq)?.dimensions?.scale, .4, .00001));

@@ -11,7 +11,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { flightElevation } from "./battle-geometry";
+import { groundElevation, modelElevation } from "./model-height";
 import { AnchorOverlay, previewAnchors } from "./workbench-model-anchors";
 import { previewFloor, openingRadius } from "./battle-terrain";
 import { ChoiceList } from "./controls";
@@ -61,7 +61,7 @@ export default function ModelPreview({
     const radius = openingRadius(profile);
     const floor = radius ? previewFloor(radius / profile.scale) : undefined;
     if (floor) {
-      floor.position.y = -profile.groundOffset / profile.scale;
+      floor.position.y = -groundElevation(profile) / profile.scale;
       scene.add(floor);
     }
     scene.add(new HemisphereLight(0xffffff, 0xc5d4d1, 2));
@@ -114,7 +114,8 @@ export default function ModelPreview({
         orbit.saveState();
         mixer = new AnimationMixer(asset.scene);
         const blade = worldEnder && applyWorldEnderBlade(mixer);
-        const airClips = worldEnder && clipRoles(alternateProfile("aatrox")!);
+        const air = worldEnder ? alternateProfile("aatrox") : undefined;
+        const airClips = air && clipRoles(air);
         const timelineDuration = (clip: { name: string; duration: number }) =>
           clip.name === "ULT_out" && profile.asset.startsWith("aatrox") ? aatroxRules.revert_duration : clip.duration;
         setClips(
@@ -132,13 +133,16 @@ export default function ModelPreview({
         );
         const layers = new Map<AnimationAction, { from: number; to: number }>();
         let blendAge = 0, blendDuration = 0.3;
-        const rootY = profile.air ? flightElevation(gltf.centerY, gltf.flightBaseY ?? box.min.y, profile.scale) : profile.groundOffset;
-        const groundY = -rootY / profile.scale;
+        const winged = gltf.airBounds && gltf.airBodyRange !== undefined
+          ? { scene: gltf.scene, bounds: gltf.airBounds, bodyRange: gltf.airBodyRange } : gltf;
+        const restY = modelElevation(profile, gltf.bodyRange.center, gltf.flightBaseY ?? box.min.y);
+        let reference: typeof winged = gltf;
+        let groundY = -restY / profile.scale;
         let updateAnchors: ReturnType<typeof previewAnchors> | undefined;
         let lastAnchorDraw = -Infinity, inspecting = false;
         function fitAnchorView() {
-          if (groundY >= box.min.y) return;
-          const full = box.clone().expandByPoint(new Vector3(0, groundY, 0));
+          if (groundY >= reference.bounds.min.y && reference === gltf) return;
+          const full = reference.bounds.clone().expandByPoint(new Vector3(0, groundY, 0));
           const target = full.getCenter(new Vector3());
           const distance = Math.max(orbit.getDistance(), full.getSize(new Vector3()).length() * 2.05);
           orbit.maxDistance = Math.max(orbit.maxDistance, distance * 1.5);
@@ -209,6 +213,18 @@ export default function ModelPreview({
             }
             const exit = isWorldEnderExit(clip.name);
             const airborne = overlay || exit || profile.asset === "aatrox-alt" || (!!airClips?.has(clip.name) && !usage.has(clip.name));
+            if (air) {
+              const next = airborne ? winged : gltf;
+              if (reference !== next) {
+                reference = next;
+                updateAnchors = undefined;
+                inspecting = false;
+              }
+              const t = duration > 0 ? Math.min(1, Math.max(0, s.time / duration)) : 1;
+              const blend = clip.name === "Spell4" ? t : exit ? 1 - t : 1;
+              const y = airborne ? modelElevation(air, next.bodyRange.center, gltf.flightBaseY!, air.scale, blend) : restY;
+              groundY = -y / profile.scale;
+            }
             if (blade) blade.enabled = airborne && !exit;
             worldEnder?.setActive(airborne);
             mixer!.update(0);
@@ -222,10 +238,10 @@ export default function ModelPreview({
           }
           const show = overlay.current?.style.display !== "none";
           if (show && overlay.current) {
-            updateAnchors ??= previewAnchors(overlay.current, gltf, profile, groundY);
+            updateAnchors ??= previewAnchors(overlay.current, reference, profile);
             if (!inspecting) fitAnchorView();
             if (!inspecting || now - lastAnchorDraw >= 40) {
-              updateAnchors(camera, canvas.clientWidth, canvas.clientHeight);
+              updateAnchors(camera, canvas.clientWidth, canvas.clientHeight, groundY);
               lastAnchorDraw = now;
             }
           }

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
+async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, flightRules) {
   const canvas = document.body.appendChild(document.createElement("canvas"));
   canvas.style.cssText = "width:800px;height:720px";
   const view = new BattleModels(canvas, seat);
@@ -46,16 +46,15 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
     for (const u of units) {
       const model = view.actors.get(u.id);
       model.sample({ key: "reference", clip: model.profile.idle, start: 0, blend: 0 }, 0, false);
-      const spine = (u.kind === "corki" ? model.socket("pelvis") : undefined) ??
-        model.socket("C_Buffbone_Glb_Chest_Loc") ?? model.socket("Chest");
-      const chest = spine.getWorldPosition(v).y;
+      const {bottom, top} = model.bodyRange;
+      const midpoint = model.root.position.y + (bottom + top) * model.root.scale.y / 2;
       const base = model.root.position.y + model.flightBaseY * model.root.scale.y;
-      near(Math.min(chest - 100, base - 40), 0, "reference flight height " + model.profile.asset);
-      near(model.bodyPoint("center", v).y, chest, "flight target " + model.profile.asset);
-      if (growth === 1) heights[model.profile.asset] = { chest: +chest.toFixed(1), base: +base.toFixed(1) };
+      near(Math.min(midpoint - 140 - (flightRules[model.profile.asset].offset ?? 0), base - 50), 0, "reference flight height " + model.profile.asset);
+      near(model.bodyPoint("center", v).y, midpoint, "flight target " + model.profile.asset);
+      if (growth === 1) heights[model.profile.asset] = { center: +midpoint.toFixed(1), base: +base.toFixed(1) };
       if (["aatrox", "kayle", "kayle_ranged", "malzahar"].includes(u.kind)) {
         for (const name of ["L_Foot", "R_Foot", "L_Toe", "R_Toe"]) {
-          if (model.socket(name).getWorldPosition(v).y < 39.999) throw Error(model.profile.asset + " low sole " + name);
+          if (model.socket(name).getWorldPosition(v).y < 49.999) throw Error(model.profile.asset + " low sole " + name);
         }
       }
     }
@@ -65,7 +64,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
   for (const entering of [true, false]) for (const age of [0, 5, 10]) {
     winged.placeFlight({ ...sword, alternateForm: entering, visual: {formStart: 0, formTicks: 10} }, age);
     const progress = entering ? age / 10 : 1 - age / 10;
-    near(winged.elevation, winged.profile.groundOffset * (1 - progress) + flightY * progress, "World Ender transition");
+    near(winged.elevation, flightY * progress, "World Ender transition");
   }
   winged.placeFlight(sword, 10);
   const dragon = units.find(u => u.kind === "aurelionsol"), dragonRig = view.actors.get(dragon.id);
@@ -367,12 +366,13 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
     if (fraction < .3 || fraction > .7) throw Error(u.kind + " targets the base or the crest");
   }
   const towerRig = view.actors.get(tower.id);
-  const headY = towerRig.socket("C_Buffbone_Glb_Head_Loc").getWorldPosition(v).y;
+  const helmetY = 491.59 * towerRig.root.scale.y;
   const footY = towerRig.bodyPoint("modelBase", v).y;
-  near(towerRig.bodyPoint("center", v).y, (footY + headY) / 2, "tower statue midpoint");
+  near(towerRig.bodyPoint("center", v).y, (footY + helmetY) / 2, "tower statue midpoint");
   const sivirRig = view.actors.get(sivir.id);
   const parked = sivirRig.bodyPoint("center", v.clone());
-  near(parked.y - sivirRig.root.position.y, 42.145, "Sivir resting shield height");
+  near(sivirRig.bodyPoint("shieldRest", v).y - sivirRig.root.position.y, 42.145, "Sivir resting shield height");
+  near(parked.y - sivirRig.root.position.y, 29.005, "Sivir body midpoint");
   const sourceRig = view.load(sivirRig.profile).scene;
   const rest = sourceRig.worldToLocal(sourceRig.getObjectByName("C_Buffbone_Glb_Center_Loc").getWorldPosition(v.clone()));
   const expectedShell = () => sivirRig.root.localToWorld(rest.clone());
@@ -399,6 +399,68 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat) {
   const bursts = frame.cues.map(e => (e.fact.kind === "spellContact" ? "skill-hit/" : "phase/") + e.seq);
   await draw(166, () => bursts.every(key => fx(key)?.actor));
   for (const key of bursts) near(fx(key).position.distanceTo(parked), 0, "per-target skill contact");
+  // A seek has no "fired" event. Rebuild the muzzle from the release radius
+  // even when the shooter has changed size since firing.
+  const shooters = ["ranged_minion", "siege_minion"].map((kind, i) =>
+    ({ ...unit(kind, 301 + i), team: seat, radius: rules[kind].radius }));
+  const heavy = { ...unit("super_minion", 303), team: 1, radius: rules.super_minion.radius };
+  view.reset();
+  frame.units = [heavy, ...shooters];
+  frame.cues = [];
+  frame.shots = shooters.map((u, i) => ({ ...shot, id: 800 + i, owner: u.id, team: seat,
+    target: heavy.id, sourceKind: u.kind, born: 180, releaseRadius: u.radius,
+    origin: { x: u.x, y: u.y }, position: { x: u.x, y: u.y + 1 }, empowered: false }));
+  const readyShots = () => frame.shots.every(s => view.launches.has(s.id));
+  await draw(181, readyShots);
+  const heightsAtRelease = frame.shots.map(s => view.launches.get(s.id).world.y);
+  const heavyRoot = view.actors.get(heavy.id).root.position.y;
+  if (!(heavyRoot < -1)) throw Error("expected calibrated red super minion");
+  for (const factor of [.7, 1.3, 1]) {
+    heavy.radius = rules.super_minion.radius * factor;
+    for (const u of shooters) u.radius = rules[u.kind].radius * (2 - factor);
+    for (const s of frame.shots) s.releaseRadius = rules[s.sourceKind].radius * factor;
+    view.reset();
+    await draw(181, readyShots);
+    near(view.actors.get(heavy.id).root.position.y, heavyRoot * factor, "snapshot support");
+    frame.shots.forEach((s, i) => near(view.launches.get(s.id).world.y,
+      heightsAtRelease[i] * factor, s.sourceKind + " release height on seek"));
+  }
+  // Both towers are targets. Check the particle and the particle-off endpoint.
+  view.reset();
+  frame.units = [0, 1].map(team => ({ ...unit("princess_tower", 350 + team),
+    team, structure: true, x: team ? 450 : 140, y: team ? 260 : 900 }));
+  frame.shots = frame.units.map((t, i) => ({ id: 900 + i, owner: 600 + i, team: 1 - i,
+    target: t.id, sourceKind: "siege_minion", born: 190, origin: { x: t.x, y: t.y + 120 },
+    position: { x: t.x, y: t.y }, contact: { from: { x: t.x, y: t.y + 6 }, tick: 196, fraction: 1 } }));
+  await draw(197, () => frame.shots.every(s => fx("shot/" + s.id)?.actor));
+  for (const s of frame.shots) {
+    const midpoint = view.actors.get(s.target).bodyPoint("center", v.clone());
+    near(midpoint.y, 88.486, "tower target height");
+    near(fx("shot/" + s.id).position.distanceTo(midpoint), 0, "cannon at tower");
+    near(view.homingOverlay(s, frame, 197).y,
+      map.height / 2 + midpoint.z - midpoint.y * Math.sqrt(1 - map.projection ** 2) / map.projection,
+      "cannon glyph at tower");
+  }
+  // The airborne ground reference stays fixed even when growth raises the target.
+  view.reset();
+  frame.shots = [];
+  frame.units = [{ ...sword, radius: radius.get(sword.id) * 1.3 }, crystal];
+  frame.cues = frame.units.flatMap((u, i) => {
+    const position = { x: u.x, y: u.y };
+    return [
+      { seq: 910 + i * 2, tick: 200, fact: { kind: "projectileHit", data: {
+        projectile: 905 + i, source_kind: "siege_minion", team: "Blue", baron: true,
+        target: u.id, position, splash: [position, 60, !!u.air] } } },
+      { seq: 911 + i * 2, tick: 200, fact: { kind: "actionPhase", data: {
+        source: { kind: "lightning", team: "Blue" }, phase: "spell:strike", target: u.id, position } } },
+    ];
+  });
+  await draw(201, () => ["hit/910", "phase/911", "hit/912", "phase/913"].every(key => fx(key)?.actor));
+  if (view.actors.get(sword.id).bodyPoint("center", v).y <= 140) throw Error("expected clearance lift");
+  near(fx("hit/910").position.y, 90, "Baron splash in air");
+  near(fx("phase/911").position.y, 90, "lightning in air");
+  near(fx("hit/912").position.y, 0, "Baron splash on ground");
+  near(fx("phase/913").position.y, 0, "lightning on ground");
   view.dispose();
   canvas.remove();
   return heights;
@@ -409,7 +471,8 @@ const bundle = await build({ bundle: true, write: false, stdin: {
   resolveDir: fileURLToPath(web),
   contents: `import { BattleModels } from "./src/battle-models"; import {drawHealthBar} from "./src/health-bars";
     import roster from "./src/roster-models.json"; import rules from "../content/battle_rules.json"; import maps from "../content/maps.json";
-    window.inspect = seat => (${inspect})(BattleModels, drawHealthBar, roster, rules, maps[0], seat);`,
+    import {flightRules} from "./src/model-height";
+    window.inspect = seat => (${inspect})(BattleModels, drawHealthBar, roster, rules, maps[0], seat, flightRules);`,
 } });
 const browser = await chromium.launch({ channel: "chrome" });
 try {

@@ -347,7 +347,7 @@ function check(result) {
     assert.equal(traces.filter(t => t.phase === "spell:strike").length, 2);
     const hit = tracks["lightning_spells/electrocute"].hitElevations;
     assert.equal(hit.training_unit_dummy, 0);
-    assert(hit.anivia > 1, "Airborne lightning strike grounded");
+    assert.equal(hit.anivia, 90, "Lightning uses the airborne ground reference");
   }
   if (key === "zap") {
     const strikes = traces.filter(t => t.phase === "spell:strike").map(t => t.tick);

@@ -17,6 +17,7 @@ import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { LowtideTerrain } from "./lowtide-terrain";
 import { loadModel, modelSurfaces, enableStructureShadows } from "./battle-models";
+import { groundElevation } from "./model-height";
 import { profileFor } from "./battle-motion";
 import { applyDockStructureMaterials } from "./lowtide-structures";
 import plan from "../../content/lowtide-layout.json";
@@ -37,7 +38,7 @@ async function populate(){
         applyDockStructureMaterials(body,profile);
         const mix=new T.AnimationMixer(body);mix.clipAction(asset.animations.find(a=>a.name===profile.idle)).play();mix.update(.4);
         modelSurfaces(body,profile)?.(profile.idle,.4);
-        body.position.set(x-plan.width/2,profile.groundOffset,z-plan.height/2);
+        body.position.set(x-plan.width/2,groundElevation(profile),z-plan.height/2);
         body.scale.setScalar(profile.scale);body.rotation.y=(team?0:Math.PI)+(profile.yaw??0);
         enableStructureShadows(body);
         buildings.add(body);

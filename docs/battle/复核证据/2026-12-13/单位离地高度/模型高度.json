@@ -1,0 +1,781 @@
+[
+  {
+    "asset": "ashe",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": -0.103,
+    "idleLow": -0.103
+  },
+  {
+    "asset": "melee-order",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 0.973,
+    "idleLow": 0.973,
+    "idleSupportRelativeToRoot": [
+      0.973,
+      1.94
+    ]
+  },
+  {
+    "asset": "melee-chaos",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 1.22,
+    "idleLow": -1.14,
+    "idleSupportRelativeToRoot": [
+      1.22,
+      2.198
+    ]
+  },
+  {
+    "asset": "ranged-order",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 0.88,
+    "idleLow": 0.88,
+    "idleSupportRelativeToRoot": [
+      0.009,
+      0.88
+    ]
+  },
+  {
+    "asset": "ranged-chaos",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.516,
+    "idleLow": -0.516,
+    "idleSupportRelativeToRoot": [
+      -1.507,
+      0.563
+    ]
+  },
+  {
+    "asset": "siege-order",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.145,
+    "idleLow": -0.145,
+    "idleSupportRelativeToRoot": [
+      -0.172,
+      -0.082
+    ]
+  },
+  {
+    "asset": "siege-chaos",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.44,
+    "idleLow": -0.44,
+    "idleSupportRelativeToRoot": [
+      -0.461,
+      -0.093
+    ]
+  },
+  {
+    "asset": "super-order",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.272,
+    "idleLow": -0.272,
+    "idleSupportRelativeToRoot": [
+      -0.74,
+      0.036
+    ]
+  },
+  {
+    "asset": "super-chaos",
+    "root": -1.533,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.005,
+    "idleLow": -0.005,
+    "idleSupportRelativeToRoot": [
+      0.921,
+      1.738
+    ]
+  },
+  {
+    "asset": "princess_tower-blue",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": null,
+    "idleLow": -110.664
+  },
+  {
+    "asset": "princess_tower-red",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": null,
+    "idleLow": -110.664
+  },
+  {
+    "asset": "nexus-blue",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -163.394
+  },
+  {
+    "asset": "nexus-red",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -163.394
+  },
+  {
+    "asset": "inhibitor-blue",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -205.145
+  },
+  {
+    "asset": "inhibitor-red",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -205.145
+  },
+  {
+    "asset": "target_dummy-blue",
+    "root": -0.836,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": null,
+    "idleLow": 0
+  },
+  {
+    "asset": "target_dummy-red",
+    "root": -0.836,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": null,
+    "idleLow": 0
+  },
+  {
+    "asset": "apex_turret",
+    "root": 0.11,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 0.01,
+    "idleLow": 0.01
+  },
+  {
+    "asset": "evolution_turret",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": -0.055,
+    "idleLow": -0.055
+  },
+  {
+    "asset": "demacian_standard",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -29.436
+  },
+  {
+    "asset": "gold_ward",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -0.001
+  },
+  {
+    "asset": "jack_in_the_box",
+    "root": -0.657,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": 0
+  },
+  {
+    "asset": "pillar_of_ice",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -6.669
+  },
+  {
+    "asset": "powder_keg",
+    "root": 2.612,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -0.001
+  },
+  {
+    "asset": "queen_nest",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -0.119
+  },
+  {
+    "asset": "scarecrow",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -3.517,
+    "idleLow": -3.517
+  },
+  {
+    "asset": "soul_tentacle",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -24.504
+  },
+  {
+    "asset": "sun_disc-blue",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.003,
+    "idleSupport": null,
+    "idleLow": 0
+  },
+  {
+    "asset": "sun_disc-red",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.003,
+    "idleSupport": null,
+    "idleLow": 0
+  },
+  {
+    "asset": "thorn_spitter",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": null,
+    "idleLow": -6.743
+  },
+  {
+    "asset": "vine_lasher",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": null,
+    "idleLow": -19.072
+  },
+  {
+    "asset": "tombstone",
+    "root": 3.89,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": -4.018
+  },
+  {
+    "asset": "void_gate",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": null,
+    "idleLow": 2.652
+  },
+  {
+    "asset": "aatrox",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.11,
+    "idleLow": -0.11
+  },
+  {
+    "asset": "aatrox-alt",
+    "root": 19.381,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 56.082,
+    "idleLow": 56.082,
+    "center": 156.664,
+    "clearance": 40
+  },
+  {
+    "asset": "anivia",
+    "root": 45.98,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 75.038,
+    "idleLow": 75.038,
+    "center": 100,
+    "clearance": 65.219
+  },
+  {
+    "asset": "anivia_egg",
+    "root": 0,
+    "groundBoneRelativeToRoot": 2.8,
+    "idleSupport": 0.094,
+    "idleLow": 0.094
+  },
+  {
+    "asset": "aurelionsol",
+    "root": -27.443,
+    "groundBoneRelativeToRoot": 88.001,
+    "idleSupport": 105.987,
+    "idleLow": 41.016,
+    "center": 100,
+    "clearance": 72.347
+  },
+  {
+    "asset": "azir",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.001,
+    "idleSupport": -1.379,
+    "idleLow": -2.491
+  },
+  {
+    "asset": "belveth",
+    "root": 26.492,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": 61.289,
+    "idleLow": 45.003,
+    "center": 114.109,
+    "clearance": 40
+  },
+  {
+    "asset": "blitzcrank",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.2,
+    "idleSupport": -0.016,
+    "idleLow": -0.016
+  },
+  {
+    "asset": "corki",
+    "root": 56.436,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 81.595,
+    "idleLow": 65.749,
+    "center": 100,
+    "clearance": 78.68
+  },
+  {
+    "asset": "daisy",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -1.005,
+    "idleLow": -1.55
+  },
+  {
+    "asset": "darius",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 0.117,
+    "idleLow": -0.407
+  },
+  {
+    "asset": "ekko",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": -0.97,
+    "idleLow": -0.97
+  },
+  {
+    "asset": "enraged_reksai",
+    "root": 0,
+    "groundBoneRelativeToRoot": 3.503,
+    "idleSupport": -1.434,
+    "idleLow": -1.434
+  },
+  {
+    "asset": "garen",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.78,
+    "idleSupport": -0.909,
+    "idleLow": -0.909
+  },
+  {
+    "asset": "gnar",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 0,
+    "idleLow": 0
+  },
+  {
+    "asset": "gnar-alt",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.593,
+    "idleLow": -4.354
+  },
+  {
+    "asset": "graves",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.001,
+    "idleSupport": -0.011,
+    "idleLow": -0.011
+  },
+  {
+    "asset": "gwen",
+    "root": 0,
+    "groundBoneRelativeToRoot": -2.34,
+    "idleSupport": -2.688,
+    "idleLow": -2.688
+  },
+  {
+    "asset": "hecarim",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.924,
+    "idleLow": -0.924
+  },
+  {
+    "asset": "imp",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.48,
+    "idleSupport": -2.729,
+    "idleLow": -2.729
+  },
+  {
+    "asset": "ivern",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.029,
+    "idleSupport": -0.154,
+    "idleLow": -0.154
+  },
+  {
+    "asset": "jax",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.332,
+    "idleLow": -0.332
+  },
+  {
+    "asset": "jayce",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": -0.129,
+    "idleLow": -0.129
+  },
+  {
+    "asset": "jayce-alt",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": -0.131,
+    "idleLow": -0.131
+  },
+  {
+    "asset": "jinx",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.081,
+    "idleLow": -0.081
+  },
+  {
+    "asset": "jinx-alt",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.081,
+    "idleLow": -0.081
+  },
+  {
+    "asset": "kassadin",
+    "root": 0,
+    "groundBoneRelativeToRoot": 16.001,
+    "idleSupport": null,
+    "idleLow": 19.919
+  },
+  {
+    "asset": "kayle",
+    "root": 34.855,
+    "groundBoneRelativeToRoot": -0.157,
+    "idleSupport": 74.517,
+    "idleLow": 66.138,
+    "center": 137.963,
+    "clearance": 40
+  },
+  {
+    "asset": "kayle_ranged",
+    "root": 34.849,
+    "groundBoneRelativeToRoot": -0.158,
+    "idleSupport": 74.515,
+    "idleLow": 62.75,
+    "center": 137.958,
+    "clearance": 40
+  },
+  {
+    "asset": "kayn",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": -0.114,
+    "idleLow": -0.114
+  },
+  {
+    "asset": "kayn_assassin",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.001,
+    "idleSupport": -0.15,
+    "idleLow": -0.15
+  },
+  {
+    "asset": "kayn_slayer",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.203,
+    "idleLow": -0.203
+  },
+  {
+    "asset": "lulu",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.595,
+    "idleLow": -3.535
+  },
+  {
+    "asset": "malphite",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.55,
+    "idleSupport": 0.001,
+    "idleLow": 0.001
+  },
+  {
+    "asset": "malzahar",
+    "root": 28.47,
+    "groundBoneRelativeToRoot": -0.001,
+    "idleSupport": 40.663,
+    "idleLow": 40.663,
+    "center": 125.287,
+    "clearance": 40
+  },
+  {
+    "asset": "masteryi",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.54,
+    "idleSupport": -0.002,
+    "idleLow": -0.002
+  },
+  {
+    "asset": "missfortune",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": 0.029,
+    "idleLow": 0.029
+  },
+  {
+    "asset": "nest_reksai",
+    "root": 0,
+    "groundBoneRelativeToRoot": 3.503,
+    "idleSupport": -1.434,
+    "idleLow": -1.434
+  },
+  {
+    "asset": "nocturne",
+    "root": 17.971,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 79.916,
+    "idleLow": 79.916,
+    "center": 100,
+    "clearance": 79.916
+  },
+  {
+    "asset": "olaf",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 0.044,
+    "idleLow": 0.044
+  },
+  {
+    "asset": "ornn",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.08,
+    "idleSupport": 0.027,
+    "idleLow": 0.027
+  },
+  {
+    "asset": "pantheon",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.103,
+    "idleSupport": -0.003,
+    "idleLow": -0.003
+  },
+  {
+    "asset": "pix",
+    "root": 44.581,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": 85.152,
+    "idleLow": 85.152,
+    "center": 100,
+    "clearance": 73.276
+  },
+  {
+    "asset": "reksai",
+    "root": 0,
+    "groundBoneRelativeToRoot": 3.503,
+    "idleSupport": -1.434,
+    "idleLow": -1.434
+  },
+  {
+    "asset": "rift_herald",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.001,
+    "idleSupport": -0.28,
+    "idleLow": -6.594
+  },
+  {
+    "asset": "samira",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.136,
+    "idleLow": -0.136
+  },
+  {
+    "asset": "sand_soldier",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": 0.119,
+    "idleLow": 0.119
+  },
+  {
+    "asset": "scuttle_crab",
+    "root": 0,
+    "groundBoneRelativeToRoot": 2.4,
+    "idleSupport": -0.063,
+    "idleLow": -0.063
+  },
+  {
+    "asset": "sett",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.001,
+    "idleSupport": -0.197,
+    "idleLow": -0.197
+  },
+  {
+    "asset": "sion",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.13,
+    "idleLow": -2.781
+  },
+  {
+    "asset": "sion-alt",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.126,
+    "idleLow": -0.887
+  },
+  {
+    "asset": "sivir",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.039,
+    "idleLow": -0.039
+  },
+  {
+    "asset": "sona",
+    "root": 16.939,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 48.651,
+    "idleLow": 44.752,
+    "center": 110.801,
+    "clearance": 40
+  },
+  {
+    "asset": "teemo",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.263,
+    "idleLow": -0.263
+  },
+  {
+    "asset": "tibbers",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0.406,
+    "idleSupport": 0.01,
+    "idleLow": 0.01
+  },
+  {
+    "asset": "tristana",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.001,
+    "idleSupport": 0.138,
+    "idleLow": 0.138
+  },
+  {
+    "asset": "tryndamere",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.911,
+    "idleLow": -0.911
+  },
+  {
+    "asset": "twisted_fate",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.004,
+    "idleLow": -0.004
+  },
+  {
+    "asset": "twitch",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.764,
+    "idleLow": -1.495
+  },
+  {
+    "asset": "void_scuttle_crab",
+    "root": 0,
+    "groundBoneRelativeToRoot": 3.6,
+    "idleSupport": 0.217,
+    "idleLow": 0.217
+  },
+  {
+    "asset": "void_spawn",
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.001,
+    "idleSupport": -0.171,
+    "idleLow": -0.171
+  },
+  {
+    "asset": "voidfish",
+    "root": 68.384,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 85.942,
+    "idleLow": 85.942,
+    "center": 100,
+    "clearance": 83.71
+  },
+  {
+    "asset": "voidfish_ranged",
+    "root": 65.692,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": 89.975,
+    "idleLow": 89.726,
+    "center": 100,
+    "clearance": 83.566
+  },
+  {
+    "asset": "voidling",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.367,
+    "idleLow": -0.367
+  },
+  {
+    "asset": "voidmite",
+    "root": 0,
+    "groundBoneRelativeToRoot": null,
+    "idleSupport": 0.016,
+    "idleLow": 0.016
+  },
+  {
+    "asset": "xin",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.599,
+    "idleLow": -0.599
+  },
+  {
+    "asset": "yorick",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.232,
+    "idleLow": -11.424
+  },
+  {
+    "asset": "ziggs",
+    "root": 0,
+    "groundBoneRelativeToRoot": 0,
+    "idleSupport": -0.538,
+    "idleLow": -0.538
+  },
+  {
+    "asset": "scuttle_crab-death",
+    "root": 0,
+    "groundBoneRelativeToRoot": 2.4,
+    "idleSupport": -0.62,
+    "idleLow": -2.332
+  },
+  {
+    "asset": "void_scuttle_crab-death",
+    "root": 0,
+    "groundBoneRelativeToRoot": 3.6,
+    "idleSupport": -0.549,
+    "idleLow": -2.819
+  }
+]

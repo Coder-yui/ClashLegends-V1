@@ -426,10 +426,10 @@ try {
         await step();
         const fx = window.paint.effects.find(fx => fx.key === "hit/" + impact.seq);
         if (!fx) continue;
-        checkBlast(impact, fx, air ? 70 : 0);
+        checkBlast(impact, fx, air ? 90 : 0);
         const ground = window.paint.effects.find(fx => fx.key === "hit/" + impact.seq + "/ground");
         if (!ground) continue;
-        checkBlast(impact, ground, air ? 70 : 0);
+        checkBlast(impact, ground, air ? 90 : 0);
         const target = window.frame.units.find(u => u.id === victim);
         moved ||= target && Math.hypot(target.x - center.x, target.y - center.y) > 2;
       }
@@ -539,10 +539,10 @@ try {
       if (!alternate) checkSmokeOrigin();
       const direction = cast && window.castDirection(pose().rig, cast.system);
       if (alternate) {
-        check(direction?.[1] > 0.1 && origin[1] < 100, "minigun failed to aim up at an airborne unit");
+        check(direction?.[1] > 0.1 && origin[1] < 140, "minigun failed to aim up at an airborne unit");
       } else {
         const targetHeight = origin[1] + direction[1] * Math.hypot(dx, dz) / Math.hypot(direction[0], direction[2]);
-        check(Math.abs(targetHeight - 100) < 1, "rocket muzzle aimed at height " + targetHeight);
+        check(Math.abs(targetHeight - 140) < 1, "rocket muzzle aimed at height " + targetHeight);
       }
     }
     for (const team of [0, 1]) {
@@ -576,7 +576,7 @@ try {
       e.tick === fatal.tick && e.fact.kind === "died" && e.fact.data === pix), "expected lethal airborne hit");
     await step();
     for (const suffix of ["", "/ground"])
-      checkBlast(fatal, window.paint.effects.find(fx => fx.key === "hit/" + fatal.seq + suffix), 70);
+      checkBlast(fatal, window.paint.effects.find(fx => fx.key === "hit/" + fatal.seq + suffix), 90);
     await edit({ action: "clear" });
     await edit({ action: "deploy", card: "demacian_standard", team: 1, x: 380, y: 740 });
     await edit({ action: "deploy", card: "jinx", team: 0, x: 380, y: 880 });

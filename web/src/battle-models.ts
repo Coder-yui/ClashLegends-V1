@@ -37,7 +37,10 @@ import { JinxWeaponPose } from "./jinx-weapon";
 import { BattleEffects, type Launch } from "./battle-effects";
 import { bearFallProgress, spellsWithGroundWarnings, states as placementStates, type Placement } from "./deployment-preview";
 import { anchorBone, homingPosition, projectBattlePoint, resolveTargetPoint, type BodyAnchor } from "./battle-anchors";
-import { airborneHeight, fieldMargin, flightElevation } from "./battle-geometry";
+import { measureBody, type BodyRange } from "./model-body";
+export { reviewMesh } from "./model-body";
+import { flightRules, groundElevation, modelElevation } from "./model-height";
+import { airborneCenterHeight, fieldMargin } from "./battle-geometry";
 import { ReplayCamera } from "./replay-camera";
 import { LowtideTerrain } from "./lowtide-terrain";
 import { applyDockStructureMaterials } from "./lowtide-structures";
@@ -217,11 +220,11 @@ export function enableStructureShadows(root: Object3D) {
 
 type ModelAsset = GLTF & {
   bounds: Box3;
-  centerY: number;
+  bodyRange: BodyRange;
   releaseSockets?: Vector3[];
   nexusTrails?: Awaited<ReturnType<typeof loadNexusTrails>>;
   airBounds?: Box3;
-  airCenterY?: number;
+  airBodyRange?: BodyRange;
   flightBaseY?: number;
   swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>;
   worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>>;
@@ -387,13 +390,11 @@ export class ActorModel {
     }
     return this.effectMeshes;
   }
-  private centerY!: number;
+  private bodyRange!: BodyRange;
   private flightBaseY = 0;
   private flightBlend = 1;
   private elevationAt(scale: number) {
-    if (!this.profile.air) return this.profile.groundOffset * (scale / this.profile.scale);
-    const correction = flightElevation(this.centerY, this.flightBaseY, scale);
-    return this.profile.groundOffset + (correction - this.profile.groundOffset) * this.flightBlend;
+    return modelElevation(this.profile, this.bodyRange.center, this.flightBaseY, scale, this.flightBlend);
   }
 
   get elevation() { return this.elevationAt(this.root.scale.y); }
@@ -426,7 +427,7 @@ export class ActorModel {
     }
     if (slot === "head" && this.headBone) return this.headBone.getWorldPosition(out);
     out.copy(this.root.position);
-    out.y += referenceAnchorHeight(slot, this.bounds, this.centerY) * this.root.scale.y;
+    out.y += referenceAnchorHeight(slot, this.bounds, this.bodyRange.center) * this.root.scale.y;
     if (slot === "modelBase") out.y = Math.max(0, out.y);
     return out;
   }
@@ -557,7 +558,7 @@ export class ActorModel {
     this.hands = (profile.hands ?? (profile.hand ? [profile.hand] : [])).map(
       (name) => this.root.getObjectByName(name),
     );
-    this.centerY = profile.air ? asset.airCenterY ?? asset.centerY : asset.centerY;
+    this.bodyRange = profile.air ? asset.airBodyRange ?? asset.bodyRange : asset.bodyRange;
     this.bounds = profile.asset === "aatrox-alt" && asset.airBounds ? asset.airBounds : asset.bounds;
     this.flightBaseY = asset.flightBaseY ?? this.bounds.min.y;
     this.headOffset = undefined;
@@ -595,10 +596,10 @@ export class ActorModel {
     const top =
       (max.y * lift - back) * this.root.scale.y + this.elevation * lift;
     const clearanceLift = this.profile.air
-      ? Math.max(0, this.elevation + this.centerY * this.root.scale.y - airborneHeight) : 0;
+      ? Math.max(0, this.elevation + this.bodyRange.center * this.root.scale.y - airborneCenterHeight) : 0;
     this.headOffset = Math.max(
       0,
-      Math.min(top, visualRadius(u) * this.effectBody.growth * 3.25 + (this.profile.air ? airborneHeight + clearanceLift * lift : 0)),
+      Math.min(top, visualRadius(u) * this.effectBody.growth * 3.25 + (this.profile.air ? airborneCenterHeight + clearanceLift * lift : 0)),
     );
     return this.headOffset;
   }
@@ -905,39 +906,15 @@ async function animationPack(name: string, version?: string) {
   const data = await glb(name + ".glb", version);
   return data.animations;
 }
-// A parked Gnar prop can sit far below the floor in otherwise visible poses.
-export function reviewMesh(mesh: Mesh, asset?: string) {
-  return (
-    asset !== "gnar" || [mesh.material].flat().some((m) => m.name === "Gnar")
-  );
-}
-function measureBody(asset: GLTF, profile: ModelProfile, box: Box3) {
-  const v = new Vector3();
-  asset.scene.traverseVisible((o) => {
-    if (!(o instanceof Mesh) || !reviewMesh(o, profile.asset)) return;
-    for (let i = 0; i < o.geometry.attributes.position.count; i++) {
-      o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
-      box.expandByPoint(v);
-    }
-  });
-}
-
-// Use the soles for upright flyers and the belly for the long dragon. Wings,
-// weapons and tail tips can pass below these supports during an authored motion.
-const footJoints = /^[lr]_(foot|toe)$/i;
-const flightSupportJoints: Readonly<Record<string, RegExp | undefined>> = {
-  "aatrox-alt": footJoints, kayle: footJoints, kayle_ranged: footJoints, malzahar: footJoints,
-  aurelionsol: /^(neck1|tail0)$/i,
-};
-
 // Sample at load time, keeping a single root correction across motion changes.
 function measureFlightBase(asset: GLTF, profile: ModelProfile, mixer: AnimationMixer,
   clips: AnimationClip[], idleBounds: Box3) {
-  const joints = flightSupportJoints[profile.asset];
+  const rule = flightRules[profile.asset];
+  const joints = rule?.support;
   const soles: Object3D[] = [];
   const surfaces: { mesh: Mesh; vertices: number[] }[] = [];
   asset.scene.traverseVisible(mesh => {
-    if (joints === footJoints && mesh.type === "Bone" && joints.test(mesh.name)) soles.push(mesh);
+    if (rule?.soles && mesh.type === "Bone" && rule.support.test(mesh.name)) soles.push(mesh);
     if (!(mesh instanceof Mesh) || ![mesh.material].flat().some(material => material.visible)) return;
     const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
     const support = joints && mesh instanceof SkinnedMesh
@@ -960,8 +937,8 @@ function measureFlightBase(asset: GLTF, profile: ModelProfile, mixer: AnimationM
   for (const clip of new Set(clips)) {
     mixer.stopAllAction();
     const action = mixer.clipAction(clip).reset().play();
-    for (const phase of [0, .25, .5, .75]) {
-      action.time = clip.duration * phase;
+    for (let i = 0; i < 16; i++) {
+      action.time = clip.duration * i / 16;
       mixer.update(0);
       asset.scene.updateMatrixWorld(true);
       for (const foot of soles) base = Math.min(base, foot.getWorldPosition(point).y);
@@ -972,24 +949,6 @@ function measureFlightBase(asset: GLTF, profile: ModelProfile, mixer: AnimationM
     }
   }
   return Number.isFinite(base) ? base : idleBounds.min.y;
-}
-
-// Only the height belongs to the target anchor. Keeping XZ on the unit axis
-// makes turning in place as stable as switching attack clips.
-function referenceCenterY(scene: Object3D, bounds: Box3, profile: ModelProfile) {
-  const bones = new Map<string, Object3D>();
-  scene.traverse(o => { if (o.type === "Bone") bones.set(o.name.toLowerCase(), o); });
-  const lookup = (name: string) => bones.get(name.toLowerCase());
-  if (profile.surfaceMode === "tower") {
-    // The statue's head is below the raised staff. Measure from the visible base in the idle pose.
-    const head = lookup("C_Buffbone_Glb_Head_Loc");
-    if (head) return (bounds.min.y + head.getWorldPosition(new Vector3()).y) / 2;
-  }
-  // The Herald's centre joint is at foot level.
-  const torso = profile.air || profile.asset === "rift_herald";
-  const bone = (profile.asset === "corki" ? lookup("pelvis") : undefined)
-    ?? anchorBone(torso ? "torso" : "center", lookup);
-  return bone ? bone.getWorldPosition(new Vector3()).y : (bounds.min.y + bounds.max.y) / 2;
 }
 
 export async function loadModel(
@@ -1111,11 +1070,17 @@ export async function loadModel(
     floor.renderOrder = -101;
     asset.scene.add(floor);
   }
-  measureBody(asset, profile, bounds);
+  let bodyRange = measureBody(asset.scene, profile, bounds);
+  // Keep the library's own framing, but match the shared battle rig's target.
+  if (profile.asset === "jinx-alt") {
+    mixer.stopAllAction();
+    const base = profileFor({ kind: "jinx", team: 0 })!;
+    mixer.clipAction(asset.animations.find(c => c.name === base.idle)!).play();
+    mixer.update(0);
+    asset.scene.updateMatrixWorld(true);
+    bodyRange = measureBody(asset.scene, base, new Box3());
+  }
   if (clipAtGround) bounds.min.y = Math.max(0, bounds.min.y);
-  // Sivir's shield was calibrated in the imported resting pose.
-  if (profile.asset === "sivir") mixer.stopAllAction();
-  const centerY = referenceCenterY(asset.scene, bounds, profile);
   const flightBaseY = profile.air
     ? measureFlightBase(asset, profile, mixer, [idle, asset.animations.find(c => c.name === profile.run)!], bounds)
     : undefined;
@@ -1139,16 +1104,37 @@ export async function loadModel(
   }
   mixer.uncacheRoot(asset.scene);
   try {
-    const model = Object.assign(asset, { bounds, centerY, flightBaseY, releaseSockets }) as ModelAsset;
+    const model = Object.assign(asset, { bounds, bodyRange, flightBaseY, releaseSockets }) as ModelAsset;
     if (profile.asset.startsWith("nexus-"))
       model.nexusTrails = await loadNexusTrails(asset.scene, asset.animations.find(c => c.name === profile.death.clip)!, profile.asset === "nexus-red");
     if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") model.swordMask = await loadPassiveSwordMask();
     model.worldEnderMaps = mode === "review" && model.swordMask ? await loadWorldEnderMaps() : undefined;
+    if (mode === "review" && profile.asset === "aatrox")
+      Object.assign(model, measureWorldEnder(asset, asset.animations));
     return model;
   } catch (error) {
     releaseAsset(asset);
     throw error;
   }
+}
+
+// A review library can contain both stances in one scene. Measure the same
+// winged reference as a match that loads the skill pack separately.
+function measureWorldEnder(body: GLTF, extra: AnimationClip[]) {
+  const air = alternateProfile("aatrox")!;
+  const mixer = new AnimationMixer(body.scene);
+  mixer.clipAction(extra.find(c => c.name === air.idle)!).play();
+  mixer.update(0);
+  const surfaces = modelSurfaces(body.scene, air);
+  surfaces?.(air.idle, 0, true);
+  body.scene.updateMatrixWorld(true);
+  const airBounds = new Box3();
+  const airBodyRange = measureBody(body.scene, air, airBounds);
+  const flightBaseY = measureFlightBase(body, air, mixer, extra.filter(c => c.name === air.idle || c.name === air.run), airBounds);
+  mixer.stopAllAction();
+  mixer.uncacheRoot(body.scene);
+  surfaces?.(profileFor({ kind: "aatrox", team: 0 })!.idle, 0, false);
+  return { airBounds, airBodyRange, flightBaseY };
 }
 
 // One owner per match or lab. Bodies are shared by skilled and unskilled actors.
@@ -1168,23 +1154,9 @@ export class ModelResources {
 
   private async loadWorldEnder(): Promise<ModelAsset> {
     const ground = profileFor({ kind: "aatrox", team: 0 })!;
-    const air = alternateProfile("aatrox")!;
     const [body, extra] = await Promise.all([this.body(ground), this.pack(castPack(ground, "aatrox.world-ender")!)]);
     const worldEnderMaps = await loadWorldEnderMaps();
-    const mixer = new AnimationMixer(body.scene);
-    mixer.clipAction(extra.find(c => c.name === air.idle)!).play();
-    mixer.update(0);
-    const surfaces = modelSurfaces(body.scene, air);
-    surfaces?.(air.idle, 0, true);
-    body.scene.updateMatrixWorld(true);
-    const airBounds = new Box3();
-    measureBody(body, air, airBounds);
-    const airCenterY = referenceCenterY(body.scene, airBounds, air);
-    const flightBaseY = measureFlightBase(body, air, mixer, extra.filter(c => c.name === air.idle || c.name === air.run), airBounds);
-    mixer.stopAllAction();
-    mixer.uncacheRoot(body.scene);
-    surfaces?.(ground.idle, 0, false);
-    return { ...body, animations: [...body.animations, ...extra], airBounds, airCenterY, flightBaseY, worldEnderMaps };
+    return { ...body, animations: [...body.animations, ...extra], ...measureWorldEnder(body, extra), worldEnderMaps };
   }
   body(profile: ModelProfile) {
     const body = sharedBody(profile.asset);
@@ -1687,7 +1659,7 @@ export class BattleModels {
       const sign = this.me ? -1 : 1;
       actor.root.position.set(
         sign * (ruin.x - width / 2),
-        0,
+        actor.elevation,
         sign * (ruin.y - height / 2),
       );
       actor.root.rotation.y = ruin.team === this.me ? Math.PI : 0;
@@ -1802,6 +1774,7 @@ export class BattleModels {
       const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")});
       const actor = profile && this.actorFor(path.owner, profile);
       if (!actor) continue;
+      actor.resize({ kind: path.kind, radius: path.pose.radius });
       const sign = this.me ? -1 : 1, origin = path.path[0], facing = path.pose.facing;
       actor.root.position.set(sign*(origin.x-width/2), actor.elevation, sign*(origin.y-height/2));
       actor.root.rotation.y = (profile.fixedFacing
@@ -1973,7 +1946,7 @@ export class BattleModels {
         const scale = profile.scale * growth;
         world = new Vector3(
           sign * (shot.origin.x - width / 2) + scale * (local.x * Math.cos(yaw) + local.z * Math.sin(yaw)),
-          profile.groundOffset * growth + scale * local.y,
+          groundElevation(profile, scale) + scale * local.y,
           sign * (shot.origin.y - height / 2) + scale * (local.z * Math.cos(yaw) - local.x * Math.sin(yaw)),
         );
       }

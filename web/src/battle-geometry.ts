@@ -1,14 +1,10 @@
 // Presentation margin in map coordinates. Input, simulation and terrain still
 // use the original map rectangle, even when actors extend past its edge.
 export const fieldMargin = 160;
-export const airborneHeight = 100;
-export const airborneBaseHeight = 70;
-const flightClearance = 40;
-
-// Local reference heights come from the loaded rig. The result is a world-space root Y.
-export function flightElevation(chestY: number, undersideY: number, scale: number) {
-  return Math.max(airborneHeight - chestY * scale, flightClearance - undersideY * scale);
-}
+export const airborneCenterHeight = 140;
+export const flightClearance = 50;
+// Fixed ground reference for impacts on flying units, independent of their scale.
+export const airborneGroundHeight = 90;
 
 export function fieldPoint(
   el: HTMLElement,

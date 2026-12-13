@@ -1,3 +1,4 @@
+import { groundElevation } from "./model-height";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   OrthographicCamera,
@@ -487,7 +488,7 @@ export function EffectInspector({
           // In the isolated preview the particle group supplies the outer scale.
           const host = new Group();
           host.scale.setScalar(profile.scale / baseScale);
-          host.position.y = profile.groundOffset / baseScale;
+          host.position.y = groundElevation(profile) / baseScale;
           host.add(body);
           sourceSpace.add(host);
           native.boundHeight = particleDimensions(policy, name, baseScale, effectBody(profile.asset, 0, 1)).boundHeight;

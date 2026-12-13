@@ -115,9 +115,20 @@ try {
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");
     await toggle.press("Enter");
     await overlay.locator('[data-anchor="ground"] circle[cx]').waitFor();
-    assert.equal(await overlay.locator("g:visible").count(), 6);
+    assert.equal(await overlay.locator("g:visible").count(), 8);
+    const guides = await overlay.locator(".wb-body-guide").evaluateAll(lines => lines.map(l => ({
+      width: l.x2.baseVal.value - l.x1.baseVal.value, y: l.y1.baseVal.value,
+      height: Number(l.parentElement.querySelector("text").textContent.split(" ").pop()),
+    })));
+    assert.equal(guides.length, 3);
+    assert(guides.every(g => g.width > 0 && Number.isFinite(g.height)));
+    const [upper, middle, lower] = guides;
+    assert(upper.y < middle.y && middle.y < lower.y);
+    assert(Math.abs((upper.height + lower.height) / 2 - middle.height) <= .11);
+    if (model === "princess_tower") assert.equal(middle.height, 88.5);
     const body = await coord("center");
     if (model === "nocturne") {
+      assert.equal(middle.height, 140);
       assert.ok((await coord("ground"))[1] > (await coord("modelBase"))[1] + 5);
       const origin = await coord("ground");
       const canvas = await page.getByLabel("模型观察").boundingBox();

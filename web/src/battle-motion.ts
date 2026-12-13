@@ -43,7 +43,6 @@ export interface ModelProfile {
   };
   asset: string;
   scale: number;
-  groundOffset: number;
   barHeight?: number;
   yaw?: number;
   fixedFacing?: boolean;
@@ -82,7 +81,6 @@ const ashe: ModelProfile = {
   deployTail: true,
   blends: { attack: 1.2, idle: 2 },
   scale: 0.48,
-  groundOffset: 0,
   idle: "Idle1",
   run: "Run",
   attacks: attacks(["Attack1", "Attack2"]),
@@ -107,7 +105,6 @@ function building(
     scale,
     idle,
     run: idle,
-    groundOffset: 0,
     attacks: [],
     death: { clip: death, ticks: 16, blend: 0 },
     ...options,
@@ -135,30 +132,27 @@ function laneBuilding(
 
 function minions(
   role: "melee" | "ranged" | "siege" | "super",
-  footOffsets: [number, number],
   clips: string[],
   death: string,
   hand?: string,
 ): [ModelProfile, ModelProfile] {
-  const profile = (side: "order" | "chaos", index: number): ModelProfile => {
+  const profile = (side: "order" | "chaos"): ModelProfile => {
     const asset = `${role}-${side}` as const;
     const scale = modelScaleAtA(asset, `${role}_minion`);
     return {
       asset, scale,
-      groundOffset: footOffsets[index] * scale,
       deploy: "Idle1", idle: "Idle1", run: "Run",
       attacks: attacks(clips),
       death: { clip: death, ticks: 10, blend: 0 },
       hand,
     };
   };
-  return [profile("order", 0), profile("chaos", 1)];
+  return [profile("order"), profile("chaos")];
 }
 const standardAttacks = ["Attack1", "Attack2"],
   cannonAttacks = ["Attack1_BASE", "Attack2_BASE"];
 const dummy = teams(
   building("target_dummy", 90, "Idle1_Base", "Death", {
-    groundOffset: -0.836,
     death: { clip: "Death", ticks: 20, blend: 0 },
     events: { hit: { clip: "Hit", blend: 0.8, outBlend: 1.6 } },
     deploy: "Spawn",
@@ -222,24 +216,21 @@ const effigy = building(
 );
 const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   ashe,
-  melee_minion: minions("melee", [-1.944444, 6.031746], standardAttacks, "Death"),
+  melee_minion: minions("melee", standardAttacks, "Death"),
   ranged_minion: minions(
     "ranged",
-    [-2.75, -3.866667],
     standardAttacks,
     "Death",
     "Buffbone_Glb_Weapon_1",
   ),
   siege_minion: minions(
     "siege",
-    [0.082645, 1.115702],
     cannonAttacks,
     "Death",
     "Cannon",
   ),
   super_minion: minions(
     "super",
-    [0.656934, -3.649635],
     standardAttacks,
     "Death_Base",
   ),
@@ -272,7 +263,6 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   training_unit_dummy: dummy,
   apex_turret: building("apex_turret", 0.66, "Idle1", "Death", {
     hand: "Buffbone_Glb_Weapon_1",
-    groundOffset: 0.11,
     casts: {
       "apex_turret.hextech-piercing-laser": {
         clip: "Attack_Beam",
@@ -317,7 +307,6 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     fixedFacing: true,
   }),
   powder_keg: building("powder_keg", 0.7, "Idle1", "Death", {
-    groundOffset: 2.612,
     events: { hit: { clip: "Timer", blend: 0, outBlend: 1.6 } },
     deploy: "Spawn",
   }),
@@ -390,7 +379,6 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   }),
   tombstone: building("tombstone", 0.2, "Idle1", "Death", {
     barHeight: 1.34 * 40,
-    groundOffset: 3.89,
     clipBlends: { "Spawn>Idle1": 0 },
     deploy: "Spawn",
   }),
@@ -492,7 +480,6 @@ export function followupProfile(
   const body = {
     asset: follow.asset,
     scale: 40,
-    groundOffset: 0,
     idle: follow.clip,
     run: follow.clip,
     attacks: [],

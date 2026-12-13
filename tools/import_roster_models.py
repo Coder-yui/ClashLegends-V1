@@ -253,7 +253,6 @@ def profile(key, form, options):
         "asset": form["asset"],
         "scale": (DESIGN_SCALE[scale_key] * 40 / json.loads(MODEL_SCALES.read_text())[form["asset"]]
                   if scale_key in DESIGN_SCALE else 40),
-        "groundOffset": 0,
         "idle": idle,
         "run": roles.get("move", [idle])[0],
         "attacks": [
