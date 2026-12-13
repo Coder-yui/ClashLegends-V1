@@ -1,0 +1,657 @@
+{
+  "date": "2026-12-13",
+  "ruleset": "classic-22",
+  "ticksPerSecond": 20,
+  "workbench": {
+    "entry": "/play/assets/index-xofvMTh5.js",
+    "rows": [
+      {
+        "card": "voidfish_ranged_single",
+        "count": 1,
+        "marked": 1,
+        "first": 8,
+        "child": 11,
+        "firstReady": 20,
+        "fresh": true,
+        "samePoint": true,
+        "spawn": 55,
+        "ready": 75,
+        "spawnAction": "Deploying",
+        "at19": "Deploying",
+        "at20": "Windup",
+        "remaining": 0
+      },
+      {
+        "card": "voidfish_ranged",
+        "count": 3,
+        "marked": 3,
+        "first": 8,
+        "child": 17,
+        "firstReady": 20,
+        "fresh": true,
+        "samePoint": true,
+        "spawn": 55,
+        "ready": 75,
+        "spawnAction": "Deploying",
+        "at19": "Deploying",
+        "at20": "Windup",
+        "remaining": 0
+      },
+      {
+        "card": "voidfish_ranged_army",
+        "count": 6,
+        "marked": 6,
+        "first": 8,
+        "child": 26,
+        "firstReady": 20,
+        "fresh": true,
+        "samePoint": true,
+        "spawn": 55,
+        "ready": 75,
+        "spawnAction": "Deploying",
+        "at19": "Deploying",
+        "at20": "Windup",
+        "remaining": 0
+      }
+    ]
+  },
+  "workbenchLethalZapTwice": [
+    {
+      "card": "voidfish_ranged_single",
+      "team": 0,
+      "marked": 1,
+      "originals": 1,
+      "children": 1,
+      "spawn": 55,
+      "ready": 75,
+      "same": true,
+      "ordinary": true,
+      "success": true
+    },
+    {
+      "card": "voidfish_ranged_single",
+      "team": 1,
+      "marked": 1,
+      "originals": 1,
+      "children": 1,
+      "spawn": 55,
+      "ready": 75,
+      "same": true,
+      "ordinary": true,
+      "success": true
+    },
+    {
+      "card": "voidfish_ranged",
+      "team": 0,
+      "marked": 3,
+      "originals": 3,
+      "children": 3,
+      "spawn": 55,
+      "ready": 75,
+      "same": true,
+      "ordinary": true,
+      "success": true
+    },
+    {
+      "card": "voidfish_ranged",
+      "team": 1,
+      "marked": 3,
+      "originals": 3,
+      "children": 3,
+      "spawn": 55,
+      "ready": 75,
+      "same": true,
+      "ordinary": true,
+      "success": true
+    },
+    {
+      "card": "voidfish_ranged_army",
+      "team": 0,
+      "marked": 6,
+      "originals": 6,
+      "children": 6,
+      "spawn": 55,
+      "ready": 75,
+      "same": true,
+      "ordinary": true,
+      "success": true
+    },
+    {
+      "card": "voidfish_ranged_army",
+      "team": 1,
+      "marked": 6,
+      "originals": 6,
+      "children": 6,
+      "spawn": 55,
+      "ready": 75,
+      "same": true,
+      "ordinary": true,
+      "success": true
+    }
+  ],
+  "mountedPreview": [
+    {
+      "owner": "voidfish_ranged_single",
+      "fx": "voidfish_ranged/regeneration",
+      "stats": {
+        "engine": "three.js r185",
+        "model": "voidfish_ranged",
+        "scale": "0.52",
+        "boundSize": "195.82358053148866",
+        "system": "voidfish_ranged/regeneration",
+        "particles": "36"
+      },
+      "native": 34,
+      "on": 36,
+      "off": 0
+    },
+    {
+      "owner": "voidfish_ranged",
+      "fx": "voidfish_ranged/regeneration",
+      "stats": {
+        "engine": "three.js r185",
+        "model": "voidfish_ranged",
+        "scale": "0.52",
+        "boundSize": "195.82358053148866",
+        "system": "voidfish_ranged/regeneration",
+        "particles": "36"
+      },
+      "native": 34,
+      "on": 36,
+      "off": 0
+    },
+    {
+      "owner": "voidfish_ranged_army",
+      "fx": "voidfish_ranged/regeneration",
+      "stats": {
+        "engine": "three.js r185",
+        "model": "voidfish_ranged",
+        "scale": "0.52",
+        "boundSize": "195.82358053148866",
+        "system": "voidfish_ranged/regeneration",
+        "particles": "36"
+      },
+      "native": 34,
+      "on": 36,
+      "off": 0
+    }
+  ],
+  "replay": [
+    {
+      "kind": "voidfish_ranged",
+      "seat": 0,
+      "quality": "high",
+      "originals": [
+        10,
+        11,
+        12
+      ],
+      "child": 32,
+      "eggFirstFrame": 115,
+      "bodyVisible": 129,
+      "teethVisible": 129,
+      "readyTick": 134,
+      "firstAttack": 134,
+      "attackHits": 15,
+      "checksPassed": 21,
+      "deathTick": 114,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_army",
+      "seat": 0,
+      "quality": "high",
+      "originals": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "child": 33,
+      "eggFirstFrame": 73,
+      "bodyVisible": 87,
+      "teethVisible": 87,
+      "readyTick": 92,
+      "firstAttack": 92,
+      "attackHits": 29,
+      "checksPassed": 21,
+      "deathTick": 72,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_single",
+      "seat": 0,
+      "quality": "high",
+      "originals": [
+        10
+      ],
+      "child": 22,
+      "eggFirstFrame": 106,
+      "bodyVisible": 120,
+      "teethVisible": 120,
+      "readyTick": 125,
+      "firstAttack": 125,
+      "attackHits": 5,
+      "checksPassed": 21,
+      "deathTick": 105,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 105,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged",
+      "seat": 0,
+      "quality": "low",
+      "originals": [
+        10,
+        11,
+        12
+      ],
+      "child": 32,
+      "eggFirstFrame": 115,
+      "bodyVisible": 129,
+      "teethVisible": 129,
+      "readyTick": 134,
+      "firstAttack": 134,
+      "attackHits": 15,
+      "checksPassed": 21,
+      "deathTick": 114,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_army",
+      "seat": 0,
+      "quality": "low",
+      "originals": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "child": 33,
+      "eggFirstFrame": 73,
+      "bodyVisible": 87,
+      "teethVisible": 87,
+      "readyTick": 92,
+      "firstAttack": 92,
+      "attackHits": 29,
+      "checksPassed": 21,
+      "deathTick": 72,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_single",
+      "seat": 0,
+      "quality": "low",
+      "originals": [
+        10
+      ],
+      "child": 22,
+      "eggFirstFrame": 106,
+      "bodyVisible": 120,
+      "teethVisible": 120,
+      "readyTick": 125,
+      "firstAttack": 125,
+      "attackHits": 5,
+      "checksPassed": 21,
+      "deathTick": 105,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 105,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged",
+      "seat": 1,
+      "quality": "high",
+      "originals": [
+        10,
+        11,
+        12
+      ],
+      "child": 32,
+      "eggFirstFrame": 115,
+      "bodyVisible": 129,
+      "teethVisible": 129,
+      "readyTick": 134,
+      "firstAttack": 134,
+      "attackHits": 15,
+      "checksPassed": 21,
+      "deathTick": 114,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_army",
+      "seat": 1,
+      "quality": "high",
+      "originals": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "child": 33,
+      "eggFirstFrame": 73,
+      "bodyVisible": 87,
+      "teethVisible": 87,
+      "readyTick": 92,
+      "firstAttack": 92,
+      "attackHits": 29,
+      "checksPassed": 21,
+      "deathTick": 72,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_single",
+      "seat": 1,
+      "quality": "high",
+      "originals": [
+        10
+      ],
+      "child": 22,
+      "eggFirstFrame": 106,
+      "bodyVisible": 120,
+      "teethVisible": 120,
+      "readyTick": 125,
+      "firstAttack": 125,
+      "attackHits": 5,
+      "checksPassed": 21,
+      "deathTick": 105,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 105,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged",
+      "seat": 1,
+      "quality": "low",
+      "originals": [
+        10,
+        11,
+        12
+      ],
+      "child": 32,
+      "eggFirstFrame": 115,
+      "bodyVisible": 129,
+      "teethVisible": 129,
+      "readyTick": 134,
+      "firstAttack": 134,
+      "attackHits": 15,
+      "checksPassed": 21,
+      "deathTick": 114,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_army",
+      "seat": 1,
+      "quality": "low",
+      "originals": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "child": 33,
+      "eggFirstFrame": 73,
+      "bodyVisible": 87,
+      "teethVisible": 87,
+      "readyTick": 92,
+      "firstAttack": 92,
+      "attackHits": 29,
+      "checksPassed": 21,
+      "deathTick": 72,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 114,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_single",
+      "seat": 1,
+      "quality": "low",
+      "originals": [
+        10
+      ],
+      "child": 22,
+      "eggFirstFrame": 106,
+      "bodyVisible": 120,
+      "teethVisible": 120,
+      "readyTick": 125,
+      "firstAttack": 125,
+      "attackHits": 5,
+      "checksPassed": 21,
+      "deathTick": 105,
+      "impact": {
+        "cast": 55,
+        "first": 56,
+        "last": 66,
+        "scale": 0.52
+      },
+      "lights": {
+        "cast": 55,
+        "first": 67,
+        "last": 105,
+        "scale": 41.468650587533475
+      },
+      "layersPerOwner": [
+        11
+      ]
+    }
+  ],
+  "checks": [
+    "Only living marked fish have sustained lights after impact",
+    "Summon model uses its own A",
+    "Summon collision radius",
+    "One teeth light per visible fish, none inside the egg",
+    "No summon hit particle",
+    "finite particle transforms",
+    "positive size and valid clock",
+    "Skin0 gear selects its own teeth light",
+    "Teeth light uses the fish clock",
+    "skin idle stays on its source bone",
+    "Attack resolves without a target particle",
+    "voidfish_ranged/regeneration stays on the casting fish",
+    "voidfish_ranged/regeneration uses the buff clock",
+    "Root tilt does not rotate regeneration",
+    "Regeneration reads the original box",
+    "Sustained lights follow Root position, body height and cast clock",
+    "One ordinary deployment at the marked fish's death site",
+    "Replacement uses its own egg and reveal clock",
+    "Fresh fish has no active skill or regeneration",
+    "No action before ordinary deployment ends",
+    "Seeking restores the egg or visible fish without the old status"
+  ],
+  "impactLayers": [
+    "Drops",
+    "Flare",
+    "Flash",
+    "shards1",
+    "Groundlights3",
+    "Groundlights4",
+    "Dark_Flash",
+    "Flash_Vertical",
+    "Border2",
+    "vecalign",
+    "VerticalFlare_Mid"
+  ]
+}

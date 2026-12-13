@@ -1,0 +1,1340 @@
+{
+  "counts": {
+    "accepted": 20,
+    "systems": 73,
+    "emitters": 394,
+    "drawSystems": 38,
+    "drawLayers": 107,
+    "uniqueMeshes": 46,
+    "emissionMeshLayers": 31,
+    "swingSystems": 10,
+    "swingLayers": 21
+  },
+  "accepted": {
+    "蓝方防御塔": [
+      "turret/blue_bolt",
+      "turret/blue_hit",
+      "turret/blue_idle",
+      "turret/break_1",
+      "turret/break_2",
+      "turret/break_3",
+      "turret/explosion"
+    ],
+    "红方防御塔": [
+      "turret/break_1",
+      "turret/break_2",
+      "turret/break_3",
+      "turret/red_bolt",
+      "turret/red_explosion",
+      "turret/red_hit",
+      "turret/red_idle"
+    ],
+    "基地水晶": [
+      "nexus/explosion",
+      "nexus/idle",
+      "nexus/red_explosion",
+      "nexus/red_idle"
+    ],
+    "剑魔": [
+      "aatrox/aa_trail_01",
+      "aatrox/aa_trail_02",
+      "aatrox/aa_trail_03",
+      "aatrox/empowered",
+      "aatrox/passive_hit",
+      "aatrox/passive_ready",
+      "aatrox/passive_sheathe",
+      "aatrox/passive_trail",
+      "aatrox/r_attack_01",
+      "aatrox/r_attack_02",
+      "aatrox/r_fear"
+    ],
+    "重装部队": [
+      "baron/body",
+      "baron/siege_cast",
+      "baron/siege_flight",
+      "baron/siege_glow",
+      "baron/siege_hit",
+      "minion/blue_birth",
+      "minion/red_birth",
+      "sru_chaosminionsiege/bolt",
+      "sru_orderminionsiege/bolt"
+    ],
+    "未来守护者": [
+      "jayce/bullet",
+      "jayce/field",
+      "jayce/field_hit",
+      "jayce/first_hit_m",
+      "jayce/first_hit_r",
+      "jayce/ready_m",
+      "jayce/ready_r",
+      "jayce/stance_hammer",
+      "jayce/stance_m",
+      "jayce/stance_r",
+      "jayce/swap_m",
+      "jayce/swap_r",
+      "jayce/swipe_l",
+      "jayce/swipe_r",
+      "jayce/w_ready2"
+    ],
+    "近战兵": [
+      "baron/body",
+      "minion/blue_birth",
+      "minion/red_birth"
+    ],
+    "近战兵小队": [
+      "baron/body",
+      "minion/blue_birth",
+      "minion/red_birth"
+    ],
+    "小兵分队": [
+      "baron/blue_ranged_glow",
+      "baron/body",
+      "baron/exalted_buf",
+      "baron/ranged_flight",
+      "baron/ranged_hit",
+      "minion/blue_birth",
+      "minion/red_birth",
+      "sru_chaosminionranged/bolt",
+      "sru_orderminionranged/bolt"
+    ],
+    "远程兵": [
+      "baron/blue_ranged_glow",
+      "baron/exalted_buf",
+      "baron/ranged_flight",
+      "baron/ranged_hit",
+      "minion/blue_birth",
+      "minion/red_birth",
+      "sru_chaosminionranged/bolt",
+      "sru_orderminionranged/bolt"
+    ],
+    "远程兵小队": [
+      "baron/blue_ranged_glow",
+      "baron/exalted_buf",
+      "baron/ranged_flight",
+      "baron/ranged_hit",
+      "minion/blue_birth",
+      "minion/red_birth",
+      "sru_chaosminionranged/bolt",
+      "sru_orderminionranged/bolt"
+    ],
+    "炮车兵": [
+      "baron/siege_cast",
+      "baron/siege_flight",
+      "baron/siege_glow",
+      "baron/siege_hit",
+      "minion/blue_birth",
+      "minion/red_birth",
+      "sru_chaosminionsiege/bolt",
+      "sru_orderminionsiege/bolt"
+    ],
+    "炮车部队": [
+      "baron/siege_cast",
+      "baron/siege_flight",
+      "baron/siege_glow",
+      "baron/siege_hit",
+      "minion/blue_birth",
+      "minion/red_birth",
+      "sru_chaosminionsiege/bolt",
+      "sru_orderminionsiege/bolt"
+    ],
+    "超级兵": [
+      "baron/body",
+      "minion/blue_birth",
+      "minion/red_birth"
+    ],
+    "攻城部队": [
+      "baron/body",
+      "minion/blue_birth",
+      "minion/red_birth"
+    ],
+    "高地水晶": [
+      "inhibitor/activation",
+      "inhibitor/blue_activation",
+      "inhibitor/blue_explosion",
+      "inhibitor/blue_idle",
+      "inhibitor/explosion",
+      "inhibitor/idle",
+      "minion/blue_birth",
+      "minion/red_birth",
+      "sru_chaosminionranged/bolt",
+      "sru_chaosminionsiege/bolt",
+      "sru_orderminionranged/bolt",
+      "sru_orderminionsiege/bolt"
+    ],
+    "空投熊": [
+      "airdrop_bear/arm",
+      "airdrop_bear/aura",
+      "airdrop_bear/body",
+      "airdrop_bear/foot",
+      "airdrop_bear/hand",
+      "airdrop_bear/impact",
+      "airdrop_bear/leg",
+      "airdrop_bear/swipe1",
+      "airdrop_bear/swipe2"
+    ],
+    "虚空召唤": [
+      "void_summoning",
+      "voidfish_ranged/spawn"
+    ],
+    "提伯斯": [
+      "airdrop_bear/arm",
+      "airdrop_bear/aura",
+      "airdrop_bear/body",
+      "airdrop_bear/foot",
+      "airdrop_bear/hand",
+      "airdrop_bear/leg",
+      "airdrop_bear/swipe1",
+      "airdrop_bear/swipe2"
+    ],
+    "虚空鱼": [
+      "voidfish_ranged/spawn"
+    ]
+  },
+  "systems": {
+    "aatrox/aa_trail_01": {
+      "emitters": 3,
+      "meshLayers": {
+        "0": "Trail",
+        "1": "bright_trail"
+      },
+      "emissionMeshes": 1
+    },
+    "aatrox/aa_trail_02": {
+      "emitters": 3,
+      "meshLayers": {
+        "0": "Trail",
+        "1": "Trail1"
+      },
+      "emissionMeshes": 1
+    },
+    "aatrox/aa_trail_03": {
+      "emitters": 3,
+      "meshLayers": {
+        "0": "Trail",
+        "1": "Trail1"
+      },
+      "emissionMeshes": 1
+    },
+    "aatrox/empowered": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "aatrox/passive_hit": {
+      "emitters": 6,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "aatrox/passive_ready": {
+      "emitters": 1,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "aatrox/passive_sheathe": {
+      "emitters": 1,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "aatrox/passive_trail": {
+      "emitters": 1,
+      "meshLayers": {
+        "0": "Temp_Mesh"
+      },
+      "emissionMeshes": 0
+    },
+    "aatrox/r_attack_01": {
+      "emitters": 2,
+      "meshLayers": {
+        "0": "Trail",
+        "1": "Trail1"
+      },
+      "emissionMeshes": 0
+    },
+    "aatrox/r_attack_02": {
+      "emitters": 3,
+      "meshLayers": {
+        "0": "Trail",
+        "1": "Trail1"
+      },
+      "emissionMeshes": 1
+    },
+    "aatrox/r_fear": {
+      "emitters": 8,
+      "meshLayers": {
+        "4": "mesh",
+        "7": "Swirls"
+      },
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/arm": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/aura": {
+      "emitters": 4,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/body": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/foot": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/hand": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/impact": {
+      "emitters": 14,
+      "meshLayers": {
+        "2": "BurstNova"
+      },
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/leg": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/swipe1": {
+      "emitters": 3,
+      "meshLayers": {
+        "0": "BaseLayer",
+        "1": "BaseLayer1",
+        "2": "BaseLayer2"
+      },
+      "emissionMeshes": 0
+    },
+    "airdrop_bear/swipe2": {
+      "emitters": 3,
+      "meshLayers": {
+        "0": "BaseLayer",
+        "1": "BaseLayer1",
+        "2": "BaseLayer2"
+      },
+      "emissionMeshes": 0
+    },
+    "baron/blue_ranged_glow": {
+      "emitters": 1,
+      "meshLayers": {
+        "0": "HitBubble"
+      },
+      "emissionMeshes": 0
+    },
+    "baron/body": {
+      "emitters": 1,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "baron/exalted_buf": {
+      "emitters": 1,
+      "meshLayers": {
+        "0": "HitBubble"
+      },
+      "emissionMeshes": 0
+    },
+    "baron/ranged_flight": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "baron/ranged_hit": {
+      "emitters": 1,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "baron/siege_cast": {
+      "emitters": 3,
+      "meshLayers": {
+        "0": "VoidBall"
+      },
+      "emissionMeshes": 0
+    },
+    "baron/siege_flight": {
+      "emitters": 5,
+      "meshLayers": {
+        "0": "VoidBall"
+      },
+      "emissionMeshes": 0
+    },
+    "baron/siege_glow": {
+      "emitters": 2,
+      "meshLayers": {
+        "1": "HitBubble"
+      },
+      "emissionMeshes": 0
+    },
+    "baron/siege_hit": {
+      "emitters": 4,
+      "meshLayers": {
+        "0": "VoidSlash",
+        "2": "Praxis",
+        "3": "OmniPraxis"
+      },
+      "emissionMeshes": 0
+    },
+    "inhibitor/activation": {
+      "emitters": 1,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "inhibitor/blue_activation": {
+      "emitters": 1,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "inhibitor/blue_explosion": {
+      "emitters": 9,
+      "meshLayers": {
+        "3": "praxisRing",
+        "6": "fastCloudSuck",
+        "8": "shards1"
+      },
+      "emissionMeshes": 0
+    },
+    "inhibitor/blue_idle": {
+      "emitters": 5,
+      "meshLayers": {
+        "3": "runeBinding",
+        "4": "structureGlow"
+      },
+      "emissionMeshes": 2
+    },
+    "inhibitor/explosion": {
+      "emitters": 9,
+      "meshLayers": {
+        "3": "praxisRing",
+        "6": "fastCloudSuck",
+        "8": "shards1"
+      },
+      "emissionMeshes": 0
+    },
+    "inhibitor/idle": {
+      "emitters": 5,
+      "meshLayers": {
+        "3": "runeBinding",
+        "4": "structureGlow"
+      },
+      "emissionMeshes": 2
+    },
+    "jayce/bullet": {
+      "emitters": 7,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/field": {
+      "emitters": 9,
+      "meshLayers": {
+        "1": "AoE_Glow",
+        "2": "Lightning_Inner",
+        "3": "Lightning_Around",
+        "4": "Lightning_AoE_Telegraph",
+        "6": "Pulse",
+        "7": "Lightning_Edge",
+        "8": "Lightning_Edge1"
+      },
+      "emissionMeshes": 0
+    },
+    "jayce/field_hit": {
+      "emitters": 3,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/first_hit_m": {
+      "emitters": 10,
+      "meshLayers": {
+        "8": "Dome_Energy_Big"
+      },
+      "emissionMeshes": 0
+    },
+    "jayce/first_hit_r": {
+      "emitters": 11,
+      "meshLayers": {
+        "5": "Dome_Energy_Big"
+      },
+      "emissionMeshes": 0
+    },
+    "jayce/ready_m": {
+      "emitters": 4,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/ready_r": {
+      "emitters": 4,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/stance_hammer": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/stance_m": {
+      "emitters": 5,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/stance_r": {
+      "emitters": 6,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/swap_m": {
+      "emitters": 6,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/swap_r": {
+      "emitters": 8,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "jayce/swipe_l": {
+      "emitters": 2,
+      "meshLayers": {
+        "0": "Temp_Mesh5",
+        "1": "Temp_Mesh6"
+      },
+      "emissionMeshes": 0
+    },
+    "jayce/swipe_r": {
+      "emitters": 2,
+      "meshLayers": {
+        "0": "Temp_Mesh10",
+        "1": "Temp_Mesh11"
+      },
+      "emissionMeshes": 0
+    },
+    "jayce/w_ready2": {
+      "emitters": 1,
+      "meshLayers": {
+        "0": "Vents"
+      },
+      "emissionMeshes": 0
+    },
+    "minion/blue_birth": {
+      "emitters": 5,
+      "meshLayers": {
+        "4": "Praxis"
+      },
+      "emissionMeshes": 1
+    },
+    "minion/red_birth": {
+      "emitters": 4,
+      "meshLayers": {
+        "3": "Praxis"
+      },
+      "emissionMeshes": 1
+    },
+    "nexus/explosion": {
+      "emitters": 31,
+      "meshLayers": {
+        "2": "fastCloudSuck",
+        "11": "Praxis",
+        "12": "ring",
+        "13": "GlowMesh",
+        "14": "structureGlow",
+        "15": "GroundScorch",
+        "17": "runeBinding",
+        "19": "crackGlow",
+        "22": "InhibitorSuck_01",
+        "23": "InhibitorSuck_02",
+        "24": "InhibitorSuck_03",
+        "25": "afterGlow",
+        "28": "shards1"
+      },
+      "emissionMeshes": 3
+    },
+    "nexus/idle": {
+      "emitters": 6,
+      "meshLayers": {
+        "1": "structureGlow",
+        "4": "Temp_Mesh",
+        "5": "Temp_Mesh1"
+      },
+      "emissionMeshes": 3
+    },
+    "nexus/red_explosion": {
+      "emitters": 31,
+      "meshLayers": {
+        "2": "fastCloudSuck",
+        "11": "Praxis",
+        "12": "ring",
+        "13": "GlowMesh",
+        "14": "structureGlow",
+        "15": "GroundScorch",
+        "17": "runeBinding",
+        "19": "crackGlow",
+        "22": "InhibitorSuck_01",
+        "23": "InhibitorSuck_02",
+        "24": "InhibitorSuck_03",
+        "25": "afterGlow",
+        "28": "shards1"
+      },
+      "emissionMeshes": 3
+    },
+    "nexus/red_idle": {
+      "emitters": 6,
+      "meshLayers": {
+        "1": "structureGlow",
+        "4": "Temp_Mesh",
+        "5": "Temp_Mesh1"
+      },
+      "emissionMeshes": 3
+    },
+    "sru_chaosminionranged/bolt": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "sru_chaosminionsiege/bolt": {
+      "emitters": 4,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "sru_orderminionranged/bolt": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "sru_orderminionsiege/bolt": {
+      "emitters": 5,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "turret/blue_bolt": {
+      "emitters": 13,
+      "meshLayers": {
+        "3": "misGeo1",
+        "6": "Temp_Mesh"
+      },
+      "emissionMeshes": 0
+    },
+    "turret/blue_hit": {
+      "emitters": 6,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "turret/blue_idle": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 2
+    },
+    "turret/break_1": {
+      "emitters": 3,
+      "meshLayers": {},
+      "emissionMeshes": 2
+    },
+    "turret/break_2": {
+      "emitters": 3,
+      "meshLayers": {},
+      "emissionMeshes": 2
+    },
+    "turret/break_3": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 1
+    },
+    "turret/explosion": {
+      "emitters": 13,
+      "meshLayers": {
+        "9": "DebrisSmall2"
+      },
+      "emissionMeshes": 0
+    },
+    "turret/red_bolt": {
+      "emitters": 4,
+      "meshLayers": {
+        "2": "misGeo"
+      },
+      "emissionMeshes": 0
+    },
+    "turret/red_explosion": {
+      "emitters": 13,
+      "meshLayers": {
+        "10": "DebrisSmall2"
+      },
+      "emissionMeshes": 0
+    },
+    "turret/red_hit": {
+      "emitters": 6,
+      "meshLayers": {},
+      "emissionMeshes": 0
+    },
+    "turret/red_idle": {
+      "emitters": 2,
+      "meshLayers": {},
+      "emissionMeshes": 2
+    },
+    "void_summoning": {
+      "emitters": 20,
+      "meshLayers": {
+        "0": "Temp_Mesh6",
+        "1": "Temp_Mesh7",
+        "4": "Groundlights",
+        "6": "Voiddiscglow1",
+        "8": "Praxis",
+        "9": "Praxis1",
+        "15": "Voiddiscglow2"
+      },
+      "emissionMeshes": 0
+    },
+    "voidfish_ranged/spawn": {
+      "emitters": 14,
+      "meshLayers": {
+        "0": "Start_Liquid_Swipe01",
+        "1": "Start_Liquid_Swipe2",
+        "2": "Start_Liquid_Swipe3",
+        "3": "Start_Liquid_Swipe4",
+        "4": "Egg_Dark_Cover",
+        "5": "Egg_Fresnel",
+        "8": "Egg_Voidling",
+        "10": "Egg_Erode_AlphaBlend02",
+        "12": "Egg_Reflection4"
+      },
+      "emissionMeshes": 0
+    }
+  },
+  "skeletons": {
+    "aatrox": {
+      "skl": "aatrox.skl",
+      "count": 127,
+      "localX": {
+        "same": 99
+      },
+      "skeleton": {
+        "rotation": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "samples": {
+        "l_clavicle": [
+          [
+            -3.132033348083496,
+            12.815597534179688,
+            -0.514552116394043
+          ],
+          [
+            -3.13203335,
+            12.8155975,
+            -0.514552116
+          ]
+        ],
+        "l_shoulder": [
+          [
+            -20.905593872070312,
+            2.743011474609375,
+            -10.331899642944336
+          ],
+          [
+            -20.9055939,
+            2.74301147,
+            -10.3318996
+          ]
+        ],
+        "l_hand": [
+          [
+            -32.00000762939453,
+            -1.52587890625e-05,
+            1.9073486328125e-06
+          ],
+          [
+            -32.0000076,
+            -1.52587891e-05,
+            1.90734863e-06
+          ]
+        ],
+        "r_clavicle": [
+          [
+            3.1320343017578125,
+            12.815597534179688,
+            -0.514552116394043
+          ],
+          [
+            3.1320343,
+            12.8155975,
+            -0.514552116
+          ]
+        ],
+        "r_shoulder": [
+          [
+            19.90910530090332,
+            -2.7429962158203125,
+            10.331926345825195
+          ],
+          [
+            19.9091053,
+            -2.74299622,
+            10.3319263
+          ]
+        ],
+        "r_hand": [
+          [
+            40.49995422363281,
+            0.0,
+            9.5367431640625e-07
+          ],
+          [
+            40.4999542,
+            0,
+            9.53674316e-07
+          ]
+        ],
+        "weapon": [
+          [
+            -62.6970329284668,
+            -137.9884796142578,
+            -60.61922073364258
+          ],
+          [
+            -62.6970329,
+            -137.98848,
+            -60.6192207
+          ]
+        ],
+        "weapon_tip": [
+          [
+            -26.699119567871094,
+            4.76837158203125e-07,
+            -3.0994415283203125e-06
+          ],
+          [
+            -26.6991196,
+            4.76837158e-07,
+            -3.09944153e-06
+          ]
+        ]
+      },
+      "worldDeterminantSignBySeat": {
+        "0": {
+          "-1": 702
+        },
+        "1": {
+          "-1": 702
+        }
+      }
+    },
+    "voidfish_ranged": {
+      "skl": "belvethvoidling_base.skl",
+      "count": 27,
+      "localX": {
+        "same": 19
+      },
+      "skeleton": {},
+      "samples": {
+        "head": [
+          [
+            -10.822999954223633,
+            1.2910041809082031,
+            0.0
+          ],
+          [
+            -10.823,
+            1.29100418,
+            0
+          ]
+        ]
+      }
+    },
+    "tibbers": {
+      "skl": "annietibbers.skl",
+      "count": 49,
+      "localX": {
+        "same": 28
+      },
+      "skeleton": {},
+      "samples": {
+        "l_clavicle": [
+          [
+            -17.960206985473633,
+            26.919960021972656,
+            -8.82153034210205
+          ],
+          [
+            -17.960207,
+            26.91996,
+            -8.82153034
+          ]
+        ],
+        "l_shoulder": [
+          [
+            -27.474773406982422,
+            -14.748260498046875,
+            -2.368189811706543
+          ],
+          [
+            -27.4747734,
+            -14.7482605,
+            -2.36818981
+          ]
+        ],
+        "l_hand": [
+          [
+            -40.350372314453125,
+            1.52587890625e-05,
+            5.7220458984375e-06
+          ],
+          [
+            -40.3503723,
+            1.52587891e-05,
+            5.7220459e-06
+          ]
+        ],
+        "r_clavicle": [
+          [
+            17.960206985473633,
+            26.92041778564453,
+            -8.821534156799316
+          ],
+          [
+            17.960207,
+            26.9204178,
+            -8.82153416
+          ]
+        ],
+        "r_shoulder": [
+          [
+            27.474796295166016,
+            14.748992919921875,
+            2.3681602478027344
+          ],
+          [
+            27.4747963,
+            14.7489929,
+            2.36816025
+          ]
+        ],
+        "r_hand": [
+          [
+            40.3504638671875,
+            0.0,
+            1.1444091796875e-05
+          ],
+          [
+            40.3504639,
+            0,
+            1.14440918e-05
+          ]
+        ]
+      },
+      "worldDeterminantSignBySeat": {
+        "0": {
+          "1": 112
+        },
+        "1": {
+          "1": 112
+        }
+      }
+    },
+    "jayce-alt": {
+      "skl": "jayce.skl",
+      "count": 97,
+      "localX": {
+        "same": 59
+      },
+      "skeleton": {
+        "rotation": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "samples": {
+        "r_clavicle": [
+          [
+            2.177520275115967,
+            13.186752319335938,
+            0.9552223682403564
+          ],
+          [
+            2.17752028,
+            13.1867523,
+            0.955222368
+          ]
+        ],
+        "l_clavicle": [
+          [
+            -2.177516222000122,
+            13.187057495117188,
+            0.9552223682403564
+          ],
+          [
+            -2.17751622,
+            13.1870575,
+            0.955222368
+          ]
+        ],
+        "l_shoulder": [
+          [
+            -25.035598754882812,
+            -0.4632720947265625,
+            -2.8445823192596436
+          ],
+          [
+            -25.0355988,
+            -0.463272095,
+            -2.84458232
+          ]
+        ],
+        "l_hand": [
+          [
+            -36.185516357421875,
+            -1.52587890625e-05,
+            -9.5367431640625e-07
+          ],
+          [
+            -36.1855164,
+            -1.52587891e-05,
+            -9.53674316e-07
+          ]
+        ],
+        "r_shoulder": [
+          [
+            25.03564453125,
+            0.463348388671875,
+            2.8445842266082764
+          ],
+          [
+            25.0356445,
+            0.463348389,
+            2.84458423
+          ]
+        ],
+        "r_hand": [
+          [
+            36.18587112426758,
+            -1.52587890625e-05,
+            -1.9073486328125e-06
+          ],
+          [
+            36.1858711,
+            -1.52587891e-05,
+            -1.90734863e-06
+          ]
+        ],
+        "l_parenting_hand_loc": [
+          [
+            -11.758346557617188,
+            -2.7032470703125,
+            1.049041748046875e-05
+          ],
+          [
+            -11.7583466,
+            -2.70324707,
+            1.04904175e-05
+          ]
+        ]
+      },
+      "worldDeterminantSignBySeat": {
+        "0": {
+          "-1": 892
+        },
+        "1": {
+          "-1": 892
+        }
+      }
+    }
+  },
+  "sourceMeshes": {
+    "aatrox_base_e_dash_half_sphere.scb": {
+      "file": "e7bb4444ef0ae0b2663fb1c3.mesh.json",
+      "nativeCorners": 1080,
+      "error": 0.0,
+      "systems": [
+        "aatrox/passive_trail"
+      ]
+    },
+    "aatrox_base_ba_trail_01.scb": {
+      "file": "0350641e6f4256b7b2ad7d32.mesh.json",
+      "nativeCorners": 810,
+      "error": 0.0,
+      "systems": [
+        "aatrox/aa_trail_01",
+        "aatrox/aa_trail_02",
+        "aatrox/aa_trail_03",
+        "aatrox/r_attack_01",
+        "aatrox/r_attack_02"
+      ]
+    },
+    "belveth_base_r_groundsprawl_1.scb": {
+      "file": "a5b23899e7e5c6a1edb1470c.mesh.json",
+      "nativeCorners": 1080,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/regeneration"
+      ]
+    },
+    "belveth_base_r_minion_egg.scb": {
+      "file": "364d66f5d874f36909817fa7.mesh.json",
+      "nativeCorners": 1584,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/spawn"
+      ]
+    },
+    "belveth_r_swarm_ring.scb": {
+      "file": "23e51f394aa418402deefd33.mesh.json",
+      "nativeCorners": 960,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/regeneration"
+      ]
+    },
+    "belveth_base_r_minion_ranged.scb": {
+      "file": "c5dfaed0137db772ae90f77d.mesh.json",
+      "nativeCorners": 1992,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/spawn"
+      ]
+    },
+    "belveth_base_r_minion_swipe03.scb": {
+      "file": "bb4978797c70120ba44a05ae.mesh.json",
+      "nativeCorners": 456,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/spawn"
+      ]
+    },
+    "belveth_base_r_minion_swipe02.scb": {
+      "file": "88ceb8cdb340e7a0e66cb89e.mesh.json",
+      "nativeCorners": 456,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/spawn"
+      ]
+    },
+    "belveth_base_r_minion_swipe01.scb": {
+      "file": "dde668ace7fa35c8b5fd1d92.mesh.json",
+      "nativeCorners": 456,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/spawn"
+      ]
+    },
+    "belveth_base_r_minion_swipe04.scb": {
+      "file": "5816b91ea512903011ea62cd.mesh.json",
+      "nativeCorners": 456,
+      "error": 0.0,
+      "systems": [
+        "voidfish_ranged/spawn"
+      ]
+    },
+    "attack1_geo.scb": {
+      "file": "69f9dd287c578a9240ab517d.mesh.json",
+      "nativeCorners": 252,
+      "error": 0.0,
+      "systems": [
+        "airdrop_bear/swipe1"
+      ]
+    },
+    "attack2_geo.scb": {
+      "file": "4f5fef22c7db8e458395a777.mesh.json",
+      "nativeCorners": 228,
+      "error": 0.0,
+      "systems": [
+        "airdrop_bear/swipe2"
+      ]
+    },
+    "jayce_base_l_swipe.scb": {
+      "file": "bc4cd32efb71ab74038c436e.mesh.json",
+      "nativeCorners": 432,
+      "error": 0.0,
+      "systems": [
+        "jayce/swipe_l",
+        "jayce/swipe_r"
+      ]
+    }
+  },
+  "drawnMeshLayers": {
+    "0-high": {
+      "aatrox/aa_trail_01": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_02": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_03": [
+        0,
+        1
+      ],
+      "aatrox/passive_trail": [
+        0
+      ],
+      "aatrox/r_attack_01": [
+        0,
+        1
+      ],
+      "aatrox/r_attack_02": [
+        0,
+        1
+      ],
+      "jayce/swipe_r": [
+        0,
+        1
+      ],
+      "jayce/swipe_l": [
+        0,
+        1
+      ],
+      "airdrop_bear/swipe1": [
+        0,
+        1,
+        2
+      ],
+      "airdrop_bear/swipe2": [
+        0,
+        1,
+        2
+      ]
+    },
+    "0-low": {
+      "aatrox/aa_trail_01": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_02": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_03": [
+        0,
+        1
+      ],
+      "aatrox/passive_trail": [
+        0
+      ],
+      "aatrox/r_attack_01": [
+        0,
+        1
+      ],
+      "aatrox/r_attack_02": [
+        0,
+        1
+      ],
+      "jayce/swipe_r": [
+        1
+      ],
+      "jayce/swipe_l": [
+        1
+      ],
+      "airdrop_bear/swipe1": [
+        0,
+        1,
+        2
+      ],
+      "airdrop_bear/swipe2": [
+        0,
+        1,
+        2
+      ]
+    },
+    "1-high": {
+      "aatrox/aa_trail_01": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_02": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_03": [
+        0,
+        1
+      ],
+      "aatrox/passive_trail": [
+        0
+      ],
+      "aatrox/r_attack_01": [
+        0,
+        1
+      ],
+      "aatrox/r_attack_02": [
+        0,
+        1
+      ],
+      "jayce/swipe_r": [
+        0,
+        1
+      ],
+      "jayce/swipe_l": [
+        0,
+        1
+      ],
+      "airdrop_bear/swipe1": [
+        0,
+        1,
+        2
+      ],
+      "airdrop_bear/swipe2": [
+        0,
+        1,
+        2
+      ]
+    },
+    "1-low": {
+      "aatrox/aa_trail_01": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_02": [
+        0,
+        1
+      ],
+      "aatrox/aa_trail_03": [
+        0,
+        1
+      ],
+      "aatrox/passive_trail": [
+        0
+      ],
+      "aatrox/r_attack_01": [
+        0,
+        1
+      ],
+      "aatrox/r_attack_02": [
+        0,
+        1
+      ],
+      "jayce/swipe_r": [
+        1
+      ],
+      "jayce/swipe_l": [
+        1
+      ],
+      "airdrop_bear/swipe1": [
+        0,
+        1,
+        2
+      ],
+      "airdrop_bear/swipe2": [
+        0,
+        1,
+        2
+      ]
+    }
+  }
+}

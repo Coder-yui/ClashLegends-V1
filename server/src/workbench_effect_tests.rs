@@ -67,6 +67,7 @@ fn export_effect_stages() {
     let roster = roster_mode.is_some();
     let encounters = roster_mode.as_deref() == Some("encounters");
     let summons = roster_mode.as_deref() == Some("summons");
+    let swings = roster_mode.as_deref() == Some("swings");
     let attacks = std::env::var_os("CLASH_EFFECT_ATTACKS").is_some();
     let rules: Value =
         serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
@@ -132,6 +133,10 @@ fn export_effect_stages() {
             ("heavy_minion_squad", Team::Red, 0),
             ("siege_minion_squad", Team::Red, 0),
         ],
+        Some("swings") => ["aatrox", "jayce", "tibbers"]
+            .into_iter()
+            .map(|kind| (kind, Team::Blue, 0))
+            .collect(),
         Some("summons") => ["tibbers", "voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"]
             .into_iter()
             .map(|kind| (kind, Team::Blue, 0))
@@ -189,7 +194,7 @@ fn export_effect_stages() {
         ],
     };
     for (name, team, skill_index) in cases {
-        let skill = if matches!(roster_mode.as_deref(), Some("derivatives" | "summons")) {
+        let skill = if matches!(roster_mode.as_deref(), Some("derivatives" | "summons" | "swings")) {
             let choice = &rules[name]["active_skills"][skill_index];
             choice["id"].as_str().or_else(|| choice["name"].as_str())
         } else {
@@ -214,7 +219,7 @@ fn export_effect_stages() {
         };
         let opponent = if (attacks && name == "garen") || (encounters && name == "voidmite") {
             "training_dummy"
-        } else if encounters || attacks {
+        } else if encounters || attacks || swings {
             "training_unit_dummy"
         } else if name == "blitzcrank" {
             "ashe"
@@ -335,7 +340,7 @@ fn export_effect_stages() {
             305
         } else if attacks {
             240
-        } else if name == "jayce" {
+        } else if name == "jayce" || swings {
             470
         } else if name == "scarecrow" {
             300
@@ -359,14 +364,21 @@ fn export_effect_stages() {
                     lab.world.deploy("zap", None, team.enemy(), unit.position).unwrap();
                 }
             }
-            if summons && tick == 72 && name == "voidfish_ranged_army" {
-                // Exercise the replacement's separate model and collision definition.
+            if summons && name.starts_with("voidfish_ranged")
+                && tick == match name {
+                    "voidfish_ranged_single" => 105,
+                    "voidfish_ranged" => 114,
+                    _ => 72,
+                }
+            {
+                // Early death, sustained regeneration, and the last eligible step.
                 lab.world.kill(selected.unwrap()).unwrap();
             }
             let cast_from = match name {
                 _ if attacks => 162,
                 "ekko" => 100,
                 "jayce" => 310,
+                "aatrox" if swings => 190,
                 _ => 55,
             };
             // Recasting Nether Grasp before its empowered attack lands resets the windup.
@@ -448,7 +460,7 @@ fn export_effect_stages() {
                     || (name == "rift_herald" && tick == 85)
                     || (name == "aurelionsol" && tick == 245))
                 && tick >= cast_from
-                && (if attacks || summons || roster_mode.as_deref() == Some("factions") {
+                && (if attacks || summons || swings || roster_mode.as_deref() == Some("factions") {
                     tick == cast_from
                 } else {
                     tick % 5 == 0

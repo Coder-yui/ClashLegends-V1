@@ -1,0 +1,170 @@
+{
+  "bankSHA256": {
+    "init.bnk": "c67473d10568c53ca64401922bd1e4667a0a585dfe7814357b29019ddc0ebb9c",
+    "belveth_base_sfx_audio.bnk": "d68cda2796216f383aedc52de5aa66564b6efd5cd32aa3c718b137b75e678b33",
+    "belveth_base_sfx_events.bnk": "a73f1a7a18ad0df5c73a8042480d2d3184043085a4923a3c86feca262b529542"
+  },
+  "matchedSkin0Events": 55,
+  "minionEvents": {
+    "Play_sfx_Belveth_BelvethRMinion_cast_death": 3574210214,
+    "Play_sfx_Belveth_BelvethRMinion_cast_melee": 177384484,
+    "Play_sfx_Belveth_BelvethRMinion_cast_ranged": 1607962849,
+    "Play_sfx_Belveth_BelvethRMinion_hit_melee": 588435714,
+    "Play_sfx_Belveth_BelvethRMinion_hit_ranged": 2043463311,
+    "Play_sfx_Belveth_BelvethRMinionConverter_buffactivate_birth": 1661000856
+  },
+  "webAudio": [
+    {
+      "kind": "voidfish_ranged_single",
+      "trigger": "kill first",
+      "castTick": 34,
+      "castPlays": 0,
+      "eggTick": 60,
+      "children": [
+        11
+      ],
+      "birthEvents": [
+        {
+          "owner": 11,
+          "action": "play",
+          "clip": 1434,
+          "shown": 60.164
+        }
+      ]
+    },
+    {
+      "kind": "voidfish_ranged",
+      "trigger": "kill first",
+      "castTick": 34,
+      "castPlays": 0,
+      "eggTick": 60,
+      "children": [
+        17
+      ],
+      "birthEvents": [
+        {
+          "owner": 17,
+          "action": "play",
+          "clip": 1433,
+          "shown": 60.164
+        }
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_army",
+      "trigger": "kill first",
+      "castTick": 34,
+      "castPlays": 0,
+      "eggTick": 60,
+      "children": [
+        26
+      ],
+      "birthEvents": [
+        {
+          "owner": 26,
+          "action": "play",
+          "clip": 1433,
+          "shown": 60.164
+        }
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_single",
+      "trigger": "zap x2",
+      "castTick": 34,
+      "castPlays": 0,
+      "eggTick": 60,
+      "children": [
+        13
+      ],
+      "birthEvents": [
+        {
+          "owner": 13,
+          "action": "play",
+          "clip": 1434,
+          "shown": 60.162
+        }
+      ]
+    },
+    {
+      "kind": "voidfish_ranged",
+      "trigger": "zap x2",
+      "castTick": 34,
+      "castPlays": 0,
+      "eggTick": 60,
+      "children": [
+        19,
+        20,
+        21
+      ],
+      "birthEvents": [
+        {
+          "owner": 19,
+          "action": "drop",
+          "reason": "same-sound-limit"
+        },
+        {
+          "owner": 20,
+          "action": "play",
+          "clip": 1435,
+          "shown": 60.164
+        },
+        {
+          "owner": 21,
+          "action": "play",
+          "clip": 1434,
+          "shown": 60.164
+        }
+      ]
+    },
+    {
+      "kind": "voidfish_ranged_army",
+      "trigger": "zap x2",
+      "castTick": 34,
+      "castPlays": 0,
+      "eggTick": 60,
+      "children": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "birthEvents": [
+        {
+          "owner": 33,
+          "action": "drop",
+          "reason": "same-sound-limit"
+        },
+        {
+          "owner": 28,
+          "action": "drop",
+          "reason": "same-sound-limit"
+        },
+        {
+          "owner": 31,
+          "action": "drop",
+          "reason": "same-sound-limit"
+        },
+        {
+          "owner": 29,
+          "action": "drop",
+          "reason": "same-sound-limit"
+        },
+        {
+          "owner": 30,
+          "action": "play",
+          "clip": 1433,
+          "shown": 60.162
+        },
+        {
+          "owner": 32,
+          "action": "play",
+          "clip": 1435,
+          "shown": 60.162
+        }
+      ]
+    }
+  ]
+}

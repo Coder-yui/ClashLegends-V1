@@ -1,0 +1,862 @@
+{
+  "verified": [
+    "5 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+    "523 systems, 3525 emitters, 2707 published files verified",
+    "34 original WAD dependency chunks verified"
+  ],
+  "skin0gear": {
+    "mGearSkinUpgrades": [
+      "0xa2c04f24",
+      "0xdbc86bab"
+    ],
+    "0xa2c04f24": {
+      "submesh": "Melee",
+      "overrideIdleEffects": true,
+      "effectKey": "Belveth_Idle_Voidling_Head_Melee",
+      "bone": "TEETH"
+    },
+    "0xdbc86bab": {
+      "submesh": "Ranged",
+      "overrideIdleEffects": true,
+      "effectKey": "Belveth_Idle_Voidling_Head_Ranged",
+      "bone": "TEETH"
+    }
+  },
+  "emitters": {
+    "voidfish/idle_teeth": [
+      {
+        "emitterName": "Melee_GLow",
+        "rate": 1,
+        "particleLifetime": 2,
+        "bindWeight": 1,
+        "isUniformScale": true,
+        "birthScale0": [
+          50,
+          1,
+          1
+        ],
+        "blendMode": 4,
+        "bind": 1,
+        "world": false,
+        "sizeRules": null
+      }
+    ],
+    "voidfish_ranged/idle_teeth": [
+      {
+        "emitterName": "Ranged_Glow",
+        "rate": 2,
+        "particleLifetime": 2,
+        "bindWeight": 1,
+        "EmitterPosition": [
+          0,
+          0,
+          7
+        ],
+        "isUniformScale": true,
+        "birthScale0": [
+          60,
+          1,
+          1
+        ],
+        "blendMode": 4,
+        "bind": 1,
+        "world": false,
+        "sizeRules": null
+      }
+    ]
+  },
+  "workbench": {
+    "entry": "/play/assets/index-Bp7eszC6.js",
+    "rows": [
+      {
+        "owner": "voidfish_ranged",
+        "fx": "voidfish_ranged/idle_teeth",
+        "stats": {
+          "engine": "three.js r185",
+          "model": "voidfish_ranged",
+          "scale": "0.52",
+          "boundSize": "79.7474049760259",
+          "system": "voidfish_ranged/idle_teeth",
+          "particles": "3"
+        }
+      },
+      {
+        "owner": "voidfish_ranged",
+        "fx": "voidfish_ranged/regeneration",
+        "stats": {
+          "engine": "three.js r185",
+          "model": "voidfish_ranged",
+          "scale": "0.52",
+          "boundSize": "195.82358053148866",
+          "system": "voidfish_ranged/regeneration",
+          "particles": "42"
+        }
+      },
+      {
+        "owner": "voidfish",
+        "fx": "voidfish/idle_teeth",
+        "stats": {
+          "engine": "three.js r185",
+          "model": "voidfish",
+          "scale": "0.52",
+          "boundSize": "69.29732130055697",
+          "system": "voidfish/idle_teeth",
+          "particles": "2"
+        }
+      },
+      {
+        "owner": "void_summoning",
+        "fx": "voidfish/idle_teeth",
+        "stats": {
+          "engine": "three.js r185",
+          "model": "voidfish",
+          "scale": "0.52",
+          "boundSize": "69.29732130055697",
+          "system": "voidfish/idle_teeth",
+          "particles": "2"
+        }
+      },
+      {
+        "owner": "belveth",
+        "fx": "voidfish/idle_teeth",
+        "stats": {
+          "engine": "three.js r185",
+          "model": "voidfish",
+          "scale": "0.52",
+          "boundSize": "69.29732130055697",
+          "system": "voidfish/idle_teeth",
+          "particles": "2"
+        }
+      },
+      {
+        "owner": "voidfish_ranged_army",
+        "fx": "voidfish_ranged/idle_teeth",
+        "stats": {
+          "engine": "three.js r185",
+          "model": "voidfish_ranged",
+          "scale": "0.52",
+          "boundSize": "79.7474049760259",
+          "system": "voidfish_ranged/idle_teeth",
+          "particles": "3"
+        }
+      },
+      {
+        "owner": "voidfish_ranged_single",
+        "fx": "voidfish_ranged/idle_teeth",
+        "stats": {
+          "engine": "three.js r185",
+          "model": "voidfish_ranged",
+          "scale": "0.52",
+          "boundSize": "79.7474049760259",
+          "system": "voidfish_ranged/idle_teeth",
+          "particles": "3"
+        }
+      }
+    ],
+    "errors": []
+  },
+  "cases": {
+    "0-high": {
+      "voidfish": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Melee_GLow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {},
+        "impactTicks": []
+      },
+      "voidfish_ranged": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_army": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 72
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "13": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "14": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "15": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "33": {
+            "first": 73,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11,
+          "13": 11,
+          "14": 11,
+          "15": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_single": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11
+        },
+        "impactTicks": [
+          56,
+          66
+        ]
+      },
+      "void_summoning-0-0": {
+        "births": 10,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      },
+      "void_summoning-1-0": {
+        "births": 11,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      }
+    },
+    "1-high": {
+      "voidfish": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Melee_GLow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {},
+        "impactTicks": []
+      },
+      "voidfish_ranged": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_army": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 72
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "13": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "14": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "15": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "33": {
+            "first": 73,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11,
+          "13": 11,
+          "14": 11,
+          "15": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_single": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11
+        },
+        "impactTicks": [
+          56,
+          66
+        ]
+      },
+      "void_summoning-0-1": {
+        "births": 10,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      },
+      "void_summoning-1-1": {
+        "births": 11,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      }
+    },
+    "0-low": {
+      "voidfish": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Melee_GLow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {},
+        "impactTicks": []
+      },
+      "voidfish_ranged": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_army": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 72
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "13": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "14": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "15": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "33": {
+            "first": 73,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11,
+          "13": 11,
+          "14": 11,
+          "15": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_single": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11
+        },
+        "impactTicks": [
+          56,
+          66
+        ]
+      },
+      "void_summoning-0-0": {
+        "births": 10,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      },
+      "void_summoning-1-0": {
+        "births": 11,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      }
+    },
+    "1-low": {
+      "voidfish": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Melee_GLow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {},
+        "impactTicks": []
+      },
+      "voidfish_ranged": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_army": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 72
+          },
+          "11": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "12": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "13": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "14": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "15": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          },
+          "33": {
+            "first": 73,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11,
+          "11": 11,
+          "12": 11,
+          "13": 11,
+          "14": 11,
+          "15": 11
+        },
+        "impactTicks": [
+          56,
+          67
+        ]
+      },
+      "voidfish_ranged_single": {
+        "teeth": {
+          "10": {
+            "first": 15,
+            "emitter": "Ranged_Glow",
+            "last": 145
+          }
+        },
+        "impactLayersPerFish": {
+          "10": 11
+        },
+        "impactTicks": [
+          56,
+          66
+        ]
+      },
+      "void_summoning-0-1": {
+        "births": 10,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      },
+      "void_summoning-1-1": {
+        "births": 11,
+        "maxInstances": 10,
+        "scale": 0.52,
+        "first": 30,
+        "last": 201
+      }
+    }
+  },
+  "video": {
+    "melee": {
+      "firstTick": 20,
+      "lastTick": 139.5,
+      "frames": 240,
+      "maxPositionError": 0.0,
+      "minParticles": 1,
+      "maxParticles": 2
+    },
+    "ranged": {
+      "firstTick": 20,
+      "lastTick": 139.5,
+      "frames": 240,
+      "maxPositionError": 0.0,
+      "minParticles": 2,
+      "maxParticles": 4
+    },
+    "skill": {
+      "firstTick": 46,
+      "lastTick": 75.875,
+      "frames": 240,
+      "maxPositionError": 0.0,
+      "minParticles": 3,
+      "maxParticles": 4,
+      "worldAlignedFrames": 88,
+      "positions": [
+        {
+          "tick": 56,
+          "teeth": [
+            16.7488,
+            71.6698,
+            138.5258
+          ],
+          "glow": [
+            16.7488,
+            71.6698,
+            138.5258
+          ],
+          "count": 4,
+          "root": [
+            18.3019,
+            92.9425,
+            144.9482
+          ],
+          "position": [
+            18.3019,
+            92.9425,
+            144.9482
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "Flash_Vertical": [
+            18.3019,
+            300.9425,
+            144.9482
+          ],
+          "Border2": [
+            18.3019,
+            144.9425,
+            144.9482
+          ]
+        },
+        {
+          "tick": 58,
+          "teeth": [
+            15.9819,
+            73.7271,
+            130.0962
+          ],
+          "glow": [
+            15.9819,
+            73.7271,
+            130.0962
+          ],
+          "count": 4,
+          "root": [
+            18.3019,
+            90.8325,
+            144.1754
+          ],
+          "position": [
+            18.3019,
+            90.8325,
+            144.1754
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "Flash_Vertical": [
+            18.3019,
+            300.9425,
+            144.9482
+          ],
+          "Border2": [
+            18.3019,
+            142.8325,
+            144.1754
+          ]
+        },
+        {
+          "tick": 60,
+          "teeth": [
+            15.6013,
+            75.8209,
+            130.3256
+          ],
+          "glow": [
+            15.6013,
+            75.8209,
+            130.3256
+          ],
+          "count": 4,
+          "root": [
+            18.3019,
+            86.1745,
+            149.8623
+          ],
+          "position": [
+            18.3019,
+            86.1745,
+            149.8623
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "Flash_Vertical": [
+            18.3019,
+            300.9425,
+            144.9482
+          ],
+          "Border2": [
+            18.3019,
+            138.1745,
+            149.8623
+          ]
+        },
+        {
+          "tick": 61,
+          "teeth": [
+            15.4476,
+            77.1271,
+            134.7232
+          ],
+          "glow": [
+            15.4476,
+            77.1271,
+            134.7232
+          ],
+          "count": 3,
+          "root": [
+            18.3019,
+            84.0048,
+            155.717
+          ],
+          "position": [
+            18.3019,
+            84.0048,
+            155.717
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "Flash_Vertical": [
+            18.3019,
+            300.9425,
+            144.9482
+          ]
+        },
+        {
+          "tick": 65,
+          "teeth": [
+            15.3135,
+            83.3354,
+            160.9418
+          ],
+          "glow": [
+            15.3135,
+            83.3354,
+            160.9418
+          ],
+          "count": 4,
+          "root": [
+            18.3019,
+            90.6505,
+            181.7683
+          ],
+          "position": [
+            18.3019,
+            90.6505,
+            181.7683
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  }
+}

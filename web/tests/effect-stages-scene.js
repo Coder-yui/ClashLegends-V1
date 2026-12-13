@@ -86,6 +86,48 @@ window.replay = async (url) => {
   };
   const id = url.split("/").pop().split("--")[0];
   const summon = id === "tibbers" || id.startsWith("voidfish") ? { hits: 0, ids: new Set() } : undefined;
+  const regeneration = {};
+  const ranged = id.startsWith("voidfish_ranged");
+  const checkLights = (f) => {
+    const lights = fx.trace().filter(a => a.system === "status/void_regeneration");
+    const owners = f.units.filter(u => u.visual?.regenerationStart !== undefined &&
+      f.tick >= u.visual.regenerationStart + 12 && f.tick < u.visual.regenerationUntil);
+    check("Only living marked fish have sustained lights after impact", lights.length === owners.length);
+    for (const u of owners) {
+      const light = lights.find(a => a.key === "regeneration/" + u.id);
+      const body = m.actors.get(u.id);
+      const world = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), seat ? Math.PI : 0);
+      check("Sustained lights follow Root position, body height and cast clock", light?.particles > 0 &&
+        light.start === u.visual.regenerationStart && light.scale.every(v => approach(v, body.effectBody.height)) &&
+        almost(light.position, body.socket("Root").getWorldPosition(new Vector3()).toArray()) &&
+        new Quaternion().fromArray(light.orientation).angleTo(world) < .001);
+    }
+  };
+  const teeth = {};
+  const swingMeshes = new URLSearchParams(location.search).has("swings") ? {} : null;
+  const originalMeshes = new Map();
+  async function checkSwingMesh(item) {
+    const bone = id === "tibbers" ? "Root" : "C_Buffbone_Glb_Layout_Loc";
+    const joint = m.actors.get(item.owner)?.socket(bone);
+    const sign = id === "tibbers" ? 1 : -1;
+    check(item.name + " rig handedness", joint && Math.sign(joint.matrixWorld.determinant()) === sign);
+    const checked = swingMeshes[item.name] ??= [];
+    for (const [i, batch] of item.actor.batches) {
+      const layer = item.actor.track.layers[i];
+      if (!batch.mesh.visible || !layer.meshFile || checked.includes(i)) continue;
+      // getWorldQuaternion drops reflections. Check actual draw vertices before
+      // the emitter's own signed scale, spin and yaw, which must stay intact.
+      if (!originalMeshes.has(layer.meshFile)) {
+        const mesh = await (await fetch("/play/media/vfx/" + layer.meshFile)).json();
+        originalMeshes.set(layer.meshFile, mesh.vertices);
+      }
+      const source = originalMeshes.get(layer.meshFile);
+      const drawn = batch.mesh.geometry.attributes.position;
+      check(item.name + "/" + layer.name + " SCB axes", drawn.count * 3 === source.length &&
+        source.every((v, j) => approach(drawn.array[j], j % 3 ? v : sign * v, .001)));
+      checked.push(i);
+    }
+  }
   const roster = new URLSearchParams(location.search).has("roster");
   const factions = new URLSearchParams(location.search).has("factions");
   const baronScenario = factions && ["melee_minion", "ranged_minion", "siege_minion", "super_minion"].includes(id);
@@ -248,17 +290,54 @@ window.replay = async (url) => {
       m.render(f, tick);
     }
     if (summon) {
+      if (ranged) checkLights(f);
       for (const u of f.units.filter(unit => unit.kind === id ||
-          (id === "voidfish_ranged_army" && unit.kind === "voidfish_ranged_single"))) {
+          (ranged && unit.kind === "voidfish_ranged_single"))) {
         const body = m.actors.get(u.id);
         if (!body) continue;
         const asset = profileFor(u).asset;
         const scale = baked[asset] * body.root.scale.y;
         check("Summon model uses its own A", approach(scale, art[asset] * 40, 1e-5));
         check("Summon collision radius", u.radius === (id === "tibbers" ? 25 : 17));
-        if (u.kind !== id) summon.replacement = u.id;
-        else summon.ids.add(u.id);
+        if (ranged && u.kind === "voidfish_ranged_single" && u.deployStart > 0) {
+          if (!summon.replacement) {
+            const parent = f.cues.find(c => c.fact.kind === "summoned" && c.fact.data.child === u.id)?.fact.data.source;
+            const death = f.cues.flatMap(c => c.sounds ?? []).find(s => s.owner === parent && s.phase === "death");
+            const births = f.cues.flatMap(c => c.sounds ?? []).filter(s => s.owner === u.id && s.phase === "spawn");
+            check("One ordinary deployment at the marked fish's death site", summon.ids.has(parent) &&
+              death?.position.x === u.x && death.position.y === u.y && births.length === 1 && births[0].deploy);
+            summon.replacement = u.id;
+            summon.birth = u.deployStart;
+            summon.ready = u.readyTick;
+          }
+          const age = tick - u.deployStart;
+          const egg = [...fx.instances.values()].find(e => e.owner === u.id && e.name === "voidfish_ranged/spawn");
+          check("Replacement uses its own egg and reveal clock", u.id === summon.replacement &&
+            body.root.visible === (age >= .72 * 20) && (age >= .78 * 20 || egg?.start === u.deployStart));
+          if (egg?.actor?.drawn) summon.egg ??= tick;
+          if (body.root.visible) summon.reveal ??= tick;
+          if (u.attack) summon.firstAttack ??= tick;
+          check("Fresh fish has no active skill or regeneration", !u.skill && !u.equippedSkill &&
+            !u.visual?.regenerationUntil && u.visual?.regenerationStart === undefined);
+          check("No action before ordinary deployment ends", age >= 20 ||
+            (u.activity === "Deploying" && !u.attack && u.target == null));
+        } else summon.ids.add(u.id);
         Object.assign(summon, { asset, scale, radius: u.radius });
+        if (asset === "voidfish" || asset === "voidfish_ranged") {
+          const glows = [...fx.instances.values()].filter(e => e.owner === u.id && e.name.endsWith("/idle_teeth"));
+          check("One teeth light per visible fish, none inside the egg", glows.length === Number(body.root.visible));
+          const glow = glows[0];
+          if (!glow) continue;
+          const joint = body.socket("Teeth");
+          check("Skin0 gear selects its own teeth light", glow.name === asset + "/idle_teeth" && joint &&
+            almost(glow.position.toArray(), joint.getWorldPosition(new Vector3()).toArray()) &&
+            glow.rotation.clone().normalize().angleTo(joint.getWorldQuaternion(new Quaternion()).normalize()) < .001);
+          check("Teeth light uses the fish clock", glow.start === (u.deployStart ?? 0));
+          if (glow.actor?.drawn) {
+            const row = teeth[u.id] ??= { first: tick, emitter: glow.actor.track.layers[0].name };
+            row.last = tick;
+          }
+        }
       }
       for (const cue of f.cues ?? []) {
         if (cue.sounds?.some(s => s.phase === "hit" && (s.kind === id || (summon.replacement && s.owner === summon.replacement)))) {
@@ -268,9 +347,22 @@ window.replay = async (url) => {
       }
       for (const effect of fx.instances.values()) {
         check("No summon hit particle", !["tibbers/hit", "voidfish/melee_hit", "voidfish_ranged/hit"].includes(effect.name));
-        if (effect.name === "voidfish_ranged/regeneration" && effect.actor) {
-          summon.regenerationBound = effect.actor.boundHeight;
-          check("Regeneration reads the original box", approach(effect.actor.boundHeight, 195.82358, .001));
+        if (effect.name !== "voidfish_ranged/regeneration" || !effect.actor?.drawn) continue;
+        const owner = f.units.find(u => u.id === effect.owner);
+        const end = owner?.visual?.regenerationUntil;
+        const node = m.actors.get(effect.owner)?.socket("Root");
+        check(effect.name + " stays on the casting fish", owner?.kind === id && node &&
+          almost(effect.position.toArray(), node.getWorldPosition(new Vector3()).toArray()));
+        check(effect.name + " uses the buff clock", effect.start === owner?.visual?.regenerationStart &&
+          tick < effect.start + 12 && effect.start === end - 60);
+        const world = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), seat ? Math.PI : 0);
+        check("Root tilt does not rotate regeneration", effect.actor.root.quaternion.angleTo(world) < .001);
+        summon.regenerationBound = effect.actor.boundHeight;
+        check("Regeneration reads the original box", approach(effect.actor.boundHeight, 195.82358, .001));
+        const names = regeneration[effect.owner] ??= [];
+        for (const [i, batch] of effect.actor.batches) {
+          const name = effect.actor.track.layers[i].name;
+          if (batch.mesh.visible && !names.includes(name)) names.push(name);
         }
       }
     }
@@ -566,6 +658,8 @@ window.replay = async (url) => {
       for (const a of fx.trace()) {
         trace(a.system, tick, a.position, a.scale, a.start, tracks);
         const item = fx.instances.get(a.key);
+        if (swingMeshes && /^(aatrox\/(aa_trail_|r_attack_|passive_trail)|jayce\/swipe_|airdrop_bear\/swipe)/.test(a.system))
+          await checkSwingMesh(item);
         if ((id === "scuttle_crab" || id === "void_scuttle_crab") &&
             /^scuttle_crab\/(shrine_|void_z_visionring_)/.test(a.system)) {
           const actor = item.actor;
@@ -698,7 +792,7 @@ window.replay = async (url) => {
     const paths = f.effectPaths ?? [];
     for (const a of fx.trace()) {
       trace(a.system, tick, a.position, a.scale, a.start, tracks);
-      if (summon && /^(voidfish_ranged\/|airdrop_bear\/swipe)/.test(a.system))
+      if (summon && /^(voidfish(_ranged)?\/|airdrop_bear\/swipe)/.test(a.system))
         check("Summon effect initial scale/" + a.system, a.scale.every(v => approach(v, summon.scale, 1e-5)));
       tracks[a.system].orientation ??= a.orientation;
       tracks[a.system].key ??= a.key;
@@ -709,7 +803,7 @@ window.replay = async (url) => {
           a.start <= tick,
       );
       const [group, stage] = a.system.split("/");
-      const statusBone = { "pix/siphon": "spine", "voidfish_ranged/regeneration": "Root", "voidfish_ranged/regeneration_glow": "Head", "azir/shield": "Root" }[a.system];
+      const statusBone = { "pix/siphon": "spine", "voidfish_ranged/regeneration": "Root", "azir/shield": "Root" }[a.system];
       if (statusBone && a.key.startsWith("unit/")) {
         const joint = m.actors.get(Number(a.key.split("/")[1]))?.socket(statusBone);
         check("status-anchor/" + a.system, joint && almost(a.position, joint.getWorldPosition(new Vector3()).toArray()));
@@ -1200,6 +1294,21 @@ window.replay = async (url) => {
     check("Redemption has an in-range recipient", healRecipients.size > 0);
     check("only overheal marks an unwounded recipient", (shieldsOnly > 0) === url.endsWith("--0.jsonl"));
   }
+  if (ranged && summon.replacement) {
+    for (const tick of [summon.birth + 6, 70, summon.birth + 16, 120]) {
+      const f = frames.find(frame => frame.tick === tick);
+      m.reset(f.presentation.cursor);
+      m.render({ ...f, cues: [] }, tick);
+      checkLights(f);
+      if (tick < summon.birth) continue;
+      const child = m.actors.get(summon.replacement);
+      const effects = [...fx.instances.values()].filter(e => e.owner === summon.replacement);
+      const hidden = tick - summon.birth < .72 * 20;
+      check("Seeking restores the egg or visible fish without the old status", child?.root.visible === !hidden &&
+        effects.some(e => e.name === (hidden ? "voidfish_ranged/spawn" : "voidfish_ranged/idle_teeth") &&
+          e.start === summon.birth && e.actor?.drawn));
+    }
+  }
   if (!roster && id === "jayce") {
     for (const tick of [346, 407, 300, 346]) {
       const f = frames.find(frame => frame.tick === tick);
@@ -1225,6 +1334,8 @@ window.replay = async (url) => {
   }
   return {
     ...(summon && { summon: { ...summon, ids: [...summon.ids] } }),
+    ...(swingMeshes && { swingMeshes }),
+    ...(id.startsWith("voidfish") && { teeth, regeneration }),
     ...(chargeFrames.length && {chargeFrames}),
     ...(minionShots.size && {minionShots: [...minionShots.values()]}),
     ...(baronScenario && {baronLayers: Object.fromEntries([...baronLayers].map(([name, layers]) => [name, [...layers]])),

@@ -1,0 +1,1663 @@
+{
+  "emitters": {
+    "voidfish_ranged/regeneration": {
+      "soundOnCreate": null,
+      "layers": [
+        {
+          "emitterName": "Drops",
+          "rate": 12,
+          "particleLifetime": 0.6000000238418579,
+          "lifetime": 1.2999999523162842,
+          "isSingleParticle": true,
+          "bindWeight": 1,
+          "isUniformScale": true,
+          "birthRotation0": [
+            90,
+            0,
+            0
+          ],
+          "birthScale0": [
+            12,
+            20,
+            10
+          ],
+          "isDirectionOriented": true,
+          "blendMode": 1,
+          "pass": 100,
+          "bind": 1,
+          "world": false,
+          "sizeRules": null
+        },
+        {
+          "emitterName": "Flare",
+          "rate": 2,
+          "particleLifetime": 0.15000000596046448,
+          "lifetime": 0.5,
+          "isSingleParticle": true,
+          "bindWeight": 1,
+          "EmitterPosition": [
+            0,
+            60,
+            0
+          ],
+          "isUniformScale": true,
+          "birthScale0": [
+            75,
+            200,
+            0
+          ],
+          "blendMode": 4,
+          "pass": 90,
+          "bind": 1,
+          "world": false,
+          "sizeRules": null
+        },
+        {
+          "emitterName": "Flash",
+          "rate": 1,
+          "particleLifetime": 0.15000000596046448,
+          "lifetime": 1,
+          "isSingleParticle": true,
+          "bindWeight": 1,
+          "EmitterPosition": [
+            0,
+            60,
+            0
+          ],
+          "isLocalOrientation": false,
+          "isUniformScale": true,
+          "birthRotation0": [
+            -90,
+            0,
+            0
+          ],
+          "birthScale0": [
+            150,
+            150,
+            0
+          ],
+          "pass": 95,
+          "bind": 1,
+          "world": false,
+          "sizeRules": null
+        },
+        {
+          "emitterName": "shards1",
+          "rate": 15,
+          "particleLifetime": 0.5,
+          "lifetime": 1,
+          "isSingleParticle": true,
+          "EmitterPosition": [
+            0,
+            50,
+            0
+          ],
+          "birthRotation0": [
+            1,
+            1,
+            1
+          ],
+          "birthScale0": [
+            15,
+            45,
+            10
+          ],
+          "isDirectionOriented": true,
+          "blendMode": 1,
+          "pass": 1,
+          "bind": 0,
+          "world": false,
+          "sizeRules": {
+            "size": 0.004999999888241291,
+            "offset": 0.004999999888241291
+          }
+        },
+        {
+          "emitterName": "Groundlights3",
+          "rate": 1,
+          "particleLifetime": 0.44999998807907104,
+          "lifetime": 1,
+          "isSingleParticle": true,
+          "birthScale0": [
+            7.5,
+            1,
+            -7.5
+          ],
+          "blendMode": 1,
+          "pass": 13,
+          "bind": 0,
+          "world": false,
+          "sizeRules": null,
+          "mesh": "a5b23899e7e5c6a1edb1470c.mesh.json"
+        },
+        {
+          "emitterName": "Groundlights4",
+          "rate": 1,
+          "particleLifetime": 0.30000001192092896,
+          "lifetime": 1,
+          "isSingleParticle": true,
+          "birthScale0": [
+            9,
+            1,
+            -9
+          ],
+          "blendMode": 4,
+          "pass": 12,
+          "bind": 0,
+          "world": false,
+          "sizeRules": null,
+          "mesh": "a5b23899e7e5c6a1edb1470c.mesh.json"
+        },
+        {
+          "emitterName": "Dark_Flash",
+          "rate": 1,
+          "particleLifetime": 0.25999999046325684,
+          "lifetime": 1,
+          "isSingleParticle": true,
+          "bindWeight": 1,
+          "EmitterPosition": [
+            0,
+            50,
+            0
+          ],
+          "isLocalOrientation": false,
+          "isUniformScale": true,
+          "birthRotation0": [
+            -90,
+            0,
+            0
+          ],
+          "birthScale0": [
+            180,
+            150,
+            0
+          ],
+          "blendMode": 1,
+          "pass": 10,
+          "bind": 1,
+          "world": false,
+          "sizeRules": {
+            "offset": 0.004999999888241291
+          }
+        },
+        {
+          "emitterName": "Flash_Vertical",
+          "rate": 1,
+          "particleLifetime": 0.30000001192092896,
+          "lifetime": 1,
+          "isSingleParticle": true,
+          "birthRotation0": [
+            90,
+            0,
+            0
+          ],
+          "birthScale0": [
+            200,
+            600,
+            0
+          ],
+          "blendMode": 4,
+          "pass": 94,
+          "bind": 0,
+          "world": false,
+          "sizeRules": null,
+          "emitOffset": [
+            0,
+            400,
+            0
+          ]
+        },
+        {
+          "emitterName": "Border2",
+          "rate": 2,
+          "particleLifetime": 0.30000001192092896,
+          "lifetime": 3,
+          "isSingleParticle": true,
+          "bindWeight": 1,
+          "EmitterPosition": [
+            0,
+            100,
+            0
+          ],
+          "isLocalOrientation": false,
+          "isUniformScale": true,
+          "birthRotation0": [
+            70,
+            70,
+            70
+          ],
+          "birthScale0": [
+            5,
+            7.5,
+            5.2
+          ],
+          "blendMode": 1,
+          "pass": 120,
+          "bind": 1,
+          "world": false,
+          "sizeRules": null,
+          "birthRotationProbability": [
+            [
+              -1,
+              1
+            ],
+            [
+              -1,
+              1
+            ],
+            [
+              -1,
+              1
+            ]
+          ],
+          "mesh": "23e51f394aa418402deefd33.mesh.json"
+        },
+        {
+          "emitterName": "vecalign",
+          "rate": 7,
+          "particleLifetime": 0.17000000178813934,
+          "lifetime": 1.0800000429153442,
+          "isSingleParticle": true,
+          "bindWeight": 1,
+          "birthScale0": [
+            30,
+            15,
+            0
+          ],
+          "isDirectionOriented": true,
+          "blendMode": 1,
+          "bind": 1,
+          "world": false,
+          "sizeRules": {
+            "size": 0.004000000189989805
+          }
+        },
+        {
+          "emitterName": "VerticalFlare_Mid",
+          "rate": 3,
+          "particleLifetime": 0.6000000238418579,
+          "lifetime": 0.5,
+          "isSingleParticle": true,
+          "particleIsLocalOrientation": true,
+          "birthRotation0": [
+            -90,
+            0,
+            0
+          ],
+          "birthScale0": [
+            100,
+            120,
+            1
+          ],
+          "isDirectionOriented": true,
+          "blendMode": 1,
+          "pass": -100,
+          "bind": 0,
+          "world": false,
+          "sizeRules": null
+        }
+      ]
+    },
+    "voidfish_ranged/regeneration_glow": {
+      "soundOnCreate": null,
+      "layers": [
+        {
+          "emitterName": "Ranged_Glow",
+          "rate": 2,
+          "particleLifetime": 2,
+          "bindWeight": 1,
+          "EmitterPosition": [
+            0,
+            0,
+            7
+          ],
+          "isUniformScale": true,
+          "birthScale0": [
+            60,
+            1,
+            1
+          ],
+          "blendMode": 4,
+          "bind": 1,
+          "world": false,
+          "sizeRules": null
+        }
+      ]
+    }
+  },
+  "tests": {
+    "0-high": {
+      "voidfish_ranged": {
+        "owners": [
+          "10",
+          "11",
+          "12"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_army": {
+        "owners": [
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813,
+          "13": 17.580813,
+          "14": 17.580813,
+          "15": 17.580813
+        },
+        "replacement": 33,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_single": {
+        "owners": [
+          "10"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            66
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      }
+    },
+    "0-low": {
+      "voidfish_ranged": {
+        "owners": [
+          "10",
+          "11",
+          "12"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_army": {
+        "owners": [
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813,
+          "13": 17.580813,
+          "14": 17.580813,
+          "15": 17.580813
+        },
+        "replacement": 33,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_single": {
+        "owners": [
+          "10"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            66
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      }
+    },
+    "1-high": {
+      "voidfish_ranged": {
+        "owners": [
+          "10",
+          "11",
+          "12"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_army": {
+        "owners": [
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813,
+          "13": 17.580813,
+          "14": 17.580813,
+          "15": 17.580813
+        },
+        "replacement": 33,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_single": {
+        "owners": [
+          "10"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            66
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      }
+    },
+    "1-low": {
+      "voidfish_ranged": {
+        "owners": [
+          "10",
+          "11",
+          "12"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_army": {
+        "owners": [
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813,
+          "11": 17.580813,
+          "12": 17.580813,
+          "13": 17.580813,
+          "14": 17.580813,
+          "15": 17.580813
+        },
+        "replacement": 33,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            67
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      },
+      "voidfish_ranged_single": {
+        "owners": [
+          "10"
+        ],
+        "impactEmitters": [
+          11
+        ],
+        "glow": [
+          "Ranged_Glow"
+        ],
+        "glowBone": [
+          "Head"
+        ],
+        "offsetVsTeeth": {
+          "10": 17.580813
+        },
+        "replacement": null,
+        "drawnTicks": {
+          "voidfish_ranged/regeneration": [
+            56,
+            66
+          ],
+          "voidfish_ranged/regeneration_glow": [
+            56,
+            114
+          ]
+        }
+      }
+    }
+  },
+  "impact": {
+    "live": [
+      {
+        "tick": 56,
+        "Root": [
+          18.302,
+          92.942,
+          144.948
+        ],
+        "rotation": [
+          -0.294,
+          -0.595,
+          0.306,
+          0.682
+        ],
+        "drawn": [
+          "Drops",
+          "Flare",
+          "Flash",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "vecalign",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            14.767,
+            126.176,
+            105.111
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 39.994
+        },
+        "Flash_Vertical": {
+          "center": [
+            4.161,
+            225.878,
+            -14.401
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 159.975
+        }
+      },
+      {
+        "tick": 57,
+        "Root": [
+          18.302,
+          92.469,
+          144.541
+        ],
+        "rotation": [
+          -0.261,
+          -0.611,
+          0.269,
+          0.698
+        ],
+        "drawn": [
+          "Drops",
+          "Flare",
+          "Flash",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "vecalign",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            15.404,
+            129.857,
+            108.517
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 36.14
+        },
+        "Flash_Vertical": {
+          "center": [
+            4.161,
+            225.878,
+            -14.401
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 159.57
+        }
+      },
+      {
+        "tick": 58,
+        "Root": [
+          18.302,
+          90.832,
+          144.175
+        ],
+        "rotation": [
+          -0.172,
+          -0.641,
+          0.166,
+          0.729
+        ],
+        "drawn": [
+          "Drops",
+          "Flare",
+          "Flash",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "vecalign",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            17.119,
+            136.89,
+            120.065
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 24.139
+        },
+        "Flash_Vertical": {
+          "center": [
+            4.161,
+            225.878,
+            -14.401
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 159.205
+        }
+      },
+      {
+        "tick": 59,
+        "Root": [
+          18.302,
+          88.617,
+          145.893
+        ],
+        "rotation": [
+          -0.109,
+          -0.656,
+          0.095,
+          0.741
+        ],
+        "drawn": [
+          "Drops",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            18.387,
+            138.44,
+            131.006
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 14.887
+        },
+        "Flash_Vertical": {
+          "center": [
+            4.161,
+            225.878,
+            -14.401
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 160.917
+        }
+      },
+      {
+        "tick": 60,
+        "Root": [
+          18.302,
+          86.174,
+          149.862
+        ],
+        "rotation": [
+          -0.044,
+          -0.663,
+          0.021,
+          0.747
+        ],
+        "drawn": [
+          "Drops",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            19.713,
+            137.932,
+            145.048
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 5.017
+        },
+        "Flash_Vertical": {
+          "center": [
+            4.161,
+            225.878,
+            -14.401
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 164.871
+        }
+      },
+      {
+        "tick": 61,
+        "Root": [
+          18.302,
+          84.005,
+          155.717
+        ],
+        "rotation": [
+          0.012,
+          -0.662,
+          -0.043,
+          0.748
+        ],
+        "drawn": [
+          "Drops",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Flash_Vertical",
+          "VerticalFlare_Mid"
+        ],
+        "Flash_Vertical": {
+          "center": [
+            4.161,
+            225.878,
+            -14.401
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 170.705
+        }
+      }
+    ],
+    "level": [
+      {
+        "tick": 56,
+        "Root": [
+          18.302,
+          92.942,
+          144.948
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "drawn": [
+          "Drops",
+          "Flare",
+          "Flash",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "vecalign",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            18.302,
+            144.942,
+            144.948
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 0.0
+        },
+        "Flash_Vertical": {
+          "center": [
+            18.302,
+            300.942,
+            144.948
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 0.0
+        }
+      },
+      {
+        "tick": 57,
+        "Root": [
+          18.302,
+          92.469,
+          144.541
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "drawn": [
+          "Drops",
+          "Flare",
+          "Flash",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "vecalign",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            18.302,
+            144.469,
+            144.541
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 0.0
+        },
+        "Flash_Vertical": {
+          "center": [
+            18.302,
+            300.942,
+            144.948
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 0.407
+        }
+      },
+      {
+        "tick": 58,
+        "Root": [
+          18.302,
+          90.832,
+          144.175
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "drawn": [
+          "Drops",
+          "Flare",
+          "Flash",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "vecalign",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            18.302,
+            142.832,
+            144.175
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 0.0
+        },
+        "Flash_Vertical": {
+          "center": [
+            18.302,
+            300.942,
+            144.948
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 0.773
+        }
+      },
+      {
+        "tick": 59,
+        "Root": [
+          18.302,
+          88.617,
+          145.893
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "drawn": [
+          "Drops",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            18.302,
+            140.617,
+            145.893
+          ],
+          "particles": 2,
+          "horizontalFromRoot": 0.0
+        },
+        "Flash_Vertical": {
+          "center": [
+            18.302,
+            300.942,
+            144.948
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 0.945
+        }
+      },
+      {
+        "tick": 60,
+        "Root": [
+          18.302,
+          86.174,
+          149.862
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "drawn": [
+          "Drops",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Dark_Flash",
+          "Flash_Vertical",
+          "Border2",
+          "VerticalFlare_Mid"
+        ],
+        "Border2": {
+          "center": [
+            18.302,
+            138.174,
+            149.862
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 0.0
+        },
+        "Flash_Vertical": {
+          "center": [
+            18.302,
+            300.942,
+            144.948
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 4.914
+        }
+      },
+      {
+        "tick": 61,
+        "Root": [
+          18.302,
+          84.005,
+          155.717
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "drawn": [
+          "Drops",
+          "shards1",
+          "Groundlights3",
+          "Groundlights4",
+          "Flash_Vertical",
+          "VerticalFlare_Mid"
+        ],
+        "Flash_Vertical": {
+          "center": [
+            18.302,
+            300.942,
+            144.948
+          ],
+          "particles": 1,
+          "horizontalFromRoot": 10.769
+        }
+      }
+    ]
+  },
+  "glow": {
+    "head": [
+      {
+        "tick": 56,
+        "socket": [
+          17.51,
+          89.209,
+          139.473
+        ],
+        "firstParticle": [
+          13.898,
+          89.342,
+          139.904
+        ],
+        "pixels": {
+          "change": 0,
+          "peak": 0,
+          "delta": 0,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 60,
+        "socket": [
+          17.583,
+          87.46,
+          143.352
+        ],
+        "firstParticle": [
+          13.971,
+          87.598,
+          143.778
+        ],
+        "pixels": {
+          "change": 489,
+          "peak": 4,
+          "delta": 5805,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 73,
+        "socket": [
+          18.209,
+          89.342,
+          217.683
+        ],
+        "firstParticle": [
+          14.638,
+          89.665,
+          218.311
+        ],
+        "pixels": {
+          "change": 4799,
+          "peak": 27,
+          "delta": 41008,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 80,
+        "socket": [
+          17.526,
+          89.098,
+          140.385
+        ],
+        "firstParticle": [
+          13.915,
+          89.232,
+          140.822
+        ],
+        "pixels": {
+          "change": 6166,
+          "peak": 57,
+          "delta": 90867,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 87,
+        "socket": [
+          17.671,
+          85.587,
+          156.596
+        ],
+        "firstParticle": [
+          14.063,
+          85.735,
+          157.057
+        ],
+        "pixels": {
+          "change": 5252,
+          "peak": 39,
+          "delta": 58496,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 94,
+        "socket": [
+          17.579,
+          96.855,
+          184.607
+        ],
+        "firstParticle": [
+          13.972,
+          97.003,
+          185.073
+        ],
+        "pixels": {
+          "change": 4468,
+          "peak": 37,
+          "delta": 53316,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 100,
+        "socket": [
+          18.557,
+          85.471,
+          221.434
+        ],
+        "firstParticle": [
+          15.171,
+          86.273,
+          222.501
+        ],
+        "pixels": {
+          "change": 4361,
+          "peak": 64,
+          "delta": 68785,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 108,
+        "socket": [
+          17.476,
+          89.516,
+          137.684
+        ],
+        "firstParticle": [
+          13.864,
+          89.65,
+          138.116
+        ],
+        "pixels": {
+          "change": 5882,
+          "peak": 52,
+          "delta": 74035,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 114,
+        "socket": [
+          17.626,
+          88.851,
+          169.988
+        ],
+        "firstParticle": [
+          14.019,
+          88.997,
+          170.453
+        ],
+        "pixels": {
+          "change": 4097,
+          "peak": 33,
+          "delta": 40980,
+          "w": 360,
+          "h": 580
+        }
+      }
+    ],
+    "teeth": [
+      {
+        "tick": 56,
+        "socket": [
+          16.749,
+          71.67,
+          138.526
+        ],
+        "firstParticle": [
+          13.137,
+          71.803,
+          138.957
+        ],
+        "pixels": {
+          "change": 0,
+          "peak": 0,
+          "delta": 0,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 60,
+        "socket": [
+          15.601,
+          75.821,
+          130.326
+        ],
+        "firstParticle": [
+          11.989,
+          75.96,
+          130.751
+        ],
+        "pixels": {
+          "change": 1101,
+          "peak": 5,
+          "delta": 7555,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 73,
+        "socket": [
+          17.92,
+          104.263,
+          208.389
+        ],
+        "firstParticle": [
+          14.35,
+          104.586,
+          209.017
+        ],
+        "pixels": {
+          "change": 3121,
+          "peak": 29,
+          "delta": 31150,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 80,
+        "socket": [
+          16.957,
+          71.54,
+          141.086
+        ],
+        "firstParticle": [
+          13.345,
+          71.674,
+          141.522
+        ],
+        "pixels": {
+          "change": 4917,
+          "peak": 66,
+          "delta": 94556,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 87,
+        "socket": [
+          15.352,
+          78.078,
+          140.87
+        ],
+        "firstParticle": [
+          11.744,
+          78.225,
+          141.331
+        ],
+        "pixels": {
+          "change": 3707,
+          "peak": 45,
+          "delta": 50672,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 94,
+        "socket": [
+          15.312,
+          87.117,
+          170.146
+        ],
+        "firstParticle": [
+          11.705,
+          87.264,
+          170.612
+        ],
+        "pixels": {
+          "change": 2160,
+          "peak": 41,
+          "delta": 29218,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 100,
+        "socket": [
+          20.159,
+          101.525,
+          214.449
+        ],
+        "firstParticle": [
+          16.773,
+          102.327,
+          215.516
+        ],
+        "pixels": {
+          "change": 5090,
+          "peak": 71,
+          "delta": 99907,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 108,
+        "socket": [
+          15.982,
+          73.727,
+          130.096
+        ],
+        "firstParticle": [
+          12.37,
+          73.861,
+          130.528
+        ],
+        "pixels": {
+          "change": 3500,
+          "peak": 59,
+          "delta": 49249,
+          "w": 360,
+          "h": 580
+        }
+      },
+      {
+        "tick": 114,
+        "socket": [
+          15.317,
+          80.35,
+          154.773
+        ],
+        "firstParticle": [
+          11.71,
+          80.497,
+          155.238
+        ],
+        "pixels": {
+          "change": 4670,
+          "peak": 46,
+          "delta": 58423,
+          "w": 360,
+          "h": 580
+        }
+      }
+    ],
+    "distanceByTick": {
+      "56": 17.581,
+      "57": 17.5816,
+      "58": 17.5813,
+      "59": 17.5808,
+      "60": 17.5804,
+      "61": 17.5811,
+      "62": 17.5804,
+      "63": 17.5813,
+      "64": 17.5811,
+      "65": 17.5806,
+      "66": 17.5815,
+      "67": 17.5809,
+      "68": 17.5806,
+      "69": 17.5809,
+      "70": 17.5811,
+      "71": 17.5799,
+      "72": 17.5803,
+      "73": 17.5812,
+      "74": 17.5812,
+      "75": 17.5809,
+      "76": 17.5808,
+      "77": 17.5803,
+      "78": 17.5804,
+      "79": 17.5811,
+      "80": 17.5812,
+      "81": 17.581,
+      "82": 17.5816,
+      "83": 17.5813,
+      "84": 17.5808,
+      "85": 17.5804,
+      "86": 17.5811,
+      "87": 17.5804,
+      "88": 17.5813,
+      "89": 17.5811,
+      "90": 17.5806,
+      "91": 17.5815,
+      "92": 17.5809,
+      "93": 17.5806,
+      "94": 17.5809,
+      "95": 17.5811,
+      "96": 17.5799,
+      "97": 17.5803,
+      "98": 17.5812,
+      "99": 17.5812,
+      "100": 17.5809,
+      "101": 17.5808,
+      "102": 17.5803,
+      "103": 17.5804,
+      "104": 17.5811,
+      "105": 17.5812,
+      "106": 17.581,
+      "107": 17.5816,
+      "108": 17.5813,
+      "109": 17.5808,
+      "110": 17.5804,
+      "111": 17.5811,
+      "112": 17.5804,
+      "113": 17.5813,
+      "114": 17.5811
+    }
+  }
+}

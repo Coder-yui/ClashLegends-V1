@@ -25,8 +25,9 @@ const mobile = process.argv.includes("--mobile");
 const factions = process.argv.includes("--factions");
 const encounters = process.argv.includes("--encounters");
 const attacks = process.argv.includes("--attacks");
+const swings = process.argv.includes("--swings");
 const derivatives = process.argv.includes("--derivatives");
-const roster = summons || encounters || factions || attacks || derivatives || process.argv.includes("--roster");
+const roster = swings || summons || encounters || factions || attacks || derivatives || process.argv.includes("--roster");
 const results = {},
   allErrors = [];
 try {
@@ -65,7 +66,8 @@ try {
       return r.abort();
     });
     await page.goto("http://audit.test/?seat=" + seat + (mobile ? "&vfx=low" : "") + (roster ? "&roster=1" : "") +
-      (factions ? "&factions=1" : "") + (attacks ? "&attacks=1" : ""));
+      (factions ? "&factions=1" : "") + (attacks || swings ? "&attacks=1" : "") +
+      (swings ? "&swings=1" : ""));
     if (structures) await page.locator("canvas").click(); // Unlock Web Audio for the nexus lifecycle.
     for (const f of files.slice(start, start + 6)) {
       const id = f.slice(0, -6);
@@ -137,9 +139,13 @@ for (const id of structures ? [
   "turret/break_1", "turret/break_2", "turret/break_3", "turret/explosion", "turret/red_explosion",
   "minion/blue_birth", "minion/red_birth", "inhibitor/activation", "inhibitor/blue_activation",
   "nexus/idle", "nexus/explosion", "nexus/red_idle", "nexus/red_explosion", "inhibitor/explosion", "inhibitor/blue_explosion", "inhibitor/idle", "inhibitor/blue_idle", "gold_ward/death",
+] : swings ? [
+  "aatrox/aa_trail_01", "aatrox/aa_trail_02", "aatrox/aa_trail_03", "aatrox/passive_trail",
+  "aatrox/r_attack_01", "aatrox/r_attack_02", "jayce/swipe_l", "jayce/swipe_r",
+  "airdrop_bear/swipe1", "airdrop_bear/swipe2",
 ] : summons ? [
   "airdrop_bear/swipe1", "airdrop_bear/swipe2", "voidfish_ranged/spawn",
-  "voidfish_ranged/missile", "voidfish_ranged/regeneration", "voidfish_ranged/regeneration_glow",
+  "voidfish/idle_teeth", "voidfish_ranged/idle_teeth", "voidfish_ranged/missile", "voidfish_ranged/regeneration",
 ] : attacks ? [
   "blitzcrank/hit", "darius/execute_hit", "garen/anim_q_land", "garen/anim_q_sword_trail",
   "kayle/ranged_hit", "kayn/hit_3", "malphite/cas", "malphite/anim_ba_sweep_02", "malphite/break",
@@ -181,21 +187,52 @@ for (const id of structures ? [
   "stasis/native/body",
   "pix/siphon",
   "voidfish_ranged/regeneration",
-  "voidfish_ranged/regeneration_glow",
+  "voidfish_ranged/idle_teeth",
   "azir/shield",
   Number(seat) === 0 ? "malzahar/grasp_zone" : "malzahar/grasp_zone_red",
   "twitch/stealth_enter",
   "twitch/stealth_exit",
-])
+]) {
   if (!observed.has(id)) allErrors.push("Missing " + id);
+  if (swings) {
+    // Low quality omits only the distortion pass in each hammer swing.
+    const layers = id.startsWith("airdrop_bear/") ? [0, 1, 2]
+      : id === "aatrox/passive_trail" ? [0]
+      : mobile && id.startsWith("jayce/") ? [1] : [0, 1];
+    const seen = Object.values(results).flatMap(r => r.swingMeshes?.[id] ?? []);
+    assert.deepEqual(seen.sort(), layers, id + " drawn mesh layers");
+  }
+}
 if (summons) {
   for (const [id, result] of Object.entries(results)) {
     assert(result.summon?.hits > 0, id + " must land attacks");
     const expected = id.startsWith("voidfish_ranged_army--") ? 6 : id.startsWith("voidfish_ranged--") ? 3 : 1;
     assert.equal(result.summon.ids.length, expected, id);
-    if (expected === 6) assert(result.summon.replacement, id + " must spawn a new single fish after death");
+    if (id.startsWith("voidfish")) {
+      const owners = [...result.summon.ids];
+      if (result.summon.replacement) owners.push(result.summon.replacement);
+      assert.deepEqual(Object.keys(result.teeth).map(Number), owners, id + " teeth light owners");
+      for (const row of Object.values(result.teeth)) {
+        assert.equal(row.emitter, id.startsWith("voidfish_ranged") ? "Ranged_Glow" : "Melee_GLow");
+        if (row.first < 55) assert(row.last > 60, id + " must keep emitting through the preview boundary");
+      }
+      assert(result.tracks[result.summon.asset + "/idle_teeth"].last > 115, id + " still lit after regeneration");
+    }
     if (id.startsWith("voidfish_ranged")) {
-      for (const phase of ["missile", "regeneration", "regeneration_glow"])
+      const { replacement, birth, egg, reveal, ready, firstAttack } = result.summon;
+      assert(replacement, id + " must redeploy a new single fish after death");
+      assert.equal(egg, birth + 1, id + " egg in the first new snapshot");
+      assert.equal(reveal, birth + 15, id + " fish visible at the first step after 0.72s");
+      assert.equal(result.teeth[replacement].first, reveal, id + " new teeth at reveal");
+      assert.equal(ready, birth + 20, id + " one second deployment");
+      assert.equal(firstAttack, ready, id + " new attack after deployment");
+      const lights = result.tracks["status/void_regeneration"];
+      assert.equal(lights.first, 67, id + " lights after the opening impact");
+      assert.equal(lights.last, expected === 1 ? birth : 114, id + " lights end on death or expiry");
+      assert.equal(Object.keys(result.regeneration).length, expected, id + " regeneration owners");
+      for (const impact of Object.values(result.regeneration))
+        assert.equal(impact.length, 11, id + " transform impact emitters");
+      for (const phase of ["missile", "regeneration"])
         assert(result.tracks["voidfish_ranged/" + phase], id + " missing " + phase);
     }
   }

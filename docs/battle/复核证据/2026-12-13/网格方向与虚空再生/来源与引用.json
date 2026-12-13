@@ -1,0 +1,207 @@
+{
+  "verified": {
+    "fish": [
+      "4 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+      "522 systems, 3524 emitters, 2706 published files verified",
+      "34 original WAD dependency chunks verified"
+    ],
+    "aatrox": [
+      "6 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+      "522 systems, 3524 emitters, 2706 published files verified",
+      "8 original WAD dependency chunks verified"
+    ],
+    "jayce": [
+      "2 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+      "522 systems, 3524 emitters, 2706 published files verified",
+      "4 original WAD dependency chunks verified"
+    ],
+    "tibbers": [
+      "2 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+      "522 systems, 3524 emitters, 2706 published files verified",
+      "7 original WAD dependency chunks verified"
+    ]
+  },
+  "systems": {
+    "aatrox/aa_trail_01": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_01",
+      "entryHash": "1fb3af50",
+      "resolvedTreeSHA256": "a2464d436003de37649f536ef7a308eb26fa9a3d4e970e894d0efe5123211220"
+    },
+    "aatrox/aa_trail_02": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_02",
+      "entryHash": "22b3b409",
+      "resolvedTreeSHA256": "a47e0e5150ca5778a792b526a9f7adabaec49d8b694a30f15aadf817f20702a2"
+    },
+    "aatrox/aa_trail_03": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_AA_Trail_03",
+      "entryHash": "21b3b276",
+      "resolvedTreeSHA256": "156fc80027cc5569e1cd4bcc2b11ad62f457bb28a404797881b3ea716ab7a567"
+    },
+    "aatrox/passive_trail": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_P_Attack_trail",
+      "entryHash": "9a6074cd",
+      "resolvedTreeSHA256": "d8bdd752377ba4061554ab32c104dcb00d5ff0a2ad967a7ce91645e6a245dc09"
+    },
+    "aatrox/r_attack_01": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_01",
+      "entryHash": "9b540c5e",
+      "resolvedTreeSHA256": "205d9d9f71af29ef0bd7e144bb3bb5f2d869bc4c40cca020856d6df1ff42885b"
+    },
+    "aatrox/r_attack_02": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Aatrox/Skins/Skin0/Particles/Aatrox_Base_R_Attack_02",
+      "entryHash": "9a540acb",
+      "resolvedTreeSHA256": "640ac61a7750d6f57ae132f60422938a235db40239de83a49f418b10fa70fbb2"
+    },
+    "airdrop_bear/swipe1": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA_ArmSwipe_01",
+      "entryHash": "77e5ced9",
+      "resolvedTreeSHA256": "50fa18094cfe31e24f3ec46ad39a44fc6aeb72a292c40d92e9cff642dc4f8b9e"
+    },
+    "airdrop_bear/swipe2": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA_ArmSwipe_02",
+      "entryHash": "74e5ca20",
+      "resolvedTreeSHA256": "729e33ebdc06030623ede5535149a2ce0849e9c4de7d3803ccec0bdfe745c73a"
+    },
+    "jayce/swipe_l": {
+      "publishedBuild": "16.24.8451217+branch.releases-16-24.content.release",
+      "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_BasicAttack_Swipe_L_01",
+      "entryHash": "56e8d907",
+      "resolvedTreeSHA256": "fa786d014c69869325a429b7c1398a580539580e6d6190274a6c0f853a6f8a66"
+    },
+    "jayce/swipe_r": {
+      "publishedBuild": "16.24.8451217+branch.releases-16-24.content.release",
+      "entry": "Characters/Jayce/Skins/Skin0/Particles/Jayce_Base_BasicAttack_Swipe_R_01",
+      "entryHash": "a3fb7c89",
+      "resolvedTreeSHA256": "0e9c8b4f1ea1ee01e2868e2cc4ef312bd613ed2020f134f8902a19421634ab6f"
+    },
+    "voidfish_ranged/missile": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Voidling_BA_Mis",
+      "entryHash": "817b63e0",
+      "resolvedTreeSHA256": "616f5bf731b05574d4612e91c65e8dd1c893e391eae2cca7f0ac460449d62653"
+    },
+    "voidfish_ranged/regeneration": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform_Impact",
+      "entryHash": "7594413a",
+      "resolvedTreeSHA256": "00cf3b8bb3c5f71eab5a7140bf9392378b74d195dad2bb513ad5457ce1706e09"
+    },
+    "voidfish_ranged/regeneration_glow": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Idle_Voidling_Head_Ranged",
+      "entryHash": "48ddcd75",
+      "resolvedTreeSHA256": "7978723f9b9190d8b9a1719fe548173b14b97fa91daca5ea1175c49bba5e09ce"
+    },
+    "voidfish_ranged/spawn": {
+      "publishedBuild": "16.19.8217343+branch.releases-16-19.content.release",
+      "entry": "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform",
+      "entryHash": "6a834bc7",
+      "resolvedTreeSHA256": "844ebc905d89db8e5df057ac273007ab95167713fcb6a00376c4e73167ddc7bd"
+    }
+  },
+  "skin0gear": {
+    "mGearSkinUpgrades": [
+      "0xa2c04f24",
+      "0xdbc86bab"
+    ],
+    "0xa2c04f24": {
+      "submesh": "Melee",
+      "overrideIdleEffects": true,
+      "effectKey": "Belveth_Idle_Voidling_Head_Melee",
+      "bone": "TEETH"
+    },
+    "0xdbc86bab": {
+      "submesh": "Ranged",
+      "overrideIdleEffects": true,
+      "effectKey": "Belveth_Idle_Voidling_Head_Ranged",
+      "bone": "TEETH"
+    }
+  },
+  "belveth": {
+    "wad": "Champions/Belveth.wad.client",
+    "bins": 141,
+    "hits": {
+      "Belveth_R_Minion_Transform_Impact": {
+        "ResourceResolver": 114
+      },
+      "Belveth_Idle_Voidling_Head_Ranged": {
+        "ResourceResolver": 114,
+        "SkinCharacterDataProperties": 9,
+        "GearSkinUpgrade": 2
+      },
+      "Belveth_R_Minion_Transform": {
+        "ResourceResolver": 114
+      },
+      "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform_Impact": {
+        "ResourceResolver": 12,
+        "VfxSystemDefinitionData": 1
+      },
+      "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Idle_Voidling_Head_Ranged": {
+        "ResourceResolver": 12,
+        "VfxSystemDefinitionData": 1
+      },
+      "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform": {
+        "ResourceResolver": 12,
+        "VfxSystemDefinitionData": 1
+      },
+      "Belveth_Base_Idle_Voidling_Head_Ranged": {
+        "VfxSystemDefinitionData": 1
+      },
+      "Belveth_Base_R_Minion_Transform": {
+        "VfxSystemDefinitionData": 1
+      },
+      "Belveth_Base_R_Minion_Transform_Impact": {
+        "VfxSystemDefinitionData": 1
+      }
+    },
+    "linked": [
+      {
+        "path": "data/characters/belveth/belveth_multi_skins_skin0_skins_skin1_skins_skin2_skins_skin3_skins_skin4_skins_skin5_skins_skin6_skins_skin7_skins_skin8_skins_skin9.bin",
+        "chunk": "2f9ac1a5ccab445c",
+        "sha256": "116f76c59cd2a0c70d95f586e84f0dcc7a54cf640079d6a6d39aead6bfcdd629"
+      },
+      {
+        "path": "data/characters/belveth/belveth_multi_skins_skin0_skins_skin1_skins_skin10_skins_skin11_skins_skin12_skins_skin13_skins_skin14_skins_skin15_skins_skin16_skins_skin17_skins_skin18_skins_skin2_skins_skin3_skins_skin4_skins_skin5_skins_skin6_skins_skin7_skins_skin8_skins_skin9.bin",
+        "chunk": "7122d2bf94c9be3c",
+        "sha256": "1b07f11d68ec5870297c8ab2a612aa53cbd54cf2728ecc39bfab4e269c588aa7"
+      },
+      {
+        "path": "data/characters/belvethvoidling/belvethvoidling_multi_skins_skin0_skins_skin1_skins_skin10_skins_skin11_skins_skin12_skins_skin13_skins_skin14_skins_skin15_skins_skin16_skins_skin17_skins_skin18_skins_skin19_skins_skin2_skins_skin20_skins_skin21_skins_skin22_skins_skin23_skins_skin24_skins_skin25_skins_skin26_skins_skin27_skins_skin28_skins_skin29_skins_skin3_skins_skin30_skins_skin31_skins_skin32_skins_skin33_skins_skin34_skins_skin35_skins_skin36_skins_skin37_skins_skin4_skins_skin5_skins_skin6_skins_skin7_skins_skin8_skins_skin9.bin",
+        "chunk": "d5a863e46587af6b",
+        "sha256": "9770d1e86f3058872524b6303335b16823c0dd14eb7b6b01138276cff77c0cee"
+      },
+      {
+        "path": "data/characters/belveth/belveth_multi_skins_root_skins_skin0_skins_skin1_skins_skin10_skins_skin11_skins_skin12_skins_skin13_skins_skin14_skins_skin15_skins_skin16_skins_skin17_skins_skin18_skins_skin19_skins_skin2_skins_skin20_skins_skin21_skins_skin22_skins_skin23_skins_skin24_skins_skin25_skins_skin26_skins_skin27_skins_skin28_skins_skin29_skins_skin3_skins_skin30_skins_skin31_skins_skin32_skins_skin33_skins_skin34_skins_skin35_skins_skin36_skins_skin37_skins_skin4_skins_skin5_skins_skin6_skins_skin7_skins_skin8_skins_skin9.bin",
+        "chunk": "f53c79764b531ae0",
+        "sha256": "7243cffa7fd5515acc20fd516e5c961d1dcae50d3cb07066a985099cd0da5d6f"
+      }
+    ]
+  },
+  "scriptsAndClient": {
+    "chunks": 52486,
+    "format": {
+      "3": 48024,
+      "0": 4462
+    },
+    "tokens": {
+      "Belveth_R_Minion_Transform_Impact": "168f0e33",
+      "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform_Impact": "7594413a",
+      "Belveth_Base_R_Minion_Transform_Impact": "b3a71b95",
+      "Belveth_Idle_Voidling_Head_Ranged": "a5f53a08",
+      "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_Idle_Voidling_Head_Ranged": "48ddcd75",
+      "Belveth_Base_Idle_Voidling_Head_Ranged": "a5108a0a",
+      "Belveth_R_Minion_Transform": "c05b79d4",
+      "Characters/Belveth/Skins/Skin0/Particles/Belveth_Base_R_Minion_Transform": "6a834bc7",
+      "Belveth_Base_R_Minion_Transform": "27b7ee8a"
+    },
+    "matches": {}
+  }
+}
