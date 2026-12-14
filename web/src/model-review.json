@@ -851,12 +851,7 @@
       "Spawn": "illaoiminion_spawn"
     }
   },
-  "sun_disc-blue": {
-    "packs": [],
-    "review": [],
-    "aliases": {}
-  },
-  "sun_disc-red": {
+  "sun_disc": {
     "packs": [],
     "review": [],
     "aliases": {}

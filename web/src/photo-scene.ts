@@ -281,7 +281,7 @@ export async function loadSubject(m: Member, file?: File) {
   root.userData.clipGround =
     profile?.surfaceMode === "tower" ||
     profile?.surfaceMode === "crystal" ||
-    profile?.asset.startsWith("sun_disc-");
+    profile?.asset === "sun_disc";
   const size = asset.bounds.getSize(new Vector3()),
     center = asset.bounds.getCenter(new Vector3());
   const normal = 1.2 / Math.max(size.x, size.y, size.z, 0.001);

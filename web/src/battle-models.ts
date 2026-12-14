@@ -483,7 +483,6 @@ export class ActorModel {
   private readonly shieldRest?: Vector3;
   private sockets = new Map<string, Object3D>();
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
-  private anchorYaw?: number;
   private additive?: AnimationAction;
   private gait?: AnimationAction;
   private weaponPose?: JinxWeaponPose;
@@ -518,7 +517,7 @@ export class ActorModel {
       if (center) this.shieldRest = this.root.worldToLocal(center.getWorldPosition(new Vector3()));
     }
     this.surfaces = modelSurfaces(this.root, profile);
-    if (profile.asset.startsWith("sun_disc-"))
+    if (profile.asset === "sun_disc")
       this.root.traverse((o) => {
         if (
           o instanceof Mesh &&
@@ -626,13 +625,14 @@ export class ActorModel {
     };
   }
 
-  shareRuin(shared: boolean) {
-    this.anchorYaw ??= this.root.rotation.y;
+  placeRuin(shared: boolean, allied: boolean) {
+    // A replay can first show the disc mid-attack. Only the obelisk tracks the target.
+    const yaw = allied ? Math.PI : 0;
     for (const mesh of this.baseMeshes) {
       mesh.visible = !shared;
       // gltfpack keeps the named foundation nodes above their quantized meshes.
       if (mesh.parent && mesh.parent !== this.root)
-        mesh.parent.rotation.y = this.anchorYaw - this.root.rotation.y;
+        mesh.parent.rotation.y = yaw - this.root.rotation.y;
     }
   }
 
@@ -1025,13 +1025,13 @@ export async function loadModel(
   const clipAtGround =
     profile.surfaceMode === "tower" ||
     profile.surfaceMode === "crystal" ||
-    profile.asset.startsWith("sun_disc-");
+    profile.asset === "sun_disc";
   if (clipAtGround) {
     const planes = [new Plane(new Vector3(0, 1, 0), 0)];
     asset.scene.traverse((o) => {
       if (!(o instanceof Mesh)) return;
       const ruin =
-        profile.asset.startsWith("sun_disc-") &&
+        profile.asset === "sun_disc" &&
         [o.material].flat().some((m) => m.name === "RuinBase");
       if (
         profile.surfaceMode === "crystal" ||
@@ -1053,7 +1053,7 @@ export async function loadModel(
   }
   if (
     profile.surfaceMode === "tower" ||
-    profile.asset.startsWith("sun_disc-")
+    profile.asset === "sun_disc"
   ) {
     // The source plinth is open at the bottom. Draw its stone backing before
     // the meshes, without writing depth, so the underground native surfaces
@@ -1411,7 +1411,7 @@ export class BattleModels {
         sign * (member.y - frame.map.height / 2),
       );
       model.root.rotation.y = Math.PI + (profile.yaw ?? 0);
-      if (member.kind === "sun_disc") model.shareRuin(!!placement?.ruin);
+      if (member.kind === "sun_disc") model.placeRuin(!!placement?.ruin, true);
     }
   }
 
@@ -1441,7 +1441,7 @@ export class BattleModels {
       actor?.dispose();
       actor = new ActorModel(profile, asset, this.terrain instanceof LowtideTerrain);
       if (this.terrain instanceof LowtideTerrain &&
-          (profile.surfaceMode === "tower" || profile.asset.startsWith("nexus-") || profile.asset.startsWith("sun_disc-"))) {
+          (profile.surfaceMode === "tower" || profile.asset.startsWith("nexus-") || profile.asset === "sun_disc")) {
         enableStructureShadows(actor.root);
         actor.castsStructureShadow = true;
       }
@@ -1610,8 +1610,9 @@ export class BattleModels {
       if (!actor) continue;
       this.place(actor, u, frame, poseTick);
       if (u.kind === "sun_disc")
-        actor.shareRuin(
+        actor.placeRuin(
           !!frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y),
+          u.team === this.me,
         );
       actor.passiveSword?.update(poseTick / 20, !!u.visual?.deathbringerReady);
       if (actor.worldEnder) {
@@ -1769,7 +1770,7 @@ export class BattleModels {
       }
     }
     for (const path of frame.effectPaths ?? []) {
-      if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus"].includes(path.kind) ||
+      if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
           !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
       const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")});
       const actor = profile && this.actorFor(path.owner, profile);
@@ -1780,6 +1781,11 @@ export class BattleModels {
       actor.root.rotation.y = (profile.fixedFacing
         ? Number(path.team === "Red") === this.me ? Math.PI : 0
         : Math.atan2(sign*facing.x, sign*facing.y)) + (profile.yaw ?? 0);
+      if (path.kind === "sun_disc")
+        actor.placeRuin(
+          !!frame.ruinedTowers?.some(r => r.x === origin.x && r.y === origin.y),
+          Number(path.team === "Red") === this.me,
+        );
       actor.death = path.start;
     }
     const leaps = new Map(
@@ -1988,7 +1994,14 @@ export class BattleModels {
       },
     );
     for (const id of this.effectBodies.keys()) if (!this.actors.has(id)) this.effectBodies.delete(id);
-    this.terrain.update(frame, this.me);
+    // Do not cut a hole before the backing mesh has actually arrived.
+    const complete = visible.size === frame.units.length && ruins.size === (frame.ruinedTowers?.length ?? 0);
+    this.terrain.update(complete ? frame : {
+      ...frame,
+      units: deployed.filter(u => visible.has(u.id) &&
+        !(u.kind === "sun_disc" && frame.ruinedTowers?.some(r => r.x === u.x && r.y === u.y))),
+      ruinedTowers: frame.ruinedTowers?.filter(r => ruins.has(r.id)),
+    }, this.me);
     // Some effect passes hide the actors. Refresh the cached objective shadows
     // in the final, fully visible scene rather than in a terrain-only pass.
     const refreshShadows = this.renderer.shadowMap.enabled && this.renderer.shadowMap.needsUpdate;

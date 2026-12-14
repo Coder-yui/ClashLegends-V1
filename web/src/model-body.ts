@@ -53,7 +53,7 @@ const rules: Readonly<Record<string, RegExp | undefined>> = {
 const solid = new Set([
   "anivia_egg", "demacian_standard", "pillar_of_ice", "powder_keg", "queen_nest",
   "soul_tentacle", "thorn_spitter", "vine_lasher", "tombstone", "void_gate",
-  "sun_disc-blue", "sun_disc-red", "scuttle_crab-death", "void_scuttle_crab-death",
+  "sun_disc", "scuttle_crab-death", "void_scuttle_crab-death",
 ]);
 
 // Horns sharing the Head joint have no independent weights. Limit their

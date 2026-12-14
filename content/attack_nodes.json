@@ -216,8 +216,7 @@
       "base": "vine_lasher"
     },
     "sun_disc": {
-      "base": "sun_disc-blue",
-      "red": "sun_disc-red"
+      "base": "sun_disc"
     },
     "melee_minion": {
       "base": "melee-order",
@@ -737,13 +736,7 @@
         {"clip": "Attack2", "markerUs": 241935, "source": "ZyraEPlantAttack2 7.5/31"}
       ]
     },
-    "sun_disc-blue": {
-      "attack": [
-        {"clip": "Attack1_BASE", "markerUs": 165000, "source": "AzirSunDiscBasicAttack 4.95/30"},
-        {"clip": "Attack2_BASE", "markerUs": 165000, "source": "AzirSunDiscBasicAttack 4.95/30 / shared reference"}
-      ]
-    },
-    "sun_disc-red": {
+    "sun_disc": {
       "attack": [
         {"clip": "Attack1_BASE", "markerUs": 165000, "source": "AzirSunDiscBasicAttack 4.95/30"},
         {"clip": "Attack2_BASE", "markerUs": 165000, "source": "AzirSunDiscBasicAttack 4.95/30 / shared reference"}

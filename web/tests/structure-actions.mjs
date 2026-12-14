@@ -112,10 +112,10 @@ try {
   await reset({ action: "clear" });
   await deploy("sun_disc", 0, 380, 820);
   await clock(false);
-  await seen("sun_disc-blue", "Idle2_Base");
+  await seen("sun_disc", "Idle2_Base");
   await deploy("training_dummy", 1, 380, 720);
-  await seen("sun_disc-blue", "Attack1_BASE");
-  await seen("sun_disc-blue", "Attack2_BASE");
+  await seen("sun_disc", "Attack1_BASE");
+  await seen("sun_disc", "Attack2_BASE");
 
   await scene("apex_turret", "apex_turret.hextech-piercing-laser");
   await clock(false);

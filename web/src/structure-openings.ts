@@ -1,4 +1,5 @@
 import * as T from "three";
+import rigScales from "./model-effect-scales.json";
 import type { Frame, Unit } from "./battle-field";
 import { profileFor, type ModelProfile } from "./battle-motion";
 
@@ -6,8 +7,11 @@ export function openingRadius(profile?: ModelProfile) {
   // Convert the calibrated well in GLB space to its current world radius.
   if (profile?.asset.startsWith("nexus-")) return profile.scale * (54 / 0.2136);
   if (profile?.surfaceMode === "crystal") return profile.scale * (32.8 / 30.4);
-  if (profile?.surfaceMode === "tower") return profile.scale * (41.6 / 0.4);
-  if (profile?.asset.startsWith("sun_disc-")) return profile.scale * (41.6 / 0.688);
+  if (profile?.surfaceMode === "tower" || profile?.asset === "sun_disc") {
+    // import_building_models.add_ruin embeds the tower in the disc's rig units.
+    const ratio = profile.asset === "sun_disc" ? rigScales.sun_disc / rigScales["princess_tower-blue"] : 1;
+    return profile.scale * ratio * (41.6 / 0.4);
+  }
   return 0;
 }
 

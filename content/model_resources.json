@@ -122,7 +122,7 @@
       "base": [
         "azir",
         "sand_soldier",
-        "sun_disc-blue"
+        "sun_disc"
       ],
       "azir.arise": [
         "azir-arise"
@@ -132,7 +132,7 @@
       "base": [
         "azir",
         "sand_soldier",
-        "sun_disc-red"
+        "sun_disc"
       ],
       "azir.arise": [
         "azir-arise"
@@ -1208,12 +1208,12 @@
   "sun_disc": [
     {
       "base": [
-        "sun_disc-blue"
+        "sun_disc"
       ]
     },
     {
       "base": [
-        "sun_disc-red"
+        "sun_disc"
       ]
     }
   ],

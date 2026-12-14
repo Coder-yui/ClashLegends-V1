@@ -14,5 +14,6 @@
   "super_minion": 0.01,
   "nexus": 0.005,
   "inhibitor": 0.0065,
+  "sun_disc": 0.01,
   "princess_tower": 0.01
 }

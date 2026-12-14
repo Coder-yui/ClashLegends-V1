@@ -23,8 +23,8 @@ OWNERS = {
     "jack_in_the_box": "shaco", "jayce-alt": "jayce", "jinx-alt": "jinx",
     "kayle_ranged": "kayle", "kayn_assassin": "kayn", "kayn_slayer": "kayn",
     "enraged_reksai": "reksai", "nest_reksai": "reksai", "rift_herald": "sru_riftherald",
-    "sand_soldier": "azirsoldier", "sion-alt": "sion", "sun_disc-blue": "azirsundisc",
-    "sun_disc-red": "azirsundisc", "thorn_spitter": "zyra", "tibbers": "annietibbers",
+    "sand_soldier": "azirsoldier", "sion-alt": "sion", "sun_disc": "azirsundisc",
+    "thorn_spitter": "zyra", "tibbers": "annietibbers",
     "twisted_fate": "twistedfate", "vine_lasher": "zyra", "voidfish": "belvethvoidling",
     "voidfish_ranged": "belvethvoidling", "voidling": "malzaharvoidling",
     "voidmite": "sru_horde_mini", "xin": "xinzhao", "soul_tentacle": "illaoiminion",
@@ -66,7 +66,7 @@ BINDINGS = {
     "voidfish": "BelvethVoidlingMeleeAttack", "voidfish_ranged": "BelvethVoidlingRangedAttack",
     "xin": "1 2 XinZhaoPassiveCritAttack", "yorick": "1 2 1",
     "yorick/empowered_attack": "YorickQAttack", "ziggs/empowered_attack": "ZiggsQ",
-    "sun_disc-blue": "1 1", "sun_disc-red": "1 1",
+    "sun_disc": "1 1",
 }
 for variant in ("reksai", "nest_reksai", "enraged_reksai"):
     BINDINGS[variant + "/empowered_attack"] = "RekSaiQAttack RekSaiQAttack2 RekSaiQAttack3"
@@ -76,9 +76,8 @@ MODEL_ATTACKS = {
     "evolution_turret": ["Attack1", "Attack2"], "jack_in_the_box": ["Attack1"],
     "soul_tentacle": ["illaoiminion_attack1"], "thorn_spitter": ["Attack1"],
     "vine_lasher": ["Attack1", "Attack2"],
+    "sun_disc": ["Attack1_BASE", "Attack2_BASE"],
 }
-for team in ("blue", "red"):
-    MODEL_ATTACKS["sun_disc-" + team] = ["Attack1_BASE", "Attack2_BASE"]
 for side in ("order", "chaos"):
     for unit in ("melee", "ranged", "siege", "super"):
         asset = unit + "-" + side
@@ -158,8 +157,8 @@ SHARED = {
     ("jax", "Spell3_Attack2"), ("jax", "Spell3_Attack3"),
     ("jayce", "Ranged_Spell2_Attack1"), ("jayce", "Ranged_Spell2_Attack2"),
     ("sand_soldier", "Attack2_BASE"), ("sand_soldier", "AzirSoldier_Attack3_anm"),
-    ("sona", "Attack3"), ("yorick", "Attack3"), ("sun_disc-blue", "Attack2_BASE"),
-    ("sun_disc-red", "Attack2_BASE"), ("siege-order", "Attack2_BASE"),
+    ("sona", "Attack3"), ("yorick", "Attack3"), ("sun_disc", "Attack2_BASE"),
+    ("siege-order", "Attack2_BASE"),
     ("siege-chaos", "Attack2_BASE"), ("voidmite", "Ranged_Attack1"),
 }
 

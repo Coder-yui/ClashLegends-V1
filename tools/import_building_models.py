@@ -25,6 +25,7 @@ SOURCES = {
     "queen_nest": "units/queen_nest/source/tunnel",
     "scarecrow": "units/fiddlesticks/source/fiddlesticks",
     "soul_tentacle": "units/soul_tentacle/tentacle",
+    "sun_disc": "units/sun_disc/source/sun_disc",
     "thorn_spitter": "units/thorn_spitter/source/thorn_spitter",
     "tombstone": "units/tombstone/source/tombstone",
     "vine_lasher": "units/vine_lasher/source/vine_lasher",
@@ -38,7 +39,6 @@ for team in ("blue", "red"):
         ("nexus", "towers/nexus/source/nexus_"),
     ]:
         SOURCES[f"{key}-{team}"] = stem + team
-    SOURCES[f"sun_disc-{team}"] = "units/sun_disc/source/sun_disc"
 
 
 VFX = Path(__file__).resolve().parents[1] / "web/public/media/vfx"
@@ -85,15 +85,17 @@ def add_banner(model):
 
 
 def add_ruin(model, source):
-    # The extracted rubble is a single static node with an embedded diffuse.
+    # Use the tower's intact Rubble. The old standalone ruin was cut at Y=0
+    # and lacks the entire inner wall beneath the opening.
     ruin=Model(source)
     other=ruin.doc
-    prim=other["meshes"][0]["primitives"][0]
+    prim, = (p for p in other["meshes"][0]["primitives"]
+             if other["materials"][p["material"]]["name"] == "Rubble")
     def unpack(index):
         acc=other["accessors"][index]
         view=other["bufferViews"][acc["bufferView"]]
         code={5123:"H",5125:"I",5126:"f"}[acc["componentType"]]
-        n={"SCALAR":1,"VEC2":2,"VEC3":3}[acc["type"]]
+        n={"SCALAR":1,"VEC2":2,"VEC3":3,"VEC4":4}[acc["type"]]
         start=view.get("byteOffset",0)+acc.get("byteOffset",0)
         stride=view.get("byteStride",struct.calcsize("<"+code*n))
         return [struct.unpack_from("<"+code*n,ruin.data,start+i*stride) for i in range(acc["count"])]
@@ -101,17 +103,27 @@ def add_ruin(model, source):
     positions=unpack(prim["attributes"]["POSITION"])
     uvs=unpack(prim["attributes"]["TEXCOORD_0"])
     texture=source.with_name(source.stem+"_Rubble.png")
-    # Extracted ruin's local X is reflected by its source node transform.
-    xyz=[v*.01/.0172 for i in indices for v in (-positions[i][0],positions[i][1],positions[i][2])]
-    model.mesh("RuinBase",xyz,[v for i in indices for v in uvs[i]],texture)
-
+    # The destroyed pose holds Rubble rigidly on root. Bake the tower's
+    # reflected X axis into the mesh and reverse winding for front-face culling.
+    joints = unpack(prim["attributes"]["JOINTS_0"])
+    weights = unpack(prim["attributes"]["WEIGHTS_0"])
+    if any(joints[i][0] != 0 or weights[i][0] != 1 for i in indices):
+        raise ValueError("Rubble is no longer rigid on the tower root")
+    if min(positions[i][1] for i in indices) >= -1:
+        raise ValueError("Rubble is missing its underground geometry")
+    indices = [indices[i+j] for i in range(0, len(indices), 3) for j in (0, 2, 1)]
+    scales = json.loads((DEST.parents[2] / "src/model-effect-scales.json").read_text())
+    ratio = scales["sun_disc"] / scales["princess_tower-blue"]
+    xyz = [v * ratio for i in indices for v in (-positions[i][0], positions[i][1], positions[i][2])]
+    model.mesh("RuinBase", xyz, [v for i in indices for v in uvs[i]], texture)
+    model.doc["materials"][-1]["doubleSided"] = False
 
 
 def prepare_native_tracks(model, name):
     doc = model.doc
     for clip in doc["animations"]:
         channels = clip["channels"]
-        if name.startswith("sun_disc-") and clip["name"] in ("Attack1_BASE", "Attack2_BASE"):
+        if name == "sun_disc" and clip["name"] in ("Attack1_BASE", "Attack2_BASE"):
             # Native Disk mask. Preserve the posed body while only the top fires.
             clip["channels"] = [c for c in channels if doc["nodes"][c["target"]["node"]]["name"]
                                 in ("C_Buffbone_Glb_Chest_Loc", "Buffbone_Cstm_Obelisk_Tip")]
@@ -165,9 +177,9 @@ def build(assets, dest, only=None):
             model=Model(assets/(path+".glb")) if path else ice_body()
             prepare_native_tracks(model, name)
             if name=="demacian_standard": add_banner(model)
-            if name.startswith("sun_disc-"):
-                team=name.split("-")[-1]
-                add_ruin(model,assets/f"units/sun_disc/source/princess_tower_ruin_{team}.glb")
+            if name == "sun_disc":
+                # Same mesh, UVs and decoded rubble pixels on both sides.
+                add_ruin(model, assets / (SOURCES["princess_tower-blue"] + ".glb"))
             if name.startswith("princess_tower-"):
                 tower_clips(model)
             for m in model.doc["materials"]:

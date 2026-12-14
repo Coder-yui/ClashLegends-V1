@@ -29,6 +29,7 @@ MAP = "Map11"
 # Default for champions is their own WAD and character name. Alternate forms can
 # share a skeleton, use a different character, or come from a specific map skin.
 ORIGINS = {
+    "sun_disc": ("Azir", "azirsundisc"),
     "twisted_fate": ("TwistedFate", "twistedfate"),
     "xin": ("XinZhao", "xinzhao"),
     "gnar-alt": ("Gnar", "gnarbig"),
@@ -72,7 +73,6 @@ for asset in (
 for side in ("blue", "red"):
     ORIGINS.update(
         {
-            "sun_disc-" + side: ("Azir", "azirsundisc"),
             "inhibitor-" + side: (MAP, "inhibitor", 2),
             "target_dummy-" + side: (MAP, "practicetool_targetdummy"),
             "princess_tower-" + side: (MAP, "turret"),

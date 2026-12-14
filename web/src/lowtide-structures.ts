@@ -127,7 +127,7 @@ export function applyDockStructureMaterials(
   profile: ModelProfile,
 ): Material[] {
   const crystal = profile.asset.startsWith("nexus-");
-  const sunDisc = profile.asset.startsWith("sun_disc-");
+  const sunDisc = profile.asset === "sun_disc";
   if (!crystal && !sunDisc && profile.surfaceMode !== "tower") return [];
   const copies = new Map<Material, Material>();
   function replace(source: Material): Material {
