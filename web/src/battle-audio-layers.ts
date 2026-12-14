@@ -1,9 +1,10 @@
+import { tidalDistance } from "./tidal-wave";
 import type { Frame } from "./battle-field";
 import type { BattleSound, Point } from "./presentation";
 import { clipSlice, profileForSound } from "./reference-audio";
 import { nexusFragmentEvents } from "./structure-effects";
 
-export type LayerSound = BattleSound & { loop: boolean; restoreTail?: boolean };
+export type LayerSound = BattleSound & { loop: boolean };
 export type FragmentPosition = (owner: number, bone: string) => Point | undefined;
 
 export function nexusFragmentSounds(frame: Pick<Frame, "effectPaths">, shown: number, position?: FragmentPosition) {
@@ -21,12 +22,10 @@ export function nexusFragmentSounds(frame: Pick<Frame, "effectPaths">, shown: nu
   return sounds;
 }
 
-// Resolve a snapshot at the presentation clock without touching the mixer.
-// A seek can revisit a natural release that no longer has a live spell.
+// Only active state can start a layer. Visual tails carry no audio on seek.
 export function frameLayerSounds(
-  frame: Pick<Frame, "effectPaths" | "soundLayers" | "shots" | "areas" | "spells" | "spellTails">,
+  frame: Pick<Frame, "effectPaths" | "soundLayers" | "shots" | "areas" | "spells">,
   shown: number,
-  restoreTails = false,
   position?: FragmentPosition,
 ) {
   const requested = nexusFragmentSounds(frame, shown, position);
@@ -43,7 +42,10 @@ export function frameLayerSounds(
       if (opening && shown < clipSlice(opening.pool[0], opening).duration * 20)
         requested.push({ ...sound, phase: "spawn", loop: false });
     }
-    if (sound.kind === "stasis" && sound.phase === "stasis_target:sustain") {
+    if (sound.kind === "pool_of_reflection" && sound.phase === "pool_shield:sustain") {
+      // The shield owns the voice until removal, but its activation WEM does not loop.
+      requested.push({ ...sound, loop: false });
+    } else if (sound.kind === "stasis" && sound.phase === "stasis_target:sustain") {
       // Without a recorded expiry both stems start together as in the original event.
       const target = { ...sound, loop: false };
       requested.push(target, { ...target, phase: "stasis_target:resonance" });
@@ -81,20 +83,42 @@ export function frameLayerSounds(
       loop: true,
     });
   }
-  // On a discontinuity resume only the remaining samples of natural
-  // releases. The live path already handed these voices to tails at expiry.
-  const releases = restoreTails ? frame.spellTails?.filter(s =>
-    (s.key === "heal" || s.key === "corrosion") && shown >= s.end &&
-    !frame.spells.some(active => active.id === s.id)) : undefined;
-  for (const spell of releases?.length ? [...frame.spells, ...releases] : frame.spells) {
+  for (const spell of frame.spells) {
+    if (shown < spell.born || shown >= spell.end) continue;
     const flight = shown < spell.impact;
-    const restoreTail = !flight && shown >= spell.end;
-    if (restoreTail && !(restoreTails && (spell.key === "heal" || spell.key === "corrosion"))) continue;
+    if (spell.key === "tidal_wave") {
+      // Nami_Base_R_mis owns the sound. Wwise delays Play by 50 ms.
+      const start = spell.impact + 1;
+      if (shown >= start) {
+        const distance = tidalDistance(spell, (shown - spell.impact) / 20);
+        requested.push({
+          kind: spell.key, team: spell.team, owner: spell.id, phase: "spell:wave",
+          position: { x: spell.position.x, y: spell.position.y + (spell.team ? distance : -distance) },
+          key: start, loop: false, release: spell.end,
+        });
+      }
+      continue;
+    }
+    if (spell.key === "pool_of_reflection") {
+      const source = { kind: spell.key, team: spell.team, owner: spell.id, position: spell.position,
+        key: spell.born, release: spell.end };
+      requested.push({ ...source, phase: "spell:zone_start", loop: false },
+        { ...source, phase: "spell:zone_sustain", loop: true });
+      continue;
+    }
+    if (spell.key === "corrosion") {
+      // One ground-positioned W recording spans the cast, field and natural tail.
+      requested.push({
+        kind: spell.key, team: spell.team, owner: spell.id, position: spell.position,
+        phase: "spell:zone_sustain", key: spell.born, loop: false, release: spell.end,
+      });
+      continue;
+    }
     if (spell.key === "heal") {
       // Redemption casts at a fixed ground point. Both lead-in layers can
       // resume mid-clip after a seek, then finish their tails over impact.
       const warning = { kind: spell.key, team: spell.team, owner: spell.id, position: spell.position,
-        phase: "spell:warning", key: spell.born, loop: false, release: spell.impact, restoreTail };
+        phase: "spell:warning", key: spell.born, loop: false, release: spell.impact };
       requested.push(warning);
       const descent = Math.max(spell.born, spell.impact - 6);
       if (shown >= descent) requested.push({ ...warning, phase: "spell:descent", key: descent });
@@ -125,8 +149,15 @@ export function frameLayerSounds(
       phase,
       position: pos,
       key: flight ? spell.born : spell.impact,
-      loop: true, restoreTail,
+      loop: true,
     });
+    // E_Tar_Suction has a one-voice container. Gate one field-centred loop on
+    // visible pull contacts, keeping the field clock as individual targets change.
+    if (spell.key === "stellar_convergence" && !flight && spell.pulls?.some(([, start]) => start <= shown))
+      requested.push({
+        kind: spell.key, team: spell.team, owner: spell.id, phase: "spell:suction",
+        position: spell.position, key: spell.impact, loop: true,
+      });
   }
   return requested;
 }

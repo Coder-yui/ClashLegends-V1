@@ -8,7 +8,7 @@ import { chromium } from "playwright-core";
 const web = fileURLToPath(new URL("../", import.meta.url));
 const bundle = await build({
   stdin: {
-    contents: `export { BattleAudio } from "./src/battle-audio"; export { getMixer } from "./src/audio";`,
+    contents: `export { BattleAudio } from "./src/battle-audio"; export { getMixer } from "./src/audio"; export { audioCatalog } from "./src/reference-audio";`,
     resolveDir: web,
   },
   bundle: true,
@@ -36,7 +36,7 @@ try {
     await context.resume();
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const traces = [];
-    const audio = new battle.BattleAudio(0, (trace) => traces.push(trace));
+    let audio = new battle.BattleAudio(0, (trace) => traces.push(trace));
     const base = {
       units: [],
       areas: [],
@@ -75,6 +75,7 @@ try {
     const heard = (events) => events.filter((e) => e.action === "play");
     audio.prepare(base, [
       "medium_lightning",
+      "tidal_wave",
       "stasis",
       "jinx",
       "ashe",
@@ -197,6 +198,118 @@ try {
     const replay = heard(traces).length;
     frame(5, [sound(104, 50, "death", "jinx")]);
     const deathGains = [...audio.voices].filter(v => v.sound.kind === "jinx").map(voiceDb).sort((a, b) => a - b);
+    // Three retained hit variants. A third simultaneous event must not consume a slot in the shuffle.
+    audio.reset(seq);
+    traces.length = 0;
+    const tidalHit = x => sound(501, x, "spell:hit", "tidal_wave");
+    frame(200, [0, 50, 100].map(tidalHit));
+    for (const tick of [201, 202, 203]) frame(tick, [tidalHit(25)]);
+    const tidalHits = heard(traces).map(e => e.clip);
+    const tidalDrops = traces.filter(e => e.action === "drop").map(e => e.reason);
+    audio.reset(seq);
+    traces.length = 0;
+    for (const start of [210, 250, 290]) {
+      base.spells = [{ key: "tidal_wave", id: start, team: 0, born: start, impact: start + 10,
+        end: start + 38, range: 440, speed: 320, position: {x: 50, y: 550} }];
+      frame(start + 10);
+      frame(start + 11);
+      frame(start + 38);
+    }
+    const tidalWaves = traces.filter(t => t.action === "layerStart").map(t => t.clip);
+    const emptyWaveShots = heard(traces).length;
+
+    // Hold the decoded stereo bank back on entry. Make it available during
+    // the first wave, then exactly on the second wave's release tick.
+    const [bank] = battle.audioCatalog.clips[tidalWaves[0]];
+    const buffer = audio.buffers.get(bank);
+    audio.reset(seq);
+    traces.length = 0;
+    for (const start of [340, 380]) {
+      base.spells = [{ ...base.spells[0], id: start, born: start, impact: start + 10, end: start + 38 }];
+      audio.buffers.delete(bank);
+      audio.loading.add(bank);
+      frame(start + 11);
+      frame(start + 16);
+      audio.loading.delete(bank);
+      audio.buffers.set(bank, buffer);
+      const ready = start === 340 ? start + 17 : start + 38;
+      frame(ready);
+      frame(ready);
+      frame(start + 39);
+    }
+    const tidalLate = traces.map(t => [t.action, t.shown, t.offset ?? 0]);
+    // Seeking preserves shuffle progress. Start a fresh match to measure complete bags.
+    audio.dispose();
+    audio = new battle.BattleAudio(0, trace => traces.push(trace));
+    base.spells = [];
+    audio.prepare(base, ["convergent_pulse"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    frame(399); // Establish the live cursor before the first cast.
+    const pulse = ["spell:cast", "spell:charge", "spell:hit"];
+    for (let i = 0; i < 6; i++) {
+      frame(400 + i * 40, pulse.slice(0, 2).map(p => sound(700 + i, 50, p, "convergent_pulse")));
+      frame(413 + i * 40, [25, 75].map(x => sound(700 + i, x, "spell:hit", "convergent_pulse")));
+    }
+    const pulseBags = pulse.map(p => heard(traces).filter(t => t.sound.phase === p).map(t => t.clip));
+
+    audio.prepare(base, ["event_horizon"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    frame(699);
+    const veigar = (id, phase) => sound(id, 50, "spell:" + phase, "event_horizon");
+    for (let i = 0; i < 6; i++) frame(700 + 50 * i, [veigar(800 + i, "cast")]);
+    const casts = heard(traces).map(t => t.clip);
+    frame(1000, [veigar(901, "meteor")]);
+    frame(1010, [veigar(902, "meteor")]);
+    const falling = () => [...audio.voices].filter(v => v.sound.phase === "spell:meteor").map(v => v.sound.owner);
+    const active = [falling()];
+    frame(1024, [veigar(901, "impact")]);
+    active.push(falling());
+    frame(1034, [veigar(902, "impact")]);
+    active.push(falling());
+    const zone = { ...veigar(903, "zone_sustain"), key: 1040, loop: true };
+    frame(1040, [], [zone]);
+    const loop = [...audio.layers.values()][0].voice;
+    frame(1100);
+    await wait(250);
+    const midpoint = loop.gain.gain.value;
+    await wait(350);
+    const horizon = { casts, active, midpoint, ended: loop.ended };
+
+    audio.prepare(base, ["pool_of_reflection", "severing_bolt"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    frame(1199);
+    const bolt = ["spell:launch", "spell:warning", "spell:impact"];
+    for (let i = 0; i < 6; i++) {
+      const cues = bolt.map(phase => sound(1000 + i, 50, phase, "severing_bolt"));
+      frame(1200 + i * 80, cues.slice(0, 2));
+      frame(1220 + i * 80, cues.slice(2));
+    }
+    const bolts = bolt.map(p => heard(traces).filter(t => t.sound.phase === p).map(t => t.clip));
+    const pools = [];
+    for (let i = 0; i < 6; i++) {
+      const born = 1700 + i * 100;
+      const pool = { key: "pool_of_reflection", team: 0, id: 1100 + i, position: { x: 50, y: 0 },
+        born, impact: born, end: born + 60 };
+      base.spells = [pool];
+      const shield = id => ({ ...sound(id, 50, "pool_shield:sustain", pool.key), key: born, loop: true });
+      frame(born, [], [shield(21), shield(22)]);
+      const starts = traces.filter(t => t.action === "layerStart" && t.tick === born);
+      const bed = starts.find(t => t.sound.phase === "spell:zone_sustain");
+      const onset = starts.find(t => t.sound.phase === "spell:zone_start");
+      frame(born + 5, [], [shield(22)]);
+      const left = [...audio.layers.values()].map(l => l.voice.sound.owner);
+      audio.reset(seq);
+      frame(born + 55, [], [shield(22)]);
+      const restored = traces.findLast(t => t.action === "layerStart" && t.sound.phase === "spell:zone_sustain");
+      pools.push({ start: bed.offset, resume: restored.offset, left, onset: onset.clip });
+      frame(pool.end);
+    }
     audio.dispose();
     return {
       one,
@@ -207,7 +320,7 @@ try {
       impact,
       missiles,
       layers,
-      interrupted, seek, replaced, refresh, legacySeek,
+      interrupted, seek, replaced, refresh, legacySeek, tidalHits, tidalDrops, tidalWaves, emptyWaveShots, tidalLate, pulseBags, horizon, bolts, pools,
       replay,
       stasisGain, deathGains,
     };
@@ -249,6 +362,38 @@ try {
   assert(result.replaced);
   assert.deepEqual(result.refresh, [["layerEnd", "stasis_target:resonance", 56], ["layerStart", "stasis_target:resonance", 67]]);
   assert.deepEqual(result.legacySeek, [1.5, 1.5]);
+  for (const list of [...result.bolts, result.pools.map(t => t.onset)]) {
+    assert.equal(list.length, 6);
+    for (let i = 0; i < 4; i++) assert.equal(new Set(list.slice(i, i + 3)).size, 3);
+  }
+  assert(result.pools.some(t => t.resume < t.start), "seek must cross a native loop boundary");
+  for (const { start, resume, left } of result.pools) {
+    assert(!left.includes(21) && left.includes(22) && left.length === 3);
+    const head = start + 2.75;
+    assert(Math.abs(resume - (head >= 225451 / 44100 ? head - (225451 - 24986) / 44100 : head)) < .0001);
+  }
+  const { casts, active, midpoint, ended } = result.horizon;
+  assert.equal(casts.length, 6);
+  assert.equal(new Set(casts.slice(0, 3)).size, 3);
+  assert.equal(new Set(casts.slice(3)).size, 3);
+  assert.notEqual(casts[2], casts[3]);
+  assert.deepEqual(active, [[901, 902], [902], []]);
+  assert(midpoint > .45 && midpoint < .8 && ended, JSON.stringify(result.horizon));
+  for (const [index, clips] of result.pulseBags.entries()) {
+    const count = index === 1 ? 2 : 3;
+    assert.equal(clips.length, 6);
+    for (let i = 0; i < clips.length; i += count)
+      assert.equal(new Set(clips.slice(i, i + count)).size, count);
+  }
+  assert.deepEqual(result.tidalDrops, ["same-sound-limit"]);
+  assert.equal(result.tidalHits.length, 5);
+  assert.equal(new Set(result.tidalHits.slice(0, 3)).size, 3);
+  assert.deepEqual(result.tidalHits.slice(3), result.tidalHits.slice(0, 2));
+  assert.equal(result.tidalWaves.length, 3);
+  assert.notEqual(result.tidalWaves[0], result.tidalWaves[1]);
+  assert.equal(result.tidalWaves[2], result.tidalWaves[0]);
+  assert.equal(result.emptyWaveShots, 0);
+  assert.deepEqual(result.tidalLate, [["layerStart", 357, 0.3], ["layerEnd", 379, 0]]);
   console.log(JSON.stringify(result));
 } finally {
   await browser.close();

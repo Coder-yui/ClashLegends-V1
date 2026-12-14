@@ -11017,18 +11017,18 @@
     }
   },
   {
-    "file": "units/pool_of_reflection/play_sfx_hwei_hweiww_aoe_buffactivate_r_m.wav",
+    "file": "units/pool_of_reflection/HweiWW_AoE_buffactivate_82312596.flac",
+    "wwise": "Play_sfx_Hwei_HweiWW_AoE_buffactivate · 循环层 -15 dB · 共享总线 -4 dB",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -19,
-        -10
+        -19
       ],
+      "appliedDb": -19,
       "events": [
         4272880368
       ]
-    },
-    "layers": "事件 4272880368（-19 / -10 dB）"
+    }
   },
   {
     "file": "units/powder_keg/death_1.wav",
@@ -14675,53 +14675,56 @@
     }
   },
   {
-    "file": "units/sun_disc/play_sfx_azir_azirobelisksound_onbuffdeactivate_r1.wav",
-    "edit": "截取前 2 秒，加速至 4/3 倍，补齐或截至 1.5 秒",
+    "file": "units/sun_disc/AzirObelisk_end_1023804576.flac",
+    "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffDeactivate",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
         -17
       ],
+      "appliedDb": -17,
       "events": [
         1906471914
       ]
     }
   },
   {
-    "file": "units/sun_disc/play_sfx_azir_azirobelisksound_onbuffdeactivate_r2.wav",
-    "edit": "截取前 2 秒，加速至 4/3 倍，补齐或截至 1.5 秒",
+    "file": "units/sun_disc/AzirObelisk_end_527385256.flac",
+    "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffDeactivate",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
         -17
       ],
+      "appliedDb": -17,
       "events": [
         1906471914
       ]
     }
   },
   {
-    "file": "units/sun_disc/play_sfx_azir_azirobelisksound_onbuffcast_r1.wav",
-    "edit": "将前 4.967 秒加速约 4.967 倍至 1 秒，再拼接原速尾音",
+    "file": "units/sun_disc/AzirObelisk_cast_500711240.flac",
+    "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -12,
         -11.5
       ],
+      "appliedDb": -11.5,
       "events": [
         283966749
       ]
-    },
-    "layers": "事件 283966749（-12 / -11.5 dB）"
+    }
   },
   {
-    "file": "units/sun_disc/play_sfx_3190active_oncast_r1.wav",
+    "file": "units/sun_disc/3190Active_87343910.flac",
+    "wwise": "Play_sfx_3190Active_OnCast",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
         -11
       ],
+      "appliedDb": -11,
       "events": [
         2210307500
       ]
@@ -15637,26 +15640,28 @@
     }
   },
   {
-    "file": "spells/tidal_wave/wave_1.wav",
-    "edit": "截取前 1.65 秒，从 1.4 秒起线性淡出 0.25 秒",
+    "file": "spells/tidal_wave/NamiR_missilelaunch_38207683.flac",
+    "wwise": "Play_sfx_Nami_NamiR_missilelaunch · 容器 -10 dB · 共享总线 -4 dB",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
         -14
       ],
+      "appliedDb": -14,
       "events": [
         2121432243
       ]
     }
   },
   {
-    "file": "spells/tidal_wave/wave_2.wav",
-    "edit": "截取前 1.65 秒，从 1.4 秒起线性淡出 0.25 秒",
+    "file": "spells/tidal_wave/NamiR_missilelaunch_105304883.flac",
+    "wwise": "Play_sfx_Nami_NamiR_missilelaunch · 容器 -10 dB · 共享总线 -4 dB",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
         -14
       ],
+      "appliedDb": -14,
       "events": [
         2121432243
       ]
@@ -18913,6 +18918,148 @@
       "appliedDb": -9,
       "events": [
         3267035985
+      ]
+    }
+  },
+  {
+    "file": "units/stellar_convergence/AurelionSolEDebuff_hit_loop_309403831.flac",
+    "wwise": "Play_sfx_AurelionSol_AurelionSolEDebuff_hit_loop · 容器 -17 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -21
+      ],
+      "appliedDb": -21,
+      "events": [
+        3024364365
+      ]
+    }
+  },
+  {
+    "file": "units/pool_of_reflection/HweiWW_AoE_buffactivate_1069930793.flac",
+    "wwise": "Play_sfx_Hwei_HweiWW_AoE_buffactivate · 起音层 -6 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -10
+      ],
+      "appliedDb": -10,
+      "events": [
+        4272880368
+      ]
+    }
+  },
+  {
+    "file": "units/pool_of_reflection/HweiWW_AoE_buffactivate_959023424.flac",
+    "wwise": "Play_sfx_Hwei_HweiWW_AoE_buffactivate · 起音层 -6 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -10
+      ],
+      "appliedDb": -10,
+      "events": [
+        4272880368
+      ]
+    }
+  },
+  {
+    "file": "units/pool_of_reflection/HweiWW_AoE_buffactivate_484442950.flac",
+    "wwise": "Play_sfx_Hwei_HweiWW_AoE_buffactivate · 起音层 -6 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -10
+      ],
+      "appliedDb": -10,
+      "events": [
+        4272880368
+      ]
+    }
+  },
+  {
+    "file": "units/sun_disc/3190Shield_986578957_420581881.flac",
+    "wwise": "Play_sfx_3190Shield_OnBuffActivate",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -24
+      ],
+      "appliedDb": -24,
+      "events": [
+        3467612698
+      ]
+    }
+  },
+  {
+    "file": "units/sun_disc/3190Shield_420581881_986578957.flac",
+    "wwise": "Play_sfx_3190Shield_OnBuffActivate",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -24
+      ],
+      "appliedDb": -24,
+      "events": [
+        3467612698
+      ]
+    }
+  },
+  {
+    "file": "units/sun_disc/AzirObelisk_cast_1014960885.flac",
+    "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -11.5
+      ],
+      "appliedDb": -11.5,
+      "events": [
+        283966749
+      ]
+    }
+  },
+  {
+    "file": "units/sun_disc/AzirObelisk_cast_224742912.flac",
+    "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
+    "edit": "保留第二层播放动作的 3.5 秒延迟",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -12
+      ],
+      "appliedDb": -12,
+      "events": [
+        283966749
+      ]
+    }
+  },
+  {
+    "file": "units/sun_disc/AzirObelisk_cast_133971770.flac",
+    "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
+    "edit": "保留第二层播放动作的 3.5 秒延迟",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -12
+      ],
+      "appliedDb": -12,
+      "events": [
+        283966749
+      ]
+    }
+  },
+  {
+    "file": "units/sun_disc/3190Shield_end_368697889.flac",
+    "wwise": "Play_sfx_3190Shield_OnBuffDeactivate",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -22
+      ],
+      "appliedDb": -22,
+      "events": [
+        2986659371
       ]
     }
   }

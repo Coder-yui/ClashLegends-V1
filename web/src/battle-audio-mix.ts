@@ -23,7 +23,7 @@ export const simultaneousVoices = 2;
 // cycle. Multiple missiles fired by the same unit have independent impacts.
 export function contactKey(sound: BattleSound, family: string, tick: number) {
   if (
-    sound.phase === "spell:hit" ||
+    (sound.phase === "spell:hit" && sound.kind !== "tidal_wave") ||
     (sound.phase === "hit" && sound.projectile === undefined)
   )
     return [

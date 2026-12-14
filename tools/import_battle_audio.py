@@ -140,7 +140,7 @@ def main():
     sources = [SOURCE / uri.removeprefix("res://") for uri in paths]
     # Append V1's Skin0 death event after the imported clips to preserve their IDs.
     local_audio = ROOT / "content/audio"
-    # The selected Jinx, Bard, Leona and Redemption events each receive -4 dB from init.bnk.
+    # The selected Jinx, Bard, Leona, Aurelion Sol and Redemption events receive -4 dB from init.bnk.
     native_bus_db = -4
 
     def native_source(path, event, node, gain):
@@ -223,9 +223,123 @@ def main():
     path = Path("spells/solar_flare/LeonaSolarFlare_buffactivate_909451855.flac")
     sources.append(local_audio / path)
     provenance.append(native_source(path, "Play_sfx_Leona_LeonaSolarFlare_buffactivate", "声音层", -5))
+    suction_clip = len(sources)
+    path = Path("units/stellar_convergence/AurelionSolEDebuff_hit_loop_309403831.flac")
+    sources.append(local_audio / path)
+    provenance.append(native_source(path, "Play_sfx_AurelionSol_AurelionSolEDebuff_hit_loop", "容器", -17))
 
+    # Replace the two legacy 1.65s excerpts in place so other clip IDs stay stable.
+    wave = next(p["events"]["spell:launch"]["pool"] for name, p in resolved.items()
+                if name.split("/")[0] == "tidal_wave")
+    for i, wem in zip(wave, (38207683, 105304883), strict=True):
+        path = Path("spells/tidal_wave") / f"NamiR_missilelaunch_{wem}.flac"
+        sources[i] = local_audio / path
+        provenance[i] = native_source(path, "Play_sfx_Nami_NamiR_missilelaunch", "容器", -10)
+
+    # Hwei WW has two Play actions with independent stops. Reuse the premix
+    # slot for the looping bed and append the three one-shot variants.
+    bed, = resolved["pool_of_reflection/0/0"]["events"]["spell:zone_sustain"]["pool"]
+    onset = []
+    for media in (82312596, 1069930793, 959023424, 484442950):
+        path = Path("units/pool_of_reflection") / f"HweiWW_AoE_buffactivate_{media}.flac"
+        loop = media == 82312596
+        source = native_source(path, "Play_sfx_Hwei_HweiWW_AoE_buffactivate",
+                               "循环层" if loop else "起音层", -15 if loop else -6)
+        if loop:
+            sources[bed] = local_audio / path
+            provenance[bed] = source
+        else:
+            onset.append(len(sources))
+            sources.append(local_audio / path)
+            provenance.append(source)
+
+    # Keep the old clip indices occupied by their original phases. Azir's two
+    # independent Play actions have different gains and a 3500 ms onset gap.
+    disc = resolved["sun_disc/0/0"]["events"]
+
+    def disc_clip(name, event, index=None):
+        path = Path("units/sun_disc") / f"{name}.flac"
+        source = {"file": str(path), "wwise": f"Play_sfx_{event}"}
+        if index is None:
+            index = len(sources)
+            sources.append(local_audio / path)
+            provenance.append(source)
+        else:
+            sources[index] = local_audio / path
+            provenance[index] = source
+        return index
+
+    disc_clip("3190Active_87343910", "3190Active_OnCast", disc["shield:cast"]["pool"][0])
+    # Random with one exclusion and two choices alternates AB or BA indefinitely.
+    solar_beds = [disc_clip(f"3190Shield_{order}", "3190Shield_OnBuffActivate")
+                  for order in ("986578957_420581881", "420581881_986578957")]
+    obelisk = [disc_clip(f"AzirObelisk_cast_{wem}", "Azir_AzirObeliskSound_OnBuffCast",
+                         disc["deploy:start"]["pool"][0] if i == 0 else None)
+               for i, wem in enumerate((500711240, 1014960885, 224742912, 133971770))]
+    for i in obelisk[2:]:
+        provenance[i]["edit"] = "保留第二层播放动作的 3.5 秒延迟"
+    for i, wem in zip(disc["death"]["pool"], (1023804576, 527385256), strict=True):
+        disc_clip(f"AzirObelisk_end_{wem}", "Azir_AzirObeliskSound_OnBuffDeactivate", i)
+
+    solar_end = disc_clip("3190Shield_end_368697889", "3190Shield_OnBuffDeactivate")
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
+        if name.split("/")[0] == "sun_disc":
+            events = data["events"]
+            # env_global_buildings_sfx: 1944436656 stops container 8422 over 400 ms.
+            events["attack_launch"].update(shuffle_avoid=0, fade_out=0.4)
+            data["attack_shuffle_avoid"] = 0
+            events["shield:cast"]["volume_db"] = -11
+            events["solar_aegis:end"] = {"pool": [solar_end], "bus": "Combat", "volume_db": -22}
+            events["solar_aegis:sustain"] = {
+                "pool": solar_beds, "bus": "Combat", "volume_db": -24,
+                "fade_in": 0.075, "fade_out": 0.5, "fade_out_curve": "exp1",
+            }
+            events["deploy:start"].update(pool=obelisk[:2], volume_db=-11.5, shuffle_avoid=0)
+            events["deploy:rise"] = {"pool": obelisk[2:], "bus": "Combat", "volume_db": -12,
+                                     "shuffle_avoid": 0, "owner": "unit"}
+            events["death"].update(volume_db=-17, shuffle_avoid=0)
+            data["attack_launch_until_impact"] = True
+        if name.split("/")[0] == "severing_bolt":
+            for phase in ("spell:launch", "spell:warning", "spell:impact"):
+                data["events"][phase]["random_avoid"] = 2
+        if name.split("/")[0] == "pool_of_reflection":
+            events = data["events"]
+            events["spell:cast"].update(pitch_cents=-180, random_avoid=2)
+            events["spell:zone_start"] = {
+                "pool": onset, "bus": "Combat", "volume_db": -6 + native_bus_db,
+                "random_avoid": 2, "fade_out": 0.5, "fade_out_curve": "exp1",
+            }
+            # Seek 950622025 covers 0–100% of the source. Loop points are WEM samples.
+            events["spell:zone_sustain"].update(volume_db=-15 + native_bus_db,
+                loop_samples=[24986, 225451], random_seek=True, fade_out=0.75, fade_out_curve="exp1")
+            events["spell:zone_end"]["random_avoid"] = 2
+            events["pool_shield:sustain"].update(random_avoid=1, fade_out=0.75, fade_out_curve="exp1")
+            # WW shield release HPF 12, Mac 16.24.8451217 at 0x101c9ad50.
+            events["spell:shield_end"].update(random_avoid=1, pitch_cents=350, highpass_hz=47.299)
+        if name.split("/")[0] == "event_horizon":
+            events = data["events"]
+            events["spell:cast"].update(pitch_range_cents=100, shuffle_avoid=1)
+            events["spell:hit"]["pitch_cents"] = 630
+            # Stop_sfx_Veigar_VeigarEventHorizon_loop, action 549593241.
+            events["spell:zone_sustain"].update(fade_out=0.5, fade_out_curve="exp1", shuffle_avoid=0)
+        if name.split("/")[0] == "convergent_pulse":
+            for phase in ("spell:cast", "spell:charge", "spell:hit"):
+                data["events"][phase]["shuffle_avoid"] = 0
+        if name.split("/")[0] == "tidal_wave":
+            events = data["events"]
+            # The emitter owns the full non-looping stream. No additional launch one-shot.
+            events["spell:wave"] = {**events.pop("spell:launch"), "volume_db": -10 + native_bus_db,
+                                    "fade_in": 0.25, "fade_out": 1.75}
+            events["spell:hit"].update(pitch_cents=200, pitch_range_cents=200)
+            for phase in ("spell:cast", "spell:wave", "spell:hit"):
+                events[phase]["shuffle_avoid"] = len(events[phase]["pool"]) - 1
+        if name.split("/")[0] == "stellar_convergence":
+            # AurelionSolE_buffdeactivate stops the continuous container without a transition.
+            data["events"]["spell:suction"] = {
+                "pool": [suction_clip], "bus": "Combat", "volume_db": -17 + native_bus_db,
+                "stop_delay": 0,
+            }
         if name.split("/")[0] == "solar_flare":
             data["events"]["spell:warning"] = {
                 "pool": [solar_warning], "bus": "Combat", "volume_db": -5 + native_bus_db,
@@ -258,6 +372,11 @@ def main():
             events["death:voice"] = events["death"]
             # The published FLAC includes the voice gain (-12 dB). Only the bus remains.
             events["death"] = {"bus": "Combat", "pool": [death_clip], "volume_db": native_bus_db}
+        for event, spec in data.get("events", {}).items():
+            if max(spec.get("random_avoid", -1), spec.get("shuffle_avoid", -1)) >= len(spec.get("pool", [])):
+                raise ValueError(f"{name} {event}: repeat window leaves no selectable clip")
+            if len(spec.get("pool", [])) > 3:
+                raise ValueError(f"{name} {event}: select at most three audio variants")
         signature = json.dumps(data, sort_keys=True)
         if signature not in unique:
             unique[signature] = len(profiles)

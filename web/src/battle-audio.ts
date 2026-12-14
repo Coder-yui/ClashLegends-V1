@@ -32,7 +32,9 @@ export interface DeploymentAudio {
   skill: string | null;
 }
 
-function canCatchUp(phase: string) {
+function canCatchUp({ kind, phase }: BattleSound) {
+  // Both obelisk Play actions share the spawn clock, including the delayed rise.
+  if (kind === "sun_disc" && phase === "spawn") return true;
   return phase === "transform_active:start" || phase === "transform:start" || phase === "revert:start";
 }
 
@@ -85,6 +87,7 @@ function unitOwns(name: string, spec: ClipEvent) {
       "blood_rage",
       "effect_shield",
       "pool_shield",
+      "solar_aegis",
       "explosive_shield",
     ].includes(family)
   )
@@ -116,8 +119,10 @@ export class BattleAudio {
   private voices = new Set<Voice>();
   private layers = new Map<string, { voice: Voice; spec: ClipEvent }>();
   private tails = new Set<Voice>();
-  private restoreTails = true;
-  private pendingTails: LayerSound[] = [];
+  // Keep independent Wwise random and shuffle containers and remember actual starts
+  // across pause/seek so a restored event keeps its selected WEM.
+  private shuffledClips = new Map<string, number>();
+  private shuffleHistory = new Map<string, { bag: number[]; recent: number[] }>();
   private heardLive = false;
   private terminal?: {
     destroyed: BattleSound[];
@@ -235,8 +240,6 @@ export class BattleAudio {
       this.warm(u.audioKind ?? u.kind, u.team, u.alternateForm, visibleSkill(u));
     for (const l of frame.soundLayers ?? []) this.warm(l.kind, l.team, l.form);
     for (const spell of frame.spells) warmCard(spell.key, spell.team);
-    for (const spell of frame.spellTails ?? [])
-      if (spell.key === "corrosion" || spell.key === "heal") this.warm(spell.key, spell.team);
     for (const shot of frame.shots)
       this.warm(shot.sourceKind, shot.team, shot.form);
     this.trim();
@@ -269,8 +272,6 @@ export class BattleAudio {
   }
   reset(cursor: number) {
     this.cursor = cursor;
-    this.restoreTails = true;
-    this.pendingTails.length = 0;
     this.playedGroups.clear();
     this.familyBuses.clear();
     this.heardLive = false;
@@ -360,9 +361,7 @@ export class BattleAudio {
       for (const voice of this.voices) voice.source.playbackRate.value = rate;
       for (const voice of this.tails) voice.source.playbackRate.value = rate;
     }
-    const requested = frameLayerSounds(frame, shown, this.restoreTails, fragmentPosition);
-    this.restoreTails = false;
-    if (this.pendingTails.length) requested.push(...this.pendingTails.splice(0));
+    const requested = frameLayerSounds(frame, shown, fragmentPosition);
     this.syncLayers(requested, frame, shown, rate);
     const now = performance.now();
     const impacts = new Map<string, Point>();
@@ -378,6 +377,12 @@ export class BattleAudio {
       for (const sound of e.sounds ?? []) {
         // The opening snapshot carries this sound as a recoverable layer.
         if (e.tick === 0 && sound.kind === "nexus" && sound.phase === "spawn") continue;
+        // Veigar W hit carries Stop 656630649 for its falling sound, without a fade.
+        if (sound.kind === "event_horizon" && sound.phase === "spell:impact") {
+          for (const voice of this.voices)
+            if (voice.sound.kind === sound.kind && voice.sound.owner === sound.owner &&
+                voice.sound.phase === "spell:meteor") this.stop(voice, 0);
+        }
         const profile = profileForSound(sound.kind, sound.team, sound.form);
         const lead =
           sound.phase === "windup" ? profile.attack_swing_lead_time : undefined;
@@ -400,7 +405,7 @@ export class BattleAudio {
             if (this.playedGroups.has(id)) continue;
             this.playedGroups.set(id, e.tick);
           }
-          const impact = sound.phase === "spell:hit"
+          const impact = sound.phase === "spell:hit" && sound.kind !== "tidal_wave"
             ? impacts.get(e.tick + "/" + sound.owner)
             : undefined;
           const family = soundFamily(selection);
@@ -422,7 +427,7 @@ export class BattleAudio {
     const ready: PendingSound[] = [];
     this.pending = this.pending.filter((item) => {
       if (item.tick > shown) return true;
-      const windowMs = canCatchUp(item.sound.phase) ? 750 : 50;
+      const windowMs = canCatchUp(item.sound) ? 750 : 50;
       if (((shown - item.tick) * 50) / rate > windowMs || now > item.deadline) {
         const reason = item.deadline === Infinity ? "late" : "bank-timeout";
         this.trace?.({ action: "drop", ...item, shown, reason });
@@ -446,12 +451,12 @@ export class BattleAudio {
       this.trace?.({ action: "drop", ...item, shown, reason: "shared-impact" });
       return true;
     }
-    const clip = this.clip(sound, spec);
+    const clip = this.clip(sound, spec, item.seq);
     if (!clip) return false;
-    // Join a delayed transformation at the current pose. Normal on-time cues
+    // Join a delayed deployment or transformation at its current pose. On-time cues
     // keep the full original attack transient, including at fractional ticks.
     const elapsed = (shown - item.tick) / 20;
-    const offset = canCatchUp(sound.phase) && elapsed > 0.05 * rate ? elapsed * 2 ** (clip.detune / 1200) : 0;
+    const offset = canCatchUp(sound) && elapsed > 0.05 * rate ? elapsed * 2 ** (clip.detune / 1200) : 0;
     if (offset >= clip.duration) {
       this.trace?.({ action: "drop", ...item, shown, reason: "clip-ended" });
       return true;
@@ -506,16 +511,28 @@ export class BattleAudio {
       voice.gain.gain.linearRampToValueAtTime(clip.gain, now + 0.005);
     }
     voice.source.start(0, clip.start + offset, clip.duration - offset);
+    clip.remember?.();
     this.trace?.({ action: "play", ...item, shown, offset, clip: clip.id, audioTime: voice.source.context.currentTime, pan: voice.pan.pan.value });
     return true;
   }
-  private clip(sound: BattleSound, spec: ClipEvent) {
+  private clip(sound: BattleSound, spec: ClipEvent, seq = 0) {
+    const hit = sound.kind === "tidal_wave" && sound.phase === "spell:hit";
     const seed =
       (Math.imul(sound.owner, 2654435761) ^
-        Math.imul(sound.key, 2246822519)) >>>
+        Math.imul(sound.key, 2246822519) ^ (hit ? Math.imul(seq, 3266489917) : 0)) >>>
       0;
-    const variant = (seed ^ (seed >>> 16)) >>> 0;
-    const clip = spec.pool[variant % spec.pool.length];
+    // Salt independent random containers so simultaneous layers do not pick in lockstep.
+    const separate = sound.kind === "sun_disc" && sound.phase === "spawn";
+    const mixed = spec.random_avoid === undefined && !separate ? seed : seed ^ Math.imul(spec.pool[0], 3266489917);
+    const variant = (mixed ^ (mixed >>> 16)) >>> 0;
+    const avoid = spec.random_avoid ?? spec.shuffle_avoid;
+    const container = avoid === undefined ? undefined :
+      sound.kind + "/" + sound.phase + (separate ? "/" + spec.pool[0] : "");
+    const identity = container && [container, sound.owner, sound.key, seq].join("/");
+    const previous = identity && this.shuffledClips.get(identity);
+    const history = container ? this.shuffleHistory.get(container) : undefined;
+    const choices = history ? spec.pool.filter(id => !history.bag.includes(id) && !history.recent.includes(id)) : spec.pool;
+    const clip = typeof previous === "number" ? previous : choices[variant % choices.length];
     const slice = clipSlice(clip, spec);
     const key = slice.bank;
     const buffer = this.buffers.get(key);
@@ -524,9 +541,20 @@ export class BattleAudio {
       this.load(key);
       return undefined;
     }
-    // Use different bits for pitch so any of the three hit clips can span the whole range.
-    const detune = spec.pitch_range_cents ? spec.pitch_range_cents * (2 * (variant >>> 8) / 0xffffff - 1) : 0;
-    return { id: clip, buffer, detune, ...slice };
+    // Use different bits for pitch so every hit variant can span the whole range.
+    const detune = (spec.pitch_cents ?? 0) +
+      (spec.pitch_range_cents ?? 0) * (2 * (variant >>> 8) / 0xffffff - 1);
+    const remember = container && identity && previous === undefined ? () => {
+      this.shuffledClips.set(identity, clip);
+      // Finish a full shuffle before reusing a clip. The repeat window crosses that boundary.
+      const bag = [...(history?.bag ?? []), clip];
+      const recent = avoid ? [...(history?.recent ?? []), clip].slice(-avoid) : [];
+      this.shuffleHistory.set(container, {
+        bag: spec.shuffle_avoid === undefined || bag.length === spec.pool.length ? [] : bag, recent,
+      });
+    } : undefined;
+    const seek = spec.random_seek ? variant / 0x100000000 * slice.duration : 0;
+    return { id: clip, buffer, detune, remember, seek, highpassHz: spec.highpass_hz, ...slice };
   }
   private stereo(sound: BattleSound, width: number) {
     return sound.kind === "match"
@@ -536,7 +564,7 @@ export class BattleAudio {
   }
   private voice(
     sound: BattleSound,
-    clip: { buffer: AudioBuffer; gain: number; detune: number },
+    clip: { buffer: AudioBuffer; gain: number; detune: number; highpassHz?: number },
     width: number,
     rate: number,
     family?: string,
@@ -550,11 +578,20 @@ export class BattleAudio {
     source.detune.value = clip.detune;
     pan.pan.value = this.stereo(sound, width);
     gain.gain.value = clip.gain;
-    source.connect(gain).connect(pan);
+    const filter = clip.highpassHz ? context.createBiquadFilter() : undefined;
+    if (filter && clip.highpassHz) {
+      filter.type = "highpass";
+      filter.frequency.value = clip.highpassHz;
+      // Web Audio expresses high-pass Q in dB. Wwise uses Q = 1 / sqrt(2).
+      filter.Q.value = 20 * Math.log10(Math.SQRT1_2);
+      source.connect(filter);
+    }
+    (filter ?? source).connect(gain).connect(pan);
     const releaseBus = family ? this.connectFamily(pan, family) : undefined;
     if (!family) pan.connect(effects);
     const voice = {
       source,
+      filter,
       gain,
       pan,
       sound,
@@ -570,6 +607,7 @@ export class BattleAudio {
       this.voices.delete(voice);
       this.tails.delete(voice);
       source.disconnect();
+      filter?.disconnect();
       gain.disconnect();
       pan.disconnect();
       releaseBus?.();
@@ -639,20 +677,18 @@ export class BattleAudio {
       if (peak !== undefined && shown < start) continue;
       const elapsed = Math.max(0, (shown - start) / 20);
       const clip = this.clip(sound, spec);
-      if (!clip) {
-        // A seek may be the first request for the bank. Retry only while
-        // the original release still has samples left to play.
-        if (sound.restoreTail && spec.pool.some(id => elapsed < clipSlice(id, spec).duration))
-          this.pendingTails.push(sound);
-        continue;
-      }
+      // A missing bank is retried only if the next snapshot still owns this layer.
+      if (!clip) continue;
       const loop = sound.loop && !spec.natural_tail;
       if (!loop && elapsed >= clip.duration) continue;
-      const offset = loop ? elapsed % clip.duration : elapsed;
+      const loopStart = spec.loop_samples ? spec.loop_samples[0] / 44100 : 0;
+      const loopEnd = spec.loop_samples ? spec.loop_samples[1] / 44100 : clip.duration;
+      const head = elapsed + clip.seek;
+      const offset = loop && head >= loopEnd
+        ? loopStart + (head - loopStart) % (loopEnd - loopStart) : head;
       const voice = this.voice(sound, clip, frame.map.width, rate, soundFamily(selection));
       voice.tick = start;
-      if (sound.restoreTail) this.tails.add(voice);
-      else this.layers.set(id, { voice, spec });
+      this.layers.set(id, { voice, spec });
       if (spec.fade_in && elapsed < spec.fade_in) {
         const now = voice.source.context.currentTime;
         voice.gain.gain.setValueAtTime(
@@ -665,11 +701,12 @@ export class BattleAudio {
         );
       }
       if (loop) {
-        voice.source.loopStart = clip.start;
-        voice.source.loopEnd = clip.start + clip.duration;
+        voice.source.loopStart = clip.start + loopStart;
+        voice.source.loopEnd = clip.start + loopEnd;
         voice.source.loop = true;
         voice.source.start(0, clip.start + offset);
       } else voice.source.start(0, clip.start + offset, clip.duration - offset);
+      clip.remember?.();
       this.trace?.({
         action: "layerStart",
         clip: clip.id,

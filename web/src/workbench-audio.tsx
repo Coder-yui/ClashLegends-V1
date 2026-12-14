@@ -93,7 +93,14 @@ function SourceDetails({ id, spec }: { id: number; spec: ClipEvent }) {
   const allocation = placement[native.stage];
   const playback = [`播放节点总增益 ${decibels(runtimeDb)}`];
   if (spec.pitch_range_cents)
-    playback.push(`对局音高 ±${spec.pitch_range_cents} 音分，试听使用原音高`);
+    playback.push(`对局音高 ${spec.pitch_cents ? "+" + spec.pitch_cents + " " : ""}±${spec.pitch_range_cents} 音分，试听使用原音高`);
+  else if (spec.pitch_cents)
+    playback.push(`对局音高 ${spec.pitch_cents > 0 ? "+" : ""}${spec.pitch_cents} 音分，试听使用原音高`);
+  if (spec.highpass_hz) playback.push(`对局高通滤波 ${spec.highpass_hz} Hz，试听保留原声`);
+  if (spec.loop_samples) {
+    const [start, end] = spec.loop_samples.map(frame => (frame / 44100).toFixed(3));
+    playback.push(`对局${spec.random_seek ? "随机起播，" : ""}循环区间 ${start}–${end} 秒`);
+  }
   if (spec.fade_in) playback.push(`进入时淡入 ${spec.fade_in} 秒`);
   if (spec.stop_delay) playback.push(`退出后 ${spec.stop_delay} 秒停止`);
   if (spec.fade_out && !spec.natural_tail) {

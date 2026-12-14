@@ -5,6 +5,12 @@ export interface ClipEvent {
   pool: number[];
   volume_db?: number;
   clip_volume_db?: Partial<Record<string, number>>;
+  shuffle_avoid?: number;
+  random_avoid?: number;
+  loop_samples?: number[];
+  random_seek?: boolean;
+  highpass_hz?: number;
+  pitch_cents?: number;
   pitch_range_cents?: number;
   bus?: string;
   owner?: string;
@@ -29,6 +35,7 @@ interface Profile {
   empowered_swing_by_segment?: number[][];
   attack_hit_once_by_segment?: boolean[];
   attack_launch_until_impact?: boolean;
+  attack_shuffle_avoid?: number;
   attack_swing_lead_time?: number;
   attack_swing_volume_db?: number;
   attack_hit_volume_db?: number;
@@ -72,13 +79,14 @@ export function soundEvents(s: BattleSound): Selection[] {
   const segment = (pools?: number[][]) =>
     pools?.length ? pools[index % pools.length] : undefined;
   const pool = (name: string, ids?: number[], volume_db = 0) => {
-    if (ids?.length) add(name, { pool: ids, volume_db });
+    if (ids?.length) add(name, { pool: ids, volume_db, shuffle_avoid: profile.attack_shuffle_avoid });
   };
   switch (s.phase) {
     case "spawn":
       add("spawn:start");
       if (s.deploy !== false) {
         add("deploy:start");
+        add("deploy:rise");
         add("deploy:voice");
       }
       break;

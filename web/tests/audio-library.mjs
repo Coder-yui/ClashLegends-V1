@@ -90,6 +90,29 @@ try {
     assert.equal(await button.locator(".wb-source-label").innerText(), "原版增益 " + original);
     assert.equal(await button.locator(".wb-project-gain").innerText(), "项目增益 " + project);
   }
+  for (const [card, counts] of [
+    ["severing_bolt", { launch: 3, warning: 3, impact: 3 }],
+    ["pool_of_reflection", { cast: 3, zone_start: 3, zone_sustain: 1, zone_end: 3, shield_end: 3 }],
+    ["tidal_wave", { cast: 3, wave: 2, hit: 3 }],
+    ["convergent_pulse", { cast: 3, charge: 2, hit: 3 }],
+    ["event_horizon", { cast: 3, hit: 1, zone_sustain: 2, meteor: 1, impact: 1 }],
+  ]) {
+    await selectCard(page, card);
+    for (const [phase, count] of Object.entries(counts)) {
+      const buttons = page.getByRole("button", { name: new RegExp("^spell:" + phase + " 变体 ") });
+      assert.equal(await buttons.count(), count, card + " " + phase);
+      await buttons.last().click();
+      if (card === "pool_of_reflection") {
+        const label = { cast: "-180 音分", shield_end: "高通滤波 47.299 Hz", zone_start: "Exp1 曲线淡出 0.5 秒",
+          zone_sustain: "循环区间 0.567–5.112 秒" }[phase];
+        if (label) assert((await details.innerText()).includes(label), label);
+      }
+      if (card === "event_horizon") {
+        const label = { cast: "±100 音分", hit: "+630 音分", zone_sustain: "Exp1 曲线淡出 0.5 秒" }[phase];
+        if (label) assert((await details.innerText()).includes(label), label);
+      }
+    }
+  }
   await selectCard(page, "heal");
   for (const [phase, db] of [["warning", -9], ["descent", -9], ["impact", -4], ["hit", -9]]) {
     const clip = playButton(`spell:${phase} 变体 1`);
