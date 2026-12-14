@@ -1,4 +1,5 @@
-import { Vector3 } from "three";
+import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
+import { GroundMarks } from "../src/unit-ground-marks";
 import battleRules from "../../content/battle_rules.json";
 
 // Skin0 idleParticlesEffects. The head has no emitters.
@@ -18,12 +19,69 @@ export function checkBearWarning(view, seat, frame, spell, tick, audit) {
   const i = warnings[0], matrix = ground.instanceMatrix.array, sign = seat ? -1 : 1;
   const left = spell.impact - tick, duration = battleRules.airdrop_bear.duration * 20;
   const inner = left > duration ? 0 : spell.radius * left / duration;
+  const style = ground.geometry.getAttribute("spellStyle");
+  if (style.getX(i) !== (spell.enhanced ? -1 : 0) || Math.abs(style.getY(i) - (1 - left / duration)) > 1e-5)
+    throw Error("Bear claws variant or fall progress at " + tick);
   if (marks.getX(i) !== spell.radius || Math.abs(marks.getY(i) - inner) > 1e-5 ||
       marks.getZ(i) !== Number((spell.team === "Red") === Boolean(seat)) ||
       Math.abs(matrix[i*16+12] - sign * (spell.position.x - frame.map.width/2)) > 0.01 ||
       Math.abs(matrix[i*16+14] - sign * (spell.position.y - frame.map.height/2)) > 0.01)
     throw Error("Bear outer boundary, sweep or position at " + tick);
   if (left <= duration + 1) audit.warning[tick] = [marks.getX(i), marks.getY(i)];
+}
+
+// Dummies can cover the claw marks. Isolate the actual ground pass to check
+// the slashes and fire independently of actor occlusion and the landing VFX.
+export function bearClawPixels(renderer, spell, seat, born) {
+  const marks = new GroundMarks(1), scene = new Scene();
+  scene.background = new Color(0);
+  scene.add(marks.mesh);
+  const camera = new OrthographicCamera(-110, 110, 110, -110, 1, 500);
+  camera.position.y = 300;
+  camera.up.set(0, 0, -1);
+  camera.lookAt(0, 0, 0);
+  const target = new WebGLRenderTarget(220, 220), previous = renderer.getRenderTarget();
+  const team = Number(spell.team === "Red");
+  const sample = (tick, enhanced = spell.enhanced) => {
+    marks.update([], [{ ...spell, team, born, enhanced }], seat, spell.position.x * 2, spell.position.y * 2, tick);
+    const pixels = new Uint8Array(220 * 220 * 4);
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, 0, 0, 220, 220, pixels);
+    return pixels;
+  };
+  try {
+    renderer.setRenderTarget(target);
+    const idle = sample(born + 5), flash = sample(spell.impact - .25), off = sample(spell.impact);
+    const base = spell.enhanced ? sample(born + 5, false) : idle;
+    const center = 4 * (110 * 220 + 110);
+    if (team === seat ? idle[center+2] <= idle[center] : idle[center] <= idle[center+2])
+      throw Error("Bear claws have wrong team color");
+    if (flash[center+1] <= idle[center+1] + 30) throw Error("Missing bear claw mark flash");
+    if (team !== seat && idle[center] < 1.6 * idle[center+1]) throw Error("Red bear claw mark lost its red base");
+    const moving = sample(born + 9);
+    // The three slashes cross the horizontal midline. Ignore the outer ring.
+    let cuts = 0, inside = false;
+    for (let x = 40; x < 180; x++) {
+      const i = 4 * (110 * 220 + x);
+      const bright = Math.max(idle[i], idle[i+2]) > 150;
+      if (bright && !inside) cuts++;
+      inside = bright;
+    }
+    if (cuts !== 3) throw Error("Expected three bear claw marks, got " + cuts);
+    let flames = 0, motion = 0;
+    for (let i = 0; i < off.length; i += 4) {
+      if (off[i] || off[i+1] || off[i+2]) throw Error("Bear warning persisted on impact");
+      if (idle[i+1] > base[i+1] + 30) flames++;
+      if (Math.abs(idle[i+1] - moving[i+1]) > 20) motion++;
+    }
+    if (spell.enhanced ? !flames || !motion : motion)
+      throw Error("Wrong bear flame variant " + [flames, motion]);
+    return { cuts, center: [...idle.slice(center, center+3)], flash: [...flash.slice(center, center+3)], flames, motion };
+  } finally {
+    renderer.setRenderTarget(previous);
+    marks.dispose();
+    target.dispose();
+  }
 }
 
 export function checkBearFire(body, flames, audit) {

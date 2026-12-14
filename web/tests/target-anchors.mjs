@@ -142,7 +142,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   } } }];
   await draw(21, () => fx("phase/3")?.actor?.drawn);
   const ground = fx("phase/3").position.clone();
-  near(ground.y, 0, "ground execute on a flying target");
+  near(ground.y, 90, "execute on a flying target");
   target.y += 10;
   const rootY = model.root.position.y;
   await draw(27);
@@ -461,6 +461,30 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(fx("phase/911").position.y, 90, "lightning in air");
   near(fx("hit/912").position.y, 0, "Baron splash on ground");
   near(fx("phase/913").position.y, 0, "lightning on ground");
+  // A seek after execution restores just the hit, without a living target or previous frame.
+  view.reset();
+  frame.cues = [];
+  frame.units = [];
+  frame.impactTails = [target, small].map((u, i) => ({
+    seq: 920 + i, tick: 210, fact: { kind: "actionPhase", data: {
+      source: { kind: "stellar_convergence", team: "Blue" }, phase: "spell:execute",
+      target: u.id, targetAir: !!u.air, position: { x: u.x, y: u.y },
+    } },
+  }));
+  await draw(212, () => ["phase/920", "phase/921"].every(key => fx(key)?.actor?.drawn));
+  near(fx("phase/920").position.y, 90, "air execute after seek");
+  near(fx("phase/921").position.y, 0, "ground execute after seek");
+  view.reset();
+  frame.impactTails = [target, small].map((u, i) => ({
+    seq: 930 + i, tick: 220, fact: { kind: "spellContact", data: {
+      key: "mega_inferno_bomb", radius: i ? 160 : 200, target: u.id, targetAir: !!u.air, position: { x: u.x, y: u.y },
+    } },
+  }));
+  await draw(222, () => ["spell-contact/930", "spell-contact/931"].every(key => fx(key)?.actor?.drawn));
+  near(fx("spell-contact/930").position.y, 90, "air inferno hit after seek");
+  near(fx("spell-contact/931").position.y, 0, "ground inferno hit after seek");
+  for (const key of ["spell-contact/930", "spell-contact/931"])
+    near(fx(key).actor.root.scale.x, 0.4, "inferno hit independent of radius");
   view.dispose();
   canvas.remove();
   return heights;

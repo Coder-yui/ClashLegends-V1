@@ -127,9 +127,17 @@ function check(result) {
   if (key === "severing_bolt" || key === "pool_of_reflection") {
     const base = key === "severing_bolt" ? "warning" : "area";
     const bolt = key === "severing_bolt";
-    assert(Math.abs(has(base).scale * (bolt ? 225 : 350) - spell.radius) < 0.001);
-    if (enemy) assert(Math.abs(has(base + "_red").scale * (bolt ? 225 : 350) - spell.radius) < 0.001);
+    const group = [base, ...(enemy ? [base + "_red"] : []), ...(bolt ? ["impact"] : [])];
+    for (const name of group) {
+      assert(has(name).axes.every(v => Math.abs(v * (bolt ? 244 : 317) - spell.radius) < .001), name);
+      assert.deepEqual(has(name).firstPosition, has(base).firstPosition);
+    }
     if (bolt) {
+      assert.deepEqual(traces.map(t => [t.action, t.phase, t.tick]), [
+        ["play", "spell:launch", result.born + 10], ["play", "spell:warning", result.born + 10],
+        ["play", "spell:impact", spell.impact],
+      ]);
+      for (const cue of traces) assert.deepEqual(cue.position, spell.position);
       assert.equal(has("impact").first, spell.impact + 1);
       const hit = has(spell.enhanced ? "passive_hit" : "hit");
       assert.equal(hit.maxInstances, 1);
@@ -150,6 +158,30 @@ function check(result) {
       assert(!tracks[key + (spell.enhanced ? "/hit" : "/passive_hit")]);
     } else {
       assert(has("area").last > spell.end);
+      if (enemy) assert.equal(has("area_red").last, spell.end - 1);
+      const water = traces.filter(t => t.owner === spell.id);
+      for (const cue of water) assert.deepEqual(cue.position, spell.position);
+      assert.deepEqual(water.map(t => [t.action, t.phase, t.tick]), [
+        ["layerStart", "spell:zone_start", result.born], ["layerStart", "spell:zone_sustain", result.born],
+        ["play", "spell:cast", result.born], ["layerEnd", "spell:zone_start", spell.end],
+        ["layerEnd", "spell:zone_sustain", spell.end], ["play", "spell:zone_end", spell.end],
+      ]);
+      assert(!water[0].loop && water[1].loop && water[1].offset > 0);
+      assert(Math.abs(water[1].loopSeconds - (225451 - 24986) / 44100) < 1e-6);
+      assert.equal(water[2].cents, -180);
+      assert(Math.abs(water[1].stopFade - .75) < .01);
+      assert(traces.every(t => t.phase === "spell:shield_end" || !t.response));
+      const wearers = traces.filter(t => t.phase === "pool_shield:sustain" && t.action === "layerStart");
+      assert.equal(new Set(wearers.map(t => t.clip)).size, 2);
+      for (const wearer of wearers) {
+        assert(!wearer.loop && wearer.tick === result.born + (spell.enhanced ? 0 : 1));
+        const end = traces.filter(t => t.owner === wearer.owner && t.phase === "spell:shield_end");
+        assert.equal(end.length, 1);
+        assert.equal(end[0].tick, spell.end + 20);
+        assert.equal(end[0].cents, 350);
+        const [low, cutoff, high] = end[0].response;
+        assert(low < .05 && Math.abs(cutoff - Math.SQRT1_2) < .002 && high > .99);
+      }
       for (const part of ["shield", "break"]) {
         const { bodies, depthSamples } = has(part);
         assert(depthSamples.length >= 4 && depthSamples.every(s => s.clipped === 0), part + " clipped by flat ground");
@@ -163,10 +195,28 @@ function check(result) {
   }
   if (key === "convergent_pulse") {
     assert(
-      Math.abs(has("pulse").scale * 415 - (spell.enhanced ? 130 : 105)) <
+      Math.abs(has("pulse").scale * 378.6847 - (spell.enhanced ? 130 : 105)) <
         0.01,
     );
     const floor = has("pulse"), orb = has("ball");
+    assert.equal(orb.scale, floor.scale);
+    assert.equal(floor.enemyTint, enemy);
+    assert.equal(orb.enemyTint, floor.enemyTint);
+    // Low quality omits only Distort_OuterRing_Ripple. Both variants keep
+    // the two shared start trails in the floor system alone.
+    assert.deepEqual(floor.layers, Array.from({ length: mobile ? 18 : 19 }, (_, i) => i));
+    assert.deepEqual(orb.layers, [0, 1, 2, 3, 4, 7, 8, 9, 10, 11]);
+    assert(!tracks["convergent_pulse/hit"]);
+    const events = banks.profiles[banks.variants["convergent_pulse/0/0"]].events;
+    const plays = traces.filter(t => t.action === "play");
+    assert.deepEqual(plays.map(t => [t.phase, t.tick]), [
+      ["spell:cast", result.born], ["spell:charge", result.born], ["spell:hit", spell.impact],
+    ]);
+    assert.deepEqual(plays.map(t => events[t.phase].pool.length), [3, 2, 3]);
+    for (const t of plays) {
+      assert(events[t.phase].pool.includes(t.clip) && !t.loop);
+      assert.deepEqual(t.position, spell.position);
+    }
     assert.deepEqual(floor.meshCheck.alphas, [0, 65, 105, 185, 255]);
     assert.deepEqual(orb.meshCheck.alphas, [0, 255]);
     const [x,y,z] = floor.meshCheck.position, [ox,oy,oz] = orb.meshCheck.position;
@@ -201,10 +251,23 @@ function check(result) {
     assert.equal(impact.layers.length, mobile ? 25 : 28);
     assert.deepEqual(warning.axes, impact.axes);
     assert.deepEqual(warning.axes, flight.axes);
-    assert(Math.abs(warning.scale * 525 - spell.radius) < 1e-5);
+    assert(Math.abs(warning.scale * 476.0616 - spell.radius) < 1e-5);
     const [outer, inner] = warning.ringScales;
-    assert(Math.abs(outer * warning.scale * 525 - spell.radius) < 0.001);
-    assert(Math.abs(inner * warning.scale * 250 - spell.innerRadius) < 0.001);
+    assert(Math.abs(outer * warning.scale * 476.0616 - spell.radius) < 0.001);
+    assert(Math.abs(inner * warning.scale * 226.696 - spell.innerRadius) < 0.001);
+    assert.equal(warning.ringRadii.length, 2);
+    for (const ring of warning.ringRadii) {
+      assert(Math.abs(ring.outer - spell.radius) < 2, "MaxRange at " + ring.outer);
+      assert(Math.abs(ring.inner - spell.innerRadius) < 1, "CenterRange at " + ring.inner);
+    }
+    assert.equal(impact.maxInstances, 1);
+    if (spell.enhanced) {
+      const hit = has("hit");
+      assert.equal(hit.start, spell.impact);
+      assert.deepEqual(hit.axes, [0.4, 0.4, 0.4]);
+      assert.equal(hit.maxInstances, 2);
+      assert.deepEqual(hit.layers, [0, 1, 2, 3, 4]);
+    } else assert(!tracks[key + "/hit"]);
     assert.equal(spell.innerRadius, spell.radius / 2);
     assert.deepEqual(traces.map(t => [t.action, t.phase, t.tick]), [
       ["layerStart", "spell:flight", result.born], ["play", "spell:cast", result.born],
@@ -213,26 +276,61 @@ function check(result) {
   }
   if (key === "tidal_wave") {
     const wave = has("wave");
-    assert.deepEqual(recovery.filter(id => id.startsWith("tidal_wave/")), ["tidal_wave/wave"]);
+    const expected = ["tidal_wave/wave"];
+    if (spell.enhanced) {
+      expected.push("tidal_wave/haste", "tidal_wave/haste");
+      const buff = has("haste");
+      assert.deepEqual([buff.start, buff.last, buff.maxInstances, buff.layers.length], [15, 54, 2, 7]);
+      assert.equal(buff.scale, 0.4);
+      for (const host of Object.values(buff.hosts)) {
+        assert.deepEqual([host.first, host.last, host.originError], [16, 54, 0]);
+        assert.deepEqual(host.waterHeights, [24, 24, 24]);
+        assert(Object.values(host.pixels).every(count => count > 0));
+      }
+      assert.equal(buff.hosts[10].drift, 0);
+      assert(buff.hosts[11].drift > 0);
+    } else assert(!tracks["tidal_wave/haste"]);
+    assert.deepEqual(recovery.filter(id => id.startsWith("tidal_wave/")).sort(), expected.sort());
+    assert(!tracks["tidal_wave/hit"]);
+    assert.deepEqual(traces.map(t => [t.action, t.phase, t.tick]), [
+      ["play", "spell:cast", result.born], ["layerStart", "spell:wave", spell.impact + 1],
+      ["play", "spell:hit", 17], ["play", "spell:hit", 17], ["play", "spell:hit", 34],
+      ["layerEnd", "spell:wave", spell.end],
+    ]);
+    const hits = traces.filter(t => t.phase === "spell:hit");
+    assert.equal(new Set(hits.map(t => t.clip)).size, 3);
+    assert(hits.every(t => t.cents >= 0 && t.cents <= 400));
+    assert.notEqual(hits[0].pan, hits[1].pan);
     assert.equal(wave.scale * 500, spell.waveWidth);
     assert.equal(wave.meshAlpha.WaterBlend.length, 22);
     assert.deepEqual(wave.meshAlpha.frontWaveSoftFill, [0, 255]);
-    for (const [part, tick, count] of [["splash", spell.impact, 5], ["splash_end", spell.end, 2]]) {
+    const end = has("splash_end");
+    assert(Math.abs(end.start - spell.impact - spell.range / spell.speed * 20 * (3.15 * 850 / 2750)) < 1e-6);
+    assert(Math.abs(end.spray[spell.end].Strands.forward + 100 * wave.scale) < 5);
+    assert.equal(end.spray[spell.end].WaterSpray.count, mobile ? 100 : 200);
+    for (const [part, first, count] of [["splash", spell.impact + 1, 5], ["splash_end", spell.end, 2]]) {
       const burst = has(part);
-      assert.equal(burst.first, tick + 1);
+      assert.equal(burst.first, first);
+      assert(Object.values(burst.spray).some(frame => frame.Strands?.pixels > 0));
       assert.equal(burst.layers.length, count);
       assert.equal(burst.maxInstances, 1);
     }
   }
   if (key === "explosive_cask") {
     const scale = spell.radius / 350;
-    for (const axis of has("hit").axes) assert(Math.abs(axis - 0.4) < 1e-6);
+    if (spell.enhanced) {
+      const hit = has("hit");
+      assert.equal(hit.layers.length, 5);
+      assert.equal(hit.first, spell.impact + 1);
+      for (const axis of hit.axes) assert(Math.abs(axis - 0.4) < 1e-6);
+    } else assert(!tracks[key + "/hit"], "Only Volatile Powder has a per-target hit");
     for (const part of ["flight", "native_end"])
       for (const axis of has(part).axes) assert(Math.abs(axis - scale) < 1e-6);
+    for (const phase of ["spell:cast", "spell:strike"])
+      assert.equal(traces.filter(t => t.phase === phase && t.action === "play").length, spell.enhanced ? 1 : 2);
   }
   if (key === "explosive_cask" && !spell.enhanced) {
     assert.equal(has("flight").maxInstances, 2);
-    assert.equal(traces.filter((t) => t.phase === "spell:strike").length, 2);
   }
   if (key === "void_summoning") {
     const eggs = tracks["voidfish_ranged/spawn"];
@@ -248,20 +346,56 @@ function check(result) {
     assert(Math.abs(tracks.void_summoning.scale * 400 - spell.radius) < 0.001);
   }
   if (key === "stellar_convergence") {
+    const pull = traces.filter(t => t.phase === "spell:suction");
+    assert.deepEqual(pull.map(t => [t.action, t.tick]), [["layerStart", spell.impact], ["layerEnd", spell.end]]);
+    assert.equal(pull[0].owner, spell.id);
+    assert.deepEqual(pull[0].position, spell.position);
+    assert.equal(pull[0].loop, true);
+    assert(Math.abs(20 * Math.log10(pull[0].gain) + 21) < 0.001);
+    assert(Math.abs(pull[0].loopSeconds - 218609 / 44100) < 0.00005);
+    const suction = has("suction");
+    for (const name of ["LightTrailFlat", "DarkTrailFlat"]) {
+      const s = suction.strips[name];
+      assert(s.frames >= 590 && s.seeks > 0 && s.maxUSpan > 0, name + " missing live travel or seek coverage");
+      assert.deepEqual([s.missing, s.folded, s.lost], [0, 0, 0], name + " discontinuous suction");
+    }
+    assert.equal(suction.layers.length, 5);
+    assert.equal(suction.maxInstances, spell.enhanced ? 3 : 2);
+    assert.equal(suction.start, spell.impact);
+    assert.equal(suction.last, spell.end - 1);
     const core = has(enemy ? "core_red" : "core");
     const field = has(enemy ? "zone_red" : "zone");
     assert(field.last > spell.end && field.last < spell.end + 40);
     assert(core.layers.includes(0) && core.layers.includes(13), "both native core rings must draw");
-    for (const scale of core.axes) assert(Math.abs(scale * 120 - spell.innerRadius) < 0.01);
-    for (const scale of has(enemy ? "zone_red" : "zone").axes)
-      assert(Math.abs(scale * 275 - spell.radius) < 0.01);
+    for (const scale of core.axes) assert(Math.abs(scale * 255.28 - spell.innerRadius) < 0.01);
+    for (const scale of field.axes) assert(Math.abs(scale * 377.428 - spell.radius) < 0.01);
+    // The moving streaks approach the mesh centerline. The gold ring stays fixed.
+    assert.equal(field.ringRadii.length, 3);
+    assert.equal(core.ringRadii.length, 3);
+    for (const r of field.ringRadii)
+      assert(Math.abs(r / spell.radius - 1) < 0.06, `outer band at ${r}, expected ${spell.radius}`);
+    for (const r of core.ringRadii)
+      assert(Math.abs(r - spell.innerRadius) < 1, `gold ring at ${r}, expected ${spell.innerRadius}`);
   }
   if (key === "event_horizon") {
-    assert.deepEqual(traces.filter(t => t.phase === "spell:hit").map(t => t.tick), [spell.impact]);
+    const e = traces.filter(t => !["spell:meteor", "spell:impact"].includes(t.phase));
+    assert.deepEqual(e.map(t => [t.action, t.phase, t.tick]), [
+      ["play", "spell:cast", result.born],
+      ["layerStart", "spell:zone_sustain", spell.impact],
+      ["play", "spell:hit", spell.impact],
+      ["layerEnd", "spell:zone_sustain", spell.end],
+    ]);
+    for (const cue of e) assert.deepEqual(cue.position, spell.position);
+    assert(Math.abs(e[0].cents) <= 100 && e[0].cents !== 0);
+    assert(e[1].loop && e[1].loopSeconds > (spell.end - spell.impact) / 20);
+    assert.equal(e[2].cents, 630);
+    const w = traces.filter(t => ["spell:meteor", "spell:impact"].includes(t.phase));
+    assert.deepEqual(w.map(t => [t.phase, t.tick]), spell.enhanced
+      ? [["spell:meteor", spell.impact], ["spell:impact", spell.impact + 24]] : []);
     const suffix = enemy ? "_red" : "";
     const before = has("warning" + suffix).ring, after = has("cage" + suffix).ring;
     for (const axis of ["x", "y", "z"]) assert(Math.abs(before[axis] - after[axis]) < 0.01);
-    for (const ring of [before, after]) assert(Math.abs(ring.radius - spell.radius * 348 / 390) < 1);
+    for (const ring of [before, after]) assert(Math.abs(ring.radius - spell.radius) < 1);
     const warning = has("warning" + suffix), cage = has("cage" + suffix);
     assert(warning.ringAtRise > 0 && cage.ringAtRise > 0, "Veigar lost a ground ring during the handoff");
     assert.equal(warning.lastRingTick, result.born + 20);
@@ -271,13 +405,17 @@ function check(result) {
     assert.equal(!!tracks[key + "/impact" + suffix], spell.enhanced);
     for (const name of ["warning", "cage"]) {
       for (const scale of has(name + suffix).axes)
-        assert(Math.abs(scale * 390 - spell.radius) < 0.01);
+        assert(Math.abs(scale * 348 - spell.radius) < 0.01);
     }
     if (spell.enhanced) {
+      assert.deepEqual(w[0].position, w[1].position);
+      assert.notDeepEqual(w[0].position, spell.position);
+      const { x, y } = w[0].position, facing = seat === 0 ? 1 : -1;
       assert.deepEqual(has("meteor" + suffix).markerAxes, [1, 1, 1]);
       for (const name of ["meteor", "impact"]) {
+        assert.deepEqual(has(name + suffix).firstPosition, [(x - 360) * facing, 0, (y - 640) * facing]);
         for (const scale of has(name + suffix).axes)
-          assert(Math.abs(scale * 225 - spell.skillRadius) < 0.01);
+          assert(Math.abs(scale * 199 - spell.skillRadius) < 0.01);
       }
     }
     assert(has("warning" + suffix).last > spell.impact);
@@ -294,8 +432,12 @@ function check(result) {
       assert(landing.distortionOrder > has("native/impact").distortionOrder);
     }
     assert.deepEqual(landing.axes, warning.axes);
-    assert(Math.abs(350 * has("native/impact").scale - spell.radius) < 0.001);
-    assert(Math.abs(350 * warning.scale - spell.radius) < 0.001);
+    const impact = has("native/impact");
+    for (const [stage, track] of Object.entries({ warning, landing, impact }))
+      assert(Math.abs(track.ringRadius / spell.radius - 1) < 0.03, `Bard ${stage} ring ${track.ringRadius} / ${spell.radius}`);
+    for (const track of [landing, impact])
+      assert(Math.abs(track.warpRadius - spell.radius) < 0.001, "Bard refraction lost its radius");
+    assert(Math.abs(350 * has("native/flight").scale - spell.radius) < 0.001);
     assert.equal(landing.layers.length, mobile ? 6 : 7);
     assert.equal(has("native/impact").layers.length, mobile ? 9 : 10);
     assert.equal(has("native/flight").layers.length, 7);
@@ -339,6 +481,12 @@ function check(result) {
   }
   if (key === "final_spark") {
     assert.deepEqual(traces.filter(t => t.action === "play").map(t => [t.phase, t.tick]), [["spell:cast", result.born]]);
+    if (spell.enhanced) {
+      const hit = has("hit");
+      assert.equal(hit.maxInstances, 2);
+      assert.deepEqual(hit.layers, [0, 1, 2, 3, 4, 5, 6]);
+      assert(hit.axes.every(axis => Math.abs(axis - 0.4) < 1e-6));
+    } else assert(!tracks[key + "/hit"]);
     const [width, , length] = has("beam").axes;
     assert(Math.abs(width * 165 - spell.waveWidth) < 0.01);
     assert(Math.abs(length * 3410 - spell.range) < 0.01);
@@ -356,6 +504,35 @@ function check(result) {
   }
   if (key === "corrosion") {
     const area = has(enemy ? "area_red" : "area");
+    assert.equal(spell.impact - result.born, 5);
+    assert.equal(spell.end - spell.impact, 100);
+    assert.equal(area.start, spell.impact);
+    assert.equal(area.first, area.start + 1);
+    assert.equal(area.maxInstances, 1);
+    assert.equal(area.layers.length, enemy ? 13 : 11);
+    assert.deepEqual(area.axes, Array(3).fill(spell.radius / 264));
+    assert.equal(area.ringRadii.length, 3);
+    for (const radius of area.ringRadii) assert(Math.abs(radius - spell.radius) < 1, "Corrosion edge at " + radius);
+    const lead = result.born + 3;
+    assert.deepEqual(result.seek.find(([tick]) => tick === lead),
+      spell.enhanced ? [lead, "corrosion/cast"] : [lead]);
+    if (spell.enhanced) {
+      const cast = has("cast");
+      assert.equal(cast.start, result.born);
+      const pillar = cast.layerWindows[4]; // W_Cas Temp_Mesh1
+      assert(pillar[0] < area.start && pillar[2] >= area.first);
+      assert.equal(cast.maxInstances, 1);
+      assert.equal(cast.layers.length, 12);
+      assert.deepEqual(cast.firstPosition, area.firstPosition);
+      assert.deepEqual(cast.axes, area.axes);
+      assert(cast.last < spell.end);
+    }
+    assert.deepEqual(traces.map(t => [t.action, t.phase, t.tick, t.owner]), [
+      ["layerStart", "spell:zone_sustain", result.born, spell.id],
+      ["layerEnd", "spell:zone_sustain", spell.end, spell.id],
+    ]);
+    assert.equal(traces[0].loop, false);
+    assert.deepEqual(traces[0].position, spell.position);
     assert.deepEqual(recovery, ["corrosion/" + (enemy ? "area_red" : "area")]);
     assert(area.tailLayers.includes("Embers2"));
     assert(area.tailLayers.every(name => name.startsWith("Embers")));
@@ -411,15 +588,12 @@ function check(result) {
     assert(recovery.includes("freeze/iceborn"));
     assert.deepEqual(ice.cloudAlpha, [0, 63, 127, 191, 255]);
     assert(ice.projectedReflection);
-    assert.deepEqual(ice.layers.slice().sort((a,b) => a-b), Array.from({length:11}, (_, i) => i));
+    assert.deepEqual(ice.layers.slice().sort((a,b) => a-b), [0,1,2,3,4,5,6,8,9]);
     assert(Math.abs(ice.scale * 300 - spell.radius) < 1e-5);
     assert.equal(ice.last, spell.impact + 59);
     assert.equal(!!tracks["freeze/trundle"], spell.enhanced);
-    assert.equal(!!tracks["freeze/slow-rim"], spell.enhanced);
+    assert.equal(ice.maxInstances, 1);
     if (spell.enhanced) {
-      const rim = has("slow-rim");
-      assert.deepEqual(rim.layers, [7, 10]);
-      assert.equal(rim.last, spell.end - 1);
       const slow = has("trundle");
       assert.equal(slow.layers.length, 5);
       assert(Math.abs(slow.scale * 775 - spell.skillRadius) < 1e-5);
@@ -493,7 +667,8 @@ try {
       .sort()
       .filter((f) => f.endsWith("-" + seat + ".jsonl"))) {
       const id = file.slice(0, -6);
-      const record = !!process.env.SPELL_RECORD && (id.endsWith("-1-0") || id === "heal-1-1");
+      const record = !!process.env.SPELL_RECORD &&
+        (id.endsWith("-1-0") || id === "severing_bolt-0-0" || id === "pool_of_reflection-0-0" || id === "event_horizon-0-0" || id === "convergent_pulse-0-0" || id === "tidal_wave-0-0" || id === "heal-1-1" || id === "corrosion-0-1");
       const { picture, boltImages, video, ...result } = await page.evaluate(
         ([file, record, bench]) => window.runSpell(file, record, bench),
         [file, record, !!process.env.SPELL_BOLT_BENCH],
@@ -533,7 +708,15 @@ try {
         ),
         id + " needs an audible phase",
       );
-      if (record) assert(result.peak > 0.001, id + " silent recording");
+      if (record) {
+        assert(result.peak > 0.001, id + " silent recording");
+        if (result.key === "heal" || result.key === "corrosion") {
+          const phase = result.key === "heal" ? "spell:descent" : "spell:zone_sustain";
+          const voice = result.traces.find(t => t.action === "layerStart" && t.phase === phase);
+          const duration = banks.clips[voice.clip][2] / 44100;
+          assert(voice.endedAt - voice.audioTime >= duration - 0.02, id + " release ended early");
+        }
+      }
     }
     await page.close();
   }

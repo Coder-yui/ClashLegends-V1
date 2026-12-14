@@ -138,25 +138,88 @@ try {
       await page.locator(".wb-emitter-list small").filter({hasText: "尺寸 0.005 · 偏移 0.005"}).first().waitFor();
       await pick("freeze", "freeze/iceborn");
       assert.equal(await mount.count(), 0);
-      assert.match(await basis.innerText(), /减速外缘 137.5 ÷ 300/);
+      assert.match(await basis.innerText(), /减速外缘半径 137.5/);
       await pick("sett", "sett/warning");
       const measure = await page.locator(".wb-fx-measure").boundingBox();
       assert.ok(measure.x >= 0 && measure.x + measure.width <= page.viewportSize().width);
       assert.equal((await guideDimensions()).length, 2);
     } else {
+      for (const [card, stages, source, target] of [
+        ["severing_bolt", ["warning", "warning_red", "impact"], 244, 65],
+        ["pool_of_reflection", ["area", "area_red"], 317, 110],
+      ]) {
+        for (const stage of stages) {
+          await pick(card, card + "/" + stage);
+          assert.ok(Math.abs((await guideDimensions())[0][0] - source) < .001);
+          assert.ok(Math.abs(source / await gridStep() - target / 40) < 1e-6);
+          assert.match(await page.getByLabel("实战缩放依据").innerText(), /Ring_A/);
+        }
+      }
+      for (const stage of ["warning", "cage", "meteor", "impact"]) {
+        const e = stage === "warning" || stage === "cage";
+        const source = e ? 348 : 199, target = e ? 120 : 65;
+        for (const suffix of ["", "_red"]) {
+          await pick("event_horizon", "event_horizon/" + stage + suffix);
+          await page.getByText("半径 " + target + "（战场单位）").waitFor();
+          assert.ok(Math.abs((await guideDimensions())[0][0] - source) < .001);
+          assert.ok(Math.abs(source / await gridStep() - target / 40) < 1e-6);
+          assert.match(await page.getByLabel("实战缩放依据").innerText(), e ? /GroundRing/ : /Range2/);
+        }
+      }
       await pick("convergent_pulse", "convergent_pulse/pulse");
       await page.getByText("半径 105（战场单位）").waitFor();
-      assert.ok(Math.abs((await guideDimensions())[0][0] - 415) < 0.001);
-      assert.ok(Math.abs(415 / await gridStep() - 105 / 40) < 1e-6);
+      assert.ok(Math.abs((await guideDimensions())[0][0] - 378.6847) < 0.001);
+      assert.ok(Math.abs(378.6847 / await gridStep() - 105 / 40) < 1e-6);
       await page.getByRole("button", { name: "强化", exact: true }).click();
       await page.getByText("半径 130（战场单位）").waitFor();
       await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-      assert.ok(Math.abs(415 / await gridStep() - 130 / 40) < 1e-6);
+      assert.ok(Math.abs(378.6847 / await gridStep() - 130 / 40) < 1e-6);
+      await pick("convergent_pulse", "convergent_pulse/hit", false);
+      assert.match(await page.getByLabel("实战缩放依据").innerText(), /仅供展台预览/);
+      await time.fill("0.1");
+      await page.waitForFunction(() => window.fxScene.getObjectByName("convergent_pulse/hit")
+        ?.getObjectByName("Hit_Flare")?.visible);
+      for (const system of ["area", "area_red", "cast"]) {
+        await pick("corrosion", "corrosion/" + system);
+        assert.match(await page.getByLabel("实战缩放依据").innerText(), /110 ÷ 264 = 0\.41667/);
+        assert.equal((await guideDimensions())[0][0], 264);
+      }
+      await pick("tidal_wave", "tidal_wave/wave");
+      // The carrier reaches 440 at 1.375 s. Bound meshes stay through the
+      // last active tick, disappear at release, and return on backward seek.
+      for (const [age, z, active] of [[0.45, 450, true], [1.35, 1350, true], [1.38, 1375, true],
+        [1.4, 1375, false], [0.45, 450, true]]) {
+        await time.fill(String(age));
+        await page.waitForFunction(({ z, active }) => {
+          const wave = window.fxScene.getObjectByName("tidal_wave/wave");
+          return wave && Math.abs(wave.position.z - z) < 0.001 &&
+            wave.getObjectByName("foam_R")?.visible &&
+            ["WaterBlend", "WaterAdd1", "WaterAdd3"].every(name =>
+              wave.getObjectByName(name)?.visible === active);
+        }, { z, active });
+      }
+      await pick("tidal_wave", "tidal_wave/hit", false);
+      assert.match(await page.getByLabel("实战缩放依据").innerText(), /仅供展台预览/);
+      await time.fill("0.1");
+      await page.waitForFunction(() => window.fxScene.getObjectByName("tidal_wave/hit")
+        ?.getObjectByName("Flash1")?.visible);
+      await pick("tidal_wave", "tidal_wave/haste", false);
+      assert.match(await page.getByLabel("实战缩放依据").innerText(), /踏浪而行.*持续 2 秒/);
+      const mount = page.getByRole("button", { name: "挂载到模型" });
+      await mount.click();
+      await page.locator('canvas[data-system="tidal_wave/haste"][data-model]').waitFor();
+      await time.fill("0.3");
+      await page.waitForFunction(() => window.fxScene.getObjectByName("tidal_wave/haste")
+        ?.getObjectByName("Temp_Mesh")?.visible);
+      await mount.click();
+      await page.locator('canvas[data-system="tidal_wave/haste"]:not([data-model])').waitFor();
       await pick("mega_inferno_bomb", "mega_inferno_bomb/warning_enemy");
-      assert.match(await page.getByLabel("实战缩放依据").innerText(), /外围 160 ÷ 525[\s\S]*中心 80 ÷ 250/);
+      assert.match(await page.getByLabel("实战缩放依据").innerText(), /外围 160 ÷ 476\.0616[\s\S]*中心 80 ÷ 226\.696/);
       const radii = (await guideDimensions()).map(v => v[0]);
       assert.equal(radii.length, 2);
-      assert.ok(Math.abs(radii[0] - 525) < 1e-6 && Math.abs(radii[1] - 262.5) < 1e-6);
+      assert.ok(Math.abs(radii[0] - 476.0616) < 1e-6 && Math.abs(radii[1] - 238.0308) < 1e-6);
+      await pick("mega_inferno_bomb", "mega_inferno_bomb/hit", false);
+      assert.match(await page.getByLabel("实战缩放依据").innerText(), /强化逐目标受击基础倍率 0\.4，/);
       await pick("mega_inferno_bomb", "mega_inferno_bomb/missile");
       await time.fill("0.4");
       await page.waitForFunction(() => {

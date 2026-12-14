@@ -653,9 +653,10 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
         const grows = ["rig", "body", "fitted"].includes(policy);
         const byLayer = ["sourceLayers", "targetLayers", "rigLayers"].includes(policy) || name === "baron/body";
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
-        const nativeBound = ["voidfish_ranged/spawn", "explosive_cask/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
+        const nativeBound = ["voidfish_ranged/spawn", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
           "medium_lightning/disabled", "medium_lightning/tower_hit", "pool_of_reflection/shield",
-          "pool_of_reflection/break", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute"].includes(name) ||
+          "sun_disc/shield", "sun_disc/pop", "sun_disc/block", "pool_of_reflection/break", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
+          "stellar_convergence/suction", "mega_inferno_bomb/hit"].includes(name) ||
           name === "gnar/slam" || name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
           name === "baron/body" || (policy === "rigLayers" && name.startsWith("baron/"));
         const d = body.nativeBoxDiagonal * factor;
