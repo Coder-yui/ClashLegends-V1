@@ -262,6 +262,40 @@ fn lightning_strikes_distinct_targets_on_fixed_ticks() {
 }
 
 #[test]
+fn ekko_repeat_hit_replaces_wave_haste_without_inheriting_its_visual() {
+    let mut g = game("tidal_wave", 0);
+    let pos = Point::new(340., 860.);
+    let id = g.battle.spawn(Team::Blue, pos, units::unit("ekko")).unwrap();
+    play(&mut g, "tidal_wave", pos).unwrap();
+    for _ in 0..20 {
+        if g.battle.actors[&id].move_haste.is_some() {
+            break;
+        }
+        g.step(&[]);
+    }
+    let now = g.battle.tick;
+    let ekko = &g.battle.actors[&id];
+    let (start, end) = ekko.visual_state(now).tidal_haste.unwrap();
+    assert_eq!(end - start, 40);
+    assert_eq!(ekko.move_haste.unwrap().rate, 1300);
+    assert_eq!(ekko.visual_state(end).tidal_haste, None);
+    let target = g
+        .battle
+        .spawn(Team::Red, pos + Point::new(15., 0.), UnitDef::super_minion())
+        .unwrap();
+    let hit = Attack {
+        rules: Some(&roster::rules()["ekko"]),
+        ..Default::default()
+    };
+    for _ in 0..3 {
+        g.battle.landed_resource(id, target, hit);
+    }
+    let ekko = &g.battle.actors[&id];
+    assert_eq!(ekko.move_haste.unwrap().rate, 1800);
+    assert_eq!(ekko.visual_state(now).tidal_haste, None);
+}
+
+#[test]
 fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
     let mut keys = std::collections::BTreeSet::new();
     for card in battle_cards() {
@@ -322,7 +356,8 @@ fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
             "severing_bolt" => &["spell:launch", "spell:warning", "spell:impact"],
             "solar_flare" => &["spell:cast", "spell:warning", "spell:impact"],
             "stellar_convergence" => &["spell:cast", "spell:hit", "spell:zone_end"],
-            "tidal_wave" => &["spell:cast", "spell:launch"],
+            // Travel audio follows the live missile, independent of one-shot cues.
+            "tidal_wave" => &["spell:cast", "spell:hit"],
             "pool_of_reflection" => &["spell:cast", "spell:zone_end"],
             k => panic!("unclassified spell {k}"),
         };
@@ -353,7 +388,8 @@ fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
                 .any(|e| matches!(e.fact,Fact::Controlled(id,_) if id==enemy))),
             "heal" => assert_eq!(g.battle.actors[&friend].hp, 3300),
             "solar_flare" => (),
-            "pool_of_reflection" | "event_horizon" | "tidal_wave" | "final_spark" => (),
+            "tidal_wave" => assert!(!cues.iter().any(|(_, p)| *p == "spell:launch")),
+            "pool_of_reflection" | "event_horizon" | "final_spark" => (),
             _ => assert!(
                 events
                     .iter()
@@ -1743,4 +1779,63 @@ fn damage_to_structures_contributes_no_lifesteal_or_fractional_carry() {
             if role.structure() { 0 } else { 500 }
         );
     }
+}
+
+#[test]
+fn solar_aegis_only_protects_friendly_troops_touching_the_attack_circle() {
+    use crate::{vitals::Change, Layer, Role};
+    let mut g = game("sun_disc", 0);
+    play(&mut g, "sun_disc", Point::new(380., 820.)).unwrap();
+    let caster = g.players[0].active[0].unwrap().caster;
+    let a = &g.battle.actors[&caster];
+    assert_eq!(a.def.radius, 50.);
+    let origin = a.pos;
+    let ready = a.ready_tick;
+    while g.tick() <= ready {
+        g.step(&[]);
+    }
+    let mut spawn = |team, x, y, role, layer| {
+        let mut d = target_dummy(2200);
+        d.role = role;
+        d.layer = layer;
+        d.radius = 10.;
+        g.battle.spawn(team, origin + Point::new(x, y), d).unwrap()
+    };
+    let edge = spawn(Team::Blue, 280., 0., Role::Troop, Layer::Air);
+    let outside = spawn(Team::Blue, -280.01, 0., Role::Troop, Layer::Air);
+    let ally = spawn(Team::Blue, 90., 0., Role::Troop, Layer::Ground);
+    let enemy = spawn(Team::Red, -90., 0., Role::Troop, Layer::Ground);
+    let other = spawn(Team::Blue, 0., 90., Role::Building, Layer::Ground);
+    let tower = spawn(Team::Blue, 0., -90., Role::LaneTower, Layer::Ground);
+    let nexus = spawn(Team::Blue, 0., 125., Role::Nexus, Layer::Ground);
+    g.players[0].gold = 10;
+    cast(&mut g).unwrap();
+    for id in [caster, enemy, outside, other, tower, nexus] {
+        assert_eq!(g.battle.actors[&id].shields.total(), 0, "id {id}");
+    }
+    let (start, source) = g.battle.actors[&ally].shields.solar_aegis().unwrap();
+    assert_eq!(source, caster);
+    for id in [ally, edge] {
+        let unit = &g.battle.actors[&id];
+        assert_eq!(unit.shields.total(), 180);
+        assert!(unit.audio_states(g.tick()).iter().any(|s|
+            s.name == "solar_aegis" && s.looping && s.serial == start));
+    }
+    let b = &mut g.battle;
+    b.actors.get_mut(&ally).unwrap().shields.add(20, start + 10);
+    b.commit(vec![Change::delivered(enemy, ally, -20)]);
+    assert!(!b.effect_paths.iter().any(|p| p.kind == "solar_block"));
+    b.commit(vec![Change::delivered(enemy, ally, -180)]);
+    assert!(b.effect_paths.iter().any(|p| p.kind == "solar_block" && p.owner == ally));
+    assert!(b.actors[&ally].shields.solar_aegis().is_none());
+    assert_eq!(b.actors[&edge].shields.total(), 180);
+    b.commit(vec![Change::delivered(enemy, caster, -5000)]);
+    b.step(&[]);
+    assert!(b.effect_paths.iter().any(|p| p.kind == "sun_disc" && p.owner == caster));
+    while b.tick < start + 119 {
+        b.step(&[]);
+    }
+    assert_eq!(b.actors[&edge].shields.total(), 180);
+    b.step(&[]);
+    assert_eq!(b.actors[&edge].shields.total(), 0);
 }

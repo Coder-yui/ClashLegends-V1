@@ -189,6 +189,14 @@ impl MarchLane {
             .unwrap()
     }
 }
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct MoveHaste {
+    pub until: u64,
+    pub rate: u16,
+    // Ekko's repeat-hit haste uses the same gameplay slot without Nami's buff.
+    pub wave_start: Option<u64>,
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct Actor {
     pub killed_by: Option<usize>,
@@ -238,7 +246,7 @@ pub(crate) struct Actor {
     pub effect_shield_until: u64,
     pub steal_carry: u16,
     pub grievous_wounds: bool,
-    pub tidal_haste: Option<(u64, u16)>,
+    pub move_haste: Option<MoveHaste>,
     pub sunlight: Option<(crate::ActionOrigin, u64, i32)>,
     pub blind: u8,
     pub lives: u8,
@@ -320,7 +328,7 @@ impl Actor {
             steal_carry: 0,
             grievous_wounds: false,
             sunlight: None,
-            tidal_haste: None,
+            move_haste: None,
             blind: 0,
             drain: Default::default(),
             ready_tick: 0,
@@ -475,6 +483,8 @@ pub struct VisualState {
     pub sanctuary: Option<(Point, f64, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sunlight_until: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tidal_haste: Option<(u64, u64)>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub burning_aura: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -483,6 +493,8 @@ pub struct VisualState {
     pub pool_shield_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lightning_shield_start: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub solar_aegis: Option<(u64, Id)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub golden_aegis_start: Option<u64>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]

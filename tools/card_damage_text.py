@@ -14,7 +14,21 @@ def apply_damage_text(card, key, rules):
             radius = rules["siege_minion"]["active_skills"][0]["projectile_explosion_radius"]
             text += f"强化炮车发射的炮弹对主目标及半径 {radius:g} 内的其他敌人造成同额伤害。"
         skill["description"] = text
-    if key == "jayce":
+    if key == "sun_disc":
+        rule = rules[key]
+        s = rule["active_skills"][0]
+        text = (f"为半径 {rule['radius'] + s['radius']:g} 内的友方部队提供 {s['shield']} 点护盾，"
+                f"持续 {s['shield_duration']:g} 秒。对建筑无效。")
+        for skill in card.get("skills", []):
+            if skill["id"] == s["id"]:
+                skill["description"] = text if "brief" not in card else f"日耀庇护：{text}每个圆盘只能使用 1 次。"
+        if "brief" in card:
+            card["brief"] = card["brief"].replace("范围内的友军", "范围内的友方部队")
+        for section in card.get("sections", []):
+            for attr in section["attributes"]:
+                if attr["name"] == "碰撞半径":
+                    attr["value"] = f"{rule['radius']:g}"
+    elif key == "jayce":
         fixed = rules[key]["transformed_stats"]["form_first_attack_structure_damage"]
         for field in ("description", "brief"):
             if field in card:

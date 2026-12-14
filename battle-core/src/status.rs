@@ -211,8 +211,8 @@ impl crate::Actor {
             movement
         };
         let haste = self
-            .tidal_haste
-            .map(|(_, rate)| rate)
+            .move_haste
+            .map(|haste| haste.rate)
             .max(self.card_state.form_haste.map(|h| h.rate));
         let movement = haste.map_or(movement, |rate| {
             (u32::from(movement) * u32::from(rate) / 1000) as u16

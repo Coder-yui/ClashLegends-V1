@@ -104,10 +104,11 @@ impl Battle {
             let count = a.card_state.repeat_hits.entry(target).or_default();
             *count = count.saturating_add(1);
             if *count == stat(s, "repeat_hit_count", 0.) as u8 {
-                a.tidal_haste = Some((
-                    self.tick + u64::from(ticks(stat(s, "repeat_hit_haste_duration", 0.))),
-                    (1000. * stat(s, "repeat_hit_speed_multiplier", 1.)) as u16,
-                ));
+                a.move_haste = Some(crate::model::MoveHaste {
+                    until: self.tick + u64::from(ticks(stat(s, "repeat_hit_haste_duration", 0.))),
+                    rate: (1000. * stat(s, "repeat_hit_speed_multiplier", 1.)) as u16,
+                    wave_start: None,
+                });
                 self.unit_phase(source, "passive:proc", Some(target));
             }
         }
@@ -313,11 +314,16 @@ impl Actor {
                 .sanctuary
                 .filter(|s| s.until > tick)
                 .map(|s| (s.center, s.radius, s.until)),
+            tidal_haste: self
+                .move_haste
+                .filter(|h| tick < h.until)
+                .and_then(|h| h.wave_start.map(|start| (start, h.until))),
             sunlight_until: self.sunlight.filter(|s| s.1 > tick).map(|s| s.1),
             burning_aura: state.burning_aura && !self.has(Control::Stasis),
             pool_shield: pool_shield_start.is_some(),
             pool_shield_start,
             lightning_shield_start: self.shields.lightning_start(),
+            solar_aegis: self.shields.solar_aegis(),
             golden_aegis_start: self.shields.golden_aegis_start(),
             explosive_shield: self.shields.explosive_active(),
             deployment_shield: self.shields.has_deployment(),

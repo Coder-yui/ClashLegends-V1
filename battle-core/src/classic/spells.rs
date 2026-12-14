@@ -34,6 +34,8 @@ pub(super) struct SpellCast {
     interval: u64,
     contacted: BTreeSet<Id>,
     blocked: BTreeSet<Id>,
+    // Presentation only. Each uninterrupted pull has its own particle clock.
+    pull_starts: BTreeMap<Id, u64>,
     struck: BTreeSet<Id>,
     previous: BTreeMap<Id, Point>,
     matter: Option<(u64, Point)>,
@@ -120,6 +122,7 @@ impl SpellCast {
             interval,
             contacted: Default::default(),
             blocked: Default::default(),
+            pull_starts: Default::default(),
             struck: Default::default(),
             previous: Default::default(),
             matter: None,
@@ -254,6 +257,14 @@ impl SpellCast {
         let s = self.spec;
         let sk = self.skill;
         let enhanced = !sk.is_null();
+        // The opening burst belongs to the skill. Periodic damage always uses the card.
+        let corrosion_hit = if self.kind != CardSpell::Corrosion {
+            None
+        } else if elapsed == 0 {
+            enhanced.then_some(sk)
+        } else {
+            elapsed.is_multiple_of(self.interval).then_some(s)
+        };
         let radius = number(s, "radius", 0.);
         let origin = game.map.sides[self.team.index()].nexus;
         let battle = &mut game.battle;
@@ -344,9 +355,7 @@ impl SpellCast {
                 continue;
             }
             let affects = match self.kind {
-                CardSpell::Corrosion => {
-                    (elapsed > 0 && elapsed.is_multiple_of(self.interval)) || (enhanced && troop)
-                }
+                CardSpell::Corrosion => troop || corrosion_hit.is_some(),
                 CardSpell::Freeze => {
                     (elapsed == 0 && edge <= radius && role != Role::Nexus)
                         || (enhanced && matches!(role, Role::Troop | Role::Building))
@@ -429,11 +438,11 @@ impl SpellCast {
                     }
                 }
                 CardSpell::Corrosion => {
-                    if elapsed > 0 && elapsed.is_multiple_of(self.interval) {
-                        damage = base_damage;
+                    if let Some(component) = corrosion_hit {
+                        damage = super::damage::spell(component, "damage", "objective_damage", role);
                     }
-                    if enhanced && troop {
-                        slow = Some((number(sk, "slow_multiplier", 1.), 1., 2));
+                    if troop {
+                        slow = Some((number(s, "slow_multiplier", 1.), 1., 2));
                     }
                 }
                 CardSpell::Bolt => {
@@ -468,6 +477,7 @@ impl SpellCast {
                     }
                 }
                 CardSpell::FinalSpark => {
+                    contact_key = enhanced.then_some(self.key);
                     damage = base_damage;
                     if troop {
                         a.apply_blind(tick, number(sk, "blind_charges", 0.) as u8);
@@ -492,10 +502,11 @@ impl SpellCast {
                 }
                 CardSpell::Tidal if ally => {
                     if enhanced && troop {
-                        a.tidal_haste = Some((
-                            tick + ticks(number(sk, "duration", 0.)),
-                            (number(sk, "speed_multiplier", 1.) * 1000.).round() as u16,
-                        ));
+                        a.move_haste = Some(crate::model::MoveHaste {
+                            until: tick + ticks(number(sk, "duration", 0.)),
+                            rate: (number(sk, "speed_multiplier", 1.) * 1000.).round() as u16,
+                            wave_start: Some(tick),
+                        });
                     }
                 }
                 CardSpell::Tidal => {
@@ -515,7 +526,7 @@ impl SpellCast {
                     );
                 }
                 CardSpell::Cask => {
-                    contact_key = Some(self.key);
+                    contact_key = enhanced.then_some(self.key);
                     damage = base_damage;
                     let _ = battle.resolve_motion(
                         id,
@@ -537,6 +548,7 @@ impl SpellCast {
                         base_damage
                     };
                     if enhanced {
+                        contact_key = Some(self.key);
                         a.shields = Default::default();
                         if troop {
                             a.grievous_wounds = true;
@@ -631,14 +643,29 @@ impl ClassicMatch {
 }
 
 impl ClassicMatch {
-    pub fn spell_views(&self) -> impl Iterator<Item = serde_json::Value> + '_ {
-        self.spells.iter().map(|s| serde_json::json!({
-            "id": s.id, "key": s.key, "team": s.team.index(), "position": s.pos,
-            "born": s.born, "origin": s.origin, "impact": s.impact, "end": s.last,
-            "range": number(s.spec, "range", 0.), "waveWidth": number(s.spec, "wave_width", 0.),
-            "speed": number(s.spec, "speed", 0.), "enhanced": !s.skill.is_null(),
-            "radius": number(s.spec, "radius", 0.), "skillRadius": number(s.skill, "radius", 0.),
-            "innerRadius": number(s.spec, "inner_radius", 0.)
-        }))
+    pub fn spell_views<'a>(
+        &'a self,
+        field: &'a crate::Snapshot,
+    ) -> impl Iterator<Item = serde_json::Value> + 'a {
+        self.spells.iter().map(move |s| {
+            let mut view = serde_json::json!({
+                "id": s.id, "key": s.key, "team": s.team.index(), "position": s.pos,
+                "born": s.born, "origin": s.origin, "impact": s.impact, "end": s.last,
+                "range": number(s.spec, "range", 0.), "waveWidth": number(s.spec, "wave_width", 0.),
+                "speed": number(s.spec, "speed", 0.), "enhanced": !s.skill.is_null(),
+                "radius": number(s.spec, "radius", 0.), "skillRadius": number(s.skill, "radius", 0.),
+                "innerRadius": number(s.spec, "inner_radius", 0.)
+            });
+            if !s.pull_starts.is_empty() {
+                // A spell may affect hidden units. Only publish contacts visible to this seat.
+                let pulls = field.units.iter().filter_map(|u| {
+                    s.pull_starts.get(&u.id).map(|start| (u.id, *start))
+                }).collect::<Vec<_>>();
+                if !pulls.is_empty() {
+                    view["pulls"] = serde_json::json!(pulls);
+                }
+            }
+            view
+        })
     }
 }

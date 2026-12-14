@@ -122,6 +122,7 @@ impl SpellCast {
                 battle.action_phase(sound, "spell:impact", at, None);
             }
         }
+        let previous_pulls = std::mem::take(&mut self.pull_starts);
         let ids: Vec<_> = battle.actors.keys().copied().collect();
         for id in ids {
             let a = &battle.actors[&id];
@@ -223,6 +224,7 @@ impl SpellCast {
                     );
                 }
                 if tick < self.last && a.def.role == Role::Troop && a.flight.is_none() {
+                    self.pull_starts.insert(id, previous_pulls.get(&id).copied().unwrap_or(tick));
                     let delta = center - pos;
                     let step = delta.unit().unwrap_or_default()
                         * delta.length().min(number(s, "pull_speed", 0.) / 20.);

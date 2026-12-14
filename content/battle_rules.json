@@ -564,11 +564,12 @@
 			{
 				"cooldown": 0.0,
 				"cost": 0,
+				"damage": 120,
+				"objective_damage": 36.0,
 				"id": "corrosion.empowered-corrosion",
 				"kind": "spell_corrosion",
 				"max_uses": 1,
-				"name": "强化腐蚀",
-				"slow_multiplier": 0.8
+				"name": "强化腐蚀"
 			}
 		],
 		"cost": 4,
@@ -580,7 +581,9 @@
 		"interval": 0.5,
 		"name": "腐蚀法术",
 		"radius": 110.0,
+		"slow_multiplier": 0.8,
 		"spell_kind": "corrosion",
+		"spell_windup": 0.25,
 		"type": "spell"
 	},
 	"daisy": {
@@ -3865,7 +3868,7 @@
 		"projectile_spawn_at_edge": false,
 		"projectile_spawn_offset": 0.0,
 		"projectile_speed": 440.0,
-		"radius": 40.0,
+		"radius": 50.0,
 		"range": 220.0,
 		"speed": 0.0,
 		"tower_ruin_foundation": true,

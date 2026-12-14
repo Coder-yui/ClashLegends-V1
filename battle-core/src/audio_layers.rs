@@ -158,6 +158,9 @@ impl Actor {
         if self.shields.pool_start().is_some() {
             add("pool_of_reflection", "pool_shield", 0, true, pos, false);
         }
+        if let Some((start, _)) = self.shields.solar_aegis() {
+            add("sun_disc", "solar_aegis", start, true, pos, false);
+        }
         if let Some(start) = self.shields.lightning_start() {
             add("medium_lightning", "lightning_shield", start, false, pos, false);
         }

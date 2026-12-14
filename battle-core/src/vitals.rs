@@ -114,6 +114,7 @@ enum ShieldVisual {
     Pool(u64),
     Lightning(u64),
     GoldenAegis(u64),
+    SolarAegis(u64, Id),
 }
 #[derive(Clone, Copy, Debug)]
 struct Layer {
@@ -150,6 +151,15 @@ impl Shields {
             ShieldVisual::Lightning(start) if l.hp > 0 => Some(start),
             _ => None,
         })
+    }
+    pub fn solar_aegis(&self) -> Option<(u64, Id)> {
+        self.0.iter().rev().find_map(|l| match l.visual {
+            ShieldVisual::SolarAegis(start, caster) if l.hp > 0 => Some((start, caster)),
+            _ => None,
+        })
+    }
+    pub fn add_solar_aegis(&mut self, hp: i32, start: u64, expires: u64, caster: Id) {
+        self.add_layer(hp, expires, ShieldVisual::SolarAegis(start, caster));
     }
     pub fn golden_aegis_start(&self) -> Option<u64> {
         self.0.iter().rev().find_map(|l| match l.visual {
@@ -311,9 +321,11 @@ impl Shields {
     pub fn total(&self) -> i32 {
         self.0.iter().fold(0i32, |sum, s| sum.saturating_add(s.hp))
     }
-    fn absorb(&mut self, mut damage: i32) -> i32 {
+    fn absorb(&mut self, mut damage: i32) -> (i32, bool) {
+        let mut solar_hit = false;
         for l in &mut self.0 {
             let spent = l.hp.min(damage);
+            solar_hit |= spent > 0 && matches!(l.visual, ShieldVisual::SolarAegis(..));
             damage -= spent;
             l.hp -= spent;
             if damage == 0 {
@@ -321,7 +333,7 @@ impl Shields {
             }
         }
         self.0.retain(|s| s.hp > 0);
-        damage
+        (damage, solar_hit)
     }
 }
 impl Battle {
@@ -441,7 +453,22 @@ impl Battle {
             let deployment = a.shields.has_deployment();
             let before = a.hp;
             let delta = if amount < 0 {
-                -a.shields.absorb(-amount)
+                let (remaining, solar_hit) = a.shields.absorb(-amount);
+                if solar_hit {
+                    self.effect_paths.push(crate::model::EffectPath {
+                        source_kind: None,
+                        owner: target,
+                        team: a.team,
+                        kind: "solar_block",
+                        target: None,
+                        path: vec![position],
+                        start: self.tick,
+                        impact: self.tick,
+                        end: self.tick + 40,
+                        pose: None,
+                    });
+                }
+                -remaining
             } else {
                 amount
             };

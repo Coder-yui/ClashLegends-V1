@@ -90,6 +90,7 @@ func _initialize() -> void:
 	cards.aatrox.transformed_stats.radius = 24.0
 	cards.pantheon.radius = 22.0
 	cards.tibbers.radius = 25.0
+	cards.sun_disc.radius = 50.0
 	for fish in ["voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"]:
 		cards[fish].radius = 17.0
 	# First swing fallback only. The calibrated node table owns the rotation.

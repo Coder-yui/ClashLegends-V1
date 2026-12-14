@@ -556,12 +556,14 @@ impl Battle {
             }
             SkillKind::AreaShield => {
                 let radius = a.def.radius + stat(s, "radius", 0.);
+                let solar = s["id"] == "sun_disc.solar-aegis";
                 self.unit_phase(ctx.caster, "shield:cast", None);
                 let ids: Vec<_> = self
                     .actors
                     .values()
                     .filter(|b| {
-                        crate::targeting::Body::from(*b).allows(ctx.team, ctx.source_pos)
+                        (!solar || (b.team == ctx.team && b.hp > 0 && b.def.role == Role::Troop))
+                            && crate::targeting::Body::from(*b).allows(ctx.team, ctx.source_pos)
                             && (b.pos - ctx.origin).length() <= radius + b.def.radius
                     })
                     .map(|b| b.id)
@@ -572,7 +574,9 @@ impl Battle {
                         let hp = stat(s, "shield", 0.) as i32;
                         let expires = tick + u64::from(ticks(stat(s, "shield_duration", 0.)));
                         let shields = &mut self.actors.get_mut(&id).unwrap().shields;
-                        if id == ctx.caster && s["id"] == "demacian_standard.golden-aegis" {
+                        if solar {
+                            shields.add_solar_aegis(hp, tick, expires, ctx.caster);
+                        } else if id == ctx.caster && s["id"] == "demacian_standard.golden-aegis" {
                             shields.add_golden_aegis(hp, tick, expires);
                         } else {
                             shields.add(hp, expires);

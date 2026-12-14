@@ -148,6 +148,7 @@ impl Battle {
                 "voidmite" => Some((27, 50)),
                 "apex_turret" => Some((16, 55)),
                 "gold_ward" => Some((16, 16)),
+                "sun_disc" => Some((16, 60)),
                 "inhibitor" => Some((20, 114)),
                 "princess_tower" => Some((16, 227)),
                 "nexus" => Some((160, 1100)),

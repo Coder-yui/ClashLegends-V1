@@ -80,7 +80,7 @@ pub(super) fn field_frame(
         "units": view.field.units.iter().map(unit).collect::<Vec<_>>(),
         "shots": view.field.projectiles.iter().map(shot).collect::<Vec<_>>(),
         "effectPaths": view.field.effect_paths, "areas": view.field.areas, "waves": view.field.waves, "summons": view.field.summons,
-        "spells": game.spell_views().collect::<Vec<_>>(), "soundLayers": stream.layers(),
+        "spells": game.spell_views(&view.field).collect::<Vec<_>>(), "soundLayers": stream.layers(),
         "pending": game.pending_for(seat).collect::<Vec<_>>(), "ack": hand.acknowledged,
         "hand": hand.hand, "handForms": game.hand_forms_for(seat), "costs": hand.costs, "lastCard": hand.last, "activeCards": hand.active_keys,
         "next": hand.next, "nextCost": hand.next_cost, "gold": hand.gold, "version": hand.version,

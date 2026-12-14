@@ -180,7 +180,7 @@
     {
       "id": "corrosion",
       "name": "腐蚀法术",
-      "description": "持续伤害区域，同时威胁空地单位和建筑；敌人离开区域后停止受伤。",
+      "description": "施法0.25秒后形成持续5秒的腐蚀区域，使范围内的敌方部队移速降低20%，每0.5秒对敌方空地单位和建筑造成60点伤害，对防御塔和基地水晶造成18点伤害。",
       "type": "spell",
       "cost": 4,
       "image": "/play/media/corrosion.webp",
@@ -188,7 +188,7 @@
         {
           "id": "corrosion.empowered-corrosion",
           "name": "强化腐蚀",
-          "description": "敌方进入腐蚀区域立即受到移动减速，离开后迅速消退。",
+          "description": "腐蚀区域形成时，立即对范围内的敌人额外造成120点伤害，对防御塔和基地水晶造成36点伤害。",
           "image": "/play/media/battle/corrosion_0.webp"
         }
       ]
@@ -1268,7 +1268,7 @@
         {
           "id": "sun_disc.solar-aegis",
           "name": "日耀庇护",
-          "description": "为攻击范围内所有存活友方单位和建筑提供限时护盾，包括防御塔和水晶。",
+          "description": "为半径 270 内的友方部队提供 180 点护盾，持续 6 秒。对建筑无效。",
           "image": "/play/media/battle/sun_disc_0.webp"
         }
       ]

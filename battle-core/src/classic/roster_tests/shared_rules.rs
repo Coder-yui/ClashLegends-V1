@@ -79,6 +79,206 @@ fn spell_objective_damage_is_per_component_and_keeps_fractional_pulses() {
 }
 
 #[test]
+fn corrosion_checks_contact_at_landing_and_only_the_skill_adds_a_burst() {
+    let key = "corrosion";
+    for choice in [None, Some(0)] {
+        let mut g = game(key, 0);
+        let tower = g.towers[1][0];
+        let center = g.battle.actors[&tower].pos;
+        let tower_hp = g.battle.actors[&tower].hp;
+        let mut dummy = target_dummy(1000);
+        dummy.radius = 18.;
+        let edge = center + Point::new(128., 0.);
+        let outside = center + Point::new(129., 0.);
+        let victim = g.battle.spawn(Team::Red, edge, dummy.clone()).unwrap();
+        let departed = g.battle.spawn(Team::Red, edge, dummy.clone()).unwrap();
+        let arriving = g.battle.spawn(Team::Red, outside, dummy.clone()).unwrap();
+        let late = g.battle.spawn(Team::Red, outside, dummy.clone()).unwrap();
+        let ally = g.battle.spawn(Team::Blue, edge, dummy.clone()).unwrap();
+        let protected = g.battle.spawn(Team::Red, edge, dummy).unwrap();
+        g.battle.actors.get_mut(&protected).unwrap().effect_shield_until = 6;
+        let cast = spells::SpellCast::new(
+            &mut g, key, choice, spells::CardSpell::Corrosion, Team::Blue, center,
+        );
+        g.spells.push(cast);
+        for tick in 0..=108 {
+            g.battle.tick = tick;
+            for a in g.battle.actors.values_mut() {
+                a.slows.expire(tick);
+            }
+            if tick == 5 {
+                g.battle.actors.get_mut(&departed).unwrap().pos = outside;
+                g.battle.actors.get_mut(&arriving).unwrap().pos = edge;
+            }
+            g.battle.actors.get_mut(&late).unwrap().pos = if (8..20).contains(&tick) { edge } else { outside };
+            let mut changes = Vec::new();
+            g.tick_spells(&mut changes);
+            g.battle.commit(changes);
+            let actors = &g.battle.actors;
+            if tick < 5 {
+                assert_eq!(actors[&protected].effect_shield_until, 6);
+            }
+            let hits = (tick.saturating_sub(5) / 10) as i32;
+            let (burst, tower_burst) = if choice.is_some() && tick >= 5 { (120, 36) } else { (0, 0) };
+            for id in [victim, arriving] {
+                assert_eq!(actors[&id].hp, 1000 - burst - hits * 60);
+                assert_eq!(actors[&id].effective_slows(), (if (5..107).contains(&tick) { 800 } else { 1000 }, 1000));
+            }
+            assert_eq!(actors[&tower].hp, tower_hp - tower_burst - hits * 18);
+            assert_eq!(actors[&tower].effective_slows(), (1000, 1000));
+            assert_eq!(actors[&late].hp, if tick < 15 { 1000 } else { 940 });
+            assert_eq!(actors[&late].effective_slows(), (if (8..21).contains(&tick) { 800 } else { 1000 }, 1000));
+            for id in [ally, protected, departed] {
+                assert_eq!(actors[&id].hp, 1000);
+                assert_eq!(actors[&id].effective_slows(), (1000, 1000));
+            }
+        }
+    }
+}
+
+#[test]
+fn final_spark_marks_only_unblocked_enhanced_hits_and_blinds_only_troops() {
+    let key = "final_spark";
+    for choice in [None, Some(0)] {
+        let mut g = game(key, 0);
+        let nexus = g.nexus[1];
+        let mut unit = target_dummy(1000);
+        unit.radius = 18.;
+        let mut air = unit.clone();
+        air.layer = crate::Layer::Air;
+        let ground = g.battle.spawn(Team::Red, Point::new(340., 540.), unit.clone()).unwrap();
+        let flying = g.battle.spawn(Team::Red, Point::new(340., 420.), air).unwrap();
+        let outside = g.battle.spawn(Team::Red, Point::new(380., 300.), unit.clone()).unwrap();
+        let blocked = g.battle.spawn(Team::Red, Point::new(340., 300.), unit.clone()).unwrap();
+        g.battle.actors.get_mut(&blocked).unwrap().effect_shield_until = 100;
+        let ally = g.battle.spawn(Team::Blue, Point::new(340., 740.), unit).unwrap();
+        let cast = spells::SpellCast::new(
+            &mut g, key, choice, spells::CardSpell::FinalSpark, Team::Blue, Point::new(340., 820.),
+        );
+        g.spells.push(cast);
+        let mut damage = Vec::new();
+        for tick in 0..=55 {
+            g.battle.tick = tick;
+            g.tick_spells(&mut damage);
+        }
+        assert_eq!(damage.len(), 3);
+        let mut contacts = Vec::new();
+        for e in g.drain_events() {
+            if let Fact::SpellContact { key: card, target, .. } = e.fact {
+                assert_eq!(card, key);
+                assert_eq!(e.tick, 20);
+                contacts.push(target);
+            }
+        }
+        contacts.sort_unstable();
+        assert_eq!(contacts, if choice.is_some() { vec![nexus, ground, flying] } else { vec![] });
+        for id in [ground, flying, nexus, outside, blocked, ally] {
+            assert_eq!(g.battle.actors[&id].visual_state(55).blind,
+                choice.is_some() && [ground, flying].contains(&id));
+        }
+    }
+}
+
+#[test]
+fn cask_only_marks_unblocked_targets_for_volatile_powder() {
+    let key = "explosive_cask";
+    for choice in [None, Some(0)] {
+        let mut g = game(key, 0);
+        let tower = g.towers[1][0];
+        let center = g.battle.actors[&tower].pos;
+        let near = center + Point::new(80., 0.);
+        let troop = g.battle.spawn(Team::Red, near, target_dummy(1000)).unwrap();
+        let guarded = center + Point::new(0., 100.);
+        let blocked = g.battle.spawn(Team::Red, guarded, target_dummy(1000)).unwrap();
+        g.battle.actors.get_mut(&blocked).unwrap().effect_shield_until = 100;
+        g.battle.spawn(Team::Blue, near, target_dummy(1000)).unwrap();
+        let cast = spells::SpellCast::new(
+            &mut g, key, choice, spells::CardSpell::Cask, Team::Blue, center,
+        );
+        g.spells.push(cast);
+        let mut damage = Vec::new();
+        for tick in 0..80 {
+            g.battle.tick = tick;
+            g.tick_spells(&mut damage);
+        }
+        assert_eq!(damage.len(), 2);
+        let mut contacts = Vec::new();
+        for e in g.drain_events() {
+            if let Fact::SpellContact { key: card, radius, position, target } = e.fact {
+                assert_eq!(card, key);
+                assert_eq!(radius, Some(105.));
+                assert_eq!(position, if target == tower { center } else { near });
+                contacts.push(target);
+            }
+        }
+        contacts.sort_unstable();
+        assert_eq!(contacts, if choice.is_some() { vec![tower, troop] } else { vec![] });
+    }
+}
+
+#[test]
+fn inferno_contacts_only_mark_unblocked_enemy_hits_of_the_enhanced_cast() {
+    let key = "mega_inferno_bomb";
+    for choice in [None, Some(0)] {
+        let mut g = game(key, 0);
+        let tower = g.towers[1][0];
+        let center = g.battle.actors[&tower].pos;
+        let mut dummy = target_dummy(1000);
+        dummy.radius = 18.;
+        let edge = center + Point::new(178., 0.);
+        let outer = g.battle.spawn(Team::Red, edge, dummy).unwrap();
+        let near = center + Point::new(0., 100.);
+        let protected = g.battle.spawn(Team::Red, near, target_dummy(1000)).unwrap();
+        g.battle.actors.get_mut(&protected).unwrap().effect_shield_until = 100;
+        g.battle.spawn(Team::Blue, near, target_dummy(1000)).unwrap();
+        let cast = spells::SpellCast::new(
+            &mut g, key, choice, spells::CardSpell::InfernoBomb, Team::Blue, center,
+        );
+        g.spells.push(cast);
+        for tick in 0..80 {
+            g.battle.tick = tick;
+            g.tick_spells(&mut Vec::new());
+        }
+        let mut contacts = Vec::new();
+        for e in g.drain_events() {
+            if let Fact::SpellContact { key: card, radius, position, target } = e.fact {
+                assert_eq!(card, key);
+                assert_eq!(radius, Some(160.));
+                assert_eq!(position, if target == tower { center } else { edge });
+                contacts.push(target);
+            }
+        }
+        contacts.sort_unstable();
+        assert_eq!(contacts, if choice.is_some() { vec![tower, outer] } else { vec![] });
+    }
+}
+
+#[test]
+fn stellar_pull_tracks_only_visible_unblocked_contacts_and_restarts_after_exit() {
+    let key = "stellar_convergence";
+    let mut game = game(key, 0);
+    let center = Point::new(340., 820.);
+    let point = center + Point::new(80., 0.);
+    let target = game.battle.spawn(Team::Red, point, target_dummy(1000)).unwrap();
+    let shielded = game.battle.spawn(Team::Red, center, target_dummy(1000)).unwrap();
+    game.battle.actors.get_mut(&shielded).unwrap().effect_shield_until = 50;
+    game.battle.spawn(Team::Blue, center, target_dummy(1000)).unwrap();
+    let cast = spells::SpellCast::new(&mut game, key, None, spells::CardSpell::Stellar, Team::Blue, center);
+    game.spells.push(cast);
+    for (tick, start) in [(0, Some(0)), (1, Some(0)), (2, None), (3, Some(3))] {
+        game.battle.tick = tick;
+        game.battle.actors.get_mut(&target).unwrap().pos =
+            if tick == 2 { point + Point::new(150., 0.) } else { point };
+        game.tick_spells(&mut Vec::new());
+        let mut field = game.battle.snapshot();
+        let spell = game.spell_views(&field).next().unwrap();
+        assert_eq!(spell["pulls"], json!(start.map(|t| [(target, t)])));
+        field.units.retain(|u| u.id != target);
+        assert!(game.spell_views(&field).next().unwrap().get("pulls").is_none());
+    }
+}
+
+#[test]
 fn stellar_execution_requires_the_skill_low_health_and_contact_with_the_inner_circle() {
     let key = "stellar_convergence";
     let center = Point::new(340., 820.);

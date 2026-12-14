@@ -577,8 +577,8 @@ impl Battle {
                 }
                 a.hp = a.def.hp;
             }
-            if a.tidal_haste.is_some_and(|(until, _)| until <= self.tick) {
-                a.tidal_haste = None;
+            if a.move_haste.is_some_and(|haste| haste.until <= self.tick) {
+                a.move_haste = None;
             }
             if a.card_state
                 .form_haste

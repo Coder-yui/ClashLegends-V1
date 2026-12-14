@@ -196,7 +196,7 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         }
         g.drain_events().for_each(drop);
     }
-    // classic-22, seed 2026. Pin integers at regulation landmarks so a rules change is reviewed
+    // classic-23, seed 2026. Pin integers at regulation landmarks so a rules change is reviewed
     // even when an updated engine and its own replay still agree with each other.
     assert_eq!(
         checkpoints,
