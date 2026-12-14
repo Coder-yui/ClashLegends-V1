@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Clone, Copy)]
 pub(super) struct Pose {
     kind: &'static str,
+    pub(super) air: bool,
     team: Team,
     point: Point,
     attack: AttackSound,
@@ -42,6 +43,7 @@ impl From<&UnitView> for Pose {
         let max = i64::from(u.max_hp);
         Self {
             kind: u.audio_kind,
+            air: u.air,
             team: u.team,
             point: u.position,
             action: u.cast_action,
@@ -104,6 +106,7 @@ impl Scene {
                             volley: p.volley.is_some(),
                             source: Pose {
                                 kind: p.source_kind,
+                                air: false,
                                 team: p.team,
                                 point: p.origin,
                                 attack: p.attack_sound,

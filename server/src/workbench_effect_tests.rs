@@ -11,7 +11,8 @@ fn empty_spell_casts_do_not_emit_phantom_target_effects() {
         }
         for skill in [None, rule["active_skills"][0]["id"].as_str()] {
             let mut world = Workbench::new();
-            let at = Point::new(340., 820.);
+            // The full-length beam at x=340 intersects the enemy nexus.
+            let at = Point::new(if key == "final_spark" { 20. } else { 340. }, 820.);
             world.deploy(key, skill, Team::Blue, at).unwrap();
             let mut phases = Vec::new();
             let mut casts = 0;
@@ -20,6 +21,7 @@ fn empty_spell_casts_do_not_emit_phantom_target_effects() {
                     use clash_battle_core::Fact;
                     match event.fact {
                         Fact::SpellPlayed { key: card, .. } if card == key => casts += 1,
+                        Fact::Damage { .. } if key == "final_spark" => panic!("empty beam hit a target"),
                         Fact::SpellContact { key: contact, .. } => {
                             panic!("empty cast {key} produced {contact}")
                         }
@@ -593,6 +595,26 @@ fn export_card_spell_stages() {
                     };
                     world
                         .deploy(kind, None, side, at + Point::new(dx, dy * dir))
+                        .unwrap();
+                }
+            }
+            if key == "tidal_wave" {
+                // A moving ally can carry the passive. Airborne allies are not swept.
+                for kind in ["melee_minion", "anivia"] {
+                    world
+                        .deploy(kind, None, team, at + Point::new(40., 0.))
+                        .unwrap();
+                }
+                // Two simultaneous hits, then one downstream. Keep allies
+                // and the other two enemies outside the damage set.
+                for (dx, dy) in [(80., 40.), (0., 320.)] {
+                    world
+                        .deploy(
+                            "training_unit_dummy",
+                            None,
+                            team.enemy(),
+                            at + Point::new(dx, dy * dir),
+                        )
                         .unwrap();
                 }
             }

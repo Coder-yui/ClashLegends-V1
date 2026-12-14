@@ -18,6 +18,7 @@ pub(super) struct Stream {
     previous: sound::Scene,
     previous_areas: BTreeSet<Id>,
     pool_shields: BTreeSet<Id>,
+    solar_shields: BTreeSet<Id>,
     spell_tails: Vec<(u64, u64, Value)>,
     impact_tails: Vec<(u64, Value)>,
     events: VecDeque<(u64, u64, Arc<Value>)>,
@@ -126,20 +127,36 @@ impl Stream {
             if visible {
                 self.cursor += 1;
                 let mut item = json!({"tick":event.tick,"seq":self.cursor,"fact":event.fact});
+                // Keep the impact plane even if the victim is gone at impact or replay time.
+                let mut keep_plane = |id: Id| {
+                    if let Some(victim) = current.units.get(&id).or_else(|| self.previous.units.get(&id)) {
+                        item["fact"]["data"]["targetAir"] = json!(victim.air);
+                    }
+                };
                 // Rebuild visible particles on seek without replaying sounds or changing
                 // the cursor. Lifetimes are upper bounds in 20 Hz steps, shortened by
                 // the renderer when the last native emitter finishes.
                 let lifetime = match event.fact {
+                    Fact::Cast { skill: Some("sun_disc.solar-aegis"), .. } => 56,
                     Fact::SkillImpact { skill: "gnar.rage-burst", .. } => 80,
                     Fact::SpellContact { key: "gnar_wallop_hit" | "severing_bolt" | "severing_bolt_passive", .. } => 40,
-                    Fact::SpellContact { key: "explosive_cask", .. } => 60,
-                    Fact::ActionPhase { source, phase, .. } if source.spell => match (source.kind, phase) {
+                    Fact::SpellContact { key: "explosive_cask" | "final_spark", .. } => 60,
+                    Fact::SpellContact { key: "mega_inferno_bomb", target, .. } => {
+                        keep_plane(target);
+                        60
+                    }
+                    Fact::ActionPhase { source, phase, target, .. } if source.spell => match (source.kind, phase) {
                         ("lightning", "spell:strike") => 22,
                         ("zap", "spell:strike") => 42,
                         ("medium_lightning", "spell:tower_disable") => 46,
                         ("event_horizon", "spell:meteor" | "spell:impact")
                         | ("solar_flare", "spell:sunlight") => 100,
-                        ("stellar_convergence", "spell:execute") => 140,
+                        ("stellar_convergence", "spell:execute") => {
+                            if let Some(id) = target {
+                                keep_plane(id);
+                            }
+                            140
+                        }
                         _ => 0,
                     },
                     _ => 0,
@@ -203,7 +220,16 @@ impl Stream {
         // Shield loss is a visual state transition. Stasis can mute the sound
         // independently, so an audio edge is not sufficient to reconstruct it.
         let mut shields = BTreeSet::new();
+        let mut solar = BTreeSet::new();
         for u in &field.units {
+            if u.visual.solar_aegis.is_some() {
+                solar.insert(u.id);
+            } else if self.solar_shields.contains(&u.id) {
+                self.impact_tails.push((field.tick + 30, json!({
+                    "tick": field.tick, "seq": self.cursor,
+                    "fact": {"kind": "solarShieldBreak", "data": u.id}
+                })));
+            }
             if u.visual.pool_shield {
                 shields.insert(u.id);
             } else if self.pool_shields.contains(&u.id) {
@@ -214,6 +240,7 @@ impl Stream {
             }
         }
         self.pool_shields = shields;
+        self.solar_shields = solar;
         self.winding = next;
         let mut edges = self.layers.advance(field, &self.previous, facts);
         edges.extend(current.landings(&self.previous, self.last_tick, field.tick));
@@ -424,6 +451,42 @@ mod tests {
             world.step();
         }
         assert_eq!(heard, [landing]);
+    }
+
+    #[test]
+    fn stellar_execute_and_inferno_hit_keep_the_victims_plane_after_death() {
+        for (def, air) in [(UnitDef::phoenix(), true), (UnitDef::melee(), false)] {
+            let mut battle = Battle::new(Arena::classic()).unwrap();
+            let position = Point::new(200., 820.);
+            let id = battle.spawn(Team::Blue, position, def).unwrap();
+            let mut field = battle.snapshot();
+            let mut stream = Stream::default();
+            stream.advance(&field, &[], &[]);
+            field.units.retain(|u| u.id != id);
+            field.tick += 1;
+            let execute = Fact::ActionPhase {
+                source: clash_battle_core::ActionOrigin {
+                    spell: true, owner: 50, kind: "stellar_convergence", team: Team::Red,
+                    form: false, action: "spell",
+                },
+                phase: "spell:execute",
+                position,
+                target: Some(id),
+            };
+            let events = [
+                Event { tick: field.tick, sequence: 1, fact: execute },
+                Event { tick: field.tick, sequence: 2, fact: Fact::SpellContact {
+                    key: "mega_inferno_bomb", radius: Some(160.), target: id, position,
+                } },
+                Event { tick: field.tick, sequence: 3, fact: Fact::Died(id) },
+            ];
+            stream.advance(&field, &events, &[]);
+            assert_eq!(stream.impact_tails().count(), 2);
+            for (event, tail) in stream.events.iter().zip(stream.impact_tails()) {
+                assert_eq!(event.2["fact"]["data"]["targetAir"], air);
+                assert_eq!(tail["fact"]["data"]["targetAir"], air);
+            }
+        }
     }
 
     #[test]
