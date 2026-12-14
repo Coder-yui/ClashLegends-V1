@@ -1,0 +1,749 @@
+{
+  "fxColumns": [
+    "firstDrawTick",
+    "startTick",
+    "scale",
+    "particles",
+    "worldXYZ"
+  ],
+  "soundsColumns": [
+    "action",
+    "phase",
+    "owner",
+    "tick",
+    "clip",
+    "reason"
+  ],
+  "bedsUnit": [
+    "samples at 44100 Hz",
+    "fade seconds"
+  ],
+  "teams": [
+    {
+      "team": 0,
+      "start": 42,
+      "fx": {
+        "sun_disc/spawn": [
+          12.166,
+          8,
+          0.4,
+          3,
+          [
+            20,
+            0,
+            180
+          ]
+        ],
+        "sun_disc/ready": [
+          28.5,
+          28,
+          0.4,
+          3,
+          [
+            20,
+            0,
+            180
+          ]
+        ],
+        "sun_disc/cast": [
+          28.5,
+          28,
+          0.4,
+          4,
+          [
+            20.018898,
+            259.505508,
+            179.99922
+          ]
+        ],
+        "sun_disc/bolt": [
+          31.168,
+          31,
+          0.4,
+          7,
+          [
+            20.012828,
+            198.718043,
+            154.30347
+          ]
+        ],
+        "sun_disc/hit": [
+          34.502,
+          34,
+          0.4,
+          11,
+          [
+            20,
+            53.270587,
+            100
+          ]
+        ],
+        "locket": [
+          42.502,
+          42,
+          0.439739,
+          178,
+          [
+            20,
+            0,
+            180
+          ]
+        ],
+        "sun_disc/beam_ally": [
+          42.502,
+          42,
+          0.4,
+          14,
+          [
+            20.018898,
+            261.044909,
+            179.99922
+          ]
+        ],
+        "sun_disc/shield": [
+          42.836,
+          42,
+          0.4,
+          5,
+          [
+            -140.006475,
+            24.021788,
+            180.001443
+          ]
+        ],
+        "sun_disc/pop": [
+          64.5,
+          64,
+          0.4,
+          29,
+          [
+            -140.006475,
+            24.021788,
+            185.251443
+          ]
+        ],
+        "sun_disc/block": [
+          64.5,
+          64,
+          0.4,
+          12,
+          [
+            -140.006475,
+            24.021788,
+            185.251443
+          ]
+        ],
+        "sun_disc/death": [
+          90.502,
+          90,
+          0.4,
+          21,
+          [
+            20,
+            0,
+            180
+          ]
+        ]
+      },
+      "sounds": [
+        [
+          "play",
+          "spawn",
+          11,
+          8,
+          1215,
+          null
+        ],
+        [
+          "play",
+          "spawn",
+          11,
+          8,
+          1565,
+          null
+        ],
+        [
+          "play",
+          "windup",
+          11,
+          28,
+          1209,
+          null
+        ],
+        [
+          "layerStart",
+          "projectileFlight",
+          12,
+          31,
+          1211,
+          null
+        ],
+        [
+          "layerEnd",
+          "projectileFlight",
+          12,
+          34,
+          null,
+          null
+        ],
+        [
+          "play",
+          "hit",
+          11,
+          34,
+          1205,
+          null
+        ],
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          7,
+          42,
+          1561,
+          null
+        ],
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          8,
+          42,
+          1561,
+          null
+        ],
+        [
+          "play",
+          "shield:cast",
+          11,
+          42,
+          1216,
+          null
+        ],
+        [
+          "play",
+          "windup",
+          11,
+          56,
+          1208,
+          null
+        ],
+        [
+          "layerStart",
+          "projectileFlight",
+          14,
+          59,
+          1210,
+          null
+        ],
+        [
+          "layerEnd",
+          "projectileFlight",
+          14,
+          62,
+          null,
+          null
+        ],
+        [
+          "play",
+          "hit",
+          11,
+          62,
+          1204,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          7,
+          64,
+          null,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          7,
+          64,
+          1566,
+          null
+        ],
+        [
+          "play",
+          "windup",
+          11,
+          84,
+          1207,
+          null
+        ],
+        [
+          "layerStart",
+          "projectileFlight",
+          15,
+          87,
+          1212,
+          null
+        ],
+        [
+          "layerEnd",
+          "projectileFlight",
+          15,
+          90,
+          null,
+          null
+        ],
+        [
+          "play",
+          "hit",
+          11,
+          90,
+          1206,
+          null
+        ],
+        [
+          "play",
+          "death",
+          11,
+          90,
+          1213,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          8,
+          162,
+          null,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          8,
+          162,
+          1566,
+          null
+        ]
+      ],
+      "beds": [
+        {
+          "samples": 168776,
+          "fade": 0.5
+        },
+        {
+          "samples": 168776,
+          "fade": 0.5
+        }
+      ],
+      "errors": []
+    },
+    {
+      "team": 1,
+      "start": 42,
+      "fx": {
+        "sun_disc/spawn": [
+          12.168,
+          8,
+          0.4,
+          3,
+          [
+            20,
+            0,
+            -180
+          ]
+        ],
+        "sun_disc/ready": [
+          28.5,
+          28,
+          0.4,
+          3,
+          [
+            20,
+            0,
+            -180
+          ]
+        ],
+        "sun_disc/cast": [
+          28.5,
+          28,
+          0.4,
+          4,
+          [
+            19.981102,
+            259.505508,
+            -179.99922
+          ]
+        ],
+        "sun_disc/bolt": [
+          31.166,
+          31,
+          0.4,
+          7,
+          [
+            19.985142,
+            221.737939,
+            -154.347387
+          ]
+        ],
+        "sun_disc/hit": [
+          36.5,
+          36,
+          0.4,
+          11,
+          [
+            20,
+            53.270587,
+            -60
+          ]
+        ],
+        "locket": [
+          42.502,
+          42,
+          0.439739,
+          178,
+          [
+            20,
+            0,
+            -180
+          ]
+        ],
+        "sun_disc/beam_enemy": [
+          42.502,
+          42,
+          0.4,
+          14,
+          [
+            19.981102,
+            261.044909,
+            -179.99922
+          ]
+        ],
+        "sun_disc/shield": [
+          42.836,
+          42,
+          0.4,
+          5,
+          [
+            -139.993525,
+            24.021788,
+            -180.001443
+          ]
+        ],
+        "sun_disc/pop": [
+          64.5,
+          64,
+          0.4,
+          29,
+          [
+            -139.993525,
+            24.021788,
+            -185.251443
+          ]
+        ],
+        "sun_disc/block": [
+          64.5,
+          64,
+          0.4,
+          12,
+          [
+            -139.993525,
+            24.021788,
+            -185.251443
+          ]
+        ],
+        "sun_disc/death": [
+          90.5,
+          90,
+          0.4,
+          21,
+          [
+            20,
+            0,
+            -180
+          ]
+        ]
+      },
+      "sounds": [
+        [
+          "play",
+          "spawn",
+          11,
+          8,
+          1215,
+          null
+        ],
+        [
+          "play",
+          "spawn",
+          11,
+          8,
+          1565,
+          null
+        ],
+        [
+          "play",
+          "windup",
+          11,
+          28,
+          1209,
+          null
+        ],
+        [
+          "layerStart",
+          "projectileFlight",
+          12,
+          31,
+          1211,
+          null
+        ],
+        [
+          "layerEnd",
+          "projectileFlight",
+          12,
+          36,
+          null,
+          null
+        ],
+        [
+          "play",
+          "hit",
+          11,
+          36,
+          1205,
+          null
+        ],
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          7,
+          42,
+          1561,
+          null
+        ],
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          8,
+          42,
+          1561,
+          null
+        ],
+        [
+          "play",
+          "shield:cast",
+          11,
+          42,
+          1216,
+          null
+        ],
+        [
+          "play",
+          "windup",
+          11,
+          56,
+          1208,
+          null
+        ],
+        [
+          "layerStart",
+          "projectileFlight",
+          14,
+          59,
+          1210,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          7,
+          64,
+          null,
+          null
+        ],
+        [
+          "layerEnd",
+          "projectileFlight",
+          14,
+          64,
+          null,
+          null
+        ],
+        [
+          "play",
+          "hit",
+          11,
+          64,
+          1204,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          7,
+          64,
+          1566,
+          null
+        ],
+        [
+          "play",
+          "windup",
+          11,
+          84,
+          1207,
+          null
+        ],
+        [
+          "layerStart",
+          "projectileFlight",
+          15,
+          87,
+          1212,
+          null
+        ],
+        [
+          "play",
+          "death",
+          11,
+          90,
+          1214,
+          null
+        ],
+        [
+          "layerEnd",
+          "projectileFlight",
+          15,
+          92,
+          null,
+          null
+        ],
+        [
+          "play",
+          "hit",
+          11,
+          92,
+          1205,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          8,
+          162,
+          null,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          8,
+          162,
+          1566,
+          null
+        ]
+      ],
+      "beds": [
+        {
+          "samples": 168776,
+          "fade": 0.5
+        },
+        {
+          "samples": 168776,
+          "fade": 0.5
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "ring": [
+    {
+      "age": 0.08,
+      "peaks": [
+        270,
+        272
+      ],
+      "radius": 270,
+      "rgb": [
+        3.585938,
+        2.675781,
+        1.597656
+      ]
+    },
+    {
+      "age": 0.125,
+      "peaks": [
+        269,
+        273
+      ],
+      "radius": 269,
+      "rgb": [
+        6.28125,
+        4.777344,
+        2.722656
+      ]
+    },
+    {
+      "age": 0.2,
+      "peaks": [
+        269
+      ],
+      "radius": 269,
+      "rgb": [
+        4.15625,
+        3.144531,
+        1.75
+      ]
+    },
+    {
+      "age": 0.3,
+      "peaks": [
+        273
+      ],
+      "radius": 273,
+      "rgb": [
+        0.625,
+        0.4375,
+        0.21875
+      ]
+    }
+  ],
+  "webAudioRetest": [
+    {
+      "team": 0,
+      "start": 42,
+      "castSamples44100": 102074,
+      "castStopCalled": false,
+      "beds": [
+        {
+          "samples": 168776,
+          "fade": 0.5
+        },
+        {
+          "samples": 168776,
+          "fade": 0.5
+        }
+      ],
+      "endTicks": [
+        64,
+        162
+      ]
+    },
+    {
+      "team": 1,
+      "start": 43,
+      "castSamples44100": 102074,
+      "castStopCalled": false,
+      "beds": [
+        {
+          "samples": 168776,
+          "fade": 0.5
+        },
+        {
+          "samples": 168776,
+          "fade": 0.5
+        }
+      ],
+      "endTicks": [
+        65,
+        163
+      ]
+    }
+  ]
+}

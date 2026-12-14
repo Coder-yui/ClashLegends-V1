@@ -1,0 +1,2697 @@
+{
+  "locket": {
+    "source": "Items/3190/Particles/3190_Buff_Activate",
+    "chunk": "1d720f4f42640c18",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.19.8217343+branch.releases-16-19.content.release",
+    "duration": 2.8,
+    "layers": [
+      {
+        "name": "SELFBami_DarkCircle",
+        "emitterKey": "0",
+        "textureFile": "b80afb1e9f630a59a2f45c52.png",
+        "rank": 5,
+        "pass": -9999,
+        "quadType": 1,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "birthScale0": [
+          860,
+          450,
+          0
+        ],
+        "particleLifetime": 0.7,
+        "rate": 5,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.125,
+          "peak": 7840,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 8485,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "SELFBami_FireGlow",
+        "emitterKey": "1",
+        "textureFile": "993b7345645717c088c74322.png",
+        "rank": 8,
+        "pass": 5,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 0.35,
+        "EmitterPosition": [
+          0,
+          10,
+          0
+        ],
+        "birthScale0": [
+          900,
+          360,
+          0
+        ],
+        "particleLifetime": 0.3,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 13989,
+          "residual": 0,
+          "frontPixels": 13989
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 13989,
+          "residual": 0,
+          "frontPixels": 13989
+        }
+      },
+      {
+        "name": "dust1",
+        "emitterKey": "2",
+        "textureFile": "a132a33be320869f4f83533c.png",
+        "rank": 11,
+        "pass": 20,
+        "quadType": 0,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 1.1,
+        "birthScale0": [
+          10,
+          10,
+          10
+        ],
+        "particleLifetime": 4,
+        "rate": 25,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 619,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.02,
+          "peak": 616,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Bokeh_Dots",
+        "emitterKey": "3",
+        "textureFile": "68499c7195983387028c7522.png",
+        "rank": 6,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          60,
+          6,
+          6
+        ],
+        "particleLifetime": 1,
+        "rate": 10,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.4,
+          "peak": 420,
+          "residual": 0,
+          "frontPixels": 420
+        },
+        "light": {
+          "peakTime": 0.4,
+          "peak": 420,
+          "residual": 0,
+          "frontPixels": 420
+        }
+      },
+      {
+        "name": "SELFBami_FireGlow1",
+        "emitterKey": "4",
+        "textureFile": "3a5778acbf61b528fbe6cfe1.png",
+        "rank": -999998,
+        "pass": -9998,
+        "quadType": 1,
+        "blendMode": 4,
+        "groundLayer": true,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 0.35,
+        "birthScale0": [
+          600,
+          360,
+          0
+        ],
+        "particleLifetime": 0.15,
+        "rate": 2,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 4271,
+          "residual": 0,
+          "frontPixels": 4271
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 4271,
+          "residual": 0,
+          "frontPixels": 4271
+        }
+      },
+      {
+        "name": "SELFBami_FireGlow2",
+        "emitterKey": "5",
+        "textureFile": "3a5778acbf61b528fbe6cfe1.png",
+        "rank": -1000000,
+        "pass": -9999,
+        "quadType": 1,
+        "blendMode": 1,
+        "groundLayer": true,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 0.35,
+        "birthScale0": [
+          600,
+          360,
+          0
+        ],
+        "particleLifetime": 1.5,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.3,
+          "peak": 2832,
+          "residual": 0,
+          "frontPixels": 2832
+        },
+        "light": {
+          "peakTime": 0.3,
+          "peak": 4259,
+          "residual": 0,
+          "frontPixels": 4259
+        }
+      },
+      {
+        "name": "ring",
+        "emitterKey": "6",
+        "textureFile": "2e00f8d03097bde44c7727c5.png",
+        "rank": -999996,
+        "pass": 10,
+        "quadType": 1,
+        "blendMode": 4,
+        "groundLayer": true,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "birthScale0": [
+          800,
+          330,
+          330
+        ],
+        "particleLifetime": 0.5,
+        "rate": 2,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.125,
+          "peak": 2809,
+          "residual": 0,
+          "frontPixels": 2809
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 2809,
+          "residual": 0,
+          "frontPixels": 2809
+        }
+      },
+      {
+        "name": "SELFBami_FireGlow3",
+        "emitterKey": "7",
+        "textureFile": "993b7345645717c088c74322.png",
+        "rank": -999997,
+        "pass": -9997,
+        "quadType": 1,
+        "blendMode": 4,
+        "groundLayer": true,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 0.35,
+        "birthScale0": [
+          300,
+          360,
+          0
+        ],
+        "particleLifetime": 0.15,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.08,
+          "peak": 1382,
+          "residual": 0,
+          "frontPixels": 1382
+        },
+        "light": {
+          "peakTime": 0.08,
+          "peak": 1382,
+          "residual": 0,
+          "frontPixels": 1382
+        }
+      },
+      {
+        "name": "SPARKS_SIDES",
+        "emitterKey": "8",
+        "textureFile": "bd44e68d9b5f7b316a3931ec.png",
+        "rank": 9,
+        "pass": 10,
+        "quadType": 1,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {
+          "size": 0.004
+        },
+        "timeBeforeFirstEmission": 0.05,
+        "lifetime": 0.25,
+        "birthScale0": [
+          8,
+          180,
+          1
+        ],
+        "particleLifetime": 0.25,
+        "rate": 60,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.125,
+          "peak": 5420,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 5388,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "SPARKS_SIDES1",
+        "emitterKey": "9",
+        "textureFile": "bd44e68d9b5f7b316a3931ec.png",
+        "rank": 10,
+        "pass": 10,
+        "quadType": 1,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {
+          "size": 0.004
+        },
+        "lifetime": 0.25,
+        "birthScale0": [
+          8,
+          180,
+          1
+        ],
+        "particleLifetime": 0.25,
+        "rate": 120,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 16986,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 16877,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Bokeh_Dots1",
+        "emitterKey": "10",
+        "textureFile": "68499c7195983387028c7522.png",
+        "rank": 7,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          15,
+          0
+        ],
+        "birthScale0": [
+          36,
+          6,
+          6
+        ],
+        "particleLifetime": 1,
+        "rate": 10,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.4,
+          "peak": 162,
+          "residual": 0,
+          "frontPixels": 162
+        },
+        "light": {
+          "peakTime": 0.4,
+          "peak": 162,
+          "residual": 0,
+          "frontPixels": 162
+        }
+      },
+      {
+        "name": "Waves_Loop_MESH",
+        "emitterKey": "11",
+        "textureFile": "15952883b13c6dcff4f5717d.png",
+        "meshFile": "a96df24191550aa5a051fc73.mesh.json",
+        "rank": -999999,
+        "pass": -9999,
+        "quadType": 3,
+        "blendMode": 4,
+        "groundLayer": true,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "birthScale0": [
+          16,
+          5,
+          16
+        ],
+        "particleLifetime": 0.6,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.125,
+          "peak": 3403,
+          "residual": 0,
+          "frontPixels": 3403
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 3381,
+          "residual": 0,
+          "frontPixels": 3381
+        }
+      }
+    ],
+    "unpublished": []
+  },
+  "sun_disc/beam_ally": {
+    "source": "Items/3190/Particles/3190_Locket_Beam_Ally",
+    "chunk": "1d720f4f42640c18",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 1.6,
+    "layers": [
+      {
+        "name": "beamflow1",
+        "emitterKey": "0",
+        "textureFile": "f5da70246f29045fc7e86b28.png",
+        "rank": 3,
+        "pass": 0,
+        "quadType": 6,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          15,
+          1,
+          1
+        ],
+        "particleLifetime": 0.3,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 2245,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.02,
+          "peak": 2245,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "beamflow2",
+        "emitterKey": "1",
+        "textureFile": "f5da70246f29045fc7e86b28.png",
+        "rank": 1,
+        "pass": -1,
+        "quadType": 6,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          1,
+          1
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          30,
+          1,
+          1
+        ],
+        "particleLifetime": 0.4,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 3199,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.08,
+          "peak": 3159,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "dots",
+        "emitterKey": "2",
+        "textureFile": "2046a95b9275a359d7712554.png",
+        "rank": 4,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "birthScale0": [
+          30,
+          30,
+          0
+        ],
+        "particleLifetime": 0.3,
+        "rate": 10,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 3529,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 3518,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "beamflow3",
+        "emitterKey": "4",
+        "textureFile": "a86508c1a32870fc0ba7f146.png",
+        "rank": 2,
+        "pass": -1,
+        "quadType": 6,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          1,
+          1
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          30,
+          1,
+          1
+        ],
+        "particleLifetime": 0.4,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 2367,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.02,
+          "peak": 2798,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "beamflow4",
+        "emitterKey": "5",
+        "textureFile": "a86508c1a32870fc0ba7f146.png",
+        "rank": 5,
+        "pass": 1,
+        "quadType": 6,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          1,
+          1
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          45,
+          1,
+          1
+        ],
+        "particleLifetime": 0.4,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 1186,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 1184,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      }
+    ],
+    "unpublished": [
+      "Projectile_Trail"
+    ]
+  },
+  "sun_disc/beam_enemy": {
+    "source": "Items/3190/Particles/3190_Locket_Beam_Enemy",
+    "chunk": "1d720f4f42640c18",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 1.6,
+    "layers": [
+      {
+        "name": "beamflow1",
+        "emitterKey": "0",
+        "textureFile": "f5da70246f29045fc7e86b28.png",
+        "rank": 3,
+        "pass": 0,
+        "quadType": 6,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          15,
+          1,
+          1
+        ],
+        "particleLifetime": 0.3,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 2245,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.02,
+          "peak": 2245,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "beamflow2",
+        "emitterKey": "1",
+        "textureFile": "f5da70246f29045fc7e86b28.png",
+        "rank": 1,
+        "pass": -1,
+        "quadType": 6,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          1,
+          1
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          30,
+          1,
+          1
+        ],
+        "particleLifetime": 0.4,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 3199,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.02,
+          "peak": 3455,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "dots",
+        "emitterKey": "2",
+        "textureFile": "2046a95b9275a359d7712554.png",
+        "rank": 4,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "birthScale0": [
+          30,
+          30,
+          0
+        ],
+        "particleLifetime": 0.3,
+        "rate": 10,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 3520,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 3509,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "beamflow3",
+        "emitterKey": "4",
+        "textureFile": "a86508c1a32870fc0ba7f146.png",
+        "rank": 2,
+        "pass": -1,
+        "quadType": 6,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          1,
+          1
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          30,
+          1,
+          1
+        ],
+        "particleLifetime": 0.4,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 2429,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.02,
+          "peak": 2800,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "beamflow4",
+        "emitterKey": "5",
+        "textureFile": "a86508c1a32870fc0ba7f146.png",
+        "rank": 5,
+        "pass": 1,
+        "quadType": 6,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          1,
+          1
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.1,
+        "birthScale0": [
+          45,
+          1,
+          1
+        ],
+        "particleLifetime": 0.4,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 1186,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 1184,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      }
+    ],
+    "unpublished": [
+      "Projectile_Trail"
+    ]
+  },
+  "sun_disc/block": {
+    "source": "Items/3190/Particles/3190_Locket_Hit_Reflection",
+    "chunk": "1d720f4f42640c18",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 2,
+    "layers": [
+      {
+        "name": "Distortion_Bigger",
+        "emitterKey": "0",
+        "textureFile": "20e30a41f53440eb560fbbc7.png",
+        "rank": 0,
+        "pass": 1,
+        "quadType": 0,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "lifetime": 0.3,
+        "birthScale0": [
+          200,
+          140,
+          140
+        ],
+        "particleLifetime": 0.15,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 225,
+          "residual": 0,
+          "frontPixels": 225
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 251,
+          "residual": 0,
+          "frontPixels": 251
+        }
+      },
+      {
+        "name": "Edges",
+        "emitterKey": "1",
+        "textureFile": "ab79fbe1bc228cfe2bbc6933.png",
+        "meshFile": "b088dc76ed30db76207688a0.mesh.json",
+        "rank": 6,
+        "pass": 1001,
+        "quadType": 3,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          -1,
+          -3
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "birthScale0": [
+          11,
+          5,
+          5
+        ],
+        "particleLifetime": 0.2,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 1571,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 1564,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Edges1",
+        "emitterKey": "2",
+        "textureFile": "66e8dba4eaf6894b4e3f3b06.png",
+        "meshFile": "b088dc76ed30db76207688a0.mesh.json",
+        "rank": 4,
+        "pass": 999,
+        "quadType": 3,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          -1,
+          -3
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "birthScale0": [
+          11,
+          5,
+          5
+        ],
+        "particleLifetime": 0.2,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.08,
+          "peak": 6154,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.08,
+          "peak": 3886,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Edges2",
+        "emitterKey": "3",
+        "textureFile": "66e8dba4eaf6894b4e3f3b06.png",
+        "meshFile": "b088dc76ed30db76207688a0.mesh.json",
+        "rank": 5,
+        "pass": 1000,
+        "quadType": 3,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          -1,
+          -3
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "birthScale0": [
+          11,
+          5,
+          5
+        ],
+        "particleLifetime": 0.3,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.125,
+          "peak": 5567,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 4656,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "SparkBurst_Small1",
+        "emitterKey": "4",
+        "textureFile": "e9e91ff302886f6b6ca10137.png",
+        "rank": 2,
+        "pass": 900,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "offset": 0.005
+        },
+        "lifetime": 1,
+        "birthScale0": [
+          15,
+          15,
+          0
+        ],
+        "particleLifetime": 0.5,
+        "rate": 6,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 2031,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 2031,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "SparkBurst_Small2",
+        "emitterKey": "5",
+        "textureFile": "e9e91ff302886f6b6ca10137.png",
+        "rank": 3,
+        "pass": 900,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "offset": 0.005
+        },
+        "lifetime": 1,
+        "birthScale0": [
+          15,
+          15,
+          0
+        ],
+        "particleLifetime": 0.8,
+        "rate": 6,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 1607,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 1607,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      }
+    ],
+    "unpublished": [
+      "Edge"
+    ]
+  },
+  "sun_disc/bolt": {
+    "source": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_mis",
+    "chunk": "0cbc06a991f7dcbf",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.19.8217343+branch.releases-16-19.content.release",
+    "duration": 2,
+    "layers": [
+      {
+        "name": "core",
+        "emitterKey": "0",
+        "textureFile": "df30f31a9d30f1e5b3b02297.png",
+        "rank": 0,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "birthScale0": [
+          50,
+          50,
+          50
+        ],
+        "particleLifetime": 0.5,
+        "rate": 30,
+        "dark": {
+          "peakTime": 0.8,
+          "peak": 7041,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.8,
+          "peak": 7036,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "trail",
+        "emitterKey": "1",
+        "textureFile": "68a4c7fd2f29e2b64b98cf20.png",
+        "rank": 2,
+        "pass": 0,
+        "quadType": 4,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 4,
+        "birthScale0": [
+          60,
+          0,
+          0
+        ],
+        "particleLifetime": 0.5,
+        "rate": 60,
+        "dark": {
+          "peakTime": 1.5,
+          "peak": 770,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 1.5,
+          "peak": 808,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "misGeo",
+        "emitterKey": "2",
+        "textureFile": "87f0b3ab3721f62bdbcba170.png",
+        "meshFile": "b6f3f8ac35c13addc6ceefdd.mesh.json",
+        "rank": 4,
+        "pass": 10,
+        "quadType": 3,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "particleLifetime": 0.5,
+        "rate": 10,
+        "dark": {
+          "peakTime": 0.6,
+          "peak": 1254,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.6,
+          "peak": 1246,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "trailwhite",
+        "emitterKey": "3",
+        "textureFile": "68a4c7fd2f29e2b64b98cf20.png",
+        "rank": 3,
+        "pass": 0,
+        "quadType": 4,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 4,
+        "birthScale0": [
+          60,
+          0,
+          0
+        ],
+        "particleLifetime": 0.5,
+        "rate": 60,
+        "dark": {
+          "peakTime": 2,
+          "peak": 1147,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 2,
+          "peak": 1146,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "projected",
+        "emitterKey": "4",
+        "textureFile": "109aed0c01eee37dec2c735f.png",
+        "rank": 1,
+        "pass": 0,
+        "quadType": 7,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "projection": {
+          "yRange": 10,
+          "fading": 400
+        },
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1,
+        "birthScale0": [
+          500,
+          500,
+          500
+        ],
+        "particleLifetime": 1,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.02,
+          "peak": 41387,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.02,
+          "peak": 40212,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      }
+    ],
+    "unpublished": []
+  },
+  "sun_disc/cast": {
+    "source": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_SunDisc_Cas",
+    "chunk": "0cbc06a991f7dcbf",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 1.5,
+    "layers": [
+      {
+        "name": "littleray",
+        "emitterKey": "0",
+        "textureFile": "84f795392b6dd1b89f7a22a1.png",
+        "rank": 0,
+        "pass": 0,
+        "quadType": 2,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.3,
+        "EmitterPosition": [
+          0,
+          10,
+          -5
+        ],
+        "birthScale0": [
+          30,
+          140,
+          70
+        ],
+        "particleLifetime": 0.3,
+        "rate": 50,
+        "dark": {
+          "peakTime": 0.3,
+          "peak": 3036,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.3,
+          "peak": 3036,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "PoolGlow",
+        "emitterKey": "1",
+        "textureFile": "3d807fa47419e1af7938af09.png",
+        "rank": 1,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1.2,
+        "birthScale0": [
+          200,
+          200,
+          200
+        ],
+        "particleLifetime": 0.5,
+        "rate": 3,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 8021,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 8021,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "flash",
+        "emitterKey": "2",
+        "textureFile": "84f795392b6dd1b89f7a22a1.png",
+        "rank": 2,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 0.2,
+        "lifetime": 0.3,
+        "birthScale0": [
+          200,
+          200,
+          1
+        ],
+        "particleLifetime": 0.3,
+        "rate": 3,
+        "dark": {
+          "peakTime": 0.3,
+          "peak": 19277,
+          "residual": 0,
+          "frontPixels": 19277
+        },
+        "light": {
+          "peakTime": 0.3,
+          "peak": 19277,
+          "residual": 0,
+          "frontPixels": 19277
+        }
+      }
+    ],
+    "unpublished": []
+  },
+  "sun_disc/death": {
+    "source": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Sundisc_Death",
+    "chunk": "0cbc06a991f7dcbf",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 3,
+    "layers": [
+      {
+        "name": "Dustfill",
+        "emitterKey": "0",
+        "textureFile": "41f271e4bd97d89c2028642c.png",
+        "rank": 6,
+        "pass": 10,
+        "quadType": 0,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 0.7,
+        "EmitterPosition": [
+          0,
+          500,
+          0
+        ],
+        "birthScale0": [
+          75,
+          75,
+          75
+        ],
+        "particleLifetime": 1.25,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.6,
+          "peak": 47428,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.6,
+          "peak": 45059,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "SandSpray",
+        "emitterKey": "1",
+        "textureFile": "c56743199eca4fac59e782f7.png",
+        "rank": 0,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 1.25,
+        "EmitterPosition": [
+          0,
+          500,
+          0
+        ],
+        "birthScale0": [
+          60,
+          60,
+          60
+        ],
+        "particleLifetime": 1.2,
+        "rate": 30,
+        "dark": {
+          "peakTime": 1.1,
+          "peak": 1168,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 1.1,
+          "peak": 1168,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "ringSuck",
+        "emitterKey": "2",
+        "textureFile": "82b117afc6594a6f955af0e5.png",
+        "meshFile": "1bc5e283d7abfb64805d2f89.mesh.json",
+        "rank": 1,
+        "pass": 1,
+        "quadType": 3,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 0.15,
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          300,
+          0
+        ],
+        "birthScale0": [
+          5,
+          1,
+          5
+        ],
+        "particleLifetime": 0.65,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.4,
+          "peak": 34556,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.4,
+          "peak": 34553,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "rays",
+        "emitterKey": "3",
+        "textureFile": "1c7d4fc1c5b3c053d4fa90f3.png",
+        "rank": 2,
+        "pass": 1,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 0.15,
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          350,
+          0
+        ],
+        "birthScale0": [
+          300,
+          300,
+          0
+        ],
+        "particleLifetime": 0.5,
+        "rate": 7,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 27162,
+          "residual": 0,
+          "frontPixels": 27162
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 27162,
+          "residual": 0,
+          "frontPixels": 27162
+        }
+      },
+      {
+        "name": "laserRay",
+        "emitterKey": "4",
+        "textureFile": "52971a55c3e60698c5cb296d.png",
+        "rank": 4,
+        "pass": 2,
+        "quadType": 0,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 0.15,
+        "lifetime": 2,
+        "EmitterPosition": [
+          0,
+          350,
+          0
+        ],
+        "birthScale0": [
+          300,
+          300,
+          0
+        ],
+        "particleLifetime": 0.5,
+        "rate": 3,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.3,
+          "peak": 34275,
+          "residual": 0,
+          "frontPixels": 34275
+        },
+        "light": {
+          "peakTime": 0.3,
+          "peak": 34275,
+          "residual": 0,
+          "frontPixels": 34275
+        }
+      },
+      {
+        "name": "praxisRing",
+        "emitterKey": "5",
+        "textureFile": "0e5b507a2d8a73587f56b9e6.png",
+        "meshFile": "6a6e4a00b5b33c2ae77ef7d5.mesh.json",
+        "rank": 5,
+        "pass": 5,
+        "quadType": 3,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 0.15,
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          350,
+          0
+        ],
+        "birthScale0": [
+          7,
+          7,
+          7
+        ],
+        "particleLifetime": 0.5,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.4,
+          "peak": 38205,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.4,
+          "peak": 38193,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "clumps",
+        "emitterKey": "6",
+        "textureFile": "74cf77e834afa39dfe5126d7.png",
+        "rank": 3,
+        "pass": 1,
+        "quadType": 0,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 0.1,
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          350,
+          0
+        ],
+        "birthScale0": [
+          140,
+          240,
+          0
+        ],
+        "particleLifetime": 0.5,
+        "rate": 15,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 22332,
+          "residual": 0,
+          "frontPixels": 22332
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 24386,
+          "residual": 0,
+          "frontPixels": 24386
+        }
+      }
+    ],
+    "unpublished": []
+  },
+  "sun_disc/hit": {
+    "source": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_tar",
+    "chunk": "0cbc06a991f7dcbf",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 2,
+    "layers": [
+      {
+        "name": "hagaSphere",
+        "emitterKey": "0",
+        "textureFile": "c89c9cdd6d32d1dcc408edd8.png",
+        "meshFile": "eba555b488903c2d14668f76.mesh.json",
+        "rank": 2,
+        "pass": 12,
+        "quadType": 3,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.005
+        },
+        "timeBeforeFirstEmission": 0.05,
+        "lifetime": 1,
+        "birthScale0": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "particleLifetime": 0.35,
+        "rate": 4,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 8458,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 8458,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "LightBeams",
+        "emitterKey": "1",
+        "textureFile": "c1273d8eff99f019eff4d87b.png",
+        "rank": 1,
+        "pass": 0,
+        "quadType": 2,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.005
+        },
+        "lifetime": 0.1,
+        "birthScale0": [
+          48,
+          50,
+          30
+        ],
+        "particleLifetime": 1,
+        "rate": 10,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 16622,
+          "residual": 0,
+          "frontPixels": 16622
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 16622,
+          "residual": 0,
+          "frontPixels": 16622
+        }
+      },
+      {
+        "name": "flash",
+        "emitterKey": "2",
+        "textureFile": "df30f31a9d30f1e5b3b02297.png",
+        "rank": 0,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 0,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.003
+        },
+        "lifetime": 1,
+        "birthScale0": [
+          100,
+          100,
+          100
+        ],
+        "particleLifetime": 0.45,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.3,
+          "peak": 21459,
+          "residual": 0,
+          "frontPixels": 21459,
+          "goldPixels": 1953
+        },
+        "light": {
+          "peakTime": 0.3,
+          "peak": 21459,
+          "residual": 0,
+          "frontPixels": 21459,
+          "goldPixels": 10666
+        }
+      }
+    ],
+    "missingDrawAssets": {
+      "flash": {
+        "texturePath": "ASSETS/Characters/AzirSunDisc/Skins/Base/Particles/Azir_Base_P_SunDisc_Mis_Core.tex"
+      }
+    },
+    "unpublished": []
+  },
+  "sun_disc/pop": {
+    "source": "Items/3190/Particles/3190_Shield_Pop",
+    "chunk": "1d720f4f42640c18",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 1.5,
+    "layers": [
+      {
+        "name": "shieldEdgeBright",
+        "emitterKey": "0",
+        "textureFile": "c62981688ffe138c0d537423.png",
+        "rank": 3,
+        "pass": 10,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          150,
+          115,
+          0
+        ],
+        "particleLifetime": 0.25,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.08,
+          "peak": 3649,
+          "residual": 0,
+          "frontPixels": 3649
+        },
+        "light": {
+          "peakTime": 0.08,
+          "peak": 3649,
+          "residual": 0,
+          "frontPixels": 3649
+        }
+      },
+      {
+        "name": "shieldEdgeDark",
+        "emitterKey": "1",
+        "textureFile": "c62981688ffe138c0d537423.png",
+        "rank": 4,
+        "pass": 10,
+        "quadType": 0,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          150,
+          115,
+          0
+        ],
+        "particleLifetime": 0.5,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.125,
+          "peak": 2360,
+          "residual": 0,
+          "frontPixels": 2360
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 6657,
+          "residual": 0,
+          "frontPixels": 6657
+        }
+      },
+      {
+        "name": "followsparksLight",
+        "emitterKey": "2",
+        "textureFile": "e9e91ff302886f6b6ca10137.png",
+        "rank": 1,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "offset": 0.005
+        },
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          10,
+          30,
+          15
+        ],
+        "particleLifetime": 0.3,
+        "rate": 25,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.125,
+          "peak": 1239,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.125,
+          "peak": 1239,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "shieldEdgeBrightRing",
+        "emitterKey": "4",
+        "textureFile": "2e7219a013e83d71ffd4e642.png",
+        "rank": 5,
+        "pass": 10,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          200,
+          115,
+          0
+        ],
+        "particleLifetime": 0.12,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 18222,
+          "residual": 0,
+          "frontPixels": 18222
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 18222,
+          "residual": 0,
+          "frontPixels": 18222
+        }
+      },
+      {
+        "name": "darkBG",
+        "emitterKey": "5",
+        "textureFile": "6ca55121cbee0c35aec5ddc5.png",
+        "rank": -1000000,
+        "pass": -1,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": true,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          150,
+          150,
+          50
+        ],
+        "particleLifetime": 0.25,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 15665,
+          "residual": 0,
+          "frontPixels": 15665
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 15665,
+          "residual": 0,
+          "frontPixels": 15665
+        }
+      }
+    ],
+    "unpublished": [
+      "followSparksDark",
+      "Edge"
+    ]
+  },
+  "sun_disc/ready": {
+    "source": "Characters/AzirSunDisc/Skins/Skin0/Particles/AzirBase_P_SunDisc_ChannelComplete",
+    "chunk": "0cbc06a991f7dcbf",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 5,
+    "layers": [
+      {
+        "name": "DustRing01",
+        "emitterKey": "0",
+        "textureFile": "ed9230aa6030e78b8ce16f2e.png",
+        "meshFile": "6125adb38019a07782464836.mesh.json",
+        "rank": 1,
+        "pass": 100,
+        "quadType": 3,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 3,
+        "EmitterPosition": [
+          0,
+          250,
+          0
+        ],
+        "birthScale0": [
+          2,
+          2,
+          2
+        ],
+        "particleLifetime": 1.5,
+        "rate": 3,
+        "dark": {
+          "peakTime": 3.5,
+          "peak": 4873,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 3.5,
+          "peak": 5201,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "DustRing02",
+        "emitterKey": "1",
+        "textureFile": "a6763c21841a06597b7344f0.png",
+        "meshFile": "4b7e1affe6b5404bfadee0ad.mesh.json",
+        "rank": 2,
+        "pass": 500,
+        "quadType": 3,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "lifetime": 3,
+        "EmitterPosition": [
+          0,
+          250,
+          0
+        ],
+        "birthScale0": [
+          2,
+          2,
+          2
+        ],
+        "particleLifetime": 1.5,
+        "rate": 5,
+        "dark": {
+          "peakTime": 3.5,
+          "peak": 2669,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 3.5,
+          "peak": 2870,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "rays",
+        "emitterKey": "2",
+        "textureFile": "f4c6964a3f0626f71c6b003f.png",
+        "rank": 0,
+        "pass": 25,
+        "quadType": 2,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "lifetime": 0.2,
+        "EmitterPosition": [
+          0,
+          170,
+          0
+        ],
+        "birthScale0": [
+          30,
+          50,
+          -10
+        ],
+        "particleLifetime": 0.5,
+        "rate": 50,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 7541,
+          "residual": 0,
+          "frontPixels": 7541,
+          "goldPixels": 2611
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 8300,
+          "residual": 0,
+          "frontPixels": 8300,
+          "goldPixels": 4583
+        }
+      }
+    ],
+    "missingDrawAssets": {
+      "DustRing01": {
+        "meshPath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_Dust01.scb",
+        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_DustCrescent01.tex"
+      },
+      "DustRing02": {
+        "meshPath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_Dust02.scb",
+        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_DustCrescent02.tex"
+      },
+      "rays": {
+        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_BA_Yellow_Ray.tex"
+      }
+    },
+    "unpublished": []
+  },
+  "sun_disc/shield": {
+    "source": "Items/3190/Particles/3190_Locket_Shield_Buff",
+    "chunk": "1d720f4f42640c18",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 3,
+    "layers": [
+      {
+        "name": "distort",
+        "emitterKey": "1",
+        "textureFile": "9d1c0afae3a4040376460a18.png",
+        "rank": 4,
+        "pass": 20,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          150,
+          150,
+          150
+        ],
+        "particleLifetime": 2.95,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 8929,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 8929,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Edge1",
+        "emitterKey": "2",
+        "textureFile": "de36595be2b59743cf0fe013.png",
+        "rank": 6,
+        "pass": 25,
+        "quadType": 0,
+        "blendMode": 4,
+        "groundLayer": false,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "lifetime": 0.1,
+        "birthScale0": [
+          140,
+          145,
+          1
+        ],
+        "particleLifetime": 2.95,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.6,
+          "peak": 7359,
+          "residual": 0,
+          "frontPixels": 7359
+        },
+        "light": {
+          "peakTime": 0.6,
+          "peak": 7359,
+          "residual": 0,
+          "frontPixels": 7359
+        }
+      },
+      {
+        "name": "Sphere",
+        "emitterKey": "3",
+        "textureFile": "5baf91f5504e629750527ea7.png",
+        "meshFile": "b088dc76ed30db76207688a0.mesh.json",
+        "rank": 1,
+        "pass": 1,
+        "quadType": 3,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "lifetime": 0.65,
+        "birthScale0": [
+          11,
+          11,
+          11
+        ],
+        "particleLifetime": 2.75,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.2,
+          "peak": 9582,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.2,
+          "peak": 10669,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "distort1",
+        "emitterKey": "5",
+        "textureFile": "9d1c0afae3a4040376460a18.png",
+        "rank": 5,
+        "pass": 20,
+        "quadType": 0,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "lifetime": 1,
+        "EmitterPosition": [
+          0,
+          100,
+          0
+        ],
+        "birthScale0": [
+          150,
+          150,
+          150
+        ],
+        "particleLifetime": 2.95,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 0.05,
+          "peak": 1126,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 0.05,
+          "peak": 1315,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "SELFBami_FireGlow",
+        "emitterKey": "6",
+        "textureFile": "993b7345645717c088c74322.png",
+        "rank": -1000000,
+        "pass": -9997,
+        "quadType": 1,
+        "blendMode": 4,
+        "groundLayer": true,
+        "miscRenderFlags": 1,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {
+          "size": 0.004,
+          "offset": 0.005
+        },
+        "lifetime": 0.35,
+        "birthScale0": [
+          300,
+          360,
+          0
+        ],
+        "particleLifetime": 3,
+        "rate": 1,
+        "isSingleParticle": true,
+        "dark": {
+          "peakTime": 1.5,
+          "peak": 27653,
+          "residual": 0,
+          "frontPixels": 27653
+        },
+        "light": {
+          "peakTime": 1.5,
+          "peak": 27653,
+          "residual": 0,
+          "frontPixels": 27653
+        }
+      }
+    ],
+    "unpublished": [
+      "WaterLines_jiggle",
+      "hagaSphere_end"
+    ]
+  },
+  "sun_disc/spawn": {
+    "source": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_SunDisc_SpawnIn",
+    "chunk": "0cbc06a991f7dcbf",
+    "definitionMatches1624": true,
+    "publishedVersion": "16.24.8451217+branch.releases-16-24.content.release",
+    "duration": 7,
+    "layers": [
+      {
+        "name": "SpawnIn01",
+        "emitterKey": "0",
+        "textureFile": "8991901fbe7c7300c0d47658.png",
+        "meshFile": "ed10721ae8bcf296e6a05fb8.mesh.json",
+        "rank": 0,
+        "pass": 0,
+        "quadType": 3,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 0,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 1,
+        "lifetime": 3.5,
+        "birthScale0": [
+          1,
+          1,
+          1
+        ],
+        "particleLifetime": 1,
+        "rate": 3,
+        "dark": {
+          "peakTime": 3,
+          "peak": 7274,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 3,
+          "peak": 6705,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      },
+      {
+        "name": "Dustfill",
+        "emitterKey": "1",
+        "textureFile": "41f271e4bd97d89c2028642c.png",
+        "rank": 1,
+        "pass": 0,
+        "quadType": 0,
+        "blendMode": 1,
+        "groundLayer": false,
+        "miscRenderFlags": 0,
+        "depthBias": [
+          0,
+          0
+        ],
+        "depthPushPull": 0,
+        "bind": 1,
+        "sizeLayers": {},
+        "timeBeforeFirstEmission": 1,
+        "lifetime": 3.5,
+        "birthScale0": [
+          150,
+          150,
+          150
+        ],
+        "particleLifetime": 2.25,
+        "rate": 5,
+        "dark": {
+          "peakTime": 4.2,
+          "peak": 58625,
+          "residual": 0,
+          "frontPixels": 0
+        },
+        "light": {
+          "peakTime": 4.2,
+          "peak": 60309,
+          "residual": 0,
+          "frontPixels": 0
+        }
+      }
+    ],
+    "unpublished": []
+  }
+}
