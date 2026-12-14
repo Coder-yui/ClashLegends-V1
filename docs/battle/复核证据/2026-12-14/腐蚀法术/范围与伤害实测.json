@@ -1,0 +1,1602 @@
+{
+  "ageSeconds": [
+    0.6,
+    2,
+    4
+  ],
+  "emitters": [
+    "Additive Ring",
+    "Ring_A3"
+  ],
+  "measure": "Mean peak of max RGB per annulus. Orthographic 384x384 and half-width 1.5 times spell radius. Ages from spell impact. The before sample predates the damage, scale and timing changes. Both final variants use a five-tick windup.",
+  "cases": [
+    {
+      "run": "before",
+      "team": "Blue",
+      "seat": 0,
+      "enhanced": false,
+      "start": 5,
+      "end": 105,
+      "radius": 110,
+      "systems": {
+        "corrosion/area": {
+          "scale": 0.39285714285714285,
+          "ringRadii": [
+            103.5546875,
+            103.5546875,
+            103.5546875
+          ],
+          "maxInstances": 1,
+          "first": 6,
+          "last": 124,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tailParticles": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/area"
+        ],
+        [
+          12,
+          "corrosion/area"
+        ],
+        [
+          108,
+          "corrosion/area"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          105,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ]
+    },
+    {
+      "run": "before",
+      "team": "Blue",
+      "seat": 1,
+      "enhanced": false,
+      "start": 5,
+      "end": 105,
+      "radius": 110,
+      "systems": {
+        "corrosion/area_red": {
+          "scale": 0.39285714285714285,
+          "ringRadii": [
+            103.5546875,
+            103.5546875,
+            103.5546875
+          ],
+          "maxInstances": 1,
+          "first": 6,
+          "last": 122,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "tailParticles": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/area_red"
+        ],
+        [
+          12,
+          "corrosion/area_red"
+        ],
+        [
+          108,
+          "corrosion/area_red"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          105,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ]
+    },
+    {
+      "run": "before",
+      "team": "Red",
+      "seat": 0,
+      "enhanced": true,
+      "start": 5,
+      "end": 105,
+      "radius": 110,
+      "systems": {
+        "corrosion/area_red": {
+          "scale": 0.39285714285714285,
+          "ringRadii": [
+            103.5546875,
+            103.5546875,
+            103.5546875
+          ],
+          "maxInstances": 1,
+          "first": 6,
+          "last": 122,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "tailParticles": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/area_red"
+        ],
+        [
+          12,
+          "corrosion/area_red"
+        ],
+        [
+          108,
+          "corrosion/area_red"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          105,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ]
+    },
+    {
+      "run": "before",
+      "team": "Red",
+      "seat": 1,
+      "enhanced": true,
+      "start": 5,
+      "end": 105,
+      "radius": 110,
+      "systems": {
+        "corrosion/area": {
+          "scale": 0.39285714285714285,
+          "ringRadii": [
+            103.5546875,
+            103.5546875,
+            103.5546875
+          ],
+          "maxInstances": 1,
+          "first": 6,
+          "last": 124,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tailParticles": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/area"
+        ],
+        [
+          12,
+          "corrosion/area"
+        ],
+        [
+          108,
+          "corrosion/area"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          105,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ]
+    },
+    {
+      "run": "high",
+      "team": "Blue",
+      "seat": 0,
+      "enhanced": false,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 131,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        }
+      },
+      "seek": [
+        [
+          8
+        ],
+        [
+          10
+        ],
+        [
+          11,
+          "corrosion/area"
+        ],
+        [
+          12,
+          "corrosion/area"
+        ],
+        [
+          13,
+          "corrosion/area"
+        ],
+        [
+          110,
+          "corrosion/area"
+        ],
+        [
+          113,
+          "corrosion/area"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ]
+    },
+    {
+      "run": "high",
+      "team": "Blue",
+      "seat": 1,
+      "enhanced": false,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area_red": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 132,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        }
+      },
+      "seek": [
+        [
+          8
+        ],
+        [
+          10
+        ],
+        [
+          11,
+          "corrosion/area_red"
+        ],
+        [
+          12,
+          "corrosion/area_red"
+        ],
+        [
+          13,
+          "corrosion/area_red"
+        ],
+        [
+          110,
+          "corrosion/area_red"
+        ],
+        [
+          113,
+          "corrosion/area_red"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ],
+      "recording": {
+        "clip": 158,
+        "referenceSeconds": [
+          0.3,
+          0.6
+        ],
+        "rateHz": 8000,
+        "correlation": 0.7876,
+        "startSeconds": 0.289125,
+        "audioTime": 0.2826666666666666,
+        "deltaFromWebAudioMs": 6.46,
+        "deltaFromTickZeroMs": 39.125,
+        "voicePeak": 0.1860189139842987
+      }
+    },
+    {
+      "run": "high",
+      "team": "Red",
+      "seat": 0,
+      "enhanced": true,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area_red": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 132,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        },
+        "corrosion/cast": {
+          "scale": 0.4166666666666667,
+          "maxInstances": 1,
+          "start": 5,
+          "first": 7,
+          "last": 31,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "pillarFirst": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/cast"
+        ],
+        [
+          10,
+          "corrosion/cast"
+        ],
+        [
+          11,
+          "corrosion/area_red",
+          "corrosion/cast"
+        ],
+        [
+          12,
+          "corrosion/area_red",
+          "corrosion/cast"
+        ],
+        [
+          13,
+          "corrosion/area_red",
+          "corrosion/cast"
+        ],
+        [
+          110,
+          "corrosion/area_red"
+        ],
+        [
+          113,
+          "corrosion/area_red"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          10,
+          120
+        ],
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ],
+      "recording": {
+        "clip": 158,
+        "referenceSeconds": [
+          0.3,
+          0.6
+        ],
+        "rateHz": 8000,
+        "correlation": 0.833,
+        "startSeconds": 0.2625,
+        "audioTime": 0.2560000000000001,
+        "deltaFromWebAudioMs": 6.5,
+        "deltaFromTickZeroMs": 12.5,
+        "voicePeak": 0.1860189139842987
+      }
+    },
+    {
+      "run": "high",
+      "team": "Red",
+      "seat": 1,
+      "enhanced": true,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 131,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        },
+        "corrosion/cast": {
+          "scale": 0.4166666666666667,
+          "maxInstances": 1,
+          "start": 5,
+          "first": 7,
+          "last": 31,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "pillarFirst": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/cast"
+        ],
+        [
+          10,
+          "corrosion/cast"
+        ],
+        [
+          11,
+          "corrosion/area",
+          "corrosion/cast"
+        ],
+        [
+          12,
+          "corrosion/area",
+          "corrosion/cast"
+        ],
+        [
+          13,
+          "corrosion/area",
+          "corrosion/cast"
+        ],
+        [
+          110,
+          "corrosion/area"
+        ],
+        [
+          113,
+          "corrosion/area"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          10,
+          120
+        ],
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ]
+    },
+    {
+      "run": "mobile",
+      "team": "Blue",
+      "seat": 0,
+      "enhanced": false,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 131,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        }
+      },
+      "seek": [
+        [
+          8
+        ],
+        [
+          10
+        ],
+        [
+          11,
+          "corrosion/area"
+        ],
+        [
+          12,
+          "corrosion/area"
+        ],
+        [
+          13,
+          "corrosion/area"
+        ],
+        [
+          110,
+          "corrosion/area"
+        ],
+        [
+          113,
+          "corrosion/area"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ]
+    },
+    {
+      "run": "mobile",
+      "team": "Blue",
+      "seat": 1,
+      "enhanced": false,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area_red": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 132,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        }
+      },
+      "seek": [
+        [
+          8
+        ],
+        [
+          10
+        ],
+        [
+          11,
+          "corrosion/area_red"
+        ],
+        [
+          12,
+          "corrosion/area_red"
+        ],
+        [
+          13,
+          "corrosion/area_red"
+        ],
+        [
+          110,
+          "corrosion/area_red"
+        ],
+        [
+          113,
+          "corrosion/area_red"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ]
+    },
+    {
+      "run": "mobile",
+      "team": "Red",
+      "seat": 0,
+      "enhanced": true,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area_red": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 132,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        },
+        "corrosion/cast": {
+          "scale": 0.4166666666666667,
+          "maxInstances": 1,
+          "start": 5,
+          "first": 7,
+          "last": 31,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "pillarFirst": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/cast"
+        ],
+        [
+          10,
+          "corrosion/cast"
+        ],
+        [
+          11,
+          "corrosion/area_red",
+          "corrosion/cast"
+        ],
+        [
+          12,
+          "corrosion/area_red",
+          "corrosion/cast"
+        ],
+        [
+          13,
+          "corrosion/area_red",
+          "corrosion/cast"
+        ],
+        [
+          110,
+          "corrosion/area_red"
+        ],
+        [
+          113,
+          "corrosion/area_red"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          10,
+          120
+        ],
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ]
+    },
+    {
+      "run": "mobile",
+      "team": "Red",
+      "seat": 1,
+      "enhanced": true,
+      "start": 10,
+      "end": 110,
+      "radius": 110,
+      "systems": {
+        "corrosion/area": {
+          "scale": 0.4166666666666667,
+          "ringRadii": [
+            110.4296875,
+            110.4296875,
+            110.4296875
+          ],
+          "maxInstances": 1,
+          "start": 10,
+          "first": 11,
+          "last": 131,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tailParticles": 7,
+          "tailLayers": [
+            "Embers1",
+            "Embers2"
+          ]
+        },
+        "corrosion/cast": {
+          "scale": 0.4166666666666667,
+          "maxInstances": 1,
+          "start": 5,
+          "first": 7,
+          "last": 31,
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "pillarFirst": 8
+        }
+      },
+      "seek": [
+        [
+          8,
+          "corrosion/cast"
+        ],
+        [
+          10,
+          "corrosion/cast"
+        ],
+        [
+          11,
+          "corrosion/area",
+          "corrosion/cast"
+        ],
+        [
+          12,
+          "corrosion/area",
+          "corrosion/cast"
+        ],
+        [
+          13,
+          "corrosion/area",
+          "corrosion/cast"
+        ],
+        [
+          110,
+          "corrosion/area"
+        ],
+        [
+          113,
+          "corrosion/area"
+        ]
+      ],
+      "audio": [
+        [
+          5,
+          "spell:zone_sustain",
+          "layerStart"
+        ],
+        [
+          110,
+          "spell:zone_sustain",
+          "layerEnd"
+        ]
+      ],
+      "target": 7,
+      "damage": [
+        [
+          10,
+          120
+        ],
+        [
+          20,
+          60
+        ],
+        [
+          30,
+          60
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          80,
+          60
+        ],
+        [
+          90,
+          60
+        ],
+        [
+          100,
+          60
+        ],
+        [
+          110,
+          60
+        ]
+      ],
+      "moveSlowTicks": [
+        10,
+        111
+      ],
+      "born": 5,
+      "resumeOffsets": [
+        [
+          8,
+          0.15
+        ],
+        [
+          10,
+          0.25
+        ],
+        [
+          40,
+          1.75
+        ],
+        [
+          113,
+          5.4
+        ]
+      ]
+    }
+  ]
+}

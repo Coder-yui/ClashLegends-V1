@@ -1,0 +1,1218 @@
+{
+  "key": "tidal_wave",
+  "seat": 0,
+  "spell": {
+    "end": 43,
+    "enhanced": false,
+    "id": 14,
+    "impact": 15,
+    "innerRadius": 0,
+    "key": "tidal_wave",
+    "origin": {
+      "x": 360,
+      "y": 1160
+    },
+    "position": {
+      "x": 340,
+      "y": 820
+    },
+    "radius": 80,
+    "range": 440,
+    "skillRadius": 0,
+    "speed": 320,
+    "team": "Blue",
+    "waveWidth": 160
+  },
+  "born": 5,
+  "traces": [
+    {
+      "gain": 1,
+      "pan": -0.03611111268401146,
+      "cents": 0,
+      "loop": false,
+      "kind": "tidal_wave",
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "action": "play",
+      "phase": "spell:cast",
+      "tick": 5,
+      "seq": 22,
+      "clip": 1286,
+      "audioTime": 0.2986666666666667,
+      "owner": 14,
+      "shown": 5,
+      "offset": 0
+    },
+    {
+      "gain": 0.19952623546123505,
+      "pan": -0.03611111268401146,
+      "cents": 0,
+      "loop": false,
+      "kind": "tidal_wave",
+      "position": {
+        "x": 340,
+        "y": 804
+      },
+      "action": "layerStart",
+      "phase": "spell:wave",
+      "tick": 16,
+      "seq": 27,
+      "clip": 1292,
+      "audioTime": 0.36800000000000005,
+      "owner": 14,
+      "shown": 16,
+      "offset": 0
+    },
+    {
+      "gain": 1,
+      "pan": -0.03611111268401146,
+      "cents": 230.17689514160156,
+      "loop": false,
+      "kind": "tidal_wave",
+      "position": {
+        "x": 340,
+        "y": 780
+      },
+      "action": "play",
+      "phase": "spell:hit",
+      "tick": 17,
+      "seq": 30,
+      "clip": 1558,
+      "audioTime": 0.4373333333333334,
+      "owner": 14,
+      "shown": 17,
+      "offset": 0
+    },
+    {
+      "gain": 1,
+      "pan": 0.10833333432674408,
+      "cents": 141.65634155273438,
+      "loop": false,
+      "kind": "tidal_wave",
+      "position": {
+        "x": 420,
+        "y": 780
+      },
+      "action": "play",
+      "phase": "spell:hit",
+      "tick": 17,
+      "seq": 33,
+      "clip": 1289,
+      "audioTime": 0.4373333333333334,
+      "owner": 14,
+      "shown": 17,
+      "offset": 0
+    },
+    {
+      "gain": 1,
+      "pan": -0.03611111268401146,
+      "cents": 51.01599884033203,
+      "loop": false,
+      "kind": "tidal_wave",
+      "position": {
+        "x": 340,
+        "y": 500
+      },
+      "action": "play",
+      "phase": "spell:hit",
+      "tick": 34,
+      "seq": 53,
+      "clip": 1291,
+      "audioTime": 1.4453333333333334,
+      "owner": 14,
+      "shown": 34,
+      "offset": 0
+    },
+    {
+      "kind": "tidal_wave",
+      "position": {
+        "x": 340,
+        "y": 388
+      },
+      "action": "layerEnd",
+      "phase": "spell:wave",
+      "tick": 43,
+      "seq": 61,
+      "owner": 14,
+      "shown": 43
+    }
+  ],
+  "seek": [
+    [
+      12
+    ],
+    [
+      16,
+      "tidal_wave/splash",
+      "tidal_wave/wave"
+    ],
+    [
+      18,
+      "tidal_wave/hit",
+      "tidal_wave/hit",
+      "tidal_wave/splash",
+      "tidal_wave/wave"
+    ],
+    [
+      19,
+      "tidal_wave/hit",
+      "tidal_wave/hit",
+      "tidal_wave/splash",
+      "tidal_wave/wave"
+    ],
+    [
+      34,
+      "tidal_wave/hit",
+      "tidal_wave/hit",
+      "tidal_wave/wave"
+    ],
+    [
+      42,
+      "tidal_wave/hit",
+      "tidal_wave/wave"
+    ],
+    [
+      44,
+      "tidal_wave/hit",
+      "tidal_wave/splash_end",
+      "tidal_wave/wave"
+    ],
+    [
+      46,
+      "tidal_wave/hit",
+      "tidal_wave/splash_end",
+      "tidal_wave/wave"
+    ]
+  ],
+  "resumed": [
+    {
+      "gain": 0.19952623546123505,
+      "pan": -0.03611111268401146,
+      "cents": 0,
+      "loop": false,
+      "kind": "tidal_wave",
+      "position": {
+        "x": 340,
+        "y": 788
+      },
+      "action": "layerStart",
+      "phase": "spell:wave",
+      "tick": 16,
+      "seq": 39,
+      "clip": 1292,
+      "audioTime": 2.1066666666666665,
+      "owner": 14,
+      "shown": 17,
+      "offset": 0.05
+    },
+    {
+      "gain": 0.19952623546123505,
+      "pan": -0.03611111268401146,
+      "cents": 0,
+      "loop": false,
+      "kind": "tidal_wave",
+      "position": {
+        "x": 340,
+        "y": 516
+      },
+      "action": "layerStart",
+      "phase": "spell:wave",
+      "tick": 16,
+      "seq": 56,
+      "clip": 1292,
+      "audioTime": 2.1066666666666665,
+      "owner": 14,
+      "shown": 34,
+      "offset": 0.9
+    }
+  ],
+  "tracks": {
+    "tidal_wave/splash": {
+      "start": 15,
+      "first": 16,
+      "last": 31,
+      "layerWindows": {
+        "0": [
+          16,
+          16,
+          31,
+          15
+        ],
+        "1": [
+          16,
+          16,
+          31,
+          10
+        ],
+        "2": [
+          16,
+          16,
+          24,
+          12
+        ],
+        "3": [
+          16,
+          16,
+          31,
+          8
+        ],
+        "4": [
+          16,
+          16,
+          19,
+          1
+        ]
+      },
+      "scale": 0.32,
+      "axes": [
+        0.32,
+        0.32,
+        0.32
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "firstPosition": [
+        -20,
+        0,
+        164
+      ],
+      "peakParticles": 46,
+      "peakTick": 16,
+      "maxInstances": 1,
+      "spray": {
+        "16": {
+          "WaterSpray": {
+            "count": 15,
+            "height": -4.454530609130857,
+            "forward": -16.053103108723946,
+            "pixels": 2
+          },
+          "Strands": {
+            "count": 10,
+            "height": 3.8547601928710975,
+            "forward": -14.851128051757826,
+            "pixels": 216
+          },
+          "Splash_Out": {
+            "count": 12,
+            "height": 4.506343968709316,
+            "forward": -20.247799580891922,
+            "pixels": 816
+          },
+          "Splash_Out1": {
+            "count": 8,
+            "height": 0.8634853124618577,
+            "forward": -20.034492340087894,
+            "pixels": 1973
+          },
+          "Flash": {
+            "count": 1,
+            "height": 22.40000000000001,
+            "forward": -16,
+            "pixels": 48389
+          }
+        },
+        "17": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 5.7190741271972705,
+            "forward": -16.380616455078183,
+            "pixels": 7
+          },
+          "Strands": {
+            "count": 10,
+            "height": 14.438435974121099,
+            "forward": -11.461637878417974,
+            "pixels": 225
+          },
+          "Splash_Out": {
+            "count": 12,
+            "height": 15.894772288004567,
+            "forward": -30.6293924967448,
+            "pixels": 888
+          },
+          "Splash_Out1": {
+            "count": 8,
+            "height": 3.2850499725341864,
+            "forward": -28.4815335083008,
+            "pixels": 2819
+          },
+          "Flash": {
+            "count": 1,
+            "height": 22.40000000000001,
+            "forward": -16,
+            "pixels": 24307
+          }
+        },
+        "18": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 15.092678649902348,
+            "forward": -16.98805607096355,
+            "pixels": 7
+          },
+          "Strands": {
+            "count": 10,
+            "height": 23.57960815429688,
+            "forward": -8.15618035888673,
+            "pixels": 211
+          },
+          "Splash_Out": {
+            "count": 12,
+            "height": 24.66676177978517,
+            "forward": -35.41228149414064,
+            "pixels": 939
+          },
+          "Splash_Out1": {
+            "count": 8,
+            "height": 5.472440376281746,
+            "forward": -29.060635986328123,
+            "pixels": 2968
+          },
+          "Flash": {
+            "count": 1,
+            "height": 22.40000000000001,
+            "forward": -16,
+            "pixels": 8830
+          }
+        },
+        "19": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 23.666282613118497,
+            "forward": -17.875376464843725,
+            "pixels": 4
+          },
+          "Strands": {
+            "count": 10,
+            "height": 31.314039306640634,
+            "forward": -4.932672546386755,
+            "pixels": 188
+          },
+          "Splash_Out": {
+            "count": 12,
+            "height": 31.423427734375014,
+            "forward": -42.594307047526,
+            "pixels": 544
+          },
+          "Splash_Out1": {
+            "count": 8,
+            "height": 7.448302078247078,
+            "forward": -29.774484558105485,
+            "pixels": 2878
+          },
+          "Flash": {
+            "count": 1,
+            "height": 22.40000000000001,
+            "forward": -16,
+            "pixels": 1730
+          }
+        },
+        "20": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 31.43988623046876,
+            "forward": -19.042891276041672,
+            "pixels": 3
+          },
+          "Strands": {
+            "count": 10,
+            "height": 37.67660498046876,
+            "forward": -1.7890831298828118,
+            "pixels": 148
+          },
+          "Splash_Out": {
+            "count": 10,
+            "height": 36.241186035156275,
+            "forward": -52.28707470703125,
+            "pixels": 305
+          },
+          "Splash_Out1": {
+            "count": 8,
+            "height": 10.481377372741708,
+            "forward": -30.035589599609352,
+            "pixels": 2273
+          }
+        },
+        "21": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 38.41349015299481,
+            "forward": -20.490371419270843,
+            "pixels": 4
+          },
+          "Strands": {
+            "count": 10,
+            "height": 42.70131933593751,
+            "forward": 1.2765699462890439,
+            "pixels": 75
+          },
+          "Splash_Out": {
+            "count": 6,
+            "height": 39.81387471516929,
+            "forward": -64.36884440104168,
+            "pixels": 48
+          },
+          "Splash_Out1": {
+            "count": 8,
+            "height": 11.662327423095713,
+            "forward": -31.167243041992208,
+            "pixels": 3066
+          }
+        },
+        "22": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 44.587094401041675,
+            "forward": -22.21784090169271,
+            "pixels": 1
+          },
+          "Strands": {
+            "count": 10,
+            "height": 46.421347412109384,
+            "forward": 4.2662182617187625,
+            "pixels": 20
+          },
+          "Splash_Out": {
+            "count": 8,
+            "height": 38.8150476074219,
+            "forward": -78.62956970214844,
+            "pixels": 15
+          },
+          "Splash_Out1": {
+            "count": 7,
+            "height": 13.90568830217635,
+            "forward": -33.06113351004464,
+            "pixels": 3091
+          }
+        },
+        "23": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 49.96069856770835,
+            "forward": -24.225320393880224,
+            "pixels": 1
+          },
+          "Strands": {
+            "count": 9,
+            "height": 45.881732584635415,
+            "forward": 9.504323187934062,
+            "pixels": 30
+          },
+          "Splash_Out": {
+            "count": 5,
+            "height": 41.67301611328128,
+            "forward": -94.46969140625004,
+            "pixels": 0
+          },
+          "Splash_Out1": {
+            "count": 7,
+            "height": 13.170885096958713,
+            "forward": -34.75691196986608,
+            "pixels": 2321
+          }
+        },
+        "24": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 54.5343015950521,
+            "forward": -26.51304890950516,
+            "pixels": 2
+          },
+          "Strands": {
+            "count": 8,
+            "height": 46.233758544921876,
+            "forward": 13.519779205322294,
+            "pixels": 3
+          },
+          "Splash_Out": {
+            "count": 1,
+            "height": 48.38169433593754,
+            "forward": -117.009765625,
+            "pixels": 0
+          },
+          "Splash_Out1": {
+            "count": 7,
+            "height": 15.617756783621662,
+            "forward": -34.96905657087052,
+            "pixels": 1877
+          }
+        },
+        "25": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 58.3079070638021,
+            "forward": -29.08023323567707,
+            "pixels": 2
+          },
+          "Strands": {
+            "count": 7,
+            "height": 38.582911725725445,
+            "forward": 11.921111537388413,
+            "pixels": 5
+          },
+          "Splash_Out1": {
+            "count": 6,
+            "height": 17.18004872639975,
+            "forward": -35.355641276041666,
+            "pixels": 902
+          }
+        },
+        "26": {
+          "WaterSpray": {
+            "count": 15,
+            "height": 61.281511555989596,
+            "forward": -31.927677571614538,
+            "pixels": 1
+          },
+          "Strands": {
+            "count": 7,
+            "height": 36.32087908063616,
+            "forward": 14.54281040736609,
+            "pixels": 0
+          },
+          "Splash_Out1": {
+            "count": 7,
+            "height": 18.692888881138405,
+            "forward": -38.05145228794643,
+            "pixels": 1617
+          }
+        },
+        "27": {
+          "WaterSpray": {
+            "count": 14,
+            "height": 52.941482892717644,
+            "forward": -33.68944283621647,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 6,
+            "height": 39.780872395833335,
+            "forward": 21.60870127360026,
+            "pixels": 3
+          },
+          "Splash_Out1": {
+            "count": 6,
+            "height": 20.200136922200535,
+            "forward": -39.15823404947915,
+            "pixels": 864
+          }
+        },
+        "28": {
+          "WaterSpray": {
+            "count": 10,
+            "height": 59.04971020507815,
+            "forward": -38.11695458984377,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 5,
+            "height": 41.9430498046875,
+            "forward": 30.379714843750023,
+            "pixels": 0
+          },
+          "Splash_Out1": {
+            "count": 5,
+            "height": 18.613980957031266,
+            "forward": -41.76171630859375,
+            "pixels": 185
+          }
+        },
+        "29": {
+          "WaterSpray": {
+            "count": 8,
+            "height": 70.98261383056642,
+            "forward": -42.617887878417974,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 4,
+            "height": 42.541333007812504,
+            "forward": 25.983648681640645,
+            "pixels": 0
+          },
+          "Splash_Out1": {
+            "count": 3,
+            "height": 16.253912760416682,
+            "forward": -44.32961914062503,
+            "pixels": 0
+          }
+        },
+        "30": {
+          "WaterSpray": {
+            "count": 5,
+            "height": 59.525720703125025,
+            "forward": -45.11261962890626,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 3,
+            "height": 42.664892578125,
+            "forward": 35.13566813151044,
+            "pixels": 0
+          },
+          "Splash_Out1": {
+            "count": 2,
+            "height": 16.451460571289076,
+            "forward": -44.819992675781236,
+            "pixels": 0
+          }
+        },
+        "31": {
+          "WaterSpray": {
+            "count": 3,
+            "height": 46.20839518229168,
+            "forward": -47.143860677083296,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 1,
+            "height": 37.8193212890625,
+            "forward": 18.03225830078128,
+            "pixels": 0
+          },
+          "Splash_Out1": {
+            "count": 1,
+            "height": 16.376088867187512,
+            "forward": -44.07224121093748,
+            "pixels": 0
+          }
+        }
+      }
+    },
+    "tidal_wave/wave": {
+      "start": 15,
+      "first": 16,
+      "last": 83,
+      "layerWindows": {
+        "0": [
+          16,
+          42,
+          69,
+          16
+        ],
+        "1": [
+          16,
+          40,
+          68,
+          16
+        ],
+        "2": [
+          16,
+          34,
+          52,
+          14
+        ],
+        "3": [
+          16,
+          35,
+          53,
+          15
+        ],
+        "4": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "5": [
+          22,
+          22,
+          42,
+          1
+        ],
+        "6": [
+          16,
+          43,
+          58,
+          3
+        ],
+        "7": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "8": [
+          16,
+          36,
+          83,
+          3
+        ],
+        "9": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "10": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "11": [
+          16,
+          28,
+          51,
+          8
+        ],
+        "12": [
+          16,
+          40,
+          42,
+          7
+        ],
+        "13": [
+          16,
+          36,
+          60,
+          24
+        ],
+        "14": [
+          16,
+          40,
+          62,
+          10
+        ],
+        "15": [
+          16,
+          39,
+          60,
+          23
+        ],
+        "16": [
+          16,
+          16,
+          56,
+          1
+        ],
+        "17": [
+          16,
+          16,
+          56,
+          1
+        ],
+        "18": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "19": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "20": [
+          16,
+          16,
+          17,
+          1
+        ],
+        "22": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "23": [
+          16,
+          16,
+          42,
+          1
+        ],
+        "24": [
+          16,
+          39,
+          60,
+          20
+        ]
+      },
+      "scale": 0.32,
+      "axes": [
+        0.32,
+        0.32,
+        0.32
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "firstPosition": [
+        -20,
+        0,
+        164
+      ],
+      "peakParticles": 240,
+      "peakTick": 40,
+      "maxInstances": 1,
+      "meshAlpha": {
+        "WaterBlend": [
+          0,
+          9,
+          19,
+          32,
+          39,
+          42,
+          46,
+          63,
+          65,
+          81,
+          90,
+          92,
+          97,
+          113,
+          120,
+          127,
+          162,
+          191,
+          194,
+          226,
+          240,
+          255
+        ],
+        "frontWaveSoftFill": [
+          0,
+          255
+        ]
+      }
+    },
+    "tidal_wave/hit": {
+      "start": 17,
+      "first": 18,
+      "last": 51,
+      "layerWindows": {
+        "0": [
+          18,
+          18,
+          44,
+          1
+        ],
+        "1": [
+          18,
+          18,
+          38,
+          1
+        ],
+        "2": [
+          18,
+          27,
+          51,
+          8
+        ],
+        "3": [
+          18,
+          18,
+          40,
+          5
+        ],
+        "4": [
+          18,
+          18,
+          42,
+          1
+        ]
+      },
+      "scale": 0.4,
+      "axes": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "firstPosition": [
+        -20,
+        53.27058743464758,
+        133
+      ],
+      "peakParticles": 14,
+      "peakTick": 18,
+      "maxInstances": 3
+    },
+    "tidal_wave/splash_end": {
+      "start": 41.775000000000006,
+      "first": 43,
+      "last": 59,
+      "layerWindows": {
+        "0": [
+          43,
+          43,
+          54,
+          100
+        ],
+        "1": [
+          43,
+          43,
+          59,
+          10
+        ]
+      },
+      "scale": 0.32,
+      "axes": [
+        0.32,
+        0.32,
+        0.32
+      ],
+      "layers": [
+        0,
+        1
+      ],
+      "firstPosition": [
+        -20,
+        0,
+        -260
+      ],
+      "peakParticles": 110,
+      "peakTick": 43,
+      "maxInstances": 1,
+      "spray": {
+        "43": {
+          "WaterSpray": {
+            "count": 100,
+            "height": -42.101305639648444,
+            "forward": -35.71605080328001,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 10,
+            "height": 4.11395617675782,
+            "forward": -32.63898852539063,
+            "pixels": 570
+          }
+        },
+        "44": {
+          "WaterSpray": {
+            "count": 100,
+            "height": -24.991889562988277,
+            "forward": -36.15993947925574,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 10,
+            "height": 15.462332275390635,
+            "forward": -34.52418041992186,
+            "pixels": 635
+          }
+        },
+        "45": {
+          "WaterSpray": {
+            "count": 100,
+            "height": -8.762473983639472,
+            "forward": -37.083911720085126,
+            "pixels": 21
+          },
+          "Strands": {
+            "count": 10,
+            "height": 25.349245361328137,
+            "forward": -36.36263403320311,
+            "pixels": 490
+          }
+        },
+        "46": {
+          "WaterSpray": {
+            "count": 100,
+            "height": 6.586941230773934,
+            "forward": -38.48785557403562,
+            "pixels": 39
+          },
+          "Strands": {
+            "count": 10,
+            "height": 33.81092871093751,
+            "forward": -38.155508544921844,
+            "pixels": 351
+          }
+        },
+        "47": {
+          "WaterSpray": {
+            "count": 100,
+            "height": 21.05635647106172,
+            "forward": -40.37171470031731,
+            "pixels": 38
+          },
+          "Strands": {
+            "count": 10,
+            "height": 40.882716796875016,
+            "forward": -39.90393334960939,
+            "pixels": 245
+          }
+        },
+        "48": {
+          "WaterSpray": {
+            "count": 100,
+            "height": 34.64577197570804,
+            "forward": -42.735578385925294,
+            "pixels": 34
+          },
+          "Strands": {
+            "count": 10,
+            "height": 46.59906860351565,
+            "forward": -41.60901074218748,
+            "pixels": 138
+          }
+        },
+        "49": {
+          "WaterSpray": {
+            "count": 100,
+            "height": 47.35518804931643,
+            "forward": -45.579546099853616,
+            "pixels": 17
+          },
+          "Strands": {
+            "count": 10,
+            "height": 50.9935895996094,
+            "forward": -43.271815673828115,
+            "pixels": 70
+          }
+        },
+        "50": {
+          "WaterSpray": {
+            "count": 100,
+            "height": 59.184603662109375,
+            "forward": -48.903427370643556,
+            "pixels": 9
+          },
+          "Strands": {
+            "count": 10,
+            "height": 54.099049804687525,
+            "forward": -44.89339575195311,
+            "pixels": 43
+          }
+        },
+        "51": {
+          "WaterSpray": {
+            "count": 97,
+            "height": 67.32356009886438,
+            "forward": -50.09043539263533,
+            "pixels": 3
+          },
+          "Strands": {
+            "count": 9,
+            "height": 57.94735568576392,
+            "forward": -46.56213189019098,
+            "pixels": 2
+          }
+        },
+        "52": {
+          "WaterSpray": {
+            "count": 69,
+            "height": 82.73107577558876,
+            "forward": -52.54091758672746,
+            "pixels": 2
+          },
+          "Strands": {
+            "count": 7,
+            "height": 55.01447056361609,
+            "forward": -44.32254778180808,
+            "pixels": 22
+          }
+        },
+        "53": {
+          "WaterSpray": {
+            "count": 46,
+            "height": 83.3760182256284,
+            "forward": -57.205715438179396,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 8,
+            "height": 53.22665023803713,
+            "forward": -46.775958251953114,
+            "pixels": 17
+          }
+        },
+        "54": {
+          "WaterSpray": {
+            "count": 18,
+            "height": 97.98607449001739,
+            "forward": -56.17860717773439,
+            "pixels": 0
+          },
+          "Strands": {
+            "count": 8,
+            "height": 51.25574844360354,
+            "forward": -48.01283569335939,
+            "pixels": 6
+          }
+        },
+        "55": {
+          "Strands": {
+            "count": 6,
+            "height": 48.000998229980496,
+            "forward": -49.90845947265626,
+            "pixels": 4
+          }
+        },
+        "56": {
+          "Strands": {
+            "count": 4,
+            "height": 46.157913284301785,
+            "forward": -51.47696411132813,
+            "pixels": 0
+          }
+        },
+        "57": {
+          "Strands": {
+            "count": 3,
+            "height": 56.32767740885419,
+            "forward": -55.31937174479168,
+            "pixels": 0
+          }
+        },
+        "58": {
+          "Strands": {
+            "count": 2,
+            "height": 50.79448730468752,
+            "forward": -52.066716308593755,
+            "pixels": 0
+          }
+        },
+        "59": {
+          "Strands": {
+            "count": 1,
+            "height": 40.10541503906252,
+            "forward": -53.316435546875,
+            "pixels": 0
+          }
+        }
+      }
+    }
+  },
+  "peak": 0.2403201162815094
+}

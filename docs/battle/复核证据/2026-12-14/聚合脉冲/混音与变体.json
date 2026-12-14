@@ -1,0 +1,172 @@
+{
+  "one": {
+    "peak": 0.1402919888496399,
+    "plays": 1
+  },
+  "crowd": {
+    "peak": 0.1402919888496399,
+    "plays": 1
+  },
+  "pair": {
+    "peak": 0.1402919888496399,
+    "plays": 2
+  },
+  "lanes": [
+    0,
+    100
+  ],
+  "nextStroke": 1,
+  "impact": [
+    [
+      "spell:hit",
+      60
+    ],
+    [
+      "spell:strike",
+      60
+    ]
+  ],
+  "missiles": 2,
+  "layers": [
+    [
+      "layerStart",
+      10
+    ],
+    [
+      "layerStart",
+      11
+    ],
+    [
+      "layerStart",
+      12
+    ],
+    [
+      "layerEnd",
+      10
+    ],
+    [
+      "layerEnd",
+      11
+    ],
+    [
+      "layerEnd",
+      12
+    ]
+  ],
+  "interrupted": [
+    10,
+    11
+  ],
+  "seek": [
+    [
+      "stasis_target:sustain",
+      1.5
+    ],
+    [
+      "stasis_target:resonance",
+      1.45
+    ]
+  ],
+  "replaced": true,
+  "refresh": [
+    [
+      "layerEnd",
+      "stasis_target:resonance",
+      56
+    ],
+    [
+      "layerStart",
+      "stasis_target:resonance",
+      67
+    ]
+  ],
+  "legacySeek": [
+    1.5,
+    1.5
+  ],
+  "tidalHits": [
+    1290,
+    1291,
+    1289,
+    1290,
+    1291
+  ],
+  "tidalDrops": [
+    "same-sound-limit"
+  ],
+  "tidalWaves": [
+    1293,
+    1292,
+    1293
+  ],
+  "emptyWaveShots": 0,
+  "tidalLate": [
+    [
+      "layerStart",
+      357,
+      0.3
+    ],
+    [
+      "layerEnd",
+      379,
+      0
+    ]
+  ],
+  "pulseBags": [
+    [
+      133,
+      134,
+      132,
+      132,
+      133,
+      134
+    ],
+    [
+      135,
+      136,
+      136,
+      135,
+      135,
+      136
+    ],
+    [
+      138,
+      139,
+      137,
+      137,
+      138,
+      139
+    ]
+  ],
+  "horizon": {
+    "casts": [
+      234,
+      232,
+      233,
+      234,
+      232,
+      233
+    ],
+    "active": [
+      [
+        901,
+        902
+      ],
+      [
+        902
+      ],
+      []
+    ],
+    "midpoint": 0.6236679553985596,
+    "ended": true
+  },
+  "replay": 1,
+  "stasisGain": {
+    "stasis_target:sustain": -15,
+    "stasis_target:resonance": -13
+  },
+  "deathGains": [
+    -4,
+    0
+  ]
+}

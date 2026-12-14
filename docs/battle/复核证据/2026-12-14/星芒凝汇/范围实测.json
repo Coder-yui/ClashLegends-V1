@@ -1,0 +1,331 @@
+{
+  "ageSeconds": [
+    0.5,
+    2,
+    4
+  ],
+  "emitters": {
+    "zone": [
+      "Edge_Streaks",
+      "Edge_Dark"
+    ],
+    "core": [
+      "Ring_Alpha1"
+    ]
+  },
+  "measure": "Peak of annular mean max RGB, isolated live meshes, orthographic 384x384. Half-width in target radii: before 2.5, after 1.5.",
+  "cases": [
+    {
+      "run": "before",
+      "team": "Blue",
+      "seat": 0,
+      "enhanced": false,
+      "radius": 160,
+      "executeRadius": null,
+      "systems": {
+        "stellar_convergence/zone": {
+          "scale": 0.5818181818181818,
+          "ringRadii": [
+            209.375,
+            213.54166666666666,
+            217.70833333333334
+          ]
+        },
+        "stellar_convergence/core": {
+          "scale": 0.5,
+          "ringRadii": [
+            126.953125,
+            126.953125,
+            126.953125
+          ]
+        }
+      }
+    },
+    {
+      "run": "before",
+      "team": "Blue",
+      "seat": 1,
+      "enhanced": false,
+      "radius": 160,
+      "executeRadius": null,
+      "systems": {
+        "stellar_convergence/zone_red": {
+          "scale": 0.5818181818181818,
+          "ringRadii": [
+            209.375,
+            213.54166666666666,
+            217.70833333333334
+          ]
+        },
+        "stellar_convergence/core_red": {
+          "scale": 0.5,
+          "ringRadii": [
+            126.953125,
+            126.953125,
+            126.953125
+          ]
+        }
+      }
+    },
+    {
+      "run": "before",
+      "team": "Red",
+      "seat": 0,
+      "enhanced": true,
+      "radius": 160,
+      "executeRadius": 60,
+      "systems": {
+        "stellar_convergence/zone_red": {
+          "scale": 0.5818181818181818,
+          "ringRadii": [
+            209.375,
+            213.54166666666666,
+            217.70833333333334
+          ]
+        },
+        "stellar_convergence/core_red": {
+          "scale": 0.5,
+          "ringRadii": [
+            126.953125,
+            126.953125,
+            126.953125
+          ]
+        }
+      }
+    },
+    {
+      "run": "before",
+      "team": "Red",
+      "seat": 1,
+      "enhanced": true,
+      "radius": 160,
+      "executeRadius": 60,
+      "systems": {
+        "stellar_convergence/zone": {
+          "scale": 0.5818181818181818,
+          "ringRadii": [
+            209.375,
+            213.54166666666666,
+            217.70833333333334
+          ]
+        },
+        "stellar_convergence/core": {
+          "scale": 0.5,
+          "ringRadii": [
+            126.953125,
+            126.953125,
+            126.953125
+          ]
+        }
+      }
+    },
+    {
+      "run": "high",
+      "team": "Blue",
+      "seat": 0,
+      "enhanced": false,
+      "radius": 160,
+      "executeRadius": null,
+      "systems": {
+        "stellar_convergence/zone": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    },
+    {
+      "run": "high",
+      "team": "Blue",
+      "seat": 1,
+      "enhanced": false,
+      "radius": 160,
+      "executeRadius": null,
+      "systems": {
+        "stellar_convergence/zone_red": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core_red": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    },
+    {
+      "run": "high",
+      "team": "Red",
+      "seat": 0,
+      "enhanced": true,
+      "radius": 160,
+      "executeRadius": 60,
+      "systems": {
+        "stellar_convergence/zone_red": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core_red": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    },
+    {
+      "run": "high",
+      "team": "Red",
+      "seat": 1,
+      "enhanced": true,
+      "radius": 160,
+      "executeRadius": 60,
+      "systems": {
+        "stellar_convergence/zone": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    },
+    {
+      "run": "mobile",
+      "team": "Blue",
+      "seat": 0,
+      "enhanced": false,
+      "radius": 160,
+      "executeRadius": null,
+      "systems": {
+        "stellar_convergence/zone": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    },
+    {
+      "run": "mobile",
+      "team": "Blue",
+      "seat": 1,
+      "enhanced": false,
+      "radius": 160,
+      "executeRadius": null,
+      "systems": {
+        "stellar_convergence/zone_red": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core_red": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    },
+    {
+      "run": "mobile",
+      "team": "Red",
+      "seat": 0,
+      "enhanced": true,
+      "radius": 160,
+      "executeRadius": 60,
+      "systems": {
+        "stellar_convergence/zone_red": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core_red": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    },
+    {
+      "run": "mobile",
+      "team": "Red",
+      "seat": 1,
+      "enhanced": true,
+      "radius": 160,
+      "executeRadius": 60,
+      "systems": {
+        "stellar_convergence/zone": {
+          "scale": 0.42392191358351794,
+          "ringRadii": [
+            153.125,
+            155.625,
+            159.375
+          ]
+        },
+        "stellar_convergence/core": {
+          "scale": 0.23503603885929175,
+          "ringRadii": [
+            59.765625,
+            59.765625,
+            59.765625
+          ]
+        }
+      }
+    }
+  ]
+}

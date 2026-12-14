@@ -1,0 +1,4596 @@
+{
+  "bank": "spells-explosive_cask-7b0fc7bdcdf3.flac",
+  "rate": 44100,
+  "sources": {
+    "258": {
+      "file": "spells/explosive_cask/cast.wav",
+      "offset": 0,
+      "samples": 54654,
+      "firstRmsMs": 4.99,
+      "pcmEqual": true,
+      "sha256": "a217dbc98fd313d8476bc30f0c3c9c4dd3bb895ff4aa81b122b40444bb09c819",
+      "native": {
+        "stage": "file",
+        "db": [
+          -13
+        ],
+        "events": [
+          1754859976
+        ]
+      }
+    },
+    "259": {
+      "file": "spells/explosive_cask/boom_1.wav",
+      "offset": 55095,
+      "samples": 159205,
+      "firstRmsMs": 0.0,
+      "pcmEqual": true,
+      "sha256": "6836dc78b094c546d68f7d0c3d041c63f059f52f610515f322ddc7bc29e12fc6",
+      "native": {
+        "stage": "file",
+        "db": [
+          -13
+        ],
+        "events": [
+          547034247
+        ]
+      }
+    },
+    "260": {
+      "file": "spells/explosive_cask/boom_2.wav",
+      "offset": 214741,
+      "samples": 141211,
+      "firstRmsMs": 0.0,
+      "pcmEqual": true,
+      "sha256": "a198273b56a042deea9d73ea12c2365a62b269c148a4e5d0e9ea6be9ab83e366",
+      "native": {
+        "stage": "file",
+        "db": [
+          -13
+        ],
+        "events": [
+          547034247
+        ]
+      }
+    },
+    "261": {
+      "file": "spells/explosive_cask/boom_3.wav",
+      "offset": 356393,
+      "samples": 159316,
+      "firstRmsMs": 0.0,
+      "pcmEqual": true,
+      "sha256": "deeb32669e840f5d6a108fde90a7bed3c6d51767b73bc4b2d40903eaeef9d867",
+      "native": {
+        "stage": "file",
+        "db": [
+          -13
+        ],
+        "events": [
+          547034247
+        ]
+      }
+    }
+  },
+  "cases": {
+    "caskBoth/explosive_cask-0-0": {
+      "seat": 0,
+      "spell": {
+        "end": 13,
+        "enhanced": false,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.30400000000000005,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0,
+          "voicePeak": 0.1866752803325653
+        },
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 9,
+          "seq": 22,
+          "clip": 258,
+          "audioTime": 0.45333333333333337,
+          "owner": 13,
+          "shown": 9,
+          "offset": 0,
+          "voicePeak": 0.1866752803325653
+        },
+        {
+          "gain": 1,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 23,
+          "clip": 260,
+          "audioTime": 0.6613333333333333,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0,
+          "voicePeak": 0.206576868891716
+        },
+        {
+          "gain": 1,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 420,
+            "y": 860
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 17,
+          "seq": 34,
+          "clip": 261,
+          "audioTime": 0.8560000000000001,
+          "owner": 13,
+          "shown": 17,
+          "offset": 0,
+          "voicePeak": 0.19229543209075928
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/flight",
+          "explosive_cask/native_end",
+          "explosive_cask/flight"
+        ],
+        [
+          21,
+          "explosive_cask/native_end",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 24,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "4": [
+              6,
+              12,
+              24,
+              26
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            -2.5,
+            130.33563617851524,
+            477.5
+          ],
+          "peakParticles": 49,
+          "peakTick": 12,
+          "maxInstances": 2
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 59,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              19,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              20,
+              3
+            ],
+            "2": [
+              14,
+              14,
+              23,
+              1
+            ],
+            "3": [
+              15,
+              15,
+              21,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              22,
+              1
+            ],
+            "5": [
+              14,
+              18,
+              31,
+              2
+            ],
+            "6": [
+              15,
+              15,
+              35,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              38,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              30,
+              3
+            ],
+            "9": [
+              14,
+              14,
+              48,
+              12
+            ],
+            "10": [
+              14,
+              14,
+              39,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              27,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              22,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              23,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              59,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              47,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              21,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              35,
+              6
+            ],
+            "18": [
+              14,
+              14,
+              30,
+              10
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            -20,
+            2.4,
+            180
+          ],
+          "peakParticles": 52,
+          "peakTick": 19,
+          "maxInstances": 2
+        }
+      },
+      "recovery": [],
+      "peak": 0.17506512999534607,
+      "sha256": "24a353ae1ea2aa7e4b284ff46c79afaf4d7a7cfe05881b14977e002738f2dd7d",
+      "opusStart": 0.0,
+      "alignment": {
+        "12 spell:cast": {
+          "scheduleVsTickMs": 54.0,
+          "corr": 0.6798,
+          "windowSec": 0.1,
+          "clipStartInRecordingSec": 0.3105,
+          "recordingVsAudioTimeMs": 6.508,
+          "durationSec": 1.2393
+        },
+        "13 spell:cast": {
+          "scheduleVsTickMs": 3.33,
+          "corr": 0.5399,
+          "windowSec": 0.1,
+          "clipStartInRecordingSec": 0.4598,
+          "recordingVsAudioTimeMs": 6.508,
+          "durationSec": 1.2393
+        },
+        "12 spell:strike": {
+          "scheduleVsTickMs": 11.33,
+          "corr": 0.8513,
+          "windowSec": 0.05,
+          "clipStartInRecordingSec": 0.6678,
+          "recordingVsAudioTimeMs": 6.485,
+          "durationSec": 3.202
+        },
+        "13 spell:strike": {
+          "scheduleVsTickMs": 6.0,
+          "corr": 0.6765,
+          "windowSec": 0.05,
+          "clipStartInRecordingSec": 0.8625,
+          "recordingVsAudioTimeMs": 6.485,
+          "durationSec": 3.6126
+        }
+      },
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/native_end": 0.39
+      }
+    },
+    "caskBoth/explosive_cask-0-1": {
+      "seat": 1,
+      "spell": {
+        "end": 13,
+        "enhanced": false,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.29866666666666675,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0,
+          "voicePeak": 0.1866752803325653
+        },
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 9,
+          "seq": 22,
+          "clip": 258,
+          "audioTime": 0.45333333333333337,
+          "owner": 13,
+          "shown": 9,
+          "offset": 0,
+          "voicePeak": 0.1866752803325653
+        },
+        {
+          "gain": 1,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 23,
+          "clip": 260,
+          "audioTime": 0.6613333333333333,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0,
+          "voicePeak": 0.206576868891716
+        },
+        {
+          "gain": 1,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 420,
+            "y": 860
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 17,
+          "seq": 34,
+          "clip": 261,
+          "audioTime": 0.8533333333333334,
+          "owner": 13,
+          "shown": 17,
+          "offset": 0,
+          "voicePeak": 0.19229543209075928
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/flight",
+          "explosive_cask/native_end",
+          "explosive_cask/flight"
+        ],
+        [
+          21,
+          "explosive_cask/native_end",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 24,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "4": [
+              6,
+              12,
+              24,
+              26
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            2.5,
+            130.33563617851524,
+            -477.5
+          ],
+          "peakParticles": 49,
+          "peakTick": 12,
+          "maxInstances": 2
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 59,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              19,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              20,
+              3
+            ],
+            "2": [
+              14,
+              14,
+              23,
+              1
+            ],
+            "3": [
+              15,
+              15,
+              21,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              22,
+              1
+            ],
+            "5": [
+              14,
+              18,
+              31,
+              2
+            ],
+            "6": [
+              15,
+              15,
+              35,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              38,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              30,
+              3
+            ],
+            "9": [
+              14,
+              14,
+              48,
+              12
+            ],
+            "10": [
+              14,
+              14,
+              39,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              27,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              22,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              23,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              59,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              47,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              21,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              35,
+              6
+            ],
+            "18": [
+              14,
+              14,
+              30,
+              10
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            20,
+            2.4,
+            -180
+          ],
+          "peakParticles": 52,
+          "peakTick": 19,
+          "maxInstances": 2
+        }
+      },
+      "recovery": [],
+      "peak": 0.16862532496452332,
+      "sha256": "c92ba4867f64ad6f0382bc885ec0ad6c68e13e764181f418795ad328a6236fa3",
+      "opusStart": 0.0,
+      "alignment": {
+        "12 spell:cast": {
+          "scheduleVsTickMs": 48.67,
+          "corr": 0.7482,
+          "windowSec": 0.1,
+          "clipStartInRecordingSec": 0.3052,
+          "recordingVsAudioTimeMs": 6.508,
+          "durationSec": 1.2393
+        },
+        "13 spell:cast": {
+          "scheduleVsTickMs": 3.33,
+          "corr": 0.5772,
+          "windowSec": 0.05,
+          "clipStartInRecordingSec": 0.4598,
+          "recordingVsAudioTimeMs": 6.508,
+          "durationSec": 1.2393
+        },
+        "12 spell:strike": {
+          "scheduleVsTickMs": 11.33,
+          "corr": 0.8522,
+          "windowSec": 0.0,
+          "clipStartInRecordingSec": 0.6678,
+          "recordingVsAudioTimeMs": 6.485,
+          "durationSec": 3.202
+        },
+        "13 spell:strike": {
+          "scheduleVsTickMs": 3.33,
+          "corr": 0.7525,
+          "windowSec": 0.65,
+          "clipStartInRecordingSec": 0.8598,
+          "recordingVsAudioTimeMs": 6.485,
+          "durationSec": 3.6126
+        }
+      },
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/native_end": 0.39
+      }
+    },
+    "caskBoth/explosive_cask-1-0": {
+      "seat": 0,
+      "spell": {
+        "end": 13,
+        "enhanced": true,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 120
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.2560000000000002,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0,
+          "voicePeak": 0.1866752803325653
+        },
+        {
+          "gain": 1,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 21,
+          "clip": 260,
+          "audioTime": 0.6560000000000006,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0,
+          "voicePeak": 0.206576868891716
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/hit",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ],
+        [
+          21,
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 18,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "4": [
+              6,
+              12,
+              18,
+              26
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            -2.5,
+            130.33563617851524,
+            -477.5
+          ],
+          "peakParticles": 49,
+          "peakTick": 12,
+          "maxInstances": 1
+        },
+        "explosive_cask/hit": {
+          "start": 13,
+          "first": 14,
+          "last": 19,
+          "layerWindows": {
+            "0": [
+              14,
+              14,
+              16,
+              1
+            ],
+            "1": [
+              14,
+              14,
+              17,
+              2
+            ],
+            "2": [
+              14,
+              14,
+              19,
+              2
+            ],
+            "3": [
+              14,
+              14,
+              15,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              15,
+              2
+            ]
+          },
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            -20,
+            53.27058743464758,
+            -140
+          ],
+          "peakParticles": 8,
+          "peakTick": 14,
+          "maxInstances": 1
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 55,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              15,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              16,
+              3
+            ],
+            "2": [
+              14,
+              14,
+              19,
+              1
+            ],
+            "3": [
+              15,
+              15,
+              17,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              18,
+              1
+            ],
+            "5": [
+              14,
+              14,
+              28,
+              1
+            ],
+            "6": [
+              15,
+              15,
+              31,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              34,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              23,
+              3
+            ],
+            "9": [
+              14,
+              14,
+              44,
+              12
+            ],
+            "10": [
+              14,
+              14,
+              32,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              23,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              18,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              19,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              55,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              43,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              17,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              31,
+              6
+            ],
+            "18": [
+              14,
+              14,
+              25,
+              10
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            -20,
+            2.4,
+            -180
+          ],
+          "peakParticles": 51,
+          "peakTick": 15,
+          "maxInstances": 1
+        }
+      },
+      "recovery": [],
+      "peak": 0.16477817296981812,
+      "sha256": "ee58f6f3fdc87ebce602b0f57687f9ada670861718b7d82d20d0645446b41715",
+      "opusStart": 0.042,
+      "alignment": {
+        "12 spell:cast": {
+          "scheduleVsTickMs": 6.0,
+          "corr": 0.8171,
+          "windowSec": 0.05,
+          "clipStartInRecordingSec": 0.3045,
+          "recordingVsAudioTimeMs": 48.503,
+          "durationSec": 1.2393
+        },
+        "12 spell:strike": {
+          "scheduleVsTickMs": 6.0,
+          "corr": 0.9022,
+          "windowSec": 0.5,
+          "clipStartInRecordingSec": 0.7045,
+          "recordingVsAudioTimeMs": 48.503,
+          "durationSec": 3.202
+        }
+      },
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/hit": 0.4,
+        "explosive_cask/native_end": 0.39
+      }
+    },
+    "caskBoth/explosive_cask-1-1": {
+      "seat": 1,
+      "spell": {
+        "end": 13,
+        "enhanced": true,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 120
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.2506666666666666,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0,
+          "voicePeak": 0.1866752803325653
+        },
+        {
+          "gain": 1,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 21,
+          "clip": 260,
+          "audioTime": 0.6560000000000006,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0,
+          "voicePeak": 0.206576868891716
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/hit",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ],
+        [
+          21,
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 18,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "4": [
+              6,
+              12,
+              18,
+              26
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            2.5,
+            130.33563617851524,
+            477.5
+          ],
+          "peakParticles": 49,
+          "peakTick": 12,
+          "maxInstances": 1
+        },
+        "explosive_cask/hit": {
+          "start": 13,
+          "first": 14,
+          "last": 19,
+          "layerWindows": {
+            "0": [
+              14,
+              14,
+              16,
+              1
+            ],
+            "1": [
+              14,
+              14,
+              17,
+              2
+            ],
+            "2": [
+              14,
+              14,
+              19,
+              2
+            ],
+            "3": [
+              14,
+              14,
+              15,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              15,
+              2
+            ]
+          },
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            20,
+            53.27058743464758,
+            140
+          ],
+          "peakParticles": 8,
+          "peakTick": 14,
+          "maxInstances": 1
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 55,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              15,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              16,
+              3
+            ],
+            "2": [
+              14,
+              14,
+              19,
+              1
+            ],
+            "3": [
+              15,
+              15,
+              17,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              18,
+              1
+            ],
+            "5": [
+              14,
+              14,
+              28,
+              1
+            ],
+            "6": [
+              15,
+              15,
+              31,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              34,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              23,
+              3
+            ],
+            "9": [
+              14,
+              14,
+              44,
+              12
+            ],
+            "10": [
+              14,
+              14,
+              32,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              23,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              18,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              19,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              55,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              43,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              17,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              31,
+              6
+            ],
+            "18": [
+              14,
+              14,
+              25,
+              10
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            20,
+            2.4,
+            180
+          ],
+          "peakParticles": 51,
+          "peakTick": 15,
+          "maxInstances": 1
+        }
+      },
+      "recovery": [],
+      "peak": 0.14591389894485474,
+      "sha256": "d1cfae6c2d3b3654b6a6a7cd60ab1ff466de6037655539a915957425ae93f0c1",
+      "opusStart": 0.043,
+      "alignment": {
+        "12 spell:cast": {
+          "scheduleVsTickMs": 0.67,
+          "corr": 0.8633,
+          "windowSec": 0.05,
+          "clipStartInRecordingSec": 0.3002,
+          "recordingVsAudioTimeMs": 49.501,
+          "durationSec": 1.2393
+        },
+        "12 spell:strike": {
+          "scheduleVsTickMs": 6.0,
+          "corr": 0.9069,
+          "windowSec": 0.5,
+          "clipStartInRecordingSec": 0.7055,
+          "recordingVsAudioTimeMs": 49.501,
+          "durationSec": 3.202
+        }
+      },
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/hit": 0.4,
+        "explosive_cask/native_end": 0.39
+      }
+    },
+    "caskLow/explosive_cask-0-0": {
+      "seat": 0,
+      "spell": {
+        "end": 13,
+        "enhanced": false,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.2613333333333333,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 9,
+          "seq": 22,
+          "clip": 258,
+          "audioTime": 0.272,
+          "owner": 13,
+          "shown": 9,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 23,
+          "clip": 260,
+          "audioTime": 0.2773333333333333,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 420,
+            "y": 860
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 17,
+          "seq": 34,
+          "clip": 261,
+          "audioTime": 0.352,
+          "owner": 13,
+          "shown": 17,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/flight",
+          "explosive_cask/native_end",
+          "explosive_cask/flight"
+        ],
+        [
+          21,
+          "explosive_cask/native_end",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 23,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "4": [
+              6,
+              17,
+              23,
+              14
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            -2.5,
+            130.33563617851524,
+            477.5
+          ],
+          "peakParticles": 36,
+          "peakTick": 12,
+          "maxInstances": 2
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 59,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              19,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              20,
+              3
+            ],
+            "3": [
+              15,
+              15,
+              21,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              22,
+              1
+            ],
+            "5": [
+              14,
+              18,
+              31,
+              2
+            ],
+            "6": [
+              15,
+              15,
+              35,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              38,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              30,
+              3
+            ],
+            "9": [
+              14,
+              39,
+              48,
+              8
+            ],
+            "10": [
+              14,
+              14,
+              39,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              27,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              22,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              23,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              59,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              47,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              21,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              35,
+              6
+            ],
+            "18": [
+              14,
+              28,
+              30,
+              8
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            -20,
+            2.4,
+            180
+          ],
+          "peakParticles": 40,
+          "peakTick": 19,
+          "maxInstances": 2
+        }
+      },
+      "recovery": [],
+      "peak": 0.18889793753623962,
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/native_end": 0.39
+      }
+    },
+    "caskLow/explosive_cask-0-1": {
+      "seat": 1,
+      "spell": {
+        "end": 13,
+        "enhanced": false,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.24533333333333332,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 1160
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 9,
+          "seq": 22,
+          "clip": 258,
+          "audioTime": 0.256,
+          "owner": 13,
+          "shown": 9,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 23,
+          "clip": 260,
+          "audioTime": 0.2613333333333333,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 420,
+            "y": 860
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 17,
+          "seq": 34,
+          "clip": 261,
+          "audioTime": 0.32000000000000006,
+          "owner": 13,
+          "shown": 17,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight",
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/flight",
+          "explosive_cask/native_end",
+          "explosive_cask/flight"
+        ],
+        [
+          21,
+          "explosive_cask/native_end",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 23,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              16,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              22,
+              1
+            ],
+            "4": [
+              6,
+              17,
+              23,
+              14
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            2.5,
+            130.33563617851524,
+            -477.5
+          ],
+          "peakParticles": 36,
+          "peakTick": 12,
+          "maxInstances": 2
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 59,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              19,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              20,
+              3
+            ],
+            "3": [
+              15,
+              15,
+              21,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              22,
+              1
+            ],
+            "5": [
+              14,
+              18,
+              31,
+              2
+            ],
+            "6": [
+              15,
+              15,
+              35,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              38,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              30,
+              3
+            ],
+            "9": [
+              14,
+              39,
+              48,
+              8
+            ],
+            "10": [
+              14,
+              14,
+              39,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              27,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              22,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              23,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              59,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              47,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              21,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              35,
+              6
+            ],
+            "18": [
+              14,
+              28,
+              30,
+              8
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            20,
+            2.4,
+            -180
+          ],
+          "peakParticles": 40,
+          "peakTick": 19,
+          "maxInstances": 2
+        }
+      },
+      "recovery": [],
+      "peak": 0.18695586919784546,
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/native_end": 0.39
+      }
+    },
+    "caskLow/explosive_cask-1-0": {
+      "seat": 0,
+      "spell": {
+        "end": 13,
+        "enhanced": true,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 120
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.005333333333333412,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 21,
+          "clip": 260,
+          "audioTime": 0.010666666666666713,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/hit",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ],
+        [
+          21,
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 18,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "4": [
+              6,
+              12,
+              18,
+              13
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            -2.5,
+            130.33563617851524,
+            -477.5
+          ],
+          "peakParticles": 36,
+          "peakTick": 12,
+          "maxInstances": 1
+        },
+        "explosive_cask/hit": {
+          "start": 13,
+          "first": 14,
+          "last": 19,
+          "layerWindows": {
+            "0": [
+              14,
+              14,
+              16,
+              1
+            ],
+            "1": [
+              14,
+              14,
+              17,
+              2
+            ],
+            "2": [
+              14,
+              14,
+              19,
+              2
+            ],
+            "3": [
+              14,
+              14,
+              15,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              15,
+              2
+            ]
+          },
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            -20,
+            53.27058743464758,
+            -140
+          ],
+          "peakParticles": 8,
+          "peakTick": 14,
+          "maxInstances": 1
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 55,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              15,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              16,
+              3
+            ],
+            "3": [
+              15,
+              15,
+              17,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              18,
+              1
+            ],
+            "5": [
+              14,
+              14,
+              28,
+              1
+            ],
+            "6": [
+              15,
+              15,
+              31,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              34,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              23,
+              3
+            ],
+            "9": [
+              14,
+              39,
+              44,
+              8
+            ],
+            "10": [
+              14,
+              14,
+              32,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              23,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              18,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              19,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              55,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              43,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              17,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              31,
+              6
+            ],
+            "18": [
+              14,
+              24,
+              25,
+              7
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            -20,
+            2.4,
+            -180
+          ],
+          "peakParticles": 39,
+          "peakTick": 15,
+          "maxInstances": 1
+        }
+      },
+      "recovery": [],
+      "peak": 0.2034606635570526,
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/hit": 0.4,
+        "explosive_cask/native_end": 0.39
+      }
+    },
+    "caskLow/explosive_cask-1-1": {
+      "seat": 1,
+      "spell": {
+        "end": 13,
+        "enhanced": true,
+        "id": 12,
+        "impact": 13,
+        "innerRadius": 0,
+        "key": "explosive_cask",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 105,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 1,
+          "pan": 0,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 360,
+            "y": 120
+          },
+          "action": "play",
+          "phase": "spell:cast",
+          "tick": 5,
+          "seq": 20,
+          "clip": 258,
+          "audioTime": 0.005333333333333412,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 1,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "explosive_cask",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:strike",
+          "tick": 13,
+          "seq": 21,
+          "clip": 260,
+          "audioTime": 0.010666666666666713,
+          "owner": 12,
+          "shown": 13,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          11,
+          "explosive_cask/flight"
+        ],
+        [
+          12,
+          "explosive_cask/flight"
+        ],
+        [
+          16,
+          "explosive_cask/hit",
+          "explosive_cask/flight",
+          "explosive_cask/native_end"
+        ],
+        [
+          21,
+          "explosive_cask/native_end"
+        ]
+      ],
+      "resumed": [],
+      "tracks": {
+        "explosive_cask/flight": {
+          "start": 5,
+          "first": 6,
+          "last": 18,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              12,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              18,
+              1
+            ],
+            "4": [
+              6,
+              12,
+              18,
+              13
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            2.5,
+            130.33563617851524,
+            477.5
+          ],
+          "peakParticles": 36,
+          "peakTick": 12,
+          "maxInstances": 1
+        },
+        "explosive_cask/hit": {
+          "start": 13,
+          "first": 14,
+          "last": 19,
+          "layerWindows": {
+            "0": [
+              14,
+              14,
+              16,
+              1
+            ],
+            "1": [
+              14,
+              14,
+              17,
+              2
+            ],
+            "2": [
+              14,
+              14,
+              19,
+              2
+            ],
+            "3": [
+              14,
+              14,
+              15,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              15,
+              2
+            ]
+          },
+          "scale": 0.4,
+          "axes": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "firstPosition": [
+            20,
+            53.27058743464758,
+            140
+          ],
+          "peakParticles": 8,
+          "peakTick": 14,
+          "maxInstances": 1
+        },
+        "explosive_cask/native_end": {
+          "start": 13,
+          "first": 14,
+          "last": 55,
+          "layerWindows": {
+            "0": [
+              15,
+              15,
+              15,
+              2
+            ],
+            "1": [
+              14,
+              14,
+              16,
+              3
+            ],
+            "3": [
+              15,
+              15,
+              17,
+              1
+            ],
+            "4": [
+              14,
+              14,
+              18,
+              1
+            ],
+            "5": [
+              14,
+              14,
+              28,
+              1
+            ],
+            "6": [
+              15,
+              15,
+              31,
+              1
+            ],
+            "7": [
+              15,
+              15,
+              34,
+              1
+            ],
+            "8": [
+              14,
+              14,
+              23,
+              3
+            ],
+            "9": [
+              14,
+              39,
+              44,
+              8
+            ],
+            "10": [
+              14,
+              14,
+              32,
+              5
+            ],
+            "11": [
+              14,
+              14,
+              23,
+              2
+            ],
+            "12": [
+              15,
+              15,
+              18,
+              1
+            ],
+            "13": [
+              14,
+              14,
+              19,
+              1
+            ],
+            "14": [
+              20,
+              20,
+              55,
+              1
+            ],
+            "15": [
+              14,
+              14,
+              43,
+              1
+            ],
+            "16": [
+              14,
+              14,
+              17,
+              1
+            ],
+            "17": [
+              14,
+              16,
+              31,
+              6
+            ],
+            "18": [
+              14,
+              24,
+              25,
+              7
+            ]
+          },
+          "scale": 0.3,
+          "axes": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "layers": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "firstPosition": [
+            20,
+            2.4,
+            180
+          ],
+          "peakParticles": 39,
+          "peakTick": 15,
+          "maxInstances": 1
+        }
+      },
+      "recovery": [],
+      "peak": 0.20223945379257202,
+      "sizeProbe": {
+        "explosive_cask/flight": 0.39,
+        "explosive_cask/hit": 0.4,
+        "explosive_cask/native_end": 0.39
+      }
+    }
+  },
+  "workbench": {
+    "empty": {
+      "fx": {
+        "explosive_cask/flight": {
+          "spell/7/explosive_cask/flight": [
+            7,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4000000000000234,
+              180
+            ]
+          ]
+        },
+        "explosive_cask/native_end": {
+          "spell/7/explosive_cask/native_end": [
+            15,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4,
+              180
+            ]
+          ]
+        }
+      },
+      "status": [],
+      "audio": [
+        [
+          7,
+          "play",
+          "spell:cast",
+          258,
+          0,
+          null
+        ],
+        [
+          15,
+          "play",
+          "spell:strike",
+          260,
+          0,
+          null
+        ]
+      ],
+      "first": 7
+    },
+    "ordinary": {
+      "fx": {
+        "explosive_cask/flight": {
+          "spell/13/explosive_cask/flight": [
+            31,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4000000000000234,
+              180
+            ]
+          ]
+        },
+        "explosive_cask/native_end": {
+          "spell/13/explosive_cask/native_end": [
+            39,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4,
+              180
+            ]
+          ]
+        }
+      },
+      "status": [
+        [
+          31,
+          [
+            7,
+            999945,
+            300,
+            820
+          ],
+          [
+            8,
+            999945,
+            380,
+            820
+          ]
+        ],
+        [
+          39,
+          [
+            7,
+            999710,
+            296.5,
+            820
+          ],
+          [
+            8,
+            999765,
+            383.5,
+            820
+          ]
+        ],
+        [
+          40,
+          [
+            7,
+            999710,
+            293,
+            820
+          ],
+          [
+            8,
+            999710,
+            387,
+            820
+          ]
+        ],
+        [
+          41,
+          [
+            7,
+            999710,
+            289.5,
+            820
+          ],
+          [
+            8,
+            999710,
+            390.5,
+            820
+          ]
+        ],
+        [
+          42,
+          [
+            7,
+            999710,
+            286,
+            820
+          ],
+          [
+            8,
+            999710,
+            394,
+            820
+          ]
+        ],
+        [
+          54,
+          [
+            7,
+            999655,
+            286,
+            820
+          ],
+          [
+            8,
+            999710,
+            394,
+            820
+          ]
+        ],
+        [
+          56,
+          [
+            7,
+            999655,
+            286,
+            820
+          ],
+          [
+            8,
+            999655,
+            394,
+            820
+          ]
+        ],
+        [
+          70,
+          [
+            7,
+            999600,
+            286,
+            820
+          ],
+          [
+            8,
+            999655,
+            394,
+            820
+          ]
+        ],
+        [
+          72,
+          [
+            7,
+            999600,
+            286,
+            820
+          ],
+          [
+            8,
+            999600,
+            394,
+            820
+          ]
+        ],
+        [
+          86,
+          [
+            7,
+            999545,
+            286,
+            820
+          ],
+          [
+            8,
+            999600,
+            394,
+            820
+          ]
+        ],
+        [
+          88,
+          [
+            7,
+            999545,
+            286,
+            820
+          ],
+          [
+            8,
+            999545,
+            394,
+            820
+          ]
+        ],
+        [
+          102,
+          [
+            7,
+            999490,
+            286,
+            820
+          ],
+          [
+            8,
+            999545,
+            394,
+            820
+          ]
+        ],
+        [
+          104,
+          [
+            7,
+            999490,
+            286,
+            820
+          ],
+          [
+            8,
+            999490,
+            394,
+            820
+          ]
+        ],
+        [
+          118,
+          [
+            7,
+            999435,
+            286,
+            820
+          ],
+          [
+            8,
+            999490,
+            394,
+            820
+          ]
+        ],
+        [
+          120,
+          [
+            7,
+            999435,
+            286,
+            820
+          ],
+          [
+            8,
+            999435,
+            394,
+            820
+          ]
+        ]
+      ],
+      "audio": [
+        [
+          31,
+          "play",
+          "spell:cast",
+          258,
+          0,
+          null
+        ],
+        [
+          39,
+          "play",
+          "spell:strike",
+          260,
+          0,
+          null
+        ]
+      ],
+      "first": 31
+    },
+    "enhanced": {
+      "fx": {
+        "explosive_cask/flight": {
+          "spell/13/explosive_cask/flight": [
+            31,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4000000000000234,
+              180
+            ]
+          ]
+        },
+        "explosive_cask/hit": {
+          "spell-contact/44": [
+            39,
+            [
+              0.4,
+              0.4,
+              0.4
+            ],
+            [
+              -60,
+              53.27058743464758,
+              180
+            ]
+          ],
+          "spell-contact/46": [
+            39,
+            [
+              0.4,
+              0.4,
+              0.4
+            ],
+            [
+              20,
+              53.27058743464758,
+              180
+            ]
+          ]
+        },
+        "explosive_cask/native_end": {
+          "spell/13/explosive_cask/native_end": [
+            39,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4,
+              180
+            ]
+          ]
+        }
+      },
+      "status": [
+        [
+          31,
+          [
+            7,
+            999945,
+            300,
+            820
+          ],
+          [
+            8,
+            999945,
+            380,
+            820
+          ]
+        ],
+        [
+          39,
+          [
+            7,
+            999620,
+            296.5,
+            820
+          ],
+          [
+            8,
+            999675,
+            383.5,
+            820
+          ]
+        ],
+        [
+          40,
+          [
+            7,
+            999620,
+            293,
+            820
+          ],
+          [
+            8,
+            999620,
+            387,
+            820
+          ]
+        ],
+        [
+          41,
+          [
+            7,
+            999620,
+            289.5,
+            820
+          ],
+          [
+            8,
+            999620,
+            390.5,
+            820
+          ]
+        ],
+        [
+          42,
+          [
+            7,
+            999620,
+            286,
+            820
+          ],
+          [
+            8,
+            999620,
+            394,
+            820
+          ]
+        ],
+        [
+          54,
+          [
+            7,
+            999565,
+            286,
+            820
+          ],
+          [
+            8,
+            999620,
+            394,
+            820
+          ]
+        ],
+        [
+          56,
+          [
+            7,
+            999565,
+            286,
+            820
+          ],
+          [
+            8,
+            999565,
+            394,
+            820
+          ]
+        ],
+        [
+          70,
+          [
+            7,
+            999510,
+            286,
+            820
+          ],
+          [
+            8,
+            999565,
+            394,
+            820
+          ]
+        ],
+        [
+          72,
+          [
+            7,
+            999510,
+            286,
+            820
+          ],
+          [
+            8,
+            999510,
+            394,
+            820
+          ]
+        ],
+        [
+          86,
+          [
+            7,
+            999455,
+            286,
+            820
+          ],
+          [
+            8,
+            999510,
+            394,
+            820
+          ]
+        ],
+        [
+          88,
+          [
+            7,
+            999455,
+            286,
+            820
+          ],
+          [
+            8,
+            999455,
+            394,
+            820
+          ]
+        ],
+        [
+          102,
+          [
+            7,
+            999400,
+            286,
+            820
+          ],
+          [
+            8,
+            999455,
+            394,
+            820
+          ]
+        ],
+        [
+          104,
+          [
+            7,
+            999400,
+            286,
+            820
+          ],
+          [
+            8,
+            999400,
+            394,
+            820
+          ]
+        ],
+        [
+          118,
+          [
+            7,
+            999345,
+            286,
+            820
+          ],
+          [
+            8,
+            999400,
+            394,
+            820
+          ]
+        ],
+        [
+          120,
+          [
+            7,
+            999345,
+            286,
+            820
+          ],
+          [
+            8,
+            999345,
+            394,
+            820
+          ]
+        ]
+      ],
+      "audio": [
+        [
+          31,
+          "play",
+          "spell:cast",
+          258,
+          0,
+          null
+        ],
+        [
+          39,
+          "play",
+          "spell:strike",
+          260,
+          0,
+          null
+        ]
+      ],
+      "first": 31
+    }
+  },
+  "snapshots": {
+    "ordinary": {
+      "fx": {
+        "explosive_cask/flight": {
+          "spell/9/explosive_cask/flight": [
+            26,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4000000000000234,
+              -100
+            ]
+          ]
+        },
+        "explosive_cask/native_end": {
+          "spell/9/explosive_cask/native_end": [
+            40,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4,
+              -100
+            ]
+          ]
+        }
+      },
+      "status": [
+        [
+          26,
+          [
+            7,
+            1000000,
+            260,
+            540
+          ],
+          [
+            8,
+            1000000,
+            420,
+            540
+          ]
+        ],
+        [
+          40,
+          [
+            7,
+            999820,
+            256.5,
+            540
+          ],
+          [
+            8,
+            999820,
+            423.5,
+            540
+          ]
+        ],
+        [
+          41,
+          [
+            7,
+            999820,
+            253,
+            540
+          ],
+          [
+            8,
+            999820,
+            427,
+            540
+          ]
+        ],
+        [
+          42,
+          [
+            7,
+            999820,
+            249.5,
+            540
+          ],
+          [
+            8,
+            999820,
+            430.5,
+            540
+          ]
+        ]
+      ],
+      "first": 26
+    },
+    "enhanced": {
+      "fx": {
+        "explosive_cask/flight": {
+          "spell/9/explosive_cask/flight": [
+            7,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4000000000000234,
+              -100
+            ]
+          ]
+        },
+        "explosive_cask/hit": {
+          "spell-contact/18": [
+            21,
+            [
+              0.4,
+              0.4,
+              0.4
+            ],
+            [
+              -100,
+              53.27058743464758,
+              -100
+            ]
+          ],
+          "spell-contact/20": [
+            21,
+            [
+              0.4,
+              0.4,
+              0.4
+            ],
+            [
+              60,
+              53.27058743464758,
+              -100
+            ]
+          ]
+        },
+        "explosive_cask/native_end": {
+          "spell/9/explosive_cask/native_end": [
+            21,
+            [
+              0.3,
+              0.3,
+              0.3
+            ],
+            [
+              -20,
+              2.4,
+              -100
+            ]
+          ]
+        }
+      },
+      "status": [
+        [
+          7,
+          [
+            7,
+            1000000,
+            260,
+            540
+          ],
+          [
+            8,
+            1000000,
+            420,
+            540
+          ]
+        ],
+        [
+          21,
+          [
+            7,
+            999730,
+            256.5,
+            540
+          ],
+          [
+            8,
+            999730,
+            423.5,
+            540
+          ]
+        ],
+        [
+          22,
+          [
+            7,
+            999730,
+            253,
+            540
+          ],
+          [
+            8,
+            999730,
+            427,
+            540
+          ]
+        ],
+        [
+          23,
+          [
+            7,
+            999730,
+            249.5,
+            540
+          ],
+          [
+            8,
+            999730,
+            430.5,
+            540
+          ]
+        ]
+      ],
+      "first": 7
+    }
+  },
+  "beforeAfter": {
+    "explosive_cask-1-1": {
+      "frames": 206,
+      "sameHpAndXY": true,
+      "oldContacts": [
+        [
+          13,
+          7
+        ]
+      ],
+      "newContacts": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "explosive_cask-0-1": {
+      "frames": 206,
+      "sameHpAndXY": true,
+      "oldContacts": [
+        [
+          13,
+          7
+        ],
+        [
+          17,
+          8
+        ]
+      ],
+      "newContacts": []
+    },
+    "explosive_cask-1-0": {
+      "frames": 206,
+      "sameHpAndXY": true,
+      "oldContacts": [
+        [
+          13,
+          7
+        ]
+      ],
+      "newContacts": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "explosive_cask-0-0": {
+      "frames": 206,
+      "sameHpAndXY": true,
+      "oldContacts": [
+        [
+          13,
+          7
+        ],
+        [
+          17,
+          8
+        ]
+      ],
+      "newContacts": []
+    }
+  },
+  "layers": {
+    "explosive_cask/flight": [
+      [
+        {
+          "name": "barrel",
+          "peak": 4343,
+          "peakTime": 1.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "BarrelGlow",
+          "peak": 17006,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Trail_Boost",
+          "peak": 8939,
+          "peakTime": 0.7,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Trail_Glow",
+          "peak": 9111,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "spray2",
+          "peak": 8629,
+          "peakTime": 0.9,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        }
+      ],
+      [
+        {
+          "name": "barrel",
+          "peak": 4343,
+          "peakTime": 1.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "BarrelGlow",
+          "peak": 17006,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Trail_Boost",
+          "peak": 10684,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Trail_Glow",
+          "peak": 9110,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "spray2",
+          "peak": 8046,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        }
+      ]
+    ],
+    "explosive_cask/native_end": [
+      [
+        {
+          "name": "BigLensFlare",
+          "peak": 26288,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 26288
+        },
+        {
+          "name": "CenterFlare",
+          "peak": 64438,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 64438
+        },
+        {
+          "name": "DistortFAST",
+          "peak": 9516,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 9516
+        },
+        {
+          "name": "EnergySpray",
+          "peak": 23406,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Flame_Shockwave",
+          "peak": 41645,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 41645
+        },
+        {
+          "name": "PierceBubble",
+          "peak": 16325,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 7970,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Pool",
+          "peak": 64763,
+          "peakTime": 0.35,
+          "residual": 0,
+          "vertexFade": 65536,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 64763
+        },
+        {
+          "name": "PoolDark",
+          "peak": 64470,
+          "peakTime": 0.24,
+          "residual": 0,
+          "vertexFade": 65536,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 64470
+        },
+        {
+          "name": "Ring_",
+          "peak": 43654,
+          "peakTime": 0.35,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Splashes_IN",
+          "peak": 19244,
+          "peakTime": 0.7,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Splashes_IN1",
+          "peak": 6876,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Verticalline",
+          "peak": 19059,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "fireRing",
+          "peak": 29484,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 29484
+        },
+        {
+          "name": "flash_Add",
+          "peak": 46059,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 46059
+        },
+        {
+          "name": "floordarlk",
+          "peak": 65100,
+          "peakTime": 0.7,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 65100
+        },
+        {
+          "name": "mesh",
+          "peak": 59415,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 12494,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 59415
+        },
+        {
+          "name": "shadow",
+          "peak": 48807,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "wood",
+          "peak": 1393,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Sand_Burst",
+          "peak": 22690,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 22690
+        }
+      ],
+      [
+        {
+          "name": "BigLensFlare",
+          "peak": 26288,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 26288
+        },
+        {
+          "name": "CenterFlare",
+          "peak": 64438,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 64438
+        },
+        {
+          "name": "DistortFAST",
+          "peak": 9833,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 9833
+        },
+        {
+          "name": "EnergySpray",
+          "peak": 23406,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Flame_Shockwave",
+          "peak": 59444,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 59444
+        },
+        {
+          "name": "PierceBubble",
+          "peak": 19279,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 10540,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Pool",
+          "peak": 64763,
+          "peakTime": 0.35,
+          "residual": 0,
+          "vertexFade": 65536,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 64763
+        },
+        {
+          "name": "PoolDark",
+          "peak": 65341,
+          "peakTime": 0.24,
+          "residual": 0,
+          "vertexFade": 65536,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 65341
+        },
+        {
+          "name": "Ring_",
+          "peak": 44327,
+          "peakTime": 0.35,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Splashes_IN",
+          "peak": 19245,
+          "peakTime": 0.7,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Splashes_IN1",
+          "peak": 6410,
+          "peakTime": 0.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Verticalline",
+          "peak": 19057,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "fireRing",
+          "peak": 29484,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 29484
+        },
+        {
+          "name": "flash_Add",
+          "peak": 46059,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 46059
+        },
+        {
+          "name": "floordarlk",
+          "peak": 65536,
+          "peakTime": 0.9,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 65536
+        },
+        {
+          "name": "mesh",
+          "peak": 59861,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 13029,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 59861
+        },
+        {
+          "name": "shadow",
+          "peak": 55330,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "wood",
+          "peak": 1462,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Sand_Burst",
+          "peak": 22785,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 22785
+        }
+      ]
+    ],
+    "explosive_cask/hit": [
+      [
+        {
+          "name": "flash_Add",
+          "peak": 9140,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 9140
+        },
+        {
+          "name": "Flame_Shockwave",
+          "peak": 13343,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Shockwave",
+          "peak": 8856,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 1415,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "flashAdd",
+          "peak": 7703,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 7703
+        },
+        {
+          "name": "flashBlend",
+          "peak": 7784,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 7784
+        }
+      ],
+      [
+        {
+          "name": "flash_Add",
+          "peak": 9140,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 9140
+        },
+        {
+          "name": "Flame_Shockwave",
+          "peak": 13343,
+          "peakTime": 0.15,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Shockwave",
+          "peak": 8853,
+          "peakTime": 0.1,
+          "residual": 0,
+          "vertexFade": 1406,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "flashAdd",
+          "peak": 7703,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 7703
+        },
+        {
+          "name": "flashBlend",
+          "peak": 10010,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 10010
+        }
+      ]
+    ]
+  }
+}

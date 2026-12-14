@@ -1,0 +1,646 @@
+{
+  "build": "16.24.8451217+branch.releases-16-24.content.release",
+  "sha256": {
+    "aurelionsol_base_sfx_audio.bnk": "97b9ce58a46d14a845b1d4a807625c6efc4f75737f66f163955d989eacfa8aeb",
+    "aurelionsol_base_sfx_events.bnk": "3a2e26ca97ea70c54914b888b9c1e8ae5669391fe9871acad167d94fcd2fe8f9",
+    "init.bnk": "c67473d10568c53ca64401922bd1e4667a0a585dfe7814357b29019ddc0ebb9c",
+    "AurelionSolEDebuff_hit_loop_309403831.flac": "b8b20f53eaac4c652f83d20c4444ce850bf080c87cf80efd08f5d606b45f5abc",
+    "units-stellar_convergence-c6b9fca2bbed.flac": "c6b9fca2bbedbaf0d0f4b23e12f5c85e1d00121ba77ad6476198d304a95af512",
+    "牵引与斩杀.webm": "c69f636c02d530a00dc9ede0ff89a54bc16bf1994a65edb2cc79149a0afacf77"
+  },
+  "source": {
+    "soundPersistentDefault": "Play_sfx_AurelionSol_AurelionSolEDebuff_hit_loop",
+    "event": 3024364365,
+    "play": 822939550,
+    "container": 758641517,
+    "sound": 546989209,
+    "wem": 309403831,
+    "subsong": 23,
+    "samples": 218609,
+    "sampleRate": 44100,
+    "makeUpDb": -17,
+    "sharedBusDb": -4,
+    "stopEvent": "Play_sfx_AurelionSol_AurelionSolE_buffdeactivate",
+    "stopEventId": 1693519614,
+    "stopAction": 717600019
+  },
+  "scenes": [
+    {
+      "device": "audio-high",
+      "enhanced": false,
+      "seat": 0,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 18,
+          "clip": 1557,
+          "audioTime": 0.04266666666666663,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 197,
+          "owner": 12,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 197,
+          "clip": 1557,
+          "audioTime": 0.7093333333333333,
+          "owner": 12,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 197,
+          "owner": 12,
+          "shown": 104.75
+        }
+      ]
+    },
+    {
+      "device": "audio-high",
+      "enhanced": false,
+      "seat": 1,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 18,
+          "clip": 1557,
+          "audioTime": 0.03199999999999997,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 197,
+          "owner": 12,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 197,
+          "clip": 1557,
+          "audioTime": 0.6506666666666667,
+          "owner": 12,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 197,
+          "owner": 12,
+          "shown": 104.75
+        }
+      ]
+    },
+    {
+      "device": "audio-high",
+      "enhanced": true,
+      "seat": 0,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 24,
+          "clip": 1557,
+          "audioTime": 0.256,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0,
+          "voicePeak": 0.06334277242422104
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 232,
+          "owner": 14,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 232,
+          "clip": 1557,
+          "audioTime": 7.669333333333333,
+          "owner": 14,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 232,
+          "owner": 14,
+          "shown": 104.75
+        }
+      ]
+    },
+    {
+      "device": "audio-high",
+      "enhanced": true,
+      "seat": 1,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 24,
+          "clip": 1557,
+          "audioTime": 0.005333333333333412,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 232,
+          "owner": 14,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 232,
+          "clip": 1557,
+          "audioTime": 0.5760000000000001,
+          "owner": 14,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 232,
+          "owner": 14,
+          "shown": 104.75
+        }
+      ]
+    },
+    {
+      "device": "audio-mobile",
+      "enhanced": false,
+      "seat": 0,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 18,
+          "clip": 1557,
+          "audioTime": 0.03733333333333333,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 197,
+          "owner": 12,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 197,
+          "clip": 1557,
+          "audioTime": 0.7253333333333333,
+          "owner": 12,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 197,
+          "owner": 12,
+          "shown": 104.75
+        }
+      ]
+    },
+    {
+      "device": "audio-mobile",
+      "enhanced": false,
+      "seat": 1,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 18,
+          "clip": 1557,
+          "audioTime": 0.03199999999999997,
+          "owner": 12,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 197,
+          "owner": 12,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 197,
+          "clip": 1557,
+          "audioTime": 0.6559999999999999,
+          "owner": 12,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 197,
+          "owner": 12,
+          "shown": 104.75
+        }
+      ]
+    },
+    {
+      "device": "audio-mobile",
+      "enhanced": true,
+      "seat": 0,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 24,
+          "clip": 1557,
+          "audioTime": 0.00533333333333319,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 232,
+          "owner": 14,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 232,
+          "clip": 1557,
+          "audioTime": 0.5493333333333332,
+          "owner": 14,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 232,
+          "owner": 14,
+          "shown": 104.75
+        }
+      ]
+    },
+    {
+      "device": "audio-mobile",
+      "enhanced": true,
+      "seat": 1,
+      "live": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 24,
+          "clip": 1557,
+          "audioTime": 0,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 105,
+          "seq": 232,
+          "owner": 14,
+          "shown": 105
+        }
+      ],
+      "seekThenRemoveAllContacts": [
+        {
+          "gain": 0.08912509679794312,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 4.9571201814058945,
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:suction",
+          "tick": 5,
+          "seq": 232,
+          "clip": 1557,
+          "audioTime": 0.5493333333333332,
+          "owner": 14,
+          "shown": 104.75,
+          "offset": 0.030379818594104435
+        },
+        {
+          "kind": "stellar_convergence",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:suction",
+          "tick": 104,
+          "seq": 232,
+          "owner": 14,
+          "shown": 104.75
+        }
+      ]
+    }
+  ]
+}

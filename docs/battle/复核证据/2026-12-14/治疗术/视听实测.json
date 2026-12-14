@@ -1,0 +1,4460 @@
+{
+  "bank": "spells-heal-91adca48107b.flac",
+  "rate": 44100,
+  "sources": {
+    "401": {
+      "file": "spells/heal/Redemption_cast_63915315.flac",
+      "offset": 0,
+      "samples": 110643,
+      "firstRmsMs": 79.82,
+      "pcmEqual": true,
+      "sha256": "d3d285e8d5d8bf4287ccc293fba882e15f8eb86a925bc03e2006f5adaa122c68",
+      "native": {
+        "stage": "playback",
+        "db": [
+          -9
+        ],
+        "appliedDb": -9,
+        "events": [
+          447349670
+        ]
+      }
+    },
+    "402": {
+      "file": "spells/heal/Redemption_descent_549324909.flac",
+      "offset": 111084,
+      "samples": 75463,
+      "firstRmsMs": 9.98,
+      "pcmEqual": true,
+      "sha256": "6599473598eed3ce0cd6162fc4fcef499d86936d7f0edb311eb97e7245d37f6f",
+      "native": {
+        "stage": "playback",
+        "db": [
+          -9
+        ],
+        "appliedDb": -9,
+        "events": [
+          447349670
+        ]
+      }
+    },
+    "403": {
+      "file": "spells/heal/Redemption_impact_717090744.flac",
+      "offset": 186988,
+      "samples": 155590,
+      "firstRmsMs": 44.9,
+      "pcmEqual": true,
+      "sha256": "d1249053c65750dbf99edb6c4c6d725bb877b94c934baf45de92c65c3db81923",
+      "native": {
+        "stage": "playback",
+        "db": [
+          -4
+        ],
+        "appliedDb": -4,
+        "events": [
+          447349670
+        ]
+      }
+    },
+    "1545": {
+      "file": "spells/heal/Redemption_hit_1026123370.flac",
+      "offset": 343019,
+      "samples": 131875,
+      "firstRmsMs": 9.98,
+      "pcmEqual": true,
+      "sha256": "73bd9e9820add823941266e0fbe317f7b5eb579f6eede6158508ccd8be6126f8",
+      "native": {
+        "stage": "playback",
+        "db": [
+          -9
+        ],
+        "appliedDb": -9,
+        "events": [
+          1200380040
+        ]
+      }
+    },
+    "1546": {
+      "file": "spells/heal/Redemption_hit_195208605.flac",
+      "offset": 475335,
+      "samples": 131722,
+      "firstRmsMs": 9.98,
+      "pcmEqual": true,
+      "sha256": "94a515ae67ff350bed3ba363e356fbbd103956e1617832d973750096e49855b7",
+      "native": {
+        "stage": "playback",
+        "db": [
+          -9
+        ],
+        "appliedDb": -9,
+        "events": [
+          1200380040
+        ]
+      }
+    },
+    "1547": {
+      "file": "spells/heal/Redemption_hit_325892621.flac",
+      "offset": 607498,
+      "samples": 142948,
+      "firstRmsMs": 14.97,
+      "pcmEqual": true,
+      "sha256": "b10d6b03f2e08bc55f75cf89e7244e25fccb387824bba663b13a0f781d3e61a2",
+      "native": {
+        "stage": "playback",
+        "db": [
+          -9
+        ],
+        "appliedDb": -9,
+        "events": [
+          1200380040
+        ]
+      }
+    }
+  },
+  "cases": {
+    "healRec/heal-0-0": {
+      "seat": 0,
+      "spell": {
+        "end": 55,
+        "enhanced": false,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.256,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 0.33599999999999997,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 0.3413333333333334,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 0.3413333333333334,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          12,
+          "heal/warning"
+        ],
+        [
+          58,
+          "heal/impact"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 54,
+          "clip": 402,
+          "audioTime": 0.44799999999999995,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning": {
+          "start": 5,
+          "first": 6,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "4": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "5": [
+              6,
+              6,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            180
+          ],
+          "peakParticles": 6,
+          "peakTick": 6,
+          "maxInstances": 1
+        },
+        "heal/impact": {
+          "start": 55,
+          "first": 56,
+          "last": 105,
+          "layerWindows": {
+            "0": [
+              56,
+              60,
+              95,
+              3
+            ],
+            "1": [
+              56,
+              71,
+              99,
+              14
+            ],
+            "2": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "3": [
+              56,
+              61,
+              75,
+              3
+            ],
+            "4": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "5": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "6": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "7": [
+              57,
+              57,
+              66,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "9": [
+              56,
+              56,
+              67,
+              1
+            ],
+            "10": [
+              56,
+              56,
+              62,
+              10
+            ],
+            "11": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "12": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "13": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "14": [
+              56,
+              75,
+              105,
+              10
+            ],
+            "15": [
+              58,
+              59,
+              86,
+              27
+            ],
+            "16": [
+              58,
+              58,
+              75,
+              10
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            180
+          ],
+          "peakParticles": 68,
+          "peakTick": 60,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953
+        }
+      },
+      "recovery": [],
+      "peak": 0.1453128308057785,
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Blue"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "released": true,
+              "team": 0
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    },
+    "healRec/heal-0-1": {
+      "seat": 1,
+      "spell": {
+        "end": 55,
+        "enhanced": false,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.2506666666666667,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 0.30399999999999994,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 0.30933333333333335,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 0.30933333333333335,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          12
+        ],
+        [
+          58,
+          "heal/impact_red"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 54,
+          "clip": 402,
+          "audioTime": 0.42133333333333334,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning_red": {
+          "start": 5,
+          "first": 30,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "1": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "2": [
+              30,
+              30,
+              54,
+              2
+            ],
+            "3": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "4": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "5": [
+              30,
+              30,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            20,
+            0,
+            -180
+          ],
+          "peakParticles": 7,
+          "peakTick": 30,
+          "maxInstances": 1
+        },
+        "heal/impact_red": {
+          "start": 55,
+          "first": 56,
+          "last": 93,
+          "layerWindows": {
+            "0": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "1": [
+              56,
+              61,
+              68,
+              3
+            ],
+            "2": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "3": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "4": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "5": [
+              58,
+              58,
+              68,
+              1
+            ],
+            "6": [
+              56,
+              57,
+              65,
+              24
+            ],
+            "7": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "9": [
+              59,
+              59,
+              70,
+              10
+            ],
+            "10": [
+              59,
+              59,
+              77,
+              10
+            ],
+            "11": [
+              57,
+              58,
+              84,
+              28
+            ],
+            "12": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "13": [
+              56,
+              56,
+              72,
+              5
+            ],
+            "14": [
+              56,
+              56,
+              65,
+              1
+            ],
+            "15": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "16": [
+              57,
+              57,
+              82,
+              25
+            ],
+            "17": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "18": [
+              56,
+              56,
+              85,
+              2
+            ],
+            "19": [
+              56,
+              67,
+              93,
+              9
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "firstPosition": [
+            20,
+            0,
+            -180
+          ],
+          "peakParticles": 115,
+          "peakTick": 59,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953,
+          "spiralCentered": true
+        }
+      },
+      "recovery": [],
+      "peak": 0.14192035794258118,
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Blue"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "released": true,
+              "team": 0
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    },
+    "healRec/heal-1-0": {
+      "seat": 0,
+      "spell": {
+        "end": 55,
+        "enhanced": true,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.2506666666666667,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0,
+          "voicePeak": 0.18483899533748627,
+          "endedAt": 2.7626666666666666
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 2.4533333333333336,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0,
+          "voicePeak": 0.26756739616394043,
+          "endedAt": 4.165333333333334
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "drop",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 55,
+          "owner": 14,
+          "shown": 55,
+          "reason": "shared-impact"
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 2.7520000000000002,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0,
+          "voicePeak": 0.2477453649044037,
+          "endedAt": 6.282666666666667
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 2.7520000000000002,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0,
+          "voicePeak": 0.16555577516555786,
+          "endedAt": 5.765333333333333
+        }
+      ],
+      "seek": [
+        [
+          12
+        ],
+        [
+          58,
+          "heal/impact_red"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 56,
+          "clip": 402,
+          "audioTime": 7.36,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning_red": {
+          "start": 5,
+          "first": 30,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "1": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "2": [
+              30,
+              30,
+              54,
+              2
+            ],
+            "3": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "4": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "5": [
+              30,
+              30,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            -180
+          ],
+          "peakParticles": 7,
+          "peakTick": 30,
+          "maxInstances": 1
+        },
+        "heal/impact_red": {
+          "start": 55,
+          "first": 56,
+          "last": 93,
+          "layerWindows": {
+            "0": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "1": [
+              56,
+              61,
+              68,
+              3
+            ],
+            "2": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "3": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "4": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "5": [
+              58,
+              58,
+              68,
+              1
+            ],
+            "6": [
+              56,
+              57,
+              65,
+              24
+            ],
+            "7": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "9": [
+              59,
+              59,
+              70,
+              10
+            ],
+            "10": [
+              59,
+              59,
+              77,
+              10
+            ],
+            "11": [
+              57,
+              58,
+              84,
+              28
+            ],
+            "12": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "13": [
+              56,
+              56,
+              72,
+              5
+            ],
+            "14": [
+              56,
+              56,
+              65,
+              1
+            ],
+            "15": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "16": [
+              57,
+              57,
+              82,
+              25
+            ],
+            "17": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "18": [
+              56,
+              56,
+              85,
+              2
+            ],
+            "19": [
+              56,
+              67,
+              93,
+              9
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            -180
+          ],
+          "peakParticles": 115,
+          "peakTick": 59,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953,
+          "spiralCentered": true
+        }
+      },
+      "recovery": [],
+      "peak": 0.17343425750732422,
+      "sha256": "bb3ad40873bb409bc08ff270b05f937f03bf78d89bc95ca778298c032747bdee",
+      "opusStart": 0.044,
+      "alignment": {
+        "spell:warning": {
+          "scheduleVsTickMs": 0.67,
+          "corr": 0.8286,
+          "windowSec": 2.15,
+          "clipStartInRecordingSec": 0.3012,
+          "recordingVsAudioTimeMs": 50.499,
+          "durationSec": 2.5089
+        },
+        "spell:descent": {
+          "scheduleVsTickMs": 3.33,
+          "corr": 0.8539,
+          "windowSec": 0.2,
+          "clipStartInRecordingSec": 2.5038,
+          "recordingVsAudioTimeMs": 50.476,
+          "durationSec": 1.7112
+        },
+        "spell:impact": {
+          "scheduleVsTickMs": 2.0,
+          "corr": 0.8727,
+          "windowSec": 0.4,
+          "clipStartInRecordingSec": 2.8025,
+          "recordingVsAudioTimeMs": 50.499,
+          "durationSec": 3.5281
+        },
+        "spell:hit": {
+          "scheduleVsTickMs": 2.0,
+          "corr": 0.7621,
+          "windowSec": 0.15,
+          "clipStartInRecordingSec": 2.8025,
+          "recordingVsAudioTimeMs": 50.499,
+          "durationSec": 3.0102
+        }
+      },
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        },
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 11
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 55,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    },
+    "healRec/heal-1-1": {
+      "seat": 1,
+      "spell": {
+        "end": 55,
+        "enhanced": true,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.2560000000000001,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0,
+          "voicePeak": 0.18483899533748627,
+          "endedAt": 2.7680000000000002
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 2.4533333333333336,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0,
+          "voicePeak": 0.26756739616394043,
+          "endedAt": 4.165333333333334
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "drop",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 55,
+          "owner": 14,
+          "shown": 55,
+          "reason": "shared-impact"
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 2.7573333333333334,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0,
+          "voicePeak": 0.2477453649044037,
+          "endedAt": 6.288
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 2.7573333333333334,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0,
+          "voicePeak": 0.16555577516555786,
+          "endedAt": 5.768
+        }
+      ],
+      "seek": [
+        [
+          12,
+          "heal/warning"
+        ],
+        [
+          58,
+          "heal/impact"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 56,
+          "clip": 402,
+          "audioTime": 7.349333333333333,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning": {
+          "start": 5,
+          "first": 6,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "4": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "5": [
+              6,
+              6,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            20,
+            0,
+            180
+          ],
+          "peakParticles": 6,
+          "peakTick": 6,
+          "maxInstances": 1
+        },
+        "heal/impact": {
+          "start": 55,
+          "first": 56,
+          "last": 105,
+          "layerWindows": {
+            "0": [
+              56,
+              60,
+              95,
+              3
+            ],
+            "1": [
+              56,
+              71,
+              99,
+              14
+            ],
+            "2": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "3": [
+              56,
+              61,
+              75,
+              3
+            ],
+            "4": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "5": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "6": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "7": [
+              57,
+              57,
+              66,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "9": [
+              56,
+              56,
+              67,
+              1
+            ],
+            "10": [
+              56,
+              56,
+              62,
+              10
+            ],
+            "11": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "12": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "13": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "14": [
+              56,
+              75,
+              105,
+              10
+            ],
+            "15": [
+              58,
+              59,
+              86,
+              27
+            ],
+            "16": [
+              58,
+              58,
+              75,
+              10
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "firstPosition": [
+            20,
+            0,
+            180
+          ],
+          "peakParticles": 68,
+          "peakTick": 60,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953
+        }
+      },
+      "recovery": [],
+      "peak": 0.167363703250885,
+      "sha256": "226e33dfd985b2c15a29bf05b08f4c787881d9ab176e7db9d593c5e30031b74e",
+      "opusStart": 0.037,
+      "alignment": {
+        "spell:warning": {
+          "scheduleVsTickMs": 6.0,
+          "corr": 0.7943,
+          "windowSec": 2.15,
+          "clipStartInRecordingSec": 0.3048,
+          "recordingVsAudioTimeMs": 48.821,
+          "durationSec": 2.5089
+        },
+        "spell:descent": {
+          "scheduleVsTickMs": 3.33,
+          "corr": 0.8662,
+          "windowSec": 0.2,
+          "clipStartInRecordingSec": 2.5022,
+          "recordingVsAudioTimeMs": 48.844,
+          "durationSec": 1.7112
+        },
+        "spell:impact": {
+          "scheduleVsTickMs": 7.33,
+          "corr": 0.8557,
+          "windowSec": 0.4,
+          "clipStartInRecordingSec": 2.8062,
+          "recordingVsAudioTimeMs": 48.821,
+          "durationSec": 3.5281
+        },
+        "spell:hit": {
+          "scheduleVsTickMs": 7.33,
+          "corr": 0.778,
+          "windowSec": 0.15,
+          "clipStartInRecordingSec": 2.8062,
+          "recordingVsAudioTimeMs": 48.821,
+          "durationSec": 3.0102
+        }
+      },
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        },
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 11
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 55,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    },
+    "healLow/heal-0-0": {
+      "seat": 0,
+      "spell": {
+        "end": 55,
+        "enhanced": false,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.25066666666666665,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 0.32,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 0.3253333333333333,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 0.3253333333333333,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          12,
+          "heal/warning"
+        ],
+        [
+          58,
+          "heal/impact"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 54,
+          "clip": 402,
+          "audioTime": 0.48533333333333334,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning": {
+          "start": 5,
+          "first": 6,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "4": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "5": [
+              6,
+              6,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            180
+          ],
+          "peakParticles": 6,
+          "peakTick": 6,
+          "maxInstances": 1
+        },
+        "heal/impact": {
+          "start": 55,
+          "first": 56,
+          "last": 105,
+          "layerWindows": {
+            "0": [
+              56,
+              60,
+              95,
+              3
+            ],
+            "1": [
+              56,
+              65,
+              99,
+              8
+            ],
+            "2": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "3": [
+              56,
+              61,
+              75,
+              3
+            ],
+            "4": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "5": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "6": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "7": [
+              57,
+              57,
+              66,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "10": [
+              56,
+              56,
+              62,
+              5
+            ],
+            "11": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "12": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "13": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "14": [
+              56,
+              71,
+              105,
+              8
+            ],
+            "15": [
+              58,
+              59,
+              86,
+              14
+            ],
+            "16": [
+              58,
+              60,
+              75,
+              8
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            180
+          ],
+          "peakParticles": 49,
+          "peakTick": 60,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953
+        }
+      },
+      "recovery": [],
+      "peak": 0.13659465312957764,
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Blue"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "released": true,
+              "team": 0
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    },
+    "healLow/heal-0-1": {
+      "seat": 1,
+      "spell": {
+        "end": 55,
+        "enhanced": false,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 1160
+        },
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Blue",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.22399999999999998,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 0.29333333333333333,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 0.29866666666666664,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 0.29866666666666664,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          12
+        ],
+        [
+          58,
+          "heal/impact_red"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 820
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 54,
+          "clip": 402,
+          "audioTime": 0.41600000000000004,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning_red": {
+          "start": 5,
+          "first": 30,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "1": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "2": [
+              30,
+              30,
+              54,
+              2
+            ],
+            "3": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "4": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "5": [
+              30,
+              30,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            20,
+            0,
+            -180
+          ],
+          "peakParticles": 7,
+          "peakTick": 30,
+          "maxInstances": 1
+        },
+        "heal/impact_red": {
+          "start": 55,
+          "first": 56,
+          "last": 93,
+          "layerWindows": {
+            "0": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "1": [
+              56,
+              61,
+              68,
+              3
+            ],
+            "2": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "3": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "4": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "5": [
+              58,
+              58,
+              68,
+              1
+            ],
+            "6": [
+              56,
+              57,
+              65,
+              12
+            ],
+            "7": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "9": [
+              59,
+              66,
+              70,
+              8
+            ],
+            "10": [
+              59,
+              68,
+              77,
+              8
+            ],
+            "11": [
+              57,
+              58,
+              84,
+              14
+            ],
+            "12": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "14": [
+              56,
+              56,
+              65,
+              1
+            ],
+            "15": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "16": [
+              57,
+              57,
+              82,
+              13
+            ],
+            "17": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "18": [
+              56,
+              56,
+              85,
+              2
+            ],
+            "19": [
+              56,
+              66,
+              93,
+              8
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "firstPosition": [
+            20,
+            0,
+            -180
+          ],
+          "peakParticles": 66,
+          "peakTick": 61,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953,
+          "spiralCentered": true
+        }
+      },
+      "recovery": [],
+      "peak": 0.1797250509262085,
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Blue"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 820.0
+              },
+              "released": true,
+              "team": 0
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    },
+    "healLow/heal-1-0": {
+      "seat": 0,
+      "spell": {
+        "end": 55,
+        "enhanced": true,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.010666666666666713,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 0.053333333333333344,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "drop",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 55,
+          "owner": 14,
+          "shown": 55,
+          "reason": "shared-impact"
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": -0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 0.058666666666666645,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": -0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 0.058666666666666645,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          12
+        ],
+        [
+          58,
+          "heal/impact_red"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 56,
+          "clip": 402,
+          "audioTime": 0.20266666666666677,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning_red": {
+          "start": 5,
+          "first": 30,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "1": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "2": [
+              30,
+              30,
+              54,
+              2
+            ],
+            "3": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "4": [
+              30,
+              30,
+              54,
+              1
+            ],
+            "5": [
+              30,
+              30,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            -180
+          ],
+          "peakParticles": 7,
+          "peakTick": 30,
+          "maxInstances": 1
+        },
+        "heal/impact_red": {
+          "start": 55,
+          "first": 56,
+          "last": 93,
+          "layerWindows": {
+            "0": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "1": [
+              56,
+              61,
+              68,
+              3
+            ],
+            "2": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "3": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "4": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "5": [
+              58,
+              58,
+              68,
+              1
+            ],
+            "6": [
+              56,
+              57,
+              65,
+              12
+            ],
+            "7": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "9": [
+              59,
+              66,
+              70,
+              8
+            ],
+            "10": [
+              59,
+              68,
+              77,
+              8
+            ],
+            "11": [
+              57,
+              58,
+              84,
+              14
+            ],
+            "12": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "14": [
+              56,
+              56,
+              65,
+              1
+            ],
+            "15": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "16": [
+              57,
+              57,
+              82,
+              13
+            ],
+            "17": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "18": [
+              56,
+              56,
+              85,
+              2
+            ],
+            "19": [
+              56,
+              66,
+              93,
+              8
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "firstPosition": [
+            -20,
+            0,
+            -180
+          ],
+          "peakParticles": 66,
+          "peakTick": 61,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953,
+          "spiralCentered": true
+        }
+      },
+      "recovery": [],
+      "peak": 0.1488201916217804,
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        },
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 11
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 55,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    },
+    "healLow/heal-1-1": {
+      "seat": 1,
+      "spell": {
+        "end": 55,
+        "enhanced": true,
+        "id": 14,
+        "impact": 55,
+        "innerRadius": 0,
+        "key": "heal",
+        "origin": {
+          "x": 360,
+          "y": 120
+        },
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "radius": 110,
+        "range": 0,
+        "skillRadius": 0,
+        "speed": 0,
+        "team": "Red",
+        "waveWidth": 0
+      },
+      "traces": [
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:warning",
+          "tick": 5,
+          "seq": 25,
+          "clip": 401,
+          "audioTime": 0.016000000000000014,
+          "owner": 14,
+          "shown": 5,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 45,
+          "clip": 402,
+          "audioTime": 0.058666666666666645,
+          "owner": 14,
+          "shown": 49,
+          "offset": 0
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:warning",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerEnd",
+          "phase": "spell:descent",
+          "tick": 55,
+          "seq": 50,
+          "owner": 14,
+          "shown": 55
+        },
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "drop",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 55,
+          "owner": 14,
+          "shown": 55,
+          "reason": "shared-impact"
+        },
+        {
+          "gain": 0.6309573650360107,
+          "pan": 0.03611111268401146,
+          "cents": 0,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:impact",
+          "tick": 55,
+          "seq": 51,
+          "clip": 403,
+          "audioTime": 0.06400000000000006,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        },
+        {
+          "gain": 0.3548133969306946,
+          "pan": 0.03611111268401146,
+          "cents": -11.473498344421387,
+          "loop": false,
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "play",
+          "phase": "spell:hit",
+          "tick": 55,
+          "seq": 53,
+          "clip": 1545,
+          "audioTime": 0.06400000000000006,
+          "owner": 14,
+          "shown": 55,
+          "offset": 0
+        }
+      ],
+      "seek": [
+        [
+          12,
+          "heal/warning"
+        ],
+        [
+          58,
+          "heal/impact"
+        ]
+      ],
+      "resumed": [
+        {
+          "kind": "heal",
+          "position": {
+            "x": 340,
+            "y": 460
+          },
+          "action": "layerStart",
+          "phase": "spell:descent",
+          "tick": 49,
+          "seq": 56,
+          "clip": 402,
+          "audioTime": 0.20799999999999996,
+          "owner": 14,
+          "shown": 58,
+          "offset": 0.45
+        }
+      ],
+      "tracks": {
+        "heal/warning": {
+          "start": 5,
+          "first": 6,
+          "last": 54,
+          "layerWindows": {
+            "0": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "1": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "2": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "3": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "4": [
+              6,
+              6,
+              54,
+              1
+            ],
+            "5": [
+              6,
+              6,
+              54,
+              1
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "firstPosition": [
+            20,
+            0,
+            180
+          ],
+          "peakParticles": 6,
+          "peakTick": 6,
+          "maxInstances": 1
+        },
+        "heal/impact": {
+          "start": 55,
+          "first": 56,
+          "last": 105,
+          "layerWindows": {
+            "0": [
+              56,
+              60,
+              95,
+              3
+            ],
+            "1": [
+              56,
+              65,
+              99,
+              8
+            ],
+            "2": [
+              56,
+              56,
+              87,
+              1
+            ],
+            "3": [
+              56,
+              61,
+              75,
+              3
+            ],
+            "4": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "5": [
+              56,
+              56,
+              71,
+              1
+            ],
+            "6": [
+              57,
+              57,
+              76,
+              1
+            ],
+            "7": [
+              57,
+              57,
+              66,
+              1
+            ],
+            "8": [
+              57,
+              57,
+              64,
+              2
+            ],
+            "10": [
+              56,
+              56,
+              62,
+              5
+            ],
+            "11": [
+              56,
+              56,
+              75,
+              1
+            ],
+            "12": [
+              57,
+              57,
+              72,
+              1
+            ],
+            "13": [
+              56,
+              56,
+              85,
+              1
+            ],
+            "14": [
+              56,
+              71,
+              105,
+              8
+            ],
+            "15": [
+              58,
+              59,
+              86,
+              14
+            ],
+            "16": [
+              58,
+              60,
+              75,
+              8
+            ]
+          },
+          "scale": 0.2,
+          "axes": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "firstPosition": [
+            20,
+            0,
+            180
+          ],
+          "peakParticles": 49,
+          "peakTick": 60,
+          "maxInstances": 1,
+          "wingKeys": 38,
+          "wingMovement": 18.959400177001953
+        }
+      },
+      "recovery": [],
+      "peak": 0.16642677783966064,
+      "benefits": {
+        "54": [
+          {
+            "id": 10,
+            "hp": 999945,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ],
+        "55": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": 55
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "114": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 245,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 300,
+            "healPulseStart": null
+          }
+        ],
+        "115": [
+          {
+            "id": 10,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          },
+          {
+            "id": 11,
+            "hp": 1000000,
+            "shield": 0,
+            "healPulseStart": null
+          }
+        ]
+      },
+      "benefitCues": [
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 10
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 53,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 300.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        },
+        {
+          "fact": {
+            "data": {
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "source": {
+                "action": "spell",
+                "form": false,
+                "kind": "heal",
+                "owner": 14,
+                "spell": true,
+                "team": "Red"
+              },
+              "target": 11
+            },
+            "kind": "actionPhase"
+          },
+          "seq": 55,
+          "sounds": [
+            {
+              "form": false,
+              "key": 55,
+              "kind": "heal",
+              "owner": 14,
+              "phase": "spell:hit",
+              "position": {
+                "x": 420.0,
+                "y": 460.0
+              },
+              "released": true,
+              "team": 1
+            }
+          ],
+          "tick": 55
+        }
+      ]
+    }
+  },
+  "workbench": {
+    "empty": {
+      "fx": {
+        "heal/warning": true,
+        "heal/impact": true
+      },
+      "status": [],
+      "audio": [
+        [
+          7,
+          "layerStart",
+          "spell:warning",
+          401,
+          0.004062499999999946,
+          null
+        ],
+        [
+          51,
+          "layerStart",
+          "spell:descent",
+          402,
+          0.008300000000000552,
+          null
+        ],
+        [
+          57,
+          "layerEnd",
+          "spell:warning",
+          null,
+          null,
+          null
+        ],
+        [
+          57,
+          "layerEnd",
+          "spell:descent",
+          null,
+          null,
+          null
+        ],
+        [
+          57,
+          "play",
+          "spell:impact",
+          403,
+          0,
+          null
+        ]
+      ],
+      "first": 7
+    },
+    "ordinaryFull": {
+      "fx": {
+        "heal/warning": true,
+        "heal/impact": true
+      },
+      "status": [
+        [
+          31,
+          1000000,
+          0,
+          null
+        ]
+      ],
+      "audio": [
+        [
+          31,
+          "layerStart",
+          "spell:warning",
+          401,
+          1.7763568394002506e-16,
+          null
+        ],
+        [
+          75,
+          "layerStart",
+          "spell:descent",
+          402,
+          0.016500000000000625,
+          null
+        ],
+        [
+          81,
+          "layerEnd",
+          "spell:warning",
+          null,
+          null,
+          null
+        ],
+        [
+          81,
+          "layerEnd",
+          "spell:descent",
+          null,
+          null,
+          null
+        ],
+        [
+          81,
+          "play",
+          "spell:impact",
+          403,
+          0,
+          null
+        ]
+      ],
+      "first": 31
+    },
+    "shieldOnly": {
+      "fx": {
+        "heal/warning": true,
+        "heal/impact": true
+      },
+      "status": [
+        [
+          31,
+          1000000,
+          0,
+          null
+        ],
+        [
+          81,
+          1000000,
+          300,
+          null
+        ],
+        [
+          141,
+          1000000,
+          0,
+          null
+        ]
+      ],
+      "audio": [
+        [
+          31,
+          "layerStart",
+          "spell:warning",
+          401,
+          0.00839999999999801,
+          null
+        ],
+        [
+          75,
+          "layerStart",
+          "spell:descent",
+          402,
+          0.008300000000008367,
+          null
+        ],
+        [
+          81,
+          "layerEnd",
+          "spell:warning",
+          null,
+          null,
+          null
+        ],
+        [
+          81,
+          "layerEnd",
+          "spell:descent",
+          null,
+          null,
+          null
+        ],
+        [
+          81,
+          "play",
+          "spell:impact",
+          403,
+          0,
+          null
+        ],
+        [
+          81,
+          "play",
+          "spell:hit",
+          1547,
+          0,
+          null
+        ]
+      ],
+      "first": 31
+    }
+  },
+  "radiusProbe": {
+    "heal-0-0": {
+      "radius": 143,
+      "scales": {
+        "heal/warning": 0.26,
+        "heal/impact": 0.26
+      }
+    },
+    "heal-0-1": {
+      "radius": 143,
+      "scales": {
+        "heal/warning_red": 0.26,
+        "heal/impact_red": 0.26
+      }
+    },
+    "heal-1-0": {
+      "radius": 143,
+      "scales": {
+        "heal/warning_red": 0.26,
+        "heal/impact_red": 0.26
+      }
+    },
+    "heal-1-1": {
+      "radius": 143,
+      "scales": {
+        "heal/warning": 0.26,
+        "heal/impact": 0.26
+      }
+    }
+  }
+}

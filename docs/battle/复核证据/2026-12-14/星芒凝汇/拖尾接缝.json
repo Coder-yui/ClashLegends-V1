@@ -1,0 +1,545 @@
+{
+  "sampleHz": 60,
+  "isolatedCanvas": [
+    300,
+    300
+  ],
+  "threshold": 5,
+  "fields": [
+    "frame",
+    "oldPixels",
+    "oldMaxRgbDelta",
+    "fixedPixels",
+    "fixedMaxRgbDelta"
+  ],
+  "reference": "Independent continuous UV from signed scroll rates and particle birth time. Old path simulated by wrapping at each vertex before interpolation.",
+  "samples": {
+    "stellar_convergence/suction LightTrailFlat": [
+      [
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        52,
+        205,
+        88,
+        0,
+        0
+      ],
+      [
+        58,
+        284,
+        89,
+        0,
+        0
+      ],
+      [
+        60,
+        191,
+        42,
+        0,
+        0
+      ],
+      [
+        86,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        88,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        90,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        164,
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "stellar_convergence/suction DarkTrailFlat": [
+      [
+        12,
+        456,
+        74,
+        0,
+        0
+      ],
+      [
+        52,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        58,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        60,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        86,
+        975,
+        75,
+        0,
+        1
+      ],
+      [
+        88,
+        649,
+        72,
+        0,
+        1
+      ],
+      [
+        90,
+        760,
+        67,
+        0,
+        1
+      ],
+      [
+        164,
+        520,
+        69,
+        0,
+        1
+      ]
+    ],
+    "sru_orderminionsiege/bolt Trail1": [
+      [
+        6,
+        825,
+        67,
+        0,
+        0
+      ],
+      [
+        10,
+        757,
+        69,
+        0,
+        0
+      ],
+      [
+        12,
+        719,
+        64,
+        0,
+        0
+      ],
+      [
+        16,
+        905,
+        68,
+        0,
+        0
+      ],
+      [
+        22,
+        817,
+        56,
+        0,
+        0
+      ],
+      [
+        28,
+        915,
+        63,
+        0,
+        0
+      ],
+      [
+        30,
+        815,
+        72,
+        0,
+        0
+      ]
+    ],
+    "sru_orderminionsiege/bolt Trail2": [
+      [
+        6,
+        348,
+        123,
+        0,
+        0
+      ],
+      [
+        10,
+        303,
+        85,
+        0,
+        0
+      ],
+      [
+        12,
+        328,
+        128,
+        0,
+        0
+      ],
+      [
+        16,
+        347,
+        120,
+        0,
+        0
+      ],
+      [
+        22,
+        361,
+        116,
+        0,
+        0
+      ],
+      [
+        28,
+        355,
+        95,
+        0,
+        1
+      ],
+      [
+        30,
+        373,
+        120,
+        0,
+        0
+      ]
+    ],
+    "sru_chaosminionsiege/bolt Trail1": [
+      [
+        6,
+        872,
+        89,
+        0,
+        0
+      ],
+      [
+        10,
+        829,
+        91,
+        0,
+        0
+      ],
+      [
+        12,
+        768,
+        91,
+        0,
+        0
+      ],
+      [
+        16,
+        962,
+        92,
+        0,
+        1
+      ],
+      [
+        22,
+        907,
+        71,
+        0,
+        0
+      ],
+      [
+        28,
+        1006,
+        83,
+        0,
+        0
+      ],
+      [
+        30,
+        881,
+        106,
+        0,
+        0
+      ]
+    ],
+    "sru_chaosminionsiege/bolt Trail": [
+      [
+        6,
+        314,
+        16,
+        0,
+        0
+      ],
+      [
+        10,
+        269,
+        15,
+        0,
+        0
+      ],
+      [
+        12,
+        253,
+        14,
+        0,
+        0
+      ],
+      [
+        16,
+        246,
+        17,
+        0,
+        0
+      ],
+      [
+        22,
+        306,
+        15,
+        0,
+        0
+      ],
+      [
+        28,
+        42,
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        110,
+        17,
+        0,
+        0
+      ]
+    ]
+  },
+  "videoSha256": "f3d2b0f857defb1ef957aeabef8fea3a6d4225d81271f9cb7b622fae4f01edfb",
+  "replays": {
+    "high": [
+      {
+        "scene": "event_horizon-0-0",
+        "systems": 2,
+        "audioEvents": 4
+      },
+      {
+        "scene": "event_horizon-0-1",
+        "systems": 2,
+        "audioEvents": 4
+      },
+      {
+        "scene": "event_horizon-1-0",
+        "systems": 4,
+        "audioEvents": 6
+      },
+      {
+        "scene": "event_horizon-1-1",
+        "systems": 4,
+        "audioEvents": 6
+      },
+      {
+        "scene": "explosive_cask-0-0",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "explosive_cask-0-1",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "explosive_cask-1-0",
+        "systems": 3,
+        "audioEvents": 2
+      },
+      {
+        "scene": "explosive_cask-1-1",
+        "systems": 3,
+        "audioEvents": 2
+      },
+      {
+        "scene": "mega_inferno_bomb-0-0",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "mega_inferno_bomb-0-1",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "mega_inferno_bomb-1-0",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "mega_inferno_bomb-1-1",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "stasis-0-0",
+        "systems": 5,
+        "audioEvents": 21
+      },
+      {
+        "scene": "stasis-0-1",
+        "systems": 5,
+        "audioEvents": 21
+      },
+      {
+        "scene": "stasis-1-0",
+        "systems": 5,
+        "audioEvents": 17
+      },
+      {
+        "scene": "stasis-1-1",
+        "systems": 5,
+        "audioEvents": 17
+      },
+      {
+        "scene": "stellar_convergence-0-0",
+        "systems": 3,
+        "audioEvents": 8
+      },
+      {
+        "scene": "stellar_convergence-0-1",
+        "systems": 3,
+        "audioEvents": 8
+      },
+      {
+        "scene": "stellar_convergence-1-0",
+        "systems": 4,
+        "audioEvents": 10
+      },
+      {
+        "scene": "stellar_convergence-1-1",
+        "systems": 4,
+        "audioEvents": 10
+      }
+    ],
+    "mobile": [
+      {
+        "scene": "event_horizon-0-0",
+        "systems": 2,
+        "audioEvents": 4
+      },
+      {
+        "scene": "event_horizon-0-1",
+        "systems": 2,
+        "audioEvents": 4
+      },
+      {
+        "scene": "event_horizon-1-0",
+        "systems": 4,
+        "audioEvents": 6
+      },
+      {
+        "scene": "event_horizon-1-1",
+        "systems": 4,
+        "audioEvents": 6
+      },
+      {
+        "scene": "explosive_cask-0-0",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "explosive_cask-0-1",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "explosive_cask-1-0",
+        "systems": 3,
+        "audioEvents": 2
+      },
+      {
+        "scene": "explosive_cask-1-1",
+        "systems": 3,
+        "audioEvents": 2
+      },
+      {
+        "scene": "mega_inferno_bomb-0-0",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "mega_inferno_bomb-0-1",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "mega_inferno_bomb-1-0",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "mega_inferno_bomb-1-1",
+        "systems": 3,
+        "audioEvents": 4
+      },
+      {
+        "scene": "stasis-0-0",
+        "systems": 5,
+        "audioEvents": 21
+      },
+      {
+        "scene": "stasis-0-1",
+        "systems": 5,
+        "audioEvents": 21
+      },
+      {
+        "scene": "stasis-1-0",
+        "systems": 5,
+        "audioEvents": 17
+      },
+      {
+        "scene": "stasis-1-1",
+        "systems": 5,
+        "audioEvents": 17
+      },
+      {
+        "scene": "stellar_convergence-0-0",
+        "systems": 3,
+        "audioEvents": 8
+      },
+      {
+        "scene": "stellar_convergence-0-1",
+        "systems": 3,
+        "audioEvents": 8
+      },
+      {
+        "scene": "stellar_convergence-1-0",
+        "systems": 4,
+        "audioEvents": 10
+      },
+      {
+        "scene": "stellar_convergence-1-1",
+        "systems": 4,
+        "audioEvents": 10
+      }
+    ]
+  }
+}

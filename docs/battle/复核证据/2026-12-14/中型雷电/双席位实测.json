@@ -1,0 +1,6791 @@
+{
+  "desk/medium_lightning-0-0": {
+    "key": "medium_lightning",
+    "seat": 0,
+    "spell": {
+      "end": 45,
+      "enhanced": false,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 220,
+        "y": 260
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 32,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 709,
+        "audioTime": 0.2666666666666666,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.15501141548156738
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:warning",
+        "tick": 5,
+        "seq": 25,
+        "clip": 713,
+        "audioTime": 0.2666666666666666,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.21603986620903015
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 2.2826666666666666,
+        "owner": 3,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.009272191673517227
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 2.2826666666666666,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.009707232937216759
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 80,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 84,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 72,
+        "clip": 711,
+        "audioTime": 2.2826666666666666,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.17350605130195618
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 76,
+        "clip": 710,
+        "audioTime": 2.2826666666666666,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.24450893700122833
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 77,
+        "clip": 712,
+        "audioTime": 2.288,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.13406682014465332
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 81,
+        "clip": 712,
+        "audioTime": 2.288,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.11789494752883911
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 141,
+        "owner": 3,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 141,
+        "owner": 7,
+        "shown": 85
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "medium_lightning/warning"
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning": {
+        "start": 5,
+        "first": 6,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "1": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "2": [
+            10,
+            11,
+            44,
+            15
+          ],
+          "3": [
+            16,
+            34,
+            44,
+            4
+          ],
+          "4": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "5": [
+            10,
+            11,
+            44,
+            15
+          ],
+          "6": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "7": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "8": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "9": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "10": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "11": [
+            6,
+            6,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          -380
+        ],
+        "peakParticles": 41,
+        "peakTick": 36,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            82,
+            1
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          -380
+        ],
+        "peakParticles": 69,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          -380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          -380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            15
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            40
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            18
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            60
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            20
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          -380
+        ],
+        "peakParticles": 159,
+        "peakTick": 47,
+        "maxInstances": 1
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "turret/red_bolt"
+    ],
+    "peak": 0.22559601068496704
+  },
+  "desk/medium_lightning-0-1": {
+    "key": "medium_lightning",
+    "seat": 1,
+    "spell": {
+      "end": 45,
+      "enhanced": false,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 220,
+        "y": 260
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 32,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:warning_enemy",
+        "tick": 25,
+        "seq": 45,
+        "clip": 714,
+        "audioTime": 0.07999999999999996,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 0.17599999999999993,
+        "owner": 3,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 0.17599999999999993,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 79,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 83,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 71,
+        "clip": 711,
+        "audioTime": 0.17599999999999993,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 75,
+        "clip": 710,
+        "audioTime": 0.17599999999999993,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 76,
+        "clip": 712,
+        "audioTime": 0.17599999999999993,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 80,
+        "clip": 712,
+        "audioTime": 0.17599999999999993,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 140,
+        "owner": 3,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 140,
+        "owner": 7,
+        "shown": 85
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning_enemy": {
+        "start": 25,
+        "first": 26,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            26,
+            31,
+            44,
+            5
+          ],
+          "1": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "2": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "3": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "4": [
+            26,
+            26,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "firstPosition": [
+          140,
+          0,
+          380
+        ],
+        "peakParticles": 9,
+        "peakTick": 31,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            82,
+            1
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          220,
+          0,
+          380
+        ],
+        "peakParticles": 69,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          220,
+          0,
+          380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          220,
+          0,
+          380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            15
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            40
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            18
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            60
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            20
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          140,
+          0,
+          380
+        ],
+        "peakParticles": 159,
+        "peakTick": 47,
+        "maxInstances": 1
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "turret/red_bolt"
+    ],
+    "peak": 0.2885921001434326
+  },
+  "desk/medium_lightning-1-0": {
+    "key": "medium_lightning",
+    "seat": 0,
+    "spell": {
+      "end": 45,
+      "enhanced": true,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 220,
+        "y": 1020
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 57,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:warning_enemy",
+        "tick": 25,
+        "seq": 45,
+        "clip": 714,
+        "audioTime": 1.2533333333333339,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0,
+        "voicePeak": 0.27980414032936096
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 2.277333333333333,
+        "owner": 1,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.009272191673517227
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 2.277333333333333,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.009707232937216759
+      },
+      {
+        "gain": 1,
+        "pan": -0.32499998807907104,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 1540,
+        "audioTime": 2.277333333333333,
+        "owner": 18,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.16533230245113373
+      },
+      {
+        "gain": 1,
+        "pan": -0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 1540,
+        "audioTime": 2.277333333333333,
+        "owner": 19,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.16915343701839447
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 1540,
+        "audioTime": 2.277333333333333,
+        "owner": 20,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.16751228272914886
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 79,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 83,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 71,
+        "clip": 711,
+        "audioTime": 2.277333333333333,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.17350605130195618
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 75,
+        "clip": 710,
+        "audioTime": 2.277333333333333,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.24450893700122833
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 76,
+        "clip": 712,
+        "audioTime": 2.277333333333333,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.13406682014465332
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 80,
+        "clip": 712,
+        "audioTime": 2.277333333333333,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0,
+        "voicePeak": 0.11789494752883911
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 70,
+        "seq": 123,
+        "owner": 18,
+        "shown": 70
+      },
+      {
+        "gain": 1,
+        "pan": -0.3430555462837219,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 170,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 70,
+        "seq": 128,
+        "clip": 1541,
+        "audioTime": 3.5199999999999996,
+        "owner": 18,
+        "shown": 70,
+        "offset": 0,
+        "voicePeak": 0.05272179841995239
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 151,
+        "owner": 1,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 151,
+        "owner": 7,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 197,
+        "owner": 19,
+        "shown": 105
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 197,
+        "owner": 20,
+        "shown": 105
+      },
+      {
+        "gain": 1,
+        "pan": -0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 198,
+        "clip": 1541,
+        "audioTime": 5.253333333333334,
+        "owner": 19,
+        "shown": 105,
+        "offset": 0,
+        "voicePeak": 0.05414609611034393
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 198,
+        "clip": 1541,
+        "audioTime": 5.253333333333334,
+        "owner": 20,
+        "shown": 105,
+        "offset": 0,
+        "voicePeak": 0.05362076684832573
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike",
+        "medium_lightning/shield",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning_enemy": {
+        "start": 25,
+        "first": 26,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            26,
+            31,
+            44,
+            5
+          ],
+          "1": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "2": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "3": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "4": [
+            26,
+            26,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          380
+        ],
+        "peakParticles": 9,
+        "peakTick": 31,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            76,
+            85,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          380
+        ],
+        "peakParticles": 69,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            15
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            40
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            18
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            60
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            20
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          380
+        ],
+        "peakParticles": 159,
+        "peakTick": 47,
+        "maxInstances": 1
+      },
+      "medium_lightning/shield": {
+        "start": 45,
+        "first": 46,
+        "last": 104,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            53,
+            2
+          ],
+          "2": [
+            46,
+            46,
+            48,
+            2
+          ],
+          "3": [
+            47,
+            47,
+            50,
+            2
+          ],
+          "4": [
+            49,
+            49,
+            49,
+            2
+          ],
+          "5": [
+            46,
+            46,
+            61,
+            1
+          ],
+          "6": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "7": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "8": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            48,
+            3
+          ],
+          "10": [
+            46,
+            46,
+            52,
+            1
+          ],
+          "11": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "12": [
+            48,
+            48,
+            104,
+            1
+          ],
+          "13": [
+            50,
+            66,
+            100,
+            4
+          ],
+          "14": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "15": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "16": [
+            51,
+            67,
+            100,
+            7
+          ],
+          "17": [
+            51,
+            67,
+            100,
+            7
+          ]
+        },
+        "scale": 0.4376201350440566,
+        "axes": [
+          0.4376201350440566,
+          0.4376201350440566,
+          0.4376201350440566
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          -180,
+          66.89990138803712,
+          307.06835927402346
+        ],
+        "peakParticles": 30,
+        "peakTick": 67,
+        "maxInstances": 3,
+        "depthSamples": [
+          {
+            "tick": 47,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 1587,
+            "full": {
+              "clipped": 0,
+              "occluded": 3245
+            }
+          },
+          {
+            "tick": 53,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4378,
+            "full": {
+              "clipped": 0,
+              "occluded": 4443
+            }
+          },
+          {
+            "tick": 61,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4459,
+            "full": {
+              "clipped": 0,
+              "occluded": 4471
+            }
+          },
+          {
+            "tick": 70,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4651,
+            "full": {
+              "clipped": 0,
+              "occluded": 4768
+            }
+          },
+          {
+            "tick": 87,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4120,
+            "full": {
+              "clipped": 0,
+              "occluded": 4259
+            }
+          },
+          {
+            "tick": 102,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2326,
+            "full": {
+              "clipped": 0,
+              "occluded": 2326
+            }
+          },
+          {
+            "tick": 103,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2486,
+            "full": {
+              "clipped": 0,
+              "occluded": 2486
+            }
+          },
+          {
+            "tick": 104,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2083,
+            "full": {
+              "clipped": 0,
+              "occluded": 2083
+            }
+          }
+        ]
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "turret/blue_bolt"
+    ],
+    "peak": 0.3170192241668701
+  },
+  "desk/medium_lightning-1-1": {
+    "key": "medium_lightning",
+    "seat": 1,
+    "spell": {
+      "end": 45,
+      "enhanced": true,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 220,
+        "y": 1020
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 57,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 709,
+        "audioTime": 0.010666666666666824,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:warning",
+        "tick": 5,
+        "seq": 25,
+        "clip": 713,
+        "audioTime": 0.010666666666666824,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 0.11733333333333351,
+        "owner": 1,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 0.11733333333333351,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.32499998807907104,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 1540,
+        "audioTime": 0.11733333333333351,
+        "owner": 18,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 1540,
+        "audioTime": 0.11733333333333351,
+        "owner": 19,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 1540,
+        "audioTime": 0.11733333333333351,
+        "owner": 20,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 80,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 84,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 72,
+        "clip": 711,
+        "audioTime": 0.11733333333333351,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 76,
+        "clip": 710,
+        "audioTime": 0.11733333333333351,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 77,
+        "clip": 712,
+        "audioTime": 0.11733333333333351,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 81,
+        "clip": 712,
+        "audioTime": 0.11733333333333351,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 70,
+        "seq": 124,
+        "owner": 18,
+        "shown": 70
+      },
+      {
+        "gain": 1,
+        "pan": 0.3430555462837219,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 170,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 70,
+        "seq": 129,
+        "clip": 1541,
+        "audioTime": 0.3253333333333335,
+        "owner": 18,
+        "shown": 70,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 152,
+        "owner": 1,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 152,
+        "owner": 7,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 198,
+        "owner": 19,
+        "shown": 105
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 198,
+        "owner": 20,
+        "shown": 105
+      },
+      {
+        "gain": 1,
+        "pan": 0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 199,
+        "clip": 1541,
+        "audioTime": 0.4906666666666668,
+        "owner": 19,
+        "shown": 105,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 199,
+        "clip": 1541,
+        "audioTime": 0.4906666666666668,
+        "owner": 20,
+        "shown": 105,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "medium_lightning/warning"
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike",
+        "medium_lightning/shield",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning": {
+        "start": 5,
+        "first": 6,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "1": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "2": [
+            10,
+            11,
+            44,
+            15
+          ],
+          "3": [
+            16,
+            34,
+            44,
+            4
+          ],
+          "4": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "5": [
+            10,
+            11,
+            44,
+            15
+          ],
+          "6": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "7": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "8": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "9": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "10": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "11": [
+            6,
+            6,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          140,
+          0,
+          -380
+        ],
+        "peakParticles": 41,
+        "peakTick": 36,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            76,
+            85,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            30
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          220,
+          0,
+          -380
+        ],
+        "peakParticles": 69,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          220,
+          0,
+          -380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          220,
+          0,
+          -380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            15
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            40
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            18
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            60
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            20
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          140,
+          0,
+          -380
+        ],
+        "peakParticles": 159,
+        "peakTick": 47,
+        "maxInstances": 1
+      },
+      "medium_lightning/shield": {
+        "start": 45,
+        "first": 46,
+        "last": 104,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            53,
+            2
+          ],
+          "2": [
+            46,
+            46,
+            48,
+            2
+          ],
+          "3": [
+            47,
+            47,
+            50,
+            2
+          ],
+          "4": [
+            49,
+            49,
+            49,
+            2
+          ],
+          "5": [
+            46,
+            46,
+            61,
+            1
+          ],
+          "6": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "7": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "8": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            48,
+            3
+          ],
+          "10": [
+            46,
+            46,
+            52,
+            1
+          ],
+          "11": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "12": [
+            48,
+            48,
+            104,
+            1
+          ],
+          "13": [
+            50,
+            66,
+            100,
+            4
+          ],
+          "14": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "15": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "16": [
+            51,
+            67,
+            100,
+            7
+          ],
+          "17": [
+            51,
+            67,
+            100,
+            7
+          ]
+        },
+        "scale": 0.4376201350440566,
+        "axes": [
+          0.4376201350440566,
+          0.4376201350440566,
+          0.4376201350440566
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          180,
+          66.89990138803712,
+          -307.06835927402346
+        ],
+        "peakParticles": 30,
+        "peakTick": 67,
+        "maxInstances": 3,
+        "depthSamples": [
+          {
+            "tick": 47,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 1601,
+            "full": {
+              "clipped": 0,
+              "occluded": 3613
+            }
+          },
+          {
+            "tick": 53,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4251,
+            "full": {
+              "clipped": 0,
+              "occluded": 4251
+            }
+          },
+          {
+            "tick": 61,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 3217,
+            "full": {
+              "clipped": 0,
+              "occluded": 3279
+            }
+          },
+          {
+            "tick": 70,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 3838,
+            "full": {
+              "clipped": 0,
+              "occluded": 4043
+            }
+          },
+          {
+            "tick": 87,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4160,
+            "full": {
+              "clipped": 0,
+              "occluded": 4291
+            }
+          },
+          {
+            "tick": 102,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2798,
+            "full": {
+              "clipped": 0,
+              "occluded": 2798
+            }
+          },
+          {
+            "tick": 103,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2855,
+            "full": {
+              "clipped": 0,
+              "occluded": 2855
+            }
+          },
+          {
+            "tick": 104,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2401,
+            "full": {
+              "clipped": 0,
+              "occluded": 2401
+            }
+          }
+        ]
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "turret/blue_bolt"
+    ],
+    "peak": 0.3086565136909485
+  },
+  "low/medium_lightning-0-0": {
+    "key": "medium_lightning",
+    "seat": 0,
+    "spell": {
+      "end": 45,
+      "enhanced": false,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 220,
+        "y": 260
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 32,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 709,
+        "audioTime": 0.03733333333333333,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:warning",
+        "tick": 5,
+        "seq": 25,
+        "clip": 713,
+        "audioTime": 0.03733333333333333,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 0.2506666666666666,
+        "owner": 3,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 0.2506666666666666,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 80,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 84,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 72,
+        "clip": 711,
+        "audioTime": 0.2506666666666666,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 76,
+        "clip": 710,
+        "audioTime": 0.2506666666666666,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 77,
+        "clip": 712,
+        "audioTime": 0.2506666666666666,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 81,
+        "clip": 712,
+        "audioTime": 0.2506666666666666,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 141,
+        "owner": 3,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 141,
+        "owner": 7,
+        "shown": 85
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "medium_lightning/warning"
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning": {
+        "start": 5,
+        "first": 6,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "1": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "2": [
+            10,
+            11,
+            44,
+            8
+          ],
+          "3": [
+            16,
+            34,
+            44,
+            4
+          ],
+          "4": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "5": [
+            10,
+            11,
+            44,
+            8
+          ],
+          "6": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "7": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "8": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "9": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "10": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "11": [
+            6,
+            6,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          -380
+        ],
+        "peakParticles": 27,
+        "peakTick": 36,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            82,
+            1
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          -380
+        ],
+        "peakParticles": 39,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          -380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          -380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            8
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            20
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            9
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            30
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            10
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          -380
+        ],
+        "peakParticles": 92,
+        "peakTick": 47,
+        "maxInstances": 1
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "turret/red_bolt"
+    ],
+    "peak": 0.31363004446029663
+  },
+  "low/medium_lightning-0-1": {
+    "key": "medium_lightning",
+    "seat": 1,
+    "spell": {
+      "end": 45,
+      "enhanced": false,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 220,
+        "y": 260
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 32,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:warning_enemy",
+        "tick": 25,
+        "seq": 45,
+        "clip": 714,
+        "audioTime": 0.08000000000000002,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 0.192,
+        "owner": 3,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 0.192,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 79,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 83,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 71,
+        "clip": 711,
+        "audioTime": 0.192,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 75,
+        "clip": 710,
+        "audioTime": 0.192,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 76,
+        "clip": 712,
+        "audioTime": 0.192,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 80,
+        "clip": 712,
+        "audioTime": 0.192,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 140,
+        "owner": 3,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 260
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 140,
+        "owner": 7,
+        "shown": 85
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning_enemy": {
+        "start": 25,
+        "first": 26,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            26,
+            31,
+            44,
+            5
+          ],
+          "1": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "2": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "3": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "4": [
+            26,
+            26,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "firstPosition": [
+          140,
+          0,
+          380
+        ],
+        "peakParticles": 9,
+        "peakTick": 31,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            82,
+            1
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          220,
+          0,
+          380
+        ],
+        "peakParticles": 39,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          220,
+          0,
+          380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          220,
+          0,
+          380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            8
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            20
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            9
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            30
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            10
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          140,
+          0,
+          380
+        ],
+        "peakParticles": 92,
+        "peakTick": 47,
+        "maxInstances": 1
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "turret/red_bolt"
+    ],
+    "peak": 0.3015505075454712
+  },
+  "low/medium_lightning-1-0": {
+    "key": "medium_lightning",
+    "seat": 0,
+    "spell": {
+      "end": 45,
+      "enhanced": true,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 220,
+        "y": 1020
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 57,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:warning_enemy",
+        "tick": 25,
+        "seq": 45,
+        "clip": 714,
+        "audioTime": 0.04266666666666663,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 0.11199999999999988,
+        "owner": 1,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 715,
+        "audioTime": 0.11199999999999988,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.32499998807907104,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 1540,
+        "audioTime": 0.11199999999999988,
+        "owner": 18,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 1540,
+        "audioTime": 0.11199999999999988,
+        "owner": 19,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 70,
+        "clip": 1540,
+        "audioTime": 0.11199999999999988,
+        "owner": 20,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 79,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 83,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 71,
+        "clip": 711,
+        "audioTime": 0.11199999999999988,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 75,
+        "clip": 710,
+        "audioTime": 0.11199999999999988,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 76,
+        "clip": 712,
+        "audioTime": 0.11199999999999988,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 80,
+        "clip": 712,
+        "audioTime": 0.11199999999999988,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 70,
+        "seq": 123,
+        "owner": 18,
+        "shown": 70
+      },
+      {
+        "gain": 1,
+        "pan": -0.3430555462837219,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 170,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 70,
+        "seq": 128,
+        "clip": 1541,
+        "audioTime": 0.3466666666666667,
+        "owner": 18,
+        "shown": 70,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 151,
+        "owner": 1,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 151,
+        "owner": 7,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 197,
+        "owner": 19,
+        "shown": 105
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 197,
+        "owner": 20,
+        "shown": 105
+      },
+      {
+        "gain": 1,
+        "pan": -0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 198,
+        "clip": 1541,
+        "audioTime": 0.5173333333333332,
+        "owner": 19,
+        "shown": 105,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 198,
+        "clip": 1541,
+        "audioTime": 0.5173333333333332,
+        "owner": 20,
+        "shown": 105,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike",
+        "medium_lightning/shield",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning_enemy": {
+        "start": 25,
+        "first": 26,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            26,
+            31,
+            44,
+            5
+          ],
+          "1": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "2": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "3": [
+            26,
+            26,
+            44,
+            1
+          ],
+          "4": [
+            26,
+            26,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          380
+        ],
+        "peakParticles": 9,
+        "peakTick": 31,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            76,
+            85,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          380
+        ],
+        "peakParticles": 39,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          -220,
+          0,
+          380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            8
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            20
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            9
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            30
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            10
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          -140,
+          0,
+          380
+        ],
+        "peakParticles": 92,
+        "peakTick": 47,
+        "maxInstances": 1
+      },
+      "medium_lightning/shield": {
+        "start": 45,
+        "first": 46,
+        "last": 104,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            53,
+            2
+          ],
+          "2": [
+            46,
+            46,
+            48,
+            2
+          ],
+          "3": [
+            47,
+            47,
+            50,
+            2
+          ],
+          "4": [
+            49,
+            49,
+            49,
+            2
+          ],
+          "5": [
+            46,
+            46,
+            61,
+            1
+          ],
+          "6": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "7": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "8": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            48,
+            3
+          ],
+          "10": [
+            46,
+            46,
+            52,
+            1
+          ],
+          "11": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "12": [
+            48,
+            48,
+            104,
+            1
+          ],
+          "13": [
+            50,
+            66,
+            100,
+            4
+          ],
+          "14": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "15": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "16": [
+            51,
+            67,
+            100,
+            7
+          ],
+          "17": [
+            51,
+            67,
+            100,
+            7
+          ]
+        },
+        "scale": 0.4376201350440566,
+        "axes": [
+          0.4376201350440566,
+          0.4376201350440566,
+          0.4376201350440566
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          -180,
+          66.89990138803712,
+          307.06835927402346
+        ],
+        "peakParticles": 30,
+        "peakTick": 67,
+        "maxInstances": 3,
+        "depthSamples": [
+          {
+            "tick": 47,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 1587,
+            "full": {
+              "clipped": 0,
+              "occluded": 3245
+            }
+          },
+          {
+            "tick": 53,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4378,
+            "full": {
+              "clipped": 0,
+              "occluded": 4443
+            }
+          },
+          {
+            "tick": 61,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4459,
+            "full": {
+              "clipped": 0,
+              "occluded": 4471
+            }
+          },
+          {
+            "tick": 70,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4651,
+            "full": {
+              "clipped": 0,
+              "occluded": 4768
+            }
+          },
+          {
+            "tick": 87,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4120,
+            "full": {
+              "clipped": 0,
+              "occluded": 4259
+            }
+          },
+          {
+            "tick": 102,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2326,
+            "full": {
+              "clipped": 0,
+              "occluded": 2326
+            }
+          },
+          {
+            "tick": 103,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2486,
+            "full": {
+              "clipped": 0,
+              "occluded": 2486
+            }
+          },
+          {
+            "tick": 104,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2083,
+            "full": {
+              "clipped": 0,
+              "occluded": 2083
+            }
+          }
+        ]
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "turret/blue_bolt"
+    ],
+    "peak": 0.35071200132369995
+  },
+  "low/medium_lightning-1-1": {
+    "key": "medium_lightning",
+    "seat": 1,
+    "spell": {
+      "end": 45,
+      "enhanced": true,
+      "id": 12,
+      "impact": 45,
+      "innerRadius": 0,
+      "key": "medium_lightning",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 220,
+        "y": 1020
+      },
+      "radius": 100,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 57,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 709,
+        "audioTime": 0.005333333333333412,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:warning",
+        "tick": 5,
+        "seq": 25,
+        "clip": 713,
+        "audioTime": 0.005333333333333412,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 0.11733333333333329,
+        "owner": 1,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 7.295986394557824,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 715,
+        "audioTime": 0.11733333333333329,
+        "owner": 7,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.32499998807907104,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 1540,
+        "audioTime": 0.11733333333333329,
+        "owner": 18,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 1540,
+        "audioTime": 0.11733333333333329,
+        "owner": 19,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerStart",
+        "phase": "lightning_shield:sustain",
+        "tick": 45,
+        "seq": 71,
+        "clip": 1540,
+        "audioTime": 0.11733333333333329,
+        "owner": 20,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 80,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 84,
+        "owner": 12,
+        "shown": 45,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:strike",
+        "tick": 45,
+        "seq": 72,
+        "clip": 711,
+        "audioTime": 0.11733333333333329,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 45,
+        "seq": 76,
+        "clip": 710,
+        "audioTime": 0.11733333333333329,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.39722222089767456,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 77,
+        "clip": 712,
+        "audioTime": 0.11733333333333329,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "gain": 0.25118863582611084,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "play",
+        "phase": "spell:tower_disable",
+        "tick": 45,
+        "seq": 81,
+        "clip": 712,
+        "audioTime": 0.11733333333333329,
+        "owner": 12,
+        "shown": 45,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 180,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 70,
+        "seq": 124,
+        "owner": 18,
+        "shown": 70
+      },
+      {
+        "gain": 1,
+        "pan": 0.3430555462837219,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 170,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 70,
+        "seq": 129,
+        "clip": 1541,
+        "audioTime": 0.3520000000000001,
+        "owner": 18,
+        "shown": 70,
+        "offset": 0
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 140,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 152,
+        "owner": 1,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 300,
+          "y": 1020
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 85,
+        "seq": 152,
+        "owner": 7,
+        "shown": 85
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 198,
+        "owner": 19,
+        "shown": 105
+      },
+      {
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "layerEnd",
+        "phase": "lightning_shield:sustain",
+        "tick": 105,
+        "seq": 198,
+        "owner": 20,
+        "shown": 105
+      },
+      {
+        "gain": 1,
+        "pan": 0.1805555522441864,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 260,
+          "y": 940
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 199,
+        "clip": 1541,
+        "audioTime": 0.5173333333333334,
+        "owner": 19,
+        "shown": 105,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.2527777850627899,
+        "cents": 0,
+        "loop": false,
+        "kind": "medium_lightning",
+        "position": {
+          "x": 220,
+          "y": 1060
+        },
+        "action": "play",
+        "phase": "lightning_shield:end",
+        "tick": 105,
+        "seq": 199,
+        "clip": 1541,
+        "audioTime": 0.5173333333333334,
+        "owner": 20,
+        "shown": 105,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "medium_lightning/warning"
+      ],
+      [
+        48,
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/disabled",
+        "medium_lightning/tower_crack",
+        "medium_lightning/tower_hit",
+        "medium_lightning/strike",
+        "medium_lightning/shield",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ],
+      [
+        87,
+        "medium_lightning/disabled",
+        "medium_lightning/disabled",
+        "medium_lightning/shield",
+        "medium_lightning/shield"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "medium_lightning/warning": {
+        "start": 5,
+        "first": 6,
+        "last": 44,
+        "layerWindows": {
+          "0": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "1": [
+            25,
+            25,
+            44,
+            1
+          ],
+          "2": [
+            10,
+            11,
+            44,
+            8
+          ],
+          "3": [
+            16,
+            34,
+            44,
+            4
+          ],
+          "4": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "5": [
+            10,
+            11,
+            44,
+            8
+          ],
+          "6": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "7": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "8": [
+            41,
+            41,
+            44,
+            1
+          ],
+          "9": [
+            36,
+            36,
+            44,
+            1
+          ],
+          "10": [
+            6,
+            6,
+            44,
+            1
+          ],
+          "11": [
+            6,
+            6,
+            44,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          140,
+          0,
+          -380
+        ],
+        "peakParticles": 27,
+        "peakTick": 36,
+        "maxInstances": 1
+      },
+      "medium_lightning/disabled": {
+        "start": 45,
+        "first": 46,
+        "last": 90,
+        "layerWindows": {
+          "0": [
+            46,
+            76,
+            85,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "2": [
+            46,
+            46,
+            50,
+            3
+          ],
+          "3": [
+            56,
+            60,
+            90,
+            6
+          ],
+          "4": [
+            46,
+            46,
+            84,
+            3
+          ],
+          "5": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "6": [
+            46,
+            46,
+            75,
+            15
+          ],
+          "7": [
+            84,
+            84,
+            88,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "firstPosition": [
+          220,
+          0,
+          -380
+        ],
+        "peakParticles": 39,
+        "peakTick": 60,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_hit": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            55,
+            3
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0
+        ],
+        "firstPosition": [
+          220,
+          0,
+          -380
+        ],
+        "peakParticles": 3,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/tower_crack": {
+        "start": 45,
+        "first": 46,
+        "last": 55,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            53,
+            5
+          ],
+          "1": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "2": [
+            46,
+            46,
+            55,
+            2
+          ]
+        },
+        "scale": 0.15384615384615385,
+        "axes": [
+          0.15384615384615385,
+          0.15384615384615385,
+          0.15384615384615385
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "firstPosition": [
+          220,
+          0,
+          -380
+        ],
+        "peakParticles": 8,
+        "peakTick": 46,
+        "maxInstances": 2
+      },
+      "medium_lightning/strike": {
+        "start": 45,
+        "first": 46,
+        "last": 85,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            47,
+            4
+          ],
+          "1": [
+            46,
+            46,
+            65,
+            8
+          ],
+          "2": [
+            46,
+            46,
+            75,
+            20
+          ],
+          "3": [
+            46,
+            46,
+            49,
+            1
+          ],
+          "4": [
+            46,
+            46,
+            55,
+            1
+          ],
+          "5": [
+            47,
+            51,
+            85,
+            9
+          ],
+          "6": [
+            46,
+            46,
+            51,
+            2
+          ],
+          "7": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "8": [
+            46,
+            46,
+            57,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            50,
+            30
+          ],
+          "10": [
+            46,
+            46,
+            55,
+            3
+          ],
+          "11": [
+            46,
+            46,
+            50,
+            2
+          ],
+          "12": [
+            46,
+            46,
+            64,
+            10
+          ],
+          "13": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "14": [
+            46,
+            46,
+            60,
+            5
+          ],
+          "15": [
+            48,
+            48,
+            67,
+            1
+          ]
+        },
+        "scale": 0.3076923076923077,
+        "axes": [
+          0.3076923076923077,
+          0.3076923076923077,
+          0.3076923076923077
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "firstPosition": [
+          140,
+          0,
+          -380
+        ],
+        "peakParticles": 92,
+        "peakTick": 47,
+        "maxInstances": 1
+      },
+      "medium_lightning/shield": {
+        "start": 45,
+        "first": 46,
+        "last": 104,
+        "layerWindows": {
+          "0": [
+            46,
+            46,
+            49,
+            2
+          ],
+          "1": [
+            46,
+            46,
+            53,
+            2
+          ],
+          "2": [
+            46,
+            46,
+            48,
+            2
+          ],
+          "3": [
+            47,
+            47,
+            50,
+            2
+          ],
+          "4": [
+            49,
+            49,
+            49,
+            2
+          ],
+          "5": [
+            46,
+            46,
+            61,
+            1
+          ],
+          "6": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "7": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "8": [
+            52,
+            52,
+            104,
+            1
+          ],
+          "9": [
+            46,
+            46,
+            48,
+            3
+          ],
+          "10": [
+            46,
+            46,
+            52,
+            1
+          ],
+          "11": [
+            46,
+            46,
+            48,
+            1
+          ],
+          "12": [
+            48,
+            48,
+            104,
+            1
+          ],
+          "13": [
+            50,
+            66,
+            100,
+            4
+          ],
+          "14": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "15": [
+            51,
+            67,
+            100,
+            4
+          ],
+          "16": [
+            51,
+            67,
+            100,
+            7
+          ],
+          "17": [
+            51,
+            67,
+            100,
+            7
+          ]
+        },
+        "scale": 0.4376201350440566,
+        "axes": [
+          0.4376201350440566,
+          0.4376201350440566,
+          0.4376201350440566
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          180,
+          66.89990138803712,
+          -307.06835927402346
+        ],
+        "peakParticles": 30,
+        "peakTick": 67,
+        "maxInstances": 3,
+        "depthSamples": [
+          {
+            "tick": 47,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 1601,
+            "full": {
+              "clipped": 0,
+              "occluded": 3613
+            }
+          },
+          {
+            "tick": 53,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4251,
+            "full": {
+              "clipped": 0,
+              "occluded": 4251
+            }
+          },
+          {
+            "tick": 61,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 3217,
+            "full": {
+              "clipped": 0,
+              "occluded": 3279
+            }
+          },
+          {
+            "tick": 70,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 3838,
+            "full": {
+              "clipped": 0,
+              "occluded": 4043
+            }
+          },
+          {
+            "tick": 87,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 4160,
+            "full": {
+              "clipped": 0,
+              "occluded": 4291
+            }
+          },
+          {
+            "tick": 102,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2798,
+            "full": {
+              "clipped": 0,
+              "occluded": 2798
+            }
+          },
+          {
+            "tick": 103,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2855,
+            "full": {
+              "clipped": 0,
+              "occluded": 2855
+            }
+          },
+          {
+            "tick": 104,
+            "center": 10.919049713952926,
+            "scale": 0.1507370328033993,
+            "clipped": 0,
+            "occluded": 2401,
+            "full": {
+              "clipped": 0,
+              "occluded": 2401
+            }
+          }
+        ]
+      }
+    },
+    "recovery": [
+      "medium_lightning/disabled",
+      "medium_lightning/disabled",
+      "medium_lightning/strike",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "medium_lightning/shield",
+      "turret/blue_bolt"
+    ],
+    "peak": 0.3319670855998993
+  }
+}

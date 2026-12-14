@@ -1,0 +1,1384 @@
+{
+  "desktop/tidal_wave-0-0": {
+    "seat": 0,
+    "enhanced": false,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0.2506666666666675,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.2156848907470703
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 804
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.8160000000000025,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0,
+        "voicePeak": 0.201597660779953
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.890666666666668,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0,
+        "voicePeak": 0.18598125874996185
+      },
+      {
+        "gain": 1,
+        "pan": 0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.890666666666668,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0,
+        "voicePeak": 0.1947622150182724
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 1.7013333333333343,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0,
+        "voicePeak": 0.19287297129631042
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 388
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 788
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 5.562666666666669,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 516
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 5.562666666666669,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  },
+  "desktop/tidal_wave-0-1": {
+    "seat": 1,
+    "enhanced": false,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0.00533333333333319,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 804
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.03733333333333322,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.08000000000000007,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.08000000000000007,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 0.8053333333333335,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 388
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 788
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 1.392,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 516
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 1.392,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  },
+  "desktop/tidal_wave-1-0": {
+    "seat": 0,
+    "enhanced": true,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/haste"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0.2506666666666675,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.2156848907470703
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 476
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.8213333333333352,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0,
+        "voicePeak": 0.201597660779953
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.8853333333333353,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0,
+        "voicePeak": 0.18598125874996185
+      },
+      {
+        "gain": 1,
+        "pan": 0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.8853333333333353,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0,
+        "voicePeak": 0.1947622150182724
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 1.7226666666666688,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0,
+        "voicePeak": 0.19287297129631042
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 892
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 492
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 5.605333333333334,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 764
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 5.605333333333334,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  },
+  "desktop/tidal_wave-1-1": {
+    "seat": 1,
+    "enhanced": true,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/haste"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 476
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.031999999999999584,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.07466666666666644,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.07466666666666644,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 0.8853333333333335,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 892
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 492
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 1.5893333333333333,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 764
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 1.5893333333333333,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  },
+  "mobile-low/tidal_wave-0-0": {
+    "seat": 0,
+    "enhanced": false,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0.010666666666666824,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 804
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.05333333333333368,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.17600000000000016,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.17600000000000016,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 0.9493333333333336,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 388
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 788
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 1.8133333333333335,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 516
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 1.8133333333333335,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  },
+  "mobile-low/tidal_wave-0-1": {
+    "seat": 1,
+    "enhanced": false,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0.010666666666666824,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 804
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.0479999999999996,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.12799999999999967,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.12799999999999967,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 0.9546666666666668,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 388
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 788
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 1.8026666666666666,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 516
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 1.8026666666666666,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  },
+  "mobile-low/tidal_wave-1-0": {
+    "seat": 0,
+    "enhanced": true,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/haste"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0.005333333333333634,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 476
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.04266666666666641,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.10666666666666647,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.10666666666666647,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 0.992,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 892
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 492
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 1.936,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 764
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 1.936,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  },
+  "mobile-low/tidal_wave-1-1": {
+    "seat": 1,
+    "enhanced": true,
+    "tracks": [
+      "tidal_wave/splash",
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/splash_end"
+    ],
+    "recovered": [
+      "tidal_wave/wave",
+      "tidal_wave/haste",
+      "tidal_wave/haste"
+    ],
+    "hitTailTicks": [],
+    "audio": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 26,
+        "clip": 1288,
+        "audioTime": 0,
+        "owner": 16,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 476
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 31,
+        "clip": 1293,
+        "audioTime": 0.03200000000000003,
+        "owner": 16,
+        "shown": 16,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 344.3608093261719,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 34,
+        "clip": 1290,
+        "audioTime": 0.10133333333333372,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.10833333432674408,
+        "cents": 56.32858657836914,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 420,
+          "y": 500
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 17,
+        "seq": 37,
+        "clip": 1289,
+        "audioTime": 0.10133333333333372,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 125.09685516357422,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 780
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 34,
+        "seq": 69,
+        "clip": 1291,
+        "audioTime": 0.96,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0
+      },
+      {
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 892
+        },
+        "action": "layerEnd",
+        "phase": "spell:wave",
+        "tick": 43,
+        "seq": 82,
+        "owner": 16,
+        "shown": 43
+      }
+    ],
+    "resumed": [
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 492
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 43,
+        "clip": 1293,
+        "audioTime": 1.9466666666666663,
+        "owner": 16,
+        "shown": 17,
+        "offset": 0.05
+      },
+      {
+        "gain": 0.19952623546123505,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "tidal_wave",
+        "position": {
+          "x": 340,
+          "y": 764
+        },
+        "action": "layerStart",
+        "phase": "spell:wave",
+        "tick": 16,
+        "seq": 75,
+        "clip": 1293,
+        "audioTime": 1.9466666666666663,
+        "owner": 16,
+        "shown": 34,
+        "offset": 0.9
+      }
+    ]
+  }
+}

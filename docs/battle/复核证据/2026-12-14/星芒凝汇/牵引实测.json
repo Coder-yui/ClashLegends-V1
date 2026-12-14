@@ -1,0 +1,246 @@
+{
+  "cases": [
+    {
+      "quality": "high",
+      "enhanced": false,
+      "seat": 0,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 2,
+      "scale": 0.4,
+      "seek": {
+        "8": 2,
+        "12": 2,
+        "42": 2,
+        "108": 0
+      }
+    },
+    {
+      "quality": "high",
+      "enhanced": false,
+      "seat": 1,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 2,
+      "scale": 0.4,
+      "seek": {
+        "8": 2,
+        "12": 2,
+        "42": 2,
+        "108": 0
+      }
+    },
+    {
+      "quality": "high",
+      "enhanced": true,
+      "seat": 0,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 3,
+      "scale": 0.4,
+      "seek": {
+        "8": 3,
+        "12": 3,
+        "42": 2,
+        "108": 0
+      }
+    },
+    {
+      "quality": "high",
+      "enhanced": true,
+      "seat": 1,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 3,
+      "scale": 0.4,
+      "seek": {
+        "8": 3,
+        "12": 3,
+        "42": 2,
+        "108": 0
+      }
+    },
+    {
+      "quality": "mobile",
+      "enhanced": false,
+      "seat": 0,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 2,
+      "scale": 0.4,
+      "seek": {
+        "8": 2,
+        "12": 2,
+        "42": 2,
+        "108": 0
+      }
+    },
+    {
+      "quality": "mobile",
+      "enhanced": false,
+      "seat": 1,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 2,
+      "scale": 0.4,
+      "seek": {
+        "8": 2,
+        "12": 2,
+        "42": 2,
+        "108": 0
+      }
+    },
+    {
+      "quality": "mobile",
+      "enhanced": true,
+      "seat": 0,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 3,
+      "scale": 0.4,
+      "seek": {
+        "8": 3,
+        "12": 3,
+        "42": 2,
+        "108": 0
+      }
+    },
+    {
+      "quality": "mobile",
+      "enhanced": true,
+      "seat": 1,
+      "first": 6,
+      "last": 104,
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "maxInstances": 3,
+      "scale": 0.4,
+      "seek": {
+        "8": 3,
+        "12": 3,
+        "42": 2,
+        "108": 0
+      }
+    }
+  ],
+  "depth": {
+    "ortho": [
+      {
+        "key": "stellar_convergence/suction/LightTrailFlat",
+        "tested": true,
+        "below": 0,
+        "above": 5776
+      },
+      {
+        "key": "stellar_convergence/suction/DarkTrailFlat",
+        "tested": true,
+        "below": 0,
+        "above": 5776
+      },
+      {
+        "key": "stellar_convergence/suction/StarBitties",
+        "tested": true,
+        "below": 0,
+        "above": 5776
+      },
+      {
+        "key": "stellar_convergence/suction/PullingEnergies",
+        "tested": false,
+        "below": 5776,
+        "above": 5776
+      },
+      {
+        "key": "stellar_convergence/suction/CenterTar",
+        "tested": false,
+        "below": 5776,
+        "above": 5776
+      }
+    ],
+    "perspective": [
+      {
+        "key": "stellar_convergence/suction/LightTrailFlat",
+        "tested": true,
+        "below": 0,
+        "above": 3600
+      },
+      {
+        "key": "stellar_convergence/suction/DarkTrailFlat",
+        "tested": true,
+        "below": 0,
+        "above": 3600
+      },
+      {
+        "key": "stellar_convergence/suction/StarBitties",
+        "tested": true,
+        "below": 0,
+        "above": 3600
+      },
+      {
+        "key": "stellar_convergence/suction/PullingEnergies",
+        "tested": false,
+        "below": 900,
+        "above": 3600
+      },
+      {
+        "key": "stellar_convergence/suction/CenterTar",
+        "tested": false,
+        "below": 900,
+        "above": 3600
+      }
+    ]
+  }
+}

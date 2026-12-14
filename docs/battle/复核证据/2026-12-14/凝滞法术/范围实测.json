@@ -1,0 +1,234 @@
+[
+  {
+    "quality": "high",
+    "seat": 0,
+    "team": "Blue",
+    "enhanced": false,
+    "impact": 25,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 109.5703125
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 106.9921875,
+        "warpRadius": 109.99999999999999,
+        "firstDistortion": 26,
+        "lastDistortion": 33
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110,
+        "firstDistortion": 26,
+        "lastDistortion": 35
+      }
+    }
+  },
+  {
+    "quality": "high",
+    "seat": 1,
+    "team": "Blue",
+    "enhanced": false,
+    "impact": 25,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 108.7109375
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 106.9921875,
+        "warpRadius": 109.99999999999999,
+        "firstDistortion": 26,
+        "lastDistortion": 33
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110,
+        "firstDistortion": 26,
+        "lastDistortion": 35
+      }
+    }
+  },
+  {
+    "quality": "high",
+    "seat": 0,
+    "team": "Red",
+    "enhanced": true,
+    "impact": 13,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 108.7109375
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 107.8515625,
+        "warpRadius": 109.99999999999999,
+        "firstDistortion": 14,
+        "lastDistortion": 21
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110,
+        "firstDistortion": 14,
+        "lastDistortion": 23
+      }
+    }
+  },
+  {
+    "quality": "high",
+    "seat": 1,
+    "team": "Red",
+    "enhanced": true,
+    "impact": 13,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 109.5703125
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 107.8515625,
+        "warpRadius": 109.99999999999999,
+        "firstDistortion": 14,
+        "lastDistortion": 21
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110,
+        "firstDistortion": 14,
+        "lastDistortion": 23
+      }
+    }
+  },
+  {
+    "quality": "mobile",
+    "seat": 0,
+    "team": "Blue",
+    "enhanced": false,
+    "impact": 25,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 109.5703125
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 106.9921875,
+        "warpRadius": 109.99999999999999
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110
+      }
+    }
+  },
+  {
+    "quality": "mobile",
+    "seat": 1,
+    "team": "Blue",
+    "enhanced": false,
+    "impact": 25,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 108.7109375
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 106.9921875,
+        "warpRadius": 109.99999999999999
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110
+      }
+    }
+  },
+  {
+    "quality": "mobile",
+    "seat": 0,
+    "team": "Red",
+    "enhanced": true,
+    "impact": 13,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 108.7109375
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing_red": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 107.8515625,
+        "warpRadius": 109.99999999999999
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110
+      }
+    }
+  },
+  {
+    "quality": "mobile",
+    "seat": 1,
+    "team": "Red",
+    "enhanced": true,
+    "impact": 13,
+    "radius": 110,
+    "systems": {
+      "stasis/native/warning": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 109.5703125
+      },
+      "stasis/native/flight": {
+        "scale": 0.3142857142857143
+      },
+      "stasis/native/landing": {
+        "scale": 0.5472636815920398,
+        "ringRadius": 107.8515625,
+        "warpRadius": 109.99999999999999
+      },
+      "stasis/native/impact": {
+        "scale": 0.3548387096774194,
+        "ringRadius": 109.5703125,
+        "warpRadius": 110
+      }
+    }
+  }
+]

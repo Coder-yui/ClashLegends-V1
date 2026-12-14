@@ -1,0 +1,3116 @@
+{
+  "desktop/convergent_pulse-0-0": {
+    "key": "convergent_pulse",
+    "seat": 0,
+    "spell": {
+      "end": 18,
+      "enhanced": false,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.31999999999999995,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.21045082807540894
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.31999999999999995,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.17792493104934692
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 29,
+        "clip": 137,
+        "audioTime": 0.9173333333333332,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0,
+        "voicePeak": 0.27475690841674805
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            25
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            15
+          ],
+          "18": [
+            18,
+            18,
+            27,
+            1
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "firstPosition": [
+          -20,
+          8.318265829065709,
+          180
+        ],
+        "peakParticles": 56,
+        "peakTick": 14,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            -20,
+            8.318265829065709,
+            180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            18,
+            33,
+            12
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          -20,
+          49.90959497439426,
+          180
+        ],
+        "peakParticles": 18,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            -20,
+            49.90959497439426,
+            180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.20969167351722717
+  },
+  "desktop/convergent_pulse-0-1": {
+    "key": "convergent_pulse",
+    "seat": 1,
+    "spell": {
+      "end": 18,
+      "enhanced": false,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.2506666666666667,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.2506666666666667,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 29,
+        "clip": 137,
+        "audioTime": 0.3466666666666667,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            25
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            15
+          ],
+          "18": [
+            18,
+            18,
+            27,
+            1
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "firstPosition": [
+          20,
+          8.318265829065709,
+          -180
+        ],
+        "peakParticles": 56,
+        "peakTick": 14,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            20,
+            8.318265829065709,
+            -180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            18,
+            33,
+            12
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          20,
+          49.90959497439426,
+          -180
+        ],
+        "peakParticles": 18,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            20,
+            49.90959497439426,
+            -180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.23244811594486237
+  },
+  "desktop/convergent_pulse-1-0": {
+    "key": "convergent_pulse",
+    "seat": 0,
+    "spell": {
+      "end": 18,
+      "enhanced": true,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 130,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.2506666666666666,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.21045082807540894
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.2506666666666666,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.17792493104934692
+      },
+      {
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 33,
+        "owner": 12,
+        "shown": 18,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 30,
+        "clip": 137,
+        "audioTime": 0.9013333333333335,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0,
+        "voicePeak": 0.27475690841674805
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            25
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            15
+          ],
+          "18": [
+            18,
+            18,
+            27,
+            1
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "firstPosition": [
+          -20,
+          10.298805312176594,
+          -180
+        ],
+        "peakParticles": 56,
+        "peakTick": 14,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            -20,
+            10.298805312176594,
+            -180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            18,
+            33,
+            12
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          -20,
+          61.79283187305956,
+          -180
+        ],
+        "peakParticles": 18,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            -20,
+            61.79283187305956,
+            -180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.1901138424873352
+  },
+  "desktop/convergent_pulse-1-1": {
+    "key": "convergent_pulse",
+    "seat": 1,
+    "spell": {
+      "end": 18,
+      "enhanced": true,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 130,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.010666666666666602,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.010666666666666602,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 33,
+        "owner": 12,
+        "shown": 18,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 30,
+        "clip": 137,
+        "audioTime": 0.07466666666666666,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            25
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            15
+          ],
+          "18": [
+            18,
+            18,
+            27,
+            1
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "firstPosition": [
+          20,
+          10.298805312176594,
+          180
+        ],
+        "peakParticles": 56,
+        "peakTick": 14,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            20,
+            10.298805312176594,
+            180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            18,
+            33,
+            12
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          20,
+          61.79283187305956,
+          180
+        ],
+        "peakParticles": 18,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            20,
+            61.79283187305956,
+            180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.282482385635376
+  },
+  "mobile-low/convergent_pulse-0-0": {
+    "key": "convergent_pulse",
+    "seat": 0,
+    "spell": {
+      "end": 18,
+      "enhanced": false,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.272,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.272,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 29,
+        "clip": 137,
+        "audioTime": 0.44800000000000006,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            13
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            8
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          -20,
+          8.318265829065709,
+          180
+        ],
+        "peakParticles": 41,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            -20,
+            8.318265829065709,
+            180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            28,
+            33,
+            8
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          -20,
+          49.90959497439426,
+          180
+        ],
+        "peakParticles": 14,
+        "peakTick": 6,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            -20,
+            49.90959497439426,
+            180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.21644577383995056
+  },
+  "mobile-low/convergent_pulse-0-1": {
+    "key": "convergent_pulse",
+    "seat": 1,
+    "spell": {
+      "end": 18,
+      "enhanced": false,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.31466666666666665,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.31466666666666665,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 29,
+        "clip": 137,
+        "audioTime": 0.5546666666666666,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            13
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            8
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          20,
+          8.318265829065709,
+          -180
+        ],
+        "peakParticles": 41,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            20,
+            8.318265829065709,
+            -180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            28,
+            33,
+            8
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.27727552763552366,
+        "axes": [
+          0.27727552763552366,
+          0.27727552763552366,
+          0.27727552763552366
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          20,
+          49.90959497439426,
+          -180
+        ],
+        "peakParticles": 14,
+        "peakTick": 6,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            20,
+            49.90959497439426,
+            -180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.2052639126777649
+  },
+  "mobile-low/convergent_pulse-1-0": {
+    "key": "convergent_pulse",
+    "seat": 0,
+    "spell": {
+      "end": 18,
+      "enhanced": true,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 130,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.015999999999999792,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.015999999999999792,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 33,
+        "owner": 12,
+        "shown": 18,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 30,
+        "clip": 137,
+        "audioTime": 0.14933333333333332,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            13
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            8
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          -20,
+          10.298805312176594,
+          -180
+        ],
+        "peakParticles": 41,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            -20,
+            10.298805312176594,
+            -180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            28,
+            33,
+            8
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          -20,
+          61.79283187305956,
+          -180
+        ],
+        "peakParticles": 14,
+        "peakTick": 6,
+        "maxInstances": 1,
+        "enemyTint": true,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            -20,
+            61.79283187305956,
+            -180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.22003640234470367
+  },
+  "mobile-low/convergent_pulse-1-1": {
+    "key": "convergent_pulse",
+    "seat": 1,
+    "spell": {
+      "end": 18,
+      "enhanced": true,
+      "id": 12,
+      "impact": 18,
+      "innerRadius": 0,
+      "key": "convergent_pulse",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 105,
+      "range": 0,
+      "skillRadius": 130,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 13,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 20,
+        "clip": 134,
+        "audioTime": 0.010666666666666602,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:charge",
+        "tick": 5,
+        "seq": 21,
+        "clip": 135,
+        "audioTime": 0.010666666666666602,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "drop",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 33,
+        "owner": 12,
+        "shown": 18,
+        "reason": "shared-impact"
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "convergent_pulse",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:hit",
+        "tick": 18,
+        "seq": 30,
+        "clip": 137,
+        "audioTime": 0.17599999999999993,
+        "owner": 12,
+        "shown": 18,
+        "offset": 0
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        12,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ],
+      [
+        21,
+        "convergent_pulse/ball",
+        "convergent_pulse/pulse"
+      ]
+    ],
+    "resumed": [],
+    "tracks": {
+      "convergent_pulse/pulse": {
+        "start": 5,
+        "first": 6,
+        "last": 49,
+        "layerWindows": {
+          "0": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            11,
+            2
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            10,
+            10,
+            49,
+            2
+          ],
+          "4": [
+            10,
+            10,
+            23,
+            1
+          ],
+          "5": [
+            10,
+            10,
+            27,
+            1
+          ],
+          "6": [
+            6,
+            16,
+            29,
+            2
+          ],
+          "7": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "8": [
+            10,
+            10,
+            18,
+            2
+          ],
+          "9": [
+            12,
+            12,
+            22,
+            1
+          ],
+          "10": [
+            12,
+            12,
+            22,
+            2
+          ],
+          "11": [
+            14,
+            14,
+            22,
+            13
+          ],
+          "12": [
+            18,
+            18,
+            20,
+            1
+          ],
+          "13": [
+            18,
+            18,
+            24,
+            1
+          ],
+          "14": [
+            18,
+            18,
+            27,
+            3
+          ],
+          "15": [
+            10,
+            10,
+            19,
+            2
+          ],
+          "16": [
+            6,
+            6,
+            9,
+            1
+          ],
+          "17": [
+            10,
+            10,
+            21,
+            8
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "firstPosition": [
+          20,
+          10.298805312176594,
+          180
+        ],
+        "peakParticles": 41,
+        "peakTick": 18,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            65,
+            105,
+            185,
+            255
+          ],
+          "position": [
+            20,
+            10.298805312176594,
+            180
+          ]
+        }
+      },
+      "convergent_pulse/ball": {
+        "start": 5,
+        "first": 6,
+        "last": 33,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            15,
+            2
+          ],
+          "1": [
+            6,
+            6,
+            10,
+            1
+          ],
+          "2": [
+            6,
+            6,
+            11,
+            1
+          ],
+          "3": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "4": [
+            6,
+            6,
+            17,
+            5
+          ],
+          "7": [
+            18,
+            18,
+            27,
+            2
+          ],
+          "8": [
+            18,
+            18,
+            24,
+            2
+          ],
+          "9": [
+            18,
+            18,
+            30,
+            1
+          ],
+          "10": [
+            18,
+            28,
+            33,
+            8
+          ],
+          "11": [
+            18,
+            18,
+            23,
+            1
+          ]
+        },
+        "scale": 0.34329351040588646,
+        "axes": [
+          0.34329351040588646,
+          0.34329351040588646,
+          0.34329351040588646
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "firstPosition": [
+          20,
+          61.79283187305956,
+          180
+        ],
+        "peakParticles": 14,
+        "peakTick": 6,
+        "maxInstances": 1,
+        "enemyTint": false,
+        "meshCheck": {
+          "alphas": [
+            0,
+            255
+          ],
+          "position": [
+            20,
+            61.79283187305956,
+            180
+          ]
+        }
+      }
+    },
+    "recovery": [],
+    "peak": 0.2389678955078125
+  }
+}

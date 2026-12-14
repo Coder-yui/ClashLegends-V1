@@ -1,0 +1,686 @@
+[
+  {
+    "system": "corrosion/cast",
+    "light": false,
+    "rows": [
+      {
+        "name": "Embers1",
+        "peak": 568,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "FireLine",
+        "peak": 480,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "FireLine1",
+        "peak": 1517,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh",
+        "peak": 2110,
+        "peakTime": 0.75,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh1",
+        "peak": 542,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh2",
+        "peak": 419,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh3",
+        "peak": 436,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh4",
+        "peak": 599,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh5",
+        "peak": 5150,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh6",
+        "peak": 6072,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Ring_A",
+        "peak": 386,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A1",
+        "peak": 1210,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      }
+    ]
+  },
+  {
+    "system": "corrosion/cast",
+    "light": true,
+    "rows": [
+      {
+        "name": "Embers1",
+        "peak": 566,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "FireLine",
+        "peak": 480,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "FireLine1",
+        "peak": 1847,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh",
+        "peak": 2105,
+        "peakTime": 0.75,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh1",
+        "peak": 569,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh2",
+        "peak": 528,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh3",
+        "peak": 441,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh4",
+        "peak": 683,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh5",
+        "peak": 7646,
+        "peakTime": 0.6,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Temp_Mesh6",
+        "peak": 6071,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": true
+      },
+      {
+        "name": "Ring_A",
+        "peak": 1218,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A1",
+        "peak": 3946,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      }
+    ]
+  },
+  {
+    "system": "corrosion/area",
+    "light": false,
+    "rows": [
+      {
+        "name": "Dark Under Glow",
+        "peak": 17364,
+        "peakTime": 1.25,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Additive Flame Wave",
+        "peak": 8648,
+        "peakTime": 0.97,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "alpha Flame Wave",
+        "peak": 12821,
+        "peakTime": 1.25,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Small Ripples",
+        "peak": 8293,
+        "peakTime": 1.25,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring Alpha Fill",
+        "peak": 4363,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Additive Ring",
+        "peak": 3979,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers1",
+        "peak": 33,
+        "peakTime": 0.85,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring Blur",
+        "peak": 2133,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers2",
+        "peak": 675,
+        "peakTime": 1.08,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ground_Mesh2",
+        "peak": 15571,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Energy Cracks",
+        "peak": 3215,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      }
+    ]
+  },
+  {
+    "system": "corrosion/area",
+    "light": true,
+    "rows": [
+      {
+        "name": "Dark Under Glow",
+        "peak": 19016,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Additive Flame Wave",
+        "peak": 8643,
+        "peakTime": 0.97,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "alpha Flame Wave",
+        "peak": 13394,
+        "peakTime": 1.25,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Small Ripples",
+        "peak": 8538,
+        "peakTime": 1.25,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring Alpha Fill",
+        "peak": 5673,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Additive Ring",
+        "peak": 3977,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers1",
+        "peak": 31,
+        "peakTime": 0.85,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring Blur",
+        "peak": 2132,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers2",
+        "peak": 675,
+        "peakTime": 1.08,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ground_Mesh2",
+        "peak": 17740,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Energy Cracks",
+        "peak": 3215,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      }
+    ]
+  },
+  {
+    "system": "corrosion/area_red",
+    "light": false,
+    "rows": [
+      {
+        "name": "Temp_GroundGlow2",
+        "peak": 17353,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh1",
+        "peak": 8648,
+        "peakTime": 0.97,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh2",
+        "peak": 12821,
+        "peakTime": 1.25,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_GroundGlow3",
+        "peak": 920,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh5",
+        "peak": 8223,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A1",
+        "peak": 4567,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A2",
+        "peak": 1372,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A3",
+        "peak": 3975,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers1",
+        "peak": 31,
+        "peakTime": 0.85,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A4",
+        "peak": 2029,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers2",
+        "peak": 1030,
+        "peakTime": 1.08,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ground_Mesh2",
+        "peak": 15220,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ground_Mesh3",
+        "peak": 3237,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      }
+    ]
+  },
+  {
+    "system": "corrosion/area_red",
+    "light": true,
+    "rows": [
+      {
+        "name": "Temp_GroundGlow2",
+        "peak": 19016,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh1",
+        "peak": 8643,
+        "peakTime": 0.97,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh2",
+        "peak": 13394,
+        "peakTime": 1.25,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_GroundGlow3",
+        "peak": 920,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Temp_Mesh5",
+        "peak": 8487,
+        "peakTime": 0.3,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A1",
+        "peak": 5673,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A2",
+        "peak": 1804,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A3",
+        "peak": 3972,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers1",
+        "peak": 31,
+        "peakTime": 0.85,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ring_A4",
+        "peak": 2027,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Embers2",
+        "peak": 1030,
+        "peakTime": 1.08,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ground_Mesh2",
+        "peak": 17410,
+        "peakTime": 0.15,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      },
+      {
+        "name": "Ground_Mesh3",
+        "peak": 3237,
+        "peakTime": 0.45,
+        "residual": 0,
+        "vertexFade": 0,
+        "reverseFace": 0,
+        "fixedMask": false
+      }
+    ]
+  }
+]

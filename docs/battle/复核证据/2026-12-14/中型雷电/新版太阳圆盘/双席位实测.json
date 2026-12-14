@@ -1,0 +1,6932 @@
+{
+  "model": "sun_disc.glb",
+  "sha256": "d74c1eb67fbcf03dcb96aaab0416c22af4fad2030d7c9f94fbe5aa0117ef316f",
+  "realTime": {
+    "desktop/medium_lightning-0-0": {
+      "seat": 0,
+      "enhanced": false,
+      "disc": {
+        "id": 7,
+        "team": 1,
+        "x": 300.0,
+        "y": 260.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/47",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                -20,
+                53.27058743464758,
+                -260
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 15
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 71,
+          "clip": 715,
+          "audioTime": 2.2773333333333334,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 81,
+          "clip": 712,
+          "audioTime": 2.2826666666666666,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11789494752883911
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 141,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.24365711212158203
+    },
+    "desktop/medium_lightning-1-0": {
+      "seat": 0,
+      "enhanced": true,
+      "disc": {
+        "id": 7,
+        "team": 0,
+        "x": 300.0,
+        "y": 1020.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/46",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                -20,
+                53.27058743464758,
+                260
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 15
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 70,
+          "clip": 715,
+          "audioTime": 2.277333333333333,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 80,
+          "clip": 712,
+          "audioTime": 2.277333333333333,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11789494752883911
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 151,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.31975874304771423
+    },
+    "desktop/medium_lightning-0-1": {
+      "seat": 1,
+      "enhanced": false,
+      "disc": {
+        "id": 7,
+        "team": 1,
+        "x": 300.0,
+        "y": 260.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/46",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                20,
+                53.27058743464758,
+                260
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 15
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 70,
+          "clip": 715,
+          "audioTime": 2.2613333333333334,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 80,
+          "clip": 712,
+          "audioTime": 2.2613333333333334,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11540236324071884
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 140,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.29329007863998413
+    },
+    "desktop/medium_lightning-1-1": {
+      "seat": 1,
+      "enhanced": true,
+      "disc": {
+        "id": 7,
+        "team": 0,
+        "x": 300.0,
+        "y": 1020.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/47",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                20,
+                53.27058743464758,
+                -260
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 15
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 71,
+          "clip": 715,
+          "audioTime": 2.277333333333333,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 81,
+          "clip": 712,
+          "audioTime": 2.277333333333333,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11540236324071884
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 152,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.2848282754421234
+    },
+    "low/medium_lightning-0-0": {
+      "seat": 0,
+      "enhanced": false,
+      "disc": {
+        "id": 7,
+        "team": 1,
+        "x": 300.0,
+        "y": 260.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/47",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                -20,
+                53.27058743464758,
+                -260
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 10
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 39
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 71,
+          "clip": 715,
+          "audioTime": 2.277333333333333,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 81,
+          "clip": 712,
+          "audioTime": 2.277333333333333,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11789494752883911
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 141,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.29574447870254517
+    },
+    "low/medium_lightning-0-1": {
+      "seat": 1,
+      "enhanced": false,
+      "disc": {
+        "id": 7,
+        "team": 1,
+        "x": 300.0,
+        "y": 260.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/46",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                20,
+                53.27058743464758,
+                260
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 10
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 39
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 70,
+          "clip": 715,
+          "audioTime": 2.2613333333333334,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 80,
+          "clip": 712,
+          "audioTime": 2.2613333333333334,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11540236324071884
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 260
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 140,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.28660258650779724
+    },
+    "low/medium_lightning-1-0": {
+      "seat": 0,
+      "enhanced": true,
+      "disc": {
+        "id": 7,
+        "team": 0,
+        "x": 300.0,
+        "y": 1020.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/46",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                -20,
+                53.27058743464758,
+                260
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 10
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 39
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 70,
+          "clip": 715,
+          "audioTime": 2.272000000000001,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": -0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 80,
+          "clip": 712,
+          "audioTime": 2.272000000000001,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11789494752883911
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 151,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.32455140352249146
+    },
+    "low/medium_lightning-1-1": {
+      "seat": 1,
+      "enhanced": true,
+      "disc": {
+        "id": 7,
+        "team": 0,
+        "x": 300.0,
+        "y": 1020.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "33": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 1179,
+          "fx": [
+            {
+              "key": "hit/47",
+              "system": "sun_disc/hit",
+              "hitReceiver": 9,
+              "start": 28,
+              "scale": [
+                0.4,
+                0.4,
+                0.4
+              ],
+              "position": [
+                20,
+                53.27058743464758,
+                -260
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 10
+            }
+          ],
+          "overlays": {}
+        },
+        "46": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 919,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 34
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 39
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "84": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 762,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 6
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ],
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "88": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 756,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 2
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              },
+              {
+                "mesh": "mesh_1",
+                "material": "RuinBase",
+                "aligned": true
+              },
+              {
+                "mesh": "",
+                "material": "InnerFoundation",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "90": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 753,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 1
+            }
+          ],
+          "overlays": {}
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      },
+      "voices": [
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": true,
+          "loopSeconds": 7.295986394557824,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerStart",
+          "phase": "spell:zone_sustain",
+          "tick": 45,
+          "seq": 71,
+          "clip": 715,
+          "audioTime": 2.2719999999999994,
+          "owner": 7,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.009707232937216759
+        },
+        {
+          "gain": 0.25118863582611084,
+          "pan": 0.10833333432674408,
+          "cents": 0,
+          "loop": false,
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "play",
+          "phase": "spell:tower_disable",
+          "tick": 45,
+          "seq": 81,
+          "clip": 712,
+          "audioTime": 2.2719999999999994,
+          "owner": 12,
+          "shown": 45,
+          "offset": 0,
+          "voicePeak": 0.11540236324071884
+        },
+        {
+          "kind": "medium_lightning",
+          "position": {
+            "x": 300,
+            "y": 1020
+          },
+          "action": "layerEnd",
+          "phase": "spell:zone_sustain",
+          "tick": 85,
+          "seq": 152,
+          "owner": 7,
+          "shown": 85
+        }
+      ],
+      "masterPeak": 0.28806108236312866
+    }
+  },
+  "simulatedRuin": {
+    "desktop/medium_lightning-0-0": {
+      "seat": 0,
+      "enhanced": false,
+      "disc": {
+        "id": 7,
+        "team": 1,
+        "x": 300.0,
+        "y": 260.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      }
+    },
+    "desktop/medium_lightning-0-1": {
+      "seat": 1,
+      "enhanced": false,
+      "disc": {
+        "id": 7,
+        "team": 1,
+        "x": 300.0,
+        "y": 260.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      }
+    },
+    "desktop/medium_lightning-1-0": {
+      "seat": 0,
+      "enhanced": true,
+      "disc": {
+        "id": 7,
+        "team": 0,
+        "x": 300.0,
+        "y": 1020.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                -60,
+                0,
+                380
+              ],
+              "orientation": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      }
+    },
+    "desktop/medium_lightning-1-1": {
+      "seat": 1,
+      "enhanced": true,
+      "disc": {
+        "id": 7,
+        "team": 0,
+        "x": 300.0,
+        "y": 1020.0
+      },
+      "fire": [
+        23,
+        88
+      ],
+      "stun": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "samples": {
+        "47": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 918,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 64
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_hit",
+              "system": "medium_lightning/tower_hit",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 3
+            },
+            {
+              "key": "disabled/7/medium_lightning/tower_crack",
+              "system": "medium_lightning/tower_crack",
+              "hitReceiver": 7,
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 8
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "StartFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "FlowingEnergy_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "60": {
+          "id": 7,
+          "radius": 50,
+          "controls": [
+            "Stun"
+          ],
+          "hp": 898,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 69
+            }
+          ],
+          "overlays": {
+            "Darkening_B": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ],
+            "Temp_Avatar": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "85": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 761,
+          "fx": [
+            {
+              "key": "disabled/7/medium_lightning/disabled",
+              "system": "medium_lightning/disabled",
+              "start": 45,
+              "scale": [
+                0.15384615384615385,
+                0.15384615384615385,
+                0.15384615384615385
+              ],
+              "position": [
+                60,
+                0,
+                -380
+              ],
+              "orientation": [
+                0,
+                -1,
+                0,
+                6.123233995736766e-17
+              ],
+              "particles": 4
+            }
+          ],
+          "overlays": {
+            "EndFlash_A": [
+              {
+                "mesh": "mesh_0",
+                "material": "defaultMat1",
+                "aligned": true
+              }
+            ]
+          }
+        },
+        "91": {
+          "id": 7,
+          "radius": 50,
+          "controls": [],
+          "hp": 752,
+          "fx": [],
+          "overlays": {}
+        }
+      }
+    }
+  }
+}

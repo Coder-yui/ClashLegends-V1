@@ -1,0 +1,275 @@
+{
+  "metadata": {
+    "version": "16.24.8451217+branch.releases-16-24.content.release"
+  },
+  "files": {
+    "Champions/Lux.wad.client/data/characters/lux/lux.bin": {
+      "sha256": "2ba61c0abdd21661f1d8ab4e869faf1862b397992a5e7b566f090fb8348d55c1",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Champions/Lux.wad.client/data/characters/lux/animations/skin0.bin": {
+      "sha256": "2c249c3b8a76922603e871f4878f98fec35f62512c9b37ac43bd19e2dc019615",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Champions/Lux.wad.client/data/characters/lux/skins/skin0.bin": {
+      "sha256": "e58f3584ba1d779ae9a2f45d3c77a79e3ff81db222023a1a08634d0aab2bbbaf",
+      "keyHash36bdf32b": 1,
+      "keyText": 0,
+      "pathHashcc9d6521": 1,
+      "pathText": 0
+    },
+    "Champions/Lux.wad.client/data/characters/lux/lux_multi_skins_skin0_skins_skin1_skins_skin2_skins_skin3_skins_skin4_skins_skin5.bin": {
+      "sha256": "ca21a60661167c36f6416bdb32f7b93badabab8874e0a7b46e7311579fc1e152",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 2,
+      "pathText": 2
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxr.luabin64": {
+      "sha256": "bc2cdfff5375e586aedd6c34fd183e95d1ac823f6d60c28eba1197ac217d7028",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxr.preload": {
+      "sha256": "43a4713590cb99cad5218815a8e8f8374c7d4ddea030a03e95d71274f017a3b3",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0,
+      "preload": [
+        "testcuberender",
+        "luxrdeathfix",
+        "expirationtimer",
+        "luxrpartfix",
+        "luxrpartfix2",
+        "luxrbeam",
+        "luxrball",
+        "luxrmis"
+      ]
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrball.luabin64": {
+      "sha256": "c0821af3d524b787536ae5b52cf99c8aaf7a4e9d5f0f7ee91d3b7edd429b7dd5",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrbeam.luabin64": {
+      "sha256": "97754539b1e1a1fa249fdfa473f0c339d383af9bcd05e0e86d0fd38421454023",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrbeam.preload": {
+      "sha256": "1b5bbc3ec466d25b0c3f0d6bf13efb41505be50b82ddd2ea4b99cf4207c317df",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0,
+      "preload": [
+        "luxrvfxmis"
+      ]
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrdeathfix.luabin64": {
+      "sha256": "c0821af3d524b787536ae5b52cf99c8aaf7a4e9d5f0f7ee91d3b7edd429b7dd5",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrkilled.luabin64": {
+      "sha256": "555deb06a31b918896aac04a956b0e2b801a9daf8c2d05ddaab133bc0961c8c9",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrmis.luabin64": {
+      "sha256": "9d4c82a8cc381957b7dccf611eaf663f532434c1ba78a8f9e05ac47caf37fa5e",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrmis.preload": {
+      "sha256": "8ea162c9d07ffb72089bc8771b6fb08e000a11759f4cc0c1bb3aa82b94c3fd64",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0,
+      "preload": [
+        "luxr",
+        "luxultimateskinelementmissile",
+        "Lux.LuxIlluminationPassiveShared",
+        "luxrkilled",
+        "Lux.LuxIlluminationPassive"
+      ]
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrpartfix.luabin64": {
+      "sha256": "587bad5ee205b4dd6894f2762fae755a035f24f8708671325e72a3b50e65ad2a",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrpartfix.preload": {
+      "sha256": "0b472c1e66a0bc983187fba5d40f6dd2a9698b8c7c90471b07e292411d54f7cb",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0,
+      "preload": [
+        "testcuberender",
+        "expirationtimer",
+        "luxr"
+      ]
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrpartfix2.luabin64": {
+      "sha256": "9d4c82a8cc381957b7dccf611eaf663f532434c1ba78a8f9e05ac47caf37fa5e",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrpartfix2.preload": {
+      "sha256": "c8f1876f815a5f9ee67c1cc6562937c1366e1b36c90ead8425b6fccfaa225623",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0,
+      "preload": [
+        "testcube",
+        "expirationtimer",
+        "luxr"
+      ]
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrresettracker.luabin64": {
+      "sha256": "555deb06a31b918896aac04a956b0e2b801a9daf8c2d05ddaab133bc0961c8c9",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxruncyclemanager.luabin64": {
+      "sha256": "555deb06a31b918896aac04a956b0e2b801a9daf8c2d05ddaab133bc0961c8c9",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxrvfxmis.luabin64": {
+      "sha256": "3f0a2045ece916ba309d02e3f955760f0e0753b8401d5fe62f20d6260f6602ab",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxilluminatingfraulein.luabin64": {
+      "sha256": "5cd3b9a4f6fd546b742fca379622ef6e427ea509477470fdd2d3632e2a5f0f49",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxilluminationpassive.luabin64": {
+      "sha256": "7e002e72c5900e894076d7372b083e81b160fdbc53d1894f0dddd00f6fc48d57",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxilluminationpassive.preload": {
+      "sha256": "ba580d712cd14f932ac247ab7ee3bde95e040ef9579b35550efc43e05b700f31",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0,
+      "preload": [
+        "luxilluminationpassiveshared",
+        "luxr",
+        "Global.SpellPings",
+        "luxilluminatingfraulein"
+      ]
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxilluminationpassiveshared.luabin64": {
+      "sha256": "555deb06a31b918896aac04a956b0e2b801a9daf8c2d05ddaab133bc0961c8c9",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0
+    },
+    "Scripts.wad.client/data/characters/lux/spells/luxilluminationpassiveshared.preload": {
+      "sha256": "94990bbb583ade4d23573182d30bde149aa4404f73197372bef6a8c313d9210f",
+      "keyHash36bdf32b": 0,
+      "keyText": 0,
+      "pathHashcc9d6521": 0,
+      "pathText": 0,
+      "preload": [
+        "Lux.LuxIlluminationPassiveShared",
+        "luxilluminationpassive"
+      ]
+    }
+  },
+  "key": "Lux_R_tar",
+  "resource": "Characters/Lux/Skins/Skin0/Particles/Lux_Base_R_tar",
+  "emitters": [
+    {
+      "emitterName": "Temp_GroundGlow",
+      "particleLifetime": 0.5,
+      "bindWeight": null,
+      "texture": "ASSETS/Characters/Lux/Skins/Base/Particles/Lux_Base_R_Flash.tex",
+      "miscRenderFlags": null
+    },
+    {
+      "emitterName": "motes",
+      "particleLifetime": 0.7,
+      "bindWeight": null,
+      "texture": "ASSETS/Characters/Lux/Skins/Base/Particles/Lux_Base_R_spark.tex",
+      "miscRenderFlags": null
+    },
+    {
+      "emitterName": "sparks",
+      "particleLifetime": 0.5,
+      "bindWeight": 0.5,
+      "texture": "ASSETS/Characters/Lux/Skins/Base/Particles/Lux_Base_R_spark.tex",
+      "miscRenderFlags": null
+    },
+    {
+      "emitterName": "Flame_Shockwave1",
+      "particleLifetime": 0.5,
+      "bindWeight": 1.0,
+      "texture": "ASSETS/Characters/Lux/Skins/Base/Particles/Lux_Base_R_Glow.tex",
+      "miscRenderFlags": null
+    },
+    {
+      "emitterName": "outerring",
+      "particleLifetime": 0.15,
+      "bindWeight": null,
+      "texture": "ASSETS/Characters/Lux/Skins/Base/Particles/Lux_Base_R_EnergyCircle02.tex",
+      "miscRenderFlags": null
+    },
+    {
+      "emitterName": "smallball",
+      "particleLifetime": 0.4,
+      "bindWeight": 1.0,
+      "texture": "ASSETS/Characters/Lux/Skins/Base/Particles/Diana_Base_R_Glow.tex",
+      "miscRenderFlags": "1"
+    },
+    {
+      "emitterName": "rays",
+      "particleLifetime": 0.25,
+      "bindWeight": 1.0,
+      "texture": "ASSETS/Characters/Lux/Skins/Base/Particles/Lux_Base_P_RainbowRay.tex",
+      "miscRenderFlags": null
+    }
+  ]
+}

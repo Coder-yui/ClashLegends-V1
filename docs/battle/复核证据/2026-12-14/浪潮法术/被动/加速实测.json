@@ -1,0 +1,1412 @@
+{
+  "desktop/tidal_wave-0-0": {
+    "enhanced": false,
+    "seat": 0,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "turret/blue_bolt"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": null,
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  },
+  "desktop/tidal_wave-0-1": {
+    "enhanced": false,
+    "seat": 1,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "turret/blue_bolt"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": null,
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  },
+  "desktop/tidal_wave-1-0": {
+    "enhanced": true,
+    "seat": 0,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "tidal_wave/haste",
+      "tidal_wave/haste",
+      "turret/red_bolt"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": {
+      "start": 15,
+      "first": 16,
+      "last": 54,
+      "layerWindows": {
+        "0": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "1": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "2": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "3": [
+          16,
+          16,
+          23,
+          1
+        ],
+        "4": [
+          16,
+          16,
+          54,
+          1
+        ],
+        "5": [
+          16,
+          32,
+          54,
+          10
+        ],
+        "6": [
+          16,
+          16,
+          54,
+          1
+        ]
+      },
+      "scale": 0.4,
+      "axes": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "firstPosition": [
+        -60,
+        -0.836,
+        -180
+      ],
+      "peakParticles": 17,
+      "peakTick": 32,
+      "maxInstances": 2,
+      "hosts": {
+        "10": {
+          "kind": "training_unit_dummy",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 0,
+          "pixels": {
+            "21": 460,
+            "36": 328,
+            "48": 303
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        },
+        "11": {
+          "kind": "melee_minion",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 3.845386386623415,
+          "pixels": {
+            "21": 176,
+            "36": 97,
+            "48": 130
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        }
+      }
+    },
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  },
+  "desktop/tidal_wave-1-1": {
+    "enhanced": true,
+    "seat": 1,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "tidal_wave/haste",
+      "tidal_wave/haste",
+      "turret/red_bolt"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": {
+      "start": 15,
+      "first": 16,
+      "last": 54,
+      "layerWindows": {
+        "0": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "1": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "2": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "3": [
+          16,
+          16,
+          23,
+          1
+        ],
+        "4": [
+          16,
+          16,
+          54,
+          1
+        ],
+        "5": [
+          16,
+          32,
+          54,
+          10
+        ],
+        "6": [
+          16,
+          16,
+          54,
+          1
+        ]
+      },
+      "scale": 0.4,
+      "axes": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "firstPosition": [
+        60,
+        -0.836,
+        180
+      ],
+      "peakParticles": 17,
+      "peakTick": 32,
+      "maxInstances": 2,
+      "hosts": {
+        "10": {
+          "kind": "training_unit_dummy",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 0,
+          "pixels": {
+            "21": 573,
+            "36": 444,
+            "48": 404
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        },
+        "11": {
+          "kind": "melee_minion",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 3.845386386623415,
+          "pixels": {
+            "21": 263,
+            "36": 295,
+            "48": 216
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        }
+      }
+    },
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  },
+  "mobile-low/tidal_wave-0-0": {
+    "enhanced": false,
+    "seat": 0,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": null,
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  },
+  "mobile-low/tidal_wave-0-1": {
+    "enhanced": false,
+    "seat": 1,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": null,
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  },
+  "mobile-low/tidal_wave-1-0": {
+    "enhanced": true,
+    "seat": 0,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "tidal_wave/haste",
+      "tidal_wave/haste",
+      "turret/red_bolt"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": {
+      "start": 15,
+      "first": 16,
+      "last": 54,
+      "layerWindows": {
+        "0": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "1": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "2": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "3": [
+          16,
+          16,
+          23,
+          1
+        ],
+        "4": [
+          16,
+          16,
+          54,
+          1
+        ],
+        "5": [
+          16,
+          28,
+          54,
+          8
+        ],
+        "6": [
+          16,
+          16,
+          54,
+          1
+        ]
+      },
+      "scale": 0.4,
+      "axes": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "firstPosition": [
+        -60,
+        -0.836,
+        -180
+      ],
+      "peakParticles": 15,
+      "peakTick": 21,
+      "maxInstances": 2,
+      "hosts": {
+        "10": {
+          "kind": "training_unit_dummy",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 0,
+          "pixels": {
+            "21": 1337,
+            "36": 742,
+            "48": 654
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        },
+        "11": {
+          "kind": "melee_minion",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 3.845386386623415,
+          "pixels": {
+            "21": 506,
+            "36": 187,
+            "48": 294
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        }
+      }
+    },
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  },
+  "mobile-low/tidal_wave-1-1": {
+    "enhanced": true,
+    "seat": 1,
+    "recovery": [
+      "tidal_wave/hit",
+      "tidal_wave/wave",
+      "turret/blue_idle",
+      "turret/blue_idle",
+      "turret/red_idle",
+      "turret/red_idle",
+      "tidal_wave/haste",
+      "tidal_wave/haste",
+      "turret/red_bolt"
+    ],
+    "seek": [
+      [
+        12
+      ],
+      [
+        15
+      ],
+      [
+        16,
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        18,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        19,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/splash",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        34,
+        "tidal_wave/hit",
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        42,
+        "tidal_wave/hit",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        44,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        46,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        54,
+        "tidal_wave/hit",
+        "tidal_wave/splash_end",
+        "tidal_wave/wave",
+        "tidal_wave/haste",
+        "tidal_wave/haste"
+      ],
+      [
+        55,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ],
+      [
+        56,
+        "tidal_wave/splash_end",
+        "tidal_wave/wave"
+      ]
+    ],
+    "haste": {
+      "start": 15,
+      "first": 16,
+      "last": 54,
+      "layerWindows": {
+        "0": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "1": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "2": [
+          16,
+          16,
+          35,
+          1
+        ],
+        "3": [
+          16,
+          16,
+          23,
+          1
+        ],
+        "4": [
+          16,
+          16,
+          54,
+          1
+        ],
+        "5": [
+          16,
+          28,
+          54,
+          8
+        ],
+        "6": [
+          16,
+          16,
+          54,
+          1
+        ]
+      },
+      "scale": 0.4,
+      "axes": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "firstPosition": [
+        60,
+        -0.836,
+        180
+      ],
+      "peakParticles": 15,
+      "peakTick": 21,
+      "maxInstances": 2,
+      "hosts": {
+        "10": {
+          "kind": "training_unit_dummy",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 0,
+          "pixels": {
+            "21": 1733,
+            "36": 1021,
+            "48": 969
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        },
+        "11": {
+          "kind": "melee_minion",
+          "start": 15,
+          "until": 55,
+          "first": 16,
+          "originError": 0,
+          "drift": 3.845386386623415,
+          "pixels": {
+            "21": 769,
+            "36": 510,
+            "48": 494
+          },
+          "last": 54,
+          "waterHeights": [
+            24,
+            24,
+            24
+          ]
+        }
+      }
+    },
+    "audio": [
+      [
+        5,
+        "spell:cast",
+        "play"
+      ],
+      [
+        16,
+        "spell:wave",
+        "layerStart"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        17,
+        "spell:hit",
+        "play"
+      ],
+      [
+        34,
+        "spell:hit",
+        "play"
+      ],
+      [
+        43,
+        "spell:wave",
+        "layerEnd"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,6804 @@
+{
+  "desktop/pool_of_reflection-0-0": {
+    "key": "pool_of_reflection",
+    "seat": 0,
+    "spell": {
+      "end": 65,
+      "enhanced": false,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.28266666666666673,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.16611331701278687
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.28266666666666673,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "voicePeak": 0.05105270445346832,
+        "stopFade": 0.7500000000000004
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.28266666666666673,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.14397305250167847
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 900,
+        "audioTime": 0.30933333333333335,
+        "owner": 11,
+        "shown": 6,
+        "offset": 0,
+        "voicePeak": 0.06854894757270813,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 898,
+        "audioTime": 0.30933333333333335,
+        "owner": 12,
+        "shown": 6,
+        "offset": 0,
+        "voicePeak": 0.06239201873540878,
+        "stopFade": 0.75
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 85,
+        "clip": 908,
+        "audioTime": 3.2533333333333334,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0,
+        "voicePeak": 0.022816047072410583
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": -0.08617419004440308,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 904,
+        "audioTime": 4.250666666666667,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ],
+        "voicePeak": 0.039845243096351624
+      },
+      {
+        "gain": 1,
+        "pan": 0.0244490634649992,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 905,
+        "audioTime": 4.253333333333333,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ],
+        "voicePeak": 0.05062942951917648
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.09379889070987701,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 308.0498447189991,
+          "y": 843.9003105620018
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 900,
+        "audioTime": 8.586666666666666,
+        "owner": 11,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 898,
+        "audioTime": 8.586666666666666,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 37,
+        "clip": 1559,
+        "audioTime": 8.586666666666666,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 37,
+        "clip": 910,
+        "audioTime": 8.586666666666666,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 900,
+        "audioTime": 8.586666666666666,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 898,
+        "audioTime": 8.586666666666666,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 84,
+        "clip": 910,
+        "audioTime": 8.586666666666666,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 900,
+        "audioTime": 8.586666666666666,
+        "owner": 11,
+        "shown": 65,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 898,
+        "audioTime": 8.586666666666666,
+        "owner": 12,
+        "shown": 65,
+        "offset": 2.95
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            27
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            23
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            27
+          ],
+          "10": [
+            6,
+            65,
+            125,
+            15
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          -20,
+          0,
+          180
+        ],
+        "peakParticles": 109,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 6,
+        "first": 7,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            7,
+            7,
+            46,
+            1
+          ],
+          "1": [
+            7,
+            7,
+            36,
+            1
+          ],
+          "2": [
+            15,
+            15,
+            84,
+            1
+          ],
+          "3": [
+            17,
+            17,
+            84,
+            1
+          ],
+          "4": [
+            7,
+            7,
+            26,
+            1
+          ],
+          "5": [
+            11,
+            51,
+            84,
+            3
+          ],
+          "6": [
+            13,
+            33,
+            84,
+            2
+          ],
+          "7": [
+            11,
+            31,
+            84,
+            2
+          ],
+          "8": [
+            7,
+            49,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          -60,
+          -48.67116877635063,
+          216.0734363220309
+        ],
+        "peakParticles": 16,
+        "peakTick": 33,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 137.24912090252357,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 8,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 2623
+          },
+          {
+            "tick": 13,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 3714
+          },
+          {
+            "tick": 21,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 9778
+          },
+          {
+            "tick": 31,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8525
+          },
+          {
+            "tick": 48,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 7946
+          },
+          {
+            "tick": 64,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8179
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          -45.97074112059649,
+          -48.67116877635063,
+          191.94270509123504
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 140.23823163185497,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 11198
+          },
+          {
+            "tick": 92,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 2232
+          },
+          {
+            "tick": 100,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 821
+          },
+          {
+            "tick": 110,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.15402120351791382
+  },
+  "desktop/pool_of_reflection-0-1": {
+    "key": "pool_of_reflection",
+    "seat": 1,
+    "spell": {
+      "end": 65,
+      "enhanced": false,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.021333333333333315,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.5
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.021333333333333315,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.021333333333333315,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 900,
+        "audioTime": 0.04266666666666663,
+        "owner": 11,
+        "shown": 6,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 898,
+        "audioTime": 0.04266666666666663,
+        "owner": 12,
+        "shown": 6,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 85,
+        "clip": 908,
+        "audioTime": 0.31999999999999995,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": 0.08617419004440308,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 904,
+        "audioTime": 0.368,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      },
+      {
+        "gain": 1,
+        "pan": -0.0244490634649992,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 905,
+        "audioTime": 0.368,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.09379889070987701,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 308.0498447189991,
+          "y": 843.9003105620018
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 900,
+        "audioTime": 0.5973333333333334,
+        "owner": 11,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 898,
+        "audioTime": 0.5973333333333334,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 37,
+        "clip": 1559,
+        "audioTime": 0.5973333333333334,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 37,
+        "clip": 910,
+        "audioTime": 0.5973333333333334,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 900,
+        "audioTime": 0.5973333333333334,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 898,
+        "audioTime": 0.5973333333333334,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 84,
+        "clip": 910,
+        "audioTime": 0.5973333333333334,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 900,
+        "audioTime": 0.5973333333333334,
+        "owner": 11,
+        "shown": 65,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 898,
+        "audioTime": 0.5973333333333334,
+        "owner": 12,
+        "shown": 65,
+        "offset": 2.95
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            27
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            23
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            27
+          ],
+          "10": [
+            6,
+            65,
+            125,
+            15
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          20,
+          0,
+          -180
+        ],
+        "peakParticles": 109,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/area_red": {
+        "start": 5,
+        "first": 6,
+        "last": 64,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            63,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            64,
+            1
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1
+        ],
+        "firstPosition": [
+          20,
+          0,
+          -180
+        ],
+        "peakParticles": 2,
+        "peakTick": 6,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 6,
+        "first": 7,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            7,
+            7,
+            46,
+            1
+          ],
+          "1": [
+            7,
+            7,
+            36,
+            1
+          ],
+          "2": [
+            15,
+            15,
+            84,
+            1
+          ],
+          "3": [
+            17,
+            17,
+            84,
+            1
+          ],
+          "4": [
+            7,
+            7,
+            26,
+            1
+          ],
+          "5": [
+            11,
+            51,
+            84,
+            3
+          ],
+          "6": [
+            13,
+            33,
+            84,
+            2
+          ],
+          "7": [
+            11,
+            31,
+            84,
+            2
+          ],
+          "8": [
+            7,
+            49,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          60,
+          -48.67116877635063,
+          -216.0734363220309
+        ],
+        "peakParticles": 16,
+        "peakTick": 33,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 137.24912090252357,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 8,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 1320
+          },
+          {
+            "tick": 13,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 1707
+          },
+          {
+            "tick": 21,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 9497
+          },
+          {
+            "tick": 31,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8476
+          },
+          {
+            "tick": 48,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 7922
+          },
+          {
+            "tick": 64,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8312
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          45.97074112059649,
+          -48.67116877635063,
+          -191.94270509123504
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 140.23823163185497,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 10910
+          },
+          {
+            "tick": 92,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 2256
+          },
+          {
+            "tick": 100,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 821
+          },
+          {
+            "tick": 110,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.17174573242664337
+  },
+  "desktop/pool_of_reflection-1-0": {
+    "key": "pool_of_reflection",
+    "seat": 0,
+    "spell": {
+      "end": 65,
+      "enhanced": true,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 899,
+        "audioTime": 0.25599999999999845,
+        "owner": 11,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.04932837188243866,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 900,
+        "audioTime": 0.25599999999999845,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.0687701553106308,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.25599999999999845,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.16611331701278687
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.25599999999999845,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "voicePeak": 0.05105270445346832,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.25599999999999845,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "voicePeak": 0.14397305250167847
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 68,
+        "clip": 908,
+        "audioTime": 3.253333333333332,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0,
+        "voicePeak": 0.022816047072410583
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 455.9958225524637,
+          "y": 455.3418131907023
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": -0.10833333432674408,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 905,
+        "audioTime": 4.2559999999999985,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ],
+        "voicePeak": 0.05045557767152786
+      },
+      {
+        "gain": 1,
+        "pan": 0.1770334392786026,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 458.04928994486517,
+          "y": 455.21228369525414
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 906,
+        "audioTime": 4.2559999999999985,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ],
+        "voicePeak": 0.029998131096363068
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 899,
+        "audioTime": 8.565333333333333,
+        "owner": 11,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 900,
+        "audioTime": 8.565333333333333,
+        "owner": 12,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 35,
+        "clip": 1559,
+        "audioTime": 8.565333333333333,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 910,
+        "audioTime": 8.565333333333333,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 899,
+        "audioTime": 8.565333333333333,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.11057417839765549,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 421.2410820450802,
+          "y": 456.38919003977605
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 900,
+        "audioTime": 8.565333333333333,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 910,
+        "audioTime": 8.565333333333333,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 899,
+        "audioTime": 8.565333333333333,
+        "owner": 11,
+        "shown": 65,
+        "offset": 3
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.11355269700288773,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 422.8907253268834,
+          "y": 457.8447576413671
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 900,
+        "audioTime": 8.565333333333333,
+        "owner": 12,
+        "shown": 65,
+        "offset": 3
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            27
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            23
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            27
+          ],
+          "10": [
+            6,
+            65,
+            125,
+            15
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          -20,
+          0,
+          -180
+        ],
+        "peakParticles": 109,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/area_red": {
+        "start": 5,
+        "first": 6,
+        "last": 64,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            63,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            64,
+            1
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1
+        ],
+        "firstPosition": [
+          -20,
+          0,
+          -180
+        ],
+        "peakParticles": 2,
+        "peakTick": 6,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 5,
+        "first": 6,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            45,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            35,
+            1
+          ],
+          "2": [
+            14,
+            14,
+            84,
+            1
+          ],
+          "3": [
+            16,
+            16,
+            84,
+            1
+          ],
+          "4": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "5": [
+            10,
+            50,
+            84,
+            3
+          ],
+          "6": [
+            12,
+            32,
+            84,
+            2
+          ],
+          "7": [
+            10,
+            30,
+            84,
+            2
+          ],
+          "8": [
+            6,
+            57,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          -60,
+          -48.08095028604707,
+          -175.84906142075596
+        ],
+        "peakParticles": 16,
+        "peakTick": 35,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 7,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 1344
+          },
+          {
+            "tick": 12,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 2036
+          },
+          {
+            "tick": 20,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 11533
+          },
+          {
+            "tick": 30,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10479
+          },
+          {
+            "tick": 47,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10624
+          },
+          {
+            "tick": 63,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10031
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          -57.06484318232769,
+          -48.08095028604707,
+          -177.0648431823277
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 13358
+          },
+          {
+            "tick": 92,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 2213
+          },
+          {
+            "tick": 100,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 944
+          },
+          {
+            "tick": 110,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.17281842231750488
+  },
+  "desktop/pool_of_reflection-1-1": {
+    "key": "pool_of_reflection",
+    "seat": 1,
+    "spell": {
+      "end": 65,
+      "enhanced": true,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 899,
+        "audioTime": 0.016000000000000014,
+        "owner": 11,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.7499999999999998
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 900,
+        "audioTime": 0.016000000000000014,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.7499999999999998
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.016000000000000014,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.5000000000000002
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.016000000000000014,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "stopFade": 0.7500000000000002
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.016000000000000014,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 68,
+        "clip": 908,
+        "audioTime": 0.24,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 455.9958225524637,
+          "y": 455.3418131907023
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": 0.10833333432674408,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 905,
+        "audioTime": 0.28266666666666684,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      },
+      {
+        "gain": 1,
+        "pan": -0.1770334392786026,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 458.04928994486517,
+          "y": 455.21228369525414
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 906,
+        "audioTime": 0.28266666666666684,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 899,
+        "audioTime": 0.5226666666666668,
+        "owner": 11,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 900,
+        "audioTime": 0.5226666666666668,
+        "owner": 12,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 35,
+        "clip": 1559,
+        "audioTime": 0.5226666666666668,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 910,
+        "audioTime": 0.5226666666666668,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 899,
+        "audioTime": 0.5226666666666668,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.11057417839765549,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 421.2410820450802,
+          "y": 456.38919003977605
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 900,
+        "audioTime": 0.5226666666666668,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 910,
+        "audioTime": 0.5226666666666668,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 899,
+        "audioTime": 0.5226666666666668,
+        "owner": 11,
+        "shown": 65,
+        "offset": 3
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.11355269700288773,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 422.8907253268834,
+          "y": 457.8447576413671
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 900,
+        "audioTime": 0.5226666666666668,
+        "owner": 12,
+        "shown": 65,
+        "offset": 3
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            27
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            23
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            27
+          ],
+          "10": [
+            6,
+            65,
+            125,
+            15
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          20,
+          0,
+          180
+        ],
+        "peakParticles": 109,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 5,
+        "first": 6,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            45,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            35,
+            1
+          ],
+          "2": [
+            14,
+            14,
+            84,
+            1
+          ],
+          "3": [
+            16,
+            16,
+            84,
+            1
+          ],
+          "4": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "5": [
+            10,
+            50,
+            84,
+            3
+          ],
+          "6": [
+            12,
+            32,
+            84,
+            2
+          ],
+          "7": [
+            10,
+            30,
+            84,
+            2
+          ],
+          "8": [
+            6,
+            57,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          60,
+          -48.08095028604707,
+          175.84906142075596
+        ],
+        "peakParticles": 16,
+        "peakTick": 35,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 7,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 3142
+          },
+          {
+            "tick": 12,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 4253
+          },
+          {
+            "tick": 20,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 11651
+          },
+          {
+            "tick": 30,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10658
+          },
+          {
+            "tick": 47,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10724
+          },
+          {
+            "tick": 63,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10279
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          57.06484318232769,
+          -48.08095028604707,
+          177.0648431823277
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 13443
+          },
+          {
+            "tick": 92,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 2221
+          },
+          {
+            "tick": 100,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 946
+          },
+          {
+            "tick": 110,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.14474919438362122
+  },
+  "mobile-low/pool_of_reflection-0-0": {
+    "key": "pool_of_reflection",
+    "seat": 0,
+    "spell": {
+      "end": 65,
+      "enhanced": false,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.04800000000000004,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.5
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.04800000000000004,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.04800000000000004,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 900,
+        "audioTime": 0.058666666666666756,
+        "owner": 11,
+        "shown": 6,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 898,
+        "audioTime": 0.058666666666666756,
+        "owner": 12,
+        "shown": 6,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 85,
+        "clip": 908,
+        "audioTime": 0.44266666666666665,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": -0.08617419004440308,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 904,
+        "audioTime": 0.5066666666666667,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      },
+      {
+        "gain": 1,
+        "pan": 0.0244490634649992,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 905,
+        "audioTime": 0.5066666666666667,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.09379889070987701,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 308.0498447189991,
+          "y": 843.9003105620018
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 900,
+        "audioTime": 0.7520000000000001,
+        "owner": 11,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 898,
+        "audioTime": 0.7520000000000001,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 37,
+        "clip": 1559,
+        "audioTime": 0.7520000000000001,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 37,
+        "clip": 910,
+        "audioTime": 0.7520000000000001,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 900,
+        "audioTime": 0.7520000000000001,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 898,
+        "audioTime": 0.7520000000000001,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 84,
+        "clip": 910,
+        "audioTime": 0.7520000000000001,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 900,
+        "audioTime": 0.7520000000000001,
+        "owner": 11,
+        "shown": 65,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 898,
+        "audioTime": 0.7520000000000001,
+        "owner": 12,
+        "shown": 65,
+        "offset": 2.95
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            14
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            12
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            14
+          ],
+          "10": [
+            6,
+            35,
+            125,
+            8
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          -20,
+          0,
+          180
+        ],
+        "peakParticles": 66,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 6,
+        "first": 7,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            7,
+            7,
+            46,
+            1
+          ],
+          "1": [
+            7,
+            7,
+            36,
+            1
+          ],
+          "2": [
+            15,
+            15,
+            84,
+            1
+          ],
+          "3": [
+            17,
+            17,
+            84,
+            1
+          ],
+          "4": [
+            7,
+            7,
+            26,
+            1
+          ],
+          "5": [
+            11,
+            51,
+            84,
+            3
+          ],
+          "6": [
+            13,
+            33,
+            84,
+            2
+          ],
+          "7": [
+            11,
+            31,
+            84,
+            2
+          ],
+          "8": [
+            7,
+            49,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          -60,
+          -48.67116877635063,
+          216.0734363220309
+        ],
+        "peakParticles": 16,
+        "peakTick": 33,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 137.24912090252357,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 8,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 2623
+          },
+          {
+            "tick": 13,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 3714
+          },
+          {
+            "tick": 21,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 9778
+          },
+          {
+            "tick": 31,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8525
+          },
+          {
+            "tick": 48,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 7946
+          },
+          {
+            "tick": 64,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8179
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          -45.97074112059649,
+          -48.67116877635063,
+          191.94270509123504
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 140.23823163185497,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 11198
+          },
+          {
+            "tick": 92,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 2232
+          },
+          {
+            "tick": 100,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 821
+          },
+          {
+            "tick": 110,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.1691286712884903
+  },
+  "mobile-low/pool_of_reflection-0-1": {
+    "key": "pool_of_reflection",
+    "seat": 1,
+    "spell": {
+      "end": 65,
+      "enhanced": false,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 1160
+      },
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Blue",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.04266666666666674,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.5000000000000001
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.04266666666666674,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "stopFade": 0.7500000000000001
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.04266666666666674,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 900,
+        "audioTime": 0.053333333333333344,
+        "owner": 11,
+        "shown": 6,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 860
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 25,
+        "clip": 898,
+        "audioTime": 0.053333333333333344,
+        "owner": 12,
+        "shown": 6,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 84,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 85,
+        "clip": 908,
+        "audioTime": 0.45333333333333337,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 112,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": 0.08617419004440308,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 904,
+        "audioTime": 0.5173333333333333,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      },
+      {
+        "gain": 1,
+        "pan": -0.0244490634649992,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 113,
+        "clip": 905,
+        "audioTime": 0.5173333333333333,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.09379889070987701,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 308.0498447189991,
+          "y": 843.9003105620018
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 900,
+        "audioTime": 0.7626666666666667,
+        "owner": 11,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 37,
+        "clip": 898,
+        "audioTime": 0.7626666666666667,
+        "owner": 12,
+        "shown": 25,
+        "offset": 0.95
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 37,
+        "clip": 1559,
+        "audioTime": 0.7626666666666667,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 37,
+        "clip": 910,
+        "audioTime": 0.7626666666666667,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 900,
+        "audioTime": 0.7626666666666667,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 84,
+        "clip": 898,
+        "audioTime": 0.7626666666666667,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.9
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 820
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 84,
+        "clip": 910,
+        "audioTime": 0.7626666666666667,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.08617419004440308,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 312.2727570790026,
+          "y": 835.4544858419948
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 900,
+        "audioTime": 0.7626666666666667,
+        "owner": 11,
+        "shown": 65,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.0244490634649992,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 373.54101966249686,
+          "y": 847.0820393249937
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 6,
+        "seq": 87,
+        "clip": 898,
+        "audioTime": 0.7626666666666667,
+        "owner": 12,
+        "shown": 65,
+        "offset": 2.95
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            14
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            12
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            14
+          ],
+          "10": [
+            6,
+            35,
+            125,
+            8
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          20,
+          0,
+          -180
+        ],
+        "peakParticles": 66,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/area_red": {
+        "start": 5,
+        "first": 6,
+        "last": 64,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            63,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            64,
+            1
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1
+        ],
+        "firstPosition": [
+          20,
+          0,
+          -180
+        ],
+        "peakParticles": 2,
+        "peakTick": 6,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 6,
+        "first": 7,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            7,
+            7,
+            46,
+            1
+          ],
+          "1": [
+            7,
+            7,
+            36,
+            1
+          ],
+          "2": [
+            15,
+            15,
+            84,
+            1
+          ],
+          "3": [
+            17,
+            17,
+            84,
+            1
+          ],
+          "4": [
+            7,
+            7,
+            26,
+            1
+          ],
+          "5": [
+            11,
+            51,
+            84,
+            3
+          ],
+          "6": [
+            13,
+            33,
+            84,
+            2
+          ],
+          "7": [
+            11,
+            31,
+            84,
+            2
+          ],
+          "8": [
+            7,
+            49,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          60,
+          -48.67116877635063,
+          -216.0734363220309
+        ],
+        "peakParticles": 16,
+        "peakTick": 33,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 137.24912090252357,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 8,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 1320
+          },
+          {
+            "tick": 13,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 1707
+          },
+          {
+            "tick": 21,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 9497
+          },
+          {
+            "tick": 31,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8476
+          },
+          {
+            "tick": 48,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 7922
+          },
+          {
+            "tick": 64,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 8312
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          45.97074112059649,
+          -48.67116877635063,
+          -191.94270509123504
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 34.36580869593447,
+            "centerY": 10.328831223649367,
+            "factor": 0.8845559785163148
+          },
+          "pix_single": {
+            "height": 45.263010846996785,
+            "centerY": 140.23823163185497,
+            "factor": 0.6940027195770236
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 10910
+          },
+          {
+            "tick": 92,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 2256
+          },
+          {
+            "tick": 100,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 821
+          },
+          {
+            "tick": 110,
+            "center": 10.328831223649367,
+            "targetY": 10.328831223649367,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.1984815001487732
+  },
+  "mobile-low/pool_of_reflection-1-0": {
+    "key": "pool_of_reflection",
+    "seat": 0,
+    "spell": {
+      "end": 65,
+      "enhanced": true,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 899,
+        "audioTime": 0.00533333333333319,
+        "owner": 11,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 900,
+        "audioTime": 0.00533333333333319,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.00533333333333319,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.5
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.00533333333333319,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.00533333333333319,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 68,
+        "clip": 908,
+        "audioTime": 0.29866666666666664,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 455.9958225524637,
+          "y": 455.3418131907023
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": -0.10833333432674408,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 905,
+        "audioTime": 0.3466666666666667,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      },
+      {
+        "gain": 1,
+        "pan": 0.1770334392786026,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 458.04928994486517,
+          "y": 455.21228369525414
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 906,
+        "audioTime": 0.3466666666666667,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/area_red",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 899,
+        "audioTime": 0.5866666666666664,
+        "owner": 11,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 900,
+        "audioTime": 0.5866666666666664,
+        "owner": 12,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 35,
+        "clip": 1559,
+        "audioTime": 0.5866666666666664,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 910,
+        "audioTime": 0.5866666666666664,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 899,
+        "audioTime": 0.5866666666666664,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.11057417839765549,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 421.2410820450802,
+          "y": 456.38919003977605
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 900,
+        "audioTime": 0.5866666666666664,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 910,
+        "audioTime": 0.5866666666666664,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 899,
+        "audioTime": 0.5866666666666664,
+        "owner": 11,
+        "shown": 65,
+        "offset": 3
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.11355269700288773,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 422.8907253268834,
+          "y": 457.8447576413671
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 900,
+        "audioTime": 0.5866666666666664,
+        "owner": 12,
+        "shown": 65,
+        "offset": 3
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            14
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            12
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            14
+          ],
+          "10": [
+            6,
+            35,
+            125,
+            8
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          -20,
+          0,
+          -180
+        ],
+        "peakParticles": 66,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/area_red": {
+        "start": 5,
+        "first": 6,
+        "last": 64,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            63,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            64,
+            1
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1
+        ],
+        "firstPosition": [
+          -20,
+          0,
+          -180
+        ],
+        "peakParticles": 2,
+        "peakTick": 6,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 5,
+        "first": 6,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            45,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            35,
+            1
+          ],
+          "2": [
+            14,
+            14,
+            84,
+            1
+          ],
+          "3": [
+            16,
+            16,
+            84,
+            1
+          ],
+          "4": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "5": [
+            10,
+            50,
+            84,
+            3
+          ],
+          "6": [
+            12,
+            32,
+            84,
+            2
+          ],
+          "7": [
+            10,
+            30,
+            84,
+            2
+          ],
+          "8": [
+            6,
+            57,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          -60,
+          -48.08095028604707,
+          -175.84906142075596
+        ],
+        "peakParticles": 16,
+        "peakTick": 35,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 7,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 1344
+          },
+          {
+            "tick": 12,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 2036
+          },
+          {
+            "tick": 20,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 11533
+          },
+          {
+            "tick": 30,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10479
+          },
+          {
+            "tick": 47,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10624
+          },
+          {
+            "tick": 63,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10031
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          -57.06484318232769,
+          -48.08095028604707,
+          -177.0648431823277
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 13358
+          },
+          {
+            "tick": 92,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 2213
+          },
+          {
+            "tick": 100,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 944
+          },
+          {
+            "tick": 110,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.1690252423286438
+  },
+  "mobile-low/pool_of_reflection-1-1": {
+    "key": "pool_of_reflection",
+    "seat": 1,
+    "spell": {
+      "end": 65,
+      "enhanced": true,
+      "id": 14,
+      "impact": 5,
+      "innerRadius": 0,
+      "key": "pool_of_reflection",
+      "origin": {
+        "x": 360,
+        "y": 120
+      },
+      "position": {
+        "x": 340,
+        "y": 460
+      },
+      "radius": 110,
+      "range": 0,
+      "skillRadius": 0,
+      "speed": 0,
+      "team": "Red",
+      "waveWidth": 0
+    },
+    "born": 5,
+    "sampleTick": 24,
+    "stasisTargets": {},
+    "traces": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 899,
+        "audioTime": 0.00533333333333319,
+        "owner": 11,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 900,
+        "audioTime": 0.00533333333333319,
+        "owner": 12,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 22,
+        "clip": 1559,
+        "audioTime": 0.00533333333333319,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0,
+        "stopFade": 0.5
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 22,
+        "clip": 910,
+        "audioTime": 0.00533333333333319,
+        "owner": 14,
+        "shown": 5,
+        "offset": 1.1973687034333125,
+        "stopFade": 0.75
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": -180,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:cast",
+        "tick": 5,
+        "seq": 24,
+        "clip": 901,
+        "audioTime": 0.00533333333333319,
+        "owner": 14,
+        "shown": 5,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_start",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "spell:zone_sustain",
+        "tick": 65,
+        "seq": 67,
+        "owner": 14,
+        "shown": 65
+      },
+      {
+        "gain": 1,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:zone_end",
+        "tick": 65,
+        "seq": 68,
+        "clip": 908,
+        "audioTime": 0.2506666666666666,
+        "owner": 14,
+        "shown": 65,
+        "offset": 0
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 11,
+        "shown": 85
+      },
+      {
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 455.9958225524637,
+          "y": 455.3418131907023
+        },
+        "action": "layerEnd",
+        "phase": "pool_shield:sustain",
+        "tick": 85,
+        "seq": 87,
+        "owner": 12,
+        "shown": 85
+      },
+      {
+        "gain": 1,
+        "pan": 0.10833333432674408,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 905,
+        "audioTime": 0.3039999999999998,
+        "owner": 11,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      },
+      {
+        "gain": 1,
+        "pan": -0.1770334392786026,
+        "cents": 350,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 458.04928994486517,
+          "y": 455.21228369525414
+        },
+        "action": "play",
+        "phase": "spell:shield_end",
+        "tick": 85,
+        "seq": 88,
+        "clip": 906,
+        "audioTime": 0.3039999999999998,
+        "owner": 12,
+        "shown": 85,
+        "offset": 0,
+        "response": [
+          0.04465396702289581,
+          0.7071067690849304,
+          0.9999974966049194
+        ]
+      }
+    ],
+    "childTraces": [],
+    "seek": [
+      [
+        8,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        12,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        68,
+        "pool_of_reflection/area",
+        "pool_of_reflection/shield",
+        "pool_of_reflection/shield"
+      ],
+      [
+        89,
+        "pool_of_reflection/break",
+        "pool_of_reflection/break",
+        "pool_of_reflection/area"
+      ]
+    ],
+    "resumed": [
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 899,
+        "audioTime": 0.5226666666666664,
+        "owner": 11,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 380,
+          "y": 420
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 900,
+        "audioTime": 0.5226666666666664,
+        "owner": 12,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.3162277638912201,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_start",
+        "tick": 5,
+        "seq": 35,
+        "clip": 1559,
+        "audioTime": 0.5226666666666664,
+        "owner": 14,
+        "shown": 25,
+        "offset": 1
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 35,
+        "clip": 910,
+        "audioTime": 0.5226666666666664,
+        "owner": 14,
+        "shown": 25,
+        "offset": 2.1973687034333125
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 899,
+        "audioTime": 0.5226666666666664,
+        "owner": 11,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.11057417839765549,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 421.2410820450802,
+          "y": 456.38919003977605
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 900,
+        "audioTime": 0.5226666666666664,
+        "owner": 12,
+        "shown": 64,
+        "offset": 2.95
+      },
+      {
+        "gain": 0.11220184713602066,
+        "pan": 0.03611111268401146,
+        "cents": 0,
+        "loop": true,
+        "loopSeconds": 4.545691609977322,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 340,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "spell:zone_sustain",
+        "tick": 5,
+        "seq": 67,
+        "clip": 910,
+        "audioTime": 0.5226666666666664,
+        "owner": 14,
+        "shown": 64,
+        "offset": 4.147368703433313
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": 0.10833333432674408,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 300,
+          "y": 460
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 899,
+        "audioTime": 0.5226666666666664,
+        "owner": 11,
+        "shown": 65,
+        "offset": 3
+      },
+      {
+        "gain": 0.5011872053146362,
+        "pan": -0.11355269700288773,
+        "cents": 0,
+        "loop": false,
+        "kind": "pool_of_reflection",
+        "position": {
+          "x": 422.8907253268834,
+          "y": 457.8447576413671
+        },
+        "action": "layerStart",
+        "phase": "pool_shield:sustain",
+        "tick": 5,
+        "seq": 70,
+        "clip": 900,
+        "audioTime": 0.5226666666666664,
+        "owner": 12,
+        "shown": 65,
+        "offset": 3
+      }
+    ],
+    "tracks": {
+      "pool_of_reflection/area": {
+        "start": 5,
+        "first": 6,
+        "last": 147,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "1": [
+            6,
+            64,
+            147,
+            14
+          ],
+          "2": [
+            8,
+            28,
+            78,
+            2
+          ],
+          "3": [
+            6,
+            6,
+            75,
+            1
+          ],
+          "4": [
+            6,
+            47,
+            106,
+            5
+          ],
+          "5": [
+            6,
+            6,
+            65,
+            1
+          ],
+          "6": [
+            6,
+            6,
+            65,
+            5
+          ],
+          "7": [
+            6,
+            55,
+            114,
+            12
+          ],
+          "8": [
+            6,
+            61,
+            135,
+            7
+          ],
+          "9": [
+            6,
+            64,
+            124,
+            14
+          ],
+          "10": [
+            6,
+            35,
+            125,
+            8
+          ]
+        },
+        "scale": 0.3470031545741325,
+        "axes": [
+          0.3470031545741325,
+          0.3470031545741325,
+          0.3470031545741325
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "firstPosition": [
+          20,
+          0,
+          180
+        ],
+        "peakParticles": 66,
+        "peakTick": 64,
+        "maxInstances": 1
+      },
+      "pool_of_reflection/shield": {
+        "start": 5,
+        "first": 6,
+        "last": 84,
+        "layerWindows": {
+          "0": [
+            6,
+            6,
+            45,
+            1
+          ],
+          "1": [
+            6,
+            6,
+            35,
+            1
+          ],
+          "2": [
+            14,
+            14,
+            84,
+            1
+          ],
+          "3": [
+            16,
+            16,
+            84,
+            1
+          ],
+          "4": [
+            6,
+            6,
+            25,
+            1
+          ],
+          "5": [
+            10,
+            50,
+            84,
+            3
+          ],
+          "6": [
+            12,
+            32,
+            84,
+            2
+          ],
+          "7": [
+            10,
+            30,
+            84,
+            2
+          ],
+          "8": [
+            6,
+            57,
+            84,
+            7
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "firstPosition": [
+          60,
+          -48.08095028604707,
+          175.84906142075596
+        ],
+        "peakParticles": 16,
+        "peakTick": 35,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 7,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 3142
+          },
+          {
+            "tick": 12,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 4253
+          },
+          {
+            "tick": 20,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 11651
+          },
+          {
+            "tick": 30,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10658
+          },
+          {
+            "tick": 47,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10724
+          },
+          {
+            "tick": 63,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 10279
+          }
+        ]
+      },
+      "pool_of_reflection/break": {
+        "start": 85,
+        "first": 86,
+        "last": 115,
+        "layerWindows": {
+          "0": [
+            86,
+            86,
+            89,
+            1
+          ],
+          "1": [
+            86,
+            86,
+            93,
+            3
+          ],
+          "2": [
+            86,
+            86,
+            89,
+            3
+          ],
+          "3": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "4": [
+            86,
+            86,
+            105,
+            1
+          ],
+          "5": [
+            86,
+            86,
+            115,
+            1
+          ],
+          "6": [
+            86,
+            86,
+            105,
+            1
+          ]
+        },
+        "scale": 0.5,
+        "axes": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "firstPosition": [
+          57.06484318232769,
+          -48.08095028604707,
+          177.0648431823277
+        ],
+        "peakParticles": 11,
+        "peakTick": 86,
+        "maxInstances": 2,
+        "bodies": {
+          "melee_minion": {
+            "height": 41.38075336668477,
+            "centerY": 10.919049713952926,
+            "factor": 1.0090440607183668
+          },
+          "sion": {
+            "height": 120.13670787969106,
+            "centerY": 66.89990138803712,
+            "factor": 1.2051508414811507
+          }
+        },
+        "depthSamples": [
+          {
+            "tick": 87,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 13443
+          },
+          {
+            "tick": 92,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 2221
+          },
+          {
+            "tick": 100,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 946
+          },
+          {
+            "tick": 110,
+            "center": 10.91904971395293,
+            "targetY": 10.919049713952926,
+            "clipped": 0,
+            "occluded": 0
+          }
+        ]
+      }
+    },
+    "recovery": [],
+    "peak": 0.16247615218162537
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "tidalHits": [
+    1290,
+    1291,
+    1289,
+    1290,
+    1291
+  ],
+  "tidalDrops": [
+    "same-sound-limit"
+  ],
+  "tidalWaves": [
+    1293,
+    1292,
+    1293
+  ],
+  "emptyWaveShots": 0,
+  "strikeDepth": {
+    "ortho": [
+      {
+        "key": "tidal_wave/hit/Glow1",
+        "tested": false,
+        "below": 5776,
+        "above": 5776
+      },
+      {
+        "key": "tidal_wave/hit/Flash1",
+        "tested": false,
+        "below": 5776,
+        "above": 5776
+      },
+      {
+        "key": "tidal_wave/hit/LightRefracs",
+        "tested": true,
+        "below": 0,
+        "above": 5776
+      },
+      {
+        "key": "tidal_wave/hit/bloodstrands",
+        "tested": false,
+        "below": 5776,
+        "above": 5776
+      },
+      {
+        "key": "tidal_wave/hit/Avatar",
+        "tested": true,
+        "below": 0,
+        "above": 1152
+      }
+    ],
+    "perspective": [
+      {
+        "key": "tidal_wave/hit/Glow1",
+        "tested": false,
+        "below": 900,
+        "above": 3600
+      },
+      {
+        "key": "tidal_wave/hit/Flash1",
+        "tested": false,
+        "below": 900,
+        "above": 3600
+      },
+      {
+        "key": "tidal_wave/hit/LightRefracs",
+        "tested": true,
+        "below": 0,
+        "above": 3600
+      },
+      {
+        "key": "tidal_wave/hit/bloodstrands",
+        "tested": false,
+        "below": 900,
+        "above": 3600
+      },
+      {
+        "key": "tidal_wave/hit/Avatar",
+        "tested": true,
+        "below": 0,
+        "above": 724
+      }
+    ]
+  },
+  "audioSources": {
+    "init.bnk": "c67473d10568c53ca64401922bd1e4667a0a585dfe7814357b29019ddc0ebb9c",
+    "nami_base_sfx_events.bnk": "da87505c1776fcb51d6f854a7659f06302bc93b9c0918ac7c123acfc373bdb02",
+    "nami_base_sfx_audio.bnk": "85879307b2e6d469cd0e38e4c287ce812139fd6bd42490ae1225a84041c4a36d"
+  },
+  "mix": {
+    "spell:cast": {
+      "bus": "Combat",
+      "pool": [
+        1286,
+        1287,
+        1288
+      ],
+      "volume_db": 0.0,
+      "shuffle_avoid": 2
+    },
+    "spell:hit": {
+      "bus": "Combat",
+      "pool": [
+        1289,
+        1290,
+        1291
+      ],
+      "volume_db": 0.0,
+      "pitch_cents": 200,
+      "pitch_range_cents": 200,
+      "shuffle_avoid": 2
+    },
+    "spell:wave": {
+      "bus": "Combat",
+      "pool": [
+        1292,
+        1293
+      ],
+      "volume_db": -14,
+      "fade_in": 0.25,
+      "fade_out": 1.75,
+      "shuffle_avoid": 1
+    }
+  },
+  "tidalLate": [
+    [
+      "layerStart",
+      357,
+      0.3
+    ],
+    [
+      "layerEnd",
+      379,
+      0
+    ]
+  ]
+}
