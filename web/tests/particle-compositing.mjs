@@ -42,13 +42,21 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     const lux = system.startsWith("final_spark/"), beam = system === "final_spark/beam";
     fx.root.position.y = lux ? 160 : system.endsWith("/pulse") ? 30 : 180;
     const stellar = system.startsWith("stellar_convergence/");
+    const corrosion = system.startsWith("corrosion/");
     const mega = system.startsWith("mega_inferno_bomb/");
     const bard = system.startsWith("stasis/native/");
     const redemption = system.startsWith("heal/");
     const hwei = /^(pool_of_reflection|severing_bolt)\//.test(system);
     const nexus = system.startsWith("nexus/");
     const summon = /^(airdrop_bear|voidfish_ranged|void_summoning)(?:\/|$)/.test(system);
-    const unit = nexus || summon || /^(aatrox|gnar|jayce|jinx)\//.test(system);
+    const disc = system.startsWith("sun_disc/") || system === "locket";
+    if (disc) for (const layer of track.layers) {
+      // A white fallback quad also passes the alpha and depth checks below.
+      if (!layer.textureFile || (layer.quadType === 3 && !layer.meshFile))
+        throw Error(system + "/" + layer.name + " missing native draw assets");
+    }
+    if (system.startsWith("sun_disc/beam_")) fx.beamLength = 675;
+    const unit = nexus || summon || disc || /^(aatrox|gnar|jayce|jinx)\//.test(system);
     const host = track.layers.some(l => l.quadType === 11)
       ? new T.Mesh(new T.SphereGeometry(75, 32, 24), new T.MeshBasicMaterial()) : undefined;
     if (host) {
@@ -69,7 +77,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       if (moving) fx.previewMotion(age);
       fx.sample(age, "high", new Set(), moving);
     };
-    const ages = nexus ? [0.05, 0.15, 0.3, 0.6, 1, 1.5, 2.2, 3, 3.85, 4, 4.05, 4.15, 4.25, 4.5, 4.8, 5.5, 6.25, 7.75, 9, 12]
+    const ages = disc ? [.02, .05, .08, .125, .2, .3, .4, .6, .8, 1, 1.1, 1.5, 2, 2.45, 2.7, 3, 3.5, 4.2]
+      : nexus ? [0.05, 0.15, 0.3, 0.6, 1, 1.5, 2.2, 3, 3.85, 4, 4.05, 4.15, 4.25, 4.5, 4.8, 5.5, 6.25, 7.75, 9, 12]
       : hwei || redemption ? [0.025,0.05,0.1,0.2,0.3,0.5,0.75,0.9,1,1.3,1.5,2,2.5,3,3.5,4.5] : mega || bard ? [0.02, 0.05, 0.1, 0.15, 0.24, 0.35, 0.5, 0.7, 0.9, 1.2, 1.5, 2.1, 2.7] : stellar ? [0.05, 0.15, 0.3, 0.5, 1, 1.5, 2.5, 3.5, 4.5] : unit ? [0, 0.02, 0.04, 0.08, 0.15, 0.26, 0.4, 0.53, 0.57, 0.6, 0.65, 0.7, 0.84, 1.08, 1.5, 2.4] : lux ? [0.05, 0.24, 0.5, 0.77, 0.85, 0.93, 0.95, 1, 1.02, 1.06, 1.08, 1.12, 1.25, 1.45, 1.8, 2.25] :
       [0.04, 0.15, 0.3, 0.45, 0.6, 0.68, 0.75, 0.85, 0.97, 1.08, 1.25];
     const probe = new T.Scene(), eye = new T.OrthographicCamera(-540, 540, 450, -450, 1, 5000);
@@ -108,10 +117,18 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         if (Math.max(Math.abs(a[i]-b[i]), Math.abs(a[i+1]-b[i+1]), Math.abs(a[i+2]-b[i+2])) > (swipe ? 0 : 2)) changed++;
       return changed;
     };
+    // The bolt projects onto terrain depth. The checkerboard alone supplies no surface.
+    const ground = system === "sun_disc/bolt" && new T.Mesh(
+      new T.PlaneGeometry(4000, 4000), new T.MeshBasicMaterial({ colorWrite: false }),
+    );
+    if (ground) {
+      ground.rotation.x = -Math.PI / 2;
+      probe.add(ground);
+    }
     const bare = pixels();
     probe.add(fx.root);
     const result = [];
-    const foreground = (nexus || redemption || summon) && new T.Mesh(
+    const foreground = (disc || nexus || redemption || summon || system === "final_spark/hit") && new T.Mesh(
       new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ colorWrite: false }),
     );
     if (foreground) foreground.renderOrder = -2_000_000_000;
@@ -124,7 +141,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         if (stellar || hwei) for (const [i, batch] of fx.batches) {
           if (i !== index) batch.mesh.visible = false;
         }
-        if (unit || mega || bard || hwei || redemption) {
+        // Suction's two flat trails are perpendicular. From x=0 the dark one is edge-on.
+        if (unit || mega || bard || hwei || redemption || system === "stellar_convergence/suction") {
           const center = fx.root.position.clone();
           const batch = fx.batches.get(index);
           if (batch?.mesh.visible && !layer.trail) {
@@ -135,7 +153,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
           eye.position.copy(center).add(new T.Vector3(1300, 2400, 1750));
           eye.lookAt(center);
           // The central crop misses both Voidglow rings on the 525-unit summon field.
-          const span = system === "void_summoning" ? 620 : nexus && layer.name === "ringTexture" ? 1500 : redemption ? 650 : hwei && system.match(/(area|warning)/) ? 480 : mega && layer.name === "Trigger_" ? 900 : system === "gnar/swoosh" || (mega && system.includes("/warning")) ? 620 : 210;
+          const span = system === "locket" ? 950 : system === "void_summoning" ? 620 : nexus && layer.name === "ringTexture" ? 1500 : redemption ? 650 : hwei && system.match(/(area|warning)/) ? 480 : mega && layer.name === "Trigger_" ? 900 : system === "gnar/swoosh" || (mega && system.includes("/warning")) ? 620 : 210;
           eye.left = eye.bottom = -span;
           eye.right = eye.top = span;
           eye.updateProjectionMatrix();
@@ -170,6 +188,16 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
       const material = track.materials[index], batch = fx.batches.get(index);
       const original = pixels();
+      let goldPixels;
+      if ((system === "sun_disc/hit" && layer.name === "flash") ||
+          (system === "sun_disc/ready" && layer.name === "rays")) {
+        // An untextured translucent quad can be bright without saturating to white.
+        // Both checkerboards have R - B <= 25. The native flares have a warm core.
+        goldPixels = 0;
+        for (let i = 0; i < original.length; i += 4)
+          if (original[i] - original[i + 2] > 35) goldPixels++;
+        if (goldPixels < peak * .02) throw Error(system + "/" + layer.name + " missing golden flare");
+      }
       if (!difference(bare, original)) throw Error(system + "/" + layer.name + " missing at its selected frame");
       let frontPixels;
       if (foreground) {
@@ -202,7 +230,11 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         for (let i = 0; i < color.count; i++) color.setW(i, 1);
         color.needsUpdate = true;
         vertexFade = difference(original, pixels());
-        if (!unit && !stellar && !mega && !hwei && !bard && !redemption && !layer.sphereRim && !vertexFade) throw Error(layer.name + " lost native vertex alpha");
+        if (corrosion) {
+          // None of the seven Morgana W meshes carries an SCB vertex color block.
+          if (vertexFade || saved.some((v, i) => v !== color.array[i]))
+            throw Error(system + "/" + layer.name + " unexpected vertex alpha");
+        } else if (!unit && !stellar && !mega && !hwei && !bard && !redemption && !layer.sphereRim && !vertexFade) throw Error(layer.name + " lost native vertex alpha");
         color.array.set(saved);
         color.needsUpdate = true;
       }
@@ -235,6 +267,14 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       if (layer.fixedAlphaUV) {
         const map = material.uniforms.image;
         const source = map.value;
+        // Mesh erosion follows the scrolling primary UV independently of the fixed alpha.
+        // Check that path with the authored texture, then isolate just the alpha sampler.
+        const inputs = material.uniforms.has.value, erosion = inputs.z;
+        inputs.z = 0;
+        if (system === "corrosion/cast" && layer.name === "Temp_Mesh1") {
+          if (!erosion) throw Error("Morgana W pillar lost its erosion map");
+          if (!difference(original, pixels())) throw Error("Morgana W pillar erosion had no effect");
+        }
         map.value = maskProbe;
         const held = pixels();
         const scroll = batch?.mesh.geometry.getAttribute("p6");
@@ -244,9 +284,11 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         } else {
           for (const group of fx.overlays.values()) group.material.uniforms.p6.value.x += 0.5;
         }
-        if (!difference(bare, held) || difference(held, pixels()))
+        if (!difference(bare, held)) throw Error(system + "/" + layer.name + " mask probe invisible");
+        if (difference(held, pixels()))
           throw Error(system + "/" + layer.name + " separate alpha mask moved with color UVs");
         map.value = source;
+        inputs.z = erosion;
         sample(peakTime);
       }
       if (layer.quadType === 11) {
@@ -263,8 +305,9 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       if (clear) { clear.needsUpdate = true; material.uniforms.ramp.value = clear; }
       const residual = difference(bare, pixels());
       if (clear) { material.uniforms.ramp.value = ramp; clear.dispose(); }
-      result.push({ name: layer.name, peak, peakTime, residual, vertexFade, reverseFace, fixedMask: !!layer.fixedAlphaUV, frontPixels });
+      result.push({ name: layer.name, peak, peakTime, residual, vertexFade, reverseFace, fixedMask: !!layer.fixedAlphaUV, frontPixels, goldPixels });
     }
+    if (ground) { ground.geometry.dispose(); ground.material.dispose(); }
     if (foreground) { foreground.geometry.dispose(); foreground.material.dispose(); }
     pattern.dispose();
     host?.geometry.dispose();
@@ -274,6 +317,65 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     return result;
   };
   // A mean over a circle still detects the correct radius with half its arcs missing.
+  window.scanRim = async (system, layer, ages, from, to, checkTint = false, scale = 1) => {
+    const track = await library.load(system);
+    const probe = new T.Scene(), side = 864, center = side / 2;
+    probe.background = new T.Color(0);
+    const eye = new T.OrthographicCamera(-center, center, center, -center, 1, 4000);
+    eye.position.y = 2000;
+    eye.up.set(0, 0, -1);
+    eye.lookAt(0, 0, 0);
+    const size = renderer.getSize(new T.Vector2());
+    const gl = renderer.getContext(), pixels = new Uint8Array(side * side * 4);
+    const actors = (checkTint ? [false, true] : [false]).map(enemy => {
+      const fx = new ParticleActor(system, track);
+      fx.onlyLayers = new Set([layer]);
+      fx.enemyTint = enemy;
+      fx.root.scale.setScalar(scale);
+      fx.root.position.y = 30;
+      return fx;
+    });
+    renderer.setSize(side, side);
+    const result = [];
+    try {
+      for (const age of ages) {
+        for (const fx of actors) fx.sample(age, "high", new Set());
+        // Both casts share the loaded material. Repaint the ally after the enemy.
+        for (const fx of checkTint ? [...actors, actors[0]] : actors) {
+          probe.add(fx.root);
+          renderer.render(probe, eye);
+          gl.readPixels(0, 0, side, side, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          probe.remove(fx.root);
+          let peak = 0, radius = 0, rgb;
+          const levels = [];
+          for (let r = from; r <= to; r++) {
+            const sums = [0, 0, 0];
+            for (let sample = 0; sample < 256; sample++) {
+              const angle = sample * Math.PI / 128;
+              const x = Math.floor(center + r * Math.cos(angle));
+              const y = Math.floor(center + r * Math.sin(angle));
+              for (let c = 0; c < 3; c++) sums[c] += pixels[(y * side + x) * 4 + c];
+            }
+            const level = Math.max(...sums);
+            levels.push(level);
+            if (level > peak) {
+              peak = level;
+              radius = r;
+              rgb = sums.map(v => v / 256);
+            }
+          }
+          // The red cage has a second bright track outside the shared GroundRing line.
+          const peaks = levels.flatMap((v, i) =>
+            v > levels[i - 1] && v >= levels[i + 1] && v >= peak * .9 ? [from + i] : []);
+          result.push({ age, ...(checkTint ? { enemy: fx.enemyTint } : { peaks }), radius, rgb });
+        }
+      }
+      return result;
+    } finally {
+      actors.forEach(fx => fx.dispose());
+      renderer.setSize(size.x, size.y);
+    }
+  };
   window.redemptionRim = async (system) => {
     const track = await library.load(system), fx = new ParticleActor(system, track);
     fx.onlyLayers = new Set(track.layers.filter(l => l.name.includes("RingStatic")).map(l => l.name));
@@ -363,11 +465,54 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       fx.dispose(); pattern.dispose(); normal.dispose();
     }
   };
-  // Lay two consecutive 100-unit WAKE intervals flat. Read the real material
-  // on both sides of their shared coordinate and compare the two interiors.
-  window.veigarTrailSeam = async (system) => {
+  // Mark each source in the otherwise unused serial channel. Inspect the
+  // actual index buffer, including after rewinding and reusing a larger batch.
+  window.checkChildStrips = async system => {
     const track = await library.load(system);
-    const index = track.layers.findIndex(l => l.name === "SparklesTrail");
+    const result = {};
+    for (const quality of ["high", "low"]) {
+      const fx = new ParticleActor(system, track);
+      let segments = 0, maxStrips = 0;
+      for (const frame of [...Array.from({ length: 300 }, (_, i) => i), 50, 50, 10, 101]) {
+        const age = frame / 60;
+        fx.live.advanceTo(age);
+        const { rows, offsets, trailEnds } = fx.live;
+        for (const [i, ends] of trailEnds.entries()) {
+          if (!ends) continue;
+          let row = offsets[i];
+          for (const [source, end] of ends.entries())
+            while (row < end) rows[row++ * track.width] = source;
+        }
+        fx.sample(age, quality, new Set(), false);
+        for (const [i, { mesh, data }] of fx.batches) {
+          if (!trailEnds[i] || !mesh.visible) continue;
+          const geo = mesh.geometry, indices = geo.index.array;
+          const drawn = new Set();
+          for (let j = 0; j < geo.drawRange.count; j += 6) {
+            const source = data.array[indices[j] * track.width];
+            for (let k = 1; k < 6; k++)
+              if (data.array[indices[j + k] * track.width] !== source)
+                throw Error(system + " connected child trails at frame " + frame);
+            drawn.add(source);
+            segments++;
+          }
+          maxStrips = Math.max(maxStrips, drawn.size);
+        }
+      }
+      if (maxStrips < 3) throw Error(system + " lost simultaneous child trails");
+      result[quality] = { segments, maxStrips };
+      fx.dispose();
+    }
+    return result;
+  };
+
+  // Lay two consecutive WAKE intervals flat. Read the real material
+  // on both sides of their shared coordinate and compare the two interiors.
+  window.trailSeam = async (system, layer) => {
+    const track = await library.load(system);
+    const index = track.layers.findIndex(l => l.name === layer);
+    if (track.layers[index]?.trail?.mode !== 1)
+      throw Error("Expected a WAKE layer: " + system + "/" + layer);
     const geo = new T.PlaneGeometry(2, 2);
     const uv = geo.getAttribute("uv");
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 2);
@@ -382,21 +527,67 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
     front.position.z = 2;
     const target = new T.WebGLRenderTarget(256, 256);
     renderer.setRenderTarget(target);
-    renderer.render(swatchScene, front);
-    const pixels = new Uint8Array(256 * 256 * 4);
-    renderer.readRenderTargetPixels(target, 0, 0, 256, 256, pixels);
+    function draw() {
+      renderer.render(swatchScene, front);
+      const pixels = new Uint8Array(256 * 256 * 4);
+      renderer.readRenderTargetPixels(target, 0, 0, 256, 256, pixels);
+      return pixels;
+    }
+    const pixels = draw();
+    // The minigun strip varies by only five alpha levels across U. Also
+    // exercise its shader with a known gradient, independent of quantization.
+    const minigun = system === "jinx/bullet" && layer === "Trail_Darkness";
+    const ageScroll = minigun || system === "explosive_cask/flight";
+    const image = track.materials[index].uniforms.image;
+    const original = image.value;
+    let gradient, contrast;
+    if (minigun) {
+      const data = Uint8Array.from({ length: 256 * 4 }, (_, i) => i >> 2);
+      gradient = new T.DataTexture(data, 256, 1);
+      gradient.wrapS = T.RepeatWrapping;
+      gradient.needsUpdate = true;
+      image.value = gradient;
+      contrast = draw();
+    }
+    let wrapError;
+    if (system === "turret/blue_bolt" || ageScroll) {
+      // Cancel scroll with opposite WAKE travel. Blue bolts cross a wrap.
+      // For cask and minigun, follow the first knot for 20 ticks at 120 Hz:
+      // 1.5 cycles/s * 20/120 = 1/4 texture = 3.5 WAKE intervals.
+      const live = track.createLive(345);
+      const speed = layer === "trail3" ? 2 : 2.3;
+      const frame = Math.ceil(60 / speed);
+      const scroll = geo.getAttribute("p6");
+      function atTime(time) {
+        live.advanceTo(time);
+        if (live.offsets[index] === live.offsets[index + 1]) throw Error("Missing knot: " + layer);
+        const phase = live.rows[live.offsets[index] * track.width + 24];
+        for (let i = 0; i < scroll.count; i++) scroll.setX(i, phase);
+        scroll.needsUpdate = true;
+        return draw();
+      }
+      const before = atTime(ageScroll ? 10 / 120 : (frame - 1) / 60);
+      const shift = ageScroll ? 3.5 : speed / (60 * track.layers[index].cell[0]);
+      for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) - shift);
+      uv.needsUpdate = true;
+      const after = atTime(ageScroll ? 30 / 120 : frame / 60);
+      wrapError = after.reduce((total, value, i) => total + Math.abs(value - before[i]), 0) / after.length;
+    }
+    image.value = original;
+    gradient?.dispose();
     renderer.setRenderTarget(null);
     target.dispose();
     geo.dispose();
-    function difference(a, b) {
+    function difference(a, b, data = pixels) {
       let total = 0;
       for (let y = 0; y < 256; y++) {
         for (let c = 0; c < 4; c++)
-          total += Math.abs(pixels[4*(256*y+a)+c] - pixels[4*(256*y+b)+c]);
+          total += Math.abs(data[4*(256*y+a)+c] - data[4*(256*y+b)+c]);
       }
       return total;
     }
-    return { seam: difference(127,128), interior: difference(48,176) };
+    return { seam: difference(127,128), interior: difference(48,176), wrapError,
+      ...(contrast && { gradientInterior: difference(48,176,contrast) }) };
   };
 
   // Skin0 selects a random yaw over a full turn and aims every streak along
@@ -595,8 +786,7 @@ const bundle = await build({
   bundle: true,
   write: false,
 });
-const browser = await chromium.launch({ channel: "chrome" });
-try {
+async function run(browser) {
   const page = await browser.newPage({ viewport: { width: 256, height: 256 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -630,6 +820,90 @@ try {
     });
   });
   await page.goto("http://vfx.test/");
+  const locketRim = await page.evaluate(() =>
+    window.scanRim("locket", "ring", [.08, .125, .2, .3], 80, 340, false, 270 / 614));
+  assert(locketRim.every(({ radius }) => Math.abs(radius - 270) <= 4));
+  console.log("locket", JSON.stringify(locketRim));
+  if (process.argv.includes("--sun-disc")) {
+    const { systems } = JSON.parse(readFileSync(new URL("../src/battle-effect-assets.json", import.meta.url)));
+    for (const name of Object.keys(systems).filter(n => n === "locket" || n.startsWith("sun_disc/"))) {
+      for (const light of [false, true]) {
+        const rows = await page.evaluate(([n, l]) => window.layerAlpha(n, l), [name, light]);
+        console.log(JSON.stringify({name, light, rows}));
+        assert.equal(rows.length, systems[name].layers);
+        for (const row of rows) {
+          assert(row.peak > 0, name + "/" + row.name + " is invisible");
+          assert.equal(row.residual, 0, name + "/" + row.name + " leaves pixels at zero alpha");
+        }
+      }
+    }
+    assert.deepEqual(errors, []);
+    return;
+  }
+  // Run the same probes in the default suite and in focused --wake checks.
+  const requested = process.argv.slice(2).filter(arg => arg.startsWith("--wake="))
+    .map(arg => arg.slice("--wake=".length));
+  const strips = requested.length ? requested : [
+    "event_horizon/warning/SparklesTrail", "event_horizon/warning_red/SparklesTrail",
+    "turret/red_bolt/trail1",
+    ...[2, 3, 4, 5, 6].map(n => "turret/blue_bolt/trail" + n),
+    "explosive_cask/flight/Trail_Boost", "explosive_cask/flight/Trail_Glow",
+    "jinx/bullet/Trail_Darkness",
+  ];
+  const failed = [];
+  for (const id of strips) {
+    const split = id.lastIndexOf("/");
+    assert(split > 0 && split < id.length - 1, "Expected --wake=system/layer");
+    const sample = await page.evaluate(args => window.trailSeam(...args),
+      [id.slice(0, split), id.slice(split + 1)]);
+    console.log(id, sample);
+    const continuous = sample.gradientInterior !== undefined
+      ? sample.gradientInterior > 500 && sample.seam < 100
+      : sample.interior > 500 && sample.seam < sample.interior / 8;
+    const scrollOK = sample.wrapError === undefined || sample.wrapError < 0.1;
+    if (!continuous || !scrollOK) failed.push(id);
+  }
+  assert.deepEqual(errors, []);
+  assert.deepEqual(failed, [], "Repeated or discontinuous WAKE strips: " + failed.join(", "));
+  if (requested.length) return;
+  const hweiRims = await page.evaluate(async () => ({
+    bolt: await window.scanRim("severing_bolt/warning_red", "Ring_A", [.25, .5, .85, .95], 170, 290),
+    pool: await window.scanRim("pool_of_reflection/area_red", "Ring_A", [.25, .8, 1.5, 2.5], 250, 400),
+    clock: await window.scanRim("pool_of_reflection/area_red", "ring", [.25, .8, 1.5, 2.5], 250, 400),
+  }));
+  console.log("hweiRims", JSON.stringify(hweiRims));
+  for (const [layer, expected] of [["bolt", 244], ["pool", 317], ["clock", 304]])
+    for (const sample of hweiRims[layer])
+      assert(Math.abs(sample.radius - expected) <= 1 && sample.rgb[0] > sample.rgb[2], JSON.stringify(sample));
+  const rims = await page.evaluate(async () => {
+    const out = {};
+    for (const suffix of ["", "_red"]) {
+      for (const [stage, age] of [["warning", .65], ["cage", .55]])
+        out[stage + suffix] = await window.scanRim("event_horizon/" + stage + suffix, "GroundRing", stage === "cage" ? [.2, age, 1.5, 2.9] : [age], 320, 375);
+      out["meteor" + suffix] = await window.scanRim("event_horizon/meteor" + suffix,
+        suffix ? "Range2" : "Range", [.5, 1.1, 1.18], 165, 230);
+    }
+    return out;
+  });
+  console.log("veigarRims", JSON.stringify(rims));
+  for (const [stage, samples] of Object.entries(rims))
+    for (const { age, radius, peaks, rgb } of samples) {
+      const expected = stage.startsWith("meteor") ? (age < 1 ? 207 : 199) : 348;
+      assert(peaks.some(r => Math.abs(r - expected) <= 2), stage + " at " + age + " peaks " + peaks);
+      if (stage === "cage_red") assert(Math.abs(radius - 362) <= 2);
+      assert(stage.endsWith("_red") ? rgb[0] > rgb[2] : rgb[2] > rgb[0]);
+    }
+  const pulse = await page.evaluate(() => window.scanRim("convergent_pulse/pulse",
+    "Indicator_OuterRing_Core", [.25, .4, .55], 340, 420, true));
+  console.log("pulse", JSON.stringify(pulse));
+  for (const [i, sample] of pulse.entries()) {
+    assert(Math.abs(sample.radius - 378.6847) < 2, JSON.stringify(sample));
+    const [red,,blue] = sample.rgb;
+    assert(sample.enemy ? red > blue : blue > red, JSON.stringify(sample));
+    if (i % 3 === 2) assert.deepEqual(sample, pulse[i - 2]);
+  }
+  for (const system of ["stellar_convergence/core", "stellar_convergence/core_red"])
+    console.log(system, await page.evaluate(id => window.checkChildStrips(id), system));
   const catalog = JSON.parse(readFileSync(new URL("../src/battle-effect-assets.json", import.meta.url))).systems;
   for (const name of ["heal/warning", "heal/warning_red"])
     await page.evaluate(id => window.redemptionRim(id), name);
@@ -665,10 +939,11 @@ try {
       "impact/GROUND_COLOR_2", "missile/cone_add"].map(part => ["mega_inferno_bomb/" + part, 0]),
   ]);
   const fixedMasks = new Set(["pool_of_reflection/area_red/Ring_A", "severing_bolt/warning_red/Ring_A", "aatrox/passive_sheathe/Avatar", "gnar/wallop_cracks/Dust",
-    "gnar/wallop_cracks/Clumps", "gnar/swoosh/Swoosh", "jinx/rocket_ground/Ring_A"]);
+    "gnar/wallop_cracks/Clumps", "gnar/swoosh/Swoosh", "jinx/rocket_ground/Ring_A",
+    ...["", "1", "2", "3", "4", "5", "6"].map(n => "corrosion/cast/Temp_Mesh" + n)]);
   const championFailures = [];
   for (const [system, asset] of Object.entries(catalog)) {
-    if (!/^(aatrox|airdrop_bear|gnar|heal|jayce|jinx|nexus|mega_inferno_bomb|stasis|severing_bolt|pool_of_reflection|voidfish_ranged|void_summoning)(?:\/|$)/.test(system)) continue;
+    if (!/^(aatrox|airdrop_bear|corrosion|gnar|heal|jayce|jinx|nexus|mega_inferno_bomb|stasis|severing_bolt|pool_of_reflection|voidfish_ranged|void_summoning)(?:\/|$)/.test(system)) continue;
     for (const light of [false, true]) {
       const rows = await page.evaluate(([id, light]) => window.layerAlpha(id, light), [system, light]);
       assert.equal(rows.length, asset.layers, system);
@@ -683,7 +958,8 @@ try {
   assert.deepEqual(championFailures, []);
   assert.deepEqual([...fixedMasks], [], "missing native fixed alpha paths");
   for (const [key, changed] of vertexMasks) assert.ok(changed > 0, key + " lost vertex alpha");
-  for (const [system, count] of [["convergent_pulse/pulse", 19], ["convergent_pulse/ball", 12], ["final_spark/cast", 9], ["final_spark/beam", 39]]) {
+  for (const [system, count] of [["convergent_pulse/pulse", 19], ["convergent_pulse/ball", 12], ["convergent_pulse/hit", 5],
+    ["final_spark/cast", 9], ["final_spark/beam", 39], ["final_spark/hit", 7]]) {
     for (const light of [false, true]) {
       const rows = await page.evaluate(([p, l]) => window.layerAlpha(p, l), [system, light]);
       assert.equal(rows.length, count);
@@ -697,11 +973,6 @@ try {
         }
       }
     }
-  }
-  for (const system of ["event_horizon/warning", "event_horizon/warning_red"]) {
-    const sample = await page.evaluate(id => window.veigarTrailSeam(id), system);
-    console.log(system, sample);
-    assert(sample.interior > 500 && sample.seam < sample.interior / 8, "discontinuous WAKE strip " + system);
   }
   const { shifts: [farWarp, nearWarp], bare, neutral } = await page.evaluate(() => window.bardWarpPixels());
   assert(bare.every((v,i) => Math.abs(v - neutral[i]) <= 1), "Bard zero-displacement flash: " + [bare, neutral]);
@@ -835,6 +1106,11 @@ try {
       id + " must retain its center",
     );
   }
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  await run(browser);
 } finally {
   await browser.close();
 }

@@ -110,6 +110,38 @@ async function check(
   const library = new ParticleLibrary(),
     backdrop = new ParticleBackdrop(library);
   library.hitOcclusion.groundIntersection = terrain.groundIntersection;
+  // Side view with no terrain to hide a bolt extending past its airborne target.
+  // Use the original textures before the depth probes replace them with white.
+  const boltPixels = {};
+  const system = "lightning_spells/electrocute";
+  const track = await library.load(system);
+  const bolt = new ParticleActor(system, track);
+  const side = new T.OrthographicCamera(-160, 160, 160, -160, 1, 2000);
+  const isolated = new T.Scene();
+  isolated.background = new T.Color(0x808080);
+  isolated.add(bolt.root);
+  bolt.root.position.y = 90;
+  bolt.root.scale.setScalar(400 / 1500);
+  side.position.set(0, bolt.root.position.y, 800);
+  const pixels = new Uint8Array(192 * 192 * 4);
+  const readBolt = () => {
+    renderer.render(isolated, side);
+    gl.readPixels(0, 0, 192, 192, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  };
+  readBolt();
+  const blank = pixels.slice();
+  for (const name of ["Bolt", "Bolt1", "boltSmokeStag"]) {
+    const muted = new Set(track.layers.map(l => l.name).filter(n => n !== name));
+    const counts = boltPixels[name] = [0, 0];
+    for (const t of [.05, .15, .3, .5]) {
+      bolt.sample(t, "high", muted, false);
+      readBolt();
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i] !== blank[i] || pixels[i+1] !== blank[i+1] || pixels[i+2] !== blank[i+2])
+          counts[Number(i >= pixels.length / 2)]++;
+    }
+  }
+  bolt.dispose();
   const load = async (name, layerName, receiver) => {
     const track = await library.load(name);
     const index = track.layers.findIndex((l) => l.name === layerName);
@@ -120,19 +152,25 @@ async function check(
     white.needsUpdate = true;
     material.uniforms.image.value = white;
     material.uniforms.has.value.set(0, 0, 0, 0);
-    const rows = new Float32Array(40);
+    const count = track.layers[index].trail ? 2 : 1;
+    const rows = new Float32Array(40 * count);
     rows.set([
       0, 0, 0, 0, 16, 16, 16, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1,
     ]);
+    // A flat trail needs two positions to form a strip in the overhead depth probe.
+    if (count === 2) {
+      rows.copyWithin(40, 0, 40);
+      rows[3] = -16;
+      rows[43] = 16;
+    }
     const actor = new ParticleActor(name, {
       ...track,
       layers: [track.layers[index]],
       shapes: [track.shapes[index]],
       materials: [material],
-      // The depth probe supplies one fixed particle to the live sampler.
       createLive: () => ({
-        rows, offsets: new Uint32Array([0, 1]), birthPositions: new Float32Array(3),
-        paletteShifts: [], advanceTo() {},
+        rows, offsets: new Uint32Array([0, count]), birthPositions: new Float32Array(3 * count),
+        trailEnds: [], paletteShifts: [], advanceTo() {},
       }),
     });
     if (receiver !== undefined) {
@@ -175,8 +213,9 @@ async function check(
   contacts.push(...towerFlashes);
   const nativeHits = [];
   for (const system of ["gnar/slam", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "aatrox/passive_hit",
-    "baron/siege_hit", "jinx/rocket_hit", "jinx/rocket_ground", "explosive_cask/hit",
-    "severing_bolt/hit", "severing_bolt/passive_hit", "solar_flare/consume", "stellar_convergence/execute",
+    "baron/siege_hit", "jinx/rocket_hit", "jinx/rocket_ground", "explosive_cask/hit", "tidal_wave/hit", "mega_inferno_bomb/hit",
+    "final_spark/hit",
+    "severing_bolt/hit", "severing_bolt/passive_hit", "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction",
     "medium_lightning/tower_crack", "medium_lightning/tower_hit", "lightning_spells/electrocute"]) {
     const track = await library.load(system);
     for (const layer of track.layers) {
@@ -338,6 +377,7 @@ async function check(
   }
   const err = gl.getError();
   return {
+    boltPixels,
     hits,
     occlusion,
     oblique,
@@ -401,6 +441,10 @@ try {
   await page.goto("http://depth.test");
   const v = await page.evaluate(() => window.check());
   console.log(JSON.stringify(v));
+  for (const [name, [below, above]] of Object.entries(v.boltPixels)) {
+    assert.ok(above > 0, name + " missing above impact");
+    assert.equal(below, 0, name + " below impact");
+  }
   assert.deepEqual(errors, []);
   assert.equal(v.err, 0);
   assert.ok(

@@ -12,7 +12,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
     setRandomGenerator(random: () => number): this;
   }
 }
-import { continuousEmission, freezeRimLayers, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
+import { continuousEmission, electrocute, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
 import { usesNativeBoundSize, isStaffCrystalGlow, layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { jinxMinigun, jinxParticleScale, jinxRocket } from "./jinx-effects";
@@ -176,8 +176,9 @@ const sceneDepthInput = 1,
 // These audited hits keep the receiver exemption but retain each emitter's terrain test.
 // The two tower PoolGlow layers have a separately accepted walking-surface exemption.
 export const nativeHitTerrain: ReadonlySet<string> = new Set(["aatrox/passive_hit", "baron/siege_hit",
-  "explosive_cask/hit", "severing_bolt/hit", "severing_bolt/passive_hit",
-  "solar_flare/consume", "stellar_convergence/execute", "lightning_spells/electrocute",
+  "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit",
+  "final_spark/hit", "tidal_wave/hit",
+  "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction", "lightning_spells/electrocute",
   "medium_lightning/tower_hit", "medium_lightning/tower_crack",
   "jinx/rocket_hit", "jinx/rocket_ground", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "gnar/slam"]);
 function testsHitTerrain(system: string, l: Layer) {
@@ -222,6 +223,9 @@ varying vec3 rimColor;
 #endif
 uniform float pushPull;
 varying float nativeScale;
+#ifdef ELECTROCUTE_COLUMN
+ varying float impactY;
+#endif
 #ifdef LANE_FLOOR_DEPTH
  varying vec2 laneFloorZW;
 #endif
@@ -332,6 +336,9 @@ void main(){
    local+=(axes[0]*position.x*size.x+axes[1]*(position.y+pivot)*size.y)*reach;
    coord=position.yx+.5;
  }
+ #ifdef ELECTROCUTE_COLUMN
+   impactY=local.y;
+ #endif
  if(flags.y<.5 || flags.z>.5 || flags.w>.5 || flags.x==6.)gl_Position=projectParticle(modelViewMatrix*vec4(local,1.));
 #ifdef SPHERE_RIM
  #ifdef MESH_FRESNEL
@@ -392,6 +399,9 @@ void main(){
    // the authored mesh UV on the secondary ice mask under camera movement.
    screenW=gl_Position.w;
    at=screenW*sampleUV(gl_Position.xy/screenW,uvInfo,p5.y,p5.zw,p6.xy);
+ #elif defined(CONTINUOUS_TRAIL_U)
+   // texDiv scales WAKE travel. Scroll is already in whole texture cycles.
+   at=sampleUV(vec2(coord.x*cells.x,coord.y),uvInfo,p5.y,p5.zw,p6.xy);
  #else
    at=sampleUV(coord,uvInfo,p5.y,p5.zw,p6.xy);
  #endif
@@ -408,6 +418,9 @@ const skinVertex =
   `
 #include <common>
 #include <skinning_pars_vertex>
+#ifdef SKIN_DRIFT
+ uniform vec3 skinDrift;
+#endif
 #ifdef STASIS_SKIN
  uniform vec3 skinAnchor;
 #endif
@@ -420,6 +433,9 @@ void main(){
  #include <skinning_vertex>
  nativeScale=length(modelMatrix[0].xyz);
  vec4 mv=modelViewMatrix*vec4(transformed,1.);
+ #ifdef SKIN_DRIFT
+   mv.xyz+=mat3(viewMatrix)*skinDrift;
+ #endif
  #ifdef ATTACHED_FRESNEL
    #include <beginnormal_vertex>
    #include <skinnormal_vertex>
@@ -447,6 +463,9 @@ void main(){
 }`;
 const fragment = /* glsl */ `
 #include <packing>
+#ifdef PULSE_COLOR
+ uniform bool enemyPulse;
+#endif
 uniform sampler2D image,map2,ramp,mask,normalMap,backdrop;
 #ifdef BARD_WARP_RADIUS
 varying vec2 bardWarpScale;
@@ -512,7 +531,13 @@ vec4 sampleCell(sampler2D tex,vec2 uv,vec2 cell,vec2 origin,float mode,bool tran
 #ifdef LANE_FLOOR_DEPTH
  varying vec2 laneFloorZW;
 #endif
+#ifdef ELECTROCUTE_COLUMN
+ varying float impactY;
+#endif
 void main(){
+ #ifdef ELECTROCUTE_COLUMN
+   if(impactY<0.)discard;
+ #endif
  float testedDepth=gl_FragCoord.z;
  #ifdef LANE_FLOOR_DEPTH
    testedDepth=min(testedDepth,0.5+0.5*laneFloorZW.x/laneFloorZW.y);
@@ -546,9 +571,7 @@ void main(){
 #endif
  bool beam=flags.x==6. && flags.z<.5;
 #ifdef CONTINUOUS_TRAIL_U
- // WAKE distance walks along one continuous strip. texDiv scales the
- // coordinate before the texture sampler wraps it across the whole image.
- vec4 v=sampleCell(image,vec2(frameUV.x+uv.x*cells.x,uv.y),vec2(1.,cells.y),vec2(0.,frameUV.y),address.x,beam);
+ vec4 v=sampleCell(image,uv,vec2(1.,cells.y),frameUV.xy,address.x,beam);
 #else
  vec4 v=sampleCell(image,uv,cells,frameUV.xy,address.x,beam);
 #endif
@@ -590,6 +613,14 @@ void main(){
 #endif
 #ifdef SPHERE_RIM
  v.rgb=clamp(v.rgb+rim,0.,1.);
+#endif
+#ifdef PULSE_COLOR
+ // Include the sampled ramps and the orb's Fresnel rim. Leave warm sparks,
+ // black shadows and neutral highlights alone, including their alpha.
+ if(enemyPulse){
+   float cool=smoothstep(.01,.16,v.b-v.r);
+   v.rgb=mix(v.rgb,vec3(v.b,.06*v.g+.05*v.r,.19*v.b+.08*v.r),cool);
+ }
 #endif
  #ifndef QUAD_DISTORTION
  if(v.a<=alphaRef)discard;
@@ -762,6 +793,15 @@ export class ParticleLibrary {
     const rim = l.attachedFresnel ?? l.meshFresnel ?? l.sphereRim;
     const soft = l.soft;
     const warps = l.phases.warpsEarly || l.phases.warpsLate;
+    // Only verified strips span multiple WAKE tiles. A divided sprite atlas
+    // still needs to wrap within the selected frame.
+    const continuousTrailU = l.trail?.mode === 1 && l.cell[0] < 1 && (
+      system === "turret/blue_bolt" || system === "turret/red_bolt" ||
+      (system === "explosive_cask/flight" && (l.name === "Trail_Boost" || l.name === "Trail_Glow")) ||
+      (system === jinxMinigun.flight && l.name === "Trail_Darkness") ||
+      (l.name === "SparklesTrail" && l.cell[0] === 1 / 24)
+    );
+    const pulseColor = !warps && (system === "convergent_pulse/pulse" || system === "convergent_pulse/ball");
     const bias = l.depthBias.some(Boolean)
       ? l.depthBias
       : l.projection || l.quadType === 11
@@ -771,7 +811,8 @@ export class ParticleLibrary {
       defines: {
         ...(testsHitTerrain(system, l) ? { HIT_TEST_TERRAIN: 1 } : {}),
         ...(warps ? { WARP: 1 } : {}),
-        ...(l.name === "SparklesTrail" && l.trail?.mode === 1 && l.cell[0] === 1 / 24 ? { CONTINUOUS_TRAIL_U: 1 } : {}),
+        ...(pulseColor && { PULSE_COLOR: 1 }),
+        ...(continuousTrailU ? { CONTINUOUS_TRAIL_U: 1 } : {}),
         ...(rim ? { SPHERE_RIM: 1 } : {}),
         ...(l.attachedFresnel ? { ATTACHED_FRESNEL: 1 } : {}),
         ...(l.meshFresnel ? { MESH_FRESNEL: 1 } : {}),
@@ -796,6 +837,7 @@ export class ParticleLibrary {
       depthWrite: false,
       depthTest: !(l.miscRenderFlags & 1),
       uniforms: {
+        ...(pulseColor && { enemyPulse: { value: false } }),
         ...(rim && { sphereRim: { value: new T.Vector4(...rim) } }),
         flags: {
           value: new T.Vector4(
@@ -1066,14 +1108,24 @@ export class ParticleLibrary {
       h.layers.map((l) => this.shape(l.meshFile, l.meshPivot, mirrorX)),
     );
     const materials = await Promise.all(h.layers.map((l) => this.material(l, name)));
+    // Native columns span -500..1500. Stop at the hit plane even when it is
+    // airborne, without stretching the texture or clipping the impact sparks.
+    if (name === electrocute) {
+      for (const [i, layer] of h.layers.entries())
+        if (["Bolt", "Bolt1", "boltSmokeStag"].includes(layer.name))
+          materials[i].defines.ELECTROCUTE_COLUMN = 1;
+    }
     if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" ||
         name === "severing_bolt/warning" || name.startsWith("stasis/native/") ||
         name === "heal/impact" || name === "heal/impact_red")
       for (const [i, l] of h.layers.entries())
         if (l.distortion) {
           materials[i].defines.QUAD_DISTORTION = 1;
-          if (name.startsWith("stasis/native/"))
-            materials[i].defines.BARD_WARP_RADIUS = sourceSize.stasis.value;
+          // The shader multiplies this by the stage scale to recover the battle radius.
+          if (name === "stasis/native/impact")
+            materials[i].defines.BARD_WARP_RADIUS = sourceSize.stasisImpact.value;
+          else if (name.startsWith("stasis/native/landing"))
+            materials[i].defines.BARD_WARP_RADIUS = sourceSize.stasisRing.value;
         }
     // The expanding edge of Volibear's shell can cross the lane on a small carrier.
     // Leave its body overlays, ground flash and child sparks at their source depths.
@@ -1146,6 +1198,18 @@ export class ParticleLibrary {
     this.shapes.clear();
     this.textures.clear();
   }
+}
+
+function writeTrailIndices(indices: { [i: number]: number }, offset: number, first: number, end: number) {
+  for (let k = first + 2; k < end; k += 2) {
+    indices[offset++] = k - 2;
+    indices[offset++] = k - 1;
+    indices[offset++] = k;
+    indices[offset++] = k;
+    indices[offset++] = k - 1;
+    indices[offset++] = k + 1;
+  }
+  return offset;
 }
 
 interface Batch {
@@ -1238,7 +1302,7 @@ export class ParticleActor {
   }
   private readonly sizeRules?: Record<number, LayerSizeRule>;
   onlyLayers?: ReadonlySet<string>;
-  redFreezeRim = false;
+  enemyTint = false;
   innerFraction?: number;
   lingerAtRest = false;
   fieldRadius?: number;
@@ -1365,10 +1429,10 @@ export class ParticleActor {
           true,
         ),
       );
-      const triangles = [];
-      for (let k = 2; k < capacity; k += 2)
-        triangles.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      const triangles: number[] = [];
+      writeTrailIndices(triangles, 0, 0, capacity);
       geo.setIndex(triangles);
+      if (this.live.trailEnds[i]) geo.index!.setUsage(T.DynamicDrawUsage);
     } else {
       const source = this.track.shapes[i];
       // Three releases the GPU buffers of a disposed geometry, including
@@ -1403,6 +1467,11 @@ export class ParticleActor {
     const material = this.hitOcclusion?.material(original) ?? original;
     const mesh = new T.Mesh(geo, material);
     mesh.name = layer.name;
+    // Materials are shared across casts. Bind the viewing side per draw.
+    if (material.uniforms.enemyPulse) mesh.onBeforeRender = () => {
+      material.uniforms.enemyPulse.value = this.enemyTint;
+      material.uniformsNeedUpdate = true;
+    };
     // Veigar offsets the warning ring and orbit by +20. Anchor their shared
     // boundary at the formed cage's ground plane in both camera views.
     const warning = this.name === "event_horizon/warning" || this.name === "event_horizon/warning_red";
@@ -1496,6 +1565,10 @@ export class ParticleActor {
       material.uniforms = { ...original.uniforms };
       material.vertexColors = false;
       material.vertexShader = skinVertex;
+      if (this.name === "tidal_wave/haste" && this.track.layers[layer].name === "GhostImages1") {
+        material.defines.SKIN_DRIFT = 1;
+        material.uniforms.skinDrift = { value: new T.Vector3() };
+      }
       if (this.name === "stasis/native/body") {
         material.defines.STASIS_SKIN = 1;
         material.uniforms.skinAnchor = { value: this.root.position };
@@ -1564,6 +1637,8 @@ export class ParticleActor {
     )
       group.material.uniforms.p8.value.x +=
         0.1 * Math.max(0, this.overlayTime - 1);
+    const drift = group.material.uniforms.skinDrift;
+    if (drift) this.tidalDrift(drift.value, this.rows[row + 38], this.track.layers[layer].bind);
     group.meshes.forEach((mesh, j) => {
       const host = group.hosts[j], source = host.source;
       source.updateWorldMatrix(true, false);
@@ -1578,6 +1653,24 @@ export class ParticleActor {
     if (group.meshes.some((mesh) => mesh.visible)) {
       this.inputs |= inputMask(this.track.layers[layer], !!this.hitOcclusion, this.name);
       this.drawn++;
+    }
+  }
+  // Nami_Base_P_buf / GhostImages1. The skin already follows the entire
+  // host translation. Subtract the share left behind by each simulation step
+  // after skinning, so an attached skeleton's inverse bind cannot cancel it.
+  private tidalDrift(out: T.Vector3, birth: number, initial: number) {
+    out.set(0, 0, 0);
+    if (this.path.length < 2) return;
+    const hz = this.track.liveHz;
+    const later = this.axis.copy(this.root.position);
+    for (let end = this.lastAge; end > birth + 1e-6;) {
+      const start = Math.max(birth, (Math.ceil(end * hz - 1e-6) - 1) / hz);
+      this.birthPose(start);
+      // Linear bindWeight 0.5 -> 0 over particleLifetime 0.23 s.
+      const weight = initial * Math.max(0, 1 - (end - birth) / 0.23);
+      out.addScaledVector(later.sub(this.birthPosition), weight - 1);
+      later.copy(this.birthPosition);
+      end = start;
     }
   }
   private birthPose(age: number) {
@@ -1678,6 +1771,9 @@ export class ParticleActor {
       for (const mesh of group.meshes) mesh.visible = false;
     const towerDisable = !preview && this.name === "medium_lightning/disabled";
     const recovered = towerDisable && age >= thunder.stun_duration;
+    // Suction has its own +Z velocity. On a seek, birthPose can use the
+    // first known receiver pose for older live points, even at rest.
+    const trailFrom = this.oldest > 0.09 && this.name !== "stellar_convergence/suction" ? this.oldest : 0;
     for (let i = 0; i < t.layers.length; i++) {
       const layer = t.layers[i],
         trail = [4, 5].includes(layer.quadType);
@@ -1702,15 +1798,8 @@ export class ParticleActor {
         run = flash;
       }
       const { offsets, rows } = run;
-      let start = offsets[i], end = offsets[i + 1];
+      const start = offsets[i], end = offsets[i + 1];
       const hostTrail = t.hostDrivenWake && moving && trail;
-      if (hostTrail) {
-        // Smoothing and tangents must use the same live strand as the triangles.
-        // The simulator still emits locally after the authoritative landing.
-        const from = Math.max(this.emissionFrom, this.oldest > 0.09 ? this.oldest : 0);
-        while (start < end && rows[start * t.width + 38] < from) start++;
-        while (end > start && rows[(end - 1) * t.width + 38] > cutoff) end--;
-      }
       this.rows = rows;
       this.birthPositions = run.birthPositions;
       this.paletteShifts[i] = run.paletteShifts[i];
@@ -1772,102 +1861,130 @@ export class ParticleActor {
           sizeMultiplier = this.innerFraction * sourceSize[outer].value / sourceSize[inner].value;
         }
       }
-      const recolorRim = this.redFreezeRim && freezeRimLayers.has(layer.name);
+      const redVoid = this.enemyTint && this.name === "void_summoning";
+      const redZap = this.enemyTint && this.name === stormsurge;
       const particleSize = (this.birthSizes[i] ?? 1) * sizeMultiplier;
-      let count = 0,
-        distance = 0;
-      const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
-      const reverse = trail && layer.trail?.smoothing !== 2;
-      for (let j = 0; j < end - start; j += stride) {
-        const row = (reverse ? end - 1 - j : start + j) * t.width,
-          born = rows[row + 38];
-        if (
-          born < this.emissionFrom || born > emissionEnd ||
-          (trail && moving && this.oldest > 0.09 && born < this.oldest)
-        )
-          continue;
-        this.localPoint(
-          row,
-          trail ? 0 : this.name === "sivir/shield" ? 1 : layer.bind,
-          moving,
-          point, offsetDelta,
-        );
-        if (trail) {
-          const smoothing = layer.trail?.smoothing ?? 0;
-          if (smoothing && count && j + 1 < end - start) {
-            const center = reverse ? end - 1 - j : start + j;
-            point.set(0, 0, 0);
-            const first = Math.max(start, center - 3),
-              last = Math.min(end - 1, center + 3);
-            for (let k = first; k <= last; k++)
-              point.add(this.localPoint(k * t.width, 0, moving, this.axis, offsetDelta));
-            point.divideScalar(last - first + 1);
-          }
-          if (count) distance += prev.distanceTo(point);
-          if (layer.trail && layer.trail.cutoff > 0 && distance >= layer.trail.cutoff) break;
-          side.set(-rows[row + 12], -rows[row + 15], -rows[row + 18]);
-          let odometer = rows[row + 39];
-          if (moving) {
-            const travelled = this.birthPose(born);
-            // Convert the actual battle path back to native texture-tiling units.
-            if (hostTrail) odometer = travelled / this.root.scale.x;
-            side
-              .applyQuaternion(this.birthRotation)
-              .applyQuaternion(this.rotationInverse);
-          }
-          if (layer.quadType === 4) {
-            const other =
-              j + stride < end - start
-                ? reverse
-                  ? end - 1 - j - stride
-                  : start + j + stride
-                : Math.max(
-                    start,
-                    Math.min(
-                      end - 1,
-                      reverse ? end - 1 - j + stride : start + j - stride,
-                    ),
-                  );
-            if (hostTrail && count) this.axis.subVectors(point, prev);
-            else this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta).sub(point);
-            if (this.axis.lengthSq() > 0.000001) {
-              side.crossVectors(this.axis, this.cameraLocal).normalize();
-              if (count && side.dot(previousSide) < 0) side.negate();
-              if (hostTrail && count && !side.lengthSq()) side.copy(previousSide);
-            } else if (hostTrail && count) {
-              side.copy(previousSide);
+      let count = 0;
+      if (trail) {
+        // Child systems share a material, but not a path. Keep their smoothing,
+        // distance cutoff, tangents and triangle indices inside each source.
+        const ends = run.trailEnds[i];
+        const reverse = layer.trail?.smoothing !== 2;
+        const from = moving && trailFrom > 0 ? Math.max(this.emissionFrom, trailFrom) : this.emissionFrom;
+        let indexCount = 0;
+        for (let strip = 0; strip < (ends?.length ?? 1); strip++) {
+          let start = ends && strip ? ends[strip - 1] : offsets[i];
+          let end = ends?.[strip] ?? offsets[i + 1];
+          while (start < end && rows[start * t.width + 38] < from) start++;
+          while (end > start && rows[(end - 1) * t.width + 38] > emissionEnd) end--;
+          if (end - start < 2) continue;
+          const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
+          const base = count;
+          let distance = 0;
+          for (let j = 0; j < end - start; j += stride) {
+            const row = (reverse ? end - 1 - j : start + j) * t.width;
+            const born = rows[row + 38];
+            this.localPoint(row, 0, moving, point, offsetDelta);
+            const smoothing = layer.trail?.smoothing ?? 0;
+            if (smoothing && count > base && j + stride < end - start) {
+              const center = reverse ? end - 1 - j : start + j;
+              point.set(0, 0, 0);
+              const first = Math.max(start, center - 3),
+                last = Math.min(end - 1, center + 3);
+              for (let k = first; k <= last; k++)
+                point.add(this.localPoint(k * t.width, 0, moving, this.axis, offsetDelta));
+              point.divideScalar(last - first + 1);
+            }
+            if (count > base) distance += prev.distanceTo(point);
+            if (layer.trail && layer.trail.cutoff > 0 && distance >= layer.trail.cutoff) break;
+            side.set(-rows[row + 12], -rows[row + 15], -rows[row + 18]);
+            let odometer = rows[row + 39];
+            if (moving) {
+              const travelled = this.birthPose(born);
+              // Convert the actual battle path back to native texture-tiling units.
+              if (hostTrail) odometer = travelled / this.root.scale.x;
+              side
+                .applyQuaternion(this.birthRotation)
+                .applyQuaternion(this.rotationInverse);
+            }
+            if (layer.quadType === 4) {
+              const other =
+                j + stride < end - start
+                  ? reverse
+                    ? end - 1 - j - stride
+                    : start + j + stride
+                  : Math.max(
+                      start,
+                      Math.min(
+                        end - 1,
+                        reverse ? end - 1 - j + stride : start + j - stride,
+                      ),
+                    );
+              if (hostTrail && count > base) this.axis.subVectors(point, prev);
+              else this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta).sub(point);
+              if (this.axis.lengthSq() > 0.000001) {
+                side.crossVectors(this.axis, this.cameraLocal).normalize();
+                if (count > base && side.dot(previousSide) < 0) side.negate();
+                if (hostTrail && count > base && !side.lengthSq()) side.copy(previousSide);
+              } else if (hostTrail && count > base) {
+                side.copy(previousSide);
+              }
+            }
+            this.axis.copy(side);
+            if (smoothing && count > base) side.add(previousSide).normalize();
+            previousSide.copy(this.axis);
+            prev.copy(point);
+            const tile = layer.trail?.tiling.constant ?? [1, 0],
+              width = rows[row + 4] * particleSize;
+            const u = t.hostDrivenWake && tile[0] <= 0 ? 0 :
+              (layer.trail?.mode === 1 && odometer >= 0 ? odometer : distance) /
+              (tile[0] || 1);
+            const v = tile[1] > 0 ? width / tile[1] : Math.abs(tile[1]) || 1;
+            for (let edge = 0; edge < 2; edge++) {
+              const sign = edge ? -1 : 1;
+              geo.attributes.position.setXYZ(
+                count,
+                point.x + side.x * width * sign,
+                point.y + side.y * width * sign,
+                point.z + side.z * width * sign,
+              );
+              geo.attributes.uv.setXY(count, u, 0.5 - (sign * v) / 2);
+              batch.data.array.set(rows.subarray(row, row + 38), count++ * 40);
             }
           }
-          this.axis.copy(side);
-          if (smoothing && count) side.add(previousSide).normalize();
-          previousSide.copy(this.axis);
-          prev.copy(point);
-          const tile = layer.trail?.tiling.constant ?? [1, 0],
-            width = rows[row + 4] * particleSize;
-          const u = t.hostDrivenWake && tile[0] <= 0 ? 0 :
-            (layer.trail?.mode === 1 && odometer >= 0 ? odometer : distance) /
-            (tile[0] || 1);
-          const v = tile[1] > 0 ? width / tile[1] : Math.abs(tile[1]) || 1;
-          for (let edge = 0; edge < 2; edge++) {
-            const sign = edge ? -1 : 1;
-            geo.attributes.position.setXYZ(
-              count,
-              point.x + side.x * width * sign,
-              point.y + side.y * width * sign,
-              point.z + side.z * width * sign,
-            );
-            geo.attributes.uv.setXY(count, u, 0.5 - (sign * v) / 2);
-            batch.data.array.set(rows.subarray(row, row + 38), count++ * 40);
+          if (count - base < 4) {
+            count = base;
+            continue;
           }
-        } else {
+          if (ends) indexCount = writeTrailIndices(geo.index!.array, indexCount, base, count);
+        }
+        if (ends) {
+          geo.index!.needsUpdate = true;
+        } else indexCount = Math.max(0, (count / 2 - 1) * 6);
+        geo.setDrawRange(0, indexCount);
+        geo.attributes.position.needsUpdate = true;
+        geo.attributes.uv.needsUpdate = true;
+      } else {
+        const stride = quality === "low" && end - start > 8 ? 2 : 1;
+        for (let j = start; j < end; j += stride) {
+          const row = j * t.width, born = rows[row + 38];
+          if (born < this.emissionFrom || born > emissionEnd) continue;
+          this.localPoint(row, this.name === "sivir/shield" ? 1 : layer.bind, moving, point, offsetDelta);
           batch.data.array.set(rows.subarray(row, row + 38), count * 40);
           const offset = count++ * 40;
-          if (recolorRim) {
-            // Keep the native texture, blend and animated alpha. Remap the
-            // ice-blue tint to red in this instance's draw buffer only.
-            batch.data.array[offset + 7] = rows[row + 9];
-            batch.data.array[offset + 8] = rows[row + 7];
-            batch.data.array[offset + 9] = rows[row + 7];
+          // Only touch the submitted instance. Opposing spells share materials
+          // and textures, and the simulation's RGBA must survive a replay seek.
+          const draw = batch.data.array;
+          if (redVoid) {
+            // Retain some of the native violet in the enemy field.
+            const red = rows[row + 7], blue = rows[row + 9];
+            draw[offset + 7] = red * .35 + blue * .65;
+            draw[offset + 8] = rows[row + 8] * .72;
+            draw[offset + 9] = blue * .35 + red * .18;
+          } else if (redZap) {
+            draw[offset + 7] = rows[row + 9];
+            draw[offset + 8] = rows[row + 8] * .28;
+            draw[offset + 9] = rows[row + 7] * .42;
           }
           batch.data.array[offset + 1] = point.x;
           batch.data.array[offset + 2] = point.y;
@@ -1896,12 +2013,8 @@ export class ParticleActor {
               1 - this.deathAge / 0.8,
             );
         }
+        (geo as T.InstancedBufferGeometry).instanceCount = count;
       }
-      if (trail) {
-        geo.setDrawRange(0, Math.max(0, (count / 2 - 1) * 6));
-        geo.attributes.position.needsUpdate = true;
-        geo.attributes.uv.needsUpdate = true;
-      } else (geo as T.InstancedBufferGeometry).instanceCount = count;
       batch.mesh.visible = trail ? count >= 4 : count > 0;
       if (batch.mesh.visible) {
         this.inputs |= inputMask(layer, !!this.hitOcclusion, this.name);

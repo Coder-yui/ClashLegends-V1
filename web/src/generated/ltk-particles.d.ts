@@ -1,5 +1,7 @@
 export interface LiveParticles {
   readonly offsets: Uint32Array;
+  /** Exclusive row ends per child trail, in the same coordinate system as offsets. */
+  readonly trailEnds: readonly (readonly number[] | undefined)[];
   readonly rows: Float32Array;
   readonly birthPositions: Float32Array;
   readonly paletteShifts: (number[] | undefined)[];

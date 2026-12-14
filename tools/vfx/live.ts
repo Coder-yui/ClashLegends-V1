@@ -24,9 +24,17 @@ import { sourcesScrollInto } from "@vfx/rendering/utils/palette";
 import type { Source } from "@vfx/engine/simulation/particleRead";
 import { colorLookupInto } from "@vfx/rendering/utils/colorLookup";
 import { uvDraw, uvTransformInto } from "@vfx/rendering/utils/uvTransform";
+import { ADDRESS_MODE } from "@vfx/engine/model/enums";
 
 const width = 40;
 const unchangedUV = [0, 1, 1, 0, 0, 0, 0];
+
+// Adjacent knots must interpolate through the same texture repeat. Keep
+// the authored phase at each knot, leaving the final wrap to sampleCell.
+function continuousOffset(value: number, previous: number, period: number) {
+  const delta = previous - value;
+  return Math.abs(delta) > period / 2 ? value + Math.round(delta / period) * period : value;
+}
 
 export function prepareLive(
   definition: Parameters<typeof readNativeModel>[0],
@@ -40,7 +48,6 @@ export function prepareLive(
   {
     randomBirth,
     missileSpeed,
-    hostDrivenWake,
     motion,
     liveHz: hz,
   }: {
@@ -71,8 +78,13 @@ export function prepareLive(
         : e
     ) };
   }
+  // This isolated child is started on the host's shortened missile timeline.
+  // Keep its complete carrier, but don't apply the original 3.15 s delay twice.
+  if (definition.name?.endsWith("/Nami_Base_R_mis") && layers[0]?.emitterKey?.startsWith("21.0:")) {
+    model = { ...model, emitters: model.emitters.map(e => e.name === "Parent_EndSplash1"
+      ? { ...e, timeBeforeFirstEmission: 0 } : e) };
+  }
   const definitions = drawnEmitters(model, true);
-  const horizonWarning = /Veigar_Base_E_Warning_(green|red)$/i.test(definition.name ?? "");
   const emitters = layers.map((layer) => {
     const found = definitions.filter(
       (d) =>
@@ -118,6 +130,9 @@ export function prepareLive(
     let driver = start();
     let roots = [driver];
     const offsets = new Uint32Array(emitters.length + 1);
+    // Only child emitters can contribute multiple independent strips per layer.
+    const trailEnds = emitters.map(({ emitter, path }) =>
+      emitter.trail && path ? [] as number[] : undefined);
     const trailSlots: number[] = [];
     const paletteShifts = layers.map((l) =>
       l.palette?.animated ? [...l.palette.shift] : undefined,
@@ -166,6 +181,7 @@ export function prepareLive(
     rememberBirths();
     return {
       offsets,
+      trailEnds,
       paletteShifts,
       get rows() {
         return rows;
@@ -197,6 +213,8 @@ export function prepareLive(
         let count = 0;
         for (const [layer, { emitter, path }] of emitters.entries()) {
           const sources = path ? driver.sources(path) : roots;
+          const ends = trailEnds[layer];
+          if (ends) ends.length = 0;
           const shift = paletteShifts[layer];
           if (shift) {
             [shift[0], shift[1]] = layers[layer].palette!.shift;
@@ -204,12 +222,12 @@ export function prepareLive(
           }
           const billboard = facesTheCamera(emitter);
           for (const source of sources) {
+            const first = count;
             const pool = source.pool,
               ctx = frameOf(source, emitter);
             // Pool compaction moves the last live particle into an expired slot.
             // These paths join successive births, independent of pool slot order.
-            const ordered = (hostDrivenWake && !!emitter.trail) ||
-              (horizonWarning && emitter.name === "SparklesTrail");
+            const ordered = !!emitter.trail;
             if (ordered) {
               trailSlots.length = 0;
               for (let i = 0; i < pool.count; i++)
@@ -292,6 +310,12 @@ export function prepareLive(
                 rows[dest] = uv.turn;
                 rows[dest + 1] = uv.scaleU;
                 rows[dest + 2] = uv.scaleV;
+                const period = map.addressMode === ADDRESS_MODE.wrap ? 1 :
+                  map.addressMode === ADDRESS_MODE.mirror ? 2 : 0;
+                if (ordered && slot > 0 && period) {
+                  uv.offsetU = continuousOffset(uv.offsetU, rows[dest + 3 - width], period);
+                  uv.offsetV = continuousOffset(uv.offsetV, rows[dest + 4 - width], period);
+                }
                 rows[dest + 3] = uv.offsetU;
                 rows[dest + 4] = uv.offsetV;
                 rows[dest + 5] = uv.cellU;
@@ -303,6 +327,7 @@ export function prepareLive(
               rows[at + 38] = birth;
               rows[at + 39] = pool.odometer[i];
             }
+            if (ends && count > first) ends.push(count);
           }
           offsets[layer + 1] = count;
         }
