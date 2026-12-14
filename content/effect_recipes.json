@@ -451,6 +451,11 @@
     "wad": "Champions/Orianna.wad.client",
     "meshFresnel": false
   },
+  "convergent_pulse/hit": {
+    "entry": "Characters/Orianna/Skins/Skin0/Particles/Orianna_Base_Z_Detonate_tar",
+    "seconds": 2,
+    "wad": "Champions/Orianna.wad.client"
+  },
   "convergent_pulse/pulse": {
     "entry": "Characters/Orianna/Skins/Skin0/Particles/Orianna_Base_R_VacuumIndicator",
     "seconds": 5,
@@ -492,6 +497,11 @@
   "corrosion/area_red": {
     "entry": "Characters/Morgana/Skins/Skin0/Particles/Morgana_Base_W_Tar__enemy_Update",
     "seconds": 6.25,
+    "wad": "Champions/Morgana.wad.client"
+  },
+  "corrosion/cast": {
+    "entry": "Characters/Morgana/Skins/Skin0/Particles/Morgana_Base_W_Cas",
+    "seconds": 2,
     "wad": "Champions/Morgana.wad.client"
   },
   "daisy/anim_ba": {
@@ -768,6 +778,11 @@
   "final_spark/cast": {
     "entry": "Characters/Lux/Skins/Skin0/Particles/Lux_Base_R_cas",
     "seconds": 5,
+    "wad": "Champions/Lux.wad.client",
+    "liveHz": 120
+  },
+  "final_spark/hit": {
+    "entry": "Characters/Lux/Skins/Skin0/Particles/Lux_Base_R_tar",
     "wad": "Champions/Lux.wad.client",
     "liveHz": 120
   },
@@ -1645,6 +1660,11 @@
     "seconds": 4,
     "wad": "Champions/Volibear.wad.client"
   },
+  "mega_inferno_bomb/hit": {
+    "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_R_tar",
+    "seconds": 3,
+    "wad": "Champions/Ziggs.wad.client"
+  },
   "mega_inferno_bomb/impact": {
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_R_explosion",
     "seconds": 5,
@@ -2491,6 +2511,12 @@
     "wad": "Champions/AurelionSol.wad.client",
     "meshFresnel": false
   },
+  "stellar_convergence/suction": {
+    "hostDrivenWake": true,
+    "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_E_Tar_Suction",
+    "seconds": 7,
+    "wad": "Champions/AurelionSol.wad.client"
+  },
   "stellar_convergence/zone": {
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_E_AoE_ChildParticle",
     "seconds": 7,
@@ -2501,6 +2527,24 @@
     "seconds": 7,
     "wad": "Champions/AurelionSol.wad.client"
   },
+  "sun_disc/beam_ally": {
+    "entry": "Items/3190/Particles/3190_Locket_Beam_Ally",
+    "seconds": 1.6,
+    "wad": "Global.wad.client",
+    "liveHz": 60
+  },
+  "sun_disc/beam_enemy": {
+    "entry": "Items/3190/Particles/3190_Locket_Beam_Enemy",
+    "seconds": 1.6,
+    "wad": "Global.wad.client",
+    "liveHz": 60
+  },
+  "sun_disc/block": {
+    "entry": "Items/3190/Particles/3190_Locket_Hit_Reflection",
+    "seconds": 2,
+    "wad": "Global.wad.client",
+    "liveHz": 60
+  },
   "sun_disc/bolt": {
     "hostDrivenWake": true,
     "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_mis",
@@ -2508,9 +2552,63 @@
     "wad": "Champions/Azir.wad.client",
     "liveHz": 60
   },
+  "sun_disc/cast": {
+    "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_SunDisc_Cas",
+    "seconds": 1.5,
+    "wad": "Champions/Azir.wad.client",
+    "liveHz": 60
+  },
+  "sun_disc/death": {
+    "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Sundisc_Death",
+    "seconds": 3,
+    "wad": "Champions/Azir.wad.client",
+    "liveHz": 60
+  },
   "sun_disc/hit": {
     "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_tar",
     "seconds": 2,
+    "wad": "Champions/Azir.wad.client",
+    "liveHz": 60,
+    "missingDrawAssets": {
+      "flash": {
+        "texturePath": "ASSETS/Characters/AzirSunDisc/Skins/Base/Particles/Azir_Base_P_SunDisc_Mis_Core.tex"
+      }
+    }
+  },
+  "sun_disc/pop": {
+    "entry": "Items/3190/Particles/3190_Shield_Pop",
+    "seconds": 1.5,
+    "wad": "Global.wad.client",
+    "liveHz": 60
+  },
+  "sun_disc/ready": {
+    "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/AzirBase_P_SunDisc_ChannelComplete",
+    "seconds": 5,
+    "wad": "Champions/Azir.wad.client",
+    "liveHz": 60,
+    "missingDrawAssets": {
+      "DustRing01": {
+        "meshPath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_Dust01.scb",
+        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_DustCrescent01.tex"
+      },
+      "DustRing02": {
+        "meshPath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_Dust02.scb",
+        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_DustCrescent02.tex"
+      },
+      "rays": {
+        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_BA_Yellow_Ray.tex"
+      }
+    }
+  },
+  "sun_disc/shield": {
+    "entry": "Items/3190/Particles/3190_Locket_Shield_Buff",
+    "seconds": 3,
+    "wad": "Global.wad.client",
+    "liveHz": 60
+  },
+  "sun_disc/spawn": {
+    "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_SunDisc_SpawnIn",
+    "seconds": 7,
     "wad": "Champions/Azir.wad.client",
     "liveHz": 60
   },
@@ -2560,6 +2658,16 @@
     "seconds": 2,
     "wad": "Champions/Zyra.wad.client"
   },
+  "tidal_wave/haste": {
+    "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_P_buf",
+    "seconds": 2,
+    "wad": "Champions/Nami.wad.client"
+  },
+  "tidal_wave/hit": {
+    "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_tar",
+    "seconds": 2,
+    "wad": "Champions/Nami.wad.client"
+  },
   "tidal_wave/splash": {
     "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_mis",
     "childOf": "Parent_StartSplash1",
@@ -2567,7 +2675,8 @@
     "wad": "Champions/Nami.wad.client"
   },
   "tidal_wave/splash_end": {
-    "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_splash_end",
+    "entry": "Characters/Nami/Skins/Skin0/Particles/Nami_Base_R_mis",
+    "childOf": "Parent_EndSplash1",
     "seconds": 2,
     "wad": "Champions/Nami.wad.client"
   },

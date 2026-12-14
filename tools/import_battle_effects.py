@@ -425,6 +425,19 @@ def build(options, tmp):
                 out = folder / "definition"
                 command("node", compiler, tree, out, json.dumps(recipe))
                 header = json.loads(out.with_suffix(".json").read_bytes())
+                # Some Skin0 emitters omit the diffuse or even the mesh. Bind only
+                # the reviewed draw slots and leave the original simulation tree intact.
+                for name, slots in recipe.get("missingDrawAssets", {}).items():
+                    matches = [layer for layer in header["layers"] if layer["name"] == name]
+                    if len(matches) != 1:
+                        raise ValueError(f"{key}/{name}: expected one emitter for missing draw assets")
+                    layer = matches[0]
+                    for slot, path in slots.items():
+                        if slot not in ("texturePath", "meshPath") or layer.get(slot):
+                            raise ValueError(f"{key}/{name}: unexpected fallback for {slot}")
+                        layer[slot] = path
+                        if slot == "meshPath":
+                            layer["meshDraw"] = True
                 if not header["layers"]:
                     raise ValueError(f"{key} contains no drawable native emitters")
                 paths = {

@@ -35,13 +35,14 @@ const note = {
   heal: "救赎预警与落地按观看席位分色，生命实际增加时使用项目通用回血特效。[治疗术复核](units/治疗术.md)",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
   ashe: "普攻从右手出箭，命中胸部。八箭从弓发射，命中目标中心，每个目标触发一次",
-  final_spark: "起点、阵营方向和光束长度",
+  final_spark: "起手与光束共用。仅夺目光辉逐目标播放七层受击，按 0.4 倍跟随主体中心。[双席实测](units/终极闪光.md#夺目光辉逐目标受击)",
   scarecrow: "切换为费德提克后按公开目标连接汲取",
   anivia: "风暴由独立区域驱动",
   aurelionsol: "普攻双端光束和陨星区域",
   mirror: "成功复制时，部署或施法中心的晶片一分为二。友方青蓝、敌方绯红。[镜像法术](units/镜像法术.md)",
   inhibitor: "部署完成进入待机，施放超级增援时水晶闪光，摧毁时播放碎晶。产兵、技能和死亡增援各在小兵出生点播放一次。[专项复核](units/高地水晶.md)",
   gold_ward: "查看自身凝滞",
+  sun_disc: "部署、普攻和死亡使用圆盘原皮。日耀庇护按装备 3190 的施放、连线、盾壳、格挡和破盾分层。[太阳圆盘](units/太阳圆盘.md)",
   freeze: "场地使用原生法术效果，单位全身覆冰蓝，轮廓带浅霜",
   ivern: "查看召唤单位小菊",
   pix: "吸血回复按实际治疗事件触发",
@@ -103,6 +104,8 @@ for (const [id, rule] of derivatives) {
 const publicUses = new Map([
   ["annie/stunned", "特效工作台独立预览"],
   ["freeze/body", "特效工作台独立预览"],
+  ["convergent_pulse/hit", "聚合脉冲受击预留，仅供展台预览"],
+  ["tidal_wave/hit", "浪潮受击预留，仅供展台预览"],
 ]);
 for (const name of Object.values(controlEffects)) {
   publicUses.set(name, "通用控制状态，归受控目标");
