@@ -154,10 +154,11 @@ export function workbenchEffectRange(
   if (!layer) return;
   const { outer, inner } = spellRadii(spell);
   const notes = [...new Set(matches.map(l => {
-    const label = l.part === "slow-rim" ? "减速外缘 " : l.reference === "iceborn" ? "冻结区 " :
+    const label = l.reference === "iceborn" ? "冻结区 " : l.reference === "frozenDomain" ? "减速区 " :
       l.reference === "stellarCore" ? "中心 " : l.innerFraction !== undefined ? "外围 " : "";
     return label + scaleRatio(l.scale * sourceSize[l.reference].value, l.reference);
   }))];
+  if (kind === "freeze" && enhanced) notes.push(`减速外缘半径 ${outer}（战场单位）`);
   if (layer.innerFraction !== undefined)
     notes.push("中心 " + scaleRatio(inner, kind === "solar_flare" ? "solarFlareInner" : "megaInfernoInner"));
   if (system === "final_spark/beam") notes.push("横向 " + scaleRatio(rule.wave_width!, "luxWidth"));

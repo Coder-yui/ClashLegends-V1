@@ -51,8 +51,8 @@ for (const [side, bone] of Object.entries(strutBones)) {
 // A receiver is independent of the selected attacker and its formation members.
 // Area contacts keep their ground plane even when a receiver model is shown.
 const groundContacts = new Set(["gnar/slam", jinxRocket.hit, jinxRocket.ground, "baron/siege_hit",
-  "void_spawn/burst", "reksai/emerge", "stellar_convergence/execute", "lightning_spells/electrocute"]);
-const freeMotion = new Set(["azir/beam", "aurelionsol_q", "malzahar/grasp", "fiddlesticks/tether",
+  "void_spawn/burst", "reksai/emerge", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
+const freeMotion = new Set(["sun_disc/beam_ally", "sun_disc/beam_enemy", "azir/beam", "aurelionsol_q", "malzahar/grasp", "fiddlesticks/tether",
   "blitzcrank/qmis", "blitzcrank/qreturn", "reksai/travel", "sona/wave", "soul_tentacle/slam",
   "soul_tentacle/indicator_blue", "soul_tentacle/indicator_red", "aurelionsol_r/wave",
   "twistedfate/fan", "twistedfate/blue", "twistedfate/red", "teemo/blind", "twitch/pierce",
@@ -91,7 +91,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
   // Spell areas have no model. Use the same receiving host as in battle for
   // target overlays, or the actual summon for fire sockets and attack clips.
   const tower = spell && /^medium_lightning\/(tower_hit|tower_crack|disabled)$/.test(name);
-  const wearer = spell && cardAttachments[kind]?.[name];
+  const wearer = (spell || kind === "sun_disc") && cardAttachments[kind]?.[name];
   if (tower || wearer) {
     const host = tower ? "princess_tower" : "super_minion";
     for (const team of [0, 1]) {
@@ -204,6 +204,11 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({...base, clip: profile.actions?.active?.clips[0], skill: rules.gnar.active_skills[0].id,
         start: name === "gnar/wallop_cracks" ? profile.casts?.[rules.gnar.active_skills[0].id].marker : 0,
         sockets: [groundSocket(name)]});
+    } else if (name === "sun_disc/cast") {
+      choices.push({...base, clip: profile.attacks[0].clip, sockets: [{bone: unitEffectSockets[name]}]});
+    } else if (name === "sun_disc/spawn" || name === "sun_disc/death") {
+      choices.push({...base, clip: name === "sun_disc/spawn" ? profile.deploy : profile.death.clip,
+        sockets: [{ground: true}]});
     } else if (minigunCast || name === jinxRocket.cast) {
       const clip = profile.attacks[0].clip;
       // Use a level shot along model forward in the isolated viewer.

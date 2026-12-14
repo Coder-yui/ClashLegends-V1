@@ -21,6 +21,7 @@ export function fishBirthAsset(kind: string) {
 
 // Stage-specific bases used by BattleEffects outside the cast/projectile registries.
 export function stageScale(name: string, kind: string) {
+  if (name.startsWith("sun_disc/") && sizePolicy(name) === "structure") return artScales.sun_disc * 40;
   if (name === "voidfish_ranged/spawn") return artScales[fishBirthAsset(kind)] * 40;
   if (name === "voidfish/idle_teeth") return artScales.voidfish * 40;
   if (name.startsWith("voidfish_ranged/")) return artScales.voidfish_ranged * 40;
@@ -103,6 +104,17 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
+  if (name === "convergent_pulse/hit") return [
+    "仅供展台预览，普通和强化聚合脉冲均未启用。基础倍率 0.4。",
+    "前四层尺寸随目标原生绑定尺寸变化，Electricity 的出生偏移也跟随目标尺寸。",
+  ];
+  if (name === "tidal_wave/haste") return [
+    `踏浪而行 · 随获得加速的友军移动，持续 ${data.tidal_wave.active_skills[0].duration} 秒。基础倍率 0.4。`,
+    "挂在友军原点，水流网格自带 60 的高度偏移。SpeedLines2 的尺寸与偏移分别乘以原生绑定尺寸 × 0.005。",
+  ];
+  if (name === "tidal_wave/hit") return ["仅供展台预览，普通浪潮和踏浪而行均未启用。基础倍率 0.4。Flash1 的出生偏移另乘目标绑定尺寸 × 0.005。"];
+  if (name === "tidal_wave/splash") return ["浪宽 ÷ 500。起浪跟随父粒子 0.1 秒，保留父层旋转和局部偏移。"];
+  if (name === "tidal_wave/splash_end") return ["浪宽 ÷ 500。按原行程比例提前收浪，偏移由父层计算一次。"];
   if (name.startsWith("jinx/") && policy !== "range")
     return [`A ${formatScale(artScales.jinx)} × 40 = ${formatScale(jinxParticleScale)}，局内体型只改变挂点，不改变粒子尺寸。`];
   if (name === wallopSwing.system) return [
@@ -151,8 +163,15 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   }
   if (name === "baron/ranged_hit")
     return [`逐目标受击初值 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。Motes 没有尺寸或偏移绑定。`];
+  if (name === "mega_inferno_bomb/hit")
+    return [`强化逐目标受击基础倍率 ${formatScale(worldPerParticleUnit)}，不随法术半径变化。`,
+      "从命中时目标脚下起播。Implode 偏移和 cone_add 出生尺寸按目标原生体型计算。"];
   if (name === "explosive_cask/hit")
-    return ["受击初值 0.4，命中时取目标主体中心。击退后留在命中点，尺寸和偏移分别按发射器声明计算。"];
+    return ["仅烈性火药触发。受击初值 0.4，命中时取目标主体中心高度。击退后留在命中点，尺寸和偏移分别按发射器声明计算。"];
+  if (name === "final_spark/hit")
+    return ["仅夺目光辉触发。七层受击跟随目标主体中心，基础倍率 0.4，不随光束长宽或目标体型变化。"];
+  if (name.startsWith("sun_disc/") && policy === "targetLayers")
+    return ["整组 0.4，原生高度 100 对齐受盾者护盾挂点。按各层声明分别应用绑定尺寸和偏移。"];
   if (name.startsWith("pool_of_reflection/") && policy === "targetLayers")
     return ["整组 0.5，原生中心上移 118 后对齐护盾挂点。各层出生尺寸乘受盾者原生绑定尺寸 × 0.005。"];
   if (name.startsWith("airdrop_bear/") && policy === "rigLayers")
@@ -217,6 +236,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (dimensions) {
     const [project, source] = dimensions;
     const notes = [`项目范围 ${formatScale(project)} ÷ 素材参考尺寸 ${formatScale(source)} = ${formatScale(ruleEffectScale[name])}`];
+    if (name === "locket") notes.push("按亮环实测半径校准，从圆盘中心量起，包含圆盘碰撞半径。");
     if (name === "jax/cas") notes.push("各发射器的出生尺寸再乘 2");
     return notes;
   }

@@ -149,6 +149,7 @@ try {
   for (const [kind, part, expected, time] of [
     ["pool_of_reflection", "shield", .5, .3],
     ["explosive_cask", "hit", .4, .1],
+    ["final_spark", "hit", .4, .1],
     ["solar_flare", "mark", .4, .3],
     ["severing_bolt", "passive_hit", .4, .1],
     ["medium_lightning", "tower_hit", 50 / 325, .1],

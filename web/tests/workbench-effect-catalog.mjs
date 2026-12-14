@@ -63,16 +63,32 @@ for (const [kind, skills] of objects) {
         if (v !== undefined) assert.ok(v > 0 && Number.isFinite(v), key);
     }
     const choices = effectMounts(kind, group, name);
+    if (kind === "sun_disc") {
+      if (name === "locket") {
+        const ring = workbenchEffectRange(kind, name, false);
+        assert.equal(ring.scale * ring.radius, 270);
+        assert.equal(ring.radius, 614);
+      }
+      if (/^sun_disc\/(shield|block|pop)$/.test(name)) {
+        assert.deepEqual(choices.map(c => c.kind), ["super_minion", "super_minion"]);
+        assert.ok(choices.every(c => c.sockets[0].anchor === "shieldBone"));
+      }
+      if (name === "sun_disc/bolt" || name === "sun_disc/cast") {
+        assert.equal(choices.length, 2);
+        assert.ok(choices.every(c => c.sockets[0].bone === "joint2" && c.radius === 50));
+      }
+    }
     if (rules[kind]?.type === "spell") {
       spells++;
       const tower = /^medium_lightning\/(tower_hit|tower_crack|disabled)$/.test(name);
       const bear = /^airdrop_bear\/(aura|body|arm|foot|leg|hand|swipe1|swipe2)$/.test(name);
-      const wearer = /^(medium_lightning\/shield|pool_of_reflection\/(shield|break)|solar_flare\/mark)$/.test(name);
-      const bound = tower || bear || wearer || receiverHitSystems.has(name);
+      const wearer = /^(medium_lightning\/shield|tidal_wave\/haste|pool_of_reflection\/(shield|break)|solar_flare\/mark)$/.test(name);
+      const fish = kind === "void_summoning" && name === "voidfish/idle_teeth";
+      const bound = fish || tower || bear || wearer || receiverHitSystems.has(name);
       assert.equal(choices.length, bound ? 2 : 0, key);
       if (!bound) continue;
       for (const choice of choices)
-        assert.equal(choice.kind, tower ? "princess_tower" : bear ? "tibbers" : "super_minion", key);
+        assert.equal(choice.kind, fish ? "voidfish" : tower ? "princess_tower" : bear ? "tibbers" : "super_minion", key);
     }
     stages++;
     if (choices.length) mounted++;

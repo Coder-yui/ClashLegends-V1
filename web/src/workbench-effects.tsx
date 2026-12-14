@@ -25,6 +25,7 @@ import {
   missileOrientation,
   spellFlightPath,
   systems, particleSizeRules, nativeHitTerrain,
+  type FlightPath,
   type ParticleQuality,
 } from "./native-particles";
 
@@ -33,11 +34,13 @@ import { fishBirthAsset, layerSizeNote, previewScale, workbenchSizeNotes } from 
 import { GroundIntersection } from "./ground-intersection";
 import { previewFloor } from "./battle-terrain";
 import { sizeDescription, sizePolicy } from "./effect-size-policy";
-import { continuousEmission, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
+import { GroundMarks } from "./unit-ground-marks";
+import { continuousEmission, freezeRimLayers, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
 import { VoidRegeneration } from "./void-regeneration";
-import { voidfish_ranged_single } from "../../content/battle_rules.json";
-import { effectBody, effectTuning, particleDimensions, usesNativeBoundSize } from "./effect-size";
+import { tidalLayerDistance, tidalTravelSeconds } from "./tidal-wave";
+import { sun_disc, tidal_wave, voidfish_ranged_single } from "../../content/battle_rules.json";
+import { effectBody, effectTuning, particleDimensions, usesNativeBoundSize, worldPerParticleUnit } from "./effect-size";
 import { effectMounts, mountLabel } from "./workbench-effect-mount";
 import { ActorModel, ModelResources } from "./battle-models";
 import { attackClipMarker, castPack, clipTime, profileFor } from "./battle-motion";
@@ -164,6 +167,8 @@ export function EffectInspector({
   const continuous = !mount?.flight && continuousEmission(name);
   const [layers, list] = useState<string[]>([]),
     [muted, mute] = useState(new Set<string>());
+  const previewMuted = useMemo(() => name === "freeze/iceborn"
+    ? new Set([...muted, ...freezeRimLayers]) : muted, [name, muted]);
   const [quality, setQuality] = useState<ParticleQuality>("high"),
     [error, fail] = useState("");
   const [zoom, setZoom] = useState(1);
@@ -190,8 +195,8 @@ export function EffectInspector({
   const controls = useRef<OrbitControls<OrthographicCamera>>(null);
   const canvas = useRef<HTMLCanvasElement>(null),
     time = useRef(0),
-    options = useRef({ playing, muted, quality, range, showRange, baseScale, showRegeneration });
-  options.current = { playing, muted, quality, range, showRange, baseScale, showRegeneration };
+    options = useRef({ playing, muted: previewMuted, quality, range, showRange, baseScale, showRegeneration, team });
+  options.current = { playing, muted: previewMuted, quality, range, showRange, baseScale, showRegeneration, team };
   function changeZoom(value: number) {
     const camera = controls.current?.object;
     if (camera) {
@@ -275,6 +280,8 @@ export function EffectInspector({
     const guide = floorRangeGuide(contours);
     scene.add(floor, grid, sourceSpace);
     sourceSpace.add(guide.group);
+    const ice = name === "freeze/iceborn" || name === "freeze/trundle" ? new GroundMarks(1) : undefined;
+    if (ice) sourceSpace.add(ice.mesh);
     const library = new ParticleLibrary(),
       backdrop = new ParticleBackdrop(library);
     library.hitOcclusion.groundIntersection = intersection;
@@ -493,14 +500,15 @@ export function EffectInspector({
       }
       const native = new ParticleActor(name, track);
       if (hasSurface) {
+        const useRecipient = receiverHitSystems.has(name) || name === "tidal_wave/haste";
         const profile =
-          profileFor({ kind: receiverHitSystems.has(name) ? "super_minion" : skinIdleHost(name) ?? members[0] ?? kind, team }) ??
+          profileFor({ kind: useRecipient ? "super_minion" : skinIdleHost(name) ?? members[0] ?? kind, team }) ??
           profileFor({ kind: "ashe", team: 0 })!;
         const model = await models.body(profile);
         if (!alive) return;
         body = model.scene;
         if (sizePolicy(name) === "surface") surfaceScale = profile.scale;
-        if (receiverHitSystems.has(name)) {
+        if (useRecipient) {
           // In the isolated preview the particle group supplies the outer scale.
           const host = new Group();
           host.scale.setScalar(profile.scale / baseScale);
@@ -530,9 +538,20 @@ export function EffectInspector({
         native.hitOcclusion = library.hitOcclusion;
       }
       actor = native;
-      const flight = arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
+      const flight: FlightPath | undefined = normalRange?.tidal ? {
+        seconds: tidalTravelSeconds(tidal_wave, name),
+        pose(age, position, rotation) {
+          position.set(0, 0, tidalLayerDistance(tidal_wave, name, age) / normalRange.scale!);
+          rotation.copy(missileOrientation);
+        },
+      } : arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
         (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
+      // A finite cutoff means emission has already stopped. The wave moves
+      // for 1.375 s, but stays active until the end of its 1.4 s host window.
+      const stopAt = name === "tidal_wave/wave" ? tidal_wave.duration : arc?.seconds;
       if (flight) actor.setFlightPath(flight);
+      if (name.startsWith("sun_disc/beam_"))
+        actor.beamLength = (sun_disc.active_skills[0].radius + sun_disc.radius) / worldPerParticleUnit;
       if (name === wallopSwing.system) actor.root.rotation.y = wallopSwing.yaw;
       sourceSpace.add(actor.root);
       if (body) {
@@ -546,19 +565,26 @@ export function EffectInspector({
       // TurretBasicAttack supplies 1200 native units/s for the isolated missile preview.
       const turretBolt = name === "turret/red_bolt" || name === "turret/blue_bolt";
       const previewSpeed = turretBolt ? 1200 : track.missileSpeed;
-      list(track.layers.map(l => l.name));
+      const replaced = name === "freeze/iceborn" ? freezeRimLayers : undefined;
+      list(track.layers.map(l => l.name).filter(n => !replaced?.has(n)));
 
       animate(track.duration, () => {
         mixer?.setTime(time.current);
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);
         const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || previewSpeed !== undefined;
+        if (ice && opt.range?.radius) {
+          const scale = opt.range.scale ?? 1;
+          ice.mesh.scale.setScalar(1 / scale);
+          ice.previewIce(opt.range.radius * scale, (opt.range.inner ?? 0) * scale, opt.team === 0);
+          ice.mesh.visible = opt.quality !== "off";
+        }
         native.innerFraction = opt.range?.innerFraction;
+        native.enemyTint = opt.team === 1;
         native.fieldRadius = opt.range?.fieldRadius;
         if (flight) flight.pose(time.current, native.root.position, native.root.quaternion);
         else if (moving) native.previewMotion(time.current, opt.range?.flight, previewSpeed);
         else native.root.position.y = opt.range?.height ?? 0;
-        if (opt.range?.tidal) native.root.quaternion.copy(missileOrientation);
         if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
           native.root.quaternion.copy(missileOrientation);
         native.sample(
@@ -566,7 +592,7 @@ export function EffectInspector({
           opt.quality,
           opt.muted,
           moving,
-          flight && time.current >= flight.seconds ? flight.seconds : Infinity,
+          stopAt !== undefined && time.current >= stopAt ? stopAt : Infinity,
           true,
         );
         backdrop.capture(
@@ -601,6 +627,7 @@ export function EffectInspector({
       actor?.dispose();
       backdrop.dispose();
       library.dispose();
+      ice?.dispose();
       guide.dispose();
       grid.dispose();
       floor.geometry.dispose();
