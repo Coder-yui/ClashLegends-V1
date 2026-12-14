@@ -84,10 +84,12 @@ export function isAatroxFlex(name: string) {
 // Only attached systems have a native owner. A world-area emitter with
 // the same coefficient has no target box to sample.
 const spellBoundSystems = new Set([
-  "voidfish_ranged/spawn", "voidfish_ranged/regeneration", "explosive_cask/hit", "severing_bolt/passive_hit",
+  "mega_inferno_bomb/hit",
+  "voidfish_ranged/spawn", "voidfish_ranged/regeneration", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit",
   "medium_lightning/disabled", "medium_lightning/tower_hit",
   "pool_of_reflection/shield", "pool_of_reflection/break",
-  "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
+  "sun_disc/shield", "sun_disc/block", "sun_disc/pop",
+  "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction",
 ]);
 export function usesNativeBoundSize(name: string) {
   return isAatroxFlex(name) || name.startsWith("jayce/") || name === "gnar/slam" || spellBoundSystems.has(name);

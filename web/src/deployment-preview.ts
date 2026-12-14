@@ -27,13 +27,70 @@ interface Rule {
   cost?: number;
 }
 export const rules: Readonly<Record<string, Rule>> = data;
-// Fallback outlines use the native OutterRingStart_Add1 birth tint.
-export const freezeRingColors = ["#5ca3ff", "#ff5c5c"] as const;
+// The same blue and red as the bear landing circle.
+export const warningColors = ["71,173,255", "255,87,61"] as const;
 export const freezeTicks = data.freeze.duration * 20;
+
+// The third selection ends the cast. Reconstruct the two intervals from the
+// cast window so a seek or an empty strike cannot restart the charge.
+export function lightningPhase(spell: Frame["spells"][number], tick: number) {
+  return (tick - spell.impact) * 2 / Math.max(1, spell.end - spell.impact);
+}
 
 // Negative during windup, then 0 at the start of the fall and 1 at impact.
 export function bearFallProgress(spell: Pick<Frame["spells"][number], "impact">, tick: number) {
   return 1 - (spell.impact - tick) / (data.airdrop_bear.duration * 20);
+}
+
+// Canvas fallback. Local coordinates run from -1 to 1 across the landing disk.
+export function drawBearClaws(ctx: CanvasRenderingContext2D, ally: boolean, fall: number, enhanced: boolean) {
+  const sweep = 1 - fall;
+  const ink = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  const lit = Math.max(0, Math.min(1, (fall - .78) / .2));
+  const pigment = ally ? "31,145,255" : "255,6,14";
+  const core = ally ? "#79ffff" : "#ffb134";
+  ink.addColorStop(0, `rgba(${pigment},.86)`);
+  ink.addColorStop(Math.min(1, sweep), `rgba(${pigment},.86)`);
+  ink.addColorStop(Math.min(1, sweep + .1), lit > .5 ? "#fff4da" : ally ? "#72c5ff" : "#ff544e");
+  ctx.save();
+  ctx.rotate(Math.atan2(.6, .8));
+  for (let i = -1; i <= 1; i++) {
+    const h = .81 - .16 * Math.abs(i), time = fall * 5.5 + i * 2;
+    ctx.save();
+    ctx.translate(i * .33, i * .055);
+    ctx.beginPath();
+    for (const side of [-1, 1]) {
+      for (let j = 0; j <= 40; j++) {
+        const v = side * (1 - j / 20), y = v * h;
+        const fire = enhanced && side < 0 ? .042 * (1 + Math.sin(v * 13 + time * 2)) : 0;
+        const width = (1 - v*v) * (.076 * (1 - .36*v) + fire);
+        ctx.lineTo(.24*y*y - .055 + side * width, y);
+      }
+    }
+    ctx.closePath();
+    ctx.strokeStyle = enhanced ? `rgba(${pigment},.5)` : "rgba(25,9,12,.45)";
+    ctx.lineWidth = .05;
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.fill();
+    if (enhanced) {
+      ctx.beginPath();
+      ctx.moveTo(.24*h*h - .055, -h);
+      ctx.quadraticCurveTo(-.055 - .24*h*h + .04*Math.sin(time), 0, .24*h*h - .055, h);
+      ctx.lineWidth = .034;
+      ctx.strokeStyle = core;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  if (fall >= 0) {
+    ctx.strokeStyle = `rgb(${warningColors[Number(!ally)]})`;
+    ctx.lineWidth = .032;
+    ctx.beginPath();
+    ctx.arc(0, 0, sweep, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
 }
 
 export function groundWarningOpacity(spell: Frame["spells"][number], tick: number) {

@@ -1,4 +1,4 @@
-import { dockDeploymentMask, drawPlacement, freezeRingColors, freezeTicks, groundWarningOpacity, spellRadii, spellsWithGroundWarnings, states } from "./deployment-preview";
+import { bearFallProgress, dockDeploymentMask, drawBearClaws, drawPlacement, warningColors, freezeTicks, lightningPhase, groundWarningOpacity, spellRadii, spellsWithGroundWarnings, states } from "./deployment-preview";
 import type { DeploymentField } from "./use-deployment-input";
 import { fieldMargin, fieldPoint } from "./battle-geometry";
 import type { CaptureFrame } from "./video-recording";
@@ -52,10 +52,12 @@ export interface Unit {
     healPulseStart?: number;
     sanctuary?: [Point, number, number];
     sunlightUntil?: number;
+    tidalHaste?: [number, number];
     burningAura?: boolean;
     poolShield?: boolean;
     poolShieldStart?: number;
     lightningShieldStart?: number;
+    solarAegis?: [number, number];
     goldenAegisStart?: number;
     explosiveShield?: boolean;
     deploymentShield?: boolean;
@@ -152,7 +154,7 @@ export interface EffectPath {
   owner: number;
   team: "Blue" | "Red";
   kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
-    "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
+    "sun_disc" | "solar_block" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
   pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
   path: Point[];
@@ -264,6 +266,7 @@ export interface Frame {
     radius?: number;
     skillRadius?: number;
     innerRadius?: number;
+    pulls?: [target: number, start: number][];
     enhanced?: boolean;
     range?: number;
     waveWidth?: number;
@@ -397,7 +400,35 @@ function draw(
     if (!models && warning && spell.radius) {
       ctx.save();
       ctx.globalAlpha *= warning;
-      const rgb = spell.team === me ? "71,173,255" : "255,87,61";
+      const rgb = warningColors[Number(spell.team !== me)];
+      if (spell.key === "lightning") {
+        ctx.translate(x(spell.position.x), y(spell.position.y));
+        const r = spell.radius, phase = lightningPhase(spell, tick);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, 2 * Math.PI);
+        ctx.fillStyle = "rgba(14,12,31,.2)";
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = `rgba(${rgb},.94)`;
+        ctx.stroke();
+        for (let i = 0; i < 3; i++) {
+          const angle = i * Math.PI * 2 / 3;
+          const flash = Math.max(0, 1 - Math.abs(phase - i) / .18);
+          ctx.save();
+          ctx.translate(.8*r*Math.sin(angle), -.8*r*Math.cos(angle));
+          ctx.scale(r, r);
+          ctx.fillStyle = `rgba(${rgb},${(phase < i ? .82 : .08) + flash})`;
+          ctx.shadowColor = `rgb(${rgb})`;
+          ctx.shadowBlur = flash * (spell.enhanced ? 6 + i*3 : 6);
+          ctx.beginPath();
+          ctx.moveTo(.052,-.157); ctx.lineTo(-.102,.018); ctx.lineTo(-.012,.018);
+          ctx.lineTo(-.052,.157); ctx.lineTo(.102,-.018); ctx.lineTo(.012,-.018);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+        continue;
+      }
       ctx.fillStyle = `rgba(${rgb},.08)`;
       ctx.strokeStyle = `rgba(${rgb},.85)`;
       ctx.lineWidth = 1.8;
@@ -405,19 +436,24 @@ function draw(
       ctx.arc(x(spell.position.x), y(spell.position.y), spell.radius, 0, 2 * Math.PI);
       ctx.fill();
       ctx.stroke();
+      if (spell.key === "airdrop_bear") {
+        ctx.translate(x(spell.position.x), y(spell.position.y));
+        ctx.scale(spell.radius, spell.radius);
+        drawBearClaws(ctx, spell.team === me, bearFallProgress(spell, tick), !!spell.enhanced);
+      }
       ctx.restore();
       continue;
     }
     if (
-      (freeze ? models?.effects.spells.has(spell.id) || tick < spell.impact || tick >= spell.end : !geometry) ||
+      (freeze ? models || tick < spell.impact || tick >= spell.end : !geometry) ||
       (spell.key === "medium_lightning" &&
         spell.team !== me &&
         tick < spell.impact - 20)
     )
       continue;
     ctx.save();
-    ctx.strokeStyle = freeze ? freezeRingColors[Number(spell.team !== me)] : "#f6df99";
-    if (freeze) ctx.lineWidth = 3;
+    ctx.strokeStyle = freeze ? `rgba(${warningColors[Number(spell.team !== me)]},.85)` : "#f6df99";
+    if (freeze) ctx.lineWidth = 1.8;
     const sx = x(spell.position.x),
       sy = y(spell.position.y);
     if (spell.range && spell.waveWidth) {
@@ -443,12 +479,10 @@ function draw(
       }
     } else if (spell.radius) {
       const { outer, inner } = spellRadii(spell);
-      if (!freeze || spell.enhanced || spell.team !== me) {
-        ctx.beginPath();
-        ctx.arc(sx, sy, outer, 0, 2 * Math.PI);
-        ctx.stroke();
-      }
-      if (inner && (!freeze || (spell.team !== me && tick < spell.impact + freezeTicks))) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, outer, 0, 2 * Math.PI);
+      ctx.stroke();
+      if (inner && (!freeze || tick < spell.impact + freezeTicks)) {
         ctx.beginPath();
         ctx.arc(sx, sy, inner, 0, 2 * Math.PI);
         ctx.stroke();

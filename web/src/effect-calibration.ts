@@ -9,7 +9,7 @@ export const stormsurgeRayScale = stormsurgeBoltHeight / 1500; // Native length 
 // Source particle units to battlefield units. The Godot game used 40 battlefield
 // units per metre. Only effects with a fixed project scale belong in this table.
 // Radius-dependent spells retain the scale calculated at the impact or cast.
-// Iceborn's soft edge combines a low-alpha shadow with an additive highlight.
+// GroundMarks supplies the two gameplay radii in place of the native soft rim.
 export const freezeRimLayers = new Set(["OutterRingPersist_Alpha5", "OutterRingStart_Add1"]);
 
 export const fixedEffectScale: Readonly<Record<string, number>> = {
@@ -100,7 +100,8 @@ export const ruleEffectDimensions: Readonly<Record<string, readonly [number, num
   "kassadin/appear": [rules.kassadin.active_skills[0].radius, 175],
   "kayn/sweep": [rules.kayn.active_skills[0].radius, 162.5],
   "kayn/assassin_sweep": [rules.kayn_assassin.active_skills[0].radius, 162.5],
-  "locket": [(rules.sun_disc.active_skills[0].radius + rules.sun_disc.radius), 800],
+  // 3190 ShieldRange is 850. The 800-unit quad's bright ring peaks at ~614 (scanRim).
+  "locket": [rules.sun_disc.active_skills[0].radius + rules.sun_disc.radius, 614],
   "malphite/aoe": [rules.malphite.active_skills[0].radius, 400],
   "nocturne/cleave": [rules.nocturne.active_skills[1].cleave_radius!, 175],
   "ornn/impact": [rules.ornn.active_skills[0].radius, 205],

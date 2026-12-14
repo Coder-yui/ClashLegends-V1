@@ -1,9 +1,10 @@
+import { tidalEndAge } from "./tidal-wave";
 import artScales from "./model-art-scales.json";
 import { sourceSize } from "./spell-size-references";
 import { structureSystems } from "./structure-effects";
 import { freezeTicks, spellRadii } from "./deployment-preview";
 import { demacian_standard as standardRule, stellar_convergence as stellarRule, olaf, pix, shurima_guard, void_spawn, voidfish_ranged } from "../../content/battle_rules.json";
-import { wallopGroundScale, freezeRimLayers, oriannaFieldHeight, oriannaOrbHeight, voidfishBirth } from "./effect-calibration";
+import { ruleEffectScale, wallopGroundScale, freezeRimLayers, oriannaFieldHeight, oriannaOrbHeight, voidfishBirth } from "./effect-calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
 import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
@@ -15,6 +16,7 @@ import type { Frame } from "./battle-field";
 import { jinxParticleScale, jinxRocket, jinxWeapon } from "./jinx-effects";
 
 export const unitEffectSockets: Record<string, string> = {
+  "sun_disc/cast": "joint2",
   "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
   "aatrox/passive_ready": "Weapon_Heart",
   "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
@@ -83,7 +85,15 @@ type CardAttachments = Readonly<Partial<Record<string, TargetAttachment>>>;
 // Key by the card that triggered the stage, even when another unit wears it.
 // nativeY is the emitted centre's offset in source units, before particle scaling.
 export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>> = {
+  // Nami_P_buf has no AutoBuffActivateAttachBoneName. Bind to the recipient's
+  // origin and leave the water meshes' native +60 Y offsets intact.
+  tidal_wave: { "tidal_wave/haste": { anchor: "baseOrigin", nativeY: 0 } },
   medium_lightning: { "medium_lightning/shield": { anchor: "shieldBone", nativeY: 0 } },
+  sun_disc: {
+    "sun_disc/shield": { anchor: "shieldBone", nativeY: 100 },
+    "sun_disc/block": { anchor: "shieldBone", nativeY: 100 },
+    "sun_disc/pop": { anchor: "shieldBone", nativeY: 100 },
+  },
   pool_of_reflection: {
     "pool_of_reflection/shield": { anchor: "shieldBone", nativeY: 118 },
     "pool_of_reflection/break": { anchor: "shieldBone", nativeY: 118 },
@@ -123,9 +133,7 @@ type SpellLayer = {
   stop?: number;
   height?: number;
   innerFraction?: number;
-  part?: string;
-  onlyLayers?: ReadonlySet<string>;
-  redFreezeRim?: boolean;
+  enemyTint?: boolean;
   releaseLayers?: ReadonlySet<string>;
   lingerAtRest?: boolean;
   mutedLayers?: ReadonlySet<string>;
@@ -134,7 +142,6 @@ type SpellLayer = {
   // Native particle age at the impact tick. The remaining tail runs at 1x.
   sampleAtImpact?: number;
   motion?: "arc" | "tidal";
-  forwardOffset?: number;
 };
 const rangedFishMissile = { system: "voidfish_ranged/missile", scale: artScales.voidfish_ranged * 40 };
 export const missiles: Record<string, Binding> = {
@@ -166,7 +173,7 @@ export const missiles: Record<string, Binding> = {
   malzahar: { system: "malzahar/basic", scale: 0.4 },
   missfortune: { system: "missfortune/bullet", scale: 0.4 },
   apex_turret: { system: "heimerdinger/apex", scale: 0.4 },
-  sun_disc: { system: "sun_disc/bolt", scale: 0.4 },
+  sun_disc: { system: "sun_disc/bolt", scale: artScales.sun_disc * 40 },
   pantheon: { system: "pantheon/spear", scale: 0.4 },
   kayle: { system: "kayle/native/sword", scale: 0.4 },
   blitzcrank: { system: "blitzcrank/qmis", scale: 0.4 },
@@ -287,8 +294,8 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
       // The floor sits at -30. The same swirl is at +100 in the field system
       // and -50 in the ball system, giving a ball anchor 150 units above it.
       return [
-        { ...layer("pulse", "pulse", r), height: oriannaFieldHeight * scale },
-        { ...layer("ball", "pulse", r), height: oriannaOrbHeight * scale, mutedLayers: oriannaSharedTrails },
+        { ...layer("pulse", "pulse", r), height: oriannaFieldHeight * scale, enemyTint: enemy },
+        { ...layer("ball", "pulse", r), height: oriannaOrbHeight * scale, mutedLayers: oriannaSharedTrails, enemyTint: enemy },
       ];
     }
     case "severing_bolt":
@@ -320,15 +327,15 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
       const leadTicks = Math.min(12, Math.max(1, Math.round(flightTicks * 0.6)));
       return [
         {
-          ...layer("native/warning" + red, "stasis", r, s.born, s.impact),
+          ...layer("native/warning" + red, "stasisRing", r, s.born, s.impact),
           sampleRate: Math.max(1, 20 / flightTicks),
         },
         {
-          ...layer("native/flight", "stasis", r, s.born, s.impact),
+          ...layer("native/flight", "stasisFlight", r, s.born, s.impact),
           motion: "arc",
         },
-        { ...layer("native/landing" + red, "stasis", r, s.impact - leadTicks), sampleAtImpact: 0.6 },
-        layer("native/impact", "stasis", r, s.impact),
+        { ...layer("native/landing" + red, "stasisRing", r, s.impact - leadTicks), sampleAtImpact: 0.6 },
+        layer("native/impact", "stasisImpact", r, s.impact),
       ];
     }
     case "freeze":
@@ -336,35 +343,27 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
         {
           ...layer("iceborn", "iceborn", s.radius ?? r, s.impact, s.impact + freezeTicks),
           sampleRate: 2 / 3,
-          redFreezeRim: enemy,
+          mutedLayers: freezeRimLayers,
         },
-        ...(s.enhanced
-          ? [
-              layer("trundle", "frozenDomain", r, s.impact, s.end),
-              {
-                ...layer("iceborn", "iceborn", r, s.impact, s.end),
-                part: "slow-rim",
-                onlyLayers: freezeRimLayers,
-                redFreezeRim: enemy,
-                sampleRate: 40 / Math.max(1, s.end - s.impact),
-              },
-            ]
-          : []),
+        ...(s.enhanced ? [layer("trundle", "frozenDomain", r, s.impact, s.end)] : []),
       ];
     case "tidal_wave": {
-      const scale = (s.waveWidth ?? 160) / sourceSize.tidalWidth.value;
-      // The start child gets its offset and rotation from the original parent.
-      // The standalone end splash uses its parent's offset at our shorter range.
+      const width = s.waveWidth ?? 160;
+      // Both child tracks evaluate their own parent rotation and offset once.
       return [
-        layer("splash", "tidalWidth", s.waveWidth ?? 160, s.impact),
-        { ...layer("wave", "tidalWidth", s.waveWidth ?? 160, s.impact, s.end), motion: "tidal" },
-        { ...layer("splash_end", "tidalWidth", s.waveWidth ?? 160, s.end), forwardOffset: (s.range ?? 440) - 100 * scale },
+        { ...layer("splash", "tidalWidth", width, s.impact), motion: "tidal" },
+        { ...layer("wave", "tidalWidth", width, s.impact, s.end), motion: "tidal" },
+        { ...layer("splash_end", "tidalWidth", width, s.impact + tidalEndAge(s) * 20), motion: "tidal" },
       ];
     }
     case "airdrop_bear":
       return [layer("impact", "bearImpact", r, s.impact)];
     case "corrosion":
-      return [{ ...layer("area" + red, "corrosion", r, s.impact, s.end), lingerAtRest: true }];
+      // W_Cas leads into the same authoritative field window for both variants.
+      return [
+        ...(s.enhanced ? [layer("cast", "corrosion", r, s.born)] : []),
+        { ...layer("area" + red, "corrosion", r, s.impact, s.end), lingerAtRest: true },
+      ];
     case "explosive_cask":
       return [
         { ...layer("flight", "cask", r, s.born, s.impact), height: 2.4, motion: "arc" },
@@ -374,6 +373,7 @@ export function spellLayers(s: Spell, seat: number): SpellLayer[] {
       return [
         {
           system: "void_summoning",
+          enemyTint: enemy,
           reference: "voidSummoning",
           scale: r / sourceSize.voidSummoning.value,
           start: s.impact,
@@ -424,7 +424,7 @@ export const castEffects: Record<string, Binding[]> = {
     { system: "gnar/wallop_area", scale: wallopGroundScale },
     wallopSwing,
   ],
-  "sun_disc.solar-aegis": [{ system: "locket", scale: 260 / 800 }],
+  "sun_disc.solar-aegis": [{ system: "locket", scale: ruleEffectScale.locket }],
   "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }],
   "ornn.searing-charge": [{ system: "ornn/charge", scale: 0.4 }],
   "kayn.reaping-slash": [{ system: "kayn/dash", scale: 0.4 }],
@@ -527,9 +527,13 @@ export const receiverPhases = new Set([
 
 // The standalone effect preview has no combat event from which to read the target.
 export const receiverHitSystems = new Set([
+  "stellar_convergence/suction",
   ...attackHitSystems, ...Object.values(impacts), ...Object.values(volleyImpacts), ...receiverPhases,
   "aatrox/passive_hit", "gnar/slam", "jayce/field_hit", "ekko/r-Tar_Impact",
-  "explosive_cask/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
+  "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
+  "final_spark/hit",
+  // Reserved contacts are selectable on a target in the inspector only.
+  "convergent_pulse/hit", "tidal_wave/hit",
   "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
   "medium_lightning/tower_hit", "medium_lightning/tower_crack",
 ]);
@@ -543,11 +547,18 @@ export const channelSystems: Record<string, string> = {
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
 const rangedFishRegeneration = ["voidfish_ranged/regeneration"];
 export const skillEffects: Record<string, readonly string[]> = {
+  "explosive_cask.volatile-powder": ["explosive_cask/hit"],
+  "final_spark.dazzling-radiance": ["final_spark/hit"],
+  "mega_inferno_bomb.inferno-cannon": ["mega_inferno_bomb/hit"],
   "severing_bolt.severing-thunder": ["severing_bolt/passive_hit"],
   "apex_turret.hextech-piercing-laser": ["heimerdinger/charged"],
   "evolution_turret.hextech-repair": ["evolution_turret/spawn"],
   ...Object.fromEntries(Object.values(unitPresentation).flatMap(p => Object.entries(p?.skillEffects ?? {}))),
   "medium_lightning.sky-splitter": ["medium_lightning/shield"],
+  "sun_disc.solar-aegis": [
+    "sun_disc/beam_ally", "sun_disc/beam_enemy", "sun_disc/shield", "sun_disc/block", "sun_disc/pop",
+  ],
+  "tidal_wave.surging-tides": ["tidal_wave/haste"],
   "pix.faerie-siphon": ["pix/siphon"],
   "shurima_guard.sand-aegis": ["azir/shield"],
   "olaf.vicious-strikes": ["olaf/cas", "olaf/shield", "olaf/buf_glow", "olaf/buf_blood"],
@@ -564,6 +575,7 @@ export const skillEffects: Record<string, readonly string[]> = {
 };
 const sacrificeEffects = ["energy", "glow", "trail", "burst"].map(part => "void_spawn/" + part);
 export const stagedSystems: Record<string, string[]> = {
+  stellar_convergence: ["stellar_convergence/suction"],
   void_gate: ["void_gate/spit"],
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
@@ -598,7 +610,6 @@ export const stagedSystems: Record<string, string[]> = {
     "demacian_standard/shield",
   ],
   event_horizon: ["event_horizon/meteor_red", "event_horizon/impact_red"],
-  explosive_cask: ["explosive_cask/hit"],
   gwen: ["gwen_tristana/mist"],
   hecarim: ["hecarim/qcas", "hecarim/qbuf", "hecarim/qtar"],
   kassadin: ["kassadin/idle_blade"],
@@ -714,6 +725,7 @@ export function associatedSystems(
     if (volleyImpacts[id]) result.add(volleyImpacts[id]);
     for (const team of [0, 1])
       for (const enhanced of [false, true]) {
+        if (enhanced && id === "corrosion" && !selected.includes("corrosion.empowered-corrosion")) continue;
         for (const layer of spellLayers(
           {
             id: 0,

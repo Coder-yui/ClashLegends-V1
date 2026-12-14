@@ -9,6 +9,7 @@ const structureStages: Readonly<Record<string, readonly string[]>> = {
   inhibitor: ["inhibitor/explosion"],
   nexus: ["nexus/explosion"],
   gold_ward: ["gold_ward/death"],
+  sun_disc: ["sun_disc/death"],
 };
 
 const redTowerDeath = ["turret/break_3", "turret/red_explosion"];
@@ -27,6 +28,8 @@ export function isLaneMinion(kind?: string): kind is Extract<keyof typeof artSca
 
 export function structureSystems(kind: string) {
   if (isLaneMinion(kind)) return minionBirth;
+  if (kind === "sun_disc")
+    return ["sun_disc/spawn", "sun_disc/ready", "sun_disc/cast", ...structureStages.sun_disc];
   if (kind === "princess_tower")
     return [
       "turret/blue_idle",

@@ -8,7 +8,85 @@ import {
 } from "three";
 import type { Frame, Unit } from "./battle-field";
 import { showsTeamRing, visualRadius } from "./health-bars";
-import { bearFallProgress, groundWarningOpacity } from "./deployment-preview";
+import { bearFallProgress, freezeTicks, groundWarningOpacity, lightningPhase, spellRadii } from "./deployment-preview";
+
+// Three tapered cuts. Local +y follows the swipe down and to the left.
+// The burning edge advances with simulation time, including after a seek.
+const bearShader = /* glsl */ `
+  vec4 bearClaws(vec2 p, float r, float aa, float fall, bool enhanced, float ally) {
+    vec2 q=mat2(.8,-.6,.6,.8)*p;
+    float x=q.x+.055-.24*q.y*q.y;
+    float cut=clamp(floor(x/.33+.5),-1.,1.);
+    float u=x-cut*.33;
+    float v=(q.y-.055*cut)/(.81-.16*abs(cut));
+    float taper=max(0.,1.-v*v);
+    float width=.076*taper*(1.-.36*v);
+    float time=fall*5.5+cut*2.;
+    float fire=0.;
+    if(enhanced) {
+      float wave=sin(v*13.+time*2.+sin(v*7.+time)-u*13.)+.5*sin(v*27.+time*3.-u*21.);
+      fire=smoothstep(-.55,1.4,wave);
+    }
+    float edge=max(max(u-width,-u-width-.084*fire*taper),abs(v)-1.);
+    float stroke=1.-smoothstep(-aa,aa,edge);
+    vec3 pigment=mix(vec3(1.,.025,.055),vec3(.12,.57,1.),ally);
+    vec3 ink=pigment;
+    if(enhanced) {
+      vec3 core=mix(vec3(1.,.77,.18),vec3(.53,1.,1.),ally);
+      float hot=1.-smoothstep(.0,.047+.043*fire,abs(u+.038*fire));
+      ink=mix(pigment,core,hot*(.56+.44*fire));
+    }
+    float heat=smoothstep(.93,1.10,r+fall);
+    float flash=smoothstep(.78,.98,fall);
+    ink=mix(ink,vec3(1.,.96,.84),.22*heat+.67*flash);
+    float shade=.54*(1.-smoothstep(0.,.082,edge));
+    vec3 border=enhanced ? pigment*.77 : vec3(.08,.035,.04);
+    return vec4(mix(border,ink,stroke),mix(shade,.91+.06*heat+.03*flash,stroke));
+  }
+`;
+
+// One sector for each scheduled target selection. A spent rune stays dark even
+// if no target was found. Only the strike event creates a bolt on a unit.
+const lightningShader = /* glsl */ `
+  float triangle(vec2 p, vec2 a, vec2 b, vec2 c) {
+    vec2 u=normalize(b-a), v=normalize(c-b), w=normalize(a-c);
+    return min(dot(vec2(-u.y,u.x),p-a),min(dot(vec2(-v.y,v.x),p-b),dot(vec2(-w.y,w.x),p-c)));
+  }
+  vec4 lightning(vec2 p, float r, float aa, float phase, bool enhanced, vec3 team) {
+    const float sector=2.0943951;
+    float angle=atan(p.x,-p.y+0.00001);
+    float slot=mod(floor(angle/sector+.5),3.);
+    float delta=phase-slot;
+    float sectorFade=1.-smoothstep(.82,1.0472,abs(mod(angle+.5*sector,sector)-.5*sector));
+    float flash=1.-smoothstep(0.,.18,abs(delta));
+    float charge=smoothstep(-.5,0.,delta)*(1.-smoothstep(0.,.18,delta));
+    float strength=enhanced ? 1.+slot*.32 : 1.;
+    float activeGlow=strength*(.45*charge+.55*flash)*sectorFade;
+    vec2 center=.80*vec2(sin(slot*sector),-cos(slot*sector));
+    vec2 q=p-center;
+    float bolt=max(
+      triangle(q,vec2(-.102,-.018),vec2(.008,-.018),vec2(.052,.157)),
+      triangle(q,vec2(-.052,-.157),vec2(.102,.018),vec2(-.008,.018)));
+    float rune=smoothstep(-aa*.68,aa*.68,bolt);
+    float halo=1.-smoothstep(0.,.18,length(q));
+    float lit=mix(.82,.08,smoothstep(.0,.12,delta));
+    float rim=1.-smoothstep(.011-aa,.011+aa,abs(r-1.));
+    float edge=1.-smoothstep(0.,.10,abs(r-.975));
+    float band=1.-smoothstep(.76,.96,r);
+    float cloud=sin(p.x*7.+phase*2.+sin(p.y*8.))*sin(p.y*6.-phase*3.+p.x*4.);
+    float mist=band*(.18+.065*cloud);
+    // Brief discharge along the inside of the rim, never a second boundary.
+    float wave=sin(11.*angle+phase*9.)*.045+sin(27.*angle-phase*16.)*.022;
+    float spark=(1.-smoothstep(0.,.013+aa,abs(r-.83-wave)))*smoothstep(.13,.23,length(q));
+    float arc=spark*activeGlow*(.6+.4*sin(6.*angle-phase*16.));
+    float glow=(.22+.35*activeGlow)*edge+(.12+.42*activeGlow)*halo;
+    float light=max(rune*(lit+activeGlow),arc);
+    float alpha=max(mist,max(glow,max(rim*.94,light)));
+    vec3 ink=mix(vec3(.055,.045,.12),team,clamp((glow+rim+light)*3.,0.,1.));
+    ink=mix(ink,vec3(1.),clamp(.16*rim+light*(.22+activeGlow*.5),0.,.94));
+    return vec4(ink,clamp(alpha,0.,1.));
+  }
+`;
 
 function deployProgress(u: Unit, tick: number) {
   const start = u.deployStart ?? u.since;
@@ -29,6 +107,7 @@ function deployProgress(u: Unit, tick: number) {
 export class GroundMarks {
   readonly mesh: InstancedMesh;
   private data: InstancedBufferAttribute;
+  private spellStyle: InstancedBufferAttribute;
   private transform = new Matrix4();
   constructor(readonly capacity: number) {
     const ground = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
@@ -37,25 +116,46 @@ export class GroundMarks {
       4,
     ).setUsage(DynamicDrawUsage);
     ground.setAttribute("mark", this.data);
+    // x: 0/-1 = ordinary/enhanced bear, 1 = ice, 2/3 = ordinary/enhanced lightning.
+    // y: fall progress (negative during windup) or elapsed strike intervals.
+    this.spellStyle = new InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(DynamicDrawUsage);
+    ground.setAttribute("spellStyle", this.spellStyle);
     const material = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
       toneMapped: false,
       vertexShader: `attribute vec4 mark;
+        attribute vec2 spellStyle;
+        varying vec2 effect;
         varying vec4 style;
         varying vec2 offset;
         void main() {
           style = mark;
+          effect = spellStyle;
           offset = position.xz * max(mark.x+8.,18.);
           gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.);
         }`,
       fragmentShader: `varying vec4 style;
+        varying vec2 effect;
         varying vec2 offset;
+        ${bearShader}
+        ${lightningShader}
         void main() {
           float d=length(offset);
           float aa=max(fwidth(d),0.05);
           if(style.w < 0.) {
+            vec3 team=mix(vec3(1.,.34,.24),vec3(.28,.68,1.),style.z);
+            if(effect.x>1.5) {
+              vec4 field=lightning(offset/style.x,d/style.x,aa/style.x,effect.y,effect.x>2.5,team);
+              gl_FragColor=vec4(field.rgb,field.a*(-style.w));
+              return;
+            }
             float rim=1.-smoothstep(.9-aa,.9+aa,abs(d-style.x));
+            if(effect.x>.5) {
+              if(style.y>0.)rim=max(rim,1.-smoothstep(.9-aa,.9+aa,abs(d-style.y)));
+              gl_FragColor=vec4(team,.85*rim);
+              return;
+            }
             float fill=.08*(1.-smoothstep(style.x-aa,style.x+aa,d));
             float sweep=0.;
             if(style.y>0.) {
@@ -63,10 +163,11 @@ export class GroundMarks {
               sweep=1.-smoothstep(1.6-aa,1.6+aa,edge);
               sweep=max(sweep,.35*(1.-smoothstep(0.,7.,edge)));
             }
-            float alpha=max(max(fill,.85*rim),sweep)*(-style.w);
+            vec4 claws=bearClaws(offset/style.x,d/style.x,aa/style.x,effect.y,effect.x<-.5,style.z);
+            float alpha=max(max(max(fill,.85*rim),sweep),claws.a)*(-style.w);
             if(alpha<=0.) discard;
-            vec3 team=mix(vec3(1.,.34,.24),vec3(.28,.68,1.),style.z);
-            gl_FragColor=vec4(mix(team,vec3(1.),.45*sweep),alpha);
+            vec3 ink=mix(team,claws.rgb,smoothstep(0.,.10,claws.a));
+            gl_FragColor=vec4(mix(ink,mix(team,vec3(1.),.45),sweep),alpha);
             return;
           }
           float disk=style.w*(1.-smoothstep(max(style.x,16.8)-aa,max(style.x,16.8)+aa,d));
@@ -114,23 +215,47 @@ export class GroundMarks {
         Number(disk),
       );
     }
-    // One mark per cast, even when successive bolts strike different targets.
+    // One mark per cast, even with two freeze boundaries or successive strikes.
     for (const spell of spells) {
-      const opacity = groundWarningOpacity(spell, tick);
+      const ice = spell.key === "freeze", lightning = spell.key === "lightning";
+      const opacity = ice
+        ? Number(tick >= spell.impact && tick < spell.end)
+        : groundWarningOpacity(spell, tick);
       if (!opacity || !spell.radius) continue;
-      const extent = Math.max(spell.radius + 8, 18);
       const sign = me ? -1 : 1;
-      this.transform.makeScale(extent, 1, extent).setPosition(
-        sign * (spell.position.x - width / 2), 0.4, sign * (spell.position.y - height / 2),
-      );
+      const x = sign * (spell.position.x - width / 2), z = sign * (spell.position.y - height / 2);
+      if (ice) {
+        const { outer, inner } = spellRadii(spell);
+        this.iceRing(count++, outer, tick < spell.impact + freezeTicks ? inner : 0, me === spell.team, x, z);
+        continue;
+      }
+      const extent = Math.max(spell.radius + 8, 18);
+      this.transform.makeScale(extent, 1, extent).setPosition(x, .4, z);
       this.mesh.setMatrixAt(count, this.transform);
       const fall = spell.key === "airdrop_bear" ? bearFallProgress(spell, tick) : -1;
       const inner = fall < 0 ? 0 : spell.radius * (1 - fall);
+      if (lightning) this.spellStyle.setXY(count, spell.enhanced ? 3 : 2, lightningPhase(spell, tick));
+      else this.spellStyle.setXY(count, spell.enhanced ? -1 : 0, fall);
       this.data.setXYZW(count++, spell.radius, inner, Number(me === spell.team), -opacity);
     }
+    this.commit(count);
+  }
+  private iceRing(index: number, outer: number, inner: number, ally: boolean, x: number, z: number) {
+    const extent = Math.max(outer + 8, 18);
+    this.transform.makeScale(extent, 1, extent).setPosition(x, .4, z);
+    this.mesh.setMatrixAt(index, this.transform);
+    this.spellStyle.setXY(index, 1, 0);
+    this.data.setXYZW(index, outer, inner, Number(ally), -1);
+  }
+  previewIce(outer: number, inner: number, ally: boolean) {
+    this.iceRing(0, outer, inner, ally, 0, 0);
+    this.commit(1);
+  }
+  private commit(count: number) {
     this.mesh.count = count;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.data.needsUpdate = true;
+    this.spellStyle.needsUpdate = true;
   }
   dispose() {
     this.mesh.removeFromParent();

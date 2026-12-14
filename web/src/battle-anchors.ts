@@ -45,6 +45,8 @@ export function resolveTargetPoint(target: Unit, slot: TargetAnchor, map: Frame[
 
 // These one-shot systems use the event's XZ even if the victim moves or disappears.
 const airborneGroundEffects = new Set([
+  "mega_inferno_bomb/hit",
+  "stellar_convergence/execute",
   "lightning_spells/electrocute",
   "baron/siege_hit",
   "jinx/rocket_hit",
