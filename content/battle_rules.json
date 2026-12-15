@@ -3850,15 +3850,16 @@
 		],
 		"building_only": false,
 		"can_attack_air": true,
-		"cost": 4,
+		"cost": 7,
 		"damage": 105,
+		"deploy_time": 3.0,
 		"first_hit": 0.5,
 		"footprint_tiles": [
 			3,
 			3
 		],
 		"hp": 1200,
-		"interval": 1.4,
+		"interval": 1.5,
 		"is_air": false,
 		"is_building": true,
 		"lifespan": 40.0,
@@ -3869,7 +3870,7 @@
 		"projectile_spawn_offset": 0.0,
 		"projectile_speed": 440.0,
 		"radius": 50.0,
-		"range": 220.0,
+		"range": 400.0,
 		"speed": 0.0,
 		"tower_ruin_foundation": true,
 		"type": "building"

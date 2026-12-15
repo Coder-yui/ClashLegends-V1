@@ -246,9 +246,13 @@ function checkLightning(frames, spell) {
   const building = impact.units.find(u => u.kind === "training_dummy" && u.team !== Number(spell.team === "Red"));
   if (!events.some(e => e.kind === "damage" && e.data.target === building.id && e.data.requested === 240))
     throw Error("Expected ordinary building damage");
-  const disc = targets.find(u => u.kind === "sun_disc").id;
+  const {id: disc, readyTick} = targets.find(u => u.kind === "sun_disc");
   const fires = frames.flatMap(f => f.cues).filter(e => e.fact.kind === "fired" && e.fact.data[0] === disc);
-  if (!fires.some(e => e.tick < impact.tick) || !fires.some(e => e.tick >= impact.tick + 40) ||
+  // The Sun Disc now finishes its 3 s deployment during the T45–85 disable.
+  // Older streams with an already active disc also exercise the pre-impact shot.
+  if (fires.some(e => e.tick < readyTick) ||
+      (readyTick < impact.tick && !fires.some(e => e.tick < impact.tick)) ||
+      !fires.some(e => e.tick >= impact.tick + 40) ||
       fires.some(e => e.tick >= impact.tick && e.tick < impact.tick + 40)) throw Error("Sun Disc firing interval");
   for (const f of frames.filter(f => f.tick >= impact.tick && f.tick <= impact.tick + 40)) {
     const active = f.tick < impact.tick + 40;

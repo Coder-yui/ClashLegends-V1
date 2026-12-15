@@ -91,6 +91,10 @@ func _initialize() -> void:
 	cards.pantheon.radius = 22.0
 	cards.tibbers.radius = 25.0
 	cards.sun_disc.radius = 50.0
+	cards.sun_disc.cost = 7
+	cards.sun_disc.interval = 1.5
+	cards.sun_disc.deploy_time = 3.0
+	cards.sun_disc.range = 400.0
 	for fish in ["voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"]:
 		cards[fish].radius = 17.0
 	# First swing fallback only. The calibrated node table owns the rotation.

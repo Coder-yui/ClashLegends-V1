@@ -1782,7 +1782,71 @@ fn damage_to_structures_contributes_no_lifesteal_or_fractional_carry() {
 }
 
 #[test]
-fn solar_aegis_only_protects_friendly_troops_touching_the_attack_circle() {
+fn sun_disc_builds_for_three_seconds_and_reaches_both_bridge_lane_towers() {
+    for (lane, x, y, in_range) in [
+        (0, 140., 740., true),
+        (1, 580., 740., true),
+        (0, 140., 780., false),
+        (1, 580., 780., false),
+    ] {
+        let mut g = game("sun_disc", 0);
+        play(&mut g, "sun_disc", Point::new(x, y)).unwrap();
+        assert_eq!(g.players[0].gold, 3);
+        let caster = g.players[0].active[0].unwrap().caster;
+        let tower = g.towers[1][lane];
+        let a = &g.battle.actors[&caster];
+        assert_eq!(a.pos, Point::new(x, y));
+        let ready = a.ready_tick;
+        assert_eq!(ready - a.deploy_start, 60);
+        assert_eq!(a.def.lifecycle.decay_ticks, 800);
+        let mut starts = Vec::new();
+        let mut shots = Vec::new();
+        let mut hit = false;
+        while g.tick() < ready + 55 {
+            g.step(&[]);
+            for event in g.drain_events() {
+                match event.fact {
+                    Fact::AttackStarted(id, target) if id == caster && target == tower => {
+                        starts.push(event.tick);
+                    }
+                    Fact::Fired(id, target, _) if id == caster && target == tower => {
+                        shots.push(event.tick);
+                    }
+                    Fact::Damage { source, target, .. } if source == caster && target == tower => {
+                        hit = true;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if in_range {
+            assert_eq!(starts, [ready, ready + 30]);
+            assert_eq!(shots, [ready + 3, ready + 33]);
+        } else {
+            assert!(starts.is_empty() && shots.is_empty());
+        }
+        assert_eq!(hit, in_range);
+    }
+}
+
+#[test]
+fn sun_disc_on_own_ruins_still_snaps_and_skips_decay() {
+    let mut g = game("sun_disc", 0);
+    g.battle.actors.remove(&g.towers[0][0]);
+    play(&mut g, "sun_disc", Point::new(141., 1019.)).unwrap();
+    let caster = g.players[0].active[0].unwrap().caster;
+    let a = &g.battle.actors[&caster];
+    assert_eq!(a.pos, Point::new(140., 1020.));
+    assert_eq!(a.ready_tick - a.deploy_start, 60);
+    assert_eq!(a.def.lifecycle.decay_ticks, 0);
+    for _ in 0..100 {
+        g.step(&[]);
+    }
+    assert_eq!(g.battle.actors[&caster].hp, 1200);
+}
+
+#[test]
+fn solar_aegis_only_protects_friendly_troops_touching_the_shield_circle() {
     use crate::{vitals::Change, Layer, Role};
     let mut g = game("sun_disc", 0);
     play(&mut g, "sun_disc", Point::new(380., 820.)).unwrap();

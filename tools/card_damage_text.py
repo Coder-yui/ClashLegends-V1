@@ -22,12 +22,26 @@ def apply_damage_text(card, key, rules):
         for skill in card.get("skills", []):
             if skill["id"] == s["id"]:
                 skill["description"] = text if "brief" not in card else f"日耀庇护：{text}每个圆盘只能使用 1 次。"
+        summary = (f"部署需要 {rule['deploy_time']:g} 秒，可远程攻击空中和地面目标。"
+                   "建在防御塔的精确塔墟上时，生命不随时间衰减。")
         if "brief" in card:
-            card["brief"] = card["brief"].replace("范围内的友军", "范围内的友方部队")
+            card["brief"] = summary + "日耀庇护可为周围的友方部队提供护盾。"
+        else:
+            card.update(cost=rule["cost"], description=summary)
+        values = {
+            "碰撞半径": f"{rule['radius']:g}",
+            "攻击间隔": f"{rule['interval']:.2f}秒",
+            "每秒伤害": f"{rule['damage'] / rule['interval']:g}",
+            "攻击距离": f"{rule['range']:g}（{rule['range'] / 40:.2f}格）",
+            "部署时间": f"{rule['deploy_time']:g}秒",
+        }
         for section in card.get("sections", []):
-            for attr in section["attributes"]:
-                if attr["name"] == "碰撞半径":
-                    attr["value"] = f"{rule['radius']:g}"
+            attrs = section["attributes"]
+            if not any(a["name"] == "部署时间" for a in attrs):
+                attrs.append({"name": "部署时间"})
+            for attr in attrs:
+                if attr["name"] in values:
+                    attr["value"] = values[attr["name"]]
     elif key == "jayce":
         fixed = rules[key]["transformed_stats"]["form_first_attack_structure_damage"]
         for field in ("description", "brief"):

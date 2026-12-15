@@ -1,5 +1,5 @@
 {
-  "version": "61bc6190-77d3c1e72231",
+  "version": "61bc6190-2e79c5387a3a",
   "cards": [
     {
       "id": "aatrox",
@@ -1260,9 +1260,9 @@
     {
       "id": "sun_disc",
       "name": "太阳圆盘",
-      "description": "可对空的防守建筑，也能建立在已毁防御塔的精确塔墟上，免除持续生命衰减。",
+      "description": "部署需要 3 秒，可远程攻击空中和地面目标。建在防御塔的精确塔墟上时，生命不随时间衰减。",
       "type": "building",
-      "cost": 4,
+      "cost": 7,
       "image": "/play/media/sun_disc.webp",
       "skills": [
         {
