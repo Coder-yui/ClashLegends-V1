@@ -237,6 +237,20 @@ export function referenceAnchorHeight(slot: "modelBase" | "head" | "center", bou
   return centerY;
 }
 
+// The two native Disk attacks contain only the masked tracks. Keep Default
+// running on every other channel without averaging the firing bones with idle.
+const discBodies = new WeakMap<AnimationClip, AnimationClip>();
+export function discBodyClip(idle: AnimationClip, attack: AnimationClip) {
+  let body = discBodies.get(idle);
+  if (!body) {
+    const mask = new Set(attack.tracks.map(track => track.name));
+    body = new AnimationClip(idle.name + ":body", idle.duration,
+      idle.tracks.filter(track => !mask.has(track.name)));
+    discBodies.set(idle, body);
+  }
+  return body;
+}
+
 export class ActorModel {
   readonly root: Object3D;
   readonly mixer: AnimationMixer;
@@ -485,6 +499,7 @@ export class ActorModel {
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
   private additive?: AnimationAction;
   private gait?: AnimationAction;
+  private discBody?: AnimationAction;
   private weaponPose?: JinxWeaponPose;
   private transition = 0;
   private loopTime = 0;
@@ -612,6 +627,11 @@ export class ActorModel {
       clip: animation?.getClip().name,
       time: animation?.time,
       cycle: duration && this.key === "run" ? Math.floor(this.loopTime / duration) : 0,
+      ...(trace && this.profile.asset === "sun_disc" && {
+        rootY: this.socket("Root")?.getWorldPosition(new Vector3()).y,
+        foundation: this.baseMeshes.filter(mesh => this.root.visible && mesh.visible)
+          .flatMap(mesh => mesh.material).map(material => material.name),
+      }),
       ...(trace && this.gait && { gait: this.gait.getClip().name, gaitTime: this.gait.time }),
       ...(trace && this.weaponPose?.time !== undefined && {
         weapon: this.weaponPose.clip.name, weaponTime: this.weaponPose.time,
@@ -782,6 +802,21 @@ export class ActorModel {
     if (gait) {
       gait.time = this.loopTime % gait.getClip().duration;
       gait.setEffectiveWeight(action.getEffectiveWeight());
+    }
+    if (this.profile.asset === "sun_disc") {
+      const part = this.profile.attacks.some(a => a.clip === motion.clip)
+        ? this.sequence.cycleAt(this.profile.idleCycle!, tick - (this.lastUnit?.readyTick ?? 0))
+        : undefined;
+      const body = part && this.mixer.clipAction(discBodyClip(
+        this.actions.get(part.clip)!.getClip(), action.getClip()));
+      if (body !== this.discBody) {
+        this.discBody?.stop();
+        this.discBody = body?.play();
+      }
+      if (body && part) {
+        body.paused = true;
+        body.time = part.phase / 20;
+      }
     }
     this.mixer.update(0);
     if (weaponClip && weaponTime !== undefined) {
@@ -1769,9 +1804,13 @@ export class BattleModels {
         );
       }
     }
+    let discBases: Pick<Unit, "x" | "y">[] | undefined;
     for (const path of frame.effectPaths ?? []) {
       if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
           !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
+      // After the model and its base leave together, only detached dust remains.
+      // At match end deathTick can keep advancing while the last frame is held.
+      if (path.kind === "sun_disc" && deathTick >= path.pose.cast_end) continue;
       const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")});
       const actor = profile && this.actorFor(path.owner, profile);
       if (!actor) continue;
@@ -1781,11 +1820,15 @@ export class BattleModels {
       actor.root.rotation.y = (profile.fixedFacing
         ? Number(path.team === "Red") === this.me ? Math.PI : 0
         : Math.atan2(sign*facing.x, sign*facing.y)) + (profile.yaw ?? 0);
-      if (path.kind === "sun_disc")
-        actor.placeRuin(
-          !!frame.ruinedTowers?.some(r => r.x === origin.x && r.y === origin.y),
-          Number(path.team === "Red") === this.me,
-        );
+      if (path.kind === "sun_disc") {
+        // The combat unit is gone, but the death clip still shows its foundation.
+        // A tower ruin or a replacement disc already supplies its own opening.
+        const shared = frame.ruinedTowers?.some(r => r.x === origin.x && r.y === origin.y) ||
+          deployed.some(u => u.kind === "sun_disc" && u.x === origin.x && u.y === origin.y) ||
+          discBases?.some(p => p.x === origin.x && p.y === origin.y);
+        actor.placeRuin(!!shared, Number(path.team === "Red") === this.me);
+        if (!shared) (discBases ??= []).push(origin);
+      }
       actor.death = path.start;
     }
     const leaps = new Map(
@@ -1996,12 +2039,13 @@ export class BattleModels {
     for (const id of this.effectBodies.keys()) if (!this.actors.has(id)) this.effectBodies.delete(id);
     // Do not cut a hole before the backing mesh has actually arrived.
     const complete = visible.size === frame.units.length && ruins.size === (frame.ruinedTowers?.length ?? 0);
-    this.terrain.update(complete ? frame : {
+    const terrainFrame = complete ? frame : {
       ...frame,
       units: deployed.filter(u => visible.has(u.id) &&
         !(u.kind === "sun_disc" && frame.ruinedTowers?.some(r => r.x === u.x && r.y === u.y))),
       ruinedTowers: frame.ruinedTowers?.filter(r => ruins.has(r.id)),
-    }, this.me);
+    };
+    this.terrain.update(discBases ? { ...terrainFrame, discBases } : terrainFrame, this.me);
     // Some effect passes hide the actors. Refresh the cached objective shadows
     // in the final, fully visible scene rather than in a terrain-only pass.
     const refreshShadows = this.renderer.shadowMap.enabled && this.renderer.shadowMap.needsUpdate;

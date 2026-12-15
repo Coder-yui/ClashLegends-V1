@@ -17,7 +17,7 @@ import { previewFloor, openingRadius } from "./battle-terrain";
 import { ChoiceList } from "./controls";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { loadModel, releaseAsset, modelSurfaces } from "./battle-models";
+import { discBodyClip, loadModel, releaseAsset, modelSurfaces } from "./battle-models";
 import { alternateProfile, attackClipMarker, clipRoles, gnarBlendSeconds, motionBlendTicks, type ModelProfile } from "./battle-motion";
 
 export default function ModelPreview({
@@ -165,7 +165,7 @@ export default function ModelPreview({
             const body = overlay ? asset!.animations.find(c => c.name === "Aatrox_ULT_Idle_anm")! : clip;
             const action = mixer!.clipAction(body);
             if (active !== s.clip) {
-              blendDuration = profile.asset === "pantheon"
+              blendDuration = profile.asset === "sun_disc" ? 0 : profile.asset === "pantheon"
                 ? motionBlendTicks(profile, active, { clip: s.clip }) / 20
                 : gnarBlendSeconds(profile.asset, active, s.clip) ?? 0.3;
               blendAge = active ? 0 : blendDuration;
@@ -187,6 +187,10 @@ export default function ModelPreview({
                   (c) => c.name === profile.idle,
                 );
                 if (idle) enter(mixer!.clipAction(idle));
+              }
+              if (profile.asset === "sun_disc" && profile.attacks.some(a => a.clip === clip.name)) {
+                const idle = asset!.animations.find(c => c.name === profile.idle)!;
+                enter(mixer!.clipAction(discBodyClip(idle, clip)));
               }
               enter(action);
               active = s.clip;

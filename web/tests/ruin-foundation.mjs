@@ -9,6 +9,7 @@ async function check(
   loadModel,
   ActorModel,
   profileFor,
+  motionFor,
   openingRadius,
   StructureOpenings,
   previewFloor,
@@ -60,9 +61,44 @@ async function check(
     );
     const actor = new ActorModel(disc, model);
     actor.root.position.y = actor.elevation;
+    const readyTick = 60;
+    const unit = { kind: "sun_disc", team, readyTick, deployStart: 0, controls: [] };
+    actor.lastUnit = unit;
+    const reference = new T.AnimationMixer(model.scene);
+    const clips = new Map(model.animations.map(c => [c.name, c]));
+    const period = clips.get("Idle1_Base").duration;
+    const disk = new Set(["C_Buffbone_Glb_Chest_Loc", "Buffbone_Cstm_Obelisk_Tip"]);
+    // Start with a direct seek, then attack from a low idle pose and fire
+    // across the Idle1 -> Idle2 boundary. Check the return to idle as well.
+    const attack = team ? "Attack2_BASE" : "Attack1_BASE";
+    for (const [start, age] of [[0, 4], [18, -1], [18, 0], [18, 4], [18, 26],
+                                [155, 0], [155, 6], [155, 25], [155, 26]]) {
+      const tick = readyTick + start + age;
+      unit.since = readyTick + start;
+      const firing = age >= 0 && age < 26;
+      const goal = firing ? { clip: attack, key: "attack:" + start, start: unit.since, end: unit.since + 26 }
+        : motionFor(unit, disc, tick);
+      actor.sample(actor.sequence.resolve(goal, tick, false), tick, false);
+      const elapsed = (tick - readyTick) / 20;
+      const idle = disc.idleCycle[Math.floor(elapsed / period) % disc.idleCycle.length];
+      for (const [name, time] of [[idle, elapsed % period], ...(firing ? [[attack, age / 20]] : [])]) {
+        const clip = clips.get(name);
+        reference.clipAction(clip).play();
+        reference.setTime(time);
+        for (const bone of new Set(clip.tracks.map(t => t.name.split(".")[0]))) {
+          if (firing && disk.has(bone) !== (name === attack)) continue;
+          const expected = model.scene.getObjectByName(bone), actual = actor.socket(bone);
+          if (actual.position.distanceTo(expected.position) > 1e-3 ||
+              actual.scale.distanceTo(expected.scale) > 1e-4 ||
+              actual.quaternion.clone().normalize().angleTo(expected.quaternion.clone().normalize()) > 1e-4)
+            throw Error("incorrect disc pose " + [team, tick, name, bone, actual.position.toArray(), expected.position.toArray(), actual.quaternion.toArray(), expected.quaternion.toArray()]);
+        }
+        reference.stopAllAction();
+      }
+    }
     actor.sample(
-      { clip: "Attack1_BASE", key: "attack", start: 0, end: 26, blend: 0 },
-      4,
+      { clip: attack, key: "attack", start: readyTick, end: readyTick + 26, blend: 0 },
+      readyTick + 4,
       false,
     );
     const masks = new Map();
@@ -85,6 +121,11 @@ async function check(
           Math.abs(wells.value.image.data[2] - radius) > 0.001
         )
           throw Error("wrong terrain cut");
+        openings.update({ ...frame, units: [], discBases: shared ? [] : [point] }, me);
+        if (wellCount.value !== 1 || Math.abs(wells.value.image.data[2] - radius) > 0.001)
+          throw Error("disc death closed the foundation too early");
+        openings.update({ ...frame, units: [] }, me);
+        if (wellCount.value !== Number(shared)) throw Error("incorrect post-death terrain cut");
         const yaw = me === team ? Math.PI : 0;
         rubble.root.rotation.y = yaw;
         for (const facing of [0.63, -1.25]) {
@@ -183,10 +224,10 @@ const bundle = await build({
     contents: `
 import * as T from "three";
 import { loadModel, ActorModel } from "./src/battle-models";
-import { profileFor } from "./src/battle-motion";
+import { profileFor, motionFor } from "./src/battle-motion";
 import { openingRadius, StructureOpenings } from "./src/structure-openings";
 import { previewFloor } from "./src/battle-terrain";
-window.check=()=> (${check.toString()})(T,loadModel,ActorModel,profileFor,openingRadius,StructureOpenings,previewFloor);
+window.check=()=> (${check.toString()})(T,loadModel,ActorModel,profileFor,motionFor,openingRadius,StructureOpenings,previewFloor);
 `,
   },
   bundle: true,

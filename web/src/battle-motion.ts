@@ -1,3 +1,4 @@
+import { discDeath } from "./sun-disc.ts";
 import { unitPresentation } from "./unit-presentation.ts";
 import attackNodes from "../../content/attack_nodes.json" with { type: "json" };
 import gnarGraphs from "./gnar-animation-graph.json" with { type: "json" };
@@ -353,6 +354,11 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
       [
         "Spawn>Idle1_Base",
         "Spawn>Attack1_BASE",
+        "Spawn>Attack2_BASE",
+        "Idle2_Base>Attack1_BASE",
+        "Idle2_Base>Attack2_BASE",
+        "Attack1_BASE>Idle2_Base",
+        "Attack2_BASE>Idle2_Base",
         "Idle1_Base>Idle2_Base",
         "Idle2_Base>Idle1_Base",
         "Idle1_Base>Attack1_BASE",
@@ -363,7 +369,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
         "Attack2_BASE>Attack1_BASE",
       ].map((edge) => [edge, 0]),
     ),
-    death: { clip: "Death", ticks: 16, blend: 0, clipEnd: 2 },
+    death: discDeath,
   }),
   thorn_spitter: building("thorn_spitter", 0.64, "Idle1", "Death", {
     setupPose: "Buffbones",
@@ -607,7 +613,7 @@ export function motionFor(
     return {
       clip: profile.deploy,
       key: "deploy",
-      start: u.since,
+      start: u.kind === "sun_disc" ? u.deployStart ?? u.since : u.since,
       end: profile.deploy === profile.idle && !profile.deployTail ? undefined : u.readyTick,
       tail: profile.deployTail,
     };
@@ -662,7 +668,7 @@ export function motionFor(
     clip: profile.idle,
     key: "idle",
     // The opening sequencer enters the idle clip at its own frame zero.
-    start: profile.intro?.ticks ?? u.since,
+    start: profile.asset === "sun_disc" ? u.readyTick ?? u.since : profile.intro?.ticks ?? u.since,
     blend: profile.intro ? 0 : profile.blends?.idle,
   };
 }
@@ -1021,6 +1027,17 @@ export class MotionSequence {
     this.duration = duration;
   }
 
+  cycleAt(cycle: string[], elapsed: number) {
+    const period = cycle.reduce((total, clip) => total + this.duration(clip) * 20, 0);
+    if (period <= 0) return;
+    let phase = Math.max(0, elapsed) % period;
+    for (const clip of cycle) {
+      const length = this.duration(clip) * 20;
+      if (phase < length) return { clip, phase };
+      phase -= length;
+    }
+  }
+
   trigger(action: ActionClip | undefined, tick: number, serial: number) {
     if (!action) return;
     this.event = this.once(action, tick, "event:" + serial);
@@ -1216,26 +1233,15 @@ export class MotionSequence {
         (move && roles?.move_cycle && goal.clip === profile.run)
       ) {
         const cycle = move ? roles!.move_cycle : profile.idleCycle!;
-        const period = cycle.reduce(
-          (total, clip) => total + this.duration(clip) * 20,
-          0,
-        );
-        if (period > 0) {
-          const rate = goal.rate || 1;
-          let phase = (Math.max(0, tick - next.start) * rate) % period;
-          for (const clip of cycle) {
-            const length = this.duration(clip) * 20;
-            if (phase < length) {
-              next = {
-                ...goal,
-                clip,
-                start: tick - phase / rate,
-                key: "cycle:" + clip,
-              };
-              break;
-            }
-            phase -= length;
-          }
+        const rate = goal.rate || 1;
+        const part = this.cycleAt(cycle, (tick - next.start) * rate);
+        if (part) {
+          next = {
+            ...goal,
+            clip: part.clip,
+            start: tick - part.phase / rate,
+            key: "cycle:" + part.clip,
+          };
         }
       }
       if (this.outBlend !== undefined) {

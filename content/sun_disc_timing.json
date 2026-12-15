@@ -1,0 +1,13 @@
+{
+  "deployment": {
+    "fps": 30,
+    "endFrame": 149,
+    "riseDelayMs": 3500
+  },
+  "death": {
+    "sourceSeconds": 2,
+    "modelSeconds": 0.8,
+    "audioSeconds": 1.5,
+    "fadeSeconds": 0.5
+  }
+}

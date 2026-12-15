@@ -16,6 +16,7 @@ export function openingRadius(profile?: ModelProfile) {
 }
 
 export type TerrainFrame = Pick<Frame, "map" | "ruinedTowers"> & {
+  discBases?: readonly Pick<Unit, "x" | "y">[];
   units: readonly (Pick<Unit, "kind" | "team" | "x" | "y" | "alternateForm"> & { openingScale?: number })[];
 };
 
@@ -48,6 +49,8 @@ export class StructureOpenings {
       const radius = openingRadius(profileFor(u));
       if (radius) add(u.x, u.y, radius * (u.openingScale ?? 1));
     }
+    for (const base of frame.discBases ?? [])
+      add(base.x, base.y, openingRadius(profileFor({kind: "sun_disc", team: 0})));
     for (const r of frame.ruinedTowers ?? [])
       add(r.x, r.y, openingRadius(profileFor({ kind: "princess_tower", team: r.team })));
     const count = openings.length / 4;
