@@ -46,7 +46,7 @@ try {
       map: { width: 100 },
     };
     let seq = 0;
-    function frame(tick, sounds = [], layers = [], facts = []) {
+    function frame(tick, sounds = [], layers = [], facts = [], shown = tick) {
       const cues = facts.map((fact) => ({ seq: ++seq, tick, fact }));
       for (const s of sounds)
         cues.push({
@@ -63,7 +63,7 @@ try {
           soundLayers: layers,
           presentation: { cursor: seq },
         },
-        tick,
+        shown,
         1,
         true,
         seq,
@@ -310,8 +310,20 @@ try {
       pools.push({ start: bed.offset, resume: restored.offset, left, onset: onset.clip });
       frame(pool.end);
     }
+    audio.prepare(base, ["sun_disc"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    frame(2000);
+    // A slow first frame must preserve the whole 3190 cast. Older cues expire.
+    for (const [tick, delay] of [[2001, 1.326], [2010, 2], [2020, 2.01]])
+      frame(tick, [sound(tick, 50, "shield:cast", "sun_disc")], [], [], tick + delay);
+    frame(2030, [sound(2030, 50, "hit", "sun_disc")], [], [], 2031.326);
+    const solar = traces.filter(t => t.sound?.kind === "sun_disc")
+      .map(t => [t.sound.phase, t.action, t.reason ?? t.offset]);
     audio.dispose();
     return {
+      solar,
       one,
       crowd,
       pair,
@@ -339,6 +351,10 @@ try {
     result.pair.peak > 0 && result.pair.peak <= result.one.peak * 1.03,
     JSON.stringify(result),
   );
+  assert.deepEqual(result.solar, [
+    ["shield:cast", "play", 0], ["shield:cast", "play", 0],
+    ["shield:cast", "drop", "late"], ["hit", "drop", "late"],
+  ]);
   assert.deepEqual(result.lanes, [0, 100]);
   assert.equal(result.nextStroke, 1);
   assert.deepEqual(result.impact, [

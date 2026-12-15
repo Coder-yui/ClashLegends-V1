@@ -427,7 +427,10 @@ export class BattleAudio {
     const ready: PendingSound[] = [];
     this.pending = this.pending.filter((item) => {
       if (item.tick > shown) return true;
-      const windowMs = canCatchUp(item.sound) ? 750 : 50;
+      // The first draw of the aura and recipient shields can cost a frame.
+      // Allow one extra tick for the cast, keeping the attack of the clip intact.
+      const solarCast = item.sound.kind === "sun_disc" && item.sound.phase === "shield:cast";
+      const windowMs = canCatchUp(item.sound) ? 750 : solarCast ? 100 : 50;
       if (((shown - item.tick) * 50) / rate > windowMs || now > item.deadline) {
         const reason = item.deadline === Infinity ? "late" : "bank-timeout";
         this.trace?.({ action: "drop", ...item, shown, reason });
