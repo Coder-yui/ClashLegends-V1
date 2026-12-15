@@ -1,11 +1,13 @@
 """Build lossless web banks from the audio definitions evaluated by the reference game."""
 import argparse
+from array import array
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import wave
 from collections import defaultdict
@@ -19,6 +21,52 @@ PROVENANCE = ROOT / "web/src/workbench-audio-sources.json"
 RATE = 44100
 
 
+DISC_TIMING = json.loads((ROOT / "content/sun_disc_timing.json").read_text())
+DISC = DISC_TIMING["deployment"]
+DISC_SECONDS = json.loads((ROOT / "content/battle_rules.json").read_text())["sun_disc"]["deploy_time"]
+DISC_TEMPO = DISC["endFrame"] / DISC["fps"] / DISC_SECONDS
+DISC_DEATH = DISC_TIMING["death"]
+DEATH_TEMPO = DISC_DEATH["sourceSeconds"] / DISC_DEATH["modelSeconds"]
+DISC_RISE = {"AzirObelisk_cast_224742912", "AzirObelisk_cast_133971770"}
+
+
+def obelisk_pcm(pcm, rise):
+    # The source FLACs preserve the Wwise delay as leading silence. Map it
+    # exactly, outside the time stretcher, so transient alignment is stable.
+    delay = round(RATE * DISC["riseDelayMs"] / 1000) if rise else 0
+    if pcm[:2 * delay] != bytes(2 * delay):
+        raise ValueError("Unexpected audio before the obelisk rise action")
+    # Compress the complete WEM, including its reverb, without changing pitch.
+    body = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
+        "-i", "pipe:0", "-af", f"atempo={DISC_TEMPO}", "-f", "s16le", "-"
+    ], input=pcm[2 * delay:])
+    return bytes(2 * round(delay / DISC_TEMPO)) + body
+
+
+def disc_death_pcm(pcm):
+    # Follow Death through the collapse and into the falling debris. Keep
+    # both atempo stages below 2x so FFmpeg overlaps rather than skips samples.
+    tempo = DEATH_TEMPO ** 0.5
+    compressed = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
+        "-i", "pipe:0", "-af", f"atempo={tempo},atempo={tempo}", "-f", "s16le", "-"
+    ], input=pcm)
+    keep = round(RATE * DISC_DEATH["audioSeconds"])
+    if len(compressed) <= 2 * keep:
+        return compressed
+    # Use the project's linear amplitude envelope. Both endpoints are exact.
+    samples = array("h", compressed[:2 * keep])
+    if sys.byteorder != "little":
+        samples.byteswap()
+    start = keep - round(RATE * DISC_DEATH["fadeSeconds"])
+    for i in range(start, keep):
+        samples[i] = round(samples[i] * (keep - 1 - i) / (keep - 1 - start))
+    if sys.byteorder != "little":
+        samples.byteswap()
+    return samples.tobytes()
+
+
 def read_pcm(path):
     try:
         with wave.open(str(path)) as audio:
@@ -30,9 +78,17 @@ def read_pcm(path):
         "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
         "stream=channels", "-of", "csv=p=0", str(path)
     ]))
-    return channels, subprocess.check_output([
+    pcm = subprocess.check_output([
         "ffmpeg", "-v", "error", "-i", str(path), "-ar", str(RATE), "-f", "s16le", "-"
     ])
+    if path.parent.name == "sun_disc" and path.stem.startswith(("AzirObelisk_cast_", "AzirObelisk_end_")):
+        if channels != 1:
+            raise ValueError(f"Expected mono obelisk source: {path}")
+        if path.stem.startswith("AzirObelisk_end_"):
+            pcm = disc_death_pcm(pcm)
+        else:
+            pcm = obelisk_pcm(pcm, path.stem in DISC_RISE)
+    return channels, pcm
 
 
 def event_index(variants, profiles):
@@ -276,10 +332,17 @@ def main():
     obelisk = [disc_clip(f"AzirObelisk_cast_{wem}", "Azir_AzirObeliskSound_OnBuffCast",
                          disc["deploy:start"]["pool"][0] if i == 0 else None)
                for i, wem in enumerate((500711240, 1014960885, 224742912, 133971770))]
-    for i in obelisk[2:]:
-        provenance[i]["edit"] = "保留第二层播放动作的 3.5 秒延迟"
+    for i in obelisk:
+        edit = f"建立动作同步，保留音高，{DISC_TEMPO:.4f} 倍速，保留完整尾音"
+        if sources[i].stem in DISC_RISE:
+            edit += f"，第二层原延迟 {DISC['riseDelayMs']} ms 映射至 {DISC['riseDelayMs'] / DISC_TEMPO:.1f} ms"
+        provenance[i]["edit"] = edit
     for i, wem in zip(disc["death"]["pool"], (1023804576, 527385256), strict=True):
         disc_clip(f"AzirObelisk_end_{wem}", "Azir_AzirObeliskSound_OnBuffDeactivate", i)
+        provenance[i]["edit"] = (
+            f"随死亡动作保调加速 {DEATH_TEMPO:g} 倍，取前 {DISC_DEATH['audioSeconds']:g} 秒，"
+            f"末尾 {DISC_DEATH['fadeSeconds']:g} 秒按振幅线性淡出"
+        )
 
     solar_end = disc_clip("3190Shield_end_368697889", "3190Shield_OnBuffDeactivate")
     variants, profiles, unique = {}, [], {}

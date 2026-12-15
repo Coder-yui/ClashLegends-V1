@@ -33,8 +33,8 @@ export interface DeploymentAudio {
 }
 
 function canCatchUp({ kind, phase }: BattleSound) {
-  // Both obelisk Play actions share the spawn clock, including the delayed rise.
-  if (kind === "sun_disc" && phase === "spawn") return true;
+  // Join the obelisk build (including its delayed rise) or destruction at the current pose.
+  if (kind === "sun_disc" && (phase === "spawn" || phase === "death")) return true;
   return phase === "transform_active:start" || phase === "transform:start" || phase === "revert:start";
 }
 

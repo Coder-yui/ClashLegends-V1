@@ -14677,6 +14677,7 @@
   {
     "file": "units/sun_disc/AzirObelisk_end_1023804576.flac",
     "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffDeactivate",
+    "edit": "随死亡动作保调加速 2.5 倍，取前 1.5 秒，末尾 0.5 秒按振幅线性淡出",
     "native": {
       "stage": "playback",
       "db": [
@@ -14691,6 +14692,7 @@
   {
     "file": "units/sun_disc/AzirObelisk_end_527385256.flac",
     "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffDeactivate",
+    "edit": "随死亡动作保调加速 2.5 倍，取前 1.5 秒，末尾 0.5 秒按振幅线性淡出",
     "native": {
       "stage": "playback",
       "db": [
@@ -14705,6 +14707,7 @@
   {
     "file": "units/sun_disc/AzirObelisk_cast_500711240.flac",
     "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
+    "edit": "建立动作同步，保留音高，1.6556 倍速，保留完整尾音",
     "native": {
       "stage": "playback",
       "db": [
@@ -19008,6 +19011,7 @@
   {
     "file": "units/sun_disc/AzirObelisk_cast_1014960885.flac",
     "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
+    "edit": "建立动作同步，保留音高，1.6556 倍速，保留完整尾音",
     "native": {
       "stage": "playback",
       "db": [
@@ -19022,7 +19026,7 @@
   {
     "file": "units/sun_disc/AzirObelisk_cast_224742912.flac",
     "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
-    "edit": "保留第二层播放动作的 3.5 秒延迟",
+    "edit": "建立动作同步，保留音高，1.6556 倍速，保留完整尾音，第二层原延迟 3500 ms 映射至 2114.1 ms",
     "native": {
       "stage": "playback",
       "db": [
@@ -19037,7 +19041,7 @@
   {
     "file": "units/sun_disc/AzirObelisk_cast_133971770.flac",
     "wwise": "Play_sfx_Azir_AzirObeliskSound_OnBuffCast",
-    "edit": "保留第二层播放动作的 3.5 秒延迟",
+    "edit": "建立动作同步，保留音高，1.6556 倍速，保留完整尾音，第二层原延迟 3500 ms 映射至 2114.1 ms",
     "native": {
       "stage": "playback",
       "db": [
