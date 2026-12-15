@@ -1,0 +1,243 @@
+{
+  "build": "16.24.8451217",
+  "browserTest": "DISC_CAPTURE=... node web/tests/sun-disc.mjs",
+  "bank": "units-sun_disc-515fa6b4f85b.flac",
+  "rate": 44100,
+  "measurements": "first 为首个绝对值大于 1 的 PCM16 样本序号，peak50ms 为最大 RMS 窗起始毫秒。rmsAt3s 和 rmsEnd 分别取 3 秒开始和片尾的 50 毫秒。Web Audio 时间为解码后片内秒数。",
+  "clips": [
+    {
+      "wem": 500711240,
+      "clip": 1215,
+      "samples": 186972,
+      "first": 0,
+      "maxAbs": 32756,
+      "peak50ms": 800,
+      "rmsAt3s": 37.56,
+      "rmsEnd": 0.0
+    },
+    {
+      "wem": 1014960885,
+      "clip": 1563,
+      "samples": 182064,
+      "first": 105,
+      "maxAbs": 32702,
+      "peak50ms": 50,
+      "rmsAt3s": 27.24,
+      "rmsEnd": 0.0
+    },
+    {
+      "wem": 224742912,
+      "clip": 1564,
+      "samples": 261256,
+      "first": 93721,
+      "maxAbs": 32270,
+      "peak50ms": 2500,
+      "rmsAt3s": 8630.02,
+      "rmsEnd": 0.03
+    },
+    {
+      "wem": 133971770,
+      "clip": 1565,
+      "samples": 267035,
+      "first": 93273,
+      "maxAbs": 32004,
+      "peak50ms": 2600,
+      "rmsAt3s": 8153.32,
+      "rmsEnd": 0.04
+    }
+  ],
+  "live": [
+    {
+      "team": 0,
+      "samples": 179,
+      "maxPoseErrorSeconds": 3.178702456807514e-08,
+      "webAudio": [
+        {
+          "id": 1215,
+          "layer": "deploy:start",
+          "first": 0,
+          "peak": 1.419625,
+          "length": 4.239727891156463,
+          "rate": 1,
+          "skip": 0
+        },
+        {
+          "id": 1565,
+          "layer": "deploy:rise",
+          "first": 2.1148125,
+          "peak": 2.4921875,
+          "length": 6.055215419501134,
+          "rate": 1,
+          "skip": 0
+        }
+      ],
+      "onsets": {
+        "spawn": {
+          "startTick": 8,
+          "firstDrawTick": 20.332,
+          "scale": 0.4,
+          "particles": 3,
+          "peakDuringBuild": 13
+        },
+        "ready": {
+          "startTick": 57.530201,
+          "firstDrawTick": 57.998,
+          "scale": 0.4,
+          "particles": 3,
+          "peakDuringBuild": 9
+        },
+        "cast": {
+          "startTick": 68,
+          "firstDrawTick": 68.664,
+          "scale": 0.4,
+          "particles": 4
+        },
+        "bolt": {
+          "startTick": 71,
+          "firstDrawTick": 71.33,
+          "scale": 0.4,
+          "particles": 7
+        },
+        "hit": {
+          "startTick": 74,
+          "firstDrawTick": 74.664,
+          "scale": 0.4,
+          "particles": 11
+        }
+      },
+      "errors": [],
+      "samplesBySourceFrame": {
+        "30": {
+          "elapsed": 0.5999,
+          "pose": 0.993168,
+          "particles": {}
+        },
+        "105": {
+          "elapsed": 2.1166,
+          "pose": 3.504149,
+          "particles": {
+            "sun_disc/spawn": 10
+          }
+        },
+        "123": {
+          "elapsed": 2.4833,
+          "pose": 4.111241,
+          "particles": {
+            "sun_disc/spawn": 7
+          }
+        },
+        "130": {
+          "elapsed": 2.6165,
+          "pose": 4.331761,
+          "particles": {
+            "sun_disc/spawn": 5,
+            "sun_disc/ready": 8
+          }
+        },
+        "149": {
+          "elapsed": 2.9998,
+          "pose": 4.966336,
+          "particles": {
+            "sun_disc/ready": 8
+          }
+        }
+      }
+    },
+    {
+      "team": 1,
+      "samples": 180,
+      "maxPoseErrorSeconds": 3.178808505310826e-08,
+      "webAudio": [
+        {
+          "id": 1215,
+          "layer": "deploy:start",
+          "first": 0,
+          "peak": 1.419625,
+          "length": 4.239727891156463,
+          "rate": 1,
+          "skip": 0
+        },
+        {
+          "id": 1565,
+          "layer": "deploy:rise",
+          "first": 2.1148125,
+          "peak": 2.4921875,
+          "length": 6.055215419501134,
+          "rate": 1,
+          "skip": 0
+        }
+      ],
+      "onsets": {
+        "spawn": {
+          "startTick": 8,
+          "firstDrawTick": 20.334,
+          "scale": 0.4,
+          "particles": 3,
+          "peakDuringBuild": 13
+        },
+        "ready": {
+          "startTick": 57.530201,
+          "firstDrawTick": 57.998,
+          "scale": 0.4,
+          "particles": 3,
+          "peakDuringBuild": 9
+        },
+        "cast": {
+          "startTick": 68,
+          "firstDrawTick": 68.666,
+          "scale": 0.4,
+          "particles": 4
+        },
+        "bolt": {
+          "startTick": 71,
+          "firstDrawTick": 71.332,
+          "scale": 0.4,
+          "particles": 7
+        },
+        "hit": {
+          "startTick": 76,
+          "firstDrawTick": 76.664,
+          "scale": 0.4,
+          "particles": 11
+        }
+      },
+      "errors": [],
+      "samplesBySourceFrame": {
+        "30": {
+          "elapsed": 0.6,
+          "pose": 0.993333,
+          "particles": {}
+        },
+        "105": {
+          "elapsed": 2.1166,
+          "pose": 3.504149,
+          "particles": {
+            "sun_disc/spawn": 10
+          }
+        },
+        "123": {
+          "elapsed": 2.4832,
+          "pose": 4.111076,
+          "particles": {
+            "sun_disc/spawn": 7
+          }
+        },
+        "130": {
+          "elapsed": 2.6166,
+          "pose": 4.331927,
+          "particles": {
+            "sun_disc/spawn": 5,
+            "sun_disc/ready": 8
+          }
+        },
+        "149": {
+          "elapsed": 2.9999,
+          "pose": 4.966501,
+          "particles": {
+            "sun_disc/ready": 8
+          }
+        }
+      }
+    }
+  ]
+}

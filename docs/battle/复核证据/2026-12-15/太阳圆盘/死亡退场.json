@@ -1,0 +1,229 @@
+{
+  "scenario": "web/tests/sun-disc.mjs",
+  "clock": {
+    "sourceSeconds": 2,
+    "modelSeconds": 0.8,
+    "audioSeconds": 1.5,
+    "fadeSeconds": 0.5
+  },
+  "audio": {
+    "rate": 44100,
+    "bank": "units-sun_disc-1c4a69311822.flac",
+    "note": "peak50ms 记录最大 RMS 的 50 ms 窗口起点（秒）。firstSecondMatches 和 maxFadeErrorPCM16 以保调加速后未包络的 PCM 为基准。",
+    "variants": [
+      {
+        "clip": 1213,
+        "wem": 1023804576,
+        "sourceSamples": 219189,
+        "samples": 66150,
+        "sourcePeak50ms": 1.15,
+        "peak50ms": 0.45,
+        "peakSampleSeconds": 0.369025,
+        "firstSecondMatches": true,
+        "maxFadeErrorPCM16": 0.499932,
+        "lastSample": 0,
+        "maxAbs": 31411,
+        "rmsPer100ms": [
+          1976.434,
+          4620.93,
+          6262.068,
+          9112.578,
+          10350.473,
+          10538.657,
+          9501.612,
+          9145.32,
+          6142.125,
+          3903.842,
+          1079.533,
+          247.815,
+          30.475,
+          7.043,
+          1.713
+        ]
+      },
+      {
+        "clip": 1214,
+        "wem": 527385256,
+        "sourceSamples": 224274,
+        "samples": 66150,
+        "sourcePeak50ms": 1.6,
+        "peak50ms": 0.65,
+        "peakSampleSeconds": 0.462086,
+        "firstSecondMatches": true,
+        "maxFadeErrorPCM16": 0.499977,
+        "lastSample": 0,
+        "maxAbs": 32065,
+        "rmsPer100ms": [
+          2128.157,
+          4888.468,
+          6086.025,
+          9077.303,
+          9978.439,
+          10525.023,
+          13114.767,
+          10343.411,
+          6746.203,
+          2864.578,
+          616.342,
+          83.438,
+          34.78,
+          10.62,
+          2.612
+        ]
+      }
+    ]
+  },
+  "live": [
+    {
+      "team": 0,
+      "deathTick": 232,
+      "poseCount": 48,
+      "modelSeconds": [
+        0.0084,
+        0.7917
+      ],
+      "baseMeshes": [
+        "RuinBase",
+        "InnerFoundation"
+      ],
+      "firstFrameWithoutBase": 0.8084,
+      "particleSeconds": [
+        0.0084,
+        0.8916
+      ],
+      "maxPoseError": 0.0,
+      "maxParticleError": 0.0,
+      "deathAudio": [
+        {
+          "id": 1213,
+          "layer": "death",
+          "first": 0.00014583333333333335,
+          "peak": 0.36902083333333335,
+          "length": 1.5,
+          "rate": 1,
+          "skip": 0,
+          "ended": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "team": 1,
+      "deathTick": 130,
+      "poseCount": 48,
+      "modelSeconds": [
+        0.0164,
+        0.7996
+      ],
+      "baseMeshes": [
+        "RuinBase",
+        "InnerFoundation"
+      ],
+      "firstFrameWithoutBase": 0.8164,
+      "particleSeconds": [
+        0.0164,
+        0.9497
+      ],
+      "maxPoseError": 0.0,
+      "maxParticleError": 0.0,
+      "deathAudio": [
+        {
+          "id": 1214,
+          "layer": "death",
+          "first": 0.0005625,
+          "peak": 0.4893125,
+          "length": 1.5,
+          "rate": 1,
+          "skip": 0,
+          "ended": true
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "rebuild": {
+    "tower": 1,
+    "rebuilt": 7,
+    "deathTick": 70,
+    "samples": 94,
+    "lastTick": 101.33,
+    "permanentRuinThroughout": true,
+    "temporaryMeshCount": 0
+  },
+  "layers": {
+    "dark": [
+      {
+        "name": "Dustfill",
+        "peak": 47428,
+        "residual": 0
+      },
+      {
+        "name": "SandSpray",
+        "peak": 1168,
+        "residual": 0
+      },
+      {
+        "name": "ringSuck",
+        "peak": 34556,
+        "residual": 0
+      },
+      {
+        "name": "rays",
+        "peak": 27162,
+        "residual": 0
+      },
+      {
+        "name": "laserRay",
+        "peak": 34275,
+        "residual": 0
+      },
+      {
+        "name": "praxisRing",
+        "peak": 38205,
+        "residual": 0
+      },
+      {
+        "name": "clumps",
+        "peak": 22332,
+        "residual": 0
+      }
+    ],
+    "light": [
+      {
+        "name": "Dustfill",
+        "peak": 45059,
+        "residual": 0
+      },
+      {
+        "name": "SandSpray",
+        "peak": 1168,
+        "residual": 0
+      },
+      {
+        "name": "ringSuck",
+        "peak": 34553,
+        "residual": 0
+      },
+      {
+        "name": "rays",
+        "peak": 27162,
+        "residual": 0
+      },
+      {
+        "name": "laserRay",
+        "peak": 34275,
+        "residual": 0
+      },
+      {
+        "name": "praxisRing",
+        "peak": 38193,
+        "residual": 0
+      },
+      {
+        "name": "clumps",
+        "peak": 24386,
+        "residual": 0
+      }
+    ]
+  }
+}

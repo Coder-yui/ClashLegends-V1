@@ -1,0 +1,579 @@
+{
+  "client": "16.24.8451217+branch.releases-16-24.content.release",
+  "tests": [
+    "web/tests/sun-disc.mjs",
+    "web/tests/particle-compositing.mjs --sun-disc",
+    "web/tests/ruin-foundation.mjs",
+    "web/tests/workbench-layout.mjs",
+    "web/tests/structure-actions.mjs",
+    "web/tests/workbench-effect-catalog.mjs",
+    "web/tests/idle-transitions.mjs"
+  ],
+  "units": "20 Hz. Frame pairs give presentation tick and clip seconds. Audio times are decoded Web Audio seconds.",
+  "runs": [
+    {
+      "team": 0,
+      "deploy": 8,
+      "spawnPoseSamples": 175,
+      "firstDust": 20.16600000000001,
+      "deployAudio": [
+        {
+          "id": 1215,
+          "layer": "deploy:start",
+          "first": 0,
+          "peak": 1.419625,
+          "length": 4.239727891156463,
+          "rate": 1,
+          "skip": 0.0583999999999989
+        },
+        {
+          "id": 1565,
+          "layer": "deploy:rise",
+          "first": 2.1148125,
+          "peak": 2.4921875,
+          "length": 6.055215419501134,
+          "rate": 1,
+          "skip": 0.0583999999999989
+        }
+      ],
+      "persistentDust": false,
+      "attackRootY": {
+        "Attack1_BASE": {
+          "samples": 270,
+          "minimum": 149.96014873187602,
+          "maximum": 157.13425566399926
+        },
+        "Attack2_BASE": {
+          "samples": 219,
+          "minimum": 149.9601767294964,
+          "maximum": 157.134481173596
+        }
+      },
+      "maxSuccessiveSampleDifferenceAtClipChange": 0.17507812667494704,
+      "firstAttack": 68,
+      "death": 231,
+      "deathFrames": 222,
+      "firstDeathPose": [
+        231.168,
+        0.008400000000000319
+      ],
+      "lastDeathPose": [
+        304.834,
+        3.6666667461395264
+      ],
+      "deathPoseMaxError": 7.947285984855057e-08,
+      "deathEffect": [
+        231.5,
+        231,
+        0.4,
+        21,
+        [
+          20,
+          0,
+          180
+        ]
+      ],
+      "deathCue": [
+        "play",
+        "death",
+        11,
+        231,
+        1214,
+        null
+      ],
+      "deathAudio": [
+        {
+          "id": 1214,
+          "layer": "death",
+          "first": 0.0003541666666666667,
+          "peak": 1.0928958333333334,
+          "length": 5.085578231292517,
+          "rate": 1,
+          "skip": 0,
+          "ended": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "team": 1,
+      "deploy": 8,
+      "spawnPoseSamples": 177,
+      "firstDust": 20.331999999999958,
+      "deployAudio": [
+        {
+          "id": 1215,
+          "layer": "deploy:start",
+          "first": 0,
+          "peak": 1.419625,
+          "length": 4.239727891156463,
+          "rate": 1,
+          "skip": 0.06659999999999755
+        },
+        {
+          "id": 1565,
+          "layer": "deploy:rise",
+          "first": 2.1148125,
+          "peak": 2.4921875,
+          "length": 6.055215419501134,
+          "rate": 1,
+          "skip": 0.0666000000000011
+        }
+      ],
+      "persistentDust": false,
+      "attackRootY": {
+        "Attack1_BASE": {
+          "samples": 96,
+          "minimum": 149.953717574412,
+          "maximum": 157.1068046475641
+        },
+        "Attack2_BASE": {
+          "samples": 90,
+          "minimum": 149.95364291409098,
+          "maximum": 157.13294134019446
+        }
+      },
+      "maxSuccessiveSampleDifferenceAtClipChange": 0.17375638290849338,
+      "firstAttack": 68,
+      "death": 130,
+      "deathFrames": 222,
+      "firstDeathPose": [
+        130.32800000000037,
+        0.016400000000018622
+      ],
+      "lastDeathPose": [
+        203.99199999999928,
+        3.6666667461395264
+      ],
+      "deathPoseMaxError": 7.947285984855057e-08,
+      "deathEffect": [
+        130.66000000000034,
+        130,
+        0.4,
+        21,
+        [
+          20,
+          0,
+          -180
+        ]
+      ],
+      "deathCue": [
+        "play",
+        "death",
+        11,
+        130,
+        1213,
+        null
+      ],
+      "deathAudio": [
+        {
+          "id": 1213,
+          "layer": "death",
+          "first": 0.000125,
+          "peak": 1.196,
+          "length": 4.970272108843537,
+          "rate": 1,
+          "skip": 0,
+          "ended": true
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "layers": [
+    {
+      "name": "sun_disc/death",
+      "light": false,
+      "rows": [
+        {
+          "name": "Dustfill",
+          "peak": 47428,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SandSpray",
+          "peak": 1168,
+          "peakTime": 1.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "ringSuck",
+          "peak": 34556,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "rays",
+          "peak": 27162,
+          "peakTime": 0.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 27162
+        },
+        {
+          "name": "laserRay",
+          "peak": 34275,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 34275
+        },
+        {
+          "name": "praxisRing",
+          "peak": 38205,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": true,
+          "frontPixels": 0
+        },
+        {
+          "name": "clumps",
+          "peak": 22332,
+          "peakTime": 0.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 22332
+        }
+      ]
+    },
+    {
+      "name": "sun_disc/death",
+      "light": true,
+      "rows": [
+        {
+          "name": "Dustfill",
+          "peak": 45059,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SandSpray",
+          "peak": 1168,
+          "peakTime": 1.1,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "ringSuck",
+          "peak": 34553,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "rays",
+          "peak": 27162,
+          "peakTime": 0.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 27162
+        },
+        {
+          "name": "laserRay",
+          "peak": 34275,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 34275
+        },
+        {
+          "name": "praxisRing",
+          "peak": 38193,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": true,
+          "frontPixels": 0
+        },
+        {
+          "name": "clumps",
+          "peak": 24386,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 24386
+        }
+      ]
+    },
+    {
+      "name": "sun_disc/spawn",
+      "light": false,
+      "rows": [
+        {
+          "name": "SpawnIn01",
+          "peak": 7274,
+          "peakTime": 3,
+          "residual": 0,
+          "vertexFade": 3565,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Dustfill",
+          "peak": 58625,
+          "peakTime": 4.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        }
+      ]
+    },
+    {
+      "name": "sun_disc/spawn",
+      "light": true,
+      "rows": [
+        {
+          "name": "SpawnIn01",
+          "peak": 6705,
+          "peakTime": 3,
+          "residual": 0,
+          "vertexFade": 3038,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Dustfill",
+          "peak": 60309,
+          "peakTime": 4.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        }
+      ]
+    }
+  ],
+  "discPoses": {
+    "unit": "Y relative to ground, at A = 0.01. Entries in each bone column are [local Y, scene Y].",
+    "columns": [
+      "clip",
+      "tick",
+      "Root",
+      "Piece1",
+      "Piece10",
+      "Buffbone_Cstm_Obelisk_Tip",
+      "joint2"
+    ],
+    "scale": 0.5999999700000016,
+    "readyTick": 60,
+    "beforeAtAttackStartTick78": [
+      "Attack1_BASE",
+      78,
+      [
+        345.409,
+        207.245
+      ],
+      [
+        -28.379,
+        190.218
+      ],
+      [
+        83.143,
+        257.131
+      ],
+      [
+        83.117,
+        257.116
+      ],
+      [
+        7.079,
+        261.363
+      ]
+    ],
+    "after": [
+      [
+        "Spawn",
+        59.999,
+        [
+          261.937,
+          157.162
+        ],
+        [
+          -28.387,
+          140.129
+        ],
+        [
+          83.145,
+          207.049
+        ],
+        [
+          83.113,
+          207.03
+        ],
+        [
+          0.027,
+          207.046
+        ]
+      ],
+      [
+        "Idle1_Base",
+        60,
+        [
+          261.938,
+          157.162
+        ],
+        [
+          -28.38,
+          140.133
+        ],
+        [
+          83.145,
+          207.049
+        ],
+        [
+          83.117,
+          207.033
+        ],
+        [
+          0.025,
+          207.048
+        ]
+      ],
+      [
+        "Idle1_Base",
+        78,
+        [
+          250.234,
+          150.141
+        ],
+        [
+          -27.819,
+          133.448
+        ],
+        [
+          84.07,
+          200.583
+        ],
+        [
+          84.043,
+          200.566
+        ],
+        [
+          0.025,
+          200.581
+        ]
+      ],
+      [
+        "Attack1_BASE",
+        78,
+        [
+          250.234,
+          150.141
+        ],
+        [
+          -27.819,
+          133.448
+        ],
+        [
+          84.07,
+          200.583
+        ],
+        [
+          83.117,
+          200.011
+        ],
+        [
+          0.025,
+          200.026
+        ]
+      ],
+      [
+        "Attack1_BASE",
+        82,
+        [
+          250.586,
+          150.352
+        ],
+        [
+          -29.801,
+          132.47
+        ],
+        [
+          81.453,
+          199.223
+        ],
+        [
+          93.789,
+          206.625
+        ],
+        [
+          0.025,
+          206.64
+        ]
+      ],
+      [
+        "Attack2_BASE",
+        104,
+        [
+          260.594,
+          156.356
+        ],
+        [
+          -26.305,
+          140.572
+        ],
+        [
+          86.75,
+          208.406
+        ],
+        [
+          83.117,
+          206.227
+        ],
+        [
+          0.025,
+          206.242
+        ]
+      ]
+    ]
+  },
+  "ruins": "32 views 211 3164 min/max visible underground pixels 0 outside opening",
+  "sourceCheck": [
+    "10 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+    "538 systems, 3609 emitters, 2775 published files verified",
+    "51 original WAD dependency chunks verified"
+  ]
+}
