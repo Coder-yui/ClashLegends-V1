@@ -540,12 +540,75 @@ main:has(.wb) {
 .wb-size-basis { border-left: 2px solid #508c82; padding-left: .6rem; }
 .wb-size-basis p { margin: .15rem 0; overflow-wrap: anywhere; }
 .wb-emitter-list small { display: block; color: #a2cfc6; }
+.wb-fx-picker {
+  display: grid;
+  gap: .4rem;
+}
+.wb-fx-groups {
+  gap: .3rem;
+  flex-wrap: wrap;
+}
+.wb-fx-groups button {
+  padding: .23rem .48rem;
+  font-size: .8rem;
+}
+.wb-fx-groups [aria-current="true"] {
+  color: #fbe2a2;
+  border-color: #a8946c;
+}
+.wb-fx-groups small {
+  margin-left: .2rem;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: .8;
+}
+.wb-fx-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: .3rem;
+  align-items: center;
+  position: relative;
+}
+.wb-fx-switch .choice { position: static; }
+.wb-fx-switch .choice:only-child { grid-column: 1 / -1; }
+.wb-fx-switch > button {
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: .35rem .55rem;
+}
+.wb-fx-switch output {
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  color: #d2dfe0;
+}
+.wb-fx-switch .choice-list {
+  max-height: min(36dvh, 360px);
+  scroll-padding-top: 1.75rem;
+}
+.wb-fx-switch .choice-heading {
+  position: sticky;
+  top: -3px;
+  padding: .25rem .5rem;
+  background: #122129;
+  color: #e8cf91;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.wb-fx-switch .choice-list button {
+  padding: .32rem .65rem;
+  background: transparent;
+  border: 0;
+  font-weight: 400;
+}
+.wb-fx-switch .choice-list button:is(.highlight, :hover) { background: #31434a; }
+.wb-fx-switch .choice-list button[aria-selected="true"] { color: var(--gold); }
 .wb-fx-settings {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.8rem;
-  align-items: end;
+  align-items: center;
 }
+.wb-fx-settings .field-label { white-space: nowrap; margin: 0; }
 .wb-fx-settings .choice { display: flex; align-items: center; gap: .5rem; }
 .wb-fx-settings label {
   white-space: nowrap;
@@ -702,16 +765,9 @@ main:has(.wb) {
 
 @media (max-height: 740px) {
   .wb-fx aside {
+    font-size: .875rem;
+    line-height: 1.35;
     gap: .3rem;
-  }
-  .wb-fx aside > .choice {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: .5rem;
-  }
-  .wb-fx aside > .choice .field-label {
-    margin: 0;
   }
   .wb-battle-tools .wb-deploy,
   .wb-battle-tools .wb-unit {

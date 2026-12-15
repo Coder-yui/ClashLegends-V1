@@ -85,7 +85,7 @@ function fan(length: number, halfAngle: number, clip?: number): XZ[] {
 
 // Phase-bound particles that do not come from the cast table. Match by skill ID
 // so the other ability on a multi-skill card cannot supply its radius.
-const phases: Record<string, readonly string[]> = {
+export const skillRangePhases: Record<string, readonly string[]> = {
   "gnar.rage-burst": ["gnar/wallop_cracks"],
   "sett.haymaker": ["sett/warning", "sett/min", "sett/max", "sett/cast_body"],
   "gwen.hallowed-mist": ["gwen_tristana/mist"],
@@ -132,7 +132,7 @@ export function unitSkillRange(
       }
     }
     const phase =
-      phases[skill.id]?.includes(system) ||
+      skillRangePhases[skill.id]?.includes(system) ||
       (skill.id === "kayn.reaping-slash" &&
         phaseEffects[kind]?.["active:spin"] === system);
     if (!cast && !shot && !phase) continue;

@@ -913,7 +913,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
             onToggleRange={() => setShowRange(v => !v)}
             key={id}
             kind={id}
-            skills={card?.skills.map((s) => s.id) ?? []}
+            skills={card?.skills ?? []}
             members={group ?? []}
           />
         </Suspense>

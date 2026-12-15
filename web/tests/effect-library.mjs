@@ -26,7 +26,7 @@ try {
       contents: `import {createRoot} from "react-dom/client";
         import {EffectInspector} from "./src/workbench-effects";
         import {systems} from "./src/native-particles";
-        createRoot(document.querySelector("main")).render(<EffectInspector kind="ashe" members={[]} related={Object.keys(systems)} />);`,
+        createRoot(document.querySelector("main")).render(<EffectInspector kind="ashe" members={[]} groups={[{name:"全部", systems:Object.keys(systems)}]} />);`,
       loader: "tsx",
       resolveDir: fileURLToPath(new URL("../", import.meta.url)),
     },

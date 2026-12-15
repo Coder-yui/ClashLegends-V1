@@ -99,7 +99,7 @@ export function Choice({
 }: {
   label: string;
   value: string;
-  items: (Item & { disabled?: boolean })[];
+  items: (Item & { disabled?: boolean; sectionLabel?: string })[];
   onChange: (id: string) => void;
   compact?: boolean;
 }) {
@@ -111,6 +111,13 @@ export function Choice({
   const selected = items.findIndex((x) => x.id === value);
   const enabled = items.flatMap((item, i) => (item.disabled ? [] : [i]));
   const initial = enabled.includes(selected) ? selected : enabled[0];
+  // Retain the flat option indices for keyboard navigation across sections.
+  const sections: { name?: string; indices: number[] }[] = [];
+  if (open) items.forEach(({ sectionLabel }, i) => {
+    const last = sections.at(-1);
+    if (last && last.name === sectionLabel) last.indices.push(i);
+    else sections.push({ name: sectionLabel, indices: [i] });
+  });
   function toggle() {
     setActive(initial);
     setOpen(!open);
@@ -188,24 +195,35 @@ export function Choice({
       </button>
       {open && (
         <div className="choice-list" role="listbox" id={id} aria-label={label}>
-          {items.map((item, i) => (
-            <button
-              type="button"
-              disabled={item.disabled}
-              tabIndex={-1}
-              key={item.id}
-              id={id + "-" + i}
-              data-value={item.id}
-              role="option"
-              aria-selected={selected === i}
-              className={active === i ? "highlight" : ""}
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => choose(i)}
-            >
-              {item.name}
-              {selected === i && <span aria-hidden="true"> ✓</span>}
-            </button>
-          ))}
+          {sections.map(({ name, indices }) => {
+            const options = indices.map(i => {
+              const item = items[i];
+              return (
+                <button
+                  type="button"
+                  disabled={item.disabled}
+                  tabIndex={-1}
+                  key={item.id}
+                  id={id + "-" + i}
+                  data-value={item.id}
+                  role="option"
+                  aria-selected={selected === i}
+                  className={active === i ? "highlight" : ""}
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() => choose(i)}
+                >
+                  {item.name}
+                  {selected === i && <span aria-hidden="true"> ✓</span>}
+                </button>
+              );
+            });
+            return name ? (
+              <div key={indices[0]} role="group" aria-label={name}>
+                <div className="choice-heading" aria-hidden="true">{name}</div>
+                {options}
+              </div>
+            ) : options;
+          })}
         </div>
       )}
     </div>

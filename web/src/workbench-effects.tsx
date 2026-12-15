@@ -1,5 +1,5 @@
 import { groundElevation } from "./model-height";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   OrthographicCamera,
   Scene,
@@ -37,6 +37,8 @@ import { sizeDescription, sizePolicy } from "./effect-size-policy";
 import { GroundMarks } from "./unit-ground-marks";
 import { continuousEmission, freezeRimLayers, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "./effect-calibration";
 import { Choice } from "./controls";
+import type { Skill } from "./api";
+import { workbenchEffectGroups, type EffectGroup } from "./workbench-effect-groups";
 import { VoidRegeneration } from "./void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "./tidal-wave";
 import { sun_disc, tidal_wave, voidfish_ranged_single } from "../../content/battle_rules.json";
@@ -61,26 +63,23 @@ export default function EffectPreview({
   ...rangeToggle
 }: RangeToggle & {
   kind: string;
-  skills: string[];
+  skills: Skill[];
   members: string[];
 }) {
-  const related = Array.from(
-    new Set([
-      ...associatedSystems(kind, skills, members),
-      ...Object.keys(systems).filter(
-        (n) => n === kind || n.startsWith(kind + "/"),
-      ),
-    ]),
-  )
-    .filter((n) => systems[n])
-    .sort();
-  return related.length ? (
+  const groups = useMemo(() => {
+    const related = new Set([
+      ...associatedSystems(kind, skills.map(s => s.id || s.name), members),
+      ...Object.keys(systems).filter(n => n === kind || n.startsWith(kind + "/")),
+    ]);
+    return workbenchEffectGroups(kind, skills, members, [...related].filter(n => systems[n]));
+  }, [kind, skills, members]);
+  return groups.length ? (
     <EffectInspector
       key={kind}
       {...rangeToggle}
       kind={kind}
       members={members}
-      related={related}
+      groups={groups}
     />
   ) : (
     <p className="wb-empty">{kind === "mirror" ? "镜像分晶 · 项目绘制于施放中心，地面画布 112 × 144 战场单位，固定尺寸。" : "当前对象暂无已接入的特效。"}</p>
@@ -126,19 +125,63 @@ function floorRangeGuide(contours: EffectRange["contours"]) {
   } };
 }
 
+const EffectPicker = memo(function EffectPicker({ groups, value, select }: {
+  groups: EffectGroup[];
+  value: string;
+  select: (name: string) => void;
+}) {
+  const [filter, setFilter] = useState("");
+  const current = groups.find(g => g.name === filter && g.systems.includes(value));
+  const items = (current ? [current] : groups).flatMap(g =>
+    g.systems.map(id => ({ id, name: id, sectionLabel: !current && groups.length > 1 ? g.name : undefined })));
+  const index = items.findIndex(item => item.id === value);
+  function chooseGroup(group?: EffectGroup) {
+    setFilter(group?.name ?? "");
+    if (group && !group.systems.includes(value)) select(group.systems[0]);
+  }
+  return (
+    <div className="wb-fx-picker">
+      {groups.length > 1 && (
+        <div className="wb-segments wb-fx-groups" role="group" aria-label="特效分组">
+          <button type="button" aria-pressed={!current} onClick={() => chooseGroup()}>
+            全部 <small>{groups.reduce((n, g) => n + g.systems.length, 0)}</small>
+          </button>
+          {groups.map(group => (
+            <button key={group.name} type="button" aria-pressed={current === group}
+              aria-current={!current && group.systems.includes(value) ? "true" : undefined}
+              onClick={() => chooseGroup(group)}>
+              {group.name} <small>{group.systems.length}</small>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="wb-fx-switch">
+        <Choice compact label="原生特效" value={value} onChange={select} items={items} />
+        {items.length > 1 && <>
+          <button type="button" aria-label="上一个特效" disabled={index <= 0}
+            onClick={() => select(items[index - 1].id)}>‹</button>
+          <output>{index + 1} / {items.length}</output>
+          <button type="button" aria-label="下一个特效" disabled={index >= items.length - 1}
+            onClick={() => select(items[index + 1].id)}>›</button>
+        </>}
+      </div>
+    </div>
+  );
+});
+
 export function EffectInspector({
   kind,
   members,
-  related,
+  groups,
   team = 0,
   showRange,
   onToggleRange,
 }: RangeToggle & {
   kind: string;
   members: string[];
-  related: string[];
+  groups: EffectGroup[];
 }) {
-  const [name, select] = useState(kind === "heal" ? "heal/warning" : related[0]);
+  const [name, select] = useState(groups[0].systems[0]);
   const [firstLayer, setFirstLayer] = useState(0);
   const [pageSize, setPageSize] = useState(emitterPageSize);
   useEffect(() => {
@@ -639,12 +682,7 @@ export function EffectInspector({
   return (
     <section className="wb-fx">
       <aside>
-        <Choice
-          label="原生特效"
-          value={name}
-          onChange={select}
-          items={related.map((id) => ({ id, name: id }))}
-        />
+        <EffectPicker groups={groups} value={name} select={select} />
         <div className="wb-fx-settings">
           <Choice
             label="画质"

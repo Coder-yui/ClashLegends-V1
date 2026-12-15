@@ -1,0 +1,143 @@
+import rules from "../../content/battle_rules.json";
+import { associatedSystems, castBindings, effectSkill, skillEffects, skinIdleHost, stagedSystems, missiles, impacts, receiverHitSystems } from "./effect-bindings";
+import { skillRangePhases } from "./workbench-skill-range";
+import type { Skill } from "./api";
+
+export type EffectGroup = { name: string; systems: string[] };
+
+// These stages are also exposed by the base rig, a related form or a public
+// combat event, so selecting just this skill does not add them to the catalog.
+const skillStages: Record<string, readonly string[]> = {
+  "azir.arise": ["azir/spawn"],
+  "corki.missile-barrage": ["corki/rocket"],
+  "demacian_standard.golden-aegis": ["demacian_standard/shield"],
+  "ekko.chronobreak": [...stagedSystems.ekko, "ekko/r-Tar"],
+  "missfortune.strut": stagedSystems.missfortune,
+  "event_horizon.dark-matter": ["event_horizon/meteor", "event_horizon/meteor_red", "event_horizon/impact", "event_horizon/impact_red"],
+  "garen.decisive-strike": ["garen/silence"],
+  "gold_ward.perfect-timing": ["stasis/native/body"],
+  "hecarim.spirit-of-dread": ["hecarim/aoe"],
+  "inhibitor.super-reinforcements": ["inhibitor/blue_activation", "inhibitor/activation"],
+  "ivern.daisy": ["ivern/spawn"],
+  "jax.counter-strike": ["jax/tar"],
+  "kayn.reaping-slash": ["kayn/sweep", "kayn/assassin_sweep"],
+  "reksai.queen-s-wrath": ["reksai/swipe", "reksai/swipe_second"],
+  "sett.haymaker": ["sett/full_body"],
+  "sion.soul-furnace": ["sion_w/Shield"],
+  "sivir.spell-shield": ["sivir/shield_impact"],
+  "solar_flare.sunlight": ["solar_flare/mark", "solar_flare/consume"],
+  "stellar_convergence.black-hole-devour": ["stellar_convergence/execute"],
+  "target_dummy.aftershock": ["aftershock/native/AOE"],
+  "teemo.blinding-dart": ["teemo/blind"],
+  "twisted_fate.wild-cards": ["twistedfate/fan", "twistedfate/blue", "twistedfate/red"],
+  "twitch.spray-and-pray": ["twitch/pierce"],
+  "xin.crescent-guard": ["xinzhao/guard"],
+  "ziggs.bouncing-bomb": ["ziggs/missile", "ziggs/missile2", "ziggs/missile3", "ziggs/hit"],
+};
+
+// Resolve shared systems in the context of the inspected card. For example
+// Pix's projectile is an attack on Pix and a summoned unit's effect on Lulu.
+const cardGroups: Record<string, Record<string, RegExp>> = {
+  airdrop_bear: { "召唤物 · 提伯斯": /\/(body|arm|hand|leg|foot)$/, "普攻 · 提伯斯": /\/swipe/ },
+  apex_turret: { "普攻": /\/smoke$/ },
+  aurelionsol: { "普攻": /^aurelionsol_q/ },
+  azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },
+  belveth: { "召唤物 · 虚空鱼": /^voidfish/ },
+  blitzcrank: { "机械飞爪": /\/q/ },
+  demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/flag$/ },
+  ekko: { "被动": /\/anim_p_/ },
+  enraged_reksai: { "普攻": /\/buff$/ },
+  fiddlesticks: { "普攻": /\/(channel|tether)$/ },
+  gnar: { "变形": /\/(grow|revert|transform)$/ },
+  hecarim: { "普攻": /\/q/ },
+  inhibitor: { "召唤物 · 小兵": /^(minion|sru_)/ },
+  ivern: { "召唤物 · 小菊": /^(daisy\/|ivern\/slam)/ },
+  jayce: { "形态切换": /\/swap_/, "常驻": /\/stance_/, "被动 · 首击": /\/(ready|first_hit)_/ },
+  jinx: { "普攻 · 火箭炮": /\/rocket/ },
+  lulu: { "召唤物 · 皮克斯": /^(lulu\/pix|pix\/)/ },
+  malphite: { "被动 · 花岗岩护盾": /\/(shield|break)$/ },
+  malzahar: { "召唤物 · 虚灵": /^(voidling\/|malzahar\/(spawn|portal_|voidling_))/ },
+  medium_lightning: { "建筑命中": /\/(tower_|disabled)/ },
+  nexus: { "召唤物 · 小兵": /^minion\// },
+  pantheon: { "部署": /\/(comet|slide|landing|damage|aftershock)$/ },
+  pillar_of_ice: { "部署": /\/pillar$/ },
+  pool_of_reflection: { "护盾": /\/(shield|break)$/ },
+  princess_tower: { "受损": /\/break_[12]$/, "死亡": /\/break_3$/ },
+  reksai: { "部署": /\/(knockup|emerge|travel)/ },
+  rift_herald: { "召唤物 · 虚空蠕虫": /^voidmite\// },
+  samira: { "被动": /\/ready$/ },
+  scarecrow: { "普攻": /\/(channel|tether)$/ },
+  scuttle_crab: { "死亡": /\/(normal_ward|shrine)/, "虚空迅捷蟹": /\/void_/ },
+  sona: { "被动 · 治疗": /\/heal_self$/ },
+  soul_tentacle: { "常驻": /\/(base_active|avatar)$/, "普攻": /\/(indicator_|slam)/ },
+  stasis: { "凝滞": /\/body$/ },
+  tibbers: { "常驻": /\/(aura|body|arm|hand|leg|foot)$/ },
+  tombstone: { "召唤物 · 雾行者": /^yorick\// },
+  twitch: { "被动 · 隐身": /\/stealth_/ },
+  void_gate: { "召唤物 · 虚空兽": /^void_spawn\//, "召唤": /\/spit$/ },
+  void_scuttle_crab: { "死亡": /\/void_/ },
+  void_spawn: { "自爆": /\/(energy|glow|trail|burst)$/ },
+  void_spawn_single: { "自爆": /\/(energy|glow|trail|burst)$/ },
+  void_summoning: { "召唤物 · 虚空鱼": /^voidfish/ },
+  yorick: { "召唤物 · 雾行者": /\/ghoul_hit$/ },
+};
+
+function baseGroup(kind: string, system: string) {
+  for (const [name, match] of Object.entries(cardGroups[kind] ?? {}))
+    if (match.test(system)) return name;
+  if ((rules as Record<string, {type?: string}>)[kind]?.type === "spell") return "法术";
+  if (/\/(spawn|hatch|blue_birth|red_birth)$/.test(system)) return "部署";
+  if (/\/(death|(?:blue_|red_)?explosion)$/.test(system)) return "死亡";
+  if (skinIdleHost(system) || /\/(?:blue_|red_)?idle|\/foot$/.test(system)) return "常驻";
+  if (/\/passive/.test(system)) return "被动";
+  if (system === "kayle/native/wave") return "普攻";
+  if (missiles[kind]?.system === system || impacts[kind] === system || receiverHitSystems.has(system) ||
+      /\/(?:anim_|aa_|swipe|(?:blue_|red_)?bolt|cast|hit)/.test(system)) return "普攻";
+  return "其他";
+}
+
+// Keep the source order within a phase (attack variants, allied/enemy pairs).
+function phase(system: string) {
+  if (system === "ziggs/missile") return -1;
+  if (/[\/_](?:warning|tell|indicator|fall|travel|spawn|passive_ready)/.test(system)) return -2;
+  if (/(?:^|[\/_-])(?:cast|cas|chargeup|qcas)(?:\d|_|$)|\/anim_.*(?:trail|swipe)|^locket$/i.test(system)) return -1;
+  if (/(?:^|[\/_-])(?:hit|impact|landing|block|qtar|tar)(?:\d|_|$)/i.test(system)) return 1;
+  if (/\/(?:pop|break|consume|burst|death|aftershock)$/.test(system)) return 2;
+  return 0;
+}
+
+export function workbenchEffectGroups(
+  kind: string,
+  skills: readonly Pick<Skill, "id" | "name">[],
+  members: readonly string[],
+  names: readonly string[],
+): EffectGroup[] {
+  const base = new Set(associatedSystems(kind, [], members));
+  const owners = new Map<string, string>();
+  const order = ["部署", "常驻", "普攻", "法术", "被动"];
+  for (const skill of skills) {
+    const id = effectSkill(kind, skill.id || skill.name);
+    const label = "技能 · " + skill.name;
+    order.push(label);
+    for (const system of [
+      ...associatedSystems(kind, [id], members).filter(n => !base.has(n)),
+      ...castBindings(id, kind).map(b => b.system),
+      ...skillEffects[id] ?? [],
+      ...skillRangePhases[id] ?? [],
+      ...skillStages[id] ?? [],
+    ]) owners.set(system, label);
+  }
+  const grouped = new Map<string, string[]>();
+  for (const system of names) {
+    const name = owners.get(system) ?? baseGroup(kind, system);
+    if (!grouped.has(name)) grouped.set(name, []);
+    grouped.get(name)!.push(system);
+  }
+  const groups = [...grouped].map(([name, systems]) => ({name, systems: systems.sort((a,b) => phase(a) - phase(b))}));
+  const rank = (name: string) => {
+    const index = order.indexOf(name.startsWith("技能 · ") ? name : name.split(" · ")[0]);
+    if (index >= 0) return index;
+    return name === "死亡" ? order.length + 1 : order.length;
+  };
+  return groups.sort((a,b) => rank(a.name) - rank(b.name));
+}
