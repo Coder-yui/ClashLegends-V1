@@ -107,7 +107,46 @@ try {
           JSON.stringify(ids),
         );
         await page.keyboard.press("Escape");
+        await pick("sun_disc");
+        const filters = page.getByRole("group", { name: "特效分组" });
+        const filter = name => filters.getByRole("button", { name });
+        const fx = page.getByRole("combobox", { name: "原生特效" });
+        const list = page.getByRole("listbox", { name: "原生特效" });
+        const shown = id => page.locator('canvas[data-system="' + id + '"]').waitFor();
+        await fx.click();
+        assert.deepEqual(await list.getByRole("group").evaluateAll(groups =>
+          groups.map(g => [g.ariaLabel, g.querySelectorAll('[role="option"]').length])),
+          [["部署", 1], ["普攻", 3], ["技能 · 日耀庇护", 3], ["死亡", 1]]);
+        await fx.press("Home");
+        await fx.press("ArrowDown");
+        await fx.press("Enter");
+        await shown("sun_disc/cast");
+        await filter(/^普攻/).click();
+        assert.ok(await button("上一个特效").isDisabled());
+        await button("下一个特效").click();
+        await shown("sun_disc/bolt");
+        await button("下一个特效").click();
+        await shown("sun_disc/hit");
+        const basis = page.locator(".wb-size-basis");
+        assert.match(await basis.innerText(), /0\.4.*受击者主体中心/);
+        assert.doesNotMatch(await basis.innerText(), /护盾|受盾者|原生高度/);
+        await filter(/日耀庇护/).press("Enter");
+        await shown("locket");
+        assert.match(await basis.innerText(), /270.*614/);
+        await fx.click();
+        assert.equal(await list.getByRole("option").count(), 3);
+        await fx.press("End");
+        await fx.press("Enter");
+        await shown("sun_disc/pop");
+        assert.match(await basis.innerText(), /原生高度 100.*护盾挂点/);
+        assert.ok(await button("下一个特效").isDisabled());
+        await filter(/^全部/).click();
+        await shown("sun_disc/pop");
+        await button("下一个特效").click();
+        await shown("sun_disc/death");
+        await filter(/^死亡/).click();
         await pick("stellar_convergence");
+        assert.equal(await filter(/^全部/).getAttribute("aria-pressed"), "true");
         await page.getByRole("combobox", { name: "原生特效" }).click();
         await page
           .locator('[role="option"][data-value="stellar_convergence/core"]')

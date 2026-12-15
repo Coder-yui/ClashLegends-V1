@@ -80,6 +80,7 @@ try {
             e.tick,
             e.clip,
             e.reason,
+            e.shown,
           ]);
       },
       true,
@@ -159,15 +160,12 @@ try {
       console.log(JSON.stringify({ team, start, ...record, errors }));
     for (const key of [
       "spawn",
-      "ready",
       "cast",
       "bolt",
       "hit",
       "death",
       "shield",
-      "block",
       "pop",
-      team ? "beam_enemy" : "beam_ally",
     ]) {
       const info = record.fx["sun_disc/" + key];
       assert.ok(info && info[3] > 0, key);
@@ -178,11 +176,12 @@ try {
     const tick = (key) => record.fx["sun_disc/" + key][1];
     const sounds = (action, phase) =>
       record.sounds.filter((s) => s[0] === action && s[1] === phase);
-    assert.equal(tick("ready"), disc.readyTick);
+    assert.equal(record.fx["sun_disc/ready"], undefined);
     assert.equal(tick("cast"), disc.readyTick);
     assert.equal(tick("bolt"), tick("cast") + 3);
     assert.equal(tick("shield"), start);
-    assert.equal(tick("block"), tick("pop"));
+    for (const removed of ["block", "beam_ally", "beam_enemy"])
+      assert.equal(record.fx["sun_disc/" + removed], undefined);
     assert.deepEqual(
       sounds("play", "spawn").map((s) => s[3]),
       [tick("spawn"), tick("spawn")],
@@ -198,11 +197,12 @@ try {
     assert.deepEqual(
       sounds("play", "shield:cast").map((s) => s[3]),
       [start],
+      JSON.stringify(record.sounds.filter(s => s[1] === "shield:cast")),
     );
     assert.deepEqual(
       sounds("play", "solar_aegis:end").map((s) => [s[2], s[3]]),
       [
-        [targets[0][0], tick("block")],
+        [targets[0][0], tick("pop")],
         [targets[1][0], start + 120],
       ],
     );
@@ -219,17 +219,17 @@ try {
     assert.deepEqual(
       ends.map((s) => [s[2], s[3]]),
       [
-        [targets[0][0], tick("block")],
+        [targets[0][0], tick("pop")],
         [targets[1][0], start + 120],
       ],
     );
-    assert.ok(tick("block") < tick("death") && tick("death") < start + 120);
+    assert.ok(tick("pop") < tick("death") && tick("death") < start + 120);
     if (!process.env.DISC_CAPTURE)
       console.log(
         "sun_disc team %d passed, cast T%d, shield ends T%d and T%d",
         team,
         start,
-        tick("block"),
+        tick("pop"),
         start + 120,
       );
   }
