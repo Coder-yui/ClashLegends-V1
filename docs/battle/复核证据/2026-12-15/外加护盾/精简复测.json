@@ -1,0 +1,915 @@
+{
+  "build": "16.24.8451217",
+  "verified": [
+    "6 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+    "535 systems, 3593 emitters, 2763 published files verified",
+    "69 original WAD dependency chunks verified"
+  ],
+  "layers": {
+    "sun_disc/shield": [
+      "Sphere",
+      "Edge1",
+      "distort",
+      "distort1"
+    ],
+    "sun_disc/pop": [
+      "shieldEdgeBright",
+      "shieldEdgeDark",
+      "shieldEdgeBrightRing",
+      "darkBG"
+    ],
+    "pool_of_reflection/shield": [
+      "Birth",
+      "START",
+      "Forever",
+      "Birth1",
+      "Floor_Bloom",
+      "Floor_Bloom1"
+    ],
+    "pool_of_reflection/break": [
+      "TURN_OFF",
+      "TURN_OFF2",
+      "TURN_OFF5",
+      "Birth",
+      "START"
+    ],
+    "medium_lightning/shield": [
+      "StartWipe",
+      "darkBubbleBack",
+      "etheralWaves",
+      "edgeGlow"
+    ]
+  },
+  "seats": [
+    {
+      "seat": 0,
+      "checks": {
+        "sun_disc/shield": {
+          "samples": 240,
+          "maxAxisError": 3.914843524910339e-06,
+          "floorSamples": 10,
+          "clipped": 0,
+          "maxRaisedOcclusion": 12403
+        },
+        "sun_disc/pop": {
+          "samples": 42,
+          "maxAxisError": 2.3384949940918887e-06,
+          "floorSamples": 3,
+          "clipped": 0,
+          "maxRaisedOcclusion": 882
+        },
+        "pool_of_reflection/shield": {
+          "samples": 282,
+          "maxAxisError": 3.552713678800501e-15,
+          "floorSamples": 10,
+          "clipped": 0,
+          "maxRaisedOcclusion": 11574
+        },
+        "pool_of_reflection/break": {
+          "samples": 60,
+          "maxAxisError": 3.552713678800501e-15,
+          "floorSamples": 3,
+          "clipped": 0,
+          "maxRaisedOcclusion": 13734
+        },
+        "medium_lightning/shield": {
+          "samples": 216,
+          "maxAxisError": 0,
+          "floorSamples": 10,
+          "clipped": 0,
+          "maxRaisedOcclusion": 6398
+        }
+      },
+      "shieldBound": {
+        "melee_minion": {
+          "normal": 203.61762,
+          "move1.3": 224.70291,
+          "move0.75": 158.13965,
+          "move1": 203.61762,
+          "rebuild": 203.61762
+        },
+        "super_minion": {
+          "normal": 243.70827,
+          "move1.3": 276.82075,
+          "move0.75": 216.11453,
+          "move1": 243.70827,
+          "rebuild": 243.70827
+        },
+        "ashe": {
+          "normal": 228.82386,
+          "move1.3": 257.47102,
+          "move0.75": 204.95123,
+          "move1": 228.82386,
+          "rebuild": 228.82386
+        },
+        "sion": {
+          "normal": 282.06034,
+          "move1.3": 300,
+          "move0.75": 244.87859,
+          "move1": 282.06034,
+          "rebuild": 282.06034
+        },
+        "nocturne": {
+          "normal": 236.17379,
+          "move1.3": 267.02593,
+          "move0.75": 210.46368,
+          "move1": 236.17379,
+          "rebuild": 236.17379
+        },
+        "gnar": {
+          "normal": 229.12651,
+          "move1.3": 257.86446,
+          "move0.75": 205.17821,
+          "move1": 229.12651,
+          "rebuild": 229.12651
+        }
+      }
+    },
+    {
+      "seat": 1,
+      "checks": {
+        "sun_disc/shield": {
+          "samples": 240,
+          "maxAxisError": 3.914843524910339e-06,
+          "floorSamples": 10,
+          "clipped": 0,
+          "maxRaisedOcclusion": 12403
+        },
+        "sun_disc/pop": {
+          "samples": 42,
+          "maxAxisError": 2.3384949940918887e-06,
+          "floorSamples": 3,
+          "clipped": 0,
+          "maxRaisedOcclusion": 896
+        },
+        "pool_of_reflection/shield": {
+          "samples": 282,
+          "maxAxisError": 3.552713678800501e-15,
+          "floorSamples": 10,
+          "clipped": 0,
+          "maxRaisedOcclusion": 11283
+        },
+        "pool_of_reflection/break": {
+          "samples": 60,
+          "maxAxisError": 3.552713678800501e-15,
+          "floorSamples": 3,
+          "clipped": 0,
+          "maxRaisedOcclusion": 13489
+        },
+        "medium_lightning/shield": {
+          "samples": 216,
+          "maxAxisError": 0,
+          "floorSamples": 10,
+          "clipped": 0,
+          "maxRaisedOcclusion": 6161
+        }
+      },
+      "shieldBound": {
+        "melee_minion": {
+          "normal": 203.61762,
+          "move1.3": 224.70291,
+          "move0.75": 158.13965,
+          "move1": 203.61762,
+          "rebuild": 203.61762
+        },
+        "super_minion": {
+          "normal": 243.70827,
+          "move1.3": 276.82075,
+          "move0.75": 216.11453,
+          "move1": 243.70827,
+          "rebuild": 243.70827
+        },
+        "ashe": {
+          "normal": 228.82386,
+          "move1.3": 257.47102,
+          "move0.75": 204.95123,
+          "move1": 228.82386,
+          "rebuild": 228.82386
+        },
+        "sion": {
+          "normal": 282.06034,
+          "move1.3": 300,
+          "move0.75": 244.87859,
+          "move1": 282.06034,
+          "rebuild": 282.06034
+        },
+        "nocturne": {
+          "normal": 236.17379,
+          "move1.3": 267.02593,
+          "move0.75": 210.46368,
+          "move1": 236.17379,
+          "rebuild": 236.17379
+        },
+        "gnar": {
+          "normal": 229.12651,
+          "move1.3": 257.86446,
+          "move0.75": 205.17821,
+          "move1": 229.12651,
+          "rebuild": 229.12651
+        }
+      }
+    }
+  ],
+  "live": [
+    {
+      "team": 0,
+      "start": 183,
+      "aegis": {
+        "cast/11/183/locket": [
+          "locket",
+          183
+        ],
+        "unit/7/sun_disc/shield": [
+          "sun_disc/shield",
+          183
+        ],
+        "unit/8/sun_disc/shield": [
+          "sun_disc/shield",
+          183
+        ],
+        "sun_disc/pop/7/205": [
+          "sun_disc/pop",
+          205
+        ],
+        "sun_disc/pop/8/303": [
+          "sun_disc/pop",
+          303
+        ]
+      },
+      "scale": 0.43973941368078173,
+      "sounds": [
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          7,
+          183,
+          1562,
+          null
+        ],
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          8,
+          183,
+          1562,
+          null
+        ],
+        [
+          "play",
+          "shield:cast",
+          11,
+          183,
+          1216,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          7,
+          205,
+          null,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          7,
+          205,
+          1566,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          8,
+          303,
+          null,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          8,
+          303,
+          1566,
+          null
+        ]
+      ]
+    },
+    {
+      "team": 1,
+      "start": 82,
+      "aegis": {
+        "cast/11/82/locket": [
+          "locket",
+          82
+        ],
+        "unit/7/sun_disc/shield": [
+          "sun_disc/shield",
+          82
+        ],
+        "unit/8/sun_disc/shield": [
+          "sun_disc/shield",
+          82
+        ],
+        "sun_disc/pop/7/104": [
+          "sun_disc/pop",
+          104
+        ],
+        "sun_disc/pop/8/202": [
+          "sun_disc/pop",
+          202
+        ]
+      },
+      "scale": 0.43973941368078173,
+      "sounds": [
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          7,
+          82,
+          1562,
+          null
+        ],
+        [
+          "layerStart",
+          "solar_aegis:sustain",
+          8,
+          82,
+          1562,
+          null
+        ],
+        [
+          "play",
+          "shield:cast",
+          11,
+          82,
+          1216,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          7,
+          104,
+          null,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          7,
+          104,
+          1566,
+          null
+        ],
+        [
+          "layerEnd",
+          "solar_aegis:sustain",
+          8,
+          202,
+          null,
+          null
+        ],
+        [
+          "play",
+          "solar_aegis:end",
+          8,
+          202,
+          1566,
+          null
+        ]
+      ]
+    }
+  ],
+  "ring": [
+    {
+      "age": 0.08,
+      "peaks": [
+        270,
+        272
+      ],
+      "radius": 270,
+      "rgb": [
+        3.5859375,
+        2.67578125,
+        1.59765625
+      ]
+    },
+    {
+      "age": 0.125,
+      "peaks": [
+        269,
+        273
+      ],
+      "radius": 269,
+      "rgb": [
+        6.28125,
+        4.77734375,
+        2.72265625
+      ]
+    },
+    {
+      "age": 0.2,
+      "peaks": [
+        269
+      ],
+      "radius": 269,
+      "rgb": [
+        4.15625,
+        3.14453125,
+        1.75
+      ]
+    },
+    {
+      "age": 0.3,
+      "peaks": [
+        273
+      ],
+      "radius": 273,
+      "rgb": [
+        0.625,
+        0.4375,
+        0.21875
+      ]
+    }
+  ],
+  "draws": [
+    {
+      "name": "locket",
+      "light": false,
+      "rows": [
+        {
+          "name": "SELFBami_DarkCircle",
+          "peak": 7840,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SELFBami_FireGlow",
+          "peak": 13989,
+          "peakTime": 0.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 13989
+        },
+        {
+          "name": "dust1",
+          "peak": 619,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Bokeh_Dots",
+          "peak": 420,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 420
+        },
+        {
+          "name": "SELFBami_FireGlow1",
+          "peak": 4271,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 4271
+        },
+        {
+          "name": "SELFBami_FireGlow2",
+          "peak": 2832,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 2832
+        },
+        {
+          "name": "ring",
+          "peak": 2809,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 2809
+        },
+        {
+          "name": "SELFBami_FireGlow3",
+          "peak": 1382,
+          "peakTime": 0.08,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 1382
+        },
+        {
+          "name": "SPARKS_SIDES",
+          "peak": 5420,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SPARKS_SIDES1",
+          "peak": 16986,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Bokeh_Dots1",
+          "peak": 162,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 162
+        },
+        {
+          "name": "Waves_Loop_MESH",
+          "peak": 3403,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 8714,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 3403
+        }
+      ]
+    },
+    {
+      "name": "locket",
+      "light": true,
+      "rows": [
+        {
+          "name": "SELFBami_DarkCircle",
+          "peak": 8485,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SELFBami_FireGlow",
+          "peak": 13989,
+          "peakTime": 0.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 13989
+        },
+        {
+          "name": "dust1",
+          "peak": 616,
+          "peakTime": 0.02,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Bokeh_Dots",
+          "peak": 420,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 420
+        },
+        {
+          "name": "SELFBami_FireGlow1",
+          "peak": 4271,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 4271
+        },
+        {
+          "name": "SELFBami_FireGlow2",
+          "peak": 4259,
+          "peakTime": 0.3,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 4259
+        },
+        {
+          "name": "ring",
+          "peak": 2809,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 2809
+        },
+        {
+          "name": "SELFBami_FireGlow3",
+          "peak": 1382,
+          "peakTime": 0.08,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 1382
+        },
+        {
+          "name": "SPARKS_SIDES",
+          "peak": 5388,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SPARKS_SIDES1",
+          "peak": 16877,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Bokeh_Dots1",
+          "peak": 162,
+          "peakTime": 0.4,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 162
+        },
+        {
+          "name": "Waves_Loop_MESH",
+          "peak": 3381,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 8696,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 3381
+        }
+      ]
+    },
+    {
+      "name": "sun_disc/pop",
+      "light": false,
+      "rows": [
+        {
+          "name": "shieldEdgeBright",
+          "peak": 3649,
+          "peakTime": 0.08,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 3649
+        },
+        {
+          "name": "shieldEdgeDark",
+          "peak": 2360,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 2360
+        },
+        {
+          "name": "followsparksLight",
+          "peak": 1239,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "shieldEdgeBrightRing",
+          "peak": 18222,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 18222
+        },
+        {
+          "name": "darkBG",
+          "peak": 15665,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 15665
+        }
+      ]
+    },
+    {
+      "name": "sun_disc/pop",
+      "light": true,
+      "rows": [
+        {
+          "name": "shieldEdgeBright",
+          "peak": 3649,
+          "peakTime": 0.08,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 3649
+        },
+        {
+          "name": "shieldEdgeDark",
+          "peak": 6657,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 6657
+        },
+        {
+          "name": "followsparksLight",
+          "peak": 1239,
+          "peakTime": 0.125,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "shieldEdgeBrightRing",
+          "peak": 18222,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 18222
+        },
+        {
+          "name": "darkBG",
+          "peak": 15665,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 15665
+        }
+      ]
+    },
+    {
+      "name": "sun_disc/shield",
+      "light": false,
+      "rows": [
+        {
+          "name": "distort",
+          "peak": 8929,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Edge1",
+          "peak": 7359,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 7359
+        },
+        {
+          "name": "Sphere",
+          "peak": 9582,
+          "peakTime": 0.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "distort1",
+          "peak": 1126,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SELFBami_FireGlow",
+          "peak": 27653,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 27653
+        }
+      ]
+    },
+    {
+      "name": "sun_disc/shield",
+      "light": true,
+      "rows": [
+        {
+          "name": "distort",
+          "peak": 8929,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "Edge1",
+          "peak": 7359,
+          "peakTime": 0.6,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 7359
+        },
+        {
+          "name": "Sphere",
+          "peak": 10669,
+          "peakTime": 0.2,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "distort1",
+          "peak": 1315,
+          "peakTime": 0.05,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 0
+        },
+        {
+          "name": "SELFBami_FireGlow",
+          "peak": 27653,
+          "peakTime": 1.5,
+          "residual": 0,
+          "vertexFade": 0,
+          "reverseFace": 0,
+          "fixedMask": false,
+          "frontPixels": 27653
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "coefficient": 0.004,
+  "nativeRadius": 156.478,
+  "sampleTick": 116,
+  "grantTick": 100,
+  "radius": {
+    "melee_minion": {
+      "previous": 23.587,
+      "0.005": 63.157,
+      "0.004": 50.526,
+      "bound": 201.80881214367335,
+      "centerError": 0
+    },
+    "super_minion": {
+      "previous": 37.629,
+      "0.005": 69.431,
+      "0.004": 55.544,
+      "bound": 221.85413374065112,
+      "centerError": 0
+    },
+    "ashe": {
+      "previous": 49.302,
+      "0.005": 67.102,
+      "0.004": 53.681,
+      "bound": 214.41193234057374,
+      "centerError": 0
+    },
+    "sion": {
+      "previous": 68.478,
+      "0.005": 75.432,
+      "0.004": 60.345,
+      "bound": 241.03016829623013,
+      "centerError": 0
+    },
+    "nocturne": {
+      "previous": 26.064,
+      "0.005": 68.252,
+      "0.004": 54.601,
+      "bound": 218.08689523739685,
+      "centerError": 0
+    },
+    "gnar": {
+      "previous": 24.999,
+      "0.005": 67.149,
+      "0.004": 53.719,
+      "bound": 214.56325403545628,
+      "centerError": 0
+    }
+  },
+  "renderChecks": {
+    "desktop/medium_lightning-0-0": {
+      "instances": 0
+    },
+    "desktop/medium_lightning-0-1": {
+      "instances": 0
+    },
+    "desktop/medium_lightning-1-0": {
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "last": 104,
+      "maxInstances": 3,
+      "depthSamples": [
+        {
+          "tick": 47,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 739,
+          "full": {
+            "clipped": 0,
+            "occluded": 4896
+          }
+        },
+        {
+          "tick": 53,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 7790,
+          "full": {
+            "clipped": 0,
+            "occluded": 8919
+          }
+        },
+        {
+          "tick": 61,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 12307,
+          "full": {
+            "clipped": 0,
+            "occluded": 14286
+          }
+        },
+        {
+          "tick": 70,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 12917,
+          "full": {
+            "clipped": 0,
+            "occluded": 14776
+          }
+        },
+        {
+          "tick": 87,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 11300,
+          "full": {
+            "clipped": 0,
+            "occluded": 12926
+          }
+        },
+        {
+          "tick": 102,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 4255,
+          "full": {
+            "clipped": 0,
+            "occluded": 4255
+          }
+        },
+        {
+          "tick": 103,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 4588,
+          "full": {
+            "clipped": 0,
+            "occluded": 4588
+          }
+        },
+        {
+          "tick": 104,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 4114,
+          "full": {
+            "clipped": 0,
+            "occluded": 4114
+          }
+        }
+      ]
+    },
+    "desktop/medium_lightning-1-1": {
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "last": 104,
+      "maxInstances": 3,
+      "depthSamples": [
+        {
+          "tick": 47,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 738,
+          "full": {
+            "clipped": 0,
+            "occluded": 5020
+          }
+        },
+        {
+          "tick": 53,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 7111,
+          "full": {
+            "clipped": 0,
+            "occluded": 8192
+          }
+        },
+        {
+          "tick": 61,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 8359,
+          "full": {
+            "clipped": 0,
+            "occluded": 10741
+          }
+        },
+        {
+          "tick": 70,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 10157,
+          "full": {
+            "clipped": 0,
+            "occluded": 12889
+          }
+        },
+        {
+          "tick": 87,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 11885,
+          "full": {
+            "clipped": 0,
+            "occluded": 13600
+          }
+        },
+        {
+          "tick": 102,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 6222,
+          "full": {
+            "clipped": 0,
+            "occluded": 6222
+          }
+        },
+        {
+          "tick": 103,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 6246,
+          "full": {
+            "clipped": 0,
+            "occluded": 6246
+          }
+        },
+        {
+          "tick": 104,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 5431,
+          "full": {
+            "clipped": 0,
+            "occluded": 5431
+          }
+        }
+      ]
+    },
+    "mobile/medium_lightning-0-0": {
+      "instances": 0
+    },
+    "mobile/medium_lightning-0-1": {
+      "instances": 0
+    },
+    "mobile/medium_lightning-1-0": {
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "last": 104,
+      "maxInstances": 3,
+      "depthSamples": [
+        {
+          "tick": 47,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 739,
+          "full": {
+            "clipped": 0,
+            "occluded": 4896
+          }
+        },
+        {
+          "tick": 53,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 7790,
+          "full": {
+            "clipped": 0,
+            "occluded": 8919
+          }
+        },
+        {
+          "tick": 61,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 12307,
+          "full": {
+            "clipped": 0,
+            "occluded": 14286
+          }
+        },
+        {
+          "tick": 70,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 12917,
+          "full": {
+            "clipped": 0,
+            "occluded": 14776
+          }
+        },
+        {
+          "tick": 87,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 11300,
+          "full": {
+            "clipped": 0,
+            "occluded": 12926
+          }
+        },
+        {
+          "tick": 102,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 4255,
+          "full": {
+            "clipped": 0,
+            "occluded": 4255
+          }
+        },
+        {
+          "tick": 103,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 4588,
+          "full": {
+            "clipped": 0,
+            "occluded": 4588
+          }
+        },
+        {
+          "tick": 104,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 4114,
+          "full": {
+            "clipped": 0,
+            "occluded": 4114
+          }
+        }
+      ]
+    },
+    "mobile/medium_lightning-1-1": {
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "last": 104,
+      "maxInstances": 3,
+      "depthSamples": [
+        {
+          "tick": 47,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 738,
+          "full": {
+            "clipped": 0,
+            "occluded": 5020
+          }
+        },
+        {
+          "tick": 53,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 7111,
+          "full": {
+            "clipped": 0,
+            "occluded": 8192
+          }
+        },
+        {
+          "tick": 61,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 8359,
+          "full": {
+            "clipped": 0,
+            "occluded": 10741
+          }
+        },
+        {
+          "tick": 70,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 10157,
+          "full": {
+            "clipped": 0,
+            "occluded": 12889
+          }
+        },
+        {
+          "tick": 87,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 11885,
+          "full": {
+            "clipped": 0,
+            "occluded": 13600
+          }
+        },
+        {
+          "tick": 102,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 6222,
+          "full": {
+            "clipped": 0,
+            "occluded": 6222
+          }
+        },
+        {
+          "tick": 103,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 6246,
+          "full": {
+            "clipped": 0,
+            "occluded": 6246
+          }
+        },
+        {
+          "tick": 104,
+          "center": 10.919049713952926,
+          "scale": 0.4,
+          "clipped": 0,
+          "occluded": 5431,
+          "full": {
+            "clipped": 0,
+            "occluded": 5431
+          }
+        }
+      ]
+    }
+  }
+}
