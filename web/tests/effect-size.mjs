@@ -638,6 +638,11 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
       close(result.scale, scale, asset + " root scale");
     }
   }
+  for (const [d, shield, pop] of [[150, 150, 150], [200, 200, 200], [350, 250, 225], [550, 300, 250]]) {
+    const host = {...body, nativeBoxDiagonal: d};
+    close(dimensions("targetLayers", "sun_disc/shield", .4, host).boundHeight, shield, "3190 shield cap");
+    close(dimensions("targetLayers", "sun_disc/pop", .4, host).boundHeight, pop, "3190 pop cap");
+  }
   // Both forms use the same effigy rig. The current battle kind owns growth.
   for (const factor of [0.75, 1, 1.5]) {
     const radius = 21 * factor;
@@ -646,21 +651,22 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
   }
   for (const [policy, names] of Object.entries(groups)) {
     for (const name of names) {
-      const measure = b => dimensions(policy, name, .4, b, 12 * b.growth);
+      const measure = b => dimensions(policy, name, .4, b);
       const normal = measure(body);
       for (const factor of [1.3, .75, 1]) {
         const changed = measure(effectBody("ashe", local, baseScale, factor));
-        const grows = ["rig", "body", "fitted"].includes(policy);
+        const grows = ["rig", "body"].includes(policy);
         const byLayer = ["sourceLayers", "targetLayers", "rigLayers"].includes(policy) || name === "baron/body";
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
         const nativeBound = ["voidfish_ranged/spawn", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
-          "medium_lightning/disabled", "medium_lightning/tower_hit", "pool_of_reflection/shield",
-          "sun_disc/shield", "sun_disc/pop", "sun_disc/block", "pool_of_reflection/break", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
+          "medium_lightning/disabled", "medium_lightning/tower_hit", "medium_lightning/shield", "pool_of_reflection/shield",
+          "sun_disc/shield", "sun_disc/pop", "pool_of_reflection/break", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
           "stellar_convergence/suction", "mega_inferno_bomb/hit"].includes(name) ||
           name === "gnar/slam" || name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
           name === "baron/body" || (policy === "rigLayers" && name.startsWith("baron/"));
         const d = body.nativeBoxDiagonal * factor;
-        close(changed.boundHeight, nativeBound ? (d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6))
+        const bound = name === "sun_disc/shield" ? Math.min(300, 200 + (d - 200) / 3) : Math.min(250, 200 + (d - 200) / 6);
+        close(changed.boundHeight, nativeBound ? (d <= 200 ? d : bound)
           : normal.boundHeight * (byLayer ? factor : 1), name + " layer");
       }
       if (policy === "baseRig" || policy === "body") {

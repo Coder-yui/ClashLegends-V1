@@ -13,7 +13,7 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
   }
 }
 import { continuousEmission, electrocute, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
-import { usesNativeBoundSize, isStaffCrystalGlow, layerSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
+import { usesNativeBoundSize, isStaffCrystalGlow, layerSizeFactor, lightningShieldBirthSize, nativeBoundSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
 import index from "./battle-effect-assets.json";
 import { jinxMinigun, jinxParticleScale, jinxRocket } from "./jinx-effects";
 import { jinx, medium_lightning as thunder } from "../../content/battle_rules.json";
@@ -24,7 +24,15 @@ export const systems: Record<
   { file: string; duration: number; layers: number; sizeLayers?: Record<number, LayerSizeRule> }
 > = index.systems;
 
+// Avatar and LANDINGfLASH (indices 0 and 1) already follow the skinned receiver.
+// Scale only particle birth sizes, including the two child systems. Leave offsets unchanged.
+const lightningShieldSizes: Record<number, LayerSizeRule> = Object.fromEntries(
+  Array.from({length: systems["medium_lightning/shield"].layers - 2}, (_, i) =>
+    [i + 2, {size: lightningShieldBirthSize}]),
+);
+
 export function particleSizeRules(name: string): Record<number, LayerSizeRule> | undefined {
+  if (name === "medium_lightning/shield") return lightningShieldSizes;
   const rules = systems[name]?.sizeLayers;
   // Staff glows share a physical mesh size. Only the offset channel uses the individual host.
   if (rules && isStaffCrystalGlow(name)) return { 0: { offset: rules[0]?.offset } };
@@ -540,7 +548,10 @@ void main(){
  #endif
  float testedDepth=gl_FragCoord.z;
  #ifdef LANE_FLOOR_DEPTH
-   testedDepth=min(testedDepth,0.5+0.5*laneFloorZW.x/laneFloorZW.y);
+   // A single gl_FragDepth covers every MSAA sample. The nearest sample on
+   // a sloping lane can be closer than the pixel centre, especially zoomed out.
+   float laneDepth=0.5+0.5*laneFloorZW.x/laneFloorZW.y;
+   testedDepth=min(testedDepth,laneDepth-0.5*fwidth(laneDepth));
    gl_FragDepth=testedDepth;
  #endif
  #if defined(HIT_OCCLUSION) && !defined(DECAL)
@@ -1127,14 +1138,15 @@ export class ParticleLibrary {
           else if (name.startsWith("stasis/native/landing"))
             materials[i].defines.BARD_WARP_RADIUS = sourceSize.stasisRing.value;
         }
-    // The expanding edge of Volibear's shell can cross the lane on a small carrier.
-    // Leave its body overlays, ground flash and child sparks at their source depths.
+    // On small recipients the shell, initial flash and child sparks cross the lane.
+    // Preserve the model overlays and lightning strikes at their original depth.
     if (name === "medium_lightning/shield") {
       for (const [i, layer] of h.layers.entries())
-        if (materials[i].depthTest && ["StartWipe", "darkBubbleBack", "etheralWaves", "edgeGlow"].includes(layer.name))
+        if (materials[i].depthTest && ["StartWipe", "darkBubbleBack", "etheralWaves", "edgeGlow", "flash", "spark", "spark1"].includes(layer.name))
           materials[i].defines.LANE_FLOOR_DEPTH = 1;
     }
-    if (name === "pool_of_reflection/shield" || name === "pool_of_reflection/break") {
+    if (name === "sun_disc/shield" || name === "sun_disc/pop" ||
+        name === "pool_of_reflection/shield" || name === "pool_of_reflection/break") {
       for (const material of materials)
         if (material.depthTest) material.defines.LANE_FLOOR_DEPTH = 1;
     }
@@ -1270,12 +1282,6 @@ function overlaySlots(layer: Layer, source: T.Mesh, material: T.ShaderMaterial) 
 }
 export type ParticleQuality = "high" | "low" | "off";
 export type PreviewFlight = { x: number; y?: number; z: number; angle: number; distance: number; seconds: number };
-
-// Each declared native size or offset coefficient multiplies its own channel.
-function nativeBoundSizeFactor(size: number, coefficient = 0) {
-  const factor = size * coefficient;
-  return factor > 0 ? factor : 1;
-}
 
 export class ParticleActor {
   hitReceiver?: number;

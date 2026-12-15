@@ -2527,24 +2527,6 @@
     "seconds": 7,
     "wad": "Champions/AurelionSol.wad.client"
   },
-  "sun_disc/beam_ally": {
-    "entry": "Items/3190/Particles/3190_Locket_Beam_Ally",
-    "seconds": 1.6,
-    "wad": "Global.wad.client",
-    "liveHz": 60
-  },
-  "sun_disc/beam_enemy": {
-    "entry": "Items/3190/Particles/3190_Locket_Beam_Enemy",
-    "seconds": 1.6,
-    "wad": "Global.wad.client",
-    "liveHz": 60
-  },
-  "sun_disc/block": {
-    "entry": "Items/3190/Particles/3190_Locket_Hit_Reflection",
-    "seconds": 2,
-    "wad": "Global.wad.client",
-    "liveHz": 60
-  },
   "sun_disc/bolt": {
     "hostDrivenWake": true,
     "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/Azir_Base_P_Turret_mis",
@@ -2580,25 +2562,6 @@
     "seconds": 1.5,
     "wad": "Global.wad.client",
     "liveHz": 60
-  },
-  "sun_disc/ready": {
-    "entry": "Characters/AzirSunDisc/Skins/Skin0/Particles/AzirBase_P_SunDisc_ChannelComplete",
-    "seconds": 5,
-    "wad": "Champions/Azir.wad.client",
-    "liveHz": 60,
-    "missingDrawAssets": {
-      "DustRing01": {
-        "meshPath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_Dust01.scb",
-        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_DustCrescent01.tex"
-      },
-      "DustRing02": {
-        "meshPath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_Dust02.scb",
-        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_Z_Recall_DustCrescent02.tex"
-      },
-      "rays": {
-        "texturePath": "ASSETS/Characters/Azir/Skins/Base/Particles/Azir_Base_BA_Yellow_Ray.tex"
-      }
-    }
   },
   "sun_disc/shield": {
     "entry": "Items/3190/Particles/3190_Locket_Shield_Buff",

@@ -79,7 +79,7 @@ export function baronMount(kind: string, team: number) {
     onlyLayers: kind === "siege_minion" ? siegeAuraLayers : undefined };
 }
 
-export type TargetAttachment = { anchor: BodyAnchor; nativeY: number };
+export type TargetAttachment = { anchor: BodyAnchor; nativeY: number; boundOffset?: number };
 type CardAttachments = Readonly<Partial<Record<string, TargetAttachment>>>;
 
 // Key by the card that triggered the stage, even when another unit wears it.
@@ -90,9 +90,8 @@ export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>>
   tidal_wave: { "tidal_wave/haste": { anchor: "baseOrigin", nativeY: 0 } },
   medium_lightning: { "medium_lightning/shield": { anchor: "shieldBone", nativeY: 0 } },
   sun_disc: {
-    "sun_disc/shield": { anchor: "shieldBone", nativeY: 100 },
-    "sun_disc/block": { anchor: "shieldBone", nativeY: 100 },
-    "sun_disc/pop": { anchor: "shieldBone", nativeY: 100 },
+    "sun_disc/shield": { anchor: "shieldBone", nativeY: 100, boundOffset: 0.005 },
+    "sun_disc/pop": { anchor: "shieldBone", nativeY: 100, boundOffset: 0.005 },
   },
   pool_of_reflection: {
     "pool_of_reflection/shield": { anchor: "shieldBone", nativeY: 118 },
@@ -555,9 +554,7 @@ export const skillEffects: Record<string, readonly string[]> = {
   "evolution_turret.hextech-repair": ["evolution_turret/spawn"],
   ...Object.fromEntries(Object.values(unitPresentation).flatMap(p => Object.entries(p?.skillEffects ?? {}))),
   "medium_lightning.sky-splitter": ["medium_lightning/shield"],
-  "sun_disc.solar-aegis": [
-    "sun_disc/beam_ally", "sun_disc/beam_enemy", "sun_disc/shield", "sun_disc/block", "sun_disc/pop",
-  ],
+  "sun_disc.solar-aegis": ["sun_disc/shield", "sun_disc/pop"],
   "tidal_wave.surging-tides": ["tidal_wave/haste"],
   "pix.faerie-siphon": ["pix/siphon"],
   "shurima_guard.sand-aegis": ["azir/shield"],

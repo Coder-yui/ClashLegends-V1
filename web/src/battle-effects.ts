@@ -1,3 +1,4 @@
+import { discDeathRate, discShieldRate, discSpawnSeconds } from "./sun-disc";
 import { tidalLayerDistance, tidalTravelSeconds } from "./tidal-wave";
 import { groundElevation } from "./model-height";
 import artScales from "./model-art-scales.json";
@@ -7,8 +8,8 @@ import { aatroxSwingEvents, unitPresentation } from "./unit-presentation";
 import { eventHeight, homingPosition, resolveTargetPoint, type BodyAnchor, type ModelPoint, type TargetPoint } from "./battle-anchors";
 import memberKinds from "./model-members.json";
 import { visibleSkill } from "./battle-loadout";
-import { sun_disc, soul_tentacle, pillar_of_ice, pantheon, evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
-import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, isAatroxFlex, usesNativeBoundSize, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
+import { soul_tentacle, pillar_of_ice, pantheon, evolution_turret as evolutionRules, gnar as gnarRules, jayce as jayceRules, jinx as jinxRules, zap, event_horizon as horizon, medium_lightning as thunder } from "../../content/battle_rules.json";
+import { bodyGrowth, effectBody, estimatedBodyHeight, referenceHeight, effectTuning, isAatroxFlex, usesNativeBoundSize, attachmentHeight, particleDimensions, worldPerParticleUnit, type EffectBody } from "./effect-size";
 import { sizePolicy, type SizePolicy } from "./effect-size-policy";
 import { profileFor, windupProgress } from "./battle-motion";
 import {
@@ -139,7 +140,6 @@ interface Instance {
   sizeBody?: EffectBody;
   sizePolicy: SizePolicy;
   liveSize?: boolean;
-  fitRadius?: number;
   dimensions?: ReturnType<typeof particleDimensions>;
   calibratedScale?: number;
   followSocket?: { id: number; name: string };
@@ -322,7 +322,8 @@ export class BattleEffects {
     if (effect) effect.hitReceiver = receiver;
     return effect;
   }
-  private solarImpact(name: string, u: Unit, start: number, frame: Frame) {
+  private solarBreak(u: Unit, start: number, frame: Frame) {
+    const name = "sun_disc/pop";
     const key = name + "/" + u.id + "/" + start;
     if (this.instances.has(key)) return;
     const fx = this.place(key, name, start, worldPerParticleUnit, u, u.facing, frame, 0, false, true);
@@ -653,7 +654,7 @@ export class BattleEffects {
               "disabled/" + tower.id + "/" + name,
               name,
               event.tick,
-              tower.radius / 325,
+              tower.radius / sourceSize.skySplitter.value,
               tower,
               this.facing(team),
               frame,
@@ -953,10 +954,14 @@ export class BattleEffects {
       const tip = kind === "gold_ward" ? socket?.(path.owner, "Ward_Tip") : undefined;
       if (kind === "gold_ward" && !tip) return;
       for (const name of stage) {
-        if (tick - start >= systems[name].duration * 20) continue;
+        const destruction = kind === "sun_disc";
+        const age = (tick - start) / 20 * (destruction ? discDeathRate : 1);
+        if (age >= systems[name].duration) continue;
         const item = this.place("structure/" + path.owner + "/" + start + "/" + name, name, start,
-          scale, from, profile.fixedFacing ? this.facing(team) : path.pose.facing, frame, groundElevation(profile));
+          scale, from, profile.fixedFacing ? this.facing(team) : path.pose.facing, frame, groundElevation(profile),
+          destruction);
         if (!item) continue;
+        if (destruction) item.sampleAge = age;
         if (tip) {
           tip.getWorldPosition(item.position);
           tip.getWorldQuaternion(item.rotation);
@@ -1459,7 +1464,7 @@ export class BattleEffects {
       const { kind, data } = e.fact;
       if (kind === "solarShieldBreak") {
         const u = units.get(Number(data));
-        if (u) this.solarImpact("sun_disc/pop", u, e.tick, frame);
+        if (u) this.solarBreak(u, e.tick, frame);
         continue;
       }
       if (kind === "poolShieldBreak") {
@@ -1586,7 +1591,7 @@ export class BattleEffects {
       if (!tower) continue;
       const name = "medium_lightning/disabled";
       const overlay = this.place("disabled/" + tower.id + "/" + name, name, sound.key,
-        tower.radius / 325, tower, this.facing(1 - tower.team), frame);
+        tower.radius / sourceSize.skySplitter.value, tower, this.facing(1 - tower.team), frame);
       if (overlay) {
         overlay.owner = tower.id;
         overlay.stop = sound.key + thunder.stun_duration * 20 + 6;
@@ -1597,11 +1602,6 @@ export class BattleEffects {
     let mirrorCount = 0;
     for (const path of frame.effectPaths ?? []) {
       if (tick < path.start || tick >= path.end || !path.path.length) continue;
-      if (path.kind === "solar_block") {
-        const u = units.get(path.owner);
-        if (u) this.solarImpact("sun_disc/block", u, path.start, frame);
-        continue;
-      }
       if (path.kind === "mirror") {
         const mirror = this.mirrors[mirrorCount] ??= new MirrorCast();
         if (!mirror.root.parent) this.root.add(mirror.root);
@@ -1711,16 +1711,14 @@ export class BattleEffects {
       if (u.kind === "sun_disc") {
         const born = u.deployStart ?? 0, ready = u.readyTick ?? born;
         const scale = artScales.sun_disc * 40;
-        // The GLB's 4.967 s Spawn is compressed into the host deployment window.
-        // SpawnIn starts emitting after one source second and has its own dust tail.
-        const elapsed = tick - born;
-        const age = ready > born ? elapsed * (149 / 30) / (ready - born) : elapsed / 20;
-        if (age >= 0 && age < systems["sun_disc/spawn"].duration) {
-          const dust = attach("sun_disc/spawn", born, scale);
-          if (dust) dust.sampleAge = age;
+        if (ready > born) {
+          const age = (tick - born) * discSpawnSeconds / (ready - born);
+          // Both emitters stop on their own. Keep the existing dust until it fades.
+          if (age >= 0 && age < systems["sun_disc/spawn"].duration) {
+            const dust = attach("sun_disc/spawn", born, scale);
+            if (dust) dust.sampleAge = age;
+          }
         }
-        if (tick >= ready && tick - ready < systems["sun_disc/ready"].duration * 20)
-          attach("sun_disc/ready", ready, scale);
         const attack = u.attack;
         if (attack && tick >= attack.start && tick - attack.start < systems["sun_disc/cast"].duration * 20)
           attach("sun_disc/cast", attack.start, scale);
@@ -1910,29 +1908,14 @@ export class BattleEffects {
         }
       }
       if (u.visual?.solarAegis) {
-        const [start, caster] = u.visual.solarAegis;
+        const [start] = u.visual.solarAegis;
         const age = (tick - start) / 20;
         const shell = granted("sun_disc", "sun_disc/shield", start);
         // 3190 ShieldDuration is 2.5 s. Stretch the single envelope, without retriggering it.
-        if (shell) shell.sampleAge = age * 2.5 / sun_disc.active_skills[0].shield_duration;
-        const beam = u.team === this.seat ? "sun_disc/beam_ally" : "sun_disc/beam_enemy";
-        const source = units.get(caster);
-        if (source && age >= 0 && age < systems[beam].duration) {
-          const link = this.place("solar-beam/" + u.id, beam, start, worldPerParticleUnit,
-            source, source.facing, frame, 0, true, true);
-          if (link) {
-            link.beamFrom = caster;
-            link.beamTo = u.id;
-          }
-        }
+        if (shell) shell.sampleAge = age * discShieldRate;
       }
-      if (u.visual?.lightningShieldStart != null) {
-        const shield = granted("medium_lightning", "medium_lightning/shield", u.visual.lightningShieldStart);
-        if (shield && shield.fitRadius !== u.radius) {
-          shield.fitRadius = u.radius;
-          shield.dimensions = undefined;
-        }
-      }
+      if (u.visual?.lightningShieldStart != null)
+        granted("medium_lightning", "medium_lightning/shield", u.visual.lightningShieldStart);
       if (u.visual?.poolShield)
         granted(
           "pool_of_reflection", "pool_of_reflection/shield",
@@ -2617,7 +2600,7 @@ export class BattleEffects {
       }
       const policy = item.sizePolicy;
       if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
-          (policy === "body" || policy === "rig" || policy === "baseRig" || policy === "fitted" ||
+          (policy === "body" || policy === "rig" || policy === "baseRig" ||
            policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || usesNativeBoundSize(item.name) || item.name === "baron/body")) {
         const current = unitBodies.get(item.sizeOwner);
         if (current && current !== item.sizeBody) {
@@ -2626,7 +2609,7 @@ export class BattleEffects {
         }
       }
       if (!item.dimensions || item.calibratedScale !== item.scale) {
-        item.dimensions = particleDimensions(policy, item.name, item.scale, item.sizeBody, item.fitRadius);
+        item.dimensions = particleDimensions(policy, item.name, item.scale, item.sizeBody);
         item.calibratedScale = item.scale;
       }
       const dimensions = item.dimensions;
@@ -2635,7 +2618,7 @@ export class BattleEffects {
         const target = units.get(item.owner);
         if (target) {
           pointAt(target, attachment.anchor, item.position);
-          item.position.y -= attachment.nativeY * dimensions.scale;
+          item.position.y -= attachmentHeight(attachment, dimensions);
         }
       }
       if (!item.actor) {
@@ -2762,6 +2745,7 @@ export class BattleEffects {
         position: i.actor!.root.position.toArray(),
         orientation: i.rotation.toArray(),
         particles: i.actor!.drawn,
+        ...(i.sampleAge !== undefined && { sampleAge: i.sampleAge }),
         cutoff: i.cutoff,
       }));
     for (const [id, { start, pulse }] of this.restoration) {

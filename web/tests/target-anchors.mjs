@@ -258,9 +258,27 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   const before = read(), same = refs();
   const baseFlakeScale = view.actors.get(small.id).flakes.material.uniforms.bodyScale.value;
   function checkSizes(growth, stage) {
-    read().forEach((size, i) => near(size, before[i] * (i === 3 ? 1 : growth), stage + " target effect " + i));
+    read().forEach((size, i) => near(size, before[i] * (i >= 3 ? 1 : growth), stage + " target effect " + i));
     const d = view.actors.get(small.id).effectBody.nativeBoxDiagonal;
-    near(fx(poolKey).actor.boundHeight, d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6), stage + " shield binding");
+    const bound = d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6);
+    near(fx(poolKey).actor.boundHeight, bound, stage + " pool binding");
+    const thunder = fx(thunderKey).actor;
+    near(thunder.root.scale.y, .4, stage + " lightning root");
+    near(thunder.boundHeight, bound, stage + " lightning binding");
+    for (const [i, layer] of thunder.track.layers.entries()) {
+      if (layer.quadType === 11) {
+        if (thunder.sizeRules[i]) throw Error("double-scaled lightning overlay " + layer.name);
+      } else {
+        near(thunder.birthSizes[i], .004 * bound, stage + " lightning birth " + layer.name);
+        near(thunder.offsetDeltas[i], 0, stage + " lightning offset " + layer.name);
+      }
+    }
+    const i = thunder.track.layers.findIndex((l, index) =>
+      ["StartWipe", "darkBubbleBack", "etheralWaves"].includes(l.name) && thunder.batches.get(index)?.mesh.visible);
+    const batch = thunder.batches.get(i);
+    if (!batch?.mesh.visible) throw Error("missing lightning shell");
+    const row = thunder.live.offsets[i] * thunder.track.width;
+    near(batch.data.array[4] / thunder.live.rows[row + 4], .004 * bound, stage + " lightning shell width");
   }
   for (const growth of [1.3, .75, 1]) {
     small.radius = baseRadius * growth;
@@ -399,6 +417,58 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   const bursts = frame.cues.map(e => (e.fact.kind === "spellContact" ? "skill-hit/" : "phase/") + e.seq);
   await draw(166, () => bursts.every(key => fx(key)?.actor));
   for (const key of bursts) near(fx(key).position.distanceTo(parked), 0, "per-target skill contact");
+  // The same receiver has an allied disc shield and takes an enemy disc hit.
+  // The shield follows the posed joint while both attack segments use the body.
+  const solar = "unit/" + target.id + "/sun_disc/shield";
+  // Test the rendered centre after per-emitter offsets, not just root + (0,100,0).
+  const discCentre = (actor, layer, joint) => {
+    const i = actor.track.layers.findIndex(l => l.name === layer);
+    const batch = actor.batches.get(i);
+    if (!batch?.mesh.visible) throw Error("missing shield layer " + layer);
+    const position = v.clone().fromArray(batch.data.array, 1);
+    near(actor.root.localToWorld(position).distanceTo(joint), 0, "disc " + layer + " follows joint");
+  };
+  target.visual = { solarAegis: [160, 999] };
+  for (const segment of [0, 1]) {
+    const tick = 167 + segment * 5;
+    const key = "hit/" + ++seq;
+    frame.cues = [{seq, tick, fact: {kind: "projectileHit", data: {
+      projectile: 700 + segment, source_kind: "sun_disc", team: "Blue", segment,
+      target: target.id, position: {x: target.x, y: target.y},
+    }}}];
+    await draw(tick + 1, () => fx(key)?.actor?.drawn && fx(solar)?.actor?.drawn);
+    const checkDisc = () => {
+      const hit = fx(key);
+      if (hit.name !== "sun_disc/hit" || hit.hitReceiver !== target.id) throw Error("disc hit ownership");
+      near(hit.actor.root.scale.x, 0.4, "disc hit scale");
+      near(hit.actor.root.getWorldPosition(v).distanceTo(center()), 0, "disc hit follows body");
+      const joint = model.bodyPoint("shieldBone", v.clone());
+      if (joint.distanceTo(center()) < 0.1) throw Error("disc anchor fixture must distinguish body and shield");
+      discCentre(fx(solar).actor, "Sphere", joint);
+    };
+    checkDisc();
+    target.x += 12;
+    target.facing = { x: 0, y: segment ? -1 : 1 };
+    await draw(tick + 2);
+    checkDisc();
+  }
+  const discRadius = target.radius;
+  for (const growth of [.75, 1.3, 1]) {
+    target.radius = discRadius * growth;
+    await draw(175);
+    discCentre(fx(solar).actor, "Sphere", model.bodyPoint("shieldBone", v.clone()));
+  }
+  target.visual = {};
+  frame.cues = [];
+  frame.impactTails = [{seq: ++seq, tick: 176, fact: {kind: "solarShieldBreak", data: target.id}}];
+  const pop = "sun_disc/pop/" + target.id + "/176";
+  for (const seek of [false, true]) {
+    if (seek) view.reset();
+    await draw(178, () => fx(pop)?.actor?.drawn);
+    if (fx(solar)) throw Error("spent shield still attached");
+    discCentre(fx(pop).actor, "shieldEdgeBright", view.actors.get(target.id).bodyPoint("shieldBone", v.clone()));
+  }
+  frame.impactTails = [];
   // A seek has no "fired" event. Rebuild the muzzle from the release radius
   // even when the shooter has changed size since firing.
   const shooters = ["ranged_minion", "siege_minion"].map((kind, i) =>

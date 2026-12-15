@@ -86,9 +86,9 @@ export function isAatroxFlex(name: string) {
 const spellBoundSystems = new Set([
   "mega_inferno_bomb/hit",
   "voidfish_ranged/spawn", "voidfish_ranged/regeneration", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit",
-  "medium_lightning/disabled", "medium_lightning/tower_hit",
+  "medium_lightning/disabled", "medium_lightning/tower_hit", "medium_lightning/shield",
   "pool_of_reflection/shield", "pool_of_reflection/break",
-  "sun_disc/shield", "sun_disc/block", "sun_disc/pop",
+  "sun_disc/shield", "sun_disc/pop",
   "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction",
 ]);
 export function usesNativeBoundSize(name: string) {
@@ -107,6 +107,19 @@ export function layerSizeFactor(height: number, coefficient = 0) {
   return (1 + coefficient * height) / (1 + coefficient * referenceHeight);
 }
 
+// Birth positions and the anchor correction must use the same bound-size factor.
+export function nativeBoundSizeFactor(size: number, coefficient = 0) {
+  const factor = size * coefficient;
+  return factor > 0 ? factor : 1;
+}
+
+export function attachmentHeight(
+  socket: {nativeY?: number; boundOffset?: number},
+  dimensions: ReturnType<typeof particleDimensions>,
+) {
+  return (socket.nativeY ?? 0) * nativeBoundSizeFactor(dimensions.boundHeight, socket.boundOffset) * dimensions.scale;
+}
+
 // Adjust a stage relative to its declared basis. Offsets are in that system's
 // native axes, before world rotation. Multiple stages may share the same tuning.
 type EffectTuning = { scale?: number; offset?: [number, number, number] };
@@ -115,10 +128,22 @@ export const effectTuning: Readonly<Record<string, EffectTuning>> = {
   "olaf/buf_glow": { scale: .5 },
 };
 
+// Project override for Volibear E on allied recipients. The original is a self shield.
+export const lightningShieldBirthSize = 0.004;
+export function lightningShieldRadius(body: EffectBody) {
+  const { scale, boundHeight } = particleDimensions("targetLayers", "medium_lightning/shield", worldPerParticleUnit, body);
+  return 156.478 * scale * nativeBoundSizeFactor(boundHeight, lightningShieldBirthSize);
+}
+
+export function boundSizeCap(name: string) {
+  // Only the persistent 3190 shield overrides the default, not its pop.
+  return name === "sun_disc/shield" ? 300 : 250;
+}
+
 // FlexShape's native size and offset curves use their own reference dimensions.
 // For a whole-body effect the root has already applied design scale and growth.
 export function particleDimensions(policy: SizePolicy, name: string, scale: number,
-  body?: EffectBody, radius = 0) {
+  body?: EffectBody) {
   const nativeBound = usesNativeBoundSize(name);
   if (policy === "rigLayers" && name.startsWith("jinx/")) scale = jinxParticleScale;
   if (name === "voidfish/idle_teeth") scale = artScales.voidfish * 40;
@@ -127,7 +152,6 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
   if (policy === "rigLayers" && name.startsWith("aatrox/")) scale = aatroxParticleScale;
   let boundHeight = nativeBound ? 0 : referenceHeight;
   if (!body) {
-    if (policy === "fitted") scale = radius * 1.15 / 156.478;
     return { scale: scale * (effectTuning[name]?.scale ?? 1), boundHeight };
   }
   switch (policy) {
@@ -156,16 +180,13 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
     case "sourceLayers":
       boundHeight = body.height / worldPerParticleUnit;
       break;
-    case "fitted":
-      scale = Math.max(body.height * .57, radius * 1.15) / 156.478;
-      break;
   }
-  // These mounted Troy systems use the native default group-scale-cap of 250.
   // Only declared emitter channels consume this value, including Avatar on the skin.
   if (nativeBound || (body.nativeBoxDiagonal !== undefined && (name === "baron/body" ||
       (policy === "rigLayers" && name.startsWith("baron/"))))) {
     const d = body.nativeBoxDiagonal ?? 0;
-    boundHeight = d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6);
+    const cap = boundSizeCap(name);
+    boundHeight = d <= 200 ? d : d >= 500 ? cap : 200 + (d - 200) * (cap - 200) / 300;
   }
   return { scale: scale * (effectTuning[name]?.scale ?? 1), boundHeight };
 }

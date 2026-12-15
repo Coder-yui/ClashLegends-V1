@@ -100,7 +100,7 @@ export const ruleEffectDimensions: Readonly<Record<string, readonly [number, num
   "kassadin/appear": [rules.kassadin.active_skills[0].radius, 175],
   "kayn/sweep": [rules.kayn.active_skills[0].radius, 162.5],
   "kayn/assassin_sweep": [rules.kayn_assassin.active_skills[0].radius, 162.5],
-  // 3190 ShieldRange is 850. The 800-unit quad's bright ring peaks at ~614 (scanRim).
+  // Align the visible 3190_Buff_Activate ring (scanRim radius 614) with the grant boundary.
   "locket": [rules.sun_disc.active_skills[0].radius + rules.sun_disc.radius, 614],
   "malphite/aoe": [rules.malphite.active_skills[0].radius, 400],
   "nocturne/cleave": [rules.nocturne.active_skills[1].cleave_radius!, 175],

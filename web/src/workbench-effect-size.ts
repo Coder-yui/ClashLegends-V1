@@ -4,9 +4,9 @@ import { isLaneMinion } from "./structure-effects";
 import models from "./model-effect-scales.json";
 import data from "../../content/battle_rules.json";
 import { profileFor, type ModelProfile } from "./battle-motion";
-import { gnarMiniScale, gnarMegaScale, wallopSwing, castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
+import { gnarMiniScale, gnarMegaScale, wallopSwing, cardAttachments, castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
 import { contactScales, electrocute, electrocuteHeight, fixedEffectScale, haymakerScale, haymakerWidthScale, phaseScales, ruleEffectDimensions, ruleEffectScale, stormsurge, stormsurgeBoltHeight, wallopGroundScale, wallopWidthScale } from "./effect-calibration";
-import { aatroxParticleScale, effectTuning, isStaffCrystalGlow, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
+import { aatroxParticleScale, boundSizeCap, effectTuning, isStaffCrystalGlow, lightningShieldBirthSize, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
 import { sizePolicy } from "./effect-size-policy";
 import { arrivalScale } from "./pantheon-arrival";
 import { sourceSize, warningCenterReference } from "./spell-size-references";
@@ -170,8 +170,12 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return ["仅烈性火药触发。受击初值 0.4，命中时取目标主体中心高度。击退后留在命中点，尺寸和偏移分别按发射器声明计算。"];
   if (name === "final_spark/hit")
     return ["仅夺目光辉触发。七层受击跟随目标主体中心，基础倍率 0.4，不随光束长宽或目标体型变化。"];
-  if (name.startsWith("sun_disc/") && policy === "targetLayers")
-    return ["整组 0.4，原生高度 100 对齐受盾者护盾挂点。按各层声明分别应用绑定尺寸和偏移。"];
+  if (name === "sun_disc/hit")
+    return [`普攻受击基础倍率 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。三层仅出生尺寸随目标身高调整，偏移不变。`];
+  const discShield = cardAttachments.sun_disc?.[name];
+  if (discShield?.anchor === "shieldBone")
+    return [`整组 ${formatScale(worldPerParticleUnit)}，原生高度 ${discShield.nativeY} 按绑定尺寸 × ${discShield.boundOffset} 换算后对齐受盾者护盾挂点。`,
+      `绑定尺寸上限 ${boundSizeCap(name)}，仅声明尺寸绑定的层按 0.004 系数缩放。`];
   if (name.startsWith("pool_of_reflection/") && policy === "targetLayers")
     return ["整组 0.5，原生中心上移 118 后对齐护盾挂点。各层出生尺寸乘受盾者原生绑定尺寸 × 0.005。"];
   if (name.startsWith("airdrop_bear/") && policy === "rigLayers")
@@ -191,8 +195,11 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (name === "blitzcrank/qmis") return [`抓取弹道 0.425，通用弹体绑定 ${missiles.blitzcrank.scale}`];
   if (name === electrocute) return [`整组高度 ${electrocuteHeight} ÷ 1500 = ${formatScale(phaseScales[name])}`];
   if (name === stormsurge) return [...(normal?.notes ?? []), `四层空中雷光高度 ${stormsurgeBoltHeight} ÷ 1500 = ${formatScale(stormsurgeBoltHeight / 1500)}`];
-  if (name === "medium_lightning/shield") return ["倍率取身高 × 0.57 与碰撞半径 × 1.15 的较大值，再除以 156.478"];
-  if (name.startsWith("medium_lightning/") && policy === "structure") return ["受击建筑的碰撞半径 ÷ 325"];
+  if (name === "medium_lightning/shield") return [
+    `项目基础倍率 ${formatScale(worldPerParticleUnit)}，出生尺寸乘受盾者原生绑定尺寸 × ${lightningShieldBirthSize}。出生偏移不变。`,
+    "盾心跟随受盾者当前中心骨。Avatar 和 LANDINGfLASH 直接贴合模型。",
+  ];
+  if (name.startsWith("medium_lightning/") && policy === "structure") return [`受击建筑的碰撞半径 ÷ ${sourceSize.skySplitter.value}`];
   if (name === "airdrop_bear/aura") return [`强化灼烧半径 ${data.airdrop_bear.active_skills[0].radius} ÷ 280 = ${formatScale(ruleEffectScale[name])}（原皮火圈实测）`];
   if (/^gnar\/(wallop_area|wallop_cracks)$/.test(name)) {
     const rule = data.gnar.active_skills[0];
@@ -236,7 +243,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (dimensions) {
     const [project, source] = dimensions;
     const notes = [`项目范围 ${formatScale(project)} ÷ 素材参考尺寸 ${formatScale(source)} = ${formatScale(ruleEffectScale[name])}`];
-    if (name === "locket") notes.push("按亮环实测半径校准，从圆盘中心量起，包含圆盘碰撞半径。");
+    if (name === "locket") notes.push("按光环亮线的实测半径缩放，使亮线对齐授盾范围。项目半径从圆盘中心量起，包含圆盘碰撞半径。");
     if (name === "jax/cas") notes.push("各发射器的出生尺寸再乘 2");
     return notes;
   }

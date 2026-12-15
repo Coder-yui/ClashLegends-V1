@@ -147,6 +147,8 @@ try {
     assert.equal(Number(await swing.getAttribute("data-particles")), 0);
   }
   for (const [kind, part, expected, time] of [
+    ["sivir", "shield", .3, .3],
+    ["sivir", "shield_impact", .3, .1],
     ["pool_of_reflection", "shield", .5, .3],
     ["explosive_cask", "hit", .4, .1],
     ["final_spark", "hit", .4, .1],
@@ -174,6 +176,7 @@ try {
     const canvas = page.locator('canvas[data-model][data-system="' + system + '"]');
     await canvas.waitFor();
     await seek(time);
+    if (kind === "sivir") assert.equal(await canvas.getAttribute("data-model"), "sivir");
     if (expected) assert.ok(Math.abs(Number(await canvas.getAttribute("data-scale")) - expected) < 1e-5, system);
     assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system);
     if (part === "regeneration") {

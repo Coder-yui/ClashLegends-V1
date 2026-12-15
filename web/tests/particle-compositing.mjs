@@ -55,7 +55,6 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       if (!layer.textureFile || (layer.quadType === 3 && !layer.meshFile))
         throw Error(system + "/" + layer.name + " missing native draw assets");
     }
-    if (system.startsWith("sun_disc/beam_")) fx.beamLength = 675;
     const unit = nexus || summon || disc || /^(aatrox|gnar|jayce|jinx)\//.test(system);
     const host = track.layers.some(l => l.quadType === 11)
       ? new T.Mesh(new T.SphereGeometry(75, 32, 24), new T.MeshBasicMaterial()) : undefined;
@@ -188,9 +187,40 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
       const material = track.materials[index], batch = fx.batches.get(index);
       const original = pixels();
+      if (system === "sun_disc/shield" && layer.name === "distort") {
+        // The centre of a melee minion's shield is about 11 units above the lane.
+        // Compare on the multisampled screen at battle scale as well as at close range.
+        const lane = new T.Mesh(new T.PlaneGeometry(4000, 4000), new T.MeshBasicMaterial({ colorWrite: false }));
+        lane.rotation.x = -Math.PI / 2;
+        lane.renderOrder = -2_000_000_000;
+        const p = batch.mesh.geometry.getAttribute("p0");
+        const y = fx.root.position.y;
+        const camera = eye.clone();
+        fx.root.scale.setScalar(.4);
+        fx.root.position.y = 11 - p.getZ(0) * .4;
+        eye.position.set(0, 2411, 1750);
+        eye.lookAt(0, 11, 0);
+        for (const span of [75, 210, 320]) {
+          eye.left = eye.bottom = -span;
+          eye.right = eye.top = span;
+          eye.updateProjectionMatrix();
+          const clear = pixels();
+          probe.add(lane);
+          lane.position.y = 0;
+          const clipped = difference(clear, pixels());
+          lane.position.y = 36;
+          const covered = difference(clear, pixels());
+          probe.remove(lane);
+          if (clipped || !covered) throw Error("sun_disc/shield at span " + span + " clipped " + clipped + ", covered " + covered);
+        }
+        lane.geometry.dispose();
+        lane.material.dispose();
+        fx.root.position.y = y;
+        fx.root.scale.setScalar(1);
+        eye.copy(camera);
+      }
       let goldPixels;
-      if ((system === "sun_disc/hit" && layer.name === "flash") ||
-          (system === "sun_disc/ready" && layer.name === "rays")) {
+      if (system === "sun_disc/hit" && layer.name === "flash") {
         // An untextured translucent quad can be bright without saturating to white.
         // Both checkerboards have R - B <= 25. The native flares have a warm core.
         goldPixels = 0;
@@ -781,6 +811,8 @@ const bundle = await build({
     resolveDir: fileURLToPath(new URL("../", import.meta.url)),
     contents: `import * as T from "three";
       import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/native-particles";
+      import {ruleEffectScale} from "./src/effect-calibration";
+      window.locketScale = ruleEffectScale.locket;
       (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop);`,
   },
   bundle: true,
@@ -820,8 +852,9 @@ async function run(browser) {
     });
   });
   await page.goto("http://vfx.test/");
+  // Use the battle scale and measure the actual highlight against the project radius.
   const locketRim = await page.evaluate(() =>
-    window.scanRim("locket", "ring", [.08, .125, .2, .3], 80, 340, false, 270 / 614));
+    window.scanRim("locket", "ring", [.08, .125, .2, .3], 80, 340, false, window.locketScale));
   assert(locketRim.every(({ radius }) => Math.abs(radius - 270) <= 4));
   console.log("locket", JSON.stringify(locketRim));
   if (process.argv.includes("--sun-disc")) {

@@ -16,7 +16,8 @@ export function previewFloor(radius = 0, size = 16000) {
     : new T.PlaneGeometry(size * 2, size * 2);
   const floor = new T.Mesh(
     geometry.rotateX(-Math.PI / 2),
-    new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }),
+    // Orbiting below the stage must not put the invisible floor in front of the model.
+    new T.MeshBasicMaterial({ colorWrite: false, side: T.FrontSide }),
   );
   floor.renderOrder = terrainOrder;
   return floor;

@@ -1,3 +1,4 @@
+import { discDeathRate, discShieldRate, discShieldSeconds } from "./sun-disc";
 import { groundElevation } from "./model-height";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -6,7 +7,6 @@ import {
   WebGLRenderer,
   GridHelper,
   AnimationMixer,
-  FrontSide,
   BufferGeometry,
   Group,
   Matrix4,
@@ -41,10 +41,10 @@ import type { Skill } from "./api";
 import { workbenchEffectGroups, type EffectGroup } from "./workbench-effect-groups";
 import { VoidRegeneration } from "./void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "./tidal-wave";
-import { sun_disc, tidal_wave, voidfish_ranged_single } from "../../content/battle_rules.json";
-import { effectBody, effectTuning, particleDimensions, usesNativeBoundSize, worldPerParticleUnit } from "./effect-size";
+import { tidal_wave, voidfish_ranged_single } from "../../content/battle_rules.json";
+import { attachmentHeight, effectBody, effectTuning, particleDimensions, usesNativeBoundSize } from "./effect-size";
 import { effectMounts, mountLabel } from "./workbench-effect-mount";
-import { ActorModel, ModelResources } from "./battle-models";
+import { ActorModel, discBodyClip, ModelResources } from "./battle-models";
 import { attackClipMarker, castPack, clipTime, profileFor } from "./battle-motion";
 import recipes from "../../content/effect_recipes.json";
 import maps from "../../content/maps.json";
@@ -318,8 +318,6 @@ export function EffectInspector({
     grid.renderOrder = floor.renderOrder + 1;
     grid.material.depthTest = false;
     grid.material.depthWrite = false;
-    // The depth-only floor must not hide the effect when viewed from underneath.
-    floor.material.side = FrontSide;
     const guide = floorRangeGuide(contours);
     scene.add(floor, grid, sourceSpace);
     sourceSpace.add(guide.group);
@@ -429,6 +427,10 @@ export function EffectInspector({
         const clips = [...asset.animations, ...extraClips];
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
         const action = clip && model.mixer.clipAction(clip).play();
+        if (clip && mount.profile.asset === "sun_disc" && mount.profile.attacks.some(a => a.clip === clip.name)) {
+          const idle = clips.find(c => c.name === mount.profile.idle)!;
+          model.mixer.clipAction(discBodyClip(idle, clip)).play();
+        }
         const effects = new Group();
         if (name === "voidfish_ranged/regeneration") {
           regeneration = new VoidRegeneration();
@@ -446,11 +448,12 @@ export function EffectInspector({
         camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
         orbit.update();
         orbit.saveState();
-        const dimensions = particleDimensions(sizePolicy(name), name, mount.scale, model.effectBody, mount.radius * mount.growth);
+        const dimensions = particleDimensions(sizePolicy(name), name, mount.scale, model.effectBody);
         const receivers = receiverHitSystems.has(name) ? new Map([[1, body]]) : undefined;
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
           ? attackClipMarker(mount.profile, clip.name) : undefined;
         const mountedLayers = mount.onlyLayers;
+        const destruction = name === "sun_disc/death";
         if (mount.flight) {
           model.mixer.setTime(mount.start ?? 0);
           model.root.updateMatrixWorld(true);
@@ -483,20 +486,24 @@ export function EffectInspector({
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
         const duration = regeneration ? voidfish_ranged_single.active_skills[0].duration :
+          name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
           mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? mount.motion.end / 20 :
           chargeMarker && clip ? clip.duration : track.duration;
         animate(duration, () => {
           const opt = options.current;
-          model.mixer.setTime(mount.motion && clip
+          const clipAge = mount.motion && clip
             ? clipTime(mount.motion, time.current * 20, clip.duration)
-            : time.current + (mount.start ?? 0));
+            : time.current + (mount.start ?? 0);
+          // Seeking to the last frame must not loop a one-shot back to its first pose.
+          model.mixer.setTime(destruction && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
+          if (destruction) model.root.visible = time.current * 20 < mount.profile.death.ticks;
           const poseTime = action?.time ?? 0;
           if (clip) model.applyClipVisibility(clip.name, poseTime);
           model.root.updateMatrixWorld(true);
           let inputs = 0, drawn = 0;
           for (const {binding, native, node, target, flight} of bindings) {
             const root = native.root;
-            let particleTime = time.current;
+            let particleTime = name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : time.current;
             if (chargeMarker) {
               root.visible = poseTime < chargeMarker;
               if (!root.visible) continue;
@@ -516,7 +523,7 @@ export function EffectInspector({
               else root.position.copy(model.root.position);
               if (binding.yaw !== undefined) root.rotation.set(0, binding.yaw, 0);
               else if (node) node.getWorldQuaternion(root.quaternion).normalize();
-              root.position.y -= (binding.nativeY ?? 0) * dimensions.scale;
+              root.position.y -= attachmentHeight(binding, dimensions);
             }
             if (target) {
               target.getWorldPosition(offset).sub(root.position);
@@ -593,8 +600,6 @@ export function EffectInspector({
       // for 1.375 s, but stays active until the end of its 1.4 s host window.
       const stopAt = name === "tidal_wave/wave" ? tidal_wave.duration : arc?.seconds;
       if (flight) actor.setFlightPath(flight);
-      if (name.startsWith("sun_disc/beam_"))
-        actor.beamLength = (sun_disc.active_skills[0].radius + sun_disc.radius) / worldPerParticleUnit;
       if (name === wallopSwing.system) actor.root.rotation.y = wallopSwing.yaw;
       sourceSpace.add(actor.root);
       if (body) {
@@ -729,6 +734,8 @@ export function EffectInspector({
           </code>
         </details>}
         {skinName && <p>附着模型 · {skinName}</p>}
+        {mount && name === "sun_disc/death" &&
+          <p>塔身在 {mount.profile.death.ticks / 20} 秒退场，沙尘和碎块继续消散。</p>}
         {layers.length > 0 && <section className="wb-emitters">
           <div className="wb-title">
             <h2>发射器 · {layers.length}</h2>

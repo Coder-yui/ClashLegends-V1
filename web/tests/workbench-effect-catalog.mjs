@@ -11,13 +11,14 @@ const { outputFiles } = await build({
       export { sizePolicy } from "./effect-size-policy";
       export { sharedBody, castPack } from "./battle-motion";
       export { effectMounts, mountLabel } from "./workbench-effect-mount";
+      export { workbenchEffectGroups } from "./workbench-effect-groups";
       export { workbenchEffectRange } from "./workbench-effect-range";`,
     resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
   },
   bundle: true, platform: "node", format: "esm", write: false,
 });
 const { associatedSystems, receiverHitSystems, sizePolicy, sharedBody, castPack,
-  effectMounts, mountLabel, workbenchEffectRange } = await import(
+  effectMounts, mountLabel, workbenchEffectRange, workbenchEffectGroups } = await import(
   "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
 );
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -50,6 +51,31 @@ for (const [kind, skills] of objects) {
   const group = members[kind] ?? [];
   const names = new Set([...associatedSystems(kind, skills.map(s => s.id ?? s.name), group),
     ...Object.keys(systems).filter(name => name === kind || name.startsWith(kind + "/"))]);
+  const published = [...names].filter(n => systems[n]);
+  const groups = workbenchEffectGroups(kind, skills, group, published);
+  const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  assert.equal(groups.length, Object.keys(byName).length, kind);
+  assert.ok(groups.every(g => g.name && g.name !== "其他" && g.systems.length), kind);
+  assert.deepEqual(groups.flatMap(g => g.systems).sort(), published.sort(), kind);
+  if (kind === "sun_disc") assert.deepEqual(byName, {
+    "部署": ["sun_disc/spawn"],
+    "普攻": ["sun_disc/cast", "sun_disc/bolt", "sun_disc/hit"],
+    "技能 · 日耀庇护": ["locket", "sun_disc/shield", "sun_disc/pop"],
+    "死亡": ["sun_disc/death"],
+  });
+  if (kind === "xin") {
+    assert.deepEqual(byName["技能 · 新月护卫"], ["xinzhao/crescent", "xinzhao/guard"]);
+    assert.deepEqual(byName["技能 · 无畏冲锋"], ["xin_dash/buff", "xin_dash/hit"]);
+  }
+  if (kind === "olaf_single") assert.ok(byName["技能 · 诸神黄昏"].includes("olaf/r_cas"));
+  if (kind === "lulu") assert.ok(byName["召唤物 · 皮克斯"].includes("lulu/pix"));
+  if (kind === "pix_single") assert.ok(byName["普攻"].includes("lulu/pix"));
+  if (kind === "jinx") {
+    assert.ok(byName["普攻 · 火箭炮"].includes("jinx/rocket"));
+    assert.ok(byName["技能 · 枪炮交响曲！"].includes("jinx/bullet"));
+    assert.ok(byName["被动"].includes("jinx/passive_on_kill"));
+  }
+  if (kind === "stellar_convergence") assert.deepEqual(byName["技能 · 黑洞吞噬"], ["stellar_convergence/execute"]);
   for (const name of names) {
     if (!systems[name]) continue;
     const key = kind + " " + name;
@@ -64,14 +90,29 @@ for (const [kind, skills] of objects) {
     }
     const choices = effectMounts(kind, group, name);
     if (kind === "sun_disc") {
+      if (name === "sun_disc/death") {
+        assert.equal(choices.length, 2);
+        assert.ok(choices.every(c => c.clip === "Death" && c.motion?.clipEnd === 2 && c.motion.end === 16));
+      }
       if (name === "locket") {
         const ring = workbenchEffectRange(kind, name, false);
         assert.equal(ring.scale * ring.radius, 270);
         assert.equal(ring.radius, 614);
       }
-      if (/^sun_disc\/(shield|block|pop)$/.test(name)) {
+      if (name === "sun_disc/hit") {
+        assert.ok(receiverHitSystems.has(name));
+        assert.equal(choices.length, 2);
+        for (const c of choices) {
+          assert.equal(c.kind, "super_minion");
+          assert.equal(c.scale, 0.4);
+          assert.deepEqual(c.sockets, [{ anchor: "center" }]);
+        }
+        assert.deepEqual(Object.values(systems[name].sizeLayers).map(r =>
+          [Number(r.size.toFixed(3)), r.offset]), [[0.005, undefined], [0.005, undefined], [0.003, undefined]]);
+      }
+      if (/^sun_disc\/(shield|pop)$/.test(name)) {
         assert.deepEqual(choices.map(c => c.kind), ["super_minion", "super_minion"]);
-        assert.ok(choices.every(c => c.sockets[0].anchor === "shieldBone"));
+        assert.ok(choices.every(c => c.sockets[0].anchor === "shieldBone" && c.sockets[0].nativeY === 100 && c.sockets[0].boundOffset === 0.005));
       }
       if (name === "sun_disc/bolt" || name === "sun_disc/cast") {
         assert.equal(choices.length, 2);
@@ -92,7 +133,13 @@ for (const [kind, skills] of objects) {
     }
     stages++;
     if (choices.length) mounted++;
-    if (receiverHitSystems.has(name) && !name.startsWith("medium_lightning/tower_")) {
+    if (["sion_w/Shield", "nocturne/shield", "olaf/shield", "malphite/shield", "demacian_standard/shield"].includes(name)) {
+      assert.ok(choices.length && choices.every(c => c.kind !== "super_minion" && !c.sockets[0].ground), key);
+    }
+    if (name === "sivir/shield_impact" || name === "sivir/shield") {
+      assert.deepEqual(choices.map(c => c.kind), ["sivir", "sivir"], key);
+      assert.ok(choices.every(c => c.sockets[0].anchor === "shieldRest" && c.sockets[0].nativeY === 85), key);
+    } else if (receiverHitSystems.has(name) && !name.startsWith("medium_lightning/tower_")) {
       receivers++;
       assert.deepEqual(choices.map(c => c.profile.asset), ["super-order", "super-chaos"], key);
     }
