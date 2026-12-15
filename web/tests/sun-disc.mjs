@@ -1,7 +1,12 @@
 // Use live workbench frames so layer ownership, preload, event order and actual draws agree.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
+const banks = JSON.parse(readFileSync(new URL("../src/battle-audio-banks.json", import.meta.url)));
+const { events } = banks.profiles[banks.variants["sun_disc/0/0"]];
+const discClips = ["deploy:start", "deploy:rise", "death"].flatMap(layer =>
+  events[layer].pool.map(id => ({ id, layer, clip: banks.clips[id] })));
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({
@@ -9,10 +14,33 @@ try {
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.addInitScript(() => {
+  await page.addInitScript((clips) => {
     // A loop spans both WEMs. Check the actual Web Audio boundary and scheduled stop.
     const { start, stop } = AudioBufferSourceNode.prototype;
     AudioBufferSourceNode.prototype.start = function (...args) {
+      if (window.buildAudio && args.length === 3) {
+        const end = Math.round((args[1] + args[2]) * 44100);
+        const match = clips.find(({ clip: [, offset, count] }) => offset + count === end);
+        if (match) {
+          const [, offset, count] = match.clip;
+          const rate = this.buffer.sampleRate;
+          const data = this.buffer.getChannelData(0).subarray(
+            Math.round(offset * rate / 44100), Math.round(end * rate / 44100));
+          const first = data.findIndex(v => Math.abs(v) > 1 / 32768);
+          const peak = data.reduce((best, v, i) => Math.abs(v) > Math.abs(data[best]) ? i : best, 0);
+          const cue = { id: match.id, layer: match.layer, first: first / rate,
+            peak: peak / rate, length: count / 44100, rate: this.playbackRate.value,
+            skip: args[1] - offset / 44100 };
+          if (match.layer === "death") {
+            this.destruction = cue;
+            deathAudio.push(cue);
+            this.addEventListener("ended", () => cue.ended = true);
+          } else {
+            this.buildCue = cue;
+            buildAudio.push(cue);
+          }
+        }
+      }
       if (this.loop && window.beds) {
         const samples = Math.round((this.loopEnd - this.loopStart) * 44100);
         if (samples === 168776) {
@@ -30,6 +58,8 @@ try {
     AudioBufferSourceNode.prototype.stop = function (when) {
       if (this.bed) this.bed.fade = when - this.context.currentTime;
       if (this.cast) this.cast.stopped = true;
+      if (this.destruction) this.destruction.stopped = true;
+      if (this.buildCue) this.buildCue.stopped = true;
       return stop.call(this, when);
     };
     const WS = WebSocket;
@@ -44,7 +74,15 @@ try {
           if (msg.type !== "frame") return;
           if (msg.lab.epoch !== window.frame?.lab.epoch) {
             window.fx = {};
+            window.aegis = {};
             window.sounds = [];
+            window.build = [];
+            window.buildAudio = [];
+            window.deathAudio = [];
+            window.heights = [];
+            window.deathFrames = [];
+            window.foundations = [];
+            window.debris = [];
             window.beds = [];
             window.casts = [];
             window.shown = -1;
@@ -57,7 +95,24 @@ try {
       "battle-render",
       ({ detail }) => {
         window.shown = detail.tick;
-        for (const e of detail.effects ?? [])
+        const disc = detail.actions?.find(a => a.asset === "sun_disc");
+        if (disc?.clip && /^(Idle|Attack)/.test(disc.clip))
+          heights.push([detail.tick, disc.clip, disc.rootY]);
+        if (disc?.clip === "Spawn") {
+          const dust = detail.effects?.find(e => e.system === "sun_disc/spawn");
+          build.push([detail.tick, disc.time, dust?.sampleAge, dust?.particles]);
+        }
+        if (disc?.clip === "Death") deathFrames.push([detail.tick, disc.time]);
+        const collapse = detail.effects?.find(e => e.system === "sun_disc/death");
+        if (collapse || window.fx?.["sun_disc/death"]) {
+          const ruinId = frame.ruinedTowers?.[0]?.id;
+          const ruin = detail.actions?.find(a => a.id === ruinId);
+          foundations.push([detail.tick, disc?.foundation ?? null, ruin?.clip ?? null]);
+        }
+        if (collapse) debris.push([detail.tick, collapse.sampleAge, collapse.particles]);
+        for (const e of detail.effects ?? []) {
+          if (["locket", "sun_disc/shield", "sun_disc/pop"].includes(e.system))
+            aegis[e.key] ??= [e.system, e.start];
           if (e.system.startsWith("sun_disc/") || e.system === "locket")
             fx[e.system] ??= [
               detail.tick,
@@ -66,6 +121,7 @@ try {
               e.particles,
               e.position,
             ];
+        }
       },
       true,
     );
@@ -85,7 +141,7 @@ try {
       },
       true,
     );
-  });
+  }, discClips);
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
@@ -117,6 +173,12 @@ try {
     // Let the new scene establish its live audio cursor before sending the first cue.
     await page.waitForFunction(() => window.shown >= 6 && frame.tick >= 6);
     await deploy("sun_disc", team, 380, y);
+    if (process.env.DISC_CAPTURE && !team) {
+      for (const t of [18, 37, 46, 50, 57]) {
+        await page.waitForFunction(t => shown >= frame.units.find(u => u.kind === "sun_disc")?.deployStart + t, t);
+        await page.screenshot({ path: process.env.DISC_CAPTURE + "/build-" + t + ".png" });
+      }
+    }
     await page.waitForFunction(
       () =>
         frame.units.some(
@@ -129,6 +191,13 @@ try {
       frame.units.find((u) => u.kind === "sun_disc"),
     );
     assert.equal(disc.radius, 50);
+    assert.equal(disc.readyTick - disc.deployStart, 60);
+    // Cover repeated attacks after the last deployment particles expire.
+    if (!team) {
+      await page.waitForFunction(t => shown > t + 110, disc.readyTick);
+      if (process.env.DISC_CAPTURE)
+        await page.screenshot({ path: process.env.DISC_CAPTURE + "/idle.png" });
+    }
     await send({ action: "cast" });
     await page.waitForFunction(
       () => frame.units.some((u) => u.visual?.solarAegis),
@@ -154,8 +223,15 @@ try {
     await page.waitForFunction((t) => frame.tick >= t + 48, start);
     await send({ action: "select", id: disc.id });
     await send({ action: "kill", id: disc.id });
-    await page.waitForFunction((t) => frame.tick >= t + 132, start);
-    const record = await page.evaluate(() => ({ fx, sounds, beds, casts }));
+    if (process.env.DISC_CAPTURE && !team) {
+      for (const t of [1, 6, 12, 17, 25]) {
+        await page.waitForFunction(t => shown >= window.fx["sun_disc/death"]?.[1] + t, t);
+        await page.screenshot({ path: process.env.DISC_CAPTURE + "/death-" + t + ".png" });
+      }
+    }
+    // The shield can outlive both the collapsing tower and its one-shot.
+    await page.waitForFunction(t => window.deathAudio[0]?.ended && shown >= t + 124, start, { timeout: 8000 });
+    const record = await page.evaluate(() => ({ fx, aegis, sounds, beds, casts, build, buildAudio, heights, deathFrames, foundations, debris, deathAudio }));
     if (process.env.DISC_CAPTURE)
       console.log(JSON.stringify({ team, start, ...record, errors }));
     for (const key of [
@@ -176,10 +252,57 @@ try {
     const tick = (key) => record.fx["sun_disc/" + key][1];
     const sounds = (action, phase) =>
       record.sounds.filter((s) => s[0] === action && s[1] === phase);
+    assert.equal(tick("spawn"), disc.deployStart);
     assert.equal(record.fx["sun_disc/ready"], undefined);
+    assert.ok(record.build.some(([, , , count]) => count > 4));
+    for (const [t, time, age] of record.build) {
+      assert.ok(Math.abs(time - (t - disc.deployStart) * 149 / 30 / 60) < 0.001, [t, time]);
+      if (age != null) assert.ok(age >= 1 && Math.abs(time - age) < 0.001, [time, age]);
+    }
+    assert.equal(record.fx["sun_disc/idle"], undefined);
+    for (const clip of ["Attack1_BASE", "Attack2_BASE"])
+      assert.ok(record.heights.some(([, name]) => name === clip), clip);
+    // Both native idle loops have Root.y = 249.87–261.94 at scale 0.6.
+    for (const [t, clip, y] of record.heights)
+      assert.ok(y >= 149.90 && y <= 157.18, [t, clip, y]);
+    const death = tick("death");
+    const sourceAge = t => (t - death) / 20 * 2.5;
+    assert.ok(record.deathFrames.some(([, time]) => time > 1.7));
+    for (const [t, time] of record.deathFrames) {
+      assert.ok(t >= death && t < death + 16, [t, death]);
+      assert.ok(Math.abs(time - sourceAge(t)) < 0.001, [t, time]);
+    }
+    for (const [t, meshes] of record.foundations) {
+      if (t < death + 16) assert.deepEqual(meshes?.sort(), ["InnerFoundation", "RuinBase"]);
+      else assert.equal(meshes, null, "temporary base survived its model at " + t);
+    }
+    assert.ok(record.debris.some(([t]) => t >= death + 16));
+    for (const [t, age, particles] of record.debris) {
+      assert.ok(t < death + 24 && particles > 0);
+      assert.ok(Math.abs(age - sourceAge(t)) < 0.001, [t, age]);
+    }
+    assert.equal(record.deathAudio.length, 1);
+    const [deathSound] = record.deathAudio;
+    assert.ok(!deathSound.stopped && deathSound.ended);
+    assert.equal(deathSound.length, 1.5);
+    assert.ok(deathSound.first >= 0 && deathSound.first < 0.05);
+    assert.ok(deathSound.peak < 0.8);
+    assert.equal(deathSound.rate, 1);
+    assert.deepEqual(record.buildAudio.map(c => c.layer).sort(), ["deploy:rise", "deploy:start"]);
+    for (const cue of record.buildAudio) {
+      assert.equal(cue.rate, 1);
+      assert.ok(cue.length > 3);
+      const delay = cue.layer === "deploy:rise" ? 3.5 * 90 / 149 : 0;
+      assert.ok(cue.first >= 0 && Math.abs(cue.first - delay) < 0.03, JSON.stringify(cue));
+    }
     assert.equal(tick("cast"), disc.readyTick);
     assert.equal(tick("bolt"), tick("cast") + 3);
     assert.equal(tick("shield"), start);
+    // Two recipients. One shield is depleted, the other outlives the caster.
+    assert.deepEqual(Object.values(record.aegis).sort(), [
+      ["locket", start], ["sun_disc/shield", start], ["sun_disc/shield", start],
+      ["sun_disc/pop", tick("pop")], ["sun_disc/pop", start + 120],
+    ].sort());
     for (const removed of ["block", "beam_ally", "beam_enemy"])
       assert.equal(record.fx["sun_disc/" + removed], undefined);
     assert.deepEqual(
@@ -233,6 +356,54 @@ try {
         start + 120,
       );
   }
+  // Destroy the structure before the delayed rise. Its voices and dust must stop.
+  const epoch = await page.evaluate(() => frame.lab.epoch);
+  await send({ action: "clear" });
+  await page.waitForFunction(old => frame.lab.epoch > old && shown >= 6, epoch);
+  await deploy("sun_disc", 0, 380, 820);
+  await page.waitForFunction(() => window.fx["sun_disc/spawn"] && buildAudio.length === 2);
+  const building = await page.evaluate(() => frame.units.find(u => u.kind === "sun_disc"));
+  await send({ action: "select", id: building.id });
+  await send({ action: "kill", id: building.id });
+  await page.waitForFunction(t => shown >= t + 5, building.readyTick);
+  const aborted = await page.evaluate(() => ({ fx, buildAudio, deathAudio, deathFrames, debris }));
+  assert.ok(aborted.fx["sun_disc/death"][1] < building.deployStart + 42);
+  assert.ok(aborted.buildAudio.every(c => c.stopped));
+  assert.equal(aborted.deathAudio.length, 1);
+  assert.equal(aborted.deathAudio[0].length, 1.5);
+  assert.ok(aborted.deathAudio[0].ended && !aborted.deathAudio[0].stopped);
+  assert.ok(aborted.deathFrames.some(([, time]) => time > 1.7));
+  assert.ok(aborted.debris.some(([, age]) => age > 2));
+  assert.equal(aborted.fx["sun_disc/idle"], undefined);
+  assert.equal(aborted.fx["sun_disc/cast"], undefined);
+  // Destroy a real friendly tower, rebuild on it and kill the disc. The
+  // permanent rubble remains underneath, without a duplicate disc base.
+  const oldEpoch = await page.evaluate(() => frame.lab.epoch);
+  await send({ action: "clear" });
+  await page.waitForFunction(old => frame.lab.epoch > old && shown >= 6, oldEpoch);
+  const tower = await page.evaluate(() =>
+    frame.units.find(u => u.kind === "princess_tower" && u.team === 0));
+  const kill = async id => {
+    await send({ action: "select", id });
+    await send({ action: "kill", id });
+  };
+  await kill(tower.id);
+  await page.waitForFunction(id => frame.ruinedTowers?.some(r => r.id === id), tower.id);
+  await deploy("sun_disc", 0, tower.x, tower.y);
+  await page.waitForFunction(() => frame.units.some(u => u.kind === "sun_disc" && shown > u.readyTick));
+  const rebuilt = await page.evaluate(() => frame.units.find(u => u.kind === "sun_disc"));
+  assert.deepEqual([rebuilt.x, rebuilt.y], [tower.x, tower.y]);
+  await kill(rebuilt.id);
+  await page.waitForFunction(() => shown > window.fx["sun_disc/death"]?.[1] + 31);
+  const shared = await page.evaluate(() => ({ start: fx["sun_disc/death"][1], foundations }));
+  assert.ok(shared.foundations.some(([t]) => t < shared.start + 16));
+  assert.ok(shared.foundations.some(([t]) => t > shared.start + 24));
+  for (const [t, base, ruin] of shared.foundations) {
+    assert.deepEqual(base, t < shared.start + 16 ? [] : null);
+    assert.equal(ruin, "Destroyed");
+  }
+  if (process.env.DISC_CAPTURE)
+    console.log(JSON.stringify({ tower: tower.id, rebuilt: rebuilt.id, ...shared }));
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

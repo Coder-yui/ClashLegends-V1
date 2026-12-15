@@ -144,6 +144,31 @@ try {
         await shown("sun_disc/pop");
         await button("下一个特效").click();
         await shown("sun_disc/death");
+        await filter(/^部署/).click();
+        await shown("sun_disc/spawn");
+        await button("挂载到模型").click();
+        const slider = page.getByLabel("特效时间");
+        const scrub = async (id, time, minimum, length = 3) => {
+          await page.locator(`canvas[data-model="sun_disc"][data-system="${id}"]`).waitFor();
+          assert.ok(Math.abs(Number(await slider.getAttribute("max")) - length) < 1e-4);
+          await slider.evaluate((el, t) => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, String(t));
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+          }, time);
+          await page.waitForFunction(min => {
+            const n = Number(document.querySelector('canvas[data-model="sun_disc"]').dataset.particles);
+            return min ? n >= min : n === 0;
+          }, minimum, { timeout: 3000 });
+        };
+        await scrub("sun_disc/spawn", 1.8, 4);
+        await scrub("sun_disc/spawn", 0.5, 0);
+        await scrub("sun_disc/spawn", 1.8, 4);
+        await filter(/^死亡/).click();
+        await scrub("sun_disc/death", 0.3, 4, 1.2);
+        await scrub("sun_disc/death", 0.82, 1, 1.2);
+        await scrub("sun_disc/death", 1.19, 0, 1.2);
+        await scrub("sun_disc/death", 0.12, 4, 1.2);
+        await button("挂载到模型").click();
         await filter(/^死亡/).click();
         await pick("stellar_convergence");
         assert.equal(await filter(/^全部/).getAttribute("aria-pressed"), "true");

@@ -1,4 +1,4 @@
-import { discDeathRate, discShieldRate, discShieldSeconds } from "./sun-disc";
+import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "./sun-disc";
 import { groundElevation } from "./model-height";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -41,7 +41,7 @@ import type { Skill } from "./api";
 import { workbenchEffectGroups, type EffectGroup } from "./workbench-effect-groups";
 import { VoidRegeneration } from "./void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "./tidal-wave";
-import { tidal_wave, voidfish_ranged_single } from "../../content/battle_rules.json";
+import { sun_disc, tidal_wave, voidfish_ranged_single } from "../../content/battle_rules.json";
 import { attachmentHeight, effectBody, effectTuning, particleDimensions, usesNativeBoundSize } from "./effect-size";
 import { effectMounts, mountLabel } from "./workbench-effect-mount";
 import { ActorModel, discBodyClip, ModelResources } from "./battle-models";
@@ -453,6 +453,7 @@ export function EffectInspector({
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
           ? attackClipMarker(mount.profile, clip.name) : undefined;
         const mountedLayers = mount.onlyLayers;
+        const build = name === "sun_disc/spawn";
         const destruction = name === "sun_disc/death";
         if (mount.flight) {
           model.mixer.setTime(mount.start ?? 0);
@@ -495,7 +496,7 @@ export function EffectInspector({
             ? clipTime(mount.motion, time.current * 20, clip.duration)
             : time.current + (mount.start ?? 0);
           // Seeking to the last frame must not loop a one-shot back to its first pose.
-          model.mixer.setTime(destruction && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
+          model.mixer.setTime((build || destruction) && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
           if (destruction) model.root.visible = time.current * 20 < mount.profile.death.ticks;
           const poseTime = action?.time ?? 0;
           if (clip) model.applyClipVisibility(clip.name, poseTime);
@@ -503,7 +504,8 @@ export function EffectInspector({
           let inputs = 0, drawn = 0;
           for (const {binding, native, node, target, flight} of bindings) {
             const root = native.root;
-            let particleTime = name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : time.current;
+            let particleTime = build ? time.current * discSpawnSeconds / duration :
+              name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : time.current;
             if (chargeMarker) {
               root.visible = poseTime < chargeMarker;
               if (!root.visible) continue;
@@ -736,6 +738,7 @@ export function EffectInspector({
         {skinName && <p>附着模型 · {skinName}</p>}
         {mount && name === "sun_disc/death" &&
           <p>塔身在 {mount.profile.death.ticks / 20} 秒退场，沙尘和碎块继续消散。</p>}
+        {mount && name === "sun_disc/spawn" && <p>随 {sun_disc.deploy_time} 秒部署动作播放，塔身升起时开始扬尘。</p>}
         {layers.length > 0 && <section className="wb-emitters">
           <div className="wb-title">
             <h2>发射器 · {layers.length}</h2>

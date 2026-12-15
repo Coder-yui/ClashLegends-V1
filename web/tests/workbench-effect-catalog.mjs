@@ -90,6 +90,10 @@ for (const [kind, skills] of objects) {
     }
     const choices = effectMounts(kind, group, name);
     if (kind === "sun_disc") {
+      if (name === "sun_disc/spawn") {
+        assert.equal(choices.length, 2);
+        assert.ok(choices.every(c => c.clip === "Spawn" && c.motion?.start === 0 && c.motion.end === 60));
+      }
       if (name === "sun_disc/death") {
         assert.equal(choices.length, 2);
         assert.ok(choices.every(c => c.clip === "Death" && c.motion?.clipEnd === 2 && c.motion.end === 16));

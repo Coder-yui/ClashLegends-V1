@@ -217,7 +217,8 @@ export function effectMounts(kind: string, members: string[], name: string) {
     } else if (name === "sun_disc/cast") {
       choices.push({...base, clip: profile.attacks[0].clip, sockets: [{bone: unitEffectSockets[name]}]});
     } else if (profile.deploy && name === "sun_disc/spawn") {
-      choices.push({...base, clip: profile.deploy, sockets: [{ground: true}]});
+      choices.push({...base, clip: profile.deploy, sockets: [{ground: true}],
+        motion: {key: "deploy", clip: profile.deploy, start: 0, end: rules.sun_disc.deploy_time * 20}});
     } else if (name === "sun_disc/death") {
       const { clip, ticks, clipEnd } = profile.death;
       choices.push({...base, clip, sockets: [{ground: true}],
