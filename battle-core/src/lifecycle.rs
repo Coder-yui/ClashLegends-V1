@@ -148,7 +148,8 @@ impl Battle {
                 "voidmite" => Some((27, 50)),
                 "apex_turret" => Some((16, 55)),
                 "gold_ward" => Some((16, 16)),
-                "sun_disc" => Some((16, 60)),
+                // Death and debris share a 2.5x clock. Keep the debris path after the rig exits.
+                "sun_disc" => Some((16, 24)),
                 "inhibitor" => Some((20, 114)),
                 "princess_tower" => Some((16, 227)),
                 "nexus" => Some((160, 1100)),

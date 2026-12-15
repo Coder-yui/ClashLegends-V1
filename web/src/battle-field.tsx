@@ -154,7 +154,7 @@ export interface EffectPath {
   owner: number;
   team: "Blue" | "Red";
   kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
-    "sun_disc" | "solar_block" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
+    "sun_disc" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
   pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
   path: Point[];

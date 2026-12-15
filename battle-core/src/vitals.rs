@@ -321,11 +321,9 @@ impl Shields {
     pub fn total(&self) -> i32 {
         self.0.iter().fold(0i32, |sum, s| sum.saturating_add(s.hp))
     }
-    fn absorb(&mut self, mut damage: i32) -> (i32, bool) {
-        let mut solar_hit = false;
+    fn absorb(&mut self, mut damage: i32) -> i32 {
         for l in &mut self.0 {
             let spent = l.hp.min(damage);
-            solar_hit |= spent > 0 && matches!(l.visual, ShieldVisual::SolarAegis(..));
             damage -= spent;
             l.hp -= spent;
             if damage == 0 {
@@ -333,7 +331,7 @@ impl Shields {
             }
         }
         self.0.retain(|s| s.hp > 0);
-        (damage, solar_hit)
+        damage
     }
 }
 impl Battle {
@@ -453,22 +451,7 @@ impl Battle {
             let deployment = a.shields.has_deployment();
             let before = a.hp;
             let delta = if amount < 0 {
-                let (remaining, solar_hit) = a.shields.absorb(-amount);
-                if solar_hit {
-                    self.effect_paths.push(crate::model::EffectPath {
-                        source_kind: None,
-                        owner: target,
-                        team: a.team,
-                        kind: "solar_block",
-                        target: None,
-                        path: vec![position],
-                        start: self.tick,
-                        impact: self.tick,
-                        end: self.tick + 40,
-                        pose: None,
-                    });
-                }
-                -remaining
+                -a.shields.absorb(-amount)
             } else {
                 amount
             };

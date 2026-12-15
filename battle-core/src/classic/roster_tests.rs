@@ -1825,13 +1825,32 @@ fn solar_aegis_only_protects_friendly_troops_touching_the_attack_circle() {
     b.actors.get_mut(&ally).unwrap().shields.add(20, start + 10);
     b.commit(vec![Change::delivered(enemy, ally, -20)]);
     assert!(!b.effect_paths.iter().any(|p| p.kind == "solar_block"));
-    b.commit(vec![Change::delivered(enemy, ally, -180)]);
-    assert!(b.effect_paths.iter().any(|p| p.kind == "solar_block" && p.owner == ally));
+    assert_eq!(b.actors[&ally].shields.total(), 180);
+    b.commit(vec![Change::delivered(enemy, ally, -80)]);
+    assert_eq!(b.actors[&ally].shields.total(), 100);
+    assert!(b.actors[&ally].shields.solar_aegis().is_some());
+    b.commit(vec![Change::delivered(enemy, ally, -100)]);
+    assert!(!b.effect_paths.iter().any(|p| p.kind == "solar_block"));
     assert!(b.actors[&ally].shields.solar_aegis().is_none());
     assert_eq!(b.actors[&edge].shields.total(), 180);
     b.commit(vec![Change::delivered(enemy, caster, -5000)]);
     b.step(&[]);
-    assert!(b.effect_paths.iter().any(|p| p.kind == "sun_disc" && p.owner == caster));
+    let death = b.effect_paths.iter()
+        .find(|p| p.kind == "sun_disc" && p.owner == caster)
+        .unwrap();
+    assert!(!b.actors.contains_key(&caster));
+    let origin = death.start;
+    assert_eq!(death.pose.as_ref().unwrap().cast_end, origin + 16);
+    assert_eq!(death.end, origin + 24);
+    let has_debris = |b: &crate::Battle| b.effect_paths.iter()
+        .any(|p| p.kind == "sun_disc" && p.owner == caster);
+    // begin_step retires the path just before advancing beyond its exclusive end.
+    while b.tick < origin + 24 {
+        b.step(&[]);
+    }
+    assert!(has_debris(b));
+    b.step(&[]);
+    assert!(!has_debris(b));
     while b.tick < start + 119 {
         b.step(&[]);
     }
