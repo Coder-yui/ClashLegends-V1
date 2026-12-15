@@ -126,7 +126,7 @@ function statuses(
 export type ControlPoints = { head?: Point; fallbackSeat?: number };
 
 // HUD marks use the model's projected head and the presentation tick on both seats.
-function drawControlMarks(
+export function drawControlMarks(
   ctx: CanvasRenderingContext2D, u: Unit, x: number, feet: number,
   head: number, projection: number, tick: number, points?: ControlPoints,
 ) {

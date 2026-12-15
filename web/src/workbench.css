@@ -916,3 +916,37 @@ main:has(.wb) {
 .wb-anchor-overlay circle { fill: currentColor; stroke: #1b2328; stroke-width: 1.5; }
 .wb-anchor-overlay [data-anchor="ground"] circle { fill: none; stroke: currentColor; stroke-width: 2; }
 .wb-anchor-overlay text { fill: currentColor; stroke: #19232a; stroke-width: 3px; paint-order: stroke; font: 600 13px sans-serif; dominant-baseline: middle; }
+
+.wb-mounts .wb-tools { overflow-y: auto; scrollbar-width: thin; }
+.wb-mounts .wb-tools section { padding: .65rem .75rem; }
+.wb-mounts .wb-tools .wb-row { gap: .35rem; margin: 0; }
+.wb-mounts .wb-tools section:first-child { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.wb-mounts .wb-tools section:first-child h2 { margin: 0 auto 0 0; }
+.wb-mounts .wb-tools section:first-child > button { margin: 0; }
+.wb-mounts .wb-tools section:first-child .choice { order: 1; width: 100%; }
+.wb-mounts .wb-tools button { padding: .35rem .5rem; }
+.wb-mounts .wb-tools .choice-list { max-width: 100%; }
+.wb-mounts .choice button { overflow-wrap: anywhere; }
+.wb-mounts .choice > button { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; display: block; }
+.wb-mounts small { color: #b8cacf; overflow-wrap: anywhere; }
+.wb-mount-hud { position: absolute; inset: 0; pointer-events: none; }
+.wb-mount-player { padding: .65rem .8rem; border-top: 1px solid #405057; }
+.wb-mount-player small { flex: 1; max-height: 2.7em; overflow: auto; }
+.wb-mount-player label, .wb-mount-player input, .wb-mount-player .choice { flex: 1; min-width: 0; }
+.wb-mount-player label { min-width: 140px; }
+.wb-mount-player .choice-list { top: auto; bottom: 100%; max-height: min(36dvh, 270px); }
+.wb-mount-player output { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.wb-mount-player .wb-row { flex-wrap: nowrap; }
+@media (max-height: 830px) {
+  .wb-mounts .wb-tools section, .wb-mount-player { padding: .4rem .55rem; }
+  .wb-mounts .wb-tools h2 { margin-bottom: .3rem; font-size: .9rem; }
+  .wb-mounts button { font-size: .8rem; }
+  .wb-mounts .wb-tools button { padding: .3rem .38rem; }
+  .wb-mount-player .wb-row + .wb-row { margin-top: .25rem; }
+}
+.wb-mount-hits .wb-row input { flex: 1; min-width: 0; color: #e4edf0; background: #101c23; border: 1px solid #49575b; border-radius: .35rem; padding: .45rem; }
+.wb-mount-hits .choice { margin-top: .35rem; }
+.wb-mount-hits .wb-row button { width: 2rem; font-size: 1.1rem; line-height: 1; }
+.wb-mount-hits .choice-heading { background: #24363e; color: #e8cf91; font-size: .8rem; padding: .35rem; }
+.wb-mount-hits .choice-list button { text-align: left; border: none; background: transparent; }
+.wb-mount-hits .choice-list button.highlight, .wb-mount-hits .choice-list button:hover { background: #34434b; }

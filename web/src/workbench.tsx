@@ -27,6 +27,7 @@ const ModelComparison = lazy(() => import("./model-comparison"));
 const PhotoStudio = lazy(() => import("./photo-studio"));
 const EffectPreview = lazy(() => import("./workbench-effects"));
 const AudioPreview = lazy(() => import("./workbench-audio"));
+const MountPreview = lazy(() => import("./workbench-mounts"));
 const ModelPreview = lazy(() => import("./workbench-model"));
 type TestFrame = Frame & {
   lab: {
@@ -389,7 +390,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
       if (restarted) return "battle";
       const view = new URLSearchParams(location.search).get("view");
       if (view === "models") return "model";
-      return view === "comparison" || view === "effects" || view === "photo" ? view : "battle";
+      return view === "mounts" || view === "comparison" || view === "effects" || view === "photo" ? view : "battle";
     }),
     [alternateId, setAlternateId] = useState(""),
     [memberId, setMemberId] = useState(""),
@@ -462,7 +463,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
       if (
-        (tab !== "battle" && tab !== "model") || hidden || library ||
+        (tab !== "battle" && tab !== "model" && tab !== "mounts") || hidden || library ||
         e.defaultPrevented || e.isComposing || e.shiftKey ||
         e.repeat ||
         e.ctrlKey ||
@@ -527,6 +528,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
   const matches = library
     ? objects.filter(
         (c) =>
+          (tab !== "mounts" || profileFor({ kind: members[c.id]?.[0] ?? c.id, team })) &&
           (category === "all" || cardCategory(c) === category) &&
           (c.name + " " + c.id)
             .toLowerCase()
@@ -537,6 +539,47 @@ function WorkbenchSession({ catalog, restarted, restart }: {
     <ShortcutButton hotkey="Q" title="切换红蓝阵营" onClick={() => setTeam(t => 1 - t)}>
       {team === 0 ? "蓝方" : "红方"}
     </ShortcutButton>
+  );
+  const modelOptions = (
+    <section>
+      <h2>{object?.name} · 模型</h2>
+      {group && group.length > 1 && (
+        <Choice
+          label="编队成员"
+          value={kind}
+          items={group.map((id) => ({
+            id,
+            name: cards.find((c) => c.id === id)?.name ?? id,
+          }))}
+          onChange={setMemberId}
+        />
+      )}
+      {body && death && (
+        <Choice
+          label="模型阶段"
+          value={deathId === body.asset ? "death" : "body"}
+          items={[
+            { id: "body", name: "本体" },
+            { id: "death", name: "死亡后续模型" },
+          ]}
+          onChange={(v) => setDeathId(v === "death" ? body.asset : "")}
+        />
+      )}
+      {alternateProfile(kind) && (
+        <Choice
+          label="形态"
+          value={alternateId === kind ? "alternate" : "base"}
+          items={[
+            { id: "base", name: "基础形态" },
+            { id: "alternate", name: "变身形态" },
+          ]}
+          onChange={(v) =>
+            setAlternateId(v === "alternate" ? kind : "")
+          }
+        />
+      )}
+      {panel}
+    </section>
   );
   return (
     <section className="wb" ref={root}>
@@ -587,6 +630,10 @@ function WorkbenchSession({ catalog, restarted, restart }: {
           >
             特效预览
           </button>
+          <button aria-pressed={tab === "mounts"} onClick={() => {
+            if (!profile) pick("ashe");
+            setTab("mounts");
+          }}>通用特效挂载</button>
           <button aria-pressed={tab === "info"} onClick={() => setTab("info")}>
             卡牌资料
           </button>
@@ -905,6 +952,13 @@ function WorkbenchSession({ catalog, restarted, restart }: {
             alternate={alternateId === kind ? kind : ""}
           />
         </Suspense>
+      ) : tab === "mounts" && profile ? (
+        <Suspense fallback={<p>载入通用特效挂载…</p>}>
+          <MountPreview profile={profile} kind={kind} team={team} alternateForm={alternateId === kind}
+            showAnchors={showAnchors} toggleAnchors={() => setShowAnchors(v => !v)}>
+            {modelOptions}
+          </MountPreview>
+        </Suspense>
       ) : tab === "effects" ? (
         <Suspense fallback={<p>载入原生特效…</p>}>
           <EffectPreview
@@ -946,45 +1000,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
         <Suspense fallback={<p>正在加载模型…</p>}>
           <ModelPreview key={id + "/" + profile.asset} profile={profile}
             showAnchors={showAnchors} toggleAnchors={() => setShowAnchors(v => !v)}>
-            <section>
-              <h2>{object?.name} · 模型</h2>
-              {group && group.length > 1 && (
-                <Choice
-                  label="编队成员"
-                  value={kind}
-                  items={group.map((id) => ({
-                    id,
-                    name: cards.find((c) => c.id === id)?.name ?? id,
-                  }))}
-                  onChange={setMemberId}
-                />
-              )}
-              {body && death && (
-                <Choice
-                  label="模型阶段"
-                  value={deathId === body.asset ? "death" : "body"}
-                  items={[
-                    { id: "body", name: "本体" },
-                    { id: "death", name: "死亡后续模型" },
-                  ]}
-                  onChange={(v) => setDeathId(v === "death" ? body.asset : "")}
-                />
-              )}
-              {alternateProfile(kind) && (
-                <Choice
-                  label="形态"
-                  value={alternateId === kind ? "alternate" : "base"}
-                  items={[
-                    { id: "base", name: "基础形态" },
-                    { id: "alternate", name: "变身形态" },
-                  ]}
-                  onChange={(v) =>
-                    setAlternateId(v === "alternate" ? kind : "")
-                  }
-                />
-              )}
-              {panel}
-            </section>
+            {modelOptions}
           </ModelPreview>
         </Suspense>
       ) : (

@@ -9,10 +9,11 @@ export function frostFlakes(unitId: number, seconds: { value: number }) {
   geometry.setAttribute("sizeRatio", new Float32BufferAttribute([0.78, 0.60, 0.78, 1, 0.60], 1));
   const material = new ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { seconds, bodyScale: { value: 1 }, seed: { value: (unitId * 0.61803399) % 1 }, viewportHeight: { value: 1 } },
+    uniforms: { seconds, bodyScale: { value: 1 }, pixelScale: { value: 1 },
+      seed: { value: (unitId * 0.61803399) % 1 }, viewportHeight: { value: 1 } },
     vertexShader: `
       attribute float sizeRatio;
-      uniform float seconds, seed, viewportHeight, bodyScale;
+      uniform float seconds, seed, viewportHeight, bodyScale, pixelScale;
       varying float visibility, angle, diameter;
       void main() {
         float cycle = fract(position.y + seed + seconds * (0.52 + position.z));
@@ -24,7 +25,8 @@ export function frostFlakes(unitId: number, seconds: { value: number }) {
         gl_Position = projectionMatrix * view;
         float bodyPixels = 0.5 * viewportHeight * projectionMatrix[1][1] * height / gl_Position.w;
         // The original largest flake was on the track at z = 0.23, sized in framebuffer pixels.
-        float originalDiameter = clamp(bodyPixels / bodyScale * (0.092 + 0.23 * 0.20), 2.5, 16.);
+        // Apply the battle pixel limits before zooming the inspection camera.
+        float originalDiameter = clamp(bodyPixels / bodyScale * (0.092 + 0.23 * 0.20), 2.5 * pixelScale, 16. * pixelScale);
         diameter = originalDiameter * bodyScale * sizeRatio;
         gl_PointSize = diameter;
         visibility = smoothstep(0., 0.17, cycle) * (1. - smoothstep(0.70, 1., cycle));

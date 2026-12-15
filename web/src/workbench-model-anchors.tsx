@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { Box3, type Camera, Mesh, Object3D, PerspectiveCamera, Raycaster, Vector2, Vector3 } from "three";
+import { Box3, type Camera, Mesh, Object3D, Raycaster, Vector2, Vector3 } from "three";
 import { anchorBone } from "./battle-anchors";
 import { referenceAnchorHeight } from "./battle-models";
 import type { BodyRange } from "./model-body";
@@ -29,12 +29,13 @@ const markers = [
   { id: "bottom", label: "主体下缘", note: "参考姿势的有效底部", color: "#81dfe1", left: false, row: 3 },
   { id: "modelBase", label: "脚边", note: "模型下缘 · 回血、减攻速", color: "#a3c9ff", left: true, row: 2 },
   { id: "ground", label: "地面", note: "战场高度 0 · 落地点与地面法术", color: "#c4b3ea", left: false, row: 4 },
+  { id: "shieldBone", label: "护盾骨", note: "外加护盾使用的当前姿势骨点", color: "#8fe4ff", left: true, row: 3 },
 ] as const;
 
-export function AnchorOverlay({ overlay, visible }: { overlay: RefObject<SVGSVGElement | null>; visible: boolean }) {
+export function AnchorOverlay({ overlay, visible, mounted }: { mounted?: boolean; overlay: RefObject<SVGSVGElement | null>; visible: boolean }) {
   return <svg ref={overlay} role="img" aria-label="当前模型的通用特效挂点" className="wb-anchor-overlay"
     style={{ display: visible ? undefined : "none" }}>
-    {markers.map(({ id, label, note, color }) => <g key={id} data-anchor={id} color={color}>
+    {markers.filter(m => mounted || m.id !== "shieldBone").map(({ id, label, note, color }) => <g key={id} data-anchor={id} color={color}>
       <title>{label} · {note}</title>
       <path />
       {(id === "top" || id === "center" || id === "bottom") &&
@@ -48,7 +49,7 @@ export function AnchorOverlay({ overlay, visible }: { overlay: RefObject<SVGSVGE
 // The preview uses the original GLB units. Ground is expressed relative to
 // its origin so a flying model and its battlefield floor stay distinct.
 export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bounds: Box3; bodyRange: BodyRange },
-  profile: ModelProfile) {
+  profile: ModelProfile, mounted?: { shieldPoint: (out: Vector3) => Vector3; overhead: () => number }) {
   const { scene, bounds, bodyRange } = model;
   const centerY = bodyRange.center;
   const bones = new Map<string, Object3D>();
@@ -63,23 +64,25 @@ export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bou
     for (const y of [bounds.min.y, bounds.max.y])
       for (const z of [bounds.min.z, bounds.max.z]) corners.push(new Vector3(x, y, z));
   const point = new Vector3(), sample = new Vector3(), right = new Vector3();
-  const nodes = markers.map(marker => {
+  const nodes = markers.filter(m => mounted || m.id !== "shieldBone").map(marker => {
     const group = svg.querySelector<SVGGElement>(`[data-anchor="${marker.id}"]`)!;
     return { ...marker, group, guide: group.querySelector("line"), line: group.querySelector("path")!, dot: group.querySelector("circle")!, text: group.querySelector("text")! };
   });
-  return (camera: PerspectiveCamera, w: number, h: number, groundY: number) => {
+  return (camera: Camera, w: number, h: number, groundY: number) => {
     camera.updateMatrixWorld();
     scene.updateMatrixWorld(true);
     for (const {id, label, row, left, group, guide, line, dot, text} of nodes) {
       point.set(0, centerY, 0);
-      if (id === "head" && head) head.getWorldPosition(point);
+      if (id === "shieldBone" && mounted) mounted.shieldPoint(point);
+      else if (id === "head" && head) head.getWorldPosition(point);
       else if (id === "head" || id === "modelBase" || id === "center")
         point.y = Math.max(id === "modelBase" ? groundY : -Infinity, referenceAnchorHeight(id, bounds, centerY));
       else if (id === "top" || id === "bottom") point.y = bodyRange[id];
       else if (id === "ground") point.y = groundY;
       else if (id === "surface") {
+        if (mounted) scene.localToWorld(point);
         right.setFromMatrixColumn(camera.matrixWorld, 0);
-        point.addScaledVector(right, -(bounds.max.x - bounds.min.x) * .15);
+        point.addScaledVector(right, -(bounds.max.x - bounds.min.x) * .15 * scene.scale.x);
         if (!modelSurfaceContact(scene, camera, point)) {
           // A central ray can miss an open or asymmetric model. Sample an
           // actual posed vertex on a visible mesh in that case.
@@ -94,16 +97,18 @@ export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bou
       if (id === "overhead" && profile.barHeight !== undefined)
         point.y = groundY + profile.barHeight / profile.scale;
       if (guide) {
-        const elevation = (point.y - groundY) * profile.scale;
+        const elevation = (point.y - groundY) * (mounted ? scene.scale.y : profile.scale);
         text.textContent = label + "  " + elevation.toFixed(1);
       }
+      if (mounted && id !== "shieldBone" && id !== "surface" && !(id === "head" && head))
+        scene.localToWorld(point);
       point.project(camera);
-      if (id === "overhead" && profile.barHeight === undefined)
+      if (!mounted && id === "overhead" && profile.barHeight === undefined)
         point.y = Math.max(...corners.map(corner => sample.copy(corner).project(camera).y));
       const x = (point.x + 1) * w / 2;
-      const y = (1 - point.y) * h / 2 - (id === "overhead" ? 14 : 0);
+      const y = mounted && id === "overhead" ? mounted.overhead() : (1 - point.y) * h / 2 - (id === "overhead" ? 14 : 0);
       group.style.display = point.z < -1 || point.z > 1 || x < 0 || x > w || y < 0 || y > h ? "none" : "";
-      const tx = left ? 14 : w - 14, ty = h * (left ? .24 + row * .27 : .15 + row * .175);
+      const tx = left ? 14 : w - 14, ty = h * (left ? (mounted ? .18 + row * .21 : .24 + row * .27) : .15 + row * .175);
       const end = left ? tx + text.getComputedTextLength() + 6 : tx - text.getComputedTextLength() - 6;
       text.setAttribute("x", String(tx));
       text.setAttribute("y", String(ty));

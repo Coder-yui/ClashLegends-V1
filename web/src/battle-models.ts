@@ -284,7 +284,7 @@ export class ActorModel {
     this.lastHit = eventTick;
     this.flashStart = displayTick;
   }
-  updateSurface(tick: number, unit: Unit | undefined, showEffects: boolean) {
+  updateSurface(tick: number, unit: Unit | undefined, showEffects: boolean, pixelScale = 1, flashStart = this.flashStart) {
     if (this.profile.asset === "tombstone" && this.lastUnit) {
       if (showEffects && !this.tombFog) {
         this.tombFog = tombstoneFog();
@@ -294,7 +294,7 @@ export class ActorModel {
         this.death === undefined ? 0 : (tick - this.death) / this.profile.death.ticks,
         showEffects && !unit?.controls.includes("Stasis"));
     }
-    const age = tick - this.flashStart;
+    const age = tick - flashStart;
     const voidStart = unit?.visual?.voidEmpowerStart;
     this.voidTime.value = voidStart !== undefined && showEffects ? (tick - voidStart) / 20 : -1;
     if (this.voidTime.value >= 0 && !this.hornLight) {
@@ -320,6 +320,7 @@ export class ActorModel {
       if (this.flakes) {
         if (this.flakes.scale.y !== this.baseBodyHeight) this.flakes.scale.setScalar(this.baseBodyHeight);
         this.flakes.material.uniforms.bodyScale.value = this.effectBody.designScale * this.effectBody.growth;
+        this.flakes.material.uniforms.pixelScale.value = pixelScale;
         this.flakes.position.y = this.bounds.min.y;
       }
     }
@@ -450,11 +451,14 @@ export class ActorModel {
   private radiusSample?: { kind: string; radius: number; form?: boolean; scale: number };
   resize(u: Pick<Unit, "kind" | "radius" | "alternateForm">) {
     const last = this.radiusSample;
-    const { scale, asset } = this.profile;
+    const { scale } = this.profile;
     if (last && last.kind === u.kind && last.radius === u.radius &&
         last.form === u.alternateForm && last.scale === scale) return;
     this.radiusSample = { kind: u.kind, radius: u.radius, form: u.alternateForm, scale };
-    const growth = bodyGrowth(u);
+    this.setBodyGrowth(bodyGrowth(u));
+  }
+  setBodyGrowth(growth: number) {
+    const { scale, asset } = this.profile;
     if (growth === this.effectBody.growth && this.effectBody.baseHeight === this.baseBodyHeight * scale) return;
     this.effectBody = effectBody(asset, this.baseBodyHeight, scale, growth);
     this.root.scale.setScalar(scale * growth);
