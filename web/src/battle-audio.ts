@@ -14,6 +14,7 @@ import {
   profileBanks,
   soundEvents,
   type ClipEvent,
+  type Selection,
 } from "./reference-audio";
 import type { Frame } from "./battle-field";
 import { preferences } from "./preferences";
@@ -35,6 +36,8 @@ export interface DeploymentAudio {
 function canCatchUp({ kind, phase }: BattleSound) {
   // Join the obelisk build (including its delayed rise) or destruction at the current pose.
   if (kind === "sun_disc" && (phase === "spawn" || phase === "death")) return true;
+  // A credited kill reuses World Ender's two-second transformation clip.
+  if (kind === "aatrox" && phase === "form:refresh") return true;
   return phase === "transform_active:start" || phase === "transform:start" || phase === "revert:start";
 }
 
@@ -208,6 +211,9 @@ export class BattleAudio {
     this.load(key);
   }
   private warm(kind: string, team: number, form = false, skill?: string | null) {
+    // Deployed members keep the squad's skill ID but use the individual cannon's bank.
+    if (kind === "siege_minion" && skill?.endsWith(".hand-of-baron"))
+      skill = "siege_minion.hand-of-baron";
     for (const key of profileBanks(profileForSound(kind, team, form))) {
       const required = audioCatalog.skillBanks[key];
       if (!required || required === skill) this.warmBank(key);
@@ -427,10 +433,11 @@ export class BattleAudio {
     const ready: PendingSound[] = [];
     this.pending = this.pending.filter((item) => {
       if (item.tick > shown) return true;
-      // The first draw of the aura and recipient shields can cost a frame.
-      // Allow one extra tick for the cast, keeping the attack of the clip intact.
-      const solarCast = item.sound.kind === "sun_disc" && item.sound.phase === "shield:cast";
-      const windowMs = canCatchUp(item.sound) ? 750 : solarCast ? 100 : 50;
+      // Allow one extra tick for these scene changes without clipping speech or the cast.
+      const { kind, phase } = item.sound;
+      const extraTick = (kind === "sun_disc" && phase === "shield:cast") ||
+        (kind === "aatrox" && (phase === "spawn" || phase === "death"));
+      const windowMs = canCatchUp(item.sound) ? 750 : extraTick ? 100 : 50;
       if (((shown - item.tick) * 50) / rate > windowMs || now > item.deadline) {
         const reason = item.deadline === Infinity ? "late" : "bank-timeout";
         this.trace?.({ action: "drop", ...item, shown, reason });
@@ -645,6 +652,8 @@ export class BattleAudio {
   }
   private syncLayers(requested: LayerSound[], frame: Frame, shown: number, rate: number) {
     const wanted = new Set<string>();
+    const starts: { id: string; sound: LayerSound; selection: Selection; start: number }[] = [];
+    let active = 0;
     for (const sound of requested) {
       const selection = soundEvents(sound)[0];
       if (!selection) continue;
@@ -661,6 +670,7 @@ export class BattleAudio {
         sound.phase,
         sound.key,
       ].join("/");
+      if (wanted.has(id)) continue;
       wanted.add(id);
       const current = this.layers.get(id);
       if (current && current.voice.tick !== start) {
@@ -671,13 +681,21 @@ export class BattleAudio {
         this.trace?.({ action: "layerEnd", seq: this.cursor, tick: frame.tick, shown,
           sound: current.voice.sound, reason: "rescheduled" });
       } else if (current) {
+        // Retain a finished one-shot until its status expires to prevent replays,
+        // but only audible, continuing voices occupy slots in this frame.
+        if (current.voice.ended) continue;
+        active++;
         current.voice.sound = sound;
         current.voice.pan.pan.value = this.stereo(sound, frame.map.width);
         current.voice.source.playbackRate.value = rate;
         continue;
       }
-      if (this.layers.size >= 24) continue;
       if (peak !== undefined && shown < start) continue;
+      starts.push({ id, sound, selection, start });
+    }
+    for (const { id, sound, selection, start } of starts) {
+      if (active >= 24) break;
+      const spec = selection.spec;
       const elapsed = Math.max(0, (shown - start) / 20);
       const clip = this.clip(sound, spec);
       // A missing bank is retried only if the next snapshot still owns this layer.
@@ -692,6 +710,7 @@ export class BattleAudio {
       const voice = this.voice(sound, clip, frame.map.width, rate, soundFamily(selection));
       voice.tick = start;
       this.layers.set(id, { voice, spec });
+      active++;
       if (spec.fade_in && elapsed < spec.fade_in) {
         const now = voice.source.context.currentTime;
         voice.gain.gain.setValueAtTime(

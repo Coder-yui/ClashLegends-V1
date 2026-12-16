@@ -73,6 +73,19 @@ try {
       return { owner, team: 0, position: { x, y: 0 }, phase, kind, key: 1 };
     }
     const heard = (events) => events.filter((e) => e.action === "play");
+    // Members carry the squad's equipped skill ID, including on the other seat.
+    const banks = battle.audioCatalog;
+    const baron = banks.clips[banks.profiles[banks.variants["siege_minion/0/0"]].events["baron:cast"].pool[0]][0];
+    const preloaded = [];
+    for (const card of ["siege_minion", "siege_minion_squad", "heavy_minion_squad"]) {
+      const skill = card + ".hand-of-baron";
+      audio.prepare(base, [card]);
+      preloaded.push(audio.wantedBanks.has(baron));
+      audio.prepare(base, [card], { [card]: skill });
+      preloaded.push(audio.wantedBanks.has(baron));
+      audio.prepare({ ...base, units: [{ kind: "siege_minion", team: 1, equippedSkill: skill }] });
+      preloaded.push(audio.wantedBanks.has(baron));
+    }
     audio.prepare(base, [
       "medium_lightning",
       "tidal_wave",
@@ -310,6 +323,26 @@ try {
       pools.push({ start: bed.offset, resume: restored.offset, left, onset: onset.clip });
       frame(pool.end);
     }
+    // A shield may be refreshed for longer than its one-shot activation lasts.
+    // Finished activations must not block new layers or restart on another paint.
+    audio.reset(seq);
+    base.spells = [];
+    traces.length = 0;
+    const shields = Array.from({ length: 24 }, (_, i) => ({
+      ...sound(2000 + i, 50, "pool_shield:sustain", "pool_of_reflection"), key: 2300, loop: true,
+    }));
+    frame(2379, [], shields);
+    const activations = [...audio.layers.values()];
+    for (let i = 0; i < 100 && activations.some(l => !l.voice.ended); i++) await wait(20);
+    const finished = activations.filter(l => l.voice.ended).length;
+    const fresh = { ...shields[0], owner: 2024, key: 2395 };
+    frame(2395, [], [...shields, fresh]);
+    frame(2395, [], [...shields, fresh]);
+    const admitted = traces.filter(t => t.action === "layerStart").map(t => t.sound.owner);
+    audio.reset(seq);
+    frame(2300, [], shields);
+    frame(2301, [], [{ ...fresh, key: 2301 }, ...shields.slice(1)]);
+    const swapped = [...audio.layers.values()].map(l => l.voice.sound.owner);
     audio.prepare(base, ["sun_disc"]);
     while (audio.preparing) await wait(10);
     audio.reset(seq);
@@ -321,9 +354,22 @@ try {
     frame(2030, [sound(2030, 50, "hit", "sun_disc")], [], [], 2031.326);
     const solar = traces.filter(t => t.sound?.kind === "sun_disc")
       .map(t => [t.sound.phase, t.action, t.reason ?? t.offset]);
+    audio.prepare(base, ["aatrox"], { aatrox: "aatrox.world-ender" });
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    for (const [tick, phase, delay] of [
+      [2400, "spawn", 1.125], [2410, "death", 1.375], [2420, "death", 2.01],
+      [2430, "form:refresh", 8], [2450, "form:refresh", 16], [2470, "hit", 1.375],
+    ]) {
+      const cue = { ...sound(tick, 50, phase, "aatrox"), form: phase === "form:refresh" };
+      frame(tick, [cue], [], [], tick + delay);
+    }
+    const sword = traces.map(t => [t.selection.name, t.reason ?? t.offset]);
     audio.dispose();
     return {
-      solar,
+      preloaded, finished, admitted, swapped,
+      solar, sword,
       one,
       crowd,
       pair,
@@ -337,6 +383,10 @@ try {
       stasisGain, deathGains,
     };
   });
+  assert.deepEqual(result.preloaded, [false, true, true, false, true, true, false, true, true]);
+  assert.equal(result.finished, 24);
+  assert.deepEqual(result.admitted, Array.from({ length: 25 }, (_, i) => 2000 + i));
+  assert(result.swapped.includes(2024) && !result.swapped.includes(2000));
   assert.deepEqual(
     [result.one.plays, result.crowd.plays, result.pair.plays],
     [1, 1, 2],
@@ -354,6 +404,11 @@ try {
   assert.deepEqual(result.solar, [
     ["shield:cast", "play", 0], ["shield:cast", "play", 0],
     ["shield:cast", "drop", "late"], ["hit", "drop", "late"],
+  ]);
+  assert.deepEqual(result.sword, [
+    ["deploy:voice", 0], ["death", 0], ["death:voice", 0],
+    ["death", "late"], ["death:voice", "late"], ["form:refresh", 0.4],
+    ["form:refresh", "late"], ["attack_hit", "late"],
   ]);
   assert.deepEqual(result.lanes, [0, 100]);
   assert.equal(result.nextStroke, 1);

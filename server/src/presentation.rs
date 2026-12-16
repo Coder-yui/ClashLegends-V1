@@ -121,8 +121,12 @@ impl Stream {
                             || self.previous.shots.contains_key(projectile))
                 }
             };
-            if let Fact::AttackReleased { source, .. } = event.fact {
-                self.winding.remove(&source);
+            if let Fact::AttackReleased { source, start, .. } = event.fact {
+                // A reset can begin and release a new attack in the same step.
+                // Keep the interrupted windup until its cancellation is emitted.
+                if self.winding.get(&source) == Some(&start) {
+                    self.winding.remove(&source);
+                }
             }
             if visible {
                 self.cursor += 1;
@@ -614,6 +618,65 @@ mod combat_contract {
     #[test]
     fn a_homing_arrow_losing_its_target_has_no_impact_sound() {
         check_in_flight_death(true);
+    }
+
+    #[test]
+    fn lethal_hit_uses_the_projectiles_attack_and_impact_point() {
+        use clash_battle_core::AttackSound;
+        let mut b = Battle::new(Arena::classic()).unwrap();
+        let tower = b
+            .spawn(
+                Team::Blue,
+                Point::new(200., 200.),
+                UnitDef {
+                    key: "princess_tower",
+                    ..UnitDef::ranged()
+                },
+            )
+            .unwrap();
+        let target = b
+            .spawn(Team::Red, Point::new(256., 200.), UnitDef::melee())
+            .unwrap();
+        let mut field = b.snapshot_for(Team::Blue);
+        let mut stream = Stream::default();
+        stream.advance(&field, &[], &[]);
+        // Both the projectile and its moving victim are gone in the next snapshot.
+        field.tick += 1;
+        field.units.retain(|u| u.id != target);
+        let position = Point::new(253., 200.);
+        let facts = [
+            Fact::Fired(tower, target, 99),
+            Fact::ProjectileHit {
+                projectile: 99,
+                source_kind: "princess_tower",
+                team: Team::Blue,
+                attack: AttackSound {
+                    cycle: 4,
+                    ..Default::default()
+                },
+                target,
+                position,
+                splash: None,
+                volley: false,
+            },
+            Fact::Died(target),
+        ];
+        let events = facts
+            .into_iter()
+            .enumerate()
+            .map(|(i, fact)| Event {
+                tick: field.tick,
+                sequence: i as u64,
+                fact,
+            })
+            .collect::<Vec<_>>();
+        stream.advance(&field, &events, &[]);
+        let window = stream.window();
+        let hits = &window["events"][1]["sounds"];
+        assert_eq!(hits.as_array().unwrap().len(), 1);
+        assert_eq!(hits[0]["position"], json!(position));
+        assert_eq!(hits[0]["cycle"], 4);
+        assert_eq!(hits[0]["owner"], tower);
     }
 
     fn check_in_flight_death(kill_target: bool) {

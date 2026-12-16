@@ -2,6 +2,45 @@ use super::*;
 use std::{fs, io::Write};
 
 #[test]
+fn jayce_instant_hyper_charge_release_cancels_only_the_previous_windup() {
+    let mut world = Workbench::new();
+    world
+        .deploy("training_dummy", None, Team::Red, Point::new(380., 730.))
+        .unwrap();
+    let jayce = world
+        .deploy(
+            "jayce",
+            Some("jayce.hyper-charge-lightning-field"),
+            Team::Blue,
+            Point::new(380., 820.),
+        )
+        .unwrap()
+        .unwrap();
+    let mut stream = presentation::Stream::default();
+    for tick in 0..=340 {
+        if tick == 310 || tick == 340 {
+            world.cast(jayce).unwrap();
+        }
+        world.step();
+        let facts = world.facts();
+        stream.advance(&world.game().view(Team::Blue).field, &facts, &[]);
+    }
+    let window = stream.window();
+    let events = window["events"].as_array().unwrap();
+    let at_release = |kind: &str, owner: &str| {
+        events
+            .iter()
+            .filter(|e| {
+                e["tick"] == 341 && e["fact"]["kind"] == kind && e["fact"]["data"][owner] == jayce
+            })
+            .map(|e| e["fact"]["data"]["start"].clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(at_release("attackReleased", "source"), [json!(341)]);
+    assert_eq!(at_release("attackCancelled", "id"), [json!(340)]);
+}
+
+#[test]
 fn empty_spell_casts_do_not_emit_phantom_target_effects() {
     let rules: Value = serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
     let mut checked = 0;

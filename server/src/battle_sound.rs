@@ -66,7 +66,6 @@ impl From<&UnitView> for Pose {
 pub(super) struct Shot {
     source: Pose,
     owner: Id,
-    volley: bool,
 }
 #[derive(Default)]
 pub(super) struct Scene {
@@ -103,7 +102,6 @@ impl Scene {
                         p.id,
                         Shot {
                             owner: p.owner,
-                            volley: p.volley.is_some(),
                             source: Pose {
                                 kind: p.source_kind,
                                 air: false,
@@ -196,14 +194,7 @@ impl Step {
             }
             Fact::Fired(owner, target, id) => {
                 if let Some(u) = unit(&owner) {
-                    self.fired.insert(
-                        id,
-                        Shot {
-                            source: *u,
-                            owner,
-                            volley: target == 0,
-                        },
-                    );
+                    self.fired.insert(id, Shot { source: *u, owner });
                     if target == 0 && self.released.insert(owner) && !u.action.is_empty() {
                         let release = if u.kind == "ashe" {
                             "volleyRelease".into()
@@ -215,22 +206,38 @@ impl Step {
                 }
             }
             Fact::ProjectileHit {
-                projectile, target, ..
+                projectile,
+                attack,
+                source_kind,
+                team,
+                volley,
+                position,
+                splash,
+                ..
             } => {
                 let shot = current
                     .shots
                     .get(&projectile)
                     .or_else(|| self.fired.get(&projectile))
                     .or_else(|| last.shots.get(&projectile));
-                if let (Some(s), Some(t)) = (shot, unit(&target)) {
-                    let phase = if !s.volley {
+                if let Some(s) = shot {
+                    // A lethal hit can leave only the target's *previous* pose.
+                    // A same-step shot can also outlive its firing stance.
+                    let origin = Pose {
+                        attack,
+                        kind: source_kind,
+                        team,
+                        ..s.source
+                    };
+                    let phase = if !volley {
                         "hit".to_owned()
-                    } else if s.source.kind == "ashe" {
+                    } else if source_kind == "ashe" {
                         "volleyHit".to_owned()
                     } else {
-                        s.source.stage("hit")
+                        origin.stage("hit")
                     };
-                    let mut cue = s.source.cue(s.owner, &phase, t.point, projectile);
+                    let point = splash.map_or(position, |(center, _, _)| center);
+                    let mut cue = origin.cue(s.owner, &phase, point, projectile);
                     cue["projectile"] = json!(projectile);
                     sounds.push(cue);
                 }
