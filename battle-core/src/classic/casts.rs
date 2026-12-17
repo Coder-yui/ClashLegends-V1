@@ -707,6 +707,28 @@ impl Battle {
             return;
         }
         let origin = ctx.origin + ctx.direction * radius;
+        let near = stat(s, "near_width", stat(s, "width", 0.));
+        let far = stat(s, "far_width", near);
+        let shape = if s["shape"] == "fan" {
+            Shape::Fan {
+                radius: length,
+                half_angle: stat(s, "arc_degrees", 0.).to_radians() / 2.,
+            }
+        } else if near != far && length > 0. {
+            Shape::Trapezoid {
+                length,
+                near_half: near / 2.,
+                far_half: far / 2.,
+            }
+        } else {
+            Shape::Strip {
+                length,
+                half_width: near / 2.,
+            }
+        };
+        let center_width = s["center_width"]
+            .as_f64()
+            .unwrap_or(near * stat(s, "center_ratio", 0.));
         let candidates: Vec<_> = self
             .actors
             .values()
@@ -718,28 +740,11 @@ impl Battle {
                     return None;
                 }
                 let delta = b.pos - origin;
-                let along = delta.dot(ctx.direction);
-                let side = (delta.x * ctx.direction.y - delta.y * ctx.direction.x).abs();
-                let near = stat(s, "near_width", stat(s, "width", 0.));
-                let far = stat(s, "far_width", near);
-                let shape = if s["shape"] == "fan" {
-                    Shape::Fan {
-                        radius: length,
-                        half_angle: stat(s, "arc_degrees", 0.).to_radians() / 2.,
-                    }
-                } else {
-                    Shape::Strip {
-                        length,
-                        half_width: (near + (far - near) * (along / length).clamp(0., 1.)) / 2.,
-                    }
-                };
                 if !shape.hits(delta, ctx.direction, b.def.radius) {
                     return None;
                 }
-                let center_width = s["center_width"]
-                    .as_f64()
-                    .unwrap_or(near * stat(s, "center_ratio", 0.));
-                let center = center_width > 0. && side <= center_width / 2. + b.def.radius;
+                let center = center_width > 0.
+                    && shape.hits_center(delta, ctx.direction, b.def.radius, center_width / 2.);
                 let amount = if s.get("center_width").is_some() && center {
                     damage * stat(s, "center_damage_multiplier", 1.)
                 } else {

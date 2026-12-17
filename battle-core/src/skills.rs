@@ -15,31 +15,83 @@ pub enum Aim {
 }
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 pub enum Shape {
-    Circle { radius: f64 },
-    Ring { inner: f64, outer: f64 },
-    Fan { radius: f64, half_angle: f64 },
-    Strip { length: f64, half_width: f64 },
+    Circle {
+        radius: f64,
+    },
+    Ring {
+        inner: f64,
+        outer: f64,
+    },
+    Fan {
+        radius: f64,
+        half_angle: f64,
+    },
+    Strip {
+        length: f64,
+        half_width: f64,
+    },
+    Trapezoid {
+        length: f64,
+        near_half: f64,
+        far_half: f64,
+    },
 }
+// Same inclusive boundary as attack range. Projection onto a rotated edge
+// can add a few floating-point units to a mathematically tangent distance.
+const RANGE_EPS: f64 = 1e-8;
+
+fn fan_distance(offset: Point, dir: Point, radius: f64, angle: f64, half_width: f64) -> f64 {
+    let p = Point::new(offset.dot(dir), (offset.x * dir.y - offset.y * dir.x).abs());
+    let nearest = if p.y.atan2(p.x) <= angle {
+        let len = p.length();
+        if len <= radius {
+            p
+        } else {
+            p * (radius / len)
+        }
+    } else {
+        let (sin, cos) = angle.sin_cos();
+        let edge = Point::new(cos, sin);
+        edge * p.dot(edge).clamp(0., radius)
+    };
+    if nearest.y <= half_width {
+        return (p - nearest).length();
+    }
+    // The closest point on the full fan falls outside its bonus strip.
+    // Project onto the finite segment between the radial edge and the arc.
+    let start = half_width / angle.tan();
+    let end = (radius * radius - half_width * half_width).max(0.).sqrt();
+    let x = p.x.clamp(start.min(end), end);
+    (p - Point::new(x, half_width)).length()
+}
+
 impl Shape {
     pub(crate) fn hits(self, offset: Point, dir: Point, body: f64) -> bool {
+        let body = body + RANGE_EPS;
         match self {
             Self::Circle { radius } => offset.length() <= radius + body,
             Self::Ring { inner, outer } => {
                 offset.length() + body >= inner && offset.length() <= outer + body
             }
             Self::Fan { radius, half_angle } => {
-                let len = offset.length();
-                if len <= body {
-                    return true;
-                }
+                fan_distance(offset, dir, radius, half_angle, f64::INFINITY) <= body
+            }
+            Self::Trapezoid {
+                length,
+                near_half,
+                far_half,
+            } => {
                 let along = offset.dot(dir);
                 let side = (offset.x * dir.y - offset.y * dir.x).abs();
-                if side.atan2(along) <= half_angle {
-                    return len <= radius + body;
+                let x = along.clamp(0., length);
+                let edge = Point::new(length, far_half - near_half);
+                if side <= near_half + edge.y * x / length {
+                    return (along - x).abs() <= body;
                 }
-                let (y, x) = half_angle.sin_cos();
-                let t = (along * x + side * y).clamp(0., radius);
-                (along - t * x).hypot(side - t * y) <= body
+                // Nearest point on the sloping edge, including its two corners.
+                let p = Point::new(along, side - near_half);
+                let t = (p.dot(edge) / edge.dot(edge)).clamp(0., 1.);
+                (p - edge * t).length() <= body
             }
             Self::Strip { length, half_width } => {
                 let along = offset.dot(dir);
@@ -48,6 +100,19 @@ impl Shape {
                 let dy = across - across.clamp(-half_width, half_width);
                 dx.hypot(dy) <= body
             }
+        }
+    }
+
+    /// Constant-width bonus region inside a frontal hit, measured from the same origin.
+    pub(crate) fn hits_center(self, offset: Point, dir: Point, body: f64, half_width: f64) -> bool {
+        match self {
+            Self::Fan { radius, half_angle } => {
+                fan_distance(offset, dir, radius, half_angle, half_width) <= body + RANGE_EPS
+            }
+            Self::Strip { length, .. } | Self::Trapezoid { length, .. } => {
+                Self::Strip { length, half_width }.hits(offset, dir, body)
+            }
+            _ => false,
         }
     }
 }
@@ -236,6 +301,98 @@ impl Shape {
                 ok(radius) && (0.0..=std::f64::consts::PI).contains(&half_angle)
             }
             Self::Strip { length, half_width } => ok(length) && ok(half_width),
+            Self::Trapezoid {
+                length,
+                near_half,
+                far_half,
+            } => ok(length) && length > 0. && ok(near_half) && ok(far_half),
         }
     }
+}
+
+#[test]
+fn skill_shapes_include_tangent_bodies_and_respect_endpoints() {
+    // The same offsets relative to the impact origin must work on both axes.
+    let circle = Shape::Circle { radius: 20. };
+    let ring = Shape::Ring {
+        inner: 10.,
+        outer: 20.,
+    };
+    let strip = Shape::Strip {
+        length: 20.,
+        half_width: 10.,
+    };
+    let fan = Shape::Fan {
+        radius: 20.,
+        half_angle: std::f64::consts::FRAC_PI_4,
+    };
+    for (shape, x, y, outward) in [
+        (circle, 25., 0., 1.),
+        (ring, 5., 0., -1.),
+        (ring, 25., 0., 1.),
+        (strip, -5., 0., -1.),
+        (strip, 25., 0., 1.),
+        (strip, 23., 14., 1.), // rounded far corner, 3-4-5
+        (fan, -5., 0., -1.),
+        (fan, 25., 0., 1.),
+    ] {
+        for d in [-0.01, 0., 0.01] {
+            let along = x + d * outward;
+            for (offset, dir) in [
+                (Point::new(along, y), Point::new(1., 0.)),
+                (Point::new(-y, along), Point::new(0., 1.)),
+            ] {
+                assert_eq!(shape.hits(offset, dir, 5.), d <= 0., "{shape:?} {offset:?}");
+            }
+        }
+    }
+    for sign in [-1., 1.] {
+        for (shape, side) in [(strip, 15.), (fan, 8. + 5. * 2_f64.sqrt())] {
+            for d in [-0.01, 0., 0.01] {
+                let offset = Point::new(8., sign * (side + d));
+                assert_eq!(
+                    shape.hits(offset, Point::new(1., 0.), 5.),
+                    d <= 0.,
+                    "{shape:?} {offset:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn frontal_edges_and_bonus_regions_use_the_nearest_point_in_the_region() {
+    let dir = Point::new(1., 0.);
+    let trapezoid = Shape::Trapezoid {
+        length: 40.,
+        near_half: 10.,
+        far_half: 40.,
+    };
+    for sign in [-1., 1.] {
+        // The perpendicular from (17, 29) touches (20, 25), not (17, 22.75).
+        for d in [-0.01, 0., 0.01] {
+            assert_eq!(
+                trapezoid.hits(Point::new(17., sign * (29. + d)), dir, 5.),
+                d <= 0.
+            );
+            assert_eq!(
+                trapezoid.hits(Point::new(43., sign * (44. + d)), dir, 5.),
+                d <= 0.
+            );
+            assert_eq!(
+                trapezoid.hits_center(Point::new(43., sign * (9. + d)), dir, 5., 5.),
+                d <= 0.
+            );
+        }
+    }
+    let fan = Shape::Fan {
+        radius: 25.,
+        half_angle: std::f64::consts::FRAC_PI_4,
+    };
+    // The bonus strip ends at (20,15) on the arc. Reaching the arc and
+    // reaching the infinite strip separately does not imply a bonus hit.
+    let outside = Point::new(22., 19.9);
+    assert!(fan.hits(outside, dir, 5.));
+    assert!(!fan.hits_center(outside, dir, 5., 15.));
+    assert!(fan.hits_center(Point::new(23., 19.), dir, 5., 15.));
 }
