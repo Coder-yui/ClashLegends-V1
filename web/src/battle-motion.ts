@@ -171,16 +171,6 @@ const effigy = building(
     channel: "fiddlesticks_spell2_channel",
     channelEnter: "fiddlesticks_spell2",
     transitions: {
-      "fiddlesticks_run>idle": {
-        clip: "fiddlesticks_idlein1",
-        blend: 1,
-        outBlend: 0,
-      },
-      "fiddlesticks_spell2_to_run>idle": {
-        clip: "fiddlesticks_idlein1",
-        blend: 1,
-        outBlend: 0,
-      },
       "fiddlesticks_spell2_channel>idle": {
         clip: "fiddlesticks_spell2_channel_toidle",
         blend: 0,
@@ -504,6 +494,10 @@ const swordFoldClips = {
 };
 const swordDrawClips = { ordinary: "Aatrox_unsheath_anm", passive: "Unsheath_to_Passive" };
 
+export function walking(u: Unit) {
+  return (u.activity === "Chase" || u.activity === "March") && !u.controls.includes("Root");
+}
+
 function aatroxSwordMotion(u: Unit, tick: number, ended = false): Motion {
   const state = u.visual;
   const deadline = state?.swordDrawnUntil ?? 0;
@@ -520,11 +514,11 @@ function aatroxSwordMotion(u: Unit, tick: number, ended = false): Motion {
   const draw = state?.swordDraw;
   if (draw && tick >= draw[1] && tick < draw[2])
     return { clip: swordDrawClips[draw[0]], key: "draw:" + draw[1], start: draw[1], end: draw[2] };
-  const walking = (u.activity === "Chase" || u.activity === "March") && !u.controls.includes("Root");
+  const move = walking(u);
   const run = !held ? "Aatrox_sheath_run01_anm" : state?.deathbringerReady ? "Passive_Run" : "Run_Base";
-  const clip = walking ? run : idle;
+  const clip = move ? run : idle;
   return { clip, key: "sword:" + clip, start: Math.max(u.since, state?.swordLanding ?? 0, fold?.[1] ?? 0),
-    rate: walking ? u.movementRate / 1000 : 1 };
+    rate: move ? u.movementRate / 1000 : 1 };
 }
 
 // One uninterrupted source clip. The release fixes the pose, and each change
@@ -633,7 +627,7 @@ export function motionFor(
     return { clip: profile.idle, key: "controlled-idle", start: u.since };
   if (
     profile.run !== profile.idle &&
-    (u.activity === "March" || u.activity === "Chase")
+    walking(u)
   ) {
     return {
       clip: profile.run,
@@ -646,7 +640,8 @@ export function motionFor(
     clip: profile.idle,
     key: "idle",
     // The opening sequencer enters the idle clip at its own frame zero.
-    start: profile.asset === "sun_disc" ? u.readyTick ?? u.since : profile.intro?.ticks ?? u.since,
+    start: profile.asset === "sun_disc" ? u.readyTick ?? u.since :
+      profile.intro?.ticks ?? Math.max(u.since, u.visual?.controlStarts?.Root ?? 0),
     blend: profile.intro ? 0 : profile.blends?.idle,
   };
 }
@@ -715,7 +710,7 @@ function rosterMotion(
     }
     if (unitPresentation[u.kind]?.weaponForms?.swapDuringGait) {
       const swap = action("transform", formStart, formEnd);
-      if (swap && (u.activity === "March" || u.activity === "Chase"))
+      if (swap && walking(u))
         return { ...swap, key: swap.key + ":moving", gait: profile.run, rate: u.movementRate / 1000 };
       return swap;
     }
@@ -725,8 +720,7 @@ function rosterMotion(
         : "transform"
       : "revert";
     const motion = action(name, formStart, formEnd);
-    if (motion && name === "transform" && roles.transform_stopped &&
-        u.activity !== "March" && u.activity !== "Chase")
+    if (motion && name === "transform" && roles.transform_stopped && !walking(u))
       return { ...motion, clip: roles.transform_stopped[0] };
     if (motion) return motion;
   }
@@ -792,7 +786,7 @@ function rosterMotion(
         i = state.swordSwing - 1;
       const hit = roles[prefix + "_hit"]?.[i];
       const key = "swing:" + atk.start + ":" + attackRole;
-      const segment = { segment: i, empowered: atk.empowered };
+      const segment = { segment: i, empowered: atk.empowered, released: atk.released };
       const node = nativeAttacks[profile.asset]?.[attackRole]?.[i];
       const marker = node ? node.markerUs / 1e6 : undefined;
       const range = profile.timing?.attack_clip_ranges?.[i];
@@ -805,7 +799,6 @@ function rosterMotion(
           start: atk.start,
           end: atk.end,
           release: atk.release,
-          released: atk.released,
           marker,
           clipStart: range?.[0],
           clipEnd: range?.[1],
@@ -867,15 +860,11 @@ function rosterMotion(
       key: "channel",
       start: u.since,
     };
-  const move = u.activity === "Chase" || u.activity === "March";
+  const move = walking(u);
   if (profile.asset !== "aatrox" && (u.knockedBack || u.controls.includes("Stun")))
     return { clip: profile.idle, key: "controlled-idle", start: u.since };
   if (profile.asset === "aatrox")
     return aatroxSwordMotion(u, tick);
-  if (profile.asset === "pantheon" && move && u.controls.includes("Root"))
-    return { clip: profile.idle, key: "idle", start: state?.controlStarts?.Root ?? u.since };
-  if (profile.asset === "aatrox-alt" && move && u.controls.includes("Root"))
-    return { clip: profile.idle, key: "idle", start: u.since };
   const mode = move ? "move" : "idle";
   const role = [
     state?.reload && (move ? "reload_move" : "reload"),
@@ -1036,16 +1025,12 @@ export class MotionSequence {
     };
   }
 
-  // A follow-up attack can take over at any point. Only a completed clip
-  // enters the graph's bridge into the idle loop.
+  // Only an uninterrupted strike can finish its tail before looping idle.
   private continueSwing(swing: Motion, tick: number): Motion {
     const clock = swing.playback!;
     const end = clock.tick + (this.duration(swing.clip) - clock.seconds) / clock.secondsPerTick;
     if (tick < end) return { ...swing, end };
-    const bridge = this.profile.transitions?.[swing.clip + ">idle"];
-    const entry = bridge && this.once(bridge, end, "settle:" + swing.start);
-    if (entry && tick < entry.end!) return entry;
-    return { clip: this.profile.idle, key: "idle", start: entry?.end ?? end };
+    return { clip: this.profile.idle, key: "idle", start: end };
   }
 
   resolve(goal: Motion, tick: number, frozen = false): Motion {
@@ -1088,9 +1073,8 @@ export class MotionSequence {
       }
       let next = goal;
       if (goal.key === "idle" || goal.key === "run") {
-        // Keep the one-shot lead-in. Both forms loop only their own base idle.
-        const entry = goal.key === "idle" ? graph.idle.entry[0] : graph.run.length > 1 ? graph.run[0] : undefined;
-        const start = this.locomotionStart;
+        const entry = goal.key === "run" && graph.run.length > 1 ? graph.run[0] : undefined;
+        const start = goal.key === "idle" ? goal.start : this.locomotionStart;
         const baseStart = entry ? start + this.duration(entry) * 20 : start;
         next = entry && tick < baseStart
           ? { clip: entry, key: goal.key + ":entry", start, end: baseStart }
@@ -1119,7 +1103,7 @@ export class MotionSequence {
       return this.displayed;
     }
     const roles = profile.roles;
-    if (goal.segment !== undefined) {
+    if (goal.segment !== undefined && goal.released !== false) {
       this.lastSwing = {
         index: goal.segment,
         at: tick,
@@ -1144,15 +1128,11 @@ export class MotionSequence {
             roles[move ? "attack_sheath_move" : "attack_sheath_idle"]?.[index];
           this.sheathed = true;
         } else {
-          if (previousAttack)
-            entry =
-              roles[
-                move
-                  ? swing.empowered && roles.empowered_attack_to_move
-                    ? "empowered_attack_to_move"
-                    : "attack_to_move"
-                  : "attack_idle_enter"
-              ]?.[index] ?? entry;
+          if (previousAttack && move && this.displayed?.released !== false) {
+            const role = swing.empowered && roles.empowered_attack_to_move
+              ? "empowered_attack_to_move" : "attack_to_move";
+            entry = roles[role]?.[index] ?? entry;
+          }
           const loop = roles[move ? "attack_move" : "attack_idle"]?.[index];
           if (loop) goal = { ...goal, clip: loop };
         }
@@ -1165,7 +1145,7 @@ export class MotionSequence {
         this.channelStart = this.channelRetarget ? tick : goal.start;
       }
       const edges = profile.transitions;
-      const cancelledWindup = profile.asset === "pantheon" && this.displayed?.released === false;
+      const cancelledWindup = this.displayed?.released === false;
       const edge =
         !cancelledWindup &&
         this.goal &&
@@ -1302,7 +1282,6 @@ function nativeRoleLabel(role: string) {
     attack_recover: "攻击收势",
     attack_to_move: "攻击转移动",
     move_enter: "起步",
-    idle_enter: "进入待机",
     hammer_pose: "战锤叠加姿势",
     move_cycle: "移动轮换",
     empowered_attack: "强化普攻",

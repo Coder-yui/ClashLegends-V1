@@ -61,10 +61,19 @@ try {
     console.log("desktop", model, states.length, name);
   }
   for (const [kind, forms] of [
-    ["pantheon", [["IdleIn_To_Idle", "Idle2", "Crit"]]],
+    ["gwen", [["Idle_anm", "Attack1_To_Idle", "Attack2_To_Idle", "Attack3_To_Idle"]]],
+    ["jax", [["Idle1_Base", "Idle_In", "Attack1_To_Idle", "Attack2_To_Idle"]]],
+    ["belveth", [["Idle_Ult_anm", "Idle_Ult_In_anm"]]],
+    ["kayle", [["Idle1_Base", "Idle_In"]]],
+    ["kayle_ranged", [["IdlePassive", "Kayle_IdleInPassive_anm"]]],
+    ["missfortune", [["Idle1_Base", "Idle_In"]]],
+    ["samira", [["Idle_anm", "Idle_Gun_IN_anm", "Idle_Sword_IN_anm"]]],
+    ["teemo", [["Attack1_ToIdle", "Idle_In"]]],
+    ["scarecrow", [["fiddlesticks_idle1", "fiddlesticks_idlein1"]]],
+    ["pantheon", [["Idle1", "IdleIn", "IdleIn_To_Idle", "Idle2", "Crit"]]],
     ["gnar", [
-      ["Idle1_In2", "Idle1_Alt_A", "Idle1_Alt_B", "Idle1_Alt_C", "Gnar_Idle1_ALT_D_anm"],
-      ["Idle1_In", "Idle1_Alt_A"],
+      ["Idle1_Base", "Idle1_In2", "Idle1_Alt_A", "Idle1_Alt_B", "Idle1_Alt_C", "Gnar_Idle1_ALT_D_anm"],
+      ["Idle1_Base", "Idle1_In", "Idle1_Alt_A"],
     ]],
     ["jinx", [
       ["Jinx_Rlauncher_idle1_anm", "Rlauncher_Idlein1", "IdleIn1"],
@@ -84,7 +93,6 @@ try {
       await green.waitFor();
       const color = await green.evaluate(el => getComputedStyle(el).color);
       if (kind === "pantheon") {
-        await clips.locator('[data-value="IdleIn"][data-bound="true"]').click();
         for (const [name, frame, last] of [["Attack1", 8.97, 80], ["Attack2", 7.8, 80],
           ["Attack3", 7.8, 82], ["Spell1_Hit", 7.5, 11]]) {
           await clips.locator('[data-value="' + name + '"][data-bound="true"]').click();

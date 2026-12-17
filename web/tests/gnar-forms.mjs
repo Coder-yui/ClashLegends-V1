@@ -13,7 +13,7 @@ for (const alternateForm of [false, true]) {
   assert.equal(sequence.resolve(run, 4).clip, alternateForm ? "Run_Base" : "Run1_In");
   assert.equal(sequence.resolve(run, 14).clip, "Run_Base");
   const idle = { key: "idle", clip: profile.idle, start: 20 };
-  assert.equal(sequence.resolve(idle, 20).clip, alternateForm ? "Idle1_In" : "Idle1_In2");
+  assert.equal(sequence.resolve(idle, 20).clip, "Idle1_Base");
   assert.equal(motionBlendTicks(profile, first, { clip: second }), alternateForm ? 2 : 0);
   assert.equal(motionBlendTicks(profile, first, { ...run, blend: 0 }), 2);
   if (alternateForm) {

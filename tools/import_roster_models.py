@@ -138,6 +138,8 @@ def profile(key, form, options):
 
     for role, value in anim.items():
         if role in (
+            "idle_enter",
+            "attack_idle_enter",
             "visual_actions",
             "transitions",
             "clip_blends",
@@ -163,10 +165,6 @@ def profile(key, form, options):
         if entry := graph["run"][:-1]:
             roles["move_enter"] = entry
             bind(None, entry)
-        # The source selector stays in the graph for review. Only the lead-in
-        # and the form's existing idle loop are used on the battlefield.
-        roles["idle_enter"] = graph["idle"]["entry"][:1]
-        bind(None, roles["idle_enter"])
     if form["asset"] == "gnar-alt":
         roles["transform_stopped"] = ["gnar_runtime_Rage_Stop_Transform"]
         bind(None, roles["transform_stopped"])
@@ -224,6 +222,16 @@ def profile(key, form, options):
                         "action": name,
                         "marker": CAST_MARKERS.get(owner, s.get("impact_delay", 0)),
                     }
+    idle_entries = {
+        "IdleIn", "IdleIn_To_Idle", "Idle_In", "Kayle_IdleInPassive_anm",
+        "Idle_Ult_In_anm", "Idle_Gun_IN_anm", "Idle_Sword_IN_anm",
+    }
+    # A hit or recovery role already owns its clip inside the attack clock.
+    # Never play a second tail after the attack has finished or been cancelled.
+    attack_clips = {
+        name for role in ("attack", "empowered_attack", "active_buff_attack", "attack_hit")
+        for name in roles.get(role, ())
+    }
     for edge, value in ({} if key == "aatrox" else anim.get("transitions", {})).items():
         # These Jinx labels describe roles. Playback matches source clip
         # names, so neither label is a reachable transition.
@@ -232,6 +240,12 @@ def profile(key, form, options):
         source, target = edge.split(">", 1)
         names = clips(value)
         if not names:
+            continue
+        # Only standalone idle entrances are omitted. Deployment, weapon
+        # changes and spell endings can also have "idle" in their names.
+        if names[0] == source or source in idle_entries:
+            continue
+        if target == "idle" and (names[0] in idle_entries or source in attack_clips):
             continue
         owners = [owner for owner, available in bound.items() if source in available]
         for owner in owners or [None]:

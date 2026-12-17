@@ -1,7 +1,9 @@
 // Drive the battle selector with the real published clip lengths, including fractional ticks.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { clipRoles, clipTime, motionBlendTicks, motionFor, MotionSequence, profileFor, sharedBody } from "../src/battle-motion.ts";
+import { gunzipSync } from "node:zlib";
+import review from "../src/model-review.json" with { type: "json" };
+import { clipRoles, clipTime, motionBlendTicks, motionFor, modelProfiles, MotionSequence, profileFor, sharedBody } from "../src/battle-motion.ts";
 
 function timings(asset) {
   const bytes = readFileSync(new URL("../public/media/models/" + asset + ".glb", import.meta.url));
@@ -19,7 +21,6 @@ for (const [kind, idleClips] of [
   const profile = profileFor(unit);
   const { asset } = profile;
   const idle = idleClips[Number(alternateForm)];
-  const entry = kind === "gnar" && (alternateForm ? "Idle1_In" : "Idle1_In2");
   const lengths = new Map(timings(sharedBody(asset)));
   if (asset === "aatrox-alt" || asset === "jinx-alt")
     for (const [clip, length] of timings(Object.values(profile.packFiles)[0])) lengths.set(clip, length);
@@ -40,11 +41,7 @@ for (const [kind, idleClips] of [
     sequence.resolve(prior, 0);
     sequence.resolve(prior, 29);
     const rest = goal("Idle", 30, 30);
-    const start = 30 + (entry ? duration(entry) * 20 : 0);
-    if (entry) {
-      assert.equal(sequence.resolve(rest, 30).clip, entry);
-      assert.equal(sequence.resolve(rest, start - .001).clip, entry);
-    }
+    const start = 30;
     const loop = sequence.resolve(rest, start);
     assert.equal(loop.clip, idle);
     assert.equal(clipTime(loop, start, duration(idle)), 0);
@@ -52,12 +49,6 @@ for (const [kind, idleClips] of [
     for (let tick = Math.ceil(start); tick < 1300; tick++)
       assert.deepEqual(sequence.resolve(rest, tick), loop);
     assert.deepEqual(new MotionSequence(profile, duration).resolve(rest, 1299), loop);
-    if (entry) {
-      sequence.resolve(goal("March", 1300, 1300), 1300);
-      assert.equal(sequence.resolve(goal("Idle", 1320, 1320), 1320).clip, entry);
-      assert.equal(sequence.resolve(goal("Idle", 1322, 1322, { controls: ["Stun"] }), 1322).clip, idle);
-      assert.equal(sequence.resolve(goal("Idle", 1330, 1330), 1330).clip, entry);
-    }
   }
   if (asset === "aatrox") {
     for (const [type, clip, ticks] of [["standing", "Idle_in_sheath", 23], ["passiveStanding", "Resheath_To_Idle", 20]]) {
@@ -69,7 +60,7 @@ for (const [kind, idleClips] of [
       assert.equal(select(60 + ticks), idle);
     }
   }
-  console.log(asset, entry || "direct", idle);
+  console.log(asset, "direct", idle);
 }
 
 // The full track advances from castFrame even after combat recovery ends.
@@ -98,17 +89,16 @@ for (const [kind, idleClips] of [
     const rest = tick => goal(tick, "Idle", { visual });
     const seq = sequence();
     const end = 3 + (duration(clip) / marker - 1) * 3.426;
-    const loop = end + duration("IdleIn_To_Idle") * 20;
     assert.equal(swing.key, goal(1, "Windup", { attack: { ...windup, segment } }).key);
     assert.equal(seq.resolve(swing, 3).clip, clip);
-    for (const tick of [3, 17, 18, end - .01, end + .01, end + 5, loop + .01, 120]) {
+    for (const tick of [3, 17, 18, end - .01, end + .01, end + 5, 120]) {
       const next = seq.resolve(rest(tick), tick);
       assert.deepEqual(next, sequence().resolve(rest(tick), tick));
       assert.deepEqual(next, sequence().resolve(ended(tick, attack, visual), tick));
       if (tick < end) {
         assert.equal(next.key, swing.key);
         near(clipTime(next, tick, duration(clip)), marker * (1 + (tick - 3) / 3.426));
-      } else assert.equal(next.clip, tick < loop ? "IdleIn_To_Idle" : "Idle1");
+      } else assert.equal(next.clip, "Idle1");
     }
     // Varying the attack rate changes time spent reaching a pose, not the pose.
     for (const rate of [500, 1250, 1500, 2000]) {
@@ -119,7 +109,7 @@ for (const [kind, idleClips] of [
       near(clipTime(changed, 10, duration(clip)), marker * (1 + (5000 + 2 * rate) / clock.windup));
       const slowEnd = 8 + (end - 8) * 1000 / rate;
       assert.equal(sequence().resolve(changed, slowEnd - .01).clip, clip);
-      assert.equal(sequence().resolve(changed, slowEnd + .01).clip, "IdleIn_To_Idle");
+      assert.equal(sequence().resolve(changed, slowEnd + .01).clip, "Idle1");
     }
     for (const at of [18, 22, end + 3]) {
       const interrupted = sequence();
@@ -137,7 +127,7 @@ for (const [kind, idleClips] of [
       const loop = moving.resolve(run, start);
       assert.equal(loop.clip, full ? "Run_Passive" : "Run_Base");
       near(clipTime(loop, start, duration(loop.clip)), 0);
-      assert.equal(moving.resolve(goal(50, "Idle"), 50).clip, "IdleIn");
+      assert.equal(moving.resolve(goal(50, "Idle"), 50).clip, "Idle1");
       assert.equal(moving.resolve(goal(55, "Idle", { controls: ["Stun"] }), 55).clip, "Idle1");
     }
     assert.equal(motionBlendTicks(profile, clip, { clip: "Spell1_Hit" }), 0);
@@ -164,5 +154,86 @@ for (const kind of ["aatrox", "jinx", "gnar", "jayce", "pantheon"]) {
   if (kind === "jayce") {
     assert.ok(!shipped.has("Ranged_Passive"));
     assert.equal(clipRoles(profileFor({ kind, team: 0, alternateForm: true })).get("Melee_Passive"), "战锤叠加姿势");
+  }
+}
+
+// Even a one-step chase can interrupt a strike. Stop during the run entrance
+// and again during the loop. A fresh snapshot needs no previous run to exit.
+let mobile = 0;
+for (const profile of modelProfiles) {
+  const { asset, idle, run } = profile;
+  if (!run || run === idle || profile.intro) continue;
+  const lengths = new Map([sharedBody(asset), ...Object.values(profile.packFiles ?? {})].flatMap(timings));
+  const fresh = () => new MotionSequence(profile, clip => {
+    assert.ok(lengths.has(clip), asset + " missing " + clip);
+    return lengths.get(clip);
+  });
+  const goal = (activity, since, extra = {}) => motionFor({
+    kind: asset.split("-")[0], team: 0, activity, since, controls: [], movementRate: 1000, ...extra,
+  }, profile, since);
+  const wait = goal("Recover", 61);
+  if (profile.attacks.length) {
+    const seq = fresh();
+    const attack = { start: 34, cycle: 1, segment: 0, release: 39, end: 55, released: true };
+    const strike = seq.resolve(goal("Recover", 39, { attack }), 39);
+    const standing = fresh();
+    standing.resolve(strike, 54);
+    const rest = standing.resolve(goal("Idle", 55), 55);
+    assert.equal(rest.clip, profile.roles?.attack_idle?.[0] ?? wait.clip, asset + " added a second tail");
+    const chase = seq.resolve(goal("Chase", 40), 40);
+    assert.notEqual(chase.clip, strike.clip, asset + " replayed a hit instead of chasing");
+    const stop = seq.resolve(goal("Recover", 41), 41);
+    assert.equal(stop.clip, profile.roles?.attack_idle?.[0] ?? wait.clip, asset);
+    assert.equal(stop.start, 41, asset);
+    assert.equal(stop.end, undefined, asset);
+    const ready = { ...attack, start: 42, release: 45, end: 60, released: false };
+    const direct = goal("Windup", 42, { attack: ready });
+    assert.equal(seq.resolve(direct, 42).clip, direct.clip, asset + " waited for idle blend");
+  }
+  for (const start of [10, 60]) {
+    const seq = fresh();
+    const move = goal("Chase", start);
+    seq.resolve(move, start);
+    seq.resolve(move, 60);
+    const stop = seq.resolve(wait, 61);
+    assert.deepEqual(stop, fresh().resolve(wait, 61), asset + " resumed an old bridge");
+    assert.notEqual(stop.clip, run, asset);
+    assert.equal(stop.end, undefined, asset);
+    assert.equal(stop.start, 61, asset);
+    const stunned = seq.resolve(goal("Idle", 62, { controls: ["Stun"] }), 62);
+    assert.equal(stunned.clip, wait.clip, asset);
+    const rooted = seq.resolve(goal("March", 63, { controls: ["Root"] }), 63);
+    assert.equal(rooted.clip, wait.clip, asset);
+    if (profile.attacks.length) {
+      const attack = { start: 64, cycle: 1, release: 66, end: 84, released: false };
+      const swing = goal("Windup", 64, { attack });
+      assert.equal(seq.resolve(swing, 64).clip, swing.clip, asset);
+      assert.equal(seq.resolve(goal("Idle", 65), 65).clip, wait.clip, asset + " cancelled windup");
+    }
+  }
+  mobile++;
+}
+console.log(mobile, "mobile profiles stop directly, including interrupted starts and control");
+
+// The original entrance clips stay available for inspection without shipping
+// them to either team's battle. Role-specific deploy and sheathe clips remain.
+for (const [asset, ...names] of [
+  ["belveth", "Idle_Ult_In_anm"], ["gnar", "Idle1_In2"], ["gnar-alt", "Idle1_In"],
+  ["gwen", "Attack1_To_Idle", "Attack2_To_Idle", "Attack3_To_Idle"],
+  ["jax", "Idle_In", "Attack1_To_Idle", "Attack2_To_Idle"], ["kayle", "Idle_In"], ["kayle_ranged", "Kayle_IdleInPassive_anm"],
+  ["missfortune", "Idle_In"], ["pantheon", "IdleIn", "IdleIn_To_Idle"],
+  ["samira", "Idle_Gun_IN_anm", "Idle_Sword_IN_anm"], ["teemo", "Idle_In"],
+  ["scarecrow", "fiddlesticks_idlein1"],
+]) {
+  const profile = modelProfiles.find(p => p.asset === asset);
+  const bound = clipRoles(profile);
+  const shipped = [asset, ...review[asset].packs].flatMap(file => timings(file).map(([name]) => name));
+  const preview = review[asset].review.flatMap(hash => {
+    const file = new URL("../public/review-animations/" + hash + ".glb.gz", import.meta.url);
+    const bytes = gunzipSync(readFileSync(file));
+    return JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12))).animations.map(a => a.name);
+  });
+  for (const name of names) {
+    assert.ok(!bound.has(name) && !shipped.includes(name) && preview.includes(name), asset + "/" + name);
   }
 }

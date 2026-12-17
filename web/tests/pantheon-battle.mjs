@@ -90,7 +90,9 @@ try {
         check(clock.windup === 3426 && Math.abs(p.time * 30 - markers[p.clip] * (1 + elapsed / 3426)) < .001,
           "incorrect animation speed after release");
       }
-      if (strike.length || impact) {
+      if (scenario === "reacquire" && strike.length) {
+        check(!p.outgoing.length && damage.length === 1, "mixed release or duplicate hit after reacquisition");
+      } else if (strike.length || impact) {
         check(!p.outgoing.length && damage.length === 1, "mixed contact or duplicate damage");
         const target = window.frame.units.find(v => v.kind === "training_unit_dummy");
         check(Math.abs(Math.hypot(target.x - u.x, target.y - u.y) - 80) < .01, "not at range boundary");
@@ -190,7 +192,7 @@ try {
         if (settle.at(-1) !== pose().clip) settle.push(pose().clip);
         if (tick() === last.tick + 22) check(pose().time > last.seconds * 7 && pose().clip === last.clip, "truncated return");
       }
-      check(settle.join() === [last.clip, "IdleIn_To_Idle", "Idle1"].join(), "wrong idle path: " + settle);
+      check(settle.join() === [last.clip, "Idle1"].join(), "wrong idle path: " + settle);
       await until(() => pose().clip === (unit().visual.full ? "Run_Passive" : "Run_Base"));
       check(!unit().visual.swingPlayback, "stale recovery on movement");
     }
@@ -218,6 +220,27 @@ try {
     check(fast.every((h, i) => h.rate === 1250 && h.tick === h.start + 2 &&
       h.tick === fast[0].tick + i * 15), "wrong cadence in the 25% haste aura");
     check(fast.map(h => h.clip).join() === "Attack1,Attack2,Attack3,Attack2", "wrong boosted rotation");
+    scenario = "reacquire";
+    const victim = await deploy(0);
+    await until(() => releases.at(-1)?.scenario === scenario);
+    const first = tick();
+    await select(victim);
+    await edit({ action: "kill", id: victim });
+    await step();
+    check(pose().clip === "Run_Base" && !unit().attack, "no movement after losing target");
+    await edit({ action: "deploy", team: 1, card: "training_unit_dummy", x: 380, y: 740 });
+    await step();
+    const stop = [unit().x, unit().y];
+    while (tick() < first + 15) {
+      check(unit().activity === "Recover" && !unit().attack && !unit().visual.swingPlayback,
+        "old attack returned");
+      check(pose().clip === "Idle1" && unit().x === stop[0] && unit().y === stop[1],
+        "expected stationary direct idle");
+      await step();
+    }
+    check(unit().activity === "Windup" && pose().clip === "Attack2", "late or wrong second swing");
+    await until(() => releases.at(-1).tick !== first, 4);
+    check(tick() === first + 18, "changed attack interval after reacquisition");
     return { rows, releases, casts };
   });
   if (process.env.PANTHEON_MOTION_TRACE) {

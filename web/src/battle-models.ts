@@ -62,6 +62,7 @@ import {
   MotionSequence,
   motionBlendTicks,
   motionFor,
+  walking,
   profileFor,
   alternateProfile,
   type ModelProfile,
@@ -696,9 +697,7 @@ export class ActorModel {
       this.additive = undefined;
     }
     if (!this.actions.has(motion.clip)) {
-      const moving =
-        this.lastUnit?.activity === "March" ||
-        this.lastUnit?.activity === "Chase";
+      const moving = this.lastUnit && walking(this.lastUnit);
       motion = {
         clip: moving ? this.profile.run : this.profile.idle,
         key: moving ? "run" : "idle",

@@ -556,22 +556,6 @@
       "air": true,
       "deploy": "Respawn_Ult_anm",
       "transitions": {
-        "AttackSwipe1_anm>idle": {
-          "clip": "AttackSwipe1_anm"
-        },
-        "AttackSwipe1_anm>run": {
-          "clip": "AttackSwipe1_anm"
-        },
-        "AttackSwipe2_anm>idle": {
-          "clip": "AttackSwipe2_anm"
-        },
-        "AttackSwipe2_anm>run": {
-          "clip": "AttackSwipe2_anm"
-        },
-        "Run_Ult_anm>idle": {
-          "clip": "Idle_Ult_In_anm",
-          "blend": 7.0
-        },
         "Spell1_ult_out_anm>idle": {
           "clip": "Spell1_ult_toidle_anm"
         },
@@ -1146,9 +1130,6 @@
         ],
         "move_enter": [
           "Run1_In"
-        ],
-        "idle_enter": [
-          "Idle1_In2"
         ]
       },
       "actions": {
@@ -1204,9 +1185,6 @@
         ],
         "move": [
           "Run_Base"
-        ],
-        "idle_enter": [
-          "Idle1_In"
         ],
         "transform_stopped": [
           "gnar_runtime_Rage_Stop_Transform"
@@ -1514,15 +1492,6 @@
       "air": false,
       "deploy": "Respawn",
       "transitions": {
-        "Attack1>idle": {
-          "clip": "Attack1_To_Idle"
-        },
-        "Attack2>idle": {
-          "clip": "Attack2_To_Idle"
-        },
-        "Attack3>idle": {
-          "clip": "Attack3_To_Idle"
-        },
         "Spell1_C_anm>idle": {
           "clip": "Spell1_C_to_Idle_anm"
         },
@@ -1860,38 +1829,14 @@
       "air": false,
       "deploy": "Respawn",
       "transitions": {
-        "Attack1_To_Run>idle": {
-          "clip": "Idle_In"
-        },
-        "Attack2_To_Run>idle": {
-          "clip": "Idle_In"
-        },
-        "Attack_1_anm>idle": {
-          "clip": "Attack1_To_Idle"
-        },
         "Attack_1_anm>run": {
           "clip": "Attack1_To_Run"
-        },
-        "Attack_2_anm>idle": {
-          "clip": "Attack2_To_Idle"
         },
         "Attack_2_anm>run": {
           "clip": "Attack2_To_Run"
         },
         "Idle1_Base>run": {
           "clip": "Run_In"
-        },
-        "Idle_In>run": {
-          "clip": "Run_In"
-        },
-        "Run_Base>idle": {
-          "clip": "Idle_In"
-        },
-        "Run_In>idle": {
-          "clip": "Idle_In"
-        },
-        "Spell3b_run>idle": {
-          "clip": "Idle_In"
         },
         "active_buff:start>idle": {
           "clip": "Spell3_Run_Intro_anm",
@@ -2310,21 +2255,9 @@
           "clip": "Run_In",
           "blend": 0.0
         },
-        "Idle_In>run": {
-          "clip": "Run_In",
-          "blend": 0.0
-        },
         "Respawn>run": {
           "clip": "Run_In",
           "blend": 4.8
-        },
-        "Run1>idle": {
-          "clip": "Idle_In",
-          "blend": 0.0
-        },
-        "Run_In>idle": {
-          "clip": "Idle_In",
-          "blend": 0.0
         }
       },
       "packs": {
@@ -2401,18 +2334,6 @@
       "transitions": {
         "IdlePassive>run": {
           "clip": "Kayle_RunInPassive_anm",
-          "blend": 0.0
-        },
-        "Kayle_IdleInPassive_anm>run": {
-          "clip": "Kayle_RunInPassive_anm",
-          "blend": 0.0
-        },
-        "Kayle_RunInPassive_anm>idle": {
-          "clip": "Kayle_IdleInPassive_anm",
-          "blend": 0.0
-        },
-        "Kayle_RunPassive_anm>idle": {
-          "clip": "Kayle_IdleInPassive_anm",
           "blend": 0.0
         },
         "Respawn>run": {
@@ -3036,14 +2957,6 @@
         "R_WEAPON",
         "L_WEAPON"
       ],
-      "transitions": {
-        "Run2>idle": {
-          "clip": "Idle_In"
-        },
-        "Run>idle": {
-          "clip": "Idle_In"
-        }
-      },
       "packs": {
         "missfortune.strut": [
           "Run2"
@@ -3479,38 +3392,14 @@
       "air": false,
       "deploy": "Spell4_Hit",
       "transitions": {
-        "Attack1>idle": {
-          "clip": "IdleIn_To_Idle"
-        },
         "Attack1>full_resource_move": {
           "clip": "Attack1_To_PassiveRun"
-        },
-        "Attack1_To_PassiveRun>idle": {
-          "clip": "IdleIn"
-        },
-        "Attack2>idle": {
-          "clip": "IdleIn_To_Idle"
         },
         "Attack2>full_resource_move": {
           "clip": "Attack2_To_PassiveRun"
         },
-        "Attack2_To_PassiveRun>idle": {
-          "clip": "IdleIn"
-        },
-        "Attack3>idle": {
-          "clip": "IdleIn_To_Idle"
-        },
         "Attack3>full_resource_move": {
           "clip": "Attack3_To_PassiveRun"
-        },
-        "Attack3_To_PassiveRun>idle": {
-          "clip": "IdleIn"
-        },
-        "Run_Base>idle": {
-          "clip": "IdleIn"
-        },
-        "Run_Passive>idle": {
-          "clip": "IdleIn"
         },
         "Spell1_Hit>idle": {
           "clip": "Spell1_Hit_Toidle"
@@ -3520,12 +3409,6 @@
         },
         "Spell1_Hit>full_resource_move": {
           "clip": "Spell1_Hit_To_Passiverun"
-        },
-        "Spell1_Hit_To_Passiverun>idle": {
-          "clip": "IdleIn"
-        },
-        "Spell1_Hit_Torun>idle": {
-          "clip": "IdleIn"
         }
       },
       "clipBlends": {
@@ -3942,12 +3825,6 @@
           "Idle_Sword_anm",
           "Idle_Sword_anm"
         ],
-        "attack_idle_enter": [
-          "Idle_Gun_IN_anm",
-          "Idle_Gun_IN_anm",
-          "Idle_Sword_IN_anm",
-          "Idle_Sword_IN_anm"
-        ],
         "attack_move": [
           "Run_Gun_anm",
           "Run_Gun_anm",
@@ -4018,10 +3895,6 @@
         "Pistol_Muzzle"
       ],
       "transitions": {
-        "Spell4>idle": {
-          "clip": "Idle_Gun_IN_anm",
-          "blend": 1.6
-        },
         "Spell4>run": {
           "clip": "Spell4_INTO_Run_anm",
           "blend": 0.0
@@ -4671,26 +4544,8 @@
         "Blowgun1"
       ],
       "transitions": {
-        "Attack1_ASU_Teemo_anm>idle": {
-          "clip": "Attack1_ToIdle"
-        },
-        "Attack1_ToIdle>idle": {
-          "clip": "Idle_In"
-        },
         "Respawn>idle": {
           "clip": "Spawn_toIdle_ASU_Teemo_anm"
-        },
-        "Run_Base>idle": {
-          "clip": "Idle_In"
-        },
-        "Run_In_ASU_Teemo_anm>idle": {
-          "clip": "Idle_In"
-        },
-        "Spell1>idle": {
-          "clip": "Spell1_ToIdle"
-        },
-        "Spell1_ToRun>idle": {
-          "clip": "Idle_In"
         }
       },
       "clipBlends": {
