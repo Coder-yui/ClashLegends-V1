@@ -1054,6 +1054,7 @@ export class MotionSequence {
       const held = this.resolve(goal, tick);
       this.heldAt = tick;
       this.event = undefined;
+      this.outBlend = undefined;
       this.bridge = undefined;
       this.lastSwing = undefined;
       this.goal = undefined;
@@ -1063,6 +1064,7 @@ export class MotionSequence {
     this.heldAt = undefined;
     if (goal.key === "controlled-idle") {
       this.event = undefined;
+      this.outBlend = undefined;
       this.bridge = undefined;
       this.lastSwing = undefined;
       this.displayed = goal;
@@ -1073,6 +1075,7 @@ export class MotionSequence {
     if (goal.playback) {
       this.goal = goal.key;
       this.bridge = undefined;
+      this.outBlend = undefined;
       this.displayed = this.continueSwing(goal, tick);
       this.lastClip = this.displayed.clip;
       return this.displayed;
@@ -1177,7 +1180,8 @@ export class MotionSequence {
       // A one-shot entrance consumes movement time, not loop time. Keep its
       // exact end so a sample between ticks advances only by the overshoot.
       this.locomotionStart = this.bridge?.end ?? goal.start;
-      if (edge) this.outBlend = edge.outBlend;
+      // An interrupted bridge must not donate its exit blend to a new action.
+      if (!this.event) this.outBlend = edge ? edge.outBlend : undefined;
       this.goal = goal.key;
     }
     if (this.event && tick < this.event.end!) {

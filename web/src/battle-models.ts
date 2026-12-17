@@ -1,3 +1,4 @@
+import { MotionBlend } from "./motion-blend";
 import { loadNexusTrails, NexusTrails } from "./nexus-trails";
 import { modelBytes } from "./game-startup";
 import { weaponFormsForAsset } from "./unit-presentation";
@@ -492,7 +493,8 @@ export class ActorModel {
   >();
   private blendTicks = 2;
   private changedJayceWeapon = false;
-  private outgoing = new Map<AnimationAction, number>();
+  private blend = new MotionBlend();
+  private poseHeld = false;
   private active?: AnimationAction;
   private key = "";
   private baseMeshes: Mesh[] = [];
@@ -640,7 +642,7 @@ export class ActorModel {
       ...(trace && this.weaponPose?.time !== undefined && {
         weapon: this.weaponPose.clip.name, weaponTime: this.weaponPose.time,
       }),
-      ...(trace && { outgoing: [...this.outgoing.keys()].map(a => ({
+      ...(trace && { outgoing: [...this.blend.outgoing.keys()].map(a => ({
         clip: a.getClip().name, weight: a.getEffectiveWeight(),
       })) }),
       layers: [...this.debris.values()]
@@ -674,6 +676,8 @@ export class ActorModel {
   }
 
   sample(motion: Motion, tick: number, freeze: boolean) {
+    const resumed = this.poseHeld && !freeze;
+    this.poseHeld = freeze;
     if (freeze && this.active && this.previousTick === tick) return;
     if (motion.clip === this.profile.additive) {
       const layer = this.actions.get(motion.clip)!;
@@ -709,7 +713,11 @@ export class ActorModel {
     // from clip length. A swing with an explicit clock is already a one-shot.
     const looping = motion.end === undefined && !motion.playback;
     const sameTick = this.previousTick === tick;
-    const delta = Math.max(0, tick - (this.previousTick ?? tick));
+    // A held loop resumes from its captured pose. One-shots still sample the
+    // host's current phase, including protected casts that continued under CC.
+    const elapsed = Math.max(0, tick - (this.previousTick ?? tick));
+    const delta = resumed ? Math.min(1, elapsed) : elapsed;
+    if (resumed) this.transition += elapsed - delta;
     this.previousTick = tick;
 
     const swap = this.lastUnit?.visual?.weaponSwapStart;
@@ -745,18 +753,7 @@ export class ActorModel {
           this.active = exit;
         }
       }
-      this.outgoing.clear();
-      for (const previous of this.actions.values()) {
-        if (
-          previous !== this.additive &&
-          !previous.getClip().name.startsWith("NativeBreak") &&
-          previous !== action && previous !== gait &&
-          previous.isScheduled() &&
-          previous.getEffectiveWeight() > 0
-        ) {
-          this.outgoing.set(previous, previous.getEffectiveWeight());
-        }
-      }
+      this.blend.begin(this.active, this.gait, action, gait);
       this.blendTicks = this.changedJayceWeapon ? 0 : motionBlendTicks(this.profile, this.active?.getClip().name, motion);
       this.transition = firstGroundPose ? landing : tick;
       // Carry the normalized stride into the other weapon's run cycle and
@@ -791,18 +788,7 @@ export class ActorModel {
       this.blendTicks,
       Math.max(0, (motion.release ?? Infinity) - this.transition),
     );
-    const weight =
-      this.outgoing.size && blend > 0
-        ? Math.min(1, (tick - this.transition) / blend)
-        : 1;
-    let remaining = 0;
-    for (const [old, from] of this.outgoing) {
-      if (!old.getClip().name.endsWith(":legs")) remaining += from;
-      old.setEffectiveWeight(from * (1 - weight));
-      if (weight === 1) old.stop();
-    }
-    if (weight === 1) this.outgoing.clear();
-    action.setEffectiveWeight(1 - (1 - weight) * remaining);
+    action.setEffectiveWeight(this.blend.sample(tick - this.transition, blend));
     if (gait) {
       gait.time = this.loopTime % gait.getClip().duration;
       gait.setEffectiveWeight(action.getEffectiveWeight());
