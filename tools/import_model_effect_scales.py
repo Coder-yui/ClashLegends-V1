@@ -109,6 +109,15 @@ def model_scales(final, work):
             if ratio:
                 # GLB scene units per source skin unit; the actor supplies profile.scale.
                 result[asset] = float(f"{ratio / info[1]:.7g}")
+    if not result:
+        return result
+    # Too few long bone pairs for a median. The egg GLB retains its Model
+    # node's 0.012 scale. The flag and keg use the unscaled source meshes.
+    # The pillar is copied directly from the VFX mesh without a skin.
+    boxes = json.loads((WEB / "src/native-unit-boxes.json").read_text())
+    for asset, baked in {"anivia_egg": 0.012, "demacian_standard": 1, "powder_keg": 1}.items():
+        result.setdefault(asset, baked / boxes[asset][3])
+    result["pillar_of_ice"] = 1.0
     return result
 
 

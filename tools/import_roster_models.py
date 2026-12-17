@@ -13,9 +13,6 @@ from source_glb import Model, pack_tracks
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
 GNAR_GRAPH = ROOT / "web/src/gnar-animation-graph.json"
-MODEL_SCALES = ROOT / "web/src/model-effect-scales.json"
-DESIGN_SCALE = {"jinx": 0.01, "gnar": 0.01,
-                **json.loads((ROOT / "web/src/model-art-scales.json").read_text())}
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
 # Animation time in the original clip can differ from the 20 Hz impact delay.
 CAST_MARKERS = {"gnar.rage-burst": 17 / 30, "pantheon.comet-spear": 0.25}
@@ -247,12 +244,8 @@ def profile(key, form, options):
             **({"blend": spec["blend_in"] * 20} if "blend_in" in spec else {}),
         }
     idle = roles["idle"][0]
-    # Deployment variants and regeneration spawns share the same ranged fish rig.
-    scale_key = "voidfish_ranged" if form["asset"] == "voidfish_ranged" else key
     result = {
         "asset": form["asset"],
-        "scale": (DESIGN_SCALE[scale_key] * 40 / json.loads(MODEL_SCALES.read_text())[form["asset"]]
-                  if scale_key in DESIGN_SCALE else 40),
         "idle": idle,
         "run": roles.get("move", [idle])[0],
         "attacks": [

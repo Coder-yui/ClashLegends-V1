@@ -10,7 +10,28 @@ import {
 export const board = maps.find((m) => m.id === "training-crossing")!;
 export const cols = board.width / board.tile,
   rows = board.height / board.tile;
-const storageKey = "workbench.model-comparison.v2";
+const storageKey = "workbench.model-comparison.v3";
+// v2 saved even untouched radii as numbers. Only migrate the old defaults.
+const previousRadius: Readonly<Record<string, number>> = {
+  anivia: 18, anivia_egg: 12, aurelionsol: 18, azir: 21, belveth: 24,
+  blitzcrank: 18, corki: 18, daisy: 24, darius: 21, ekko: 18,
+  enraged_reksai: 21, evolution_turret: 21, fiddlesticks: 21, garen: 24, gold_ward: 21,
+  graves: 21, gwen: 18, hecarim: 21, imp: 12, jack_in_the_box: 21,
+  jax: 21, jayce: 18, kassadin: 18, kayle: 18, kayle_ranged: 18, kayn: 18,
+  kayn_assassin: 18, kayn_slayer: 18, lulu: 15, malphite: 24, masteryi: 18,
+  nest_reksai: 21, nocturne: 18, olaf: 18, olaf_single: 18, ornn: 24,
+  pillar_of_ice: 21, pix: 9, pix_single: 9, powder_keg: 20,
+  queen_nest: 25, reksai: 21, rift_herald: 27,
+  sand_soldier: 18, scarecrow: 21, scuttle_crab: 18, sett: 21, shurima_guard: 18,
+  sion: 27, sivir: 18, sona: 21, soul_tentacle: 21, target_dummy: 20,
+  teemo: 15, thorn_spitter: 21, tristana: 15, tryndamere: 21, vine_lasher: 21,
+  void_scuttle_crab: 24, voidling: 12, voidmite: 12, xin: 18, yorick: 21,
+  ziggs: 15,
+};
+// These pieces used a relative slider before their GLB conversions were registered.
+const previousRelativeA: Readonly<Record<string, number>> = {
+  anivia_egg: .0075, demacian_standard: .01, pillar_of_ice: .009, powder_keg: .7 / 1.1 / 40,
+};
 
 interface Rule {
   type: string;
@@ -86,7 +107,7 @@ export interface Piece {
   radius: number;
 }
 function defaultScale(spec: Spec) {
-  return spec.native ? (spec.profile.scale * spec.native) / 40 : 1;
+  return spec.native ? Number((spec.profile.scale * spec.native / 40).toPrecision(12)) : 1;
 }
 export function piece(
   spec: Spec,
@@ -140,8 +161,12 @@ function startingLayout() {
 // Persist explicit size edits. Pieces at the profile default follow later art configuration edits.
 export function saveLayout(pieces: Piece[]) {
   const saved = pieces.map(p => {
-    const scale = defaultScale(specs.get(p.spec)!);
-    return Math.abs(p.scale - scale) < 1e-12 ? { ...p, scale: null } : p;
+    const spec = specs.get(p.spec)!;
+    return {
+      ...p,
+      scale: Math.abs(p.scale - defaultScale(spec)) < 1e-12 ? null : p.scale,
+      radius: p.radius === spec.radius ? null : p.radius,
+    };
   });
   localStorage.setItem(storageKey, JSON.stringify(saved));
 }
@@ -149,15 +174,18 @@ export function saveLayout(pieces: Piece[]) {
 export function loadLayout(): Piece[] {
   try {
     const saved = localStorage.getItem(storageKey);
-    const values: Piece[] = JSON.parse(saved ?? localStorage.getItem("workbench.model-comparison.v1") ?? "null");
+    const v2 = saved === null ? localStorage.getItem("workbench.model-comparison.v2") : null;
+    const values: Piece[] = JSON.parse(saved ?? v2 ?? localStorage.getItem("workbench.model-comparison.v1") ?? "null");
     if (
       Array.isArray(values) &&
       new Set(values.map((p) => p.id)).size === values.length &&
       values.every((p) => {
         const s = specs.get(p.spec);
-        if (s && p.scale === null) p.scale = defaultScale(s);
+        if (!s) return false;
+        if (p.scale === null) p.scale = defaultScale(s);
+        else if (saved === null && previousRelativeA[s.kind]) p.scale *= previousRelativeA[s.kind];
+        if (p.radius === null || (saved === null && p.radius === previousRadius[s.kind])) p.radius = s.radius;
         return (
-          s &&
           typeof p.id === "string" &&
           Number.isFinite(p.scale) &&
           p.scale > 0 &&
@@ -172,7 +200,7 @@ export function loadLayout(): Piece[] {
         );
       })
     ) {
-      if (saved === null) {
+      if (saved === null && v2 === null) {
         // Upgrade the previous defaults while retaining placement and custom edits.
         for (const p of values) {
           const s = specs.get(p.spec)!;

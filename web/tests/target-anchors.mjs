@@ -370,8 +370,8 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   if (fx("hit/" + incoming).name !== "teemo/hit" || fx("hit/" + outgoing))
     throw Error("Projectile hit on a minion must use the attacker's effect");
   frame.cues = [];
-  const sivir = {...unit("sivir", 202), visual: {buff: true, lightningShieldStart: 160}, radius: 18, x: 300, y: 560};
-  const herald = {...unit("rift_herald", 203), radius: 30, x: 460, y: 590};
+  const sivir = {...unit("sivir", 202), visual: {buff: true, lightningShieldStart: 160}, radius: rules.sivir.radius, x: 300, y: 560};
+  const herald = {...unit("rift_herald", 203), radius: rules.rift_herald.radius, x: 460, y: 590};
   frame.units.push(sivir, herald);
   const personal = "unit/" + sivir.id + "/sivir/shield";
   const granted = "unit/" + sivir.id + "/medium_lightning/shield";
@@ -389,8 +389,9 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(towerRig.bodyPoint("center", v).y, (footY + helmetY) / 2, "tower statue midpoint");
   const sivirRig = view.actors.get(sivir.id);
   const parked = sivirRig.bodyPoint("center", v.clone());
-  near(sivirRig.bodyPoint("shieldRest", v).y - sivirRig.root.position.y, 42.145, "Sivir resting shield height");
-  near(parked.y - sivirRig.root.position.y, 29.005, "Sivir body midpoint");
+  const sivirScale = sivirRig.profile.scale / 40; // Reference samples were measured at scene scale 40.
+  near(sivirRig.bodyPoint("shieldRest", v).y - sivirRig.root.position.y, 42.145 * sivirScale, "Sivir resting shield height");
+  near(parked.y - sivirRig.root.position.y, 29.005 * sivirScale, "Sivir body midpoint");
   const sourceRig = view.load(sivirRig.profile).scene;
   const rest = sourceRig.worldToLocal(sourceRig.getObjectByName("C_Buffbone_Glb_Center_Loc").getWorldPosition(v.clone()));
   const expectedShell = () => sivirRig.root.localToWorld(rest.clone());

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import configured from "../src/model-art-scales.json" with { type: "json" };
+import rules from "../../content/battle_rules.json" with { type: "json" };
+import tiers from "../../content/unit_size_tiers.json" with { type: "json" };
 
 const art = Object.fromEntries(Object.keys(configured).map((kind, i) => [kind, .013 + .001 * i]));
 const { outputFiles } = await build({
@@ -12,7 +14,9 @@ const { outputFiles } = await build({
   } }],
   stdin: {
     resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
-    contents: `export { profileFor } from "./battle-motion";
+    contents: `export { profileFor, followupProfile } from "./battle-motion";
+      export { specs, piece, sceneScale, saveLayout, loadLayout } from "./model-comparison-data";
+      export { unitSkillRange } from "./workbench-skill-range";
       export { missile, baronMount, associatedSystems } from "./effect-bindings";
       export { attackImpact } from "./attack-impact";
       export { particleDimensions } from "./effect-size";
@@ -21,9 +25,56 @@ const { outputFiles } = await build({
       export { BattleEffects } from "./battle-effects";`,
   },
 });
-const { profileFor, missile, baronMount, associatedSystems, attackImpact, particleDimensions, previewScale, baked, BattleEffects } =
+const { profileFor, followupProfile, specs, piece, sceneScale, saveLayout, loadLayout, unitSkillRange,
+  missile, baronMount, associatedSystems, attackImpact, particleDimensions, previewScale, baked, BattleEffects } =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 const near = (a, b, label) => assert.ok(Math.abs(a - b) < 1e-8, label + ": " + a + " vs " + b);
+
+for (const [kind, rule] of Object.entries(rules)) {
+  if (!rule.hp) continue;
+  assert.ok(specs.has(kind + "/0/0"), kind);
+  for (const stats of [rule, rule.transformed_stats].filter(Boolean)) {
+    if ((stats.type ?? rule.type) === "unit")
+      assert.equal(stats.size_tier, tiers.findLast(t => stats.radius >= t.min).id, kind);
+  }
+}
+for (const s of specs.values()) {
+  const p = piece(s, 0, 0);
+  assert.ok(s.native > 0, s.id);
+  near(sceneScale(p, s), s.profile.scale, s.id);
+  const owner = ({
+    anivia_egg: "anivia", kayle_ranged: "kayle", nest_reksai: "reksai", enraged_reksai: "reksai",
+    shurima_guard: "sand_soldier", fiddlesticks: "scarecrow", olaf_single: "olaf",
+    pix_single: "pix", void_spawn_single: "void_spawn", voidfish_ranged_single: "voidfish_ranged",
+    voidfish_ranged_army: "voidfish_ranged",
+  })[s.kind] ?? (s.kind === "gnar" && s.alternateForm ? "gnar-alt" : s.kind);
+  near(p.scale, art[owner], s.id + " A");
+  const follow = followupProfile(s.profile);
+  if (follow && follow.asset.endsWith("-death"))
+    near(follow.scale * baked[follow.asset], art[owner] * 40, follow.asset);
+}
+near(unitSkillRange("sett", "sett/cast_body").scale, art.sett * 40, "Sett range preview");
+
+const saved = new Map();
+globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (k, v) => saved.set(k, v) };
+const legacy = (kind, scale, radius) => ({ id: kind, spec: kind + "/0/0", col: 1, row: 1, scale, radius });
+saved.set("workbench.model-comparison.v2", JSON.stringify([
+  legacy("anivia_egg", null, 12), legacy("powder_keg", 1.2, 23), legacy("ashe", .017, 11),
+  legacy("pillar_of_ice", null, 21), { ...legacy("powder_keg", null, 20), id: "keg-default" },
+]));
+const migrated = loadLayout();
+near(migrated[0].scale, art.anivia, "egg inherits A");
+assert.equal(migrated[0].radius, rules.anivia_egg.radius);
+near(migrated[1].scale, 1.2 * .7 / 1.1 / 40, "barrel relative edit");
+assert.equal(migrated[1].radius, 23);
+assert.deepEqual(migrated[2], legacy("ashe", .017, 11));
+for (const [item, kind] of [[migrated[3], "pillar_of_ice"], [migrated[4], "powder_keg"]]) {
+  near(item.scale, art[kind], kind + " default A");
+  assert.equal(item.radius, rules[kind].radius);
+}
+saveLayout(migrated);
+assert.deepEqual(loadLayout(), migrated);
+delete globalThis.localStorage;
 
 for (const [kind, a] of Object.entries(art)) for (const team of [0, 1]) {
   const unit = kind === "gnar-alt" ? { kind: "gnar", alternateForm: true, team } : { kind, team };

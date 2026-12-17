@@ -75,13 +75,29 @@ export interface ModelProfile {
   casts?: Record<string, { clip: string; marker: number; blend?: number; action?: string }>;
 }
 
+// Shared forms keep their own baked rig conversion but use the same art setting.
+const sharedArt: Partial<Record<string, keyof typeof artScales>> = {
+  "aatrox-alt": "aatrox", "jayce-alt": "jayce", "jinx-alt": "jinx", "sion-alt": "sion",
+  anivia_egg: "anivia", kayle_ranged: "kayle",
+  enraged_reksai: "reksai", nest_reksai: "reksai",
+  "scuttle_crab-death": "scuttle_crab", "void_scuttle_crab-death": "void_scuttle_crab",
+};
+
+// The rig table accounts for Skin0 skinScale and units already baked into the GLB.
+function modelScaleAtA(asset: string, owner = sharedArt[asset] ?? asset) {
+  const a = artScales[owner as keyof typeof artScales];
+  const rig = rigScales[asset as keyof typeof rigScales];
+  if (!a || !rig) throw new Error(`Missing model scale for ${asset} (${owner})`);
+  return a * 40 / rig;
+}
+
 // GLB axes are Y-up / +Z forward. Scales are in battlefield units.
 const ashe: ModelProfile = {
   asset: "ashe",
   deploy: "Idle1",
   deployTail: true,
   blends: { attack: 1.2, idle: 2 },
-  scale: 0.48,
+  scale: modelScaleAtA("ashe"),
   idle: "Idle1",
   run: "Run",
   attacks: attacks(["Attack1", "Attack2"]),
@@ -89,21 +105,15 @@ const ashe: ModelProfile = {
   hand: "R_hand",
   casts: { "ashe.volley": { clip: "Spell2", marker: 9 / 30, blend: 1 } },
 };
-// The rig table accounts for Skin0 skinScale and units already baked into the GLB.
-function modelScaleAtA(asset: keyof typeof rigScales, kind: keyof typeof artScales) {
-  return artScales[kind] * 40 / rigScales[asset];
-}
-
 function building(
-  asset: string,
-  scale: number,
+  asset: keyof typeof rigScales,
   idle: string,
   death: string,
   options: Partial<ModelProfile> = {},
 ): ModelProfile {
   return {
     asset,
-    scale,
+    scale: modelScaleAtA(asset, asset.replace(/-(blue|red)$/, "")),
     idle,
     run: idle,
     attacks: [],
@@ -114,19 +124,13 @@ function building(
 function attacks(names: string[]) {
   return names.map((clip) => ({ clip }));
 }
-function teams(base: ModelProfile): [ModelProfile, ModelProfile] {
-  return ["blue", "red"].map((team) => ({
-    ...base,
-    asset: base.asset + "-" + team,
-  })) as [ModelProfile, ModelProfile];
-}
 function laneBuilding(
-  kind: "princess_tower" | "nexus" | "inhibitor",
+  kind: "princess_tower" | "nexus" | "inhibitor" | "target_dummy",
   idle: string, death: string, options: Partial<ModelProfile>,
 ): [ModelProfile, ModelProfile] {
   const profile = (team: "blue" | "red") => {
     const asset = `${kind}-${team}` as const;
-    return building(asset, modelScaleAtA(asset, kind), idle, death, options);
+    return building(asset, idle, death, options);
   };
   return [profile("blue"), profile("red")];
 }
@@ -152,16 +156,13 @@ function minions(
 }
 const standardAttacks = ["Attack1", "Attack2"],
   cannonAttacks = ["Attack1_BASE", "Attack2_BASE"];
-const dummy = teams(
-  building("target_dummy", 90, "Idle1_Base", "Death", {
-    death: { clip: "Death", ticks: 20, blend: 0 },
-    events: { hit: { clip: "Hit", blend: 0.8, outBlend: 1.6 } },
-    deploy: "Spawn",
-  }),
-);
+const dummy = laneBuilding("target_dummy", "Idle1_Base", "Death", {
+  death: { clip: "Death", ticks: 20, blend: 0 },
+  events: { hit: { clip: "Hit", blend: 0.8, outBlend: 1.6 } },
+  deploy: "Spawn",
+});
 const effigy = building(
   "scarecrow",
-  0.48,
   "fiddlesticks_idle1",
   "fiddlesticks_death_effigies",
   {
@@ -262,7 +263,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   target_dummy: dummy,
   training_dummy: dummy,
   training_unit_dummy: dummy,
-  apex_turret: building("apex_turret", 0.66, "Idle1", "Death", {
+  apex_turret: building("apex_turret", "Idle1", "Death", {
     hand: "Buffbone_Glb_Weapon_1",
     casts: {
       "apex_turret.hextech-piercing-laser": {
@@ -273,7 +274,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     deploy: "Spawn",
     attacks: attacks(["Attack1"]),
   }),
-  evolution_turret: building("evolution_turret", 0.88, "Idle1", "Death", {
+  evolution_turret: building("evolution_turret", "Idle1", "Death", {
     hand: "Rocket",
     dormant: "Deactivate_Idle",
     transitions: {
@@ -286,34 +287,31 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   }),
   demacian_standard: building(
     "demacian_standard",
-    0.4,
     "summonerbeacon_idle",
     "summonerbeacon_death",
     { fixedFacing: true },
   ),
   gold_ward: building(
     "gold_ward",
-    0.72,
     "sightward_base_idle",
     "sightward_base_idle_death",
     { deploy: "sightward_base_idlein" },
   ),
-  jack_in_the_box: building("jack_in_the_box", 4, "Idle1", "Death", {
+  jack_in_the_box: building("jack_in_the_box", "Idle1", "Death", {
     hand: "head",
     attacks: attacks(["Attack1"]),
   }),
-  pillar_of_ice: building("pillar_of_ice", 0.36, "Idle", "Death", {
+  pillar_of_ice: building("pillar_of_ice", "Idle", "Death", {
     barHeight: 3.06 * 40,
     deploy: "Rise",
     fixedFacing: true,
   }),
-  powder_keg: building("powder_keg", 0.7, "Idle1", "Death", {
+  powder_keg: building("powder_keg", "Idle1", "Death", {
     events: { hit: { clip: "Timer", blend: 0, outBlend: 1.6 } },
     deploy: "Spawn",
   }),
   queen_nest: building(
     "queen_nest",
-    0.468,
     "reksaitunnel_idle1",
     "reksaitunnel_death_open",
     {
@@ -325,7 +323,6 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
   fiddlesticks: effigy,
   soul_tentacle: building(
     "soul_tentacle",
-    0.4,
     "illaoiminion_idleangry",
     "illaoiminion_death",
     {
@@ -335,7 +332,7 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
       death: { clip: "illaoiminion_death", ticks: 16, blend: 1.6 },
     },
   ),
-  sun_disc: building("sun_disc", modelScaleAtA("sun_disc", "sun_disc"), "Idle1_Base", "Death", {
+  sun_disc: building("sun_disc", "Idle1_Base", "Death", {
     hand: "joint2",
     deploy: "Spawn",
     attacks: attacks(cannonAttacks),
@@ -371,53 +368,34 @@ const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {
     ),
     death: discDeath,
   }),
-  thorn_spitter: building("thorn_spitter", 0.64, "Idle1", "Death", {
+  thorn_spitter: building("thorn_spitter", "Idle1", "Death", {
     setupPose: "Buffbones",
     hand: "Buffbone_Glb_Weapon_1",
     deploy: "Up",
     attacks: attacks(["Attack1"]),
   }),
-  vine_lasher: building("vine_lasher", 0.64, "Idle1", "Death", {
+  vine_lasher: building("vine_lasher", "Idle1", "Death", {
     deploy: "Up",
     attacks: attacks(standardAttacks),
   }),
-  tombstone: building("tombstone", 0.2, "Idle1", "Death", {
+  tombstone: building("tombstone", "Idle1", "Death", {
     barHeight: 1.34 * 40,
     clipBlends: { "Spawn>Idle1": 0 },
     deploy: "Spawn",
   }),
-  void_gate: building("void_gate", 68, "Idle1", "Death", {
+  void_gate: building("void_gate", "Idle1", "Death", {
     deploy: "Spawn",
     additive: "Spit",
     events: { summon: { clip: "Spit", ticks: 0.9333333 * 20 } },
     death: { clip: "Death", ticks: 44, blend: 0, holdEnd: true },
   }),
 };
-const roster: Record<string, ModelProfile[]> = {
-  ...rosterData as unknown as Record<string, ModelProfile[]>,
-  // Summons use the asset's A, including the ranged army and its single respawn.
-  ...Object.fromEntries((["tibbers", "voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"] as const)
-    .map(kind => [kind, (rosterData[kind] as unknown as ModelProfile[]).map(profile => {
-      const asset = profile.asset as "tibbers" | "voidfish" | "voidfish_ranged";
-      return { ...profile, scale: modelScaleAtA(asset, asset) };
-    })])),
-  pantheon: (rosterData.pantheon as unknown as ModelProfile[]).map(profile => ({
-    ...profile, scale: modelScaleAtA("pantheon", "pantheon"),
-  })),
-  gnar: (rosterData.gnar as unknown as ModelProfile[]).map(profile => {
-    const asset = profile.asset as "gnar" | "gnar-alt";
-    return { ...profile, scale: modelScaleAtA(asset, asset) };
-  }),
-  jinx: (rosterData.jinx as unknown as ModelProfile[]).map(profile => ({
-    ...profile, scale: modelScaleAtA(profile.asset as "jinx" | "jinx-alt", "jinx"),
-  })),
-  jayce: (rosterData.jayce as unknown as ModelProfile[]).map(profile => ({
-    ...profile, scale: modelScaleAtA(profile.asset as "jayce" | "jayce-alt", "jayce"),
-  })),
-  aatrox: (rosterData.aatrox as unknown as ModelProfile[]).map(profile => ({
-    ...profile, scale: modelScaleAtA(profile.asset as "aatrox" | "aatrox-alt", "aatrox"),
-  })),
-};
+const roster: Record<string, ModelProfile[]> = Object.fromEntries(
+  Object.entries(rosterData).map(([kind, forms]) => [
+    kind,
+    forms.map(profile => ({ ...profile, scale: modelScaleAtA(profile.asset) })) as ModelProfile[],
+  ]),
+);
 // Exit keeps the winged rig and switches off the sword extension layer.
 const aatroxExit: ModelProfile = {
   ...roster.aatrox[1],
@@ -483,7 +461,7 @@ export function followupProfile(
   if (known) return known;
   const body = {
     asset: follow.asset,
-    scale: 40,
+    scale: modelScaleAtA(follow.asset),
     idle: follow.clip,
     run: follow.clip,
     attacks: [],

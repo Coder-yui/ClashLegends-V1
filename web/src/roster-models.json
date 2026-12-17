@@ -2,7 +2,6 @@
   "aatrox": [
     {
       "asset": "aatrox",
-      "scale": 40.24613867645542,
       "idle": "Idle1",
       "run": "Run_Base",
       "attacks": [
@@ -93,7 +92,6 @@
     },
     {
       "asset": "aatrox-alt",
-      "scale": 40.24613867645542,
       "idle": "Aatrox_ULT_Idle_anm",
       "run": "Run_Ult",
       "attacks": [
@@ -165,7 +163,6 @@
   "anivia": [
     {
       "asset": "anivia",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -242,7 +239,6 @@
   "anivia_egg": [
     {
       "asset": "anivia_egg",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Idle1",
       "attacks": [],
@@ -282,7 +278,6 @@
   "aurelionsol": [
     {
       "asset": "aurelionsol",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run1B",
       "attacks": [],
@@ -406,7 +401,6 @@
   "azir": [
     {
       "asset": "azir",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -506,7 +500,6 @@
   "belveth": [
     {
       "asset": "belveth",
-      "scale": 40,
       "idle": "Idle_Ult_anm",
       "run": "Run_Ult_anm",
       "attacks": [
@@ -613,7 +606,6 @@
   "blitzcrank": [
     {
       "asset": "blitzcrank",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -673,7 +665,6 @@
   "corki": [
     {
       "asset": "corki",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -751,7 +742,6 @@
   "daisy": [
     {
       "asset": "daisy",
-      "scale": 40,
       "idle": "IvernMinion_idle_anm",
       "run": "Run",
       "attacks": [
@@ -800,7 +790,6 @@
   "darius": [
     {
       "asset": "darius",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -854,7 +843,6 @@
   "ekko": [
     {
       "asset": "ekko",
-      "scale": 40,
       "idle": "PunkGenius_Idle01_anm",
       "run": "Run_Base",
       "attacks": [
@@ -986,7 +974,6 @@
   "enraged_reksai": [
     {
       "asset": "enraged_reksai",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run1",
       "attacks": [
@@ -1036,7 +1023,6 @@
   "garen": [
     {
       "asset": "garen",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -1126,7 +1112,6 @@
   "gnar": [
     {
       "asset": "gnar",
-      "scale": 34.28591020520118,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -1188,7 +1173,6 @@
     },
     {
       "asset": "gnar-alt",
-      "scale": 43.99991332017076,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -1282,7 +1266,6 @@
   "graves": [
     {
       "asset": "graves",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -1349,7 +1332,6 @@
   "gwen": [
     {
       "asset": "gwen",
-      "scale": 40,
       "idle": "Idle_anm",
       "run": "Run_anm",
       "attacks": [
@@ -1596,7 +1578,6 @@
   "hecarim": [
     {
       "asset": "hecarim",
-      "scale": 40,
       "idle": "Hecarim_idle1_anm",
       "run": "Run",
       "attacks": [
@@ -1698,7 +1679,6 @@
   "imp": [
     {
       "asset": "imp",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run1",
       "attacks": [
@@ -1766,7 +1746,6 @@
   "ivern": [
     {
       "asset": "ivern",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -1832,7 +1811,6 @@
   "jax": [
     {
       "asset": "jax",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -1949,7 +1927,6 @@
   "jayce": [
     {
       "asset": "jayce",
-      "scale": 40,
       "idle": "jayce_ranged_idle1_anm",
       "run": "Ranged_Run",
       "attacks": [
@@ -2005,7 +1982,6 @@
     },
     {
       "asset": "jayce-alt",
-      "scale": 40,
       "idle": "jayce_melee_idle1_anm",
       "run": "Run",
       "attacks": [
@@ -2055,7 +2031,6 @@
   "jinx": [
     {
       "asset": "jinx",
-      "scale": 39.34301105833683,
       "idle": "Jinx_Rlauncher_idle1_anm",
       "run": "Jinx_Rlauncher_run_anm",
       "attacks": [
@@ -2130,7 +2105,6 @@
     },
     {
       "asset": "jinx-alt",
-      "scale": 39.34301105833683,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -2203,7 +2177,6 @@
   "kassadin": [
     {
       "asset": "kassadin",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run_Base",
       "attacks": [
@@ -2278,7 +2251,6 @@
   "kayle": [
     {
       "asset": "kayle",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run1",
       "attacks": [
@@ -2368,7 +2340,6 @@
   "kayle_ranged": [
     {
       "asset": "kayle_ranged",
-      "scale": 40,
       "idle": "IdlePassive",
       "run": "Kayle_RunPassive_anm",
       "attacks": [
@@ -2465,7 +2436,6 @@
   "kayn": [
     {
       "asset": "kayn",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -2554,7 +2524,6 @@
   "kayn_assassin": [
     {
       "asset": "kayn_assassin",
-      "scale": 40,
       "idle": "Kayn_Idle1_Assassin_anm",
       "run": "Run_Assassin",
       "attacks": [
@@ -2643,7 +2612,6 @@
   "kayn_slayer": [
     {
       "asset": "kayn_slayer",
-      "scale": 40,
       "idle": "Idle1_Slayer",
       "run": "Run_Slayer",
       "attacks": [
@@ -2733,7 +2701,6 @@
   "lulu": [
     {
       "asset": "lulu",
-      "scale": 40,
       "idle": "Lulu_idle0_anm",
       "run": "Run",
       "attacks": [
@@ -2800,7 +2767,6 @@
   "malphite": [
     {
       "asset": "malphite",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -2859,7 +2825,6 @@
   "malzahar": [
     {
       "asset": "malzahar",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -2965,7 +2930,6 @@
   "masteryi": [
     {
       "asset": "masteryi",
-      "scale": 40,
       "idle": "masteryi_2013_idle1_anm",
       "run": "Run",
       "attacks": [
@@ -3028,7 +2992,6 @@
   "missfortune": [
     {
       "asset": "missfortune",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -3094,7 +3057,6 @@
   "nest_reksai": [
     {
       "asset": "nest_reksai",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run1",
       "attacks": [
@@ -3144,7 +3106,6 @@
   "nocturne": [
     {
       "asset": "nocturne",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -3217,7 +3178,6 @@
   "olaf": [
     {
       "asset": "olaf",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -3272,7 +3232,6 @@
   "olaf_single": [
     {
       "asset": "olaf",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -3327,7 +3286,6 @@
   "ornn": [
     {
       "asset": "ornn",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -3452,7 +3410,6 @@
   "pantheon": [
     {
       "asset": "pantheon",
-      "scale": 38.095238095238095,
       "idle": "Idle1",
       "run": "Run_Base",
       "attacks": [
@@ -3688,7 +3645,6 @@
   "pix": [
     {
       "asset": "pix",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -3734,7 +3690,6 @@
   "pix_single": [
     {
       "asset": "pix",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -3780,7 +3735,6 @@
   "reksai": [
     {
       "asset": "reksai",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run1",
       "attacks": [
@@ -3837,7 +3791,6 @@
   "rift_herald": [
     {
       "asset": "rift_herald",
-      "scale": 40,
       "idle": "Idle_Base",
       "run": "Run",
       "attacks": [
@@ -3949,7 +3902,6 @@
   "samira": [
     {
       "asset": "samira",
-      "scale": 40,
       "idle": "Idle_anm",
       "run": "Run_OOC_anm",
       "attacks": [
@@ -4093,7 +4045,6 @@
   "sand_soldier": [
     {
       "asset": "sand_soldier",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -4148,7 +4099,6 @@
   "scuttle_crab": [
     {
       "asset": "scuttle_crab",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [],
@@ -4188,7 +4138,6 @@
   "sett": [
     {
       "asset": "sett",
-      "scale": 40,
       "idle": "Idle_Base",
       "run": "Run_Base",
       "attacks": [
@@ -4362,7 +4311,6 @@
   "shurima_guard": [
     {
       "asset": "sand_soldier",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -4417,7 +4365,6 @@
   "sion": [
     {
       "asset": "sion",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -4493,7 +4440,6 @@
     },
     {
       "asset": "sion-alt",
-      "scale": 40,
       "idle": "Passive_Idle1",
       "run": "Sion_Passive_Run_anm",
       "attacks": [
@@ -4541,7 +4487,6 @@
   "sivir": [
     {
       "asset": "sivir",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -4596,7 +4541,6 @@
   "sona": [
     {
       "asset": "sona",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -4675,7 +4619,6 @@
   "teemo": [
     {
       "asset": "teemo",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run_Base",
       "attacks": [
@@ -4779,7 +4722,6 @@
   "tibbers": [
     {
       "asset": "tibbers",
-      "scale": 40.615397112429875,
       "idle": "annietibbers_idle1",
       "run": "annietibbers_run",
       "attacks": [
@@ -4820,7 +4762,6 @@
   "tristana": [
     {
       "asset": "tristana",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -4868,7 +4809,6 @@
   "tryndamere": [
     {
       "asset": "tryndamere",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -4917,7 +4857,6 @@
   "twisted_fate": [
     {
       "asset": "twisted_fate",
-      "scale": 40,
       "idle": "twistedfate_2012_idle1_anm",
       "run": "Run1",
       "attacks": [
@@ -5004,7 +4943,6 @@
   "twitch": [
     {
       "asset": "twitch",
-      "scale": 40,
       "idle": "Idle1_Base",
       "run": "Run",
       "attacks": [
@@ -5086,7 +5024,6 @@
   "void_scuttle_crab": [
     {
       "asset": "void_scuttle_crab",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [],
@@ -5126,7 +5063,6 @@
   "void_spawn": [
     {
       "asset": "void_spawn",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -5167,7 +5103,6 @@
   "void_spawn_single": [
     {
       "asset": "void_spawn",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -5208,7 +5143,6 @@
   "voidfish": [
     {
       "asset": "voidfish",
-      "scale": 37.142857142857146,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -5257,7 +5191,6 @@
   "voidfish_ranged": [
     {
       "asset": "voidfish_ranged",
-      "scale": 37.142857142857146,
       "idle": "ranged_idle",
       "run": "ranged_run",
       "attacks": [
@@ -5307,7 +5240,6 @@
   "voidfish_ranged_army": [
     {
       "asset": "voidfish_ranged",
-      "scale": 37.142857142857146,
       "idle": "ranged_idle",
       "run": "ranged_run",
       "attacks": [
@@ -5357,7 +5289,6 @@
   "voidfish_ranged_single": [
     {
       "asset": "voidfish_ranged",
-      "scale": 37.142857142857146,
       "idle": "ranged_idle",
       "run": "ranged_run",
       "attacks": [
@@ -5407,7 +5338,6 @@
   "voidling": [
     {
       "asset": "voidling",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run",
       "attacks": [
@@ -5456,7 +5386,6 @@
   "voidmite": [
     {
       "asset": "voidmite",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Ranged_Run",
       "attacks": [
@@ -5571,7 +5500,6 @@
   "xin": [
     {
       "asset": "xin",
-      "scale": 40,
       "idle": "IdleBase",
       "run": "RunBase",
       "attacks": [
@@ -5698,7 +5626,6 @@
   "yorick": [
     {
       "asset": "yorick",
-      "scale": 40,
       "idle": "Idle1",
       "run": "Run_Base",
       "attacks": [
@@ -5764,7 +5691,6 @@
   "ziggs": [
     {
       "asset": "ziggs",
-      "scale": 40,
       "idle": "Ziggs_Idle1_anm",
       "run": "Run",
       "attacks": [

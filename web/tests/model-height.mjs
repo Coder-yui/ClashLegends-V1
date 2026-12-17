@@ -72,8 +72,9 @@ async function audit({ ModelResources, ActorModel, reviewMesh, loadModel, releas
       near(span.bottom, 0, asset + " buried plinth");
       check(Math.abs(model.bounds.max.y - 610.87) < .01, asset + " full staff");
     }
+    // Accessories are excluded in GLB space, independently of the chosen art scale.
     if (["kayle", "kayle_ranged", "aatrox-alt", "masteryi", "azir"].includes(asset))
-      check((model.bounds.max.y - span.top) * p.scale > 40, asset + " accessory above body");
+      check(model.bounds.max.y - span.top > 1, asset + " accessory above body");
     if (asset === "yorick") check(low < -10 && span.bottom === 0, "Yorick weapon below floor");
     check(span.height > 0 && Number.isFinite(span.height), asset + " body height");
     near(span.height, span.top - span.bottom, asset + " body span");

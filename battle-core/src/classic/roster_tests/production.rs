@@ -132,7 +132,7 @@ fn form_change_keeps_released_flights_and_discards_unreleased_wave_members() {
         .unwrap();
     battle.step(&[]);
     let released = battle.snapshot().summons;
-    assert_eq!(released[0].destination.x, 9.);
+    assert_eq!(released[0].destination.x, units::unit("pix").radius);
     battle
         .replace_form(
             source,

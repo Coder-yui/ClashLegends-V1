@@ -1,5 +1,5 @@
 import data from "../../content/battle_rules.json";
-import modelScales from "./model-effect-scales.json";
+import artScales from "./model-art-scales.json";
 import {
   castBindings, wallopSwing,
   missile,
@@ -154,7 +154,7 @@ export function unitSkillRange(
     }
     if (kind === "sett") {
       const body = system === "sett/cast_body";
-      scale = body ? modelScales.sett * 40 : haymakerScale;
+      scale = body ? artScales.sett * 40 : haymakerScale;
       z = body ? data.sett.radius / scale : haymakerNearEdge;
     }
 

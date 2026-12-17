@@ -97,6 +97,35 @@ func _initialize() -> void:
 	cards.sun_disc.range = 400.0
 	for fish in ["voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"]:
 		cards[fish].radius = 17.0
+	# Keep V1 body radii when re-exporting the reference gameplay definitions.
+	var body_radii := {
+		12.0: ["pix", "pix_single"],
+		13.0: ["voidmite"],
+		14.0: ["anivia_egg", "imp", "voidling"],
+		15.0: ["void_spawn", "void_spawn_single"],
+		16.0: ["teemo", "ziggs"],
+		17.0: ["lulu", "tristana"],
+		18.0: ["ashe", "demacian_standard", "ivern", "malzahar", "missfortune", "samira", "twisted_fate", "twitch"],
+		19.0: ["jayce", "kayle", "kayle_ranged", "kayn", "masteryi"],
+		20.0: ["corki", "ekko", "graves", "gwen", "kassadin", "olaf", "olaf_single", "sand_soldier", "shurima_guard", "sivir"],
+		21.0: ["blitzcrank", "kayn_assassin"],
+		22.0: ["anivia", "aurelionsol", "gold_ward", "scuttle_crab", "xin"],
+		23.0: ["hecarim", "jack_in_the_box", "nocturne", "target_dummy"],
+		24.0: ["azir", "enraged_reksai", "fiddlesticks", "jax", "kayn_slayer", "nest_reksai", "reksai", "scarecrow", "sett", "sona", "soul_tentacle", "thorn_spitter", "tryndamere", "vine_lasher", "yorick"],
+		25.0: ["darius", "evolution_turret"],
+		26.0: ["belveth", "void_scuttle_crab"],
+		27.0: ["malphite"],
+		28.0: ["garen", "powder_keg", "sion"],
+		29.0: ["ornn"],
+		30.0: ["daisy", "pillar_of_ice", "void_gate"],
+		32.0: ["rift_herald"],
+		40.0: ["apex_turret", "queen_nest", "tombstone"],
+	}
+	for radius in body_radii:
+		for key in body_radii[radius]:
+			cards[key].radius = radius
+			if cards[key].has("transformed_stats"):
+				cards[key].transformed_stats.radius = radius
 	# First swing fallback only. The calibrated node table owns the rotation.
 	cards.pantheon.first_hit = cards.pantheon.interval * (0.30 - 0.1096875)
 	var tiers: Array = JSON.parse_string(FileAccess.get_file_as_string(args[-1].get_base_dir().path_join("unit_size_tiers.json")))
