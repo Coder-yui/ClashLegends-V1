@@ -276,11 +276,9 @@ impl Battle {
     pub(crate) fn interrupt_actions(&mut self, id: Id, cause: Cause, stage: ActionStage) {
         let a = self.actors.get_mut(&id).unwrap();
         if ActionStage::BasicAttack.interrupts(cause) {
-            if cause == Cause::Knockback {
-                // Keep the attack interval across a forced displacement.
-                a.cancel_attack();
-            } else {
-                a.reset_attack();
+            // Losing the current action never refunds a committed strike.
+            a.cancel_attack();
+            if cause != Cause::Knockback {
                 a.activity = crate::Activity::Idle;
             }
         }

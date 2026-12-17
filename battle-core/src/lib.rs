@@ -280,7 +280,7 @@ impl Battle {
         a.controls.apply(kind, source, self.tick, until);
         a.last_combat_tick = Some(self.tick);
         if kind == Control::Taunt && a.target != Some(source) {
-            a.reset_attack();
+            a.cancel_attack();
             a.route_goal = None;
         }
         if let Some(cause) = cause {

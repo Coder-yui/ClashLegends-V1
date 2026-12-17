@@ -853,6 +853,104 @@ fn walking_preserves_attack_intervals_except_on_configured_swings() {
 }
 
 #[test]
+fn kill_chase_and_repeated_stops_keep_the_next_release_without_replaying_the_tail() {
+    use crate::Activity;
+    let mut field = practice_field();
+    let p = Point::new(300., 300.);
+    let source = field.spawn(Team::Blue, p, units::unit("darius")).unwrap();
+    let victim = field
+        .spawn(Team::Red, p + Point::new(50., 0.), target_dummy(1))
+        .unwrap();
+    let far = p + Point::new(165., 0.);
+    let next = field.spawn(Team::Red, far, target_dummy(5000)).unwrap();
+    while field.actors[&source].card_state.swing == 0 {
+        field.step(&[]);
+        assert!(field.tick < 20);
+    }
+    let released = field.tick;
+    let due = field.actors[&source].next_attack;
+    assert!(!field.actors.contains_key(&victim));
+    assert!(field.actors[&source].attack.unwrap().released);
+    for _ in 0..2 {
+        field.actors.get_mut(&next).unwrap().pos = far;
+        let before = field.actors[&source].pos;
+        field.step(&[]);
+        let a = &field.actors[&source];
+        assert_eq!(a.activity, Activity::Chase);
+        assert_ne!(a.pos, before);
+        assert!(a.attack.is_none());
+        let stop = a.pos;
+        field.actors.get_mut(&next).unwrap().pos = stop + Point::new(60., 0.);
+        field.step(&[]);
+        let a = &field.actors[&source];
+        assert_eq!(a.target, Some(next));
+        assert_eq!(a.pos, stop);
+        assert_eq!(a.activity, Activity::Recover);
+        assert!(a.attack.is_none() && a.release_at.is_none());
+        assert_eq!(a.next_attack, due);
+    }
+    field.control_from(source, Control::Stun, next, 2).unwrap();
+    field.step(&[]);
+    assert_eq!(field.actors[&source].activity, Activity::Idle);
+    let mut windup = false;
+    while field.tick < released + 24 {
+        field.step(&[]);
+        let a = &field.actors[&source];
+        if field.tick < released + 24 {
+            assert_eq!(a.card_state.swing, 1);
+            assert_eq!(a.next_attack, due);
+            if a.activity == Activity::Windup {
+                assert!(!a.attack.unwrap().released);
+                windup = true;
+            }
+        }
+    }
+    assert!(windup);
+    assert_eq!(field.actors[&source].card_state.swing, 2);
+}
+
+#[test]
+fn control_does_not_refund_a_committed_attack() {
+    for control in [
+        Control::Stun,
+        Control::Freeze,
+        Control::Stasis,
+        Control::Taunt,
+    ] {
+        let mut field = practice_field();
+        let p = Point::new(300., 300.);
+        let source = field.spawn(Team::Blue, p, units::unit("darius")).unwrap();
+        let old = field
+            .spawn(Team::Red, p + Point::new(50., 0.), target_dummy(5000))
+            .unwrap();
+        let other = field
+            .spawn(Team::Red, p + Point::new(-60., 0.), target_dummy(5000))
+            .unwrap();
+        for _ in 0..7 {
+            field.step(&[]);
+        }
+        let due = field.actors[&source].next_attack;
+        assert_eq!(field.actors[&source].target, Some(old));
+        assert!(field.actors[&source].attack.unwrap().released);
+        field.control_from(source, control, other, 3).unwrap();
+        assert!(field.actors[&source].attack.is_none());
+        assert_eq!(field.actors[&source].next_attack, due);
+        for step in 1..=24 {
+            field.step(&[]);
+            let a = &field.actors[&source];
+            if control == Control::Taunt && step == 1 {
+                assert_eq!(a.target, Some(other));
+            }
+            assert_eq!(
+                a.card_state.swing,
+                if step == 24 { 2 } else { 1 },
+                "{control:?} +{step}"
+            );
+        }
+    }
+}
+
+#[test]
 fn forced_movement_counts_toward_the_existing_attack_interval() {
     let mut field = practice_field();
     let p = Point::new(300., 300.);
