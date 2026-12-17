@@ -156,7 +156,13 @@ try {
   );
   assert.deepEqual(errors, []);
   // A frozen, two-seat match must fetch exactly its declared files on both clients.
-  const opponent = await browser.newPage();
+  // A local workbench may use the developer account. Match seats must
+  // stay independent guests across both API requests and page navigation.
+  const [host, opponent] = await Promise.all([0, 1].map(async () => {
+    const seat = await browser.newPage();
+    await seat.context().addCookies([{ name: "clash_account", value: "guest", url: base }]);
+    return seat;
+  }));
   const api = async (p, path, body) => {
     const url = base + "/api/" + path;
     const response = body
@@ -165,8 +171,8 @@ try {
     assert.ok(response.ok(), await response.text());
     return response.json();
   };
-  await api(opponent, "session");
-  const room = await api(page, "rooms", {
+  await Promise.all([host, opponent].map(p => api(p, "session")));
+  const room = await api(host, "rooms", {
     kind: "friend",
     mode: "classic",
     map: "rift",
@@ -184,7 +190,7 @@ try {
   }
   for (const [p, cards] of [
     [
-      page,
+      host,
       [
         "aatrox",
         "ivern",
@@ -219,10 +225,10 @@ try {
     );
     await act(p, "deck", { deck: { cards, skills } });
   }
-  await act(page, "ready", { ready: true });
+  await act(host, "ready", { ready: true });
   const { matchId } = await act(opponent, "ready", { ready: true });
   const seats = await Promise.all(
-    [page, opponent].map((p) => api(p, "matches/" + matchId)),
+    [host, opponent].map((p) => api(p, "matches/" + matchId)),
   );
   const [blue, red] = seats.map((m) => m.modelResources);
   for (const asset of ["aatrox-world-ender", "daisy", "jayce-alt"]) {
@@ -250,7 +256,7 @@ try {
       assert.ok(!files.includes(absent), absent);
   }
   await Promise.all(
-    [page, opponent].map(async (p, seat) => {
+    [host, opponent].map(async (p, seat) => {
       const observed = new Set();
       const prepared = new Promise((resolve) =>
         p.on("websocket", (ws) => {
@@ -268,7 +274,8 @@ try {
       });
       await p.goto(base + "/play/matches/" + matchId);
       await p.waitForSelector(".battle-hand button:enabled");
-      assert.deepEqual(await prepared, [...seats[seat].modelResources].sort());
+      // The shared map mesh loads alongside each seat's model manifest.
+      assert.deepEqual(await prepared, [...seats[seat].modelResources, "rift-terrain"].sort());
     }),
   );
   console.log(
