@@ -1,6 +1,6 @@
 use super::{Card, MatchError};
 use crate::Id;
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::BTreeSet;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Active {
     pub caster: Id,
@@ -27,14 +27,53 @@ pub struct HandView {
     pub acknowledged: u64,
     pub active: [Option<Active>; 2],
 }
+#[derive(Clone, Copy)]
+struct Source {
+    sequence: u64,
+    index: usize,
+    form: &'static str,
+    cost: u8,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Rotation {
+    slot: usize,
+    pub index: usize,
+    source: Source,
+    mirror: bool,
+}
+
+#[derive(Clone, Copy)]
+struct Cycle {
+    hand: [usize; 4],
+    queue: [usize; 4],
+    source: Option<Source>,
+}
+impl Cycle {
+    // Replay a reservation only if it still means exactly what the seat saw.
+    fn apply(&mut self, draw: Rotation) -> bool {
+        if self.hand[draw.slot] != draw.index
+            || draw.mirror && self.source.map(|s| s.sequence) != Some(draw.source.sequence)
+        {
+            return false;
+        }
+        if !draw.mirror {
+            self.source = Some(draw.source);
+        }
+        self.hand[draw.slot] = self.queue[0];
+        self.queue.rotate_left(1);
+        self.queue[3] = draw.index;
+        true
+    }
+}
 pub(super) struct Player {
     pub deck: [Card; 8],
-    pub last_card: Option<Card>,
-    pub last_form: Option<&'static str>,
+    // Confirmed rotations and their projection through pending commands.
+    // Gold, acknowledgements and ability slots never roll back with the deck.
+    confirmed: Cycle,
+    projected: Cycle,
     pub active_cards: [Option<Card>; 2],
     pub groups: [Vec<Id>; 2],
-    hand: [usize; 4],
-    queue: VecDeque<usize>,
     pub gold: u8,
     // A whole coin takes 168 units. Preserve elapsed normal-speed time
     // across rate transitions, as the legacy timer changes its threshold.
@@ -76,14 +115,17 @@ impl Player {
         if let Some(i) = order[..4].iter().position(|&idx| deck[idx].key == "mirror") {
             order.swap(i, 4 + pick(4));
         }
+        let cycle = Cycle {
+            hand: order[..4].try_into().unwrap(),
+            queue: order[4..].try_into().unwrap(),
+            source: None,
+        };
         Ok(Self {
             deck,
             groups: Default::default(),
-            last_card: None,
-            last_form: None,
+            confirmed: cycle,
+            projected: cycle,
             active_cards: [None; 2],
-            hand: order[..4].try_into().unwrap(),
-            queue: order[4..].iter().copied().collect(),
             gold: 5,
             regen_time: 0,
             version: 0,
@@ -105,7 +147,7 @@ impl Player {
             return None;
         }
         let card = match self.deck[index].play {
-            super::Play::Mirror => self.last_card?,
+            super::Play::Mirror => self.last_card()?,
             _ => self.deck[index],
         };
         if !matches!(card.play, super::Play::CardSpell(..)) || card.skill_uses == 0 {
@@ -121,19 +163,19 @@ impl Player {
         let cost = |i: usize| {
             let card = self.deck[i];
             if matches!(card.play, super::Play::Mirror) {
-                self.last_card.map_or(99, |source| source.cost)
+                self.last_card().map_or(99, |source| source.cost)
             } else {
                 self.deploy_cost(card)
             }
         };
         HandView {
-            hand: self.hand.map(|i| self.deck[i].key),
-            costs: self.hand.map(cost),
-            spell_options: self.hand.map(|i| self.spell_option(i)),
-            last: self.last_card.map(|card| card.key),
+            hand: self.projected.hand.map(|i| self.deck[i].key),
+            costs: self.projected.hand.map(cost),
+            spell_options: self.projected.hand.map(|i| self.spell_option(i)),
+            last: self.last_card().map(|card| card.key),
             active_keys: self.active_cards.map(|card| card.map(|c| c.key)),
-            next: self.deck[self.queue[0]].key,
-            next_cost: cost(self.queue[0]),
+            next: self.deck[self.projected.queue[0]].key,
+            next_cost: cost(self.projected.queue[0]),
             gold: self.gold,
             version: self.version,
             acknowledged: self.ack,
@@ -155,16 +197,72 @@ impl Player {
         if version != self.version {
             return Err(MatchError::StaleHand);
         }
-        self.hand
+        self.projected
+            .hand
             .get(slot as usize)
             .copied()
             .ok_or(MatchError::Slot)
     }
+    pub(super) fn last_card(&self) -> Option<Card> {
+        self.projected.source.map(|s| Card {
+            cost: s.cost,
+            ..self.deck[s.index]
+        })
+    }
+    pub(super) fn last_form(&self) -> Option<&'static str> {
+        self.projected.source.map(|s| s.form)
+    }
+    pub(super) fn reserve_rotation(
+        &mut self,
+        slot: u8,
+        index: usize,
+        form: &'static str,
+        copy_cost: u8,
+        paid: u8,
+    ) -> Rotation {
+        let mirror = matches!(self.deck[index].play, super::Play::Mirror);
+        let source = if mirror {
+            self.projected.source.expect("mirror source validated")
+        } else {
+            Source {
+                sequence: self.ack,
+                index,
+                form,
+                cost: copy_cost,
+            }
+        };
+        let rotation = Rotation {
+            slot: usize::from(slot),
+            index,
+            source,
+            mirror,
+        };
+        assert!(self.projected.apply(rotation));
+        self.gold -= paid;
+        self.version += 1;
+        rotation
+    }
+    pub(super) fn confirm(&mut self, draw: Rotation) {
+        assert!(self.confirmed.apply(draw), "deployment order diverged");
+    }
+    pub(super) fn reset_projection(&mut self) {
+        self.projected = self.confirmed;
+        self.version += 1;
+    }
+    pub(super) fn reapply(&mut self, draw: Rotation) -> bool {
+        self.projected.apply(draw)
+    }
+    pub(super) fn refund(&mut self, amount: u8) {
+        self.gold = (self.gold + amount).min(10);
+    }
+
+    #[cfg(test)]
     pub fn rotate(&mut self, slot: u8, cost: u8) {
+        let i = slot as usize;
+        std::mem::swap(&mut self.projected.hand[i], &mut self.projected.queue[0]);
+        self.projected.queue.rotate_left(1);
+        self.confirmed = self.projected;
         self.gold -= cost;
-        let next = self.queue.pop_front().unwrap();
-        self.queue
-            .push_back(std::mem::replace(&mut self.hand[usize::from(slot)], next));
         self.version += 1;
     }
 }

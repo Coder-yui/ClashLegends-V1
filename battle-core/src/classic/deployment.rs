@@ -14,7 +14,7 @@ pub(super) struct Deployment {
 #[derive(Clone, Copy)]
 pub(super) enum Reserved {
     Deploy {
-        index: usize,
+        draw: player::Rotation,
         play: Deployment,
         paid: u8,
     },
@@ -33,7 +33,7 @@ impl ClassicMatch {
         changes: &mut Vec<crate::vitals::Change>,
     ) -> Result<(), MatchError> {
         let cmd = self.reserve(i.team.index(), i)?;
-        self.execute(i.team.index(), cmd, changes)
+        self.settle(i.team.index(), cmd, changes)
     }
     /// Validate against the current private seat, settle the payment and bind the
     /// deployment form or caster once. The returned command owns that payment.
@@ -53,7 +53,7 @@ impl ClassicMatch {
                 let index = p.lookup(slot, version)?;
                 let mirror = matches!(p.deck[index].play, Play::Mirror);
                 let mut card = if mirror {
-                    p.last_card.ok_or(MatchError::NoAbility)?
+                    p.last_card().ok_or(MatchError::NoAbility)?
                 } else {
                     p.deck[index]
                 };
@@ -82,7 +82,11 @@ impl ClassicMatch {
                         self.formation_placements(card, form, i.team, point)?;
                     }
                     Play::Unit(def) => {
-                        self.cell(point, i.team, Some(&def()))?;
+                        let def = def();
+                        let pos = self.cell(point, i.team, Some(&def))?;
+                        if !self.battle.can_place(pos, &def, Some(i.team)) {
+                            return Err(MatchError::Placement);
+                        }
                     }
                     _ => {
                         let pos = self.cell(point, i.team, None)?;
@@ -92,25 +96,12 @@ impl ClassicMatch {
                     }
                 }
                 let player = &mut self.players[seat];
-                if !mirror {
-                    player.last_form = Some(form);
-                    let base = roster::rules()[form]["cost"]
-                        .as_u64()
-                        .map(|c| c as u8)
-                        .unwrap_or_else(|| {
-                            battle_cards()
-                                .iter()
-                                .find(|c| c.key == original.key)
-                                .map_or(original.cost, |c| c.cost)
-                        });
-                    player.last_card = Some(Card {
-                        cost: base,
-                        ..original
-                    });
-                }
-                player.rotate(slot, paid);
+                let copy_cost = roster::rules()[form]["cost"]
+                    .as_u64()
+                    .map_or(original.cost, |cost| cost as u8);
+                let draw = player.reserve_rotation(slot, index, form, copy_cost, paid);
                 Ok(Reserved::Deploy {
-                    index,
+                    draw,
                     play: Deployment {
                         card,
                         form,
@@ -255,14 +246,79 @@ impl ClassicMatch {
         }
         Ok(ids)
     }
-    pub(super) fn execute(
+    /// Only the hand projection is speculative. Rebuild it on conflict without
+    /// changing a later independent order, its cost or its execution deadline.
+    pub(super) fn settle(
+        &mut self,
+        seat: usize,
+        cmd: Reserved,
+        changes: &mut Vec<crate::vitals::Change>,
+    ) -> Result<(), MatchError> {
+        let result = self.execute(seat, cmd, changes);
+        if let Reserved::Deploy { draw, paid, .. } = cmd {
+            let p = &mut self.players[seat];
+            if result.is_ok() {
+                p.confirm(draw);
+            } else {
+                p.refund(paid);
+                p.reset_projection();
+                self.pending.retain(|later| {
+                    if later.seat == seat {
+                        if let Reserved::Deploy { draw, paid, .. } = later.command {
+                            if !p.reapply(draw) {
+                                p.refund(paid);
+                                self.completed.push((
+                                    seat,
+                                    later.sequence,
+                                    Err(MatchError::StaleHand),
+                                ));
+                                return false;
+                            }
+                        }
+                    }
+                    true
+                });
+            }
+        }
+        result
+    }
+    pub(super) fn settle_due(&mut self, changes: &mut Vec<crate::vitals::Change>) {
+        let mut i = 0;
+        while i < self.pending.len() {
+            if self.pending[i].due > self.tick() {
+                i += 1;
+                continue;
+            }
+            let entry = self.pending.remove(i);
+            let at = self.completed.len();
+            let result = self.settle(entry.seat, entry.command, changes);
+            self.completed
+                .insert(at, (entry.seat, entry.sequence, result));
+        }
+    }
+    pub(super) fn cancel_remaining(&mut self) {
+        for entry in self.pending.drain(..) {
+            let p = &mut self.players[entry.seat];
+            match entry.command {
+                Reserved::Deploy { paid, .. } => {
+                    p.refund(paid);
+                    p.reset_projection();
+                }
+                Reserved::Skill { cost, .. } => p.refund(cost),
+            }
+            self.completed
+                .push((entry.seat, entry.sequence, Err(MatchError::Finished)));
+        }
+    }
+    fn execute(
         &mut self,
         seat: usize,
         command: Reserved,
         changes: &mut Vec<crate::vitals::Change>,
     ) -> Result<(), MatchError> {
         match command {
-            Reserved::Deploy { index, play, .. } => {
+            Reserved::Deploy { draw, play, .. } => {
+                let index = draw.index;
                 let card = play.card;
                 let ids = self.release_card(play, seat, changes)?;
                 for id in &ids {
@@ -298,6 +354,8 @@ impl ClassicMatch {
                     return Err(MatchError::NoAbility);
                 };
                 let Some(active) = p.active[n].filter(|a| a.caster == caster) else {
+                    // A later deployment replaced this slot while its old owner is still alive.
+                    p.refund(cost);
                     return Err(MatchError::NoAbility);
                 };
                 let carried = p.active_cards[n].unwrap_or(p.deck[n]);

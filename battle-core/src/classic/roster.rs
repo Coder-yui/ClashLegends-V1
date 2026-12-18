@@ -144,6 +144,16 @@ impl ClassicMatch {
         point: Point,
     ) -> Result<(Point, Vec<Id>), MatchError> {
         let plan = self.formation_placements(card, form, team, point)?;
+        // Check the complete plan before creating the first member. Formation
+        // members are troops and do not block one another during spawn.
+        if (plan.members.len() > 1 && plan.members.iter().any(|(_, def, ..)| def.role.structure()))
+            || plan
+                .members
+                .iter()
+                .any(|(pos, def, ..)| !def.valid() || !self.battle.can_place(*pos, def, None))
+        {
+            return Err(MatchError::Placement);
+        }
         let rule = &rules()[card.key];
         let mut ids = Vec::with_capacity(plan.members.len());
         for (pos, def, pre, path) in plan.members {
@@ -261,6 +271,9 @@ impl ClassicMatch {
                 radius: def.radius,
             };
             let pos = if def.role.structure() {
+                if !self.battle.can_place(center, &def, Some(team)) {
+                    return Err(MatchError::Placement);
+                }
                 center
             } else {
                 query

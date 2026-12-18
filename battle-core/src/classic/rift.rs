@@ -486,7 +486,7 @@ impl ClassicMatch {
         std::array::from_fn(|slot| {
             let mut card = player.deck[player.lookup(slot as u8, player.version).unwrap()];
             if matches!(card.play, super::Play::Mirror) {
-                let Some(last) = player.last_card else {
+                let Some(last) = player.last_card() else {
                     return DeploymentZone::Empty;
                 };
                 card = last;

@@ -140,3 +140,125 @@ fn mirror_buys_its_own_spell_variant_without_inheriting_previous_payment() {
         assert_eq!(choices, [!enhanced, enhanced]);
     }
 }
+
+#[test]
+fn deployment_preflight_and_release_use_the_same_physical_site() {
+    for (key, offset) in [
+        ("gold_ward", Point::new(0., 45.5)),
+        ("target_dummy", Point::new(0., 46.5)),
+        ("inhibitor", Point::new(16.435, 61.336)),
+    ] {
+        for occupied in [false, true] {
+            let mut g = game(key, 0);
+            let (hand, slot) = draw(&mut g, key);
+            let tile = g
+                .cell(Point::new(340., 860.), Team::Blue, Some(&units::unit(key)))
+                .unwrap();
+            g.battle
+                .spawn(
+                    Team::Blue,
+                    if occupied { tile } else { tile + offset },
+                    units::unit("melee_minion"),
+                )
+                .unwrap();
+            let res = g.schedule(0, command(&hand, slot, false));
+            if occupied {
+                assert_eq!(res, Err(MatchError::Placement));
+            } else {
+                assert_eq!(res, Ok(COMMAND_DELAY));
+                let preview = g.view(Team::Blue).own;
+                assert_eq!(preview.last, Some(key));
+                assert_eq!(preview.hand[slot], hand.next);
+                for _ in 0..COMMAND_DELAY {
+                    g.step(&[]);
+                }
+                assert_eq!(
+                    g.take_seat_completions(),
+                    [(0, hand.acknowledged + 1, Err(MatchError::Placement))]
+                );
+                assert!(g.view(Team::Blue).own.version > preview.version);
+            }
+            let after = g.view(Team::Blue).own;
+            assert_eq!(
+                (after.hand, after.next, after.gold, after.last),
+                (hand.hand, hand.next, hand.gold, hand.last)
+            );
+            assert_eq!(after.acknowledged, hand.acknowledged + 1);
+            assert!(!g.battle.actors.values().any(|a| a.def.key == key));
+        }
+    }
+}
+
+#[test]
+fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
+    for case in ["mirror", "new_card", "independent", "same_site"] {
+        let mut g = game("target_dummy", 0);
+        let (hand, slot) = draw(&mut g, "target_dummy");
+        let other = (slot + 1) % 4;
+        if case != "new_card" {
+            let idx = g.players[0].lookup(other as u8, hand.version).unwrap();
+            let key = match case {
+                "independent" => "zap",
+                "same_site" => "gold_ward",
+                _ => "mirror",
+            };
+            g.players[0].deck[idx] = *battle_cards().iter().find(|c| c.key == key).unwrap();
+        } else {
+            let idx = g.players[0]
+                .deck
+                .iter()
+                .position(|c| c.key == hand.next)
+                .unwrap();
+            g.players[0].deck[idx] = *battle_cards().iter().find(|c| c.key == "zap").unwrap();
+        }
+        let before = g.view(Team::Blue).own;
+        let first = command(&before, slot, false);
+        g.schedule(0, first).unwrap();
+        let second = g.view(Team::Blue).own;
+        let mut follow = command(
+            &second,
+            if case == "new_card" { slot } else { other },
+            false,
+        );
+        if case != "same_site" {
+            if let Intent::Play { point, .. } = &mut follow.intent {
+                *point = Point::new(180., 820.)
+            }
+            g.battle
+                .spawn(
+                    Team::Blue,
+                    Point::new(360., 880.),
+                    units::unit("melee_minion"),
+                )
+                .map(|id| g.battle.actors.get_mut(&id).unwrap().ready_tick = 99)
+                .unwrap();
+        }
+        g.schedule(0, follow).unwrap();
+        for _ in 0..COMMAND_DELAY {
+            g.step(&[]);
+        }
+        let done = g.take_seat_completions();
+        assert_eq!(done.len(), 2);
+        assert_eq!([done[0].1, done[1].1], [first.sequence, follow.sequence]);
+        let after = g.view(Team::Blue).own;
+        assert!(g.pending.is_empty());
+        if case == "mirror" || case == "new_card" {
+            assert_eq!(done[0].2, Err(MatchError::Placement));
+            assert_eq!(done[1].2, Err(MatchError::StaleHand));
+            assert_eq!(
+                (after.hand, after.next, after.gold, after.last),
+                (before.hand, before.next, before.gold, before.last)
+            );
+        } else {
+            let good = if case == "same_site" { slot } else { other };
+            let mut expected = before.hand;
+            expected[good] = before.next;
+            assert_eq!(
+                (after.hand, after.last, after.gold),
+                (expected, Some(before.hand[good]), 10 - before.costs[good])
+            );
+            assert_eq!(done[usize::from(case == "independent")].2, Ok(()));
+            assert!(done[usize::from(case == "same_site")].2.is_err());
+        }
+    }
+}

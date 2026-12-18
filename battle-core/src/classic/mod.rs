@@ -441,7 +441,7 @@ impl ClassicMatch {
     }
     fn play_form(&self, player: &Player, card: Card, seat: usize, mirror: bool) -> &'static str {
         if mirror {
-            player.last_form.unwrap_or(card.key)
+            player.last_form().unwrap_or(card.key)
         } else {
             self.battle
                 .seat_deployment_form(card.key, seat, player.gold)
@@ -456,7 +456,7 @@ impl ClassicMatch {
         std::array::from_fn(|slot| {
             let card = player.deck[player.lookup(slot as u8, player.version).ok()?];
             let mirror = matches!(card.play, Play::Mirror);
-            let source = if mirror { player.last_card? } else { card };
+            let source = if mirror { player.last_card()? } else { card };
             Some(self.play_form(player, source, seat, mirror))
         })
     }
@@ -572,6 +572,15 @@ impl ClassicMatch {
         if due <= self.tick() || input_tick > self.tick() + 2 {
             return Err(MatchError::Timing);
         }
+        // A seat's predicted draws form a chain. An older input timestamp
+        // cannot be used to execute a later draw before its predecessor.
+        if matches!(input.intent, Intent::Play { .. })
+            && self.pending.iter().any(|e| {
+                e.seat == seat && e.due > due && matches!(e.command, Reserved::Deploy { .. })
+            })
+        {
+            return Err(MatchError::Timing);
+        }
         let command = self.reserve(seat, input)?;
         self.pending.push(Scheduled {
             due,
@@ -657,20 +666,7 @@ impl ClassicMatch {
         }
         let mut changes = vec![];
         self.completed.clear();
-        for entry in std::mem::take(&mut self.pending) {
-            if entry.due <= self.tick() {
-                let result = self.execute(entry.seat, entry.command, &mut changes);
-                if result.is_err() {
-                    if let Reserved::Deploy { paid, .. } = entry.command {
-                        let p = &mut self.players[entry.seat];
-                        p.gold = (p.gold + paid).min(10);
-                    }
-                }
-                self.completed.push((entry.seat, entry.sequence, result));
-            } else {
-                self.pending.push(entry)
-            }
-        }
+        self.settle_due(&mut changes);
         let receipts = inputs
             .iter()
             .map(|i| self.accept(*i, &mut changes))
@@ -703,11 +699,7 @@ impl ClassicMatch {
             self.finish_rules();
         }
         if self.result.is_some() {
-            self.completed.extend(
-                self.pending
-                    .drain(..)
-                    .map(|p| (p.seat, p.sequence, Err(MatchError::Finished))),
-            )
+            self.cancel_remaining();
         }
         receipts
     }

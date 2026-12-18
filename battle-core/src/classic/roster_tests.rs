@@ -529,7 +529,7 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         assert!(g.tick() <= 6100);
         checkpoints.push(samples);
     }
-    // classic-25 after explicit spell selection. Hold the mixed-deck outcomes
+    // classic-26 includes occupied-site rejection and failed reservation refunds. Hold the mixed-deck outcomes
     // fixed through structural changes, including the number of released strikes.
     assert_eq!(
         checkpoints,
@@ -537,9 +537,9 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
             vec![(1000, 16283, 117), (3700, 12124, 524)],
             vec![(1000, 13745, 137), (3597, 9413, 539)],
             vec![(1000, 14804, 253), (1985, 9341, 577)],
-            vec![(1000, 15552, 187), (3172, 15073, 704)],
-            vec![(1000, 15822, 104), (3684, 9676, 561)],
-            vec![(1000, 15210, 186), (3731, 14043, 812)],
+            vec![(1000, 15552, 187), (3361, 11871, 755)],
+            vec![(1000, 15822, 104), (3586, 10292, 520)],
+            vec![(1000, 15479, 174), (3577, 12502, 795)],
             vec![(1000, 14789, 124), (3585, 9632, 530)],
         ]
     );
@@ -785,7 +785,7 @@ fn mirror_repeats_the_paid_kayle_form_even_with_a_different_balance() {
             .key,
         "kayle_ranged"
     );
-    assert_eq!(g.players[0].last_card.unwrap().cost, 6);
+    assert_eq!(g.players[0].last_card().unwrap().cost, 6);
     let mirror = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
     g.players[0].deck[1] = mirror;
     assert_eq!(play(&mut g, "mirror", p), Err(MatchError::Gold));

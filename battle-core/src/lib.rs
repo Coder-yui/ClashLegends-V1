@@ -135,6 +135,38 @@ impl Battle {
             volley_hits: Default::default(),
         })
     }
+    /// Preview only considers bodies visible to the acting team. Actual
+    /// placement always checks all bodies, including newly arrived troops.
+    fn can_place(&self, pos: Point, def: &UnitDef, viewer: Option<Team>) -> bool {
+        let visible = |a: &Actor| {
+            viewer.is_none_or(|team| a.team == team || a.hidden_until == 0 || a.def.key == "twitch")
+        };
+        let mut blocks = movement::blockers(&self.actors);
+        if viewer.is_some() {
+            blocks.retain(|b| visible(&self.actors[&b.id]));
+        }
+        let terrain = def.terrain_passage();
+        let query = space::Query {
+            terrain,
+            map: &self.map,
+            blocks: if terrain == space::TerrainPassage::All {
+                &[]
+            } else {
+                &blocks
+            },
+            id: self.next_id,
+            layer: def.layer,
+            radius: def.radius,
+        };
+        query.legal(pos)
+            && (!def.role.structure()
+                || !self.actors.values().any(|a| {
+                    visible(a)
+                        && a.flight.is_none()
+                        && a.def.layer == def.layer
+                        && (a.pos - pos).length() < a.def.radius + def.radius + 1.5
+                }))
+    }
     pub fn spawn(&mut self, team: Team, pos: Point, def: UnitDef) -> Result<Id, Error> {
         if !def.valid() {
             return Err(Error::InvalidDefinition);
@@ -159,17 +191,7 @@ impl Battle {
         {
             a.hidden_until = u64::MAX;
         }
-        let blocks = movement::blockers(&self.actors);
-        if !movement::query(&self.map, &blocks, &a).legal(pos) {
-            return Err(Error::InvalidPoint);
-        }
-        if a.def.role.structure()
-            && self.actors.values().any(|b| {
-                b.flight.is_none()
-                    && b.def.layer == a.def.layer
-                    && (b.pos - pos).length() < b.def.radius + a.def.radius + 1.5
-            })
-        {
+        if !self.can_place(pos, &a.def, None) {
             return Err(Error::InvalidPoint);
         }
         self.next_id += 1;
