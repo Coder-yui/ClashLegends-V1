@@ -1,0 +1,220 @@
+//! Animation inputs are snapshots of the simulation. A weapon may remain
+//! visible after the target and its AttackTiming have already disappeared.
+use super::units::stat;
+use crate::{time::ceil_ticks, Actor, Control};
+
+impl Actor {
+    pub(crate) fn update_attack_pose(&mut self, tick: u64) {
+        match self.def.key {
+            "pantheon" => self.update_swing_playback(tick),
+            "samira" | "sett" => {
+                if self.disabled() || self.flight.is_some() {
+                    self.card_state.attacks.stance = None;
+                } else if let Some(a) = self.attack.filter(|a| a.released && tick < a.end) {
+                    self.card_state.attacks.stance = Some((a.segment, tick));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Preserve the animation clock for replay seeks without keeping a target
+    /// or extending the combat recovery. Movement and new actions can interrupt.
+    fn update_swing_playback(&mut self, tick: u64) {
+        let stationary = matches!(
+            self.activity,
+            crate::Activity::Idle | crate::Activity::Recover
+        ) || (matches!(
+            self.activity,
+            crate::Activity::March | crate::Activity::Chase
+        ) && self.has(crate::Control::Root));
+        if !stationary || self.disabled() {
+            self.card_state.attacks.swing_playback = None;
+            return;
+        }
+        let Some(attack) = self.attack.filter(|attack| attack.released) else {
+            return; // Stationary after target loss. Continue at the last rate.
+        };
+        let rate = self.rates().1;
+        if attack.release == tick {
+            self.card_state.attacks.swing_playback = Some(Box::new(crate::model::SwingPlayback {
+                start: attack.start,
+                release: tick,
+                segment: attack.segment,
+                windup: attack.windup_units,
+                tick,
+                elapsed: 0,
+                rate,
+            }));
+        } else if let Some(clock) = self.card_state.attacks.swing_playback.as_mut() {
+            if clock.rate != rate {
+                clock.elapsed += (tick - clock.tick) * u64::from(clock.rate);
+                clock.tick = tick;
+                clock.rate = rate;
+            }
+        }
+    }
+
+    pub(crate) fn visual_state(&self, tick: u64) -> crate::model::VisualState {
+        let state = &self.card_state;
+        let max = self
+            .def
+            .rules
+            .and_then(|s| s["skill_resource_max"].as_f64())
+            .unwrap_or(0.);
+        let casting = state.cast.end > tick;
+        let form = state.forms.transition.filter(|f| {
+            self.last_pose_stop.is_none_or(|stop| f.start > stop)
+                && tick < f.start + u64::from(if f.ticks == 0 { 6 } else { f.ticks })
+        });
+        let hyper_charge_until = self.hyper_charge_until(tick);
+        let pool_shield_start = self.shields.pool_start();
+        let regeneration = state.lifecycle.death_spawn.filter(|s| tick < s.until);
+        crate::model::VisualState {
+            // During recovery the current attack already carries the segment.
+            stance: state.attacks.stance.filter(|&(_, at)| at < tick),
+            swing_playback: state.attacks.swing_playback.clone(),
+            heal_pulse_start: state
+                .status
+                .heal_pulse_start
+                .filter(|t| tick < t + crate::vitals::HEAL_PULSE_TICKS),
+            skill_buff_start: self.skill_buff_start(tick),
+            void_empower_start: state.lifecycle.void_empower_start,
+            void_birth_origin: state
+                .lifecycle
+                .void_birth_origin
+                .filter(|_| tick < self.ready_tick + 34),
+            pose_stop: self.last_pose_stop,
+            control_starts: self.controls.starts(),
+            stasis_exit: self.last_stasis_exit,
+            blind: self.blind > 0,
+            slow_field_radius: self.slow_field_radius(tick),
+            first_ready: self.base_kind() == "jayce" && state.attacks.swing == 0,
+            rewind_ready: state.equipped_skill == Some("ekko.chronobreak") && state.cast.uses == 0,
+            rewind_position: if state.equipped_skill == Some("ekko.chronobreak")
+                && (state.cast.uses == 0 || casting)
+            {
+                state
+                    .special
+                    .history
+                    .as_ref()
+                    .and_then(|h| h.captured.or_else(|| h.oldest()))
+            } else {
+                None
+            },
+            regeneration_start: regeneration.map(|s| s.start),
+            regeneration_until: regeneration.map(|s| s.until),
+            lifesteal_start: state.status.lifesteal_start,
+            sand_ward_until: self.shields.restoration_until(),
+            hyper_charge_until,
+            field_until: (state.presentation.persistent_audio_until > tick)
+                .then_some(state.presentation.persistent_audio_until),
+            sanctuary: self
+                .sanctuary
+                .filter(|s| s.until > tick)
+                .map(|s| (s.center, s.radius, s.until)),
+            tidal_haste: self
+                .move_haste
+                .filter(|h| tick < h.until)
+                .and_then(|h| h.wave_start.map(|start| (start, h.until))),
+            sunlight_until: self.sunlight.filter(|s| s.1 > tick).map(|s| s.1),
+            burning_aura: state.lifecycle.burning_aura && !self.has(Control::Stasis),
+            pool_shield: pool_shield_start.is_some(),
+            pool_shield_start,
+            lightning_shield_start: self.shields.lightning_start(),
+            solar_aegis: self.shields.solar_aegis(),
+            golden_aegis_start: self.shields.golden_aegis_start(),
+            explosive_shield: self.shields.explosive_active(),
+            deployment_shield: self.shields.has_deployment(),
+            drain_targets: if self.activity == crate::Activity::Channeling {
+                self.drain.targets.clone()
+            } else {
+                Vec::new()
+            },
+            aura_start: state.status.heal_cycle.filter(|&start| {
+                !self.has(Control::Stasis)
+                    && tick >= start
+                    && self.def.rules.is_some_and(|s| {
+                        tick < start + u64::from(ceil_ticks(stat(s, "heal_aura_duration", 0.)))
+                    })
+            }),
+            move_slow: self.effective_slows().0 < 1000,
+            attack_slow: self.effective_slows().1 < 1000,
+            action: state
+                .presentation
+                .visual_action
+                .filter(|v| tick < v.2 && (v.0 != "channel" || state.cast.channel.is_some())),
+            empowered: state.attacks.empowered.is_some(),
+            buff: if self.def.key == "jayce" {
+                hyper_charge_until.is_some()
+            } else {
+                self.active_skill_buff(tick)
+            },
+            immune: state.status.immunity > tick,
+            charge: self.def.rules.is_some_and(|s| {
+                s["charge_distance"]
+                    .as_f64()
+                    .is_some_and(|d| state.mobility.marched >= d)
+            }) || state.mobility.prepared_charge.is_some()
+                || state.mobility.sweep.is_some(),
+            terrain: state.mobility.in_terrain,
+            reload: self.reload_left > 0,
+            full: max > 0. && state.meter.value >= max,
+            strong: casting && state.cast.resource >= 0.999,
+            cast_action: (casting && !state.cast.action.is_empty()).then_some(state.cast.action),
+            deathbringer_ready: self.def.key == "aatrox"
+                && self.next_swing(true) != self.next_swing(false),
+            sword_drawn_until: state
+                .special
+                .sword
+                .as_ref()
+                .map(|s| s.held_until)
+                .filter(|&v| v > 0),
+            sword_fold: state.special.sword.as_ref().and_then(|s| s.fold),
+            sword_landing: state
+                .forms
+                .transition
+                .filter(|f| {
+                    self.def.key == "aatrox"
+                        && !state.forms.changed
+                        && tick >= f.end()
+                        && (tick < f.end() + 2 || self.since <= f.end())
+                })
+                .map(|f| f.end()),
+            sword_swing: state
+                .special
+                .sword
+                .as_ref()
+                .map(|s| s.swing)
+                .filter(|&v| v > 0),
+            world_ender: state
+                .forms
+                .transition
+                .filter(|_| self.def.key == "aatrox" && state.forms.changed)
+                .map(|f| (f.start, state.forms.timed_form.due.unwrap_or(0))),
+            form_start: form.map(|f| f.start),
+            weapon_swap_start: state
+                .forms
+                .transition
+                .filter(|f| self.last_pose_stop.is_none_or(|stop| f.start > stop))
+                .filter(|f| {
+                    matches!(self.def.key, "jinx" | "jayce")
+                        && tick < f.start + crate::TICKS_PER_SECOND
+                })
+                .map(|f| f.start),
+            weapon_stance_start: (self.def.key == "jayce").then(|| {
+                state
+                    .forms
+                    .transition
+                    .map_or(self.deploy_start, |f| f.start)
+            }),
+            form_ticks: form.map(|f| u64::from(f.ticks)),
+            form_haste: state.forms.haste.map(|h| (h.start, h.end)),
+            structure_haste: state.attacks.structure_haste.filter(|&(_, end)| {
+                tick < end && self.empowerment.is_some_and(|buff| buff.until == end)
+            }),
+            active_form: form.is_some_and(|f| f.active_cast),
+            sword_draw: state.special.sword.as_ref().and_then(|s| s.draw),
+        }
+    }
+}

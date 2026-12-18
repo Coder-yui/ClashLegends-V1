@@ -1,0 +1,87 @@
+//! Shared by build.rs and the runtime. Tags belonging to individual abilities
+//! remain with their owners. Common timing and lock fields have one decoder.
+use serde::Deserialize;
+use serde_json::Value;
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+enum Lock {
+    Attack,
+    Movement,
+    Facing,
+    Contact,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct CastFields {
+    cast_duration: f64,
+    impact_delay: f64,
+    result_creation_delay: f64,
+    full_resource_cast_duration: Option<f64>,
+    full_resource_impact_delay: Option<f64>,
+    full_resource_result_creation_delay: f64,
+    independent_on_creation: bool,
+    cast_move_forward: bool,
+    cast_locks: Option<Vec<Lock>>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CastWindow {
+    pub duration: u32,
+    pub impact: u32,
+    pub creation: u32,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CastDefinition {
+    pub windows: [CastWindow; 2],
+    pub lock_attack: bool,
+    pub lock_move: bool,
+    pub anchor: bool,
+    pub move_forward: bool,
+}
+
+impl CastDefinition {
+    pub fn parse(spec: &Value) -> Result<Self, serde_json::Error> {
+        let fields = CastFields::deserialize(spec)?;
+        let locked = |key| fields.cast_locks.as_ref().is_none_or(|v| v.contains(&key));
+        let window = |duration, delay, creation| {
+            let impact = crate::time::ceil_ticks(delay);
+            CastWindow {
+                duration: crate::time::ceil_ticks(duration),
+                impact,
+                creation: if fields.independent_on_creation {
+                    crate::time::ceil_ticks(creation)
+                } else {
+                    impact
+                },
+            }
+        };
+        Ok(Self {
+            windows: [
+                window(
+                    fields.cast_duration,
+                    fields.impact_delay,
+                    fields.result_creation_delay,
+                ),
+                window(
+                    fields
+                        .full_resource_cast_duration
+                        .unwrap_or(fields.cast_duration),
+                    fields
+                        .full_resource_impact_delay
+                        .unwrap_or(fields.impact_delay),
+                    fields.full_resource_result_creation_delay,
+                ),
+            ],
+            lock_attack: locked(Lock::Attack),
+            lock_move: locked(Lock::Movement),
+            anchor: fields
+                .cast_locks
+                .as_ref()
+                .is_some_and(|v| v.contains(&Lock::Contact)),
+            move_forward: fields.cast_move_forward,
+        })
+    }
+}

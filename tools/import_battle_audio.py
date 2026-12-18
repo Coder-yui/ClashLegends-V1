@@ -165,15 +165,6 @@ def main():
                         "--", str(output)], check=True)
         export = json.loads(output.read_text())
         legacy = export["profiles"]
-    rules = json.loads((ROOT / "content/battle_rules.json").read_text())
-    actions = {}
-    for name, action in export["actions"].items():
-        card, form, skill_name = name.split("/", 2)
-        for skill in rules[card].get("active_skills", []):
-            if skill.get("name") == skill_name:
-                actions[f"{card}/{form}/{skill_name}"] = action
-                if skill.get("id"):
-                    actions[f"{card}/{form}/{skill['id']}"] = action
     old = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     old_files = set(old["files"] if "files" in old else (b["file"] for b in old.values()))
     paths = {}
@@ -446,13 +437,12 @@ def main():
             profiles.append(data)
         variants[name] = unique[signature]
     events = event_index(variants, profiles)
-    actions_file = ROOT / "content/audio_actions.json"
     events_file = ROOT / "content/audio_events.json"
     add_gain_evidence(provenance, sources)
     if args.verify:
         if old.get("variants") != variants or old.get("profiles") != json.loads(json.dumps(profiles)):
             raise ValueError("Web profiles differ from the reference configuration")
-        if json.loads(actions_file.read_text()) != actions or json.loads(events_file.read_text()) != events:
+        if json.loads(events_file.read_text()) != events:
             raise ValueError("Host indices differ from the reference configuration")
         if json.loads(PROVENANCE.read_text()) != provenance:
             raise ValueError("Workbench labels differ from the reference production records")
@@ -460,7 +450,6 @@ def main():
             raise ValueError("Incorrect skill-only bank assignments")
         verify_banks(old, sources)
         return
-    actions_file.write_text(json.dumps(actions, ensure_ascii=False, indent=2) + "\n")
     events_file.write_text(json.dumps(events, separators=(",", ":")) + "\n")
     skill_clips = world_ender_clips(variants, profiles)
     groups = defaultdict(list)

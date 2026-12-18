@@ -7,11 +7,14 @@ use std::sync::Arc;
 
 #[path = "battle_layers.rs"]
 mod layers;
+#[path = "battle_motion.rs"]
+mod motion;
 #[path = "battle_sound.rs"]
 mod sound;
 
 #[derive(Default)]
 pub(super) struct Stream {
+    motion: motion::MotionHistory,
     layers: layers::Layers,
     team: usize,
     winding: BTreeMap<Id, u64>,
@@ -48,6 +51,10 @@ impl Stream {
                 _ => None,
             })
             .collect();
+        self.motion
+            .advance(field, &dead, self.last_tick == Some(field.tick), |id| {
+                current.units.contains_key(id)
+            });
         let unit = |id: &Id| current.units.contains_key(id) || dead.contains(id);
         let mut fired = BTreeSet::new();
         for event in facts {
@@ -133,7 +140,11 @@ impl Stream {
                 let mut item = json!({"tick":event.tick,"seq":self.cursor,"fact":event.fact});
                 // Keep the impact plane even if the victim is gone at impact or replay time.
                 let mut keep_plane = |id: Id| {
-                    if let Some(victim) = current.units.get(&id).or_else(|| self.previous.units.get(&id)) {
+                    if let Some(victim) = current
+                        .units
+                        .get(&id)
+                        .or_else(|| self.previous.units.get(&id))
+                    {
                         item["fact"]["data"]["targetAir"] = json!(victim.air);
                     }
                 };
@@ -141,15 +152,36 @@ impl Stream {
                 // the cursor. Lifetimes are upper bounds in 20 Hz steps, shortened by
                 // the renderer when the last native emitter finishes.
                 let lifetime = match event.fact {
-                    Fact::Cast { skill: Some("sun_disc.solar-aegis"), .. } => 56,
-                    Fact::SkillImpact { skill: "gnar.rage-burst", .. } => 80,
-                    Fact::SpellContact { key: "gnar_wallop_hit" | "severing_bolt" | "severing_bolt_passive", .. } => 40,
-                    Fact::SpellContact { key: "explosive_cask" | "final_spark", .. } => 60,
-                    Fact::SpellContact { key: "mega_inferno_bomb", target, .. } => {
+                    Fact::Cast {
+                        skill: Some("sun_disc.solar-aegis"),
+                        ..
+                    } => 56,
+                    Fact::SkillImpact {
+                        skill: "gnar.rage-burst",
+                        ..
+                    } => 80,
+                    Fact::SpellContact {
+                        key: "gnar_wallop_hit" | "severing_bolt" | "severing_bolt_passive",
+                        ..
+                    } => 40,
+                    Fact::SpellContact {
+                        key: "explosive_cask" | "final_spark",
+                        ..
+                    } => 60,
+                    Fact::SpellContact {
+                        key: "mega_inferno_bomb",
+                        target,
+                        ..
+                    } => {
                         keep_plane(target);
                         60
                     }
-                    Fact::ActionPhase { source, phase, target, .. } if source.spell => match (source.kind, phase) {
+                    Fact::ActionPhase {
+                        source,
+                        phase,
+                        target,
+                        ..
+                    } if source.spell => match (source.kind, phase) {
                         ("lightning", "spell:strike") => 22,
                         ("zap", "spell:strike") => 42,
                         ("medium_lightning", "spell:tower_disable") => 46,
@@ -166,7 +198,8 @@ impl Stream {
                     _ => 0,
                 };
                 if lifetime > 0 {
-                    self.impact_tails.push((event.tick + lifetime, item.clone()));
+                    self.impact_tails
+                        .push((event.tick + lifetime, item.clone()));
                 }
                 if let Fact::SpellPlayed { key, end, team, .. } = event.fact {
                     let tail_ticks = match key {
@@ -229,18 +262,24 @@ impl Stream {
             if u.visual.solar_aegis.is_some() {
                 solar.insert(u.id);
             } else if self.solar_shields.contains(&u.id) {
-                self.impact_tails.push((field.tick + 30, json!({
-                    "tick": field.tick, "seq": self.cursor,
-                    "fact": {"kind": "solarShieldBreak", "data": u.id}
-                })));
+                self.impact_tails.push((
+                    field.tick + 30,
+                    json!({
+                        "tick": field.tick, "seq": self.cursor,
+                        "fact": {"kind": "solarShieldBreak", "data": u.id}
+                    }),
+                ));
             }
             if u.visual.pool_shield {
                 shields.insert(u.id);
             } else if self.pool_shields.contains(&u.id) {
-                self.impact_tails.push((field.tick + 120, json!({
-                    "tick": field.tick, "seq": self.cursor,
-                    "fact": {"kind": "poolShieldBreak", "data": u.id}
-                })));
+                self.impact_tails.push((
+                    field.tick + 120,
+                    json!({
+                        "tick": field.tick, "seq": self.cursor,
+                        "fact": {"kind": "poolShieldBreak", "data": u.id}
+                    }),
+                ));
             }
         }
         self.pool_shields = shields;
@@ -265,8 +304,10 @@ impl Stream {
         {
             self.events.pop_front();
         }
-        self.spell_tails.retain(|(_, expires, _)| field.tick < *expires);
-        self.impact_tails.retain(|(expires, _)| field.tick < *expires);
+        self.spell_tails
+            .retain(|(_, expires, _)| field.tick < *expires);
+        self.impact_tails
+            .retain(|(expires, _)| field.tick < *expires);
         self.previous = current;
         self.previous_areas = areas;
     }
@@ -283,10 +324,19 @@ impl Stream {
     }
     pub fn history(&self) -> History {
         History {
+            motion: self.motion.clone(),
             cursor: self.cursor,
             events: self.events.iter().map(|(_, _, v)| Arc::clone(v)).collect(),
         }
     }
+    pub fn lab_window(&self) -> Value {
+        // A captured workbench frame must be independently inspectable.
+        let history = self.history();
+        let mut window = history.since(Some(history.oldest_cursor()));
+        window.motion = Some(&history.motion);
+        json!(window)
+    }
+    #[cfg(test)]
     pub fn window(&self) -> Value {
         let history = self.history();
         json!(history.since(Some(history.oldest_cursor())))
@@ -295,11 +345,14 @@ impl Stream {
 
 /// Frames in a watch channel share immutable event payloads across the retention period.
 pub(super) struct History {
+    motion: motion::MotionHistory,
     pub cursor: u64,
     events: Vec<Arc<Value>>,
 }
 #[derive(serde::Serialize)]
 pub(super) struct Window<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    motion: Option<&'a motion::MotionHistory>,
     after: u64,
     cursor: u64,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -318,6 +371,7 @@ impl History {
             after,
             cursor: self.cursor,
             baseline: valid.is_none(),
+            motion: valid.is_none().then_some(&self.motion),
             events: &self.events[(after - oldest) as usize..],
         }
     }
@@ -384,10 +438,18 @@ mod tests {
         use clash_battle_core::classic::workbench::Workbench;
         let mut world = Workbench::new();
         let victims = [740., 820.].map(|y| {
-            world.deploy("training_unit_dummy", None, Team::Red, Point::new(380., y)).unwrap().unwrap()
+            world
+                .deploy("training_unit_dummy", None, Team::Red, Point::new(380., y))
+                .unwrap()
+                .unwrap()
         });
         let caster = world
-            .deploy("gnar", Some("gnar.rage-burst"), Team::Blue, Point::new(380., 900.))
+            .deploy(
+                "gnar",
+                Some("gnar.rage-burst"),
+                Team::Blue,
+                Point::new(380., 900.),
+            )
             .unwrap()
             .unwrap();
         let mut frames = Vec::new();
@@ -406,7 +468,9 @@ mod tests {
             }
             let tails: Vec<_> = stream.impact_tails().collect();
             assert_eq!(tails.len(), count, "tick {seek}");
-            assert!(tails.iter().all(|v| v["tick"] == 37 && v.get("sounds").is_none()));
+            assert!(tails
+                .iter()
+                .all(|v| v["tick"] == 37 && v.get("sounds").is_none()));
             if count > 0 {
                 assert_eq!(tails[0]["fact"]["kind"], "skillImpact");
             }
@@ -470,19 +534,38 @@ mod tests {
             field.tick += 1;
             let execute = Fact::ActionPhase {
                 source: clash_battle_core::ActionOrigin {
-                    spell: true, owner: 50, kind: "stellar_convergence", team: Team::Red,
-                    form: false, action: "spell",
+                    spell: true,
+                    owner: 50,
+                    kind: "stellar_convergence",
+                    team: Team::Red,
+                    form: false,
+                    action: "spell",
                 },
                 phase: "spell:execute",
                 position,
                 target: Some(id),
             };
             let events = [
-                Event { tick: field.tick, sequence: 1, fact: execute },
-                Event { tick: field.tick, sequence: 2, fact: Fact::SpellContact {
-                    key: "mega_inferno_bomb", radius: Some(160.), target: id, position,
-                } },
-                Event { tick: field.tick, sequence: 3, fact: Fact::Died(id) },
+                Event {
+                    tick: field.tick,
+                    sequence: 1,
+                    fact: execute,
+                },
+                Event {
+                    tick: field.tick,
+                    sequence: 2,
+                    fact: Fact::SpellContact {
+                        key: "mega_inferno_bomb",
+                        radius: Some(160.),
+                        target: id,
+                        position,
+                    },
+                },
+                Event {
+                    tick: field.tick,
+                    sequence: 3,
+                    fact: Fact::Died(id),
+                },
             ];
             stream.advance(&field, &events, &[]);
             assert_eq!(stream.impact_tails().count(), 2);

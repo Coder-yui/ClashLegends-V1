@@ -31,13 +31,14 @@ impl Actor {
         starting_attack: bool,
         view: &targeting::Perception,
     ) {
-        let Some(sword) = self.card_state.sword.as_deref() else {
+        let Some(sword) = self.card_state.special.sword.as_deref() else {
             return;
         };
-        if self.card_state.changed_form
+        if self.card_state.forms.changed
             || self
                 .card_state
-                .form_transition
+                .forms
+                .transition
                 .is_some_and(|form| tick < form.end())
         {
             return;
@@ -76,7 +77,7 @@ impl Actor {
             || starting_attack
             || (in_hand && matches!(self.activity, Activity::Windup | Activity::Recover));
 
-        let sword = self.card_state.sword.as_deref_mut().unwrap();
+        let sword = self.card_state.special.sword.as_deref_mut().unwrap();
         if let Some((_, _, end)) = sword.draw {
             let stopped = self.published_activity == Activity::Chase && !chasing;
             if tick >= end || !engaged || (!starting_attack && stopped) {
@@ -119,7 +120,7 @@ impl Actor {
 
     /// Resolve folding after this tick's melee hits, missiles and control effects.
     pub(crate) fn finish_action_pose(&mut self, tick: u64) {
-        let Some(sword) = self.card_state.sword.as_deref() else {
+        let Some(sword) = self.card_state.special.sword.as_deref() else {
             return;
         };
         if sword.held_until == 0 || sword.fold.is_some() {
@@ -128,7 +129,12 @@ impl Actor {
         let held_until = sword
             .held_until
             .max(self.last_combat_tick.map_or(0, |last| last + SHEATHE_DELAY));
-        self.card_state.sword.as_deref_mut().unwrap().held_until = held_until;
+        self.card_state
+            .special
+            .sword
+            .as_deref_mut()
+            .unwrap()
+            .held_until = held_until;
         if tick < held_until {
             return;
         }
@@ -141,7 +147,7 @@ impl Actor {
         } else {
             (SwordFold::Standing, 34)
         };
-        self.card_state.sword.as_deref_mut().unwrap().fold =
+        self.card_state.special.sword.as_deref_mut().unwrap().fold =
             Some((pose, tick + (frames * crate::TICKS_PER_SECOND).div_ceil(30)));
     }
 }

@@ -25,7 +25,7 @@ fn trigger_policy_is_per_trigger_and_retains_only_one_deadline() {
 
 #[test]
 fn the_same_cast_obeys_its_configured_protection_and_preserves_committed_hits() {
-    use crate::classic::casts::{Pending, Stage};
+    use crate::classic::cast_queue::{Pending, Stage};
     for (protection, cause, protected) in [
         (json!(["stun"]), Cause::Stun, true),
         (json!(["stun"]), Cause::Knockback, false),
@@ -119,14 +119,14 @@ fn hard_control_cancels_a_basic_windup_but_keeps_the_released_shot() {
             for _ in 0..30 {
                 field.step(&[]);
                 if released && !field.shots.is_empty()
-                    || !released && field.actors[&owner].release_at.is_some()
+                    || !released && field.actors[&owner].pending_release().is_some()
                 {
                     break;
                 }
             }
             assert_eq!(!field.shots.is_empty(), released);
             if !released {
-                assert!(field.actors[&owner].release_at.is_some());
+                assert!(field.actors[&owner].pending_release().is_some());
             }
             match cause {
                 Cause::Stun => field.control(owner, Control::Stun, 30).unwrap(),
@@ -148,7 +148,7 @@ fn hard_control_cancels_a_basic_windup_but_keeps_the_released_shot() {
                 }
                 Cause::OtherMotion => unreachable!(),
             }
-            assert!(field.actors[&owner].release_at.is_none());
+            assert!(field.actors[&owner].pending_release().is_none());
             for _ in 0..14 {
                 field.step(&[]);
             }
@@ -185,10 +185,10 @@ fn channel_obeys_its_own_protection_on_contact_and_subsequent_ticks() {
     );
     field.control(owner, Control::Stun, 20).unwrap();
     field.step(&[]);
-    assert!(field.actors[&owner].card_state.channel.is_some());
+    assert!(field.actors[&owner].card_state.cast.channel.is_some());
     assert!(field.actors[&target].has(Control::Stun));
     field.control(owner, Control::Freeze, 10).unwrap();
-    assert!(field.actors[&owner].card_state.channel.is_none());
+    assert!(field.actors[&owner].card_state.cast.channel.is_none());
     assert!(!field.actors[&target].has(Control::Stun));
 }
 
@@ -234,5 +234,5 @@ fn protected_sweep_continues_after_knockback_without_attacking_along_the_push() 
     }
     assert_eq!(field.actors[&bystander].hp, 500);
     assert_eq!(field.actors[&target].hp, 460);
-    assert!(field.actors[&owner].card_state.sweep.is_none());
+    assert!(field.actors[&owner].card_state.mobility.sweep.is_none());
 }

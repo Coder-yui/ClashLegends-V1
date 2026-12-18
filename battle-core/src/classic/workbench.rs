@@ -193,11 +193,14 @@ impl Workbench {
         }
         let mut changes = vec![];
         let ids = self.game.release_card(
-            card,
-            form,
+            super::deployment::Deployment {
+                card,
+                form,
+                point,
+                mirror: key == "mirror",
+                enhanced: card.skill_uses > 0 && card.skill_key.is_some(),
+            },
             team.index(),
-            point,
-            key == "mirror",
             &mut changes,
         )?;
         // Lab edits can arrive between ticks. Resolve the new spell's initial tick
@@ -230,7 +233,7 @@ impl Workbench {
             .get(&id)
             .ok_or(MatchError::NoAbility)?;
         let team = actor.team;
-        let free = actor.card_state.free_execute;
+        let free = actor.card_state.status.free_execute;
         let members = self.batch(id).unwrap_or(std::slice::from_ref(&id)).to_vec();
         let mut changes = vec![];
         roster::cast_group(
@@ -255,6 +258,7 @@ impl Workbench {
                 .get_mut(&id)
                 .unwrap()
                 .card_state
+                .status
                 .free_execute = false;
         }
         self.game.battle.commit(changes);
@@ -270,9 +274,9 @@ impl Workbench {
             .get_mut(&id)
             .ok_or(MatchError::NoAbility)?;
         if actor.has(Control::Stasis)
-            || actor.card_state.untargetable > tick
-            || actor.card_state.dormant
-            || actor.card_state.immunity > tick
+            || actor.card_state.status.untargetable > tick
+            || actor.card_state.lifecycle.dormant
+            || actor.card_state.status.immunity > tick
             || actor.def.role == crate::Role::Nexus
         {
             return Err(MatchError::Rule(Error::Controlled));
@@ -344,6 +348,7 @@ mod tests {
             assert_eq!(w.game.battle.actors[&dummy].hp, before - 72);
             let pose = w.game.battle.actors[&id]
                 .card_state
+                .attacks
                 .swing_playback
                 .as_ref()
                 .unwrap();
@@ -355,6 +360,7 @@ mod tests {
             w.step();
             let pose = w.game.battle.actors[&id]
                 .card_state
+                .attacks
                 .swing_playback
                 .as_ref()
                 .unwrap();
@@ -377,6 +383,7 @@ mod tests {
             w.step();
             assert!(w.game.battle.actors[&id]
                 .card_state
+                .attacks
                 .swing_playback
                 .is_none());
         }
@@ -405,7 +412,7 @@ mod tests {
         w.step();
         let actor = &w.game.battle.actors[&id];
         assert!(actor.attack.is_none());
-        let pose = actor.card_state.swing_playback.as_ref().unwrap();
+        let pose = actor.card_state.attacks.swing_playback.as_ref().unwrap();
         assert_eq!((pose.windup, pose.rate, pose.elapsed), (3426, 500, 0));
         assert_eq!(pose.release, slowed.release);
         // Another target is already in reach, but we still owe recovery time.
@@ -421,13 +428,20 @@ mod tests {
         assert_eq!(actor.activity, crate::Activity::Recover);
         assert!(actor.attack.is_none());
         assert_eq!(
-            actor.card_state.swing_playback.as_ref().unwrap().release,
+            actor
+                .card_state
+                .attacks
+                .swing_playback
+                .as_ref()
+                .unwrap()
+                .release,
             slowed.release
         );
         w.control(id, Control::Stun).unwrap();
         w.step();
         assert!(w.game.battle.actors[&id]
             .card_state
+            .attacks
             .swing_playback
             .is_none());
     }
@@ -442,13 +456,26 @@ mod tests {
                 let mut world = Workbench::new();
                 let at = Point::new(340., 820.);
                 for dx in [-120., 120.].into_iter().take(count) {
-                    world.deploy("training_unit_dummy", None, Team::Red, at + Point::new(dx, 0.)).unwrap();
+                    world
+                        .deploy(
+                            "training_unit_dummy",
+                            None,
+                            Team::Red,
+                            at + Point::new(dx, 0.),
+                        )
+                        .unwrap();
                 }
                 world.deploy(key, None, Team::Blue, at).unwrap();
                 let mut starts = Vec::new();
                 for _ in 0..90 {
                     for event in world.facts() {
-                        if let crate::Fact::ActionPhase { source, phase, position, target } = event.fact {
+                        if let crate::Fact::ActionPhase {
+                            source,
+                            phase,
+                            position,
+                            target,
+                        } = event.fact
+                        {
                             if source.kind == key && phase == cue {
                                 starts.push((event.tick, position, target));
                             }
@@ -595,7 +622,7 @@ mod tests {
         let battle = &mut world.game.battle;
         let facing = battle.actors[&sett].facing;
         let start = battle.actors[&sett].pos;
-        let due = battle.actors[&sett].card_state.impact_tick;
+        let due = battle.actors[&sett].card_state.cast.impact_tick;
         battle.control(sett, Control::Stun, 3).unwrap();
         battle
             .resolve_motion(
@@ -616,7 +643,7 @@ mod tests {
         }
         let a = &world.game.battle.actors[&sett];
         assert!(!a.has(Control::Stun));
-        assert!(a.card_state.cast_end > due);
+        assert!(a.card_state.cast.end > due);
         assert_ne!(a.pos, start);
         let origin = a.pos + facing * a.def.radius;
         let impacts = world
@@ -717,7 +744,12 @@ mod tests {
             .unwrap()
             .unwrap();
         assert!(w.batch(b).unwrap().iter().all(|id| !squad.contains(id)));
-        let mut mirrors = w.game.battle.effect_paths.iter().filter(|p| p.kind == "mirror");
+        let mut mirrors = w
+            .game
+            .battle
+            .effect_paths
+            .iter()
+            .filter(|p| p.kind == "mirror");
         assert_eq!(mirrors.next().unwrap().path, vec![Point::new(500., 820.)]);
         assert!(mirrors.next().is_none());
         for _ in 0..21 {
@@ -727,7 +759,12 @@ mod tests {
         w.cast(a).unwrap();
         w.cast(squad[1]).unwrap();
         w.control(squad[1], Control::Freeze).unwrap();
-        assert!(w.game.battle.effect_paths.iter().all(|p| p.kind != "mirror"));
+        assert!(w
+            .game
+            .battle
+            .effect_paths
+            .iter()
+            .all(|p| p.kind != "mirror"));
         assert!(w.game.battle.actors[&squad[1]].has(Control::Freeze));
         assert!(!w.game.battle.actors[&a].has(Control::Freeze));
     }
@@ -738,7 +775,10 @@ mod tests {
             let mut w = Workbench::new();
             let at = Point::new(300., 340.);
             let mut dummy = |side, offset| {
-                let id = w.deploy("training_unit_dummy", None, side, at + offset).unwrap().unwrap();
+                let id = w
+                    .deploy("training_unit_dummy", None, side, at + offset)
+                    .unwrap()
+                    .unwrap();
                 // Place the dummy precisely on either side of the circle after cell snapping.
                 w.game.battle.actors.get_mut(&id).unwrap().pos = at + offset;
                 id
@@ -747,8 +787,15 @@ mod tests {
             let edge = dummy(team.enemy(), Point::new(-78., 0.));
             dummy(team.enemy(), Point::new(78.01, 0.));
             dummy(team, Point::new(0., -39.));
-            let cannon = w.deploy("siege_minion", Some("siege_minion.hand-of-baron"), team,
-                Point::new(300., 460.)).unwrap().unwrap();
+            let cannon = w
+                .deploy(
+                    "siege_minion",
+                    Some("siege_minion.hand-of-baron"),
+                    team,
+                    Point::new(300., 460.),
+                )
+                .unwrap()
+                .unwrap();
             let mut normal = false;
             let mut empowered = false;
             let mut past_old_duration = false;
@@ -759,13 +806,27 @@ mod tests {
                 w.step();
                 let facts = w.facts();
                 for event in &facts {
-                    if let crate::Fact::ProjectileHit { source_kind: "siege_minion", target, splash, attack, .. } = event.fact {
+                    if let crate::Fact::ProjectileHit {
+                        source_kind: "siege_minion",
+                        target,
+                        splash,
+                        attack,
+                        ..
+                    } = event.fact
+                    {
                         assert_eq!(target, primary);
-                        let actual: Vec<_> = facts.iter().filter_map(|e| match e.fact {
-                            crate::Fact::Damage { source, target, requested, .. } if source == cannon =>
-                                Some((target, requested)),
-                            _ => None,
-                        }).collect();
+                        let actual: Vec<_> = facts
+                            .iter()
+                            .filter_map(|e| match e.fact {
+                                crate::Fact::Damage {
+                                    source,
+                                    target,
+                                    requested,
+                                    ..
+                                } if source == cannon => Some((target, requested)),
+                                _ => None,
+                            })
+                            .collect();
                         if attack.baron {
                             assert_eq!(splash, Some((at, 60., false)));
                             assert_eq!(actual, [(primary, 87), (edge, 87)]);
@@ -787,11 +848,23 @@ mod tests {
     fn permanent_baron_and_wild_growth_remain_composed() {
         let mut w = Workbench::new();
         let minion = w
-            .deploy("super_minion", Some("super_minion.hand-of-baron"), Team::Blue, Point::new(340., 820.))
-            .unwrap().unwrap();
+            .deploy(
+                "super_minion",
+                Some("super_minion.hand-of-baron"),
+                Team::Blue,
+                Point::new(340., 820.),
+            )
+            .unwrap()
+            .unwrap();
         let lulu = w
-            .deploy("lulu", Some("lulu.wild-growth"), Team::Blue, Point::new(370., 820.))
-            .unwrap().unwrap();
+            .deploy(
+                "lulu",
+                Some("lulu.wild-growth"),
+                Team::Blue,
+                Point::new(370., 820.),
+            )
+            .unwrap()
+            .unwrap();
         for _ in 0..25 {
             w.step();
         }
@@ -823,24 +896,54 @@ mod tests {
     fn minion_card_deployments_play_one_birth_at_each_members_position() {
         for team in [Team::Blue, Team::Red] {
             for card in [
-                "melee_minion", "ranged_minion", "siege_minion", "super_minion",
-                "melee_minion_squad", "ranged_minion_squad", "heavy_minion_squad",
-                "siege_minion_squad", "super_minion_squad", "minion_squad",
+                "melee_minion",
+                "ranged_minion",
+                "siege_minion",
+                "super_minion",
+                "melee_minion_squad",
+                "ranged_minion_squad",
+                "heavy_minion_squad",
+                "siege_minion_squad",
+                "super_minion_squad",
+                "minion_squad",
             ] {
                 let mut world = Workbench::new();
-                world.deploy(card, None, team, Point::new(380., 820.)).unwrap().unwrap();
+                world
+                    .deploy(card, None, team, Point::new(380., 820.))
+                    .unwrap()
+                    .unwrap();
                 let battle = &world.game.battle;
-                let members: Vec<_> = battle.actors.values().filter(|a| a.team == team && !a.def.role.structure())
-                    .map(|a| (a.id, a.pos)).collect();
+                let members: Vec<_> = battle
+                    .actors
+                    .values()
+                    .filter(|a| a.team == team && !a.def.role.structure())
+                    .map(|a| (a.id, a.pos))
+                    .collect();
                 assert!(!members.is_empty());
                 for tick in 0..=25 {
-                    let births: Vec<_> = world.game.battle.effect_paths.iter()
-                        .filter(|p| p.kind == "minion_birth").collect();
-                    assert_eq!(births.len(), if tick <= 24 { members.len() } else { 0 }, "{card} {team:?}");
+                    let births: Vec<_> = world
+                        .game
+                        .battle
+                        .effect_paths
+                        .iter()
+                        .filter(|p| p.kind == "minion_birth")
+                        .collect();
+                    assert_eq!(
+                        births.len(),
+                        if tick <= 24 { members.len() } else { 0 },
+                        "{card} {team:?}"
+                    );
                     if tick <= 24 {
                         for &(id, pos) in &members {
-                            assert!(births.iter().any(|p| p.owner == id && p.team == team && p.path == [pos]
-                                && p.start == 0 && p.impact == 0 && p.end == 24), "{card} {id}");
+                            assert!(
+                                births.iter().any(|p| p.owner == id
+                                    && p.team == team
+                                    && p.path == [pos]
+                                    && p.start == 0
+                                    && p.impact == 0
+                                    && p.end == 24),
+                                "{card} {id}"
+                            );
                         }
                     }
                     world.step();
@@ -904,7 +1007,7 @@ mod tests {
                 assert_eq!((new.deploy_start, new.ready_tick), (start, start + deploy));
                 assert_eq!(new.hp, new.def.hp);
                 assert!(new.def.skill.is_none() && new.card_state.equipped_skill.is_none());
-                assert!(new.card_state.death_spawn.is_none() && w.batch(child).is_none());
+                assert!(new.card_state.lifecycle.death_spawn.is_none() && w.batch(child).is_none());
                 children.push(child);
             }
             for _ in 0..deploy {

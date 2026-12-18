@@ -4,7 +4,7 @@ import { sourceSize } from "./spell-size-references";
 import rules from "../../content/battle_rules.json";
 import maps from "../../content/maps.json";
 import { eventHeight } from "./battle-anchors";
-import type { Unit } from "./battle-field";
+import type { Unit } from "./battle-frame";
 import { ActorModel, loadModel, releaseAsset } from "./battle-models";
 import { clipRoles, type ModelProfile } from "./battle-motion";
 import { openingRadius, previewFloor } from "./battle-terrain";

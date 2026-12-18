@@ -137,6 +137,14 @@ pub(crate) struct Flight {
     pub step: f64,
     pub lock_until: u64,
 }
+/// Visual progress only. The next attack is gated by the attack clock.
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+pub struct RecoveryAnchor {
+    pub tick: u64,
+    pub progress: f64,
+    pub span: u64,
+}
+
 /// Tick timeline of one swing, stable across Windup -> Recover and reconnect.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 pub struct AttackTiming {
@@ -148,7 +156,13 @@ pub struct AttackTiming {
     #[serde(skip)]
     pub(crate) windup_units: u64,
     #[serde(skip)]
+    pub(crate) interval_units: u64,
+    #[serde(skip)]
     pub(crate) after_first_step: u64,
+    #[serde(skip)]
+    pub(crate) due: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recovery: Option<RecoveryAnchor>,
     #[serde(rename = "hyperCharge", skip_serializing_if = "Option::is_none")]
     pub hyper_charge: Option<bool>,
     pub segment: u32,
@@ -220,7 +234,7 @@ pub(crate) struct Actor {
     pub last_stasis_exit: Option<u64>,
     pub published_activity: Activity,
     pub production: Option<Box<crate::classic::production::Production>>,
-    pub card_state: crate::classic::abilities::State,
+    pub card_state: crate::classic::state::CardState,
     pub field_shift: Point,
     pub contact: crate::contact::State,
     pub since: u64,
@@ -230,7 +244,6 @@ pub(crate) struct Actor {
     pub lane: Option<MarchLane>,
     pub lane_step: usize,
     pub replan: u64,
-    pub release_at: Option<u64>,
     pub next_attack: u64,
     pub attack_clock: u64,
     pub empowerment: Option<crate::status::Empowerment>,
@@ -275,7 +288,7 @@ impl Actor {
         }
     }
     pub fn new(id: Id, team: Team, pos: Point, def: UnitDef) -> Self {
-        let card_state = crate::classic::abilities::State::for_rules(&def);
+        let card_state = crate::classic::state::CardState::for_rules(&def);
         Self {
             killed_by: None,
             lethal_source: None,
@@ -311,7 +324,6 @@ impl Actor {
             lane: None,
             lane_step: 0,
             replan: 0,
-            release_at: None,
             next_attack: 0,
             attack_clock: 0,
             empowerment: None,
@@ -364,10 +376,12 @@ impl Actor {
     pub fn disabled(&self) -> bool {
         self.pose_locked() || self.has(Control::Stun) || self.flight.is_some()
     }
+    pub(crate) fn pending_release(&self) -> Option<u64> {
+        self.attack.filter(|a| !a.released).map(|a| a.due)
+    }
     pub fn cancel_attack(&mut self) {
         self.attack = None;
         self.drain = Default::default();
-        self.release_at = None;
     }
     pub fn reset_attack(&mut self) {
         self.cancel_attack();
@@ -441,6 +455,9 @@ pub struct SwingPlayback {
 #[derive(Clone, Debug, PartialEq, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VisualState {
+    /// Last committed weapon index and the last step of its recovery pose.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stance: Option<(u32, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub swing_playback: Option<Box<SwingPlayback>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -528,8 +545,6 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub strong: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub big: bool,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub active_form: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sword_draw: Option<(SwordDraw, u64, u64)>,
@@ -558,7 +573,7 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub deathbringer_ready: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub cast_resource: Option<u32>,
+    pub cast_action: Option<&'static str>,
 }
 
 /// Snapshot of the body action just before an accepted control cancels it.

@@ -1,302 +1,17 @@
+import { ticksPerSecond, tickMs } from "./battle-time.ts";
 import { bearFallProgress, dockDeploymentMask, drawBearClaws, drawPlacement, warningColors, freezeTicks, lightningPhase, groundWarningOpacity, spellRadii, spellsWithGroundWarnings, states } from "./deployment-preview";
 import type { DeploymentField } from "./use-deployment-input";
 import { fieldMargin, fieldPoint } from "./battle-geometry";
 import type { CaptureFrame } from "./video-recording";
-import { drawSummonFlight, type SummonFlight } from "./summon-flight";
+import { drawSummonFlight } from "./summon-flight";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import type { Result } from "./api";
-
-import type {
-  BattleEvent,
-  BattleSound,
-  EventWindow,
-  Point,
-} from "./presentation";
 import { drawHealthBar } from "./health-bars";
 import { BattleAudio, type DeploymentAudio } from "./battle-audio";
 import { BattleClock } from "./battle-clock";
 import type { ParticleQuality } from "./native-particles";
 import type { ModelResources, BattleModels } from "./battle-models";
-export interface Unit {
-  dormant?: boolean;
-  readyTick?: number;
-  deployStart?: number;
-  alternateForm?: boolean;
-  visual?: {
-    swingPlayback?: {
-      start: number;
-      release: number;
-      segment: number;
-      windup: number;
-      tick: number;
-      elapsed: number;
-      rate: number;
-    };
-    action?: [string, number, number];
-    firstReady?: boolean;
-    rewindReady?: boolean;
-    rewindPosition?:Point;
-    regenerationStart?: number;
-    regenerationUntil?: number;
-    lifestealStart?: number;
-    skillBuffStart?: number;
-    voidEmpowerStart?: number;
-    voidBirthOrigin?: Point;
-    sandWardUntil?: number;
-    fieldUntil?: number;
-    hyperChargeUntil?: number;
-    slowFieldRadius?: number;
-    empowered?: boolean;
-    buff?: boolean;
-    auraStart?: number;
-    healPulseStart?: number;
-    sanctuary?: [Point, number, number];
-    sunlightUntil?: number;
-    tidalHaste?: [number, number];
-    burningAura?: boolean;
-    poolShield?: boolean;
-    poolShieldStart?: number;
-    lightningShieldStart?: number;
-    solarAegis?: [number, number];
-    goldenAegisStart?: number;
-    explosiveShield?: boolean;
-    deploymentShield?: boolean;
-    drainTargets?: number[];
-    blind?: boolean;
-    poseStop?: number;
-    controlStarts?: Record<string, number>;
-    stasisExit?: number;
-    moveSlow?: boolean;
-    attackSlow?: boolean;
-    immune?: boolean;
-    charge?: boolean;
-    terrain?: boolean;
-    full?: boolean;
-    reload?: boolean;
-    strong?: boolean;
-    big?: boolean;
-    castResource?: number;
-    formStart?: number;
-    weaponSwapStart?: number;
-    weaponStanceStart?: number;
-    formTicks?: number;
-    formHaste?: [number, number];
-    structureHaste?: [number, number];
-    worldEnder?: [number, number];
-    deathbringerReady?: boolean;
-    swordDrawnUntil?: number;
-    swordFold?: ["moving" | "standing" | "passiveStanding", number];
-    swordLanding?: number;
-    swordSwing?: number;
-    activeForm?: boolean;
-    swordDraw?: ["ordinary" | "passive", number, number];
-  };
-  attack: {
-    start: number;
-    release: number;
-    end: number;
-    cycle: number;
-    segment?: number;
-    role?: string;
-    phaseTick?: number;
-    progress?: number;
-    released: boolean;
-    empowered?: boolean;
-    close?: boolean;
-    structureTarget?: boolean;
-    hyperCharge?: boolean;
-    first?: boolean;
-  } | null;
-  castStart: number;
-  impactTick: number;
-  movementRate: number;
-  facing: Point;
-  target: number | null;
-  activity: string;
-  actionSerial: number;
-  since: number;
-  controls: string[];
-  frozenPose?: Pick<Unit, "controls" | "inFlight" | "knockedBack" | "kind" | "activity" | "since" | "attack" | "skill" | "facing" | "castStart" | "impactTick" | "castEnd" | "visual" | "alternateForm" | "movementRate"> & {tick: number; bodyEvent?: ["hit" | "summon", number]};
-  castEnd: number;
-  equippedSkill?: string | null;
-  skill: string | null;
-  id: number;
-  kind: string;
-  audioKind?: string;
-  name?: string;
-  structure?: boolean;
-  footprint?: number;
-  air?: boolean;
-  inFlight?: boolean;
-  knockedBack?: boolean;
-  shield?: number;
-  bar?: {
-    shieldCapacity: number;
-    bleedStacks: number;
-    untargetable: boolean;
-    wounds: boolean;
-    forged: boolean;
-    resource: [number, number] | null;
-    rounds: number | null;
-    recoveryTicks: number;
-  } | null;
-  hidden?: boolean;
-  team: number;
-  x: number;
-  y: number;
-  radius: number;
-  hp: number;
-  maxHp: number;
-  frozen: boolean;
-}
-export interface EffectPath {
-  sourceKind?: string;
-  owner: number;
-  team: "Blue" | "Red";
-  kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
-    "sun_disc" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
-  pose?: { facing: Point; radius: number; cast_end: number };
-  target?: number | null;
-  path: Point[];
-  start: number;
-  impact: number;
-  end: number;
-}
-export interface Frame {
-  effectPaths?: EffectPath[];
-  tick: number;
-  started: boolean;
-  remaining: number;
-  overtime: boolean;
-  units: Unit[];
-  protocol: typeof import("./presentation").BATTLE_PROTOCOL;
-  summons?: SummonFlight[];
-  map: {
-    surveyed?: boolean;
-    id: string;
-    width: number;
-    height: number;
-    tile: number;
-    terrain: string | null;
-    projection: number;
-    backMargin: number;
-    backdropWidth: number;
-    obstacles: number[][];
-    landObstacles?: number[][];
-    tileOrigin?: number[];
-  };
-  ruinedTowers?: { id: number; team: number; x: number; y: number }[];
-  deployment: { x: number; y: number; width: number; height: number }[][];
-  presentation: EventWindow;
-  baseline?: number;
-  cues?: BattleEvent[];
-  shots: {
-    born: number;
-    releaseFacing?: Point;
-    contact?: { from: Point; tick: number; fraction: number };
-    releaseRadius?: number;
-    segment?: number;
-    buff?: boolean;
-    baron?: boolean;
-    sourceKind: string;
-    bounce?: number;
-    cycle?: number;
-    form?: boolean;
-    volley?: boolean;
-    empowered?: boolean;
-    group?: number | null;
-    direction?: Point | null;
-    action?: string;
-    id: number;
-    owner: number;
-    target: number;
-    team: number;
-    position: Point;
-    origin: Point;
-  }[];
-  waves?: {
-    caster: number;
-    team: string;
-    start: number;
-    origin: Point;
-    direction: Point;
-    travel: number;
-    length: number;
-    width: number;
-  }[];
-  areas: {
-    team?: "Blue" | "Red";
-    caster?: number;
-    effect?: string;
-    born?: number;
-    source_kind?: string;
-    phase?: string;
-    enhanced?: boolean;
-    next_tick?: number;
-    audio?: [
-      { kind: string; form: boolean; team: "Blue" | "Red" },
-      string,
-      number,
-    ];
-    id: number;
-    position: Point;
-    direction: Point;
-    shape: Record<
-      string,
-      {
-        radius?: number;
-        outer?: number;
-        length?: number;
-        half_width?: number;
-        inner?: number;
-        half_angle?: number;
-      }
-    >;
-  }[];
-  soundLayers?: (BattleSound & { loop: boolean })[];
-  spells: {
-    team: number;
-    origin: Point;
-    born: number;
-    id: number;
-    key: string;
-    position: Point;
-    impact: number;
-    end: number;
-    radius?: number;
-    skillRadius?: number;
-    innerRadius?: number;
-    pulls?: [target: number, start: number][];
-    enhanced?: boolean;
-    range?: number;
-    waveWidth?: number;
-    speed?: number;
-  }[];
-  spellTails?: Frame["spells"];
-  impactTails?: BattleEvent[];
-  pending: [number, number, number | null][];
-  hand: string[];
-  handForms?: (string | null)[];
-  lastCard: string | null;
-  activeCards: (string | null)[];
-  costs: number[];
-  next: string;
-  nextCost?: number;
-  active: ({ caster: number; uses: number } | null)[];
-  activeWait: number[];
-  buttons?: ({
-    locked: boolean;
-    cooldownLeft: number;
-    cooldownTotal: number;
-    freeRecast: boolean;
-  } | null)[];
-  activeCost: number[];
-  skillResource?: ([number, number, boolean] | null)[];
-  version: number;
-  gold: number;
-  ack: number;
-  result: Result | null;
-}
+import type { Frame } from "./battle-frame";
+export type { Frame, Unit, EffectPath } from "./battle-frame";
 
 const colors = ["#6cbfff", "#ff9588"];
 const glyphs: Record<string, string> = {
@@ -467,7 +182,7 @@ function draw(
       if (spell.speed && tick >= spell.impact) {
         const travel = Math.min(
           spell.range,
-          ((tick - spell.impact) * spell.speed) / 20,
+          ((tick - spell.impact) * spell.speed) / ticksPerSecond,
         );
         ctx.fillStyle = ctx.strokeStyle;
         ctx.fillRect(
@@ -697,7 +412,7 @@ export function Battlefield({
         .then(({ BattleModels }) => {
           if (!disposed && !models) {
             models = new BattleModels(gl, me, collect, resources, current.current.frame.map.id, surface);
-            models.reset(current.current.frame.presentation.cursor);
+            models.reset(current.current.frame.presentation.cursor, current.current.frame.presentation.motion);
             models.effects.prepare(current.current.frame, current.current.deck, current.current.activeSkills);
           }
         })
@@ -742,7 +457,7 @@ export function Battlefield({
       if (frame !== previous) {
         models?.effects.prepare(frame, deck, current.current.activeSkills);
         if (clock.push(frame, now)) {
-          models?.reset(frame.presentation.cursor);
+          models?.reset(frame.presentation.cursor, frame.presentation.motion);
           audio.reset(frame.presentation.cursor);
         }
         if (frame.result && !previous?.result) endedAt = now;
@@ -752,7 +467,7 @@ export function Battlefield({
       // The last authority tick is final. Let the destruction clip finish locally.
       const visualTick =
         shown.result && playback > 0
-          ? tick + Math.min(160, (now - endedAt) / 50)
+          ? tick + Math.min(160, (now - endedAt) / tickMs)
           : tick;
       const free = !!models && shot.current.cinema;
       models?.render(shown, tick, visualTick, free, placement);

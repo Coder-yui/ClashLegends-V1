@@ -4,7 +4,7 @@ import { GroundIntersection } from "./ground-intersection";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import { StructureOpenings } from "./structure-openings";
 
 const assets = "/play/media/battle/lowtide-dock/";

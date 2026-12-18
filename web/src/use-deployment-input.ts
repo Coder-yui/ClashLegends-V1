@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { fieldPoint } from "./battle-geometry";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import { placementAt, states, type Placement } from "./deployment-preview";
 import { boundAction } from "./preferences";
 import type { Point } from "./presentation";
@@ -34,7 +34,7 @@ export function useDeploymentInput({
   frame,
   me,
   selected,
-  skillFor,
+  armedSkill,
   select,
   play,
   blocked,
@@ -43,7 +43,7 @@ export function useDeploymentInput({
   frame?: Frame;
   me: number;
   selected?: number;
-  skillFor: (slot: number) => string | undefined;
+  armedSkill?: string;
   select: (slot?: number) => void;
   play: (slot: number, point: Point) => void;
   blocked: (message: string) => void;
@@ -82,10 +82,10 @@ export function useDeploymentInput({
   }
   function release(slot: number, point: Point) {
     if (!frame || !canPlay()) return;
-    const target = placementAt(frame, slot, point, me, skillFor(slot));
+    const target = placementAt(frame, slot, point, me, armedSkill);
     if (!target) return;
     if (!target.inDeploymentZone) blocked(states.invalid.label);
-    else if (frame.gold < frame.costs[slot]) blocked(states.poor.label);
+    else if (frame.gold < target.cost) blocked(states.poor.label);
     else play(slot, point);
   }
   function start(
@@ -102,7 +102,7 @@ export function useDeploymentInput({
         x: e.clientX,
         y: e.clientY,
         dragged: false,
-        wasSelected: selected === slot,
+        wasSelected: selected === slot && !armedSkill,
       };
       select(slot);
       aim();
@@ -169,7 +169,7 @@ export function useDeploymentInput({
     slot: selected,
     placement:
       frame && selected !== undefined && pointer
-        ? placementAt(frame, selected, pointer, me, skillFor(selected))
+        ? placementAt(frame, selected, pointer, me, armedSkill)
         : undefined,
     events: {
       ...captured,
@@ -243,7 +243,7 @@ export function useDeploymentInput({
       onClick: (e) => {
         // Pointer taps finish under capture. Native keyboard and assistive clicks still toggle.
         if (e.detail === 0 && canPlay())
-          select(selected === slot ? undefined : slot);
+          select(selected === slot && !armedSkill ? undefined : slot);
       },
     };
   }

@@ -740,3 +740,21 @@ body:has(.battle-layout) #root > header {
 .replay-layout:has(.cinema) .battle-stage {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
+
+.battle-skills .skill-slot {
+  display: flex;
+  gap: calc(20 * var(--u));
+}
+.battle-skills .skill-slot:last-child {
+  flex-direction: row-reverse;
+}
+.battle-skills .spell-skill[aria-pressed="true"],
+.battle-skills .spell-skill[aria-pressed="true"]:hover {
+  border-color: #ffe58e;
+  box-shadow: 0 0 0 calc(3 * var(--u)) #90601a, 0 0 calc(16 * var(--u)) #ffc655;
+}
+.battle-skills .spell-skill[aria-pressed="true"] .skill-uses,
+.battle-card[data-enhanced] .active-rune {
+  color: #211604;
+  background-color: #ffe58e;
+}

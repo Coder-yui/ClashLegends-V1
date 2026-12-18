@@ -1,6 +1,6 @@
 //! Public frame fields are projected once per seat. Each connection supplies its own delivery cursor.
 use super::*;
-pub(super) const PROTOCOL: u32 = 3;
+pub(super) const PROTOCOL: u32 = 4;
 
 pub(super) struct SeatFrame {
     world: Value,
@@ -82,7 +82,7 @@ pub(super) fn field_frame(
         "effectPaths": view.field.effect_paths, "areas": view.field.areas, "waves": view.field.waves, "summons": view.field.summons,
         "spells": game.spell_views(&view.field).collect::<Vec<_>>(), "soundLayers": stream.layers(),
         "pending": game.pending_for(seat).collect::<Vec<_>>(), "ack": hand.acknowledged,
-        "hand": hand.hand, "handForms": game.hand_forms_for(seat), "costs": hand.costs, "lastCard": hand.last, "activeCards": hand.active_keys,
+        "hand": hand.hand, "handForms": game.hand_forms_for(seat), "costs": hand.costs, "spellOptions": hand.spell_options, "lastCard": hand.last, "activeCards": hand.active_keys,
         "next": hand.next, "nextCost": hand.next_cost, "gold": hand.gold, "version": hand.version,
         "skillResource": view.skill_resource, "activeWait": view.active_wait, "activeCost": view.active_cost,
         "active": hand.active.map(|a| a.map(|v| json!({"caster":v.caster, "uses":v.uses}))),
@@ -150,7 +150,10 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
     if p.attack_sound.baron {
         shot["baron"] = Value::Bool(true);
     }
-    if matches!(p.source_kind, "evolution_turret" | "ranged_minion" | "siege_minion" | "gnar") {
+    if matches!(
+        p.source_kind,
+        "evolution_turret" | "ranged_minion" | "siege_minion" | "gnar"
+    ) {
         shot["releaseFacing"] = json!(p.release_facing);
     }
     shot

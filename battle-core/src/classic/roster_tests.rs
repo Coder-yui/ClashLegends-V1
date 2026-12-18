@@ -25,6 +25,14 @@ fn game(key: &'static str, choice: usize) -> ClassicMatch {
     g
 }
 fn play(g: &mut ClassicMatch, key: &str, point: Point) -> Result<(), MatchError> {
+    play_mode(g, key, point, false)
+}
+fn play_mode(
+    g: &mut ClassicMatch,
+    key: &str,
+    point: Point,
+    enhanced: bool,
+) -> Result<(), MatchError> {
     for _ in 0..5 {
         let view = g.players[0].view();
         if let Some(slot) = view.hand.iter().position(|&c| c == key) {
@@ -32,6 +40,7 @@ fn play(g: &mut ClassicMatch, key: &str, point: Point) -> Result<(), MatchError>
                 team: Team::Blue,
                 sequence: view.acknowledged + 1,
                 intent: Intent::Play {
+                    enhanced,
                     slot: slot as u8,
                     version: view.version,
                     point,
@@ -69,7 +78,7 @@ fn inhibitor_reinforcements_charge_on_cast_and_resolve_once_after_thirty_ticks()
         }
         let gold = g.players[0].gold;
         cast(&mut g).unwrap();
-        let start = g.battle.actors[&owner].card_state.cast_start;
+        let start = g.battle.actors[&owner].card_state.cast.start;
         let completes = !matches!(control, Some(Control::Freeze | Control::Stasis));
         for elapsed in 0..=33 {
             assert_eq!(g.tick(), start + elapsed);
@@ -169,7 +178,7 @@ fn redemption_selects_allies_at_impact_and_converts_only_actual_overflow() {
     let enemy = spawn(Team::Red, Point::new(360., 440.), 120);
     let blocked = spawn(Team::Blue, pos, 620);
     g.battle.actors.get_mut(&blocked).unwrap().grievous_wounds = true;
-    play(&mut g, "heal", pos).unwrap();
+    play_mode(&mut g, "heal", pos, true).unwrap();
     assert_eq!(g.players[0].gold, 7);
     for _ in 0..49 {
         g.step(&[]);
@@ -191,13 +200,19 @@ fn redemption_selects_allies_at_impact_and_converts_only_actual_overflow() {
         let actor = &g.battle.actors[&id];
         assert_eq!((actor.hp, actor.shields.total()), (hp, shield));
         assert_eq!(
-            actor.card_state.heal_pulse_start == Some(g.battle.tick),
+            actor.card_state.status.heal_pulse_start == Some(g.battle.tick),
             id == entering || id == injured
         );
     }
-    let hit_targets: Vec<_> = g.drain_events()
+    let hit_targets: Vec<_> = g
+        .drain_events()
         .filter_map(|e| match e.fact {
-            Fact::ActionPhase { phase: "spell:hit", source, target, .. } if source.kind == "heal" => target,
+            Fact::ActionPhase {
+                phase: "spell:hit",
+                source,
+                target,
+                ..
+            } if source.kind == "heal" => target,
             _ => None,
         })
         .collect();
@@ -213,15 +228,22 @@ fn redemption_selects_allies_at_impact_and_converts_only_actual_overflow() {
 fn redemption_plays_the_ground_impact_on_an_empty_cast() {
     let mut g = game("heal", 0);
     let point = Point::new(380., 740.);
-    play(&mut g, "heal", point).unwrap();
+    play_mode(&mut g, "heal", point, true).unwrap();
     for _ in 0..50 {
         g.step(&[]);
     }
-    let phases: Vec<_> = g.drain_events().filter_map(|e| match e.fact {
-        Fact::ActionPhase { phase, source, position, target } if source.kind == "heal" =>
-            Some((phase, position, target)),
-        _ => None,
-    }).collect();
+    let phases: Vec<_> = g
+        .drain_events()
+        .filter_map(|e| match e.fact {
+            Fact::ActionPhase {
+                phase,
+                source,
+                position,
+                target,
+            } if source.kind == "heal" => Some((phase, position, target)),
+            _ => None,
+        })
+        .collect();
     assert_eq!(phases, [("spell:impact", point, None)]);
 }
 #[test]
@@ -239,7 +261,7 @@ fn lightning_strikes_distinct_targets_on_fixed_ticks() {
                 .unwrap(),
         );
     }
-    play(&mut g, "lightning", pos).unwrap();
+    play_mode(&mut g, "lightning", pos, true).unwrap();
     for _ in 0..40 {
         g.step(&[]);
     }
@@ -265,8 +287,11 @@ fn lightning_strikes_distinct_targets_on_fixed_ticks() {
 fn ekko_repeat_hit_replaces_wave_haste_without_inheriting_its_visual() {
     let mut g = game("tidal_wave", 0);
     let pos = Point::new(340., 860.);
-    let id = g.battle.spawn(Team::Blue, pos, units::unit("ekko")).unwrap();
-    play(&mut g, "tidal_wave", pos).unwrap();
+    let id = g
+        .battle
+        .spawn(Team::Blue, pos, units::unit("ekko"))
+        .unwrap();
+    play_mode(&mut g, "tidal_wave", pos, true).unwrap();
     for _ in 0..20 {
         if g.battle.actors[&id].move_haste.is_some() {
             break;
@@ -281,7 +306,11 @@ fn ekko_repeat_hit_replaces_wave_haste_without_inheriting_its_visual() {
     assert_eq!(ekko.visual_state(end).tidal_haste, None);
     let target = g
         .battle
-        .spawn(Team::Red, pos + Point::new(15., 0.), UnitDef::super_minion())
+        .spawn(
+            Team::Red,
+            pos + Point::new(15., 0.),
+            UnitDef::super_minion(),
+        )
         .unwrap();
     let hit = Attack {
         rules: Some(&roster::rules()["ekko"]),
@@ -315,7 +344,7 @@ fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
             .unwrap();
         let friend = g.battle.spawn(Team::Blue, pos, dummy).unwrap();
         g.battle.actors.get_mut(&friend).unwrap().hp = 3000;
-        play(&mut g, card.key, pos).unwrap();
+        play_mode(&mut g, card.key, pos, true).unwrap();
         for step in 1..=170 {
             g.step(&[]);
             if step == 18 && card.key == "solar_flare" {
@@ -434,7 +463,7 @@ fn all_registered_units_deploy_and_cast_through_the_seat() {
             .unwrap();
         if card.active_spec()["requires_full_resource"] == true {
             let id = g.players[0].active[0].unwrap().caster;
-            g.battle.actors.get_mut(&id).unwrap().card_state.resource = 5.;
+            g.battle.actors.get_mut(&id).unwrap().card_state.meter.value = 5.;
         }
         cast(&mut g).unwrap_or_else(|err| panic!("cast {}: {err:?}", card.key));
         for _ in 0..50 {
@@ -465,6 +494,7 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
     assert!(cards.len() >= 100 && skills >= 105);
     // Each pair uses disjoint pools, includes all card types and travels through
     // the same rules, costs and end-of-match detection as the service.
+    let mut checkpoints = vec![];
     for start in (0..cards.len()).step_by(16) {
         let decks = [0, 8].map(|offset| {
             let picks = std::array::from_fn(|n| {
@@ -474,16 +504,45 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
             resolve_deck(picks, battle_cards()).unwrap()
         });
         let mut g = ClassicMatch::new(start as u64 + 11, decks).unwrap();
+        let mut released = 0;
+        let mut samples = Vec::new();
         while g.result().is_none() {
             let commands: Vec<_> = [Team::Blue, Team::Red]
                 .into_iter()
                 .filter_map(|t| roster_bot_input(t, &g.view(t)))
                 .collect();
             g.step(&commands);
-            g.drain_events().for_each(drop);
+            released += g
+                .drain_events()
+                .filter(|e| matches!(e.fact, Fact::AttackReleased { .. }))
+                .count();
+            if g.tick() == 1000 || g.result().is_some() {
+                let hp = g
+                    .battle
+                    .actors
+                    .values()
+                    .map(|a| i64::from(a.hp))
+                    .sum::<i64>();
+                samples.push((g.tick(), hp, released));
+            }
         }
         assert!(g.tick() <= 6100);
+        checkpoints.push(samples);
     }
+    // classic-25 after explicit spell selection. Hold the mixed-deck outcomes
+    // fixed through structural changes, including the number of released strikes.
+    assert_eq!(
+        checkpoints,
+        [
+            vec![(1000, 16283, 117), (3700, 12124, 524)],
+            vec![(1000, 13745, 137), (3597, 9413, 539)],
+            vec![(1000, 14804, 253), (1985, 9341, 577)],
+            vec![(1000, 15552, 187), (3172, 15073, 704)],
+            vec![(1000, 15822, 104), (3684, 9676, 561)],
+            vec![(1000, 15210, 186), (3731, 14043, 812)],
+            vec![(1000, 14789, 124), (3585, 9632, 530)],
+        ]
+    );
 }
 
 #[test]
@@ -550,13 +609,13 @@ fn gwen_snips_use_saved_stacks_and_confirmed_contact_on_each_slice() {
             a.ready_tick = 0;
             a.def.speed = 0.;
             a.def.action = crate::Action::Idle;
-            a.card_state.resource = stacks as f64;
+            a.card_state.meter.value = stacks as f64;
             g.players[0].gold = 10;
             cast(&mut g).unwrap();
             let a = &g.battle.actors[&caster];
-            let start = a.card_state.cast_start;
+            let start = a.card_state.cast.start;
             let action = format!("active_{stacks}");
-            assert_eq!(a.card_state.cast_action, action);
+            assert_eq!(a.card_state.cast.action, action);
             assert!(a
                 .audio_states(start)
                 .iter()
@@ -684,8 +743,14 @@ fn bleed_stacks_are_per_source_and_execute_kill_banks_a_free_recast() {
         g.battle
             .commit(vec![crate::vitals::Change::attack(source, target, 1, hit)]);
     }
-    assert_eq!(g.battle.actors[&target].card_state.bleed[&id].stacks, 4);
-    assert_eq!(g.battle.actors[&target].card_state.bleed[&other].stacks, 1);
+    assert_eq!(
+        g.battle.actors[&target].card_state.status.bleed[&id].stacks,
+        4
+    );
+    assert_eq!(
+        g.battle.actors[&target].card_state.status.bleed[&other].stacks,
+        1
+    );
     g.battle.actors.get_mut(&id).unwrap().ready_tick = 0;
     g.players[0].gold = 10;
     cast(&mut g).unwrap();
@@ -724,12 +789,19 @@ fn mirror_repeats_the_paid_kayle_form_even_with_a_different_balance() {
     let mirror = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
     g.players[0].deck[1] = mirror;
     assert_eq!(play(&mut g, "mirror", p), Err(MatchError::Gold));
-    assert!(g.battle.effect_paths.iter().all(|path| path.kind != "mirror"));
+    assert!(g
+        .battle
+        .effect_paths
+        .iter()
+        .all(|path| path.kind != "mirror"));
     g.players[0].gold = 6;
     play(&mut g, "mirror", p).unwrap();
     for viewer in [Team::Blue, Team::Red] {
         let field = g.battle.snapshot_for(viewer);
-        let mut mirrors = field.effect_paths.iter().filter(|path| path.kind == "mirror");
+        let mut mirrors = field
+            .effect_paths
+            .iter()
+            .filter(|path| path.kind == "mirror");
         let cast = mirrors.next().unwrap();
         assert_eq!(cast.team, Team::Blue);
         assert_eq!(cast.path, vec![p]);
@@ -824,7 +896,7 @@ fn walking_preserves_attack_intervals_except_on_configured_swings() {
         let source = field.spawn(Team::Blue, p, def).unwrap();
         let close = p + Point::new(50., 0.);
         let target = field.spawn(Team::Red, close, target_dummy(5000)).unwrap();
-        while field.actors[&source].card_state.swing < swing {
+        while field.actors[&source].card_state.attacks.swing < swing {
             field.step(&[]);
             assert!(field.tick < 100, "{key} failed to attack");
         }
@@ -837,7 +909,7 @@ fn walking_preserves_attack_intervals_except_on_configured_swings() {
         }
         field.actors.get_mut(&target).unwrap().pos =
             field.actors[&source].pos + Point::new(50., 0.);
-        while field.actors[&source].card_state.swing == swing {
+        while field.actors[&source].card_state.attacks.swing == swing {
             field.step(&[]);
             assert!(
                 field.tick - released <= expected,
@@ -863,7 +935,7 @@ fn kill_chase_and_repeated_stops_keep_the_next_release_without_replaying_the_tai
         .unwrap();
     let far = p + Point::new(165., 0.);
     let next = field.spawn(Team::Red, far, target_dummy(5000)).unwrap();
-    while field.actors[&source].card_state.swing == 0 {
+    while field.actors[&source].card_state.attacks.swing == 0 {
         field.step(&[]);
         assert!(field.tick < 20);
     }
@@ -886,7 +958,7 @@ fn kill_chase_and_repeated_stops_keep_the_next_release_without_replaying_the_tai
         assert_eq!(a.target, Some(next));
         assert_eq!(a.pos, stop);
         assert_eq!(a.activity, Activity::Recover);
-        assert!(a.attack.is_none() && a.release_at.is_none());
+        assert!(a.attack.is_none() && a.pending_release().is_none());
         assert_eq!(a.next_attack, due);
     }
     field.control_from(source, Control::Stun, next, 2).unwrap();
@@ -897,7 +969,7 @@ fn kill_chase_and_repeated_stops_keep_the_next_release_without_replaying_the_tai
         field.step(&[]);
         let a = &field.actors[&source];
         if field.tick < released + 24 {
-            assert_eq!(a.card_state.swing, 1);
+            assert_eq!(a.card_state.attacks.swing, 1);
             assert_eq!(a.next_attack, due);
             if a.activity == Activity::Windup {
                 assert!(!a.attack.unwrap().released);
@@ -906,7 +978,7 @@ fn kill_chase_and_repeated_stops_keep_the_next_release_without_replaying_the_tai
         }
     }
     assert!(windup);
-    assert_eq!(field.actors[&source].card_state.swing, 2);
+    assert_eq!(field.actors[&source].card_state.attacks.swing, 2);
 }
 
 #[test]
@@ -942,7 +1014,7 @@ fn control_does_not_refund_a_committed_attack() {
                 assert_eq!(a.target, Some(other));
             }
             assert_eq!(
-                a.card_state.swing,
+                a.card_state.attacks.swing,
                 if step == 24 { 2 } else { 1 },
                 "{control:?} +{step}"
             );
@@ -961,7 +1033,7 @@ fn forced_movement_counts_toward_the_existing_attack_interval() {
     for _ in 0..7 {
         field.step(&[]);
     }
-    assert_eq!(field.actors[&source].card_state.swing, 1);
+    assert_eq!(field.actors[&source].card_state.attacks.swing, 1);
     field
         .displace(source, Point::new(0., 1.), 10., 40., 0.)
         .unwrap();
@@ -969,9 +1041,9 @@ fn forced_movement_counts_toward_the_existing_attack_interval() {
         field.step(&[]);
     }
     assert_ne!(field.actors[&source].pos, p);
-    assert_eq!(field.actors[&source].card_state.swing, 1);
+    assert_eq!(field.actors[&source].card_state.attacks.swing, 1);
     field.step(&[]);
-    assert_eq!(field.actors[&source].card_state.swing, 2);
+    assert_eq!(field.actors[&source].card_state.attacks.swing, 2);
 }
 
 #[test]
@@ -984,7 +1056,7 @@ fn losing_a_target_and_reacquiring_without_walking_preserves_setts_interval() {
     for _ in 0..18 {
         field.step(&[]);
     }
-    assert_eq!(field.actors[&source].card_state.swing, 2);
+    assert_eq!(field.actors[&source].card_state.attacks.swing, 2);
     field.actors.get_mut(&target).unwrap().pos = Point::new(900., 900.);
     field.step(&[]);
     assert_eq!(field.actors[&source].activity, crate::Activity::Idle);
@@ -992,9 +1064,9 @@ fn losing_a_target_and_reacquiring_without_walking_preserves_setts_interval() {
     for _ in 0..26 {
         field.step(&[]);
     }
-    assert_eq!(field.actors[&source].card_state.swing, 2);
+    assert_eq!(field.actors[&source].card_state.attacks.swing, 2);
     field.step(&[]);
-    assert_eq!(field.actors[&source].card_state.swing, 3);
+    assert_eq!(field.actors[&source].card_state.attacks.swing, 3);
 }
 
 #[test]
@@ -1160,7 +1232,7 @@ fn jayce_consumes_his_three_fast_attacks_and_sett_shield_decays() {
     for _ in 0..80 {
         field.step(&[]);
     }
-    assert!(field.actors[&source].card_state.swing >= 3);
+    assert!(field.actors[&source].card_state.attacks.swing >= 3);
     assert_eq!(field.actors[&source].rates().1, 1000);
     let mut sett = units::unit("sett");
     sett.skill = Some(abilities::carried(
@@ -1214,7 +1286,7 @@ fn jayce_external_shields_and_interrupted_field_keep_separate_presentation() {
         .iter()
         .all(|s| s.name != "active_buff"));
 
-    field.actors.get_mut(&id).unwrap().card_state.changed_form = true;
+    field.actors.get_mut(&id).unwrap().card_state.forms.changed = true;
     field.step(&[(
         Team::Blue,
         crate::Cast {
@@ -1248,6 +1320,7 @@ fn scheduled_deploy_binds_price_and_form_before_the_tenth_tick() {
         team: Team::Blue,
         sequence: 1,
         intent: Intent::Play {
+            enhanced: false,
             slot: slot as u8,
             version: hand.version,
             point: Point::new(220., 820.),
@@ -1412,7 +1485,7 @@ fn aatrox_moves_during_both_world_ender_transitions_and_waits_to_attack() {
             )];
             field.step(if tick == 1 { &cast } else { &[] });
             let a = &field.actors[&sword];
-            assert_eq!(a.card_state.changed_form, tick < 221);
+            assert_eq!(a.card_state.forms.changed, tick < 221);
             let entering = tick <= 20;
             let reverting = (221..236).contains(&tick);
             if entering || reverting {
@@ -1500,7 +1573,7 @@ fn world_ender_kills_add_five_seconds_with_a_ten_second_cap_and_renew_haste() {
             1
         );
         let a = &field.actors[&sword];
-        assert_eq!(a.card_state.timed_form.due.unwrap_or(0), due);
+        assert_eq!(a.card_state.forms.timed_form.due.unwrap_or(0), due);
         assert_eq!(
             a.visual_state(tick).form_haste,
             Some((if tick < 160 { 0 } else { 160 }, tick + 60))
@@ -1510,12 +1583,12 @@ fn world_ender_kills_add_five_seconds_with_a_ten_second_cap_and_renew_haste() {
     while field.tick < 360 {
         field.step(&[]);
         let a = &field.actors[&sword];
-        assert!(a.card_state.changed_form);
+        assert!(a.card_state.forms.changed);
         assert_eq!(a.rates().0, if field.tick < 221 { 1300 } else { 1000 });
     }
     field.control(sword, Control::Stun, 20).unwrap();
     field.step(&[]);
-    assert!(!field.actors[&sword].card_state.changed_form);
+    assert!(!field.actors[&sword].card_state.forms.changed);
 }
 
 #[test]
@@ -1588,7 +1661,13 @@ fn sword_release_tracks_the_selected_clip_and_speed_changes_during_windup() {
     for (rate, expected_delta) in [(500, 12), (2000, 3)] {
         let mut field = practice_field();
         let sword = field.spawn(Team::Blue, p, units::unit("aatrox")).unwrap();
-        field.actors.get_mut(&sword).unwrap().card_state.swing = 3;
+        field
+            .actors
+            .get_mut(&sword)
+            .unwrap()
+            .card_state
+            .attacks
+            .swing = 3;
         field
             .spawn(Team::Red, p + Point::new(30., 0.), target_dummy(5000))
             .unwrap();
@@ -1709,11 +1788,18 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
     }
     // A size buff arrives after cast start. The strip now spans X 39..259, Y ±40.
     // A protected unit inside the strip must not emit a Wallop contact.
-    field.actors.get_mut(&targets[4]).unwrap().effect_shield_until = 100;
+    field
+        .actors
+        .get_mut(&targets[4])
+        .unwrap()
+        .effect_shield_until = 100;
     let radius = 30. * 1.3;
     field.actors.get_mut(&gnar).unwrap().def.radius = radius;
     field.step(&[]);
-    assert_eq!(targets.map(|id| field.actors[&id].hp), [500, 380, 500, 500, 500]);
+    assert_eq!(
+        targets.map(|id| field.actors[&id].hp),
+        [500, 380, 500, 500, 500]
+    );
     let mut contacts = Vec::new();
     let impacts: Vec<_> = field
         .drain_events()
@@ -1754,7 +1840,8 @@ fn gnar_boomerang_in_flight_and_headbutt_use_their_released_form() {
         assert!(field.switch_card_form(gnar, true));
         let end = field.actors[&gnar]
             .card_state
-            .form_transition
+            .forms
+            .transition
             .unwrap()
             .end();
         while field.tick + 1 < end {
@@ -1763,7 +1850,7 @@ fn gnar_boomerang_in_flight_and_headbutt_use_their_released_form() {
         }
         assert_eq!(field.actors[&gnar].pos, pos);
         assert_eq!(field.actors[&target].hp, 950);
-        assert_eq!(field.actors[&gnar].card_state.form_hits, 0);
+        assert_eq!(field.actors[&gnar].card_state.forms.hits, 0);
         while field.actors[&target].hp == 950 {
             field.step(&[]);
             assert!(field.tick < end + 100);
@@ -1776,7 +1863,7 @@ fn gnar_boomerang_in_flight_and_headbutt_use_their_released_form() {
         };
         assert_eq!(attack.role, Some(role_name));
         assert_eq!(field.actors[&target].hp, 950 - damage);
-        assert_eq!(field.actors[&gnar].card_state.form_hits, 1);
+        assert_eq!(field.actors[&gnar].card_state.forms.hits, 1);
     }
 }
 
@@ -1830,7 +1917,7 @@ fn deathbringer_waits_through_buildings_and_releases_on_a_unit() {
                     .deathbringer_ready
             );
             // Switch while winding up another ordinary attack on the building.
-            while field.actors[&sword].release_at.is_none() {
+            while field.actors[&sword].pending_release().is_none() {
                 field.step(&[]);
             }
             field.actors.remove(&target);
@@ -1980,8 +2067,10 @@ fn solar_aegis_only_protects_friendly_troops_touching_the_shield_circle() {
     for id in [ally, edge] {
         let unit = &g.battle.actors[&id];
         assert_eq!(unit.shields.total(), 180);
-        assert!(unit.audio_states(g.tick()).iter().any(|s|
-            s.name == "solar_aegis" && s.looping && s.serial == start));
+        assert!(unit
+            .audio_states(g.tick())
+            .iter()
+            .any(|s| s.name == "solar_aegis" && s.looping && s.serial == start));
     }
     let b = &mut g.battle;
     b.actors.get_mut(&ally).unwrap().shields.add(20, start + 10);
@@ -1997,15 +2086,20 @@ fn solar_aegis_only_protects_friendly_troops_touching_the_shield_circle() {
     assert_eq!(b.actors[&edge].shields.total(), 180);
     b.commit(vec![Change::delivered(enemy, caster, -5000)]);
     b.step(&[]);
-    let death = b.effect_paths.iter()
+    let death = b
+        .effect_paths
+        .iter()
         .find(|p| p.kind == "sun_disc" && p.owner == caster)
         .unwrap();
     assert!(!b.actors.contains_key(&caster));
     let origin = death.start;
     assert_eq!(death.pose.as_ref().unwrap().cast_end, origin + 16);
     assert_eq!(death.end, origin + 24);
-    let has_debris = |b: &crate::Battle| b.effect_paths.iter()
-        .any(|p| p.kind == "sun_disc" && p.owner == caster);
+    let has_debris = |b: &crate::Battle| {
+        b.effect_paths
+            .iter()
+            .any(|p| p.kind == "sun_disc" && p.owner == caster)
+    };
     // begin_step retires the path just before advancing beyond its exclusive end.
     while b.tick < origin + 24 {
         b.step(&[]);
@@ -2020,3 +2114,5 @@ fn solar_aegis_only_protects_friendly_troops_touching_the_shield_circle() {
     b.step(&[]);
     assert_eq!(b.actors[&edge].shields.total(), 0);
 }
+
+mod spell_selection;

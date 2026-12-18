@@ -1,6 +1,7 @@
 //! Card spells have no unit caster. Flights, repeated strikes and persistent
 //! fields are owned by the match and advance on the same clock as card inputs.
 use super::{roster::rules, ClassicMatch};
+use crate::time::nearest_ticks;
 use crate::{targeting::Body, vitals::Change, Control, Id, Motion, Point, Role, Team};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -14,9 +15,6 @@ impl CardSpell {
 }
 fn number(spec: &Value, field: &str, default: f64) -> f64 {
     spec[field].as_f64().unwrap_or(default)
-}
-fn ticks(seconds: f64) -> u64 {
-    (seconds * 20.).round() as u64
 }
 
 pub(super) struct SpellCast {
@@ -57,17 +55,19 @@ impl SpellCast {
         let origin = game.map.sides[team.index()].nexus;
         let speed = number(spec, "flight_speed", 0.);
         let flight = if speed > 0. {
-            (((origin - pos).length() / speed).max(number(spec, "flight_min_duration", 0.)) * 20.
-                - 1e-8)
-                .ceil() as u64
+            crate::time::flight_ticks(((origin - pos).length() / speed).max(number(
+                spec,
+                "flight_min_duration",
+                0.,
+            )))
         } else {
             0
         };
-        let mut impact = game.tick() + flight + ticks(number(spec, "spell_windup", 0.));
+        let mut impact = game.tick() + flight + nearest_ticks(number(spec, "spell_windup", 0.));
         if matches!(kind, CardSpell::Bolt | CardSpell::Bear) {
-            impact += ticks(number(spec, "duration", 0.));
+            impact += nearest_ticks(number(spec, "duration", 0.));
         }
-        let interval = ticks(number(
+        let interval = nearest_ticks(number(
             spec,
             "strike_interval",
             number(spec, "interval", 0.05),
@@ -83,9 +83,9 @@ impl SpellCast {
             | CardSpell::Summoning
             | CardSpell::Tidal
             | CardSpell::Pool
-            | CardSpell::Corrosion => ticks(spec["duration"].as_f64().unwrap()),
+            | CardSpell::Corrosion => nearest_ticks(spec["duration"].as_f64().unwrap()),
             CardSpell::Freeze => {
-                ticks(number(spec, "duration", 0.) + number(skill, "slow_duration", 0.))
+                nearest_ticks(number(spec, "duration", 0.) + number(skill, "slow_duration", 0.))
             }
             _ => 0,
         };
@@ -182,7 +182,7 @@ impl SpellCast {
     ) {
         let tick = game.tick();
         let sound = self.audio_source();
-        if tick == self.born + ticks(number(self.spec, "spell_windup", 0.)) {
+        if tick == self.born + nearest_ticks(number(self.spec, "spell_windup", 0.)) {
             match self.kind {
                 CardSpell::Bolt => {
                     game.battle
@@ -196,8 +196,9 @@ impl SpellCast {
                 _ => {}
             }
         }
-        if self.kind == CardSpell::SolarFlare && tick == self.born + ticks(0.25) {
-            game.battle.action_phase(sound, "spell:warning", self.pos, None);
+        if self.kind == CardSpell::SolarFlare && tick == self.born + nearest_ticks(0.25) {
+            game.battle
+                .action_phase(sound, "spell:warning", self.pos, None);
         }
         if self.kind == CardSpell::MediumLightning
             && tick == self.impact.saturating_sub(20).max(self.born)
@@ -209,7 +210,8 @@ impl SpellCast {
             // The sound belongs to the target decal, including on short flights.
             let lead = (((self.impact - self.born) * 3 + 2) / 5).clamp(1, 12);
             if tick == self.impact - lead {
-                game.battle.action_phase(sound, "spell:landing", self.pos, None);
+                game.battle
+                    .action_phase(sound, "spell:landing", self.pos, None);
             }
         }
         if tick == self.impact {
@@ -285,7 +287,7 @@ impl SpellCast {
                             if a.def.layer == crate::Layer::Air || self.struck.contains(&a.id) {
                                 return false;
                             }
-                            let step = number(s, "speed", 0.) / 20.;
+                            let step = crate::time::per_tick(number(s, "speed", 0.));
                             start = (elapsed.saturating_sub(1) as f64 * step).min(range);
                             end = (elapsed as f64 * step).min(range);
                         }
@@ -387,7 +389,7 @@ impl SpellCast {
                         sound,
                         heal,
                         number(sk, "overheal_shield_ratio", 0.),
-                        tick + ticks(number(sk, "shield_duration", 0.)),
+                        tick + nearest_ticks(number(sk, "shield_duration", 0.)),
                     ));
                 }
                 CardSpell::Freeze => {
@@ -421,25 +423,26 @@ impl SpellCast {
                 CardSpell::MediumLightning if ally && enhanced && troop => a.shields.add_lightning(
                     number(sk, "shield", 0.) as i32,
                     tick,
-                    tick + ticks(number(sk, "shield_duration", 0.)),
+                    tick + nearest_ticks(number(sk, "shield_duration", 0.)),
                 ),
                 CardSpell::MediumLightning if !ally => {
                     damage = base_damage;
                     if a.def.lightning_disables() {
-                        a.card_state.tower_disable_audio_until =
-                            tick + ticks(number(s, "stun_duration", 0.));
+                        a.card_state.presentation.tower_disable_audio_until =
+                            tick + nearest_ticks(number(s, "stun_duration", 0.));
                         control = Some((Control::Stun, number(s, "stun_duration", 0.)));
                     } else if enhanced && troop {
                         slow = Some((
                             number(sk, "slow_multiplier", 1.),
                             1.,
-                            ticks(number(sk, "slow_duration", 0.)),
+                            nearest_ticks(number(sk, "slow_duration", 0.)),
                         ));
                     }
                 }
                 CardSpell::Corrosion => {
                     if let Some(component) = corrosion_hit {
-                        damage = super::damage::spell(component, "damage", "objective_damage", role);
+                        damage =
+                            super::damage::spell(component, "damage", "objective_damage", role);
                     }
                     if troop {
                         slow = Some((number(s, "slow_multiplier", 1.), 1., 2));
@@ -503,7 +506,7 @@ impl SpellCast {
                 CardSpell::Tidal if ally => {
                     if enhanced && troop {
                         a.move_haste = Some(crate::model::MoveHaste {
-                            until: tick + ticks(number(sk, "duration", 0.)),
+                            until: tick + nearest_ticks(number(sk, "duration", 0.)),
                             rate: (number(sk, "speed_multiplier", 1.) * 1000.).round() as u16,
                             wave_start: Some(tick),
                         });
@@ -560,12 +563,16 @@ impl SpellCast {
                     if edge <= number(s, "inner_radius", 0.) {
                         control = Some((Control::Stun, duration));
                     } else if troop {
-                        slow = Some((number(s, "slow_multiplier", 1.), 1., ticks(duration)));
+                        slow = Some((
+                            number(s, "slow_multiplier", 1.),
+                            1.,
+                            nearest_ticks(duration),
+                        ));
                     }
                     if enhanced {
                         a.sunlight = Some((
                             sound,
-                            tick + ticks(number(sk, "duration", 0.)),
+                            tick + nearest_ticks(number(sk, "duration", 0.)),
                             super::damage::spell(sk, "damage", "objective_damage", role).round()
                                 as i32,
                         ));
@@ -575,7 +582,7 @@ impl SpellCast {
                     let amount = if elapsed == 0 {
                         number(sk, "shield", 0.) as i32
                     } else if pool.insert(id) {
-                        (number(s, "shield_per_second", 0.) / 20.).round() as i32
+                        (crate::time::per_tick(number(s, "shield_per_second", 0.))).round() as i32
                     } else {
                         0
                     };
@@ -583,7 +590,7 @@ impl SpellCast {
                         a.shields.replenish(
                             amount,
                             tick,
-                            tick + ticks(number(s, "shield_duration", 0.)),
+                            tick + nearest_ticks(number(s, "shield_duration", 0.)),
                         );
                     }
                 }
@@ -608,7 +615,8 @@ impl SpellCast {
                 });
             }
             if let Some((kind, duration)) = control {
-                let _ = battle.apply_control(id, kind, self.id, ticks(duration) as u32, tick);
+                let _ =
+                    battle.apply_control(id, kind, self.id, nearest_ticks(duration) as u32, tick);
             }
             if let Some((movement, attack, duration)) = slow {
                 battle.actors.get_mut(&id).unwrap().apply_slow(

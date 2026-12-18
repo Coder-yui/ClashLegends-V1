@@ -95,8 +95,9 @@ impl Battle {
             let spec = a.def.lifecycle;
             if spec.decay_ticks > 0
                 && !a.has(Control::Stasis)
-                && !(a.card_state.aura_until > self.tick
+                && !(a.card_state.status.aura_until > self.tick
                     && a.card_state
+                        .status
                         .buff_spec
                         .is_some_and(|s| s["pause_lifespan"] == true))
             {
@@ -177,7 +178,12 @@ impl Battle {
                 self.extend_form_on_kill(killer, &a);
             }
             self.card_death(&a, &mut blasts);
-            if let Some(spawn) = a.card_state.death_spawn.filter(|s| self.tick < s.until) {
+            if let Some(spawn) = a
+                .card_state
+                .lifecycle
+                .death_spawn
+                .filter(|s| self.tick < s.until)
+            {
                 // Deploy a fresh, unskilled unit at the death site. Only the seat carries over.
                 if let Ok(child) = self.spawn_near(a.team, a.pos, units::unit(spawn.key)) {
                     self.actors
@@ -198,7 +204,7 @@ impl Battle {
                     ] {
                         if let Some(delay) = rules[field].as_f64() {
                             self.scheduled_phases.push((
-                                self.tick + (delay * 20.).round() as u64,
+                                self.tick + crate::time::nearest_ticks(delay),
                                 sound,
                                 phase,
                                 a.pos,

@@ -149,24 +149,24 @@ impl ClassicMatch {
         for (pos, def, pre, path) in plan.members {
             let id = self.battle.spawn(team, pos, def)?;
             let a = self.battle.actors.get_mut(&id).unwrap();
-            a.card_state.deployment_group = ids.first().copied().unwrap_or(id);
+            a.card_state.lifecycle.deployment_group = ids.first().copied().unwrap_or(id);
             a.card_state.equipped_skill = card.skill_key.filter(|_| a.def.skill.is_some());
             a.begin_deployment(card.deploy_ticks);
             if pre > 0. {
-                let landed = self.battle.tick + u64::from(super::units::ticks(pre));
-                a.card_state.entry = Some((
+                let landed = self.battle.tick + u64::from(crate::time::ceil_ticks(pre));
+                a.card_state.mobility.entry = Some((
                     self.battle.tick
-                        + u64::from(super::units::ticks(super::units::stat(
+                        + u64::from(crate::time::ceil_ticks(super::units::stat(
                             rule,
                             "pre_deploy_sweep_start",
                             0.,
                         ))),
                     landed,
                 ));
-                a.card_state.untargetable = landed;
+                a.card_state.status.untargetable = landed;
                 a.hidden_until = landed;
                 a.deploy_start = landed;
-                a.ready_tick += u64::from(super::units::ticks(pre));
+                a.ready_tick += u64::from(crate::time::ceil_ticks(pre));
                 if matches!(card.key, "pantheon" | "reksai") {
                     self.battle.effect_paths.push(crate::model::EffectPath {
                         source_kind: None,
@@ -183,8 +183,8 @@ impl ClassicMatch {
                 }
             }
             if rule.get("deploy_sweep_radius").is_some() {
-                a.card_state.landing_due = Some(if pre > 0. {
-                    a.card_state.untargetable
+                a.card_state.mobility.landing_due = Some(if pre > 0. {
+                    a.card_state.status.untargetable
                 } else {
                     self.battle.tick + 1
                 });
@@ -300,7 +300,8 @@ impl ClassicMatch {
                             .unwrap_or(spec);
                         let mut skill = super::abilities::carried(member);
                         skill.cooldown =
-                            super::units::ticks(super::units::stat(spec, "cooldown", 0.)).max(1);
+                            crate::time::ceil_ticks(super::units::stat(spec, "cooldown", 0.))
+                                .max(1);
                         skill
                     } else {
                         super::abilities::carried(spec)

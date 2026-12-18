@@ -1,7 +1,8 @@
 use super::{
     roster::rules,
-    units::{stat, ticks, unit},
+    units::{stat, unit},
 };
+use crate::time::ceil_ticks;
 use crate::{targeting::Body, vitals::Change, Actor, Battle, Id, Point, Role, Team};
 mod config;
 pub(crate) use config::Production;
@@ -89,7 +90,12 @@ impl Battle {
         if let Ok(id) = self.spawn_near(team, pos + b.offset, unit(b.key)) {
             self.actors.get_mut(&id).unwrap().ready_tick = self.tick + u64::from(b.delay);
             if matches!(b.key, "voidfish" | "voidmite") {
-                self.actors.get_mut(&id).unwrap().card_state.visual_action = Some((
+                self.actors
+                    .get_mut(&id)
+                    .unwrap()
+                    .card_state
+                    .presentation
+                    .visual_action = Some((
                     "scatter_birth",
                     self.tick,
                     self.tick + u64::from(b.delay.max(1)),
@@ -199,7 +205,7 @@ impl Battle {
         a: &Actor,
         blasts: &mut Vec<(crate::ActionOrigin, usize, Point, u8, Vec<Id>, Vec<Change>)>,
     ) {
-        if let Some(channel) = a.card_state.channel {
+        if let Some(channel) = a.card_state.cast.channel {
             let _ = self.remove_control(channel.target, crate::Control::Stun, a.id);
         }
         self.deaths.push(Death {
@@ -210,9 +216,9 @@ impl Battle {
             role: a.def.role,
             team: a.team,
             pos: a.pos,
-            suppress_enemy: a.card_state.skip_reward,
+            suppress_enemy: a.card_state.lifecycle.skip_reward,
         });
-        if let Some((until, source, team, r)) = a.card_state.conversion {
+        if let Some((until, source, team, r)) = a.card_state.lifecycle.conversion {
             if self.tick <= until && a.def.role != Role::Nexus {
                 let key = r[if a.def.role.structure() {
                     "assist_conversion_building_id"
@@ -229,7 +235,7 @@ impl Battle {
                         key,
                         due: self.tick,
                         offset: Point::default(),
-                        delay: ticks(stat(&rules()[key], "deploy_time", 1.)),
+                        delay: ceil_ticks(stat(&rules()[key], "deploy_time", 1.)),
                     },
                 );
             }
@@ -260,10 +266,11 @@ impl Battle {
                     Birth {
                         key,
                         due: self.tick
-                            + (u64::from(ticks(stat(s, "death_spawn_duration", 0.))) * i as u64)
+                            + (u64::from(ceil_ticks(stat(s, "death_spawn_duration", 0.)))
+                                * i as u64)
                                 / (count.saturating_sub(1).max(1) as u64),
                         offset: displacement,
-                        delay: ticks(stat(
+                        delay: ceil_ticks(stat(
                             s,
                             "death_spawn_deploy_time",
                             stat(&rules()[key], "deploy_time", 1.),
@@ -297,8 +304,12 @@ impl Battle {
                     id,
                     -(stat(s, "death_burst_damage", 0.) as i32),
                 ));
-                if role == Role::Troop && a.card_state.blast_ratio > 0. {
-                    changes.push(Change::execute(a.id, id, a.card_state.blast_ratio));
+                if role == Role::Troop && a.card_state.lifecycle.blast_ratio > 0. {
+                    changes.push(Change::execute(
+                        a.id,
+                        id,
+                        a.card_state.lifecycle.blast_ratio,
+                    ));
                 }
             }
             blasts.push((

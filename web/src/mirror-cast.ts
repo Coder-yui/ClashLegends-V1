@@ -1,5 +1,5 @@
 import { GreaterDepth, Mesh, PlaneGeometry, ShaderMaterial } from "three";
-import type { EffectPath, Frame } from "./battle-field";
+import type { EffectPath, Frame } from "./battle-frame";
 
 // Both copies share a ground plane. Each diamond's four facets separate as it fades.
 export class MirrorCast {

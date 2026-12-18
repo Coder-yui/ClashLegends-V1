@@ -142,7 +142,7 @@ async fn playback(
 ) {
     let mut rate = 0.0_f64;
     let mut cursor = None;
-    let mut clock = tokio::time::interval(Duration::from_millis(50));
+    let mut clock = tokio::time::interval(Duration::from_millis(clash_battle_core::TICK_MS));
     if socket
         .send(Message::Text(
             json!({"type":"replay","end":end,"protocol":PROTOCOL})

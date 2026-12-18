@@ -37,7 +37,7 @@ pub(crate) fn per_hit(s: &Value, key: &str, cycle: u32, fallback: f64) -> f64 {
 impl Actor {
     /// Keep the next passive slot ready, cycling through normal swings on buildings.
     pub(crate) fn next_swing(&self, structure: bool) -> u32 {
-        let cycle = self.card_state.swing + 1;
+        let cycle = self.card_state.attacks.swing + 1;
         let Some(pattern) = self
             .def
             .rules
@@ -55,29 +55,33 @@ impl Actor {
         {
             return cycle;
         }
-        1 + (cycle % count + self.card_state.held_passive_swings % (count - 1)) % count
+        1 + (cycle % count + self.card_state.attacks.held_passive_swings % (count - 1)) % count
     }
 }
 impl Attack {
     pub(crate) fn release(a: &mut Actor, cycle: u32) -> Self {
-        let ability = a.card_state.empowered.as_mut().map(|(s, count)| {
+        let ability = a.card_state.attacks.empowered.as_mut().map(|(s, count)| {
             *count -= 1;
             *s
         });
-        if a.card_state.empowered.is_some_and(|(_, n)| n == 0) {
-            a.card_state.empowered = None;
+        if a.card_state.attacks.empowered.is_some_and(|(_, n)| n == 0) {
+            a.card_state.attacks.empowered = None;
         }
-        if let Some((_, n, _)) = &mut a.card_state.burst {
+        if let Some((_, n, _)) = &mut a.card_state.attacks.burst {
             *n = n.saturating_sub(1);
         }
-        if cycle == a.card_state.swing + 1 {
-            a.card_state.swing = cycle;
-            a.card_state.held_passive_swings = 0;
+        if cycle == a.card_state.attacks.swing + 1 {
+            a.card_state.attacks.swing = cycle;
+            a.card_state.attacks.held_passive_swings = 0;
         } else {
-            a.card_state.held_passive_swings += 1;
+            a.card_state.attacks.held_passive_swings += 1;
         }
         let s = a.def.rules.unwrap_or(&Value::Null);
-        let steal = a.card_state.lifesteal.map_or(0., |(_, rate, _)| rate)
+        let steal = a
+            .card_state
+            .status
+            .lifesteal
+            .map_or(0., |(_, rate, _)| rate)
             + per_hit(s, "attack_lifesteal_ratios", cycle, 0.)
             + stat(s, "innate_lifesteal_ratio", 0.);
         Self {
@@ -92,22 +96,28 @@ impl Attack {
     pub(crate) fn damage(self, a: &mut Actor, target: Id, base: i32) -> i32 {
         let s = self.rules.unwrap_or(&Value::Null);
         let sk = self.ability.unwrap_or(&Value::Null);
-        let repeat = a.card_state.repeat_hits.get(&target).copied().unwrap_or(0);
+        let repeat = a
+            .card_state
+            .attacks
+            .repeat_hits
+            .get(&target)
+            .copied()
+            .unwrap_or(0);
         let repeat_rate = if f64::from(repeat) + 1. == stat(s, "repeat_hit_count", 0.) {
             stat(s, "repeat_hit_multiplier", 1.)
         } else {
             1.
         };
         let crit = if s.get("rage_crit_multiplier").is_some()
-            && (a.card_state.resource >= stat(s, "skill_resource_max", 2.))
+            && (a.card_state.meter.value >= stat(s, "skill_resource_max", 2.))
         {
-            if a.card_state.undying == 0 {
-                a.card_state.resource = 0.;
+            if a.card_state.status.undying == 0 {
+                a.card_state.meter.value = 0.;
             }
             stat(s, "rage_crit_multiplier", 1.)
         } else {
             if s.get("rage_crit_multiplier").is_some() {
-                a.card_state.resource += 1.;
+                a.card_state.meter.value += 1.;
             }
             1.
         };
@@ -118,14 +128,14 @@ impl Attack {
         };
         let base = (f64::from(base) * crit * repeat_rate).round() as i32;
         let first = if s.get("first_strike_damage_multiplier").is_some()
-            && a.card_state.first_targets.insert(target)
+            && a.card_state.attacks.first_targets.insert(target)
         {
             stat(s, "first_strike_damage_multiplier", 1.)
         } else {
             1.
         };
         (f64::from(base)
-            * a.card_state.forged.max(1.)
+            * a.card_state.special.forged.max(1.)
             * first
             * per_hit(s, "attack_damage_multipliers", self.cycle, 1.)
             * stat(sk, "empowered_damage_multiplier", 1.))
@@ -160,13 +170,13 @@ impl Battle {
         }
         if let Some(a) = self.actors.get_mut(&source) {
             let base = super::roster::rules()
-                .get(a.card_state.base_key.unwrap_or(a.def.key))
+                .get(a.card_state.forms.base_key.unwrap_or(a.def.key))
                 .unwrap_or(&Value::Null);
             if base.get("structure_assist_window").is_some() {
-                a.card_state.structure_hits.insert(
+                a.card_state.attacks.structure_hits.insert(
                     target,
                     self.tick
-                        + u64::from(super::units::ticks(stat(
+                        + u64::from(crate::time::ceil_ticks(stat(
                             base,
                             "structure_assist_window",
                             0.,
@@ -283,13 +293,14 @@ impl Battle {
                         source_pos: pos,
                         direction: crate::Point::new(0., 1.),
                     };
-                    let delay =
-                        super::units::ticks(s["attack_extra_hit_delays"][i][n].as_f64().unwrap());
-                    self.card_queue.push(super::casts::Pending {
+                    let delay = crate::time::ceil_ticks(
+                        s["attack_extra_hit_delays"][i][n].as_f64().unwrap(),
+                    );
+                    self.card_queue.push(super::cast_queue::Pending {
                         ctx,
                         spec: s,
                         due: self.tick + u64::from(delay),
-                        stage: super::casts::Stage::ExtraHit(
+                        stage: super::cast_queue::Stage::ExtraHit(
                             target,
                             (f64::from(amount) * m.as_f64().unwrap()).round() as i32,
                         ),
@@ -298,8 +309,13 @@ impl Battle {
             }
         }
         if let Some(window) = s["assist_conversion_window"].as_f64() {
-            self.actors.get_mut(&target).unwrap().card_state.conversion = Some((
-                self.tick + u64::from(super::units::ticks(window)),
+            self.actors
+                .get_mut(&target)
+                .unwrap()
+                .card_state
+                .lifecycle
+                .conversion = Some((
+                self.tick + u64::from(crate::time::ceil_ticks(window)),
                 source,
                 team.enemy(),
                 s,
@@ -307,7 +323,7 @@ impl Battle {
         }
         if sk["kind"] == "channeled_attack" {
             if let Some(a) = self.actors.get_mut(&source) {
-                let duration = super::units::ticks(stat(sk, "duration", 0.));
+                let duration = crate::time::ceil_ticks(stat(sk, "duration", 0.));
                 let ctx = crate::timeline::Origin {
                     caster: source,
                     team: a.team,
@@ -315,9 +331,9 @@ impl Battle {
                     origin: pos,
                     direction: a.facing,
                 };
-                a.card_state.visual_action =
+                a.card_state.presentation.visual_action =
                     Some(("channel", self.tick, self.tick + u64::from(duration)));
-                a.card_state.channel = Some(super::casts::Channel {
+                a.card_state.cast.channel = Some(super::casts::Channel {
                     until: self.tick + u64::from(duration),
                     target,
                     interrupts: crate::control_rules::Blockers::cast_interrupts(
@@ -326,8 +342,6 @@ impl Battle {
                     )
                     .expect("validated channel policy"),
                 });
-                a.card_state.attack_lock = self.tick + u64::from(duration);
-                a.card_state.move_lock = a.card_state.attack_lock;
                 let mut sound = a.action_origin();
                 sound.action = "channel";
                 let _ = self.apply_control(target, Control::Stun, source, duration, self.tick);
@@ -345,7 +359,11 @@ impl Battle {
                         (slow * 1000.).round() as u16,
                         1000,
                         self.tick
-                            + u64::from(super::units::ticks(stat(s, "on_hit_slow_duration", 0.))),
+                            + u64::from(crate::time::ceil_ticks(stat(
+                                s,
+                                "on_hit_slow_duration",
+                                0.,
+                            ))),
                     );
                 }
             }
@@ -359,7 +377,7 @@ impl Battle {
                     target,
                     Control::Stun,
                     source,
-                    super::units::ticks(stun),
+                    crate::time::ceil_ticks(stun),
                     self.tick,
                 );
             }

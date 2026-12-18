@@ -151,7 +151,7 @@ impl Battle {
             policy,
             kind,
             end,
-            step: speed / TICKS_PER_SECOND as f64,
+            step: crate::time::per_tick(speed),
             lock_until: if kind == MotionKind::Dash {
                 first_tick
             } else {
@@ -279,7 +279,7 @@ impl Battle {
         let a = self.actors.get(&id).ok_or(Error::NoTarget)?;
         if a.def.role.structure()
             || a.has(Control::Stasis)
-            || (!spec.autonomous() && a.card_state.immunity > self.tick)
+            || (!spec.autonomous() && a.card_state.status.immunity > self.tick)
             || (spec.autonomous() && (a.has(Control::Root) || a.disabled()))
         {
             return Err(Error::Controlled);
@@ -347,7 +347,7 @@ impl Battle {
                 ticks,
                 mass_cap,
             } => {
-                if a.card_state.sweep.is_none()
+                if a.card_state.mobility.sweep.is_none()
                     && a.flight.is_some_and(|f| {
                         f.policy
                             .rejects_replacement(crate::control_rules::Cause::Knockback)
@@ -375,7 +375,7 @@ impl Battle {
                 a.route_goal = None;
                 a.activity = Activity::Displaced;
                 let stage = a.current_action_stage(self.tick);
-                if let Some(sweep) = &mut a.card_state.sweep {
+                if let Some(sweep) = &mut a.card_state.mobility.sweep {
                     sweep.on_knockback(a.flight);
                 }
                 a.flight = Some(Flight {

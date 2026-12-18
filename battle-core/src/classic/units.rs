@@ -1,17 +1,15 @@
 //! Translate evaluated stat blocks to the same attack and physics primitives
 //! used by the lane waves. Card-specific passives are attached by their owner.
 use super::roster::rules;
+use crate::time::ceil_ticks;
 use crate::{Action, Delivery, Layer, Lifecycle, Role, UnitDef, Weapon};
 use serde_json::Value;
 
 pub(super) fn stat(v: &Value, k: &str, default: f64) -> f64 {
     v[k].as_f64().unwrap_or(default)
 }
-pub(super) fn ticks(seconds: f64) -> u32 {
-    (seconds * 20.).ceil() as u32
-}
 pub(crate) fn deploy_ticks(key: &str) -> u32 {
-    ticks(stat(&rules()[key], "deploy_time", 1.))
+    ceil_ticks(stat(&rules()[key], "deploy_time", 1.))
 }
 pub(crate) fn unit(key: &'static str) -> UnitDef {
     from_stats(key, &rules()[key])
@@ -19,8 +17,8 @@ pub(crate) fn unit(key: &'static str) -> UnitDef {
 pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
     let damage = stat(s, "damage", 0.).round() as i32;
     let speed = stat(s, "projectile_speed", 0.);
-    let interval = ticks(stat(s, "interval", 1.)).max(1);
-    let windup = ticks(stat(s, "first_hit", 0.));
+    let interval = ceil_ticks(stat(s, "interval", 1.)).max(1);
+    let windup = ceil_ticks(stat(s, "first_hit", 0.));
     let action = if let Some(amount) = s["sacrifice_damage"].as_f64() {
         Action::Strike {
             damage: amount as i32,
@@ -35,8 +33,8 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
         if let Some(duration) = s["drain_duration"].as_f64() {
             Action::Drain {
                 per_second: damage as u32,
-                active: ticks(duration),
-                pause: ticks(stat(s, "drain_pause", 0.)),
+                active: ceil_ticks(duration),
+                pause: ceil_ticks(stat(s, "drain_pause", 0.)),
                 steal: (stat(s, "innate_lifesteal_ratio", 0.) * 1000.).round() as u16,
             }
         } else {
@@ -114,7 +112,7 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
             delivery,
             radius: stat(s, "projectile_collision_radius", 4.),
             magazine: stat(s, "magazine_size", 0.) as u8,
-            reload: ticks(stat(s, "reload_duration", 0.)),
+            reload: ceil_ticks(stat(s, "reload_duration", 0.)),
         },
         lifecycle: Lifecycle {
             rebirth: if key == "anivia" {
@@ -127,7 +125,7 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
                 .and_then(Value::as_u64)
                 .unwrap_or(1) as u8,
             decay_ticks: if s["lifespan_hp_decay"] == true {
-                ticks(stat(s, "lifespan", 0.))
+                ceil_ticks(stat(s, "lifespan", 0.))
             } else {
                 0
             },
@@ -135,9 +133,9 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
                 .as_f64()
                 .map(|rate| crate::TimedArea {
                     anchor: crate::AreaAnchor::Independent,
-                    delay: ticks(stat(s, "death_heal_delay", 0.)) + 1,
+                    delay: ceil_ticks(stat(s, "death_heal_delay", 0.)) + 1,
                     period: 1,
-                    pulses: ticks(stat(s, "death_heal_duration", 0.)),
+                    pulses: ceil_ticks(stat(s, "death_heal_duration", 0.)),
                     shape: crate::Shape::Circle {
                         radius: stat(s, "death_heal_radius", 0.),
                     },

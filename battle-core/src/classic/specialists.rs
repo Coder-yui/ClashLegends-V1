@@ -1,10 +1,11 @@
 //! Automatic actions use the same target visibility, control and movement
 //! queries as a player's command. A prepared rush reserves its action window.
 use super::{
-    casts::{Pending, Stage},
+    cast_queue::{Pending, Stage},
     maneuvers::Kind,
-    units::{stat, ticks},
+    units::stat,
 };
+use crate::time::ceil_ticks;
 use crate::{
     targeting::Body, timeline::Origin, vitals::Change, Activity, Battle, Control, Id, Layer,
     Motion, Point, Role,
@@ -56,7 +57,7 @@ impl Battle {
                 self.grants.push(g);
             } else if let Some(a) = self.actors.get_mut(&g.target) {
                 if !a.has(Control::Stasis) {
-                    a.card_state.forged = g.multiplier;
+                    a.card_state.special.forged = g.multiplier;
                     let pos = a.pos;
                     self.action_phase(g.sound, "forge:arrive", pos, Some(g.target));
                 }
@@ -78,7 +79,7 @@ impl Battle {
                     ]
                     .iter()
                     .any(|k| s.get(*k).is_some())
-                }) || a.card_state.prepared_charge.is_some()
+                }) || a.card_state.mobility.prepared_charge.is_some()
             })
             .map(|a| a.id)
             .collect();
@@ -90,8 +91,8 @@ impl Battle {
             let s = a.def.rules.unwrap();
             let pos = a.pos;
             let team = a.team;
-            if a.card_state.landing_due == Some(tick) {
-                a.card_state.landing_due = None;
+            if a.card_state.mobility.landing_due == Some(tick) {
+                a.card_state.mobility.landing_due = None;
                 if s.get("deploy_sweep_radius").is_some() {
                     self.landing_blast(id, s);
                 }
@@ -99,7 +100,7 @@ impl Battle {
             if !self.actors.contains_key(&id) {
                 continue;
             }
-            if let Some((start, end)) = self.actors[&id].card_state.entry {
+            if let Some((start, end)) = self.actors[&id].card_state.mobility.entry {
                 if tick >= start && tick <= end && s.get("pre_deploy_sweep_damage").is_some() {
                     let dir = if team == crate::Team::Blue { -1. } else { 1. };
                     let dist = stat(s, "pre_deploy_sweep_distance", 0.);
@@ -127,6 +128,7 @@ impl Battle {
                             .get_mut(&id)
                             .unwrap()
                             .card_state
+                            .mobility
                             .entry_hits
                             .insert(other)
                             && !self.consume_effect_shield(other)
@@ -145,7 +147,7 @@ impl Battle {
                 }
                 if tick >= end {
                     if let Some(a) = self.actors.get_mut(&id) {
-                        a.card_state.entry = None;
+                        a.card_state.mobility.entry = None;
                     }
                 }
             }
@@ -161,11 +163,11 @@ impl Battle {
                 q.blocks = &blocks;
                 let inside = !q.legal(pos);
                 let previous_hp = a.hp;
-                if inside && !a.card_state.in_terrain && !a.grievous_wounds {
+                if inside && !a.card_state.mobility.in_terrain && !a.grievous_wounds {
                     a.hp = (a.hp + stat(s, "terrain_entry_heal", 0.) as i32).min(a.def.hp);
                 }
                 let restored = a.hp - previous_hp;
-                a.card_state.in_terrain = inside;
+                a.card_state.mobility.in_terrain = inside;
                 if inside
                     // The attack stance exits terrain once a target is in reach.
                     // Snapping to that point during Q would restart the same dash step forever.
@@ -183,7 +185,7 @@ impl Battle {
                     {
                         a.pos = p;
                         a.contact.rejoin = true;
-                        a.card_state.in_terrain = false;
+                        a.card_state.mobility.in_terrain = false;
                         a.route_goal = None;
                     }
                 }
@@ -199,23 +201,23 @@ impl Battle {
             let a = self.actors.get_mut(&id).unwrap();
             if s.get("charge_distance").is_some() {
                 if !a.disabled() && matches!(a.activity, Activity::Chase | Activity::March) {
-                    a.card_state.marched += a.contact.walked;
+                    a.card_state.mobility.marched += a.contact.walked;
                 } else if a.disabled() {
-                    a.card_state.marched = 0.;
+                    a.card_state.mobility.marched = 0.;
                 }
             }
-            if a.card_state.attack_lock > tick
-                || a.card_state.cast_end > tick
-                || a.card_state.sweep.is_some()
+            if a.card_state.cast.attack_locked(tick)
+                || a.card_state.cast.end > tick
+                || a.card_state.mobility.sweep.is_some()
             {
                 continue;
             }
             let forge_interval = s["team_attack_boost_interval"].as_f64();
             if forge_interval.is_some() {
-                let first =
-                    a.ready_tick + u64::from(ticks(stat(s, "team_attack_boost_first_delay", 4.)));
-                a.card_state.forge.request(first);
-                if !a.card_state.forge.ready(tick, a.action_blockers()) {
+                let first = a.ready_tick
+                    + u64::from(ceil_ticks(stat(s, "team_attack_boost_first_delay", 4.)));
+                a.card_state.special.forge.request(first);
+                if !a.card_state.special.forge.ready(tick, a.action_blockers()) {
                     continue;
                 }
             } else if a.disabled() {
@@ -231,7 +233,7 @@ impl Battle {
                         b.team == team
                             && b.def.role == Role::Troop
                             && b.def.key != "anivia_egg"
-                            && b.card_state.forged <= 1.
+                            && b.card_state.special.forged <= 1.
                             && Body::from(*b).allows(team, pos)
                             && !self.grants.iter().any(|g| g.target == b.id)
                             && !self
@@ -251,33 +253,33 @@ impl Battle {
                 if let Some(target) = target {
                     let a = self.actors.get_mut(&id).unwrap();
                     a.card_state
+                        .special
                         .forge
-                        .complete(Some(tick + u64::from(ticks(interval))));
-                    a.card_state.attack_lock =
-                        tick + u64::from(ticks(stat(s, "team_attack_boost_forge_duration", 1.)));
-                    a.card_state.move_lock = a.card_state.attack_lock;
-                    a.card_state.begin_preparation(
-                        "ornn_forge",
-                        tick,
-                        a.card_state.move_lock,
-                        false,
-                    );
+                        .complete(Some(tick + u64::from(ceil_ticks(interval))));
+                    let end = tick
+                        + u64::from(ceil_ticks(stat(s, "team_attack_boost_forge_duration", 1.)));
+                    a.card_state
+                        .begin_preparation("ornn_forge", tick, end, end, false);
                     self.card_queue.push(Pending {
                         ctx,
                         spec: s,
                         due: tick
-                            + u64::from(ticks(stat(s, "team_attack_boost_release_time", 0.65))),
+                            + u64::from(ceil_ticks(stat(
+                                s,
+                                "team_attack_boost_release_time",
+                                0.65,
+                            ))),
                         stage: Stage::Forge(target),
                     });
                 }
                 continue;
             }
-            let charge = a.card_state.prepared_charge;
+            let charge = a.card_state.mobility.prepared_charge;
             let reach = if let Some(sk) = charge {
                 stat(sk, "charge_attack_range", 0.)
-            } else if !a.card_state.rush_used && s.get("rush_distance").is_some() {
+            } else if !a.card_state.mobility.rush_used && s.get("rush_distance").is_some() {
                 stat(s, "rush_distance", 0.)
-            } else if a.card_state.marched >= stat(s, "charge_distance", f64::INFINITY) {
+            } else if a.card_state.mobility.marched >= stat(s, "charge_distance", f64::INFINITY) {
                 stat(s, "charge_attack_range", 0.)
             } else {
                 stat(s, "auto_pull_range", 0.)
@@ -305,16 +307,15 @@ impl Battle {
                 if b.def.role != Role::Troop || gap < stat(s, "auto_pull_min_range", 0.) {
                     continue;
                 }
-                let due = tick + u64::from(ticks(stat(s, "auto_pull_windup", 1.)));
+                let due = tick + u64::from(ceil_ticks(stat(s, "auto_pull_windup", 1.)));
                 let a = self.actors.get_mut(&id).unwrap();
                 a.facing = dir;
-                a.card_state
-                    .begin_preparation("auto_pull", tick, due, false);
-                a.card_state.attack_lock = due
-                    + u64::from(ticks(
+                let lock_until = due
+                    + u64::from(ceil_ticks(
                         stat(s, "auto_pull_flight", 0.3) + stat(s, "auto_pull_duration", 0.3),
                     ));
-                a.card_state.move_lock = a.card_state.attack_lock;
+                a.card_state
+                    .begin_preparation("auto_pull", tick, due, lock_until, false);
                 self.card_queue.push(Pending {
                     ctx,
                     spec: s,
@@ -336,13 +337,11 @@ impl Battle {
                     continue;
                 }
                 let a = self.actors.get_mut(&id).unwrap();
-                a.card_state.rush_used = true;
-                let due = tick + u64::from(ticks(stat(s, "rush_prepare_time", 2.5)));
-                a.card_state.move_lock = due;
+                a.card_state.mobility.rush_used = true;
+                let due = tick + u64::from(ceil_ticks(stat(s, "rush_prepare_time", 2.5)));
                 a.card_state
-                    .begin_preparation("rush_prepare", tick, due, true);
-                a.card_state.attack_lock = due;
-                a.card_state.cast_end = due;
+                    .begin_preparation("rush_prepare", tick, due, due, true);
+                a.card_state.cast.end = due;
                 self.card_queue.push(Pending {
                     ctx,
                     spec: s,
@@ -351,8 +350,8 @@ impl Battle {
                 });
             } else {
                 let a = self.actors.get_mut(&id).unwrap();
-                a.card_state.marched = 0.;
-                a.card_state.prepared_charge = None;
+                a.card_state.mobility.marched = 0.;
+                a.card_state.mobility.prepared_charge = None;
                 self.start_sweep(
                     ctx,
                     charge.unwrap_or(s),
@@ -379,7 +378,7 @@ impl Battle {
         {
             return;
         }
-        let impact = self.tick + u64::from(ticks(stat(s, "auto_pull_flight", 0.3)));
+        let impact = self.tick + u64::from(ceil_ticks(stat(s, "auto_pull_flight", 0.3)));
         self.effect_paths.push(crate::model::EffectPath {
             source_kind: None,
             owner: ctx.caster,
@@ -390,7 +389,7 @@ impl Battle {
             path: vec![a.pos, b.pos],
             start: self.tick,
             impact,
-            end: impact + u64::from(ticks(stat(s, "auto_pull_duration", 0.3))),
+            end: impact + u64::from(ceil_ticks(stat(s, "auto_pull_duration", 0.3))),
         });
         self.card_queue.push(Pending {
             ctx,
@@ -449,7 +448,7 @@ impl Battle {
             sound,
             target,
             due: self.tick
-                + u64::from(ticks(
+                + u64::from(ceil_ticks(
                     (0.35 + (b.pos - ctx.origin).length() / 500.).clamp(0.35, 2.5),
                 )),
             multiplier: stat(s, "team_attack_boost_multiplier", 1.),

@@ -1,7 +1,8 @@
 use super::{
     roster::rules,
-    units::{from_stats, stat, ticks},
+    units::{from_stats, stat},
 };
+use crate::time::ceil_ticks;
 use crate::{targeting, Activity, Actor, Battle, Control, HealthOnChange, Id};
 
 #[derive(Clone, Copy, Debug)]
@@ -32,7 +33,7 @@ impl FormTransition {
         tick: u64,
     ) -> Activity {
         if self.allows_movement
-            && a.card_state.move_lock <= tick
+            && !a.card_state.cast.move_locked(tick)
             && !a.disabled()
             && !a.has(Control::Root)
         {
@@ -54,24 +55,26 @@ impl FormTransition {
 
 impl Actor {
     fn refresh_form_haste(&mut self, tick: u64, base: &serde_json::Value) {
-        self.card_state.form_haste =
+        self.card_state.forms.haste =
             base["form_speed_boost_multiplier"]
                 .as_f64()
                 .map(|rate| FormHaste {
                     start: self
                         .card_state
-                        .form_haste
+                        .forms
+                        .haste
                         .filter(|h| h.end >= tick)
                         .map_or(tick, |h| h.start),
-                    end: tick + u64::from(ticks(stat(base, "form_speed_boost_duration", 0.))),
+                    end: tick + u64::from(ceil_ticks(stat(base, "form_speed_boost_duration", 0.))),
                     rate: (1000. * rate).round() as u16,
                 });
     }
 
     pub(crate) fn skill_ready_tick(&self) -> u64 {
-        self.ready_tick.max(self.card_state.cast_end).max(
+        self.ready_tick.max(self.card_state.cast.end).max(
             self.card_state
-                .form_transition
+                .forms
+                .transition
                 .map_or(0, FormTransition::end),
         )
     }
@@ -82,9 +85,9 @@ impl Battle {
         let Some(a) = self.actors.get(&id) else {
             return false;
         };
-        let key = a.card_state.base_key.unwrap_or(a.def.key);
+        let key = a.card_state.forms.base_key.unwrap_or(a.def.key);
         let base = &rules()[key];
-        let entering = !a.card_state.changed_form;
+        let entering = !a.card_state.forms.changed;
         let spec = if entering {
             &base["transformed_stats"]
         } else {
@@ -112,14 +115,14 @@ impl Battle {
         // A threshold hit can arrive from a released boomerang during knockback.
         let knockback = a.flight.filter(|f| {
             !active
-                && a.card_state.hit_form.due.is_some()
+                && a.card_state.forms.hit_form.due.is_some()
                 && f.kind == crate::motion::MotionKind::Knockback
         });
         let prior_target = a.target;
         let old_hp = a.hp;
         let old_max = a.def.hp;
         let max = def.hp;
-        let duration = ticks(stat(
+        let duration = ceil_ticks(stat(
             base,
             if !entering && key != "jinx" {
                 "revert_duration"
@@ -138,38 +141,38 @@ impl Battle {
         }
         let a = self.actors.get_mut(&id).unwrap();
         a.hp = (old_hp + if grant { (max - old_max).max(0) } else { 0 }).clamp(1, max);
-        a.card_state.base_key = Some(key);
-        a.card_state.changed_form = entering;
-        a.card_state.form_transition = Some(FormTransition {
+        a.card_state.forms.base_key = Some(key);
+        a.card_state.forms.changed = entering;
+        a.card_state.forms.transition = Some(FormTransition {
             start: self.tick,
             ticks: duration,
             active_cast: active,
             allows_movement: matches!(key, "aatrox" | "jinx") || (key == "gnar" && !active),
         });
         a.flight = knockback;
-        a.card_state.form_hits = 0;
-        a.card_state.hit_form.complete(None);
-        a.card_state.hit_haste = None;
+        a.card_state.forms.hits = 0;
+        a.card_state.forms.hit_form.complete(None);
+        a.card_state.attacks.hit_haste = None;
         // The ground cycle ends with the thrust. Its following slot is the
         // first ordinary attack, including after a carried thrust hits a unit.
-        a.card_state.swing = if carry_passive {
+        a.card_state.attacks.swing = if carry_passive {
             base["attack_passive_multipliers"].as_array().unwrap().len() as u32 - 1
         } else {
             0
         };
-        a.card_state.held_passive_swings = 0;
-        if let Some(sword) = &mut a.card_state.sword {
+        a.card_state.attacks.held_passive_swings = 0;
+        if let Some(sword) = &mut a.card_state.special.sword {
             let landing = (!entering).then_some(self.tick + u64::from(duration));
             sword.change_form(landing);
         }
         let lifetime = stat(base, "form_lifetime", 0.);
         let cycle = stat(base, "form_cycle_interval", 0.);
-        a.card_state.timed_form.complete(if cycle > 0. {
-            Some(self.tick + u64::from(ticks(cycle)))
+        a.card_state.forms.timed_form.complete(if cycle > 0. {
+            Some(self.tick + u64::from(ceil_ticks(cycle)))
         } else if entering && lifetime > 0. {
             Some(
                 self.tick
-                    + u64::from(ticks(lifetime))
+                    + u64::from(ceil_ticks(lifetime))
                     + if base["form_lifetime_after_transition"] == true {
                         u64::from(duration)
                     } else {
@@ -182,7 +185,7 @@ impl Battle {
         if entering {
             a.refresh_form_haste(self.tick, base);
         } else {
-            a.card_state.form_haste = None;
+            a.card_state.forms.haste = None;
         }
         if key == "gnar" {
             // A boomerang can trigger this after the movement pass. Publish the
@@ -193,7 +196,7 @@ impl Battle {
             a.activity = if knockback.is_some() {
                 Activity::Displaced
             } else {
-                a.card_state.form_transition.unwrap().activity(
+                a.card_state.forms.transition.unwrap().activity(
                     a,
                     &view,
                     self.map.width / 2.,
@@ -213,9 +216,9 @@ impl Battle {
             if self.tick < a.ready_tick || a.hp <= 0 {
                 continue;
             }
-            if a.card_state.changed_form && a.def.key == "aatrox" {
-                if let Some(form) = a.card_state.form_transition {
-                    let delay = ticks(stat(&rules()["aatrox"], "form_burst_delay", 0.25));
+            if a.card_state.forms.changed && a.def.key == "aatrox" {
+                if let Some(form) = a.card_state.forms.transition {
+                    let delay = ceil_ticks(stat(&rules()["aatrox"], "form_burst_delay", 0.25));
                     if self.tick == form.start + u64::from(delay) {
                         bursts.push(crate::Fact::WorldEnderBurst {
                             id: a.id,
@@ -226,26 +229,30 @@ impl Battle {
                     }
                 }
             }
-            if a.card_state.timed_form.due.is_none() {
+            if a.card_state.forms.timed_form.due.is_none() {
                 if let Some(interval) = s["form_cycle_interval"].as_f64() {
                     a.card_state
+                        .forms
                         .timed_form
-                        .request(self.tick + u64::from(ticks(interval)));
+                        .request(self.tick + u64::from(ceil_ticks(interval)));
                 }
             }
-            if a.card_state.timed_form.due.is_some() || a.card_state.hit_form.due.is_some() {
+            if a.card_state.forms.timed_form.due.is_some()
+                || a.card_state.forms.hit_form.due.is_some()
+            {
                 let active = a.action_blockers();
-                if a.card_state.timed_form.ready(self.tick, active)
-                    || a.card_state.hit_form.ready(self.tick, active)
+                if a.card_state.forms.timed_form.ready(self.tick, active)
+                    || a.card_state.forms.hit_form.ready(self.tick, active)
                 {
                     switches.push(a.id);
                 }
             }
             if a.card_state
+                .attacks
                 .hit_haste
                 .is_some_and(|(until, _, _)| until <= self.tick)
             {
-                a.card_state.hit_haste = None;
+                a.card_state.attacks.hit_haste = None;
             }
         }
         for burst in bursts {
@@ -257,8 +264,12 @@ impl Battle {
     }
     pub(super) fn request_hit_form_change(&mut self, id: Id) {
         let a = self.actors.get_mut(&id).unwrap();
-        a.card_state.hit_form.request(self.tick);
-        if a.card_state.hit_form.ready(self.tick, a.action_blockers()) {
+        a.card_state.forms.hit_form.request(self.tick);
+        if a.card_state
+            .forms
+            .hit_form
+            .ready(self.tick, a.action_blockers())
+        {
             self.switch_card_form(id, false);
         }
     }
@@ -271,16 +282,16 @@ impl Battle {
             return;
         };
         if let Some(gain) = s["hit_haste_per_stack"].as_f64() {
-            let (_, stacks, _) = a.card_state.hit_haste.unwrap_or_default();
+            let (_, stacks, _) = a.card_state.attacks.hit_haste.unwrap_or_default();
             let next = (stacks + 1).min(stat(s, "hit_haste_max_stacks", 1.) as u8);
-            a.card_state.hit_haste = Some((
-                self.tick + u64::from(ticks(stat(s, "hit_haste_duration", 0.))),
+            a.card_state.attacks.hit_haste = Some((
+                self.tick + u64::from(ceil_ticks(stat(s, "hit_haste_duration", 0.))),
                 next,
                 (1000. * (1. + gain * f64::from(next))).round() as u16,
             ));
         }
-        let base = &rules()[a.card_state.base_key.unwrap_or(a.def.key)];
-        let threshold = base[if a.card_state.changed_form {
+        let base = &rules()[a.card_state.forms.base_key.unwrap_or(a.def.key)];
+        let threshold = base[if a.card_state.forms.changed {
             "revert_after_hits"
         } else {
             "transform_after_hits"
@@ -289,10 +300,10 @@ impl Battle {
         // A small-form boomerang already in flight still lands after an active
         // transform, but is not one of the four mega-form attacks.
         if let Some(n) = threshold.filter(|_| {
-            a.hp > 0 && a.card_state.hit_form.due.is_none() && std::ptr::eq(s, released)
+            a.hp > 0 && a.card_state.forms.hit_form.due.is_none() && std::ptr::eq(s, released)
         }) {
-            a.card_state.form_hits += 1;
-            if u64::from(a.card_state.form_hits) >= n {
+            a.card_state.forms.hits += 1;
+            if u64::from(a.card_state.forms.hits) >= n {
                 self.request_hit_form_change(id);
             }
         }
@@ -301,31 +312,32 @@ impl Battle {
         let Some(a) = self.actors.get_mut(&id) else {
             return;
         };
-        if !a.card_state.changed_form
+        if !a.card_state.forms.changed
             || a.team == target.team
             || a.hp <= 0
             || target.def.role.structure()
         {
             return;
         }
-        let base = &rules()[a.card_state.base_key.unwrap_or(a.def.key)];
+        let base = &rules()[a.card_state.forms.base_key.unwrap_or(a.def.key)];
         let Some(extension) = base["form_kill_extension"].as_f64() else {
             return;
         };
         // A kill during the opening animation leaves the full lifetime available afterwards.
         let countdown = if base["form_lifetime_after_transition"] == true {
             a.card_state
-                .form_transition
+                .forms
+                .transition
                 .map_or(self.tick, |f| f.end().max(self.tick))
         } else {
             self.tick
         };
-        let cap = countdown + u64::from(ticks(stat(base, "form_lifetime", 0.)));
-        if let Some(due) = &mut a.card_state.timed_form.due {
-            *due = (*due + u64::from(ticks(extension))).min(cap);
+        let cap = countdown + u64::from(ceil_ticks(stat(base, "form_lifetime", 0.)));
+        if let Some(due) = &mut a.card_state.forms.timed_form.due {
+            *due = (*due + u64::from(ceil_ticks(extension))).min(cap);
         }
-        a.card_state.swing = 0;
-        a.card_state.held_passive_swings = 0;
+        a.card_state.attacks.swing = 0;
+        a.card_state.attacks.held_passive_swings = 0;
         a.refresh_form_haste(self.tick, base);
         let burst = crate::Fact::WorldEnderBurst {
             id,
@@ -346,7 +358,7 @@ impl Battle {
             .get_mut(&id)
             .and_then(|a| a.def.rules.map(|s| (a, s)))
         {
-            a.card_state.resource = (a.card_state.resource
+            a.card_state.meter.value = (a.card_state.meter.value
                 + stat(s, "skill_resource_kill_gain", 0.))
             .min(stat(s, "skill_resource_max", 0.));
         }
@@ -354,23 +366,25 @@ impl Battle {
         if structure {
             for a in self.actors.values_mut() {
                 if a.card_state
+                    .attacks
                     .structure_hits
                     .remove(&target)
                     .is_some_and(|until| until >= self.tick)
                     && !a.has(crate::Control::Stasis)
                 {
                     audible.push(a.id);
-                    let s = &rules()[a.card_state.base_key.unwrap_or(a.def.key)];
+                    let s = &rules()[a.card_state.forms.base_key.unwrap_or(a.def.key)];
                     let until =
-                        self.tick + u64::from(ticks(stat(s, "structure_haste_duration", 0.)));
+                        self.tick + u64::from(ceil_ticks(stat(s, "structure_haste_duration", 0.)));
                     let start = a
                         .card_state
+                        .attacks
                         .structure_haste
                         .filter(|&(_, end)| {
                             end > self.tick && a.empowerment.is_some_and(|buff| buff.until == end)
                         })
                         .map_or(self.tick, |(start, _)| start);
-                    a.card_state.structure_haste = Some((start, until));
+                    a.card_state.attacks.structure_haste = Some((start, until));
                     a.empowerment = Some(crate::status::Empowerment {
                         until,
                         movement: (1000. * (1. + stat(s, "structure_haste_speed_bonus", 0.)))
@@ -388,7 +402,7 @@ impl Battle {
     }
     pub(crate) fn native_death_form(&mut self, id: Id) -> bool {
         let a = &self.actors[&id];
-        if a.def.key != "sion" || a.def.rules.is_none() || a.card_state.changed_form {
+        if a.def.key != "sion" || a.def.rules.is_none() || a.card_state.forms.changed {
             return false;
         }
         self.unit_phase(id, "rebirth:begin", None);
@@ -406,10 +420,10 @@ impl Battle {
         a.shields = Default::default();
         a.grievous_wounds = false;
         let s = &rules()["sion"];
-        a.ready_tick = self.tick + u64::from(ticks(stat(s, "death_form_delay", 0.)));
-        a.card_state.visual_action = Some(("death_form", self.tick, a.ready_tick));
-        a.card_state.untargetable = a.ready_tick;
-        a.def.lifecycle.decay_ticks = ticks(stat(s, "death_form_decay_duration", 0.));
+        a.ready_tick = self.tick + u64::from(ceil_ticks(stat(s, "death_form_delay", 0.)));
+        a.card_state.presentation.visual_action = Some(("death_form", self.tick, a.ready_tick));
+        a.card_state.status.untargetable = a.ready_tick;
+        a.def.lifecycle.decay_ticks = ceil_ticks(stat(s, "death_form_decay_duration", 0.));
         true
     }
 }

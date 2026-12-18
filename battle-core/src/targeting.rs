@@ -1,3 +1,4 @@
+use crate::skills::RANGE_EPS;
 use crate::{Activity, Actor, Control, Id, Layer, Point, Role, Team};
 use std::collections::{BTreeMap, HashMap};
 #[derive(Clone, Copy)]
@@ -22,9 +23,9 @@ impl From<&Actor> for Body {
             layer: a.def.layer,
             role: a.def.role,
             team: a.team,
-            isolated: a.has(Control::Stasis) || a.card_state.untargetable > 0,
+            isolated: a.has(Control::Stasis) || a.card_state.status.untargetable > 0,
             hidden: a.hidden_until > 0,
-            dormant: a.card_state.dormant,
+            dormant: a.card_state.lifecycle.dormant,
             sanctuary: a.sanctuary,
         }
     }
@@ -76,7 +77,7 @@ impl Perception {
         view
     }
     pub fn nearby(&self, p: Point, r: f64, mut visit: impl FnMut(Body)) {
-        let d = r + self.max_radius;
+        let d = r + self.max_radius + RANGE_EPS;
         let (x0, y0) = key(p - Point::new(d, d));
         let (x1, y1) = key(p + Point::new(d, d));
         // Very large ability ranges should cost at most one pass over the world.
@@ -117,7 +118,7 @@ impl Perception {
         );
         if attacking {
             if let Some(b) = old {
-                if a.release_at.is_some() || gap(a, b) <= a.def.range {
+                if a.pending_release().is_some() || gap(a, b) <= a.def.range + RANGE_EPS {
                     return Some((b, false));
                 }
             }
@@ -127,7 +128,7 @@ impl Perception {
             self.nearby(a.pos, a.def.radius + radius, |b| {
                 let g = gap(a, b);
                 if eligible(b)
-                    && g <= radius
+                    && g <= radius + RANGE_EPS
                     && best.is_none_or(|(dist, prior)| g < dist || (g == dist && b.id < prior.id))
                 {
                     best = Some((g, b))
@@ -142,7 +143,9 @@ impl Perception {
         }
         if let Some(b) = nearest(a.def.sight) {
             let b = old
-                .filter(|prev| gap(a, *prev) <= a.def.sight && gap(a, *prev) <= gap(a, b) + 0.01)
+                .filter(|prev| {
+                    gap(a, *prev) <= a.def.sight + RANGE_EPS && gap(a, *prev) <= gap(a, b) + 0.01
+                })
                 .unwrap_or(b);
             return Some((b, false));
         }

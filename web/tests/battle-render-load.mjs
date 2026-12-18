@@ -1,3 +1,4 @@
+import { BATTLE_PROTOCOL } from "../src/presentation.ts";
 // Compare identical seat-filtered frames in the production match page.
 import { chromium } from "playwright-core";
 import { readFile } from "node:fs/promises";
@@ -113,7 +114,7 @@ async function bench(geometry, count, quality = "high") {
     .map((f) => crowded(f, count));
   let stop;
   await page.routeWebSocket("**/api/matches/*/live", (ws) => {
-    ws.send(JSON.stringify({ type: "connected", protocol: 3 }));
+    ws.send(JSON.stringify({ type: "connected", protocol: BATTLE_PROTOCOL }));
     ws.onMessage((raw) => {
       if (JSON.parse(raw).type !== "ready") return;
       ws.send(JSON.stringify(tape[0]));

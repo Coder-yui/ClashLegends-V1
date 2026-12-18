@@ -1,5 +1,5 @@
 import artScales from "./model-art-scales.json" with { type: "json" };
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 
 export const jinxParticleScale = artScales.jinx * 40;
 export const jinxRocket = {

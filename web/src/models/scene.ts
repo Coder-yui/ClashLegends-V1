@@ -1,0 +1,917 @@
+import { ticksPerSecond, tickMs } from "../battle-time.ts";
+import { weaponFormsForAsset } from "../unit-presentation";
+import { restoreMotion, type MotionHistory } from "../motion-history";
+import { visibleSkill } from "../battle-loadout";
+import { bodyGrowth, effectBody, type EffectBody } from "../effect-size";
+import { Color, Material, Group, Mesh, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "three";
+import { jinxWeapon, jinxShotForm } from "../jinx-effects";
+import { BattleEffects, type Launch } from "../battle-effects";
+import { bearFallProgress, spellsWithGroundWarnings, states as placementStates, type Placement } from "../deployment-preview";
+import { homingPosition, projectBattlePoint, resolveTargetPoint } from "../battle-anchors";
+import { groundElevation } from "../model-height";
+import { fieldMargin } from "../battle-geometry";
+import { ReplayCamera } from "../replay-camera";
+import { LowtideTerrain } from "../lowtide-terrain";
+import { BattleTerrain } from "../battle-terrain";
+import { GroundMarks } from "../unit-ground-marks";
+import { type ControlPoints } from "../health-bars";
+import { type Frame, type Unit } from "../battle-frame";
+import { castPack, sharedBody, followupProfile, clipTime, motionFor, profileFor, alternateProfile, type ModelProfile } from "../battle-motion";
+import { enableStructureShadows } from "./surfaces.ts";
+import { type ModelAsset, ModelResources } from "./assets.ts";
+import { ActorModel } from "./actor.ts";
+
+export class BattleModels {
+  private renderer: WebGLRenderer;
+  private scene = new Scene();
+  private field = new Group();
+  private terrain: BattleTerrain | LowtideTerrain;
+  get preparingTerrain() {
+    return this.terrain.preparing;
+  }
+  private ground = new GroundMarks(32);
+  private camera = new OrthographicCamera();
+  private orbit?: ReplayCamera;
+  private assets = new Map<string, ModelAsset | null>();
+  private actors = new Map<number, ActorModel>();
+  private effectBodies = new Map<number, EffectBody>();
+  private resized = new Set<number>();
+  private disposed = false;
+  private vector = new Vector3();
+  private width = 0;
+  private height = 0;
+  private seq = 0;
+  private resources: ModelResources;
+  private ownsResources: boolean;
+  readonly controlPoints = new Map<number, ControlPoints>();
+  readonly bars = new Map<number, number>();
+  readonly launches = new Map<number, Launch>();
+  readonly effects: BattleEffects;
+  readonly metrics = {
+    actors: 0,
+    previewModels: 0,
+    calls: 0,
+    triangles: 0,
+    launches: 0,
+    maxMarkerError: 0,
+    meleeContacts: 0,
+    hitFrames: [] as { target: number; tick: number }[],
+    maxDisplayDelayMs: 0,
+  };
+
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private me: number,
+    private collect = false,
+    resources?: ModelResources,
+    mapId = "rift",
+    private overlay?: HTMLCanvasElement,
+  ) {
+    this.effects = new BattleEffects(me);
+    const quality = new URLSearchParams(location.search).get("vfx");
+    if (quality === "low" || quality === "off") this.effects.quality = quality;
+    this.resources = resources ?? new ModelResources();
+    this.ownsResources = !resources;
+    this.renderer = new WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    this.renderer.localClippingEnabled = true;
+    this.renderer.setClearColor(0, 0);
+    if (mapId === "lowtide-dock") {
+      this.terrain = new LowtideTerrain(this.renderer);
+      this.terrain.root.rotation.y = me ? Math.PI : 0;
+    } else {
+      this.terrain = new BattleTerrain();
+    }
+    this.effects.library.hitOcclusion.groundIntersection = this.terrain.groundIntersection;
+    this.scene.add(this.terrain.root, this.field, this.ground.mesh, this.effects.root);
+  }
+
+  private load(profile: ModelProfile, skill?: string | null) {
+    const pack = castPack(profile, skill);
+    const clips =
+      skill &&
+      (profile.packs?.[skill] ??
+        (profile.casts?.[skill] ? [profile.casts[skill].clip] : []));
+    const bodyName = profile.asset === "jinx-alt" ? "jinx" : profile.asset;
+    const prepared = this.assets.get(bodyName);
+    if (
+      clips &&
+      prepared &&
+      clips.every((c) => prepared.animations.some((a) => a.name === c))
+    )
+      return prepared;
+    const key = pack ? bodyName + "/" + pack : bodyName;
+    if (this.assets.has(key)) return this.assets.get(key);
+    this.assets.set(key, null);
+    const body = this.resources.body(profile);
+    const task = pack === "aatrox-world-ender" ? this.resources.worldEnder() : pack
+      ? Promise.all([body, this.resources.pack(pack)]).then(
+          ([asset, extra]) => ({
+            ...asset,
+            animations: [...new Set([...asset.animations, ...extra])],
+          }),
+        )
+      : body;
+    void task
+      .then((asset) => {
+        if (!this.disposed) this.assets.set(key, asset);
+      })
+      .catch((error) => {
+        console.warn("Battle model unavailable", key, error);
+        setTimeout(() => this.assets.delete(key), 2000);
+      });
+  }
+
+  // Preview instances own their pose and translucent materials. Their geometry
+  // and textures come from the same body cache as deployed actors.
+  private ghosts: {
+    model: ActorModel;
+    materials: Map<Material, Material>;
+    state?: Placement["state"];
+  }[] = [];
+
+  private trimGhosts(count: number) {
+    while (this.ghosts.length > count) {
+      const ghost = this.ghosts.pop()!;
+      ghost.model.dispose();
+      for (const material of ghost.materials.values()) material.dispose();
+    }
+  }
+
+  private placeGhosts(frame: Frame, placement?: Placement) {
+    const members = placement?.members ?? [];
+    this.trimGhosts(members.length);
+    for (const [index, member] of members.entries()) {
+      const profile = profileFor({ kind: member.kind, team: this.me });
+      let ghost = this.ghosts[index];
+      if (!profile || ghost?.model.profile !== profile) {
+        this.trimGhosts(index);
+        const asset = profile && this.load(profile);
+        if (!profile || !asset) break;
+        const model = new ActorModel(profile, asset, this.terrain instanceof LowtideTerrain);
+        const copies = new Map<Material, Material>();
+        function translucent(source: Material) {
+          let copy = copies.get(source);
+          if (!copy) {
+            copy = source.clone();
+            copy.onBeforeCompile = source.onBeforeCompile;
+            copy.customProgramCacheKey = () => source.customProgramCacheKey();
+            copy.transparent = true;
+            copy.opacity *= 0.58;
+            copy.alphaTest *= 0.58;
+            copy.depthWrite = false;
+            copies.set(source, copy);
+          }
+          return copy;
+        }
+        model.root.traverse((o) => {
+          if (o instanceof Mesh)
+            o.material = Array.isArray(o.material)
+              ? o.material.map(translucent)
+              : translucent(o.material);
+        });
+        model.sample(
+          { clip: profile.idle, key: "preview", start: 0 },
+          0,
+          false,
+        );
+        this.field.add(model.root);
+        ghost = { model, materials: copies };
+        this.ghosts.push(ghost);
+      }
+      if (placement && ghost.state !== placement.state) {
+        ghost.state = placement.state;
+        const tint = new Color(placementStates[placement.state].color);
+        for (const [source, copy] of ghost.materials) {
+          if (
+            "color" in source &&
+            source.color instanceof Color &&
+            "color" in copy &&
+            copy.color instanceof Color
+          )
+            copy.color.copy(source.color).lerp(tint, 0.38);
+        }
+      }
+      const { model } = ghost;
+      const sign = this.me ? -1 : 1;
+      model.root.position.set(
+        sign * (member.x - frame.map.width / 2),
+        model.elevation,
+        sign * (member.y - frame.map.height / 2),
+      );
+      model.root.rotation.y = Math.PI + (profile.yaw ?? 0);
+      if (member.kind === "sun_disc") model.placeRuin(!!placement?.ruin, true);
+    }
+  }
+
+  private actorFor(id: number, profile: ModelProfile, skill?: string | null) {
+    const asset = this.load(profile, skill);
+    let actor = this.actors.get(id);
+    const forms = weaponFormsForAsset(profile.asset);
+    const kind = profile.asset.replace(/-alt$/, "");
+    if (forms?.mergeStanceClips && !actor) {
+      const other = profile.asset === kind ? alternateProfile(kind) : profileFor({ kind, team: 0 });
+      this.load(other!, skill);
+    }
+    if (!asset) {
+      // A manual workbench transform can request the skill pack after deployment.
+      if (forms?.keepModel && actor?.lastUnit?.kind === kind) return actor;
+      if (actor?.passiveSword && (profile.asset === "aatrox" || profile.asset === "aatrox-alt")) return actor;
+      return;
+    }
+    if (actor && asset.worldEnderMaps && !actor.worldEnder) actor.equipWorldEnder(asset.worldEnderMaps);
+    if (actor && actor.profile !== profile && (
+      (actor.worldEnder && sharedBody(profile.asset) === "aatrox") ||
+      (forms?.keepModel && actor.lastUnit?.kind === kind)
+    )) {
+      actor.switchForm(profile, asset);
+    }
+    if (!actor || actor.profile !== profile) {
+      actor?.dispose();
+      actor = new ActorModel(profile, asset, this.terrain instanceof LowtideTerrain);
+      if (this.terrain instanceof LowtideTerrain &&
+          (profile.surfaceMode === "tower" || profile.asset.startsWith("nexus-") || profile.asset === "sun_disc")) {
+        enableStructureShadows(actor.root);
+        actor.castsStructureShadow = true;
+      }
+      this.field.add(actor.root);
+      this.actors.set(id, actor);
+    }
+    if (skill && castPack(profile, skill)) {
+      for (const clip of asset.animations) {
+        if (!actor.actions.has(clip.name))
+          actor.actions.set(clip.name, actor.mixer.clipAction(clip));
+      }
+    }
+    return actor;
+  }
+
+  private place(actor: ActorModel, u: Unit, frame: Frame, tick: number) {
+    const { width, height } = frame.map;
+    const sign = this.me ? -1 : 1;
+    actor.resize(u);
+    if (this.effectBodies.get(u.id) !== actor.effectBody) {
+      this.effectBodies.set(u.id, actor.effectBody);
+      this.resized.add(u.id);
+    }
+    actor.placeFlight(u, tick);
+    actor.root.visible=true;
+    actor.root.position.set(
+      sign * (u.x - width / 2),
+      actor.elevation,
+      sign * (u.y - height / 2),
+    );
+    actor.root.rotation.y =
+      (actor.profile.fixedFacing
+        ? u.team === this.me
+          ? Math.PI
+          : 0
+        : Math.atan2(sign * u.facing.x, sign * u.facing.y)) +
+      (actor.profile.yaw ?? 0);
+  }
+
+  // The particle-off view draws the same flight path with a simple 2D glyph.
+  homingOverlay(shot: Frame["shots"][number], frame: Frame, tick: number) {
+    if (shot.direction) return;
+    const model = this.actors.get(shot.target);
+    const target = frame.units.find(u => u.id === shot.target);
+    if (!target) return;
+    const aim = resolveTargetPoint(target, "center", frame.map, this.me,
+      (_id, part, out) => model?.bodyPoint(part, out), new Vector3());
+    const height = this.actors.get(shot.owner)?.bodyPoint("center", this.vector).y ?? 32;
+    homingPosition(shot, target, aim, this.launches.get(shot.id)?.world, height, tick, frame.map, this.me, this.vector);
+    return projectBattlePoint(this.vector, frame.map);
+  }
+
+  traceActions() {
+    return Array.from(this.actors, ([id, actor]) => ({
+      id,
+      asset: actor.profile.asset,
+      rig: actor.root.id,
+      ...(actor.worldEnder && { wings: actor.skinMeshes().find(mesh =>
+        [mesh.material].flat().some(m => m.name === "Wings"))?.visible }),
+      ...actor.playing(true),
+    }));
+  }
+
+  playing(id: number | undefined) {
+    return id === undefined ? undefined : this.actors.get(id)?.playing();
+  }
+
+  private pendingMotion: MotionHistory = {};
+
+  reset(cursor = 0, motion?: MotionHistory) {
+    this.pendingMotion = { ...motion };
+    this.trimGhosts(0);
+    if (this.terrain instanceof LowtideTerrain) this.renderer.shadowMap.needsUpdate = true;
+    for (const actor of this.actors.values()) actor.dispose();
+    this.actors.clear();
+    this.effectBodies.clear();
+    this.launches.clear();
+    this.controlPoints.clear();
+    this.bars.clear();
+    this.seq = cursor;
+    this.effects.reset(cursor);
+  }
+
+  fragmentPosition(owner: number, bone: string, map: Frame["map"]) {
+    const point = this.actors.get(owner)?.socket(bone)?.getWorldPosition(this.vector);
+    if (!point) return;
+    const sign = this.me ? -1 : 1;
+    return { x: map.width / 2 + sign * point.x, y: map.height / 2 + sign * point.z };
+  }
+  private restoreBodies(frame: Frame, tick: number) {
+    for (const [key, track] of Object.entries(this.pendingMotion)) {
+      const id = Number(key);
+      const death = track.death;
+      const live = frame.units.find(u => u.id === id);
+      const body = live ?? death?.[1];
+      const last = track.keys.at(-1)?.[1];
+      if (!body || !last) {
+        delete this.pendingMotion[id];
+        continue;
+      }
+      const unit: Unit = live ?? {
+        ...body, id, hp: 0, maxHp: 1, actionSerial: 0, frozen: false,
+        attack: null, skill: null, target: null, ...last,
+      };
+      const profile = profileFor(unit, tick);
+      if (!profile || (death && !profile.followup && tick >= death[0] + profile.death.ticks)) {
+        delete this.pendingMotion[id];
+        continue;
+      }
+      // A just-finished cast can still own the exit into locomotion.
+      const skill = visibleSkill(unit) ?? track.keys.slice().reverse().find(([, p]) => p.skill)?.[1].skill;
+      const actor = this.actorFor(id, profile, skill);
+      if (!actor) continue;
+      delete this.pendingMotion[id];
+      restoreMotion(track, unit, death?.[0] ?? frame.tick, profile, actor.sequence,
+        (input, motion, at, frozen) => {
+          actor.lastUnit = input;
+          actor.sample(motion, at, frozen);
+        });
+      if (death && !live) {
+        this.place(actor, unit, frame, death[0]);
+        actor.death = death[0];
+      }
+    }
+  }
+
+  private consumeEvents(frame: Frame, tick: number, units: ReadonlyMap<number, Unit>) {
+    for (const event of frame.cues ?? []) {
+      if (event.seq <= this.seq || event.tick > tick) continue;
+      this.seq = event.seq;
+      if (event.fact.kind === "died") {
+        const actor = this.actors.get(Number(event.fact.data));
+        if (actor) actor.death = event.tick;
+      }
+      const data = event.fact.data;
+      if (event.fact.kind === "damage") {
+        const hit = data as { target: number; lost: number; killed: boolean };
+        const actor = this.actors.get(hit.target);
+        if (actor && !hit.killed) {
+          actor.hit(event.tick, tick);
+          if (this.collect)
+            this.metrics.hitFrames.push({
+              target: hit.target,
+              tick: event.tick,
+            });
+        }
+        if (actor && hit.lost > 0 && !hit.killed && !units.get(hit.target)?.frozenPose)
+          actor.sequence.trigger(
+            actor.profile.events?.hit,
+            event.tick,
+            event.seq,
+          );
+      } else if (event.fact.kind === "summoned") {
+        const actor = this.actors.get((data as { source: number }).source);
+        if (actor && !units.get((data as { source: number }).source)?.frozenPose)
+          actor.sequence.trigger(
+            actor.profile.events?.summon,
+            event.tick,
+            event.seq,
+          );
+      }
+      const fired = event.fact.kind === "fired" && Array.isArray(data);
+      const strike = this.collect && event.fact.kind === "attackReleased";
+      if (!fired && !strike) continue;
+      const owner = fired ? data[0] : (data as { source: number }).source;
+      const actor = this.actors.get(owner);
+      const u = units.get(owner) ?? actor?.lastUnit;
+      if (!actor || !u) continue;
+      const motion = motionFor(u, actor.profile, event.tick);
+      const attackIndex = u.kind === "gnar" && motion.segment !== undefined
+        ? motion.segment : (u.attack?.cycle ?? 1) - 1;
+      const wildCard = fired && u.kind === "twisted_fate" &&
+        frame.shots.some((shot) => shot.id === data[2] && shot.volley);
+      const volley = fired && u.kind === "ashe" && data[1] === 0;
+      const jinxForm = fired && u.kind === "jinx"
+        ? jinxShotForm(frame, data[2], u.alternateForm) : undefined;
+      const hand = jinxForm !== undefined ? actor.socket(jinxWeapon(jinxForm).socket) : volley
+        ? actor.socket("Bow_01")
+        : wildCard
+          ? actor.socket("R_Hand")
+          : actor.hands[attackIndex % actor.hands.length];
+      if ((fired && !hand) || (strike && hand)) continue;
+      if (
+        (!fired && motion.release !== event.tick) ||
+        (!fired && motion.marker === undefined)
+      )
+        continue;
+      // Diagnostics must never advance the live mixer. Only projectiles
+      // actually need a sampled hand transform.
+      if (fired) actor.sample(motion, event.tick, false);
+      if (fired) {
+        // A late cue has the right clip time but the shooter's newer position and facing.
+        const useReleasePose = tick > event.tick && (u.kind === "gnar" || u.kind === "siege_minion" || u.kind === "ranged_minion") &&
+          frame.shots.some(shot => shot.id === data[2] && shot.releaseFacing);
+        if (!useReleasePose) {
+          const world = hand!.getWorldPosition(this.vector).clone();
+          this.launches.set(data[2], {
+            world,
+            form: jinxForm,
+            tick: event.tick,
+            ...projectBattlePoint(world, frame.map),
+          });
+        }
+        this.metrics.launches++;
+      } else {
+        this.metrics.meleeContacts++;
+      }
+      this.metrics.maxDisplayDelayMs = Math.max(
+        this.metrics.maxDisplayDelayMs,
+        (tick - event.tick) * tickMs,
+      );
+      if (motion.marker !== undefined && motion.release === event.tick) {
+        const track = actor.actions.get(motion.clip);
+        if (!track) continue;
+        const time = fired ? track.time : clipTime(motion, event.tick, track.getClip().duration);
+        const error = Math.abs(time - motion.marker);
+        this.metrics.maxMarkerError = Math.max(
+          this.metrics.maxMarkerError,
+          error,
+        );
+      }
+    }
+  }
+
+  private prepareCamera(frame: Frame, cinema: boolean) {
+    const { width, height, projection } = frame.map;
+    const viewWidth = width + 2 * fieldMargin;
+    const viewHeight = (height + 2 * fieldMargin) * projection;
+    let left = -viewWidth / 2, right = viewWidth / 2;
+    let top = viewHeight / 2, bottom = -viewHeight / 2;
+    if (this.overlay && !cinema) {
+      // The overlay defines map coordinates. The 3D canvas may show more scenery
+      // on any side, e.g. on a wide screen or when the workbench is panned.
+      const hud = this.overlay.getBoundingClientRect(), scene = this.canvas.getBoundingClientRect();
+      if (hud.width && hud.height && scene.width && scene.height) {
+        left += (scene.left - hud.left) * viewWidth / hud.width;
+        right = left + scene.width * viewWidth / hud.width;
+        top -= (scene.top - hud.top) * viewHeight / hud.height;
+        bottom = top - scene.height * viewHeight / hud.height;
+      }
+    }
+    const w = Math.max(
+      1,
+      Math.round(this.canvas.clientWidth * Math.min(devicePixelRatio, 2)),
+    );
+    const h = Math.max(
+      1,
+      Math.round(this.canvas.clientHeight * Math.min(devicePixelRatio, 2)),
+    );
+    if (w !== this.width || h !== this.height) {
+      this.width = w;
+      this.height = h;
+      this.renderer.setSize(w, h, false);
+    }
+    if (this.camera.left !== left || this.camera.right !== right ||
+        this.camera.top !== top || this.camera.bottom !== bottom || this.camera.far !== height * 5) {
+      Object.assign(this.camera, {
+        left, right, top, bottom,
+        near: 1,
+        far: height * 5,
+      });
+      this.camera.position.set(
+        0,
+        projection * height * 2,
+        Math.sqrt(1 - projection ** 2) * height * 2,
+      );
+      this.camera.lookAt(0, 0, 0);
+      this.camera.updateProjectionMatrix();
+      this.camera.updateMatrixWorld();
+    }
+    if (cinema) {
+      this.orbit ??= new ReplayCamera(this.scene, this.canvas, frame.map);
+      this.orbit.resize(w,h);
+    } else if (this.orbit) {
+      this.orbit.dispose();
+      this.orbit = undefined;
+    }
+    return this.orbit?.camera ?? this.camera;
+  }
+
+  private placeBodies(frame: Frame, deployed: Unit[], tick: number, deathTick: number) {
+    const { width, height, projection } = frame.map;
+    const visible = new Set<number>();
+    this.restoreBodies(frame, tick);
+    for (const live of deployed) {
+      const pose = live.frozenPose;
+      const u = pose ? { ...live, ...pose, frozen: false } : live;
+      const poseTick = pose?.tick ?? tick;
+      const profile = profileFor(u, poseTick);
+      if (!profile) continue;
+      if (this.pendingMotion[u.id]) continue;
+      const actor = this.actorFor(u.id, profile, u.skill ?? visibleSkill(live));
+      if (!actor) continue;
+      this.place(actor, u, frame, poseTick);
+      if (u.kind === "sun_disc")
+        actor.placeRuin(
+          !!frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y),
+          u.team === this.me,
+        );
+      actor.passiveSword?.update(poseTick / ticksPerSecond, !!u.visual?.deathbringerReady);
+      if (actor.worldEnder) {
+        const window = u.visual?.worldEnder;
+        const end = window?.[1] ?? u.visual?.formStart ?? Infinity;
+        actor.worldEnder.update(window ? (poseTick - window[0]) / ticksPerSecond : 2, (end - poseTick) / ticksPerSecond, poseTick / ticksPerSecond);
+      }
+      actor.lastUnit = u;
+      visible.add(u.id);
+      this.bars.set(u.id, actor.head(u, projection));
+    }
+
+    const falling = new Set<number>();
+    for (const spell of frame.spells) {
+      if (spell.key !== "airdrop_bear" || tick >= spell.impact) continue;
+      const profile = profileFor({ kind: "tibbers", team: spell.team });
+      if (!profile) continue;
+      this.load(profile);
+      const progress = bearFallProgress(spell, tick);
+      if (progress < 0) continue;
+      // The descent has no combat body. The host spawns the troop on impact.
+      const id = -spell.id;
+      const actor = this.actorFor(id, profile);
+      if (!actor) continue;
+      falling.add(id);
+      const sign = this.me ? -1 : 1;
+      actor.root.position.set(sign * (spell.position.x - width / 2),
+        actor.elevation + 320 * (1 - progress * progress), sign * (spell.position.y - height / 2));
+      actor.root.rotation.y = spell.team === this.me ? Math.PI : 0;
+      actor.sample({ clip: profile.idle, key: "fall", start: 0 }, 2, false);
+    }
+
+    for (const path of frame.effectPaths ?? []) {
+      const stage = path.kind === "tower_break_1" ? 1 : path.kind === "tower_break_2" ? 2 : path.kind === "princess_tower" ? 3 : 0;
+      if (!stage || !path.pose || deathTick < path.start) continue;
+      const profile = profileFor({kind: "princess_tower", team: Number(path.team === "Red")})!;
+      this.actorFor(path.owner, profile)?.restoreTowerBreak(stage, path.start, deathTick);
+    }
+    const ruins = new Set<number>();
+    for (const ruin of frame.ruinedTowers ?? []) {
+      const profile = profileFor({ kind: "princess_tower", team: ruin.team })!;
+      const actor = this.actorFor(ruin.id, profile);
+      if (!actor) continue;
+      ruins.add(ruin.id);
+      const sign = this.me ? -1 : 1;
+      actor.root.position.set(
+        sign * (ruin.x - width / 2),
+        actor.elevation,
+        sign * (ruin.y - height / 2),
+      );
+      actor.root.rotation.y = ruin.team === this.me ? Math.PI : 0;
+      actor.sampleTower(
+        {
+          clip: profile.death.clip,
+          key: "ruin",
+          start: tick - 1,
+          end: tick,
+          blend: 0,
+        },
+        deathTick,
+        false,
+      );
+    }
+    return { visible, falling, ruins };
+  }
+
+  private sampleBodies(frame: Frame, units: ReadonlyMap<number, Unit>, deployed: Unit[],
+    tick: number, deathTick: number, bodies: ReturnType<BattleModels["placeBodies"]>) {
+    const { visible, falling, ruins } = bodies;
+    const { width, height } = frame.map;
+    let discBases: Pick<Unit, "x" | "y">[] | undefined;
+    for (const path of frame.effectPaths ?? []) {
+      if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
+          !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
+      // After the model and its base leave together, only detached dust remains.
+      // At match end deathTick can keep advancing while the last frame is held.
+      if (path.kind === "sun_disc" && deathTick >= path.pose.cast_end) continue;
+      const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")});
+      const actor = profile && this.actorFor(path.owner, profile);
+      if (!actor) continue;
+      actor.resize({ kind: path.kind, radius: path.pose.radius });
+      const sign = this.me ? -1 : 1, origin = path.path[0], facing = path.pose.facing;
+      actor.root.position.set(sign*(origin.x-width/2), actor.elevation, sign*(origin.y-height/2));
+      actor.root.rotation.y = (profile.fixedFacing
+        ? Number(path.team === "Red") === this.me ? Math.PI : 0
+        : Math.atan2(sign*facing.x, sign*facing.y)) + (profile.yaw ?? 0);
+      if (path.kind === "sun_disc") {
+        // The combat unit is gone, but the death clip still shows its foundation.
+        // A tower ruin or a replacement disc already supplies its own opening.
+        const shared = frame.ruinedTowers?.some(r => r.x === origin.x && r.y === origin.y) ||
+          deployed.some(u => u.kind === "sun_disc" && u.x === origin.x && u.y === origin.y) ||
+          discBases?.some(p => p.x === origin.x && p.y === origin.y);
+        actor.placeRuin(!!shared, Number(path.team === "Red") === this.me);
+        if (!shared) (discBases ??= []).push(origin);
+      }
+      actor.death = path.start;
+    }
+    const leaps = new Map(
+      (frame.effectPaths ?? [])
+        .filter((p) => p.kind === "sacrifice")
+        .map((p) => [p.owner, p]),
+    );
+    for (const p of leaps.values()) {
+      if (!this.actors.has(p.owner)) {
+        const profile = profileFor({
+          kind: "void_spawn",
+          team: p.team === "Blue" ? 0 : 1,
+        });
+        if (profile) this.actorFor(p.owner, profile);
+      }
+    }
+    for (const [id, actor] of this.actors) {
+      if (falling.has(id)) continue;
+      const leap = leaps.get(id);
+      if (leap) {
+        actor.root.visible = tick < leap.impact;
+        actor.death = undefined;
+        const a = leap.path[0],
+          b = leap.path[1],
+          sign = this.me ? -1 : 1;
+        const progress = Math.min(
+          1,
+          Math.max(0, (tick - leap.start) / (leap.impact - leap.start)),
+        );
+        actor.root.rotation.y =
+          Math.atan2(sign * (b.x - a.x), sign * (b.y - a.y)) +
+          (actor.profile.yaw ?? 0);
+        const motion = {
+          key: "sacrifice",
+          clip: actor.profile.attacks[0].clip,
+          start: leap.start,
+          end: leap.impact,
+          clipEnd: 23 / 30,
+          blend: 0,
+        };
+        if (!actor.sacrificeOffset) {
+          actor.sample(motion, leap.impact, false);
+          actor.sacrificeOffset =
+            actor
+              .socket("Buffbone_Glb_Channel_Loc")
+              ?.getWorldPosition(new Vector3())
+              .sub(actor.root.position) ?? new Vector3();
+        }
+        actor.root.position.set(
+          sign * (a.x + (b.x - a.x) * progress - width / 2) -
+            actor.sacrificeOffset.x * progress,
+          actor.elevation,
+          sign * (a.y + (b.y - a.y) * progress - height / 2) -
+            actor.sacrificeOffset.z * progress,
+        );
+        actor.sample(motion, tick, false);
+        continue;
+      }
+      actor.updateSurface(tick, ruins.has(id) || actor.death !== undefined ? undefined : units.get(id), this.effects.quality !== "off");
+      if (actor.profile.asset === "voidfish" || actor.profile.asset === "voidfish_ranged")
+        actor.root.visible = actor.death !== undefined || !this.effects.hidesVoidfishBody(units.get(id), deathTick, actor.root);
+      if (ruins.has(id)) continue;
+      if (actor.death !== undefined) actor.passiveSword?.update(deathTick / ticksPerSecond, false);
+      const follow = actor.profile.followup;
+      if (actor.death !== undefined && follow && !actor.deathFollow) {
+        const start =
+          actor.death + (follow.immediate ? 0 : actor.profile.death.ticks);
+        if (deathTick >= start) {
+          const next = followupProfile(actor.profile)!;
+          const body = this.load(next);
+          if (!body) continue;
+          const replacement = new ActorModel(next, body);
+          replacement.root.position.copy(actor.root.position);
+          replacement.root.position.y = replacement.elevation;
+          replacement.root.rotation.copy(actor.root.rotation);
+          replacement.death = start;
+          replacement.deathFollow = {
+            clip: follow.clip,
+            blend: 0,
+            ticks:
+              follow.ticks ??
+              replacement.actions.get(follow.clip)!.getClip().duration * ticksPerSecond,
+          };
+          actor.dispose();
+          this.field.add(replacement.root);
+          this.actors.set(id, replacement);
+          continue;
+        }
+      }
+      actor.nexusTrails?.update(actor.root, actor.death === undefined || this.effects.quality === "off"
+        ? -1 : (deathTick - actor.death) / ticksPerSecond, this.effects.root);
+      const death = actor.deathFollow ?? actor.profile.death;
+      const u = units.get(id);
+      if (
+        actor.death !== undefined &&
+        (deathTick < actor.death + death.ticks || !!actor.profile.intro)
+      ) {
+        actor.sample(
+          {
+            key: "death",
+            clip: death.clip,
+            blend: death.blend,
+            clipEnd: death.clipEnd,
+            start: actor.death,
+            end:
+              actor.death +
+              (death.holdEnd
+                ? actor.actions.get(death.clip)!.getClip().duration * ticksPerSecond
+                : death.ticks),
+          },
+          deathTick,
+          false,
+        );
+      } else if (u && visible.has(id)) {
+        const ended = !!frame.result && (u.kind === "aatrox" || u.kind === "pantheon");
+        const sampleTick = ended ? deathTick : u.frozenPose?.tick ?? tick;
+        const frozen = !ended && (u.frozen || u.controls.includes("Stasis"));
+        const heldEvent = u.frozenPose?.bodyEvent;
+        if (heldEvent && frozen) actor.sequence.heldEvent(actor.profile.events?.[heldEvent[0]], heldEvent[1], sampleTick);
+        const motion = motionFor(actor.lastUnit ?? u, actor.profile, sampleTick, ended ? frame.tick : undefined);
+        if (actor.profile.surfaceMode === "tower")
+          actor.sampleTower(motion, tick, frozen, sampleTick);
+        else
+          actor.sample(
+            actor.sequence.resolve(motion, sampleTick, frozen),
+            sampleTick,
+            frozen,
+          );
+      } else {
+        actor.dispose();
+        this.actors.delete(id);
+        if (actor.castsStructureShadow) this.renderer.shadowMap.needsUpdate = true;
+      }
+    }
+    if (this.terrain instanceof LowtideTerrain) {
+      for (const actor of this.actors.values()) {
+        if (actor.structureShadowChanged()) this.renderer.shadowMap.needsUpdate = true;
+      }
+    }
+    return discBases;
+  }
+
+  private updateLaunches(frame: Frame, units: ReadonlyMap<number, Unit>, tick: number) {
+    const { width, height } = frame.map;
+    // Keep each release point available to both the native particle and 2D view.
+    // On seek, moving weapons need their release pose instead of the current pose.
+    const anchoredShots = new Set<number>();
+    for (const shot of frame.shots) {
+      const tower = shot.sourceKind === "princess_tower";
+      if (!tower && shot.sourceKind !== "gnar" && shot.sourceKind !== "ranged_minion" && shot.sourceKind !== "siege_minion") continue;
+      anchoredShots.add(shot.id);
+      if (this.launches.has(shot.id)) continue;
+      let world: Vector3 | undefined;
+      if (tower) {
+        world = this.actors.get(shot.owner)?.hands[0]?.getWorldPosition(new Vector3());
+      } else {
+        const profile = profileFor({kind: shot.sourceKind, team: shot.team})!;
+        const sockets = this.load(profile)?.releaseSockets;
+        if (!sockets?.length) continue;
+        const segment = shot.cycle ? shot.cycle - 1 : shot.segment ?? 0;
+        const local = sockets[segment % sockets.length];
+        const owner = units.get(shot.owner);
+        const facing = shot.releaseFacing ?? owner?.facing ?? {
+          x: shot.position.x - shot.origin.x, y: shot.position.y - shot.origin.y,
+        };
+        const sign = this.me ? -1 : 1;
+        const yaw = Math.atan2(sign * facing.x, sign * facing.y);
+        const growth = bodyGrowth({kind: shot.sourceKind, radius: shot.releaseRadius ?? owner?.radius ?? 0});
+        const scale = profile.scale * growth;
+        world = new Vector3(
+          sign * (shot.origin.x - width / 2) + scale * (local.x * Math.cos(yaw) + local.z * Math.sin(yaw)),
+          groundElevation(profile, scale) + scale * local.y,
+          sign * (shot.origin.y - height / 2) + scale * (local.z * Math.cos(yaw) - local.x * Math.sin(yaw)),
+        );
+      }
+      if (world) this.launches.set(shot.id, { world, tick: shot.born, ...projectBattlePoint(world, frame.map) });
+    }
+    for (const [id, launch] of this.launches)
+      if (tick - launch.tick > 3 && !anchoredShots.has(id)) this.launches.delete(id);
+  }
+
+  private updateAttachments(frame: Frame, deployed: Unit[], deathTick: number) {
+    // HUD marks sample the same pose as their 3D contact effects.
+    for (const u of deployed) {
+      if (!u.visual?.blind) continue;
+      const actor = this.actors.get(u.id);
+      if (actor) this.controlPoints.set(u.id, {
+        head: projectBattlePoint(actor.bodyPoint("head", this.vector), frame.map),
+      });
+    }
+    this.effects.render(
+      frame,
+      deathTick,
+      this.launches,
+      this.effectBodies,
+      this.resized,
+      (id, hand) => {
+        const actor = this.actors.get(id);
+        return hand
+          ? actor?.hands[0]?.getWorldPosition(this.vector)
+          : actor?.root.position;
+      },
+      (id) => this.actors.get(id)?.skinMeshes(),
+      (id, name) => this.actors.get(id)?.socket(name),
+      (id) => this.actors.get(id)?.root,
+      (id) => this.actors.get(id)?.playing(),
+      (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out),
+      shot => {
+        if (shot.releaseRadius === undefined) return;
+        const source = { kind: shot.sourceKind, team: shot.team, alternateForm: shot.form, radius: shot.releaseRadius };
+        const profile = profileFor(source);
+        const bounds = profile && this.load(profile)?.bounds;
+        if (profile && bounds) return effectBody(profile.asset, bounds.max.y - bounds.min.y, profile.scale, bodyGrowth(source));
+      },
+    );
+    for (const id of this.effectBodies.keys()) if (!this.actors.has(id)) this.effectBodies.delete(id);
+  }
+
+  // Pose order matters. Bind live rigs before cues and read sockets only after
+  // the final sample. A settled game may still advance its death clock.
+  render(frame: Frame, tick: number, deathTick = tick, cinema = false, placement?: Placement) {
+    this.resized.clear();
+    this.placeGhosts(frame, placement);
+    this.metrics.previewModels = this.ghosts.length;
+    this.metrics.hitFrames.length = 0;
+    const { width, height } = frame.map;
+    const camera = this.prepareCamera(frame, cinema);
+    const groundSpells = spellsWithGroundWarnings(frame, tick);
+    const markCapacity = frame.units.length + groundSpells.length;
+    if (markCapacity > this.ground.capacity) {
+      this.ground.dispose();
+      this.ground = new GroundMarks(
+        2 ** Math.ceil(Math.log2(markCapacity)),
+      );
+      this.scene.add(this.ground.mesh);
+    }
+    const deployed = frame.units.filter(u=>(u.deployStart??0)<=tick);
+    this.ground.update(deployed, groundSpells, this.me, width, height, tick);
+    this.controlPoints.clear();
+    this.bars.clear();
+    const bodies = this.placeBodies(frame, deployed, tick, deathTick);
+    const { visible, ruins } = bodies;
+    const units = new Map(frame.units.map((u) => [u.id, u]));
+    this.consumeEvents(frame, tick, units);
+    const discBases = this.sampleBodies(frame, units, deployed, tick, deathTick, bodies);
+    this.updateLaunches(frame, units, tick);
+    this.updateAttachments(frame, deployed, deathTick);
+    // Do not cut a hole before the backing mesh has actually arrived.
+    const complete = visible.size === frame.units.length && ruins.size === (frame.ruinedTowers?.length ?? 0);
+    const terrainFrame = complete ? frame : {
+      ...frame,
+      units: deployed.filter(u => visible.has(u.id) &&
+        !(u.kind === "sun_disc" && frame.ruinedTowers?.some(r => r.x === u.x && r.y === u.y))),
+      ruinedTowers: frame.ruinedTowers?.filter(r => ruins.has(r.id)),
+    };
+    this.terrain.update(discBases ? { ...terrainFrame, discBases } : terrainFrame, this.me);
+    // Some effect passes hide the actors. Refresh the cached objective shadows
+    // in the final, fully visible scene rather than in a terrain-only pass.
+    const refreshShadows = this.renderer.shadowMap.enabled && this.renderer.shadowMap.needsUpdate;
+    if (refreshShadows) this.renderer.shadowMap.needsUpdate = false;
+    this.effects.backdrop.capture(
+      this.renderer,
+      this.scene,
+      camera,
+      this.effects.root,
+      this.effects.needsBackdrop,
+      [this.field, this.ground.mesh],
+      this.effects.hitReceivers,
+    );
+    if (refreshShadows) this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.render(this.scene, camera);
+    this.metrics.actors = this.actors.size;
+    this.metrics.calls = this.renderer.info.render.calls;
+    this.metrics.triangles = this.renderer.info.render.triangles;
+  }
+  dispose() {
+    this.disposed = true;
+    this.reset();
+    this.terrain.dispose();
+    if (this.ownsResources) this.resources.dispose();
+    this.assets.clear();
+    this.orbit?.dispose();
+    this.ground.dispose();
+    this.effects.dispose();
+    this.renderer.dispose();
+  }
+}

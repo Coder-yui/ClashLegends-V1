@@ -1,6 +1,7 @@
 //! Decode production rules at spawn or form change. A producer retains at most one overdue batch.
-use super::{rules, stat, ticks, Birth};
+use super::{rules, stat, Birth};
 use crate::control_rules::{Blockers, DeferredTrigger};
+use crate::time::ceil_ticks;
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug)]
@@ -81,9 +82,9 @@ impl Production {
             return None;
         }
         let s = def.rules.unwrap_or(&Value::Null);
-        let duration = |key| u64::from(ticks(stat(s, key, 0.)));
+        let duration = |key| u64::from(ceil_ticks(stat(s, key, 0.)));
         let income = s["elixir_interval"].as_f64().map(|seconds| {
-            let interval = u64::from(ticks(seconds));
+            let interval = u64::from(ceil_ticks(seconds));
             (
                 Period {
                     initial: interval,
@@ -101,7 +102,11 @@ impl Production {
                     Member {
                         key,
                         radius: stat(child, "radius", 14.),
-                        deploy: ticks(stat(s, "spawn_deploy_time", stat(child, "deploy_time", 1.))),
+                        deploy: ceil_ticks(stat(
+                            s,
+                            "spawn_deploy_time",
+                            stat(child, "deploy_time", 1.),
+                        )),
                     },
                     stat(v, "spawn_count", 1.) as usize,
                 )
@@ -116,7 +121,7 @@ impl Production {
             Summoner {
                 clock: Period {
                     initial: duration("spawn_initial_delay"),
-                    interval: u64::from(ticks(seconds)),
+                    interval: u64::from(ceil_ticks(seconds)),
                     trigger: DeferredTrigger::new(def.rules, "summon", Blockers::PRODUCTION),
                 },
                 waves,

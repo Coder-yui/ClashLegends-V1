@@ -1,10 +1,13 @@
 //! Server-owned fixed-step 2D simulation. No clocks, renderer or transport.
+mod action;
+mod attack_clock;
 mod attack_nodes;
 mod audio_layers;
 mod battle_audio;
+pub use action::ActionOrigin as SoundOrigin;
+pub use action::ActionOrigin;
 pub use audio_layers::AudioState;
-pub use battle_audio::ActionOrigin as SoundOrigin;
-pub use battle_audio::{ActionOrigin, AttackSound};
+pub use battle_audio::AttackSound;
 pub mod classic;
 pub use classic::production::SummonFlight;
 mod combat;
@@ -13,9 +16,9 @@ pub use forms::{HealthOnChange, Rebirth, Transform};
 mod content;
 mod lifecycle;
 pub use lifecycle::{Lifecycle, SpawnBatch};
+mod contact;
 mod model;
 mod movement;
-mod contact;
 mod navigation;
 pub mod path_search;
 mod projectiles;
@@ -31,14 +34,18 @@ mod vitals;
 use model::Actor;
 pub use model::{
     Action, Activity, AttackTiming, Control, Event, Fact, Id, Projectile, Role, Snapshot, Team,
-    UnitDef, UnitView,
+    UnitDef, UnitView, VisualState,
 };
 mod motion;
 pub use motion::Motion;
 pub use skills::{Aim, AimKind, Cast, Effect, Shape, Skill};
 pub use space::{Arena, Layer, Point, Rect};
 use std::collections::BTreeMap;
-pub const TICKS_PER_SECOND: u64 = 20;
+mod rule_schema;
+#[cfg(test)]
+mod rule_validation;
+mod time;
+pub use time::{TICKS_PER_SECOND, TICK_MS};
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum Error {
     InvalidDefinition,
@@ -64,8 +71,8 @@ pub struct Battle {
     next_id: Id,
     sequence: u64,
     events: Vec<Event>,
-    card_queue: Vec<classic::casts::Pending>,
-    resolving_casts: Vec<classic::casts::Pending>,
+    card_queue: Vec<classic::cast_queue::Pending>,
+    resolving_casts: Vec<classic::cast_queue::Pending>,
     volley_hits: BTreeMap<Id, std::collections::BTreeSet<Id>>,
     kayn_forms: [classic::marks::Growth; 4],
     scheduled_phases: Vec<(u64, ActionOrigin, &'static str, Point)>,
@@ -138,7 +145,7 @@ impl Battle {
         a.since = self.tick;
         a.deploy_start = self.tick;
         if a.def.key == "void_spawn_single" {
-            a.card_state.void_birth_origin = Some(pos);
+            a.card_state.lifecycle.void_birth_origin = Some(pos);
         }
         if let Some(shield) = a.def.rules.and_then(|s| s["deployment_shield"].as_i64()) {
             a.shields.deployment(shield as i32);
@@ -164,11 +171,21 @@ impl Battle {
             return Err(Error::InvalidPoint);
         }
         self.next_id += 1;
-        if matches!(a.def.key, "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion") {
+        if matches!(
+            a.def.key,
+            "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion"
+        ) {
             self.effect_paths.push(model::EffectPath {
                 source_kind: Some(a.def.key),
-                owner: id, team, kind: "minion_birth", target: None,
-                path: vec![pos], start: self.tick, impact: self.tick, end: self.tick + 24, pose: None,
+                owner: id,
+                team,
+                kind: "minion_birth",
+                target: None,
+                path: vec![pos],
+                start: self.tick,
+                impact: self.tick,
+                end: self.tick + 24,
+                pose: None,
             });
         }
         a.placed();
@@ -216,9 +233,9 @@ impl Battle {
             }
         }
         let a = self.actors.get_mut(&id).ok_or(Error::NoTarget)?;
-        if a.card_state.immunity > self.tick
-            || a.card_state.untargetable > self.tick
-            || a.card_state.dormant
+        if a.card_state.status.immunity > self.tick
+            || a.card_state.status.untargetable > self.tick
+            || a.card_state.lifecycle.dormant
             || a.def.role == Role::Nexus
             || (a.has(Control::Stasis) && kind != Control::Stasis)
         {
@@ -253,7 +270,7 @@ impl Battle {
                 tick: self.tick,
                 body_event: a.last_body_event.take(),
                 kind: a.def.key,
-                alternate_form: a.card_state.changed_form,
+                alternate_form: a.card_state.forms.changed,
                 activity: a.activity,
                 since: a.since,
                 facing: a.facing,
@@ -261,10 +278,10 @@ impl Battle {
                 skill: a
                     .card_state
                     .equipped_skill
-                    .filter(|_| a.card_state.cast_end > self.tick),
-                cast_start: a.card_state.cast_start,
-                impact_tick: a.card_state.impact_tick,
-                cast_end: a.card_state.cast_end,
+                    .filter(|_| a.card_state.cast.end > self.tick),
+                cast_start: a.card_state.cast.start,
+                impact_tick: a.card_state.cast.impact_tick,
+                cast_end: a.card_state.cast.end,
                 visual,
                 movement_rate: a.rates().0,
                 controls: a.controls.types(),
@@ -305,7 +322,7 @@ impl Battle {
         if let Fact::Health { target, change, .. } = fact {
             if change > 0 {
                 if let Some(actor) = self.actors.get_mut(&target) {
-                    let start = &mut actor.card_state.heal_pulse_start;
+                    let start = &mut actor.card_state.status.heal_pulse_start;
                     if start.is_none_or(|t| self.tick >= t + vitals::HEAL_PULSE_TICKS) {
                         *start = Some(self.tick);
                     }
@@ -379,23 +396,23 @@ impl Battle {
                     frozen_pose: a.frozen_pose.clone(),
                     visual: a.visual_state(self.tick),
                     bar: a.bar_indicators(self.tick),
-                    dormant: a.card_state.dormant,
+                    dormant: a.card_state.lifecycle.dormant,
                     attack_sound: a.attack_sound(self.tick),
-                    cast_action: a.card_state.cast_action,
+                    cast_action: a.card_state.cast.action,
                     audio_states: a.audio_states(self.tick),
-                    audio_kind: a.audio_kind(),
-                    deployment_group: a.card_state.deployment_group,
+                    audio_kind: a.base_kind(),
+                    deployment_group: a.card_state.lifecycle.deployment_group,
                     sight: a.def.sight,
                     range: a.def.range,
                     radius: a.def.radius,
                     max_hp: a.def.hp,
                     id: a.id,
-                    cast_end: a.card_state.cast_end,
+                    cast_end: a.card_state.cast.end,
                     skill: a
                         .card_state
                         .equipped_skill
-                        .filter(|_| a.card_state.cast_end > self.tick),
-                    form_changed: a.card_state.changed_form,
+                        .filter(|_| a.card_state.cast.end > self.tick),
+                    form_changed: a.card_state.forms.changed,
                     kind: a.def.key,
                     name: a.def.rules.and_then(|s| s["name"].as_str()),
                     structure: a.def.role.structure(),
@@ -413,8 +430,8 @@ impl Battle {
                     activity: a.activity,
                     action_serial: a.action_serial,
                     attack: a.attack,
-                    cast_start: a.card_state.cast_start,
-                    impact_tick: a.card_state.impact_tick,
+                    cast_start: a.card_state.cast.start,
+                    impact_tick: a.card_state.cast.impact_tick,
                     since: a.since,
                     deploy_start: a.deploy_start,
                     ready_tick: a.ready_tick,
@@ -504,7 +521,8 @@ impl Battle {
             .get_mut(&command.caster)
             .unwrap()
             .card_state
-            .cast_action = "";
+            .cast
+            .action = "";
         self.emit(Fact::Cast {
             skill: self.actors[&command.caster].card_state.equipped_skill,
             caster: command.caster,
@@ -542,7 +560,8 @@ impl Battle {
     }
     fn begin_step(&mut self) {
         // The nexus model holds its destroyed pose even after its particle tail ends.
-        self.effect_paths.retain(|p| p.end > self.tick || p.kind == "nexus");
+        self.effect_paths
+            .retain(|p| p.end > self.tick || p.kind == "nexus");
         self.tick += 1;
         if !self.scheduled_phases.is_empty() {
             for (due, source, phase, pos) in std::mem::take(&mut self.scheduled_phases) {
@@ -558,7 +577,8 @@ impl Battle {
         let mut shield_heals = vec![];
         for a in self.actors.values_mut() {
             if let Some(s) = a.shields.expiry_burst(self.tick) {
-                a.card_state.visual_action = Some(("shield:explode", self.tick, self.tick + 12));
+                a.card_state.presentation.visual_action =
+                    Some(("shield:explode", self.tick, self.tick + 12));
                 bursts.push((
                     timeline::Origin {
                         caster: a.id,
@@ -581,10 +601,11 @@ impl Battle {
                 a.move_haste = None;
             }
             if a.card_state
-                .form_haste
+                .forms
+                .haste
                 .is_some_and(|haste| haste.end <= self.tick)
             {
-                a.card_state.form_haste = None;
+                a.card_state.forms.haste = None;
             }
             a.slows.expire(self.tick);
             if a.empowerment.is_some_and(|e| e.until <= self.tick) {
@@ -649,11 +670,15 @@ impl Battle {
             let start = out.facts.len();
             if a.ready_tick > self.tick {
                 a.activity = Activity::Deploying;
-            } else if let Some(form) = a.card_state.form_transition.filter(|f| self.tick < f.end())
+            } else if let Some(form) = a
+                .card_state
+                .forms
+                .transition
+                .filter(|f| self.tick < f.end())
             {
                 a.activity = form.activity(a, &view, self.map.width / 2., self.tick);
-            } else if a.card_state.attack_lock > self.tick {
-                a.activity = if a.card_state.move_lock > self.tick {
+            } else if a.card_state.cast.attack_locked(self.tick) {
+                a.activity = if a.card_state.cast.move_locked(self.tick) {
                     Activity::Channeling
                 } else if let Some((target, march)) = view.choose(a, self.map.width / 2.) {
                     a.target = Some(target.id);
@@ -681,15 +706,13 @@ impl Battle {
                     &mut out,
                 )
             }
-            if a.def.key == "pantheon" {
-                a.update_swing_playback(self.tick);
-            }
+            a.update_attack_pose(self.tick);
             let cycle = out.facts[start..]
                 .iter()
                 .any(|f| matches!(f, Fact::AttackStarted(_, _)));
             a.update_action_pose(self.tick, cycle, &view);
             if cycle {
-                a.card_state.last_stealth_break = self.tick;
+                a.card_state.status.last_stealth_break = self.tick;
                 a.hidden_until = 0;
             }
             if old != a.activity || cycle {
@@ -715,8 +738,9 @@ impl Battle {
             let from = &self.actors[&source];
             let dir = (to.pos - from.pos).unit().unwrap_or(from.facing);
             let impact = self.tick
-                + (from.def.rules.unwrap()["sacrifice_delay"].as_f64().unwrap() * 20.).ceil()
-                    as u64;
+                + u64::from(time::ceil_ticks(
+                    from.def.rules.unwrap()["sacrifice_delay"].as_f64().unwrap(),
+                ));
             self.effect_paths.push(model::EffectPath {
                 source_kind: None,
                 owner: source,
@@ -731,7 +755,7 @@ impl Battle {
             });
             let a = self.actors.get_mut(&source).unwrap();
             let s = a.def.rules.unwrap();
-            self.card_queue.push(classic::casts::Pending {
+            self.card_queue.push(classic::cast_queue::Pending {
                 ctx: timeline::Origin {
                     caster: source,
                     team: a.team,
@@ -740,8 +764,8 @@ impl Battle {
                     direction: a.facing,
                 },
                 spec: s,
-                due: self.tick + (s["sacrifice_delay"].as_f64().unwrap() * 20.).ceil() as u64,
-                stage: classic::casts::Stage::Sacrifice(target, damage, a.action_origin()),
+                due: impact,
+                stage: classic::cast_queue::Stage::Sacrifice(target, damage, a.action_origin()),
             });
             a.hp = 0;
         }

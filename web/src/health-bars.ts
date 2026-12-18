@@ -1,5 +1,5 @@
 import type { Point } from "./presentation";
-import type { Unit } from "./battle-field";
+import type { Unit } from "./battle-frame";
 import styles from "./unit-bar-styles.json";
 import { sampleSlowRain, slowArrowHalfHeight, slowArrowHalfWidth, slowArrowStroke, slowRainColor } from "./slow-rain";
 import { flightElevation } from "./model-height";

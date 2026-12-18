@@ -47,7 +47,7 @@ fn cannon_can_fire_at_edge_of_range_and_hits_only_at_target_center() {
     for _ in 0..20 {
         field.step(&[]);
     }
-    assert_eq!(field.actors[&owner].card_state.swing, 0);
+    assert_eq!(field.actors[&owner].card_state.attacks.swing, 0);
     field.actors.get_mut(&target).unwrap().pos = aim;
     let mut crossed_edge = false;
     for _ in 0..60 {
@@ -212,7 +212,11 @@ fn a_brief_stasis_cancels_a_released_hook_and_an_in_flight_forge_grant() {
     );
     field.actors.get_mut(&target).unwrap().pos.y += 34.;
     field.step(&[]);
-    let hook = field.effect_paths.iter().find(|p| p.kind == "hook").unwrap();
+    let hook = field
+        .effect_paths
+        .iter()
+        .find(|p| p.kind == "hook")
+        .unwrap();
     assert_eq!(hook.path[1], field.actors[&target].pos);
     assert_eq!(field.grants.len(), 1);
     field.control(target, Control::Stasis, 1).unwrap();
@@ -222,7 +226,7 @@ fn a_brief_stasis_cancels_a_released_hook_and_an_in_flight_forge_grant() {
         field.step(&[]);
     }
     assert_eq!(field.actors[&target].pos, Point::new(440., 334.));
-    assert!(field.actors[&target].card_state.forged <= 1.);
+    assert!(field.actors[&target].card_state.special.forged <= 1.);
 }
 
 #[test]

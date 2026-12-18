@@ -1,6 +1,7 @@
 //! A traversal checks the strip actually crossed each tick. The finish effect
 //! has a separate target set, so a slash and its following spin may both hit.
-use super::units::{stat, ticks, unit};
+use super::units::{stat, unit};
+use crate::time::ceil_ticks;
 use crate::{
     targeting::Body, timeline::Origin, vitals::Change, Battle, Control, Id, Layer, Motion, Point,
     Role,
@@ -124,14 +125,14 @@ impl Battle {
             _ => None,
         };
         if let Some(key) = action {
-            a.card_state.visual_action = Some((
+            a.card_state.presentation.visual_action = Some((
                 key,
                 self.tick,
-                self.tick + u64::from(ticks(length / speed.max(1.)).max(1)),
+                self.tick + u64::from(ceil_ticks(length / speed.max(1.)).max(1)),
             ));
         }
-        a.card_state.preparation = None;
-        a.card_state.sweep = Some(Sweep {
+        a.card_state.cast.preparation = None;
+        a.card_state.mobility.sweep = Some(Sweep {
             interrupts: crate::motion::TravelPolicy::from_rule(s, "dash").interrupts,
             resume_after_push: None,
             distance: length,
@@ -149,13 +150,13 @@ impl Battle {
         let ids: Vec<_> = self
             .actors
             .values()
-            .filter(|a| a.card_state.sweep.is_some())
+            .filter(|a| a.card_state.mobility.sweep.is_some())
             .map(|a| a.id)
             .collect();
         let mut changes = vec![];
         for id in ids {
             let a = self.actors.get_mut(&id).unwrap();
-            let mut sweep = a.card_state.sweep.take().unwrap();
+            let mut sweep = a.card_state.mobility.sweep.take().unwrap();
             let finished = a.flight.is_none();
             // An action cannot interrupt itself with its own dash.
             let blockers = if a
@@ -174,7 +175,7 @@ impl Battle {
                 // Forced travel never deals damage along the knockback path.
                 sweep.start = pos;
                 if a.flight.is_some() {
-                    a.card_state.sweep = Some(sweep);
+                    a.card_state.mobility.sweep = Some(sweep);
                     continue;
                 }
                 sweep.resume_after_push = None;
@@ -198,7 +199,7 @@ impl Battle {
                             )
                             .is_ok()
                     {
-                        self.actors.get_mut(&id).unwrap().card_state.sweep = Some(sweep);
+                        self.actors.get_mut(&id).unwrap().card_state.mobility.sweep = Some(sweep);
                         continue;
                     }
                 }
@@ -283,7 +284,7 @@ impl Battle {
             }
             if !finished {
                 sweep.start = pos;
-                self.actors.get_mut(&id).unwrap().card_state.sweep = Some(sweep);
+                self.actors.get_mut(&id).unwrap().card_state.mobility.sweep = Some(sweep);
                 continue;
             }
             let ctx = self.context(id);
@@ -291,14 +292,14 @@ impl Battle {
                 Kind::Slash => {
                     if s.get("spin_delay").is_some() {
                         let due = self.tick
-                            + u64::from(ticks(
+                            + u64::from(ceil_ticks(
                                 (stat(s, "spin_delay", 0.) - stat(s, "dash_duration", 0.)).max(0.),
                             ));
-                        self.card_queue.push(super::casts::Pending {
+                        self.card_queue.push(super::cast_queue::Pending {
                             ctx,
                             spec: s,
                             due,
-                            stage: super::casts::Stage::Spin,
+                            stage: super::cast_queue::Stage::Spin,
                         });
                     }
                 }
@@ -308,8 +309,12 @@ impl Battle {
                     } else {
                         "ornn_charge_miss"
                     };
-                    self.actors.get_mut(&id).unwrap().card_state.visual_action =
-                        Some((name, self.tick, self.tick + 11));
+                    self.actors
+                        .get_mut(&id)
+                        .unwrap()
+                        .card_state
+                        .presentation
+                        .visual_action = Some((name, self.tick, self.tick + 11));
                     if let Some(wall) = sweep.wall {
                         self.action_phase(
                             self.actors[&id].action_origin(),
@@ -338,11 +343,10 @@ impl Battle {
                     let a = self.actors.get_mut(&id).unwrap();
                     a.hp -=
                         (f64::from(a.hp) * stat(s, "rush_self_health_ratio", 0.)).round() as i32;
-                    a.card_state.attack_lock =
-                        self.tick + u64::from(ticks(stat(s, "rush_recovery_time", 0.)));
-                    a.card_state.move_lock = a.card_state.attack_lock;
-                    a.card_state.visual_action =
-                        Some(("rush_hit", self.tick, a.card_state.move_lock));
+                    a.card_state.cast.recovery_until =
+                        self.tick + u64::from(ceil_ticks(stat(s, "rush_recovery_time", 0.)));
+                    a.card_state.presentation.visual_action =
+                        Some(("rush_hit", self.tick, a.card_state.cast.recovery_until));
                     let count = stat(s, "rush_spawn_count", 0.) as u8;
                     for i in 0..count {
                         let angle = std::f64::consts::TAU * f64::from(i) / f64::from(count);
@@ -353,7 +357,7 @@ impl Battle {
                             self.spawn_near(team, point, unit(s["rush_spawn_id"].as_str().unwrap()))
                         {
                             let minion = self.actors.get_mut(&child).unwrap();
-                            minion.card_state.visual_action = Some((
+                            minion.card_state.presentation.visual_action = Some((
                                 "scatter_birth",
                                 self.tick,
                                 minion.ready_tick.max(self.tick + 1),
@@ -369,7 +373,7 @@ impl Battle {
                     let center = self.actors[&target].pos;
                     let a = self.actors.get_mut(&id).unwrap();
                     if sweep.kind == Kind::Kick {
-                        a.card_state.visual_action =
+                        a.card_state.presentation.visual_action =
                             Some(("charge_followthrough", self.tick, self.tick + 14));
                     }
                     let missed = a.blind > 0 && s["ignore_blind"] != true;
@@ -377,13 +381,13 @@ impl Battle {
                         a.blind -= 1;
                     } else {
                         let dmg = stat(a.def.rules.unwrap(), "damage", 0.) as i32;
-                        let hit = super::Attack::release(a, a.card_state.swing + 1);
+                        let hit = super::Attack::release(a, a.card_state.attacks.swing + 1);
                         if sweep.kind == Kind::Xin {
                             a.empowerment = Some(crate::status::Empowerment {
                                 attack: (1000. * stat(s, "attack_speed_multiplier", 1.)) as u16,
                                 movement: 1000,
                                 damage: 1000,
-                                until: self.tick + u64::from(ticks(stat(s, "duration", 0.))),
+                                until: self.tick + u64::from(ceil_ticks(stat(s, "duration", 0.))),
                             });
                             let origin = a.action_origin();
                             for b in self.actors.values().filter(|b| {
@@ -411,7 +415,7 @@ impl Battle {
                                 facing,
                                 Motion::Knockback {
                                     distance: stat(s, "charge_knockback", 40.),
-                                    ticks: ticks(stat(s, "charge_knockback_duration", 0.5)),
+                                    ticks: ceil_ticks(stat(s, "charge_knockback_duration", 0.5)),
                                     mass_cap: 1.,
                                 },
                                 self.tick,
@@ -421,7 +425,7 @@ impl Battle {
                                 target,
                                 Control::Stun,
                                 id,
-                                ticks(stat(s, "charge_stun_duration", 1.5)),
+                                ceil_ticks(stat(s, "charge_stun_duration", 1.5)),
                                 self.tick,
                             );
                         }
@@ -476,7 +480,7 @@ impl Battle {
                 ctx.direction,
                 Motion::Knockback {
                     distance: stat(s, "deploy_sweep_knockback", 0.),
-                    ticks: ticks(stat(s, "deploy_sweep_duration", 0.2)),
+                    ticks: ceil_ticks(stat(s, "deploy_sweep_duration", 0.2)),
                     mass_cap: stat(s, "deploy_sweep_mass_factor_max", 1.),
                 },
                 self.tick,

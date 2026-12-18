@@ -26,7 +26,12 @@ export async function auditMotion(page, dir) {
     const wait = () => new Promise(requestAnimationFrame);
     const round = (x) => (x === undefined ? undefined : +x.toFixed(4));
     const select = (id) => edit({ action: "select", id });
-    const control = (kind) => edit({ action: "control", kind });
+    const control = async (kind) => {
+      await edit({ action: "control", kind });
+      // A paused edit can change the pose without changing the host tick.
+      await wait();
+      await wait();
+    };
     const kill = async (who) => {
       await select(who);
       await edit({ action: "kill", id: who });
@@ -299,7 +304,7 @@ export async function auditMotion(page, dir) {
         fresh: fresh?.clip ?? "-",
         freshFrame: fresh ? round(fresh.time * 30) : "",
         outgoing: row.outgoing ?? "",
-        freshOutgoing: fresh?.outgoing.map((o) => o.clip).join("+") ?? "",
+        freshOutgoing: fresh?.outgoing.map((o) => o.clip + "=" + o.weight.toFixed(2)).join("+") ?? "",
       });
     }
     return { rows, resets };
@@ -315,6 +320,7 @@ export async function auditMotion(page, dir) {
   }
   const missing = report.resets.filter((r) => r.live !== r.fresh);
   const phase = report.resets.filter((r) => r.live === r.fresh && Math.abs(r.liveFrame - r.freshFrame) > 0.01);
+  const blends = report.resets.filter(r => r.outgoing !== r.freshOutgoing);
   const skips = [];
   for (const [i, b] of report.rows.entries()) {
     const a = report.rows[i - 1];
@@ -329,9 +335,10 @@ export async function auditMotion(page, dir) {
     resets: report.resets.length,
     differentClip: missing.length,
     differentFrame: phase.length,
+    differentBlend: blends.length,
     skips,
   });
   if (process.argv.includes("--check-continuity")) {
-    assert.deepEqual({ missing, phase, skips }, { missing: [], phase: [], skips: [] });
+    assert.deepEqual({ missing, phase, blends, skips }, { missing: [], phase: [], blends: [], skips: [] });
   }
 }

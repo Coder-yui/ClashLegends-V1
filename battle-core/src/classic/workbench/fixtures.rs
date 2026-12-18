@@ -55,7 +55,7 @@ impl<'a> Encounter<'a> {
     fn ready(&mut self, id: Id, stacks: f64) {
         let a = self.world.game.battle.actors.get_mut(&id).unwrap();
         a.ready_tick = 0;
-        a.card_state.resource = stacks;
+        a.card_state.meter.value = stacks;
         a.facing = Point::new(0., -1.);
     }
     fn damage(&mut self, source: Id, target: Id, amount: i32) {
@@ -249,7 +249,7 @@ pub fn audio_encounters(mut visit: impl FnMut(bool, &mut Workbench)) -> usize {
                     for _ in 0..180 {
                         scene.step(1);
                         let actor = &scene.world.game.battle.actors[&id];
-                        if actor.card_state.sweep.is_some() {
+                        if actor.card_state.mobility.sweep.is_some() {
                             scene.target(actor.pos + actor.facing * 50., 5000);
                             scene.step(50);
                             break;
@@ -319,7 +319,10 @@ pub fn audio_encounters(mut visit: impl FnMut(bool, &mut Workbench)) -> usize {
 
 /// Apply one hit through the ordinary health and destruction paths of a map structure.
 pub fn damage_structure(world: &mut Workbench, id: Id, amount: i32) {
-    world.game.battle.commit(vec![Change::delivered(id, id, -amount)]);
+    world
+        .game
+        .battle
+        .commit(vec![Change::delivered(id, id, -amount)]);
     world.game.battle.remove_dead();
     world.game.spell_deaths();
 }

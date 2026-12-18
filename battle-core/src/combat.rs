@@ -1,3 +1,4 @@
+use crate::skills::RANGE_EPS;
 use crate::targeting::{gap, Perception};
 use crate::{Action, Activity, Actor, Fact, Id, Projectile, TICKS_PER_SECOND};
 #[derive(Clone, Debug, Default)]
@@ -28,28 +29,6 @@ impl Effects {
         }
     }
 }
-pub(crate) fn attack_segment(a: &Actor, s: &serde_json::Value, cycle: u32, close: bool) -> u32 {
-    if let Some((left, count)) = a.card_state.empowered.and_then(|(spec, left)| {
-        spec["attack_count"]
-            .as_u64()
-            .map(|count| (left, count as u32))
-    }) {
-        count.saturating_sub(u32::from(left))
-    } else if s.get("close_attack_range").is_some() {
-        (cycle - 1) % 2 + if close { 2 } else { 0 }
-    } else if s.get("rage_crit_multiplier").is_some() {
-        if s["skill_resource_max"]
-            .as_f64()
-            .is_some_and(|max| a.card_state.resource >= max)
-        {
-            2
-        } else {
-            (cycle - 1) % 2
-        }
-    } else {
-        cycle - 1
-    }
-}
 pub(crate) fn decide(
     a: &mut Actor,
     view: &Perception,
@@ -60,8 +39,6 @@ pub(crate) fn decide(
     crate::projectiles::reload_tick(a);
     let (_, attack, damage_rate) = a.rates();
     let rate = u64::from(attack);
-    let scale = u64::from(crate::status::NORMAL);
-    let start = a.attack_clock;
     a.attack_clock += rate;
     if a.disabled() || a.def.action == Action::Idle {
         a.activity = if a.flight.is_some() {
@@ -85,15 +62,17 @@ pub(crate) fn decide(
         a.target = Some(b.id)
     }
     let distance = gap(a, b);
-    let winding = a.release_at.is_some();
+    let pending = a.pending_release();
+    let winding = pending.is_some();
     let fixed = a
         .def
         .rules
         .is_some_and(|s| s.get("fixed_attack_length").is_some());
-    if distance > a.def.range + 1e-8
+    if distance > a.def.range + RANGE_EPS
         && !(fixed && winding)
         && (!winding
-            || (a.release_at.is_some_and(|t| a.attack_clock >= t) && distance > a.def.range + 20.))
+            || (pending.is_some_and(|t| a.attack_clock >= t)
+                && distance > a.def.range + 20. + RANGE_EPS))
     {
         crate::projectiles::start_reload(a);
         a.activity = if march {
@@ -129,7 +108,8 @@ pub(crate) fn decide(
             steal,
         } => {
             let mut state = std::mem::take(&mut a.drain);
-            let eligible = |b: crate::targeting::Body| b.eligible(a) && gap(a, b) <= a.def.range;
+            let eligible =
+                |b: crate::targeting::Body| b.eligible(a) && gap(a, b) <= a.def.range + RANGE_EPS;
             if state.active_left > 0 {
                 state
                     .targets
@@ -178,119 +158,10 @@ pub(crate) fn decide(
                     .push(crate::vitals::Change::new(a.id, a.id, amount as i32))
             }
         }
-        Action::Strike {
-            damage,
-            windup,
-            interval,
-        }
-        | Action::Shot {
-            damage,
-            windup,
-            interval,
-            ..
-        } => {
-            let s = a.def.rules.unwrap_or(&serde_json::Value::Null);
-            let cycle = a.next_swing(b.role.structure());
-            if a.release_at.is_some() && a.attack.is_some_and(|t| t.cycle != cycle) {
-                a.cancel_attack();
-            }
-            let interval = crate::classic::hits::per_hit(
-                s,
-                "attack_pattern",
-                cycle,
-                f64::from(interval) / 20.,
-            );
-            let interval = (interval * 20.).ceil().max(1.) as u32;
-            let windup = if a.card_state.empowered.is_some() {
-                s["empowered_first_hit"].as_f64()
-            } else if crate::classic::hits::per_hit(s, "attack_passive_multipliers", cycle, 0.) > 0.
-            {
-                s["passive_first_hit"].as_f64()
-            } else {
-                None
-            }
-            .map_or(windup, |t| (t * 20.).ceil() as u32);
-            if a.release_at.is_none() {
-                let close = s["close_attack_range"]
-                    .as_f64()
-                    .is_some_and(|r| distance <= r);
-                let segment = attack_segment(a, s, cycle, close);
-                let node = if classic_nodes || a.def.rules.is_some() {
-                    crate::attack_nodes::select(
-                        a,
-                        out.tick,
-                        segment,
-                        b.role.structure(),
-                        cycle == 1,
-                    )
-                } else {
-                    None
-                };
-                let windup_units =
-                    node.map_or(u64::from(windup) * scale, |(_, n)| n.windup(interval));
-                let earliest = (start + windup_units).max(a.attack_clock);
-                let reachable = start + (earliest - start).div_ceil(rate.max(1)) * rate;
-                if a.next_attack > reachable {
-                    if let Some(timing) = &mut a.attack {
-                        timing.end = out.tick + (a.next_attack - reachable).div_ceil(rate.max(1));
-                    }
-                    a.activity = Activity::Recover;
-                    return;
-                }
-                let due = a.next_attack.max(earliest);
-                a.release_at = Some(due);
-                a.attack = Some(crate::AttackTiming {
-                    role: node.map(|(role, _)| role),
-                    hyper_charge: (a.def.key == "jayce")
-                        .then(|| a.hyper_charge_until(out.tick).is_some()),
-                    windup_units,
-                    after_first_step: due.saturating_sub(a.attack_clock),
-                    phase_tick: out.tick,
-                    progress: 0,
-                    segment,
-                    first: (s.get("first_strike_damage_multiplier").is_some()
-                        && !a.card_state.first_targets.contains(&b.id))
-                        || (cycle == 1
-                            && (s.get("form_first_attack_damage").is_some()
-                                || s.get("form_first_attack_health_ratio").is_some())),
-                    start: out.tick,
-                    release: out.tick,
-                    end: out.tick,
-                    cycle,
-                    released: false,
-                    empowered: a.card_state.empowered.is_some(),
-                    close,
-                    structure_target: b.role.structure(),
-                });
-                out.facts.push(Fact::AttackStarted(a.id, b.id));
-            }
-            let due = a.release_at.unwrap();
-            let timing = a.attack.as_mut().expect("a pending swing has a timeline");
-            // Keep the visual phase continuous when a buff changes the predicted deadline.
-            let remaining = due.saturating_sub(a.attack_clock);
-            let span = timing.after_first_step.max(1);
-            timing.phase_tick = out.tick;
-            timing.progress = ((span.saturating_sub(remaining) * 1000) / span) as u16;
-            timing.release = out.tick + due.saturating_sub(a.attack_clock).div_ceil(rate.max(1));
-            timing.end = timing.release
-                + 1
-                + (u64::from(interval) * scale)
-                    .saturating_sub(timing.windup_units.max(rate))
-                    .div_ceil(rate.max(1));
-            if a.attack_clock < due {
-                a.activity = Activity::Windup;
+        Action::Strike { damage, .. } | Action::Shot { damage, .. } => {
+            let Some((cycle, close)) = a.advance_swing(b, classic_nodes, rate, out) else {
                 return;
-            }
-            let close = timing.close;
-            timing.released = true;
-            out.facts.push(Fact::AttackReleased {
-                source: a.id,
-                target: b.id,
-                start: timing.start,
-            });
-            a.release_at = None;
-            a.next_attack = a.attack_clock + u64::from(interval) * scale;
-            a.activity = Activity::Recover;
+            };
             crate::projectiles::spent(a);
             let mut attack = crate::classic::Attack::release(a, cycle);
             if let Some(s) = a.def.rules {
@@ -299,12 +170,6 @@ pub(crate) fn decide(
                     out.tick,
                 );
                 attack.close = close;
-                if attack.close {
-                    a.next_attack = a.attack_clock
-                        + (f64::from(interval) * scale as f64
-                            / s["close_attack_speed_multiplier"].as_f64().unwrap_or(1.))
-                        .round() as u64;
-                }
             }
             if a.blind > 0 && attack.ability.is_none_or(|s| s["strike_type"] != "skill") {
                 a.blind -= 1;
@@ -315,7 +180,7 @@ pub(crate) fn decide(
                 return;
             }
             let damage = attack.damage(a, b.id, damage);
-            let damage = if a.card_state.rage_until > out.tick {
+            let damage = if a.card_state.status.rage_until > out.tick {
                 damage * 2
             } else {
                 damage
@@ -337,7 +202,7 @@ pub(crate) fn decide(
                         }
                         .hits(delta, a.facing, body.radius)
                     } else {
-                        delta.length() <= reach + body.radius
+                        delta.length() <= reach + body.radius + RANGE_EPS
                     };
                     if body.eligible(a) && inside {
                         out.health.push(
@@ -351,7 +216,7 @@ pub(crate) fn decide(
             if s["attack_all_in_range"] == true {
                 let mut targets = vec![];
                 view.nearby(a.pos, a.def.radius + a.def.range, |body| {
-                    if body.eligible(a) && gap(a, body) <= a.def.range {
+                    if body.eligible(a) && gap(a, body) <= a.def.range + RANGE_EPS {
                         targets.push(body)
                     }
                 });

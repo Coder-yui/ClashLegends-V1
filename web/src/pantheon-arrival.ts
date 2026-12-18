@@ -19,7 +19,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import assets from "./pantheon-arrival-assets.json";
 import { loadEffectTexture } from "./effect-texture";
-import type { EffectPath, Frame } from "./battle-field";
+import type { EffectPath, Frame } from "./battle-frame";
 
 const scale = (40 * 0.0075 * 1.05) / 1.3;
 export const arrivalScale = scale;

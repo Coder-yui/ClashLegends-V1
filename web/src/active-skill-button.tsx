@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Card, Skill } from "./api";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 
 function resourceRing(value: number, max: number, fullColor: string) {
   const fill = value >= max ? fullColor : "#f5f5fff5";
@@ -118,6 +118,34 @@ export function ActiveSkillButton({
           style={{ background: resourceRing(energy[0], energy[1], fullColor) }}
         />
       )}
+    </button>
+  );
+}
+
+// This button only changes a local selection. The play command buys both parts.
+export function SpellSkillButton({
+  card, skill, slot, cost, total, gold, ready, armed, onToggle,
+}: {
+  card: Card; skill: Skill; slot: number; cost: number; total: number;
+  gold: number; ready: boolean; armed: boolean; onToggle: () => void;
+}) {
+  const title = card.name + " · " + skill.name;
+  const status = armed ? "再按取消" : "选择技能";
+  return (
+    <button
+      className="spell-skill"
+      data-hand={slot}
+      aria-pressed={armed}
+      aria-label={title + " · " + status + " · 出牌共 " + total + " 金币"}
+      title={[title, skill.description, "技能加 " + cost + " 金币，出牌共 " + total + " 金币", status].join("\n")}
+      disabled={!ready}
+      onClick={onToggle}
+    >
+      <span className="skill-icon" data-tint={gold < total ? "poor" : undefined}>
+        {skill.image ? <img src={skill.image} alt="" /> : skill.name.slice(0, 1)}
+      </span>
+      <small className={"coin-cost" + (gold < total ? " poor" : "")}>+{cost}</small>
+      <b className="skill-uses" aria-hidden="true">{armed ? "✓" : slot + 1}</b>
     </button>
   );
 }

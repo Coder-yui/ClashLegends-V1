@@ -94,7 +94,7 @@ impl Battle {
             return false;
         }
         a.effect_shield_until = 0;
-        if let Some(s) = a.card_state.on_block.take() {
+        if let Some(s) = a.card_state.status.on_block.take() {
             let heal = s["block_heal"].as_f64().unwrap_or(0.) as i32;
             if let Some(duration) = s["block_haste_duration"].as_f64() {
                 a.empowerment = Some(crate::status::Empowerment {
@@ -102,7 +102,7 @@ impl Battle {
                     attack: (s["block_attack_speed_multiplier"].as_f64().unwrap_or(1.) * 1000.)
                         .round() as u16,
                     damage: 1000,
-                    until: self.tick + (duration * 20.).ceil() as u64,
+                    until: self.tick + u64::from(crate::time::ceil_ticks(duration)),
                 });
             }
             if heal > 0 {

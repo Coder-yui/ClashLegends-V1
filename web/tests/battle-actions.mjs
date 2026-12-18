@@ -1,75 +1,13 @@
 // Run against a disposable running lobby. Creates a two-seat classic match.
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
+import { motionFor, profileFor } from "../src/battle-motion.ts";
+import { act, api, launchLobby, observe, seat } from "./battle-lab.mjs";
 import { writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const base = process.env.LOBBY_URL ?? "http://127.0.0.1:4317";
-const browser = await chromium.launch({
-  channel: "chrome",
-  args: [
-    "--disable-background-timer-throttling",
-    "--disable-renderer-backgrounding",
-    "--disable-backgrounding-occluded-windows",
-  ],
-});
+const browser = await launchLobby();
 const errors = [];
-async function seat() {
-  const ctx = await browser.newContext({
-    baseURL: base,
-    viewport: { width: 800, height: 900 },
-  });
-  await ctx.addCookies([{ name: "clash_account", value: "guest", url: base }]);
-  const page = await ctx.newPage();
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => {
-    if (
-      /Battle model unavailable|战场使用几何视图|THREE.WebGLProgram/.test(
-        m.text(),
-      )
-    )
-      errors.push(m.text());
-  });
-  await page.addInitScript(() => {
-    window.renderFrames = [];
-    document.addEventListener(
-      "battle-render",
-      (e) => window.renderFrames.push({ ...e.detail, time: performance.now() }),
-      true,
-    );
-  });
-  await page.request.get("/api/session");
-  return page;
-}
-async function api(page, path, body) {
-  const res = body
-    ? await page.request.post("/api/" + path, { data: body })
-    : await page.request.get("/api/" + path);
-  assert.ok(res.ok(), await res.text());
-  return res.json();
-}
-async function act(page, id, action, fields) {
-  const r = await api(page, "rooms/" + id);
-  return api(page, "rooms/" + id, {
-    round: r.round,
-    deckVersion: r.deckVersion,
-    settingsVersion: r.settingsVersion,
-    action,
-    ...fields,
-  });
-}
-function observe(page) {
-  const frames = [];
-  page.on("websocket", (ws) => {
-    if (!ws.url().endsWith("/live") || !ws.url().includes("/matches/")) return;
-    ws.on("framereceived", ({ payload }) => {
-      const f = JSON.parse(payload);
-      if (f.type === "frame" && frames.at(-1)?.tick !== f.tick) frames.push(f);
-    });
-  });
-  return frames;
-}
 async function deploy(page, frames, depth) {
   const start = Date.now();
   let last = 0,
@@ -134,7 +72,7 @@ function summarize(samples) {
   };
 }
 try {
-  const [blue, red] = await Promise.all([seat(), seat()]);
+  const [blue, red] = await Promise.all([seat(browser, errors), seat(browser, errors)]);
   const room = await api(blue, "rooms", {
     kind: "friend",
     mode: "classic",
@@ -255,6 +193,55 @@ try {
   console.log(
     "Both seats, alternating attacks, hand release and reconnect passed.",
   );
+
+  // Use the real recording socket and slider. Seek both directions without
+  // replaying launch events and inspect the final mixer, not an event probe.
+  const seeks = [];
+  blue.on("websocket", (ws) => {
+    if (!ws.url().includes("/recordings/")) return;
+    ws.on("framereceived", ({ payload }) => {
+      const f = JSON.parse(payload);
+      if (f.type === "frame" && f.presentation.baseline) seeks.push(f);
+    });
+  });
+  await blue.goto("/play/recordings/" + matchId + "?animationTrace");
+  const slider = blue.getByRole("slider", { name: "回放进度" });
+  await blue.waitForSelector(".battle-overlay");
+  const selected = new Set();
+  const releases = ["ashe", "melee_minion"].map(kind => {
+    const frame = frames.find(f => !selected.has(f.tick) && f.units.some(u => u.kind === kind &&
+      u.attack?.released && u.attack.release === f.tick));
+    assert.ok(frame, "missing live " + kind + " release");
+    selected.add(frame.tick);
+    return { frame, unit: frame.units.find(u => u.kind === kind && u.attack?.release === frame.tick && u.attack.released) };
+  }).sort((a, b) => b.frame.tick - a.frame.tick);
+  assert.ok(frames.slice(1).every(f => f.presentation.baseline || !f.presentation.motion));
+  for (const { frame, unit } of [...releases, releases[0]]) {
+    const { tick } = frame;
+    const motion = motionFor(unit, profileFor(unit), tick);
+    assert.ok(Number(await slider.getAttribute("max")) >= tick);
+    await slider.fill(String(tick));
+    await blue.waitForFunction(([tick, id]) => {
+      const painted = window.renderFrames.at(-1);
+      return painted?.tick === tick && painted.actions?.some(a => a.id === id);
+    }, [tick, unit.id]);
+    const sample = await blue.evaluate(id => {
+      const f = window.renderFrames.at(-1);
+      return { pose: f.actions.find(a => a.id === id), launches: f.launches };
+    }, unit.id);
+    const rebuilt = seeks.at(-1);
+    assert.equal(rebuilt.tick, tick);
+    assert.deepEqual(rebuilt.units, frame.units);
+    assert.deepEqual(rebuilt.shots, frame.shots);
+    assert.deepEqual(rebuilt.presentation.events, []);
+    assert.ok(rebuilt.presentation.motion[unit.id]?.keys.length > 0);
+    assert.equal(sample.launches, 0);
+    assert.equal(sample.pose.clip, motion.clip);
+    assert.deepEqual(sample.pose.outgoing, []);
+    assert.ok(Math.abs(sample.pose.time - motion.marker) < .001);
+    console.log("Replay", tick, unit.kind, sample.pose.clip, sample.pose.time);
+  }
+  assert.deepEqual(errors, []);
 } finally {
   await browser.close();
 }

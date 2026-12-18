@@ -35,15 +35,15 @@ pub(crate) fn select(
     first_cycle: bool,
 ) -> Option<(&'static str, &'static Node)> {
     let variants = CATALOG.get(a.def.key)?;
-    let roles = if a.card_state.changed_form {
+    let roles = if a.card_state.forms.changed {
         variants.alternate.as_ref().unwrap_or(&variants.base)
     } else {
         &variants.base
     };
     for (role, applies) in [
-        ("empowered_attack", a.card_state.empowered.is_some()),
+        ("empowered_attack", a.card_state.attacks.empowered.is_some()),
         ("active_buff_attack", a.active_skill_buff(tick)),
-        ("control_immune_attack", a.card_state.immunity > tick),
+        ("control_immune_attack", a.card_state.status.immunity > tick),
         ("attack_structure", structure),
         ("first_strike_attack", first_cycle),
         ("attack", true),

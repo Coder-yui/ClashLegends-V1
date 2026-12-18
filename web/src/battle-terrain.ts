@@ -3,7 +3,7 @@ import * as T from "three";
 import { GroundIntersection } from "./ground-intersection";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import { StructureOpenings, type TerrainFrame } from "./structure-openings";
 export { openingRadius } from "./structure-openings";
 

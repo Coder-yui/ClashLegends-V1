@@ -41,6 +41,8 @@ pub struct Host {
 #[serde(tag = "action", rename_all = "lowercase", deny_unknown_fields)]
 enum Command {
     Play {
+        #[serde(default)]
+        enhanced: bool,
         sequence: u64,
         slot: u8,
         version: u64,
@@ -56,6 +58,7 @@ impl Command {
     fn input(self, team: Team) -> Input {
         let (sequence, intent) = match self {
             Self::Play {
+                enhanced,
                 sequence,
                 slot,
                 version,
@@ -64,6 +67,7 @@ impl Command {
             } => (
                 sequence,
                 Intent::Play {
+                    enhanced,
                     slot,
                     version,
                     point: Point::new(x, y),
@@ -169,10 +173,12 @@ impl Simulation {
             {
                 let command = match intent {
                     Intent::Play {
+                        enhanced,
                         slot,
                         version,
                         point,
                     } => Command::Play {
+                        enhanced,
                         sequence,
                         slot,
                         version,
@@ -403,7 +409,7 @@ async fn drive(
     ready: Vec<watch::Sender<()>>,
     mut rx: mpsc::Receiver<Request>,
 ) -> Result<()> {
-    let mut clock = tokio::time::interval(Duration::from_millis(50));
+    let mut clock = tokio::time::interval(Duration::from_millis(clash_battle_core::TICK_MS));
     clock.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let mut idle = 0;
     let mut metrics = metrics::Ticks::enabled();
@@ -579,6 +585,7 @@ mod tests {
                             input_tick: tick - 1,
                             seat: team.index(),
                             command: Command::Play {
+                                enhanced: false,
                                 sequence: own.acknowledged + 1,
                                 version: own.version,
                                 slot: 0,
@@ -639,6 +646,7 @@ mod bandwidth {
         let mut sim = Simulation::load(&cfg, &catalog).unwrap();
         let mut delivered = Some(0);
         let (mut delta, mut overlapping) = (0, 0);
+        let mut baselines = Vec::new();
         while sim.game.result().is_none() {
             sim.ai.fill(true);
             let inputs = sim.decisions();
@@ -646,12 +654,20 @@ mod bandwidth {
             sim.step(&inputs);
             let mut frame = SeatFrame::new(&sim, 0, true);
             delta += frame.encode(delivered).len();
+            // Include the bounded pose history in a simulated reconnect.
+            baselines.push(frame.encode(None).len());
             delivered = Some(frame.history.cursor);
             overlapping += frame.full_window_bytes(sim.streams[0].window());
         }
         println!(
             "ticks={} incremental_bytes={delta} repeated_window_bytes={overlapping}",
             sim.game.tick()
+        );
+        baselines.sort_unstable();
+        println!(
+            "baseline_p95={} baseline_max={}",
+            baselines[baselines.len() * 95 / 100],
+            baselines.last().unwrap()
         );
         assert!(delta < overlapping);
     }
@@ -694,6 +710,7 @@ mod team_tests {
                             seat,
                             input_tick: 0,
                             command: Command::Play {
+                                enhanced: false,
                                 sequence: 1,
                                 version: 0,
                                 slot: slot as u8,

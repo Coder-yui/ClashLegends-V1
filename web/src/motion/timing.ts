@@ -1,0 +1,117 @@
+import { ticksPerSecond } from "../battle-time.ts";
+import type { Unit } from "../battle-frame.ts";
+import { type ActionSequence } from "./profiles.ts";
+
+export interface Motion {
+  stance?: NonNullable<Unit["visual"]>["stance"];
+  gait?: string;
+  segment?: number;
+  released?: boolean;
+  playback?: { tick: number; seconds: number; secondsPerTick: number };
+  tail?: boolean;
+  empowered?: boolean;
+  recovery?: NonNullable<Unit["attack"]>["recovery"];
+  phaseTick?: number;
+  progress?: number;
+  clipRatio?: number;
+  // The hit and follow-through each occupy part of one released swing.
+  recoveryClip?: { release: number; end: number; from: number; to: number };
+  clip: string;
+  key: string;
+  start: number;
+  end?: number;
+  release?: number;
+  marker?: number;
+  rate?: number;
+  clipEnd?: number;
+  clipStart?: number;
+  blend?: number;
+}
+
+export function phaseMotion(
+  sequence: ActionSequence,
+  key: string,
+  start: number,
+  end: number,
+  tick: number,
+): Motion {
+  const lengths = sequence.clips.map((_, i) => sequence.durations?.[i] ?? 1);
+  const total = lengths.reduce((a, b) => a + b, 0) || 1;
+  let phaseStart = start;
+  for (let i = 0; i < lengths.length; i++) {
+    const phaseEnd = phaseStart + ((end - start) * lengths[i]) / total;
+    if (tick < phaseEnd || i === lengths.length - 1) {
+      const range = sequence.clip_ranges?.[i];
+      return {
+        clip: sequence.clips[i],
+        key: key + ":" + i,
+        start: phaseStart,
+        end: phaseEnd,
+        clipStart: range?.[0],
+        clipEnd: range?.[1],
+        blend:
+          (i ? (sequence.sequence_blend ?? 0) : (sequence.blend_in ?? 0.1)) *
+          ticksPerSecond,
+      };
+    }
+    phaseStart = phaseEnd;
+  }
+  return { clip: sequence.clips[0], key, start, end };
+}
+
+export function windupProgress(attack: Pick<Motion, "start" | "phaseTick" | "progress">, release: number, tick: number) {
+  const anchor = attack.phaseTick ?? attack.start;
+  const reached = (attack.progress ?? 0) / 1000;
+  const fraction = Math.max(0, tick - anchor) / Math.max(1, release - anchor);
+  return reached + (1 - reached) * fraction;
+}
+
+export function recoveryProgress(motion: Pick<Motion, "recovery" | "release" | "end">, tick: number) {
+  const { release, end, recovery } = motion;
+  if (release === undefined || end === undefined || tick <= release) return 0;
+  const start = recovery?.tick ?? release;
+  const reached = recovery?.progress ?? 0;
+  const fraction = Math.max(0, tick - start) / Math.max(1, end - start);
+  return Math.min(1, reached + (1 - reached) * fraction);
+}
+
+export function clipTime(motion: Motion, tick: number, duration: number) {
+  duration = Math.min(
+    duration * (motion.clipRatio ?? 1),
+    motion.clipEnd ?? duration,
+  );
+  if (duration <= 0) return 0;
+  if (motion.recoveryClip) {
+    const { from, to, release, end } = motion.recoveryClip;
+    const progress = recoveryProgress({ release, end, recovery: motion.recovery }, tick);
+    const part = to > from ? Math.max(0, Math.min(1, (progress - from) / (to - from))) : 1;
+    const start = Math.min(motion.clipStart ?? 0, duration);
+    return start + (duration - start) * part;
+  }
+  if (motion.playback) {
+    // A delayed release cue can arrive with a newer speed anchor.
+    if (tick === motion.release && motion.marker !== undefined) return motion.marker;
+    const clock = motion.playback;
+    return Math.min(duration, Math.max(0, clock.seconds + (tick - clock.tick) * clock.secondsPerTick));
+  }
+  const age = Math.max(0, tick - motion.start);
+  if (motion.end === undefined)
+    return ((age * (motion.rate ?? 1)) / ticksPerSecond) % duration;
+  if (motion.marker !== undefined && motion.release !== undefined) {
+    const marker = Math.min(motion.marker, duration);
+    if (tick < motion.release) {
+      const from = Math.min(motion.clipStart ?? 0, marker);
+      return from + (marker - from) * windupProgress(motion, motion.release, tick);
+    }
+    const tail = recoveryProgress(motion, tick);
+    return marker + tail * (duration - marker);
+  }
+  const from = motion.tail
+    ? Math.max(0, duration - (motion.end - motion.start) / ticksPerSecond)
+    : Math.min(motion.clipStart ?? 0, duration);
+  return (
+    from +
+    (duration - from) *
+      Math.min(1, age / Math.max(1, motion.end - motion.start))
+  );
+}

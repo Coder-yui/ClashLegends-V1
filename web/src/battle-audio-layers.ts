@@ -1,5 +1,5 @@
 import { tidalDistance } from "./tidal-wave";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import type { BattleSound, Point } from "./presentation";
 import { clipSlice, profileForSound } from "./reference-audio";
 import { nexusFragmentEvents } from "./structure-effects";

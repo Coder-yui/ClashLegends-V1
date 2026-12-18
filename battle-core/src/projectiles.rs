@@ -1,6 +1,7 @@
+use crate::skills::RANGE_EPS;
 use crate::targeting::{Body, Perception};
 use crate::vitals::Change;
-use crate::{Actor, Battle, Fact, Id, Layer, Point, Projectile, TICKS_PER_SECOND};
+use crate::{Actor, Battle, Fact, Id, Layer, Point, Projectile};
 #[derive(Clone, Copy, Debug)]
 pub enum Delivery {
     Homing,
@@ -112,8 +113,11 @@ pub(crate) fn fire(
         out.waves
             .push(crate::classic::zones::Wave::new(a, target, s, out.tick));
     }
-    if out.tick < a.card_state.aura_until {
-        on_hit.buff_splash_radius = a.card_state.buff_spec
+    if out.tick < a.card_state.status.aura_until {
+        on_hit.buff_splash_radius = a
+            .card_state
+            .status
+            .buff_spec
             .and_then(|s| s["projectile_explosion_radius"].as_f64())
             .unwrap_or_default();
     }
@@ -126,7 +130,7 @@ pub(crate) fn fire(
             attack_sound: a.attack_sound(out.tick),
             cast_action: "",
             born: out.tick,
-            source_kind: a.audio_kind(),
+            source_kind: a.base_kind(),
             id,
             owner: a.id,
             team: a.team,
@@ -194,12 +198,14 @@ pub(crate) fn fire(
 fn first_hit(start: Point, dir: Point, length: f64, center: Point, radius: f64) -> Option<f64> {
     let offset = center - start;
     let along = offset.dot(dir);
-    let disc = radius * radius - (offset.dot(offset) - along * along);
-    if disc < 0. {
+    // Work in the ray's local frame. An inflated quadratic radius moves
+    // tangent impacts upstream, so use the tolerance for acceptance only.
+    let side = (offset.x * dir.y - offset.y * dir.x).abs();
+    if (along - along.clamp(0., length)).hypot(side) > radius + RANGE_EPS {
         return None;
     }
-    let root = disc.sqrt();
-    (along + root >= 0. && along - root <= length).then_some((along - root).max(0.))
+    let half_chord = ((radius - side) * (radius + side)).max(0.).sqrt();
+    Some((along - half_chord).clamp(0., length))
 }
 impl Projectile {
     pub(crate) fn tracked_target(&self) -> Option<Id> {
@@ -276,7 +282,7 @@ impl Battle {
                     && b.allows(p.team, source_pos)
                     && (p.hits_air || b.layer != Layer::Air)
             };
-            let step = p.speed / TICKS_PER_SECOND as f64;
+            let step = crate::time::per_tick(p.speed);
             match &mut p.trajectory {
                 Trajectory::Homing => {
                     let Some(&b) = view.bodies.get(&p.target).filter(|b| eligible(**b)) else {
@@ -284,7 +290,7 @@ impl Battle {
                         return false;
                     };
                     let d = b.pos - p.position;
-                    if d.length() <= step {
+                    if d.length() <= step + RANGE_EPS {
                         hit(b, b.pos);
                         false
                     } else {
@@ -332,7 +338,7 @@ impl Battle {
                     }
                     p.position = p.position + *direction * travel;
                     *left -= travel;
-                    if *left > 1e-8 {
+                    if *left > RANGE_EPS {
                         return true;
                     }
                     if *returns && !*inbound {
@@ -354,13 +360,19 @@ impl Battle {
                     hop_distance,
                 } => {
                     let d = *destination - p.position;
-                    if d.length() > step {
+                    if d.length() > step + RANGE_EPS {
                         p.position = p.position + d.unit().unwrap() * step;
                         return true;
                     }
                     p.position = *destination;
                     view.nearby(p.position, *radius, |b| {
-                        if eligible(b) && (b.pos - p.position).length() <= *radius + b.radius {
+                        if eligible(b)
+                            && (crate::Shape::Circle { radius: *radius }).hits(
+                                b.pos - p.position,
+                                *direction,
+                                b.radius,
+                            )
+                        {
                             hit(b, b.pos)
                         }
                     });
@@ -401,7 +413,8 @@ impl Battle {
         }
         for owner in caught {
             if let Some(a) = self.actors.get_mut(&owner) {
-                a.card_state.visual_action = Some(("attack:return", self.tick, self.tick + 4));
+                a.card_state.presentation.visual_action =
+                    Some(("attack:return", self.tick, self.tick + 4));
             }
         }
         self.volley_hits
@@ -433,5 +446,26 @@ pub(crate) fn spent(a: &mut Actor) {
         if a.rounds == 0 {
             start_reload(a)
         }
+    }
+}
+
+#[test]
+fn finite_ray_includes_rotated_tangencies_and_reports_the_first_contact() {
+    let p = Point::new(300., 300.);
+    let dir = Point::new(0.6, 0.8);
+    let side = Point::new(-0.8, 0.6);
+    let hit = |x, y| first_hit(p, dir, 25., p + dir * x + side * y, 20.);
+    for (x, y, t) in [
+        (2., 20., 2.),
+        (25., -20., 25.),
+        (45., 0., 25.),
+        (-20., 0., 0.),
+        (3., 4., 0.),
+        (30., 16., 18.),
+    ] {
+        assert!((hit(x, y).unwrap() - t).abs() < 1e-6, "{x},{y}");
+    }
+    for (x, y) in [(2., 20.00001), (45.00001, 0.), (-20.00001, 0.), (26., 20.)] {
+        assert_eq!(hit(x, y), None);
     }
 }

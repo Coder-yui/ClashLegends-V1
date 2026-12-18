@@ -1,6 +1,6 @@
 import { Color, PerspectiveCamera, Scene } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import { LowtideHorizon } from "./lowtide-horizon";
 
 export class ReplayCamera {

@@ -6,10 +6,18 @@ pub struct Active {
     pub caster: Id,
     pub uses: u8,
 }
+/// Offered only to the owner. A free enhancement is still an explicit choice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct SpellOption {
+    pub slot: usize,
+    pub skill: &'static str,
+    pub cost: u8,
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HandView {
     pub hand: [&'static str; 4],
     pub costs: [u8; 4],
+    pub spell_options: [Option<SpellOption>; 4],
     pub last: Option<&'static str>,
     pub active_keys: [Option<&'static str>; 2],
     pub next: &'static str,
@@ -92,6 +100,23 @@ impl Player {
         }
         card.cost
     }
+    pub(super) fn spell_option(&self, index: usize) -> Option<SpellOption> {
+        if index >= self.active.len() {
+            return None;
+        }
+        let card = match self.deck[index].play {
+            super::Play::Mirror => self.last_card?,
+            _ => self.deck[index],
+        };
+        if !matches!(card.play, super::Play::CardSpell(..)) || card.skill_uses == 0 {
+            return None;
+        }
+        Some(SpellOption {
+            slot: index,
+            skill: card.skill_key?,
+            cost: card.skill_cost,
+        })
+    }
     pub fn view(&self) -> HandView {
         let cost = |i: usize| {
             let card = self.deck[i];
@@ -104,6 +129,7 @@ impl Player {
         HandView {
             hand: self.hand.map(|i| self.deck[i].key),
             costs: self.hand.map(cost),
+            spell_options: self.hand.map(|i| self.spell_option(i)),
             last: self.last_card.map(|card| card.key),
             active_keys: self.active_cards.map(|card| card.map(|c| c.key)),
             next: self.deck[self.queue[0]].key,

@@ -1,3 +1,4 @@
+import { ticksPerSecond } from "./battle-time.ts";
 import { bookmarkReplay } from "./player-data";
 import { cardArt } from "./card-art";
 import { FullscreenButton } from "./fullscreen";
@@ -11,7 +12,8 @@ import { Modal } from "./controls";
 import { RecordingSettings } from "./recording-options";
 import { useVideo, videoSupported } from "./video-recording";
 import type { Card, Catalog, Match, Result, Session } from "./api";
-import { ActiveSkillButton } from "./active-skill-button";
+import { playCost } from "./deployment-preview";
+import { ActiveSkillButton, SpellSkillButton } from "./active-skill-button";
 import { BATTLE_PROTOCOL, BattleEvents } from "./presentation";
 import { useDeploymentInput } from "./use-deployment-input";
 import { Battlefield, type Frame } from "./battle-field";
@@ -20,10 +22,10 @@ import metadata from "./preparation-data.json";
 import "./battle.css";
 
 function duration(ticks: number) {
-  const s = Math.ceil(ticks / 20);
+  const s = Math.ceil(ticks / ticksPerSecond);
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
-type Selection = { slot: number; version: number };
+type Selection = { slot: number; version: number; skill?: string };
 const artwork: Record<
   string,
   { color: string; portrait?: string; resourceColor?: string }
@@ -220,6 +222,7 @@ export function MatchPage({
   const card = (id: string) => catalog.cards.find((c) => c.id === id);
   const selected =
     selection?.version === frame?.version ? selection?.slot : undefined;
+  const armedSkill = selected === undefined ? undefined : selection?.skill;
   const entered = resources && prepared && frame?.started && !protocolError;
   const ready = entered && connected && !result;
   useEffect(() => {
@@ -254,12 +257,21 @@ export function MatchPage({
   }
   function selectSlot(slot?: number) {
     if (!frame) return;
-    select(slot === undefined ? null : { slot, version: frame.version });
+    select(slot === undefined ? null : {
+      slot, version: frame.version, skill: slot === selected ? armedSkill : undefined,
+    });
     setHint("");
   }
   function pick(slot: number) {
     if (ready && !inflight.current)
       selectSlot(selected === slot ? undefined : slot);
+  }
+  function toggleSpell(hand: number) {
+    const option = frame?.spellOptions?.[hand];
+    if (!frame || !option || !ready || inflight.current) return;
+    const cancel = selected === hand && armedSkill === option.skill;
+    select({ slot: hand, version: frame.version, skill: cancel ? undefined : option.skill });
+    setHint("");
   }
   const input = useDeploymentInput({
     frame,
@@ -268,22 +280,19 @@ export function MatchPage({
     select: selectSlot,
     blocked: setHint,
     canPlay: () => !!ready && !inflight.current,
-    skillFor(slot) {
-      const id = frame?.hand[slot];
-      if (!id || !match.deck.cards.slice(0, 2).includes(id)) return;
-      const source = id === "mirror" ? frame?.lastCard : id;
-      return source ? match.deck.skills[source] : undefined;
-    },
+    armedSkill,
     play(slot, { x, y }) {
-      if (frame) send({ action: "play", slot, version: frame.version, x, y });
+      if (frame) send({ action: "play", slot, version: frame.version, enhanced: selected === slot && !!armedSkill, x, y });
     },
   });
-  function cast(slot: number) {
+  function cast(slot: number, unitOnly = false) {
     if (!ready || !frame || inflight.current) return;
+    const hand = frame.spellOptions?.findIndex(o => o?.slot === slot) ?? -1;
+    if (!unitOnly && hand >= 0) return toggleSpell(hand);
     const c = card(frame.activeCards?.[slot] ?? match.deck.cards[slot])!;
     const skill = c.skills.find((s) => s.id === match.deck.skills[c.id]);
     if (skill && c.type === "spell") {
-      setHint("出牌时自动施放" + skill.name);
+      setHint("法术进入手牌后可选择技能");
       return;
     }
     if (frame.pending.some(([, , n]) => n === slot)) return;
@@ -343,7 +352,9 @@ export function MatchPage({
       if (!action) return;
       e.preventDefault();
       const slot = Number(action.slice(-1)) - 1;
-      if (action.startsWith("hand")) pick(slot);
+      if (action.startsWith("hand")) {
+        if (selected !== slot || !armedSkill) pick(slot);
+      }
       else cast(slot);
     }
     window.addEventListener("keydown", key);
@@ -531,11 +542,12 @@ export function MatchPage({
             <div className="battle-hand">
               {frame.hand.map((id, i) => {
                 const c = card(id)!;
-                const cost = frame.costs?.[i] ?? c.cost;
+                const cost = playCost(frame, i, selected === i ? armedSkill : undefined);
                 return (
                   <button
                     key={i}
                     data-card={id}
+                    data-enhanced={selected === i && !!armedSkill || undefined}
                     aria-pressed={selected === i}
                     disabled={!ready}
                     style={cardBorder(id)}
@@ -577,9 +589,19 @@ export function MatchPage({
                   skill = c.skills.find(
                     (s) => s.id === match.deck.skills[c.id],
                   );
+                const hand = frame.spellOptions?.findIndex(o => o?.slot === i) ?? -1;
+                const option = frame.spellOptions?.[hand];
+                const spell = option && card(frame.handForms?.[hand] ?? frame.hand[hand]);
+                const spellSkill = spell?.skills.find(s => s.id === option?.skill);
                 return (
-                  <ActiveSkillButton
-                    key={id}
+                  <div className="skill-slot" key={id}>
+                  {option && spell && spellSkill && (
+                    <SpellSkillButton card={spell} skill={spellSkill} slot={hand}
+                      cost={option.cost} total={frame.costs[hand] + option.cost}
+                      gold={frame.gold} ready={!!ready} onToggle={() => toggleSpell(hand)}
+                      armed={selected === hand && armedSkill === option.skill} />
+                  )}
+                  {(!option || !!frame.active[i]?.uses) && <ActiveSkillButton
                     card={c}
                     skill={skill}
                     frame={frame}
@@ -589,9 +611,10 @@ export function MatchPage({
                       pendingSlot === i ||
                       frame.pending.some(([, , slot]) => slot === i)
                     }
-                    onCast={() => cast(i)}
+                    onCast={() => cast(i, true)}
                     fullColor={artwork[c.id]?.resourceColor}
-                  />
+                  />}
+                  </div>
                 );
               })}
             </div>
@@ -602,7 +625,9 @@ export function MatchPage({
             ? ""
             : !connected
               ? "正在重新连接战场…"
-              : hint || (placement ? "点击战场，或拖牌到落点松手" : "")}
+              : hint || (armedSkill && selected !== undefined && frame
+              ? "已选技能 · 共 " + playCost(frame, selected, armedSkill) + " 金币 · 再按取消"
+              : placement ? "点击战场，或拖牌到落点松手" : "")}
         </p>
       </aside>
     </section>

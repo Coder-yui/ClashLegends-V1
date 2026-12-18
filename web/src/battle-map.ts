@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { CatalogMap } from "./api";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 
 type Region = Frame["deployment"][number][number];
 type Zone = "Empty" | "Field" | { Home: number[] };

@@ -1,3 +1,4 @@
+import { BATTLE_PROTOCOL } from "../src/presentation.ts";
 // Fixed hand and seat snapshots keep the pointer, resource and orientation cases reproducible.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -86,7 +87,7 @@ try {
           opponent: "测试席位",
           map: "rift",
           mode: "classic",
-          deck: { ...deck, skills: me ? { stellar_convergence: "stellar_convergence.black-hole-devour" } : {} },
+          deck: { ...deck, skills: { stellar_convergence: "stellar_convergence.black-hole-devour" } },
           me,
           playable: true,
           result: null,
@@ -96,7 +97,7 @@ try {
     const home = [{ x: 0, y: me ? 0 : 17, width: 18, height: 15 }];
     const frame = {
       type: "frame",
-      protocol: 3,
+      protocol: BATTLE_PROTOCOL,
       tick: 1,
       started: true,
       remaining: 2000,
@@ -149,7 +150,7 @@ try {
         }
       });
       ws.send(
-        JSON.stringify({ type: "connected", protocol: 3, preview: false }),
+        JSON.stringify({ type: "connected", protocol: BATTLE_PROTOCOL, preview: false }),
       );
     });
     await page.goto("/play/matches/preview?battleMetrics&vfx=off");
@@ -362,6 +363,8 @@ try {
     assert.equal(await page.evaluate(() => window.oldSpellMarker), false);
     frame.hand = [...hand];
     frame.hand[2] = "stellar_convergence";
+    frame.costs[2] = 3;
+    frame.spellOptions = [null, null, { slot: 0, skill: "stellar_convergence.black-hole-devour", cost: 1 }, null];
     frame.spells = [];
     frame.version++;
     frame.tick++;
@@ -372,12 +375,58 @@ try {
     await moveTo(homePoint);
     await state("legal");
     await page.waitForFunction(() => window.radii.has(160));
-    assert.equal(await page.evaluate(() => window.radii.has(60)), !!me);
-    assert.equal(await page.evaluate(() => !!window.goldExecuteRing), !!me);
+    assert.equal(await page.evaluate(() => window.radii.has(60)), false);
+    await letGo();
+    await cleared();
+    assert.equal(plays.at(-1).enhanced, false);
+    const paid = plays.length;
+    const toggle = page.locator(".spell-skill");
+    const press = el => mobile ? el.tap() : el.click();
+    const armed = async yes => {
+      await page.locator('.spell-skill[aria-pressed="' + yes + '"]').waitFor();
+      assert.equal(await cards.nth(2).locator(".coin-cost").textContent(), yes ? "4" : "3");
+    };
+    await press(toggle);
+    await armed(true);
+    await press(toggle);
+    await armed(false);
+    await press(toggle);
+    await press(cards.first());
+    await armed(false);
+    if (mobile) await press(toggle);
+    else await page.keyboard.press("d");
+    await armed(true);
+    await press(cards.nth(2));
+    await armed(true);
+    frame.gold = 3;
+    frame.tick++;
+    socket.send(JSON.stringify(frame));
+    await grab(2);
+    await moveTo(homePoint);
+    await state("poor");
+    await letGo();
+    assert.equal(plays.length, paid);
+    await armed(true);
+    frame.gold = 4;
+    frame.tick++;
+    socket.send(JSON.stringify(frame));
+    await grab(2);
+    await moveTo(homePoint);
+    await state("legal");
+    await page.waitForFunction(() => window.radii.has(60) && window.goldExecuteRing);
+    assert.equal(plays.length, paid);
     if (process.env.SPELL_PREVIEW_EVIDENCE)
       await page.locator(".battle-input").screenshot({ path: process.env.SPELL_PREVIEW_EVIDENCE + "/aim-" + me + ".png" });
     await letGo();
     await cleared();
+    await armed(false);
+    assert.equal(plays.length, paid + 1);
+    assert.equal(plays.at(-1).enhanced, true);
+    assert.equal(plays.at(-1).slot, 2);
+    frame.spellOptions = [null, null, null, null];
+    frame.tick++;
+    socket.send(JSON.stringify(frame));
+    await toggle.waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
     await page.close();
     console.log(

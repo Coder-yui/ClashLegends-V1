@@ -195,7 +195,7 @@ impl Lab {
             .selected
             .filter(|id| view.field.units.iter().any(|u| u.id == *id));
         let mut frame = field_frame(self.world.game(), &view, 0, true, &self.stream);
-        frame["presentation"] = self.stream.window();
+        frame["presentation"] = self.stream.lab_window();
         // The lab can change loadouts between two deployments of the same card.
         for unit in frame["units"].as_array_mut().unwrap() {
             match unit["kind"].as_str() {

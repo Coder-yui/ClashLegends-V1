@@ -1,0 +1,265 @@
+import { ticksPerSecond } from "../battle-time.ts";
+import { type ActionClip, type ModelProfile } from "./profiles.ts";
+import { type Motion } from "./timing.ts";
+import { swordBridge, gnarGraph } from "./graph.ts";
+
+// Every bridge and event action is interruptible by a new authority state.
+// Durations are read from the loaded clip unless the card selected a shorter window.
+export class MotionSequence {
+  private goal?: string;
+  private locomotionStart = 0;
+  private lastClip?: string;
+  private bridge?: Motion;
+  private event?: Motion;
+  private outBlend?: number;
+
+  private displayed?: Motion;
+  private heldAt?: number;
+  private lastSwing?: { index: number; at: number; empowered: boolean };
+  private sheathed = false;
+  private channelStart?: number;
+  private channelRetarget = false;
+
+  private profile: ModelProfile;
+  private duration: (clip: string) => number;
+  constructor(profile: ModelProfile, duration: (clip: string) => number) {
+    this.profile = profile;
+    this.duration = duration;
+  }
+
+  cycleAt(cycle: string[], elapsed: number) {
+    const period = cycle.reduce((total, clip) => total + this.duration(clip) * ticksPerSecond, 0);
+    if (period <= 0) return;
+    let phase = Math.max(0, elapsed) % period;
+    for (const clip of cycle) {
+      const length = this.duration(clip) * ticksPerSecond;
+      if (phase < length) return { clip, phase };
+      phase -= length;
+    }
+  }
+
+  trigger(action: ActionClip | undefined, tick: number, serial: number) {
+    if (!action) return;
+    this.event = this.once(action, tick, "event:" + serial);
+    this.outBlend = action.outBlend;
+  }
+
+  heldEvent(action: ActionClip | undefined, start: number, tick: number) {
+    if (this.heldAt !== tick && action) this.trigger(action, start, start);
+  }
+
+  private once(action: ActionClip, start: number, key: string): Motion {
+    return {
+      clip: action.clip,
+      key,
+      start,
+      end: start + (action.ticks ?? this.duration(action.clip) * ticksPerSecond),
+      blend: action.blend,
+    };
+  }
+
+  // Only an uninterrupted strike can finish its tail before looping idle.
+  private continueSwing(swing: Motion, tick: number): Motion {
+    const clock = swing.playback!;
+    const end = clock.tick + (this.duration(swing.clip) - clock.seconds) / clock.secondsPerTick;
+    if (tick < end) return { ...swing, end };
+    return { clip: this.profile.idle, key: "idle", start: end };
+  }
+
+  resolve(goal: Motion, tick: number, frozen = false): Motion {
+    if (frozen) {
+      if (this.heldAt === tick && this.displayed) return this.displayed;
+      const held = this.resolve(goal, tick);
+      this.heldAt = tick;
+      this.event = undefined;
+      this.outBlend = undefined;
+      this.bridge = undefined;
+      this.lastSwing = undefined;
+      this.goal = undefined;
+      this.displayed = held;
+      return held;
+    }
+    this.heldAt = undefined;
+    if (goal.key === "controlled-idle") {
+      this.event = undefined;
+      this.outBlend = undefined;
+      this.bridge = undefined;
+      this.lastSwing = undefined;
+      this.displayed = goal;
+      this.goal = undefined;
+      return goal;
+    }
+    const profile = this.profile;
+    if (goal.playback) {
+      this.goal = goal.key;
+      this.bridge = undefined;
+      this.outBlend = undefined;
+      this.displayed = this.continueSwing(goal, tick);
+      this.lastClip = this.displayed.clip;
+      return this.displayed;
+    }
+    const graph = gnarGraph(profile.asset);
+    if (graph) {
+      if (goal.key !== this.goal) {
+        this.locomotionStart = Math.max(goal.start, Math.min(tick, this.displayed?.end ?? goal.start));
+        this.goal = goal.key;
+      }
+      let next = goal;
+      if (goal.key === "idle" || goal.key === "run") {
+        const entry = goal.key === "run" && graph.run.length > 1 ? graph.run[0] : undefined;
+        const start = goal.key === "idle" ? goal.start : this.locomotionStart;
+        const baseStart = entry ? start + this.duration(entry) * ticksPerSecond : start;
+        next = entry && tick < baseStart
+          ? { clip: entry, key: goal.key + ":entry", start, end: baseStart }
+          : { ...goal, start: baseStart };
+      }
+      this.displayed = next;
+      return next;
+    }
+    if (profile.asset === "aatrox") {
+      const heldRun = goal.key.startsWith("sword:") && (goal.clip === "Run_Base" || goal.clip === "Passive_Run");
+      if (this.goal !== goal.key) {
+        const from = this.bridge && tick < this.bridge.end! ? this.bridge.clip : this.lastClip;
+        // Drawing and folding are snapshot poses. Only insert a graph bridge
+        // for entering a held run. Stops and new attacks can interrupt any clip.
+        const clip = heldRun && swordBridge[from + ">" + goal.clip];
+        this.bridge = clip ? this.once({ clip }, tick, "bridge:" + clip + ":" + tick) : undefined;
+        // A completed draw can end in the same chase that started it.
+        const drawEnd = this.displayed?.key.startsWith("draw:") ? this.displayed.end : undefined;
+        this.locomotionStart = this.bridge?.end ??
+          (drawEnd !== undefined && tick >= drawEnd ? Math.max(drawEnd, goal.start) : goal.start);
+        this.goal = goal.key;
+        this.lastClip = goal.clip;
+      }
+      this.displayed = this.bridge && tick < this.bridge.end! ? this.bridge :
+        heldRun ? { ...goal, start: this.locomotionStart } : goal;
+      return this.displayed;
+    }
+    const roles = profile.roles;
+    if (goal.segment !== undefined && goal.released !== false) {
+      this.lastSwing = {
+        index: goal.segment,
+        at: tick,
+        empowered: !!goal.empowered,
+      };
+      this.sheathed = false;
+    }
+    const move = goal.key === "run";
+    const locomotion = move || goal.key === "idle";
+    let entry: string | undefined;
+    let entryStart = tick;
+    if (roles && locomotion) {
+      // The release can predate the oldest retained history key or a skipped frame.
+      if (goal.stance) {
+        const [segment, at] = goal.stance;
+        const index = segment % (roles.attack?.length || 1);
+        if (this.lastSwing?.at !== at || this.lastSwing.index !== index) {
+          this.lastSwing = { index, at, empowered: false };
+          this.sheathed = false;
+        }
+      }
+      const swing = this.lastSwing;
+      if (move && !swing && roles.initial_move)
+        goal = { ...goal, clip: roles.initial_move[0] };
+      if (move && this.goal !== "run" && !this.displayed?.gait) entry = roles.move_enter?.[0];
+      if (swing && !this.sheathed) {
+        const previousAttack = this.goal?.startsWith("swing:");
+        const index = swing.index;
+        const stance = profile.timing?.attack_stance_duration;
+        if (stance && tick >= swing.at + stance * ticksPerSecond) {
+          entry =
+            roles[move ? "attack_sheath_move" : "attack_sheath_idle"]?.[index];
+          if (goal.stance && !this.goal) {
+            entryStart = swing.at + stance * ticksPerSecond;
+            if (entry && tick >= entryStart + this.duration(entry) * ticksPerSecond) entry = undefined;
+          }
+          this.sheathed = true;
+        } else {
+          if (previousAttack && move && this.displayed?.released !== false) {
+            const role = swing.empowered && roles.empowered_attack_to_move
+              ? "empowered_attack_to_move" : "attack_to_move";
+            entry = roles[role]?.[index] ?? entry;
+          }
+          const loop = roles[move ? "attack_move" : "attack_idle"]?.[index];
+          if (loop) goal = { ...goal, clip: loop };
+        }
+      }
+    }
+    let next = goal;
+    if (goal.key !== this.goal || (entry && this.sheathed && !this.bridge)) {
+      if (goal.key.startsWith("channel:")) {
+        this.channelRetarget = !!this.goal?.startsWith("channel:");
+        this.channelStart = this.channelRetarget ? tick : goal.start;
+      }
+      const edges = profile.transitions;
+      const cancelledWindup = this.displayed?.released === false;
+      const edge =
+        !cancelledWindup &&
+        this.goal &&
+        edges &&
+        (edges[this.lastClip + ">" + goal.key] ??
+          edges["*>" + goal.key] ??
+          edges[this.lastClip + ">*"]);
+      const bridge = edge || (entry && { clip: entry });
+      this.bridge = bridge
+        ? this.once(bridge, entryStart, "bridge:" + entryStart)
+        : undefined;
+      // A one-shot entrance consumes movement time, not loop time. Keep its
+      // exact end so a sample between ticks advances only by the overshoot.
+      this.locomotionStart = this.bridge?.end ?? goal.start;
+      // An interrupted bridge must not donate its exit blend to a new action.
+      if (!this.event) this.outBlend = edge ? edge.outBlend : undefined;
+      this.goal = goal.key;
+    }
+    if (this.event && tick < this.event.end!) {
+      next = this.event;
+    } else if (this.bridge && tick < this.bridge.end!) {
+      next = this.bridge;
+    } else {
+      this.event = this.bridge = undefined;
+      if (goal.end === undefined && (move || goal.key.endsWith("_move") || profile.asset === "pantheon"))
+        next = { ...goal, start: this.locomotionStart };
+      if (goal.clip === profile.channel && profile.channelEnter) {
+        const sequence = (this.channelRetarget &&
+          roles?.attack_retarget_enter) ||
+          roles?.attack_enter || [profile.channelEnter];
+        let start = this.channelStart ?? goal.start;
+        for (const clip of sequence) {
+          const enter = this.once(
+            { clip },
+            start,
+            "enter:" + clip + ":" + start,
+          );
+          if (tick < enter.end!) {
+            next = enter;
+            break;
+          }
+          start = enter.end!;
+          next = { ...goal, start };
+        }
+      } else if (
+        (goal.key === "idle" && profile.idleCycle) ||
+        (move && roles?.move_cycle && goal.clip === profile.run)
+      ) {
+        const cycle = move ? roles!.move_cycle : profile.idleCycle!;
+        const rate = goal.rate || 1;
+        const part = this.cycleAt(cycle, (tick - next.start) * rate);
+        if (part) {
+          next = {
+            ...goal,
+            clip: part.clip,
+            start: tick - part.phase / rate,
+            key: "cycle:" + part.clip,
+          };
+        }
+      }
+      if (this.outBlend !== undefined) {
+        next = { ...next, blend: this.outBlend };
+        this.outBlend = undefined;
+      }
+    }
+    this.lastClip = next.clip;
+    this.displayed = next;
+    return next;
+  }
+}

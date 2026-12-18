@@ -1,0 +1,85 @@
+// Check actual play admission, both private seats, release and an input-log replay.
+import assert from "node:assert/strict";
+import { act, api, launchLobby, observe, seat } from "./battle-lab.mjs";
+const browser = await launchLobby();
+const errors = [];
+try {
+  const pages = await Promise.all([false, true].map(touch => seat(browser, errors, touch)));
+  const [blue, red] = pages;
+  const room = await api(blue, "rooms", { kind: "friend", mode: "classic", map: "rift" });
+  await api(red, "join", {code: room.code});
+  const catalog = await api(blue, "battle/catalog");
+  const cards = ["heal", "stellar_convergence", "melee_minion", "ranged_minion", "gold_ward", "target_dummy", "melee_minion_squad", "ranged_minion_squad"];
+  const deck = { cards, skills: {} };
+  for (const id of cards) deck.skills[id] = catalog.cards.find(c => c.id === id).skills[0].id;
+  for (const page of pages) await act(page, room.id, "deck", {deck});
+  await act(blue, room.id, "ready", {ready:true});
+  const { matchId } = await act(red, room.id, "ready", {ready:true});
+  const frames = pages.map(observe);
+  await Promise.all(pages.map(p => p.goto("/play/matches/" + matchId + "?battleMetrics")));
+  const cases = await Promise.all(pages.map(async (page, side) => {
+    const log = frames[side], tap = el => side ? el.tap() : el.click();
+    await page.waitForSelector(".battle-hand button:enabled");
+    const until = async fn => {
+      for (let n = 0; n < 400; n++) {
+        if (log.length && fn(log.at(-1))) return log.at(-1);
+        await page.waitForTimeout(50);
+      }
+      throw Error("time limit at " + JSON.stringify([side, log.at(-1)?.hand,log.at(-1)?.gold]));
+    };
+    const field = page.getByLabel("对战战场");
+    const box = await field.boundingBox();
+    for (let attempt = 0; attempt < 7; attempt++) {
+      const f = await until(f => f.started && f.gold >= 4);
+      const hand = f.spellOptions.findIndex(Boolean);
+      const slot = hand >= 0 ? hand : f.costs.indexOf(Math.min(...f.costs));
+      const button = page.locator(".battle-hand button").nth(slot);
+      if (hand >= 0) {
+        const toggle = page.locator('.spell-skill[data-hand="' + slot + '"]');
+        await tap(toggle);
+        await page.waitForSelector('.spell-skill[aria-pressed="true"]');
+        if (!side) await tap(toggle);
+        assert.equal(log.at(-1).version, f.version);
+        assert.equal(log.at(-1).ack, f.ack);
+        assert.equal(await button.locator(".coin-cost").innerText(), String(f.costs[slot] + side));
+      } else await tap(button);
+      const position = { x: box.width * (attempt % 2 ? .67 : .32), y: box.height * .65 };
+      if (side) await field.tap({position}); else await field.click({position});
+      const accepted = await until(next => next.version > f.version);
+      if (hand < 0) continue;
+      const prior = log[log.indexOf(accepted)-1];
+      // A regeneration tick can coincide with an accepted play.
+      const cost = f.costs[slot] + side;
+      assert.ok([cost, cost - 1].includes(prior.gold - accepted.gold));
+      await until(next => next.spells.some(s => s.key === f.hand[slot] && s.team === side));
+      const frame = log.find(next => next.spells.some(s => s.key === f.hand[slot] && s.team === side));
+      const spell = frame.spells.find(s => s.key === f.hand[slot] && s.team === side);
+      assert.equal(spell.enhanced, !!side);
+      console.log("seat", side, spell.key, "enhanced", spell.enhanced, "gold", prior.gold, accepted.gold);
+      return { frame, spell };
+    }
+    throw Error("spell did not rotate into the hand");
+  }));
+  // The live host durably checkpoints on commands and every second.
+  const saved = 20 * Math.ceil(Math.max(...cases.map(c => c.frame.tick)) / 20);
+  await blue.waitForFunction(t => Number(document.querySelector(".battle-input").dataset.tick) >= t, saved);
+  const replay = [];
+  blue.on("websocket", ws => {
+    if (ws.url().includes("/recordings/")) ws.on("framereceived", ({payload}) => {
+      const f = JSON.parse(payload);
+      if (f.type === "frame") replay.push(f);
+    });
+  });
+  await blue.goto("/play/recordings/" + matchId);
+  await blue.waitForSelector(".battle-overlay");
+  for (const {frame, spell} of cases) {
+    const slider = blue.getByRole("slider", {name:"回放进度"});
+    assert.ok(Number(await slider.getAttribute("max")) >= frame.tick);
+    await slider.fill(String(frame.tick));
+    await blue.waitForFunction(t => Number(document.querySelector(".battle-input").dataset.tick) === t, frame.tick);
+    assert.deepEqual(replay.at(-1).spells.find(s => s.id === spell.id), spell);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

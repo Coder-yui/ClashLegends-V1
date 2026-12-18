@@ -148,7 +148,7 @@ impl crate::Actor {
 
     pub(crate) fn effective_slows(&self) -> (u16, u16) {
         let (mut movement, mut attack) = self.slows.rates();
-        if let Some(s) = self.card_state.buff_spec {
+        if let Some(s) = self.card_state.status.buff_spec {
             if s["ignore_attack_speed_slow"] == true {
                 attack = NORMAL;
             }
@@ -160,13 +160,13 @@ impl crate::Actor {
     }
     pub fn rates(&self) -> (u16, u16, u16) {
         let (mut movement, mut attack) = self.slows.rates();
-        if let Some((_, _, haste)) = self.card_state.hit_haste {
+        if let Some((_, _, haste)) = self.card_state.attacks.hit_haste {
             attack = (u32::from(attack) * u32::from(haste) / 1000) as u16;
         }
-        if let Some((_, _, rate)) = self.card_state.burst {
+        if let Some((_, _, rate)) = self.card_state.attacks.burst {
             attack = (f64::from(attack) * rate).round() as u16;
         }
-        if let Some(s) = self.card_state.buff_spec {
+        if let Some(s) = self.card_state.status.buff_spec {
             if s["ignore_attack_speed_slow"] == true {
                 attack = 1000;
             }
@@ -174,19 +174,19 @@ impl crate::Actor {
                 movement = 1000;
             }
         }
-        if let Some((s, _)) = self.card_state.empowered {
+        if let Some((s, _)) = self.card_state.attacks.empowered {
             movement = (f64::from(movement)
                 * s["empowered_speed_multiplier"].as_f64().unwrap_or(1.))
             .round() as u16;
         }
-        let attack =
-            (u32::from(attack) * u32::from(self.card_state.aura_attack.max(1000)) / 1000) as u16;
+        let attack = (u32::from(attack) * u32::from(self.card_state.status.aura_attack.max(1000))
+            / 1000) as u16;
         let movement = if let Some(s) = self.def.rules {
-            let m = if self.card_state.in_terrain {
+            let m = if self.card_state.mobility.in_terrain {
                 s["terrain_entry_speed_multiplier"].as_f64().unwrap_or(1.)
             } else if s["charge_distance"]
                 .as_f64()
-                .is_some_and(|d| self.card_state.marched >= d)
+                .is_some_and(|d| self.card_state.mobility.marched >= d)
             {
                 s["charge_speed_multiplier"].as_f64().unwrap_or(1.)
             } else {
@@ -201,10 +201,11 @@ impl crate::Actor {
             .rules
             .filter(|s| s.get("skill_resource_move_per_stack").is_some())
         {
-            let bonus = if self.card_state.resource >= s["skill_resource_max"].as_f64().unwrap() {
+            let bonus = if self.card_state.meter.value >= s["skill_resource_max"].as_f64().unwrap()
+            {
                 s["skill_resource_full_move_bonus"].as_f64().unwrap()
             } else {
-                self.card_state.resource * s["skill_resource_move_per_stack"].as_f64().unwrap()
+                self.card_state.meter.value * s["skill_resource_move_per_stack"].as_f64().unwrap()
             };
             (f64::from(movement) * (1. + bonus)).round() as u16
         } else {
@@ -213,7 +214,7 @@ impl crate::Actor {
         let haste = self
             .move_haste
             .map(|haste| haste.rate)
-            .max(self.card_state.form_haste.map(|h| h.rate));
+            .max(self.card_state.forms.haste.map(|h| h.rate));
         let movement = haste.map_or(movement, |rate| {
             (u32::from(movement) * u32::from(rate) / 1000) as u16
         });

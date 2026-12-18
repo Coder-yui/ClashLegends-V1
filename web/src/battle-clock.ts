@@ -1,7 +1,7 @@
-import type { Frame, Unit } from "./battle-field";
+import type { Frame, Unit } from "./battle-frame";
 import { groundWarningOpacity, spellsWithGroundWarnings } from "./deployment-preview.ts";
 
-const tickMs = 50;
+import { tickMs } from "./battle-time.ts";
 
 // Discrete state belongs to the older snapshot until the next authoritative tick.
 // The renderer can interpolate ground coordinates, never combat results.
@@ -97,7 +97,7 @@ export class BattleClock {
       const next = v.attack;
       let attack = current;
       if (
-        current && next && !current.released && !next.released &&
+        current && next && !current.released &&
         current.start === next.start &&
         current.progress !== undefined && next.progress !== undefined
       ) {
@@ -107,6 +107,12 @@ export class BattleClock {
           progress: lerp(current.progress, next.progress),
           release: next.release,
         };
+      } else if (
+        current?.released && next?.released && current.start === next.start &&
+        (next.recovery?.tick === a.tick || current.release === a.tick)
+      ) {
+        // The next confirmed rate applies to the interval after this sample.
+        attack = { ...current, end: next.end, recovery: next.recovery };
       }
       return {
         ...u,

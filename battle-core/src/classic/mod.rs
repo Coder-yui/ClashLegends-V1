@@ -2,18 +2,24 @@
 //! lane schedule and terminal result. The underlying Battle has no mode rules.
 mod aatrox;
 mod damage;
+mod deployment;
+use deployment::Reserved;
 mod kinds;
 pub use abilities::CardAbility;
 pub use kinds::SkillKind;
 pub(crate) mod abilities;
 mod bot;
+mod buffs;
+pub(crate) mod cast_queue;
 pub(crate) mod casts;
 mod forms;
+mod impact;
 pub(crate) mod maneuvers;
 pub(crate) mod marks;
 pub(crate) mod production;
 mod resources;
 pub(crate) mod specialists;
+pub(crate) mod state;
 pub(crate) mod units;
 pub(crate) mod zones;
 pub use bot::{bot_input, roster_bot_input};
@@ -26,12 +32,13 @@ mod rift;
 mod roster;
 mod spell_kind;
 mod spells;
+mod visual;
 pub mod workbench;
 use crate::{
     Activity, Aim, Battle, Control, Error, Event, Id, Point, Role, Snapshot, Team, UnitDef,
 };
 use player::Player;
-pub use player::{Active, HandView};
+pub use player::{Active, HandView, SpellOption};
 pub use rift::{maps, modes, DeploymentZone, MatchMap, ModeRules, SideLayout, Tiles};
 pub use roster::battle_cards;
 pub use spells::CardSpell;
@@ -100,7 +107,7 @@ impl Card {
     }
     fn caster_price(self, a: &crate::Actor) -> u8 {
         if matches!(self.play, Play::Formation(_)) {
-            return self.price(a.card_state.use_number);
+            return self.price(a.card_state.cast.uses);
         }
         if let Some(crate::Effect::CardAbility(s)) =
             a.def.skill.as_ref().and_then(|skill| skill.effects.first())
@@ -111,7 +118,7 @@ impl Card {
                     .unwrap_or(u64::from(self.skill_cost)) as u8;
             }
         }
-        self.price(a.card_state.use_number)
+        self.price(a.card_state.cast.uses)
     }
     fn valid(&self) -> bool {
         if self.cost > 10
@@ -190,20 +197,15 @@ pub fn resolve_deck(
     catalog: &[Card],
 ) -> Result<[Card; 8], MatchError> {
     let mut result = Vec::with_capacity(8);
-    for (slot, (key, selected)) in choices.into_iter().enumerate() {
+    for (key, selected) in choices {
         // The lobby records a preference on every card. Only the first two
         // preferences grant an ability in this mode.
         let mut candidates = catalog
             .iter()
             .filter(|c| c.key == key && c.skill_key == selected);
-        let mut card = *candidates.next().ok_or(MatchError::Loadout)?;
+        let card = *candidates.next().ok_or(MatchError::Loadout)?;
         if candidates.next().is_some() {
             return Err(MatchError::Loadout);
-        }
-        if slot < 2 && matches!(card.play, Play::CardSpell(..)) {
-            card.cost += roster::rules()[card.key]["active_cost_bonus"]
-                .as_u64()
-                .unwrap_or(0) as u8;
         }
         result.push(card);
     }
@@ -232,6 +234,8 @@ impl From<Error> for MatchError {
 #[derive(Clone, Copy, Debug)]
 pub enum Intent {
     Play {
+        /// Only the server can supply the skill and its price.
+        enhanced: bool,
         slot: u8,
         version: u64,
         point: Point,
@@ -283,23 +287,6 @@ pub struct MatchView {
     pub remaining_ticks: u64,
     pub overtime: bool,
     pub result: Option<Outcome>,
-}
-#[derive(Clone, Copy)]
-enum Reserved {
-    Deploy {
-        index: usize,
-        card: Card,
-        form: &'static str,
-        point: Point,
-        mirror: bool,
-    },
-    Skill {
-        team: Team,
-        n: usize,
-        caster: Id,
-        aim: Aim,
-        cost: u8,
-    },
 }
 struct Scheduled {
     due: u64,
@@ -486,7 +473,7 @@ impl ClassicMatch {
         let mut own = player.view();
         for (carried, source) in own.active.iter_mut().zip(sources) {
             if let (Some(carried), Some(a)) = (carried, source) {
-                if a.card_state.free_execute {
+                if a.card_state.status.free_execute {
                     carried.uses = carried.uses.saturating_add(1);
                 }
             }
@@ -494,7 +481,7 @@ impl ClassicMatch {
         let active_cost = [0, 1].map(|i| {
             let card = player.active_cards[i].unwrap_or(player.deck[i]);
             match sources[i] {
-                Some(a) if a.card_state.free_execute => 0,
+                Some(a) if a.card_state.status.free_execute => 0,
                 Some(a) => card.caster_price(a),
                 None => card.price(0),
             }
@@ -505,25 +492,25 @@ impl ClassicMatch {
             let spec = a.def.skill.as_ref()?.effects.first()?;
             let needs_full =
                 matches!(spec,crate::Effect::CardAbility(s) if s.spec["requires_full_resource"]==true);
-            Some((a.card_state.resource, max, needs_full))
+            Some((a.card_state.meter.value, max, needs_full))
         });
         let buttons = sources.map(|source| {
             let a = source?;
             let skill = a.def.skill.as_ref()?;
             Some(ActiveButtonState {
                 locked: crate::skills::activation_locked(a, skill, self.tick()),
-                cooldown_left: if a.card_state.free_execute {
+                cooldown_left: if a.card_state.status.free_execute {
                     0
                 } else {
                     a.next_skill.saturating_sub(self.tick())
                 },
                 cooldown_total: skill.cooldown,
-                free_recast: a.card_state.free_execute,
+                free_recast: a.card_state.status.free_execute,
             })
         });
         let active_wait = sources.map(|a| {
             a.map_or(0, |a| {
-                let cooldown = if a.card_state.free_execute {
+                let cooldown = if a.card_state.status.free_execute {
                     0
                 } else {
                     a.next_skill
@@ -674,9 +661,9 @@ impl ClassicMatch {
             if entry.due <= self.tick() {
                 let result = self.execute(entry.seat, entry.command, &mut changes);
                 if result.is_err() {
-                    if let Reserved::Deploy { card, .. } = entry.command {
+                    if let Reserved::Deploy { paid, .. } = entry.command {
                         let p = &mut self.players[entry.seat];
-                        p.gold = (p.gold + card.cost).min(10);
+                        p.gold = (p.gold + paid).min(10);
                     }
                 }
                 self.completed.push((entry.seat, entry.sequence, result));
@@ -723,339 +710,6 @@ impl ClassicMatch {
             )
         }
         receipts
-    }
-    fn accept(
-        &mut self,
-        i: Input,
-        changes: &mut Vec<crate::vitals::Change>,
-    ) -> Result<(), MatchError> {
-        let cmd = self.reserve(i.team.index(), i)?;
-        self.execute(i.team.index(), cmd, changes)
-    }
-    /// Validate against the current private seat, settle the payment and bind the
-    /// deployment form or caster once. The returned command owns that payment.
-    fn reserve(&mut self, seat: usize, i: Input) -> Result<Reserved, MatchError> {
-        let p = &mut self.players[seat];
-        if p.ack.checked_add(1) != Some(i.sequence) {
-            return Err(MatchError::Sequence);
-        }
-        p.ack = i.sequence;
-        match i.intent {
-            Intent::Play {
-                slot,
-                version,
-                point,
-            } => {
-                let index = p.lookup(slot, version)?;
-                let mirror = matches!(p.deck[index].play, Play::Mirror);
-                let mut card = if mirror {
-                    p.last_card.ok_or(MatchError::NoAbility)?
-                } else {
-                    p.deck[index]
-                };
-                let original = card;
-                let p = &self.players[seat];
-                let form = self.play_form(p, card, seat, mirror);
-                if !mirror {
-                    card.cost = p.deploy_cost(card);
-                }
-                if index >= 2 {
-                    card.skill_uses = 0;
-                }
-                if p.gold < card.cost {
-                    return Err(MatchError::Gold);
-                }
-                match card.play {
-                    Play::RosterUnit(_) | Play::Formation(_) => {
-                        self.formation_placements(card, form, i.team, point)?;
-                    }
-                    Play::Unit(def) => {
-                        self.cell(point, i.team, Some(&def()))?;
-                    }
-                    _ => {
-                        let pos = self.cell(point, i.team, None)?;
-                        if card.home_deployment() && !self.home_tile(pos, i.team) {
-                            return Err(MatchError::Placement);
-                        }
-                    }
-                }
-                let player = &mut self.players[seat];
-                if !mirror {
-                    player.last_form = Some(form);
-                    let base = roster::rules()[form]["cost"]
-                        .as_u64()
-                        .map(|c| c as u8)
-                        .unwrap_or_else(|| {
-                            battle_cards()
-                                .iter()
-                                .find(|c| c.key == original.key)
-                                .map_or(original.cost, |c| c.cost)
-                        });
-                    player.last_card = Some(Card {
-                        cost: base,
-                        ..original
-                    });
-                }
-                player.rotate(slot, card.cost);
-                Ok(Reserved::Deploy {
-                    index,
-                    card,
-                    form,
-                    point,
-                    mirror,
-                })
-            }
-            Intent::Activate { slot, aim } => {
-                let n = usize::from(slot);
-                let active = p
-                    .active
-                    .get(n)
-                    .ok_or(MatchError::Slot)?
-                    .ok_or(MatchError::NoAbility)?;
-
-                let carried = p.active_cards[n].unwrap_or(p.deck[n]);
-                let source = self
-                    .battle
-                    .actors
-                    .get(&active.caster)
-                    .ok_or(MatchError::NoAbility)?;
-                if source.def.skill.is_none() {
-                    return Err(MatchError::NoAbility);
-                }
-                let free = source.card_state.free_execute;
-                if !free && active.uses == 0 {
-                    return Err(MatchError::NoAbility);
-                }
-                let cost = if free {
-                    0
-                } else {
-                    carried.caster_price(source)
-                };
-
-                if p.gold < cost {
-                    return Err(MatchError::Gold);
-                }
-                if crate::skills::activation_locked(
-                    source,
-                    source.def.skill.as_ref().unwrap(),
-                    self.battle.tick,
-                ) {
-                    return Err(MatchError::Rule(Error::Controlled));
-                }
-                if !free && source.next_skill > self.battle.tick {
-                    return Err(MatchError::Rule(Error::Cooldown));
-                }
-                if self.pending.iter().any(
-                    |cmd| matches!(cmd.command,Reserved::Skill{caster,..} if caster==active.caster),
-                ) {
-                    return Err(MatchError::NoAbility);
-                }
-                p.gold -= cost;
-                Ok(Reserved::Skill {
-                    team: i.team,
-                    n,
-                    caster: active.caster,
-                    aim,
-                    cost,
-                })
-            }
-        }
-    }
-    fn release_card(
-        &mut self,
-        card: Card,
-        form: &'static str,
-        seat: usize,
-        point: Point,
-        mirror: bool,
-        changes: &mut Vec<crate::vitals::Change>,
-    ) -> Result<Vec<Id>, MatchError> {
-        let team = seat_team(seat);
-        let (center, ids) = match card.play {
-            Play::Mirror => unreachable!("mirror must resolve its source before deployment"),
-            Play::Formation(_) | Play::RosterUnit(_) => {
-                self.deploy_formation(card, form, team, point)?
-            }
-            Play::Unit(make) => {
-                let mut def = make();
-                if card.skill_uses == 0 {
-                    def.skill = None;
-                }
-                let pos = self.cell(point, team, Some(&def))?;
-                let id = self.battle.spawn(team, pos, def)?;
-                let actor = self.battle.actors.get_mut(&id).unwrap();
-                actor.card_state.equipped_skill =
-                    card.skill_key.filter(|_| actor.def.skill.is_some());
-                actor.ready_tick = self.battle.tick + u64::from(card.deploy_ticks);
-                if card.deploy_ticks > 0 {
-                    actor.activity = Activity::Deploying;
-                }
-                (pos, vec![id])
-            }
-            Play::CardSpell(kind, choice) => {
-                let pos = self.cell(point, team, None)?;
-                if !self.laboratory
-                    && roster::rules()[card.key]["deploy_half_only"] == true
-                    && !self.home_tile(pos, team)
-                {
-                    return Err(MatchError::Placement);
-                }
-                let cast = spells::SpellCast::new(
-                    self,
-                    card.key,
-                    (card.skill_uses > 0 && card.skill_key.is_some()).then_some(choice),
-                    kind,
-                    team,
-                    pos,
-                );
-                self.battle.owners.insert(cast.id, seat);
-                self.spells.push(cast);
-                (pos, vec![])
-            }
-            Play::Spell(spell) => {
-                let pos = self.cell(point, team, None)?;
-                self.spell(team, pos, spell, changes);
-                (pos, vec![])
-            }
-        };
-        if mirror {
-            let start = self.battle.tick;
-            self.battle.effect_paths.push(crate::model::EffectPath {
-                source_kind: None,
-                owner: self.nexus[team.index()],
-                team,
-                kind: "mirror",
-                target: None,
-                path: vec![center],
-                start,
-                impact: start,
-                end: start + 13,
-                pose: None,
-            });
-        }
-        Ok(ids)
-    }
-    fn execute(
-        &mut self,
-        seat: usize,
-        command: Reserved,
-        changes: &mut Vec<crate::vitals::Change>,
-    ) -> Result<(), MatchError> {
-        match command {
-            Reserved::Deploy {
-                index,
-                card,
-                form,
-                point,
-                mirror,
-            } => {
-                let ids = self.release_card(card, form, seat, point, mirror, changes)?;
-                for id in &ids {
-                    self.battle.owners.insert(*id, seat);
-                }
-                if index < 2 {
-                    let player = &mut self.players[seat];
-                    player.active_cards[index] = Some(card);
-                    player.active[index] =
-                        ids.first()
-                            .filter(|_| card.skill_uses > 0)
-                            .map(|&caster| Active {
-                                caster,
-                                uses: card.skill_uses,
-                            });
-                    player.groups[index] = if matches!(card.play, Play::Unit(_)) {
-                        vec![]
-                    } else {
-                        ids
-                    };
-                }
-                Ok(())
-            }
-            Reserved::Skill {
-                team,
-                n,
-                caster,
-                aim,
-                cost,
-            } => {
-                let p = &mut self.players[seat];
-                let Some(source) = self.battle.actors.get(&caster) else {
-                    return Err(MatchError::NoAbility);
-                };
-                let Some(active) = p.active[n].filter(|a| a.caster == caster) else {
-                    return Err(MatchError::NoAbility);
-                };
-                let carried = p.active_cards[n].unwrap_or(p.deck[n]);
-                let free = source.card_state.free_execute;
-                let cooldown = source.next_skill;
-                if let Err(error) = roster::cast_group(
-                    &mut self.battle,
-                    team,
-                    active.caster,
-                    aim,
-                    &p.groups[n],
-                    changes,
-                ) {
-                    p.gold = (p.gold + cost).min(10);
-                    return Err(error.into());
-                }
-                if free {
-                    let a = self.battle.actors.get_mut(&active.caster).unwrap();
-                    a.next_skill = cooldown;
-                    a.card_state.free_execute = false;
-                }
-
-                p.active[n] = Some(Active {
-                    uses: if free {
-                        active.uses
-                    } else if carried.active_spec()["unlimited_uses"] == true {
-                        u8::MAX
-                    } else {
-                        active.uses - 1
-                    },
-                    ..active
-                });
-                Ok(())
-            }
-        }
-    }
-    fn spell(
-        &mut self,
-        team: Team,
-        pos: Point,
-        spell: Spell,
-        changes: &mut Vec<crate::vitals::Change>,
-    ) {
-        let radius = match spell {
-            Spell::Freeze { radius, .. } | Spell::HealTroops { radius, .. } => radius,
-        };
-        let source = self.map.sides[team.index()].nexus;
-        let ids: Vec<_> = self
-            .battle
-            .actors
-            .values()
-            .filter(|a| {
-                crate::targeting::Body::from(*a).allows(team, source)
-                    && (a.pos - pos).length() <= radius + a.def.radius
-            })
-            .map(|a| (a.id, a.team, a.def.role))
-            .collect();
-        for (id, side, role) in ids {
-            match spell {
-                Spell::Freeze { ticks, .. } if team != side => {
-                    if self.battle.consume_effect_shield(id) {
-                        continue;
-                    }
-                    let _ =
-                        self.battle
-                            .apply_control(id, Control::Freeze, 0, ticks, self.battle.tick);
-                }
-                Spell::HealTroops { amount, .. } if team == side && role == Role::Troop => {
-                    changes.push(crate::vitals::Change::new(0, id, amount))
-                }
-                _ => {}
-            }
-        }
     }
     fn finish_rules(&mut self) {
         let live = |id: &Id| self.battle.actors.contains_key(id);

@@ -1,5 +1,5 @@
 import { unitPresentation } from "./unit-presentation";
-import type { Unit } from "./battle-field";
+import type { Unit } from "./battle-frame";
 
 // A workbench transformation or an already visible form can reveal its resources
 // even when the viewer doesn't own that unit's deck.

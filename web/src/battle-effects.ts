@@ -39,7 +39,7 @@ import { RestorationHeal, restorationDuration, restorationSystem } from "./resto
 import { impactSeconds, regenerationSystem, VoidRegeneration } from "./void-regeneration";
 import { MirrorCast } from "./mirror-cast";
 import { RewindHistory } from "./rewind-history";
-import type { EffectPath, Frame, Unit } from "./battle-field";
+import type { EffectPath, Frame, Unit } from "./battle-frame";
 import type { BattleEvent, Point } from "./presentation";
 import { attackImpact, attackImpactSystems, impactAnchor, jayceFirstHits, type HitVariant } from "./attack-impact";
 import { animationClipEffects, animationEffectSystems } from "./animation-effects";

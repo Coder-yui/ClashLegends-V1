@@ -1,5 +1,6 @@
 //! Areas which survive their caster capture the release point, team and bonuses.
-use super::units::{stat, ticks};
+use super::units::stat;
+use crate::time::ceil_ticks;
 use crate::{targeting::Body, timeline::Origin, vitals::Change, Battle, Control, Id, Role};
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -26,7 +27,7 @@ impl Zone {
             Phase::Pulses(n) => (stat(self.spec, "radius", 0.), n),
             Phase::Ring { age, .. } => (
                 stat(self.spec, "shockwave_end_radius", 0.) * f64::from(age)
-                    / f64::from(ticks(stat(self.spec, "shockwave_duration", 1.)).max(1)),
+                    / f64::from(ceil_ticks(stat(self.spec, "shockwave_duration", 1.)).max(1)),
                 1,
             ),
         };
@@ -95,8 +96,8 @@ impl Battle {
         sound: crate::ActionOrigin,
         s: &'static Value,
     ) {
-        let period = ticks(stat(s, "zone_tick_interval", 1.)).max(1);
-        let count = ticks(stat(s, "zone_duration", 0.)) / period;
+        let period = ceil_ticks(stat(s, "zone_tick_interval", 1.)).max(1);
+        let count = ceil_ticks(stat(s, "zone_duration", 0.)) / period;
         if count > 0 {
             self.start_zone(Zone {
                 born: self.tick,
@@ -145,7 +146,7 @@ impl Battle {
                 ),
                 Phase::Ring { age, .. } => (
                     stat(s, "shockwave_end_radius", 0.) * f64::from(*age)
-                        / f64::from(ticks(stat(s, "shockwave_duration", 1.))),
+                        / f64::from(ceil_ticks(stat(s, "shockwave_duration", 1.))),
                     stat(s, "shockwave_damage", 0.),
                     stat(s, "shockwave_slow_multiplier", 1.),
                     stat(s, "shockwave_slow_duration", 0.),
@@ -184,12 +185,17 @@ impl Battle {
                         z.ctx.caster,
                         (slow * 1000.) as u16,
                         1000,
-                        self.tick + u64::from(ticks(duration)),
+                        self.tick + u64::from(ceil_ticks(duration)),
                     );
                 }
                 if stun > 0. {
-                    let _ =
-                        self.apply_control(id, Control::Stun, z.ctx.caster, ticks(stun), self.tick);
+                    let _ = self.apply_control(
+                        id,
+                        Control::Stun,
+                        z.ctx.caster,
+                        ceil_ticks(stun),
+                        self.tick,
+                    );
                 }
             }
             match z.stage {
@@ -209,11 +215,11 @@ impl Battle {
                 }
                 Phase::Pulses(left) if left > 1 => {
                     z.stage = Phase::Pulses(left - 1);
-                    z.due += u64::from(ticks(stat(s, "zone_tick_interval", 1.)));
+                    z.due += u64::from(ceil_ticks(stat(s, "zone_tick_interval", 1.)));
                     self.zones.push(z);
                 }
                 Phase::Ring { ref mut age, .. }
-                    if *age < ticks(stat(s, "shockwave_duration", 0.)) =>
+                    if *age < ceil_ticks(stat(s, "shockwave_duration", 0.)) =>
                 {
                     *age += 1;
                     z.due += 1;
@@ -252,8 +258,13 @@ pub struct WaveView {
     pub width: f64,
 }
 impl Wave {
+    fn width_at(&self, distance: f64) -> f64 {
+        let progress = (distance / self.length.max(0.001)).clamp(0., 1.);
+        stat(self.spec, "attack_wave_near_width", 48.)
+            * (1. + progress * (stat(self.spec, "attack_wave_max_scale", 2.) - 1.))
+    }
+
     pub(crate) fn view(&self) -> WaveView {
-        let progress = (self.travel / self.length.max(0.001)).clamp(0., 1.);
         WaveView {
             caster: self.ctx.caster,
             team: self.ctx.team,
@@ -262,8 +273,7 @@ impl Wave {
             direction: self.ctx.direction,
             travel: self.travel,
             length: self.length,
-            width: stat(self.spec, "attack_wave_near_width", 48.)
-                * (1. + progress * (stat(self.spec, "attack_wave_max_scale", 2.) - 1.)),
+            width: self.width_at(self.travel),
         }
     }
 
@@ -284,7 +294,7 @@ impl Wave {
                 origin,
                 direction,
             },
-            start: tick + u64::from(ticks(stat(s, "attack_wave_delay", 0.))),
+            start: tick + u64::from(ceil_ticks(stat(s, "attack_wave_delay", 0.))),
             travel: 0.,
             length: (target.pos - origin).length() + stat(s, "attack_wave_tail_distance", 40.),
             spec: s,
@@ -303,21 +313,18 @@ impl Battle {
             if w.travel == 0. {
                 self.action_phase(w.sound, "attack_wave:launch", w.ctx.origin, None);
             }
-            let next = (w.travel + stat(w.spec, "attack_wave_speed", 420.) / 20.).min(w.length);
+            let next = (w.travel + crate::time::per_tick(stat(w.spec, "attack_wave_speed", 420.)))
+                .min(w.length);
+            let origin = w.ctx.origin + w.ctx.direction * w.travel;
+            let swept = crate::Shape::Trapezoid {
+                length: next - w.travel,
+                near_half: w.width_at(w.travel) * 0.5,
+                far_half: w.width_at(next) * 0.5,
+            };
             for a in self.actors.values() {
-                let offset = a.pos - w.ctx.origin;
-                let along = offset.dot(w.ctx.direction);
-                let side = (offset - w.ctx.direction * along).length();
-                let width = stat(w.spec, "attack_wave_near_width", 48.)
-                    * 0.5
-                    * (1.
-                        + (along / w.length).clamp(0., 1.)
-                            * (stat(w.spec, "attack_wave_max_scale", 2.) - 1.));
                 if a.team != w.ctx.team
                     && Body::from(a).allows(w.ctx.team, w.ctx.source_pos)
-                    && along + a.def.radius >= w.travel
-                    && along - a.def.radius <= next
-                    && side <= width + a.def.radius
+                    && swept.hits(a.pos - origin, w.ctx.direction, a.def.radius)
                     && w.hit.insert(a.id)
                 {
                     damage.push(

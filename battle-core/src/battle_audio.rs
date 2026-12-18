@@ -1,94 +1,8 @@
-//! Read-only presentation identity captured when an action releases.
-use crate::{Actor, Battle, Fact, Id, Point, Team};
-use serde_json::Value;
-use std::sync::LazyLock;
-
-static ACTIONS: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../content/audio_actions.json")).unwrap()
-});
-
-#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
-pub struct ActionOrigin {
-    pub spell: bool,
-    pub owner: Id,
-    pub kind: &'static str,
-    pub team: Team,
-    pub form: bool,
-    pub action: &'static str,
-}
-
+//! Sound cues consume the same committed action as the model.
+use crate::{ActionOrigin, Actor, Battle, Fact, Id, Point};
 impl ActionOrigin {
-    /// Resolve an action-relative phase even when the sound bank has no matching clip.
-    pub fn phase_name(self, phase: &'static str) -> std::borrow::Cow<'static, str> {
-        match phase.strip_prefix('@') {
-            Some(suffix) => format!("{}:{suffix}", self.action).into(),
-            None => phase.into(),
-        }
-    }
     pub fn audio_cue(self, phase: &str) -> Option<&'static str> {
         crate::audio_layers::cue(self, phase)
-    }
-}
-impl Actor {
-    pub(crate) fn audio_kind(&self) -> &'static str {
-        self.card_state.base_key.unwrap_or(self.def.key)
-    }
-
-    pub(crate) fn action_origin(&self) -> ActionOrigin {
-        ActionOrigin {
-            spell: false,
-            owner: self.id,
-            kind: self.audio_kind(),
-            team: self.team,
-            form: self.card_state.changed_form,
-            action: self.card_state.cast_action,
-        }
-    }
-    pub(crate) fn select_cast_action(
-        &self,
-        skill: &'static Value,
-        full: bool,
-        stacks: usize,
-    ) -> &'static str {
-        let id = skill["id"]
-            .as_str()
-            .or_else(|| skill["name"].as_str())
-            .unwrap_or("");
-        let lookup =
-            |form: bool| ACTIONS.get(format!("{}/{}/{}", self.audio_kind(), u8::from(form), id));
-        let data = lookup(self.card_state.changed_form)
-            .or_else(|| lookup(false))
-            .unwrap_or(&Value::Null);
-        if self.def.key == "gnar"
-            && self
-                .card_state
-                .form_transition
-                .is_some_and(|f| f.active_cast && f.start == self.card_state.cast_start)
-        {
-            return "transform_active";
-        }
-        if let Some(actions) = data["resource_visual_actions"].as_array() {
-            if let Some(name) = actions
-                .get(stacks.min(actions.len().saturating_sub(1)))
-                .and_then(Value::as_str)
-            {
-                return name;
-            }
-        }
-        if let Some(actions) = data["visual_actions_by_use"]
-            .as_array()
-            .filter(|a| !a.is_empty())
-        {
-            return actions[self.card_state.use_number.saturating_sub(1) as usize % actions.len()]
-                .as_str()
-                .unwrap_or("");
-        }
-        if full {
-            if let Some(name) = data["full_resource_visual_action"].as_str() {
-                return name;
-            }
-        }
-        data["visual_action"].as_str().unwrap_or("")
     }
 }
 impl Battle {
@@ -132,15 +46,20 @@ pub struct AttackSound {
 }
 impl Actor {
     pub(crate) fn has_hand_of_baron(&self, tick: u64) -> bool {
-        tick < self.card_state.aura_until && self.card_state.buff_spec
-            .and_then(|s| s["id"].as_str()).is_some_and(|id| id.ends_with(".hand-of-baron"))
+        tick < self.card_state.status.aura_until
+            && self
+                .card_state
+                .status
+                .buff_spec
+                .and_then(|s| s["id"].as_str())
+                .is_some_and(|id| id.ends_with(".hand-of-baron"))
     }
 
     pub(crate) fn attack_sound(&self, tick: u64) -> AttackSound {
         let a = self.attack;
         AttackSound {
             baron: self.has_hand_of_baron(tick),
-            form: self.card_state.changed_form,
+            form: self.card_state.forms.changed,
             segment: a.map_or(0, |t| t.segment),
             cycle: a.map_or(1, |t| t.cycle),
             passive: a.zip(self.def.rules).is_some_and(|(t, rules)| {
@@ -154,7 +73,7 @@ impl Actor {
             } else {
                 self.active_skill_buff(tick)
             },
-            immune: self.card_state.immunity > tick,
+            immune: self.card_state.status.immunity > tick,
         }
     }
 }

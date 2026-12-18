@@ -131,3 +131,62 @@ assert(resumed.tick > received && resumed.tick <= received + 1);
 jittered.push(frame(3, 7, 400), 2050);
 assert.equal(jittered.sample(2050).tick, 3); // Backward seek starts a new baseline.
 console.log(checked, "unit/form/team attack segments passed release and mid-swing speed checks");
+
+// Previously the same Ashe swing sampled 0.90s then 0.75s on a slowdown.
+for (const [kind, segment] of [["ashe", 0], ["darius", 0], ["samira", 0], ["azir", 0], ["sett", 1]]) {
+  const unit = { kind, team: 0, controls: [], activity: "Recover", since: 12 };
+  const attack = { start: 10, release: 12, end: 30, cycle: segment + 1, segment, released: true };
+  const profile = profileFor(unit);
+  const sample = (tick, extra = {}) => {
+    const m = motionFor({ ...unit, attack: { ...attack, ...extra } }, profile, tick);
+    return { clip: m.clip, time: clipTime(m, tick, 2.1) };
+  };
+  const slow = { end: 40, recovery: { tick: 20, progress: 8 / 18, span: 18 } };
+  const fast = { end: 29, recovery: { tick: 24, progress: (8 + 10 * 4 / 20) / 18, span: 18 } };
+  let prev = sample(20);
+  for (let tick = 20.25; tick < 29; tick += .25) {
+    const next = sample(tick, tick <= 24 ? slow : fast);
+    assert.equal(next.clip, prev.clip, kind);
+    assert.ok(next.time > prev.time, JSON.stringify({ kind, tick, prev, next }));
+    prev = next;
+  }
+}
+
+// Interpolate the last half-step without publishing the attack before release.
+const releaseClock = new BattleClock();
+releaseClock.push(frame(11, 13, 750), 100);
+releaseClock.push({ tick: 12, shots: [], units: [{ ...u, attack: {
+  start: 1, phaseTick: 12, progress: 1000, release: 12, released: true, end: 30,
+} }] }, 150);
+const before = releaseClock.sample(225).frame.units[0].attack;
+assert.equal(before.released, false);
+assert.equal(before.progress, 875);
+assert.equal(before.release, 12);
+assert.equal(releaseClock.sample(250).frame.units[0].attack.released, true);
+
+const slower = new BattleClock();
+for (const tick of [18, 19]) {
+  const change = tick === 19 ? { end: 40, recovery: { tick: 18, progress: 1 / 3, span: 18 } } : {};
+  slower.push({ tick, shots: [], units: [{ ...u, kind: "ashe", team: 0, activity: "Recover",
+    controls: [], attack: { start: 10, release: 12, end: 30, released: true, cycle: 1, ...change },
+  }] }, 100 + (tick - 18) * 50);
+}
+for (let i = 0; i <= 4; ++i) {
+  const { frame, tick } = slower.sample(200 + i * 12.5);
+  const archer = frame.units[0];
+  const motion = motionFor(archer, profileFor(archer), tick);
+  assert.ok(Math.abs(clipTime(motion, tick, 2.1) - (.9 + 1.2 * i / 88)) < 1e-6);
+}
+// When the rate changes during a split hit, cross the clip boundary exactly once.
+for (const kind of ["samira", "sett"]) {
+  const segment = kind === "sett" ? 1 : 0;
+  const actor = { kind, team: 0, controls: [], activity: "Recover", since: 12 };
+  const profile = profileFor(actor);
+  const attack = { start: 10, release: 12, end: 42, cycle: segment + 1, segment, released: true,
+    recovery: { tick: 15, progress: 3 / 18, span: 18 } };
+  const at = tick => motionFor({ ...actor, attack }, profile, tick);
+  const cross = 15 + 27 * 3 / 15;
+  assert.equal(at(cross - .01).clip, profile.roles.attack_hit[segment]);
+  assert.equal(at(cross + .01).clip, profile.roles.attack_recover[segment]);
+  assert.ok(clipTime(at(cross + .01), cross + .01, 1) < .001);
+}

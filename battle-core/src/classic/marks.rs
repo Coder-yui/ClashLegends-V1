@@ -1,4 +1,5 @@
-use super::units::{stat, ticks};
+use super::units::stat;
+use crate::time::ceil_ticks;
 use crate::{targeting::Body, vitals::Change, Battle, Id, Role, Team};
 use serde_json::Value;
 
@@ -15,24 +16,24 @@ impl Battle {
         let Some(a) = self.actors.get(&source) else {
             return;
         };
-        let raging = a.card_state.rage_until > self.tick;
+        let raging = a.card_state.status.rage_until > self.tick;
         let cap = stat(s, "bleed_max_stacks", 4.) as u8;
         let b = self.actors.get_mut(&target).unwrap();
         let killed = b.hp <= 0;
-        let mark = b.card_state.bleed.entry(source).or_default();
+        let mark = b.card_state.status.bleed.entry(source).or_default();
         mark.stacks = if raging {
             cap
         } else {
             (mark.stacks + 1).min(cap)
         };
         mark.dps = stat(s, "bleed_damage_per_second", 0.) as u32;
-        mark.until = self.tick + u64::from(ticks(stat(s, "bleed_duration", 0.)));
+        mark.until = self.tick + u64::from(ceil_ticks(stat(s, "bleed_duration", 0.)));
         if mark.stacks == cap || (execute && killed) {
             let a = self.actors.get_mut(&source).unwrap();
-            a.card_state.rage_until =
-                self.tick + u64::from(ticks(stat(s, "blood_rage_duration", 0.)));
+            a.card_state.status.rage_until =
+                self.tick + u64::from(ceil_ticks(stat(s, "blood_rage_duration", 0.)));
             if execute && killed {
-                a.card_state.free_execute = true;
+                a.card_state.status.free_execute = true;
             }
         }
     }
@@ -42,11 +43,12 @@ impl Battle {
         let mut groups = [vec![], vec![]];
         for a in self.actors.values_mut() {
             let id = a.id;
-            a.card_state.bleed.retain(|&source, mark| {
+            a.card_state.status.bleed.retain(|&source, mark| {
                 let total = mark.remainder + mark.dps * u32::from(mark.stacks);
-                mark.remainder = total % 20;
-                if total >= 20 {
-                    changes.push(Change::new(source, id, -((total / 20) as i32)));
+                let hz = crate::TICKS_PER_SECOND as u32;
+                mark.remainder = total % hz;
+                if total >= hz {
+                    changes.push(Change::new(source, id, -((total / hz) as i32)));
                 }
                 mark.until > self.tick
             });
@@ -67,7 +69,7 @@ impl Battle {
             let range = a.def.range + a.def.radius;
             let pos = a.pos;
             let team = a.team;
-            let duration = ticks(stat(a.def.rules.unwrap(), "proximity_reveal_stun", 1.));
+            let duration = ceil_ticks(stat(a.def.rules.unwrap(), "proximity_reveal_stun", 1.));
             self.actors.get_mut(&id).unwrap().hidden_until = 0;
             for &(other, p, r, b) in foes {
                 if b.role == Role::Troop

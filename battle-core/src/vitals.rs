@@ -358,12 +358,12 @@ impl Battle {
                     let stacks = self
                         .actors
                         .get(&target)
-                        .and_then(|b| b.card_state.bleed.get(&source))
+                        .and_then(|b| b.card_state.status.bleed.get(&source))
                         .map_or(0, |m| m.stacks);
                     let rage = if self
                         .actors
                         .get(&source)
-                        .is_some_and(|a| a.card_state.rage_until > self.tick)
+                        .is_some_and(|a| a.card_state.status.rage_until > self.tick)
                     {
                         2.
                     } else {
@@ -382,7 +382,7 @@ impl Battle {
                     if let Some((end, n, s)) = self
                         .actors
                         .get_mut(&target)
-                        .and_then(|a| a.card_state.counter.as_mut())
+                        .and_then(|a| a.card_state.status.counter.as_mut())
                     {
                         if *end > self.tick {
                             *n = n
@@ -428,7 +428,7 @@ impl Battle {
                 }
             }
             if let Some(ratio) = execute {
-                if a.card_state.undying <= self.tick
+                if a.card_state.status.undying <= self.tick
                     && f64::from(a.hp) < f64::from(a.def.hp) * ratio
                 {
                     a.hp = 0;
@@ -460,7 +460,7 @@ impl Battle {
             } else {
                 a.hp.max(a.hp.saturating_add(delta).min(a.def.hp))
             };
-            if a.card_state.undying > self.tick {
+            if a.card_state.status.undying > self.tick {
                 a.hp = a.hp.max(1);
             }
             if a.hp == 0 {
@@ -470,15 +470,36 @@ impl Battle {
             let change = a.hp - before;
             if a.def.key == "princess_tower" && a.hp > 0 && change < 0 {
                 // A hit crossing both thresholds starts only the reached stage, as on the tower model.
-                let stage = |hp: i32| if i64::from(hp) * 3 <= i64::from(a.def.hp) { 2 }
-                    else if i64::from(hp) * 3 <= i64::from(a.def.hp) * 2 { 1 } else { 0 };
+                let stage = |hp: i32| {
+                    if i64::from(hp) * 3 <= i64::from(a.def.hp) {
+                        2
+                    } else if i64::from(hp) * 3 <= i64::from(a.def.hp) * 2 {
+                        1
+                    } else {
+                        0
+                    }
+                };
                 let next = stage(a.hp);
                 if next > stage(before) {
                     self.effect_paths.push(crate::model::EffectPath {
                         source_kind: None,
-                        owner: target, team: a.team, kind: if next == 1 { "tower_break_1" } else { "tower_break_2" },
-                        target: None, path: vec![a.pos], start: self.tick, impact: self.tick, end: self.tick + 200,
-                        pose: Some(crate::model::ReleasedPose { facing: a.facing, radius: a.def.radius, cast_end: self.tick + 200 }),
+                        owner: target,
+                        team: a.team,
+                        kind: if next == 1 {
+                            "tower_break_1"
+                        } else {
+                            "tower_break_2"
+                        },
+                        target: None,
+                        path: vec![a.pos],
+                        start: self.tick,
+                        impact: self.tick,
+                        end: self.tick + 200,
+                        pose: Some(crate::model::ReleasedPose {
+                            facing: a.facing,
+                            radius: a.def.radius,
+                            cast_end: self.tick + 200,
+                        }),
                     });
                 }
             }
@@ -588,7 +609,11 @@ impl Battle {
                         + u64::from(caster.steal_carry);
                     caster.steal_carry = (scaled % 1000) as u16;
                     let cap = (f64::from(caster.def.hp)
-                        * caster.card_state.lifesteal.map_or(1., |(_, _, cap)| cap))
+                        * caster
+                            .card_state
+                            .status
+                            .lifesteal
+                            .map_or(1., |(_, _, cap)| cap))
                     .round() as i32;
                     let heal = (scaled / 1000).min((cap - caster.hp).max(0) as u64) as i32;
                     caster.hp += heal;

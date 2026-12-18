@@ -1,0 +1,142 @@
+use super::*;
+
+fn draw(g: &mut ClassicMatch, key: &str) -> (HandView, usize) {
+    for _ in 0..5 {
+        let hand = g.view(Team::Blue).own;
+        if let Some(slot) = hand.hand.iter().position(|&name| name == key) {
+            return (hand, slot);
+        }
+        g.players[0].rotate(0, 0);
+    }
+    panic!("missing {key}");
+}
+
+fn command(hand: &HandView, slot: usize, enhanced: bool) -> Input {
+    Input {
+        team: Team::Blue,
+        sequence: hand.acknowledged + 1,
+        intent: Intent::Play {
+            slot: slot as u8,
+            version: hand.version,
+            point: Point::new(340., 860.),
+            enhanced,
+        },
+    }
+}
+
+#[test]
+fn spell_payment_and_release_are_bound_to_each_hand_command() {
+    let mut spells = 0;
+    for card in battle_cards()
+        .iter()
+        .filter(|c| matches!(c.play, Play::CardSpell(..)))
+    {
+        spells += 1;
+        for enhanced in [false, true] {
+            let mut g = game(card.key, 0);
+            let (hand, slot) = draw(&mut g, card.key);
+            let offer = hand.spell_options[slot].unwrap();
+            assert_eq!(
+                (offer.slot, Some(offer.skill), offer.cost),
+                (0, card.skill_key, card.skill_cost)
+            );
+            assert_eq!(hand.costs[slot], card.cost);
+            let cost = card.cost + if enhanced { card.skill_cost } else { 0 };
+            let input = command(&hand, slot, enhanced);
+            assert_eq!(g.schedule(0, input), Ok(COMMAND_DELAY));
+            assert_eq!(g.players[0].gold, 10 - cost);
+            assert_eq!(g.players[0].version, hand.version + 1);
+            assert_eq!(g.schedule(0, input), Err(MatchError::Sequence));
+            let stale = Input {
+                sequence: input.sequence + 1,
+                ..input
+            };
+            assert_eq!(g.schedule(0, stale), Err(MatchError::StaleHand));
+            for _ in 0..COMMAND_DELAY {
+                g.step(&[]);
+            }
+            let releases: Vec<_> = g
+                .drain_events()
+                .filter_map(|e| match e.fact {
+                    Fact::SpellPlayed { key, enhanced, .. } => Some((key, enhanced, e.tick)),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(releases, [(card.key, enhanced, COMMAND_DELAY)]);
+            assert_eq!(g.players[0].gold, 10 - cost);
+            assert!(g.players[0].active[0].is_none());
+        }
+    }
+    assert_eq!(spells, 19);
+}
+
+#[test]
+fn rejected_enhancement_cannot_spend_rotate_or_silently_downgrade() {
+    let mut g = game("heal", 0);
+    g.players[0].gold = 2;
+    let (hand, slot) = draw(&mut g, "heal");
+    assert_eq!(
+        g.schedule(0, command(&hand, slot, true)),
+        Err(MatchError::Gold)
+    );
+    let after = g.players[0].view();
+    assert_eq!(
+        (after.gold, after.version, after.last),
+        (2, hand.version, None)
+    );
+    assert!(g.pending.is_empty());
+    assert_eq!(
+        g.schedule(0, command(&after, slot, false)),
+        Ok(COMMAND_DELAY)
+    );
+    assert_eq!(g.players[0].gold, 0);
+
+    for key in ["heal", "scuttle_crab"] {
+        let mut g = game(key, 0);
+        if key == "heal" {
+            g.players[0].deck.swap(0, 3);
+        }
+        let (hand, slot) = draw(&mut g, key);
+        assert!(hand.spell_options[slot].is_none());
+        assert_eq!(
+            g.schedule(0, command(&hand, slot, true)),
+            Err(MatchError::NoAbility)
+        );
+        assert_eq!(g.players[0].gold, hand.gold);
+        assert!(g.pending.is_empty());
+    }
+    let mut g = game("final_spark", 0);
+    let (hand, slot) = draw(&mut g, "final_spark");
+    let mut invalid = command(&hand, slot, true);
+    if let Intent::Play { point, .. } = &mut invalid.intent {
+        point.y = 200.;
+    }
+    assert_eq!(g.schedule(0, invalid), Err(MatchError::Placement));
+    assert_eq!(
+        (g.players[0].gold, g.players[0].version),
+        (10, hand.version)
+    );
+}
+
+#[test]
+fn mirror_buys_its_own_spell_variant_without_inheriting_previous_payment() {
+    for enhanced in [true, false] {
+        let mut g = game("heal", 0);
+        g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
+        let pos = Point::new(340., 860.);
+        play_mode(&mut g, "heal", pos, !enhanced).unwrap();
+        let (hand, slot) = draw(&mut g, "mirror");
+        assert_eq!(hand.costs[slot], 2);
+        assert_eq!(hand.spell_options[slot].unwrap().slot, 1);
+        play_mode(&mut g, "mirror", pos, enhanced).unwrap();
+        assert_eq!(g.players[0].gold, 5);
+        let choices: Vec<_> = g
+            .drain_events()
+            .filter_map(|e| match e.fact {
+                Fact::SpellPlayed { enhanced, .. } => Some(enhanced),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(choices, [!enhanced, enhanced]);
+    }
+}

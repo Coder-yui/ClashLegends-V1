@@ -1,0 +1,229 @@
+import { ticksPerSecond } from "../battle-time.ts";
+import { MotionBlend } from "../motion-blend";
+import { AnimationAction, AnimationClip, AnimationMixer, Object3D } from "three";
+import { JinxWeaponPose } from "../jinx-weapon";
+import { type Unit } from "../battle-frame";
+import { clipTime, MotionSequence, motionBlendTicks, walking, type ModelProfile, type Motion } from "../battle-motion";
+
+const discBodies = new WeakMap<AnimationClip, AnimationClip>();
+export function discBodyClip(idle: AnimationClip, attack: AnimationClip) {
+  let body = discBodies.get(idle);
+  if (!body) {
+    const mask = new Set(attack.tracks.map(track => track.name));
+    body = new AnimationClip(idle.name + ":body", idle.duration,
+      idle.tracks.filter(track => !mask.has(track.name)));
+    discBodies.set(idle, body);
+  }
+  return body;
+}
+
+interface PoseContext {
+  readonly profile: ModelProfile;
+  readonly sequence: MotionSequence;
+  readonly lastUnit?: Unit;
+  readonly death?: number;
+  applyClipVisibility(clip: string, seconds: number): void;
+}
+
+// A single rig owns one mixer, including outgoing, additive and masked tracks.
+export class AnimationPlayer {
+  readonly mixer: AnimationMixer;
+  readonly actions = new Map<string, AnimationAction>();
+  private blendTicks = 2;
+  private changedJayceWeapon = false;
+  private blend = new MotionBlend();
+  private poseHeld = false;
+  private active?: AnimationAction;
+  private key = "";
+  private additive?: AnimationAction;
+  private gait?: AnimationAction;
+  private discBody?: AnimationAction;
+  private weaponPose?: JinxWeaponPose;
+  private transition = 0;
+  private loopTime = 0;
+  private previousTick?: number;
+
+  constructor(private readonly root: Object3D) {
+    this.mixer = new AnimationMixer(root);
+  }
+
+  get current() { return this.active; }
+  weaponChanged() { this.changedJayceWeapon = true; }
+
+  playing(trace = false) {
+    const animation = this.additive ?? this.active;
+    const duration = animation?.getClip().duration;
+    return {
+      motionKey: this.key,
+      clip: animation?.getClip().name,
+      time: animation?.time,
+      cycle: duration && this.key === "run" ? Math.floor(this.loopTime / duration) : 0,
+      ...(trace && this.gait && { gait: this.gait.getClip().name, gaitTime: this.gait.time }),
+      ...(trace && this.weaponPose?.time !== undefined && {
+        weapon: this.weaponPose.clip.name, weaponTime: this.weaponPose.time,
+      }),
+      ...(trace && { outgoing: [...this.blend.outgoing.keys()].map(a => ({
+        clip: a.getClip().name, weight: a.getEffectiveWeight(),
+      })) }),
+    };
+  }
+
+  private maskedAction(clip: string, legs: boolean) {
+    const name = clip + (legs ? ":legs" : ":upper");
+    let action = this.actions.get(name);
+    if (!action) {
+      const full = this.actions.get(clip)!.getClip();
+      const lower = /^(Root|Pelvis|[LR]_(Hip|KneeUpper|KneeLower|Foot|Toe|Buffbone_Glb_Foot_Loc))\./i;
+      const tracks = full.tracks.filter(track => lower.test(track.name) === legs);
+      action = this.mixer.clipAction(new AnimationClip(name, full.duration, tracks));
+      this.actions.set(name, action);
+    }
+    return action;
+  }
+
+  sample(motion: Motion, tick: number, freeze: boolean, pose: PoseContext) {
+    const resumed = this.poseHeld && !freeze;
+    this.poseHeld = freeze;
+    if (freeze && this.active && this.previousTick === tick) return;
+    if (motion.clip === pose.profile.additive) {
+      const layer = this.actions.get(motion.clip)!;
+      if (layer !== this.additive) {
+        this.additive = layer.reset().play();
+        layer.paused = true;
+      }
+      layer.time = clipTime(motion, tick, layer.getClip().duration);
+      motion = {
+        clip: pose.profile.idle,
+        key: "idle",
+        start: pose.lastUnit?.since ?? tick,
+      };
+    } else if (this.additive) {
+      this.additive.stop();
+      this.additive = undefined;
+    }
+    if (!this.actions.has(motion.clip)) {
+      const moving = pose.lastUnit && walking(pose.lastUnit);
+      motion = {
+        clip: moving ? pose.profile.run : pose.profile.idle,
+        key: moving ? "run" : "idle",
+        start: pose.lastUnit?.since ?? tick,
+      };
+    }
+    const gait = motion.gait && this.actions.has(motion.gait)
+      ? this.maskedAction(motion.gait, true) : undefined;
+    const action = gait ? this.maskedAction(motion.clip, false) : this.actions.get(motion.clip)!;
+    const duration = action.getClip().duration;
+    // Release events sample the motion before the sequence derives the end
+    // from clip length. A swing with an explicit clock is already a one-shot.
+    const looping = motion.end === undefined && !motion.playback;
+    const sameTick = this.previousTick === tick;
+    // A held loop resumes from its captured pose. One-shots still sample the
+    // host's current phase, including protected casts that continued under CC.
+    const elapsed = Math.max(0, tick - (this.previousTick ?? tick));
+    const delta = resumed ? Math.min(1, elapsed) : elapsed;
+    if (resumed) this.transition += elapsed - delta;
+    this.previousTick = tick;
+
+    const swap = pose.lastUnit?.visual?.weaponSwapStart;
+    const weaponTime = swap !== undefined && pose.death === undefined &&
+      tick >= swap && tick < swap + ticksPerSecond ? (tick - swap) / ticksPerSecond : undefined;
+    const weaponClip = weaponTime === undefined ? undefined :
+      this.actions.get(pose.profile.roles?.weapon_swap?.[0] ?? "")?.getClip();
+    // A release event can arrive after interpolation has passed its tick.
+    // Resample that exact pose before reading the muzzle's world transform.
+    if (
+      sameTick &&
+      this.active === action &&
+      motion.key === this.key &&
+      this.weaponPose?.time === weaponTime &&
+      (!weaponClip || weaponClip === this.weaponPose?.clip) &&
+      (looping || action.time === clipTime(motion, tick, duration))
+    )
+      return;
+    this.weaponPose?.restore();
+    const changed = motion.key !== this.key || this.active !== action;
+    if (changed) {
+      const landing = pose.lastUnit?.visual?.swordLanding;
+      const firstGroundPose = pose.profile.asset === "aatrox" && landing &&
+        (!this.active || this.active.getClip().name.startsWith("ULT_out")) &&
+        tick >= landing && tick < landing + 2;
+      if (firstGroundPose) {
+        // Finish the exit exactly at the boundary, even on a sparse frame or seek.
+        const exit = this.actions.get("ULT_out");
+        if (exit) {
+          exit.reset().setEffectiveWeight(1).play();
+          exit.paused = true;
+          exit.time = exit.getClip().duration - 1e-6;
+          this.active = exit;
+        }
+      }
+      this.blend.begin(this.active, this.gait, action, gait);
+      this.blendTicks = this.changedJayceWeapon ? 0 : motionBlendTicks(pose.profile, this.active?.getClip().name, motion);
+      this.transition = firstGroundPose ? landing : tick;
+      // Carry the normalized stride into the other weapon's run cycle and
+      // back out of the masked swap without replaying either run entrance.
+      const oldRun = this.gait ?? (this.key === "run" ? this.active : undefined);
+      const nextRun = gait ?? (motion.key === "run" ? action : undefined);
+      this.loopTime = oldRun && nextRun && (gait || this.gait || this.changedJayceWeapon)
+        ? (oldRun.time / oldRun.getClip().duration) * nextRun.getClip().duration + delta * (motion.rate ?? 1) / ticksPerSecond
+        : gait ? clipTime({ ...motion, start: pose.lastUnit?.since ?? tick, end: undefined }, tick, gait.getClip().duration)
+        : clipTime(motion, tick, duration);
+      this.changedJayceWeapon = false;
+      this.gait = gait;
+      if (gait) {
+        gait.reset().play();
+        gait.paused = true;
+      }
+      this.key = motion.key;
+      this.active = action;
+      action.reset().play();
+      action.paused = true;
+    } else {
+      this.loopTime += (delta * (motion.rate ?? 1)) / ticksPerSecond;
+    }
+    action.time =
+      looping
+        ? duration > 0
+          ? this.loopTime % duration
+          : 0
+        : clipTime(motion, tick, duration);
+    // A new attack must have full weight by the contact frame, even at high attack speed.
+    const blend = Math.min(
+      this.blendTicks,
+      Math.max(0, (motion.release ?? Infinity) - this.transition),
+    );
+    action.setEffectiveWeight(this.blend.sample(tick - this.transition, blend));
+    if (gait) {
+      gait.time = this.loopTime % gait.getClip().duration;
+      gait.setEffectiveWeight(action.getEffectiveWeight());
+    }
+    if (pose.profile.asset === "sun_disc") {
+      const part = pose.profile.attacks.some(a => a.clip === motion.clip)
+        ? pose.sequence.cycleAt(pose.profile.idleCycle!, tick - (pose.lastUnit?.readyTick ?? 0))
+        : undefined;
+      const body = part && this.mixer.clipAction(discBodyClip(
+        this.actions.get(part.clip)!.getClip(), action.getClip()));
+      if (body !== this.discBody) {
+        this.discBody?.stop();
+        this.discBody = body?.play();
+      }
+      if (body && part) {
+        body.paused = true;
+        body.time = part.phase / ticksPerSecond;
+      }
+    }
+    this.mixer.update(0);
+    if (weaponClip && weaponTime !== undefined) {
+      if (this.weaponPose?.clip !== weaponClip)
+        this.weaponPose = new JinxWeaponPose(weaponClip, this.root);
+      this.weaponPose.sample(weaponTime);
+    }
+    pose.applyClipVisibility(motion.clip, action.time);
+  }
+
+  dispose() {
+    this.mixer.stopAllAction();
+    this.mixer.uncacheRoot(this.root);
+    this.actions.clear();
+  }
+}

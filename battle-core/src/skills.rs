@@ -38,7 +38,7 @@ pub enum Shape {
 }
 // Same inclusive boundary as attack range. Projection onto a rotated edge
 // can add a few floating-point units to a mathematically tangent distance.
-const RANGE_EPS: f64 = 1e-8;
+pub(crate) const RANGE_EPS: f64 = 1e-8;
 
 fn fan_distance(offset: Point, dir: Point, radius: f64, angle: f64, half_width: f64) -> f64 {
     let p = Point::new(offset.dot(dir), (offset.x * dir.y - offset.y * dir.x).abs());
@@ -245,7 +245,7 @@ pub struct Cast {
     pub aim: Aim,
 }
 pub(crate) fn activation_locked(a: &Actor, skill: &Skill, tick: u64) -> bool {
-    if matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s.spec["requires_full_resource"]==true && a.card_state.resource < a.def.rules.and_then(|r|r["skill_resource_max"].as_f64()).unwrap_or(0.))
+    if matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s.spec["requires_full_resource"]==true && a.card_state.meter.value < a.def.rules.and_then(|r|r["skill_resource_max"].as_f64()).unwrap_or(0.))
     {
         return true;
     }
@@ -269,7 +269,7 @@ pub(crate) fn resolve(
     if activation_locked(a, skill, tick) {
         return Err(Error::Controlled);
     }
-    if tick < a.next_skill && !a.card_state.free_execute {
+    if tick < a.next_skill && !a.card_state.status.free_execute {
         return Err(Error::Cooldown);
     }
     let (origin, heading) = match (skill.aim, aim) {

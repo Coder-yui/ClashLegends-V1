@@ -1,6 +1,6 @@
 import { terrainFor } from "./battle-map";
 import { useEffect, useRef, useState } from "react";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import { fieldMargin } from "./battle-geometry";
 import { getMixer } from "./audio";
 import type { Catalog, Match } from "./api";

@@ -1,4 +1,4 @@
-import type { Unit } from "./battle-field";
+import type { Unit } from "./battle-frame";
 import { jinxBaseAttachments, jinxMinigunSystems } from "./jinx-effects.ts";
 
 interface UnitPresentation {

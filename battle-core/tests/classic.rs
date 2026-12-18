@@ -13,6 +13,7 @@ fn invalid_and_replayed_inputs_do_not_spend_or_rotate() {
         team: Team::Blue,
         sequence,
         intent: Intent::Play {
+            enhanced: false,
             slot,
             version,
             point,
@@ -144,6 +145,7 @@ fn active_consumes_once_after_deployment_and_uses_caster_from_slot() {
             cmd(
                 1,
                 Intent::Play {
+                    enhanced: false,
                     slot,
                     version: 0,
                     point: Point::new(220., 820.)
@@ -196,15 +198,15 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         }
         g.drain_events().for_each(drop);
     }
-    // classic-23, seed 2026. Pin integers at regulation landmarks so a rules change is reviewed
+    // classic-25, seed 2026. Pin integers at regulation landmarks so a rules change is reviewed
     // even when an updated engine and its own replay still agree with each other.
     assert_eq!(
         checkpoints,
         [
             (100, 14, 18033, 5, 1),
             (1000, 14, 16734, 44, 1),
-            (2000, 17, 16590, 87, 1),
-            (4256, 18, 13647, 186, 2),
+            (2000, 17, 16698, 87, 1),
+            (3700, 21, 15884, 161, 3),
         ]
     );
     assert!(record.commands.len() > 30);
@@ -277,6 +279,7 @@ fn recorded_client_tick_and_receipt_preserve_the_authority_timeline() {
         team: Team::Blue,
         sequence: 1,
         intent: Intent::Play {
+            enhanced: false,
             slot,
             version: 0,
             point: Point::new(220., 860.),

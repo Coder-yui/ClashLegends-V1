@@ -29,6 +29,7 @@ fn deploy(game: &mut ClassicMatch, seat: usize, key: &str, point: Point) {
         team: seat_team(seat),
         sequence: view.acknowledged + 1,
         intent: Intent::Play {
+            enhanced: false,
             slot: view.hand.iter().position(|&card| card == key).unwrap() as u8,
             version: view.version,
             point,

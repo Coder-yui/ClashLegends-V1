@@ -18,6 +18,7 @@ fn scheduled_lulu_releases_two_fixed_flights_before_pix_are_born() {
             team: Team::Blue,
             sequence: 1,
             intent: Intent::Play {
+                enhanced: false,
                 slot,
                 version: hand.version,
                 point: Point::new(220., 860.),
@@ -191,7 +192,12 @@ fn periodic_summon_and_weapon_swap_wait_for_knockback_then_restart_the_period() 
         let id = field.spawn(Team::Blue, pos, units::unit(key)).unwrap();
         field.step(&[]);
         let due = if key == "jayce" {
-            field.actors[&id].card_state.timed_form.due.unwrap_or(0)
+            field.actors[&id]
+                .card_state
+                .forms
+                .timed_form
+                .due
+                .unwrap_or(0)
         } else {
             assert_eq!(field.summon_flights.len(), 2);
             field.tick + interval
@@ -214,15 +220,15 @@ fn periodic_summon_and_weapon_swap_wait_for_knockback_then_restart_the_period() 
         for _ in 0..4 {
             field.step(&[]);
             assert!(field.summon_flights.is_empty());
-            assert!(!field.actors[&id].card_state.changed_form);
+            assert!(!field.actors[&id].card_state.forms.changed);
         }
         assert!(field.actors[&id].flight.is_none());
         field.step(&[]);
         let actual = field.tick;
         if key == "jayce" {
             let state = &field.actors[&id].card_state;
-            assert!(state.changed_form);
-            assert_eq!(state.timed_form.due.unwrap_or(0), actual + interval);
+            assert!(state.forms.changed);
+            assert_eq!(state.forms.timed_form.due.unwrap_or(0), actual + interval);
         } else {
             assert_eq!(field.summon_flights.len(), 2);
             assert!(field
@@ -232,11 +238,11 @@ fn periodic_summon_and_weapon_swap_wait_for_knockback_then_restart_the_period() 
         }
         while field.tick + 1 < actual + interval {
             field.step(&[]);
-            assert_eq!(field.actors[&id].card_state.changed_form, key == "jayce");
+            assert_eq!(field.actors[&id].card_state.forms.changed, key == "jayce");
             assert!(field.summon_flights.iter().all(|f| f.view.start == actual));
         }
         field.step(&[]);
-        assert!(!field.actors[&id].card_state.changed_form);
+        assert!(!field.actors[&id].card_state.forms.changed);
         if key == "lulu" {
             assert_eq!(field.summon_flights.len(), 2);
         }
@@ -258,7 +264,7 @@ fn gnar_counts_released_boomerang_and_waits_only_for_freeze_and_stasis() {
         let target = field
             .spawn(Team::Red, pos + Point::new(140., 0.), target_dummy(1000))
             .unwrap();
-        field.actors.get_mut(&gnar).unwrap().card_state.form_hits = 5;
+        field.actors.get_mut(&gnar).unwrap().card_state.forms.hits = 5;
         while field.shots.is_empty() {
             field.step(&[]);
             assert!(field.tick < 20);
@@ -290,10 +296,10 @@ fn gnar_counts_released_boomerang_and_waits_only_for_freeze_and_stasis() {
             .any(|c| matches!(c, Control::Freeze | Control::Stasis))
         {
             let small = &field.actors[&gnar];
-            assert!(!small.card_state.changed_form);
-            assert_eq!(small.card_state.form_hits, 6);
-            assert!(small.card_state.hit_form.due.is_some());
-            assert!(small.card_state.form_transition.is_none());
+            assert!(!small.card_state.forms.changed);
+            assert_eq!(small.card_state.forms.hits, 6);
+            assert!(small.card_state.forms.hit_form.due.is_some());
+            assert!(small.card_state.forms.transition.is_none());
             for (i, &c) in controls.iter().enumerate() {
                 field.remove_control(gnar, c, 0).unwrap();
                 if i + 1 == controls.len() {
@@ -302,15 +308,15 @@ fn gnar_counts_released_boomerang_and_waits_only_for_freeze_and_stasis() {
                 }
                 field.step(&[]);
                 assert_eq!(
-                    field.actors[&gnar].card_state.changed_form,
+                    field.actors[&gnar].card_state.forms.changed,
                     i + 1 == controls.len()
                 );
             }
         }
         let mega = &field.actors[&gnar];
-        assert!(mega.card_state.changed_form);
-        assert_eq!(mega.card_state.form_transition.unwrap().start, field.tick);
-        assert_eq!(mega.card_state.form_hits, 0);
+        assert!(mega.card_state.forms.changed);
+        assert_eq!(mega.card_state.forms.transition.unwrap().start, field.tick);
+        assert_eq!(mega.card_state.forms.hits, 0);
         if knockback {
             assert!(mega.flight.is_some());
             let before = mega.pos;
@@ -340,17 +346,18 @@ fn mega_gnar_keeps_a_single_pending_revert_until_stasis_expires() {
     for _ in 0..5 {
         field.hit_form_progress(gnar, mega);
     }
-    assert_eq!(field.actors[&gnar].card_state.form_hits, 4);
+    assert_eq!(field.actors[&gnar].card_state.forms.hits, 4);
     for _ in 0..3 {
         field.step(&[]);
-        assert!(field.actors[&gnar].card_state.changed_form);
+        assert!(field.actors[&gnar].card_state.forms.changed);
     }
     field.step(&[]);
-    assert!(!field.actors[&gnar].card_state.changed_form);
+    assert!(!field.actors[&gnar].card_state.forms.changed);
     assert_eq!(
         field.actors[&gnar]
             .card_state
-            .form_transition
+            .forms
+            .transition
             .unwrap()
             .start,
         field.tick

@@ -96,9 +96,18 @@ fn corrosion_checks_contact_at_landing_and_only_the_skill_adds_a_burst() {
         let late = g.battle.spawn(Team::Red, outside, dummy.clone()).unwrap();
         let ally = g.battle.spawn(Team::Blue, edge, dummy.clone()).unwrap();
         let protected = g.battle.spawn(Team::Red, edge, dummy).unwrap();
-        g.battle.actors.get_mut(&protected).unwrap().effect_shield_until = 6;
+        g.battle
+            .actors
+            .get_mut(&protected)
+            .unwrap()
+            .effect_shield_until = 6;
         let cast = spells::SpellCast::new(
-            &mut g, key, choice, spells::CardSpell::Corrosion, Team::Blue, center,
+            &mut g,
+            key,
+            choice,
+            spells::CardSpell::Corrosion,
+            Team::Blue,
+            center,
         );
         g.spells.push(cast);
         for tick in 0..=108 {
@@ -110,7 +119,11 @@ fn corrosion_checks_contact_at_landing_and_only_the_skill_adds_a_burst() {
                 g.battle.actors.get_mut(&departed).unwrap().pos = outside;
                 g.battle.actors.get_mut(&arriving).unwrap().pos = edge;
             }
-            g.battle.actors.get_mut(&late).unwrap().pos = if (8..20).contains(&tick) { edge } else { outside };
+            g.battle.actors.get_mut(&late).unwrap().pos = if (8..20).contains(&tick) {
+                edge
+            } else {
+                outside
+            };
             let mut changes = Vec::new();
             g.tick_spells(&mut changes);
             g.battle.commit(changes);
@@ -119,15 +132,25 @@ fn corrosion_checks_contact_at_landing_and_only_the_skill_adds_a_burst() {
                 assert_eq!(actors[&protected].effect_shield_until, 6);
             }
             let hits = (tick.saturating_sub(5) / 10) as i32;
-            let (burst, tower_burst) = if choice.is_some() && tick >= 5 { (120, 36) } else { (0, 0) };
+            let (burst, tower_burst) = if choice.is_some() && tick >= 5 {
+                (120, 36)
+            } else {
+                (0, 0)
+            };
             for id in [victim, arriving] {
                 assert_eq!(actors[&id].hp, 1000 - burst - hits * 60);
-                assert_eq!(actors[&id].effective_slows(), (if (5..107).contains(&tick) { 800 } else { 1000 }, 1000));
+                assert_eq!(
+                    actors[&id].effective_slows(),
+                    (if (5..107).contains(&tick) { 800 } else { 1000 }, 1000)
+                );
             }
             assert_eq!(actors[&tower].hp, tower_hp - tower_burst - hits * 18);
             assert_eq!(actors[&tower].effective_slows(), (1000, 1000));
             assert_eq!(actors[&late].hp, if tick < 15 { 1000 } else { 940 });
-            assert_eq!(actors[&late].effective_slows(), (if (8..21).contains(&tick) { 800 } else { 1000 }, 1000));
+            assert_eq!(
+                actors[&late].effective_slows(),
+                (if (8..21).contains(&tick) { 800 } else { 1000 }, 1000)
+            );
             for id in [ally, protected, departed] {
                 assert_eq!(actors[&id].hp, 1000);
                 assert_eq!(actors[&id].effective_slows(), (1000, 1000));
@@ -146,14 +169,38 @@ fn final_spark_marks_only_unblocked_enhanced_hits_and_blinds_only_troops() {
         unit.radius = 18.;
         let mut air = unit.clone();
         air.layer = crate::Layer::Air;
-        let ground = g.battle.spawn(Team::Red, Point::new(340., 540.), unit.clone()).unwrap();
-        let flying = g.battle.spawn(Team::Red, Point::new(340., 420.), air).unwrap();
-        let outside = g.battle.spawn(Team::Red, Point::new(380., 300.), unit.clone()).unwrap();
-        let blocked = g.battle.spawn(Team::Red, Point::new(340., 300.), unit.clone()).unwrap();
-        g.battle.actors.get_mut(&blocked).unwrap().effect_shield_until = 100;
-        let ally = g.battle.spawn(Team::Blue, Point::new(340., 740.), unit).unwrap();
+        let ground = g
+            .battle
+            .spawn(Team::Red, Point::new(340., 540.), unit.clone())
+            .unwrap();
+        let flying = g
+            .battle
+            .spawn(Team::Red, Point::new(340., 420.), air)
+            .unwrap();
+        let outside = g
+            .battle
+            .spawn(Team::Red, Point::new(380., 300.), unit.clone())
+            .unwrap();
+        let blocked = g
+            .battle
+            .spawn(Team::Red, Point::new(340., 300.), unit.clone())
+            .unwrap();
+        g.battle
+            .actors
+            .get_mut(&blocked)
+            .unwrap()
+            .effect_shield_until = 100;
+        let ally = g
+            .battle
+            .spawn(Team::Blue, Point::new(340., 740.), unit)
+            .unwrap();
         let cast = spells::SpellCast::new(
-            &mut g, key, choice, spells::CardSpell::FinalSpark, Team::Blue, Point::new(340., 820.),
+            &mut g,
+            key,
+            choice,
+            spells::CardSpell::FinalSpark,
+            Team::Blue,
+            Point::new(340., 820.),
         );
         g.spells.push(cast);
         let mut damage = Vec::new();
@@ -164,17 +211,29 @@ fn final_spark_marks_only_unblocked_enhanced_hits_and_blinds_only_troops() {
         assert_eq!(damage.len(), 3);
         let mut contacts = Vec::new();
         for e in g.drain_events() {
-            if let Fact::SpellContact { key: card, target, .. } = e.fact {
+            if let Fact::SpellContact {
+                key: card, target, ..
+            } = e.fact
+            {
                 assert_eq!(card, key);
                 assert_eq!(e.tick, 20);
                 contacts.push(target);
             }
         }
         contacts.sort_unstable();
-        assert_eq!(contacts, if choice.is_some() { vec![nexus, ground, flying] } else { vec![] });
+        assert_eq!(
+            contacts,
+            if choice.is_some() {
+                vec![nexus, ground, flying]
+            } else {
+                vec![]
+            }
+        );
         for id in [ground, flying, nexus, outside, blocked, ally] {
-            assert_eq!(g.battle.actors[&id].visual_state(55).blind,
-                choice.is_some() && [ground, flying].contains(&id));
+            assert_eq!(
+                g.battle.actors[&id].visual_state(55).blind,
+                choice.is_some() && [ground, flying].contains(&id)
+            );
         }
     }
 }
@@ -189,11 +248,25 @@ fn cask_only_marks_unblocked_targets_for_volatile_powder() {
         let near = center + Point::new(80., 0.);
         let troop = g.battle.spawn(Team::Red, near, target_dummy(1000)).unwrap();
         let guarded = center + Point::new(0., 100.);
-        let blocked = g.battle.spawn(Team::Red, guarded, target_dummy(1000)).unwrap();
-        g.battle.actors.get_mut(&blocked).unwrap().effect_shield_until = 100;
-        g.battle.spawn(Team::Blue, near, target_dummy(1000)).unwrap();
+        let blocked = g
+            .battle
+            .spawn(Team::Red, guarded, target_dummy(1000))
+            .unwrap();
+        g.battle
+            .actors
+            .get_mut(&blocked)
+            .unwrap()
+            .effect_shield_until = 100;
+        g.battle
+            .spawn(Team::Blue, near, target_dummy(1000))
+            .unwrap();
         let cast = spells::SpellCast::new(
-            &mut g, key, choice, spells::CardSpell::Cask, Team::Blue, center,
+            &mut g,
+            key,
+            choice,
+            spells::CardSpell::Cask,
+            Team::Blue,
+            center,
         );
         g.spells.push(cast);
         let mut damage = Vec::new();
@@ -204,7 +277,13 @@ fn cask_only_marks_unblocked_targets_for_volatile_powder() {
         assert_eq!(damage.len(), 2);
         let mut contacts = Vec::new();
         for e in g.drain_events() {
-            if let Fact::SpellContact { key: card, radius, position, target } = e.fact {
+            if let Fact::SpellContact {
+                key: card,
+                radius,
+                position,
+                target,
+            } = e.fact
+            {
                 assert_eq!(card, key);
                 assert_eq!(radius, Some(105.));
                 assert_eq!(position, if target == tower { center } else { near });
@@ -212,7 +291,14 @@ fn cask_only_marks_unblocked_targets_for_volatile_powder() {
             }
         }
         contacts.sort_unstable();
-        assert_eq!(contacts, if choice.is_some() { vec![tower, troop] } else { vec![] });
+        assert_eq!(
+            contacts,
+            if choice.is_some() {
+                vec![tower, troop]
+            } else {
+                vec![]
+            }
+        );
     }
 }
 
@@ -229,10 +315,21 @@ fn inferno_contacts_only_mark_unblocked_enemy_hits_of_the_enhanced_cast() {
         let outer = g.battle.spawn(Team::Red, edge, dummy).unwrap();
         let near = center + Point::new(0., 100.);
         let protected = g.battle.spawn(Team::Red, near, target_dummy(1000)).unwrap();
-        g.battle.actors.get_mut(&protected).unwrap().effect_shield_until = 100;
-        g.battle.spawn(Team::Blue, near, target_dummy(1000)).unwrap();
+        g.battle
+            .actors
+            .get_mut(&protected)
+            .unwrap()
+            .effect_shield_until = 100;
+        g.battle
+            .spawn(Team::Blue, near, target_dummy(1000))
+            .unwrap();
         let cast = spells::SpellCast::new(
-            &mut g, key, choice, spells::CardSpell::InfernoBomb, Team::Blue, center,
+            &mut g,
+            key,
+            choice,
+            spells::CardSpell::InfernoBomb,
+            Team::Blue,
+            center,
         );
         g.spells.push(cast);
         for tick in 0..80 {
@@ -241,7 +338,13 @@ fn inferno_contacts_only_mark_unblocked_enemy_hits_of_the_enhanced_cast() {
         }
         let mut contacts = Vec::new();
         for e in g.drain_events() {
-            if let Fact::SpellContact { key: card, radius, position, target } = e.fact {
+            if let Fact::SpellContact {
+                key: card,
+                radius,
+                position,
+                target,
+            } = e.fact
+            {
                 assert_eq!(card, key);
                 assert_eq!(radius, Some(160.));
                 assert_eq!(position, if target == tower { center } else { edge });
@@ -249,7 +352,14 @@ fn inferno_contacts_only_mark_unblocked_enemy_hits_of_the_enhanced_cast() {
             }
         }
         contacts.sort_unstable();
-        assert_eq!(contacts, if choice.is_some() { vec![tower, outer] } else { vec![] });
+        assert_eq!(
+            contacts,
+            if choice.is_some() {
+                vec![tower, outer]
+            } else {
+                vec![]
+            }
+        );
     }
 }
 
@@ -259,22 +369,49 @@ fn stellar_pull_tracks_only_visible_unblocked_contacts_and_restarts_after_exit()
     let mut game = game(key, 0);
     let center = Point::new(340., 820.);
     let point = center + Point::new(80., 0.);
-    let target = game.battle.spawn(Team::Red, point, target_dummy(1000)).unwrap();
-    let shielded = game.battle.spawn(Team::Red, center, target_dummy(1000)).unwrap();
-    game.battle.actors.get_mut(&shielded).unwrap().effect_shield_until = 50;
-    game.battle.spawn(Team::Blue, center, target_dummy(1000)).unwrap();
-    let cast = spells::SpellCast::new(&mut game, key, None, spells::CardSpell::Stellar, Team::Blue, center);
+    let target = game
+        .battle
+        .spawn(Team::Red, point, target_dummy(1000))
+        .unwrap();
+    let shielded = game
+        .battle
+        .spawn(Team::Red, center, target_dummy(1000))
+        .unwrap();
+    game.battle
+        .actors
+        .get_mut(&shielded)
+        .unwrap()
+        .effect_shield_until = 50;
+    game.battle
+        .spawn(Team::Blue, center, target_dummy(1000))
+        .unwrap();
+    let cast = spells::SpellCast::new(
+        &mut game,
+        key,
+        None,
+        spells::CardSpell::Stellar,
+        Team::Blue,
+        center,
+    );
     game.spells.push(cast);
     for (tick, start) in [(0, Some(0)), (1, Some(0)), (2, None), (3, Some(3))] {
         game.battle.tick = tick;
-        game.battle.actors.get_mut(&target).unwrap().pos =
-            if tick == 2 { point + Point::new(150., 0.) } else { point };
+        game.battle.actors.get_mut(&target).unwrap().pos = if tick == 2 {
+            point + Point::new(150., 0.)
+        } else {
+            point
+        };
         game.tick_spells(&mut Vec::new());
         let mut field = game.battle.snapshot();
         let spell = game.spell_views(&field).next().unwrap();
         assert_eq!(spell["pulls"], json!(start.map(|t| [(target, t)])));
         field.units.retain(|u| u.id != target);
-        assert!(game.spell_views(&field).next().unwrap().get("pulls").is_none());
+        assert!(game
+            .spell_views(&field)
+            .next()
+            .unwrap()
+            .get("pulls")
+            .is_none());
     }
 }
 
@@ -450,7 +587,7 @@ fn bear_landing_and_burn_each_select_their_own_target_damage() {
                 .unwrap(),
         );
     }
-    play(&mut game, "airdrop_bear", Point::new(260., 820.)).unwrap();
+    play_mode(&mut game, "airdrop_bear", Point::new(260., 820.), true).unwrap();
     for _ in 0..42 {
         game.step(&[]);
     }
@@ -530,7 +667,7 @@ fn permanent_growth_survives_each_form_without_granting_health_twice() {
                 let before = &battle.actors[&id];
                 let old_hp = before.hp;
                 let old_max = before.def.hp;
-                let entering = !before.card_state.changed_form;
+                let entering = !before.card_state.forms.changed;
                 assert!(battle.switch_card_form(id, false));
                 let rule = &roster::rules()[key];
                 let base = if entering {
@@ -612,4 +749,130 @@ fn scheduled_revert_keeps_growth_received_in_either_form() {
         assert_eq!(actor.def.hp, base.hp + bonus);
         assert!((actor.def.radius - base.radius * 1.3).abs() < 1e-9);
     }
+}
+
+#[test]
+fn recovery_uses_remaining_time_without_moving_the_next_release_deadline() {
+    for key in ["ashe", "darius", "sett", "samira"] {
+        let mut field = practice_field();
+        let p = Point::new(300., 300.);
+        let id = field.spawn(Team::Blue, p, units::unit(key)).unwrap();
+        field
+            .spawn(Team::Red, p + Point::new(50., 0.), target_dummy(5000))
+            .unwrap();
+        let mut first = None;
+        let mut last = 0.;
+        let mut anchors = 0;
+        for _ in 0..100 {
+            if let Some((release, _)) = first {
+                let rate = match field.tick - release {
+                    0..=1 => 1000,
+                    2..=5 => 500,
+                    6..=7 => 1500,
+                    _ => 1000,
+                };
+                field.actors.get_mut(&id).unwrap().empowerment = Some(crate::status::Empowerment {
+                    movement: 1000,
+                    attack: rate,
+                    damage: 1000,
+                    until: 200,
+                });
+            }
+            field.step(&[]);
+            let a = &field.actors[&id];
+            let Some(t) = a.attack.filter(|t| t.released) else {
+                continue;
+            };
+            let Some((release, due)) = first else {
+                first = Some((field.tick, a.next_attack));
+                continue;
+            };
+            if t.release != release {
+                // The rate can change after we started the next windup.
+                // Its own cost can then bind later than the previous deadline.
+                assert!(t.due >= due && a.attack_clock >= t.due, "{key}");
+                assert!(a.attack_clock - u64::from(a.rates().1) < t.due, "{key}");
+                break;
+            }
+            assert_eq!(a.next_attack, due);
+            let (start, progress) = t.recovery.map_or((release, 0.), |r| {
+                anchors += 1;
+                (r.tick, r.progress)
+            });
+            let now =
+                progress + (1. - progress) * (field.tick - start) as f64 / (t.end - start) as f64;
+            assert!(last < now && now < 1., "{key} {last} -> {now}");
+            last = now;
+        }
+        assert!(
+            anchors > 0 && field.actors[&id].card_state.attacks.swing == 2,
+            "{key}"
+        );
+    }
+}
+
+#[test]
+fn wave_checks_each_swept_trapezoid_and_deduplicates_contacts() {
+    let mut field = practice_field();
+    let pos = Point::new(300., 300.);
+    let id = field
+        .spawn(Team::Blue, pos, units::unit("kayle_ranged"))
+        .unwrap();
+    let actor = &field.actors[&id];
+    let origin = pos + Point::new(actor.def.radius, 0.);
+    let mut target = crate::targeting::Body::from(actor);
+    target.pos = origin + Point::new(80., 0.);
+    let wave = zones::Wave::new(actor, target, actor.def.rules.unwrap(), 0);
+    let mut dummy = target_dummy(500);
+    dummy.radius = 10.;
+    // First step covers x=[0,21], half width 24 -> 28.2. One disc
+    // touches the sloped edge, one only touches the extended corner box.
+    let tangent = 24. + 10. * 0.2 + 10. * 1.04_f64.sqrt();
+    let side = field
+        .spawn(Team::Red, origin + Point::new(10., tangent), dummy.clone())
+        .unwrap();
+    let corner = field
+        .spawn(Team::Red, origin + Point::new(30., -38.), dummy)
+        .unwrap();
+    field.tick = wave.view().start;
+    field.attack_waves.push(wave);
+    field.advance_waves();
+    assert_eq!(field.actors[&side].hp, 445);
+    assert_eq!(field.actors[&corner].hp, 500);
+    field.tick += 1;
+    field.advance_waves();
+    assert_eq!(field.actors[&side].hp, 445);
+    assert_eq!(field.actors[&corner].hp, 445);
+}
+
+#[test]
+fn a_tangent_lock_uses_the_same_tolerance_as_starting_the_attack() {
+    use crate::targeting::Perception;
+    let mut field = practice_field();
+    let p = Point::new(300., 300.);
+    let source = field
+        .spawn(Team::Blue, p, units::unit("ranged_minion"))
+        .unwrap();
+    let dummy = target_dummy(500);
+    let a = &field.actors[&source];
+    let reach = a.def.radius + a.def.range + dummy.radius;
+    let old = field
+        .spawn(Team::Red, p + Point::new(reach + 1e-12, 0.), dummy.clone())
+        .unwrap();
+    let closer = field
+        .spawn(Team::Red, p + Point::new(0., 70.), dummy)
+        .unwrap();
+    let a = field.actors.get_mut(&source).unwrap();
+    a.target = Some(old);
+    a.activity = crate::Activity::Recover;
+    let choose = |field: &Battle| {
+        Perception::new(&field.actors)
+            .choose(&field.actors[&source], 500.)
+            .unwrap()
+            .0
+            .id
+    };
+    assert_eq!(choose(&field), old);
+    field.actors.get_mut(&old).unwrap().pos.x += 0.0001;
+    assert_eq!(choose(&field), closer);
 }

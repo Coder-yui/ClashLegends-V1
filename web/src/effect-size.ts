@@ -1,7 +1,7 @@
 import { jinxParticleScale } from "./jinx-effects";
 import artScales from "./model-art-scales.json";
 import battleRules from "../../content/battle_rules.json";
-import type { Unit } from "./battle-field";
+import type { Unit } from "./battle-frame";
 import type { SizePolicy } from "./effect-size-policy";
 import scales from "./model-effect-scales.json";
 import boxes from "./native-unit-boxes.json";

@@ -1,5 +1,5 @@
 // The first snapshot on each connection is the baseline for one-shot effects.
-export const BATTLE_PROTOCOL = 3;
+export const BATTLE_PROTOCOL = 4;
 export type Point = { x: number; y: number };
 export interface BattleSound {
   kind: string;
@@ -30,6 +30,7 @@ export interface BattleEvent {
   fact: { kind: string; data: unknown };
 }
 export interface EventWindow {
+  motion?: import("./motion-history").MotionHistory;
   baseline?: boolean;
   after: number;
   cursor: number;

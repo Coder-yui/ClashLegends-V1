@@ -284,7 +284,11 @@ export function CardInformation({
                 compact
               />
             </div>
-            {rule && (
+            {card.type === "spell" ? (
+              <small>
+                主动槽法术可直接使用。先选技能再出牌，额外消耗 {rule?.cost ?? skill.cost ?? 0} 金币。
+              </small>
+            ) : rule && (
               <small>
                 金币消耗{" "}
                 {rule.costByUse.length

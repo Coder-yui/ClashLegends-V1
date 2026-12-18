@@ -3,51 +3,12 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 
-const base = process.env.LOBBY_URL ?? "http://127.0.0.1:4317";
+import { openMotionLab } from "./motion-lab.mjs";
+
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 840 } });
-  const errors = [];
-  page.on("pageerror", e => errors.push(e.message));
-  page.on("console", m => {
-    if (/THREE.PropertyBinding|WebGLProgram: Shader Error|Battle model unavailable/.test(m.text())) errors.push(m.text());
-  });
-  await page.addInitScript(() => {
-    const scenes = [];
-    window.__THREE_DEVTOOLS__ = new EventTarget();
-    window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
-      if (detail.isScene) scenes.push(detail);
-    });
-    window.scenes = scenes;
-    window.rig = id => scenes.map(s => s.getObjectById(id)).find(Boolean);
-    document.addEventListener("battle-render", e => window.paint = e.detail, true);
-    const Socket = WebSocket;
-    window.WebSocket = class extends Socket {
-      constructor(...args) {
-        super(...args);
-        if (!String(args[0]).endsWith("/workbench/live")) return;
-        // Feed a previously received lab snapshot back to the page only.
-        window.replaySnapshot = frame => this.dispatchEvent(
-          new MessageEvent("message", { data: JSON.stringify(frame) }));
-        let pending;
-        window.edit = cmd => new Promise((resolve, reject) => {
-          pending = { resolve, reject };
-          this.send(JSON.stringify(cmd));
-        });
-        this.addEventListener("message", e => {
-          const f = JSON.parse(e.data);
-          if (f.type === "error") pending?.reject(Error(f.message));
-          if (f.type !== "frame") return;
-          window.frame = f;
-          pending?.resolve();
-          pending = undefined;
-        });
-      }
-    };
-  });
-  await page.goto(base + "/play/workbench?animationTrace");
-  await page.getByRole("button", { name: "暂停战斗" }).click();
-  await page.waitForFunction(() => window.frame?.lab.paused);
+  const errors = await openMotionLab(page);
   const report = await page.evaluate(async () => {
     const { edit } = window;
     const unit = () => window.frame.units.find(u => u.kind === "pantheon");

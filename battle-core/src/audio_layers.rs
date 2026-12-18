@@ -101,9 +101,9 @@ pub(crate) fn cue(origin: crate::ActionOrigin, name: &str) -> Option<&'static st
 impl Actor {
     pub(crate) fn audio_states(&self, tick: u64) -> Vec<AudioState> {
         let mut out = Vec::new();
-        let key = self.audio_kind();
+        let key = self.base_kind();
         let s = &self.card_state;
-        let form = s.changed_form;
+        let form = s.forms.changed;
         let local = families(key, form, self.team);
         let mut add = |kind: &'static str,
                        name: &'static str,
@@ -162,23 +162,30 @@ impl Actor {
             add("sun_disc", "solar_aegis", start, true, pos, false);
         }
         if let Some(start) = self.shields.lightning_start() {
-            add("medium_lightning", "lightning_shield", start, false, pos, false);
+            add(
+                "medium_lightning",
+                "lightning_shield",
+                start,
+                false,
+                pos,
+                false,
+            );
         }
-        if s.tower_disable_audio_until > tick && self.has(Control::Stun) {
+        if s.presentation.tower_disable_audio_until > tick && self.has(Control::Stun) {
             add(
                 "medium_lightning",
                 "tower_disable",
-                s.tower_disable_audio_until,
+                s.presentation.tower_disable_audio_until,
                 true,
                 pos,
                 false,
             );
         }
         let mut state = |name, serial, looping| add(key, name, serial, looping, pos, false);
-        if let Some((_, end)) = s.entry.filter(|v| v.1 > tick) {
+        if let Some((_, end)) = s.mobility.entry.filter(|v| v.1 > tick) {
             state("pre_deploy", end, true);
         }
-        if s.persistent_audio_until > tick {
+        if s.presentation.persistent_audio_until > tick {
             state("persistent_area", 0, true);
         }
         if self
@@ -194,17 +201,17 @@ impl Actor {
         }
         if tick >= self.ready_tick
             && (self.activity == Activity::Idle || key == "nexus")
-            && tick >= s.cast_end
+            && tick >= s.cast.end
         {
             state("idle", 0, true);
         }
         if self.activity == Activity::Mending && !self.disabled() {
             state("mend", 0, true);
         }
-        if s.in_terrain {
+        if s.mobility.in_terrain {
             state("terrain", 0, true);
         }
-        if s.dormant {
+        if s.lifecycle.dormant {
             state("dormant", 0, false);
         }
         if self.hidden_until > tick {
@@ -216,10 +223,10 @@ impl Actor {
         if self.effect_shield_until > tick {
             state("effect_shield", 0, false);
         }
-        if s.empowered.is_some() {
+        if s.attacks.empowered.is_some() {
             state("empowered_buff", 0, true);
         }
-        if s.rage_until > tick {
+        if s.status.rage_until > tick {
             state("blood_rage", 0, true);
         }
         if self.shields.explosive_active() {
@@ -231,7 +238,7 @@ impl Actor {
         if key == "anivia_egg" {
             state("revival", self.deploy_start, false);
         }
-        if s.burning_aura {
+        if s.lifecycle.burning_aura {
             state("burning_aura", 0, true);
         }
         let active_buff = if key == "jayce" {
@@ -239,18 +246,18 @@ impl Actor {
         } else {
             self.active_skill_buff(tick)
         };
-        if s.immunity > tick && local.is_some_and(|f| f.contains_key("control_immunity")) {
+        if s.status.immunity > tick && local.is_some_and(|f| f.contains_key("control_immunity")) {
             state("control_immunity", 0, false);
         } else if active_buff {
             state("active_buff", 0, false);
         }
-        if s.burst.is_some_and(|b| b.0 > tick && b.1 > 0) {
+        if s.attacks.burst.is_some_and(|b| b.0 > tick && b.1 > 0) {
             state("burst", 0, false);
         }
         if key == "sion" && form && tick == self.ready_tick {
             state("rebirth_ready", 0, false);
         }
-        if let Some(transition) = s.form_transition.filter(|f| {
+        if let Some(transition) = s.forms.transition.filter(|f| {
             self.last_pose_stop.is_none_or(|stop| f.start > stop)
                 && tick < f.start + u64::from(f.ticks.max(1))
         }) {
@@ -270,11 +277,11 @@ impl Actor {
         if let Some(rules) = self.def.rules {
             if rules["skill_resource_max"]
                 .as_f64()
-                .is_some_and(|max| max > 0. && s.resource >= max)
+                .is_some_and(|max| max > 0. && s.meter.value >= max)
             {
                 state("resource", 0, false);
             }
-            if let Some(start) = s.heal_cycle {
+            if let Some(start) = s.status.heal_cycle {
                 if tick >= start
                     && tick
                         < start
@@ -290,18 +297,20 @@ impl Actor {
         }
         if !stasis && !self.has(Control::Freeze) {
             if let Some((name, start, _)) = s
+                .presentation
                 .visual_action
-                .filter(|v| v.2 > tick && (v.0 != "channel" || s.channel.is_some()))
+                .filter(|v| v.2 > tick && (v.0 != "channel" || s.cast.channel.is_some()))
             {
                 add(key, name, start, false, pos, true);
             }
-            if s.cast_end > tick
-                && !s.cast_action.is_empty()
+            if s.cast.end > tick
+                && !s.cast.action.is_empty()
                 && !s
+                    .presentation
                     .visual_action
-                    .is_some_and(|v| v.0 == s.cast_action && v.2 > tick)
+                    .is_some_and(|v| v.0 == s.cast.action && v.2 > tick)
             {
-                add(key, s.cast_action, s.cast_start, false, pos, true);
+                add(key, s.cast.action, s.cast.start, false, pos, true);
             }
         }
         out

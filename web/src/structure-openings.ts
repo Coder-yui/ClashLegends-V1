@@ -1,6 +1,6 @@
 import * as T from "three";
 import rigScales from "./model-effect-scales.json";
-import type { Frame, Unit } from "./battle-field";
+import type { Frame, Unit } from "./battle-frame";
 import { profileFor, type ModelProfile } from "./battle-motion";
 
 export function openingRadius(profile?: ModelProfile) {

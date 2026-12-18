@@ -183,7 +183,7 @@ fn cancel_recovery_on_walk(a: &mut Actor, target: Body, tick: u64) {
     let Some(every) = rules["attack_recovery_cancel_every_hits"].as_u64() else {
         return;
     };
-    let swing = u64::from(a.card_state.swing);
+    let swing = u64::from(a.card_state.attacks.swing);
     if every == 0 || swing == 0 || swing % every != 0 {
         return;
     }
@@ -191,24 +191,11 @@ fn cancel_recovery_on_walk(a: &mut Actor, target: Body, tick: u64) {
         .as_f64()
         .filter(|w| *w > 0.)
     {
-        let (windup, interval) = match a.def.action {
-            crate::Action::Strike {
-                windup, interval, ..
-            }
-            | crate::Action::Shot {
-                windup, interval, ..
-            } => (windup, interval),
-            _ => return,
+        let Some(plan) = a.swing_plan(target, tick, true) else {
+            return;
         };
-        let cycle = a.next_swing(target.role.structure());
-        let close = rules["close_attack_range"]
-            .as_f64()
-            .is_some_and(|r| crate::targeting::gap(a, target) <= r);
-        let segment = crate::combat::attack_segment(a, rules, cycle, close);
         let scale = u64::from(crate::status::NORMAL);
-        let node =
-            crate::attack_nodes::select(a, tick, segment, target.role.structure(), cycle == 1);
-        let windup = node.map_or(u64::from(windup) * scale, |(_, n)| n.windup(interval));
+        let windup = plan.windup;
         let remaining = (a.next_attack - a.attack_clock).saturating_sub(windup);
         if remaining > (window * TICKS_PER_SECOND as f64 * scale as f64).round() as u64 {
             return;
@@ -277,7 +264,7 @@ pub(crate) fn advance(
         let step = a.def.speed * f64::from(a.rates().0)
             / f64::from(crate::status::NORMAL)
             / TICKS_PER_SECOND as f64;
-        if let Some((end, dir)) = a.card_state.cast_heading {
+        if let Some((end, dir)) = a.card_state.cast.heading {
             if tick < end && !a.disabled() && !a.has(Control::Root) {
                 intents.insert(
                     a.id,
@@ -291,12 +278,12 @@ pub(crate) fn advance(
                 max_step = max_step.max(step);
                 continue;
             }
-            a.card_state.cast_heading = None;
+            a.card_state.cast.heading = None;
         }
         if matches!(a.activity, Activity::March | Activity::Chase)
             && !a.disabled()
             && !a.has(Control::Root)
-            && a.card_state.move_lock <= tick
+            && !a.card_state.cast.move_locked(tick)
             && step > 0.
         {
             if let Some(target) = a.target.and_then(|id| view.bodies.get(&id)) {
@@ -329,7 +316,7 @@ pub(crate) fn advance(
             if let Some(f) = fly(&query(map, &blocks, a), a, tick) {
                 facts.push(f)
             }
-            if a.card_state.sweep.is_some() {
+            if a.card_state.mobility.sweep.is_some() {
                 a.contact.sweep_end = Some(a.pos)
             }
         }

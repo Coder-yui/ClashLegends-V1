@@ -209,8 +209,7 @@
       "casts": {
         "anivia.glacial-storm": {
           "clip": "Spell4",
-          "action": "frost_storm",
-          "marker": 0.72
+          "action": "frost_storm"
         }
       },
       "air": true,
@@ -342,8 +341,7 @@
       "casts": {
         "aurelionsol.falling-star-the-skies-descend": {
           "clip": "Spell4",
-          "action": "active",
-          "marker": 1.65
+          "action": "active"
         }
       },
       "air": true,
@@ -448,8 +446,7 @@
       "casts": {
         "azir.arise": {
           "clip": "Azir_Spell2_anm",
-          "action": "active",
-          "marker": 0.25
+          "action": "active"
         }
       },
       "air": false,
@@ -549,8 +546,7 @@
       "casts": {
         "belveth.void-surge": {
           "clip": "Spell1_ult_in_anm",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": true,
@@ -703,8 +699,7 @@
       "casts": {
         "corki.missile-barrage": {
           "clip": "Spell4",
-          "action": "active",
-          "marker": 0.13
+          "action": "active"
         }
       },
       "air": true,
@@ -887,8 +882,7 @@
       "casts": {
         "ekko.chronobreak": {
           "clip": "Spell4",
-          "action": "rewind",
-          "marker": 0.75
+          "action": "rewind"
         }
       },
       "air": false,
@@ -1061,8 +1055,7 @@
       "casts": {
         "garen.judgment": {
           "clip": "Spell3_0",
-          "action": "judgment",
-          "marker": 0.0
+          "action": "judgment"
         }
       },
       "air": false,
@@ -1289,8 +1282,7 @@
       "casts": {
         "graves.quickdraw": {
           "clip": "Spell3",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": false,
@@ -1480,13 +1472,11 @@
       "casts": {
         "gwen.snip-snip": {
           "clip": "Spell1_0",
-          "action": "active_0",
-          "marker": 0.09
+          "action": "active_0"
         },
         "gwen.hallowed-mist": {
           "clip": "Spell2",
-          "action": "hallowed_mist",
-          "marker": 0.0
+          "action": "hallowed_mist"
         }
       },
       "air": false,
@@ -1621,8 +1611,7 @@
       "casts": {
         "hecarim.spirit-of-dread": {
           "clip": "Hecarim_Spell2_anm",
-          "action": "active:cast",
-          "marker": 0.44
+          "action": "active:cast"
         }
       },
       "air": false,
@@ -1758,8 +1747,7 @@
       "casts": {
         "ivern.daisy": {
           "clip": "Spell4",
-          "action": "active",
-          "marker": 0.2
+          "action": "active"
         }
       },
       "air": false,
@@ -2165,8 +2153,7 @@
       "casts": {
         "kassadin.riftwalk": {
           "clip": "Spell4",
-          "action": "active",
-          "marker": 0.25
+          "action": "active"
         }
       },
       "air": false,
@@ -2244,8 +2231,7 @@
       "casts": {
         "kayle.celestial-blessing": {
           "clip": "Spell2_0",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": true,
@@ -2321,8 +2307,7 @@
       "casts": {
         "kayle.celestial-blessing": {
           "clip": "Spell2_0",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": true,
@@ -2415,8 +2400,7 @@
       "casts": {
         "kayn.reaping-slash": {
           "clip": "Spell1_Dash",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": false,
@@ -2503,8 +2487,7 @@
       "casts": {
         "kayn.reaping-slash": {
           "clip": "Spell1_Dash",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": false,
@@ -2591,8 +2574,7 @@
       "casts": {
         "kayn.reaping-slash": {
           "clip": "Spell1_Dash",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": false,
@@ -2665,8 +2647,7 @@
       "casts": {
         "lulu.wild-growth": {
           "clip": "Spell4",
-          "action": "growth",
-          "marker": 0.25
+          "action": "growth"
         }
       },
       "air": false,
@@ -2728,8 +2709,7 @@
       "casts": {
         "malphite.ground-slam": {
           "clip": "Spell3",
-          "action": "active",
-          "marker": 0.25
+          "action": "active"
         }
       },
       "air": false,
@@ -2798,8 +2778,7 @@
       "casts": {
         "malzahar.void-swarm": {
           "clip": "Spell2",
-          "action": "void_swarm",
-          "marker": 0.25
+          "action": "void_swarm"
         }
       },
       "air": true,
@@ -3287,8 +3266,7 @@
       "casts": {
         "ornn.searing-charge": {
           "clip": "Spell3",
-          "action": "ornn_charge",
-          "marker": 0
+          "action": "ornn_charge"
         }
       },
       "air": false,
@@ -3753,8 +3731,7 @@
       "casts": {
         "rift_herald.sweeping-strike": {
           "clip": "SRU_RiftHerald_spinningpunch_anm",
-          "action": "spinning_punch",
-          "marker": 1.57
+          "action": "spinning_punch"
         }
       },
       "air": false,
@@ -3885,8 +3862,7 @@
       "casts": {
         "samira.inferno-trigger": {
           "clip": "Spell4_Start",
-          "action": "inferno",
-          "marker": 0.0
+          "action": "inferno"
         }
       },
       "air": false,
@@ -4122,8 +4098,7 @@
       "casts": {
         "sett.haymaker": {
           "clip": "Sett_spell2_anm",
-          "action": "active",
-          "marker": 0.8
+          "action": "active"
         }
       },
       "air": false,
@@ -4470,8 +4445,7 @@
       "casts": {
         "sona.crescendo": {
           "clip": "Spell4",
-          "action": "crescendo",
-          "marker": 0.3
+          "action": "crescendo"
         }
       },
       "air": true,
@@ -4772,8 +4746,7 @@
       "casts": {
         "twisted_fate.wild-cards": {
           "clip": "Spell1",
-          "action": "wild_cards",
-          "marker": 0.25
+          "action": "wild_cards"
         }
       },
       "air": false,
@@ -5428,8 +5401,7 @@
       "casts": {
         "xin.crescent-guard": {
           "clip": "Spell4",
-          "action": "active",
-          "marker": 0.0
+          "action": "active"
         }
       },
       "air": false,

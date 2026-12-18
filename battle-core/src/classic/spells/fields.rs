@@ -75,7 +75,8 @@ impl SpellCast {
             if let Ok(id) = game.battle.spawn(self.team, p, def) {
                 game.battle.inherit_owner(self.id, id);
                 let a = game.battle.actors.get_mut(&id).unwrap();
-                a.ready_tick = game.battle.tick + ticks(number(self.spec, "spawn_deploy_time", 0.));
+                a.ready_tick =
+                    game.battle.tick + nearest_ticks(number(self.spec, "spawn_deploy_time", 0.));
                 a.activity = Activity::Deploying;
             }
         }
@@ -88,7 +89,7 @@ impl SpellCast {
         let elapsed = tick - self.impact;
         let sound = self.audio_source();
         if self.kind == CardSpell::Summoning {
-            let first = ticks(number(s, "spawn_initial_delay", 0.));
+            let first = nearest_ticks(number(s, "spawn_initial_delay", 0.));
             if elapsed >= first && (elapsed - first).is_multiple_of(self.interval) {
                 if let Some(&offset) = self
                     .offsets
@@ -109,7 +110,7 @@ impl SpellCast {
                 return;
             };
             if a.has(Control::Stasis)
-                || !elapsed.is_multiple_of(ticks(number(sk, "tick_interval", 0.5)))
+                || !elapsed.is_multiple_of(nearest_ticks(number(sk, "tick_interval", 0.5)))
             {
                 return;
             }
@@ -170,15 +171,17 @@ impl SpellCast {
                         id,
                         Control::Stun,
                         self.id,
-                        ticks(number(s, "stun_duration", 0.)) as u32,
+                        nearest_ticks(number(s, "stun_duration", 0.)) as u32,
                         tick,
                     )
                     .is_ok()
                 {
                     if !sk.is_null() && self.matter.is_none() && self.contacted.is_empty() {
                         self.contacted.insert(id);
-                        self.matter =
-                            Some((tick + ticks(number(sk, "dark_matter_delay", 0.)), pos));
+                        self.matter = Some((
+                            tick + nearest_ticks(number(sk, "dark_matter_delay", 0.)),
+                            pos,
+                        ));
                         battle.action_phase(sound, "spell:meteor", pos, Some(id));
                     }
                 }
@@ -199,7 +202,8 @@ impl SpellCast {
             }
             let a = battle.actors.get_mut(&id).unwrap();
             if self.kind == CardSpell::Stellar {
-                if elapsed > 0 && elapsed.is_multiple_of(ticks(number(s, "damage_interval", 0.25)))
+                if elapsed > 0
+                    && elapsed.is_multiple_of(nearest_ticks(number(s, "damage_interval", 0.25)))
                 {
                     let carry = self.damage_remainder.entry(id).or_default();
                     *carry += super::super::damage::enhanced_spell(s, sk, role);
@@ -224,10 +228,13 @@ impl SpellCast {
                     );
                 }
                 if tick < self.last && a.def.role == Role::Troop && a.flight.is_none() {
-                    self.pull_starts.insert(id, previous_pulls.get(&id).copied().unwrap_or(tick));
+                    self.pull_starts
+                        .insert(id, previous_pulls.get(&id).copied().unwrap_or(tick));
                     let delta = center - pos;
                     let step = delta.unit().unwrap_or_default()
-                        * delta.length().min(number(s, "pull_speed", 0.) / 20.);
+                        * delta
+                            .length()
+                            .min(crate::time::per_tick(number(s, "pull_speed", 0.)));
                     a.field_shift = a.field_shift + step;
                 }
             } else {
@@ -237,7 +244,7 @@ impl SpellCast {
                         id,
                         Control::Stun,
                         self.id,
-                        ticks(number(sk, "stun_duration", 0.)) as u32,
+                        nearest_ticks(number(sk, "stun_duration", 0.)) as u32,
                         tick,
                     );
                 }
@@ -253,13 +260,19 @@ impl SpellCast {
                 battle.inherit_owner(self.id, id);
                 if !sk.is_null() {
                     self.bear = Some(id);
-                    battle.actors.get_mut(&id).unwrap().card_state.burning_aura = true;
+                    battle
+                        .actors
+                        .get_mut(&id)
+                        .unwrap()
+                        .card_state
+                        .lifecycle
+                        .burning_aura = true;
                     battle.action_phase(sound, "spell:enraged", self.pos, None);
                     battle.actors.get_mut(&id).unwrap().empowerment = Some(Empowerment {
                         movement: 1000,
                         attack: (1000. * number(sk, "attack_speed_multiplier", 1.)).round() as u16,
                         damage: 1000,
-                        until: tick + ticks(number(sk, "duration", 0.)),
+                        until: tick + nearest_ticks(number(sk, "duration", 0.)),
                     });
                 }
             }

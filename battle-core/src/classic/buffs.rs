@@ -1,0 +1,247 @@
+//! Active modifiers and their expiration. A channel releases control first,
+//! then individual buffs expire before the next aura pass.
+use super::units::stat;
+use crate::{time::ceil_ticks, timeline::Origin, Actor, Battle, Control, Effect, Point, Role};
+
+impl Actor {
+    pub(crate) fn slow_field_radius(&self, tick: u64) -> Option<f64> {
+        let rules = self.def.rules?;
+        let base = rules.get("debuff_aura_radius")?.as_f64()?;
+        Some(if self.card_state.status.aura_until > tick {
+            stat(rules, "debuff_aura_active_radius", base)
+        } else {
+            base
+        })
+    }
+
+    pub(crate) fn hyper_charge_until(&self, tick: u64) -> Option<u64> {
+        self.card_state
+            .attacks
+            .burst
+            .filter(|&(end, charges, _)| end > tick && charges > 0 && !self.has(Control::Stasis))
+            .map(|(end, _, _)| end)
+    }
+
+    pub(super) fn skill_buff_start(&self, tick: u64) -> Option<u64> {
+        let state = &self.card_state;
+        if state.status.buff_spec.is_some() && tick < state.status.aura_until {
+            return Some(state.status.buff_start);
+        }
+        let (end, _, spec) = state.status.reduction?;
+        (tick < end).then(|| end.saturating_sub(u64::from(ceil_ticks(stat(spec, "duration", 0.)))))
+    }
+
+    pub(crate) fn active_skill_buff(&self, tick: u64) -> bool {
+        let s = &self.card_state;
+        s.status.buff_spec.is_some()
+            || s.mobility.prepared_charge.is_some()
+            || s.status.counter.is_some()
+            || s.status.undying > tick
+            || self.empowerment.is_some_and(|buff| buff.until > tick)
+            || self.effect_shield_until > tick
+            || s.status.lifesteal.is_some_and(|b| b.0 > tick)
+            || s.status.reduction.is_some_and(|b| b.0 > tick)
+            || self.hyper_charge_until(tick).is_some()
+    }
+    pub(crate) fn reduction(&self, tick: u64) -> f64 {
+        self.card_state
+            .status
+            .reduction
+            .filter(|r| tick < r.0)
+            .map_or(0., |r| r.1)
+            .max(if self.shields.has_deployment() {
+                self.def
+                    .rules
+                    .map_or(0., |s| stat(s, "deployment_shield_reduction", 0.))
+            } else {
+                0.
+            })
+    }
+}
+impl Battle {
+    pub(crate) fn advance_card_states(&mut self) {
+        self.expire_channels();
+        let mut bursts = vec![];
+        let mut counters = vec![];
+        for a in self.actors.values_mut() {
+            if a.card_state
+                .attacks
+                .burst
+                .is_some_and(|(until, charges, _)| until <= self.tick || charges == 0)
+            {
+                a.card_state.attacks.burst = None;
+            }
+            if let Some(delay) = a.def.rules.and_then(|s| s["stealth_delay"].as_f64()) {
+                if a.disabled()
+                    || !a.controls.types().is_empty()
+                    || a.slows.rates() != (1000, 1000)
+                    || a.pending_release().is_some()
+                    || a.card_state.cast.end > self.tick
+                {
+                    a.card_state.status.last_stealth_break = self.tick;
+                } else if self.tick.saturating_sub(
+                    a.card_state
+                        .status
+                        .last_stealth_break
+                        .max(a.last_combat_tick.unwrap_or(0)),
+                ) >= u64::from(ceil_ticks(delay))
+                {
+                    a.hidden_until = u64::MAX;
+                }
+            }
+            if a.card_state.status.undying <= self.tick {
+                a.card_state.status.undying = 0;
+            }
+            if a.card_state.status.untargetable <= self.tick {
+                a.card_state.status.untargetable = 0;
+            }
+            if let Some((until, dodges, s)) = a.card_state.status.counter {
+                if until <= self.tick {
+                    a.card_state.status.counter = None;
+                    if !a.has(Control::Stasis) {
+                        counters.push((
+                            Origin {
+                                caster: a.id,
+                                team: a.team,
+                                origin: a.pos,
+                                source_pos: a.pos,
+                                direction: a.facing,
+                            },
+                            s,
+                            dodges,
+                        ));
+                    }
+                }
+            }
+            if a.card_state
+                .status
+                .lifesteal
+                .is_some_and(|(until, _, _)| until <= self.tick)
+            {
+                a.card_state.status.lifesteal = None;
+            }
+            if a.card_state.status.aura_until <= self.tick {
+                a.card_state.status.buff_spec = None;
+            }
+            if let Some((until, range, action, weapon)) = a.card_state.attacks.ranged_base {
+                if until <= self.tick {
+                    a.def.range = range;
+                    a.def.action = action;
+                    a.def.weapon = weapon;
+                    a.card_state.attacks.ranged_base = None;
+                }
+            }
+            if let Some((until, hp_bonus, scale)) = a.card_state.forms.growth {
+                if until <= self.tick {
+                    a.def.hp -= hp_bonus;
+                    a.hp = a.hp.min(a.def.hp);
+                    a.set_radius(a.nominal_radius() / scale);
+                    a.card_state.forms.growth = None;
+                }
+            }
+            if let Some((due, _, s)) = a.card_state.status.reduction {
+                if due <= self.tick {
+                    bursts.push((a.id, a.team, a.pos, s));
+                    a.card_state.status.reduction = None;
+                }
+            }
+        }
+        let mut changes = vec![];
+        for (ctx, s, count) in counters {
+            self.unit_phase(ctx.caster, "counter_strike:explode", None);
+            self.nova_scaled(
+                ctx,
+                s,
+                1. + f64::from(count) * stat(s, "damage_per_dodge", 0.),
+                &mut changes,
+            );
+        }
+        for (id, team, pos, s) in bursts {
+            self.unit_phase(id, "aftershock:explode", None);
+            self.resolve_effects(
+                Origin {
+                    caster: id,
+                    team,
+                    origin: pos,
+                    source_pos: pos,
+                    direction: Point::new(0., 1.),
+                },
+                crate::Shape::Circle {
+                    radius: stat(s, "radius", 0.),
+                },
+                &[Effect::Damage(stat(s, "damage", 0.) as i32)],
+                &mut changes,
+            );
+        }
+        if !changes.is_empty() {
+            self.commit(changes);
+        }
+        self.update_building_auras();
+    }
+    fn update_building_auras(&mut self) {
+        let mut fields = vec![];
+        let mut turrets = vec![];
+        for a in self.actors.values_mut() {
+            a.card_state.status.aura_attack = 1000;
+            let Some(s) = a.def.rules else {
+                continue;
+            };
+            if a.ready_tick > self.tick || a.has(Control::Stasis) {
+                continue;
+            }
+            if s["dormant_without_targets"] == true {
+                turrets.push(a.id);
+            }
+            if s.get("haste_aura_radius").is_some() || s.get("debuff_aura_radius").is_some() {
+                fields.push((a.id, a.team, a.pos, s, a.slow_field_radius(self.tick)));
+            }
+        }
+        for id in turrets {
+            let a = &self.actors[&id];
+            let dormant = !self.actors.values().any(|b| {
+                b.id != id
+                    && crate::targeting::Body::from(b).eligible(a)
+                    && (a.pos - b.pos).length() <= a.def.range + a.def.radius + b.def.radius
+            });
+            self.actors
+                .get_mut(&id)
+                .unwrap()
+                .card_state
+                .lifecycle
+                .dormant = dormant;
+        }
+        for (id, team, pos, s, slow_radius) in fields {
+            let haste = s.get("haste_aura_radius").is_some();
+            let radius = if haste {
+                stat(s, "haste_aura_radius", 0.)
+            } else {
+                slow_radius.unwrap_or(0.)
+            };
+            for b in self.actors.values_mut() {
+                if b.id == id
+                    || (b.team == team) != haste
+                    || !matches!(b.def.role, Role::Troop | Role::Building)
+                    || !crate::targeting::Body::from(&*b).allows(team, pos)
+                    || (b.pos - pos).length() > radius + b.def.radius
+                {
+                    continue;
+                }
+                if haste {
+                    b.card_state.status.aura_attack = b
+                        .card_state
+                        .status
+                        .aura_attack
+                        .max((1000. * stat(s, "haste_aura_multiplier", 1.)).round() as u16);
+                } else {
+                    b.apply_slow(
+                        self.tick,
+                        id,
+                        (1000. * stat(s, "debuff_aura_move_multiplier", 1.)).round() as u16,
+                        (1000. * stat(s, "debuff_aura_attack_multiplier", 1.)).round() as u16,
+                        self.tick + 1,
+                    );
+                }
+            }
+        }
+    }
+}

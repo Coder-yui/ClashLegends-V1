@@ -973,9 +973,11 @@ try {
     check(sword().visual.swordDrawnUntil === controlTick + 60, "silence did not reset the clock");
     await advanceTo(controlTick + 30);
     const beforeDamage = sword().hp;
-    await deploy("corrosion", 1, sword().x, sword().y);
+    // Corrosion reapplies a slow every tick, so it cannot isolate a single hit.
+    await deploy("severing_bolt", 1, sword().x, sword().y);
     await until(() => sword().hp < beforeDamage);
     const damageTick = window.frame.tick;
+    check(sword().visual.swordDrawnUntil === damageTick + 60, "contact did not extend held stance");
     await step();
     check(sword().visual.swordDrawnUntil === damageTick + 60, "incoming damage did not reset the clock");
     await until(() => pose().clip === "Idle_in_sheath", 220);
@@ -983,6 +985,7 @@ try {
     const hpInFold = sword().hp;
     await deploy("corrosion", 1, sword().x, sword().y);
     await until(() => sword().hp < hpInFold);
+    check(sword().movementRate < 1000, "expected continuing slow during fold");
     await step();
     check(pose().clip === "Idle_in_sheath" && sword().visual.swordFold[1] === foldEnd, "incoming damage interrupted the fold");
     await advanceTo(foldEnd);

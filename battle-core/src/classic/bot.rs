@@ -45,6 +45,7 @@ pub fn bot_input(team: Team, state: &MatchView) -> Option<Input> {
             point = state.building_front[lane] + Point::new(2. * state.tile_size, 0.);
         }
         Intent::Play {
+            enhanced: false,
             slot: slot as u8,
             version: own.version,
             point: Point::new(point.x, point.y),
@@ -62,7 +63,13 @@ pub fn bot_input(team: Team, state: &MatchView) -> Option<Input> {
 pub fn roster_bot_input(team: Team, state: &MatchView) -> Option<Input> {
     let mut input = bot_input(team, state)?;
     let own = &state.own;
-    let Intent::Play { slot, point, .. } = &mut input.intent else {
+    let Intent::Play {
+        slot,
+        point,
+        enhanced,
+        ..
+    } = &mut input.intent
+    else {
         if let Intent::Activate { slot, .. } = &mut input.intent {
             let available = (0..2).find(|&i| {
                 own.active[i].is_some_and(|a| a.uses > 0)
@@ -79,6 +86,7 @@ pub fn roster_bot_input(team: Team, state: &MatchView) -> Option<Input> {
         .map(|n| (usize::from(*slot) + n) % 4)
         .find(|&i| own.costs[i] <= own.gold)?;
     *slot = index as u8;
+    *enhanced = own.spell_options[index].is_some_and(|o| own.costs[index] + o.cost <= own.gold);
     let mut key = own.hand[index];
     if key == "mirror" {
         key = own.last?;

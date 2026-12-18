@@ -77,6 +77,11 @@ def clips(value):
 def skill_owner(key, skills, role, action=False):
     for skill in skills:
         name, kind = skill.get("visual_action"), skill["kind"]
+        if action and (binding := skill.get("cast_action")):
+            variants = [binding["base"], binding.get("full"),
+                        *binding.get("by_use", []), *binding.get("by_resource", [])]
+            if role in variants:
+                return skill["id"]
         if (
             action
             and name
@@ -130,6 +135,10 @@ def profile(key, form, options):
     ]
     for skill in skills:
         skill.setdefault("id", skill["name"])
+        # The same battle rule selects the action at runtime. The source export
+        # still supplies the actual clip, tracks, durations and transition graph.
+        if binding := skill.get("cast_action"):
+            skill["visual_action"] = binding["base"]
     bound = defaultdict(set)
     roles, actions, casts, bridges = {}, {}, {}, {}
 
@@ -220,7 +229,8 @@ def profile(key, form, options):
                     casts[owner] = {
                         "clip": sequence[0],
                         "action": name,
-                        "marker": CAST_MARKERS.get(owner, s.get("impact_delay", 0)),
+                        # Host impact_delay is not a sampling time in an ANM.
+                        **({"marker": CAST_MARKERS[owner]} if owner in CAST_MARKERS else {}),
                     }
     idle_entries = {
         "IdleIn", "IdleIn_To_Idle", "Idle_In", "Kayle_IdleInPassive_anm",

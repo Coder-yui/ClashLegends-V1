@@ -6,7 +6,7 @@ import {
   PlaneGeometry,
   ShaderMaterial,
 } from "three";
-import type { Frame, Unit } from "./battle-field";
+import type { Frame, Unit } from "./battle-frame";
 import { showsTeamRing, visualRadius } from "./health-bars";
 import { bearFallProgress, freezeTicks, groundWarningOpacity, lightningPhase, spellRadii } from "./deployment-preview";
 

@@ -16,7 +16,7 @@ import {
   type ClipEvent,
   type Selection,
 } from "./reference-audio";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import { preferences } from "./preferences";
 import {
   contactKey,

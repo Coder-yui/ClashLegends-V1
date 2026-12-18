@@ -12,7 +12,7 @@ import { profileFor, alternateProfile } from "./battle-motion";
 import modelScales from "./model-effect-scales.json";
 import skinIdleData from "../../content/skin_idle_effects.json";
 import type { BodyAnchor } from "./battle-anchors";
-import type { Frame } from "./battle-field";
+import type { Frame } from "./battle-frame";
 import { jinxParticleScale, jinxRocket, jinxWeapon } from "./jinx-effects";
 
 export const unitEffectSockets: Record<string, string> = {

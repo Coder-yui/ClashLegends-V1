@@ -7,12 +7,21 @@ mod build_content;
 mod control_rules;
 #[path = "src/classic/kinds.rs"]
 mod kinds;
+#[path = "src/rule_schema.rs"]
+#[allow(dead_code)]
+mod rule_schema;
+#[path = "src/rule_validation.rs"]
+mod rule_validation;
 #[path = "src/classic/spell_kind.rs"]
 mod spell_kind;
+#[path = "src/time.rs"]
+#[allow(dead_code)]
+mod time;
 fn read(p: &str) -> Value {
     serde_json::from_slice(&fs::read(p).unwrap()).unwrap()
 }
 fn validate_rule(rule: &Value) -> Result<(), String> {
+    rule_validation::validate_fields(rule)?;
     if rule.get("hp").is_some() {
         for field in ["hp", "radius", "damage", "speed", "interval"] {
             let n = rule[field]
@@ -88,6 +97,8 @@ fn validate_rule(rule: &Value) -> Result<(), String> {
     }
     for skill in rule["active_skills"].as_array().into_iter().flatten() {
         if rule["type"] != "spell" {
+            rule_schema::CastDefinition::parse(skill)
+                .map_err(|e| format!("{}: {e}", skill["id"]))?;
             serde_json::from_value::<kinds::SkillKind>(skill["kind"].clone())
                 .map_err(|e| format!("{}: {e}", skill["id"]))?;
         }
@@ -143,6 +154,15 @@ fn main() {
                 .iter()
                 .find(|v| v["id"] == key)
                 .unwrap_or_else(|| panic!("missing rule {key}"));
+            if r["type"] == "spell" {
+                assert!(
+                    r["cost"]
+                        .as_u64()
+                        .zip(spec["cost"].as_u64())
+                        .is_some_and(|(base, extra)| base <= 10 && extra <= 10 - base),
+                    "{key} total spell cost exceeds the wallet"
+                );
+            }
             assert!(spec["cost"].as_u64().is_some_and(|v| v <= 10), "{key} cost");
             if let Some(overrides) = spec["member_skills"].as_object() {
                 for (member, skill) in overrides {
@@ -348,12 +368,35 @@ fn main() {
         "build_content.rs",
         "src/control_rules.rs",
         "src/classic/kinds.rs",
+        "src/time.rs",
+        "src/rule_validation.rs",
+        "src/rule_schema.rs",
         "src/classic/spell_kind.rs",
     ] {
         println!("cargo:rerun-if-changed={path}");
     }
     let gameplay = build_content::gameplay(&public, rules, maps, modes);
     let attacks = read("../content/attack_timing.json");
+    for (key, forms) in attacks.as_object().expect("attack timing catalog") {
+        assert!(
+            forms["base"].is_object(),
+            "{key}: missing base attack timing"
+        );
+        for (form, roles) in forms.as_object().unwrap() {
+            assert!(
+                matches!(form.as_str(), "base" | "alternate") && roles["attack"].is_array(),
+                "{key}/{form}: invalid attack form"
+            );
+            for (role, nodes) in roles.as_object().unwrap() {
+                assert!(
+                    nodes.as_array().is_some_and(|v| !v.is_empty()
+                        && v.iter()
+                            .all(|n| n.as_u64().is_some_and(|n| (1..=1_000_000).contains(&n)))),
+                    "{key}/{form}/{role}: expected nonempty windup ratios in millionths"
+                );
+            }
+        }
+    }
     let digest = Sha256::digest(serde_json::to_vec(&(gameplay, attacks)).unwrap());
     println!(
         "cargo:rustc-env=BATTLE_CONTENT=roster-{}",

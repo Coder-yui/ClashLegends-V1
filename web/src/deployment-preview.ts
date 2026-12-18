@@ -1,5 +1,6 @@
+import { ticksAt } from "./battle-time.ts";
 import data from "../../content/battle_rules.json" with { type: "json" };
-import type { Frame, Unit } from "./battle-field";
+import type { Frame, Unit } from "./battle-frame";
 import type { Point } from "./presentation";
 
 interface Rule {
@@ -29,7 +30,7 @@ interface Rule {
 export const rules: Readonly<Record<string, Rule>> = data;
 // The same blue and red as the bear landing circle.
 export const warningColors = ["71,173,255", "255,87,61"] as const;
-export const freezeTicks = data.freeze.duration * 20;
+export const freezeTicks = ticksAt(data.freeze.duration);
 
 // The third selection ends the cast. Reconstruct the two intervals from the
 // cast window so a seek or an empty strike cannot restart the charge.
@@ -39,7 +40,7 @@ export function lightningPhase(spell: Frame["spells"][number], tick: number) {
 
 // Negative during windup, then 0 at the start of the fall and 1 at impact.
 export function bearFallProgress(spell: Pick<Frame["spells"][number], "impact">, tick: number) {
-  return 1 - (spell.impact - tick) / (data.airdrop_bear.duration * 20);
+  return 1 - (spell.impact - tick) / (ticksAt(data.airdrop_bear.duration));
 }
 
 // Canvas fallback. Local coordinates run from -1 to 1 across the landing disk.
@@ -97,8 +98,8 @@ export function groundWarningOpacity(spell: Frame["spells"][number], tick: numbe
   if (!spell.radius || tick < spell.born) return 0;
   if (spell.key === "airdrop_bear") return Number(tick < spell.impact);
   if (spell.key !== "lightning") return 0;
-  const remaining = spell.end + data.lightning.stun_duration * 20 - tick;
-  return Math.min(1, Math.max(0, remaining / (0.12 * 20)));
+  const remaining = spell.end + ticksAt(data.lightning.stun_duration) - tick;
+  return Math.min(1, Math.max(0, remaining / (ticksAt(0.12))));
 }
 
 // The host moves finished casts out of spells on their final strike.
@@ -328,6 +329,11 @@ function troopCenter(frame: Frame, kind: string, desired: Point, me: number) {
   return best;
 }
 
+export function playCost(frame: Frame, slot: number, skill?: string) {
+  const option = frame.spellOptions?.[slot];
+  return frame.costs[slot] + (option && option.skill === skill ? option.cost : 0);
+}
+
 export function placementAt(
   frame: Frame,
   slot: number,
@@ -432,9 +438,10 @@ export function placementAt(
   const active = skill
     ? rule.active_skills?.find((s) => s.id === skill)
     : undefined;
+  const cost = playCost(frame, slot, skill);
   const state: keyof typeof states = !valid
     ? "invalid"
-    : frame.gold < frame.costs[slot]
+    : frame.gold < cost
       ? "poor"
       : "legal";
   const radii = spellRadii({ key, radius: rule.radius, enhanced: !!active, skillRadius: active?.radius });
@@ -444,6 +451,7 @@ export function placementAt(
     span,
     state,
     members,
+    cost,
     inDeploymentZone,
     spell,
     ruin,

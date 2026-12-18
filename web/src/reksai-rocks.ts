@@ -16,7 +16,7 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import assets from "./reksai-rock-assets.json";
 import type { Track } from "./native-particles";
 import type { LiveParticles } from "./generated/ltk-particles";
-import type { EffectPath, Frame } from "./battle-field";
+import type { EffectPath, Frame } from "./battle-frame";
 
 const dir = "/play/media/arrival/";
 async function load() {

@@ -1,6 +1,7 @@
+import { secondsAt } from "./battle-time.ts";
 // Hits use a stable body centre. Shield shells can follow the posed rig or its resting socket.
 import type { Object3D, Vector3 } from "three";
-import type { Frame, Unit } from "./battle-field";
+import type { Frame, Unit } from "./battle-frame";
 import { gnar, jayce, ranged_minion, siege_minion } from "../../content/battle_rules.json";
 import { flightElevation } from "./model-height";
 import { profileFor } from "./battle-motion";
@@ -77,7 +78,7 @@ export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vec
   const distance = Math.hypot(dx, dz), remaining = Math.hypot(target.x - pos.x, target.y - pos.y);
   const speed = releaseSpeeds[s.sourceKind];
   if (remaining < 0.001) return out.copy(aim);
-  const travel = speed === undefined ? distance : Math.min(distance, Math.max(0, sampleTick - s.born) * speed / 20);
+  const travel = speed === undefined ? distance : Math.min(distance, secondsAt(Math.max(0, sampleTick - s.born)) * speed);
   const fraction = travel / Math.max(1, travel + remaining), hand = 1 - fraction;
   const offset = distance > 0 ? (1 - travel / distance) * hand : 0;
   const sign = seat ? -1 : 1;
