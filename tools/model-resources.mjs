@@ -2,13 +2,18 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import {
   clipRoles,
-  alternateProfile,
+  reachableProfiles,
+  modelBinding,
   profileFor,
   modelProfiles,
   castPack,
   skillPacks,
-  sharedBody,
 } from "../web/src/battle-motion.ts";
+function writeIndex(file, content) {
+  if (!process.argv.includes("--check")) return writeFileSync(file, content);
+  if (readFileSync(file, "utf8") !== content)
+    throw Error("模型清单已过期 " + file.pathname + "，请运行 node tools/model-resources.mjs");
+}
 const profiles = modelProfiles.map((p) => [
   p.asset,
   {
@@ -54,16 +59,10 @@ if (process.argv.includes("--review-packs")) {
       const key = id + "/" + (active ?? "");
       if (seen.has(key)) return;
       seen.add(key);
-      const profile = profileFor({ kind: id, team });
-      const alt = alternateProfile(id);
-      // Jinx and Aatrox switch only through their equipped skill. Gnar, Sion
-      // and Jayce can reach their other body through ordinary combat.
-      const canSwitch = active || !["jinx", "aatrox"].includes(id);
-      for (const body of [profile, canSwitch && alt]) {
-        if (!body) continue;
-        result.add(sharedBody(body.asset));
-        if (body.followup) result.add(body.followup.asset);
-        const pack = castPack(body, active);
+      for (const profile of reachableProfiles(id, team, active)) {
+        const { body, followup, pack } = modelBinding(profile, active);
+        result.add(body.asset);
+        if (followup) result.add(followup.asset);
         if (pack) result.add(pack);
       }
       function walk(value) {
@@ -106,11 +105,11 @@ if (process.argv.includes("--review-packs")) {
     ];
     if (ids.length) members[id] = ids;
   }
-  writeFileSync(
+  writeIndex(
     new URL("../web/src/model-members.json", import.meta.url),
     JSON.stringify(members, null, 2) + "\n",
   );
-  writeFileSync(
+  writeIndex(
     new URL("../web/src/photo-groups.json", import.meta.url),
     JSON.stringify({ ...members, ...photoGroups }, null, 2) + "\n",
   );
@@ -132,7 +131,7 @@ if (process.argv.includes("--review-packs")) {
     if (sides.some((side) => Object.values(side).some((files) => files.length)))
       index[id] = sides;
   }
-  writeFileSync(
+  writeIndex(
     new URL("../content/model_resources.json", import.meta.url),
     JSON.stringify(index, null, 2) + "\n",
   );

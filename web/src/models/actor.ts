@@ -1,6 +1,6 @@
 import { ticksPerSecond } from "../battle-time.ts";
 import { NexusTrails } from "../nexus-trails";
-import { weaponFormsForAsset } from "../unit-presentation";
+import { rigFor } from "../motion/rig.ts";
 import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial } from "../aatrox-materials";
 import { frostFlakes } from "../control-frost";
 import { tombstoneFog } from "../tombstone-fog";
@@ -288,12 +288,12 @@ export class ActorModel {
     if (asset.nexusTrails) this.nexusTrails = new NexusTrails(asset.nexusTrails);
     if (asset.swordMask) this.passiveSword = passiveSwordMaterial(this.root, asset.swordMask, true);
     this.dockMaterials = dock ? applyDockStructureMaterials(this.root, profile) : [];
-    const aatrox = profile.asset === "aatrox" || profile.asset === "aatrox-alt";
+    const wingedRig = rigFor(profile.asset).mode === "winged";
     this.root.traverse((o) => {
       if (o.type === "Bone") this.sockets.set(o.name.toLowerCase(), o);
       // Respawn starts far below and behind the landing point. Its first-pose
       // bounding spheres can stay outside the camera even after the rig lands.
-      if (aatrox && o instanceof SkinnedMesh) o.frustumCulled = false;
+      if (wingedRig && o instanceof SkinnedMesh) o.frustumCulled = false;
     });
     this.headBone = anchorBone("head", name => this.socket(name));
     this.shieldBone = anchorBone("center", name => this.socket(name));
@@ -343,19 +343,21 @@ export class ActorModel {
       (name) => this.root.getObjectByName(name),
     );
     this.bodyRange = profile.air ? asset.airBodyRange ?? asset.bodyRange : asset.bodyRange;
-    this.bounds = profile.asset === "aatrox-alt" && asset.airBounds ? asset.airBounds : asset.bounds;
+    const rig = rigFor(profile.asset);
+    const winged = rig.mode === "winged" && rig.alternate;
+    this.bounds = winged && asset.airBounds ? asset.airBounds : asset.bounds;
     this.flightBaseY = asset.flightBaseY ?? this.bounds.min.y;
     this.headOffset = undefined;
     this.effectBody = effectBody(profile.asset, this.baseBodyHeight,
       profile.scale, this.effectBody.growth);
     this.root.scale.setScalar(profile.scale * this.effectBody.growth);
-    this.worldEnder?.setActive(profile.asset === "aatrox-alt");
+    this.worldEnder?.setActive(winged);
     if (this.bladePose) this.bladePose.enabled = !!profile.actions?.transform_active;
     return new MotionSequence(profile, clip => this.actions.get(clip)?.getClip().duration ?? 0);
   }
 
   switchForm(profile: ModelProfile, asset: ModelAsset) {
-    if (weaponFormsForAsset(profile.asset)?.mergeStanceClips) {
+    if (rigFor(profile.asset).mode === "merge-stances") {
       this.player.weaponChanged();
       // Each stance file supplies different body clips for the same Skin0 rig.
       for (const clip of asset.animations) {

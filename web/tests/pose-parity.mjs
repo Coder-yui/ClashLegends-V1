@@ -9,9 +9,13 @@ const res = await build({
   platform: "node",
   format: "esm",
   stdin: {
-    contents: `export * from "./src/battle-motion.ts";export * from "./src/models/player.ts";export * from "./src/motion-history.ts";export {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
-export {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
-export {AdditiveAnimationBlendMode,} from 'three';`,
+    contents: `
+      export * from "./src/battle-motion.ts";
+      export * from "./src/models/player.ts";
+      export * from "./src/motion-history.ts";
+      export { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      export { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+      export { AdditiveAnimationBlendMode } from "three";`,
     resolveDir: fileURLToPath(new URL("../", import.meta.url)),
   },
 });

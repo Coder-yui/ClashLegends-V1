@@ -1,5 +1,5 @@
 import { ticksPerSecond, tickMs } from "../battle-time.ts";
-import { weaponFormsForAsset } from "../unit-presentation";
+import { reusesRig } from "../motion/rig.ts";
 import { restoreMotion, type MotionHistory } from "../motion-history";
 import { visibleSkill } from "../battle-loadout";
 import { bodyGrowth, effectBody, type EffectBody } from "../effect-size";
@@ -16,7 +16,7 @@ import { BattleTerrain } from "../battle-terrain";
 import { GroundMarks } from "../unit-ground-marks";
 import { type ControlPoints } from "../health-bars";
 import { type Frame, type Unit } from "../battle-frame";
-import { castPack, sharedBody, followupProfile, clipTime, motionFor, profileFor, alternateProfile, type ModelProfile } from "../battle-motion";
+import { castPack, modelBinding, followupProfile, clipTime, motionFor, profileFor, type ModelProfile } from "../battle-motion";
 import { enableStructureShadows } from "./surfaces.ts";
 import { type ModelAsset, ModelResources } from "./assets.ts";
 import { ActorModel } from "./actor.ts";
@@ -91,15 +91,16 @@ export class BattleModels {
   }
 
   private load(profile: ModelProfile, skill?: string | null) {
-    const pack = castPack(profile, skill);
+    const binding = modelBinding(profile, skill);
+    const { pack } = binding;
     const clips =
       skill &&
       (profile.packs?.[skill] ??
         (profile.casts?.[skill] ? [profile.casts[skill].clip] : []));
-    const bodyName = profile.asset === "jinx-alt" ? "jinx" : profile.asset;
+    const bodyName = binding.body.asset;
     const prepared = this.assets.get(bodyName);
     if (
-      clips &&
+      !binding.winged && clips &&
       prepared &&
       clips.every((c) => prepared.animations.some((a) => a.name === c))
     )
@@ -107,16 +108,7 @@ export class BattleModels {
     const key = pack ? bodyName + "/" + pack : bodyName;
     if (this.assets.has(key)) return this.assets.get(key);
     this.assets.set(key, null);
-    const body = this.resources.body(profile);
-    const task = pack === "aatrox-world-ender" ? this.resources.worldEnder() : pack
-      ? Promise.all([body, this.resources.pack(pack)]).then(
-          ([asset, extra]) => ({
-            ...asset,
-            animations: [...new Set([...asset.animations, ...extra])],
-          }),
-        )
-      : body;
-    void task
+    void this.resources.equipped(profile, skill)
       .then((asset) => {
         if (!this.disposed) this.assets.set(key, asset);
       })
@@ -211,23 +203,13 @@ export class BattleModels {
   private actorFor(id: number, profile: ModelProfile, skill?: string | null) {
     const asset = this.load(profile, skill);
     let actor = this.actors.get(id);
-    const forms = weaponFormsForAsset(profile.asset);
-    const kind = profile.asset.replace(/-alt$/, "");
-    if (forms?.mergeStanceClips && !actor) {
-      const other = profile.asset === kind ? alternateProfile(kind) : profileFor({ kind, team: 0 });
-      this.load(other!, skill);
-    }
-    if (!asset) {
-      // A manual workbench transform can request the skill pack after deployment.
-      if (forms?.keepModel && actor?.lastUnit?.kind === kind) return actor;
-      if (actor?.passiveSword && (profile.asset === "aatrox" || profile.asset === "aatrox-alt")) return actor;
-      return;
-    }
-    if (actor && asset.worldEnderMaps && !actor.worldEnder) actor.equipWorldEnder(asset.worldEnderMaps);
-    if (actor && actor.profile !== profile && (
-      (actor.worldEnder && sharedBody(profile.asset) === "aatrox") ||
-      (forms?.keepModel && actor.lastUnit?.kind === kind)
-    )) {
+    const { rig, partner } = modelBinding(profile);
+    if (rig.mode === "merge-stances" && !actor && partner) this.load(partner, skill);
+    const reuse = actor && reusesRig(actor.profile.asset, profile.asset);
+    // Preserve the current rig during an asynchronous workbench transformation.
+    if (!asset) return reuse ? actor : undefined;
+    if (actor && reuse && asset.worldEnderMaps && !actor.worldEnder) actor.equipWorldEnder(asset.worldEnderMaps);
+    if (actor && actor.profile !== profile && reuse) {
       actor.switchForm(profile, asset);
     }
     if (!actor || actor.profile !== profile) {

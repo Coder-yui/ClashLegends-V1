@@ -1,4 +1,4 @@
-import { unitPresentation } from "../unit-presentation.ts";
+import { rigFor } from "./rig.ts";
 import type { Unit } from "../battle-frame.ts";
 import { type ModelProfile, aatroxExit } from "./profiles.ts";
 import { type Motion, phaseMotion } from "./timing.ts";
@@ -26,13 +26,14 @@ export function castMotion(u: Unit, profile: ModelProfile, tick: number): Motion
   }
   const formStart = state?.formStart;
   const formEnd = formStart === undefined ? undefined : formStart + (state?.formTicks || 6);
-  if (!unitPresentation[u.kind]?.weaponForms?.mergeStanceClips && formStart !== undefined && formEnd !== undefined && tick < formEnd) {
+  const mode = rigFor(profile.asset).mode;
+  if (mode !== "merge-stances" && formStart !== undefined && formEnd !== undefined && tick < formEnd) {
     if (profile === aatroxExit) {
       return { clip: "ULT_out",
         key: "revert:" + formStart, start: formStart,
         end: formEnd, blend: 0 };
     }
-    if (unitPresentation[u.kind]?.weaponForms?.swapDuringGait) {
+    if (mode === "weapon-swap") {
       const swap = action("transform", formStart, formEnd);
       if (swap && walking(u))
         return { ...swap, key: swap.key + ":moving", gait: profile.run, rate: u.movementRate / 1000 };

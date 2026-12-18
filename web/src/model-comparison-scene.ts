@@ -2,7 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { ActorModel, ModelResources, reviewMesh } from "./battle-models";
 import { BattleTerrain } from "./battle-terrain";
-import { castPack } from "./battle-motion";
+import { rigFor } from "./motion/rig.ts";
 import {
   board,
   cols,
@@ -165,14 +165,8 @@ export function comparisonScene(
   }
   async function load(d: Display) {
     const p = d.spec.profile;
-    let asset =
-      p.asset === "aatrox-alt"
-        ? await resources.worldEnder()
-        : await resources.body(p);
-    if (p.asset === "jinx-alt") {
-      const pack = await resources.pack(castPack(p, "jinx.switcheroo")!);
-      asset = { ...asset, animations: [...asset.animations, ...pack] };
-    }
+    const rig = rigFor(p.asset);
+    const asset = await resources.equipped(p, rig.alternate && rig.requiresSkill ? rig.skill : undefined);
     if (displays.get(d.piece.id) !== d) return;
     const actor = (d.actor = new ActorModel(p, asset));
     actor.sample({ clip: p.idle, key: "idle", start: 0 }, 4, false);

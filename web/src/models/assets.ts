@@ -1,6 +1,6 @@
 import { loadNexusTrails } from "../nexus-trails";
 import { modelBytes } from "../game-startup";
-import { applyHammerPose } from "../jayce-weapon";
+import { correctRig, measureReleaseSockets, normalizeClips } from "./rig-corrections.ts";
 import { loadPassiveSwordMask, loadWorldEnderMaps } from "../aatrox-materials";
 import { AdditiveAnimationBlendMode, AnimationClip, AnimationMixer, Box3, CircleGeometry, Color, Plane, Mesh, MeshBasicMaterial, Object3D, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
@@ -9,7 +9,7 @@ import { measureBody, type BodyRange } from "../model-body";
 import { flightRules } from "../model-height";
 import { openingRadius } from "../battle-terrain";
 import { applyCrystalWell } from "../crystal-well";
-import { clipRoles, castPack, attackClipMarker, skillPacks, sharedBody, followupProfile, modelProfiles, profileFor, alternateProfile, type ModelProfile } from "../battle-motion";
+import { clipRoles, skillPacks, modelBinding, followupProfile, modelProfiles, type ModelProfile } from "../battle-motion";
 import { modelSurfaces } from "./surfaces.ts";
 
 export type ModelAsset = GLTF & {
@@ -47,7 +47,7 @@ export function releaseAsset(asset: GLTF) {
   });
 }
 
-async function glb(file: string, version?: string, path = "/play/media/models/") {
+async function glb(profile: ModelProfile, file: string, version?: string, path = "/play/media/models/") {
   let bytes = await modelBytes(file, version, path);
   if (file.endsWith(".gz") && new DataView(bytes).getUint16(0) === 0x1f8b) {
     const stream = new Blob([bytes])
@@ -58,21 +58,11 @@ async function glb(file: string, version?: string, path = "/play/media/models/")
   const asset = await new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .parseAsync(bytes, path);
-  // Skin0 always plays BaseBuffPose with its BUFFBONE mask. Its sole bone
-  // stays at the exported bind pose while BodyRoot carries it through each clip.
-  if (/^aatrox[.-]/.test(file)) {
-    for (const clip of asset.animations) {
-      // The exit holds its final 30 Hz sample for one more frame.
-      if (clip.name === "ULT_out") clip.duration = 23 / 30;
-      clip.tracks = clip.tracks.filter(
-        (track) => !track.name.startsWith("C_Buffbone_Glb_Center_Loc."),
-      );
-    }
-  }
+  normalizeClips(profile, asset);
   return asset;
 }
-async function animationPack(name: string, version?: string) {
-  const data = await glb(name + ".glb", version);
+async function animationPack(profile: ModelProfile, name: string, version?: string) {
+  const data = await glb(profile, name + ".glb", version);
   return data.animations;
 }
 // Sample at load time, keeping a single root correction across motion changes.
@@ -125,17 +115,8 @@ export async function loadModel(
   mode: "body" | "review" = "body",
   version?: string,
 ) {
-  const asset = await glb(sharedBody(profile.asset) + ".glb", version);
-  if (profile.asset === "ranged-chaos") {
-    // The export kept SKL joint 36 on R_Staff, but its animation channels carry
-    // joint 46's local poses. Neither socket has skin weights. Restore the
-    // left parent and bind pose so the existing clips animate the named socket.
-    const weapon = asset.scene.getObjectByName("Buffbone_Glb_Weapon_1")!;
-    const staff = asset.scene.getObjectByName("L_Staff")!;
-    staff.add(weapon);
-    weapon.position.set(3.5101967, 0, 50.415989);
-    weapon.quaternion.set(0, 0.70710677, -0.70710671, 0).normalize();
-  }
+  const { body, rig } = modelBinding(profile);
+  const asset = await glb(profile, body.asset + ".glb", version);
   const castNames = profile.packs
     ? Object.values(profile.packs).flat()
     : Object.values(profile.casts ?? {}).map((a) => a.clip);
@@ -145,9 +126,9 @@ export async function loadModel(
       const library = index[profile.asset as keyof typeof index];
       if (!library) throw Error("缺少模型动作目录 " + profile.asset);
       const packs = await Promise.all([
-        ...library.packs.map((name) => animationPack(name, version)),
+        ...library.packs.map((name) => animationPack(profile, name, version)),
         ...library.review.map(async (name) => {
-          const pack = await glb(name + ".glb.gz", undefined, "/play/review-animations/");
+          const pack = await glb(profile, name + ".glb.gz", undefined, "/play/review-animations/");
           return pack.animations;
         }),
       ]);
@@ -170,7 +151,7 @@ export async function loadModel(
       throw error;
     }
   }
-  if (profile.asset === "jayce-alt") applyHammerPose(asset.animations, profile);
+  correctRig(profile, asset);
   const overlay = asset.animations.find(
     (clip) => clip.name === profile.additive,
   );
@@ -241,9 +222,9 @@ export async function loadModel(
   }
   let bodyRange = measureBody(asset.scene, profile, bounds);
   // Keep the library's own framing, but match the shared battle rig's target.
-  if (profile.asset === "jinx-alt") {
+  if (rig.mode === "weapon-swap" && rig.alternate) {
     mixer.stopAllAction();
-    const base = profileFor({ kind: "jinx", team: 0 })!;
+    const base = body;
     mixer.clipAction(asset.animations.find(c => c.name === base.idle)!).play();
     mixer.update(0);
     asset.scene.updateMatrixWorld(true);
@@ -254,32 +235,16 @@ export async function loadModel(
     ? measureFlightBase(asset, profile, mixer, [idle, asset.animations.find(c => c.name === profile.run)!], bounds)
     : undefined;
   mixer.stopAllAction();
-  // Cache the weapon position at each attack marker for snapshots that arrive
-  // without the fired event. Sample on the shared source before cloning actors.
-  let releaseSockets: Vector3[] | undefined;
-  const releaseHands = profile.asset === "gnar" ? profile.hands :
-    /^(ranged|siege)-(order|chaos)$/.test(profile.asset) && profile.hand ? [profile.hand] : undefined;
-  if (releaseHands?.length) {
-    releaseSockets = profile.attacks.map(({clip}, i) => {
-      const bone = asset.scene.getObjectByName(releaseHands[i % releaseHands.length])!;
-      const action = mixer.clipAction(asset.animations.find(a => a.name === clip)!);
-      action.play();
-      action.time = attackClipMarker(profile, clip)!;
-      mixer.update(0);
-      const point = asset.scene.worldToLocal(bone.getWorldPosition(new Vector3()));
-      mixer.stopAllAction();
-      return point;
-    });
-  }
+  const releaseSockets = measureReleaseSockets(profile, asset, mixer);
   mixer.uncacheRoot(asset.scene);
   try {
     const model = Object.assign(asset, { bounds, bodyRange, flightBaseY, releaseSockets }) as ModelAsset;
     if (profile.asset.startsWith("nexus-"))
       model.nexusTrails = await loadNexusTrails(asset.scene, asset.animations.find(c => c.name === profile.death.clip)!, profile.asset === "nexus-red");
-    if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") model.swordMask = await loadPassiveSwordMask();
+    if (rig.mode === "winged") model.swordMask = await loadPassiveSwordMask();
     model.worldEnderMaps = mode === "review" && model.swordMask ? await loadWorldEnderMaps() : undefined;
-    if (mode === "review" && profile.asset === "aatrox")
-      Object.assign(model, measureWorldEnder(asset, asset.animations));
+    if (mode === "review" && rig.mode === "winged" && !rig.alternate)
+      Object.assign(model, measureWorldEnder(profile, asset, asset.animations));
     return model;
   } catch (error) {
     releaseAsset(asset);
@@ -289,8 +254,8 @@ export async function loadModel(
 
 // A review library can contain both stances in one scene. Measure the same
 // winged reference as a match that loads the skill pack separately.
-function measureWorldEnder(body: GLTF, extra: AnimationClip[]) {
-  const air = alternateProfile("aatrox")!;
+function measureWorldEnder(ground: ModelProfile, body: GLTF, extra: AnimationClip[]) {
+  const air = modelBinding(ground).partner!;
   const mixer = new AnimationMixer(body.scene);
   mixer.clipAction(extra.find(c => c.name === air.idle)!).play();
   mixer.update(0);
@@ -302,8 +267,21 @@ function measureWorldEnder(body: GLTF, extra: AnimationClip[]) {
   const flightBaseY = measureFlightBase(body, air, mixer, extra.filter(c => c.name === air.idle || c.name === air.run), airBounds);
   mixer.stopAllAction();
   mixer.uncacheRoot(body.scene);
-  surfaces?.(profileFor({ kind: "aatrox", team: 0 })!.idle, 0, false);
+  surfaces?.(ground.idle, 0, false);
   return { airBounds, airBodyRange, flightBaseY };
+}
+
+// A caller with only a manifest name (e.g. the mount viewer) still gets the
+// same corrections as battle playback. Shared packs use their base rig.
+const packOwners = new Map<string, ModelProfile>();
+let wingedPack: { body: ModelProfile; pack: string } | undefined;
+for (const profile of modelProfiles) {
+  for (const skill of skillPacks(profile)) {
+    const { pack, body, winged } = modelBinding(profile, skill);
+    if (!pack) continue;
+    if (!packOwners.has(pack)) packOwners.set(pack, profile);
+    if (winged) wingedPack = { body, pack };
+  }
 }
 
 // One owner per match or lab. Bodies are shared by skilled and unskilled actors.
@@ -315,21 +293,28 @@ export class ModelResources {
   private winged?: Promise<ModelAsset>;
 
   worldEnder() {
-    return this.winged ??= this.loadWorldEnder().catch(error => {
+    if (!wingedPack) throw Error("未登记飞行形态动作包");
+    return this.winged ??= this.loadWorldEnder(wingedPack.body, wingedPack.pack).catch(error => {
       this.winged = undefined;
       throw error;
     });
   }
 
-  private async loadWorldEnder(): Promise<ModelAsset> {
-    const ground = profileFor({ kind: "aatrox", team: 0 })!;
-    const [body, extra] = await Promise.all([this.body(ground), this.pack(castPack(ground, "aatrox.world-ender")!)]);
+  private async loadWorldEnder(ground: ModelProfile, pack: string): Promise<ModelAsset> {
+    const [body, extra] = await Promise.all([this.body(ground), this.pack(pack)]);
     const worldEnderMaps = await loadWorldEnderMaps();
-    return { ...body, animations: [...body.animations, ...extra], ...measureWorldEnder(body, extra), worldEnderMaps };
+    return { ...body, animations: [...body.animations, ...extra], ...measureWorldEnder(ground, body, extra), worldEnderMaps };
   }
+  async equipped(profile: ModelProfile, skill?: string | null) {
+    const { pack, winged } = modelBinding(profile, skill);
+    if (winged) return this.worldEnder();
+    if (!pack) return this.body(profile);
+    const [asset, extra] = await Promise.all([this.body(profile), this.pack(pack)]);
+    return { ...asset, animations: [...new Set([...asset.animations, ...extra])] };
+  }
+
   body(profile: ModelProfile) {
-    const body = sharedBody(profile.asset);
-    if (profile.asset !== body) profile = profileFor({ kind: body, team: 0 })!;
+    profile = modelBinding(profile).body;
     let task = this.bodies.get(profile.asset);
     if (!task) {
       task = loadModel(profile, "body", this.version).catch((error) => {
@@ -341,9 +326,11 @@ export class ModelResources {
     return task;
   }
   pack(name: string) {
+    const profile = packOwners.get(name);
+    if (!profile) throw Error("未登记模型动作包 " + name);
     let task = this.packs.get(name);
     if (!task) {
-      task = animationPack(name, this.version).catch((error) => {
+      task = animationPack(profile, name, this.version).catch((error) => {
         this.packs.delete(name);
         throw error;
       });
@@ -370,9 +357,10 @@ export class ModelResources {
           mark(profile.asset);
           for (const skill of skillPacks(profile)) {
             if (this.disposed) return;
-            const pack = castPack(profile, skill)!;
+            const binding = modelBinding(profile, skill);
+            const pack = binding.pack!;
             if (!allowed.has(pack)) continue;
-            if (profile.asset === "aatrox") {
+            if (binding.winged) {
               await this.worldEnder();
               mark(pack);
               continue;

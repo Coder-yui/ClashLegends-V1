@@ -4,6 +4,8 @@ import rigScales from "../model-effect-scales.json" with { type: "json" };
 import rosterData from "../roster-models.json" with { type: "json" };
 import { ticksPerSecond } from "../battle-time.ts";
 import { discDeath } from "../sun-disc.ts";
+import { rigFor } from "./rig.ts";
+export { sharedBody } from "./rig.ts";
 import type { Unit } from "../battle-frame.ts";
 
 export interface ActionClip {
@@ -76,14 +78,13 @@ export interface ModelProfile {
 
 // Shared forms keep their own baked rig conversion but use the same art setting.
 const sharedArt: Partial<Record<string, keyof typeof artScales>> = {
-  "aatrox-alt": "aatrox", "jayce-alt": "jayce", "jinx-alt": "jinx", "sion-alt": "sion",
   anivia_egg: "anivia", kayle_ranged: "kayle",
   enraged_reksai: "reksai", nest_reksai: "reksai",
   "scuttle_crab-death": "scuttle_crab", "void_scuttle_crab-death": "void_scuttle_crab",
 };
 
 // The rig table accounts for Skin0 skinScale and units already baked into the GLB.
-function modelScaleAtA(asset: string, owner = sharedArt[asset] ?? asset) {
+function modelScaleAtA(asset: string, owner = sharedArt[asset] ?? rigFor(asset).art) {
   const a = artScales[owner as keyof typeof artScales];
   const rig = rigScales[asset as keyof typeof rigScales];
   if (!a || !rig) throw new Error(`Missing model scale for ${asset} (${owner})`);
@@ -460,6 +461,24 @@ export function followupProfile(
   return body;
 }
 
-export function sharedBody(asset: string) {
-  return asset === "aatrox-alt" || asset === "jinx-alt" ? asset.slice(0, -4) : asset;
+// Same binding for the asset index, loading, actor swaps and the workbench.
+export function modelBinding(profile: ModelProfile, skill?: string | null) {
+  const rig = rigFor(profile.asset);
+  const forms = roster[rig.family];
+  const partner = forms?.[rig.alternate ? 0 : 1];
+  return {
+    rig,
+    body: rig.body === profile.asset ? profile : forms[0],
+    partner,
+    followup: followupProfile(profile),
+    pack: castPack(profile, skill),
+    winged: rig.mode === "winged" && skill === rig.skill,
+  };
+}
+
+export function reachableProfiles(kind: string, team: Unit["team"], skill?: string | null) {
+  const profile = profileFor({ kind, team });
+  if (!profile) return [];
+  const { rig, partner } = modelBinding(profile);
+  return partner && (!rig.requiresSkill || skill === rig.skill) ? [profile, partner] : [profile];
 }

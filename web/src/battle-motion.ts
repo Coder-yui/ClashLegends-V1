@@ -1,4 +1,4 @@
-export { type ModelProfile, modelProfiles, attackClipMarker, skillPacks, castPack, profileFor, alternateProfile, followupProfile, sharedBody } from "./motion/profiles.ts";
+export { type ModelProfile, modelProfiles, attackClipMarker, skillPacks, castPack, profileFor, alternateProfile, followupProfile, sharedBody, modelBinding, reachableProfiles } from "./motion/profiles.ts";
 export { type Motion, windupProgress, clipTime } from "./motion/timing.ts";
 export { walking } from "./motion/locomotion.ts";
 export { motionFor } from "./motion/select.ts";

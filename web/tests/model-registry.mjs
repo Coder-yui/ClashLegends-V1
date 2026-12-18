@@ -1,0 +1,77 @@
+// Cross-check body ownership and attachment names against published GLBs.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { modelProfiles, modelBinding, reachableProfiles, skillPacks, profileFor } from "../src/battle-motion.ts";
+import { revealedSkill, reusesRig } from "../src/motion/rig.ts";
+
+const files = new Map();
+function glb(name) {
+  if (!files.has(name)) {
+    const data = readFileSync(new URL("../public/media/models/" + name + ".glb", import.meta.url));
+    files.set(name, JSON.parse(data.subarray(20, 20 + data.readUInt32LE(12))));
+  }
+  return files.get(name);
+}
+const packs = new Map();
+let sockets = 0, deaths = 0;
+for (const profile of modelProfiles) {
+  const { body, rig, followup } = modelBinding(profile);
+  const mesh = glb(body.asset);
+  for (const socket of profile.hands ?? (profile.hand ? [profile.hand] : [])) {
+    assert.ok(mesh.nodes.some(n => n.name === socket), profile.asset + "/" + socket);
+    sockets++;
+  }
+  if (rig.release) assert.ok(rig.release === "hands" ? profile.hands?.length : profile.hand);
+  if (followup) {
+    const { body } = modelBinding(followup);
+    assert.ok(glb(body.asset).animations.some(a => a.name === profile.followup.clip), followup.asset);
+    deaths++;
+  }
+  for (const skill of skillPacks(profile)) {
+    const { pack } = modelBinding(profile, skill);
+    assert.ok(pack, profile.asset + "/" + skill);
+    // Several distinct meshes intentionally consume a common motion pack.
+    // The correction policy and target nodes must be compatible for all.
+    if (packs.has(pack)) {
+      assert.equal(packs.get(pack).rig.correction, rig.correction, pack);
+      for (const target of [mesh, packs.get(pack).mesh]) {
+        const nodes = new Set(target.nodes.map(n => n.name));
+        for (const action of glb(pack).animations) {
+          for (const { target } of action.channels) {
+            const name = glb(pack).nodes[target.node].name;
+            assert.ok(nodes.has(name), pack + "/" + name);
+          }
+        }
+      }
+    }
+    packs.set(pack, { mesh, rig });
+    const names = new Set(glb(pack).animations.map(a => a.name));
+    for (const name of profile.packs?.[skill] ?? [profile.casts[skill].clip])
+      assert.ok(names.has(name) || mesh.animations.some(a => a.name === name), pack + "/" + name);
+  }
+}
+
+for (const [kind, shared, reuse, gated] of [
+  ["aatrox", true, true, true], ["jinx", true, true, true],
+  ["jayce", false, true, false], ["gnar", false, false, false], ["sion", false, false, false],
+]) {
+  for (const team of [0, 1]) {
+    const base = profileFor({ kind, team });
+    const alt = profileFor({ kind, team, alternateForm: true });
+    const { rig, partner } = modelBinding(base);
+    assert.equal(partner, alt);
+    assert.equal(modelBinding(alt).partner, base);
+    assert.equal(modelBinding(alt).body, shared ? base : alt);
+    assert.equal(reusesRig(base.asset, alt.asset), reuse);
+    assert.equal(reusesRig(alt.asset, base.asset), reuse);
+    assert.equal(reusesRig("ashe", alt.asset), false);
+    assert.deepEqual(reachableProfiles(kind, team, null), gated ? [base] : [base, alt]);
+    if (gated) {
+      assert.deepEqual(reachableProfiles(kind, team, "unknown"), [base]);
+      assert.equal(revealedSkill({ kind, alternateForm: true }), rig.skill);
+      assert.ok(modelBinding(alt, rig.skill).pack);
+    }
+    assert.deepEqual(reachableProfiles(kind, team, rig.skill), [base, alt]);
+  }
+}
+console.log(modelProfiles.length, "profiles,", packs.size, "packs,", sockets, "sockets,", deaths, "death bodies");
