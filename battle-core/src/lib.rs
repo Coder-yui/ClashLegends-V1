@@ -41,6 +41,8 @@ pub use motion::Motion;
 pub use skills::{Aim, AimKind, Cast, Effect, Shape, Skill};
 pub use space::{Arena, Layer, Point, Rect};
 use std::collections::BTreeMap;
+#[cfg(test)]
+mod rule_fields;
 mod rule_schema;
 #[cfg(test)]
 mod rule_validation;

@@ -85,3 +85,30 @@ impl CastDefinition {
         })
     }
 }
+
+/// Shared required body stats, checked by the build and decoded once per spawn.
+/// Attack-less units still declare zero damage and interval explicitly.
+#[derive(Deserialize)]
+pub(crate) struct BodyFields {
+    pub hp: i32,
+    pub radius: f64,
+    pub range: f64,
+    pub speed: f64,
+    pub damage: f64,
+    pub interval: f64,
+    pub is_air: bool,
+    pub building_only: bool,
+    pub can_attack_air: bool,
+    pub sight: Option<f64>,
+    pub mass: Option<f64>,
+    #[serde(default)]
+    pub projectile_speed: f64,
+    #[serde(default)]
+    pub first_hit: f64,
+}
+
+impl BodyFields {
+    pub fn parse(v: &Value) -> Result<Self, serde_json::Error> {
+        Self::deserialize(v)
+    }
+}

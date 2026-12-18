@@ -15,10 +15,12 @@ pub(crate) fn unit(key: &'static str) -> UnitDef {
     from_stats(key, &rules()[key])
 }
 pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
-    let damage = stat(s, "damage", 0.).round() as i32;
-    let speed = stat(s, "projectile_speed", 0.);
-    let interval = ceil_ticks(stat(s, "interval", 1.)).max(1);
-    let windup = ceil_ticks(stat(s, "first_hit", 0.));
+    let body = crate::rule_schema::BodyFields::parse(s)
+        .unwrap_or_else(|e| panic!("invalid body {key}: {e}"));
+    let damage = body.damage.round() as i32;
+    let speed = body.projectile_speed;
+    let interval = ceil_ticks(body.interval).max(1);
+    let windup = ceil_ticks(body.first_hit);
     let action = if let Some(amount) = s["sacrifice_damage"].as_f64() {
         Action::Strike {
             damage: amount as i32,
@@ -88,24 +90,24 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
     } else {
         Delivery::Homing
     };
-    let range = stat(s, "range", 32.);
+    let range = body.range;
     UnitDef {
         key,
         rules: Some(s),
         role,
-        layer: if s["is_air"] == true {
+        layer: if body.is_air {
             Layer::Air
         } else {
             Layer::Ground
         },
-        radius: stat(s, "radius", 14.),
-        mass: stat(s, "mass", 3.),
-        hp: stat(s, "hp", 1.) as i32,
-        sight: stat(s, "sight", range),
+        radius: body.radius,
+        mass: body.mass.unwrap_or(3.),
+        hp: body.hp,
+        sight: body.sight.unwrap_or(range),
         range,
-        speed: stat(s, "speed", 60.),
-        buildings_only: s["building_only"] == true,
-        hits_air: s["can_attack_air"] == true,
+        speed: body.speed,
+        buildings_only: body.building_only,
+        hits_air: body.can_attack_air,
         action,
         skill: None,
         weapon: Weapon {

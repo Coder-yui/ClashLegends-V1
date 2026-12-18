@@ -7,6 +7,8 @@ mod build_content;
 mod control_rules;
 #[path = "src/classic/kinds.rs"]
 mod kinds;
+#[path = "src/rule_fields.rs"]
+mod rule_fields;
 #[path = "src/rule_schema.rs"]
 #[allow(dead_code)]
 mod rule_schema;
@@ -191,7 +193,9 @@ fn main() {
         if r["type"] != "spell" && r.get("spawn_plan").is_none() {
             assert!(r["hp"].is_number(), "missing body for {id}");
         }
-        validate_rule(r).unwrap_or_else(|e| panic!("{id}: {e}"));
+        rule_fields::validate(r)
+            .and_then(|_| validate_rule(r))
+            .unwrap_or_else(|e| panic!("{id}: {e}"));
         for key in ["spawn_side", "death_spawn_side"] {
             if let Some(value) = r.get(key) {
                 assert!(
@@ -371,6 +375,7 @@ fn main() {
         "src/time.rs",
         "src/rule_validation.rs",
         "src/rule_schema.rs",
+        "src/rule_fields.rs",
         "src/classic/spell_kind.rs",
     ] {
         println!("cargo:rerun-if-changed={path}");
