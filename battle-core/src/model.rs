@@ -148,6 +148,9 @@ pub struct RecoveryAnchor {
 /// Tick timeline of one swing, stable across Windup -> Recover and reconnect.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 pub struct AttackTiming {
+    // Host-only binding. Public target visibility still belongs to UnitView.
+    #[serde(skip)]
+    pub(crate) planned_target: Id,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<&'static str>,
     #[serde(rename = "phaseTick")]

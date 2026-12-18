@@ -89,13 +89,25 @@ pub(crate) struct Area {
 }
 impl Battle {
     pub(crate) fn consume_effect_shield(&mut self, id: Id) -> bool {
+        let Some(heal) = self.block_effect(id) else {
+            return false;
+        };
+        if heal > 0 {
+            self.commit(vec![Change::new(id, id, heal)]);
+        }
+        true
+    }
+    // During a health batch the caller queues this heal. Recursively committing
+    // it here could reap unrelated casualties before their own hits resolve.
+    pub(crate) fn block_effect(&mut self, id: Id) -> Option<i32> {
         let a = self.actors.get_mut(&id).unwrap();
         if a.effect_shield_until <= self.tick {
-            return false;
+            return None;
         }
         a.effect_shield_until = 0;
+        let mut heal = 0;
         if let Some(s) = a.card_state.status.on_block.take() {
-            let heal = s["block_heal"].as_f64().unwrap_or(0.) as i32;
+            heal = s["block_heal"].as_f64().unwrap_or(0.) as i32;
             if let Some(duration) = s["block_haste_duration"].as_f64() {
                 a.empowerment = Some(crate::status::Empowerment {
                     movement: 1000,
@@ -105,12 +117,9 @@ impl Battle {
                     until: self.tick + u64::from(crate::time::ceil_ticks(duration)),
                 });
             }
-            if heal > 0 {
-                self.commit(vec![Change::new(id, id, heal)]);
-            }
         }
         self.emit(Fact::EffectBlocked(id));
-        true
+        Some(heal)
     }
     pub(crate) fn schedule_area(
         &mut self,

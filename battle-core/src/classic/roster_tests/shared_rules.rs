@@ -876,3 +876,205 @@ fn a_tangent_lock_uses_the_same_tolerance_as_starting_the_attack() {
     field.actors.get_mut(&old).unwrap().pos.x += 0.0001;
     assert_eq!(choose(&field), closer);
 }
+
+#[test]
+fn windup_transfer_keeps_only_compatible_delivery_and_target_bonuses() {
+    for (kind, from, to, old_building, new_building, seen, restart) in [
+        ("samira", 60., 160., false, false, false, true),
+        ("samira", 160., 60., false, false, false, true),
+        ("samira", 150., 160., false, false, false, false),
+        ("samira", 60., 60., false, true, false, true),
+        ("samira", 60., 60., true, false, false, true),
+        ("missfortune", 60., 100., false, false, true, true),
+        ("missfortune", 60., 100., false, false, false, false),
+    ] {
+        let mut b = Battle::new(crate::Arena::classic()).unwrap();
+        let id = b
+            .spawn(Team::Blue, Point::new(350., 820.), units::unit(kind))
+            .unwrap();
+        let mut dummy = target_dummy(10000);
+        if old_building {
+            dummy.role = Role::Building
+        }
+        let old = b
+            .spawn(Team::Red, Point::new(350. - from, 820.), dummy)
+            .unwrap();
+        b.step(&[]);
+        let start = b.actors[&id].attack.unwrap();
+        assert!(!start.released);
+        let mut dummy = target_dummy(10000);
+        if new_building {
+            dummy.role = Role::Building
+        }
+        let new = b
+            .spawn(Team::Red, Point::new(350. + to, 820.), dummy)
+            .unwrap();
+        if seen {
+            b.actors
+                .get_mut(&id)
+                .unwrap()
+                .card_state
+                .attacks
+                .first_targets
+                .insert(new);
+        }
+        b.control(old, Control::Stasis, 50).unwrap();
+        b.step(&[]);
+        let swing = b.actors[&id].attack.unwrap();
+        assert_eq!(
+            (swing.planned_target, swing.structure_target, swing.cycle),
+            (new, new_building, 1)
+        );
+        assert_eq!(
+            swing.start,
+            start.start + u64::from(restart),
+            "{kind} {from} -> {to}"
+        );
+        let close = kind == "samira" && to < 100.;
+        assert_eq!(swing.close, close);
+        if kind == "samira" {
+            assert_eq!(swing.segment, if close { 2 } else { 0 });
+        } else {
+            assert_eq!(swing.first, !seen);
+        }
+        for _ in 0..14 {
+            b.step(&[]);
+        }
+        let events: Vec<_> = b.drain_events().collect();
+        let releases: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e.fact {
+                Fact::AttackReleased {
+                    source,
+                    target,
+                    start,
+                } if source == id => Some((target, start, e.tick)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(releases, [(new, swing.start, swing.release)]);
+        assert_eq!(
+            events
+                .iter()
+                .filter(|e| matches!(e.fact,Fact::Fired(s,t,_) if s==id&&t==new))
+                .count(),
+            usize::from(!close)
+        );
+        let damage: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e.fact {
+                Fact::Damage {
+                    source,
+                    target,
+                    lost,
+                    ..
+                } if source == id => Some((target, lost, e.tick)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(damage.len(), 1);
+        assert_eq!(damage[0].0, new);
+        assert_eq!(damage[0].2 == swing.release, close);
+        if !new_building {
+            assert_eq!(
+                damage[0].1,
+                match kind {
+                    "samira" =>
+                        if close {
+                            108
+                        } else {
+                            72
+                        },
+                    _ =>
+                        if seen {
+                            62
+                        } else {
+                            93
+                        },
+                }
+            );
+        }
+    }
+}
+
+#[test]
+fn mirrored_drains_resolve_damage_before_steal_in_either_spawn_order() {
+    for first in [Team::Blue, Team::Red] {
+        for (hp, shield, remaining) in [(3, 0, None), (4, 0, Some(2)), (3, 2, Some(2))] {
+            let mut b = Battle::new(crate::Arena::classic()).unwrap();
+            for team in [first, first.enemy()] {
+                let pos = Point::new(if team == Team::Blue { 310. } else { 410. }, 870.);
+                let id = b.spawn(team, pos, units::unit("fiddlesticks")).unwrap();
+                let a = b.actors.get_mut(&id).unwrap();
+                a.hp = hp;
+                if shield > 0 {
+                    a.shields.add(shield, 100);
+                }
+            }
+            b.step(&[]);
+            for team in [Team::Blue, Team::Red] {
+                assert_eq!(
+                    b.actors.values().find(|a| a.team == team).map(|a| a.hp),
+                    remaining
+                );
+            }
+            let events = b.drain_events().map(|e| e.fact).collect::<Vec<_>>();
+            assert_eq!(
+                events
+                    .iter()
+                    .filter(|e| matches!(e, Fact::Damage { .. }))
+                    .count(),
+                2
+            );
+            assert_eq!(
+                events.iter().filter(|e| matches!(e, Fact::Died(_))).count(),
+                if remaining.is_none() { 2 } else { 0 }
+            );
+        }
+    }
+}
+
+#[test]
+fn batch_healing_cannot_rescue_a_lethal_hit_or_steal_shielded_or_excess_damage() {
+    use crate::vitals::Change;
+    for reverse in [false, true] {
+        let mut b = Battle::new(crate::Arena::classic()).unwrap();
+        let source = b
+            .spawn(Team::Blue, Point::new(300., 820.), target_dummy(100))
+            .unwrap();
+        let a = b
+            .spawn(Team::Red, Point::new(400., 820.), target_dummy(100))
+            .unwrap();
+        let c = b
+            .spawn(Team::Red, Point::new(500., 820.), target_dummy(100))
+            .unwrap();
+        b.actors.get_mut(&source).unwrap().hp = 90;
+        b.actors.get_mut(&a).unwrap().hp = 3;
+        b.actors.get_mut(&c).unwrap().shields.add(5, 100);
+        let mut changes = vec![
+            Change::new(a, a, 20),
+            Change::drain(source, a, 10, 500),
+            Change::drain(source, c, 8, 500),
+            Change::new(c, source, -10),
+        ];
+        if reverse {
+            changes.reverse();
+        }
+        b.commit(changes);
+        assert_eq!(b.actors[&source].hp, 83);
+        assert_eq!(b.actors[&source].steal_carry, 0);
+        assert!(!b.actors.contains_key(&a));
+        assert_eq!(b.actors[&c].hp, 97);
+        let events = b.drain_events().map(|e| e.fact).collect::<Vec<_>>();
+        assert_eq!(
+            events
+                .iter()
+                .filter(|e| matches!(e,Fact::Died(id) if *id==a))
+                .count(),
+            1
+        );
+        assert!(events
+            .iter()
+            .any(|e| matches!(e,Fact::Damage{target,absorbed:5,lost:3,..}if *target==c)));
+    }
+}

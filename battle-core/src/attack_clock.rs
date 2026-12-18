@@ -11,6 +11,9 @@ const SCALE: u64 = crate::status::NORMAL as u64;
 
 pub(crate) struct SwingPlan {
     cycle: u32,
+    structure: bool,
+    first: bool,
+    empowered: bool,
     segment: u32,
     close: bool,
     role: Option<&'static str>,
@@ -92,11 +95,55 @@ impl Actor {
         Some(SwingPlan {
             cycle,
             segment,
+            structure,
+            first: (s.get("first_strike_damage_multiplier").is_some()
+                && !self.card_state.attacks.first_targets.contains(&target.id))
+                || (cycle == 1
+                    && (s.get("form_first_attack_damage").is_some()
+                        || s.get("form_first_attack_health_ratio").is_some())),
+            empowered: self.card_state.attacks.empowered.is_some(),
             close,
             role: node.map(|(role, _)| role),
             interval: u64::from(interval) * SCALE,
             windup,
         })
+    }
+
+    /// Keep the windup only if the new target can use the same swing. For
+    /// an unchanged target, crossing a distance threshold is not a retarget.
+    /// Called before applying the range grace granted to an existing windup.
+    pub(crate) fn reconcile_swing(&mut self, target: Body, tick: u64, classic_nodes: bool) {
+        let Some(old) = self.attack.filter(|a| !a.released) else {
+            return;
+        };
+        let structure = target.role.structure();
+        if old.planned_target == target.id
+            && old.structure_target == structure
+            && old.cycle == self.next_swing(structure)
+        {
+            return;
+        }
+        let compatible = self
+            .swing_plan(target, tick, classic_nodes)
+            .is_some_and(|p| {
+                old.structure_target == p.structure
+                    && old.close == p.close
+                    && old.first == p.first
+                    && old.cycle == p.cycle
+                    && old.role == p.role
+                    && old.segment == p.segment
+                    && old.empowered == p.empowered
+                    && old.windup_units == p.windup
+                    && old.interval_units == p.interval
+            });
+        if compatible {
+            self.attack = Some(AttackTiming {
+                planned_target: target.id,
+                ..old
+            });
+        } else {
+            self.cancel_attack();
+        }
     }
 
     /// Called once after the rate for this step has been credited. A cancelled
@@ -107,14 +154,7 @@ impl Actor {
         classic_nodes: bool,
         rate: u64,
         out: &mut Effects,
-    ) -> Option<(u32, bool)> {
-        let structure = target.role.structure();
-        if self
-            .attack
-            .is_some_and(|t| !t.released && t.cycle != self.next_swing(structure))
-        {
-            self.cancel_attack();
-        }
+    ) -> Option<AttackTiming> {
         let tick = out.tick;
         let s = self.def.rules.unwrap_or(&serde_json::Value::Null);
         if self.pending_release().is_none() {
@@ -145,19 +185,16 @@ impl Actor {
                 progress: 0,
                 recovery: None,
                 segment: plan.segment,
-                first: (s.get("first_strike_damage_multiplier").is_some()
-                    && !self.card_state.attacks.first_targets.contains(&target.id))
-                    || (plan.cycle == 1
-                        && (s.get("form_first_attack_damage").is_some()
-                            || s.get("form_first_attack_health_ratio").is_some())),
+                planned_target: target.id,
+                first: plan.first,
                 start: tick,
                 release: tick,
                 end: tick,
                 cycle: plan.cycle,
                 released: false,
-                empowered: self.card_state.attacks.empowered.is_some(),
+                empowered: plan.empowered,
                 close: plan.close,
-                structure_target: structure,
+                structure_target: plan.structure,
             });
             out.facts.push(Fact::AttackStarted(self.id, target.id));
         }
@@ -192,7 +229,7 @@ impl Actor {
         };
         self.next_attack = self.attack_clock + cost;
         self.activity = Activity::Recover;
-        Some((timing.cycle, timing.close))
+        Some(*timing)
     }
 }
 

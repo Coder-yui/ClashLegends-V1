@@ -61,6 +61,7 @@ pub(crate) fn decide(
         a.route_goal = None;
         a.target = Some(b.id)
     }
+    a.reconcile_swing(b, out.tick, classic_nodes);
     let distance = gap(a, b);
     let pending = a.pending_release();
     let winding = pending.is_some();
@@ -159,17 +160,19 @@ pub(crate) fn decide(
             }
         }
         Action::Strike { damage, .. } | Action::Shot { damage, .. } => {
-            let Some((cycle, close)) = a.advance_swing(b, classic_nodes, rate, out) else {
+            let Some(swing) = a.advance_swing(b, classic_nodes, rate, out) else {
                 return;
             };
             crate::projectiles::spent(a);
-            let mut attack = crate::classic::Attack::release(a, cycle);
+            let attack = crate::classic::Attack {
+                close: swing.close,
+                ..crate::classic::Attack::release(a, swing.cycle)
+            };
             if let Some(s) = a.def.rules {
                 a.gain_resource(
                     s["skill_resource_attack_gain"].as_f64().unwrap_or(0.),
                     out.tick,
                 );
-                attack.close = close;
             }
             if a.blind > 0 && attack.ability.is_none_or(|s| s["strike_type"] != "skill") {
                 a.blind -= 1;

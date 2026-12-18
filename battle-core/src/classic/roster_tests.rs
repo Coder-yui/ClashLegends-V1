@@ -529,18 +529,18 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         assert!(g.tick() <= 6100);
         checkpoints.push(samples);
     }
-    // classic-26 includes occupied-site rejection and failed reservation refunds. Hold the mixed-deck outcomes
+    // classic-27 restarts incompatible windups and settles lifesteal after damage. Hold the mixed-deck outcomes
     // fixed through structural changes, including the number of released strikes.
     assert_eq!(
         checkpoints,
         [
-            vec![(1000, 16283, 117), (3700, 12124, 524)],
-            vec![(1000, 13745, 137), (3597, 9413, 539)],
-            vec![(1000, 14804, 253), (1985, 9341, 577)],
-            vec![(1000, 15552, 187), (3361, 11871, 755)],
-            vec![(1000, 15822, 104), (3586, 10292, 520)],
-            vec![(1000, 15479, 174), (3577, 12502, 795)],
-            vec![(1000, 14789, 124), (3585, 9632, 530)],
+            vec![(1000, 16283, 117), (3700, 11913, 536)],
+            vec![(1000, 13745, 137), (3597, 9357, 539)],
+            vec![(1000, 14740, 255), (1984, 9435, 579)],
+            vec![(1000, 15552, 187), (3360, 12096, 758)],
+            vec![(1000, 15822, 104), (3605, 11366, 509)],
+            vec![(1000, 15479, 174), (3622, 11770, 810)],
+            vec![(1000, 14957, 121), (3555, 9541, 529)],
         ]
     );
 }

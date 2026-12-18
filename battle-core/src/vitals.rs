@@ -334,11 +334,114 @@ impl Shields {
         damage
     }
 }
+
+#[derive(Default)]
+struct Batch {
+    heals: Vec<Change>,
+    // Thousandths of an HP, accumulated from actual HP lost, never overkill.
+    steal: std::collections::BTreeMap<Id, u64>,
+    kills: Vec<(Id, Id, bool)>,
+    contacts: Vec<HitReceipt>,
+    groups: std::collections::BTreeMap<(Id, &'static str), (crate::ActionOrigin, bool)>,
+}
+
+struct HitReceipt {
+    source: Id,
+    target: Id,
+    hit: crate::classic::Attack,
+    requested: i32,
+    lost: i32,
+}
+
 impl Battle {
-    pub(crate) fn commit(&mut self, changes: Vec<Change>) {
-        let mut groups = std::collections::BTreeMap::new();
-        let mut extras = vec![];
-        for Change {
+    /// Each call is one authority batch. Competing hits on the same target
+    /// spend its shields and claim lethal damage in submitted contact order.
+    /// Neither healing nor on-hit side effects may intervene in primary damage.
+    pub(crate) fn commit(&mut self, mut changes: Vec<Change>) {
+        loop {
+            let mut batch = Batch::default();
+            for input in changes.drain(..) {
+                if input.amount > 0 {
+                    batch.heals.push(input);
+                } else {
+                    self.apply_change(input, &mut batch);
+                }
+            }
+            for input in std::mem::take(&mut batch.heals) {
+                self.apply_change(input, &mut batch);
+            }
+            for (source, scaled) in batch.steal {
+                self.settle_steal(source, scaled);
+            }
+            for (source, target, execute) in batch.kills {
+                if execute {
+                    self.unit_phase(source, "execute:kill", Some(target));
+                }
+                self.card_kill(source, target);
+            }
+            for HitReceipt {
+                source,
+                target,
+                hit,
+                requested,
+                lost,
+            } in batch.contacts
+            {
+                self.attack_landed(source, target, hit, requested, lost, &mut changes);
+            }
+            for ((id, phase), (origin, center)) in batch.groups {
+                if let Some(pos) = self.actors.get(&id).map(|a| a.pos) {
+                    let phased = match (phase, center) {
+                        ("@hit_first", true) => "@hit_first_center",
+                        ("@hit_middle", true) => "@hit_middle_center",
+                        ("@hit_last", true) => "@hit_last_center",
+                        _ => phase,
+                    };
+                    self.action_phase(origin, phased, pos, None);
+                    if center {
+                        self.action_phase(origin, "@hit_center", pos, None);
+                    }
+                }
+            }
+
+            if changes.is_empty() {
+                break;
+            }
+        }
+        self.remove_dead()
+    }
+
+    fn settle_steal(&mut self, source: Id, scaled: u64) {
+        let Some(caster) = self
+            .actors
+            .get_mut(&source)
+            .filter(|a| a.hp > 0 && !a.has(Control::Stasis) && !a.grievous_wounds)
+        else {
+            return;
+        };
+        let scaled = scaled + u64::from(caster.steal_carry);
+        caster.steal_carry = (scaled % 1000) as u16;
+        let cap = (f64::from(caster.def.hp)
+            * caster
+                .card_state
+                .status
+                .lifesteal
+                .map_or(1., |(_, _, cap)| cap))
+        .round() as i32;
+        let heal = (scaled / 1000).min((cap - caster.hp).max(0) as u64) as i32;
+        caster.hp += heal;
+        if heal > 0 {
+            self.emit(Fact::Health {
+                heal_cast: None,
+                source,
+                target: source,
+                change: heal,
+            });
+        }
+    }
+
+    fn apply_change(&mut self, input: Change, batch: &mut Batch) {
+        let Change {
             credit,
             source,
             target,
@@ -351,301 +454,261 @@ impl Battle {
             group,
             contact,
             attack,
-        } in changes
-        {
-            if let Some(hit) = attack {
-                if let Some(sk) = hit.ability.filter(|s| s["kind"] == "bleeding_execute") {
-                    let stacks = self
-                        .actors
-                        .get(&target)
-                        .and_then(|b| b.card_state.status.bleed.get(&source))
-                        .map_or(0, |m| m.stacks);
-                    let rage = if self
-                        .actors
-                        .get(&source)
-                        .is_some_and(|a| a.card_state.status.rage_until > self.tick)
-                    {
-                        2.
-                    } else {
-                        1.
-                    };
-                    amount = -(sk["damage"].as_f64().unwrap()
-                        * rage
-                        * (1.
-                            + f64::from(stacks) * sk["execute_damage_per_stack"].as_f64().unwrap()))
-                    .round() as i32;
-                }
-                if hit
-                    .ability
-                    .is_none_or(|s| s["strike_type"] != "skill" && s["kind"] != "frontal")
+        } = input;
+        if let Some(hit) = attack {
+            if let Some(sk) = hit.ability.filter(|s| s["kind"] == "bleeding_execute") {
+                let stacks = self
+                    .actors
+                    .get(&target)
+                    .and_then(|b| b.card_state.status.bleed.get(&source))
+                    .map_or(0, |m| m.stacks);
+                let rage = if self
+                    .actors
+                    .get(&source)
+                    .is_some_and(|a| a.card_state.status.rage_until > self.tick)
                 {
-                    if let Some((end, n, s)) = self
-                        .actors
-                        .get_mut(&target)
-                        .and_then(|a| a.card_state.status.counter.as_mut())
-                    {
-                        if *end > self.tick {
-                            *n = n
-                                .saturating_add(1)
-                                .min(s["max_dodges"].as_u64().unwrap_or(5) as u8);
-                            continue;
-                        }
-                    }
-                }
+                    2.
+                } else {
+                    1.
+                };
+                amount = -(sk["damage"].as_f64().unwrap()
+                    * rage
+                    * (1. + f64::from(stacks) * sk["execute_damage_per_stack"].as_f64().unwrap()))
+                .round() as i32;
             }
-            if amount < 0
-                && check_shield
-                && self.actors.get(&target).is_some_and(|a| a.hp > 0)
-                && self.consume_effect_shield(target)
+            if hit
+                .ability
+                .is_none_or(|s| s["strike_type"] != "skill" && s["kind"] != "frontal")
             {
-                continue;
-            }
-            let Some(a) = self.actors.get_mut(&target) else {
-                continue;
-            };
-            if a.hp <= 0 || (a.grievous_wounds && amount > 0) {
-                continue;
-            }
-            if let Some(hit) = attack {
-                if a.def.role.structure() {
-                    if let Some(rate) = hit
-                        .rules
-                        .and_then(|r| r["structure_attack_multiplier"].as_f64())
-                    {
-                        amount = (f64::from(amount) * rate).round() as i32;
-                    }
-                }
-                amount -= hit.bonus(a);
-            }
-            let mut sunlight = None;
-            let position = a.pos;
-            if amount < 0 {
-                if let Some((origin, until, bonus)) = a.sunlight.take() {
-                    if self.tick < until {
-                        amount -= bonus;
-                        sunlight = Some(origin);
-                    }
-                }
-            }
-            if let Some(ratio) = execute {
-                if a.card_state.status.undying <= self.tick
-                    && f64::from(a.hp) < f64::from(a.def.hp) * ratio
+                if let Some((end, n, s)) = self
+                    .actors
+                    .get_mut(&target)
+                    .and_then(|a| a.card_state.status.counter.as_mut())
                 {
-                    a.hp = 0;
-                    a.last_combat_tick = Some(self.tick);
-                    a.lethal_source = Some(source);
-                    a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
-                    if let Some(attacker) = self.actors.get_mut(&source) {
-                        attacker.last_combat_tick = Some(self.tick);
-                    }
-                    if let Some((origin, phase)) = sound {
-                        self.action_phase(origin, phase, position, Some(target));
+                    if *end > self.tick {
+                        *n = n
+                            .saturating_add(1)
+                            .min(s["max_dodges"].as_u64().unwrap_or(5) as u8);
+                        return;
                     }
                 }
-                continue;
             }
-            if amount < 0 {
-                amount = (f64::from(amount) * (1. - a.reduction(self.tick))).round() as i32;
+        }
+        if amount < 0 && check_shield && self.actors.get(&target).is_some_and(|a| a.hp > 0) {
+            if let Some(heal) = self.block_effect(target) {
+                if heal > 0 {
+                    batch.heals.push(Change::new(target, target, heal));
+                }
+                return;
             }
-            let explosive = a.shields.explosive_active();
-            let deployment = a.shields.has_deployment();
-            let before = a.hp;
-            let delta = if amount < 0 {
-                -a.shields.absorb(-amount)
-            } else {
-                amount
-            };
-            a.hp = if delta <= 0 {
-                a.hp.saturating_add(delta).max(0)
-            } else {
-                a.hp.max(a.hp.saturating_add(delta).min(a.def.hp))
-            };
-            if a.card_state.status.undying > self.tick {
-                a.hp = a.hp.max(1);
+        }
+        let Some(a) = self.actors.get_mut(&target) else {
+            return;
+        };
+        if a.hp <= 0 || (a.grievous_wounds && amount > 0) {
+            return;
+        }
+        if let Some(hit) = attack {
+            if a.def.role.structure() {
+                if let Some(rate) = hit
+                    .rules
+                    .and_then(|r| r["structure_attack_multiplier"].as_f64())
+                {
+                    amount = (f64::from(amount) * rate).round() as i32;
+                }
             }
-            if a.hp == 0 {
+            amount -= hit.bonus(a);
+        }
+        let mut sunlight = None;
+        let position = a.pos;
+        if amount < 0 {
+            if let Some((origin, until, bonus)) = a.sunlight.take() {
+                if self.tick < until {
+                    amount -= bonus;
+                    sunlight = Some(origin);
+                }
+            }
+        }
+        if let Some(ratio) = execute {
+            if a.card_state.status.undying <= self.tick
+                && f64::from(a.hp) < f64::from(a.def.hp) * ratio
+            {
+                a.hp = 0;
+                a.last_combat_tick = Some(self.tick);
                 a.lethal_source = Some(source);
                 a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
-            }
-            let change = a.hp - before;
-            if a.def.key == "princess_tower" && a.hp > 0 && change < 0 {
-                // A hit crossing both thresholds starts only the reached stage, as on the tower model.
-                let stage = |hp: i32| {
-                    if i64::from(hp) * 3 <= i64::from(a.def.hp) {
-                        2
-                    } else if i64::from(hp) * 3 <= i64::from(a.def.hp) * 2 {
-                        1
-                    } else {
-                        0
-                    }
-                };
-                let next = stage(a.hp);
-                if next > stage(before) {
-                    self.effect_paths.push(crate::model::EffectPath {
-                        source_kind: None,
-                        owner: target,
-                        team: a.team,
-                        kind: if next == 1 {
-                            "tower_break_1"
-                        } else {
-                            "tower_break_2"
-                        },
-                        target: None,
-                        path: vec![a.pos],
-                        start: self.tick,
-                        impact: self.tick,
-                        end: self.tick + 200,
-                        pose: Some(crate::model::ReleasedPose {
-                            facing: a.facing,
-                            radius: a.def.radius,
-                            cast_end: self.tick + 200,
-                        }),
-                    });
-                }
-            }
-            if amount < 0 {
-                a.last_combat_tick = Some(self.tick);
-            }
-            if change < 0 {
-                let gain = a
-                    .def
-                    .rules
-                    .and_then(|s| s["skill_resource_damage_gain_multiplier"].as_f64())
-                    .unwrap_or(0.);
-                a.gain_resource(f64::from(-change) * gain, self.tick);
-            }
-            let mut heal_cast = None;
-            if let Some((cast, ratio, expiry)) = overflow {
-                let hp = (f64::from(amount - change) * ratio).round() as i32;
-                if hp > 0 {
-                    a.shields.add(hp, expiry);
-                }
-                if hp > 0 || change > 0 {
-                    heal_cast = Some(cast.owner);
-                    sound = Some((cast, "spell:hit"));
-                }
-            }
-            let disabled = a.hp > 0 && a.def.lightning_disables() && a.has(Control::Stun);
-            let structure = a.def.role.structure();
-            let target_origin = a.action_origin();
-            let broke_explosive = explosive && !a.shields.explosive_active();
-            let broke_deployment = deployment && !a.shields.has_deployment();
-            if broke_explosive {
-                self.action_phase(
-                    target_origin,
-                    "explosive_shield:break",
-                    position,
-                    Some(target),
-                );
-            }
-            if broke_deployment {
-                self.action_phase(
-                    target_origin,
-                    "deployment_shield:break",
-                    position,
-                    Some(target),
-                );
-            }
-            if let Some((origin, phase, center)) = group {
-                let entry = groups
-                    .entry((origin.owner, phase))
-                    .or_insert((origin, false));
-                entry.1 |= center;
-            }
-            if let Some(origin) = sunlight {
-                self.action_phase(origin, "spell:sunlight", position, Some(target));
-            }
-            if let Some((origin, phase)) = sound {
-                self.action_phase(origin, phase, position, Some(target));
-                if origin.kind == "medium_lightning" && disabled {
-                    self.action_phase(origin, "spell:tower_disable", position, Some(target));
-                }
-            }
-            if amount < 0 {
-                self.emit(Fact::Damage {
-                    contact,
-                    source,
-                    target,
-                    requested: -amount,
-                    absorbed: delta - amount,
-                    lost: -change,
-                    killed: before + change == 0,
-                });
-            }
-            if amount < 0 || attack.is_some() {
                 if let Some(attacker) = self.actors.get_mut(&source) {
                     attacker.last_combat_tick = Some(self.tick);
                 }
+                if let Some((origin, phase)) = sound {
+                    self.action_phase(origin, phase, position, Some(target));
+                }
             }
-            if change != 0 || heal_cast.is_some() {
-                self.emit(Fact::Health {
-                    heal_cast,
-                    source,
-                    target,
-                    change,
+            return;
+        }
+        if amount < 0 {
+            amount = (f64::from(amount) * (1. - a.reduction(self.tick))).round() as i32;
+        }
+        let explosive = a.shields.explosive_active();
+        let deployment = a.shields.has_deployment();
+        let before = a.hp;
+        let delta = if amount < 0 {
+            -a.shields.absorb(-amount)
+        } else {
+            amount
+        };
+        a.hp = if delta <= 0 {
+            a.hp.saturating_add(delta).max(0)
+        } else {
+            a.hp.max(a.hp.saturating_add(delta).min(a.def.hp))
+        };
+        if a.card_state.status.undying > self.tick {
+            a.hp = a.hp.max(1);
+        }
+        if a.hp == 0 {
+            a.lethal_source = Some(source);
+            a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
+        }
+        let change = a.hp - before;
+        if a.def.key == "princess_tower" && a.hp > 0 && change < 0 {
+            // A hit crossing both thresholds starts only the reached stage, as on the tower model.
+            let stage = |hp: i32| {
+                if i64::from(hp) * 3 <= i64::from(a.def.hp) {
+                    2
+                } else if i64::from(hp) * 3 <= i64::from(a.def.hp) * 2 {
+                    1
+                } else {
+                    0
+                }
+            };
+            let next = stage(a.hp);
+            if next > stage(before) {
+                self.effect_paths.push(crate::model::EffectPath {
+                    source_kind: None,
+                    owner: target,
+                    team: a.team,
+                    kind: if next == 1 {
+                        "tower_break_1"
+                    } else {
+                        "tower_break_2"
+                    },
+                    target: None,
+                    path: vec![a.pos],
+                    start: self.tick,
+                    impact: self.tick,
+                    end: self.tick + 200,
+                    pose: Some(crate::model::ReleasedPose {
+                        facing: a.facing,
+                        radius: a.def.radius,
+                        cast_end: self.tick + 200,
+                    }),
                 });
             }
-            if attack.is_some() {
-                self.record_structure_attack(source, target);
+        }
+        if amount < 0 {
+            a.last_combat_tick = Some(self.tick);
+        }
+        if change < 0 {
+            let gain = a
+                .def
+                .rules
+                .and_then(|s| s["skill_resource_damage_gain_multiplier"].as_f64())
+                .unwrap_or(0.);
+            a.gain_resource(f64::from(-change) * gain, self.tick);
+        }
+        let mut heal_cast = None;
+        if let Some((cast, ratio, expiry)) = overflow {
+            let hp = (f64::from(amount - change) * ratio).round() as i32;
+            if hp > 0 {
+                a.shields.add(hp, expiry);
             }
-            if amount < 0 && before + change == 0 {
-                if attack
-                    .is_some_and(|hit| hit.ability.is_some_and(|s| s["kind"] == "bleeding_execute"))
-                {
-                    self.unit_phase(source, "execute:kill", Some(target));
-                }
-                self.card_kill(source, target);
-            }
-            if let Some(hit) = attack {
-                self.attack_landed(source, target, hit, -amount, -change, &mut extras);
-            }
-            if change < 0 && steal > 0 && !structure {
-                if let Some(caster) = self
-                    .actors
-                    .get_mut(&source)
-                    .filter(|a| a.hp > 0 && !a.has(Control::Stasis) && !a.grievous_wounds)
-                {
-                    let scaled = u64::from((-change) as u32) * u64::from(steal)
-                        + u64::from(caster.steal_carry);
-                    caster.steal_carry = (scaled % 1000) as u16;
-                    let cap = (f64::from(caster.def.hp)
-                        * caster
-                            .card_state
-                            .status
-                            .lifesteal
-                            .map_or(1., |(_, _, cap)| cap))
-                    .round() as i32;
-                    let heal = (scaled / 1000).min((cap - caster.hp).max(0) as u64) as i32;
-                    caster.hp += heal;
-                    if heal > 0 {
-                        self.emit(Fact::Health {
-                            heal_cast: None,
-                            source,
-                            target: source,
-                            change: heal,
-                        })
-                    }
-                }
+            if hp > 0 || change > 0 {
+                heal_cast = Some(cast.owner);
+                sound = Some((cast, "spell:hit"));
             }
         }
-        for ((id, phase), (origin, center)) in groups {
-            if let Some(pos) = self.actors.get(&id).map(|a| a.pos) {
-                let phased = match (phase, center) {
-                    ("@hit_first", true) => "@hit_first_center",
-                    ("@hit_middle", true) => "@hit_middle_center",
-                    ("@hit_last", true) => "@hit_last_center",
-                    _ => phase,
-                };
-                self.action_phase(origin, phased, pos, None);
-                if center {
-                    self.action_phase(origin, "@hit_center", pos, None);
-                }
+        let disabled = a.hp > 0 && a.def.lightning_disables() && a.has(Control::Stun);
+        let structure = a.def.role.structure();
+        let target_origin = a.action_origin();
+        let broke_explosive = explosive && !a.shields.explosive_active();
+        let broke_deployment = deployment && !a.shields.has_deployment();
+        if broke_explosive {
+            self.action_phase(
+                target_origin,
+                "explosive_shield:break",
+                position,
+                Some(target),
+            );
+        }
+        if broke_deployment {
+            self.action_phase(
+                target_origin,
+                "deployment_shield:break",
+                position,
+                Some(target),
+            );
+        }
+        if let Some((origin, phase, center)) = group {
+            let entry = batch
+                .groups
+                .entry((origin.owner, phase))
+                .or_insert((origin, false));
+            entry.1 |= center;
+        }
+        if let Some(origin) = sunlight {
+            self.action_phase(origin, "spell:sunlight", position, Some(target));
+        }
+        if let Some((origin, phase)) = sound {
+            self.action_phase(origin, phase, position, Some(target));
+            if origin.kind == "medium_lightning" && disabled {
+                self.action_phase(origin, "spell:tower_disable", position, Some(target));
             }
         }
-        if extras.is_empty() {
-            self.remove_dead()
-        } else {
-            self.commit(extras)
+        if amount < 0 {
+            self.emit(Fact::Damage {
+                contact,
+                source,
+                target,
+                requested: -amount,
+                absorbed: delta - amount,
+                lost: -change,
+                killed: before + change == 0,
+            });
+        }
+        if amount < 0 || attack.is_some() {
+            if let Some(attacker) = self.actors.get_mut(&source) {
+                attacker.last_combat_tick = Some(self.tick);
+            }
+        }
+        if change != 0 || heal_cast.is_some() {
+            self.emit(Fact::Health {
+                heal_cast,
+                source,
+                target,
+                change,
+            });
+        }
+        if attack.is_some() {
+            self.record_structure_attack(source, target);
+        }
+
+        if amount < 0 && before + change == 0 {
+            let execute = attack
+                .is_some_and(|hit| hit.ability.is_some_and(|s| s["kind"] == "bleeding_execute"));
+            batch.kills.push((source, target, execute));
+        }
+        if let Some(hit) = attack {
+            batch.contacts.push(HitReceipt {
+                source,
+                target,
+                hit,
+                requested: -amount,
+                lost: -change,
+            });
+        }
+        if change < 0 && steal > 0 && !structure {
+            *batch.steal.entry(source).or_default() +=
+                u64::from((-change) as u32) * u64::from(steal);
         }
     }
 }
