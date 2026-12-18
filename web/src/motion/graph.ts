@@ -25,22 +25,41 @@ const gnarBlends = {
   "gnar-alt": gnarBlendTable(gnarGraphs["gnar-alt"]),
 };
 
-export function gnarBlendSeconds(asset: string, from: string | undefined, to: string) {
+function gnarDecision(asset: string, from: string | undefined, to: string) {
   if (asset !== "gnar" && asset !== "gnar-alt") return;
   const nodes: Record<string, string> = gnarGraphs[asset].clipNodes;
   const node = (clip: string) => nodes[clip.toLowerCase().replace(/(?:_anm|\.anm)$/, "")];
-  return gnarBlends[asset].get(node(from ?? "") + ">" + node(to)) ?? defaultBlendTicks / ticksPerSecond;
+  const seconds = gnarBlends[asset].get(node(from ?? "") + ">" + node(to));
+  return seconds === undefined
+    ? { ticks: defaultBlendTicks, source: "native-default" }
+    : { ticks: seconds * ticksPerSecond, source: "native" };
 }
 
-export function motionBlendTicks(profile: ModelProfile, from: string | undefined, to: Pick<Motion, "clip" | "blend">) {
-  const gnarSeconds = gnarBlendSeconds(profile.asset, from, to.clip);
-  if (gnarSeconds !== undefined) return gnarSeconds * ticksPerSecond;
-  const edge = from + ">" + to.clip;
+export function gnarBlendSeconds(asset: string, from: string | undefined, to: string) {
+  const decision = gnarDecision(asset, from, to);
+  if (decision) return decision.ticks / ticksPerSecond;
+}
+
+type Destination = Pick<Motion, "clip" | "blend" | "transitionBlend" | "previousExit">;
+
+export function blendDecision(profile: ModelProfile, from: string | undefined, to: Destination) {
+  const gnar = gnarDecision(profile.asset, from, to.clip);
+  // A complete native graph owns its missing-edge policy as well as its zeros.
+  if (gnar) return gnar;
   if (profile.asset === "aatrox" || profile.asset === "aatrox-alt") {
-    // The airborne thrust uses the Passive_Attack tracks with a height offset.
     const original = (clip?: string) => clip === "Passive_Attack_Ult" ? "Passive_Attack" : clip;
     const seconds = swordBlendSeconds[original(from) + ">" + original(to.clip)];
-    return seconds === undefined ? defaultBlendTicks : seconds * ticksPerSecond;
+    if (seconds !== undefined) return { ticks: seconds * ticksPerSecond, source: "native" };
+    return { ticks: defaultBlendTicks, source: "native-default" };
   }
-  return profile.clipBlends?.[edge] ?? to.blend ?? defaultBlendTicks;
+  const edge = profile.clipBlends?.[from + ">" + to.clip];
+  if (edge !== undefined) return { ticks: edge, source: "edge" };
+  if (to.transitionBlend !== undefined) return { ticks: to.transitionBlend, source: "transition" };
+  if (to.previousExit !== undefined) return { ticks: to.previousExit, source: "exit" };
+  if (to.blend !== undefined) return { ticks: to.blend, source: "entry" };
+  return { ticks: defaultBlendTicks, source: "default" };
+}
+
+export function motionBlendTicks(profile: ModelProfile, from: string | undefined, to: Destination) {
+  return blendDecision(profile, from, to).ticks;
 }

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { modelProfiles, profileFor, sharedBody, castPack, clipTime, motionFor, MotionSequence } from "../src/battle-motion.ts";
+import { phaseMotion } from "../src/motion/timing.ts";
 import { restoreMotion } from "../src/motion-history.ts";
 import catalog from "../../content/catalog.json" with { type: "json" };
 import rules from "../../content/battle_rules.json" with { type: "json" };
@@ -63,10 +64,31 @@ for (const p of modelProfiles) {
     "attack_structure", "first_strike_attack"]) {
     if (p.roles?.[role]) assert.ok(nodes.profiles[p.asset]?.[role], p.asset + "/" + role);
   }
+  for (const [edge, bridge] of Object.entries({ ...p.events, ...p.transitions })) {
+    for (const key of Object.keys(bridge)) {
+      assert.ok(["clip", "ticks", "blend", "outBlend"].includes(key), p.asset + "/" + edge + "/" + key);
+      if (key !== "clip") assert.ok(Number.isFinite(bridge[key]) && bridge[key] >= 0, edge + "/" + key);
+    }
+  }
   for (const [action, seq] of Object.entries(p.actions ?? {})) {
     counts.actionSequences++;
     const label = p.asset + "/" + action;
+    for (const key of Object.keys(seq)) {
+      assert.ok(["clips", "durations", "clip_ranges", "blend_in", "sequence_blend", "blend_out"].includes(key),
+        label + ": unsupported action field " + key);
+    }
+    for (const key of ["blend_in", "sequence_blend", "blend_out"]) {
+      if (key in seq) assert.ok(Number.isFinite(seq[key]) && seq[key] >= 0, label + "/" + key);
+    }
     assert.ok(seq.clips.length, label);
+    const first = phaseMotion(seq, label, 0, 20, 0);
+    if (seq.blend_out !== undefined) {
+      assert.equal(first.exitBlend, seq.blend_out * 20, label + "/exit");
+      const motion = new MotionSequence(p, () => 1);
+      motion.resolve(first, 0);
+      const next = motion.resolve({ key: "idle", clip: p.idle, start: 20 }, 20);
+      assert.equal(next.previousExit, first.exitBlend, label + "/leave");
+    }
     if (seq.durations) {
       assert.equal(seq.clips.length, seq.durations.length, label);
       assert.ok(seq.durations.every(t => Number.isFinite(t) && t > 0), label);

@@ -56,7 +56,7 @@ export class MotionSequence {
       key,
       start,
       end: start + (action.ticks ?? this.duration(action.clip) * ticksPerSecond),
-      blend: action.blend,
+      transitionBlend: action.blend,
     };
   }
 
@@ -90,7 +90,12 @@ export class MotionSequence {
     if (selected.cyclePhase === undefined && !frozen) this.cycleKey = undefined;
     const changed = previous?.key !== selected.key || previous.clip !== selected.clip;
     this.lastTick = tick;
-    this.displayed = { ...selected, entered: changed ? boundary(selected.start) : previous?.entered };
+    // A consecutive phase owns its internal blend. Only leaving the entire
+    // action (including an interruption) consumes the sequence exit setting.
+    this.displayed = {
+      ...selected, entered: changed ? boundary(selected.start) : previous?.entered,
+      previousExit: changed && previous?.sequence !== selected.sequence ? previous?.exitBlend : undefined,
+    };
     return this.displayed;
   }
 
@@ -285,7 +290,7 @@ export class MotionSequence {
         }
       }
       if (this.outBlend !== undefined) {
-        next = { ...next, blend: this.outBlend };
+        next = { ...next, transitionBlend: this.outBlend };
         this.outBlend = undefined;
       }
     }

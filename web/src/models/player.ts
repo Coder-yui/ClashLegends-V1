@@ -4,7 +4,7 @@ import { MotionBlend } from "../motion-blend";
 import { AnimationAction, AnimationClip, AnimationMixer, Object3D } from "three";
 import { JinxWeaponPose } from "../jinx-weapon";
 import { type Unit } from "../battle-frame";
-import { clipTime, MotionSequence, motionBlendTicks, walking, type ModelProfile, type Motion } from "../battle-motion";
+import { clipTime, MotionSequence, blendDecision, walking, type ModelProfile, type Motion } from "../battle-motion";
 
 const discBodies = new WeakMap<AnimationClip, AnimationClip>();
 export function discBodyClip(idle: AnimationClip, attack: AnimationClip) {
@@ -31,6 +31,7 @@ export class AnimationPlayer {
   readonly mixer: AnimationMixer;
   readonly actions = new Map<string, AnimationAction>();
   private blendTicks = 2;
+  private blendSource = "default";
   private changedJayceWeapon = false;
   private blend = new MotionBlend();
   private poseHeld = false;
@@ -61,6 +62,7 @@ export class AnimationPlayer {
       clip: animation?.getClip().name,
       time: animation?.time,
       cycle: duration && this.key === "run" ? Math.floor(this.loopTime / duration) : 0,
+      ...(trace && { blendSource: this.blendSource, blendTicks: this.blendTicks, weight: this.active?.getEffectiveWeight() }),
       ...(trace && this.gait && { gait: this.gait.getClip().name, gaitTime: this.gait.time }),
       ...(trace && this.weaponPose?.time !== undefined && {
         weapon: this.weaponPose.clip.name, weaponTime: this.weaponPose.time,
@@ -191,7 +193,10 @@ export class AnimationPlayer {
         }
       }
       this.blend.begin(this.active, this.gait, action, gait);
-      this.blendTicks = this.changedJayceWeapon ? 0 : motionBlendTicks(pose.profile, this.active?.getClip().name, motion);
+      const decision = this.changedJayceWeapon ? { ticks: 0, source: "weapon" }
+        : blendDecision(pose.profile, this.active?.getClip().name, motion);
+      this.blendTicks = decision.ticks;
+      this.blendSource = decision.source;
       this.transition = boundary;
       // Carry the normalized stride into the other weapon's run cycle and
       // back out of the masked swap without replaying either run entrance.

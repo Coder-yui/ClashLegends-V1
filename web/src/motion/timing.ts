@@ -31,6 +31,10 @@ export interface Motion {
   clipEnd?: number;
   clipStart?: number;
   blend?: number;
+  sequence?: string;
+  exitBlend?: number;
+  previousExit?: number;
+  transitionBlend?: number;
 }
 
 export function phaseMotion(
@@ -49,14 +53,16 @@ export function phaseMotion(
       const range = sequence.clip_ranges?.[i];
       return {
         clip: sequence.clips[i],
+        sequence: key,
+        exitBlend: sequence.blend_out === undefined ? undefined : sequence.blend_out * ticksPerSecond,
         key: key + ":" + i,
         start: phaseStart,
         end: phaseEnd,
         clipStart: range?.[0],
         clipEnd: range?.[1],
-        blend:
-          (i ? (sequence.sequence_blend ?? 0) : (sequence.blend_in ?? 0.1)) *
-          ticksPerSecond,
+        blend: i
+          ? (sequence.sequence_blend ?? 0) * ticksPerSecond
+          : sequence.blend_in === undefined ? undefined : sequence.blend_in * ticksPerSecond,
       };
     }
     phaseStart = phaseEnd;

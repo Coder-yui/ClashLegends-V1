@@ -266,6 +266,7 @@ def profile(key, form, options):
         ] = {
             "clip": names[0],
             **({"blend": spec["blend_in"] * 20} if "blend_in" in spec else {}),
+            **({"outBlend": spec["blend_out"] * 20} if "blend_out" in spec else {}),
         }
     idle = roles["idle"][0]
     result = {

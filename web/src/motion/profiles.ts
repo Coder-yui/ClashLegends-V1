@@ -17,6 +17,7 @@ export interface ActionSequence {
   durations?: number[];
   clip_ranges?: [number, number][];
   blend_in?: number;
+  blend_out?: number;
   sequence_blend?: number;
 }
 export interface ModelProfile {
