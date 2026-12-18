@@ -11,6 +11,24 @@ use std::{
 
 const MAX_CHANGES: usize = 24;
 const DEATH_TICKS: u64 = 96;
+// A bounded reconstruction window. The browser clips it to the actual
+// animation duration and holds it at the captured time while frozen.
+const REACTION_TICKS: u64 = 96;
+type Reaction = (&'static str, u64, u64);
+
+pub(super) fn body_action(fact: &clash_battle_core::Fact) -> Option<(Id, &'static str)> {
+    use clash_battle_core::Fact;
+    match fact {
+        Fact::Damage {
+            target,
+            lost,
+            killed: false,
+            ..
+        } if *lost > 0 => Some((*target, "hit")),
+        Fact::Summoned { source, .. } => Some((*source, "summon")),
+        _ => None,
+    }
+}
 
 #[derive(PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -18,6 +36,10 @@ struct Input {
     activity: Activity,
     since: u64,
     movement_rate: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rate_since: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    body_action: Option<Reaction>,
     controls: Vec<Control>,
     #[serde(skip_serializing_if = "Option::is_none")]
     frozen_at: Option<u64>,
@@ -44,6 +66,8 @@ impl Input {
         let held = u.frozen_pose.as_deref();
         let v = held.map_or(&u.visual, |p| &p.visual);
         Self {
+            rate_since: None,
+            body_action: None,
             activity: held.map_or(u.activity, |p| p.activity),
             since: held.map_or(u.since, |p| p.since),
             movement_rate: held.map_or(u.movement_rate, |p| p.movement_rate),
@@ -117,11 +141,22 @@ pub(super) struct Track {
 pub(super) struct MotionHistory(BTreeMap<Id, Track>);
 
 impl MotionHistory {
+    pub(super) fn pose_fields(&self, id: Id, unit: &mut serde_json::Value) {
+        if let Some((_, pose)) = self.0.get(&id).and_then(|track| track.keys.back()) {
+            if let Some(since) = pose.rate_since {
+                unit["rateSince"] = serde_json::json!(since);
+            }
+            if let Some(action) = pose.body_action {
+                unit["bodyAction"] = serde_json::json!(action);
+            }
+        }
+    }
     pub fn advance(
         &mut self,
         field: &Snapshot,
         dead: &BTreeSet<Id>,
         same_tick: bool,
+        reactions: &BTreeMap<Id, Reaction>,
         visible: impl Fn(&Id) -> bool,
     ) {
         let tick = field.tick;
@@ -138,8 +173,9 @@ impl MotionHistory {
             None => visible(id),
         });
         for u in &field.units {
-            // Structures have their own state/debris snapshots.
-            if u.structure || tick < u.deploy_start {
+            // Lane towers and the nexus reconstruct their own staged debris.
+            // Ordinary buildings use the same action history as troops.
+            if matches!(u.kind, "princess_tower" | "nexus") || tick < u.deploy_start {
                 continue;
             }
             let body = Body {
@@ -166,7 +202,37 @@ impl MotionHistory {
                 track.keys.clear();
             }
             track.last = body;
-            let input = Input::new(u);
+            let mut input = Input::new(u);
+            let previous = track.keys.back().map(|(_, p)| p.as_ref());
+            if let Some(prev) = previous {
+                input.rate_since = if prev.movement_rate != input.movement_rate {
+                    Some(tick)
+                } else {
+                    prev.rate_since
+                };
+            }
+            let held = input.frozen_at;
+            let interrupted = input.knocked_back || input.controls.contains(&Control::Stun);
+            if !interrupted {
+                let current = reactions.get(&u.id).copied().filter(|_| held.is_none());
+                let prior = previous
+                    .filter(|prev| held.is_some() || prev.frozen_at.is_none())
+                    .and_then(|p| p.body_action);
+                input.body_action = current.or(prior).filter(|&(name, at, _)| {
+                    held.unwrap_or(tick) < at + REACTION_TICKS
+                        && matches!(
+                            (u.kind, name),
+                            ("void_gate", "summon")
+                                | (
+                                    "powder_keg"
+                                        | "target_dummy"
+                                        | "training_dummy"
+                                        | "training_unit_dummy",
+                                    "hit"
+                                )
+                        )
+                });
+            }
             if track.keys.back().is_some_and(|(_, prev)| **prev == input) {
                 continue;
             }
@@ -246,5 +312,111 @@ mod tests {
         assert!(json!(stream.history().since(None))["motion"]
             .get(&key)
             .is_none());
+    }
+
+    #[test]
+    fn visible_reactions_are_pose_inputs_and_never_replayed_facts() {
+        let mut world = Battle::new(Arena::classic()).unwrap();
+        let id = world
+            .spawn(Team::Blue, Point::new(300., 300.), UnitDef::melee())
+            .unwrap();
+        let child = world
+            .spawn(Team::Blue, Point::new(500., 300.), UnitDef::melee())
+            .unwrap();
+        for (kind, reaction) in [
+            ("target_dummy", "hit"),
+            ("powder_keg", "hit"),
+            ("void_gate", "summon"),
+        ] {
+            let mut field = world.snapshot();
+            field.units[0].structure = true;
+            field.units[0].kind = kind;
+            let mut stream = Stream::default();
+            stream.advance(&field, &[], &[]);
+            let fact = |other| {
+                if reaction == "hit" {
+                    Fact::Damage {
+                        source: other,
+                        target: id,
+                        contact: None,
+                        requested: 3,
+                        lost: 3,
+                        absorbed: 0,
+                        killed: false,
+                    }
+                } else {
+                    Fact::Summoned {
+                        source: id,
+                        child: other,
+                    }
+                }
+            };
+            field.tick = 5;
+            stream.advance(
+                &field,
+                &[Event {
+                    tick: 5,
+                    sequence: 55,
+                    fact: fact(700),
+                }],
+                &[],
+            );
+            let mut state = json!({});
+            stream.pose_fields(id, &mut state);
+            assert!(state.get("bodyAction").is_none());
+            field.tick = 10;
+            stream.advance(
+                &field,
+                &[Event {
+                    tick: 10,
+                    sequence: 88,
+                    fact: fact(child),
+                }],
+                &[],
+            );
+            let serial = stream.history().cursor;
+            field.tick = 12;
+            field.units[1].movement_rate = 500;
+            stream.advance(&field, &[], &[]);
+            stream.pose_fields(id, &mut state);
+            assert_eq!(state["bodyAction"], json!([reaction, 10, serial]));
+            let history = stream.history();
+            let baseline = json!(history.since(None));
+            assert_eq!(baseline["events"], json!([]));
+            assert_eq!(
+                baseline["motion"][id.to_string()]["keys"]
+                    .as_array()
+                    .unwrap()
+                    .last()
+                    .unwrap()[1]["bodyAction"],
+                state["bodyAction"]
+            );
+            let mut moving = json!({});
+            stream.pose_fields(child, &mut moving);
+            assert_eq!(moving["rateSince"], 12);
+            field.tick = 13;
+            field.units[0].controls.push(Control::Stun);
+            stream.advance(&field, &[], &[]);
+            field.tick = 14;
+            field.units[0].controls.clear();
+            stream.advance(&field, &[], &[]);
+            let mut state = json!({});
+            stream.pose_fields(id, &mut state);
+            assert!(state.get("bodyAction").is_none());
+            field.tick = 15;
+            stream.advance(
+                &field,
+                &[Event {
+                    tick: 15,
+                    sequence: 89,
+                    fact: fact(child),
+                }],
+                &[],
+            );
+            field.tick += REACTION_TICKS;
+            stream.advance(&field, &[], &[]);
+            stream.pose_fields(id, &mut state);
+            assert!(state.get("bodyAction").is_none());
+        }
     }
 }

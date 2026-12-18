@@ -232,7 +232,6 @@ pub(crate) struct Actor {
     pub attack: Option<AttackTiming>,
     pub frozen_pose: Option<Box<FrozenPose>>,
     pub last_pose_stop: Option<u64>,
-    pub last_body_event: Option<(&'static str, u64)>,
     pub stasis_start: Option<u64>,
     pub last_stasis_exit: Option<u64>,
     pub published_activity: Activity,
@@ -313,7 +312,6 @@ impl Actor {
             attack: None,
             frozen_pose: None,
             last_pose_stop: None,
-            last_body_event: None,
             stasis_start: None,
             last_stasis_exit: None,
             published_activity: Activity::Idle,
@@ -583,8 +581,6 @@ pub struct VisualState {
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FrozenPose {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub body_event: Option<(&'static str, u64)>,
     pub controls: Vec<Control>,
     pub in_flight: bool,
     pub knocked_back: bool,

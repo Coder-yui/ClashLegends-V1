@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build --base=/play/",
     "dev": "vite --base=/play/",
-    "test:motion": "node tests/motion-contract.mjs && node tests/attack-nodes.mjs && node tests/model-art-scales.mjs && node tests/idle-transitions.mjs && node tests/run-transitions.mjs && node tests/motion-blend.mjs && node tests/pose-diagnostics.mjs",
+    "test:motion": "node tests/motion-contract.mjs && node tests/attack-nodes.mjs && node tests/model-art-scales.mjs && node tests/idle-transitions.mjs && node tests/run-transitions.mjs && node tests/motion-blend.mjs && node tests/pose-diagnostics.mjs && node tests/pose-parity.mjs",
     "test:lobby": "node tests/lobby.mjs",
     "test:settings": "node tests/settings.mjs"
   },

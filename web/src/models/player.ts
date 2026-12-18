@@ -1,3 +1,4 @@
+import { PhaseClock } from "../motion/phase-clock";
 import { ticksPerSecond } from "../battle-time.ts";
 import { MotionBlend } from "../motion-blend";
 import { AnimationAction, AnimationClip, AnimationMixer, Object3D } from "three";
@@ -41,6 +42,8 @@ export class AnimationPlayer {
   private weaponPose?: JinxWeaponPose;
   private transition = 0;
   private loopTime = 0;
+  private readonly loop = new PhaseClock();
+  private previousMotion?: Motion;
   private previousTick?: number;
 
   constructor(private readonly root: Object3D) {
@@ -81,6 +84,29 @@ export class AnimationPlayer {
     return action;
   }
 
+  private weight(motion: Motion, tick: number) {
+    const duration = Math.min(this.blendTicks, Math.max(0, (motion.release ?? Infinity) - this.transition));
+    return this.blend.sample(tick - this.transition, duration);
+  }
+
+  // The outgoing sample belongs to the instant of interruption, even if the
+  // previous render was several ticks earlier or mid-way through another fade.
+  private holdAt(boundary: number) {
+    const action = this.active, previous = this.previousMotion;
+    if (!action || !previous) return;
+    const duration = action.getClip().duration;
+    const phase = this.loop.read(boundary) / ticksPerSecond;
+    action.time = previous.end !== undefined || previous.playback
+      ? clipTime(previous, boundary, duration)
+      : duration ? phase % duration : 0;
+    const weight = this.weight(previous, boundary);
+    action.setEffectiveWeight(weight);
+    if (this.gait) {
+      this.gait.time = phase % this.gait.getClip().duration;
+      this.gait.setEffectiveWeight(weight);
+    }
+  }
+
   sample(motion: Motion, tick: number, freeze: boolean, pose: PoseContext) {
     const resumed = this.poseHeld && !freeze;
     this.poseHeld = freeze;
@@ -119,9 +145,12 @@ export class AnimationPlayer {
     const sameTick = this.previousTick === tick;
     // A held loop resumes from its captured pose. One-shots still sample the
     // host's current phase, including protected casts that continued under CC.
-    const elapsed = Math.max(0, tick - (this.previousTick ?? tick));
-    const delta = resumed ? Math.min(1, elapsed) : elapsed;
-    if (resumed) this.transition += elapsed - delta;
+    const last = this.previousTick;
+    if (resumed) {
+      const held = Math.max(0, Math.floor(tick) - (last ?? tick) - 1);
+      this.transition += held;
+      this.loop.shift(held);
+    }
     this.previousTick = tick;
 
     const swap = pose.lastUnit?.visual?.weaponSwapStart;
@@ -147,6 +176,10 @@ export class AnimationPlayer {
       const firstGroundPose = pose.profile.asset === "aatrox" && landing &&
         (!this.active || this.active.getClip().name.startsWith("ULT_out")) &&
         tick >= landing && tick < landing + 2;
+      const start = motion.entered ?? motion.start;
+      const boundary = firstGroundPose ? landing : Math.min(tick,
+        last !== undefined && start < last && last < tick ? Math.max(last, Math.floor(tick)) : start);
+      if (!firstGroundPose && (last === undefined || boundary >= last)) this.holdAt(boundary);
       if (firstGroundPose) {
         // Finish the exit exactly at the boundary, even on a sparse frame or seek.
         const exit = this.actions.get("ULT_out");
@@ -159,15 +192,18 @@ export class AnimationPlayer {
       }
       this.blend.begin(this.active, this.gait, action, gait);
       this.blendTicks = this.changedJayceWeapon ? 0 : motionBlendTicks(pose.profile, this.active?.getClip().name, motion);
-      this.transition = firstGroundPose ? landing : tick;
+      this.transition = boundary;
       // Carry the normalized stride into the other weapon's run cycle and
       // back out of the masked swap without replaying either run entrance.
       const oldRun = this.gait ?? (this.key === "run" ? this.active : undefined);
       const nextRun = gait ?? (motion.key === "run" ? action : undefined);
-      this.loopTime = oldRun && nextRun && (gait || this.gait || this.changedJayceWeapon)
-        ? (oldRun.time / oldRun.getClip().duration) * nextRun.getClip().duration + delta * (motion.rate ?? 1) / ticksPerSecond
-        : gait ? clipTime({ ...motion, start: pose.lastUnit?.since ?? tick, end: undefined }, tick, gait.getClip().duration)
-        : clipTime(motion, tick, duration);
+      const rate = motion.rate ?? 1;
+      if (oldRun && nextRun && (gait || this.gait || this.changedJayceWeapon)) {
+        const stride = oldRun.time / oldRun.getClip().duration;
+        this.loop.reset(boundary, rate, stride * nextRun.getClip().duration * ticksPerSecond);
+      } else {
+        this.loop.reset(gait ? pose.lastUnit?.since ?? motion.start : motion.start, rate);
+      }
       this.changedJayceWeapon = false;
       this.gait = gait;
       if (gait) {
@@ -178,9 +214,11 @@ export class AnimationPlayer {
       this.active = action;
       action.reset().play();
       action.paused = true;
-    } else {
-      this.loopTime += (delta * (motion.rate ?? 1)) / ticksPerSecond;
     }
+    if (motion.cyclePhase !== undefined)
+      this.loop.reset(tick, motion.rate ?? 1, motion.cyclePhase);
+    this.loopTime = this.loop.sample(tick, motion.rate ?? 1, motion.rateSince) / ticksPerSecond;
+    this.previousMotion = motion;
     action.time =
       looping
         ? duration > 0
@@ -188,11 +226,7 @@ export class AnimationPlayer {
           : 0
         : clipTime(motion, tick, duration);
     // A new attack must have full weight by the contact frame, even at high attack speed.
-    const blend = Math.min(
-      this.blendTicks,
-      Math.max(0, (motion.release ?? Infinity) - this.transition),
-    );
-    action.setEffectiveWeight(this.blend.sample(tick - this.transition, blend));
+    action.setEffectiveWeight(this.weight(motion, tick));
     if (gait) {
       gait.time = this.loopTime % gait.getClip().duration;
       gait.setEffectiveWeight(action.getEffectiveWeight());

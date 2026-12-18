@@ -1,3 +1,4 @@
+import { PhaseClock } from "./phase-clock.ts";
 import { ticksPerSecond } from "../battle-time.ts";
 import { type ActionClip, type ModelProfile } from "./profiles.ts";
 import { type Motion } from "./timing.ts";
@@ -7,10 +8,14 @@ import { swordBridge, gnarGraph } from "./graph.ts";
 // Durations are read from the loaded clip unless the card selected a shorter window.
 export class MotionSequence {
   private goal?: string;
+  private readonly cycleClock = new PhaseClock();
+  private cycleKey?: string;
+  private lastTick?: number;
   private locomotionStart = 0;
   private lastClip?: string;
   private bridge?: Motion;
   private event?: Motion;
+  private lastEvent?: number;
   private outBlend?: number;
 
   private displayed?: Motion;
@@ -39,13 +44,10 @@ export class MotionSequence {
   }
 
   trigger(action: ActionClip | undefined, tick: number, serial: number) {
-    if (!action) return;
+    if (!action || serial === this.lastEvent) return;
+    this.lastEvent = serial;
     this.event = this.once(action, tick, "event:" + serial);
     this.outBlend = action.outBlend;
-  }
-
-  heldEvent(action: ActionClip | undefined, start: number, tick: number) {
-    if (this.heldAt !== tick && action) this.trigger(action, start, start);
   }
 
   private once(action: ActionClip, start: number, key: string): Motion {
@@ -67,9 +69,35 @@ export class MotionSequence {
   }
 
   resolve(goal: Motion, tick: number, frozen = false): Motion {
+    if (frozen && this.heldAt === tick && this.displayed) return this.displayed;
+    if (goal.bodyAction) {
+      const [kind, start, serial] = goal.bodyAction;
+      if (start <= tick) this.trigger(this.profile.events?.[kind], start, serial);
+    }
+    const previous = this.displayed;
+    const last = this.lastTick;
+    const resume = this.heldAt !== undefined && !frozen;
+    if (resume) this.cycleClock.shift(Math.max(0, Math.floor(tick) - this.heldAt! - 1));
+    const boundary = (start: number) => {
+      const end = previous?.end;
+      if (end !== undefined && end <= tick && (last === undefined || end > last))
+        start = Math.max(start, end);
+      if (last !== undefined && start <= last && tick > last)
+        return Math.max(last, Math.floor(tick));
+      return Math.min(start, tick);
+    };
+    const selected = this.select(goal, tick, frozen, boundary(goal.start));
+    if (selected.cyclePhase === undefined && !frozen) this.cycleKey = undefined;
+    const changed = previous?.key !== selected.key || previous.clip !== selected.clip;
+    this.lastTick = tick;
+    this.displayed = { ...selected, entered: changed ? boundary(selected.start) : previous?.entered };
+    return this.displayed;
+  }
+
+  private select(goal: Motion, tick: number, frozen: boolean, startAt: number): Motion {
     if (frozen) {
       if (this.heldAt === tick && this.displayed) return this.displayed;
-      const held = this.resolve(goal, tick);
+      const held = this.select(goal, tick, false, startAt);
       this.heldAt = tick;
       this.event = undefined;
       this.outBlend = undefined;
@@ -123,7 +151,7 @@ export class MotionSequence {
         // Drawing and folding are snapshot poses. Only insert a graph bridge
         // for entering a held run. Stops and new attacks can interrupt any clip.
         const clip = heldRun && swordBridge[from + ">" + goal.clip];
-        this.bridge = clip ? this.once({ clip }, tick, "bridge:" + clip + ":" + tick) : undefined;
+        this.bridge = clip ? this.once({ clip }, startAt, "bridge:" + clip + ":" + startAt) : undefined;
         // A completed draw can end in the same chase that started it.
         const drawEnd = this.displayed?.key.startsWith("draw:") ? this.displayed.end : undefined;
         this.locomotionStart = this.bridge?.end ??
@@ -139,7 +167,7 @@ export class MotionSequence {
     if (goal.segment !== undefined && goal.released !== false) {
       this.lastSwing = {
         index: goal.segment,
-        at: tick,
+        at: goal.release ?? tick,
         empowered: !!goal.empowered,
       };
       this.sheathed = false;
@@ -147,7 +175,7 @@ export class MotionSequence {
     const move = goal.key === "run";
     const locomotion = move || goal.key === "idle";
     let entry: string | undefined;
-    let entryStart = tick;
+    let entryStart = startAt;
     if (roles && locomotion) {
       // The release can predate the oldest retained history key or a skipped frame.
       if (goal.stance) {
@@ -169,10 +197,7 @@ export class MotionSequence {
         if (stance && tick >= swing.at + stance * ticksPerSecond) {
           entry =
             roles[move ? "attack_sheath_move" : "attack_sheath_idle"]?.[index];
-          if (goal.stance && !this.goal) {
-            entryStart = swing.at + stance * ticksPerSecond;
-            if (entry && tick >= entryStart + this.duration(entry) * ticksPerSecond) entry = undefined;
-          }
+          entryStart = swing.at + stance * ticksPerSecond;
           this.sheathed = true;
         } else {
           if (previousAttack && move && this.displayed?.released !== false) {
@@ -243,12 +268,18 @@ export class MotionSequence {
       ) {
         const cycle = move ? roles!.move_cycle : profile.idleCycle!;
         const rate = goal.rate || 1;
-        const part = this.cycleAt(cycle, (tick - next.start) * rate);
+        if (this.cycleKey !== goal.key) {
+          this.cycleClock.reset(next.start, rate);
+          this.cycleKey = goal.key;
+        }
+        const elapsed = this.cycleClock.sample(tick, rate, goal.rateSince);
+        const part = this.cycleAt(cycle, elapsed);
         if (part) {
           next = {
             ...goal,
             clip: part.clip,
             start: tick - part.phase / rate,
+            cyclePhase: part.phase,
             key: "cycle:" + part.clip,
           };
         }

@@ -96,13 +96,15 @@ export interface Unit {
   castStart: number;
   impactTick: number;
   movementRate: number;
+  rateSince?: number;
+  bodyAction?: ["hit" | "summon", number, number];
   facing: Point;
   target: number | null;
   activity: string;
   actionSerial: number;
   since: number;
   controls: string[];
-  frozenPose?: Pick<Unit, "controls" | "inFlight" | "knockedBack" | "kind" | "activity" | "since" | "attack" | "skill" | "facing" | "castStart" | "impactTick" | "castEnd" | "visual" | "alternateForm" | "movementRate"> & {tick: number; bodyEvent?: ["hit" | "summon", number]};
+  frozenPose?: Pick<Unit, "controls" | "inFlight" | "knockedBack" | "kind" | "activity" | "since" | "attack" | "skill" | "facing" | "castStart" | "impactTick" | "castEnd" | "visual" | "alternateForm" | "movementRate"> & {tick: number};
   castEnd: number;
   equippedSkill?: string | null;
   skill: string | null;

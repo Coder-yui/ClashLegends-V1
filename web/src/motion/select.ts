@@ -11,6 +11,13 @@ export function motionFor(
   tick: number,
   endedAt?: number,
 ): Motion {
+  const goal = selectMotion(u, profile, tick, endedAt);
+  if (u.rateSince !== undefined && goal.rate !== undefined) goal.rateSince = u.rateSince;
+  if (u.bodyAction) goal.bodyAction = u.bodyAction;
+  return goal;
+}
+
+function selectMotion(u: Unit, profile: ModelProfile, tick: number, endedAt?: number): Motion {
   if (endedAt !== undefined && u.kind === "aatrox")
     return aatroxSwordMotion(u, endedAt, true);
   if (endedAt !== undefined && profile.asset === "pantheon") {

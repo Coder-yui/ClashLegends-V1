@@ -51,10 +51,7 @@ impl Stream {
                 _ => None,
             })
             .collect();
-        self.motion
-            .advance(field, &dead, self.last_tick == Some(field.tick), |id| {
-                current.units.contains_key(id)
-            });
+        let mut body_actions = BTreeMap::new();
         let unit = |id: &Id| current.units.contains_key(id) || dead.contains(id);
         let mut fired = BTreeSet::new();
         for event in facts {
@@ -137,6 +134,11 @@ impl Stream {
             }
             if visible {
                 self.cursor += 1;
+                // Only a public contact can become a pose. Retain neither its
+                // partner nor the simulation-wide event sequence.
+                if let Some((id, action)) = motion::body_action(&event.fact) {
+                    body_actions.insert(id, (action, event.tick, self.cursor));
+                }
                 let mut item = json!({"tick":event.tick,"seq":self.cursor,"fact":event.fact});
                 // Keep the impact plane even if the victim is gone at impact or replay time.
                 let mut keep_plane = |id: Id| {
@@ -287,6 +289,13 @@ impl Stream {
         self.winding = next;
         let mut edges = self.layers.advance(field, &self.previous, facts);
         edges.extend(current.landings(&self.previous, self.last_tick, field.tick));
+        self.motion.advance(
+            field,
+            &dead,
+            self.last_tick == Some(field.tick),
+            &body_actions,
+            |id| current.units.contains_key(id),
+        );
         self.last_tick = Some(field.tick);
         if !edges.is_empty() {
             self.cursor += 1;
@@ -310,6 +319,9 @@ impl Stream {
             .retain(|(expires, _)| field.tick < *expires);
         self.previous = current;
         self.previous_areas = areas;
+    }
+    pub fn pose_fields(&self, id: Id, unit: &mut Value) {
+        self.motion.pose_fields(id, unit)
     }
     pub fn impact_tails(&self) -> impl Iterator<Item = &Value> {
         self.impact_tails.iter().map(|(_, impact)| impact)

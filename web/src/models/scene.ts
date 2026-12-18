@@ -381,21 +381,8 @@ export class BattleModels {
               tick: event.tick,
             });
         }
-        if (actor && hit.lost > 0 && !hit.killed && !units.get(hit.target)?.frozenPose)
-          actor.sequence.trigger(
-            actor.profile.events?.hit,
-            event.tick,
-            event.seq,
-          );
-      } else if (event.fact.kind === "summoned") {
-        const actor = this.actors.get((data as { source: number }).source);
-        if (actor && !units.get((data as { source: number }).source)?.frozenPose)
-          actor.sequence.trigger(
-            actor.profile.events?.summon,
-            event.tick,
-            event.seq,
-          );
       }
+      // Body reactions come from seat-local pose state, including on seeks.
       const fired = event.fact.kind === "fired" && Array.isArray(data);
       const strike = this.collect && event.fact.kind === "attackReleased";
       if (!fired && !strike) continue;
@@ -745,8 +732,6 @@ export class BattleModels {
         const ended = !!frame.result && (u.kind === "aatrox" || u.kind === "pantheon");
         const sampleTick = ended ? deathTick : u.frozenPose?.tick ?? tick;
         const frozen = !ended && (u.frozen || u.controls.includes("Stasis"));
-        const heldEvent = u.frozenPose?.bodyEvent;
-        if (heldEvent && frozen) actor.sequence.heldEvent(actor.profile.events?.[heldEvent[0]], heldEvent[1], sampleTick);
         const motion = motionFor(actor.lastUnit ?? u, actor.profile, sampleTick, ended ? frame.tick : undefined);
         if (actor.profile.surfaceMode === "tower")
           actor.sampleTower(motion, tick, frozen, sampleTick);

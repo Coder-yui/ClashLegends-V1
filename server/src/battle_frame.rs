@@ -77,7 +77,7 @@ pub(super) fn field_frame(
         "map": map_frame, "ruinedTowers": ruins.collect::<Vec<_>>(),
         "remaining": view.remaining_ticks, "overtime": view.overtime,
         "result": view.result.map(|o| outcome(o, game.tick())),
-        "units": view.field.units.iter().map(unit).collect::<Vec<_>>(),
+        "units": view.field.units.iter().map(|u| unit(u,stream)).collect::<Vec<_>>(),
         "shots": view.field.projectiles.iter().map(shot).collect::<Vec<_>>(),
         "effectPaths": view.field.effect_paths, "areas": view.field.areas, "waves": view.field.waves, "summons": view.field.summons,
         "spells": game.spell_views(&view.field).collect::<Vec<_>>(), "soundLayers": stream.layers(),
@@ -105,7 +105,7 @@ pub(super) fn field_frame(
     }
     frame
 }
-fn unit(u: &clash_battle_core::UnitView) -> Value {
+fn unit(u: &clash_battle_core::UnitView, stream: &presentation::Stream) -> Value {
     let mut result = json!({
         "id":u.id, "kind":u.kind, "name":u.name, "audioKind":u.audio_kind, "team":u.team.index(),
         "x":u.position.x, "y":u.position.y, "facing":u.facing, "target":u.target, "radius":u.radius,
@@ -117,6 +117,7 @@ fn unit(u: &clash_battle_core::UnitView) -> Value {
         "actionSerial":u.action_serial, "since":u.since, "readyTick":u.ready_tick, "deployStart":u.deploy_start,
         "skill":u.skill, "impactTick":u.impact_tick, "castStart":u.cast_start, "castEnd":u.cast_end,
     });
+    stream.pose_fields(u.id, &mut result);
     if u.knocked_back {
         result["knockedBack"] = json!(true);
     }

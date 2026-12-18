@@ -23,6 +23,11 @@ export interface Motion {
   release?: number;
   marker?: number;
   rate?: number;
+  rateSince?: number;
+  bodyAction?: Unit["bodyAction"];
+  // Time the displayed clip became active, independent of its sample origin.
+  entered?: number;
+  cyclePhase?: number;
   clipEnd?: number;
   clipStart?: number;
   blend?: number;

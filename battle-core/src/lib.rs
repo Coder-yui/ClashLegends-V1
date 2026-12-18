@@ -292,7 +292,6 @@ impl Battle {
             visual.sanctuary = None;
             a.frozen_pose = Some(Box::new(model::FrozenPose {
                 tick: self.tick,
-                body_event: a.last_body_event.take(),
                 kind: a.def.key,
                 alternate_form: a.card_state.forms.changed,
                 activity: a.activity,
@@ -350,33 +349,6 @@ impl Battle {
                     if start.is_none_or(|t| self.tick >= t + vitals::HEAL_PULSE_TICKS) {
                         *start = Some(self.tick);
                     }
-                }
-            }
-        }
-        // These models play a body clip on a resolved event. Keep its time so
-        // a client joining during a freeze can sample the same clip.
-        let body_event = match fact {
-            Fact::Damage {
-                target,
-                lost,
-                killed: false,
-                ..
-            } if lost > 0 => Some((target, "hit")),
-            Fact::Summoned { source, .. } => Some((source, "summon")),
-            _ => None,
-        };
-        if let Some((id, name)) = body_event {
-            if let Some(a) = self.actors.get_mut(&id) {
-                if a.frozen_pose.is_none()
-                    && matches!(
-                        (a.def.key, name),
-                        (
-                            "powder_keg" | "training_dummy" | "training_unit_dummy",
-                            "hit"
-                        ) | ("void_gate", "summon")
-                    )
-                {
-                    a.last_body_event = Some((name, self.tick));
                 }
             }
         }

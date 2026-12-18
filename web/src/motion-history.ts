@@ -2,7 +2,7 @@ import type { Unit } from "./battle-frame";
 import { motionFor, type ModelProfile, type MotionSequence, type Motion } from "./battle-motion.ts";
 
 type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "controls" |
-  "castStart" | "castEnd" | "impactTick" | "visual"> &
+  "rateSince" | "bodyAction" | "castStart" | "castEnd" | "impactTick" | "visual"> &
   Partial<Pick<Unit, "hidden" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
   { frozenAt?: number };
 type LastBody = Pick<Unit, "kind" | "team" | "alternateForm" | "x" | "y" | "facing" |
@@ -28,7 +28,7 @@ export function restoreMotion(
     const stop = Math.min(until, keys[i + 1]?.[0] ?? until);
     const u = {
       ...unit, attack: null, skill: null, target: null, inFlight: false, knockedBack: false,
-      hidden: false, frozenPose: undefined, ...pose,
+      hidden: false, frozenPose: undefined, bodyAction: undefined, rateSince: undefined, ...pose,
     };
     if (pose.frozenAt !== undefined) {
       const goal = motionFor(u, profile, pose.frozenAt);
