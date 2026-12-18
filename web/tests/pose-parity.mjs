@@ -199,4 +199,23 @@ for (const cadence of [1, 3, 6]) {
   b.advance(idle, 12);
   compare("interrupted transition", a, b);
 }
+// Freezing a stable loop should not replay a run entrance on thaw. The
+// capture tick and the first free tick are consecutive in animation time.
+for (const kind of ["ashe", "jinx", "gwen", "aurelionsol", "gnar"]) {
+  const run = { ...unit(kind), activity: "March" };
+  const reference = await rig(run), resumed = await rig(run), restored = await rig(run);
+  for (let t = 0; t <= 40; t++) {
+    reference.advance(run, t);
+    resumed.advance(run, t, t === 40);
+  }
+  const keys = [[0, run], [40, { ...run, frozenAt: 40 }], [50, run]];
+  restoreMotion({ keys }, run, 51, restored.p, restored.seq, restored.sample);
+  for (let t = 41; t <= 42; t++) {
+    reference.advance(run, t);
+    resumed.advance(run, t + 9);
+  }
+  restored.advance(run, 51);
+  compare(kind + " / resumed run", reference, resumed);
+  compare(kind + " / restored run", resumed, restored);
+}
 console.log(checks, "GLB pose comparisons at speed changes, blends, event reactions, freeze and seek");

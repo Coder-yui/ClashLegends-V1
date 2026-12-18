@@ -107,8 +107,12 @@ export class MotionSequence {
       this.event = undefined;
       this.outBlend = undefined;
       this.bridge = undefined;
-      this.lastSwing = undefined;
-      this.goal = undefined;
+      // A stable gait is paused in place. Dropping the goal would replay
+      // move_enter on thaw even though neither the form nor the gait changed.
+      if (held.end !== undefined || held.playback || (goal.key !== "run" && goal.key !== "idle")) {
+        this.lastSwing = undefined;
+        this.goal = undefined;
+      }
       this.displayed = held;
       return held;
     }

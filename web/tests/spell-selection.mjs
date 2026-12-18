@@ -30,7 +30,7 @@ try {
     const field = page.getByLabel("对战战场");
     const box = await field.boundingBox();
     for (let attempt = 0; attempt < 7; attempt++) {
-      const f = await until(f => f.started && f.gold >= 4);
+      const f = await until(f => f.started && !f.pending.length && f.gold >= 4);
       const hand = f.spellOptions.findIndex(Boolean);
       const slot = hand >= 0 ? hand : f.costs.indexOf(Math.min(...f.costs));
       const button = page.locator(".battle-hand button").nth(slot);
@@ -45,12 +45,19 @@ try {
       } else await tap(button);
       const position = { x: box.width * (attempt % 2 ? .67 : .32), y: box.height * .65 };
       if (side) await field.tap({position}); else await field.click({position});
-      const accepted = await until(next => next.version > f.version);
+      // A click and the polling interval can span several host ticks. Read
+      // the first frame acknowledging this command, never a later idle frame.
+      // A rollback increments the hand version without accepting another play.
+      await until(next => next.ack > f.ack);
+      const at = log.findIndex(next => next.ack > f.ack);
+      const accepted = log[at], prior = log[at - 1];
+      assert.equal(accepted.ack, f.ack + 1);
+      assert.equal(accepted.version, f.version + 1);
       if (hand < 0) continue;
-      const prior = log[log.indexOf(accepted)-1];
       // A regeneration tick can coincide with an accepted play.
       const cost = f.costs[slot] + side;
-      assert.ok([cost, cost - 1].includes(prior.gold - accepted.gold));
+      assert.ok([cost, cost - 1].includes(prior.gold - accepted.gold),
+        JSON.stringify({ side, cost, prior: [prior.tick, prior.gold], accepted: [accepted.tick, accepted.gold] }));
       await until(next => next.spells.some(s => s.key === f.hand[slot] && s.team === side));
       const frame = log.find(next => next.spells.some(s => s.key === f.hand[slot] && s.team === side));
       const spell = frame.spells.find(s => s.key === f.hand[slot] && s.team === side);
