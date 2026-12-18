@@ -263,6 +263,7 @@ fn check(v: &Value, scopes: &[Fields]) -> Result<(), String> {
         } else {
             match key.as_str() {
                 "cost" => value.as_u64().is_some_and(|n| n <= 10),
+                "heal_every_hits" => value.as_u64().is_some_and(|n| n > 0),
                 "projectile_count" => value.as_u64().is_some_and(|n| n <= 255),
                 "max_uses"
                 | "attack_pellets"
@@ -348,7 +349,16 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
                 (if alternate { "" } else { "type cost" }, ""),
             ],
         )?;
-        crate::rule_schema::BodyFields::parse(v).map_err(|e| e.to_string())?;
+        let body = crate::rule_schema::BodyFields::parse(v).map_err(|e| e.to_string())?;
+        if body.hp <= 0 {
+            return Err("hp must be positive".into());
+        }
+        if body.radius <= 0. {
+            return Err("radius must be positive".into());
+        }
+        if body.mass.is_some_and(|mass| mass <= 0.) {
+            return Err("mass must be positive".into());
+        }
     }
     if !spell
         && (!alternate || v.get("type").is_some())
@@ -389,10 +399,94 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
     Ok(())
 }
 
+// Resolve every spawning, replacement and transformation edge, including
+// nested abilities and production waves, before runtime constructs a UnitDef.
+pub(crate) fn validate_references(rules: &Value, rule: &Value) -> Result<(), String> {
+    let body = |key: &str| {
+        matches!(rules[key]["type"].as_str(), Some("unit" | "building"))
+            && rules[key].get("spawn_plan").is_none()
+    };
+    match rule {
+        Value::Array(items) => {
+            for (i, item) in items.iter().enumerate() {
+                validate_references(rules, item).map_err(|e| {
+                    if item.is_array() {
+                        format!("[{i}]{e}")
+                    } else {
+                        format!("[{i}].{e}")
+                    }
+                })?;
+            }
+        }
+        Value::Object(fields) => {
+            for (field, child) in fields {
+                if field.ends_with("_id") && !child.as_str().is_some_and(body) {
+                    return Err(format!("{field}: expected a unit or building, got {child}"));
+                }
+                if field == "members" {
+                    for (i, member) in child
+                        .as_array()
+                        .ok_or("invalid members")?
+                        .iter()
+                        .enumerate()
+                    {
+                        if !member.as_str().is_some_and(body) {
+                            return Err(format!(
+                                "members[{i}]: expected a unit or building, got {member}"
+                            ));
+                        }
+                    }
+                }
+                validate_references(rules, child).map_err(|e| {
+                    if child.is_array() {
+                        format!("{field}{e}")
+                    } else {
+                        format!("{field}.{e}")
+                    }
+                })?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn spawn_references_require_a_body_at_every_depth() {
+        let rules = json!({
+            "troop":{"type":"unit"}, "spell":{"type":"spell"},
+            "squad":{"type":"unit","spawn_plan":{"members":["troop"]}}
+        });
+        validate_references(&rules, &rules["squad"]).unwrap();
+        for invalid in ["spell", "squad", "unknown"] {
+            for (value, path) in [
+                (
+                    json!({"spawn_plan":{"members":[invalid]}}),
+                    "spawn_plan.members[0]",
+                ),
+                (
+                    json!({"active_skills":[{"spawn_id":invalid}]}),
+                    "active_skills[0].spawn_id",
+                ),
+                (
+                    json!({"spawn_waves":[[{"spawn_id":invalid}]]}),
+                    "spawn_waves[0][0].spawn_id",
+                ),
+                (
+                    json!({"transformed_stats":{"death_replacement_id":invalid}}),
+                    "transformed_stats.death_replacement_id",
+                ),
+            ] {
+                let error = validate_references(&rules, &value).unwrap_err();
+                assert!(error.contains(path), "{error}");
+            }
+        }
+    }
 
     #[test]
     fn catalog_rejects_unknown_or_misplaced_fields_with_a_path() {
@@ -400,6 +494,11 @@ mod tests {
             serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
         for (key, rule) in catalog.as_object().unwrap() {
             validate(rule).unwrap_or_else(|e| panic!("{key}: {e}"));
+        }
+        for key in ["hp", "radius", "mass", "heal_every_hits"] {
+            let mut invalid = catalog["aatrox"].clone();
+            invalid[key] = json!(0);
+            assert!(validate(&invalid).unwrap_err().contains(key));
         }
         let mut unit = catalog["aatrox"].clone();
         let skill = &mut unit["active_skills"][0];

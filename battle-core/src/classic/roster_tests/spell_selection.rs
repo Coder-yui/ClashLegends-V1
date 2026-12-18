@@ -224,14 +224,15 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
             if let Intent::Play { point, .. } = &mut follow.intent {
                 *point = Point::new(180., 820.)
             }
-            g.battle
+            let blocker = g
+                .battle
                 .spawn(
                     Team::Blue,
                     Point::new(360., 880.),
                     units::unit("melee_minion"),
                 )
-                .map(|id| g.battle.actors.get_mut(&id).unwrap().ready_tick = 99)
                 .unwrap();
+            g.battle.actors.get_mut(&blocker).unwrap().ready_tick = 99;
         }
         g.schedule(0, follow).unwrap();
         for _ in 0..COMMAND_DELAY {
@@ -261,4 +262,50 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
             assert!(done[usize::from(case == "same_site")].2.is_err());
         }
     }
+}
+
+#[test]
+fn admission_cannot_reveal_a_hidden_occupant_or_reorder_a_seats_draws() {
+    let mut g = game("target_dummy", 0);
+    let (hand, slot) = draw(&mut g, "target_dummy");
+    let body = units::unit("target_dummy");
+    let tile = g
+        .cell(Point::new(340., 860.), Team::Blue, Some(&body))
+        .unwrap();
+    let blocker = g
+        .battle
+        .spawn(Team::Red, tile, units::unit("melee_minion"))
+        .unwrap();
+    let a = g.battle.actors.get_mut(&blocker).unwrap();
+    a.ready_tick = 99;
+    a.hidden_until = 99;
+    for team in [Team::Blue, Team::Red] {
+        let visible = g
+            .battle
+            .snapshot_for(team)
+            .units
+            .iter()
+            .any(|u| u.id == blocker);
+        assert_eq!(visible, team == Team::Red);
+        assert_eq!(g.battle.can_place(tile, &body, Some(team)), !visible);
+    }
+    assert!(!g.battle.can_place(tile, &body, None));
+    assert_eq!(
+        g.schedule(1, command(&hand, slot, false)),
+        Ok(COMMAND_DELAY + 1)
+    );
+    let projected = g.view(Team::Blue).own;
+    assert_eq!(
+        g.schedule(0, command(&projected, slot, false)),
+        Err(MatchError::Timing)
+    );
+    assert_eq!(g.view(Team::Blue).own, projected);
+    for _ in 0..=COMMAND_DELAY {
+        g.step(&[]);
+    }
+    assert_eq!(
+        g.take_seat_completions(),
+        [(0, hand.acknowledged + 1, Err(MatchError::Placement))]
+    );
+    assert_eq!(g.view(Team::Blue).own.hand, hand.hand);
 }

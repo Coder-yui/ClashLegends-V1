@@ -138,11 +138,6 @@ fn main() {
                 "unknown spell {id}/{kind}"
             );
         }
-        for key in ["spawn_id", "death_spawn_id", "deployment_upgrade_id"] {
-            if let Some(target) = r[key].as_str() {
-                assert!(rules[target].is_object(), "unresolved {id}/{key}: {target}");
-            }
-        }
         let options = r["active_skills"]
             .as_array()
             .map(Vec::as_slice)
@@ -180,20 +175,13 @@ fn main() {
                 assert!((1..=255).contains(&uses), "{key}: invalid uses");
             }
         }
-        if let Some(members) = r["spawn_plan"]["members"].as_array() {
-            for m in members {
-                assert!(
-                    m.as_str().is_some_and(|k| rules[k].is_object()),
-                    "missing member {id}: {m}"
-                );
-            }
-        }
     }
     for (id, r) in rules.as_object().unwrap() {
         if r["type"] != "spell" && r.get("spawn_plan").is_none() {
             assert!(r["hp"].is_number(), "missing body for {id}");
         }
         rule_fields::validate(r)
+            .and_then(|_| rule_fields::validate_references(&rules, r))
             .and_then(|_| validate_rule(r))
             .unwrap_or_else(|e| panic!("{id}: {e}"));
         for key in ["spawn_side", "death_spawn_side"] {

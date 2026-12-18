@@ -1078,3 +1078,50 @@ fn batch_healing_cannot_rescue_a_lethal_hit_or_steal_shielded_or_excess_damage()
             .any(|e| matches!(e,Fact::Damage{target,absorbed:5,lost:3,..}if *target==c)));
     }
 }
+
+#[test]
+fn competing_hits_spend_shields_and_credit_the_lethal_contact_once() {
+    use crate::vitals::Change;
+    for reverse in [false, true] {
+        let mut b = Battle::new(crate::Arena::classic()).unwrap();
+        let mut sources = [300., 400.].map(|x| {
+            b.spawn(Team::Blue, Point::new(x, 820.), target_dummy(100))
+                .unwrap()
+        });
+        let victim = b
+            .spawn(Team::Red, Point::new(500., 820.), target_dummy(100))
+            .unwrap();
+        for id in sources {
+            b.actors.get_mut(&id).unwrap().hp = 80;
+        }
+        if reverse {
+            sources.reverse();
+        }
+        let [first, second] = sources;
+        let target = b.actors.get_mut(&victim).unwrap();
+        target.hp = 5;
+        target.shields.add(3, 100);
+        b.commit(vec![
+            Change::drain(first, victim, 5, 1000),
+            Change::drain(second, victim, 5, 1000),
+            Change::drain(first, victim, 5, 1000),
+        ]);
+        assert_eq!(b.actors[&first].hp, 82);
+        assert_eq!(b.actors[&second].hp, 83);
+        let contacts: Vec<_> = b
+            .drain_events()
+            .filter_map(|event| match event.fact {
+                Fact::Damage {
+                    source,
+                    target,
+                    absorbed,
+                    lost,
+                    killed,
+                    ..
+                } if target == victim => Some((source, absorbed, lost, killed)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(contacts, [(first, 3, 2, false), (second, 0, 3, true)]);
+    }
+}

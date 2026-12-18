@@ -89,6 +89,14 @@ pub struct Battle {
     owners: BTreeMap<Id, usize>,
     gold_rewards: [u8; 4],
 }
+impl Actor {
+    // Presence in a seat's frame also determines what may block its preview.
+    // Targetability is a separate rule, e.g. a camouflaged but visible body.
+    fn visible_to(&self, team: Team) -> bool {
+        self.team == team || self.hidden_until == 0 || self.def.key == "twitch"
+    }
+}
+
 impl Battle {
     pub fn new(map: Arena) -> Result<Self, Error> {
         if !map.width.is_finite()
@@ -138,9 +146,7 @@ impl Battle {
     /// Preview only considers bodies visible to the acting team. Actual
     /// placement always checks all bodies, including newly arrived troops.
     fn can_place(&self, pos: Point, def: &UnitDef, viewer: Option<Team>) -> bool {
-        let visible = |a: &Actor| {
-            viewer.is_none_or(|team| a.team == team || a.hidden_until == 0 || a.def.key == "twitch")
-        };
+        let visible = |a: &Actor| viewer.is_none_or(|team| a.visible_to(team));
         let mut blocks = movement::blockers(&self.actors);
         if viewer.is_some() {
             blocks.retain(|b| visible(&self.actors[&b.id]));
@@ -446,9 +452,8 @@ impl Battle {
     }
     pub fn snapshot_for(&self, team: Team) -> Snapshot {
         let mut field = self.snapshot();
-        field
-            .units
-            .retain(|u| u.team == team || !u.hidden || u.kind == "twitch");
+        let hidden = |id: &Id| self.actors.get(id).is_some_and(|a| !a.visible_to(team));
+        field.units.retain(|u| !hidden(&u.id));
         for u in &mut field.units {
             if u.target.is_some_and(|id| {
                 self.actors
@@ -458,11 +463,6 @@ impl Battle {
                 u.target = None
             }
         }
-        let hidden = |id: &Id| {
-            self.actors
-                .get(id)
-                .is_some_and(|a| a.team != team && a.hidden_until > 0 && a.def.key != "twitch")
-        };
         field.projectiles.retain_mut(|shot| {
             if hidden(&shot.owner) || shot.tracked_target().is_some_and(|id| hidden(&id)) {
                 return false;
