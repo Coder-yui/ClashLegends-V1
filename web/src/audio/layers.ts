@@ -1,8 +1,9 @@
+import { ticksPerSecond } from "../battle/time";
 import { tidalDistance } from "../bindings/tidal-wave";
 import type { Frame } from "../battle/frame";
 import type { BattleSound, Point } from "../battle/presentation";
 import { clipSlice, profileForSound } from "./catalog";
-import { nexusFragmentEvents } from "../effects/bindings/structure-effects";
+import { nexusFragmentEvents } from "../bindings/nexus-fragments";
 
 export type LayerSound = BattleSound & { loop: boolean };
 export type FragmentPosition = (owner: number, bone: string) => Point | undefined;
@@ -12,9 +13,9 @@ export function nexusFragmentSounds(frame: Pick<Frame, "effectPaths">, shown: nu
   for (const path of frame.effectPaths ?? []) {
     if (path.kind !== "nexus" || !path.path.length) continue;
     for (const [frame30, bone] of nexusFragmentEvents) {
-      const start = path.start + frame30 * 20 / 30;
+      const start = path.start + frame30 * ticksPerSecond / 30;
       // The three one-shot media all finish within the Troy's 2.29 s lifetime.
-      if (shown < start || shown >= start + 2.29 * 20) continue;
+      if (shown < start || shown >= start + 2.29 * ticksPerSecond) continue;
       sounds.push({ kind: "nexus", phase: "fragment:trail", team: Number(path.team === "Red"),
         owner: path.owner, key: start, position: position?.(path.owner, bone) ?? path.path[0], loop: false });
     }
@@ -39,7 +40,7 @@ export function frameLayerSounds(
     // audio at its current sample on start, unpause or seek, once per nexus.
     if (sound.kind === "nexus" && sound.phase === "idle:sustain" && sound.key === 0) {
       const opening = profileForSound("nexus", sound.team).events?.["spawn:start"];
-      if (opening && shown < clipSlice(opening.pool[0], opening).duration * 20)
+      if (opening && shown < clipSlice(opening.pool[0], opening).duration * ticksPerSecond)
         requested.push({ ...sound, phase: "spawn", loop: false });
     }
     if (sound.kind === "pool_of_reflection" && sound.phase === "pool_shield:sustain") {
@@ -90,7 +91,7 @@ export function frameLayerSounds(
       // Nami_Base_R_mis owns the sound. Wwise delays Play by 50 ms.
       const start = spell.impact + 1;
       if (shown >= start) {
-        const distance = tidalDistance(spell, (shown - spell.impact) / 20);
+        const distance = tidalDistance(spell, (shown - spell.impact) / ticksPerSecond);
         requested.push({
           kind: spell.key, team: spell.team, owner: spell.id, phase: "spell:wave",
           position: { x: spell.position.x, y: spell.position.y + (spell.team ? distance : -distance) },

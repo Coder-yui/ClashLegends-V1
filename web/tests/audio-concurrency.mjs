@@ -80,11 +80,11 @@ try {
     for (const card of ["siege_minion", "siege_minion_squad", "heavy_minion_squad"]) {
       const skill = card + ".hand-of-baron";
       audio.prepare(base, [card]);
-      preloaded.push(audio.wantedBanks.has(baron));
+      preloaded.push(audio.banks.wantedBanks.has(baron));
       audio.prepare(base, [card], { [card]: skill });
-      preloaded.push(audio.wantedBanks.has(baron));
+      preloaded.push(audio.banks.wantedBanks.has(baron));
       audio.prepare({ ...base, units: [{ kind: "siege_minion", team: 1, equippedSkill: skill }] });
-      preloaded.push(audio.wantedBanks.has(baron));
+      preloaded.push(audio.banks.wantedBanks.has(baron));
     }
     audio.prepare(base, [
       "medium_lightning",
@@ -234,17 +234,17 @@ try {
     // Hold the decoded stereo bank back on entry. Make it available during
     // the first wave, then exactly on the second wave's release tick.
     const [bank] = battle.audioCatalog.clips[tidalWaves[0]];
-    const buffer = audio.buffers.get(bank);
+    const buffer = audio.banks.buffers.get(bank);
     audio.reset(seq);
     traces.length = 0;
     for (const start of [340, 380]) {
       base.spells = [{ ...base.spells[0], id: start, born: start, impact: start + 10, end: start + 38 }];
-      audio.buffers.delete(bank);
-      audio.loading.add(bank);
+      audio.banks.buffers.delete(bank);
+      audio.banks.loading.add(bank);
       frame(start + 11);
       frame(start + 16);
-      audio.loading.delete(bank);
-      audio.buffers.set(bank, buffer);
+      audio.banks.loading.delete(bank);
+      audio.banks.buffers.set(bank, buffer);
       const ready = start === 340 ? start + 17 : start + 38;
       frame(ready);
       frame(ready);

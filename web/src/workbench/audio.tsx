@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { cuePeakGain, getMixer, playCue, type Cue } from "../platform/mixer";
-import sourceData from "../workbench-audio-sources.json";
+import sourceData from "../workbench-audio-sources.json" with { type: "json" };
 import {
   audioCatalog,
   clipGainDb,

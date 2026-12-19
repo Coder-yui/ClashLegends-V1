@@ -1,7 +1,8 @@
-import { tidal_wave as defaults } from "../../../content/battle_rules.json";
-import type { Spell } from "../effects/bindings/units";
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 
-type Travel = Pick<Spell, "range" | "speed">;
+const { tidal_wave: defaults } = battleRules;
+
+type Travel = { range?: number; speed?: number };
 const startLifetime = 0.1;
 
 function travelTime(spell: Travel) {

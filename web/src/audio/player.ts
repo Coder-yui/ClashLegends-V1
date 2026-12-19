@@ -1,17 +1,16 @@
-import memberKinds from "../model-members.json";
+import { AudioBanks, type DeploymentAudio } from "./banks";
+import { ClipSelection } from "./clip-selection";
+import { tickMs, ticksPerSecond } from "../battle/time";
+export type { DeploymentAudio } from "./banks";
 import {
   frameLayerSounds,
   nexusFragmentSounds,
   type FragmentPosition,
   type LayerSound,
 } from "./layers";
-import { visibleSkill } from "../bindings/loadout";
 import { getMixer } from "../platform/mixer";
 import {
-  audioCatalog,
-  clipSlice,
   profileForSound,
-  profileBanks,
   soundEvents,
   type ClipEvent,
   type Selection,
@@ -26,12 +25,6 @@ import {
   type PendingSound,
 } from "./mix";
 import type { BattleEvent, BattleSound, Point } from "../battle/presentation";
-
-export interface DeploymentAudio {
-  kind: string;
-  team: number;
-  skill: string | null;
-}
 
 function canCatchUp({ kind, phase }: BattleSound) {
   // Join the obelisk build (including its delayed rise) or destruction at the current pose.
@@ -113,19 +106,12 @@ function unitOwns(name: string, spec: ClipEvent) {
 // presentation clock can start a voice, including after reconnect or suspension.
 export class BattleAudio {
   private mixer?: ReturnType<typeof getMixer>;
-  private buffers = new Map<number, AudioBuffer>();
-  private loading = new Set<number>();
-  private wantedBanks = new Set<number>();
-  private decodedBytes = 0;
-  private retryAfter = new Map<number, number>();
+  private readonly banks: AudioBanks;
+  private readonly clips: ClipSelection;
   private familyBuses = new Map<string, { node: GainNode; count: number; born: number }>();
   private voices = new Set<Voice>();
   private layers = new Map<string, { voice: Voice; spec: ClipEvent }>();
   private tails = new Set<Voice>();
-  // Keep independent Wwise random and shuffle containers and remember actual starts
-  // across pause/seek so a restored event keeps its selected WEM.
-  private shuffledClips = new Map<string, number>();
-  private shuffleHistory = new Map<string, { bag: number[]; recent: number[] }>();
   private heardLive = false;
   private terminal?: {
     destroyed: BattleSound[];
@@ -139,11 +125,9 @@ export class BattleAudio {
   private cursor = 0;
   private enabled = false;
   private rate = 1;
-  private disposed = false;
-  private abort = new AbortController();
 
   get preparing() {
-    return this.loading.size > 0;
+    return this.banks.preparing;
   }
 
   constructor(
@@ -152,71 +136,15 @@ export class BattleAudio {
   ) {
     try {
       this.mixer = getMixer();
-      for (const team of [0, 1])
-        for (const kind of [
-          "melee_minion",
-          "ranged_minion",
-          "siege_minion",
-          "princess_tower",
-          "nexus",
-          "match",
-        ])
-          this.warm(kind, team);
     } catch {
       // The match clock and renderer also run on devices without Web Audio.
     }
-  }
-  private load(key: number) {
-    if (
-      !this.mixer ||
-      this.disposed ||
-      this.buffers.has(key) ||
-      this.loading.has(key) ||
-      performance.now() < (this.retryAfter.get(key) ?? 0)
-    )
-      return;
-    const { context } = this.mixer;
-    this.loading.add(key);
-    void fetch("/play/media/audio/" + audioCatalog.files[key], {
-      signal: this.abort.signal,
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error("Audio bank " + r.status);
-        return r.arrayBuffer();
-      })
-      .then((bytes) => context.decodeAudioData(bytes))
-      .then((buffer) => {
-        if (!this.disposed) {
-          this.buffers.set(key, buffer);
-          this.decodedBytes += buffer.length * buffer.numberOfChannels * 4;
-          this.trim();
-        }
-      })
-      .catch(() => {
-        this.retryAfter.set(key, performance.now() + 5000);
-      })
-      .finally(() => this.loading.delete(key));
-  }
-  private trim() {
-    if (this.decodedBytes <= 96 * 1024 * 1024) return;
-    for (const [key, buffer] of this.buffers) {
-      if (this.wantedBanks.has(key)) continue;
-      this.buffers.delete(key);
-      this.decodedBytes -= buffer.length * buffer.numberOfChannels * 4;
-      if (this.decodedBytes <= 96 * 1024 * 1024) break;
-    }
-  }
-  private warmBank(key: number) {
-    this.wantedBanks.add(key);
-    this.load(key);
-  }
-  private warm(kind: string, team: number, form = false, skill?: string | null) {
-    // Deployed members keep the squad's skill ID but use the individual cannon's bank.
-    if (kind === "siege_minion" && skill?.endsWith(".hand-of-baron"))
-      skill = "siege_minion.hand-of-baron";
-    for (const key of profileBanks(profileForSound(kind, team, form))) {
-      const required = audioCatalog.skillBanks[key];
-      if (!required || required === skill) this.warmBank(key);
+    this.banks = new AudioBanks(this.mixer?.context);
+    this.clips = new ClipSelection(this.banks);
+    if (this.mixer) {
+      for (const team of [0, 1])
+        for (const kind of ["melee_minion", "ranged_minion", "siege_minion", "princess_tower", "nexus", "match"])
+          this.banks.warm(kind, team);
     }
   }
   prepare(
@@ -225,30 +153,7 @@ export class BattleAudio {
     activeSkills?: Readonly<Record<string, string>>,
     deployment?: DeploymentAudio,
   ) {
-    this.wantedBanks.clear();
-    for (const e of frame.cues ?? []) {
-      if (e.seq <= this.cursor) continue;
-      for (const sound of e.sounds ?? []) {
-        for (const { spec } of soundEvents(sound)) {
-          for (const clip of spec.pool) this.warmBank(audioCatalog.clips[clip][0]);
-        }
-      }
-    }
-    this.warm("match", 0);
-    const warmCard = (id: string, team: number, skill?: string | null) => {
-      this.warm(id, team, false, skill);
-      for (const child of (memberKinds as Record<string, string[]>)[id] ?? [])
-        if (child !== id) this.warm(child, team, false, skill);
-    };
-    if (deployment) warmCard(deployment.kind, deployment.team, deployment.skill);
-    for (const id of deck ?? frame.hand) warmCard(id, this.me, activeSkills?.[id]);
-    for (const u of frame.units)
-      this.warm(u.audioKind ?? u.kind, u.team, u.alternateForm, visibleSkill(u));
-    for (const l of frame.soundLayers ?? []) this.warm(l.kind, l.team, l.form);
-    for (const spell of frame.spells) warmCard(spell.key, spell.team);
-    for (const shot of frame.shots)
-      this.warm(shot.sourceKind, shot.team, shot.form);
-    this.trim();
+    this.banks.prepare(frame, this.me, this.cursor, deck, activeSkills, deployment);
   }
   private stop(voice: Voice, fade = 0.01, curve = "linear") {
     this.voices.delete(voice);
@@ -395,7 +300,7 @@ export class BattleAudio {
         const due =
           lead === undefined || sound.release === undefined
             ? e.tick
-            : Math.max(e.tick, sound.release - lead * 20);
+            : Math.max(e.tick, sound.release - lead * ticksPerSecond);
         for (const selection of soundEvents(sound)) {
           const grouped = profile.attack_hit_once_by_segment;
           const group =
@@ -438,7 +343,7 @@ export class BattleAudio {
       const extraTick = (kind === "sun_disc" && phase === "shield:cast") ||
         (kind === "aatrox" && (phase === "spawn" || phase === "death"));
       const windowMs = canCatchUp(item.sound) ? 750 : extraTick ? 100 : 50;
-      if (((shown - item.tick) * 50) / rate > windowMs || now > item.deadline) {
+      if (((shown - item.tick) * tickMs) / rate > windowMs || now > item.deadline) {
         const reason = item.deadline === Infinity ? "late" : "bank-timeout";
         this.trace?.({ action: "drop", ...item, shown, reason });
         return false;
@@ -461,11 +366,11 @@ export class BattleAudio {
       this.trace?.({ action: "drop", ...item, shown, reason: "shared-impact" });
       return true;
     }
-    const clip = this.clip(sound, spec, item.seq);
+    const clip = this.clips.select(sound, spec, item.seq);
     if (!clip) return false;
     // Join a delayed deployment or transformation at its current pose. On-time cues
     // keep the full original attack transient, including at fractional ticks.
-    const elapsed = (shown - item.tick) / 20;
+    const elapsed = (shown - item.tick) / ticksPerSecond;
     const offset = canCatchUp(sound) && elapsed > 0.05 * rate ? elapsed * 2 ** (clip.detune / 1200) : 0;
     if (offset >= clip.duration) {
       this.trace?.({ action: "drop", ...item, shown, reason: "clip-ended" });
@@ -524,47 +429,6 @@ export class BattleAudio {
     clip.remember?.();
     this.trace?.({ action: "play", ...item, shown, offset, clip: clip.id, audioTime: voice.source.context.currentTime, pan: voice.pan.pan.value });
     return true;
-  }
-  private clip(sound: BattleSound, spec: ClipEvent, seq = 0) {
-    const hit = sound.kind === "tidal_wave" && sound.phase === "spell:hit";
-    const seed =
-      (Math.imul(sound.owner, 2654435761) ^
-        Math.imul(sound.key, 2246822519) ^ (hit ? Math.imul(seq, 3266489917) : 0)) >>>
-      0;
-    // Salt independent random containers so simultaneous layers do not pick in lockstep.
-    const separate = sound.kind === "sun_disc" && sound.phase === "spawn";
-    const mixed = spec.random_avoid === undefined && !separate ? seed : seed ^ Math.imul(spec.pool[0], 3266489917);
-    const variant = (mixed ^ (mixed >>> 16)) >>> 0;
-    const avoid = spec.random_avoid ?? spec.shuffle_avoid;
-    const container = avoid === undefined ? undefined :
-      sound.kind + "/" + sound.phase + (separate ? "/" + spec.pool[0] : "");
-    const identity = container && [container, sound.owner, sound.key, seq].join("/");
-    const previous = identity && this.shuffledClips.get(identity);
-    const history = container ? this.shuffleHistory.get(container) : undefined;
-    const choices = history ? spec.pool.filter(id => !history.bag.includes(id) && !history.recent.includes(id)) : spec.pool;
-    const clip = typeof previous === "number" ? previous : choices[variant % choices.length];
-    const slice = clipSlice(clip, spec);
-    const key = slice.bank;
-    const buffer = this.buffers.get(key);
-    if (!buffer) {
-      this.wantedBanks.add(key);
-      this.load(key);
-      return undefined;
-    }
-    // Use different bits for pitch so every hit variant can span the whole range.
-    const detune = (spec.pitch_cents ?? 0) +
-      (spec.pitch_range_cents ?? 0) * (2 * (variant >>> 8) / 0xffffff - 1);
-    const remember = container && identity && previous === undefined ? () => {
-      this.shuffledClips.set(identity, clip);
-      // Finish a full shuffle before reusing a clip. The repeat window crosses that boundary.
-      const bag = [...(history?.bag ?? []), clip];
-      const recent = avoid ? [...(history?.recent ?? []), clip].slice(-avoid) : [];
-      this.shuffleHistory.set(container, {
-        bag: spec.shuffle_avoid === undefined || bag.length === spec.pool.length ? [] : bag, recent,
-      });
-    } : undefined;
-    const seek = spec.random_seek ? variant / 0x100000000 * slice.duration : 0;
-    return { id: clip, buffer, detune, remember, seek, highpassHz: spec.highpass_hz, ...slice };
   }
   private stereo(sound: BattleSound, width: number) {
     return sound.kind === "match"
@@ -659,7 +523,7 @@ export class BattleAudio {
       if (!selection) continue;
       const spec = selection.spec;
       const peak = spec.release_peak;
-      const start = peak === undefined || sound.release === undefined ? sound.key : sound.release - peak * 20;
+      const start = peak === undefined || sound.release === undefined ? sound.key : sound.release - peak * ticksPerSecond;
       const id = [
         sound.owner,
         sound.kind,
@@ -696,8 +560,8 @@ export class BattleAudio {
     for (const { id, sound, selection, start } of starts) {
       if (active >= 24) break;
       const spec = selection.spec;
-      const elapsed = Math.max(0, (shown - start) / 20);
-      const clip = this.clip(sound, spec);
+      const elapsed = Math.max(0, (shown - start) / ticksPerSecond);
+      const clip = this.clips.select(sound, spec);
       // A missing bank is retried only if the next snapshot still owns this layer.
       if (!clip) continue;
       const loop = sound.loop && !spec.natural_tail;
@@ -797,7 +661,7 @@ export class BattleAudio {
     const play = (s: BattleSound) => {
       const selection = soundEvents(s)[0];
       if (!selection) return;
-      const clip = this.clip(s, selection.spec);
+      const clip = this.clips.select(s, selection.spec);
       if (!clip) return;
       const v = this.voice(s, clip, frame.map.width, 1);
       this.tails.add(v);
@@ -838,9 +702,7 @@ export class BattleAudio {
       );
   }
   dispose() {
-    this.disposed = true;
-    this.abort.abort();
     this.reset(0);
-    this.buffers.clear();
+    this.banks.dispose();
   }
 }

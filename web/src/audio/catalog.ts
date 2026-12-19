@@ -1,4 +1,4 @@
-import manifest from "../battle-audio-banks.json";
+import manifest from "../battle-audio-banks.json" with { type: "json" };
 import type { BattleSound } from "../battle/presentation";
 
 export interface ClipEvent {

@@ -5,6 +5,7 @@ import { build } from "esbuild";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 const tmp = await mkdtemp(join(tmpdir(), "clash-audio-audit-"));
 try {
@@ -28,7 +29,7 @@ try {
   const built = await build({
     stdin: {
       contents: 'export * from "./audio/catalog"; export { frameLayerSounds } from "./audio/layers";',
-      resolveDir: join(process.cwd(), "web/src"),
+      resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
     },
     bundle: true,
     format: "esm",

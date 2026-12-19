@@ -1,4 +1,4 @@
-import { nexusFragmentEvents as events } from "../effects/bindings/structure-effects";
+import { nexusFragmentEvents as events } from "../bindings/nexus-fragments";
 import {
   AnimationClip, AnimationMixer, BufferGeometry, CustomBlending, DoubleSide,
   Float32BufferAttribute, Group, Mesh, Object3D, OneFactor, ShaderMaterial,

@@ -1,3 +1,4 @@
+import { ticksPerSecond } from "../battle/time.ts";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import timing from "../../../content/sun_disc_timing.json" with { type: "json" };
 
@@ -8,7 +9,7 @@ export const discSpawnSeconds = deployment.endFrame / deployment.fps;
 
 // Let detached debris finish on the same clock after the model leaves.
 export const discDeath = {
-  clip: "Death", ticks: death.modelSeconds * 20, blend: 0, clipEnd: death.sourceSeconds,
+  clip: "Death", ticks: death.modelSeconds * ticksPerSecond, blend: 0, clipEnd: death.sourceSeconds,
 };
 export const discDeathRate = death.sourceSeconds / death.modelSeconds;
 
