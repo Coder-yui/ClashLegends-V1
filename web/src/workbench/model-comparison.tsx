@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import tiers from "../../../content/unit_size_tiers.json";
+import tiers from "../../../content/unit_size_tiers.json" with { type: "json" };
 import { Choice } from "../controls";
 import {
   board,

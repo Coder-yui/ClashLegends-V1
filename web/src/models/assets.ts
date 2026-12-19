@@ -1,8 +1,21 @@
 import { loadNexusTrails } from "./nexus-trails";
-import { modelBytes } from "../app/game-startup";
+import { modelBytes } from "./downloads";
 import { correctRig, measureReleaseSockets, normalizeClips } from "./rig-corrections.ts";
 import { loadPassiveSwordMask, loadWorldEnderMaps } from "./aatrox-materials";
-import { AdditiveAnimationBlendMode, AnimationClip, AnimationMixer, Box3, CircleGeometry, Color, Plane, Mesh, MeshBasicMaterial, Object3D, SkinnedMesh, Vector3 } from "three";
+import {
+  AdditiveAnimationBlendMode,
+  AnimationClip,
+  AnimationMixer,
+  Box3,
+  CircleGeometry,
+  Color,
+  Plane,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  SkinnedMesh,
+  Vector3,
+} from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { measureBody, type BodyRange } from "./model-body";

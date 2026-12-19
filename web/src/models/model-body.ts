@@ -1,7 +1,7 @@
 // Measure the resting body once, before scene scale. Keep the full silhouette for framing.
 import { Box3, Mesh, SkinnedMesh, Vector3, type Object3D } from "three";
 import type { ModelProfile } from "../motion/index";
-import shields from "../model-shields.json";
+import shields from "../model-shields.json" with { type: "json" };
 import { groundElevation } from "../geometry/model-height";
 
 export type BodyRange = Readonly<{

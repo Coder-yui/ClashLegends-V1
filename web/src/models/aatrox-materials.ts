@@ -1,4 +1,16 @@
-import { AdditiveAnimationBlendMode, AnimationClip, AnimationMixer, VectorKeyframeTrack, RepeatWrapping, SRGBColorSpace, Mesh, MeshBasicMaterial, TextureLoader, type Object3D, type Texture } from "three";
+import {
+  AdditiveAnimationBlendMode,
+  AnimationClip,
+  AnimationMixer,
+  VectorKeyframeTrack,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Mesh,
+  MeshBasicMaterial,
+  TextureLoader,
+  type Object3D,
+  type Texture,
+} from "three";
 
 // Aatrox_ULT.anm is a constant additive pose on the Ult mask. Blade1 has
 // an identity delta. The remaining four authored offsets extend the sword.

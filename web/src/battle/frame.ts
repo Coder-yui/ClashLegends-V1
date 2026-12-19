@@ -286,3 +286,15 @@ export interface Frame {
   ack: number;
   result: Result | null;
 }
+
+type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "controls" |
+  "rateSince" | "bodyAction" | "castStart" | "castEnd" | "impactTick" | "visual"> &
+  Partial<Pick<Unit, "hidden" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
+  { frozenAt?: number };
+type LastBody = Pick<Unit, "kind" | "team" | "alternateForm" | "x" | "y" | "facing" |
+  "radius" | "deployStart" | "readyTick">;
+export interface MotionTrack {
+  keys: [number, PoseInput][];
+  death?: [number, LastBody];
+}
+export type MotionHistory = Record<number, MotionTrack>;

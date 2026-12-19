@@ -2,11 +2,12 @@ import { secondsAt } from "../battle/time.ts";
 // Hits use a stable body centre. Shield shells can follow the posed rig or its resting socket.
 import type { Object3D, Vector3 } from "three";
 import type { Frame, Unit } from "../battle/frame";
-import { gnar, jayce, ranged_minion, siege_minion } from "../../../content/battle_rules.json";
-import { flightElevation } from "./model-height";
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
+import { estimatedBodyHeight, flightElevation } from "./model-height";
 import { profileFor } from "../motion/index";
 import { airborneCenterHeight, airborneGroundHeight } from "../battle/projection";
-import { estimatedBodyHeight } from "../effects/size/dimensions";
+
+const { gnar, jayce, ranged_minion, siege_minion } = battleRules;
 
 const bodySockets = {
   head: ["C_Buffbone_Glb_Head_Loc", "Buffbone_Glb_Head_Loc", "Head"],

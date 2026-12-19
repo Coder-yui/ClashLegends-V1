@@ -1,6 +1,6 @@
-import maps from "../../../content/maps.json";
-import data from "../../../content/battle_rules.json";
-import scales from "../model-effect-scales.json";
+import maps from "../../../content/maps.json" with { type: "json" };
+import data from "../../../content/battle_rules.json" with { type: "json" };
+import scales from "../model-effect-scales.json" with { type: "json" };
 import {
   alternateProfile,
   profileFor,

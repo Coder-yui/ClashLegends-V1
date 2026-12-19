@@ -1,10 +1,15 @@
 import type { Point } from "../battle/presentation";
 import type { Unit } from "../battle/frame";
-import styles from "../unit-bar-styles.json";
-import { sampleSlowRain, slowArrowHalfHeight, slowArrowHalfWidth, slowArrowStroke, slowRainColor } from "../effects/special/slow-rain";
-import { flightElevation } from "../geometry/model-height";
+import styles from "../unit-bar-styles.json" with { type: "json" };
+import {
+  sampleSlowRain,
+  slowArrowHalfHeight,
+  slowArrowHalfWidth,
+  slowArrowStroke,
+  slowRainColor,
+} from "../effects/special/slow-rain";
+import { estimatedBodyHeight, flightElevation } from "../geometry/model-height";
 import { profileFor, walking } from "../motion/index";
-import { estimatedBodyHeight } from "../effects/size/dimensions";
 
 const native: Record<
   string,

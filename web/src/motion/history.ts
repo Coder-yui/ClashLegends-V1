@@ -1,17 +1,7 @@
 import type { Unit } from "../battle/frame";
 import { motionFor, type ModelProfile, type MotionSequence, type Motion } from "./index.ts";
-
-type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "controls" |
-  "rateSince" | "bodyAction" | "castStart" | "castEnd" | "impactTick" | "visual"> &
-  Partial<Pick<Unit, "hidden" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
-  { frozenAt?: number };
-type LastBody = Pick<Unit, "kind" | "team" | "alternateForm" | "x" | "y" | "facing" |
-  "radius" | "deployStart" | "readyTick">;
-export interface MotionTrack {
-  keys: [number, PoseInput][];
-  death?: [number, LastBody];
-}
-export type MotionHistory = Record<number, MotionTrack>;
+import type { MotionTrack } from "../battle/frame";
+export type { MotionHistory } from "../battle/frame";
 
 // Consume only animation inputs. No damage, projectile, sound or other event
 // is re-dispatched. Keep the live unit's position and the selected rig.

@@ -1,6 +1,11 @@
 import type { ModelProfile } from "../motion/index";
 import { airborneCenterHeight, flightClearance } from "../battle/projection.ts";
 
+// Used until the visible rig provides its measured height.
+export function estimatedBodyHeight(radius: number) {
+  return radius * 2.5;
+}
+
 type Placement = Pick<ModelProfile, "asset" | "scale" | "air">;
 
 // Signed height of the reference floor in unscaled GLB coordinates. Unlisted

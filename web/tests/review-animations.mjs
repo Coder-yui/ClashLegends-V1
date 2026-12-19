@@ -123,7 +123,12 @@ try {
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");
     await toggle.press("Enter");
     await overlay.locator('[data-anchor="ground"] circle[cx]').waitFor();
-    assert.equal(await overlay.locator("g:visible").count(), 8);
+    const anchors = await overlay.locator("g:visible").evaluateAll(nodes =>
+      nodes.map(node => node.dataset.anchor).sort());
+    assert.deepEqual(anchors, [
+      "bottom", "center", "dynamicCenter", "ground", "head", "modelBase", "overhead", "surface", "top",
+    ], model + " visible anchors");
+    assert.ok((await coord("dynamicCenter")).every(Number.isFinite));
     const guides = await overlay.locator(".wb-body-guide").evaluateAll(lines => lines.map(l => ({
       width: l.x2.baseVal.value - l.x1.baseVal.value, y: l.y1.baseVal.value,
       height: Number(l.parentElement.querySelector("text").textContent.split(" ").pop()),

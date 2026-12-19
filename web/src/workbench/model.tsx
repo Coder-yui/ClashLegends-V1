@@ -1,4 +1,5 @@
-import { aatrox as aatroxRules } from "../../../content/battle_rules.json";
+import { secondsAt } from "../battle/time";
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial, isWorldEnderExit } from "../models/aatrox-materials";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -18,7 +19,16 @@ import { ChoiceList } from "../controls";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { discBodyClip, loadModel, releaseAsset, modelSurfaces } from "../models/index";
-import { alternateProfile, attackClipMarker, clipRoles, gnarBlendSeconds, motionBlendTicks, type ModelProfile } from "../motion/index";
+import {
+  alternateProfile,
+  attackClipMarker,
+  clipRoles,
+  gnarBlendSeconds,
+  motionBlendTicks,
+  type ModelProfile,
+} from "../motion/index";
+
+const { aatrox: aatroxRules } = battleRules;
 
 export default function ModelPreview({
   profile,
@@ -166,7 +176,7 @@ export default function ModelPreview({
             const action = mixer!.clipAction(body);
             if (active !== s.clip) {
               blendDuration = profile.asset === "sun_disc" ? 0 : profile.asset === "pantheon"
-                ? motionBlendTicks(profile, active, { clip: s.clip }) / 20
+                ? secondsAt(motionBlendTicks(profile, active, { clip: s.clip }))
                 : gnarBlendSeconds(profile.asset, active, s.clip) ?? 0.3;
               blendAge = active ? 0 : blendDuration;
               for (const [layer, weights] of layers) {

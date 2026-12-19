@@ -1,5 +1,5 @@
 import * as T from "three";
-import rigScales from "../model-effect-scales.json";
+import rigScales from "../model-effect-scales.json" with { type: "json" };
 import type { Frame, Unit } from "../battle/frame";
 import { profileFor, type ModelProfile } from "../motion/index";
 
