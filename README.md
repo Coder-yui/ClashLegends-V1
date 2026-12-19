@@ -1,8 +1,10 @@
 # ClashLegends V1
 
-网页大厅支持经典 1v1 和 2v2，可与好友或电脑玩家对战。备战可选择双线的晴昼峡谷或竖版三线的[退潮船坞](docs/battle/退潮船坞.md)，也可以从 100 张卡和 106 个技能选项中配置八张出战卡。
+网页大厅支持经典 1v1 和 2v2，可与好友或电脑玩家对战。备战可选择双线的晴昼峡谷或竖版三线的[退潮船坞](docs/battle/退潮船坞.md)，也可以从 100 张卡和 105 个技能选项中配置八张出战卡。
 
 在大厅选择「创建组队房」进入 2v2。打开备战页的「房间」，房主可以在指定空位添加或移除电脑玩家，也可以复制邀请码。真人可以移到空席，房主可以与其他席位换位。四个席位坐满且所有真人准备后开局。每位玩家独立使用八张卡、金币和主动技能，两名队友共用防御塔、水晶和兵线。金币守卫收益归部署者，虚空迅捷蟹的两金币归击杀者，团队防御塔或兵线完成击杀时两位队友各得一金币。
+
+[项目架构与改动入口](docs/项目架构.md) · [战斗内核](docs/battle/README.md) · [开发与验证](#验证)
 
 ## LoL 资源来源
 
@@ -93,7 +95,9 @@ AI 对局、双人对局和工作台共用战斗音效播放器。近战兵和�
 
 ## 代码入口
 
-- [网页入口](web/src/main.tsx) 管理游客会话、页面与连接恢复。大厅、房间、编辑器和对局使用独立页面组件。
+- [项目架构](docs/项目架构.md) 从 2D 步进追到席位帧、动画、声音和特效，列出逐卡配置位置与测试入口。
+- [网页入口](web/src/main.tsx) 组合页面。[大厅会话](web/src/app/use-lobby-session.ts) 管理启动与同步，[房间设置](web/src/lobby/room-dialog.tsx) 管理地图和模式，[卡组规则](web/src/cards/deck.ts) 供备战、预设和对局共用。
+- [对局连接](web/src/match/use-live-match.ts) 管理就绪、指令和回执。实战、回放、实验场共用[帧接收](web/src/battle/presentation.ts)和[战场组件](web/src/field/battle-field.tsx)。
 - [内容目录](content/catalog.json) 是这一版公开卡牌、技能和地图的共同输入。[导入工具](tools/import_catalog.py) 使用相邻的旧项目网站快照及既有美术资产生成卡池与缩略图，日常启动只依赖 V1 自身文件。
 - [领域规则](server/src/model.rs) 校验卡组、模式与地图，生成 AI 卡组、私有视图和冻结配置。[房间服务](server/src/room.rs) 负责入席、准备、锁定与撤销。每次修改在事务中锁定房间；每轮有唯一比赛记录。
 - [身份与预设](server/src/session.rs) 管理游客 cookie、旧版预设读取以及 WebSocket 心跳。[内测账号](server/src/accounts.rs) 管理登录、角色和账号数据。服务端推送更新通知后，浏览器读取按席位裁剪的最新快照。准备中的玩家失联约 20 秒后清除准备，席位默认保留 120 秒；可用 `LOBBY_GRACE_SECONDS` 设置总保留时长。
@@ -101,9 +105,12 @@ AI 对局、双人对局和工作台共用战斗音效播放器。近战兵和�
 
 ## 验证
 
+构建会检查 TypeScript、模型资源索引和动作配置。修改了游戏规则、动画或逐卡资源时，参照[分层回归](docs/项目架构.md#复审与验收)补跑对应专项。
+
 ```sh
 cargo test --locked
 npm --prefix web run build
+npm --prefix web run test:game
 npm --prefix web run test:lobby
 npm --prefix web run test:settings
 ```
@@ -116,7 +123,7 @@ npm --prefix web run test:settings
 
 音效随仓库打包。要刷新素材，在旧项目可用且已安装 Godot、FFmpeg 和 ffprobe 的环境运行 `python3 tools/import_battle_audio.py`。导入器读取旧项目实际选用的 WAV 和 OGG，生成无损 FLAC、按采样点计数的片段索引，以及宿主使用的技能音效映射。附加 `--verify` 可逐段校验原素材与当前包里的 PCM。[素材导入工具](tools/import_battle_audio.py)
 
-[新版架构](浏览器版架构方案.md) · [大厅与备战设计](第一阶段网页大厅与备战.md)
+[早期浏览器版方案](浏览器版架构方案.md) · [大厅与备战设计](第一阶段网页大厅与备战.md)
 
 ## 卡牌开发工作台
 
