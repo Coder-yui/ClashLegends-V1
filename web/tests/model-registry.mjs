@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { modelProfiles, modelBinding, reachableProfiles, skillPacks, profileFor } from "../src/battle-motion.ts";
 import { revealedSkill, reusesRig } from "../src/motion/rig.ts";
+import shieldFits from "../src/model-shields.json" with { type: "json" };
+import shieldBases from "../tools/shield-bases.json" with { type: "json" };
 
 const files = new Map();
 function glb(name) {
@@ -13,10 +15,25 @@ function glb(name) {
   return files.get(name);
 }
 const packs = new Map();
+const shields = new Set();
+function checkShield(profile, mesh) {
+  const asset = profile.asset;
+  const fit = shieldFits[asset];
+  assert.ok(fit?.radius > 0 && Number.isFinite(fit.radius) && typeof fit.joint === "string",
+    asset + " missing shield fit, run npm run fit:shields");
+  if (fit.joint) assert.ok(mesh.nodes.some(n => n.name?.toLowerCase() === fit.joint), asset + "/" + fit.joint);
+  const base = shieldBases[asset];
+  if (base) {
+    assert.equal(fit.joint, base.joint, asset + " changed shield joint");
+    assert.ok(fit.radius >= base.baseRadius && fit.radius <= base.baseRadius * 1.14 + 1e-6, asset + " shield padding");
+  }
+  shields.add(asset);
+}
 let sockets = 0, deaths = 0;
 for (const profile of modelProfiles) {
   const { body, rig, followup } = modelBinding(profile);
   const mesh = glb(body.asset);
+  checkShield(profile, mesh);
   for (const socket of profile.hands ?? (profile.hand ? [profile.hand] : [])) {
     assert.ok(mesh.nodes.some(n => n.name === socket), profile.asset + "/" + socket);
     sockets++;
@@ -24,6 +41,7 @@ for (const profile of modelProfiles) {
   if (rig.release) assert.ok(rig.release === "hands" ? profile.hands?.length : profile.hand);
   if (followup) {
     const { body } = modelBinding(followup);
+    checkShield(followup, glb(body.asset));
     assert.ok(glb(body.asset).animations.some(a => a.name === profile.followup.clip), followup.asset);
     deaths++;
   }
@@ -50,6 +68,9 @@ for (const profile of modelProfiles) {
       assert.ok(names.has(name) || mesh.animations.some(a => a.name === name), pack + "/" + name);
   }
 }
+
+assert.deepEqual(shields, new Set(Object.keys(shieldFits)), "stale shield assets");
+assert.deepEqual(shieldFits.jinx, shieldFits["jinx-alt"], "weapon swap must preserve shield size");
 
 for (const [kind, shared, reuse, gated] of [
   ["aatrox", true, true, true], ["jinx", true, true, true],

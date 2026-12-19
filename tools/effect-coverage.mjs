@@ -145,7 +145,7 @@ for (const profile of modelProfiles) {
 }
 for (const name of Object.keys(systems)) sizePolicy(name);
 lines.push("", "## 全部发布特效的尺寸依据", "",
-  "工作台在每套特效旁显示相同的尺寸策略。下表按发射器统计原包字段，不含[中型雷电强化盾](units/中型雷电法术.md)等项目覆盖。某层可以同时声明尺寸和偏移。场地效果沿用原生参考值，受击效果在触发时采样，持续附身状态随持有者的离散体型变化更新。[运行时策略](../../web/src/effect-size-policy.ts) · [尺寸与时机](特效系统.md#体型与粒子缩放)", "",
+  "工作台在每套特效旁显示相同的尺寸策略。下表按发射器统计原包字段。[外加护盾](外加护盾体型适配.md)按主体半径整组缩放，停用原包的逐层尺寸和偏移绑定。某层可以同时声明尺寸和偏移。场地效果沿用原生参考值，受击效果在触发时采样，持续附身状态随持有者的离散体型变化更新。[运行时策略](../../web/src/effect-size-policy.ts) · [尺寸与时机](特效系统.md#体型与粒子缩放)", "",
   "| 尺寸依据 | 系统数 | 声明尺寸的层 | 声明偏移的层 | 系统 |", "| --- | ---: | ---: | ---: | --- |");
 for (const [policy, names] of Object.entries(sizeGroups)) {
   const fields = names.flatMap(name => {

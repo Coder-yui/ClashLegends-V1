@@ -12,8 +12,9 @@ import { BodyGlyphs, slowArrowShader, slowArrowSize } from "./body-glyphs";
 import { controlEffects, receiverHitSystems } from "./effect-bindings";
 import { effectPhase } from "./effect-calibration";
 import { discShieldRate } from "./sun-disc";
-import { attachmentHeight, lightningShieldRadius, particleDimensions, referenceHeight, worldPerParticleUnit } from "./effect-size";
-import { sizePolicy } from "./effect-size-policy";
+import { attachmentHeight, particleDimensions, referenceHeight, worldPerParticleUnit } from "./effect-size";
+import { dynamicBodyPoint, type ShieldFit } from "./model-body";
+import { sizeGroups, sizePolicy } from "./effect-size-policy";
 import { GroundIntersection } from "./ground-intersection";
 import { drawControlMarks, drawHealthBar } from "./health-bars";
 import { ParticleActor, ParticleBackdrop, ParticleLibrary, systems } from "./native-particles";
@@ -25,6 +26,7 @@ import { previewAnchors } from "./workbench-model-anchors";
 export type MountOptions = {
   kind: string; team: number; alternateForm: boolean; clip: string; growth: number;
   playing: boolean; speed: number; duration: number; enabled: ReadonlySet<string>;
+  shield?: ShieldFit & { guide: boolean };
 };
 const stats: Record<string, { type?: string; radius?: number; transformed_stats?: { radius?: number } }> = rules;
 const muted = new Set<string>();
@@ -72,7 +74,7 @@ function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
 
 export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud: HTMLCanvasElement,
   svg: SVGSVGElement, options: {current: MountOptions}, clock: {current: number},
-  ui: {ready: (clips: {name: string; duration: number}[]) => void; fail: (error: string) => void; time: (time: number) => void}) {
+  ui: {ready: (clips: {name: string; duration: number}[], bones: string[]) => void; fail: (error: string) => void; time: (time: number) => void}) {
   let renderer: WebGLRenderer;
   try { renderer = new WebGLRenderer({canvas, alpha: true, antialias: true}); }
   catch { ui.fail("WebGL 无法启动"); return; }
@@ -133,7 +135,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
         const socket = receiverSocket(family, name);
         const {scale} = stageSizing(family, name);
         // Match the battle instance seed for a shield granted to unit 1 at tick 0.
-        const actor = new ParticleActor(name, track, socket.anchor === "shieldBone" ? "unit/1/" + name + "/0" : undefined);
+        const actor = new ParticleActor(name, track, socket.anchor === "dynamicCenter" ? "unit/1/" + name + "/0" : undefined);
         actor.sources = rig.skinMeshes();
         if (receiverHitSystems.has(name)) {
           actor.hitReceiver = 1;
@@ -152,21 +154,29 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
     const body = rig.root;
     scene.add(body);
     body.position.y = rig.elevation;
-    const bounds = data.bounds;
+    const bounds = profile.air ? data.airBounds ?? data.bounds : data.bounds;
     const focus = bounds.getCenter(v).multiplyScalar(profile.scale).add(body.position);
     orbit.target.copy(focus);
     camera.position.copy(focus).addScaledVector(new Vector3(0, projection, vertical), 3000);
     orbit.update();
     orbit.saveState();
     resize();
-    const anchors = previewAnchors(svg, {scene: body, bounds, bodyRange: data.bodyRange}, profile,
-      {shieldPoint: out => rig.bodyPoint("shieldBone", out), overhead: () => overhead});
+    const bodyRange = profile.air ? data.airBodyRange ?? data.bodyRange : data.bodyRange;
+    const bones: string[] = [];
+    body.traverse(node => { if (node.type === "Bone") bones.push(node.name.toLowerCase()); });
+    const shieldCenter = (out: Vector3) => {
+      const fit = options.current.shield;
+      return fit ? dynamicBodyPoint(bodyRange, fit.joint ? rig.socket(fit.joint) : undefined, body, out)
+        : rig.bodyPoint("dynamicCenter", out);
+    };
+    const anchors = previewAnchors(svg, {scene: body, bounds, bodyRange}, profile,
+      {overhead: () => overhead, shieldCenter});
     const receivers = new Map([[1, body]]);
     const usage = clipRoles(profile);
     const clips = data.animations.map(({name,duration}) => ({name,duration})).sort((a,b) => Number(usage.has(b.name)) - Number(usage.has(a.name)) || a.name.localeCompare(b.name));
-    ui.ready(clips);
+    ui.ready(clips, [...new Set(bones)].sort());
     canvas.dataset.model = profile.asset;
-    let lastGrowth = 0, lastShow = false, lastShieldClip = "";
+    let lastGrowth = 0, lastShow = false, lastShieldClip = "", lastHud = false;
     function draw(now: number) {
       if (!alive) return;
       const o = options.current, {enabled} = o;
@@ -186,15 +196,17 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       const period = (rig.actions.get(clip)?.getClip().duration ?? 0) * 20;
       const pose = u.frozen || !period ? 0 : tick <= period ? tick : tick % period;
       rig.sample({clip, key: clip, start: 0, end: period, blend: 0}, pose, false);
-      const shieldClip = enabled.has("medium_lightning/shield") ? clip : "";
-      if (o.growth !== lastGrowth || show !== lastShow || shieldClip !== lastShieldClip) {
+      const shieldRadius = o.shield ? o.shield.radius * body.scale.y : rig.effectBody.bodyRadius;
+      const shieldClip = sizeGroups.bodyShield.some(name => enabled.has(name)) ? clip : "";
+      const healthBar = !!(enabled.has("bar") || u.shield || u.bar?.wounds || u.bar?.forged || u.bar?.bleedStacks);
+      const reserveHud = !shieldClip || healthBar || u.controls.length > 0 || enabled.has("blind");
+      if (o.growth !== lastGrowth || show !== lastShow || shieldClip !== lastShieldClip || reserveHud !== lastHud) {
         const box = bounds.clone();
         box.min.multiplyScalar(body.scale.y);
         box.max.multiplyScalar(body.scale.y);
         box.translate(body.position);
         if (show) box.expandByPoint(v.set(0,0,0));
-        const hudTop = (rig.head(u, projection) * projection + 32) / vertical;
-        box.max.y = Math.max(box.max.y, hudTop);
+        if (reserveHud) box.max.y = Math.max(box.max.y, (rig.head(u, projection) * projection + 32) / vertical);
         const center = box.getCenter(v);
         camera.position.sub(orbit.target).add(center);
         orbit.target.copy(center);
@@ -204,11 +216,11 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
         // The sphere can extend below the feet. Fit once per pose selection,
         // leaving room for the expanding edge without chasing the moving bone.
         if (shieldClip) {
-          const radius = lightningShieldRadius(rig.effectBody);
-          extent = Math.max(extent, orbit.target.distanceTo(rig.bodyPoint("shieldBone", v)) + radius * 1.2);
+          // Keep the camera fixed while comparing trial bones and radii.
+          extent = Math.max(extent, orbit.target.distanceTo(rig.bodyPoint("dynamicCenter", v)) + rig.effectBody.bodyRadius * 1.25);
         }
         resize();
-        lastGrowth = o.growth; lastShow = show; lastShieldClip = shieldClip;
+        lastGrowth = o.growth; lastShow = show; lastShieldClip = shieldClip; lastHud = reserveHud;
       }
       const pixels = height * camera.zoom / (camera.top - camera.bottom);
       // Match .wb-arena's full-map framing in this viewport before magnification.
@@ -235,8 +247,10 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       for (const [name, {actor, scale, socket}] of actors) {
         const root = actor.root;
         const control = controlsByName.has(name);
+        const shield = socket.anchor === "dynamicCenter";
         const dimensions = particleDimensions(sizePolicy(name), name,
-          name.startsWith("medium_lightning/tower_") ? u.radius / sourceSize.skySplitter.value : scale, rig.effectBody);
+          name.startsWith("medium_lightning/tower_") ? u.radius / sourceSize.skySplitter.value : scale,
+          shield && o.shield ? {...rig.effectBody, bodyRadius: shieldRadius} : rig.effectBody);
         root.scale.setScalar(dimensions.scale);
         actor.boundHeight = dimensions.boundHeight;
         if (control) {
@@ -244,12 +258,13 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
           if (name === controlEffects.Silence) root.position.y += 2 * u.radius;
         } else if (socket.ground) root.position.set(0,eventHeight(name, u.air),0);
         else {
-          rig.bodyPoint(socket.anchor!, root.position);
+          if (shield) shieldCenter(root.position);
+          else rig.bodyPoint(socket.anchor!, root.position);
           root.position.y -= attachmentHeight(socket, dimensions);
         }
         camera.getWorldDirection(actor.viewDirection);
         const phase = name === "sun_disc/shield" ? age * discShieldRate :
-          control || socket.anchor === "shieldBone" && name.endsWith("/shield") ? effectPhase(name, age, systems[name].duration) : age;
+          control || socket.anchor === "dynamicCenter" && name.endsWith("/shield") ? effectPhase(name, age, systems[name].duration) : age;
         actor.sample(phase, "high", muted, true);
         inputs |= actor.inputs;
         drawn += actor.drawn;
@@ -269,9 +284,27 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       ctx.resetTransform();
       ctx.clearRect(0, 0, hud.width, hud.height);
       ctx.scale(hud.width / width, hud.height / height);
+      if (o.shield?.guide) {
+        // An orthographic sphere has a circular outline at any camera angle.
+        const point = shieldCenter(v).project(camera);
+        const radius = pixels * shieldRadius;
+        ctx.save();
+        ctx.translate((point.x + 1) * width / 2, (1 - point.y) * height / 2);
+        ctx.strokeStyle = "#ffe69b";
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+        ctx.moveTo(-5, 0); ctx.lineTo(5, 0);
+        ctx.moveTo(0, -5); ctx.lineTo(0, 5);
+        ctx.stroke();
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius, radius * Math.abs(camera.matrixWorld.elements[6]), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.translate(x,y);
       ctx.scale(pixels,pixels * projection);
-      if (enabled.has("bar") || u.shield || u.bar?.wounds || u.bar?.forged || u.bar?.bleedStacks)
+      if (healthBar)
         drawHealthBar(ctx, u, u.team === 0, 0, 0, projection, bar, tick, {head: headPoint});
       else if (!u.controls.includes("Stasis"))
         drawControlMarks(ctx, u, 0, 0, bar, projection, tick, {head: headPoint});
@@ -283,6 +316,8 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
         canvas.dataset.particles = String(drawn);
         canvas.dataset.systems = [...actors.keys()].join(",");
         canvas.dataset.growth = String(rig.effectBody.growth);
+        canvas.dataset.shieldRadius = String(shieldRadius);
+        canvas.dataset.shieldJoint = o.shield?.joint ?? bodyRange.joint ?? "";
         if (o.playing) ui.time(age);
         lastUI = now;
       }

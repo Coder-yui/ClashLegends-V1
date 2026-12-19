@@ -4,10 +4,10 @@ import { isLaneMinion } from "./structure-effects";
 import models from "./model-effect-scales.json";
 import data from "../../content/battle_rules.json";
 import { profileFor, type ModelProfile } from "./battle-motion";
-import { gnarMiniScale, gnarMegaScale, wallopSwing, cardAttachments, castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
+import { gnarMiniScale, gnarMegaScale, wallopSwing, castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "./effect-bindings";
 import { contactScales, electrocute, electrocuteHeight, fixedEffectScale, haymakerScale, haymakerWidthScale, phaseScales, ruleEffectDimensions, ruleEffectScale, stormsurge, stormsurgeBoltHeight, wallopGroundScale, wallopWidthScale } from "./effect-calibration";
-import { aatroxParticleScale, boundSizeCap, effectTuning, isStaffCrystalGlow, lightningShieldBirthSize, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
-import { sizePolicy } from "./effect-size-policy";
+import { aatroxParticleScale, effectTuning, isStaffCrystalGlow, worldPerParticleUnit, type LayerSizeRule } from "./effect-size";
+import { shieldSourceRadius, sizePolicy } from "./effect-size-policy";
 import { arrivalScale } from "./pantheon-arrival";
 import { sourceSize, warningCenterReference } from "./spell-size-references";
 import { formatScale, scaleRatio, type EffectRange } from "./workbench-effect-range";
@@ -80,7 +80,7 @@ export function previewScale(name: string, kind: string, members: string[], team
   if (policy === "rigLayers" && name.startsWith("gnar/")) return stageScale(name, kind);
   if (policy === "rigLayers" && name.startsWith("jayce/")) return artScales.jayce * 40;
   if (policy === "rigLayers") return name.startsWith("aatrox/") ? aatroxParticleScale : artScales[minionEmitterKind(name)] * 40;
-  if (policy === "targetLayers") return name.startsWith("pool_of_reflection/") ? stageScale(name, kind) : worldPerParticleUnit;
+  if (policy === "targetLayers") return worldPerParticleUnit;
   const profile = host?.profile ?? rigProfile(name, kind, members, team);
   if ((policy === "rig" || policy === "structure") && profile && rigScales[profile.asset]) {
     return rigScales[profile.asset] * profile.scale * (effectTuning[name]?.scale ?? 1);
@@ -172,12 +172,9 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return ["仅夺目光辉触发。七层受击跟随目标主体中心，基础倍率 0.4，不随光束长宽或目标体型变化。"];
   if (name === "sun_disc/hit")
     return [`普攻受击基础倍率 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。三层仅出生尺寸随目标身高调整，偏移不变。`];
-  const discShield = cardAttachments.sun_disc?.[name];
-  if (discShield?.anchor === "shieldBone")
-    return [`整组 ${formatScale(worldPerParticleUnit)}，原生高度 ${discShield.nativeY} 按绑定尺寸 × ${discShield.boundOffset} 换算后对齐受盾者护盾挂点。`,
-      `绑定尺寸上限 ${boundSizeCap(name)}，仅声明尺寸绑定的层按 0.004 系数缩放。`];
-  if (name.startsWith("pool_of_reflection/") && policy === "targetLayers")
-    return ["整组 0.5，原生中心上移 118 后对齐护盾挂点。各层出生尺寸乘受盾者原生绑定尺寸 × 0.005。"];
+  if (policy === "bodyShield")
+    return [`受盾者标定的主体半径 ÷ 主壳参考半径 ${shieldSourceRadius[name]}，盾心跟随动态主体中心。`,
+      "挂点和半径按各形态的多角度轮廓标定，半径随体型缩放。贴肤层只跟随模型，破盾沿用对应盾壳的比例。"];
   if (name.startsWith("airdrop_bear/") && policy === "rigLayers")
     return [`火焰与挥爪取提伯斯 A ${formatScale(artScales.tibbers)} × 40 = ${formatScale(artScales.tibbers * 40)}。挂点跟随骨骼。`];
   if (name === "voidfish/idle_teeth" || name.startsWith("voidfish_ranged/")) {
@@ -195,10 +192,6 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (name === "blitzcrank/qmis") return [`抓取弹道 0.425，通用弹体绑定 ${missiles.blitzcrank.scale}`];
   if (name === electrocute) return [`整组高度 ${electrocuteHeight} ÷ 1500 = ${formatScale(phaseScales[name])}`];
   if (name === stormsurge) return [...(normal?.notes ?? []), `四层空中雷光高度 ${stormsurgeBoltHeight} ÷ 1500 = ${formatScale(stormsurgeBoltHeight / 1500)}`];
-  if (name === "medium_lightning/shield") return [
-    `项目基础倍率 ${formatScale(worldPerParticleUnit)}，出生尺寸乘受盾者原生绑定尺寸 × ${lightningShieldBirthSize}。出生偏移不变。`,
-    "盾心跟随受盾者当前中心骨。Avatar 和 LANDINGfLASH 直接贴合模型。",
-  ];
   if (name.startsWith("medium_lightning/") && policy === "structure") return [`受击建筑的碰撞半径 ÷ ${sourceSize.skySplitter.value}`];
   if (name === "airdrop_bear/aura") return [`强化灼烧半径 ${data.airdrop_bear.active_skills[0].radius} ÷ 280 = ${formatScale(ruleEffectScale[name])}（原皮火圈实测）`];
   if (/^gnar\/(wallop_area|wallop_cracks)$/.test(name)) {

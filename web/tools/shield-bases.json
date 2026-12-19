@@ -1,0 +1,62 @@
+{
+  "aatrox": {
+    "joint": "c_buffbone_glb_center_loc",
+    "baseRadius": 1.565368
+  },
+  "anivia": {
+    "joint": "chest",
+    "baseRadius": 0.951461
+  },
+  "ashe": {
+    "joint": "c_buffbone_glb_center_loc",
+    "baseRadius": 81.818154
+  },
+  "aurelionsol": {
+    "joint": "c_buffbone_glb_chest_loc",
+    "baseRadius": 0.970588
+  },
+  "belveth": {
+    "joint": "c_buffbone_glb_center_loc",
+    "baseRadius": 1.342106
+  },
+  "demacian_standard": {
+    "joint": "",
+    "baseRadius": 108
+  },
+  "gnar-alt": {
+    "joint": "c_buffbone_glb_chest_loc",
+    "baseRadius": 1.659094
+  },
+  "hecarim": {
+    "joint": "spine",
+    "baseRadius": 1.232
+  },
+  "jinx": {
+    "joint": "pelvis",
+    "baseRadius": 0.82546
+  },
+  "jinx-alt": {
+    "joint": "pelvis",
+    "baseRadius": 0.82546
+  },
+  "melee-order": {
+    "joint": "c_buffbone_glb_chest_loc",
+    "baseRadius": 89.285688
+  },
+  "nocturne": {
+    "joint": "c_buffbone_glb_chest_loc",
+    "baseRadius": 1.1475
+  },
+  "pix": {
+    "joint": "chest",
+    "baseRadius": 0.366667
+  },
+  "rift_herald": {
+    "joint": "spine2",
+    "baseRadius": 2.295
+  },
+  "scuttle_crab": {
+    "joint": "crab",
+    "baseRadius": 0.979766
+  }
+}

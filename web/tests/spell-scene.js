@@ -677,7 +677,7 @@ window.runSpell = async (file, record, bench) => {
         if (start !== spell.impact || start !== shield.start || unit.shield <= 0 ||
             (f.tick === spell.impact && unit.shield !== 180)) throw Error("Lightning shield source");
         const model = view.actors.get(unit.id);
-        const center = model.bodyPoint("shieldBone", new Vector3());
+        const center = model.bodyPoint("dynamicCenter", new Vector3());
         if (center.distanceTo(shield.position) > 0.01)
           throw Error("Lightning shield attachment " + unit.kind);
         if (f.tick > spell.impact + 7 && f.tick < end - 3 && !shield.actor?.drawn)
@@ -1042,7 +1042,7 @@ window.runSpell = async (file, record, bench) => {
         const target = view.actors.get(entry.owner);
         const unit = f.units.find(u => u.id === entry.owner);
         if (unit && target) {
-          const center = target.bodyPoint("shieldBone", new Vector3());
+          const center = target.bodyPoint("dynamicCenter", new Vector3());
           const particleCenter = actor.root.position.clone();
           particleCenter.y += 118 * fx.scale[1];
           if (center.distanceTo(particleCenter) > 0.001) throw Error("Shield centre " + unit.kind + " at " + f.tick);
@@ -1051,10 +1051,9 @@ window.runSpell = async (file, record, bench) => {
               ...particleGroundPixels(actor, particleCenter)});
           }
           const height = target.effectBody.height;
-          const [x, y, z, skinScale] = boxes[profileFor(unit).asset];
-          const d = Math.hypot((x + z) / 2, y, (x + z) / 2) * skinScale * target.effectBody.growth;
-          const factor = .005 * (d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6));
-          if (fx.scale.some(s => Math.abs(s - .5) > 1e-6)) throw Error("Pool group inherited owner growth");
+          const factor = 1;
+          const radius = target.bodyRange.radius * target.root.scale.y;
+          if (fx.scale.some(s => Math.abs(s * 103.759 - radius) > .001)) throw Error("Pool shield radius");
           for (const [i, batch] of actor.batches) {
             if (!batch.mesh.visible) continue;
             const name = actor.track.layers[i].name;

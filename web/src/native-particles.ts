@@ -13,7 +13,8 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
   }
 }
 import { continuousEmission, electrocute, phaseScales, pillarLayerAge, pillarLayerScale, stormsurge, stormsurgeRayScale, voidfishBirth } from "./effect-calibration";
-import { usesNativeBoundSize, isStaffCrystalGlow, layerSizeFactor, lightningShieldBirthSize, nativeBoundSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
+import { usesNativeBoundSize, isStaffCrystalGlow, layerSizeFactor, nativeBoundSizeFactor, referenceHeight, type LayerSizeRule } from "./effect-size";
+import { shieldSourceRadius } from "./effect-size-policy";
 import index from "./battle-effect-assets.json";
 import { jinxMinigun, jinxParticleScale, jinxRocket } from "./jinx-effects";
 import { jinx, medium_lightning as thunder } from "../../content/battle_rules.json";
@@ -24,15 +25,10 @@ export const systems: Record<
   { file: string; duration: number; layers: number; sizeLayers?: Record<number, LayerSizeRule> }
 > = index.systems;
 
-// Avatar and LANDINGfLASH (indices 0 and 1) already follow the skinned receiver.
-// Scale only particle birth sizes, including the two child systems. Leave offsets unchanged.
-const lightningShieldSizes: Record<number, LayerSizeRule> = Object.fromEntries(
-  Array.from({length: systems["medium_lightning/shield"].layers - 2}, (_, i) =>
-    [i + 2, {size: lightningShieldBirthSize}]),
-);
-
 export function particleSizeRules(name: string): Record<number, LayerSizeRule> | undefined {
-  if (name === "medium_lightning/shield") return lightningShieldSizes;
+  // External shields are fitted at the root. Do not apply the native box
+  // to birth sizes or offsets a second time. Skin overlays use the receiver.
+  if (shieldSourceRadius[name]) return;
   const rules = systems[name]?.sizeLayers;
   // Staff glows share a physical mesh size. Only the offset channel uses the individual host.
   if (rules && isStaffCrystalGlow(name)) return { 0: { offset: rules[0]?.offset } };

@@ -2,7 +2,7 @@ import type { RefObject } from "react";
 import { Box3, type Camera, Mesh, Object3D, Raycaster, Vector2, Vector3 } from "three";
 import { anchorBone } from "./battle-anchors";
 import { referenceAnchorHeight } from "./battle-models";
-import type { BodyRange } from "./model-body";
+import { dynamicBodyPoint, type BodyRange } from "./model-body";
 import type { ModelProfile } from "./battle-motion";
 
 // Return the visible mesh contact along the camera ray through the supplied point.
@@ -25,17 +25,17 @@ const markers = [
   { id: "head", label: "头部", note: "头骨或轮廓高度的 85% · 致盲", color: "#f397ba", left: false, row: 0 },
   { id: "surface", label: "模型表面", note: "可见网格取样 · 受击闪白、冰冻覆层", color: "#86d6ad", left: true, row: 1 },
   { id: "top", label: "主体上缘", note: "参考姿势的有效顶部", color: "#81dfe1", left: false, row: 1 },
-  { id: "center", label: "主体中心", note: "上下缘中点 · 常规受击、追踪弹终点", color: "#ffdc85", left: false, row: 2 },
+  { id: "center", label: "静态主体中心", note: "上下缘中点 · 常规受击、追踪弹终点", color: "#ffdc85", left: false, row: 2 },
   { id: "bottom", label: "主体下缘", note: "参考姿势的有效底部", color: "#81dfe1", left: false, row: 3 },
   { id: "modelBase", label: "脚边", note: "模型下缘 · 回血、减攻速", color: "#a3c9ff", left: true, row: 2 },
   { id: "ground", label: "地面", note: "战场高度 0 · 落地点与地面法术", color: "#c4b3ea", left: false, row: 4 },
-  { id: "shieldBone", label: "护盾骨", note: "外加护盾使用的当前姿势骨点", color: "#8fe4ff", left: true, row: 3 },
+  { id: "dynamicCenter", label: "动态主体中心", note: "按模型形态选骨 · 外加护盾", color: "#8fe4ff", left: true, row: 3 },
 ] as const;
 
-export function AnchorOverlay({ overlay, visible, mounted }: { mounted?: boolean; overlay: RefObject<SVGSVGElement | null>; visible: boolean }) {
+export function AnchorOverlay({ overlay, visible }: { overlay: RefObject<SVGSVGElement | null>; visible: boolean }) {
   return <svg ref={overlay} role="img" aria-label="当前模型的通用特效挂点" className="wb-anchor-overlay"
     style={{ display: visible ? undefined : "none" }}>
-    {markers.filter(m => mounted || m.id !== "shieldBone").map(({ id, label, note, color }) => <g key={id} data-anchor={id} color={color}>
+    {markers.map(({ id, label, note, color }) => <g key={id} data-anchor={id} color={color}>
       <title>{label} · {note}</title>
       <path />
       {(id === "top" || id === "center" || id === "bottom") &&
@@ -49,7 +49,7 @@ export function AnchorOverlay({ overlay, visible, mounted }: { mounted?: boolean
 // The preview uses the original GLB units. Ground is expressed relative to
 // its origin so a flying model and its battlefield floor stay distinct.
 export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bounds: Box3; bodyRange: BodyRange },
-  profile: ModelProfile, mounted?: { shieldPoint: (out: Vector3) => Vector3; overhead: () => number }) {
+  profile: ModelProfile, mounted?: { overhead: () => number; shieldCenter: (out: Vector3) => Vector3 }) {
   const { scene, bounds, bodyRange } = model;
   const centerY = bodyRange.center;
   const bones = new Map<string, Object3D>();
@@ -59,12 +59,13 @@ export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bou
     if (node instanceof Mesh && node.geometry.getAttribute("position")?.count) meshes.push(node);
   });
   const head = anchorBone("head", name => bones.get(name.toLowerCase()));
+  const joint = bodyRange.joint ? bones.get(bodyRange.joint) : undefined;
   const corners: Vector3[] = [];
   for (const x of [bounds.min.x, bounds.max.x])
     for (const y of [bounds.min.y, bounds.max.y])
       for (const z of [bounds.min.z, bounds.max.z]) corners.push(new Vector3(x, y, z));
   const point = new Vector3(), sample = new Vector3(), right = new Vector3();
-  const nodes = markers.filter(m => mounted || m.id !== "shieldBone").map(marker => {
+  const nodes = markers.map(marker => {
     const group = svg.querySelector<SVGGElement>(`[data-anchor="${marker.id}"]`)!;
     return { ...marker, group, guide: group.querySelector("line"), line: group.querySelector("path")!, dot: group.querySelector("circle")!, text: group.querySelector("text")! };
   });
@@ -73,7 +74,10 @@ export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bou
     scene.updateMatrixWorld(true);
     for (const {id, label, row, left, group, guide, line, dot, text} of nodes) {
       point.set(0, centerY, 0);
-      if (id === "shieldBone" && mounted) mounted.shieldPoint(point);
+      if (id === "dynamicCenter") {
+        if (mounted) mounted.shieldCenter(point);
+        else dynamicBodyPoint(bodyRange, joint, scene, point);
+      }
       else if (id === "head" && head) head.getWorldPosition(point);
       else if (id === "head" || id === "modelBase" || id === "center")
         point.y = Math.max(id === "modelBase" ? groundY : -Infinity, referenceAnchorHeight(id, bounds, centerY));
@@ -100,7 +104,7 @@ export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bou
         const elevation = (point.y - groundY) * (mounted ? scene.scale.y : profile.scale);
         text.textContent = label + "  " + elevation.toFixed(1);
       }
-      if (mounted && id !== "shieldBone" && id !== "surface" && !(id === "head" && head))
+      if (mounted && id !== "dynamicCenter" && id !== "surface" && !(id === "head" && head))
         scene.localToWorld(point);
       point.project(camera);
       if (!mounted && id === "overhead" && profile.barHeight === undefined)
@@ -108,7 +112,7 @@ export function previewAnchors(svg: SVGSVGElement, model: { scene: Object3D; bou
       const x = (point.x + 1) * w / 2;
       const y = mounted && id === "overhead" ? mounted.overhead() : (1 - point.y) * h / 2 - (id === "overhead" ? 14 : 0);
       group.style.display = point.z < -1 || point.z > 1 || x < 0 || x > w || y < 0 || y > h ? "none" : "";
-      const tx = left ? 14 : w - 14, ty = h * (left ? (mounted ? .18 + row * .21 : .24 + row * .27) : .15 + row * .175);
+      const tx = left ? 14 : w - 14, ty = h * (left ? .18 + row * .21 : .15 + row * .175);
       const end = left ? tx + text.getComputedTextLength() + 6 : tx - text.getComputedTextLength() - 6;
       text.setAttribute("x", String(tx));
       text.setAttribute("y", String(ty));

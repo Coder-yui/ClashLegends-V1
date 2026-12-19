@@ -1,3 +1,12 @@
+// Native mesh radius after expansion. Break effects inherit the matching shell scale.
+export const shieldSourceRadius: Readonly<Record<string, number>> = {
+  "medium_lightning/shield": 156.478, // darkBubbleBack
+  "pool_of_reflection/shield": 103.759, // START after expansion
+  "pool_of_reflection/break": 103.759,
+  "sun_disc/shield": 124.629, // Sphere
+  "sun_disc/pop": 124.629,
+};
+
 // Size ownership is independent of the bone, ground point or trajectory used for placement.
 // The coverage check requires one declaration for every published native system.
 export const sizeGroups = {
@@ -106,13 +115,11 @@ export const sizeGroups = {
     "xin_dash/buff",
     "xinzhao/guard",
   ],
+  bodyShield: Object.keys(shieldSourceRadius),
   targetLayers: [
-    "medium_lightning/shield",
     "explosive_cask/hit",
     "final_spark/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit",
     "mega_inferno_bomb/hit",
-    "pool_of_reflection/break", "pool_of_reflection/shield",
-    "sun_disc/shield", "sun_disc/pop",
     "gnar/slam",
     "baron/ranged_hit",
     "aatrox/passive_hit",
@@ -272,6 +279,7 @@ export const sizeDescription: Record<SizePolicy, string> = {
   rigLayers: "按持有者 A 换算，各层按原生尺寸和偏移字段响应体型",
   rig: "按原皮骨架换算并应用持有者体型",
   body: "按模型的美术倍率校准并应用持有者体型",
+  bodyShield: "以动态主体中心为球心，按受盾者的主体半径等比缩放",
   targetLayers: "按受击者尺寸调整原生发射器声明的尺寸和偏移",
   sourceLayers: "按施法者身高调整原生发射器声明的尺寸和偏移",
   surface: "贴附模型表面，继承对应网格的变换",

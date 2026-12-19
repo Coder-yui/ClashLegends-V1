@@ -929,6 +929,12 @@ main:has(.wb) {
 .wb-mounts .choice button { overflow-wrap: anywhere; }
 .wb-mounts .choice > button { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; display: block; }
 .wb-mounts small { color: #b8cacf; overflow-wrap: anywhere; }
+.wb-shield-fit { display: grid; gap: .45rem; grid-template-columns: minmax(0, 1fr); }
+.wb-shield-fit h2 { margin: 0; }
+.wb-shield-fit input { flex: 1; min-width: 0; }
+.wb-shield-fit output { min-width: 3em; text-align: right; }
+.wb-shield-fit small, .wb-shield-fit output { font-variant-numeric: tabular-nums; }
+.wb-shield-fit .choice-list { max-height: min(32dvh, 235px); }
 .wb-mount-hud { position: absolute; inset: 0; pointer-events: none; }
 .wb-mount-player { padding: .65rem .8rem; border-top: 1px solid #405057; }
 .wb-mount-player small { flex: 1; max-height: 2.7em; overflow: auto; }

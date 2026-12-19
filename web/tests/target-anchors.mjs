@@ -85,7 +85,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     (crystalModel.bounds.min.y + fraction * (crystalModel.bounds.max.y - crystalModel.bounds.min.y));
   near(crystalModel.bodyPoint("head", v).y, crystalPoint(0.85), "crystal upper body");
   near(crystalModel.bodyPoint("center", v).y, crystalPoint(0.5), "crystal body");
-  near(crystalModel.bodyPoint("shieldBone", v).y, crystalPoint(0.5), "shield on a boneless crystal");
+  near(crystalModel.bodyPoint("dynamicCenter", v).y, crystalPoint(0.5), "shield on a boneless crystal");
   target.controls = ["Stun", "Taunt"];
   target.visual = { blind: true, sunlightUntil: 58, lightningShieldStart: 8 };
   const bone = name => model.socket(name).getWorldPosition(v.clone());
@@ -104,7 +104,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(rocketGlyph.y, map.height / 2 + body.z - body.y * Math.sqrt(1 - map.projection ** 2) / map.projection,
     "particle-off rocket approach at body centre");
   near(fx(mark).position.distanceTo(center()), 0, "sunlight centre");
-  near(fx(shield).position.distanceTo(bone("C_Buffbone_Glb_Center_Loc")), 0, "shield joint");
+  near(fx(shield).position.distanceTo(model.bodyPoint("dynamicCenter", v)), 0, "shield joint");
   const head = bone("C_Buffbone_Glb_Head_Loc"), face = view.controlPoints.get(target.id).head;
   near(fx("shot/77").position.distanceTo(center()), 0, "dart approach");
   const projected = head.clone().project(view.camera);
@@ -258,27 +258,19 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   const before = read(), same = refs();
   const baseFlakeScale = view.actors.get(small.id).flakes.material.uniforms.bodyScale.value;
   function checkSizes(growth, stage) {
-    read().forEach((size, i) => near(size, before[i] * (i >= 3 ? 1 : growth), stage + " target effect " + i));
-    const d = view.actors.get(small.id).effectBody.nativeBoxDiagonal;
-    const bound = d <= 200 ? d : Math.min(250, 200 + (d - 200) / 6);
-    near(fx(poolKey).actor.boundHeight, bound, stage + " pool binding");
+    read().forEach((size, i) => near(size, before[i] * growth, stage + " target effect " + i));
+    const rig = view.actors.get(small.id);
+    const r = rig.bodyRange.radius * rig.root.scale.y;
     const thunder = fx(thunderKey).actor;
-    near(thunder.root.scale.y, .4, stage + " lightning root");
-    near(thunder.boundHeight, bound, stage + " lightning binding");
-    for (const [i, layer] of thunder.track.layers.entries()) {
-      if (layer.quadType === 11) {
-        if (thunder.sizeRules[i]) throw Error("double-scaled lightning overlay " + layer.name);
-      } else {
-        near(thunder.birthSizes[i], .004 * bound, stage + " lightning birth " + layer.name);
-        near(thunder.offsetDeltas[i], 0, stage + " lightning offset " + layer.name);
-      }
-    }
+    near(fx(poolKey).actor.root.scale.y * 103.759, r, stage + " pool radius");
+    near(thunder.root.scale.y * 156.478, r, stage + " lightning radius");
+    if (thunder.sizeRules || fx(poolKey).actor.sizeRules) throw Error("double-scaled shield");
     const i = thunder.track.layers.findIndex((l, index) =>
       ["StartWipe", "darkBubbleBack", "etheralWaves"].includes(l.name) && thunder.batches.get(index)?.mesh.visible);
     const batch = thunder.batches.get(i);
     if (!batch?.mesh.visible) throw Error("missing lightning shell");
     const row = thunder.live.offsets[i] * thunder.track.width;
-    near(batch.data.array[4] / thunder.live.rows[row + 4], .004 * bound, stage + " lightning shell width");
+    near(batch.data.array[4] / thunder.live.rows[row + 4], 1, stage + " lightning shell width");
   }
   for (const growth of [1.3, .75, 1]) {
     small.radius = baseRadius * growth;
@@ -290,7 +282,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     near(rig.flakes.material.uniforms.bodyScale.value, baseFlakeScale * growth, "flake diameter multiplier");
     const shell = fx(poolKey).actor.root;
     const shellCenter = shell.localToWorld(v.clone().set(0, 118, 0));
-    near(shellCenter.distanceTo(rig.socket("C_Buffbone_Glb_Center_Loc").getWorldPosition(v)), 0, "scaled shield joint");
+    near(shellCenter.distanceTo(rig.bodyPoint("dynamicCenter", v)), 0, "scaled shield joint");
   }
   small.radius = baseRadius * 1.3;
   view.reset(8);
@@ -312,7 +304,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   const tower = { ...unit("princess_tower", 201), team: 0, structure: true, x: target.x + 90, y: target.y + 130 };
   frame.units.push(tower);
   const fixed = center();
-  const liveJoint = bone("C_Buffbone_Glb_Center_Loc");
+  const liveJoint = model.bodyPoint("dynamicCenter", v.clone());
   const clips = new Set();
   const pool = "unit/" + target.id + "/pool_of_reflection/shield";
   let maxBoneMotion = 0;
@@ -330,7 +322,8 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
       await draw(tick, () => fx("shot/" + bolt.id)?.actor && fx(shield)?.actor &&
         fx(pool)?.actor);
       clips.add(model.playing().clip);
-      const posed = bone("C_Buffbone_Glb_Center_Loc");
+      const posed = model.bodyPoint("dynamicCenter", v.clone());
+      near(posed.distanceTo(model.socket("C_Buffbone_Glb_Chest_Loc").getWorldPosition(v)), 0, "direct attack chest");
       maxBoneMotion = Math.max(maxBoneMotion, posed.distanceTo(liveJoint));
       near(fx("shot/" + bolt.id).position.distanceTo(fixed), 0, "tower bolt");
       const glyph = view.homingOverlay(bolt, frame, tick);
@@ -402,7 +395,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   const block = ++seq;
   frame.cues = [{seq: block, tick: 162, fact: {kind: "effectBlocked", data: sivir.id}}];
   await draw(164, () => fx("blocked/" + block)?.actor);
-  const posedSivir = sivirRig.socket("C_Buffbone_Glb_Center_Loc").getWorldPosition(v.clone());
+  const posedSivir = sivirRig.bodyPoint("dynamicCenter", v.clone());
   near(fx(granted).actor.root.getWorldPosition(v).distanceTo(posedSivir), 0, "external shield on Sivir");
   if (posedSivir.distanceTo(expectedShell()) < .1) throw Error("Sivir's pose must distinguish her two shields");
   for (const key of [personal, "blocked/" + block]) {
@@ -443,7 +436,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
       if (hit.name !== "sun_disc/hit" || hit.hitReceiver !== target.id) throw Error("disc hit ownership");
       near(hit.actor.root.scale.x, 0.4, "disc hit scale");
       near(hit.actor.root.getWorldPosition(v).distanceTo(center()), 0, "disc hit follows body");
-      const joint = model.bodyPoint("shieldBone", v.clone());
+      const joint = model.bodyPoint("dynamicCenter", v.clone());
       if (joint.distanceTo(center()) < 0.1) throw Error("disc anchor fixture must distinguish body and shield");
       discCentre(fx(solar).actor, "Sphere", joint);
     };
@@ -457,7 +450,8 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   for (const growth of [.75, 1.3, 1]) {
     target.radius = discRadius * growth;
     await draw(175);
-    discCentre(fx(solar).actor, "Sphere", model.bodyPoint("shieldBone", v.clone()));
+    near(fx(solar).actor.root.scale.y * 124.629, model.bodyRange.radius * model.root.scale.y, "solar radius");
+    discCentre(fx(solar).actor, "Sphere", model.bodyPoint("dynamicCenter", v.clone()));
   }
   target.visual = {};
   frame.cues = [];
@@ -467,7 +461,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     if (seek) view.reset();
     await draw(178, () => fx(pop)?.actor?.drawn);
     if (fx(solar)) throw Error("spent shield still attached");
-    discCentre(fx(pop).actor, "shieldEdgeBright", view.actors.get(target.id).bodyPoint("shieldBone", v.clone()));
+    discCentre(fx(pop).actor, "shieldEdgeBright", view.actors.get(target.id).bodyPoint("dynamicCenter", v.clone()));
   }
   frame.impactTails = [];
   // A seek has no "fired" event. Rebuild the muzzle from the release radius

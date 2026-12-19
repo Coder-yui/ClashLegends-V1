@@ -9,7 +9,8 @@ try {
   page.setDefaultTimeout(9000);
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => {if (/GL_INVALID|THREE.WebGLProgram/.test(m.text())) errors.push(m.text());});
-  await page.goto((process.env.LOBBY_URL ?? "http://127.0.0.1:4317") + "/play/workbench?view=mounts&model=ashe");
+  const preview = (process.env.LOBBY_URL ?? "http://127.0.0.1:4317") + "/play/workbench?view=mounts&model=";
+  await page.goto(preview + "ashe");
   const button = name => page.getByRole("button", {name, exact:true});
   const click = name => button(name).click();
   const canvas = page.getByLabel("通用特效挂载预览");
@@ -79,8 +80,10 @@ try {
   await pick("nocturne");
   await model("nocturne");
   await system("sun_disc/shield");
-  await page.waitForFunction(()=>document.querySelector('[data-anchor="shieldBone"] circle')?.hasAttribute("cy"));
+  await page.waitForFunction(()=>document.querySelector('[data-anchor="dynamicCenter"] circle')?.hasAttribute("cy"));
   assert.equal(await page.locator(".wb-anchor-overlay g").count(),9);
+  assert.match(await page.locator('[data-anchor="center"] text').textContent(), /静态主体中心/);
+  assert.match(await page.locator('[data-anchor="dynamicCenter"] text').textContent(), /动态主体中心/);
   await click("清空挂载");
   await inspectFromBelow("nocturne");
   await click("冰冻");
@@ -117,6 +120,39 @@ try {
   await model("princess_tower-red");
   await inspectFromBelow("princess_tower");
   assert.ok(await canvas.isVisible());
+  const shieldFit = (joint, radius) => page.waitForFunction(([joint,radius]) => {
+    const data = document.querySelector(".wb-mounts canvas")?.dataset;
+    return data?.shieldJoint === joint && Math.abs(Number(data.shieldRadius) - radius) < .001;
+  }, [joint,radius]);
+  await page.goto(preview + "rift_herald&mount=medium_lightning/shield");
+  await model("rift_herald");
+  await system("medium_lightning/shield");
+  await shieldFit("spine2",96);
+  await click("参考球");
+  await page.waitForFunction(() => {
+    const c = document.querySelector(".wb-mount-hud");
+    return c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0);
+  });
+  await choose("动态主体中心", "spine1");
+  await slider("护盾半径", 110);
+  await slider("体型", 1.25);
+  await shieldFit("spine1",132);
+  await click("恢复标定");
+  await shieldFit("spine2",120);
+  await slider("护盾半径", 80);
+  await pick("pix");
+  await model("pix");
+  await shieldFit("chest",17.6874 * 1.25);
+  for (const [kind, joint, radius] of [
+    ["nocturne", "c_buffbone_glb_chest_loc", 48.886], ["anivia", "chest", 43.060], ["pix", "chest", 17.687],
+    ["aatrox", "c_buffbone_glb_center_loc", 66.384], ["belveth", "c_buffbone_glb_center_loc", 58.140],
+  ]) {
+    await page.goto(preview + kind + "&mount=medium_lightning/shield");
+    await model(kind);
+    await system("medium_lightning/shield");
+    await shieldFit(joint, radius);
+    assert.equal(await button("中型雷电").getAttribute("aria-pressed"), "true");
+  }
   assert.deepEqual(errors,[]);
   console.log("Mounted effects verified", ids.length);
 } finally {await browser.close();}

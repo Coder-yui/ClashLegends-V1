@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "fit:shields": "node tools/shield-fit.mjs --write",
     "check:models": "node ../tools/model-resources.mjs --check && node tests/motion-contract.mjs && node tests/model-registry.mjs",
     "build": "tsc --noEmit && npm run check:models && vite build --base=/play/",
     "dev": "vite --base=/play/",

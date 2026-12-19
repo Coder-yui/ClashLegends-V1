@@ -596,7 +596,7 @@ async function scene(BattleModels, map, aatroxScale) {
 }
 
 // Exercise both kinds of author edits separately from a change to a unit in play.
-function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGrowth) {
+function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGrowth, rules) {
   const baseScale = .48;
   const local = calibratedHeight / baseScale;
   const body = effectBody("ashe", local, baseScale);
@@ -638,14 +638,18 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
       close(result.scale, scale, asset + " root scale");
     }
   }
-  for (const [d, shield, pop] of [[150, 150, 150], [200, 200, 200], [350, 250, 225], [550, 300, 250]]) {
-    const host = {...body, nativeBoxDiagonal: d};
-    close(dimensions("targetLayers", "sun_disc/shield", .4, host).boundHeight, shield, "3190 shield cap");
-    close(dimensions("targetLayers", "sun_disc/pop", .4, host).boundHeight, pop, "3190 pop cap");
+  for (const name of groups.bodyShield) {
+    const source = name.startsWith("sun_disc/") ? 124.629 : name.startsWith("pool_") ? 103.759 : 156.478;
+    for (const growth of [.75, 1, 1.3]) {
+      const host = effectBody("ashe", local, baseScale, growth, 37);
+      const expected = 37 * baseScale * growth;
+      for (const d of [150, 350, 550])
+        close(dimensions("bodyShield", name, .4, {...host, nativeBoxDiagonal: d}).scale * source, expected, name);
+    }
   }
   // Both forms use the same effigy rig. The current battle kind owns growth.
   for (const factor of [0.75, 1, 1.5]) {
-    const radius = 21 * factor;
+    const radius = rules.scarecrow.radius * factor;
     close(bodyGrowth({kind: "scarecrow", radius}), factor, "growth retained on return to building effigy");
     close(bodyGrowth({kind: "fiddlesticks", radius, alternateForm: true}), factor, "mobile effigy");
   }
@@ -655,21 +659,20 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
       const normal = measure(body);
       for (const factor of [1.3, .75, 1]) {
         const changed = measure(effectBody("ashe", local, baseScale, factor));
-        const grows = ["rig", "body"].includes(policy);
+        const grows = ["rig", "body", "bodyShield"].includes(policy);
         const byLayer = ["sourceLayers", "targetLayers", "rigLayers"].includes(policy) || name === "baron/body";
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
         const nativeBound = ["voidfish_ranged/spawn", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
-          "medium_lightning/disabled", "medium_lightning/tower_hit", "medium_lightning/shield", "pool_of_reflection/shield",
-          "sun_disc/shield", "sun_disc/pop", "pool_of_reflection/break", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
+          "medium_lightning/disabled", "medium_lightning/tower_hit", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
           "stellar_convergence/suction", "mega_inferno_bomb/hit"].includes(name) ||
           name === "gnar/slam" || name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
           name === "baron/body" || (policy === "rigLayers" && name.startsWith("baron/"));
         const d = body.nativeBoxDiagonal * factor;
-        const bound = name === "sun_disc/shield" ? Math.min(300, 200 + (d - 200) / 3) : Math.min(250, 200 + (d - 200) / 6);
+        const bound = Math.min(250, 200 + (d - 200) / 6);
         close(changed.boundHeight, nativeBound ? (d <= 200 ? d : bound)
           : normal.boundHeight * (byLayer ? factor : 1), name + " layer");
       }
-      if (policy === "baseRig" || policy === "body") {
+      if (policy === "baseRig" || policy === "body" || policy === "bodyShield") {
         close(measure(editedScene).scale, normal.scale * 1.5, name + " scene edit");
         close(measure(editedMesh).scale, normal.scale * 1.5, name + " mesh edit");
       }
@@ -683,8 +686,8 @@ const bundle = await build({
     resolveDir: fileURLToPath(here),
     contents: `import {BattleModels} from './src/battle-models'; import maps from '../content/maps.json';
   import {sizeGroups} from './src/effect-size-policy'; import {bodyGrowth,effectBody,particleDimensions} from './src/effect-size';
-  import heights from './src/effect-reference-heights.json';
-  window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe, bodyGrowth); return (${scene})(BattleModels, maps[0], ${artScales.aatrox * 40}); };`,
+  import rules from '../content/battle_rules.json'; import heights from './src/effect-reference-heights.json';
+  window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe, bodyGrowth, rules); return (${scene})(BattleModels, maps[0], ${artScales.aatrox * 40}); };`,
   },
   bundle: true,
   write: false,

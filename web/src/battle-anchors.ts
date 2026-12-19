@@ -8,12 +8,10 @@ import { profileFor } from "./battle-motion";
 import { airborneCenterHeight, airborneGroundHeight } from "./battle-geometry";
 import { estimatedBodyHeight } from "./effect-size";
 
-const chest = ["C_Buffbone_Glb_Chest_Loc", "Buffbone_Glb_Chest_Loc", "Spine2", "Chest", "Spine1", "Spine"];
 const bodySockets = {
-  center: ["C_Buffbone_Glb_Center_Loc", ...chest],
   head: ["C_Buffbone_Glb_Head_Loc", "Buffbone_Glb_Head_Loc", "Head"],
 };
-export type BodyAnchor = "center" | "shieldBone" | "shieldRest" | "head" | "modelBase" | "baseOrigin";
+export type BodyAnchor = "center" | "dynamicCenter" | "shieldRest" | "head" | "modelBase" | "baseOrigin";
 type TargetAnchor = BodyAnchor | "ground";
 export type ModelPoint = (id: number, slot: BodyAnchor, out: Vector3) => Vector3 | undefined;
 export type TargetPoint = (target: Unit, slot: TargetAnchor, out: Vector3) => Vector3;

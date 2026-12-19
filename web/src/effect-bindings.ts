@@ -79,7 +79,7 @@ export function baronMount(kind: string, team: number) {
     onlyLayers: kind === "siege_minion" ? siegeAuraLayers : undefined };
 }
 
-export type TargetAttachment = { anchor: BodyAnchor; nativeY: number; boundOffset?: number };
+export type TargetAttachment = { anchor: BodyAnchor; nativeY: number };
 type CardAttachments = Readonly<Partial<Record<string, TargetAttachment>>>;
 
 // Key by the card that triggered the stage, even when another unit wears it.
@@ -88,14 +88,14 @@ export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>>
   // Nami_P_buf has no AutoBuffActivateAttachBoneName. Bind to the recipient's
   // origin and leave the water meshes' native +60 Y offsets intact.
   tidal_wave: { "tidal_wave/haste": { anchor: "baseOrigin", nativeY: 0 } },
-  medium_lightning: { "medium_lightning/shield": { anchor: "shieldBone", nativeY: 0 } },
+  medium_lightning: { "medium_lightning/shield": { anchor: "dynamicCenter", nativeY: 0 } },
   sun_disc: {
-    "sun_disc/shield": { anchor: "shieldBone", nativeY: 100, boundOffset: 0.005 },
-    "sun_disc/pop": { anchor: "shieldBone", nativeY: 100, boundOffset: 0.005 },
+    "sun_disc/shield": { anchor: "dynamicCenter", nativeY: 100 },
+    "sun_disc/pop": { anchor: "dynamicCenter", nativeY: 100 },
   },
   pool_of_reflection: {
-    "pool_of_reflection/shield": { anchor: "shieldBone", nativeY: 118 },
-    "pool_of_reflection/break": { anchor: "shieldBone", nativeY: 118 },
+    "pool_of_reflection/shield": { anchor: "dynamicCenter", nativeY: 118 },
+    "pool_of_reflection/break": { anchor: "dynamicCenter", nativeY: 118 },
   },
   sivir: {
     "sivir/shield": { anchor: "shieldRest", nativeY: 85 },

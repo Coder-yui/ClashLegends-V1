@@ -1,7 +1,7 @@
-// Vertical targeting span of the resting body, in unscaled scene coordinates.
-// The full silhouette still owns framing, shields, head fallback and effect size.
+// Measure the resting body once, before scene scale. Keep the full silhouette for framing.
 import { Box3, Mesh, SkinnedMesh, Vector3, type Object3D } from "three";
 import type { ModelProfile } from "./battle-motion";
+import shields from "./model-shields.json";
 import { groundElevation } from "./model-height";
 
 export type BodyRange = Readonly<{
@@ -9,6 +9,10 @@ export type BodyRange = Readonly<{
   top: number;
   center: number;
   height: number;
+  radius: number;
+  joint?: string;
+  // Root-local fallback for models without a body joint.
+  restCenter: Vector3;
   source: "joints" | "statue" | "solid" | "fallback";
 }>;
 
@@ -67,12 +71,21 @@ export function reviewMesh(mesh: Mesh, asset?: string) {
   return asset !== "gnar" || [mesh.material].flat().some(m => m.name === "Gnar");
 }
 
+// Generated offline from projected silhouettes. Radius includes all clearance and
+// is stored in GLB units, so changing A never requires retuning the table.
+export type ShieldFit = Readonly<{ joint: string; radius: number }>;
+export const shieldFits: Readonly<Record<string, ShieldFit | undefined>> = shields;
+
+export function dynamicBodyPoint(range: BodyRange, joint: Object3D | undefined, root: Object3D, out: Vector3) {
+  return joint ? joint.getWorldPosition(out) : root.localToWorld(out.copy(range.restCenter));
+}
+
 export function measureBody(scene: Object3D, profile: ModelProfile, bounds: Box3): BodyRange {
   const { asset, surfaceMode } = profile;
   const tower = surfaceMode === "tower";
   const whole = solid.has(asset) || surfaceMode === "crystal" || tower;
   const pattern = rules[asset] ?? upright;
-  const point = new Vector3();
+  const point = new Vector3(), body = new Box3();
   let bottom = Infinity, top = -Infinity;
   let source: BodyRange["source"] = tower ? "statue" : whole ? "solid" : "joints";
   scene.traverseVisible(mesh => {
@@ -95,6 +108,7 @@ export function measureBody(scene: Object3D, profile: ModelProfile, bounds: Box3
           if (selected[skinIndex.getComponent(i, j)]) weight += skinWeight.getComponent(i, j);
         if (weight < .5) continue;
       }
+      body.expandByPoint(point);
       bottom = Math.min(bottom, point.y);
       top = Math.max(top, point.y);
     }
@@ -110,5 +124,10 @@ export function measureBody(scene: Object3D, profile: ModelProfile, bounds: Box3
     bottom = bounds.min.y;
     top = bounds.max.y;
   }
-  return { bottom, top, center: (bottom + top) / 2, height: top - bottom, source };
+  const center = (bottom + top) / 2;
+  const midpoint = (source === "fallback" ? bounds : body).getCenter(new Vector3());
+  midpoint.y = center;
+  const fit = shieldFits[asset];
+  return { bottom, top, center, height: top - bottom, source, restCenter: scene.worldToLocal(midpoint),
+    joint: fit?.joint, radius: fit?.radius ?? (top - bottom) / 2 };
 }

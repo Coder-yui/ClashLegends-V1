@@ -24,7 +24,7 @@ async function inspect(BattleModels, ActorModel, ParticleActor, mountScene, prof
   const clock = {current:0};
   const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.style.display = "none";
-  for (const id of ["overhead","head","surface","top","center","bottom","modelBase","ground","shieldBone"]) {
+  for (const id of ["overhead","head","surface","top","center","bottom","modelBase","ground","dynamicCenter"]) {
     const group = document.createElementNS(svg.namespaceURI,"g");
     group.dataset.anchor = id;
     svg.appendChild(group);
@@ -71,7 +71,7 @@ async function inspect(BattleModels, ActorModel, ParticleActor, mountScene, prof
     for(const id of layers(b)) seen.add(id);
     if (layers(a).join() !== layers(b).join()) mismatch.push([i,layers(a),layers(b)]);
     for (const [fx,host] of [[a,view.actors.get(1)],[b,rig]]) {
-      const p = host.bodyPoint("shieldBone",fx.root.position.clone());
+      const p = host.bodyPoint("dynamicCenter",fx.root.position.clone());
       maxError = Math.max(maxError,p.distanceTo(fx.root.position),Math.abs(a.root.scale.x - b.root.scale.x));
     }
   }
@@ -177,7 +177,7 @@ try {
     if (p.startsWith("/play/")) return r.fulfill({ path: fileURLToPath(new URL("public/" + p.slice(6), web)) });
     return r.abort();
   });
-  for (const kind of ["ashe","melee_minion","sion"]) {
+  for (const kind of ["ashe","melee_minion","sion","nocturne","anivia","rift_herald","pix","scuttle_crab","hecarim"]) {
     await page.goto("http://mounts.test/");
     const result = await page.evaluate(kind => window.inspect(kind), kind);
     const {seen, mismatches, first, maxError, shaded, clipped, edge, battle, preview, zoomed, closePixels, farPixels} = result;

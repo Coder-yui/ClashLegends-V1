@@ -116,7 +116,7 @@ for (const [kind, skills] of objects) {
       }
       if (/^sun_disc\/(shield|pop)$/.test(name)) {
         assert.deepEqual(choices.map(c => c.kind), ["super_minion", "super_minion"]);
-        assert.ok(choices.every(c => c.sockets[0].anchor === "shieldBone" && c.sockets[0].nativeY === 100 && c.sockets[0].boundOffset === 0.005));
+        assert.ok(choices.every(c => c.sockets[0].anchor === "dynamicCenter" && c.sockets[0].nativeY === 100));
       }
       if (name === "sun_disc/bolt" || name === "sun_disc/cast") {
         assert.equal(choices.length, 2);

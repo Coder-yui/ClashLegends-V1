@@ -1,6 +1,7 @@
 // Exercise the actual picker, both rigs and per-layer controls in the workbench.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import referenceHeights from "../src/effect-reference-heights.json" with { type: "json" };
 import art from "../src/model-art-scales.json" with { type: "json" };
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -146,10 +147,13 @@ try {
     await seek(.4);
     assert.equal(Number(await swing.getAttribute("data-particles")), 0);
   }
+  // Her personal spell shield retains the calibrated full-model height policy.
+  const sivirShield = .3 * 58.535 / referenceHeights.sivir;
   for (const [kind, part, expected, time] of [
-    ["sivir", "shield", .3, .3],
-    ["sivir", "shield_impact", .3, .1],
-    ["pool_of_reflection", "shield", .5, .3],
+    ["sivir", "shield", sivirShield, .3],
+    ["sivir", "shield_impact", sivirShield, .1],
+    // model-height.mjs reports 42.005 for the blue super minion.
+    ["pool_of_reflection", "shield", 42.005 / 103.759, .3],
     ["explosive_cask", "hit", .4, .1],
     ["final_spark", "hit", .4, .1],
     ["solar_flare", "mark", .4, .3],
@@ -177,7 +181,7 @@ try {
     await canvas.waitFor();
     await seek(time);
     if (kind === "sivir") assert.equal(await canvas.getAttribute("data-model"), "sivir");
-    if (expected) assert.ok(Math.abs(Number(await canvas.getAttribute("data-scale")) - expected) < 1e-5, system);
+    if (expected) assert.ok(Math.abs(Number(await canvas.getAttribute("data-scale")) - expected) < 1e-5, system + " " + await canvas.getAttribute("data-scale"));
     assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system);
     if (part === "regeneration") {
       const lights = button("自制持续光");

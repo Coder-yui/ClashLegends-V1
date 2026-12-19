@@ -188,7 +188,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
       const material = track.materials[index], batch = fx.batches.get(index);
       const original = pixels();
       if (system === "sun_disc/shield" && layer.name === "distort") {
-        // The centre of a melee minion's shield is about 11 units above the lane.
+        // Blue melee minion rest sphere and dynamic centre, measured by model-height.
         // Compare on the multisampled screen at battle scale as well as at close range.
         const lane = new T.Mesh(new T.PlaneGeometry(4000, 4000), new T.MeshBasicMaterial({ colorWrite: false }));
         lane.rotation.x = -Math.PI / 2;
@@ -196,10 +196,12 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         const p = batch.mesh.geometry.getAttribute("p0");
         const y = fx.root.position.y;
         const camera = eye.clone();
-        fx.root.scale.setScalar(.4);
-        fx.root.position.y = 11 - p.getZ(0) * .4;
-        eye.position.set(0, 2411, 1750);
-        eye.lookAt(0, 11, 0);
+        const scale = 25 / 124.629;
+        const chestY = 14.153;
+        fx.root.scale.setScalar(scale);
+        fx.root.position.y = chestY - p.getZ(0) * scale;
+        eye.position.set(0, 2400 + chestY, 1750);
+        eye.lookAt(0, chestY, 0);
         for (const span of [75, 210, 320]) {
           eye.left = eye.bottom = -span;
           eye.right = eye.top = span;

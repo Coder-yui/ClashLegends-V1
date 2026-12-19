@@ -1,5 +1,6 @@
 // Measure the GLBs consumed by ActorModel. Only the reference plane is pinned.
 // The first idle sample is evidence, never an instruction to snap each frame.
+import fits from "../src/model-shields.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -80,10 +81,17 @@ async function audit({ ModelResources, ActorModel, reviewMesh, loadModel, releas
     near(span.height, span.top - span.bottom, asset + " body span");
     near(span.center, (span.bottom + span.top) / 2, asset + " midpoint");
     const world = y => round(baseY + y * p.scale);
-    const row = { asset, source: span.source, bottom: world(span.bottom), top: world(span.top),
+    const dynamic = model.bodyPoint("dynamicCenter", v.clone());
+    check(Number.isFinite(dynamic.length()) && span.radius > 0, asset + " shield");
+    if (span.joint) near(dynamic.distanceTo(model.socket(span.joint).getWorldPosition(v)), 0, asset + " direct joint");
+    else near(dynamic.y, baseY + span.center * p.scale, asset + " root fallback");
+    near(model.effectBody.bodyRadius, span.radius * p.scale, asset + " shield scale");
+    const row = { asset, joint: span.joint, radius: round(span.radius * p.scale),
+      dynamic: dynamic.toArray().map(round), source: span.source, bottom: world(span.bottom), top: world(span.top),
       center: world(span.center), height: round(span.height * p.scale),
-      fullTop: world(model.bounds.max.y), root: round(baseY), groundBoneRelativeToRoot: round(marker),
+      fullHeight: round((model.bounds.max.y - model.bounds.min.y) * p.scale), fullTop: world(model.bounds.max.y), root: round(baseY), groundBoneRelativeToRoot: round(marker),
       idleSupport: round(contact), idleLow: round(low) };
+    row.localRadius = span.radius;
     if (/^(melee|ranged|siege|super)-/.test(asset)) {
       // Inspect the same unshifted reference as the native rig across Idle1.
       const samples = [];
@@ -106,7 +114,8 @@ async function audit({ ModelResources, ActorModel, reviewMesh, loadModel, releas
     }
     rows.push(row);
     for (const growth of [.7, 1.3, 2, 1]) {
-      root.scale.setScalar(p.scale * growth);
+      model.setBodyGrowth(growth);
+      near(model.effectBody.bodyRadius, span.radius * p.scale * growth, asset + " shield growth");
       root.position.y = model.elevation;
       const center = model.bodyPoint("center", v).y;
       near(center, root.position.y + (span.top + span.bottom) * root.scale.y / 2, asset + " scaled midpoint");
@@ -119,6 +128,8 @@ async function audit({ ModelResources, ActorModel, reviewMesh, loadModel, releas
       for (const clip of [p.run, p.attacks[0]?.clip, p.death.clip].filter(Boolean)) {
         model.sample({ key: clip, clip, start: 0, blend: 0 }, 5, false);
         near(model.elevation, root.position.y, asset + " shifted floor in " + clip);
+        if (span.joint) near(model.bodyPoint("dynamicCenter", v.clone()).distanceTo(
+          model.socket(span.joint).getWorldPosition(v)), 0, asset + " shield " + clip);
         near(model.bodyPoint("center", v).y, center, asset + " shifted target in " + clip);
       }
     }
@@ -162,6 +173,10 @@ try {
   await page.goto("http://height.test/");
   const rows = await page.evaluate(() => window.audit());
   assert.deepEqual(errors, []);
+  assert.deepEqual(rows.map(r=>r.asset).sort(), Object.keys(fits).sort());
+  for (const row of rows) {
+    assert.deepEqual({joint:row.joint,radius:row.localRadius}, fits[row.asset], row.asset);
+  }
   console.log(JSON.stringify(rows, null, 2));
 } finally {
   await browser.close();

@@ -2601,7 +2601,7 @@ export class BattleEffects {
       const policy = item.sizePolicy;
       if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
           (policy === "body" || policy === "rig" || policy === "baseRig" ||
-           policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || usesNativeBoundSize(item.name) || item.name === "baron/body")) {
+           policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || policy === "bodyShield" || usesNativeBoundSize(item.name) || item.name === "baron/body")) {
         const current = unitBodies.get(item.sizeOwner);
         if (current && current !== item.sizeBody) {
           item.sizeBody = current;

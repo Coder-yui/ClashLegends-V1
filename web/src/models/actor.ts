@@ -9,7 +9,7 @@ import { bodyGrowth, effectBody, type EffectBody } from "../effect-size";
 import { AnimationAction, Box3, Material, Mesh, Object3D, SkinnedMesh, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { anchorBone, type BodyAnchor } from "../battle-anchors";
-import { type BodyRange } from "../model-body";
+import { dynamicBodyPoint, shieldFits, type BodyRange } from "../model-body";
 import { modelElevation } from "../model-height";
 import { airborneCenterHeight } from "../battle-geometry";
 import { applyDockStructureMaterials } from "../lowtide-structures";
@@ -206,14 +206,10 @@ export class ActorModel {
   }
 
   bodyPoint(slot: BodyAnchor, out: Vector3) {
-    if (slot === "shieldBone" || slot === "shieldRest") {
-      if (slot === "shieldRest" && this.shieldRest)
-        return this.root.localToWorld(out.copy(this.shieldRest));
-      if (this.shieldBone) return this.shieldBone.getWorldPosition(out);
-      out.copy(this.root.position);
-      out.y += (this.bounds.min.y + this.bounds.max.y) * 0.5 * this.root.scale.y;
-      return out;
-    }
+    if (slot === "shieldRest" && this.shieldRest)
+      return this.root.localToWorld(out.copy(this.shieldRest));
+    if (slot === "dynamicCenter" || slot === "shieldRest")
+      return dynamicBodyPoint(this.bodyRange, this.bodyJoint, this.root, out);
     if (slot === "baseOrigin") {
       out.copy(this.root.position);
       out.y += this.elevationAt(this.profile.scale) - this.elevation;
@@ -239,7 +235,7 @@ export class ActorModel {
   setBodyGrowth(growth: number) {
     const { scale, asset } = this.profile;
     if (growth === this.effectBody.growth && this.effectBody.baseHeight === this.baseBodyHeight * scale) return;
-    this.effectBody = effectBody(asset, this.baseBodyHeight, scale, growth);
+    this.effectBody = effectBody(asset, this.baseBodyHeight, scale, growth, this.bodyRange.radius);
     this.root.scale.setScalar(scale * growth);
     this.headOffset = undefined;
   }
@@ -270,7 +266,7 @@ export class ActorModel {
   >();
   private baseMeshes: Mesh[] = [];
   private readonly headBone?: Object3D;
-  private readonly shieldBone?: Object3D;
+  private bodyJoint?: Object3D;
   private readonly shieldRest?: Vector3;
   private sockets = new Map<string, Object3D>();
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
@@ -296,7 +292,6 @@ export class ActorModel {
       if (wingedRig && o instanceof SkinnedMesh) o.frustumCulled = false;
     });
     this.headBone = anchorBone("head", name => this.socket(name));
-    this.shieldBone = anchorBone("center", name => this.socket(name));
     if (profile.asset === "sivir") {
       const center = this.socket("C_Buffbone_Glb_Center_Loc");
       if (center) this.shieldRest = this.root.worldToLocal(center.getWorldPosition(new Vector3()));
@@ -342,14 +337,17 @@ export class ActorModel {
     this.hands = (profile.hands ?? (profile.hand ? [profile.hand] : [])).map(
       (name) => this.root.getObjectByName(name),
     );
-    this.bodyRange = profile.air ? asset.airBodyRange ?? asset.bodyRange : asset.bodyRange;
+    const range = profile.air ? asset.airBodyRange ?? asset.bodyRange : asset.bodyRange;
+    // Forms can share a loaded GLB while using different shield calibrations.
+    this.bodyRange = { ...range, ...shieldFits[profile.asset] };
+    this.bodyJoint = this.bodyRange.joint ? this.socket(this.bodyRange.joint) : undefined;
     const rig = rigFor(profile.asset);
     const winged = rig.mode === "winged" && rig.alternate;
     this.bounds = winged && asset.airBounds ? asset.airBounds : asset.bounds;
     this.flightBaseY = asset.flightBaseY ?? this.bounds.min.y;
     this.headOffset = undefined;
     this.effectBody = effectBody(profile.asset, this.baseBodyHeight,
-      profile.scale, this.effectBody.growth);
+      profile.scale, this.effectBody.growth, this.bodyRange.radius);
     this.root.scale.setScalar(profile.scale * this.effectBody.growth);
     this.worldEnder?.setActive(winged);
     if (this.bladePose) this.bladePose.enabled = !!profile.actions?.transform_active;

@@ -138,7 +138,7 @@ try {
         await fx.press("End");
         await fx.press("Enter");
         await shown("sun_disc/pop");
-        assert.match(await basis.innerText(), /原生高度 100.*护盾挂点/);
+        assert.match(await basis.innerText(), /主体半径.*动态主体中心/);
         assert.ok(await button("下一个特效").isDisabled());
         await filter(/^全部/).click();
         await shown("sun_disc/pop");
