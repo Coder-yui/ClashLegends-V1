@@ -1,5 +1,5 @@
-import registered from "../../../content/card_art.json";
-import preparation from "../preparation-data.json";
+import registered from "../../../content/card_art.json" with { type: "json" };
+import preparation from "../preparation-data.json" with { type: "json" };
 
 type Face = { id: string; image: string };
 const art: Record<string, { image: string }> = registered;

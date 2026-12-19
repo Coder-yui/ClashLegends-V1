@@ -1,3 +1,4 @@
+import { activeSlots } from "../cards/deck";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Catalog, Deck, Match } from "../platform/api";
 import { terrainFor } from "../battle/map";
@@ -13,7 +14,7 @@ function openingImages(catalog: Catalog, map: string, me: number, deck: Deck) {
     if (!card) continue;
     images.add(cardArt(card, true));
     const skill = card.skills.find((s) => s.id === deck.skills[id]);
-    if (slot < 2 && skill?.image) images.add(skill.image);
+    if (slot < activeSlots && skill?.image) images.add(skill.image);
   }
   return [...images];
 }

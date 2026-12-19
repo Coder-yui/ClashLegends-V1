@@ -14,6 +14,7 @@ try {
     });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    await page.context().addCookies([{ name: "clash_account", value: "guest", url: baseURL }]);
     await page.request.get("/api/session");
     const response = await page.request.post("/api/rooms", {
       data: { kind: "ai", map: "rift", mode: "classic" },

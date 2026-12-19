@@ -153,11 +153,8 @@ export const href = (path = "") => "/play/" + path;
 export function go(path = "") {
   navigate(href(path));
 }
-export function defaultDeck(c: Catalog): Deck {
-  const skills: Record<string, string> = {};
-  for (const id of c.defaultDeck) {
-    const skill = c.cards.find((x) => x.id === id)?.skills[0];
-    if (skill) skills[id] = skill.id;
-  }
-  return { cards: [...c.defaultDeck], skills };
+export function openSocket(path: string) {
+  const url = new URL("/api/" + path, location.href);
+  url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  return new WebSocket(url);
 }

@@ -1,3 +1,4 @@
+import { deckSize } from "../cards/deck";
 import { useEffect, useState, type ReactNode } from "react";
 import { Choice, useConfirmation } from "../controls";
 import { internalLink, navigate } from "../platform/navigation";
@@ -40,7 +41,7 @@ function readTab(key: string): TabState | null {
         const d = v as Draft;
         return (
           typeof d?.name === "string" &&
-          d.deck?.cards?.length === 8 &&
+          d.deck?.cards?.length === deckSize &&
           d.deck.skills
         );
       })

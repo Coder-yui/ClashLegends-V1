@@ -6,8 +6,8 @@ import {
   useState,
 } from "react";
 import type { Card } from "../platform/api";
-import { Face } from "../preparation/preparation";
-import { BattleCardFace } from "../match/match-page";
+import { Face } from "../cards/card-info";
+import { BattleCardFace } from "../cards/battle-card";
 import { Choice } from "../controls";
 import { alternateProfile, profileFor } from "../motion/index";
 import {

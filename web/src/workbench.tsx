@@ -17,7 +17,7 @@ import { Battlefield, type Frame } from "./field/battle-field";
 import membersData from "./model-members.json";
 import { profileFor, alternateProfile, followupProfile } from "./motion/index";
 import { BattleEvents, type BattleEvent } from "./battle/presentation";
-import { cardCategory, CardDetails, cardFilters, CardInformation } from "./preparation/preparation";
+import { cardCategory, CardDetails, cardFilters, CardInformation } from "./cards/card-info";
 import { cardArt } from "./cards/card-art";
 import { Choice, Modal } from "./controls";
 import "./field/battle.css";

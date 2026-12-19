@@ -1,8 +1,7 @@
+import { blankDeck, restoreDeck } from "../cards/deck";
 import {
   api,
-  defaultDeck,
   type Catalog,
-  type Deck,
   type PlayerFields,
   type Session,
   type SlotKey,
@@ -10,7 +9,6 @@ import {
 
 export const guestKey = "clashlegends.guest.v1";
 export const slotKeys: SlotKey[] = ["slot0", "slot1", "slot2", "slot3"];
-const blankDeck = (): Deck => ({ cards: Array(8).fill(""), skills: {} });
 export const defaultName = (n: number) => "卡组 " + (n + 1);
 export function fieldsFor(s: Session): PlayerFields {
   if (s.role) return s.fields ?? {};
@@ -44,20 +42,9 @@ export function slotFor(s: Session, c: Catalog, n: number) {
   if (!saved || !Array.isArray(saved.deck?.cards))
     return {
       name: defaultName(n),
-      deck: n === 0 ? defaultDeck(c) : blankDeck(),
+      deck: n === 0 ? restoreDeck(c, { cards: c.defaultDeck, skills: {} }) : blankDeck(),
     };
-  // Resolve older collection cards and skill choices against the current editor's catalog.
-  const deck = blankDeck();
-  saved.deck.cards.slice(0, 8).forEach((id, i) => {
-    const card = c.cards.find((card) => card.id === id);
-    if (!card || deck.cards.includes(id)) return;
-    deck.cards[i] = id;
-    const selected = saved.deck.skills?.[id];
-    const skill =
-      card.skills.find((skill) => skill.id === selected) ?? card.skills[0];
-    if (skill) deck.skills[id] = skill.id;
-  });
-  return { name: saved.name, deck };
+  return { name: saved.name, deck: restoreDeck(c, saved.deck) };
 }
 function selectionKey(s: Session) {
   return (

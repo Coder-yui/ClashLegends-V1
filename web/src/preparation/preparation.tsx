@@ -1,48 +1,14 @@
 import { RecordingSettings } from "../recordings/recording-options";
-import { cardArt } from "../cards/card-art";
+import { Face, cardStyle, cardFilters, cardCategory, CardDetails } from "../cards/card-info";
+import { activeSlots, deckSize, replaceCard, swapCards, randomDeck } from "../cards/deck";
 import { FullscreenButton } from "../platform/fullscreen";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { usePreparationDrag } from "./use-preparation-drag";
-import { Choice, Modal } from "../controls";
+import { Modal } from "../controls";
 import type { Card, Catalog, Deck, Room } from "../platform/api";
-import metadata from "../preparation-data.json";
 import "./preparation.css";
 
-type Section = { title: string; attributes: { name: string; value: string }[] };
-interface CardInfo {
-  color: string;
-  type: string;
-  air: boolean;
-  brief: string;
-  portrait?: string;
-  activeDescription?: string;
-  sections: Section[];
-  passives: { name: string; description: string; attackTiming?: string }[];
-  skills: {
-    id: string;
-    cost: number;
-    costByUse: number[];
-    group: boolean;
-    cooldown: number;
-    uses: number;
-    unlimited: boolean;
-    description: string;
-    attackTiming?: string;
-  }[];
-}
-const info: Record<string, CardInfo> = metadata;
-export const cardFilters = [
-  ["all", "全部"],
-  ["ground", "地面"],
-  ["air", "空军"],
-  ["building", "建筑"],
-  ["spell", "法术"],
-] as const;
-export function cardCategory(card: Pick<Card, "id" | "type">) {
-  if (card.type === "unit") return info[card.id]?.air ? "air" : "ground";
-  return card.type;
-}
 function icon(id: string) {
   return (
     <img
@@ -55,43 +21,6 @@ function icon(id: string) {
       alt=""
     />
   );
-}
-export function Face({
-  card,
-  rune = false,
-  empty,
-  preview,
-}: {
-  card?: Card;
-  rune?: boolean;
-  empty?: number;
-  preview?: string;
-}) {
-  return card ? (
-    <>
-      <img
-        className="prep-art"
-        src={preview || cardArt(card, true) || undefined}
-        loading="lazy"
-        alt=""
-      />
-      <span className="prep-coin">
-        {card.id === "mirror" ? "?" : card.cost}
-      </span>
-      {rune && (
-        <img className="prep-rune" src="/play/media/battle/rune.webp" alt="" />
-      )}
-      <b className="prep-card-name">{card.name}</b>
-    </>
-  ) : (
-    <span className="prep-empty">
-      {empty}
-      <small>选择卡牌</small>
-    </span>
-  );
-}
-function style(card?: Card): CSSProperties {
-  return { "--edge": card ? info[card.id]?.color : undefined } as CSSProperties;
 }
 type Context = { card: Card; slot: number | null; anchor: HTMLButtonElement };
 function CardMenu({
@@ -170,151 +99,6 @@ function CardMenu({
     </div>
   );
 }
-export function CardDetails({
-  card,
-  selected,
-  choose,
-  close,
-  backLabel = "返回备战",
-}: {
-  card: Card;
-  selected: string;
-  choose: (s: string) => void;
-  close: () => void;
-  backLabel?: string;
-}) {
-  return (
-    <Modal title={card.name} onClose={close}>
-      <CardInformation card={card} selected={selected} choose={choose}>
-        <button className="prep-tool" onClick={close}>
-          {backLabel}
-        </button>
-      </CardInformation>
-    </Modal>
-  );
-}
-
-export function CardInformation({
-  card,
-  selected,
-  choose,
-  children,
-}: {
-  card: Card;
-  selected: string;
-  choose: (s: string) => void;
-  children?: ReactNode;
-}) {
-  const data = info[card.id];
-  const sections = data?.sections ?? [];
-  const index = Math.max(
-    0,
-    card.skills.findIndex((s) => s.id === selected),
-  );
-  const skill = card.skills[index],
-    rule = data?.skills.find((s) => s.id === skill?.id);
-  return (
-    <div className="prep-detail">
-      <div className="prep-identity">
-        <div className="prep-card" style={style(card)}>
-          <Face card={card} />
-        </div>
-        <div>
-          <h3>{card.name}</h3>
-          <span>
-            {data?.type ?? card.type}　·　
-            {card.costLabel ?? card.cost + " 费"}
-          </span>
-        </div>
-        <button className="prep-skin" disabled aria-label="皮肤：原皮">
-          原皮
-        </button>
-      </div>
-      <p>{data?.brief || card.description}</p>
-      {sections.map((s, i) => (
-        <section key={i}>
-          <h4>{s.title}</h4>
-          <dl>
-            {s.attributes.map((a, j) => (
-              <div
-                key={j}
-                className={
-                  a.name === "前摇 / 后摇" ? "prep-attack-timing" : undefined
-                }
-              >
-                <dt>{a.name}</dt>
-                <dd>{a.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
-      {sections.some((s) =>
-        s.attributes.some((a) => a.name === "前摇 / 后摇"),
-      ) && (
-        <p className="prep-timing-note">
-          前摇从起手算到近战命中或远程发弹，后摇从出手算到下一击起手。表中为基础攻速下连续攻击的估算值，实战按
-          0.05 秒一步结算。
-        </p>
-      )}
-      {!!data?.passives.length && (
-        <section>
-          <h4>被动</h4>
-          {data.passives.map((p, i) => (
-            <p key={i}>
-              <b>{p.name}</b>　{p.description}
-              {p.attackTiming && (
-                <span className="prep-skill-timing">{p.attackTiming}</span>
-              )}
-            </p>
-          ))}
-        </section>
-      )}
-      <section>
-        <h4>主动</h4>
-        {skill ? (
-          <>
-            <div className="prep-options">
-              {skill.image && <img src={skill.image} alt="" />}
-              <Choice
-                label="主动技能"
-                items={card.skills}
-                value={skill.id}
-                onChange={choose}
-                compact
-              />
-            </div>
-            {card.type === "spell" ? (
-              <small>
-                主动槽法术可直接使用。先选技能再出牌，额外消耗 {rule?.cost ?? skill.cost ?? 0} 金币。
-              </small>
-            ) : rule && (
-              <small>
-                金币消耗{" "}
-                {rule.costByUse.length
-                  ? rule.costByUse.join(" → ") +
-                    (rule.unlimited ? "（封顶）" : "")
-                  : rule.cost}
-                　·　
-                {rule.group ? "本次编队" : "单个单位"}
-                {rule.unlimited ? "次数不限" : "最多 " + rule.uses + " 次"}
-                　·　冷却 {rule.cooldown} 秒
-              </small>
-            )}
-            <p>{rule?.description || skill.description}</p>
-            {rule?.attackTiming && (
-              <p className="prep-skill-timing">{rule.attackTiming}</p>
-            )}
-          </>
-        ) : (
-          <p>{data?.activeDescription ?? "无主动技能"}</p>
-        )}
-      </section>
-      {children}
-    </div>
-  );
-}
-
 interface Props {
   catalog: Catalog;
   deck: Deck;
@@ -381,23 +165,12 @@ export function Preparation(p: Props) {
     pool.current?.scrollTo({ top: 0 });
   }, [filter, sort, desc, search]);
   function setSlot(index: number, card?: Card) {
-    if (
-      p.busy ||
-      index < 0 ||
-      index >= deck.cards.length ||
-      (card && filled.includes(card.id))
-    )
-      return;
-    const next = structuredClone(deck);
-    const previous = next.cards[index];
-    if (previous) {
-      const skill = next.skills[previous];
-      if (skill) setPreferences((old) => ({ ...old, [previous]: skill }));
-      delete next.skills[previous];
-    }
-    next.cards[index] = card?.id ?? "";
-    if (card?.skills.length)
-      next.skills[card.id] = preferences[card.id] ?? card.skills[0].id;
+    if (p.busy) return;
+    const next = replaceCard(deck, index, card, card && preferences[card.id]);
+    if (!next) return;
+    const previous = deck.cards[index];
+    const skill = deck.skills[previous];
+    if (skill) setPreferences(old => ({ ...old, [previous]: skill }));
     p.change(next);
     setPending(-1);
     setContext(null);
@@ -419,31 +192,13 @@ export function Preparation(p: Props) {
         const card = byId.get(source.id);
         if (card) setSlot(target, card);
       } else {
-        const next = structuredClone(deck);
-        [next.cards[from], next.cards[target]] = [
-          next.cards[target],
-          next.cards[from],
-        ];
-        p.change(next);
+        p.change(swapCards(deck, from, target));
       }
     },
   );
   const draggedCard = drag && byId.get(drag.source.id);
   function randomize() {
-    const choices = [...catalog.cards],
-      next: Deck = { cards: [], skills: {} };
-    for (let i = 0; i < 8; i++) {
-      const j = i + Math.floor(Math.random() * (choices.length - i));
-      [choices[i], choices[j]] = [choices[j], choices[i]];
-      const c = choices[i];
-      next.cards.push(c.id);
-      if (c.skills.length)
-        next.skills[c.id] =
-          i < 2
-            ? c.skills[Math.floor(Math.random() * c.skills.length)].id
-            : (deck.skills[c.id] ?? preferences[c.id] ?? c.skills[0].id);
-    }
-    p.change(next);
+    p.change(randomDeck(catalog.cards, { ...preferences, ...deck.skills }));
     setPending(-1);
     setContext(null);
   }
@@ -502,7 +257,7 @@ export function Preparation(p: Props) {
               disabled={p.busy}
               onChange={(e) => p.rename(e.target.value)}
             />
-            <span>{filled.length} / 8</span>
+            <span>{filled.length} / {deckSize}</span>
             <div className="prep-switch" role="group" aria-label="切换卡组">
               {[0, 1, 2, 3].map((i) => (
                 <button
@@ -536,14 +291,14 @@ export function Preparation(p: Props) {
                   key={i}
                   data-deck-slot={i}
                   data-drop-target={drag?.target === i || undefined}
-                  className={"prep-cradle" + (i < 2 ? " runic" : "")}
+                  className={"prep-cradle" + (i < activeSlots ? " runic" : "")}
                 >
                   <button
                     data-card={id}
                     className={"prep-card" + (!c ? " empty" : "")}
-                    aria-label={`${i < 2 ? "主动槽" : "卡位"} ${i + 1} · ${c?.name ?? "空位"}`}
+                    aria-label={`${i < activeSlots ? "主动槽" : "卡位"} ${i + 1} · ${c?.name ?? "空位"}`}
                     aria-pressed={context?.slot === i || pending === i}
-                    style={style(c)}
+                    style={cardStyle(c)}
                     data-drag-source={drag?.source.slot === i || undefined}
                     onClick={(e) => {
                       if (c) show(c, i, e.currentTarget);
@@ -553,7 +308,7 @@ export function Preparation(p: Props) {
                       }
                     }}
                   >
-                    <Face card={c} rune={i < 2} empty={i + 1} />
+                    <Face card={c} rune={i < activeSlots} empty={i + 1} />
                   </button>
                 </div>
               );
@@ -619,7 +374,7 @@ export function Preparation(p: Props) {
                 className="prep-card"
                 key={c.id}
                 data-drag-source={drag?.source.id === c.id || undefined}
-                style={style(c)}
+                style={cardStyle(c)}
                 aria-label={c.name}
                 data-card={c.id}
                 aria-pressed={
@@ -647,7 +402,7 @@ export function Preparation(p: Props) {
                     : (other?.name ?? "等待好友加入")}
               </span>
               <button
-                disabled={p.busy || filled.length !== 8}
+                disabled={p.busy || filled.length !== deckSize}
                 onClick={p.apply}
               >
                 应用到本局
@@ -676,13 +431,13 @@ export function Preparation(p: Props) {
           <button
             className="prep-start prep-tool"
             disabled={
-              (!!room && filled.length !== 8) || p.readyDisabled || p.busy
+              (!!room && filled.length !== deckSize) || p.readyDisabled || p.busy
             }
             onClick={p.submit}
           >
-            {!room || filled.length === 8
+            {!room || filled.length === deckSize
               ? p.caption
-              : `还需选择 ${8 - filled.length} 张卡`}
+              : `还需选择 ${deckSize - filled.length} 张卡`}
           </button>
           {p.footerMessage && <small role="status">{p.footerMessage}</small>}
         </footer>
@@ -692,11 +447,11 @@ export function Preparation(p: Props) {
           ref={ghost}
           aria-hidden="true"
           className="prep-card prep-drag-ghost"
-          style={{ ...style(draggedCard), ...ghostStyle }}
+          style={{ ...cardStyle(draggedCard), ...ghostStyle }}
         >
           <Face
             card={draggedCard}
-            rune={drag.source.slot !== null && drag.source.slot < 2}
+            rune={drag.source.slot !== null && drag.source.slot < activeSlots}
           />
         </div>
       )}
