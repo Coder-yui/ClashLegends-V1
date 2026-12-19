@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && npm run check:models && vite build --base=/play/",
     "dev": "vite --base=/play/",
     "test:motion": "npm run check:models && node tests/attack-nodes.mjs && node tests/model-art-scales.mjs && node tests/idle-transitions.mjs && node tests/run-transitions.mjs && node tests/motion-blend.mjs && node tests/pose-diagnostics.mjs && node tests/pose-parity.mjs",
+    "test:game": "node --test tests/frame-and-deck.mjs && npm run test:motion && node tests/audio-roster.mjs && node tests/workbench-effect-catalog.mjs && node tests/trail-continuity.mjs && node ../tools/effect-coverage.mjs --check",
     "test:lobby": "node tests/lobby.mjs",
     "test:settings": "node tests/settings.mjs"
   },
