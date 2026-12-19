@@ -173,8 +173,7 @@ impl Battle {
         }
         let keep_job =
             |job: &Pending| job.ctx.caster != id || !job.action_stage().interrupts(cause);
-        self.card_queue.retain(keep_job);
-        self.resolving_casts.retain(keep_job);
+        self.classic.casts.retain(keep_job);
         if Blockers::POSE.contains(cause) {
             a.card_state.presentation.persistent_audio_until = 0;
             self.cancel_owned_areas(id);

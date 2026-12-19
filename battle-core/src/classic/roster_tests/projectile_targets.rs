@@ -218,10 +218,10 @@ fn a_brief_stasis_cancels_a_released_hook_and_an_in_flight_forge_grant() {
         .find(|p| p.kind == "hook")
         .unwrap();
     assert_eq!(hook.path[1], field.actors[&target].pos);
-    assert_eq!(field.grants.len(), 1);
+    assert_eq!(field.classic.grants.len(), 1);
     field.control(target, Control::Stasis, 1).unwrap();
     field.remove_control(target, Control::Stasis, 0).unwrap();
-    assert!(field.effect_paths.iter().all(|p| p.kind != "hook") && field.grants.is_empty());
+    assert!(field.effect_paths.iter().all(|p| p.kind != "hook") && field.classic.grants.is_empty());
     for _ in 0..30 {
         field.step(&[]);
     }

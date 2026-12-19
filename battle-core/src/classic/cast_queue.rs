@@ -34,6 +34,39 @@ pub(crate) enum Stage {
     Sacrifice(Id, i32, crate::ActionOrigin),
 }
 
+/// A job may enqueue another job or interrupt a later job in this same step.
+/// Keep both lists accessible to cancellation, but only drain the original batch.
+#[derive(Default)]
+pub(crate) struct CastQueue {
+    pending: Vec<Pending>,
+    resolving: Vec<Pending>,
+}
+
+impl CastQueue {
+    pub(super) fn push(&mut self, job: Pending) {
+        self.pending.push(job);
+    }
+
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &Pending> {
+        self.pending.iter()
+    }
+
+    pub(super) fn retain(&mut self, mut keep: impl FnMut(&Pending) -> bool) {
+        self.pending.retain(&mut keep);
+        self.resolving.retain(keep);
+    }
+
+    fn begin_step(&mut self) {
+        debug_assert!(self.resolving.is_empty());
+        std::mem::swap(&mut self.resolving, &mut self.pending);
+        self.resolving.reverse();
+    }
+
+    fn next_job(&mut self) -> Option<Pending> {
+        self.resolving.pop()
+    }
+}
+
 impl Pending {
     pub(super) fn action_stage(&self) -> ActionStage {
         match self.stage {
@@ -50,6 +83,45 @@ impl Pending {
 }
 
 impl Battle {
+    // A committed contact outlives its caster. Record the endpoint before death.
+    pub(crate) fn queue_sacrifice(&mut self, source: Id, target: Id, damage: i32) {
+        self.unit_phase(source, "sacrifice:start", None);
+        let to = &self.actors[&target];
+        let from = &self.actors[&source];
+        let dir = (to.pos - from.pos).unit().unwrap_or(from.facing);
+        let impact = self.tick
+            + u64::from(ceil_ticks(
+                from.def.rules.unwrap()["sacrifice_delay"].as_f64().unwrap(),
+            ));
+        self.effect_paths.push(crate::model::EffectPath {
+            source_kind: None,
+            owner: source,
+            team: from.team,
+            kind: "sacrifice",
+            pose: None,
+            target: Some(target),
+            path: vec![from.pos, to.pos - dir * to.def.radius],
+            start: self.tick,
+            impact,
+            end: impact + 1,
+        });
+        let a = self.actors.get_mut(&source).unwrap();
+        let s = a.def.rules.unwrap();
+        self.classic.casts.push(Pending {
+            ctx: Origin {
+                caster: source,
+                team: a.team,
+                origin: a.pos,
+                source_pos: a.pos,
+                direction: a.facing,
+            },
+            spec: s,
+            due: impact,
+            stage: Stage::Sacrifice(target, damage, a.action_origin()),
+        });
+        a.hp = 0;
+    }
+
     pub(super) fn schedule_ability(
         &mut self,
         ctx: Origin,
@@ -69,7 +141,7 @@ impl Battle {
                 let when = s["resource_hit_delay_sequences"][stacks][i]
                     .as_f64()
                     .unwrap();
-                self.card_queue.push(Pending {
+                self.classic.casts.push(Pending {
                     ctx,
                     spec: s,
                     due: self.tick + u64::from(ceil_ticks(when)),
@@ -95,7 +167,7 @@ impl Battle {
         }
         if ability.kind == super::SkillKind::ForwardArea {
             let creation = window.creation;
-            self.card_queue.push(Pending {
+            self.classic.casts.push(Pending {
                 ctx,
                 spec: s,
                 due: self.tick + u64::from(creation),
@@ -104,7 +176,7 @@ impl Battle {
             return;
         }
         if delay > 0 {
-            self.card_queue.push(Pending {
+            self.classic.casts.push(Pending {
                 ctx,
                 spec: s,
                 due: self.tick + u64::from(delay),
@@ -114,15 +186,13 @@ impl Battle {
             self.ability_impact(ctx, ability, changes);
         }
     }
-    /// Called only after the host accepts a status or commits a knockback.
     pub(crate) fn advance_casts(&mut self) {
-        std::mem::swap(&mut self.resolving_casts, &mut self.card_queue);
-        self.resolving_casts.reverse();
+        self.classic.casts.begin_step();
         let mut changes = vec![];
-        while let Some(mut job) = self.resolving_casts.pop() {
+        while let Some(mut job) = self.classic.casts.next_job() {
             if let Stage::Pull(target) = job.stage {
                 if job.due > self.tick {
-                    self.card_queue.push(job);
+                    self.classic.casts.push(job);
                 } else {
                     self.finish_hook(job.ctx, job.spec, target);
                 }
@@ -130,7 +200,7 @@ impl Battle {
             }
             if let Stage::Sacrifice(id, damage, mut origin) = job.stage {
                 if job.due > self.tick {
-                    self.card_queue.push(job);
+                    self.classic.casts.push(job);
                 } else if self.actors.get(&id).is_some_and(|b| {
                     b.def.role.structure() && Body::from(b).allows(job.ctx.team, job.ctx.source_pos)
                 }) {
@@ -158,7 +228,7 @@ impl Battle {
                 continue;
             }
             if job.due > self.tick {
-                self.card_queue.push(job);
+                self.classic.casts.push(job);
                 continue;
             }
             job.ctx.origin = a.pos;
@@ -193,7 +263,7 @@ impl Battle {
                     if left > 1 {
                         job.stage = Stage::Pulse(left - 1);
                         job.due += u64::from(ceil_ticks(stat(job.spec, "tick_interval", 1.)));
-                        self.card_queue.push(job);
+                        self.classic.casts.push(job);
                     }
                 }
             }
@@ -201,5 +271,41 @@ impl Battle {
         if !changes.is_empty() {
             self.commit(changes);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Point, Team};
+
+    #[test]
+    fn interruption_reaches_both_batches_and_new_casts_wait_until_next_step() {
+        let job = |caster| Pending {
+            ctx: Origin {
+                caster,
+                team: Team::Blue,
+                origin: Point::default(),
+                source_pos: Point::default(),
+                direction: Point::new(1., 0.),
+            },
+            spec: &Value::Null,
+            due: 1,
+            stage: Stage::Spin,
+        };
+        let mut queue = CastQueue::default();
+        for caster in [1, 2, 3] {
+            queue.push(job(caster));
+        }
+        queue.begin_step();
+        assert_eq!(queue.next_job().unwrap().ctx.caster, 1);
+        queue.push(job(2));
+        queue.push(job(4));
+        queue.retain(|pending| pending.ctx.caster != 2);
+        assert_eq!(queue.next_job().unwrap().ctx.caster, 3);
+        assert!(queue.next_job().is_none());
+        queue.begin_step();
+        assert_eq!(queue.next_job().unwrap().ctx.caster, 4);
+        assert!(queue.next_job().is_none());
     }
 }

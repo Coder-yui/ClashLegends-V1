@@ -28,7 +28,7 @@ impl Battle {
         // The hook's origin is fixed on release. Its return after contact is
         // already committed, so remove the visual only for an outstanding pull.
         let mut lost_hooks = Vec::new();
-        let mut keep = |job: &Pending| {
+        let keep = |job: &Pending| {
             if matches!(job.stage, Stage::Pull(id) if id == target)
                 && !allowed(job.ctx.team, job.ctx.source_pos)
             {
@@ -37,8 +37,7 @@ impl Battle {
             }
             true
         };
-        self.card_queue.retain(&mut keep);
-        self.resolving_casts.retain(keep);
+        self.classic.casts.retain(keep);
         if !lost_hooks.is_empty() {
             self.effect_paths.retain(|p| {
                 p.kind != "hook"
@@ -46,15 +45,16 @@ impl Battle {
                     || !lost_hooks.contains(&(p.owner, p.impact))
             });
         }
-        self.grants
+        self.classic
+            .grants
             .retain(|g| g.target != target || allowed(g.sound.team, g.origin));
     }
 
     pub(crate) fn advance_specialists(&mut self) {
         let tick = self.tick;
-        for g in std::mem::take(&mut self.grants) {
+        for g in std::mem::take(&mut self.classic.grants) {
             if g.due > tick {
-                self.grants.push(g);
+                self.classic.grants.push(g);
             } else if let Some(a) = self.actors.get_mut(&g.target) {
                 if !a.has(Control::Stasis) {
                     a.card_state.special.forged = g.multiplier;
@@ -232,9 +232,10 @@ impl Battle {
                             && b.def.key != "anivia_egg"
                             && b.card_state.special.forged <= 1.
                             && Body::from(*b).allows(team, pos)
-                            && !self.grants.iter().any(|g| g.target == b.id)
+                            && !self.classic.grants.iter().any(|g| g.target == b.id)
                             && !self
-                                .card_queue
+                                .classic
+                                .casts
                                 .iter()
                                 .any(|j| matches!(j.stage,Stage::Forge(v) if v==b.id))
                     })
@@ -257,7 +258,7 @@ impl Battle {
                         + u64::from(ceil_ticks(stat(s, "team_attack_boost_forge_duration", 1.)));
                     a.card_state
                         .begin_preparation("ornn_forge", tick, end, end, false);
-                    self.card_queue.push(Pending {
+                    self.classic.casts.push(Pending {
                         ctx,
                         spec: s,
                         due: tick
@@ -313,7 +314,7 @@ impl Battle {
                     ));
                 a.card_state
                     .begin_preparation("auto_pull", tick, due, lock_until, false);
-                self.card_queue.push(Pending {
+                self.classic.casts.push(Pending {
                     ctx,
                     spec: s,
                     due,
@@ -339,7 +340,7 @@ impl Battle {
                 a.card_state
                     .begin_preparation("rush_prepare", tick, due, due, true);
                 a.card_state.cast.end = due;
-                self.card_queue.push(Pending {
+                self.classic.casts.push(Pending {
                     ctx,
                     spec: s,
                     due,
@@ -388,7 +389,7 @@ impl Battle {
             impact,
             end: impact + u64::from(ceil_ticks(stat(s, "auto_pull_duration", 0.3))),
         });
-        self.card_queue.push(Pending {
+        self.classic.casts.push(Pending {
             ctx,
             spec: s,
             due: impact,
@@ -440,7 +441,7 @@ impl Battle {
             return;
         }
         let sound = self.actors[&ctx.caster].action_origin();
-        self.grants.push(Grant {
+        self.classic.grants.push(Grant {
             origin: ctx.source_pos,
             sound,
             target,

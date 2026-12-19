@@ -295,7 +295,7 @@ impl Battle {
                             + u64::from(ceil_ticks(
                                 (stat(s, "spin_delay", 0.) - stat(s, "dash_duration", 0.)).max(0.),
                             ));
-                        self.card_queue.push(super::cast_queue::Pending {
+                        self.classic.casts.push(super::cast_queue::Pending {
                             ctx,
                             spec: s,
                             due,

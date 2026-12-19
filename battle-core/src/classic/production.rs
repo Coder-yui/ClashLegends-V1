@@ -107,14 +107,14 @@ impl Battle {
     pub(crate) fn advance_production(&mut self) {
         let mut sequences = vec![];
         let mut born = vec![];
-        for entry in std::mem::take(&mut self.pending_births) {
+        for entry in std::mem::take(&mut self.classic.pending_births) {
             if entry.3.due <= self.tick {
                 born.push(entry);
             } else {
-                self.pending_births.push(entry);
+                self.classic.pending_births.push(entry);
             }
         }
-        self.summon_flights.retain(|f| {
+        self.classic.summon_flights.retain(|f| {
             if f.view.arrival > self.tick {
                 return true;
             }
@@ -175,7 +175,7 @@ impl Battle {
             let actor = &self.actors[&source];
             if let Ok(destination) = self.spawn_point(team, origin + birth.offset, &child) {
                 birth.offset = Point::default();
-                self.summon_flights.push(ReleasedSummon {
+                self.classic.summon_flights.push(ReleasedSummon {
                     view: SummonFlight {
                         source,
                         origin,
@@ -208,7 +208,7 @@ impl Battle {
         if let Some(channel) = a.card_state.cast.channel {
             let _ = self.remove_control(channel.target, crate::Control::Stun, a.id);
         }
-        self.deaths.push(Death {
+        self.classic.deaths.push(Death {
             owner_seat: self.owners.get(&a.id).copied().unwrap_or(a.team.index()),
             killed_by: a.killed_by,
             sound: a.action_origin(),
@@ -259,7 +259,7 @@ impl Battle {
                     let angle = std::f64::consts::TAU * i as f64 / count as f64;
                     displacement = Point::new(angle.cos(), angle.sin()) * spread;
                 }
-                self.pending_births.push((
+                self.classic.pending_births.push((
                     a.id,
                     a.team,
                     a.pos,

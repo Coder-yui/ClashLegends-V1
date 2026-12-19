@@ -239,7 +239,8 @@ impl Battle {
                 if reward > 0 {
                     self.action_phase(sound, "bounty:gain", position, None);
                 }
-                self.gold_rewards[seat] = self.gold_rewards[seat].saturating_add(reward);
+                self.classic.gold_rewards[seat] =
+                    self.classic.gold_rewards[seat].saturating_add(reward);
             }
         }
         for g in batches {

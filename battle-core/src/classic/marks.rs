@@ -91,7 +91,7 @@ impl Battle {
         gold: u8,
     ) -> &'static str {
         if key == "kayn" {
-            return self.kayn_forms[seat].unlocked.unwrap_or(key);
+            return self.classic.kayn_forms[seat].unlocked.unwrap_or(key);
         }
         let s = &super::roster::rules()[key];
         s["deployment_upgrade_id"]

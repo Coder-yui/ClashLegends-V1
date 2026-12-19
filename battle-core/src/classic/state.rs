@@ -1,8 +1,21 @@
-//! Per-actor state. Form changes preserve the actor, including pending combat and
-//! the equipped skill. Only form-specific storage is reconciled on a form change.
+//! World-level effects can outlive their source. Per-actor state survives
+//! form changes, including pending combat and the equipped skill.
 use super::abilities::DeathSpawn;
-use crate::{Id, Point};
+use crate::{Id, Point, Team};
 use serde_json::Value;
+
+#[derive(Default)]
+pub(crate) struct WorldState {
+    pub(crate) casts: super::cast_queue::CastQueue,
+    pub(crate) kayn_forms: [super::marks::Growth; 4],
+    pub(crate) grants: Vec<super::specialists::Grant>,
+    pub(crate) attack_waves: Vec<super::zones::Wave>,
+    pub(crate) zones: Vec<super::zones::Zone>,
+    pub(crate) summon_flights: Vec<super::production::ReleasedSummon>,
+    pub(crate) pending_births: Vec<(Id, Team, Point, super::production::Birth)>,
+    pub(crate) deaths: Vec<super::production::Death>,
+    pub(crate) gold_rewards: [u8; 4],
+}
 
 #[derive(Default, Debug, Clone)]
 pub(crate) struct CardState {

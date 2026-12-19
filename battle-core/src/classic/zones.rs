@@ -65,7 +65,7 @@ impl Battle {
         zone.sound.owner = zone.id;
         self.next_id += 1;
         self.emit(crate::Fact::AreaStarted(zone.id));
-        self.zones.push(zone);
+        self.classic.zones.push(zone);
     }
     pub(super) fn forward_release(
         &mut self,
@@ -113,9 +113,9 @@ impl Battle {
     }
     pub(crate) fn advance_zones(&mut self) {
         let mut changes = vec![];
-        for mut z in std::mem::take(&mut self.zones) {
+        for mut z in std::mem::take(&mut self.classic.zones) {
             if z.due > self.tick {
-                self.zones.push(z);
+                self.classic.zones.push(z);
                 continue;
             }
             let s = z.spec;
@@ -208,7 +208,7 @@ impl Battle {
                             hit: Default::default(),
                         };
                         z.due += 1;
-                        self.zones.push(z);
+                        self.classic.zones.push(z);
                     } else {
                         self.emit(crate::Fact::AreaEnded(z.id))
                     }
@@ -216,14 +216,14 @@ impl Battle {
                 Phase::Pulses(left) if left > 1 => {
                     z.stage = Phase::Pulses(left - 1);
                     z.due += u64::from(ceil_ticks(stat(s, "zone_tick_interval", 1.)));
-                    self.zones.push(z);
+                    self.classic.zones.push(z);
                 }
                 Phase::Ring { ref mut age, .. }
                     if *age < ceil_ticks(stat(s, "shockwave_duration", 0.)) =>
                 {
                     *age += 1;
                     z.due += 1;
-                    self.zones.push(z);
+                    self.classic.zones.push(z);
                 }
                 _ => {
                     self.action_phase(z.sound, "@zone_end", z.ctx.origin, None);
@@ -305,9 +305,9 @@ impl Wave {
 impl Battle {
     pub(crate) fn advance_waves(&mut self) {
         let mut damage = vec![];
-        for mut w in std::mem::take(&mut self.attack_waves) {
+        for mut w in std::mem::take(&mut self.classic.attack_waves) {
             if self.tick < w.start {
-                self.attack_waves.push(w);
+                self.classic.attack_waves.push(w);
                 continue;
             }
             if w.travel == 0. {
@@ -339,7 +339,7 @@ impl Battle {
             }
             if next < w.length {
                 w.travel = next;
-                self.attack_waves.push(w);
+                self.classic.attack_waves.push(w);
             }
         }
         if !damage.is_empty() {

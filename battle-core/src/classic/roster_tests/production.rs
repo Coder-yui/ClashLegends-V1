@@ -40,14 +40,14 @@ fn scheduled_lulu_releases_two_fixed_flights_before_pix_are_born() {
                 .filter(|a| a.def.key == "pix")
                 .count()
         };
-        assert!(g.battle.summon_flights.is_empty());
+        assert!(g.battle.classic.summon_flights.is_empty());
         assert_eq!(pix(&g), 0);
         if let Some(control) = interrupt {
             g.battle.control(owner, control, 320).unwrap();
             for _ in 0..290 {
                 g.step(&[]);
             }
-            assert!(g.battle.summon_flights.is_empty());
+            assert!(g.battle.classic.summon_flights.is_empty());
             // Only the single overdue batch is retained even after two missed periods.
             g.battle.remove_control(owner, control, 0).unwrap();
         } else {
@@ -92,7 +92,7 @@ fn scheduled_lulu_releases_two_fixed_flights_before_pix_are_born() {
             while g.tick() < launch + 139 {
                 g.step(&[]);
             }
-            assert!(g.battle.summon_flights.is_empty());
+            assert!(g.battle.classic.summon_flights.is_empty());
             g.step(&[]);
             assert_eq!(g.view(Team::Blue).field.summons.len(), 2);
         }
@@ -199,7 +199,7 @@ fn periodic_summon_and_weapon_swap_wait_for_knockback_then_restart_the_period() 
                 .due
                 .unwrap_or(0)
         } else {
-            assert_eq!(field.summon_flights.len(), 2);
+            assert_eq!(field.classic.summon_flights.len(), 2);
             field.tick + interval
         };
         while field.tick + 1 < due {
@@ -219,7 +219,7 @@ fn periodic_summon_and_weapon_swap_wait_for_knockback_then_restart_the_period() 
             .unwrap();
         for _ in 0..4 {
             field.step(&[]);
-            assert!(field.summon_flights.is_empty());
+            assert!(field.classic.summon_flights.is_empty());
             assert!(!field.actors[&id].card_state.forms.changed);
         }
         assert!(field.actors[&id].flight.is_none());
@@ -230,8 +230,9 @@ fn periodic_summon_and_weapon_swap_wait_for_knockback_then_restart_the_period() 
             assert!(state.forms.changed);
             assert_eq!(state.forms.timed_form.due.unwrap_or(0), actual + interval);
         } else {
-            assert_eq!(field.summon_flights.len(), 2);
+            assert_eq!(field.classic.summon_flights.len(), 2);
             assert!(field
+                .classic
                 .summon_flights
                 .iter()
                 .all(|f| f.view.start == actual && f.view.origin != pos));
@@ -239,12 +240,16 @@ fn periodic_summon_and_weapon_swap_wait_for_knockback_then_restart_the_period() 
         while field.tick + 1 < actual + interval {
             field.step(&[]);
             assert_eq!(field.actors[&id].card_state.forms.changed, key == "jayce");
-            assert!(field.summon_flights.iter().all(|f| f.view.start == actual));
+            assert!(field
+                .classic
+                .summon_flights
+                .iter()
+                .all(|f| f.view.start == actual));
         }
         field.step(&[]);
         assert!(!field.actors[&id].card_state.forms.changed);
         if key == "lulu" {
-            assert_eq!(field.summon_flights.len(), 2);
+            assert_eq!(field.classic.summon_flights.len(), 2);
         }
     }
 }

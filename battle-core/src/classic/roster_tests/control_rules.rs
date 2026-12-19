@@ -44,7 +44,7 @@ fn the_same_cast_obeys_its_configured_protection_and_preserves_committed_hits() 
             "cast_duration":1,"impact_delay":0.3,"uninterruptible_by":protection})));
         let ctx = field.context(owner);
         field.card_ability(ctx, spec, &mut vec![]);
-        field.card_queue.push(Pending {
+        field.classic.casts.push(Pending {
             ctx,
             spec,
             due: 4,

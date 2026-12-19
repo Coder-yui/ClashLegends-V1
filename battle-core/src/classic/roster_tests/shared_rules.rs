@@ -835,7 +835,7 @@ fn wave_checks_each_swept_trapezoid_and_deduplicates_contacts() {
         .spawn(Team::Red, origin + Point::new(30., -38.), dummy)
         .unwrap();
     field.tick = wave.view().start;
-    field.attack_waves.push(wave);
+    field.classic.attack_waves.push(wave);
     field.advance_waves();
     assert_eq!(field.actors[&side].hp, 445);
     assert_eq!(field.actors[&corner].hp, 500);

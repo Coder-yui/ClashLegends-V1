@@ -253,7 +253,7 @@ impl Battle {
         }
         if s.get("growth_melee_hits").is_some() && role == Role::Troop {
             let ranged = self.actors[&target].def.range > 80.;
-            self.kayn_forms[self
+            self.classic.kayn_forms[self
                 .owners
                 .get(&source)
                 .copied()
@@ -296,7 +296,7 @@ impl Battle {
                     let delay = crate::time::ceil_ticks(
                         s["attack_extra_hit_delays"][i][n].as_f64().unwrap(),
                     );
-                    self.card_queue.push(super::cast_queue::Pending {
+                    self.classic.casts.push(super::cast_queue::Pending {
                         ctx,
                         spec: s,
                         due: self.tick + u64::from(delay),

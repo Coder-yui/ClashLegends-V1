@@ -60,7 +60,7 @@ impl Battle {
             }
             SkillKind::TerrainCharge => {
                 self.unit_phase(ctx.caster, "charge:start", None);
-                self.card_queue.push(super::cast_queue::Pending {
+                self.classic.casts.push(super::cast_queue::Pending {
                     ctx,
                     spec: s,
                     due: tick + u64::from(ceil_ticks(stat(s, "charge_prepare_time", 0.35))),
@@ -128,7 +128,7 @@ impl Battle {
                 if a.card_state.forms.changed {
                     a.card_state.presentation.persistent_audio_until = tick + duration;
                     let period = ceil_ticks(stat(s, "tick_interval", 0.5));
-                    self.card_queue.push(super::cast_queue::Pending {
+                    self.classic.casts.push(super::cast_queue::Pending {
                         ctx,
                         spec: s,
                         due: tick + u64::from(period),
@@ -201,7 +201,7 @@ impl Battle {
                     a.card_state.status.lifesteal = Some((tick + duration, rate, 1.));
                 }
                 let period = ceil_ticks(stat(s, "tick_interval", 1.));
-                self.card_queue.push(super::cast_queue::Pending {
+                self.classic.casts.push(super::cast_queue::Pending {
                     ctx,
                     spec: s,
                     due: tick + u64::from(period),
@@ -224,7 +224,7 @@ impl Battle {
                     if i == 0 || period == 0 {
                         self.summon_member(ctx, s, i);
                     } else {
-                        self.card_queue.push(super::cast_queue::Pending {
+                        self.classic.casts.push(super::cast_queue::Pending {
                             ctx,
                             spec: s,
                             due: tick + u64::from(i) * u64::from(period),

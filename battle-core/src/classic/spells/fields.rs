@@ -281,11 +281,11 @@ impl SpellCast {
 }
 impl ClassicMatch {
     pub(in crate::classic) fn spell_deaths(&mut self) {
-        if self.battle.deaths.is_empty() {
+        if self.battle.classic.deaths.is_empty() {
             return;
         }
         let casts = std::mem::take(&mut self.spells);
-        let deaths = std::mem::take(&mut self.battle.deaths);
+        let deaths = std::mem::take(&mut self.battle.classic.deaths);
         for d in &deaths {
             let team = d.team;
             let s = &rules()[d.key];
