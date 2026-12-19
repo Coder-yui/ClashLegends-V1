@@ -38,6 +38,12 @@ impl Body {
                     .sanctuary
                     .is_none_or(|s| !s.contains(self.pos) || s.contains(source)))
     }
+    pub(crate) fn in_attack_range(self, a: &Actor) -> bool {
+        gap(a, self) <= a.def.range + RANGE_EPS
+    }
+    pub(crate) fn attackable_by(self, a: &Actor) -> bool {
+        self.eligible(a) && self.in_attack_range(a)
+    }
     pub fn eligible(self, a: &Actor) -> bool {
         self.team != a.team
             && !self.hidden
@@ -47,6 +53,29 @@ impl Body {
             && (!a.def.buildings_only || self.role.structure())
     }
 }
+/// Distance and permission are independent. An immobilised attacker can
+/// still strike a nearby enemy, but cannot pursue a distant one.
+pub(crate) struct TargetPlan {
+    pub body: Body,
+    pub in_range: bool,
+    pub approach: Option<Activity>,
+}
+
+impl Actor {
+    pub(crate) fn can_pursue(&self, tick: u64, movement_rate: u16) -> bool {
+        !self.disabled()
+            && !self.has(Control::Root)
+            && !self.card_state.cast.move_locked(tick)
+            && self
+                .card_state
+                .cast
+                .heading
+                .is_none_or(|(end, _)| tick >= end)
+            && self.def.speed > 0.
+            && movement_rate > 0
+    }
+}
+
 const CELL: f64 = 100.;
 fn key(p: Point) -> (i32, i32) {
     ((p.x / CELL).floor() as i32, (p.y / CELL).floor() as i32)
@@ -97,6 +126,52 @@ impl Perception {
             }
         }
     }
+    /// One decision for ordinary attacks, mobile casts and form transitions.
+    /// Contact resolution and external displacement never request a walk.
+    pub(crate) fn track(
+        &self,
+        a: &mut Actor,
+        mid: f64,
+        tick: u64,
+        movement_rate: u16,
+    ) -> Option<TargetPlan> {
+        let selected = self.choose(a, mid);
+        let id = selected.map(|(b, _)| b.id);
+        if a.target != id || id.is_none() {
+            a.route_goal = None;
+        }
+        a.target = id;
+        let (body, march) = selected?;
+        let in_range = body.in_attack_range(a);
+        let approach = if !in_range && a.can_pursue(tick, movement_rate) {
+            Some(if march {
+                Activity::March
+            } else {
+                Activity::Chase
+            })
+        } else {
+            a.route_goal = None;
+            None
+        };
+        Some(TargetPlan {
+            body,
+            in_range,
+            approach,
+        })
+    }
+
+    pub(crate) fn approach_while_locked(
+        &self,
+        a: &mut Actor,
+        mid: f64,
+        tick: u64,
+    ) -> Option<Activity> {
+        if a.disabled() || a.card_state.cast.move_locked(tick) {
+            return None;
+        }
+        self.track(a, mid, tick, a.rates().0)?.approach
+    }
+
     pub fn choose(&self, a: &Actor, mid: f64) -> Option<(Body, bool)> {
         let eligible = |b: Body| b.eligible(a);
         if let Some(b) = a
@@ -114,11 +189,11 @@ impl Perception {
             .filter(|b| eligible(*b));
         let attacking = matches!(
             a.activity,
-            Activity::Windup | Activity::Recover | Activity::Channeling
+            Activity::Windup | Activity::Recover | Activity::WaitingToAttack | Activity::Channeling
         );
         if attacking {
             if let Some(b) = old {
-                if a.pending_release().is_some() || gap(a, b) <= a.def.range + RANGE_EPS {
+                if b.in_attack_range(a) || a.holds_windup_on(b) {
                     return Some((b, false));
                 }
             }
@@ -140,11 +215,22 @@ impl Perception {
             if let Some(b) = nearest(a.def.range) {
                 return Some((b, false));
             }
+            // On a missed release only an actually reachable replacement
+            // may inherit the swing. Otherwise combat cancels it as usual.
+            if a.pending_release().is_some() {
+                if let Some(b) = old {
+                    return Some((b, false));
+                }
+            }
         }
         if let Some(b) = nearest(a.def.sight) {
             let b = old
                 .filter(|prev| {
-                    gap(a, *prev) <= a.def.sight + RANGE_EPS && gap(a, *prev) <= gap(a, b) + 0.01
+                    // The tie-breaker may retain a target only on the same
+                    // side of the attack boundary as the nearer candidate.
+                    (!b.in_attack_range(a) || prev.in_attack_range(a))
+                        && gap(a, *prev) <= a.def.sight + RANGE_EPS
+                        && gap(a, *prev) <= gap(a, b) + 0.01
                 })
                 .unwrap_or(b);
             return Some((b, false));

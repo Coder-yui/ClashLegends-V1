@@ -7,8 +7,8 @@ use super::{
 };
 use crate::time::ceil_ticks;
 use crate::{
-    targeting::Body, timeline::Origin, vitals::Change, Activity, Battle, Control, Id, Layer,
-    Motion, Point, Role,
+    targeting::Body, timeline::Origin, vitals::Change, Battle, Control, Id, Layer, Motion, Point,
+    Role,
 };
 use serde_json::Value;
 pub(crate) struct Grant {
@@ -173,10 +173,7 @@ impl Battle {
                     // Snapping to that point during Q would restart the same dash step forever.
                     && a.flight.is_none()
                     && a.target.and_then(|t| self.actors.get(&t)).is_some_and(|b| {
-                        (b.pos - pos).length()
-                            <= b.def.radius
-                                + self.actors[&id].def.radius
-                                + self.actors[&id].def.range
+                        Body::from(b).attackable_by(&self.actors[&id])
                     })
                 {
                     let a = self.actors.get_mut(&id).unwrap();
@@ -200,7 +197,7 @@ impl Battle {
             }
             let a = self.actors.get_mut(&id).unwrap();
             if s.get("charge_distance").is_some() {
-                if !a.disabled() && matches!(a.activity, Activity::Chase | Activity::March) {
+                if !a.disabled() && a.activity.walking() {
                     a.card_state.mobility.marched += a.contact.walked;
                 } else if a.disabled() {
                     a.card_state.mobility.marched = 0.;
@@ -370,11 +367,11 @@ impl Battle {
         let Some(b) = self.actors.get(&target) else {
             return;
         };
-        let gap = (a.pos - b.pos).length() - a.def.radius - b.def.radius;
+        let target_body = Body::from(b);
         if a.disabled()
-            || !Body::from(b).eligible(a)
-            || gap <= a.def.range
-            || gap > stat(s, "auto_pull_break_range", 0.)
+            || !target_body.eligible(a)
+            || target_body.in_attack_range(a)
+            || crate::targeting::gap(a, target_body) > stat(s, "auto_pull_break_range", 0.)
         {
             return;
         }

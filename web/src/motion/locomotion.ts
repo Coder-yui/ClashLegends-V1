@@ -9,7 +9,11 @@ const swordFoldClips = {
 const swordDrawClips = { ordinary: "Aatrox_unsheath_anm", passive: "Unsheath_to_Passive" };
 
 export function walking(u: Unit) {
-  return (u.activity === "Chase" || u.activity === "March") && !u.controls.includes("Root");
+  // The host publishes a pursuit decision. Position deltas include contact
+  // correction, knockback and fields, none of which can start a gait.
+  return (u.activity === "Chase" || u.activity === "March") &&
+    !u.inFlight && !u.knockedBack && u.movementRate !== 0 &&
+    !u.controls.some(c => c === "Root" || c === "Stun" || c === "Freeze" || c === "Stasis");
 }
 
 export function aatroxSwordMotion(u: Unit, tick: number, ended = false): Motion {

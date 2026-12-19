@@ -415,7 +415,8 @@ mod tests {
         let pose = actor.card_state.attacks.swing_playback.as_ref().unwrap();
         assert_eq!((pose.windup, pose.rate, pose.elapsed), (3426, 500, 0));
         assert_eq!(pose.release, slowed.release);
-        // Another target is already in reach, but we still owe recovery time.
+        // Without a target the stationary strike can finish. A new target in
+        // reach with no active swing enters the idle wait, even under root.
         w.deploy(
             "training_unit_dummy",
             None,
@@ -425,18 +426,20 @@ mod tests {
         .unwrap();
         w.step();
         let actor = &w.game.battle.actors[&id];
-        assert_eq!(actor.activity, crate::Activity::Recover);
+        assert_eq!(actor.activity, crate::Activity::WaitingToAttack);
         assert!(actor.attack.is_none());
-        assert_eq!(
-            actor
-                .card_state
-                .attacks
-                .swing_playback
-                .as_ref()
-                .unwrap()
-                .release,
-            slowed.release
-        );
+        assert!(actor.card_state.attacks.swing_playback.is_none());
+
+        // Let the replacement take a real strike before checking interruption.
+        for _ in 0..40 {
+            w.step();
+            if w.game.battle.actors[&id].attack.is_some_and(|a| a.released) {
+                break;
+            }
+        }
+        let actor = &w.game.battle.actors[&id];
+        assert_eq!(actor.activity, crate::Activity::Recover);
+        assert!(actor.card_state.attacks.swing_playback.is_some());
         w.control(id, Control::Stun).unwrap();
         w.step();
         assert!(w.game.battle.actors[&id]

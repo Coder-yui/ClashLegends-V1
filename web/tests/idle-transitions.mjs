@@ -87,6 +87,8 @@ for (const [kind, idleClips] of [
     const visual = { swingPlayback: clock };
     const swing = goal(3, "Recover", { attack, visual });
     const rest = tick => goal(tick, "Idle", { visual });
+    assert.deepEqual(goal(4, "WaitingToAttack", { visual }), goal(4, "Idle"),
+      "a previous swing leaked into the attack wait");
     const seq = sequence();
     const end = 3 + (duration(clip) / marker - 1) * 3.426;
     assert.equal(swing.key, goal(1, "Windup", { attack: { ...windup, segment } }).key);
@@ -171,7 +173,17 @@ for (const profile of modelProfiles) {
   const goal = (activity, since, extra = {}) => motionFor({
     kind: asset.split("-")[0], team: 0, activity, since, controls: [], movementRate: 1000, ...extra,
   }, profile, since);
-  const wait = goal("Recover", 61);
+  const wait = goal("WaitingToAttack", 61);
+  assert.deepEqual(wait, goal("Idle", 61), asset + " changed pose while waiting to attack");
+  for (const stop of [
+    { movementRate: 0 }, { inFlight: true }, { knockedBack: true },
+    ...["Root", "Stun", "Freeze", "Stasis"].map(control => ({ controls: [control] })),
+  ]) {
+    for (const activity of ["Chase", "March"]) {
+      const blocked = goal(activity, 61, stop);
+      assert.deepEqual(blocked, goal("Idle", 61, stop), asset + " ran while blocked " + JSON.stringify(stop));
+    }
+  }
   if (profile.attacks.length) {
     const seq = fresh();
     const attack = { start: 34, cycle: 1, segment: 0, release: 39, end: 55, released: true };
@@ -182,7 +194,7 @@ for (const profile of modelProfiles) {
     assert.equal(rest.clip, profile.roles?.attack_idle?.[0] ?? wait.clip, asset + " added a second tail");
     const chase = seq.resolve(goal("Chase", 40), 40);
     assert.notEqual(chase.clip, strike.clip, asset + " replayed a hit instead of chasing");
-    const stop = seq.resolve(goal("Recover", 41), 41);
+    const stop = seq.resolve(goal("WaitingToAttack", 41), 41);
     assert.equal(stop.clip, profile.roles?.attack_idle?.[0] ?? wait.clip, asset);
     assert.equal(stop.start, 41, asset);
     assert.equal(stop.end, undefined, asset);

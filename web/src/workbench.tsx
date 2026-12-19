@@ -101,6 +101,7 @@ const activities: Record<string, string> = {
   Chase: "追击",
   Windup: "前摇",
   Recover: "后摇",
+  WaitingToAttack: "等待攻击",
   Channeling: "引导",
   Deploying: "部署",
   Transforming: "换形中",

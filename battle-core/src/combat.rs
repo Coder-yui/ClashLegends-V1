@@ -1,5 +1,5 @@
 use crate::skills::RANGE_EPS;
-use crate::targeting::{gap, Perception};
+use crate::targeting::Perception;
 use crate::{Action, Activity, Actor, Fact, Id, Projectile, TICKS_PER_SECOND};
 #[derive(Clone, Debug, Default)]
 pub(crate) struct DrainState {
@@ -37,7 +37,7 @@ pub(crate) fn decide(
     out: &mut Effects,
 ) {
     crate::projectiles::reload_tick(a);
-    let (_, attack, damage_rate) = a.rates();
+    let (movement, attack, damage_rate) = a.rates();
     let rate = u64::from(attack);
     a.attack_clock += rate;
     if a.disabled() || a.def.action == Action::Idle {
@@ -48,39 +48,18 @@ pub(crate) fn decide(
         };
         return;
     }
-    let Some((b, march)) = view.choose(a, mid) else {
+    let Some(plan) = view.track(a, mid, out.tick, movement) else {
         crate::projectiles::start_reload(a);
-        a.target = None;
         a.activity = Activity::Idle;
         a.cancel_attack();
-        a.route_goal = None;
         a.heal_remainder = 0;
         return;
     };
-    if a.target != Some(b.id) {
-        a.route_goal = None;
-        a.target = Some(b.id)
-    }
+    let b = plan.body;
     a.reconcile_swing(b, out.tick, classic_nodes);
-    let distance = gap(a, b);
-    let pending = a.pending_release();
-    let winding = pending.is_some();
-    let fixed = a
-        .def
-        .rules
-        .is_some_and(|s| s.get("fixed_attack_length").is_some());
-    if distance > a.def.range + RANGE_EPS
-        && !(fixed && winding)
-        && (!winding
-            || (pending.is_some_and(|t| a.attack_clock >= t)
-                && distance > a.def.range + 20. + RANGE_EPS))
-    {
+    if !plan.in_range && !a.holds_windup_on(b) {
         crate::projectiles::start_reload(a);
-        a.activity = if march {
-            Activity::March
-        } else {
-            Activity::Chase
-        };
+        a.activity = plan.approach.unwrap_or(Activity::Idle);
         a.cancel_attack();
         a.heal_remainder = 0;
         return;
@@ -93,7 +72,8 @@ pub(crate) fn decide(
         }
         a.reload_left = 0;
     }
-    if a.drain.active_left == 0 && !(fixed && winding) {
+    let fixed = a.has_fixed_attack();
+    if a.drain.active_left == 0 && !(fixed && a.pending_release().is_some()) {
         a.facing = (b.pos - a.pos).unit().unwrap_or(a.facing);
     }
     match a.def.action {
@@ -109,8 +89,7 @@ pub(crate) fn decide(
             steal,
         } => {
             let mut state = std::mem::take(&mut a.drain);
-            let eligible =
-                |b: crate::targeting::Body| b.eligible(a) && gap(a, b) <= a.def.range + RANGE_EPS;
+            let eligible = |b: crate::targeting::Body| b.attackable_by(a);
             if state.active_left > 0 {
                 state
                     .targets
@@ -219,7 +198,7 @@ pub(crate) fn decide(
             if s["attack_all_in_range"] == true {
                 let mut targets = vec![];
                 view.nearby(a.pos, a.def.radius + a.def.range, |body| {
-                    if body.eligible(a) && gap(a, body) <= a.def.range + RANGE_EPS {
+                    if body.attackable_by(a) {
                         targets.push(body)
                     }
                 });

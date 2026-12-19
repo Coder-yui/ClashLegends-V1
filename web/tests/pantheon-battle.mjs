@@ -193,7 +193,7 @@ try {
     await step();
     const stop = [unit().x, unit().y];
     while (tick() < first + 15) {
-      check(unit().activity === "Recover" && !unit().attack && !unit().visual.swingPlayback,
+      check(unit().activity === "WaitingToAttack" && !unit().attack && !unit().visual.swingPlayback,
         "old attack returned");
       check(pose().clip === "Idle1" && unit().x === stop[0] && unit().y === stop[1],
         "expected stationary direct idle");

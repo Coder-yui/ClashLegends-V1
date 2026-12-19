@@ -17,7 +17,7 @@ const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 const status=document.querySelector('#status'), clock=document.querySelector('#clock');
 const colors=['#76baff','#ff9489'];
 const inspector=document.querySelector('#inspect');
-const actions={Idle:'待机',March:'推进',Chase:'追击',Windup:'前摇',Recover:'攻击间隔',Mending:'自疗',Channeling:'持续行动',Displaced:'位移',Deploying:'部署'};
+const actions={Idle:'待机',March:'推进',Chase:'追击',Windup:'前摇',Recover:'后摇',WaitingToAttack:'等待攻击',Mending:'自疗',Channeling:'持续行动',Displaced:'位移',Deploying:'部署'};
 let selected=null, lastFrame=null;
 canvas.addEventListener('click',event=>{
   if(!lastFrame)return;

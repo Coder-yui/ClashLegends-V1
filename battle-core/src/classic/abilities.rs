@@ -114,7 +114,15 @@ impl Battle {
                 self.nova(ctx, s, changes);
             }
             SkillKind::TimedForm | SkillKind::ToggleForm => {
-                self.switch_card_form(ctx.caster, true);
+                // Recasting a timed form in the workbench closes the current
+                // form. Its exit owns this cast's deadline, just as on expiry.
+                let closing = ability.kind == SkillKind::TimedForm && a.card_state.forms.changed;
+                if self.switch_card_form(ctx.caster, true) && closing {
+                    let state = &mut self.actors.get_mut(&ctx.caster).unwrap().card_state;
+                    if let Some(exit) = state.forms.transition {
+                        state.cast.end = exit.end();
+                    }
+                }
             }
             SkillKind::AttackBurst => {
                 if a.card_state.forms.changed {

@@ -123,11 +123,20 @@ pub enum Activity {
     Chase,
     Windup,
     Recover,
+    /// A valid target is in reach, but the next swing cannot start yet.
+    /// No previous attack is playing. Keep the target and use the idle stance.
+    WaitingToAttack,
     Mending,
     Channeling,
     Displaced,
     Deploying,
     Transforming,
+}
+
+impl Activity {
+    pub(crate) fn walking(self) -> bool {
+        matches!(self, Self::March | Self::Chase)
+    }
 }
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Flight {

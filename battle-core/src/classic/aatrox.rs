@@ -1,6 +1,6 @@
 use crate::{
     model::{SwordDraw, SwordFold},
-    targeting, Activity, Actor, Control, Role,
+    targeting, Activity, Actor, Role,
 };
 
 const SHEATHE_DELAY: u64 = 3 * crate::TICKS_PER_SECOND;
@@ -55,7 +55,7 @@ impl Actor {
                 let gap = targeting::gap(self, body);
                 !matches!(body.role, Role::LaneTower | Role::Nexus)
                     && body.eligible(self)
-                    && gap > self.def.range + 1e-8
+                    && !body.in_attack_range(self)
                     && gap <= self.def.sight
             };
             target.filter(|body| candidate(*body)).or_else(|| {
@@ -75,7 +75,11 @@ impl Actor {
         };
         let engaged = draw_target.is_some()
             || starting_attack
-            || (in_hand && matches!(self.activity, Activity::Windup | Activity::Recover));
+            || (in_hand
+                && matches!(
+                    self.activity,
+                    Activity::Windup | Activity::Recover | Activity::WaitingToAttack
+                ));
 
         let sword = self.card_state.special.sword.as_deref_mut().unwrap();
         if let Some((_, _, end)) = sword.draw {
@@ -138,8 +142,7 @@ impl Actor {
         if tick < held_until {
             return;
         }
-        let moving =
-            matches!(self.activity, Activity::March | Activity::Chase) && !self.has(Control::Root);
+        let moving = self.activity.walking();
         let (pose, frames) = if moving {
             (SwordFold::Moving, 29)
         } else if self.next_swing(true) != self.next_swing(false) {

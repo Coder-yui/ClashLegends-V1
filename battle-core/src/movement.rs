@@ -261,7 +261,11 @@ pub(crate) fn advance(
             has_knocks |= f.kind == MotionKind::Knockback;
             continue;
         }
-        let step = a.def.speed * f64::from(a.rates().0)
+        if !a.activity.walking() && a.card_state.cast.heading.is_none() {
+            continue;
+        }
+        let movement_rate = a.rates().0;
+        let step = a.def.speed * f64::from(movement_rate)
             / f64::from(crate::status::NORMAL)
             / TICKS_PER_SECOND as f64;
         if let Some((end, dir)) = a.card_state.cast.heading {
@@ -280,12 +284,7 @@ pub(crate) fn advance(
             }
             a.card_state.cast.heading = None;
         }
-        if matches!(a.activity, Activity::March | Activity::Chase)
-            && !a.disabled()
-            && !a.has(Control::Root)
-            && !a.card_state.cast.move_locked(tick)
-            && step > 0.
-        {
+        if a.activity.walking() && a.can_pursue(tick, movement_rate) {
             if let Some(target) = a.target.and_then(|id| view.bodies.get(&id)) {
                 if let Some(i) = intent(&query(map, &blocks, a), a, *target, tick, step) {
                     intents.insert(a.id, i);

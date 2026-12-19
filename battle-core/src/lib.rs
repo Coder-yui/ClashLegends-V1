@@ -324,6 +324,12 @@ impl Battle {
             a.stasis_start = Some(self.tick);
         }
         a.controls.apply(kind, source, self.tick, until);
+        // A late root may arrive after decisions but before this step's frame.
+        // Keep attacks and casts intact, only stop the autonomous walk.
+        if kind == Control::Root && a.activity.walking() {
+            a.activity = Activity::Idle;
+            a.route_goal = None;
+        }
         a.last_combat_tick = Some(self.tick);
         if kind == Control::Taunt && a.target != Some(source) {
             a.cancel_attack();
@@ -674,18 +680,9 @@ impl Battle {
             {
                 a.activity = form.activity(a, &view, self.map.width / 2., self.tick);
             } else if a.card_state.cast.attack_locked(self.tick) {
-                a.activity = if a.card_state.cast.move_locked(self.tick) {
-                    Activity::Channeling
-                } else if let Some((target, march)) = view.choose(a, self.map.width / 2.) {
-                    a.target = Some(target.id);
-                    if march {
-                        Activity::March
-                    } else {
-                        Activity::Chase
-                    }
-                } else {
-                    Activity::Channeling
-                };
+                a.activity = view
+                    .approach_while_locked(a, self.map.width / 2., self.tick)
+                    .unwrap_or(Activity::Channeling);
             } else if a
                 .def
                 .rules

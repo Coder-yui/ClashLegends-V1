@@ -3,7 +3,7 @@ use super::{
     units::{from_stats, stat},
 };
 use crate::time::ceil_ticks;
-use crate::{targeting, Activity, Actor, Battle, Control, HealthOnChange, Id};
+use crate::{targeting, Activity, Actor, Battle, HealthOnChange, Id};
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct FormHaste {
@@ -32,24 +32,11 @@ impl FormTransition {
         mid: f64,
         tick: u64,
     ) -> Activity {
-        if self.allows_movement
-            && !a.card_state.cast.move_locked(tick)
-            && !a.disabled()
-            && !a.has(Control::Root)
-        {
-            if let Some((target, march)) = view.choose(a, mid) {
-                a.target = Some(target.id);
-                if targeting::gap(a, target) > a.def.range + 1e-8 {
-                    return if march {
-                        Activity::March
-                    } else {
-                        Activity::Chase
-                    };
-                }
-                a.route_goal = None;
-            }
+        if !self.allows_movement {
+            return Activity::Transforming;
         }
-        Activity::Transforming
+        view.approach_while_locked(a, mid, tick)
+            .unwrap_or(Activity::Transforming)
     }
 }
 

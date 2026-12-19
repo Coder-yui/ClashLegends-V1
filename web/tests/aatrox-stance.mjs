@@ -482,9 +482,18 @@ try {
       const bridge = passive ? "Passive_Attack_out" : "Attack_INTO_Run";
       check(pose().clip === bridge, "missing attack-to-run bridge " + bridge);
       await deploy("training_dummy", 1, sword().x + 75, sword().y);
+      await selectSword();
       await step();
-      check(sword().activity === "Recover" && !sword().attack && pose().clip === "Idle1",
-        "cooldown stop did not interrupt " + bridge);
+      const stop = [sword().x, sword().y];
+      check(sword().activity === "WaitingToAttack", "cooldown stop did not interrupt " + bridge);
+      await until(() => {
+        if (sword().activity === "Windup") return true;
+        check(sword().activity === "WaitingToAttack" && !sword().attack &&
+          sword().x === stop[0] && sword().y === stop[1] && pose().clip === "Idle1",
+          "movement or old swing during attack wait");
+        return false;
+      });
+      check(sword().attack.start === window.frame.tick, "missed the first windup step");
       await until(() => hits().length);
       groundContact(false, [lastHeld === "Attack2" ? "Attack3" : "Attack2"]);
       check(window.frame.tick === lastRelease + 22, "stop changed attack interval");
@@ -589,6 +598,30 @@ try {
     await until(() => hits().length);
     groundContact(false, ["Attack2"]);
     summary.drawInterrupt = ["Aatrox_unsheath_anm", "Attack1", "Attack2"];
+
+    // A second press uses the cast path. The transform button and automatic
+    // expiry alone cannot detect an opening lock left over after the exit.
+    await edit({ action: "clear" });
+    await deploy("training_unit_dummy", 1, 460, 820);
+    const postExitTarget = window.frame.lab.selected;
+    await edit({ action: "deploy", card: "aatrox", skill: "aatrox.world-ender", team: 0, x: 380, y: 820 });
+    await until(() => sword()?.attack?.released);
+    await edit({ action: "cast" });
+    await until(() => sword().alternateForm && sword().attack?.released && sword().attack.cycle >= 3);
+    await edit({ action: "cast" });
+    const landing = sword().visual.formStart + sword().visual.formTicks;
+    check(sword().castEnd === landing, "attack lock outlasted the closing cast");
+    await advanceTo(landing - 1);
+    check(pose().clip === "ULT_out", "exit ended early");
+    await step();
+    check(sword().attack?.start === landing && sword().target === postExitTarget &&
+      sword().activity === "Windup", "landing did not start the next strike");
+    await until(() => {
+      check(sword().x === 380 && sword().y === 820 && pose().clip === "Passive_Attack" &&
+        !pose().outgoing?.some(o => /run/i.test(o.clip)), "walk inserted between exit and contact");
+      return hits().some(e => e.fact.data.target === postExitTarget);
+    });
+    summary.recast = { landing, strike: pose().clip, hit: window.frame.tick };
 
     async function checkExit(ready, destination) {
       await scene("duel", "aatrox.world-ender");

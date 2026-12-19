@@ -26,6 +26,8 @@ export function releasedSwing(
 }
 
 export function attackMotion(u: Unit, profile: ModelProfile, tick: number): Motion | undefined {
+  // A wait uses the current idle stance, including on a reconstructed frame.
+  if (u.activity === "WaitingToAttack") return;
   const roles = profile.roles!;
   const state = u.visual;
   if (state?.swingPlayback && tick >= state.swingPlayback.release) {

@@ -24,10 +24,7 @@ impl Actor {
         let stationary = matches!(
             self.activity,
             crate::Activity::Idle | crate::Activity::Recover
-        ) || (matches!(
-            self.activity,
-            crate::Activity::March | crate::Activity::Chase
-        ) && self.has(crate::Control::Root));
+        );
         if !stationary || self.disabled() {
             self.card_state.attacks.swing_playback = None;
             return;

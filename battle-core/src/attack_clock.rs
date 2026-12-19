@@ -109,6 +109,22 @@ impl Actor {
         })
     }
 
+    pub(crate) fn has_fixed_attack(&self) -> bool {
+        self.def
+            .rules
+            .is_some_and(|s| s.get("fixed_attack_length").is_some())
+    }
+
+    // Only a committed windup gets release tolerance. Never extend the
+    // distance for starting an attack, stopping a pursuit or casting.
+    pub(crate) fn holds_windup_on(&self, target: Body) -> bool {
+        self.pending_release().is_some_and(|due| {
+            self.attack_clock < due
+                || self.has_fixed_attack()
+                || gap(self, target) <= self.def.range + 20. + crate::skills::RANGE_EPS
+        })
+    }
+
     /// Keep the windup only if the new target can use the same swing. For
     /// an unchanged target, crossing a distance threshold is not a retarget.
     /// Called before applying the range grace granted to an existing windup.
@@ -168,8 +184,10 @@ impl Actor {
                         tick,
                         tick + (self.next_attack - reachable).div_ceil(rate.max(1)),
                     );
+                    self.activity = Activity::Recover;
+                } else {
+                    self.activity = Activity::WaitingToAttack;
                 }
-                self.activity = Activity::Recover;
                 return None;
             }
             let due = self.next_attack.max(earliest);

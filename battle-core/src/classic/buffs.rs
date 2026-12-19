@@ -198,11 +198,10 @@ impl Battle {
         }
         for id in turrets {
             let a = &self.actors[&id];
-            let dormant = !self.actors.values().any(|b| {
-                b.id != id
-                    && crate::targeting::Body::from(b).eligible(a)
-                    && (a.pos - b.pos).length() <= a.def.range + a.def.radius + b.def.radius
-            });
+            let dormant = !self
+                .actors
+                .values()
+                .any(|b| crate::targeting::Body::from(b).attackable_by(a));
             self.actors
                 .get_mut(&id)
                 .unwrap()

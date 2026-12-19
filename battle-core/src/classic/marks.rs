@@ -55,30 +55,25 @@ impl Battle {
             if a.def.key == "jack_in_the_box" && a.hidden_until > 0 && a.ready_tick <= self.tick {
                 reveals.push(id);
             }
-            groups[a.team.index()].push((id, a.pos, a.def.radius, Body::from(&*a)));
+            groups[a.team.index()].push(Body::from(&*a));
         }
         for id in reveals {
             let a = &self.actors[&id];
             let foes = &groups[a.team.enemy().index()];
-            let found = foes.iter().any(|(_, p, r, b)| {
-                b.eligible(a) && (*p - a.pos).length() <= a.def.range + a.def.radius + r
-            });
-            if !found {
+            if !foes.iter().any(|b| b.attackable_by(a)) {
                 continue;
             }
-            let range = a.def.range + a.def.radius;
             let pos = a.pos;
             let team = a.team;
             let duration = ceil_ticks(stat(a.def.rules.unwrap(), "proximity_reveal_stun", 1.));
             self.actors.get_mut(&id).unwrap().hidden_until = 0;
-            for &(other, p, r, b) in foes {
+            for b in foes {
                 if b.role == Role::Troop
                     && b.allows(team, pos)
-                    && (p - pos).length() <= range + r
-                    && !self.consume_effect_shield(other)
+                    && b.in_attack_range(&self.actors[&id])
+                    && !self.consume_effect_shield(b.id)
                 {
-                    let _ =
-                        self.apply_control(other, crate::Control::Stun, id, duration, self.tick);
+                    let _ = self.apply_control(b.id, crate::Control::Stun, id, duration, self.tick);
                 }
             }
         }

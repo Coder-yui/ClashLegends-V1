@@ -957,7 +957,7 @@ fn kill_chase_and_repeated_stops_keep_the_next_release_without_replaying_the_tai
         let a = &field.actors[&source];
         assert_eq!(a.target, Some(next));
         assert_eq!(a.pos, stop);
-        assert_eq!(a.activity, Activity::Recover);
+        assert_eq!(a.activity, Activity::WaitingToAttack);
         assert!(a.attack.is_none() && a.pending_release().is_none());
         assert_eq!(a.next_attack, due);
     }
@@ -1390,6 +1390,7 @@ fn queued_skill_cancels_on_control_and_refunds_only_a_living_owner() {
 }
 
 mod control_rules;
+mod movement_intent;
 mod production;
 mod projectile_targets;
 mod shared_rules;

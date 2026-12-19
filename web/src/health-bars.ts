@@ -3,7 +3,7 @@ import type { Unit } from "./battle-frame";
 import styles from "./unit-bar-styles.json";
 import { sampleSlowRain, slowArrowHalfHeight, slowArrowHalfWidth, slowArrowStroke, slowRainColor } from "./slow-rain";
 import { flightElevation } from "./model-height";
-import { profileFor } from "./battle-motion";
+import { profileFor, walking } from "./battle-motion";
 import { estimatedBodyHeight } from "./effect-size";
 
 const native: Record<
@@ -187,7 +187,7 @@ export function drawControlMarks(
     });
     ctx.restore();
   }
-  if (moveSlow && !u.inFlight && (u.activity === "Chase" || u.activity === "March")) {
+  if (moveSlow && walking(u)) {
     ctx.strokeStyle = "#f1d06d"; ctx.lineWidth = 2;
     for (const side of [-1, 1]) {
       ctx.beginPath(); ctx.moveTo(side * 6, -2); ctx.lineTo(side * 12, 2); ctx.stroke();
