@@ -14,6 +14,7 @@ import {
   defaultShot,
   height,
   loadSubject,
+  maxShotMembers,
   newMember,
   PhotoScene,
   readShot,
@@ -47,7 +48,7 @@ function SubjectView({
     let closed = false,
       owner: Subject | undefined;
     setLoaded(undefined);
-    loadSubject(member, file)
+    loadSubject(member, index, file)
       .then((s) => {
         if (closed) {
           s.dispose();
@@ -241,7 +242,7 @@ export default function PhotoStudio({
     }));
   }
   function append(kind: string) {
-    if (!kind || shot.members.length >= 64) return;
+    if (!kind || shot.members.length >= maxShotMembers) return;
     setPlaying(false);
     const next = newMember(
       kind,
@@ -448,7 +449,7 @@ export default function PhotoStudio({
             />
             <div className="wb-row">
               <button
-                disabled={!source || shot.members.length >= 64}
+                disabled={!source || shot.members.length >= maxShotMembers}
                 onClick={() => append(source)}
               >
                 添加成员

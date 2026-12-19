@@ -62,6 +62,15 @@ try {
       await option.screenshot({ path: join(out, id + "-system.png") });
       continue;
     }
+    // Reverse delivery order for the two overlapping bodies on reload.
+    const formation = smoke && id === "heavy_minion_squad";
+    let delayed = "super-order";
+    const models = /\/(super|siege)-order\.glb(?:\?|$)/;
+    if (formation) await page.route(models, async route => {
+      if (route.request().url().includes(delayed))
+        await new Promise(resolve => setTimeout(resolve, 250));
+      await route.continue();
+    });
     await page.goto("/play/workbench?view=photo&model=" + id);
     await page.locator(".photo-layout").waitFor();
     const card = catalog.cards.find((c) => c.id === id);
@@ -114,6 +123,7 @@ try {
       assert.equal(png.readUInt32BE(16), 308);
       assert.equal(png.readUInt32BE(20), 560);
       assert.ok((await readPixels(".photo-proof .prep-art >> nth=0")) > 12);
+      delayed = "siege-order";
       await page.reload();
       await button("成片与方案").click();
       await page.locator('input[accept=".json"]').setInputFiles(recipePath);
@@ -127,6 +137,7 @@ try {
       );
       await proof.screenshot({ path: join(out, id + "-candidate-crops.png") });
     }
+    if (formation) await page.unroute(models);
     if (card) {
       await page.goto("/play/decks/collection");
       const pool = page.locator('.prep-pool [data-card="' + id + '"]');

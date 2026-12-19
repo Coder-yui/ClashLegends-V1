@@ -27,7 +27,7 @@ import {
   reviewMesh,
 } from "../models/index";
 import { profileFor, type ModelProfile } from "../motion/index";
-import groups from "../photo-groups.json";
+import groups from "../photo-groups.json" with { type: "json" };
 
 export const width = 308,
   height = 560;
@@ -43,6 +43,8 @@ export interface Member {
   yaw: number;
   scale: number;
 }
+export const maxShotMembers = 64;
+
 export interface Shot {
   version: 1;
   card: string;
@@ -115,7 +117,7 @@ export function readShot(raw: string, card: string): Shot {
     s.version !== 1 ||
     s.card !== card ||
     !Array.isArray(s.members) ||
-    s.members.length > 64 ||
+    s.members.length > maxShotMembers ||
     ![
       s.azimuth,
       s.elevation,
@@ -260,7 +262,7 @@ async function localModel(file: File) {
   }
   return Object.assign(asset, { bounds });
 }
-export async function loadSubject(m: Member, file?: File) {
+export async function loadSubject(m: Member, index: number, file?: File) {
   let profile: ModelProfile | undefined;
   let asset: GLTF & { bounds: Box3 };
   if (m.kind.startsWith("local:")) {
@@ -296,9 +298,15 @@ export async function loadSubject(m: Member, file?: File) {
     surfaces = profile && modelSurfaces(asset.scene, profile);
   const unlit = new Map<MeshBasicMaterial, Color>();
   asset.scene.traverse((obj) => {
-    if (obj instanceof Mesh)
-      for (const mat of [obj.material].flat())
-        if (mat instanceof MeshBasicMaterial) unlit.set(mat, mat.color.clone());
+    if (!(obj instanceof Mesh)) return;
+    const materials = [obj.material].flat();
+    // Intersecting opaque meshes can tie in the depth buffer. Three sorts by
+    // material ID next, which depends on download order. Break the tie by
+    // recipe slot without disturbing explicit passes or transparency sorting.
+    if (obj.renderOrder === 0 && materials.every(mat => !mat.transparent))
+      obj.renderOrder = index / maxShotMembers;
+    for (const mat of materials)
+      if (mat instanceof MeshBasicMaterial) unlit.set(mat, mat.color.clone());
   });
   const clips = asset.animations.map((c) => ({
     name: c.name,
