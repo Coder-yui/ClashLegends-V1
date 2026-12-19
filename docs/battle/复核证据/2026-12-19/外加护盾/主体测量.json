@@ -1,0 +1,4096 @@
+[
+  {
+    "asset": "ashe",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 36,
+    "dynamic": [
+      0,
+      48.4,
+      0
+    ],
+    "source": "joints",
+    "center": 39.596,
+    "height": 79.192,
+    "fullHeight": 79.287,
+    "localRadius": 81.818154,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "hip",
+    "autoRadius": 69.605991,
+    "baseRadius": 81.818154,
+    "baseCoverage": 0.954433,
+    "coverage": 0.954433,
+    "fill": 0.283617
+  },
+  {
+    "asset": "melee-order",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 25,
+    "dynamic": [
+      0.068,
+      14.153,
+      5.968
+    ],
+    "source": "joints",
+    "center": 15.189,
+    "height": 28.432,
+    "fullHeight": 34.366,
+    "localRadius": 89.285688,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 91.838257,
+    "baseRadius": 89.285688,
+    "baseCoverage": 0.934983,
+    "coverage": 0.934983,
+    "fill": 0.444823
+  },
+  {
+    "asset": "melee-chaos",
+    "joint": "spine1",
+    "radius": 24.604,
+    "dynamic": [
+      0.069,
+      14.962,
+      6.311
+    ],
+    "source": "joints",
+    "center": 19.164,
+    "height": 35.888,
+    "fullHeight": 41.381,
+    "localRadius": 83.120656,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 83.120656,
+    "baseRadius": 83.120656,
+    "baseCoverage": 0.923681,
+    "coverage": 0.923681,
+    "fill": 0.479608
+  },
+  {
+    "asset": "ranged-order",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 21.225,
+    "dynamic": [
+      0,
+      11.214,
+      4.263
+    ],
+    "source": "joints",
+    "center": 15.81,
+    "height": 29.86,
+    "fullHeight": 37.499,
+    "localRadius": 69.819786,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 69.819786,
+    "baseRadius": 69.819786,
+    "baseCoverage": 0.936234,
+    "coverage": 0.936234,
+    "fill": 0.516507
+  },
+  {
+    "asset": "ranged-chaos",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 23.005,
+    "dynamic": [
+      0,
+      12.837,
+      4.88
+    ],
+    "source": "joints",
+    "center": 16.251,
+    "height": 32.503,
+    "fullHeight": 44.356,
+    "localRadius": 66.104913,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 66.104913,
+    "baseRadius": 66.104913,
+    "baseCoverage": 0.937263,
+    "coverage": 0.937263,
+    "fill": 0.539645
+  },
+  {
+    "asset": "siege-order",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 35.467,
+    "dynamic": [
+      0,
+      9.383,
+      -7.696
+    ],
+    "source": "joints",
+    "center": 25.431,
+    "height": 50.861,
+    "fullHeight": 51.006,
+    "localRadius": 95.857287,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1_BASE",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 95.857287,
+    "baseRadius": 95.857287,
+    "baseCoverage": 0.933403,
+    "coverage": 0.933403,
+    "fill": 0.457794
+  },
+  {
+    "asset": "siege-chaos",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 40.74,
+    "dynamic": [
+      0,
+      9.383,
+      -7.696
+    ],
+    "source": "joints",
+    "center": 25.741,
+    "height": 51.482,
+    "fullHeight": 51.922,
+    "localRadius": 110.109292,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1_BASE",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 110.109292,
+    "baseRadius": 110.109292,
+    "baseCoverage": 0.938216,
+    "coverage": 0.938216,
+    "fill": 0.408162
+  },
+  {
+    "asset": "super-order",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 42.005,
+    "dynamic": [
+      0,
+      36.759,
+      10.35
+    ],
+    "source": "joints",
+    "center": 32.431,
+    "height": 64.862,
+    "fullHeight": 65.133,
+    "localRadius": 100.013004,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 100.013004,
+    "baseRadius": 100.013004,
+    "baseCoverage": 0.883208,
+    "coverage": 0.883208,
+    "fill": 0.537695
+  },
+  {
+    "asset": "super-chaos",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 43.265,
+    "dynamic": [
+      0,
+      35.227,
+      10.35
+    ],
+    "source": "joints",
+    "center": 33.005,
+    "height": 66.01,
+    "fullHeight": 66.015,
+    "localRadius": 103.012299,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 103.012299,
+    "baseRadius": 103.012299,
+    "baseCoverage": 0.916878,
+    "coverage": 0.916878,
+    "fill": 0.428885
+  },
+  {
+    "asset": "princess_tower-blue",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 90.712,
+    "dynamic": [
+      0,
+      93.769,
+      -0.006
+    ],
+    "source": "statue",
+    "center": 88.486,
+    "height": 176.972,
+    "fullHeight": 219.911,
+    "localRadius": 251.976657,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 251.976657,
+    "baseRadius": 251.976657,
+    "baseCoverage": 0.952281,
+    "coverage": 0.952281,
+    "fill": 0.482152
+  },
+  {
+    "asset": "princess_tower-red",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 90.712,
+    "dynamic": [
+      0,
+      93.769,
+      -0.006
+    ],
+    "source": "statue",
+    "center": 88.486,
+    "height": 176.972,
+    "fullHeight": 219.911,
+    "localRadius": 251.976657,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 251.976657,
+    "baseRadius": 251.976657,
+    "baseCoverage": 0.952281,
+    "coverage": 0.952281,
+    "fill": 0.482152
+  },
+  {
+    "asset": "nexus-blue",
+    "joint": "",
+    "radius": 73.552,
+    "dynamic": [
+      -0.003,
+      35.284,
+      0.003
+    ],
+    "source": "solid",
+    "center": 35.284,
+    "height": 70.568,
+    "fullHeight": 70.568,
+    "localRadius": 367.762286,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Idle1_Base",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 367.762286,
+    "baseRadius": 367.762286,
+    "baseCoverage": 0.946343,
+    "coverage": 0.946343,
+    "fill": 0.657055
+  },
+  {
+    "asset": "nexus-red",
+    "joint": "",
+    "radius": 73.552,
+    "dynamic": [
+      -0.003,
+      35.284,
+      0.003
+    ],
+    "source": "solid",
+    "center": 35.284,
+    "height": 70.568,
+    "fullHeight": 70.568,
+    "localRadius": 367.762286,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Idle1_Base",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 367.762286,
+    "baseRadius": 367.762286,
+    "baseCoverage": 0.946343,
+    "coverage": 0.946343,
+    "fill": 0.657055
+  },
+  {
+    "asset": "inhibitor-blue",
+    "joint": "",
+    "radius": 66.584,
+    "dynamic": [
+      -0.178,
+      50.482,
+      0
+    ],
+    "source": "solid",
+    "center": 50.482,
+    "height": 100.964,
+    "fullHeight": 100.964,
+    "localRadius": 2.176785,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle_Normal1",
+        0
+      ],
+      [
+        "Idle_Normal1",
+        0.8
+      ],
+      [
+        "Idle_Normal1",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 2.176785,
+    "baseRadius": 2.176785,
+    "baseCoverage": 0.947573,
+    "coverage": 0.947573,
+    "fill": 0.497145
+  },
+  {
+    "asset": "inhibitor-red",
+    "joint": "",
+    "radius": 66.584,
+    "dynamic": [
+      -0.178,
+      50.482,
+      0
+    ],
+    "source": "solid",
+    "center": 50.482,
+    "height": 100.964,
+    "fullHeight": 100.964,
+    "localRadius": 2.176785,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle_Normal1",
+        0
+      ],
+      [
+        "Idle_Normal1",
+        0.8
+      ],
+      [
+        "Idle_Normal1",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 2.176785,
+    "baseRadius": 2.176785,
+    "baseCoverage": 0.947573,
+    "coverage": 0.947573,
+    "fill": 0.497145
+  },
+  {
+    "asset": "target_dummy-blue",
+    "joint": "body",
+    "radius": 49.39,
+    "dynamic": [
+      0.007,
+      64.273,
+      -0.001
+    ],
+    "source": "joints",
+    "center": 53.479,
+    "height": 106.959,
+    "fullHeight": 130.69,
+    "localRadius": 0.546632,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Idle1_Base",
+        0.42
+      ]
+    ],
+    "autoJoint": "body",
+    "autoRadius": 0.546632,
+    "baseRadius": 0.546632,
+    "baseCoverage": 0.931446,
+    "coverage": 0.931446,
+    "fill": 0.389631
+  },
+  {
+    "asset": "target_dummy-red",
+    "joint": "body",
+    "radius": 49.39,
+    "dynamic": [
+      0.007,
+      64.273,
+      -0.001
+    ],
+    "source": "joints",
+    "center": 53.479,
+    "height": 106.959,
+    "fullHeight": 130.69,
+    "localRadius": 0.546632,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Idle1_Base",
+        0.42
+      ]
+    ],
+    "autoJoint": "body",
+    "autoRadius": 0.546632,
+    "baseRadius": 0.546632,
+    "baseCoverage": 0.931446,
+    "coverage": 0.931446,
+    "fill": 0.389631
+  },
+  {
+    "asset": "apex_turret",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 49.26,
+    "dynamic": [
+      -0.006,
+      48.589,
+      0
+    ],
+    "source": "joints",
+    "center": 38.182,
+    "height": 76.344,
+    "fullHeight": 96.564,
+    "localRadius": 74.636386,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 74.636386,
+    "baseRadius": 74.636386,
+    "baseCoverage": 0.932326,
+    "coverage": 0.932326,
+    "fill": 0.58663
+  },
+  {
+    "asset": "evolution_turret",
+    "joint": "",
+    "radius": 42.594,
+    "dynamic": [
+      0.002,
+      29.4,
+      -1.509
+    ],
+    "source": "joints",
+    "center": 29.4,
+    "height": 58.799,
+    "fullHeight": 58.854,
+    "localRadius": 48.402718,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 48.402718,
+    "baseRadius": 48.402718,
+    "baseCoverage": 0.946327,
+    "coverage": 0.946327,
+    "fill": 0.427352
+  },
+  {
+    "asset": "demacian_standard",
+    "joint": "",
+    "radius": 43.2,
+    "dynamic": [
+      13.572,
+      51.003,
+      -9.89
+    ],
+    "source": "solid",
+    "center": 51.003,
+    "height": 102.006,
+    "fullHeight": 131.442,
+    "localRadius": 108,
+    "manual": true,
+    "views": 24,
+    "poses": [
+      [
+        "summonerbeacon_idle",
+        0
+      ],
+      [
+        "summonerbeacon_idle",
+        0.8
+      ],
+      [
+        "summonerbeacon_idle",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 46.335556,
+    "baseRadius": 108,
+    "baseCoverage": 0.966356,
+    "coverage": 0.966356,
+    "fill": 0.060918
+  },
+  {
+    "asset": "gold_ward",
+    "joint": "",
+    "radius": 37.538,
+    "dynamic": [
+      -0.004,
+      35.624,
+      -0.157
+    ],
+    "source": "joints",
+    "center": 35.624,
+    "height": 71.248,
+    "fullHeight": 71.249,
+    "localRadius": 52.13614,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "sightward_base_idle",
+        0
+      ],
+      [
+        "sightward_base_idle",
+        0.8
+      ],
+      [
+        "sightward_base_idle",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 52.13614,
+    "baseRadius": 52.13614,
+    "baseCoverage": 0.917351,
+    "coverage": 0.917351,
+    "fill": 0.388784
+  },
+  {
+    "asset": "jack_in_the_box",
+    "joint": "spine",
+    "radius": 41.426,
+    "dynamic": [
+      -0.078,
+      54.665,
+      -1.724
+    ],
+    "source": "joints",
+    "center": 45.645,
+    "height": 91.291,
+    "fullHeight": 101.266,
+    "localRadius": 10.947782,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine",
+    "autoRadius": 10.947782,
+    "baseRadius": 10.947782,
+    "baseCoverage": 0.931543,
+    "coverage": 0.931543,
+    "fill": 0.460449
+  },
+  {
+    "asset": "pillar_of_ice",
+    "joint": "",
+    "radius": 53.175,
+    "dynamic": [
+      -0.294,
+      58.777,
+      -0.814
+    ],
+    "source": "solid",
+    "center": 58.777,
+    "height": 117.553,
+    "fullHeight": 124.223,
+    "localRadius": 147.709064,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle",
+        0
+      ],
+      [
+        "Idle",
+        0.8
+      ],
+      [
+        "Idle",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 147.709064,
+    "baseRadius": 147.709064,
+    "baseCoverage": 0.9412,
+    "coverage": 0.9412,
+    "fill": 0.482024
+  },
+  {
+    "asset": "powder_keg",
+    "joint": "",
+    "radius": 41.63,
+    "dynamic": [
+      0.133,
+      42.211,
+      0.062
+    ],
+    "source": "solid",
+    "center": 42.211,
+    "height": 84.422,
+    "fullHeight": 84.423,
+    "localRadius": 63.075469,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 63.075469,
+    "baseRadius": 63.075469,
+    "baseCoverage": 0.993346,
+    "coverage": 0.993346,
+    "fill": 0.718231
+  },
+  {
+    "asset": "queen_nest",
+    "joint": "",
+    "radius": 52.194,
+    "dynamic": [
+      -0.037,
+      22.585,
+      -11.059
+    ],
+    "source": "solid",
+    "center": 22.585,
+    "height": 45.169,
+    "fullHeight": 45.285,
+    "localRadius": 114.460634,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "reksaitunnel_idle1",
+        0
+      ],
+      [
+        "reksaitunnel_idle1",
+        0.8
+      ],
+      [
+        "reksaitunnel_idle1",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 114.460634,
+    "baseRadius": 114.460634,
+    "baseCoverage": 0.948803,
+    "coverage": 0.948803,
+    "fill": 0.646426
+  },
+  {
+    "asset": "scarecrow",
+    "joint": "spine2",
+    "radius": 51.266,
+    "dynamic": [
+      1.062,
+      85.304,
+      -11.135
+    ],
+    "source": "joints",
+    "center": 56.129,
+    "height": 112.258,
+    "fullHeight": 140.115,
+    "localRadius": 106.803716,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "fiddlesticks_idle1",
+        0
+      ],
+      [
+        "fiddlesticks_idle1",
+        0.8
+      ],
+      [
+        "fiddlesticks_run",
+        0.42
+      ]
+    ],
+    "autoJoint": "spine2",
+    "autoRadius": 93.68747,
+    "baseRadius": 93.68747,
+    "baseCoverage": 0.70965,
+    "coverage": 0.776022,
+    "fill": 0.241688
+  },
+  {
+    "asset": "soul_tentacle",
+    "joint": "",
+    "radius": 61.148,
+    "dynamic": [
+      -17.872,
+      64.523,
+      -10.177
+    ],
+    "source": "solid",
+    "center": 64.523,
+    "height": 129.046,
+    "fullHeight": 153.305,
+    "localRadius": 154.413091,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "illaoiminion_idleangry",
+        0
+      ],
+      [
+        "illaoiminion_idleangry",
+        0.8
+      ],
+      [
+        "illaoiminion_idleangry",
+        0.42
+      ],
+      [
+        "illaoiminion_attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 149.790905,
+    "baseRadius": 149.790905,
+    "baseCoverage": 0.845714,
+    "coverage": 0.859894,
+    "fill": 0.342323
+  },
+  {
+    "asset": "sun_disc",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 90.87,
+    "dynamic": [
+      0,
+      108.234,
+      0
+    ],
+    "source": "solid",
+    "center": 116.317,
+    "height": 232.633,
+    "fullHeight": 232.633,
+    "localRadius": 151.450329,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Idle1_Base",
+        0.42
+      ],
+      [
+        "Attack1_BASE",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 151.450329,
+    "baseRadius": 151.450329,
+    "baseCoverage": 0.902222,
+    "coverage": 0.902222,
+    "fill": 0.367954
+  },
+  {
+    "asset": "thorn_spitter",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 45.206,
+    "dynamic": [
+      0,
+      51.835,
+      0
+    ],
+    "source": "solid",
+    "center": 40.69,
+    "height": 81.381,
+    "fullHeight": 87.956,
+    "localRadius": 72.445545,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 72.445545,
+    "baseRadius": 72.445545,
+    "baseCoverage": 0.930317,
+    "coverage": 0.930317,
+    "fill": 0.401537
+  },
+  {
+    "asset": "vine_lasher",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 44.005,
+    "dynamic": [
+      0,
+      58.839,
+      0
+    ],
+    "source": "solid",
+    "center": 52.123,
+    "height": 104.245,
+    "fullHeight": 122.841,
+    "localRadius": 70.520826,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 67.770889,
+    "baseRadius": 67.770889,
+    "baseCoverage": 0.834914,
+    "coverage": 0.86824,
+    "fill": 0.33111
+  },
+  {
+    "asset": "tombstone",
+    "joint": "",
+    "radius": 51.444,
+    "dynamic": [
+      0.256,
+      17.199,
+      -0.902
+    ],
+    "source": "solid",
+    "center": 17.199,
+    "height": 34.397,
+    "fullHeight": 38.415,
+    "localRadius": 257.222422,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 257.222422,
+    "baseRadius": 257.222422,
+    "baseCoverage": 0.988885,
+    "coverage": 0.988885,
+    "fill": 0.483664
+  },
+  {
+    "asset": "void_gate",
+    "joint": "",
+    "radius": 56.431,
+    "dynamic": [
+      2.451,
+      47.605,
+      4.588
+    ],
+    "source": "solid",
+    "center": 47.605,
+    "height": 90.805,
+    "fullHeight": 90.805,
+    "localRadius": 0.9993,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ]
+    ],
+    "autoJoint": "",
+    "autoRadius": 0.9993,
+    "baseRadius": 0.9993,
+    "baseCoverage": 0.955281,
+    "coverage": 0.955281,
+    "fill": 0.393599
+  },
+  {
+    "asset": "aatrox",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 66.384,
+    "dynamic": [
+      5.185,
+      53.721,
+      2.254
+    ],
+    "source": "joints",
+    "center": 53.481,
+    "height": 106.961,
+    "fullHeight": 118.87,
+    "localRadius": 1.649447,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.420765,
+    "baseRadius": 1.565368,
+    "baseCoverage": 0.82032,
+    "coverage": 0.836396,
+    "fill": 0.250181
+  },
+  {
+    "asset": "aatrox-alt",
+    "joint": "spine3",
+    "radius": 76.545,
+    "dynamic": [
+      -1.431,
+      176.654,
+      5.126
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 127.857,
+    "fullHeight": 173.323,
+    "localRadius": 1.901921,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Aatrox_ULT_Idle_anm",
+        0
+      ],
+      [
+        "Aatrox_ULT_Idle_anm",
+        0.8
+      ],
+      [
+        "Run_Ult",
+        0.42
+      ],
+      [
+        "Passive_Attack_Ult",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine3",
+    "autoRadius": 1.901921,
+    "baseRadius": 1.901921,
+    "baseCoverage": 0.886918,
+    "coverage": 0.886918,
+    "fill": 0.347037
+  },
+  {
+    "asset": "anivia",
+    "joint": "chest",
+    "radius": 43.06,
+    "dynamic": [
+      0,
+      139.715,
+      -2.241
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 22.619,
+    "fullHeight": 46.676,
+    "localRadius": 1.050501,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine",
+    "autoRadius": 1.042022,
+    "baseRadius": 0.951461,
+    "baseCoverage": 0.764341,
+    "coverage": 0.838355,
+    "fill": 0.336957
+  },
+  {
+    "asset": "anivia_egg",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 20.148,
+    "dynamic": [
+      0,
+      12.815,
+      0
+    ],
+    "source": "solid",
+    "center": 12.789,
+    "height": 25.328,
+    "fullHeight": 25.328,
+    "localRadius": 0.377783,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Idle1",
+        0.42
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 0.377783,
+    "baseRadius": 0.377783,
+    "baseCoverage": 0.968268,
+    "coverage": 0.968268,
+    "fill": 0.690627
+  },
+  {
+    "asset": "aurelionsol",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 58.238,
+    "dynamic": [
+      -2.063,
+      134.386,
+      5.008
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 64.541,
+    "fullHeight": 151.039,
+    "localRadius": 1.027733,
+    "manual": true,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run1B",
+        0.42
+      ]
+    ],
+    "autoJoint": "tail0",
+    "autoRadius": 1.000096,
+    "baseRadius": 0.970588,
+    "baseCoverage": 0.814582,
+    "coverage": 0.833942,
+    "fill": 0.313848
+  },
+  {
+    "asset": "azir",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 67.747,
+    "dynamic": [
+      0,
+      54.3,
+      13.639
+    ],
+    "source": "joints",
+    "center": 51.298,
+    "height": 102.597,
+    "fullHeight": 162.338,
+    "localRadius": 1.552536,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Azir_Attack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.416309,
+    "baseRadius": 1.416309,
+    "baseCoverage": 0.773128,
+    "coverage": 0.821246,
+    "fill": 0.287747
+  },
+  {
+    "asset": "belveth",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 58.14,
+    "dynamic": [
+      -12.54,
+      129.878,
+      0.101
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 45.488,
+    "fullHeight": 92.687,
+    "localRadius": 1.530001,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle_Ult_anm",
+        0
+      ],
+      [
+        "Idle_Ult_anm",
+        0.8
+      ],
+      [
+        "Run_Ult_anm",
+        0.42
+      ],
+      [
+        "AttackSwipe1_in_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.442164,
+    "baseRadius": 1.342106,
+    "baseCoverage": 0.712089,
+    "coverage": 0.77755,
+    "fill": 0.324489
+  },
+  {
+    "asset": "blitzcrank",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 45.817,
+    "dynamic": [
+      0,
+      32.847,
+      1.327
+    ],
+    "source": "joints",
+    "center": 28.564,
+    "height": 57.128,
+    "fullHeight": 57.145,
+    "localRadius": 1.126865,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 1.112555,
+    "baseRadius": 1.112555,
+    "baseCoverage": 0.865709,
+    "coverage": 0.874651,
+    "fill": 0.350151
+  },
+  {
+    "asset": "corki",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 41.686,
+    "dynamic": [
+      -0.072,
+      123.145,
+      -0.309
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 48.213,
+    "fullHeight": 68.142,
+    "localRadius": 0.984256,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 0.984256,
+    "baseRadius": 0.984256,
+    "baseCoverage": 0.929611,
+    "coverage": 0.929611,
+    "fill": 0.47094
+  },
+  {
+    "asset": "daisy",
+    "joint": "spine1",
+    "radius": 62.199,
+    "dynamic": [
+      -0.792,
+      45.66,
+      -4.68
+    ],
+    "source": "joints",
+    "center": 51.359,
+    "height": 102.718,
+    "fullHeight": 116.636,
+    "localRadius": 1.865962,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "IvernMinion_idle_anm",
+        0
+      ],
+      [
+        "IvernMinion_idle_anm",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.865962,
+    "baseRadius": 1.865962,
+    "baseCoverage": 0.932686,
+    "coverage": 0.932686,
+    "fill": 0.53809
+  },
+  {
+    "asset": "darius",
+    "joint": "pelvis",
+    "radius": 47.63,
+    "dynamic": [
+      0,
+      61.313,
+      -0.393
+    ],
+    "source": "joints",
+    "center": 55.723,
+    "height": 111.213,
+    "fullHeight": 111.736,
+    "localRadius": 1.190746,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.189317,
+    "baseRadius": 1.189317,
+    "baseCoverage": 0.878665,
+    "coverage": 0.879132,
+    "fill": 0.505186
+  },
+  {
+    "asset": "ekko",
+    "joint": "pelvis",
+    "radius": 34.14,
+    "dynamic": [
+      2.969,
+      35.333,
+      1.356
+    ],
+    "source": "joints",
+    "center": 31.924,
+    "height": 63.847,
+    "fullHeight": 76.283,
+    "localRadius": 0.887346,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "PunkGenius_Idle01_anm",
+        0
+      ],
+      [
+        "PunkGenius_Idle01_anm",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack_P_1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.872437,
+    "baseRadius": 0.872437,
+    "baseCoverage": 0.861012,
+    "coverage": 0.867456,
+    "fill": 0.350899
+  },
+  {
+    "asset": "enraged_reksai",
+    "joint": "spine1",
+    "radius": 54.592,
+    "dynamic": [
+      1.88,
+      36.23,
+      1.624
+    ],
+    "source": "joints",
+    "center": 31.738,
+    "height": 63.476,
+    "fullHeight": 81.732,
+    "localRadius": 1.213157,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run1",
+        0.42
+      ],
+      [
+        "Spell1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.213157,
+    "baseRadius": 1.213157,
+    "baseCoverage": 0.936141,
+    "coverage": 0.936141,
+    "fill": 0.415207
+  },
+  {
+    "asset": "garen",
+    "joint": "pelvis",
+    "radius": 62.7,
+    "dynamic": [
+      0.041,
+      55.459,
+      -1.749
+    ],
+    "source": "joints",
+    "center": 54.827,
+    "height": 109.654,
+    "fullHeight": 111.676,
+    "localRadius": 1.567512,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.567512,
+    "baseRadius": 1.567512,
+    "baseCoverage": 0.89583,
+    "coverage": 0.89583,
+    "fill": 0.435345
+  },
+  {
+    "asset": "gnar",
+    "joint": "neck",
+    "radius": 28.634,
+    "dynamic": [
+      -0.584,
+      22.774,
+      -3.23
+    ],
+    "source": "joints",
+    "center": 19.626,
+    "height": 39.252,
+    "fullHeight": 43.857,
+    "localRadius": 0.835164,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Gnar_Attack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "neck",
+    "autoRadius": 0.830863,
+    "baseRadius": 0.830863,
+    "baseCoverage": 0.874248,
+    "coverage": 0.877181,
+    "fill": 0.367253
+  },
+  {
+    "asset": "gnar-alt",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 73,
+    "dynamic": [
+      -1.134,
+      42.601,
+      15.569
+    ],
+    "source": "joints",
+    "center": 38.875,
+    "height": 77.75,
+    "fullHeight": 82.104,
+    "localRadius": 1.659094,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "GnarBig_Attack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 1.550277,
+    "baseRadius": 1.659094,
+    "baseCoverage": 0.96461,
+    "coverage": 0.96461,
+    "fill": 0.455542
+  },
+  {
+    "asset": "graves",
+    "joint": "hip",
+    "radius": 35.698,
+    "dynamic": [
+      -0.268,
+      42.573,
+      7.013
+    ],
+    "source": "joints",
+    "center": 40.683,
+    "height": 81.367,
+    "fullHeight": 81.377,
+    "localRadius": 0.948229,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "graves_attack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "hip",
+    "autoRadius": 0.948229,
+    "baseRadius": 0.948229,
+    "baseCoverage": 0.927886,
+    "coverage": 0.927886,
+    "fill": 0.490467
+  },
+  {
+    "asset": "gwen",
+    "joint": "pelvis",
+    "radius": 42.296,
+    "dynamic": [
+      -1.062,
+      49.45,
+      5.773
+    ],
+    "source": "joints",
+    "center": 43.085,
+    "height": 86.17,
+    "fullHeight": 88.795,
+    "localRadius": 1.082511,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle_anm",
+        0
+      ],
+      [
+        "Idle_anm",
+        0.8
+      ],
+      [
+        "Run_anm",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.082511,
+    "baseRadius": 1.082511,
+    "baseCoverage": 0.886465,
+    "coverage": 0.886465,
+    "fill": 0.380087
+  },
+  {
+    "asset": "hecarim",
+    "joint": "spine",
+    "radius": 56,
+    "dynamic": [
+      -0.939,
+      48.554,
+      8.097
+    ],
+    "source": "joints",
+    "center": 48.797,
+    "height": 97.594,
+    "fullHeight": 98.645,
+    "localRadius": 1.232,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Hecarim_idle1_anm",
+        0
+      ],
+      [
+        "Hecarim_idle1_anm",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Hecarim_Spell1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine",
+    "autoRadius": 1.171479,
+    "baseRadius": 1.232,
+    "baseCoverage": 0.937868,
+    "coverage": 0.937868,
+    "fill": 0.348872
+  },
+  {
+    "asset": "imp",
+    "joint": "spine1",
+    "radius": 22.118,
+    "dynamic": [
+      -2.107,
+      23.763,
+      -0.864
+    ],
+    "source": "joints",
+    "center": 21.13,
+    "height": 42.259,
+    "fullHeight": 45.476,
+    "localRadius": 0.469165,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 0.469165,
+    "baseRadius": 0.469165,
+    "baseCoverage": 0.910994,
+    "coverage": 0.910994,
+    "fill": 0.406151
+  },
+  {
+    "asset": "ivern",
+    "joint": "pelvis",
+    "radius": 37.498,
+    "dynamic": [
+      -1.188,
+      78.524,
+      13.609
+    ],
+    "source": "joints",
+    "center": 55.849,
+    "height": 111.698,
+    "fullHeight": 111.859,
+    "localRadius": 0.894839,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Ivern_ranged_attack01_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.8769,
+    "baseRadius": 0.8769,
+    "baseCoverage": 0.85727,
+    "coverage": 0.865178,
+    "fill": 0.336495
+  },
+  {
+    "asset": "jax",
+    "joint": "spine1",
+    "radius": 55.679,
+    "dynamic": [
+      1.645,
+      47.115,
+      -8.601
+    ],
+    "source": "joints",
+    "center": 41.311,
+    "height": 82.623,
+    "fullHeight": 95.121,
+    "localRadius": 1.369417,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack_1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.350162,
+    "baseRadius": 1.350162,
+    "baseCoverage": 0.864154,
+    "coverage": 0.86908,
+    "fill": 0.353148
+  },
+  {
+    "asset": "jayce",
+    "joint": "pelvis",
+    "radius": 42.909,
+    "dynamic": [
+      3.147,
+      40.402,
+      3.58
+    ],
+    "source": "joints",
+    "center": 35.776,
+    "height": 71.553,
+    "fullHeight": 71.681,
+    "localRadius": 1.072722,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "jayce_ranged_idle1_anm",
+        0
+      ],
+      [
+        "jayce_ranged_idle1_anm",
+        0.8
+      ],
+      [
+        "Ranged_Run",
+        0.42
+      ],
+      [
+        "Ranged_Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.070709,
+    "baseRadius": 1.070709,
+    "baseCoverage": 0.877911,
+    "coverage": 0.87906,
+    "fill": 0.360915
+  },
+  {
+    "asset": "jayce-alt",
+    "joint": "spine2",
+    "radius": 44.643,
+    "dynamic": [
+      2.371,
+      55.624,
+      -0.897
+    ],
+    "source": "joints",
+    "center": 39.745,
+    "height": 79.491,
+    "fullHeight": 115.551,
+    "localRadius": 1.116065,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "jayce_melee_idle1_anm",
+        0
+      ],
+      [
+        "jayce_melee_idle1_anm",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine2",
+    "autoRadius": 1.059564,
+    "baseRadius": 1.059564,
+    "baseCoverage": 0.82075,
+    "coverage": 0.845442,
+    "fill": 0.306158
+  },
+  {
+    "asset": "jinx",
+    "joint": "pelvis",
+    "radius": 33.03,
+    "dynamic": [
+      -3.208,
+      44.643,
+      3.668
+    ],
+    "source": "joints",
+    "center": 37.692,
+    "height": 75.384,
+    "fullHeight": 77.456,
+    "localRadius": 0.839535,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Jinx_Rlauncher_idle1_anm",
+        0
+      ],
+      [
+        "Jinx_Rlauncher_idle1_anm",
+        0.8
+      ],
+      [
+        "Jinx_Rlauncher_run_anm",
+        0.42
+      ],
+      [
+        "Jinx_Rlauncher_attack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.82546,
+    "baseRadius": 0.82546,
+    "baseCoverage": 0.861054,
+    "coverage": 0.86891,
+    "fill": 0.340686
+  },
+  {
+    "asset": "jinx-alt",
+    "joint": "pelvis",
+    "radius": 33.03,
+    "dynamic": [
+      1.526,
+      44.341,
+      2.511
+    ],
+    "source": "joints",
+    "center": 37.692,
+    "height": 75.384,
+    "fullHeight": 77.456,
+    "localRadius": 0.839535,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.819533,
+    "baseRadius": 0.82546,
+    "baseCoverage": 0.876956,
+    "coverage": 0.883204,
+    "fill": 0.357385
+  },
+  {
+    "asset": "kassadin",
+    "joint": "pelvis",
+    "radius": 36.865,
+    "dynamic": [
+      -1.079,
+      62.184,
+      7.79
+    ],
+    "source": "joints",
+    "center": 59.842,
+    "height": 82.189,
+    "fullHeight": 82.189,
+    "localRadius": 0.979214,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.979214,
+    "baseRadius": 0.979214,
+    "baseCoverage": 0.949933,
+    "coverage": 0.949933,
+    "fill": 0.445209
+  },
+  {
+    "asset": "kayle",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 38.176,
+    "dynamic": [
+      -0.158,
+      157.226,
+      1.692
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 86.026,
+    "fullHeight": 141.498,
+    "localRadius": 0.95994,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run1",
+        0.42
+      ],
+      [
+        "kayle_attack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 0.894007,
+    "baseRadius": 0.894007,
+    "baseCoverage": 0.798055,
+    "coverage": 0.838397,
+    "fill": 0.300216
+  },
+  {
+    "asset": "kayle_ranged",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 46.883,
+    "dynamic": [
+      0.097,
+      158.341,
+      0.351
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 84.337,
+    "fullHeight": 146.004,
+    "localRadius": 1.178883,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "IdlePassive",
+        0
+      ],
+      [
+        "IdlePassive",
+        0.8
+      ],
+      [
+        "Kayle_RunPassive_anm",
+        0.42
+      ],
+      [
+        "Kayle_Attack3_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.164576,
+    "baseRadius": 1.164576,
+    "baseCoverage": 0.866349,
+    "coverage": 0.873414,
+    "fill": 0.35266
+  },
+  {
+    "asset": "kayn",
+    "joint": "pelvis",
+    "radius": 44.082,
+    "dynamic": [
+      6.056,
+      56.561,
+      3.814
+    ],
+    "source": "joints",
+    "center": 45.292,
+    "height": 90.584,
+    "fullHeight": 93.301,
+    "localRadius": 1.302429,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.187038,
+    "baseRadius": 1.187038,
+    "baseCoverage": 0.77199,
+    "coverage": 0.806836,
+    "fill": 0.284762
+  },
+  {
+    "asset": "kayn_assassin",
+    "joint": "pelvis",
+    "radius": 58.102,
+    "dynamic": [
+      -3.338,
+      54.338,
+      -2.481
+    ],
+    "source": "joints",
+    "center": 44.795,
+    "height": 89.59,
+    "fullHeight": 89.73,
+    "localRadius": 1.560582,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Kayn_Idle1_Assassin_anm",
+        0
+      ],
+      [
+        "Kayn_Idle1_Assassin_anm",
+        0.8
+      ],
+      [
+        "Run_Assassin",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.371316,
+    "baseRadius": 1.371316,
+    "baseCoverage": 0.726647,
+    "coverage": 0.766793,
+    "fill": 0.234518
+  },
+  {
+    "asset": "kayn_slayer",
+    "joint": "pelvis",
+    "radius": 64.459,
+    "dynamic": [
+      -5.616,
+      60.931,
+      7.248
+    ],
+    "source": "joints",
+    "center": 49.833,
+    "height": 99.667,
+    "fullHeight": 107.091,
+    "localRadius": 1.587062,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Slayer",
+        0
+      ],
+      [
+        "Idle1_Slayer",
+        0.8
+      ],
+      [
+        "Run_Slayer",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.424139,
+    "baseRadius": 1.424139,
+    "baseCoverage": 0.752888,
+    "coverage": 0.791139,
+    "fill": 0.247809
+  },
+  {
+    "asset": "lulu",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 39.833,
+    "dynamic": [
+      0,
+      30.227,
+      -8.859
+    ],
+    "source": "joints",
+    "center": 19.771,
+    "height": 39.541,
+    "fullHeight": 66.557,
+    "localRadius": 1.056175,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Lulu_idle0_anm",
+        0
+      ],
+      [
+        "Lulu_idle0_anm",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.056175,
+    "baseRadius": 1.056175,
+    "baseCoverage": 0.909199,
+    "coverage": 0.909199,
+    "fill": 0.375551
+  },
+  {
+    "asset": "malphite",
+    "joint": "spine",
+    "radius": 50.837,
+    "dynamic": [
+      -0.295,
+      54.73,
+      1.123
+    ],
+    "source": "joints",
+    "center": 56.663,
+    "height": 113.323,
+    "fullHeight": 113.323,
+    "localRadius": 1.286046,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine",
+    "autoRadius": 1.286046,
+    "baseRadius": 1.286046,
+    "baseCoverage": 0.917003,
+    "coverage": 0.917003,
+    "fill": 0.539034
+  },
+  {
+    "asset": "malzahar",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 37.183,
+    "dynamic": [
+      0,
+      157.781,
+      0
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 114.063,
+    "fullHeight": 114.104,
+    "localRadius": 0.929584,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 0.929584,
+    "baseRadius": 0.929584,
+    "baseCoverage": 0.933084,
+    "coverage": 0.933084,
+    "fill": 0.447991
+  },
+  {
+    "asset": "masteryi",
+    "joint": "pelvis",
+    "radius": 34.198,
+    "dynamic": [
+      0.024,
+      29.622,
+      1.152
+    ],
+    "source": "joints",
+    "center": 33.404,
+    "height": 66.808,
+    "fullHeight": 105.434,
+    "localRadius": 1.034497,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "masteryi_2013_idle1_anm",
+        0
+      ],
+      [
+        "masteryi_2013_idle1_anm",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "masteryi_2013_attack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.034497,
+    "baseRadius": 1.034497,
+    "baseCoverage": 0.88306,
+    "coverage": 0.88306,
+    "fill": 0.371333
+  },
+  {
+    "asset": "missfortune",
+    "joint": "pelvis",
+    "radius": 28.663,
+    "dynamic": [
+      -3.875,
+      42.893,
+      -2.733
+    ],
+    "source": "joints",
+    "center": 37.077,
+    "height": 74.103,
+    "fullHeight": 80.445,
+    "localRadius": 0.835991,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.827816,
+    "baseRadius": 0.827816,
+    "baseCoverage": 0.869027,
+    "coverage": 0.874052,
+    "fill": 0.362288
+  },
+  {
+    "asset": "nest_reksai",
+    "joint": "spine1",
+    "radius": 55.115,
+    "dynamic": [
+      1.88,
+      36.23,
+      1.624
+    ],
+    "source": "joints",
+    "center": 31.738,
+    "height": 63.476,
+    "fullHeight": 81.732,
+    "localRadius": 1.224778,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.224778,
+    "baseRadius": 1.224778,
+    "baseCoverage": 0.929101,
+    "coverage": 0.929101,
+    "fill": 0.404173
+  },
+  {
+    "asset": "nocturne",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 48.886,
+    "dynamic": [
+      -0.185,
+      139.543,
+      -12.501
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 40.295,
+    "fullHeight": 44.83,
+    "localRadius": 1.246584,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.2005,
+    "baseRadius": 1.1475,
+    "baseCoverage": 0.784058,
+    "coverage": 0.847383,
+    "fill": 0.276158
+  },
+  {
+    "asset": "olaf",
+    "joint": "spine",
+    "radius": 43.889,
+    "dynamic": [
+      -1.638,
+      43.731,
+      -4.846
+    ],
+    "source": "joints",
+    "center": 39.904,
+    "height": 79.721,
+    "fullHeight": 79.721,
+    "localRadius": 1.103618,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine",
+    "autoRadius": 1.103618,
+    "baseRadius": 1.103618,
+    "baseCoverage": 0.895432,
+    "coverage": 0.895432,
+    "fill": 0.371538
+  },
+  {
+    "asset": "ornn",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 62.125,
+    "dynamic": [
+      0.688,
+      48.796,
+      6.886
+    ],
+    "source": "joints",
+    "center": 45.44,
+    "height": 90.823,
+    "fullHeight": 107.999,
+    "localRadius": 1.443077,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 1.443077,
+    "baseRadius": 1.443077,
+    "baseCoverage": 0.910983,
+    "coverage": 0.910983,
+    "fill": 0.584605
+  },
+  {
+    "asset": "pantheon",
+    "joint": "spine1",
+    "radius": 50.433,
+    "dynamic": [
+      -1.349,
+      57.576,
+      3.58
+    ],
+    "source": "joints",
+    "center": 43.665,
+    "height": 87.329,
+    "fullHeight": 99.492,
+    "localRadius": 1.323869,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.323869,
+    "baseRadius": 1.323869,
+    "baseCoverage": 0.881768,
+    "coverage": 0.881768,
+    "fill": 0.366922
+  },
+  {
+    "asset": "pix",
+    "joint": "chest",
+    "radius": 17.687,
+    "dynamic": [
+      7.072,
+      145.066,
+      -8.543
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 22.264,
+    "fullHeight": 49.378,
+    "localRadius": 0.405337,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "chest",
+    "autoRadius": 0.356643,
+    "baseRadius": 0.366667,
+    "baseCoverage": 0.762818,
+    "coverage": 0.809937,
+    "fill": 0.256519
+  },
+  {
+    "asset": "reksai",
+    "joint": "spine1",
+    "radius": 55.115,
+    "dynamic": [
+      1.88,
+      36.23,
+      1.624
+    ],
+    "source": "joints",
+    "center": 31.738,
+    "height": 63.476,
+    "fullHeight": 81.732,
+    "localRadius": 1.224778,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.224778,
+    "baseRadius": 1.224778,
+    "baseCoverage": 0.929101,
+    "coverage": 0.929101,
+    "fill": 0.404173
+  },
+  {
+    "asset": "rift_herald",
+    "joint": "spine2",
+    "radius": 96,
+    "dynamic": [
+      0.047,
+      84.397,
+      -5.948
+    ],
+    "source": "joints",
+    "center": 72.426,
+    "height": 144.852,
+    "fullHeight": 151.748,
+    "localRadius": 2.295,
+    "manual": true,
+    "views": 32,
+    "poses": [
+      [
+        "Idle_Base",
+        0
+      ],
+      [
+        "Idle_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine2",
+    "autoRadius": 2.122001,
+    "baseRadius": 2.295,
+    "baseCoverage": 0.951132,
+    "coverage": 0.951132,
+    "fill": 0.44648
+  },
+  {
+    "asset": "samira",
+    "joint": "pelvis",
+    "radius": 29.732,
+    "dynamic": [
+      6.973,
+      47.389,
+      2.962
+    ],
+    "source": "joints",
+    "center": 42.549,
+    "height": 85.099,
+    "fullHeight": 98.253,
+    "localRadius": 0.758165,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle_anm",
+        0
+      ],
+      [
+        "Idle_anm",
+        0.8
+      ],
+      [
+        "Run_OOC_anm",
+        0.42
+      ],
+      [
+        "Attack1_Gun_Start_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.740384,
+    "baseRadius": 0.740384,
+    "baseCoverage": 0.853316,
+    "coverage": 0.862979,
+    "fill": 0.343184
+  },
+  {
+    "asset": "sand_soldier",
+    "joint": "pelvis",
+    "radius": 40.894,
+    "dynamic": [
+      -2.149,
+      47.153,
+      -12.707
+    ],
+    "source": "joints",
+    "center": 43.868,
+    "height": 87.499,
+    "fullHeight": 87.499,
+    "localRadius": 1.02235,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1_BASE",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.984785,
+    "baseRadius": 0.984785,
+    "baseCoverage": 0.837616,
+    "coverage": 0.846071,
+    "fill": 0.328354
+  },
+  {
+    "asset": "scuttle_crab",
+    "joint": "crab",
+    "radius": 38,
+    "dynamic": [
+      -0.406,
+      21.507,
+      -0.233
+    ],
+    "source": "joints",
+    "center": 23.316,
+    "height": 46.632,
+    "fullHeight": 56.71,
+    "localRadius": 0.979766,
+    "manual": true,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ]
+    ],
+    "autoJoint": "crab",
+    "autoRadius": 0.867988,
+    "baseRadius": 0.979766,
+    "baseCoverage": 0.983431,
+    "coverage": 0.983431,
+    "fill": 0.553395
+  },
+  {
+    "asset": "sett",
+    "joint": "spine1",
+    "radius": 42.301,
+    "dynamic": [
+      -1.477,
+      71.155,
+      1.158
+    ],
+    "source": "joints",
+    "center": 57.833,
+    "height": 115.666,
+    "fullHeight": 116.499,
+    "localRadius": 1.009444,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle_Base",
+        0
+      ],
+      [
+        "Idle_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1_Start",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.009444,
+    "baseRadius": 1.009444,
+    "baseCoverage": 0.91849,
+    "coverage": 0.91849,
+    "fill": 0.435104
+  },
+  {
+    "asset": "sion",
+    "joint": "pelvis",
+    "radius": 65.548,
+    "dynamic": [
+      1.739,
+      50.997,
+      1.559
+    ],
+    "source": "joints",
+    "center": 59.171,
+    "height": 118.342,
+    "fullHeight": 121.146,
+    "localRadius": 1.625041,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack_Tower2",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 1.625041,
+    "baseRadius": 1.625041,
+    "baseCoverage": 0.88097,
+    "coverage": 0.88097,
+    "fill": 0.412428
+  },
+  {
+    "asset": "sion-alt",
+    "joint": "spine1",
+    "radius": 51.846,
+    "dynamic": [
+      1.553,
+      58.831,
+      3.325
+    ],
+    "source": "joints",
+    "center": 55.054,
+    "height": 110.108,
+    "fullHeight": 111.002,
+    "localRadius": 1.285353,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Passive_Idle1",
+        0
+      ],
+      [
+        "Passive_Idle1",
+        0.8
+      ],
+      [
+        "Sion_Passive_Run_anm",
+        0.42
+      ],
+      [
+        "Passive_Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.285353,
+    "baseRadius": 1.285353,
+    "baseCoverage": 0.924586,
+    "coverage": 0.924586,
+    "fill": 0.535097
+  },
+  {
+    "asset": "sivir",
+    "joint": "pelvis",
+    "radius": 37.873,
+    "dynamic": [
+      -0.495,
+      33.219,
+      -1.87
+    ],
+    "source": "joints",
+    "center": 29.248,
+    "height": 58.496,
+    "fullHeight": 58.535,
+    "localRadius": 0.938942,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Spell1",
+        0.52
+      ]
+    ],
+    "autoJoint": "pelvis",
+    "autoRadius": 0.909888,
+    "baseRadius": 0.909888,
+    "baseCoverage": 0.84452,
+    "coverage": 0.860012,
+    "fill": 0.317766
+  },
+  {
+    "asset": "sona",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 56.253,
+    "dynamic": [
+      0,
+      145.476,
+      0
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 79.691,
+    "fullHeight": 90.983,
+    "localRadius": 1.421068,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.421068,
+    "baseRadius": 1.421068,
+    "baseCoverage": 0.925439,
+    "coverage": 0.925439,
+    "fill": 0.386484
+  },
+  {
+    "asset": "teemo",
+    "joint": "neck",
+    "radius": 32.797,
+    "dynamic": [
+      0.452,
+      23.801,
+      -1.835
+    ],
+    "source": "joints",
+    "center": 22.501,
+    "height": 45.003,
+    "fullHeight": 53.484,
+    "localRadius": 0.88329,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1_ASU_Teemo_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "neck",
+    "autoRadius": 0.88329,
+    "baseRadius": 0.88329,
+    "baseCoverage": 0.912339,
+    "coverage": 0.912339,
+    "fill": 0.437108
+  },
+  {
+    "asset": "tibbers",
+    "joint": "spine2",
+    "radius": 48.55,
+    "dynamic": [
+      1.115,
+      47.642,
+      3.403
+    ],
+    "source": "joints",
+    "center": 50.664,
+    "height": 101.308,
+    "fullHeight": 101.308,
+    "localRadius": 1.19536,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "annietibbers_idle1",
+        0
+      ],
+      [
+        "annietibbers_idle1",
+        0.8
+      ],
+      [
+        "annietibbers_run",
+        0.42
+      ],
+      [
+        "annietibbers_attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine2",
+    "autoRadius": 1.19536,
+    "baseRadius": 1.19536,
+    "baseCoverage": 0.938,
+    "coverage": 0.938,
+    "fill": 0.575061
+  },
+  {
+    "asset": "tristana",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 31.872,
+    "dynamic": [
+      -1.521,
+      24.648,
+      -2.622
+    ],
+    "source": "joints",
+    "center": 26.591,
+    "height": 52.969,
+    "fullHeight": 52.969,
+    "localRadius": 1.033759,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 1.033759,
+    "baseRadius": 1.033759,
+    "baseCoverage": 0.931845,
+    "coverage": 0.931845,
+    "fill": 0.387255
+  },
+  {
+    "asset": "tryndamere",
+    "joint": "hip",
+    "radius": 56.174,
+    "dynamic": [
+      0.283,
+      49.1,
+      2.518
+    ],
+    "source": "joints",
+    "center": 49.861,
+    "height": 99.721,
+    "fullHeight": 100.62,
+    "localRadius": 1.423255,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "HeldAttack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "hip",
+    "autoRadius": 1.402604,
+    "baseRadius": 1.402604,
+    "baseCoverage": 0.863641,
+    "coverage": 0.867774,
+    "fill": 0.335401
+  },
+  {
+    "asset": "twisted_fate",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 36.292,
+    "dynamic": [
+      -2.66,
+      50.841,
+      7.328
+    ],
+    "source": "joints",
+    "center": 41.655,
+    "height": 83.31,
+    "fullHeight": 85.069,
+    "localRadius": 1.04188,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "twistedfate_2012_idle1_anm",
+        0
+      ],
+      [
+        "twistedfate_2012_idle1_anm",
+        0.8
+      ],
+      [
+        "Run1",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.025961,
+    "baseRadius": 1.025961,
+    "baseCoverage": 0.86276,
+    "coverage": 0.871406,
+    "fill": 0.342239
+  },
+  {
+    "asset": "twitch",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 39.249,
+    "dynamic": [
+      0.145,
+      24.892,
+      -1.788
+    ],
+    "source": "joints",
+    "center": 25.293,
+    "height": 50.586,
+    "fullHeight": 51.885,
+    "localRadius": 1.128399,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1_Base",
+        0
+      ],
+      [
+        "Idle1_Base",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.128399,
+    "baseRadius": 1.128399,
+    "baseCoverage": 0.884239,
+    "coverage": 0.884239,
+    "fill": 0.361907
+  },
+  {
+    "asset": "void_scuttle_crab",
+    "joint": "crab",
+    "radius": 42.588,
+    "dynamic": [
+      -0.507,
+      27.151,
+      -0.291
+    ],
+    "source": "joints",
+    "center": 29.375,
+    "height": 58.366,
+    "fullHeight": 71.758,
+    "localRadius": 1.206651,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ]
+    ],
+    "autoJoint": "crab",
+    "autoRadius": 1.206651,
+    "baseRadius": 1.206651,
+    "baseCoverage": 0.940231,
+    "coverage": 0.940231,
+    "fill": 0.680685
+  },
+  {
+    "asset": "void_spawn",
+    "joint": "thorax",
+    "radius": 28.15,
+    "dynamic": [
+      -0.982,
+      24.035,
+      5.418
+    ],
+    "source": "joints",
+    "center": 22.696,
+    "height": 45.392,
+    "fullHeight": 45.56,
+    "localRadius": 0.717821,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "VoidSpawn_TurretAttack1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "thorax",
+    "autoRadius": 0.717821,
+    "baseRadius": 0.717821,
+    "baseCoverage": 0.905632,
+    "coverage": 0.905632,
+    "fill": 0.50764
+  },
+  {
+    "asset": "voidfish",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 26.859,
+    "dynamic": [
+      -0.005,
+      138.452,
+      0.843
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 31.212,
+    "fullHeight": 36.035,
+    "localRadius": 0.723128,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "attack_1_anm",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 0.723128,
+    "baseRadius": 0.723128,
+    "baseCoverage": 0.914667,
+    "coverage": 0.914667,
+    "fill": 0.439545
+  },
+  {
+    "asset": "voidfish_ranged",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 25.495,
+    "dynamic": [
+      1.173,
+      139.705,
+      -10.518
+    ],
+    "source": "joints",
+    "center": 140,
+    "height": 20.639,
+    "fullHeight": 41.469,
+    "localRadius": 0.686415,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "ranged_idle",
+        0
+      ],
+      [
+        "ranged_idle",
+        0.8
+      ],
+      [
+        "ranged_run",
+        0.42
+      ],
+      [
+        "ranged_attack",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 0.686415,
+    "baseRadius": 0.686415,
+    "baseCoverage": 0.932735,
+    "coverage": 0.932735,
+    "fill": 0.470992
+  },
+  {
+    "asset": "voidling",
+    "joint": "c_buffbone_glb_chest_loc",
+    "radius": 28.295,
+    "dynamic": [
+      -3.043,
+      14.351,
+      5.887
+    ],
+    "source": "joints",
+    "center": 16.681,
+    "height": 33.363,
+    "fullHeight": 33.762,
+    "localRadius": 0.650779,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_chest_loc",
+    "autoRadius": 0.627238,
+    "baseRadius": 0.627238,
+    "baseCoverage": 0.838299,
+    "coverage": 0.864935,
+    "fill": 0.334003
+  },
+  {
+    "asset": "voidmite",
+    "joint": "spine2",
+    "radius": 19.308,
+    "dynamic": [
+      -0.133,
+      12.68,
+      -1.34
+    ],
+    "source": "joints",
+    "center": 17.112,
+    "height": 34.194,
+    "fullHeight": 34.888,
+    "localRadius": 0.512872,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Ranged_Run",
+        0.42
+      ],
+      [
+        "Ranged_Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine2",
+    "autoRadius": 0.512872,
+    "baseRadius": 0.512872,
+    "baseCoverage": 0.920937,
+    "coverage": 0.920937,
+    "fill": 0.535912
+  },
+  {
+    "asset": "xin",
+    "joint": "spine1",
+    "radius": 42.156,
+    "dynamic": [
+      -0.946,
+      47.988,
+      0.424
+    ],
+    "source": "joints",
+    "center": 38.474,
+    "height": 76.949,
+    "fullHeight": 86.618,
+    "localRadius": 1.138217,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "IdleBase",
+        0
+      ],
+      [
+        "IdleBase",
+        0.8
+      ],
+      [
+        "RunBase",
+        0.42
+      ],
+      [
+        "Attack1_Hit",
+        0.52
+      ]
+    ],
+    "autoJoint": "spine1",
+    "autoRadius": 1.042321,
+    "baseRadius": 1.042321,
+    "baseCoverage": 0.777775,
+    "coverage": 0.806645,
+    "fill": 0.286382
+  },
+  {
+    "asset": "yorick",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 58.584,
+    "dynamic": [
+      -4.227,
+      45.044,
+      -0.965
+    ],
+    "source": "joints",
+    "center": 40.758,
+    "height": 81.515,
+    "fullHeight": 122.288,
+    "localRadius": 1.440873,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Idle1",
+        0
+      ],
+      [
+        "Idle1",
+        0.8
+      ],
+      [
+        "Run_Base",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "c_buffbone_glb_center_loc",
+    "autoRadius": 1.440873,
+    "baseRadius": 1.440873,
+    "baseCoverage": 0.905658,
+    "coverage": 0.905658,
+    "fill": 0.400498
+  },
+  {
+    "asset": "ziggs",
+    "joint": "chest",
+    "radius": 23.611,
+    "dynamic": [
+      -0.04,
+      19.78,
+      -3.642
+    ],
+    "source": "joints",
+    "center": 22.014,
+    "height": 44.028,
+    "fullHeight": 44.48,
+    "localRadius": 0.702436,
+    "manual": false,
+    "views": 32,
+    "poses": [
+      [
+        "Ziggs_Idle1_anm",
+        0
+      ],
+      [
+        "Ziggs_Idle1_anm",
+        0.8
+      ],
+      [
+        "Run",
+        0.42
+      ],
+      [
+        "Attack1",
+        0.52
+      ]
+    ],
+    "autoJoint": "chest",
+    "autoRadius": 0.702436,
+    "baseRadius": 0.702436,
+    "baseCoverage": 0.944911,
+    "coverage": 0.944911,
+    "fill": 0.629442
+  },
+  {
+    "asset": "scuttle_crab-death",
+    "joint": "crab",
+    "radius": 34.173,
+    "dynamic": [
+      -0.001,
+      17.746,
+      -0.001
+    ],
+    "source": "solid",
+    "center": 25.616,
+    "height": 51.232,
+    "fullHeight": 53.153,
+    "localRadius": 1.036571,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "scuttle_shrine_sequence",
+        0
+      ],
+      [
+        "scuttle_shrine_sequence",
+        0.8
+      ],
+      [
+        "scuttle_shrine_sequence",
+        0.42
+      ]
+    ],
+    "autoJoint": "crab",
+    "autoRadius": 1.036571,
+    "baseRadius": 1.036571,
+    "baseCoverage": 0.935313,
+    "coverage": 0.935313,
+    "fill": 0.62675
+  },
+  {
+    "asset": "void_scuttle_crab-death",
+    "joint": "crab",
+    "radius": 42.663,
+    "dynamic": [
+      -0.001,
+      22.409,
+      -0.001
+    ],
+    "source": "solid",
+    "center": 31.924,
+    "height": 63.849,
+    "fullHeight": 65.963,
+    "localRadius": 1.422114,
+    "manual": false,
+    "views": 24,
+    "poses": [
+      [
+        "scuttle_shrine_sequence",
+        0
+      ],
+      [
+        "scuttle_shrine_sequence",
+        0.8
+      ],
+      [
+        "scuttle_shrine_sequence",
+        0.42
+      ]
+    ],
+    "autoJoint": "crab",
+    "autoRadius": 1.422114,
+    "baseRadius": 1.422114,
+    "baseCoverage": 0.926254,
+    "coverage": 0.926254,
+    "fill": 0.642849
+  }
+]
