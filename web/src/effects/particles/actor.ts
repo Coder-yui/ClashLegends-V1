@@ -1,0 +1,854 @@
+import { HitOcclusion } from "./hit-occlusion";
+import { sourceSize, warningCenterReference } from "../size/spell-references";
+import type { LiveParticles } from "../../generated/ltk-particles";
+import * as T from "three";
+import {
+  continuousEmission,
+  phaseScales,
+  pillarLayerAge,
+  pillarLayerScale,
+  stormsurge,
+  stormsurgeRayScale,
+} from "../size/calibration";
+import {
+  usesNativeBoundSize,
+  layerSizeFactor,
+  nativeBoundSizeFactor,
+  referenceHeight,
+  type LayerSizeRule,
+} from "../size/dimensions";
+import { towerDisableSeconds, towerDisableSystem } from "../bindings/medium-lightning";
+import { type Layer, type Track, particleSizeRules, orderOf, inputMask } from "./format";
+import { skinVertex } from "./shaders";
+
+function writeTrailIndices(indices: { [i: number]: number }, offset: number, first: number, end: number) {
+  for (let k = first + 2; k < end; k += 2) {
+    indices[offset++] = k - 2;
+    indices[offset++] = k - 1;
+    indices[offset++] = k;
+    indices[offset++] = k;
+    indices[offset++] = k - 1;
+    indices[offset++] = k + 1;
+  }
+  return offset;
+}
+
+interface Batch {
+  mesh: T.Mesh;
+  secondWarp?: T.ShaderMaterial;
+  data: T.InterleavedBuffer;
+  capacity: number;
+}
+type Pose = { age: number; distance: number; position: T.Vector3; orientation: T.Quaternion };
+export type FlightPath = {
+  seconds: number;
+  pose(age: number, position: T.Vector3, orientation: T.Quaternion): void;
+};
+export type ArcSpell = "stasis" | "mega_inferno_bomb" | "explosive_cask";
+export function spellFlightPath(kind: ArcSpell, x: number, z: number, dx: number, dz: number, seconds: number, heightScale = 1): FlightPath {
+  const cask = kind === "explosive_cask", sine = kind !== "mega_inferno_bomb";
+  const launch = (cask ? 45 : sine ? 60 : 100) * heightScale;
+  const peak = (cask ? 140 : sine ? 160 : 230) * heightScale;
+  const aim = new T.Matrix4(), tangent = new T.Vector3(), zero = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+  return {
+    seconds,
+    pose(age, position, orientation) {
+      const f = T.MathUtils.clamp(age / seconds, 0, 1);
+      const arc = sine ? Math.sin(Math.PI * f) : 4 * f * (1 - f);
+      const slope = sine ? Math.PI * Math.cos(Math.PI * f) : 4 * (1 - 2 * f);
+      position.set(x + dx * f, launch * (1 - f) + peak * arc + (cask ? 2.4 : 0), z + dz * f);
+      tangent.set(dx, peak * slope - launch, dz);
+      orientation.setFromRotationMatrix(aim.lookAt(zero, tangent, up));
+    },
+  };
+}
+export const missileOrientation = new T.Quaternion(
+  0,
+  Math.SQRT1_2,
+  Math.SQRT1_2,
+  0,
+);
+const beamFilter = new Set(["Left_outline", "Left_outline1", "Right_outline1"]);
+const hiddenSlot = new T.Material();
+hiddenSlot.visible = false;
+const nameEncoder = new TextEncoder();
+// GLB material slots preserve the original LoL submesh names.
+function surfaceHash(name: string) {
+  let hash = 0x811c9dc5;
+  for (const byte of nameEncoder.encode(name.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
+  return hash >>> 0;
+}
+function overlaySlots(layer: Layer, source: T.Mesh, material: T.ShaderMaterial) {
+  const slots = Array.isArray(source.material) ? source.material : [source.material];
+  const filtered = !!(layer.hostMeshes || layer.alwaysMeshes);
+  const always = slots.map(slot => !!layer.alwaysMeshes?.includes(surfaceHash(slot.name)));
+  const allowed = slots.map((slot, i) =>
+    !filtered || always[i] || !!layer.hostMeshes?.includes(surfaceHash(slot.name)));
+  if (!allowed.some(Boolean)) return;
+  const selection = (mask: boolean[]) => Array.isArray(source.material) ?
+    mask.map(draw => draw ? material : hiddenSlot) : material;
+  return { source, visible: selection(allowed), hidden: selection(always), showHidden: always.some(Boolean) };
+}
+export type ParticleQuality = "high" | "low" | "off";
+export type PreviewFlight = { x: number; y?: number; z: number; angle: number; distance: number; seconds: number };
+
+export class ParticleActor {
+  hitReceiver?: number;
+  hitOcclusion?: HitOcclusion;
+  private readonly live: LiveParticles;
+  private readonly seed: number;
+  private readonly timedRuns = new Map<string, LiveParticles>();
+  private readonly paletteShifts: (number[] | undefined)[] = [];
+  private rows: Float32Array;
+  private birthPositions: Float32Array;
+  private streakCenter?: number;
+  private height = NaN;
+  private readonly birthSizes: number[] = [];
+  private readonly offsetDeltas: number[] = [];
+  get boundHeight() { return this.height; }
+  set boundHeight(value: number) {
+    if (value === this.height) return;
+    this.height = value;
+    const factor = this.name.startsWith("baron/") || usesNativeBoundSize(this.name) ? nativeBoundSizeFactor : layerSizeFactor;
+    for (const [index, rule] of Object.entries(this.sizeRules ?? {})) {
+      this.birthSizes[+index] = factor(value, rule.size);
+      this.offsetDeltas[+index] = factor(value, rule.offset) - 1;
+    }
+  }
+  private readonly sizeRules?: Record<number, LayerSizeRule>;
+  onlyLayers?: ReadonlySet<string>;
+  enemyTint = false;
+  innerFraction?: number;
+  lingerAtRest = false;
+  fieldRadius?: number;
+  deathAge?: number;
+  overlayTime?: number;
+  readonly root = new T.Group();
+  private overlays = new Map<
+    string,
+    { material: T.ShaderMaterial; meshes: T.Mesh[]; sources: readonly T.Mesh[]; hosts: NonNullable<ReturnType<typeof overlaySlots>>[] }
+  >();
+  sources?: readonly T.Mesh[];
+  private batches = new Map<number, Batch>();
+  private path: Pose[] = [];
+  private knownPath = false;
+  private lastAge = -1;
+  private birthPosition = new T.Vector3();
+  private birthRotation = new T.Quaternion();
+  private rotationInverse = new T.Quaternion();
+  private relativeRotation = new T.Quaternion();
+  private blendedRotation = new T.Quaternion();
+  private axis = new T.Vector3();
+  readonly viewDirection = new T.Vector3(0, -0.809, -0.588);
+  private cameraLocal = new T.Vector3();
+  private oldest = 0;
+  emissionFrom = -Infinity;
+  inputs = 0;
+  cableStart?: T.Vector3;
+  cableEnd?: T.Vector3;
+  beamLength = 3410;
+  drawn = 0;
+  constructor(
+    readonly name: string,
+    readonly track: Track,
+    eventKey?: string,
+  ) {
+    let seed = 79;
+    for (const char of eventKey ?? "") seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+    this.seed = seed >>> 0;
+    this.live = track.createLive(this.seed);
+    this.rows = this.live.rows;
+    this.birthPositions = this.live.birthPositions;
+    this.sizeRules = particleSizeRules(name);
+    this.boundHeight = referenceHeight;
+    this.root.name = name;
+  }
+  setFlightPath(flight: FlightPath) {
+    // Particle births can precede the first displayed frame (seek, late load).
+    // Include half steps so cumulative distance also follows the turning arc.
+    const steps = Math.max(1, Math.ceil(flight.seconds * this.track.liveHz * 2));
+    this.path = [];
+    for (let i = 0; i <= steps; i++) {
+      const age = flight.seconds * i / steps, position = new T.Vector3(), orientation = new T.Quaternion();
+      flight.pose(age, position, orientation);
+      const last = this.path.at(-1);
+      const distance = last ? last.distance + last.position.distanceTo(position) : 0;
+      this.path.push({ age, position, orientation, distance });
+    }
+    this.knownPath = true;
+    this.oldest = 0;
+  }
+  previewMotion(age: number, flight?: PreviewFlight, speed = this.track.missileSpeed) {
+    if (flight) {
+      const { x, z, angle, distance, seconds } = flight;
+      const orientation = this.root.quaternion.setFromAxisAngle(this.axis.set(0, 1, 0), angle).multiply(missileOrientation);
+      this.path = [0, Math.min(age, seconds), age].map(t => {
+        const travel = distance * Math.min(t / seconds, 1);
+        return { age: t, distance: travel, orientation,
+          position: new T.Vector3(x + travel * Math.sin(angle), flight.y ?? (this.name === "sona/wave" ? 0 : referenceHeight), z + travel * Math.cos(angle)) };
+      });
+      this.root.position.copy(this.path[2].position);
+      this.oldest = 0;
+      this.lastAge = age;
+      return;
+    }
+    // Keep the preview camera on the missile, with its travelled path behind it.
+    // The wave instead crosses the preview and stops after half a second.
+    const zAt = speed !== undefined
+      ? (t: number) => (t - age) * speed
+      : (t: number) => 1280 * Math.min(0.5, t) - 320;
+    this.root.quaternion.copy(missileOrientation);
+    const height = speed === undefined ? 0 : referenceHeight;
+    this.root.position.set(0, height, zAt(age));
+    this.oldest = 0;
+    this.lastAge = age;
+    this.path = [0, Math.min(age, 0.5), age].map((t) => ({
+      age: t,
+      distance: Math.abs(zAt(t) - zAt(0)),
+      position: new T.Vector3(0, height, zAt(t)),
+      orientation: missileOrientation,
+    }));
+  }
+  private batch(i: number, size: number, trail: boolean) {
+    const old = this.batches.get(i);
+    if (old && old.capacity >= size) return old;
+    if (old) {
+      old.mesh.removeFromParent();
+      old.mesh.geometry.dispose();
+      old.secondWarp?.dispose();
+    }
+    const capacity = 2 ** Math.ceil(Math.log2(Math.max(size, 1)));
+    const geo = trail
+      ? new T.BufferGeometry()
+      : new T.InstancedBufferGeometry();
+    if (trail) {
+      geo.setAttribute(
+        "position",
+        new T.Float32BufferAttribute(
+          new Float32Array(capacity * 3),
+          3,
+        ).setUsage(T.DynamicDrawUsage),
+      );
+      geo.setAttribute(
+        "uv",
+        new T.Float32BufferAttribute(
+          new Float32Array(capacity * 2),
+          2,
+        ).setUsage(T.DynamicDrawUsage),
+      );
+      geo.setAttribute(
+        "color",
+        new T.Uint8BufferAttribute(
+          new Uint8Array(capacity * 4).fill(255),
+          4,
+          true,
+        ),
+      );
+      const triangles: number[] = [];
+      writeTrailIndices(triangles, 0, 0, capacity);
+      geo.setIndex(triangles);
+      if (this.live.trailEnds[i]) geo.index!.setUsage(T.DynamicDrawUsage);
+    } else {
+      const source = this.track.shapes[i];
+      // Three releases the GPU buffers of a disposed geometry, including
+      // its attributes. Each live batch needs its own handles when another
+      // batch expires or grows. The immutable CPU arrays can stay shared.
+      if (source.index) geo.setIndex(new T.BufferAttribute(source.index.array, 1));
+      for (const attr of ["position", "color", "uv"]) {
+        const { array, itemSize, normalized } = source.getAttribute(attr);
+        const animated = attr === "position" && source.morphAttributes.position;
+        geo.setAttribute(attr, new T.BufferAttribute(animated ? array.slice() : array, itemSize, normalized));
+      }
+      if (this.track.layers[i].meshFresnel) {
+        geo.computeVertexNormals();
+        // Positions have already been mirrored in X. Restore the native
+        // outward normal without reversing the mesh's authored winding.
+        const normals = geo.getAttribute("normal");
+        for (let n = 0; n < normals.count; n++)
+          normals.setXYZ(n, -normals.getX(n), -normals.getY(n), -normals.getZ(n));
+      }
+    }
+    const data = trail
+      ? new T.InterleavedBuffer(new Float32Array(capacity * 40), 40)
+      : new T.InstancedInterleavedBuffer(new Float32Array(capacity * 40), 40);
+    data.setUsage(T.DynamicDrawUsage);
+    for (let j = 0; j < 10; j++)
+      geo.setAttribute(
+        "p" + j,
+        new T.InterleavedBufferAttribute(data, 4, j * 4),
+      );
+    const layer = this.track.layers[i];
+    const original = this.track.materials[i];
+    const material = this.hitOcclusion?.material(original) ?? original;
+    const mesh = new T.Mesh(geo, material);
+    mesh.name = layer.name;
+    // Materials are shared across casts. Bind the viewing side per draw.
+    if (material.uniforms.enemyPulse) mesh.onBeforeRender = () => {
+      material.uniforms.enemyPulse.value = this.enemyTint;
+      material.uniformsNeedUpdate = true;
+    };
+    // Veigar offsets the warning ring and orbit by +20. Anchor their shared
+    // boundary at the formed cage's ground plane in both camera views.
+    const warning = this.name === "event_horizon/warning" || this.name === "event_horizon/warning_red";
+    if (warning && ["GroundRing", "Orbit", "SparklesTrail"].includes(layer.name)) mesh.position.y = -20;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = orderOf(layer);
+    // The gate draws both BirthSpit layers above the idle ball (native pass 999).
+    if (this.name === "void_gate/spit") mesh.renderOrder += 1000 * 4096;
+    let secondWarp: T.ShaderMaterial | undefined;
+    if (layer.phases.warpsEarly && layer.phases.warpsLate) {
+      secondWarp = material.clone();
+      secondWarp.uniforms = {
+        ...material.uniforms,
+        backdrop: this.track.lateScreen,
+        backdropEncoded: this.track.lateScreenEncoded,
+      };
+      secondWarp.transparent = true;
+      secondWarp.userData.beforeLate = false;
+      const late = new T.Mesh(geo, secondWarp);
+      late.frustumCulled = false;
+      late.renderOrder = orderOf(layer, false);
+      mesh.add(late);
+    }
+    const boundMesh = this.name === "aurelionsol_q" && !!layer.meshFile;
+    if (layer.quadType === 6 && layer.meshFile) {
+      const shape = this.track.shapes[i];
+      shape.computeBoundingBox();
+      this.track.materials[i].uniforms.beamMeshZ.value.set(
+        shape.boundingBox!.min.z,
+        shape.boundingBox!.max.z,
+      );
+    }
+    if (boundMesh || layer.quadType === 6)
+      mesh.onBeforeRender = () => {
+        const m = this.track.materials[i];
+        m.uniforms.cable.value = this.cableStart ? 1 : 0;
+        if (this.cableStart && this.cableEnd) {
+          m.uniforms.cableStart.value.copy(this.cableStart);
+          m.uniforms.cableEnd.value.copy(this.cableEnd);
+        }
+        m.uniforms.beamLength.value = this.beamLength;
+        m.uniforms.channelMeshLength.value = boundMesh ? 350 : 0;
+        m.uniformsNeedUpdate = true;
+      };
+    if (layer.palette?.animated) {
+      this.animatePalette(mesh, i);
+      for (const child of mesh.children) if (child instanceof T.Mesh) this.animatePalette(child, i);
+    }
+    this.bindHitMaterial(mesh);
+    for (const child of mesh.children) if (child instanceof T.Mesh) this.bindHitMaterial(child);
+    this.root.add(mesh);
+    const batch = { mesh, data, capacity, secondWarp };
+    this.batches.set(i, batch);
+    return batch;
+  }
+  private bindHitMaterial(mesh: T.Mesh) {
+    const occlusion = this.hitOcclusion;
+    if (!occlusion) return;
+    const previous = mesh.onBeforeRender;
+    mesh.onBeforeRender = (...args) => {
+      previous.apply(mesh, args);
+      const material = args[4] as T.ShaderMaterial;
+      material.uniforms.receiverSlot.value = occlusion.slots.get(this.hitReceiver!) ?? 0;
+      material.uniformsNeedUpdate = true;
+    };
+  }
+  private animatePalette(mesh: T.Mesh, layer: number) {
+    const previous = mesh.onBeforeRender;
+    mesh.onBeforeRender = (...args) => {
+      previous.apply(mesh, args);
+      const material = mesh.material as T.ShaderMaterial;
+      const shift = this.paletteShifts[layer];
+      if (shift) material.uniforms.paletteShift.value.fromArray(shift);
+      material.uniformsNeedUpdate = true;
+    };
+  }
+  private overlay(layer: number, particle: number, row: number) {
+    const sources = this.sources;
+    if (!sources?.length) return;
+    const key = layer + "/" + particle;
+    let group = this.overlays.get(key);
+    if (group && group.sources !== sources) {
+      group.meshes.forEach((m) => m.removeFromParent());
+      group.material.dispose();
+      this.overlays.delete(key);
+      group = undefined;
+    }
+    if (!group) {
+      const original = this.hitOcclusion?.material(this.track.materials[layer]) ?? this.track.materials[layer],
+        material = original.clone();
+      material.uniforms = { ...original.uniforms };
+      material.vertexColors = false;
+      material.vertexShader = skinVertex;
+      if (this.name === "tidal_wave/haste" && this.track.layers[layer].name === "GhostImages1") {
+        material.defines.SKIN_DRIFT = 1;
+        material.uniforms.skinDrift = { value: new T.Vector3() };
+      }
+      if (this.name === "stasis/native/body") {
+        material.defines.STASIS_SKIN = 1;
+        material.uniforms.skinAnchor = { value: this.root.position };
+      }
+      const decodeUV = this.name === "stasis/native/body" || this.track.layers[layer].fixedAlphaUV || this.track.layers[layer].attachedMaterial;
+      if (decodeUV) {
+        material.defines.DECODE_SKIN_UV = 1;
+        material.uniforms.skinUvTransform = { value: new T.Matrix3() };
+      }
+      for (let j = 0; j < 10; j++)
+        material.uniforms["p" + j] = { value: new T.Vector4() };
+      const hosts = sources.flatMap(source => {
+        const slots = overlaySlots(this.track.layers[layer], source, material);
+        return slots ? [slots] : [];
+      });
+      const meshes = hosts.map(({ source }) => {
+        // The unlit tower and Sun Disc GLBs omit normals. Build the missing
+        // channel once in bind pose; the attached shader skins it per frame.
+        if (this.track.layers[layer].attachedFresnel && !source.geometry.hasAttribute("normal"))
+          source.geometry.computeVertexNormals();
+        const mesh =
+          source instanceof T.SkinnedMesh
+            ? new T.SkinnedMesh(source.geometry, material)
+            : new T.Mesh(source.geometry, material);
+        if (mesh instanceof T.SkinnedMesh) {
+          const skinned = source as T.SkinnedMesh;
+          mesh.bind(skinned.skeleton, skinned.bindMatrix);
+          // The renderer recomputes bindMatrixInverse from this mode on every draw.
+          mesh.bindMode = skinned.bindMode;
+        }
+        if (decodeUV) {
+          // gltfpack stores the UV decode in each primitive's base-color texture transform.
+          // Restore the source UVs before sampling the particle texture and mask.
+          mesh.onBeforeRender = (_renderer, _scene, _camera, _geometry, _material, group) => {
+            const slot = (group as { materialIndex?: number } | null)?.materialIndex ?? 0;
+            const host = Array.isArray(source.material) ? source.material[slot] : source.material;
+            const map = (host as T.MeshBasicMaterial | undefined)?.map;
+            const transform: T.Matrix3 = material.uniforms.skinUvTransform.value;
+            if (map) {
+              if (map.matrixAutoUpdate) map.updateMatrix();
+              transform.copy(map.matrix);
+            } else transform.identity();
+            material.uniformsNeedUpdate = true;
+          };
+        }
+        mesh.matrixAutoUpdate = false;
+        mesh.matrixWorldAutoUpdate = false;
+        mesh.frustumCulled = false;
+        mesh.renderOrder = orderOf(this.track.layers[layer]);
+        if (this.track.layers[layer].palette?.animated) this.animatePalette(mesh, layer);
+        this.bindHitMaterial(mesh);
+        this.root.add(mesh);
+        return mesh;
+      });
+      group = { material, meshes, sources, hosts };
+      this.overlays.set(key, group);
+    }
+    for (let j = 0; j < 10; j++)
+      group.material.uniforms["p" + j].value.fromArray(
+        this.rows,
+        row + j * 4,
+      );
+    if (
+      this.overlayTime !== undefined &&
+      this.track.layers[layer].name === "Additive_Tent_Lines"
+    )
+      group.material.uniforms.p8.value.x +=
+        0.1 * Math.max(0, this.overlayTime - 1);
+    const drift = group.material.uniforms.skinDrift;
+    if (drift) this.tidalDrift(drift.value, this.rows[row + 38], this.track.layers[layer].bind);
+    group.meshes.forEach((mesh, j) => {
+      const host = group.hosts[j], source = host.source;
+      source.updateWorldMatrix(true, false);
+      mesh.matrixWorld.copy(source.matrixWorld);
+      mesh.visible = source.visible || host.showHidden;
+      mesh.material = source.visible ? host.visible : host.hidden;
+      if (mesh instanceof T.SkinnedMesh)
+        mesh.bindMatrixInverse.copy(
+          (source as T.SkinnedMesh).bindMatrixInverse,
+        );
+    });
+    if (group.meshes.some((mesh) => mesh.visible)) {
+      this.inputs |= inputMask(this.track.layers[layer], !!this.hitOcclusion, this.name);
+      this.drawn++;
+    }
+  }
+  // Nami_Base_P_buf / GhostImages1. The skin already follows the entire
+  // host translation. Subtract the share left behind by each simulation step
+  // after skinning, so an attached skeleton's inverse bind cannot cancel it.
+  private tidalDrift(out: T.Vector3, birth: number, initial: number) {
+    out.set(0, 0, 0);
+    if (this.path.length < 2) return;
+    const hz = this.track.liveHz;
+    const later = this.axis.copy(this.root.position);
+    for (let end = this.lastAge; end > birth + 1e-6;) {
+      const start = Math.max(birth, (Math.ceil(end * hz - 1e-6) - 1) / hz);
+      this.birthPose(start);
+      // Linear bindWeight 0.5 -> 0 over particleLifetime 0.23 s.
+      const weight = initial * Math.max(0, 1 - (end - birth) / 0.23);
+      out.addScaledVector(later.sub(this.birthPosition), weight - 1);
+      later.copy(this.birthPosition);
+      end = start;
+    }
+  }
+  private birthPose(age: number) {
+    let hi = this.path.length - 1,
+      lo = 0;
+    while (lo < hi) {
+      const mid = (hi + lo) >> 1;
+      if (this.path[mid].age < age) lo = mid + 1;
+      else hi = mid;
+    }
+    const b = this.path[lo],
+      a = this.path[Math.max(0, lo - 1)];
+    const t =
+      b.age > a.age
+        ? T.MathUtils.clamp((age - a.age) / (b.age - a.age), 0, 1)
+        : 1;
+    this.birthPosition.lerpVectors(a.position, b.position, t);
+    this.birthRotation.slerpQuaternions(a.orientation, b.orientation, t);
+    return T.MathUtils.lerp(a.distance, b.distance, t);
+  }
+  private localPoint(
+    row: number,
+    bind: number,
+    moving: boolean,
+    out: T.Vector3,
+    offsetDelta: number,
+  ) {
+    const a = this.rows;
+    out.set(a[row + 1], a[row + 2], a[row + 3]);
+    if (this.streakCenter !== undefined) {
+      const center = a[row + 6] * this.streakCenter;
+      out.x += 125 - a[row + 14] * center;
+      out.y -= a[row + 17] * center;
+      out.z -= a[row + 20] * center;
+    }
+    if (offsetDelta) {
+      const start = row / this.track.width * 3;
+      out.x += this.birthPositions[start] * offsetDelta;
+      out.y += this.birthPositions[start + 1] * offsetDelta;
+      out.z += this.birthPositions[start + 2] * offsetDelta;
+    }
+    if (moving && bind < 1) {
+      this.birthPose(a[row + 38]);
+      this.birthPosition
+        .sub(this.root.position)
+        .applyQuaternion(this.rotationInverse)
+        .divideScalar(this.root.scale.x);
+      this.relativeRotation.multiplyQuaternions(
+        this.rotationInverse,
+        this.birthRotation,
+      );
+      this.blendedRotation.identity().slerp(this.relativeRotation, 1 - bind);
+      out
+        .applyQuaternion(this.blendedRotation)
+        .addScaledVector(this.birthPosition, 1 - bind);
+    }
+    return out;
+  }
+  sample(
+    age: number,
+    quality: ParticleQuality,
+    muted: ReadonlySet<string>,
+    moving: boolean,
+    cutoff = Infinity,
+    preview = false,
+  ) {
+    const t = this.track;
+    if (!this.knownPath && age < this.lastAge) {
+      this.path = [];
+      this.oldest = age;
+    }
+    const lastPose = this.path.at(-1);
+    if (moving && !this.knownPath && lastPose?.age !== age) {
+      this.path.push({
+        age,
+        distance: lastPose ? lastPose.distance + lastPose.position.distanceTo(this.root.position) : 0,
+        position: this.root.position.clone(),
+        orientation: this.root.quaternion.clone(),
+      });
+      while (this.path.length > 2 && this.path[1].age < age - 4)
+        this.path.shift();
+      if (this.lastAge < 0) this.oldest = age;
+    }
+    this.lastAge = age;
+    this.rotationInverse.copy(this.root.quaternion).invert();
+    this.cameraLocal
+      .copy(this.viewDirection)
+      .applyQuaternion(this.rotationInverse);
+    this.drawn = 0;
+    this.inputs = 0;
+    const endTime = continuousEmission(this.name) ? Infinity : t.duration;
+    this.live.advanceTo(Math.min(age, endTime));
+    const point = new T.Vector3(),
+      prev = new T.Vector3(),
+      side = new T.Vector3(),
+      previousSide = new T.Vector3();
+    for (const group of this.overlays.values())
+      for (const mesh of group.meshes) mesh.visible = false;
+    const towerDisable = !preview && this.name === towerDisableSystem;
+    const recovered = towerDisable && age >= towerDisableSeconds;
+    // Suction has its own +Z velocity. On a seek, birthPose can use the
+    // first known receiver pose for older live points, even at rest.
+    const trailFrom = this.oldest > 0.09 && this.name !== "stellar_convergence/suction" ? this.oldest : 0;
+    for (let i = 0; i < t.layers.length; i++) {
+      const layer = t.layers[i],
+        trail = [4, 5].includes(layer.quadType);
+      const pillar =
+        this.fieldRadius !== undefined && this.name === "pillar_of_ice/pillar";
+      let run = this.live;
+      if (pillar) {
+        const time = pillarLayerAge(layer.name, age, this.deathAge);
+        if (time !== age) {
+          const group = layer.name === "ice_pillar" ? "body" : "ground";
+          if (!this.timedRuns.has(group)) this.timedRuns.set(group, t.createLive(this.seed));
+          run = this.timedRuns.get(group)!;
+          run.advanceTo(Math.min(time, t.duration));
+        }
+      }
+      // Volibear R's 5.9 s EndFlash_A is authored for a six-second disable.
+      // The card uses two seconds. Keep the other seven emitter clocks intact.
+      if (towerDisable && layer.name === "EndFlash_A" && age >= towerDisableSeconds - 0.1) {
+        let flash = this.timedRuns.get("endFlash");
+        if (!flash) this.timedRuns.set("endFlash", flash = t.createLive(this.seed));
+        flash.advanceTo(age + 6 - towerDisableSeconds);
+        run = flash;
+      }
+      const { offsets, rows } = run;
+      const start = offsets[i], end = offsets[i + 1];
+      const hostTrail = t.hostDrivenWake && moving && trail;
+      this.rows = rows;
+      this.birthPositions = run.birthPositions;
+      this.paletteShifts[i] = run.paletteShifts[i];
+      this.streakCenter = t.streakCenters.get(i);
+      const emissionEnd = recovered ? Math.min(cutoff, towerDisableSeconds) : cutoff;
+      const hide =
+        (recovered && (layer.name === "Temp_Avatar" || layer.name === "Darkening_B")) ||
+        quality === "off" ||
+        age > endTime ||
+        muted.has(layer.name) ||
+        (!preview && this.name === "sona/wave" && beamFilter.has(layer.name)) ||
+        (quality === "low" && !!layer.distortion);
+      const old = this.batches.get(i);
+      if (old) old.mesh.visible = false;
+      if (
+        hide ||
+        (this.onlyLayers && !this.onlyLayers.has(layer.name)) ||
+        end === start ||
+        (Number.isFinite(cutoff) && !this.lingerAtRest && layer.bind >= 1 && !trail && !this.name.startsWith("jayce/stance_"))
+      )
+        continue;
+      if (layer.quadType === 11) {
+        for (let p = start; p < end; p++)
+          if (rows[p * t.width + 38] <= cutoff)
+            this.overlay(i, p - start, p * t.width);
+        continue;
+      }
+      const batch = this.batch(i, (end - start) * (trail ? 2 : 1), trail),
+        geo = batch.mesh.geometry;
+      const shape = t.shapes[i];
+      const poses = shape.morphAttributes.position;
+      if (poses) {
+        const times: number[] = shape.userData.poseTimes;
+        const seconds = age - rows[start * t.width + 38];
+        const next = times.findIndex(time => time >= seconds);
+        const hi = next < 0 ? times.length - 1 : next, lo = Math.max(0, hi - 1);
+        const blend = T.MathUtils.clamp((seconds - times[lo]) / (times[hi] - times[lo] || 1), 0, 1);
+        const dst = geo.getAttribute("position");
+        const a = poses[lo].array, b = poses[hi].array;
+        for (let j = 0; j < a.length; j++) dst.array[j] = a[j] + (b[j] - a[j]) * blend;
+        dst.needsUpdate = true;
+      }
+      if (layer.worldAligned) batch.mesh.quaternion.copy(this.rotationInverse);
+      if (this.name === stormsurge && layer.ray) {
+        // The root fits the ground ring. Give the four aerial rays their own uniform scale.
+        const battlefieldScale = preview ? phaseScales[this.name] : this.root.scale.y;
+        batch.mesh.scale.setScalar(stormsurgeRayScale / battlefieldScale);
+      }
+      if (pillar)
+        batch.mesh.scale.setScalar(
+          pillarLayerScale(layer.name, this.fieldRadius!),
+        );
+      const offsetDelta = this.offsetDeltas[i] ?? 0;
+      let sizeMultiplier = this.name === "jax/cas" ? 2 : 1;
+      if (this.innerFraction !== undefined) {
+        const inner = warningCenterReference(this.name, layer.name);
+        if (inner) {
+          const outer = inner === "solarFlareInner" ? "solarFlare" : "megaInferno";
+          sizeMultiplier = this.innerFraction * sourceSize[outer].value / sourceSize[inner].value;
+        }
+      }
+      const redVoid = this.enemyTint && this.name === "void_summoning";
+      const redZap = this.enemyTint && this.name === stormsurge;
+      const particleSize = (this.birthSizes[i] ?? 1) * sizeMultiplier;
+      let count = 0;
+      if (trail) {
+        // Child systems share a material, but not a path. Keep their smoothing,
+        // distance cutoff, tangents and triangle indices inside each source.
+        const ends = run.trailEnds[i];
+        const reverse = layer.trail?.smoothing !== 2;
+        const from = moving && trailFrom > 0 ? Math.max(this.emissionFrom, trailFrom) : this.emissionFrom;
+        let indexCount = 0;
+        for (let strip = 0; strip < (ends?.length ?? 1); strip++) {
+          let start = ends && strip ? ends[strip - 1] : offsets[i];
+          let end = ends?.[strip] ?? offsets[i + 1];
+          while (start < end && rows[start * t.width + 38] < from) start++;
+          while (end > start && rows[(end - 1) * t.width + 38] > emissionEnd) end--;
+          if (end - start < 2) continue;
+          const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
+          const base = count;
+          let distance = 0;
+          for (let j = 0; j < end - start; j += stride) {
+            const row = (reverse ? end - 1 - j : start + j) * t.width;
+            const born = rows[row + 38];
+            this.localPoint(row, 0, moving, point, offsetDelta);
+            const smoothing = layer.trail?.smoothing ?? 0;
+            if (smoothing && count > base && j + stride < end - start) {
+              const center = reverse ? end - 1 - j : start + j;
+              point.set(0, 0, 0);
+              const first = Math.max(start, center - 3),
+                last = Math.min(end - 1, center + 3);
+              for (let k = first; k <= last; k++)
+                point.add(this.localPoint(k * t.width, 0, moving, this.axis, offsetDelta));
+              point.divideScalar(last - first + 1);
+            }
+            if (count > base) distance += prev.distanceTo(point);
+            if (layer.trail && layer.trail.cutoff > 0 && distance >= layer.trail.cutoff) break;
+            side.set(-rows[row + 12], -rows[row + 15], -rows[row + 18]);
+            let odometer = rows[row + 39];
+            if (moving) {
+              const travelled = this.birthPose(born);
+              // Convert the actual battle path back to native texture-tiling units.
+              if (hostTrail) odometer = travelled / this.root.scale.x;
+              side
+                .applyQuaternion(this.birthRotation)
+                .applyQuaternion(this.rotationInverse);
+            }
+            if (layer.quadType === 4) {
+              const other =
+                j + stride < end - start
+                  ? reverse
+                    ? end - 1 - j - stride
+                    : start + j + stride
+                  : Math.max(
+                      start,
+                      Math.min(
+                        end - 1,
+                        reverse ? end - 1 - j + stride : start + j - stride,
+                      ),
+                    );
+              if (hostTrail && count > base) this.axis.subVectors(point, prev);
+              else this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta).sub(point);
+              if (this.axis.lengthSq() > 0.000001) {
+                side.crossVectors(this.axis, this.cameraLocal).normalize();
+                if (count > base && side.dot(previousSide) < 0) side.negate();
+                if (hostTrail && count > base && !side.lengthSq()) side.copy(previousSide);
+              } else if (hostTrail && count > base) {
+                side.copy(previousSide);
+              }
+            }
+            this.axis.copy(side);
+            if (smoothing && count > base) side.add(previousSide).normalize();
+            previousSide.copy(this.axis);
+            prev.copy(point);
+            const tile = layer.trail?.tiling.constant ?? [1, 0],
+              width = rows[row + 4] * particleSize;
+            const u = t.hostDrivenWake && tile[0] <= 0 ? 0 :
+              (layer.trail?.mode === 1 && odometer >= 0 ? odometer : distance) /
+              (tile[0] || 1);
+            const v = tile[1] > 0 ? width / tile[1] : Math.abs(tile[1]) || 1;
+            for (let edge = 0; edge < 2; edge++) {
+              const sign = edge ? -1 : 1;
+              geo.attributes.position.setXYZ(
+                count,
+                point.x + side.x * width * sign,
+                point.y + side.y * width * sign,
+                point.z + side.z * width * sign,
+              );
+              geo.attributes.uv.setXY(count, u, 0.5 - (sign * v) / 2);
+              batch.data.array.set(rows.subarray(row, row + 38), count++ * 40);
+            }
+          }
+          if (count - base < 4) {
+            count = base;
+            continue;
+          }
+          if (ends) indexCount = writeTrailIndices(geo.index!.array, indexCount, base, count);
+        }
+        if (ends) {
+          geo.index!.needsUpdate = true;
+        } else indexCount = Math.max(0, (count / 2 - 1) * 6);
+        geo.setDrawRange(0, indexCount);
+        geo.attributes.position.needsUpdate = true;
+        geo.attributes.uv.needsUpdate = true;
+      } else {
+        const stride = quality === "low" && end - start > 8 ? 2 : 1;
+        for (let j = start; j < end; j += stride) {
+          const row = j * t.width, born = rows[row + 38];
+          if (born < this.emissionFrom || born > emissionEnd) continue;
+          this.localPoint(row, this.name === "sivir/shield" ? 1 : layer.bind, moving, point, offsetDelta);
+          batch.data.array.set(rows.subarray(row, row + 38), count * 40);
+          const offset = count++ * 40;
+          // Only touch the submitted instance. Opposing spells share materials
+          // and textures, and the simulation's RGBA must survive a replay seek.
+          const draw = batch.data.array;
+          if (redVoid) {
+            // Retain some of the native violet in the enemy field.
+            const red = rows[row + 7], blue = rows[row + 9];
+            draw[offset + 7] = red * .35 + blue * .65;
+            draw[offset + 8] = rows[row + 8] * .72;
+            draw[offset + 9] = blue * .35 + red * .18;
+          } else if (redZap) {
+            draw[offset + 7] = rows[row + 9];
+            draw[offset + 8] = rows[row + 8] * .28;
+            draw[offset + 9] = rows[row + 7] * .42;
+          }
+          batch.data.array[offset + 1] = point.x;
+          batch.data.array[offset + 2] = point.y;
+          batch.data.array[offset + 3] = point.z;
+          // Unbound meshes keep their birth axes as the attachment turns.
+          if (moving && layer.bind === 0 && layer.birthOrientation && !layer.cameraFacingMesh) {
+            for (let c = 0; c < 3; c++) {
+              const at = row + 12 + c;
+              this.axis.set(rows[at], rows[at + 3], rows[at + 6]).applyQuaternion(this.blendedRotation);
+              batch.data.array[offset + 12 + c] = this.axis.x;
+              batch.data.array[offset + 15 + c] = this.axis.y;
+              batch.data.array[offset + 18 + c] = this.axis.z;
+            }
+          }
+          if (particleSize !== 1) {
+            for (let axis = 4; axis < 7; axis++)
+              batch.data.array[offset + axis] *= particleSize;
+          }
+          // The shared glow mesh has a 0.5 birth length on blue and 0.34 on red.
+          // Match the red length in particle-local space before the animated socket rotates.
+          if (this.name === "baron/blue_ranged_glow" && layer.name === "HitBubble")
+            batch.data.array[offset + 6] *= .34 / .5;
+          if (this.deathAge !== undefined)
+            batch.data.array[offset + 10] *= Math.max(
+              0,
+              1 - this.deathAge / 0.8,
+            );
+        }
+        (geo as T.InstancedBufferGeometry).instanceCount = count;
+      }
+      batch.mesh.visible = trail ? count >= 4 : count > 0;
+      if (batch.mesh.visible) {
+        this.inputs |= inputMask(layer, !!this.hitOcclusion, this.name);
+        batch.data.clearUpdateRanges();
+        batch.data.addUpdateRange(0, count * 40);
+        batch.data.needsUpdate = true;
+        this.drawn += trail ? count / 2 : count;
+      }
+    }
+  }
+  dispose() {
+    this.root.removeFromParent();
+    for (const group of this.overlays.values()) group.material.dispose();
+    this.overlays.clear();
+    for (const batch of this.batches.values()) {
+      batch.mesh.geometry.dispose();
+      batch.secondWarp?.dispose();
+    }
+    this.batches.clear();
+    this.path = [];
+  }
+}

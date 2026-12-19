@@ -1,5 +1,5 @@
 import { TextureLoader, type Texture } from "three";
-import arrival from "../../pantheon-arrival-assets.json";
+import arrival from "../../pantheon-arrival-assets.json" with { type: "json" };
 
 // The arrival meshes and particles use different sampler and colour-space settings.
 const sharedPaths = new Set([arrival.files.color, arrival.files.stars]);
