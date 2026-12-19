@@ -684,8 +684,8 @@ const here = new URL("../", import.meta.url);
 const bundle = await build({
   stdin: {
     resolveDir: fileURLToPath(here),
-    contents: `import {BattleModels} from './src/battle-models'; import maps from '../content/maps.json';
-  import {sizeGroups} from './src/effect-size-policy'; import {bodyGrowth,effectBody,particleDimensions} from './src/effect-size';
+    contents: `import {BattleModels} from './src/models/index'; import maps from '../content/maps.json';
+  import {sizeGroups} from './src/effects/size/policy'; import {bodyGrowth,effectBody,particleDimensions} from './src/effects/size/dimensions';
   import rules from '../content/battle_rules.json'; import heights from './src/effect-reference-heights.json';
   window.run = () => { (${checkPolicies})(sizeGroups, effectBody, particleDimensions, heights.ashe, bodyGrowth, rules); return (${scene})(BattleModels, maps[0], ${artScales.aatrox * 40}); };`,
   },

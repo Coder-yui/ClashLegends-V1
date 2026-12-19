@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import review from "../src/model-review.json" with { type: "json" };
-import { clipRoles, clipTime, motionBlendTicks, motionFor, modelProfiles, MotionSequence, profileFor, sharedBody } from "../src/battle-motion.ts";
+import { clipRoles, clipTime, motionBlendTicks, motionFor, modelProfiles, MotionSequence, profileFor, sharedBody } from "../src/motion/index.ts";
 
 function timings(asset) {
   const bytes = readFileSync(new URL("../public/media/models/" + asset + ".glb", import.meta.url));

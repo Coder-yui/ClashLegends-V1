@@ -1,15 +1,15 @@
-import { loadNexusTrails } from "../nexus-trails";
-import { modelBytes } from "../game-startup";
+import { loadNexusTrails } from "./nexus-trails";
+import { modelBytes } from "../app/game-startup";
 import { correctRig, measureReleaseSockets, normalizeClips } from "./rig-corrections.ts";
-import { loadPassiveSwordMask, loadWorldEnderMaps } from "../aatrox-materials";
+import { loadPassiveSwordMask, loadWorldEnderMaps } from "./aatrox-materials";
 import { AdditiveAnimationBlendMode, AnimationClip, AnimationMixer, Box3, CircleGeometry, Color, Plane, Mesh, MeshBasicMaterial, Object3D, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { measureBody, type BodyRange } from "../model-body";
-import { flightRules } from "../model-height";
-import { openingRadius } from "../battle-terrain";
-import { applyCrystalWell } from "../crystal-well";
-import { clipRoles, skillPacks, modelBinding, followupProfile, modelProfiles, type ModelProfile } from "../battle-motion";
+import { measureBody, type BodyRange } from "./model-body";
+import { flightRules } from "../geometry/model-height";
+import { openingRadius } from "../terrain/terrain";
+import { applyCrystalWell } from "./crystal-well";
+import { clipRoles, skillPacks, modelBinding, followupProfile, modelProfiles, type ModelProfile } from "../motion/index";
 import { modelSurfaces } from "./surfaces.ts";
 
 export type ModelAsset = GLTF & {

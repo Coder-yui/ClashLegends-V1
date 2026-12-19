@@ -1,8 +1,8 @@
 // Drive the production sampler for every calibrated role, form and team.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { attackClipMarker, clipTime, motionFor, profileFor } from "../src/battle-motion.ts";
-import { BattleClock } from "../src/battle-clock.ts";
+import { attackClipMarker, clipTime, motionFor, profileFor } from "../src/motion/index.ts";
+import { BattleClock } from "../src/battle/clock.ts";
 
 const catalog = JSON.parse(await readFile(new URL("../../content/attack_nodes.json", import.meta.url)));
 const timings = JSON.parse(await readFile(new URL("../../content/attack_timing.json", import.meta.url)));

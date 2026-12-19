@@ -1,6 +1,6 @@
-import { worldEnderWingHideTime } from "../aatrox-materials";
+import { worldEnderWingHideTime } from "./aatrox-materials";
 import { Mesh, Matrix4, Object3D } from "three";
-import { type ModelProfile } from "../battle-motion";
+import { type ModelProfile } from "../motion/index";
 
 // Each instance owns its mesh visibility. Materials and textures stay shared.
 export function modelSurfaces(root: Object3D, profile: ModelProfile) {

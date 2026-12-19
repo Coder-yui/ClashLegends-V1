@@ -1,10 +1,10 @@
 import { PhaseClock } from "../motion/phase-clock";
-import { ticksPerSecond } from "../battle-time.ts";
-import { MotionBlend } from "../motion-blend";
+import { ticksPerSecond } from "../battle/time.ts";
+import { MotionBlend } from "./blend";
 import { AnimationAction, AnimationClip, AnimationMixer, Object3D } from "three";
-import { JinxWeaponPose } from "../jinx-weapon";
-import { type Unit } from "../battle-frame";
-import { clipTime, MotionSequence, blendDecision, walking, type ModelProfile, type Motion } from "../battle-motion";
+import { JinxWeaponPose } from "./jinx-weapon";
+import { type Unit } from "../battle/frame";
+import { clipTime, MotionSequence, blendDecision, walking, type ModelProfile, type Motion } from "../motion/index";
 
 const discBodies = new WeakMap<AnimationClip, AnimationClip>();
 export function discBodyClip(idle: AnimationClip, attack: AnimationClip) {

@@ -1,8 +1,8 @@
 import { Quaternion, Vector3 } from "three";
-import { BattleModels, ModelResources } from "../src/battle-models";
-import { BattleAudio } from "../src/battle-audio";
-import { getMixer } from "../src/audio";
-import { profileFor } from "../src/battle-motion";
+import { BattleModels, ModelResources } from "../src/models/index";
+import { BattleAudio } from "../src/audio/player";
+import { getMixer } from "../src/platform/mixer";
+import { profileFor } from "../src/motion/index";
 
 const canvas = document.createElement("canvas");
 canvas.style.cssText = "width:600px;height:660px";

@@ -1,5 +1,5 @@
 import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
-import { GroundMarks } from "../src/unit-ground-marks";
+import { GroundMarks } from "../src/models/unit-ground-marks";
 import battleRules from "../../content/battle_rules.json";
 
 // Skin0 idleParticlesEffects. The head has no emitters.

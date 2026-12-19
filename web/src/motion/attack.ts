@@ -1,6 +1,6 @@
-import { ticksPerSecond } from "../battle-time.ts";
+import { ticksPerSecond } from "../battle/time.ts";
 import { rigFor } from "./rig.ts";
-import type { Unit } from "../battle-frame.ts";
+import type { Unit } from "../battle/frame.ts";
 import { type ModelProfile, nativeAttacks } from "./profiles.ts";
 import { type Motion, recoveryProgress } from "./timing.ts";
 

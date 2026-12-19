@@ -8,7 +8,7 @@ import { chromium } from "playwright-core";
 const web = fileURLToPath(new URL("../", import.meta.url));
 const bundle = await build({
   stdin: {
-    contents: `export { BattleAudio } from "./src/battle-audio"; export { getMixer } from "./src/audio"; export { audioCatalog } from "./src/reference-audio";`,
+    contents: `export { BattleAudio } from "./src/audio/player"; export { getMixer } from "./src/platform/mixer"; export { audioCatalog } from "./src/audio/catalog";`,
     resolveDir: web,
   },
   bundle: true,

@@ -1,4 +1,4 @@
-import type { Unit } from "../battle-frame.ts";
+import type { Unit } from "../battle/frame.ts";
 import roster from "../roster-models.json" with { type: "json" };
 
 // The roster owns actual assets and clip names. These policies describe how

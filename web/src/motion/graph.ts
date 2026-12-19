@@ -1,6 +1,6 @@
 import gnarGraphs from "../gnar-animation-graph.json" with { type: "json" };
 import swordGraph from "../aatrox-animation-graph.json" with { type: "json" };
-import { ticksPerSecond } from "../battle-time.ts";
+import { ticksPerSecond } from "../battle/time.ts";
 import { type ModelProfile } from "./profiles.ts";
 import { type Motion } from "./timing.ts";
 

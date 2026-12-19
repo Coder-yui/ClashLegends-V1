@@ -6,8 +6,8 @@ import { chromium } from "playwright-core";
 const web = new URL("../", import.meta.url);
 const bundle = await build({
   stdin: { resolveDir: fileURLToPath(web), contents: `
-    import { ParticleLibrary, systems } from "./src/native-particles";
-    import { ArrivalModels } from "./src/pantheon-arrival";
+    import { ParticleLibrary, systems } from "./src/effects/particles/index";
+    import { ArrivalModels } from "./src/effects/special/pantheon-arrival";
     window.check = async () => {
       const library = new ParticleLibrary();
       const arrival = new ArrivalModels();

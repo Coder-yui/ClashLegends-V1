@@ -1,19 +1,19 @@
 import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
 import { bearClawPixels, checkBearWarning, checkBearFire, checkBearEffect } from "./tibbers-scene.js";
 import { benchmarkBolt, probeBolt } from "./bolt-occlusion.js";
-import { previewFloor } from "../src/battle-terrain";
-import { BattleModels, ModelResources } from "../src/battle-models";
-import { BattleClock } from "../src/battle-clock";
-import { BattleAudio } from "../src/battle-audio";
-import { getMixer } from "../src/audio";
-import { profileFor } from "../src/battle-motion";
-import { associatedSystems } from "../src/effect-bindings";
+import { previewFloor } from "../src/terrain/terrain";
+import { BattleModels, ModelResources } from "../src/models/index";
+import { BattleClock } from "../src/battle/clock";
+import { BattleAudio } from "../src/audio/player";
+import { getMixer } from "../src/platform/mixer";
+import { profileFor } from "../src/motion/index";
+import { associatedSystems } from "../src/effects/bindings/units";
 import members from "../src/model-members.json";
 import boxes from "../src/native-unit-boxes.json";
 import art from "../src/model-art-scales.json";
 import baked from "../src/model-effect-scales.json";
 import battleRules from "../../content/battle_rules.json";
-import { electrocute, electrocuteHeight, stormsurge, stormsurgeBoltHeight } from "../src/effect-calibration";
+import { electrocute, electrocuteHeight, stormsurge, stormsurgeBoltHeight } from "../src/effects/size/calibration";
 
 const canvas = document.body.appendChild(document.createElement("canvas"));
 canvas.style.cssText = "width:440px;height:680px;background:#38483f";

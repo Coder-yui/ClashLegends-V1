@@ -1,7 +1,7 @@
 // Check the clock at the end of each run entrance, using the shipped track lengths.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { clipTime, modelProfiles, MotionSequence, sharedBody } from "../src/battle-motion.ts";
+import { clipTime, modelProfiles, MotionSequence, sharedBody } from "../src/motion/index.ts";
 import swordGraph from "../src/aatrox-animation-graph.json" with { type: "json" };
 
 function tracks(file) {

@@ -1,6 +1,6 @@
 // Run against a disposable running lobby. Creates a two-seat classic match.
 import assert from "node:assert/strict";
-import { motionFor, profileFor } from "../src/battle-motion.ts";
+import { motionFor, profileFor } from "../src/motion/index.ts";
 import { act, api, launchLobby, observe, seat } from "./battle-lab.mjs";
 import { writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

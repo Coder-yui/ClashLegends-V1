@@ -1,9 +1,9 @@
 // Offline boundary between the gameplay catalog, animation profiles and actual GLB tracks.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { modelProfiles, profileFor, sharedBody, castPack, clipTime, motionFor, MotionSequence } from "../src/battle-motion.ts";
+import { modelProfiles, profileFor, sharedBody, castPack, clipTime, motionFor, MotionSequence } from "../src/motion/index.ts";
 import { phaseMotion } from "../src/motion/timing.ts";
-import { restoreMotion } from "../src/motion-history.ts";
+import { restoreMotion } from "../src/motion/history.ts";
 import catalog from "../../content/catalog.json" with { type: "json" };
 import rules from "../../content/battle_rules.json" with { type: "json" };
 import nodes from "../../content/attack_nodes.json" with { type: "json" };

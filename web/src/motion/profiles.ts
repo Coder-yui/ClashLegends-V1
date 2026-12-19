@@ -2,11 +2,11 @@ import attackNodes from "../../../content/attack_nodes.json" with { type: "json"
 import artScales from "../model-art-scales.json" with { type: "json" };
 import rigScales from "../model-effect-scales.json" with { type: "json" };
 import rosterData from "../roster-models.json" with { type: "json" };
-import { ticksPerSecond } from "../battle-time.ts";
-import { discDeath } from "../sun-disc.ts";
+import { ticksPerSecond } from "../battle/time.ts";
+import { discDeath } from "../bindings/sun-disc.ts";
 import { rigFor } from "./rig.ts";
 export { sharedBody } from "./rig.ts";
-import type { Unit } from "../battle-frame.ts";
+import type { Unit } from "../battle/frame.ts";
 
 export interface ActionClip {
   clip: string;

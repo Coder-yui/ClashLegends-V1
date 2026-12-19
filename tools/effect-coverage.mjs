@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(join(root, "web/package.json"));
 const json = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
 const { outputFiles } = await require("esbuild").build({
-  stdin: { contents: 'export * from "./effect-bindings"; export * from "./effect-size-policy"; export { modelProfiles } from "./battle-motion";',
+  stdin: { contents: 'export * from "./effects/bindings/units"; export * from "./effects/size/policy"; export { modelProfiles } from "./motion/index";',
     resolveDir: join(root, "web/src") },
   bundle: true,
   platform: "node",
@@ -69,7 +69,7 @@ const lines = [
   "",
   `目录包含 ${cards.length} 张卡牌、${skillsCount} 个可选技能及 ${derivatives.length} 个工作台衍生物与独立形态。当前发布清单有 ${published.length} 套原生系统、${published.reduce((n, s) => n + s.layers, 0).toLocaleString("en-US")} 个绘制层，发布时记录的素材版本为 \`${sourceVersion}\`。`,
   "",
-  "资源列按客户端的弹体、施法、状态、动作事件和法术选择器生成，包含编队成员、关联形态和技能变体。实际播放取决于该次部署的技能、目标和战斗事件。[绑定选择器](../../web/src/effect-bindings.ts) · [生成脚本](../../tools/effect-coverage.mjs)",
+  "资源列按客户端的弹体、施法、状态、动作事件和法术选择器生成，包含编队成员、关联形态和技能变体。实际播放取决于该次部署的技能、目标和战斗事件。[绑定选择器](../../web/src/effects/bindings/units.ts) · [生成脚本](../../tools/effect-coverage.mjs)",
   "",
   "12 月的原包引用、战场复测范围和待验证阶段见[部队特效复核](部队特效复核.md)与[法术卡视听复核](法术卡视听复核.md)。专项记录包括[建筑破坏与回放残骸](部队与建筑特效复核.md#地图设施与祭坛)和[部队材质深浅底抽查](复核证据/2026-12-02/部队材质/README.md)。",
   "",
@@ -145,7 +145,7 @@ for (const profile of modelProfiles) {
 }
 for (const name of Object.keys(systems)) sizePolicy(name);
 lines.push("", "## 全部发布特效的尺寸依据", "",
-  "工作台在每套特效旁显示相同的尺寸策略。下表按发射器统计原包字段。[外加护盾](外加护盾体型适配.md)按主体半径整组缩放，停用原包的逐层尺寸和偏移绑定。某层可以同时声明尺寸和偏移。场地效果沿用原生参考值，受击效果在触发时采样，持续附身状态随持有者的离散体型变化更新。[运行时策略](../../web/src/effect-size-policy.ts) · [尺寸与时机](特效系统.md#体型与粒子缩放)", "",
+  "工作台在每套特效旁显示相同的尺寸策略。下表按发射器统计原包字段。[外加护盾](外加护盾体型适配.md)按主体半径整组缩放，停用原包的逐层尺寸和偏移绑定。某层可以同时声明尺寸和偏移。场地效果沿用原生参考值，受击效果在触发时采样，持续附身状态随持有者的离散体型变化更新。[运行时策略](../../web/src/effects/size/policy.ts) · [尺寸与时机](特效系统.md#体型与粒子缩放)", "",
   "| 尺寸依据 | 系统数 | 声明尺寸的层 | 声明偏移的层 | 系统 |", "| --- | ---: | ---: | ---: | --- |");
 for (const [policy, names] of Object.entries(sizeGroups)) {
   const fields = names.flatMap(name => {

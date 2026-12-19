@@ -1,7 +1,7 @@
 // Cross-check body ownership and attachment names against published GLBs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { modelProfiles, modelBinding, reachableProfiles, skillPacks, profileFor } from "../src/battle-motion.ts";
+import { modelProfiles, modelBinding, reachableProfiles, skillPacks, profileFor } from "../src/motion/index.ts";
 import { revealedSkill, reusesRig } from "../src/motion/rig.ts";
 import shieldFits from "../src/model-shields.json" with { type: "json" };
 import shieldBases from "../tools/shield-bases.json" with { type: "json" };

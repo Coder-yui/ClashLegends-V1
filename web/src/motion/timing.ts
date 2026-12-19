@@ -1,5 +1,5 @@
-import { ticksPerSecond } from "../battle-time.ts";
-import type { Unit } from "../battle-frame.ts";
+import { ticksPerSecond } from "../battle/time.ts";
+import type { Unit } from "../battle/frame.ts";
 import { type ActionSequence } from "./profiles.ts";
 
 export interface Motion {

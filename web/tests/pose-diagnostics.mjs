@@ -10,7 +10,7 @@ const { outputFiles } = await build({
     contents: `
       export { BattleModels } from "./models/scene";
       export { AnimationPlayer } from "./models/player";
-      export { profileFor, motionFor } from "./battle-motion";
+      export { profileFor, motionFor } from "./motion/index";
       export { Object3D, AnimationClip, NumberKeyframeTrack } from "three";
     `,
   },

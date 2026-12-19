@@ -404,8 +404,8 @@ const bundle = await build({
     resolveDir: fileURLToPath(root),
     contents: `
 import * as T from "three";
-import {BattleTerrain} from "./src/battle-terrain";
-import {ParticleLibrary,ParticleActor,ParticleBackdrop} from "./src/native-particles";
+import {BattleTerrain} from "./src/terrain/terrain";
+import {ParticleLibrary,ParticleActor,ParticleBackdrop} from "./src/effects/particles/index";
 window.check=()=> (${check.toString()})(T,BattleTerrain,ParticleLibrary,ParticleActor,ParticleBackdrop,${JSON.stringify(maps)});
 `,
   },

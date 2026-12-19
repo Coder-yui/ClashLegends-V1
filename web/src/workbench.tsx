@@ -11,24 +11,24 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import type { Card, Catalog } from "./api";
-import type { DeploymentAudio } from "./battle-audio";
-import { Battlefield, type Frame } from "./battle-field";
+import type { Card, Catalog } from "./platform/api";
+import type { DeploymentAudio } from "./audio/player";
+import { Battlefield, type Frame } from "./field/battle-field";
 import membersData from "./model-members.json";
-import { profileFor, alternateProfile, followupProfile } from "./battle-motion";
-import { BattleEvents, type BattleEvent } from "./presentation";
-import { cardCategory, CardDetails, cardFilters, CardInformation } from "./preparation";
-import { cardArt } from "./card-art";
+import { profileFor, alternateProfile, followupProfile } from "./motion/index";
+import { BattleEvents, type BattleEvent } from "./battle/presentation";
+import { cardCategory, CardDetails, cardFilters, CardInformation } from "./preparation/preparation";
+import { cardArt } from "./cards/card-art";
 import { Choice, Modal } from "./controls";
-import "./battle.css";
-import "./workbench.css";
+import "./field/battle.css";
+import "./workbench/workbench.css";
 
-const ModelComparison = lazy(() => import("./model-comparison"));
-const PhotoStudio = lazy(() => import("./photo-studio"));
-const EffectPreview = lazy(() => import("./workbench-effects"));
-const AudioPreview = lazy(() => import("./workbench-audio"));
-const MountPreview = lazy(() => import("./workbench-mounts"));
-const ModelPreview = lazy(() => import("./workbench-model"));
+const ModelComparison = lazy(() => import("./workbench/model-comparison"));
+const PhotoStudio = lazy(() => import("./workbench/photo-studio"));
+const EffectPreview = lazy(() => import("./workbench/effects"));
+const AudioPreview = lazy(() => import("./workbench/audio"));
+const MountPreview = lazy(() => import("./workbench/mounts"));
+const ModelPreview = lazy(() => import("./workbench/model"));
 type TestFrame = Frame & {
   lab: {
     epoch: number;

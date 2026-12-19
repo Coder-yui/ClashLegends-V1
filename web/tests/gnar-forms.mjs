@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
-import { motionBlendTicks, MotionSequence, profileFor } from "../src/battle-motion.ts";
+import { motionBlendTicks, MotionSequence, profileFor } from "../src/motion/index.ts";
 
 for (const alternateForm of [false, true]) {
   const profile = profileFor({ kind: "gnar", team: 0, alternateForm });

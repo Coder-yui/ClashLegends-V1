@@ -1,9 +1,9 @@
 // Run the same weighted, paused tracks as the battle renderer on a real mixer.
 import assert from "node:assert/strict";
 import { AnimationClip, AnimationMixer, NumberKeyframeTrack, Object3D } from "three";
-import { MotionBlend } from "../src/motion-blend.ts";
+import { MotionBlend } from "../src/models/blend.ts";
 import { phaseMotion } from "../src/motion/timing.ts";
-import { blendDecision, motionBlendTicks, MotionSequence, profileFor, motionFor } from "../src/battle-motion.ts";
+import { blendDecision, motionBlendTicks, MotionSequence, profileFor, motionFor } from "../src/motion/index.ts";
 
 const root = new Object3D();
 const mixer = new AnimationMixer(root);

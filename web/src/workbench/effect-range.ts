@@ -1,0 +1,205 @@
+import { sourceSize } from "../effects/size/spell-references";
+import { unitSkillRange, type Contour } from "./skill-range";
+import type { ArcSpell, PreviewFlight } from "../effects/particles/index";
+import data from "../../../content/battle_rules.json";
+import { rules, spellRadii } from "../battle/deployment-preview";
+import { spellLayers, type Spell } from "../effects/bindings/units";
+import {
+  electrocute, fixedEffectScale, ruleEffectScale, ruleEffectDimensions,
+  nativeAreaRadius,
+  nativeLuxBeamWidth,
+  phaseScales,
+} from "../effects/size/calibration";
+
+// The inspector renders in particle units. Keep the combat measurement alongside
+// its inverse presentation scale so the label and the floor guide stay in sync.
+export type EffectRange = {
+  label: string;
+  scale?: number;
+  scaleX?: number;
+  scaleY?: number;
+  notes?: string[];
+  contours?: Contour[];
+  flight?: PreviewFlight;
+  arc?: { kind: ArcSpell; seconds: number; scale: number; distance: number };
+  radius?: number;
+  inner?: number;
+  width?: number;
+  length?: number;
+  height?: number;
+  innerFraction?: number;
+  fieldRadius?: number;
+  tidal?: boolean;
+};
+
+export const formatScale = (value: number) => String(Number(value.toFixed(5)));
+export function scaleRatio(project: number, reference: keyof typeof sourceSize) {
+  const { value, field } = sourceSize[reference];
+  return `${formatScale(project)} ÷ ${value} = ${formatScale(project / value)}（${field}）`;
+}
+
+function circle(radius: number, nativeRadius: number, inner = 0): EffectRange {
+  return {
+    label: inner ? `外圈 ${radius} · 内圈 ${inner}` : `半径 ${radius}`,
+    scale: radius / nativeRadius,
+    radius: nativeRadius,
+    inner: (inner * nativeRadius) / radius,
+  };
+}
+
+export function workbenchEffectRange(
+  selectedKind: string,
+  system: string,
+  enhanced: boolean,
+): EffectRange | undefined {
+  const originKind = system === electrocute ? "lightning" : system === "lightning_spells/stormsurge" ? "zap" : system.split("/")[0];
+  const kind = rules[originKind]?.type === "spell" ? originKind : selectedKind;
+  const rule = rules[kind];
+  if (!rule) return;
+  if (rule.type !== "spell") {
+    if (system === "jax/buf" || system === "sona/cast" || system === "sett/cast_body") return;
+    if (system === "kayn/assassin_dash" || system === "kayn/assassin_sweep")
+      return unitSkillRange("kayn_assassin", system);
+    if (/^soul_tentacle\/(slam|indicator_blue|indicator_red)$/.test(system)) {
+      const { fixed_attack_width: width, fixed_attack_length: length } = data.soul_tentacle;
+      const slam = system.endsWith("/slam"), blue = system.endsWith("_blue");
+      const w = slam ? 500 : blue ? 240 : 280, l = slam ? 1035 : blue ? 1012 : 1081;
+      const start = (slam ? 430 : 460) - l / 2;
+      return { label: `宽 ${width} · 长 ${length}`, scale: length / l, scaleX: width / w, scaleY: .4,
+        contours: [{ points: [[-w / 2, start], [w / 2, start], [w / 2, start + l], [-w / 2, start + l]] }] };
+    }
+    if (["hecarim/qcas", "hecarim/qbuf", "nocturne/cleave", "reksai/emerge", "trundle/domain"].includes(system))
+      return circle(...ruleEffectDimensions[system]);
+    const skill = unitSkillRange(kind, system);
+    if (skill) return skill;
+  }
+  if (system === "baron/siege_hit") {
+    const radius = data.siege_minion.active_skills[0].projectile_explosion_radius;
+    return { ...circle(radius, sourceSize.baronSiege.value), notes: [scaleRatio(radius, "baronSiege")] };
+  }
+  if (system === "airdrop_bear/aura") {
+    return enhanced ? circle(data.airdrop_bear.active_skills[0].radius, 280) : undefined;
+  }
+  if (system === "pillar_of_ice/pillar") {
+    const r = enhanced
+      ? data.pillar_of_ice.debuff_aura_active_radius
+      : data.pillar_of_ice.debuff_aura_radius;
+    return { ...circle(r, r / fixedEffectScale[system]), fieldRadius: r };
+  }
+  if (system === "ziggs/hit") {
+    const radius = enhanced
+      ? data.ziggs.active_skills[0].radius
+      : data.ziggs.splash_radius;
+    return circle(radius, radius / phaseScales[system]);
+  }
+  if (system === "jinx/rocket_hit" || system === "jinx/rocket_ground") {
+    const r = data.jinx.splash_radius;
+    return { ...circle(r, nativeAreaRadius.jinxRocket), notes: [scaleRatio(r, "jinxRocket")] };
+  }
+  if (/^scuttle_crab\/((shrine|void_z_visionring)_(red|green)|(normal|void)_ward_antenna_wake)$/.test(system)) {
+    const r = system.includes("void_")
+      ? data.void_scuttle_crab.death_heal_radius
+      : data.scuttle_crab.death_heal_radius;
+    return circle(r, nativeAreaRadius.crabShrine);
+  }
+  const r = rule.active_skills?.[0]?.radius;
+  if (r) {
+    if (system === "hecarim/aoe")
+      return circle(r, r / ruleEffectScale[system]);
+    if (system === "anivia/storm" || system === "anivia/storm_red")
+      return circle(r, nativeAreaRadius.aniviaStorm);
+    if (system.startsWith("malzahar/grasp_zone"))
+      return circle(r, nativeAreaRadius.malzaharZone);
+    if (system === "aftershock/native/AOE" || system === "ekko/r-Tar")
+      return circle(r, r / phaseScales[system]);
+    if (system === "aurelionsol_r/wave") {
+      const { shockwave_end_radius: radius, shockwave_duration: seconds } = data.aurelionsol.active_skills[0];
+      return { ...circle(radius, 30.553667 * (14.977777 + 61.333333 * seconds)), label: `最大半径 ${radius}` };
+    }
+    if (/^aurelionsol_r\/(strong_)?missile$/.test(system)) return circle(r, 420);
+    if (/^aurelionsol_r\/((strong_)?tell|tell_enemy)$/.test(system))
+      return circle(r, nativeAreaRadius.fallingStarTell);
+    if (/^aurelionsol_r\/(strong_)?impact$/.test(system))
+      return circle(r, r / phaseScales["aurelionsol_r/impact"]);
+    if (
+      kind === "event_horizon" &&
+      /^event_horizon\/(meteor|impact)(_red)?$/.test(system)
+    )
+      return enhanced ? { ...circle(r, nativeAreaRadius.darkMatter), notes: [scaleRatio(r, "darkMatter")] } : undefined;
+  }
+  if (rule.type !== "spell" || !rule.radius) return;
+  if (system === electrocute)
+    return { label: `施法选敌半径 ${rule.radius}`, radius: rule.radius / phaseScales[system] };
+  if (system === "lightning_spells/stormsurge")
+    return { ...circle(rule.radius, nativeAreaRadius.zap), notes: [scaleRatio(rule.radius, "zap")] };
+  const origin = { x: 0, y: 0 };
+  const spell: Spell = {
+    key: kind,
+    id: 0,
+    team: 0,
+    origin,
+    position: origin,
+    born: 0,
+    impact: 20,
+    end: 60,
+    radius: rule.radius,
+    range: rule.range,
+    waveWidth: rule.wave_width,
+    enhanced,
+  };
+  const matches = [...spellLayers(spell, 0), ...spellLayers(spell, 1)].filter(
+    (l) => l.system === system,
+  );
+  const layer = matches[0];
+  if (!layer) return;
+  const { outer, inner } = spellRadii(spell);
+  const notes = [...new Set(matches.map(l => {
+    const label = l.reference === "iceborn" ? "冻结区 " : l.reference === "frozenDomain" ? "减速区 " :
+      l.reference === "stellarCore" ? "中心 " : l.innerFraction !== undefined ? "外围 " : "";
+    return label + scaleRatio(l.scale * sourceSize[l.reference].value, l.reference);
+  }))];
+  if (kind === "freeze" && enhanced) notes.push(`减速外缘半径 ${outer}（战场单位）`);
+  if (layer.innerFraction !== undefined)
+    notes.push("中心 " + scaleRatio(inner, kind === "solar_flare" ? "solarFlareInner" : "megaInfernoInner"));
+  if (system === "final_spark/beam") notes.push("横向 " + scaleRatio(rule.wave_width!, "luxWidth"));
+  if (
+    system === "mega_inferno_bomb/missile" ||
+    system === "stasis/native/flight"
+  ) {
+    const kind =
+      system === "stasis/native/flight" ? "stasis" : "mega_inferno_bomb";
+    const { flight_min_duration: seconds, flight_speed } = data[kind];
+    return {
+      notes,
+      ...circle(outer, outer / layer.scale, inner),
+      arc: {
+        kind,
+        seconds,
+        scale: layer.scale,
+        distance: (seconds * flight_speed) / layer.scale,
+      },
+    };
+  }
+
+  const height = (layer.height ?? 0) / layer.scale;
+  if (rule.range && rule.wave_width) {
+    return {
+      scale: layer.scale, notes,
+      scaleX: system === "final_spark/beam" ? rule.wave_width / nativeLuxBeamWidth : layer.scale,
+      label: `宽 ${rule.wave_width} · 长 ${rule.range}`,
+      width:
+        system === "final_spark/beam"
+          ? nativeLuxBeamWidth
+          : rule.wave_width / layer.scale,
+      length: rule.range / layer.scale,
+      height,
+      tidal: spell.key === "tidal_wave",
+    };
+  }
+  return {
+    notes,
+    ...circle(outer, outer / layer.scale, inner),
+    innerFraction: layer.innerFraction,
+    height,
+  };
+}

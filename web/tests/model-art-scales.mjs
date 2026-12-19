@@ -14,15 +14,15 @@ const { outputFiles } = await build({
   } }],
   stdin: {
     resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
-    contents: `export { profileFor, followupProfile } from "./battle-motion";
-      export { specs, piece, sceneScale, saveLayout, loadLayout } from "./model-comparison-data";
-      export { unitSkillRange } from "./workbench-skill-range";
-      export { missile, baronMount, associatedSystems } from "./effect-bindings";
-      export { attackImpact } from "./attack-impact";
-      export { particleDimensions } from "./effect-size";
-      export { previewScale } from "./workbench-effect-size";
+    contents: `export { profileFor, followupProfile } from "./motion/index";
+      export { specs, piece, sceneScale, saveLayout, loadLayout } from "./workbench/model-comparison-data";
+      export { unitSkillRange } from "./workbench/skill-range";
+      export { missile, baronMount, associatedSystems } from "./effects/bindings/units";
+      export { attackImpact } from "./effects/bindings/attack-impact";
+      export { particleDimensions } from "./effects/size/dimensions";
+      export { previewScale } from "./workbench/effect-size";
       export { default as baked } from "./model-effect-scales.json";
-      export { BattleEffects } from "./battle-effects";`,
+      export { BattleEffects } from "./effects/index";`,
   },
 });
 const { profileFor, followupProfile, specs, piece, sceneScale, saveLayout, loadLayout, unitSkillRange,

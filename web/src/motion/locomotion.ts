@@ -1,4 +1,4 @@
-import type { Unit } from "../battle-frame.ts";
+import type { Unit } from "../battle/frame.ts";
 import { type Motion } from "./timing.ts";
 
 const swordFoldClips = {

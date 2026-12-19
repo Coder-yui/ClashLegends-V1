@@ -1,9 +1,9 @@
-import { BattleModels, ModelResources } from "../src/battle-models";
-import { BattleClock } from "../src/battle-clock";
-import { castPack, profileFor } from "../src/battle-motion";
-import { animationClipEffects } from "../src/animation-effects";
+import { BattleModels, ModelResources } from "../src/models/index";
+import { BattleClock } from "../src/battle/clock";
+import { castPack, profileFor } from "../src/motion/index";
+import { animationClipEffects } from "../src/effects/bindings/animation-effects";
 import { Quaternion, Vector3 } from "three";
-import { skinIdleEffects } from "../src/effect-bindings";
+import { skinIdleEffects } from "../src/effects/bindings/units";
 import art from "../src/model-art-scales.json";
 import baked from "../src/model-effect-scales.json";
 

@@ -8,7 +8,7 @@ import {
   modelProfiles,
   castPack,
   skillPacks,
-} from "../web/src/battle-motion.ts";
+} from "../web/src/motion/index.ts";
 function writeIndex(file, content) {
   if (!process.argv.includes("--check")) return writeFileSync(file, content);
   if (readFileSync(file, "utf8") !== content)

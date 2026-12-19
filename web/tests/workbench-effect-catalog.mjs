@@ -7,12 +7,12 @@ import { build } from "esbuild";
 const { outputFiles } = await build({
   stdin: {
     contents: `
-      export { associatedSystems, receiverHitSystems } from "./effect-bindings";
-      export { sizePolicy } from "./effect-size-policy";
-      export { sharedBody, castPack } from "./battle-motion";
-      export { effectMounts, mountLabel } from "./workbench-effect-mount";
-      export { workbenchEffectGroups } from "./workbench-effect-groups";
-      export { workbenchEffectRange } from "./workbench-effect-range";`,
+      export { associatedSystems, receiverHitSystems } from "./effects/bindings/units";
+      export { sizePolicy } from "./effects/size/policy";
+      export { sharedBody, castPack } from "./motion/index";
+      export { effectMounts, mountLabel } from "./workbench/effect-mount";
+      export { workbenchEffectGroups } from "./workbench/effect-groups";
+      export { workbenchEffectRange } from "./workbench/effect-range";`,
     resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
   },
   bundle: true, platform: "node", format: "esm", write: false,

@@ -1,4 +1,4 @@
-import { BATTLE_PROTOCOL } from "../src/presentation.ts";
+import { BATTLE_PROTOCOL } from "../src/battle/presentation.ts";
 // Compare identical seat-filtered frames in the production match page.
 import { chromium } from "playwright-core";
 import { readFile } from "node:fs/promises";

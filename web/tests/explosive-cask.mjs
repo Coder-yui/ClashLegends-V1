@@ -221,8 +221,8 @@ const bundle = await build({
     resolveDir: web,
     contents: `
 import * as T from "three";
-import {ParticleActor,ParticleLibrary,ParticleBackdrop} from "./src/native-particles";
-import {previewFloor} from "./src/battle-terrain";
+import {ParticleActor,ParticleLibrary,ParticleBackdrop} from "./src/effects/particles/index";
+import {previewFloor} from "./src/terrain/terrain";
 window.inspectCask=part=>(${probe.toString()})(T,ParticleActor,ParticleLibrary,ParticleBackdrop,previewFloor,part);
 `,
   },

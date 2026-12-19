@@ -812,8 +812,8 @@ const bundle = await build({
   stdin: {
     resolveDir: fileURLToPath(new URL("../", import.meta.url)),
     contents: `import * as T from "three";
-      import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/native-particles";
-      import {ruleEffectScale} from "./src/effect-calibration";
+      import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/effects/particles/index";
+      import {ruleEffectScale} from "./src/effects/size/calibration";
       window.locketScale = ruleEffectScale.locket;
       (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop);`,
   },

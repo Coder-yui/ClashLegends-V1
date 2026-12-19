@@ -558,9 +558,9 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
 const web = new URL("../", import.meta.url);
 const bundle = await build({ bundle: true, write: false, stdin: {
   resolveDir: fileURLToPath(web),
-  contents: `import { BattleModels } from "./src/battle-models"; import {drawHealthBar} from "./src/health-bars";
+  contents: `import { BattleModels } from "./src/models/index"; import {drawHealthBar} from "./src/models/health-bars";
     import roster from "./src/roster-models.json"; import rules from "../content/battle_rules.json"; import maps from "../content/maps.json";
-    import {flightRules} from "./src/model-height";
+    import {flightRules} from "./src/geometry/model-height";
     window.inspect = seat => (${inspect})(BattleModels, drawHealthBar, roster, rules, maps[0], seat, flightRules);`,
 } });
 const browser = await chromium.launch({ channel: "chrome" });

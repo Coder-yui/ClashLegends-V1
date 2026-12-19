@@ -1,17 +1,17 @@
 import { Choice, Modal } from "./controls";
-import { Settings } from "./settings";
-import { FullscreenButton } from "./fullscreen";
-import { installLobbySounds } from "./audio";
-import { useLocation, installNavigation } from "./navigation";
-import { PlayerProfile, avatarImage } from "./profile";
-import { configurePreferences } from "./preferences";
-import { fieldsFor, guestKey, roomLoadout } from "./player-data";
-import { Hall } from "./hall";
-import { RoomPage } from "./room-page";
-import { Recordings, ReplayPage } from "./recordings";
-import { MatchPage } from "./match-page";
-import { MatchLoading } from "./match-loading";
-import { prepareGame, preparedGameVersion } from "./game-startup";
+import { Settings } from "./lobby/settings";
+import { FullscreenButton } from "./platform/fullscreen";
+import { installLobbySounds } from "./platform/mixer";
+import { useLocation, installNavigation } from "./platform/navigation";
+import { PlayerProfile, avatarImage } from "./lobby/profile";
+import { configurePreferences } from "./platform/preferences";
+import { fieldsFor, guestKey, roomLoadout } from "./platform/player-data";
+import { Hall } from "./lobby/hall";
+import { RoomPage } from "./lobby/room-page";
+import { Recordings, ReplayPage } from "./recordings/recordings";
+import { MatchPage } from "./match/match-page";
+import { MatchLoading } from "./match/match-loading";
+import { prepareGame, preparedGameVersion } from "./app/game-startup";
 import {
   lazy,
   Suspense,
@@ -22,9 +22,9 @@ import {
   useState,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { api, go, href, updateRoom } from "./api";
-import type { Catalog, Room, Session, Match } from "./api";
-import { Editor } from "./editor";
+import { api, go, href, updateRoom } from "./platform/api";
+import type { Catalog, Room, Session, Match } from "./platform/api";
+import { Editor } from "./preparation/editor";
 import "./style.css";
 
 const Workbench = lazy(() => import("./workbench"));

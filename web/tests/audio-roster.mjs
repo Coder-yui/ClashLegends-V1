@@ -27,7 +27,7 @@ try {
   const evidence = JSON.parse(await readFile(path));
   const built = await build({
     stdin: {
-      contents: 'export * from "./reference-audio"; export { frameLayerSounds } from "./battle-audio-layers";',
+      contents: 'export * from "./audio/catalog"; export { frameLayerSounds } from "./audio/layers";',
       resolveDir: join(process.cwd(), "web/src"),
     },
     bundle: true,

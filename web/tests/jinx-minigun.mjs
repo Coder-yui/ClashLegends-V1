@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { prepareLive } from "../src/generated/ltk-particles.js";
-import { jinxMinigunCast, jinxParticleScale } from "../src/jinx-effects.ts";
+import { jinxMinigunCast, jinxParticleScale } from "../src/effects/bindings/jinx-effects.ts";
 import assets from "../src/battle-effect-assets.json" with { type: "json" };
 
 const variants = [

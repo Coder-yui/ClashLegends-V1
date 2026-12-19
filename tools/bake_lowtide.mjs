@@ -15,11 +15,11 @@ await mkdir(qa, { recursive: true });
 const entry = `
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { LowtideTerrain } from "./lowtide-terrain";
-import { loadModel, modelSurfaces, enableStructureShadows } from "./battle-models";
-import { groundElevation } from "./model-height";
-import { profileFor } from "./battle-motion";
-import { applyDockStructureMaterials } from "./lowtide-structures";
+import { LowtideTerrain } from "./terrain/lowtide-terrain";
+import { loadModel, modelSurfaces, enableStructureShadows } from "./models/index";
+import { groundElevation } from "./geometry/model-height";
+import { profileFor } from "./motion/index";
+import { applyDockStructureMaterials } from "./terrain/lowtide-structures";
 import plan from "../../content/lowtide-layout.json";
 const canvas=document.createElement("canvas");
 const renderer=new T.WebGLRenderer({canvas, antialias:true, alpha:false,preserveDrawingBuffer:true});

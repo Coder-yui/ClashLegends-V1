@@ -21,7 +21,7 @@ const index = JSON.parse(
     new URL("../../content/model_resources.json", import.meta.url),
   ),
 );
-const { profileFor } = await import("../src/battle-motion.ts");
+const { profileFor } = await import("../src/motion/index.ts");
 for (const [kind, rule] of Object.entries(rules)) {
   if (typeof rule.hp === "number")
     for (const team of [0, 1])

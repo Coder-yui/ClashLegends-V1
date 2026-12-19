@@ -156,11 +156,11 @@ async function inspect(BattleModels, ActorModel, ParticleActor, mountScene, prof
 const web = new URL("../", import.meta.url);
 const bundle = await build({ bundle: true, write: false, stdin: {
   resolveDir: fileURLToPath(web),
-  contents: `import { BattleModels, ActorModel } from "./src/battle-models";
-    import { ParticleActor } from "./src/native-particles";
-    import { mountScene } from "./src/workbench-mount-scene";
-    import { fieldMargin } from "./src/battle-geometry";
-    import { profileFor } from "./src/battle-motion";
+  contents: `import { BattleModels, ActorModel } from "./src/models/index";
+    import { ParticleActor } from "./src/effects/particles/index";
+    import { mountScene } from "./src/workbench/mount-scene";
+    import { fieldMargin } from "./src/battle/projection";
+    import { profileFor } from "./src/motion/index";
     import rules from "../content/battle_rules.json"; import maps from "../content/maps.json";
     window.inspect = kind => (${inspect})(BattleModels, ActorModel, ParticleActor, mountScene, profileFor, rules, maps[0], fieldMargin, kind);`,
 } });

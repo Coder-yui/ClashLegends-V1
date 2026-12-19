@@ -1,5 +1,5 @@
 import { PhaseClock } from "./phase-clock.ts";
-import { ticksPerSecond } from "../battle-time.ts";
+import { ticksPerSecond } from "../battle/time.ts";
 import { type ActionClip, type ModelProfile } from "./profiles.ts";
 import { type Motion } from "./timing.ts";
 import { swordBridge, gnarGraph } from "./graph.ts";

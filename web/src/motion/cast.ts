@@ -1,5 +1,5 @@
 import { rigFor } from "./rig.ts";
-import type { Unit } from "../battle-frame.ts";
+import type { Unit } from "../battle/frame.ts";
 import { type ModelProfile, aatroxExit } from "./profiles.ts";
 import { type Motion, phaseMotion } from "./timing.ts";
 import { walking } from "./locomotion.ts";

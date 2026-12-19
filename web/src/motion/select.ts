@@ -1,4 +1,4 @@
-import type { Unit } from "../battle-frame.ts";
+import type { Unit } from "../battle/frame.ts";
 import { type ModelProfile, attackClipMarker } from "./profiles.ts";
 import { type Motion } from "./timing.ts";
 import { walking, aatroxSwordMotion } from "./locomotion.ts";

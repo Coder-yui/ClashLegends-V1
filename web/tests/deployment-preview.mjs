@@ -1,4 +1,4 @@
-import { BATTLE_PROTOCOL } from "../src/presentation.ts";
+import { BATTLE_PROTOCOL } from "../src/battle/presentation.ts";
 // Fixed hand and seat snapshots keep the pointer, resource and orientation cases reproducible.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ const map = JSON.parse(
   readFileSync(new URL("../../content/maps.json", import.meta.url)),
 )[0];
 // These coordinates are also checked by the Rust core on the same map.
-const { placementAt } = await import("../src/deployment-preview.ts");
+const { placementAt } = await import("../src/battle/deployment-preview.ts");
 const cases = JSON.parse(readFileSync(new URL("../../battle-core/tests/deployment-cases.json", import.meta.url)));
 for (const { card, side, point, ruin, members } of cases) {
   const zone = map.home.map(([x,y,width,height]) => ({

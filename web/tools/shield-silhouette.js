@@ -1,7 +1,7 @@
 // Browser-only offline pass. No effect meshes, HUD, terrain or unit collision radii.
 import { HemisphereLight, OrthographicCamera, Scene, Vector3, WebGLRenderer, WebGLRenderTarget } from "three";
-import { ModelResources, ActorModel } from "../src/battle-models";
-import { modelProfiles, followupProfile } from "../src/battle-motion";
+import { ModelResources, ActorModel } from "../src/models/index";
+import { modelProfiles, followupProfile } from "../src/motion/index";
 import { rigFor } from "../src/motion/rig";
 import maps from "../../content/maps.json";
 import shieldBases from "./shield-bases.json";

@@ -152,9 +152,9 @@ async function audit({ ModelResources, ActorModel, reviewMesh, loadModel, releas
 const web = new URL("../", import.meta.url);
 const bundle = await build({ bundle: true, write: false, stdin: {
   resolveDir: fileURLToPath(web),
-  contents: `import * as models from "./src/battle-models";
-    import * as motion from "./src/battle-motion";
-    import * as height from "./src/model-height";
+  contents: `import * as models from "./src/models/index";
+    import * as motion from "./src/motion/index";
+    import * as height from "./src/geometry/model-height";
     window.audit = () => (${audit})(models, motion, height);`,
 } });
 const browser = await chromium.launch({ channel: "chrome" });

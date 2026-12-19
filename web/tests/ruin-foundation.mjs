@@ -223,10 +223,10 @@ const bundle = await build({
     resolveDir: fileURLToPath(root),
     contents: `
 import * as T from "three";
-import { loadModel, ActorModel } from "./src/battle-models";
-import { profileFor, motionFor } from "./src/battle-motion";
-import { openingRadius, StructureOpenings } from "./src/structure-openings";
-import { previewFloor } from "./src/battle-terrain";
+import { loadModel, ActorModel } from "./src/models/index";
+import { profileFor, motionFor } from "./src/motion/index";
+import { openingRadius, StructureOpenings } from "./src/terrain/structure-openings";
+import { previewFloor } from "./src/terrain/terrain";
 window.check=()=> (${check.toString()})(T,loadModel,ActorModel,profileFor,motionFor,openingRadius,StructureOpenings,previewFloor);
 `,
   },

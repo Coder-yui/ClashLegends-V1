@@ -1,6 +1,6 @@
 import { type AnimationMixer, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { applyHammerPose } from "../jayce-weapon.ts";
+import { applyHammerPose } from "./jayce-weapon.ts";
 import { attackClipMarker, type ModelProfile } from "../motion/profiles.ts";
 import { rigFor } from "../motion/rig.ts";
 
