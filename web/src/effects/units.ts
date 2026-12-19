@@ -1,0 +1,814 @@
+import { discShieldRate, discSpawnSeconds } from "../bindings/sun-disc";
+import { estimatedBodyHeight, groundElevation } from "../geometry/model-height";
+import artScales from "../model-art-scales.json" with { type: "json" };
+import { aatroxSwingEvents } from "./bindings/unit-presentation";
+import { visibleSkill } from "../bindings/loadout";
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
+import { effectBody, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
+import { profileFor, windupProgress } from "../motion/index";
+import { ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
+import { Vector3, type Object3D } from "three";
+import { restorationDuration } from "./special/restoration-heal";
+import { impactSeconds, VoidRegeneration } from "./special/void-regeneration";
+import { RewindHistory } from "./special/rewind-history";
+import type { Frame, Unit } from "../battle/frame";
+import { animationClipEffects } from "./bindings/animation-effects";
+import { jinxParticleScale, jinxPassive } from "./bindings/jinx-effects";
+import {
+  gnarMiniScale,
+  gnarMegaScale,
+  baronMount,
+  siegeCharge,
+  unitEffectSockets,
+  ambientEffects,
+  bearFireBones,
+  jayceEffectSockets,
+  strutBones,
+  channelSystems,
+  controlEffects,
+  buffEffects,
+  cardAttachments,
+  castBindings,
+  skinIdleEffects,
+} from "./bindings/units";
+import { systems } from "./particles/index";
+import { ticksPerSecond } from "../battle/time";
+import type { EffectFrame } from "./frame";
+import { EffectScene, up, voidfishBirthStart } from "./scene";
+
+const { soul_tentacle, pillar_of_ice, jayce: jayceRules, jinx: jinxRules } = battleRules;
+
+const jayceSkillTicks = jayceRules.active_skills[0].duration * ticksPerSecond;
+function rewind(scene: EffectScene,
+  u: Unit,
+  frame: Frame,
+  tick: number,
+  root: Object3D,
+  body: EffectBody | undefined,
+  socket?: (id: number, name: string) => Object3D | undefined,
+) {
+  const casting =
+    u.skill === "ekko.chronobreak" &&
+    tick >= u.castStart &&
+    tick < u.impactTick;
+  if (!casting && !u.visual?.rewindReady) return;
+  let history = scene.histories.get(u.id);
+  if (!history || history.model !== root) {
+    history?.dispose();
+    history = new RewindHistory(root);
+    scene.histories.set(u.id, history);
+  }
+  history.capture(Math.floor(tick), body);
+  const add = (name: string, start: number, scale = 0.538) =>
+    scene.place(
+      "rewind/" + u.id + "/" + name,
+      "ekko/" + name,
+      start,
+      scale,
+      u,
+      u.facing,
+      frame,
+      0,
+      true,
+      true,
+    );
+  const source = (
+    name: string,
+    at: number,
+    born: number,
+    scale = 0.538,
+    ghost = false,
+  ) => {
+    const p = ghost ? history.pose(at) : history.at(at);
+    const item = add(name, born, scale);
+    if (item && p) {
+      item.position.copy(p.position);
+      item.rotation.copy(p.rotation);
+      item.liveSize = false;
+      if (item.sizeBody !== p.body) {
+        item.sizeBody = p.body;
+        item.dimensions = undefined;
+      }
+      if (at < p.tick && ghost && u.visual?.rewindPosition) {
+        const pos = u.visual.rewindPosition,
+          sign = scene.seat ? -1 : 1;
+        item.position.set(
+          sign * (pos.x - frame.map.width / 2),
+          p.position.y,
+          sign * (pos.y - frame.map.height / 2),
+        );
+        history.anchor(item.position);
+      }
+      if (ghost) item.ghostSkin = history.skin;
+    }
+  };
+  const deployed = u.deployStart ?? 0,
+    enemy = u.team !== scene.seat,
+    age = tick - u.castStart;
+  const device = add("r-TimeDevice_Active", deployed);
+  if (device)
+    socket?.(u.id, "Weapon_Back_Base")?.getWorldPosition(device.position);
+  if (!casting) {
+    source(
+      enemy ? "r-TrailEnd_Red" : "r-TrailEnd",
+      tick - 80,
+      deployed,
+      0.538,
+      true,
+    );
+    source(
+      enemy ? "r-RewindIndicator_Red" : "r-RewindIndicator",
+      tick,
+      deployed,
+    );
+  } else {
+    root.visible = age < 5;
+    if (age >= 5) {
+      source("vanish", u.castStart, u.castStart + 5, 140 / 375);
+      source("end", u.castStart - 80, u.castStart + 5, 140 / 375, true);
+      for (let i = 0; i < 6; i++) {
+        const born = u.castStart + 5 + (10 * i) / 6;
+        if (tick >= born)
+          source(
+            "r-RewindPose" + (i + 1),
+            u.castStart - (80 * (i + 1)) / 6,
+            born,
+          );
+      }
+    }
+  }
+}
+function jinxHasteFlashes(scene: EffectScene, u: Unit, frame: Frame, tick: number, excited: [number, number], center: Object3D) {
+  const latest = Math.max(excited[0], excited[1] - Math.round(jinxRules.structure_haste_duration * ticksPerSecond));
+  const lifetime = systems[jinxPassive.burst].duration * ticksPerSecond;
+  const exit = u.visual?.stasisExit ?? -1;
+  if (latest < exit || tick > latest + lifetime) return;
+
+  const flash = (start: number, key: string) => {
+    const effect = scene.place(key, jinxPassive.burst, start, jinxParticleScale, u, u.facing, frame, 0, true, true);
+    if (effect) center.getWorldPosition(effect.position);
+  };
+  let sawLatest = false;
+  for (const cue of frame.cues ?? []) {
+    if (cue.tick < exit || cue.tick < excited[0] || cue.tick > tick || tick - cue.tick > lifetime || (cue.fact.kind !== "actionPhase" && cue.fact.kind !== "sound")) continue;
+    const grant = cue.fact.data as { phase: string; source: { owner: number } };
+    if (grant.phase !== "structure_haste:start" || grant.source.owner !== u.id) continue;
+    flash(cue.tick, "jinx-haste/" + cue.seq);
+    if (cue.tick === latest) sawLatest = true;
+  }
+  // Reconstruct the latest flash if a baseline snapshot arrived without its grant event.
+  if (!sawLatest && tick >= latest) flash(latest, "jinx-haste/snapshot/" + u.id);
+}
+
+export function updateUnits(scene: EffectScene, input: EffectFrame) {
+  const { frame, tick, units, unitBodies, anchor, socket, model, playing, pointAt, controlsOnly } = input;
+  for (const { lights } of scene.regeneration.values()) lights.root.visible = false;
+  for (const [id, h] of scene.histories)
+    if (!units.has(id)) {
+      h.dispose();
+      scene.histories.delete(id);
+    }
+  for (const u of frame.units) {
+    const healStart = u.visual?.healPulseStart;
+    if (!controlsOnly && healStart !== undefined && tick >= healStart && tick < healStart + restorationDuration * ticksPerSecond)
+      scene.startHealing(u.id, healStart);
+    const existed = scene.lastUnits.get(u.id);
+    if (
+      !controlsOnly && !u.controls.includes("Stasis") && u.kind === "twitch" &&
+      (existed
+        ? !!u.hidden !== !!existed.hidden
+        : u.hidden && tick <= (u.deployStart ?? 0) + 1)
+    ) {
+      const name = u.hidden ? "twitch/stealth_enter" : "twitch/stealth_exit";
+      scene.place("stealth/" + u.id, name, Math.floor(tick), 0.4, u, u.facing, frame);
+    }
+    if (
+      !existed ||
+      existed.kind !== u.kind ||
+      visibleSkill(existed) !== visibleSkill(u)
+    ) {
+      if (!controlsOnly) scene.warmUnit(u.kind, visibleSkill(u));
+    }
+    const attach = (
+      name: string,
+      start: number,
+      scale = 0.4,
+      loop = true,
+      height = 0,
+      bone?: string,
+      generation = "",
+    ) => {
+      bone ??= unitEffectSockets[name];
+      const node = bone ? socket?.(u.id, bone) : undefined;
+      if (bone && !node) return;
+      const entry = scene.place(
+        "unit/" + u.id + "/" + name + (bone ? "/" + bone : "") + generation,
+        name,
+        start,
+        scale,
+        u,
+        u.facing,
+        frame,
+        height + (anchor(u.id)?.y ?? 0),
+        loop,
+        true,
+      );
+      if (entry) {
+        entry.owner = u.id;
+        entry.attachment = cardAttachments[u.kind]?.[name];
+        if (!loop) entry.actionOwner = u.id;
+        entry.liveSize = true;
+        if (node) {
+          node.getWorldPosition(entry.position);
+          // World-aligned attachments take the socket position, never the pose's tilt.
+          if (name === "thorn_spitter/buff" || name === "voidfish_ranged/regeneration")
+            entry.rotation.setFromAxisAngle(up, scene.seat ? Math.PI : 0);
+          else node.getWorldQuaternion(entry.rotation);
+        }
+      }
+      return entry;
+    };
+    const granted = (card: string, name: string, start: number, scale = 0.4) => {
+      const entry = attach(name, start, scale);
+      if (entry) entry.attachment = cardAttachments[card]?.[name];
+      return entry;
+    };
+    const since = (name: string, bone = unitEffectSockets[name]) =>
+      scene.instances.get(
+        "unit/" + u.id + "/" + name + (bone ? "/" + bone : ""),
+      )?.start ?? Math.floor(tick);
+    const stasis = u.controls.includes("Stasis");
+    for (const control of stasis ? ["Stasis"] : u.controls) {
+      const sys = controlEffects[control];
+      if (!sys) continue;
+      const start = u.visual?.controlStarts?.[control];
+      attach(sys, start ?? since(sys), 0.25, true,
+        control === "Silence" ? 2 * u.radius : 0);
+    }
+    // World areas, missiles and committed impacts are rendered outside this pass.
+    if (stasis || controlsOnly) continue;
+    if (u.kind === "sun_disc") {
+      const born = u.deployStart ?? 0, ready = u.readyTick ?? born;
+      const scale = artScales.sun_disc * 40;
+      if (ready > born) {
+        const age = (tick - born) * discSpawnSeconds / (ready - born);
+        // Both emitters stop on their own. Keep the existing dust until it fades.
+        if (age >= 0 && age < systems["sun_disc/spawn"].duration) {
+          const dust = attach("sun_disc/spawn", born, scale);
+          if (dust) dust.sampleAge = age;
+        }
+      }
+      const attack = u.attack;
+      if (attack && tick >= attack.start && tick - attack.start < systems["sun_disc/cast"].duration * ticksPerSecond)
+        attach("sun_disc/cast", attack.start, scale);
+    }
+    const fishStart = voidfishBirthStart(u, tick);
+    if (fishStart !== undefined) {
+      const root = model?.(u.id);
+      const nativeModel = root?.getObjectByName(voidfishBirth.modelNode);
+      if (nativeModel && root) {
+        const egg = attach(voidfishBirth.system, fishStart, 1);
+        if (egg) {
+          // Preserve authored node transforms, including nonuniform scale and local offsets.
+          nativeModel.updateWorldMatrix(true, false);
+          nativeModel.matrixWorld.decompose(egg.position, egg.rotation, egg.axes ??= new Vector3());
+          const growth = unitBodies.get(u.id)?.growth ?? 1;
+          if (growth !== 1) {
+            egg.axes.divideScalar(growth);
+            egg.position.sub(root.position).divideScalar(growth);
+            egg.position.add(pointAt(u, "baseOrigin", scene.delta));
+          }
+          egg.moving = false;
+        }
+      }
+    }
+    if (u.visual?.skillBuffStart != null) {
+      const aura = baronMount(u.kind, u.team);
+      if (aura) {
+        const buffStart = u.visual.skillBuffStart;
+        const auraEffect = attach(aura.system, buffStart, aura.scale, true, 0, aura.bone);
+        if (auraEffect) auraEffect.onlyLayers = aura.onlyLayers;
+        if (u.kind === "siege_minion") {
+          const attack = u.attack;
+          if (u.activity === "Windup" && attack && !attack.released &&
+              tick >= attack.start && tick >= buffStart && tick < attack.release) {
+            const start = Math.max(attack.start, buffStart);
+            const cast = attach(siegeCharge.cast, start, aura.scale, true, 0, aura.bone);
+            if (cast) cast.sampleAge = siegeCharge.collapseSeconds * windupProgress(attack, attack.release, tick);
+          }
+        }
+      }
+    }
+    if (u.kind === "inhibitor") {
+      const profile = profileFor(u)!;
+      attach(u.team === 0 ? "inhibitor/blue_idle" : "inhibitor/idle", u.deployStart ?? 0,
+        effectBody(profile.asset, 0, profile.scale).nativeScale!, true, 0, "Root");
+    }
+    if (u.kind === "princess_tower") {
+      const profile = profileFor(u)!;
+      attach(u.team === 0 ? "turret/blue_idle" : "turret/red_idle", 0,
+        effectBody(profile.asset, 0, profile.scale).nativeScale!, true, 0, "joint2");
+    }
+    if (u.kind === "nexus") {
+      const profile = profileFor(u)!;
+      const born = profile.intro!.ticks;
+      if (tick >= born) scene.place("nexus-idle/" + u.id, u.team === 0 ? "nexus/idle" : "nexus/red_idle", born,
+        effectBody(profile.asset, 0, profile.scale).nativeScale!, u, scene.facing(u.team), frame, groundElevation(profile), true);
+    }
+    const idles = skinIdleEffects(u.kind);
+    // The teeth are hidden with the fish until its egg opens.
+    if (idles && (fishStart === undefined || tick - fishStart >= voidfishBirth.revealSeconds * ticksPerSecond)) {
+      for (const [index, binding] of idles.entries()) {
+        const target = binding.targetBone && socket?.(u.id, binding.targetBone);
+        if (binding.targetBone && !target) continue;
+        const item = attach(binding.system, u.deployStart ?? 0, worldPerParticleUnit, true, 0, binding.bone, "/" + index);
+        if (item && target) {
+          const delta = target.getWorldPosition(scene.delta).sub(item.position);
+          item.beamWorldLength = delta.length();
+          if (delta.lengthSq()) item.rotation.setFromRotationMatrix(scene.aim.lookAt(delta, scene.zero, up));
+        }
+      }
+    }
+    const pose = playing?.(u.id);
+    const clip = pose?.clip && animationClipEffects(pose.profileAsset ?? u.kind, pose.clip);
+    // The gate's single child plays VoidSpawn_Spawn (34 frames at 30 fps).
+    // Chest dust follows the jump; the splat samples its overhead XZ once at frame 18.
+    if (u.kind === "void_spawn_single" && u.deployStart !== undefined && u.readyTick !== undefined) {
+      const born = u.deployStart, ready = u.readyTick;
+      const duration = 34 / 30;
+      const age = pose?.clip === "VoidSpawn_Spawn_anm" && pose.time !== undefined
+        ? pose.time : duration + (tick - ready) / ticksPerSecond;
+      if (age >= 0 && age < duration + 0.4 && (u.visual?.poseStop ?? -1) < born) {
+        const trail = attach("void_spawn/trail", born, 0.6, true, 0, "Thorax");
+        if (trail) {
+          trail.cutoff = duration;
+          trail.sampleAge = age;
+        }
+      }
+      const splatTick = born + (ready - born) * 18 / 34;
+      const splatKey = "spawn-splat/" + u.id;
+      const birth = u.visual?.voidBirthOrigin ?? (tick < ready ? u : undefined);
+      if (birth && age >= 0.6 && age < 2.8 && !scene.instances.has(splatKey) && (u.visual?.poseStop ?? -1) < born) {
+        // VoidSpawn_Spawn frame 18, C_Buffbone_Glb_Overhead_Loc in the
+        // exported body measures (0, 1.68046882, 0.253710948) in model space.
+        // A seek after the child turned or walked still needs the entrance pose.
+        const facing = scene.facing(u.team);
+        const landing = { x: birth.x, y: birth.y + facing.y * 0.253710948 * profileFor(u)!.scale };
+        const splat = scene.place(splatKey, "void_spawn/spawn", splatTick, 0.6, landing, facing, frame, 0.6);
+        if (splat) {
+          splat.sizeOwner = u.id;
+          splat.stop = ready + (2.8 - duration) * ticksPerSecond;
+          splat.actionOwner = u.id;
+        }
+      }
+    }
+    if (clip && pose?.time !== undefined) {
+      for (const [index, mark] of clip.events.entries()) {
+        if (mark.detach) continue; // Replayed from the transform captured on the host.
+        const elapsed = pose.time - (mark.frame ?? 0) / clip.fps;
+        if (elapsed < 0 || (mark.endFrame !== undefined && pose.time >= mark.endFrame / clip.fps)) continue;
+        const cycle = mark.loop ? "/" + (pose.cycle ?? 0) : "";
+        const generation = "/" + (pose.motionKey ?? u.attack?.start ?? u.castStart) + "/" + pose.clip + cycle + "/" + index;
+        const key = "unit/" + u.id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
+        const old = scene.instances.get(key);
+        const born = old?.start ?? tick - elapsed * ticksPerSecond;
+        const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
+        if (!entry) continue;
+        entry.seen = true;
+        entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / ticksPerSecond;
+        // The last sword overlay particle stays skinned while its life curve finishes.
+        if (mark.system === "aatrox/passive_sheathe") entry.lingerAtRest = true;
+        entry.animation = { lastTick: tick, finish: !!mark.finish };
+      }
+    }
+
+    if (u.kind === "gnar" && u.visual?.formStart !== undefined) {
+      const start = u.visual.formStart;
+      if (u.alternateForm) {
+        attach("gnar/grow", start, gnarMegaScale, false);
+        attach("gnar/transform", start, gnarMegaScale, false);
+      } else {
+        attach("gnar/revert", start, gnarMiniScale, false);
+      }
+    }
+    if (u.kind === "aatrox" && u.visual?.deathbringerReady)
+      attach("aatrox/passive_ready", since("aatrox/passive_ready"));
+    const excited = u.visual?.structureHaste;
+    if (u.kind === "jinx" && excited && tick >= excited[0] && tick < excited[1]) {
+      // Streaks already emits at native Y 100..200, Z 80 relative to the unit.
+      const emissionStart = Math.max(excited[0], u.visual?.stasisExit ?? 0);
+      const streaks = attach(jinxPassive.streaks, excited[0], jinxParticleScale, true, 0, undefined, "/" + emissionStart);
+      if (streaks) {
+        streaks.emissionFrom = (emissionStart - excited[0]) / ticksPerSecond;
+        pointAt(u, "modelBase", streaks.position);
+      }
+      const center = socket?.(u.id, jinxPassive.socket);
+      if (center) jinxHasteFlashes(scene, u, frame, tick, excited, center);
+    }
+    if (u.visual?.lifestealStart != null)
+      attach("pix/siphon", u.visual.lifestealStart, 0.4, true, 0, "spine");
+    const start = u.visual?.regenerationStart, until = u.visual?.regenerationUntil;
+    if (start !== undefined && until !== undefined && u.hp > 0 && tick >= start && tick < until) {
+      const age = (tick - start) / ticksPerSecond;
+      const name = "voidfish_ranged/regeneration";
+      if (age < impactSeconds) {
+        attach(name, start, artScales.voidfish_ranged * 40);
+      } else {
+        const node = socket?.(u.id, unitEffectSockets[name]);
+        if (node) {
+          let item = scene.regeneration.get(u.id);
+          if (!item) {
+            item = { start, lights: new VoidRegeneration() };
+            item.lights.root.rotation.y = scene.seat * Math.PI;
+            scene.root.add(item.lights.root);
+            scene.regeneration.set(u.id, item);
+          }
+          item.start = start;
+          const { lights } = item;
+          node.getWorldPosition(lights.root.position);
+          const height = unitBodies.get(u.id)?.height ?? estimatedBodyHeight(u.radius);
+          scene.metrics.particles += lights.sample(age, (until - start) / ticksPerSecond, height);
+          if (lights.drawn) scene.metrics.instances++;
+        }
+      }
+    }
+    if (u.visual?.sandWardUntil && tick < u.visual.sandWardUntil)
+      attach("azir/shield", Math.min(since("azir/shield", "Root"), u.visual.sandWardUntil - 40), 0.4, true, 0, "Root");
+    const haste = u.visual?.formHaste;
+    if (u.kind === "aatrox" && haste && tick >= haste[0] && tick < haste[1]) {
+      attach("aatrox/empowered", haste[0]);
+    }
+    if (u.kind === "aatrox" && u.attack && tick >= u.attack.start && tick < u.attack.end) {
+      const motion = playing?.(u.id);
+      const event = motion?.clip && aatroxSwingEvents[motion.clip];
+      if (event && motion.time !== undefined && motion.time >= event.time) {
+        const trail = attach(event.system, u.attack.start, 0.4, true, 0, "C_Buffbone_GLB_Layout_Loc");
+        if (trail) trail.sampleAge = motion.time - event.time;
+      }
+    }
+    if (u.visual?.solarAegis) {
+      const [start] = u.visual.solarAegis;
+      const age = (tick - start) / ticksPerSecond;
+      const shell = granted("sun_disc", "sun_disc/shield", start);
+      // 3190 ShieldDuration is 2.5 s. Stretch the single envelope, without retriggering it.
+      if (shell) shell.sampleAge = age * discShieldRate;
+    }
+    if (u.visual?.lightningShieldStart != null)
+      granted("medium_lightning", "medium_lightning/shield", u.visual.lightningShieldStart);
+    if (u.visual?.poolShield)
+      granted(
+        "pool_of_reflection", "pool_of_reflection/shield",
+        u.visual.poolShieldStart ?? since("pool_of_reflection/shield"),
+        0.5,
+      );
+    else if (existed?.visual?.poolShield && !frame.impactTails?.some(e =>
+      e.fact.kind === "poolShieldBreak" && e.fact.data === u.id && e.tick > (existed.visual?.poolShieldStart ?? 0)))
+      scene.poolBreak(u, frame.tick, frame);
+    const tide = u.visual?.tidalHaste;
+    if (tide && tick >= tide[0] && tick < tide[1] && u.hp > 0)
+      granted("tidal_wave", "tidal_wave/haste", tide[0]);
+    if (u.visual?.sunlightUntil)
+      granted("solar_flare", "solar_flare/mark", u.visual.sunlightUntil - 50);
+    if (u.visual?.explosiveShield)
+      attach("sion_w/Shield", since("sion_w/Shield"));
+    if (
+      u.kind === "malphite" &&
+      u.visual?.deploymentShield &&
+      tick - (u.deployStart ?? 0) <= 80
+    )
+      attach("malphite/shield", u.deployStart ?? 0);
+    if (u.visual?.sanctuary) {
+      const [center, radius, until] = u.visual.sanctuary;
+      scene.place(
+        "mist/" + u.id,
+        "gwen_tristana/mist",
+        until - 80,
+        radius / nativeAreaRadius.gwenMist,
+        center,
+        scene.facing(u.team),
+        frame,
+        0,
+        true,
+      );
+    }
+    if (u.kind === "ekko") {
+      const root = model?.(u.id);
+      if (root) rewind(scene, u, frame, tick, root, unitBodies.get(u.id), socket);
+    }
+    if (u.kind === "jayce") {
+      const hammer = !!u.alternateForm;
+      if (u.visual?.firstReady) {
+        const name = hammer ? "jayce/ready_m" : "jayce/ready_r";
+        for (const bone of jayceEffectSockets[name])
+          attach(name, since(name, bone), 0.4, true, 0, bone);
+      }
+      const swap = u.visual?.weaponSwapStart ?? u.visual?.formStart;
+      const stance = hammer ? ["jayce/stance_m"] as const : ["jayce/stance_r", "jayce/stance_hammer"] as const;
+      for (const name of stance) {
+        const bone = jayceEffectSockets[name][0];
+        const start = u.visual?.weaponStanceStart ?? swap ?? since(name, bone);
+        attach(name, start, 0.4, true, 0, bone);
+      }
+      if (swap !== undefined && tick >= swap && tick < swap + 20) {
+        const flash = attach(hammer ? "jayce/swap_m" : "jayce/swap_r", swap, 0.4, false);
+        if (flash) {
+          flash.rotation.identity();
+          flash.sizeOwner = u.id;
+          flash.stop = swap + 20;
+        }
+      }
+    }
+    if (
+      (u.kind === "fiddlesticks" || u.kind === "scarecrow") &&
+      u.visual?.drainTargets?.length
+    )
+      attach("fiddlesticks/channel", u.visual.action?.[1] ?? u.since, 0.4);
+    if (u.kind === "samira" && u.visual?.full)
+      attach("samira/ready", since("samira/ready"), 0.408);
+    if (u.kind === "ziggs" && u.visual?.empowered) {
+      const key = "unit/" + u.id + "/ziggs/passive/Bomb";
+      const start = scene.instances.get(key)?.start ?? Math.floor(tick);
+      attach("ziggs/passive", start, 0.56, true, 0, "Bomb");
+    }
+    if (u.kind === "sett") {
+      if (u.visual?.full) attach("sett/full_body", since("sett/full_body"));
+      if (
+        u.skill === "sett.haymaker" &&
+        tick >= u.castStart &&
+        tick < u.impactTick
+      ) {
+        const warning = attach("sett/warning", u.castStart, haymakerScale);
+        if (warning)
+          warning.position.add(
+            scene.delta
+              .set(0, 0, u.radius - haymakerNearEdge * haymakerScale)
+              .applyQuaternion(warning.rotation),
+          );
+        if (u.visual?.strong) attach("sett/cast_body", u.castStart);
+      }
+    }
+    if (u.kind === "demacian_standard") {
+      const start = u.deployStart ?? 0,
+        land = start + 10;
+      if (tick < land)
+        attach(
+          u.team ? "demacian_standard/fall_red" : "demacian_standard/fall",
+          start,
+        );
+      else {
+        attach("demacian_standard/flag", land, 0.4, true, 0, "root");
+        if (tick < land + 23) {
+          const impact = attach("demacian_standard/landing", land);
+          if (impact) impact.liveSize = false;
+        }
+      }
+      if (u.visual?.goldenAegisStart != null)
+        attach("demacian_standard/shield", u.visual.goldenAegisStart);
+    }
+    if (u.kind === "azir" && u.attack) {
+      const start = u.attack.start + ticksPerSecond / 30;
+      if (tick >= start && tick < start + 16)
+        attach(
+          "azir/cast" + (((u.attack.segment ?? 0) % 2) + 1),
+          start,
+          0.44,
+          true,
+          0,
+          "Weapon",
+        );
+    }
+    if (
+      u.kind === "hecarim" &&
+      u.attack &&
+      !u.visual?.action?.[0]?.startsWith("charge")
+    ) {
+      for (const n of ["hecarim/qcas", "hecarim/qbuf"]) {
+        const q = attach(
+          n,
+          u.attack.start,
+          ruleEffectScale[n],
+          true,
+          0,
+        );
+        if (q) {
+          q.position.y =
+            socket?.(u.id, "root")?.getWorldPosition(scene.delta).y ?? 42;
+          q.sampleAge =
+            ((tick - u.attack.start) * 0.96774149) /
+            Math.max(1, u.attack.end - u.attack.start);
+        }
+      }
+    }
+    if ((u.kind === "olaf" || u.kind === "olaf_single") && u.visual?.buff) {
+      const base = u.visual.immune ? "olaf/r_buf" : "olaf/buf_blood";
+      const start = since(base);
+      attach(base, start, 0.34);
+      if (u.visual.immune) attach("olaf/r_cas", start, 0.34);
+      else if ((u.shield ?? 0) > 0) attach("olaf/shield", start, 0.255);
+      for (const side of ["R", "L"]) {
+        const hand = side + "_BUFFBONE_GLB_HAND_LOC";
+        if (u.visual.immune)
+          attach("olaf/r_buff_weap", start, 0.34, true, 0, hand);
+        else {
+          attach("olaf/cas", start, 0.204, true, 0, hand);
+          attach("olaf/buf_glow", start, 0.17, true, 0, side + "_weapon");
+        }
+      }
+    }
+    if (u.visual?.fieldUntil)
+      attach("jayce/field", u.visual.fieldUntil - jayceSkillTicks, ruleEffectScale["jayce/field"]);
+    const chargeEnd = u.visual?.hyperChargeUntil;
+    if (u.kind === "jayce" && u.visual?.buff) {
+      for (const bone of jayceEffectSockets["jayce/w_ready2"]) {
+        const start = chargeEnd ? chargeEnd - jayceSkillTicks : since("jayce/w_ready2", bone);
+        attach("jayce/w_ready2", start, 0.4, true, 0, bone);
+      }
+    }
+    if (u.kind === "tibbers" && u.visual?.burningAura) {
+      for (const [name, bones] of Object.entries(bearFireBones))
+        for (const bone of bones)
+          attach(name, u.deployStart ?? 0, ruleEffectScale[name] ?? worldPerParticleUnit, true, 0, bone);
+    }
+    if (u.kind === "kassadin")
+      attach(
+        "kassadin/idle_blade",
+        u.deployStart ?? 0,
+        0.4,
+        true,
+        0,
+        "BUFFBONE_GLB_WEAPON_1",
+      );
+    if (u.kind === "missfortune") {
+      if (u.visual?.buff)
+        attach("missfortune_w/trail", since("missfortune_w/trail"), 0.56);
+      for (const [side, bone] of Object.entries(strutBones)) {
+        if (u.visual?.buff)
+          attach(
+            "missfortune_w/" + side,
+            since("missfortune_w/trail"),
+            0.56,
+            true,
+            0,
+            bone,
+          );
+        else if (existed?.visual?.buff)
+          attach(
+            "missfortune_w/end_" + side,
+            Math.floor(tick),
+            0.56,
+            false,
+            0,
+            bone,
+          );
+      }
+    }
+    if (
+      u.kind === "soul_tentacle" &&
+      u.attack &&
+      tick >= u.attack.start &&
+      tick < u.attack.end
+    ) {
+      const slam = tick >= u.attack.release,
+        ally = u.team === scene.seat;
+      const system = slam
+        ? "slam"
+        : ally
+          ? "indicator_blue"
+          : "indicator_red";
+      const halfLength = slam ? 517.5 : ally ? 506 : 540.5;
+      const entry = attach(
+        "soul_tentacle/" + system,
+        slam ? u.attack.release : u.attack.start,
+      );
+      if (entry) {
+        const z = soul_tentacle.fixed_attack_length / (2 * halfLength);
+        (entry.axes ??= new Vector3()).set(
+          soul_tentacle.fixed_attack_width / (slam ? 500 : ally ? 240 : 280),
+          0.4,
+          z,
+        );
+        entry.position.add(
+          scene.delta
+            .set(0, 0, (halfLength - (slam ? 430 : 460)) * z)
+            .applyQuaternion(entry.rotation),
+        );
+      }
+    }
+    if (u.kind === "reksai" || u.kind === "enraged_reksai") {
+      const nestSpawn = u.kind === "enraged_reksai";
+      if (nestSpawn) {
+        for (const hand of ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"])
+          attach("reksai/buff", u.deployStart ?? 0, 0.32, true, 0, hand);
+      }
+      if (u.attack && (nestSpawn || u.attack.empowered)) {
+        const second = (u.attack.segment ?? 0) % (nestSpawn ? 2 : 3) === 1;
+        const swipe = attach(
+          second ? "reksai/swipe_second" : "reksai/swipe",
+          u.attack.start,
+        );
+        if (swipe)
+          swipe.sampleAge =
+            (2 * (tick - u.attack.start)) /
+            Math.max(1, u.attack.end - u.attack.start);
+      }
+    }
+    if (u.activity === "Channeling" || u.visual?.action?.[0] === "channel") {
+      const targets = u.visual?.drainTargets?.length
+        ? u.visual.drainTargets
+        : u.target == null
+          ? []
+          : [u.target];
+      const system = channelSystems[u.kind];
+      for (const id of targets) {
+        const target = units.get(id);
+        if (!target || !system) continue;
+        const key = "tether/" + u.id + "/" + id;
+        const item = scene.place(
+          key,
+          system,
+          scene.instances.get(key)?.start ?? u.since,
+          u.kind === "aurelionsol" ? 0.24 : 0.4,
+          u,
+          u.facing,
+          frame,
+          u.radius,
+          true,
+          true,
+        );
+        if (!item) continue;
+        const chest = socket?.(u.id, "Chest"),
+          head = socket?.(u.id, "head");
+        const start =
+          system === "fiddlesticks/tether" && chest
+            ? chest.getWorldPosition(new Vector3())
+            : system === "malzahar/grasp" && head
+              ? head.localToWorld(new Vector3(0, 5, 10))
+              : anchor(u.id, true);
+        if (start) item.position.copy(start);
+        const end = pointAt(target, "center", new Vector3());
+        if (u.kind === "aurelionsol") {
+          const hit = scene.placeHit(id,
+            "channel-end/" + u.id + "/" + id,
+            "aurelionsol_q/end",
+            item.start,
+            0.24,
+            target,
+            u.facing,
+            frame,
+            0,
+            true,
+            true,
+          );
+          if (hit) {
+            hit.position.copy(end);
+            hit.sizeOwner = id;
+          }
+        }
+        const direction = end.sub(item.position);
+        item.beamWorldLength = direction.length();
+        if (direction.lengthSq() > 0)
+          item.rotation.setFromRotationMatrix(
+            scene.aim.lookAt(direction, scene.zero, up),
+          );
+      }
+    }
+    for (const name of ambientEffects[u.kind] ?? []) {
+      const start = u.deployStart ?? 0;
+      if (name === "void_gate/idle" && tick < (u.readyTick ?? start))
+        continue;
+      const item = attach(
+        name,
+        name === "void_gate/idle" ? (u.readyTick ?? start) : start,
+      );
+      if (item && name === "pillar_of_ice/pillar")
+        item.fieldRadius = u.visual?.slowFieldRadius ?? pillar_of_ice.debuff_aura_radius;
+    }
+    if (u.visual?.auraStart != null && u.kind === "sona")
+      attach("sona/heal_self", u.visual.auraStart);
+    if (u.visual?.buff && buffEffects[u.kind]) {
+      const sys = buffEffects[u.kind];
+      if (sys === "thorn_spitter/buff" || sys === "soul_tentacle/activation" || sys === "aftershock/native/Buff") {
+        if (u.visual.skillBuffStart != null) attach(sys, u.visual.skillBuffStart);
+      } else if (sys === "reksai/buff") {
+        for (const hand of [
+          "L_Buffbone_Glb_Hand_Loc",
+          "R_Buffbone_Glb_Hand_Loc",
+        ])
+          attach(sys, since(sys, hand), 0.32, true, 0, hand);
+      } else attach(sys, since(sys));
+    }
+    if (u.kind === "evolution_turret" && u.castStart > 0 &&
+        tick >= u.castStart && tick < u.castStart + 40 && visibleSkill(u) === "evolution_turret.hextech-repair") {
+      const repair = attach("evolution_turret/spawn", u.castStart, 0.88, false, 0, undefined, "/repair");
+      if (repair) {
+        repair.stop = u.castStart + 40;
+        repair.sampleAge = (tick - u.castStart) / ticksPerSecond;
+      }
+    }
+    const castingSkill = u.skill ?? (u.kind === "gnar" ? visibleSkill(u) : undefined);
+    if (castingSkill && tick >= u.castStart && tick < u.castEnd)
+      for (const b of castBindings(castingSkill, u.kind))
+        if (!(b.system === buffEffects[u.kind] && u.visual?.buff))
+          attach(b.system, u.castStart, b.scale, castingSkill !== "gnar.rage-burst");
+  }
+}

@@ -1,9 +1,9 @@
 import { sourceSize } from "../effects/size/spell-references";
 import { unitSkillRange, type Contour } from "./skill-range";
 import type { ArcSpell, PreviewFlight } from "../effects/particles/index";
-import data from "../../../content/battle_rules.json";
+import data from "../../../content/battle_rules.json" with { type: "json" };
 import { rules, spellRadii } from "../battle/deployment-preview";
-import { spellLayers, type Spell } from "../effects/bindings/units";
+import { spellLayers, type Spell } from "../effects/bindings/spells";
 import {
   electrocute, fixedEffectScale, ruleEffectScale, ruleEffectDimensions,
   nativeAreaRadius,
@@ -31,6 +31,11 @@ export type EffectRange = {
   fieldRadius?: number;
   tidal?: boolean;
 };
+
+// Emission ends at impact. The wave finishes travelling just before its host window closes.
+export function previewEmissionEnd(system: string, range?: EffectRange) {
+  return system === "tidal_wave/wave" ? data.tidal_wave.duration : range?.arc?.seconds;
+}
 
 export const formatScale = (value: number) => String(Number(value.toFixed(5)));
 export function scaleRatio(project: number, reference: keyof typeof sourceSize) {

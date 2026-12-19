@@ -1,0 +1,414 @@
+import { enhancedSpellHits, previewSpell, spellLayers, type Spell } from "./bindings/spells";
+import { type BodyAnchor } from "../geometry/anchors";
+import { cardMembers, cardSources } from "../bindings/loadout";
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
+import { isAatroxFlex, particleDimensions, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
+import { sizePolicy, type SizePolicy } from "./size/policy";
+import {
+  fixedEffectScale,
+  ruleEffectScale,
+  wallopWidthScale,
+  haymakerWidthScale,
+  voidfishBirth,
+  wallopNearEdge,
+} from "./size/calibration";
+import { Group, Matrix4, Quaternion, Vector3, Mesh, type Object3D } from "three";
+import { ArrivalModels } from "./special/pantheon-arrival";
+import { BurrowRocks } from "./special/reksai-rocks";
+import { EvolutionComets } from "./special/evolution-comets";
+import { BodyGlyphs } from "./special/body-glyphs";
+import { RestorationHeal, restorationDuration, restorationSystem } from "./special/restoration-heal";
+import { regenerationSystem, VoidRegeneration } from "./special/void-regeneration";
+import { MirrorCast } from "./special/mirror-cast";
+import { RewindHistory } from "./special/rewind-history";
+import type { Frame, Unit } from "../battle/frame";
+import type { Point } from "../battle/presentation";
+import { jinxRocket } from "./bindings/jinx-effects";
+import {
+  wallopSwing, cardAttachments, type TargetAttachment, deploymentEffects,
+  equippedSystems, spellPhaseSystems,
+} from "./bindings/units";
+import {
+  ParticleActor,
+  ParticleLibrary,
+  ParticleBackdrop,
+  missileOrientation,
+  systems,
+  type ParticleQuality,
+  type FlightPath,
+  type Track,
+} from "./particles/index";
+import { ticksPerSecond } from "../battle/time";
+
+const { gnar: gnarRules } = battleRules;
+
+export const jinxExplosion = [["", jinxRocket.hit], ["/ground", jinxRocket.ground]] as const;
+export const up = new Vector3(0, 1, 0);
+// Both voidling rigs use the same egg. Scattered births have their own entrance.
+export function voidfishBirthStart(u: Unit, tick: number) {
+  if (deploymentEffects[u.kind] !== voidfishBirth.system) return;
+  const start = u.deployStart ?? (u.activity === "Deploying" ? u.since : undefined);
+  if (start === undefined || tick < start || (u.visual?.poseStop ?? -1) >= start) return;
+  const deploying = u.readyTick === undefined ? u.activity === "Deploying" : tick < u.readyTick;
+  if (deploying && tick - start < systems[voidfishBirth.system].duration * ticksPerSecond &&
+      u.hp > 0 && !u.controls.includes("Stasis") && u.visual?.action?.[0] !== "scatter_birth")
+    return start;
+}
+export interface Instance {
+  name: string;
+  start: number;
+  scale: number;
+  position: Vector3;
+  rotation: Quaternion;
+  muzzle?: Vector3;
+  homing?: boolean;
+  followAnchor?: { id: number; slot: BodyAnchor };
+  attachment?: TargetAttachment;
+  sizeOwner?: number;
+  hitReceiver?: number;
+  sizeBody?: EffectBody;
+  sizePolicy: SizePolicy;
+  liveSize?: boolean;
+  dimensions?: ReturnType<typeof particleDimensions>;
+  calibratedScale?: number;
+  followSocket?: { id: number; name: string };
+  actor?: ParticleActor;
+  enemyTint?: boolean;
+  owner?: number;
+  beamWorldLength?: number;
+  onlyLayers?: ReadonlySet<string>;
+  mutedLayers?: ReadonlySet<string>;
+  ghostSkin?: readonly Mesh[];
+  cableStart?: Vector3;
+  cableEnd?: Vector3;
+  thrust?: { caster: number; from: Point; direction: Point; launch?: Vector3 };
+  beamFrom?: number;
+  beamTo?: number;
+  sampleAge?: number;
+  animation?: { lastTick: number; finish: boolean };
+  innerFraction?: number;
+  lingerAtRest?: boolean;
+  fieldRadius?: number;
+  deathAge?: number;
+  emissionFrom?: number;
+  stop?: number;
+  actionOwner?: number;
+  axes?: Vector3;
+  seen: boolean;
+  persistent: boolean;
+  moving: boolean;
+  flight?: FlightPath;
+  cutoff?: number;
+  shot?: boolean;
+}
+export class EffectScene {
+  readonly root = new Group();
+  readonly library = new ParticleLibrary();
+  readonly backdrop = new ParticleBackdrop(this.library);
+  needsBackdrop = 0;
+  readonly hitReceivers = new Map<number, Object3D | undefined>();
+  readonly shots = new Set<number>();
+  readonly spells = new Set<number>();
+  readonly areas = new Set<number>();
+  readonly metrics = { instances: 0, particles: 0 };
+  quality: ParticleQuality = "high";
+  readonly instances = new Map<string, Instance>();
+  readonly slowRain = new Map<number, { start: number; rain: BodyGlyphs }>();
+  readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
+  readonly regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
+  readonly mirrors: MirrorCast[] = [];
+  comets?: EvolutionComets;
+  readonly tracks = new Map<string, Track>();
+  private lastUse = new Map<string, number>();
+  private nextTrim = 0;
+  private waiting = new Map<string, number>();
+  readonly spellHistory = new Map<number, Spell>();
+  lastUnits = new Map<number, Unit>();
+  cursor = 0;
+  controlsOnly = false;
+  private disposed = false;
+  readonly point = new Vector3();
+  readonly delta = new Vector3();
+  readonly orientation = new Quaternion();
+  readonly aim = new Matrix4();
+  readonly zero = new Vector3();
+  readonly histories = new Map<number, RewindHistory>();
+  readonly rocks = new BurrowRocks();
+  readonly arrivals = new ArrivalModels();
+  constructor(readonly seat: number) {
+    this.root.add(
+      this.rocks.root,
+      this.arrivals.root,
+    );
+  }
+
+  get preparing() {
+    for (const until of this.waiting.values())
+      if (until === Infinity) return true;
+    return this.arrivals.loading || this.rocks.loading;
+  }
+  hidesVoidfishBody(u: Unit | undefined, tick: number, root: Object3D) {
+    const start = u && voidfishBirthStart(u, tick);
+    return start !== undefined && tick - start < voidfishBirth.revealSeconds * ticksPerSecond &&
+      this.quality !== "off" && this.tracks.has(voidfishBirth.system) &&
+      !!root.getObjectByName(voidfishBirth.modelNode);
+  }
+  warm(name?: string) {
+    if (name) this.lastUse.set(name, performance.now());
+    if (
+      !name ||
+      !systems[name] ||
+      this.tracks.has(name) ||
+      (this.waiting.get(name) ?? 0) > performance.now()
+    )
+      return;
+    this.waiting.set(name, Infinity);
+    void this.library
+      .load(name)
+      .then((track) => {
+        if (!this.disposed) {
+          this.tracks.set(name, track);
+          this.waiting.delete(name);
+        }
+      })
+      .catch((error) => {
+        if (!this.disposed) {
+          this.waiting.set(name, performance.now() + 10000);
+          console.warn("特效资源载入失败", name, error);
+        }
+      });
+  }
+  place(
+    key: string,
+    name: string,
+    start: number,
+    scale: number,
+    point: Point & { radius?: number; id?: number },
+    direction: Point,
+    frame: Frame,
+    height = 0,
+    persistent = false,
+    moving = false,
+    forwardY = false,
+  ) {
+    scale = ruleEffectScale[name] ?? fixedEffectScale[name] ?? scale;
+    if (!systems[name] || scale <= 0) return;
+    this.warm(name);
+    const sign = this.seat ? -1 : 1;
+    this.point.set(
+      (point.x - frame.map.width / 2) * sign,
+      height,
+      (point.y - frame.map.height / 2) * sign,
+    );
+    if (name === "gnar/wallop_area") {
+      // PowProjection's alpha-128 front edge and lateral center in native units.
+      const forward = (point.radius ?? gnarRules.transformed_stats.radius) - wallopNearEdge.z * scale;
+      const side = wallopNearEdge.x * scale * wallopWidthScale;
+      this.point.x += sign * (forward * direction.x - side * direction.y);
+      this.point.z += sign * (forward * direction.y + side * direction.x);
+    }
+    this.orientation.setFromAxisAngle(
+      up,
+      Math.atan2(direction.x * sign, direction.y * sign) + (name === wallopSwing.system ? wallopSwing.yaw : 0),
+    );
+    if (forwardY) this.orientation.multiply(missileOrientation);
+    let item = this.instances.get(key);
+    if (!item || item.name !== name || item.start !== start) {
+      item?.actor?.dispose();
+      item = {
+        name,
+        start,
+        scale,
+        sizePolicy: sizePolicy(name),
+        sizeOwner: point.id,
+        liveSize: persistent,
+        position: this.point.clone(),
+        rotation: this.orientation.clone(),
+        seen: true,
+        persistent,
+        moving,
+      };
+      this.instances.set(key, item);
+    } else {
+      item.position.copy(this.point);
+      item.rotation.copy(this.orientation);
+      item.scale = scale;
+      item.persistent = persistent;
+      item.seen = true;
+    }
+    if (name === "gnar/wallop_area" || name === "gnar/wallop_cracks") {
+      (item.axes ??= new Vector3()).set(scale * wallopWidthScale, scale, scale);
+    } else if (name === "sett/warning" || name === "sett/max" || name === "sett/min") {
+      (item.axes ??= new Vector3()).set(.25 * haymakerWidthScale, scale, scale);
+    }
+    return item;
+  }
+  placeHit(receiver: number, ...args: Parameters<EffectScene["place"]>) {
+    const effect = this.place(...args);
+    if (effect) effect.hitReceiver = receiver;
+    return effect;
+  }
+  solarBreak(u: Unit, start: number, frame: Frame) {
+    const name = "sun_disc/pop";
+    const key = name + "/" + u.id + "/" + start;
+    if (this.instances.has(key)) return;
+    const fx = this.place(key, name, start, worldPerParticleUnit, u, u.facing, frame, 0, false, true);
+    if (fx) {
+      fx.owner = u.id;
+      fx.attachment = cardAttachments.sun_disc?.[name];
+    }
+  }
+  poolBreak(u: Unit, start: number, frame: Frame) {
+    const key = "shield-break/" + u.id + "/" + start;
+    if (this.instances.has(key)) return;
+    const burst = this.place(key, "pool_of_reflection/break", start, 0.5, u, u.facing, frame, 0, false, true);
+    if (burst) {
+      burst.owner = burst.sizeOwner = u.id;
+      burst.attachment = cardAttachments.pool_of_reflection?.[burst.name];
+    }
+  }
+  facing(team: number) {
+    return { x: 0, y: team ? 1 : -1 };
+  }
+  startHealing(target: number, tick: number) {
+    const previous = this.restoration.get(target);
+    if (previous && tick < previous.start + restorationDuration * ticksPerSecond) return;
+    const pulse = previous?.pulse ?? new RestorationHeal();
+    if (!previous) this.root.add(pulse.root);
+    pulse.begin(target, tick, this.seat);
+    this.restoration.set(target, { start: tick, pulse });
+  }
+  // Cache names only. warm() still refreshes residency and retries failed downloads.
+  private readonly loadouts = new Map<string, readonly string[]>();
+
+  warmUnit(kind: string, skill?: string | null) {
+    const key = kind + "/" + (skill ?? "");
+    let names = this.loadouts.get(key);
+    if (!names) {
+      names = equippedSystems(kind, skill);
+      this.loadouts.set(key, names);
+    }
+    for (const name of names) this.warm(name);
+  }
+
+  prepare(frame: Frame, deck?: readonly string[], activeSkills?: Readonly<Record<string, string>>) {
+    this.warm("stasis/native/body");
+    if (this.quality === "off") return;
+    if (frame.units.some(u => u.visual?.tidalHaste)) this.warm("tidal_wave/haste");
+    // Opposing casts and restored snapshots may never be in our own hand.
+    for (const spell of [...frame.spells, ...(frame.spellTails ?? [])]) {
+      for (const layer of spellLayers(spell, this.seat)) this.warm(layer.system);
+      for (const member of cardMembers[spell.key] ?? []) this.warmUnit(member);
+      if (spell.key === "tidal_wave" && spell.enhanced) this.warm("tidal_wave/haste");
+      if (spell.key === "airdrop_bear" && spell.enhanced) this.warm("airdrop_bear/aura");
+      if (spell.key === "severing_bolt") this.warm(spell.enhanced ? "severing_bolt/passive_hit" : "severing_bolt/hit");
+      if (spell.enhanced && enhancedSpellHits.has(spell.key))
+        this.warm(spell.key + "/hit");
+      for (const system of spellPhaseSystems(spell, this.seat)) this.warm(system);
+      if (spell.enhanced && spell.key === "medium_lightning") this.warm("medium_lightning/shield");
+    }
+    for (const card of deck ?? frame.hand) {
+      const skill = activeSkills?.[card];
+      for (const source of cardSources(card)) this.warmUnit(source, skill);
+      if (card === "reksai") this.rocks.prepare();
+      if (card === "pantheon") this.arrivals.prepare();
+      const spell = previewSpell(card, this.seat, !!skill);
+      const layers = spellLayers(spell, this.seat);
+      for (const layer of layers) this.warm(layer.system);
+      // Instantaneous contacts may never appear in the active spell snapshot.
+      if (layers.length || card === "lightning" || card === "zap")
+        for (const system of spellPhaseSystems(spell, this.seat)) this.warm(system);
+    }
+  }
+
+  trim() {
+    const now = performance.now();
+    if (now < this.nextTrim) return;
+    this.nextTrim = now + 2000;
+    let bytes = 0;
+    for (const track of this.tracks.values()) bytes += track.definitionBytes;
+    const busy = new Set([...this.instances.values()].map((i) => i.name));
+    const names = [...this.tracks.keys()].sort(
+      (a, b) => (this.lastUse.get(a) ?? 0) - (this.lastUse.get(b) ?? 0),
+    );
+    for (const name of names) {
+      if (bytes <= 64 * 1024 * 1024) break;
+      if (busy.has(name) || now - (this.lastUse.get(name) ?? 0) < 3000)
+        continue;
+      bytes -= this.tracks.get(name)!.definitionBytes;
+      this.tracks.delete(name);
+      this.library.release(name);
+      this.lastUse.delete(name);
+    }
+  }
+  trace() {
+    const active = [...this.instances]
+      .filter(([, i]) => i.actor?.drawn)
+      .map(([key, i]) => ({
+        key,
+        system: i.name,
+        ...(i.hitReceiver !== undefined && { hitReceiver: i.hitReceiver }),
+        ...(isAatroxFlex(i.name) && { boundSize: i.actor!.boundHeight }),
+        start: i.start,
+        scale: i.actor!.root.scale.toArray(),
+        position: i.actor!.root.position.toArray(),
+        orientation: i.rotation.toArray(),
+        particles: i.actor!.drawn,
+        ...(i.sampleAge !== undefined && { sampleAge: i.sampleAge }),
+        cutoff: i.cutoff,
+      }));
+    for (const [id, { start, pulse }] of this.restoration) {
+      if (!pulse.root.visible) continue;
+      active.push({ key: "heal/" + id, system: restorationSystem, start,
+        scale: pulse.root.scale.toArray(), position: pulse.root.position.toArray(),
+        orientation: pulse.root.quaternion.toArray(), particles: pulse.drawn, cutoff: undefined });
+    }
+    for (const [id, { start, lights }] of this.regeneration) {
+      if (!lights.root.visible) continue;
+      active.push({ key: "regeneration/" + id, system: regenerationSystem, start,
+        scale: lights.root.scale.toArray(), position: lights.root.position.toArray(),
+        orientation: lights.root.quaternion.toArray(), particles: lights.drawn, cutoff: undefined });
+    }
+    for (const [id, { start, rain }] of this.slowRain) {
+      active.push({ key: "attackSlow/" + id, system: "status/attack_slow", start,
+        scale: rain.root.scale.toArray(), position: rain.root.position.toArray(),
+        orientation: rain.root.quaternion.toArray(), particles: rain.drawn, cutoff: undefined });
+    }
+    return active;
+  }
+  reset(cursor: number) {
+    for (const mirror of this.mirrors) mirror.dispose();
+    this.mirrors.length = 0;
+    for (const { rain } of this.slowRain.values()) rain.dispose();
+    this.slowRain.clear();
+    for (const { lights } of this.regeneration.values()) lights.dispose();
+    this.regeneration.clear();
+    for (const { pulse } of this.restoration.values()) pulse.dispose();
+    this.restoration.clear();
+    this.comets?.dispose();
+    this.comets = undefined;
+    for (const i of this.instances.values()) i.actor?.dispose();
+    this.cursor = cursor;
+    this.instances.clear();
+    this.lastUnits.clear();
+    for (const h of this.histories.values()) h.dispose();
+    this.histories.clear();
+    this.rocks.retain(new Set());
+    this.arrivals.retain(new Set());
+    this.spellHistory.clear();
+    this.needsBackdrop = 0;
+    this.hitReceivers.clear();
+    this.shots.clear();
+    this.areas.clear();
+    this.spells.clear();
+    Object.assign(this.metrics, { instances: 0, particles: 0 });
+  }
+  dispose() {
+    this.disposed = true;
+    this.reset(0);
+    this.backdrop.dispose();
+    this.library.dispose();
+    this.tracks.clear();
+    this.waiting.clear();
+  }
+}

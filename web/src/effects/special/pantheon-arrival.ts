@@ -1,3 +1,4 @@
+import { secondsAt } from "../../battle/time";
 import {
   AnimationMixer,
   Color,
@@ -17,7 +18,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import assets from "../../pantheon-arrival-assets.json";
+import assets from "../../pantheon-arrival-assets.json" with { type: "json" };
 import { loadEffectTexture } from "../particles/texture";
 import type { EffectPath, Frame } from "../../battle/frame";
 
@@ -31,7 +32,7 @@ export function arrivalPose(
   frame: Frame,
   seat: number,
 ) {
-  const age = (tick - path.start) / 20;
+  const age = secondsAt(tick - path.start);
   const sign = seat ? -1 : 1,
     dir = (path.team === "Blue" ? -1 : 1) * sign;
   const p = path.path[0],

@@ -6,7 +6,12 @@ import { bodyGrowth, effectBody, type EffectBody } from "../effects/size/dimensi
 import { Color, Material, Group, Mesh, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "three";
 import { jinxWeapon, jinxShotForm } from "../effects/bindings/jinx-effects";
 import { BattleEffects, type Launch } from "../effects/index";
-import { bearFallProgress, spellsWithGroundWarnings, states as placementStates, type Placement } from "../battle/deployment-preview";
+import {
+  bearFallProgress,
+  spellsWithGroundWarnings,
+  states as placementStates,
+  type Placement,
+} from "../battle/deployment-preview";
 import { homingPosition, projectBattlePoint, resolveTargetPoint } from "../geometry/anchors";
 import { groundElevation } from "../geometry/model-height";
 import { fieldMargin } from "../battle/projection";
@@ -785,31 +790,29 @@ export class BattleModels {
         head: projectBattlePoint(actor.bodyPoint("head", this.vector), frame.map),
       });
     }
-    this.effects.render(
-      frame,
-      deathTick,
-      this.launches,
-      this.effectBodies,
-      this.resized,
-      (id, hand) => {
+    this.effects.render(frame, deathTick, {
+      launches: this.launches,
+      unitBodies: this.effectBodies,
+      resized: this.resized,
+      anchor: (id, hand) => {
         const actor = this.actors.get(id);
         return hand
           ? actor?.hands[0]?.getWorldPosition(this.vector)
           : actor?.root.position;
       },
-      (id) => this.actors.get(id)?.skinMeshes(),
-      (id, name) => this.actors.get(id)?.socket(name),
-      (id) => this.actors.get(id)?.root,
-      (id) => this.actors.get(id)?.playing(),
-      (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out),
-      shot => {
+      skin: (id) => this.actors.get(id)?.skinMeshes(),
+      socket: (id, name) => this.actors.get(id)?.socket(name),
+      model: (id) => this.actors.get(id)?.root,
+      playing: (id) => this.actors.get(id)?.playing(),
+      modelPoint: (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out),
+      releasedBody: shot => {
         if (shot.releaseRadius === undefined) return;
         const source = { kind: shot.sourceKind, team: shot.team, alternateForm: shot.form, radius: shot.releaseRadius };
         const profile = profileFor(source);
         const bounds = profile && this.load(profile)?.bounds;
         if (profile && bounds) return effectBody(profile.asset, bounds.max.y - bounds.min.y, profile.scale, bodyGrowth(source));
       },
-    );
+    });
     for (const id of this.effectBodies.keys()) if (!this.actors.has(id)) this.effectBodies.delete(id);
   }
 

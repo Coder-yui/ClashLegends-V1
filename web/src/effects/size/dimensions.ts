@@ -1,11 +1,11 @@
 import { jinxParticleScale } from "../bindings/jinx-effects";
-import artScales from "../../model-art-scales.json";
-import battleRules from "../../../../content/battle_rules.json";
+import artScales from "../../model-art-scales.json" with { type: "json" };
+import battleRules from "../../../../content/battle_rules.json" with { type: "json" };
 import type { Unit } from "../../battle/frame";
 import { shieldSourceRadius, type SizePolicy } from "./policy";
-import scales from "../../model-effect-scales.json";
-import boxes from "../../native-unit-boxes.json";
-import heights from "../../effect-reference-heights.json";
+import scales from "../../model-effect-scales.json" with { type: "json" };
+import boxes from "../../native-unit-boxes.json" with { type: "json" };
+import heights from "../../effect-reference-heights.json" with { type: "json" };
 
 export type EffectBody = {
   baseHeight: number;
@@ -100,10 +100,6 @@ export function isStaffCrystalGlow(name: string) {
   return name === "baron/blue_ranged_glow" || name === "baron/exalted_buf";
 }
 export const worldPerParticleUnit = 0.4;
-// Used until the visible rig provides its measured height.
-export function estimatedBodyHeight(radius: number) {
-  return radius * 2.5;
-}
 export function layerSizeFactor(height: number, coefficient = 0) {
   return (1 + coefficient * height) / (1 + coefficient * referenceHeight);
 }

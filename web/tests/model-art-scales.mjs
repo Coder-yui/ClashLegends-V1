@@ -22,11 +22,11 @@ const { outputFiles } = await build({
       export { particleDimensions } from "./effects/size/dimensions";
       export { previewScale } from "./workbench/effect-size";
       export { default as baked } from "./model-effect-scales.json";
-      export { BattleEffects } from "./effects/index";`,
+      export { renderPath } from "./effects/paths";`,
   },
 });
 const { profileFor, followupProfile, specs, piece, sceneScale, saveLayout, loadLayout, unitSkillRange,
-  missile, baronMount, associatedSystems, attackImpact, particleDimensions, previewScale, baked, BattleEffects } =
+  missile, baronMount, associatedSystems, attackImpact, particleDimensions, previewScale, baked, renderPath } =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 const near = (a, b, label) => assert.ok(Math.abs(a - b) < 1e-8, label + ": " + a + " vs " + b);
 
@@ -136,7 +136,7 @@ for (const [kind, a] of Object.entries(art)) for (const team of [0, 1]) {
       near(scale, expected, "detached birth " + kind);
       near(previewScale(name, kind, [], team), expected, "birth preview " + kind);
     } };
-    BattleEffects.prototype.renderPath.call(fx, p, 5, { units: [] });
+    renderPath(fx, p, 5, { units: [] });
     const mount = baronMount(kind, team);
     const scale = kind === "ranged_minion" ? expected * .45 : kind === "siege_minion" ? expected : 1;
     near(mount.scale, scale, mount.system);

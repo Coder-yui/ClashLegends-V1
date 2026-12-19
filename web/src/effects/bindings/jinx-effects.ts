@@ -1,3 +1,4 @@
+import rules from "../../../../content/battle_rules.json" with { type: "json" };
 import artScales from "../../model-art-scales.json" with { type: "json" };
 import type { Frame } from "../../battle/frame";
 
@@ -12,6 +13,13 @@ export const jinxRocket = {
 export const jinxPassive = { socket: "C_Buffbone_Glb_Center_Loc", streaks: "jinx/passive_buff", burst: "jinx/passive_on_kill" };
 export const jinxMinigun = { flight: "jinx/bullet", socket: "Cstm_Buffbone_Minigun" };
 export const jinxWeapon = (alternate = false) => alternate ? jinxMinigun : jinxRocket;
+
+// Trail distance is measured before the particle actor applies its scene scale.
+export function jinxFlightSpeed(system: string) {
+  if (system === jinxRocket.flight) return rules.jinx.projectile_speed / jinxParticleScale;
+  if (system === jinxMinigun.flight) return rules.jinx.transformed_stats.projectile_speed / jinxParticleScale;
+}
+
 // Skin0 Cas.bullet travels along -Z with a 1.5–2.0 speed multiplier.
 // Choose the nearest nominal reach. Midpoints are a project approximation.
 const tracerReach = (speed: number, lifetime: number) => speed * 1.75 * lifetime * jinxParticleScale;

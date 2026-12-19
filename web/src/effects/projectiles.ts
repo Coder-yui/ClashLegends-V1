@@ -1,0 +1,267 @@
+import { homingPosition } from "../geometry/anchors";
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
+import { profileFor } from "../motion/index";
+import { nativeAreaRadius } from "./size/calibration";
+import { Quaternion, Vector3 } from "three";
+import { EvolutionComets } from "./special/evolution-comets";
+import { missile } from "./bindings/units";
+import { missileOrientation } from "./particles/index";
+import { ticksPerSecond } from "../battle/time";
+import type { EffectFrame } from "./frame";
+import { EffectScene, up } from "./scene";
+
+const { evolution_turret: evolutionRules } = battleRules;
+
+const zForwardShots = new Set([
+  "gnar",
+  "ziggs",
+  "voidfish_ranged",
+  "voidfish_ranged_army",
+  "voidfish_ranged_single",
+  "kayle",
+  "kayle_ranged",
+]);
+const baseHeight: Record<string, number> = {
+  apex_turret: 46.75,
+  ashe: 45,
+  sona: 70,
+  anivia: 62,
+  ivern: 80,
+  tristana: 30,
+  jayce: 38,
+  graves: 48,
+  kayle_ranged: 80,
+  ziggs: 28,
+  thorn_spitter: 50,
+};
+
+export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame) {
+  const { frame, tick, launches, units, unitBodies, releasedBody, pointAt } = input;
+  for (const s of frame.shots) {
+    if (s.sourceKind === "evolution_turret") {
+      const target = units.get(s.target);
+      if (!target) continue;
+      const sign = scene.seat ? -1 : 1;
+      const targetPoint = pointAt(target, "center", new Vector3());
+      const pos = s.contact?.from ?? s.position;
+      const distance = Math.hypot(pos.x - s.origin.x, pos.y - s.origin.y);
+      const remaining = Math.hypot(target.x - pos.x, target.y - pos.y);
+      const age = Math.max(0, (s.contact?.tick ?? tick) - s.born);
+      const travelFraction = Math.min(distance, age * evolutionRules.projectile_speed / ticksPerSecond) / Math.max(1, distance + remaining);
+      const progress = travelFraction + (1 - travelFraction) * (s.contact?.fraction ?? 0);
+      // Both original attacks have this Rocket transform at 12.775/30 s.
+      const facing = s.releaseFacing ?? units.get(s.owner)?.facing ?? scene.facing(s.team);
+      const right = -0.26374914, forward = 5.31622120;
+      const sceneScale = profileFor({kind: s.sourceKind, team: s.team})!.scale;
+      const origin = launches.get(s.id)?.world ?? scene.point.set(
+        sign * (s.origin.x - frame.map.width / 2 + (forward*facing.x + right*facing.y) * sceneScale),
+        60.62328922 * sceneScale,
+        sign * (s.origin.y - frame.map.height / 2 + (forward*facing.y - right*facing.x) * sceneScale));
+      (scene.comets ??= new EvolutionComets(scene.root)).show(s.id, origin, targetPoint, progress, s.born, tick);
+      scene.shots.add(s.id);
+      continue;
+    }
+    const b = missile(s);
+    if (!b) continue;
+    const target = units.get(s.target),
+      source = units.get(s.owner);
+    const delta = {
+      x: s.position.x - s.origin.x,
+      y: s.position.y - s.origin.y,
+    };
+    const dir =
+      s.direction ??
+      (Math.hypot(delta.x, delta.y) > 0.01
+        ? delta
+        : target
+          ? { x: target.x - s.position.x, y: target.y - s.position.y }
+          : (source?.facing ?? scene.facing(s.team)));
+    const key = "shot/" + s.id,
+      // The charged beam follows its authored level, free-flight axis.
+      // Only the turret's homing basic shot starts at the animated muzzle.
+      launch = s.sourceKind === "apex_turret" && s.volley ? undefined : launches.get(s.id);
+    const height =
+      launch?.world.y ??
+      scene.instances.get(key)?.muzzle?.y ??
+      (source?.air ? pointAt(source, "center", scene.delta).y : baseHeight[s.sourceKind]) ?? 32;
+    const item = scene.place(
+      key,
+      b.system,
+      s.bounce
+        ? scene.instances.get(key)?.name === b.system
+          ? scene.instances.get(key)!.start
+          : Math.floor(tick)
+        : s.born,
+      b.scale,
+      s.position,
+      dir,
+      frame,
+      height,
+      true,
+      true,
+      !zForwardShots.has(s.sourceKind),
+    );
+    if (!item) continue;
+    item.shot = true;
+    if ((item.sizePolicy === "rig" || item.sizePolicy === "rigLayers" || item.sizePolicy === "sourceLayers") && !item.sizeBody) {
+      // Old recordings can recover a size from the shooter while the release form is visible.
+      item.liveSize = false;
+      if (s.releaseRadius !== undefined) item.sizeBody = releasedBody?.(s);
+      else if (s.sourceKind !== "gnar" || !source?.alternateForm) item.sizeBody = unitBodies.get(s.owner);
+      if (item.sizeBody) {
+        item.dimensions = undefined;
+      }
+    }
+    if (launch && !item.muzzle) item.muzzle = launch.world.clone();
+    const sign = scene.seat ? -1 : 1;
+    const homing = !!target && !s.direction;
+    if (item.muzzle && !homing && s.sourceKind !== "ashe") {
+      const remain =
+        s.sourceKind === "sona" && s.volley
+          ? 1
+          : Math.max(0, 1 - (tick - s.born) / 2);
+      item.position.x +=
+        (item.muzzle.x - sign * (s.origin.x - frame.map.width / 2)) * remain;
+      item.position.z +=
+        (item.muzzle.z - sign * (s.origin.y - frame.map.height / 2)) * remain;
+    }
+
+    if (homing) {
+      item.homing = true;
+      const targetPoint = pointAt(target, "center", new Vector3());
+      homingPosition(s, target, targetPoint, item.muzzle, height, tick, frame.map, scene.seat, item.position);
+      const facing = targetPoint.sub(item.position);
+      if (facing.lengthSq() > 0) {
+        facing.normalize();
+        const flat = Math.hypot(facing.x, facing.z);
+        item.rotation
+          .setFromAxisAngle(up, Math.atan2(facing.x, facing.z))
+          .multiply(
+            new Quaternion().setFromAxisAngle(
+              new Vector3(1, 0, 0),
+              -Math.atan2(facing.y, flat),
+            ),
+          );
+        if (!zForwardShots.has(s.sourceKind))
+          item.rotation.multiply(missileOrientation);
+      }
+    }
+    // A newly published shot has already advanced one simulation step.
+    if (!homing && (s.sourceKind === "ashe" || s.sourceKind === "jinx") && item.muzzle)
+      item.position.lerp(item.muzzle, Math.max(0, 1 - (tick - s.born) / 2));
+    if (scene.tracks.has(b.system)) scene.shots.add(s.id);
+  }
+  for (const w of frame.waves ?? []) {
+    const p = {
+      x: w.origin.x + w.direction.x * w.travel,
+      y: w.origin.y + w.direction.y * w.travel,
+    };
+    scene.place(
+      "wave/" + w.caster + "/" + w.start,
+      "kayle/native/wave",
+      w.start,
+      w.width / 360,
+      p,
+      w.direction,
+      frame,
+      26,
+      true,
+      true,
+    );
+  }
+  for (const a of frame.areas) {
+    const stellar = a.source_kind === "aurelionsol";
+    const radius = Object.values(a.shape)[0]?.radius ?? 80;
+    const born = a.born ?? 0;
+    if (a.source_kind === "malzahar" && a.effect === "channel") {
+      const allied = (a.team === "Red" ? 1 : 0) === scene.seat;
+      scene.place("area/" + a.id, allied ? "malzahar/grasp_zone" : "malzahar/grasp_zone_red", born, radius / nativeAreaRadius.malzaharZone,
+        a.position, a.direction, frame, 1.2, true);
+      scene.areas.add(a.id);
+      continue;
+    }
+    const shrine =
+      a.source_kind === "scuttle_crab" ||
+      a.source_kind === "void_scuttle_crab";
+    const voidShrine = a.source_kind === "void_scuttle_crab";
+    const ally = (a.team === "Red" ? 1 : 0) === scene.seat;
+    const name = stellar
+      ? "aurelionsol_r/" +
+        (a.phase === "wave" ? "wave" : a.enhanced ? "strong_tell" : ally ? "tell" : "tell_enemy")
+      : shrine
+        ? "scuttle_crab/" +
+          (voidShrine ? "void_z_visionring_" : "shrine_") +
+          (ally ? "green" : "red")
+        : a.effect === "frost_storm" ? (ally ? "anivia/storm" : "anivia/storm_red") : undefined;
+    if (!name) continue;
+    let scale: number;
+    let start = born;
+    if (shrine) {
+      // Both old shrine players start at the shrine cue, after the death leap.
+      const delay = 40;
+      if (tick < born + delay) continue;
+      start = born + delay;
+      scale = radius / nativeAreaRadius.crabShrine;
+      scene.place(
+        "antenna/" + a.id,
+        "scuttle_crab/" +
+          (voidShrine ? "void" : "normal") +
+          "_ward_antenna_wake",
+        start,
+        scale,
+        a.position,
+        a.direction,
+        frame,
+        0,
+        true,
+      );
+    } else if (stellar) {
+      scale = radius / nativeAreaRadius.fallingStarTell;
+      if (a.phase === "wave") {
+        const age = (radius * 2.8) / 1500;
+        start = (a.next_tick ?? Math.floor(tick) + 1) - Math.round(age * ticksPerSecond);
+        scale = radius / (30.553667 * (14.977777 + 61.333333 * age));
+      }
+    } else {
+      scale = radius / nativeAreaRadius.aniviaStorm;
+    }
+    const item = scene.place(
+      "area/" + a.id,
+      name,
+      start,
+      scale,
+      a.position,
+      a.direction,
+      frame,
+      0,
+      true,
+    );
+    if (stellar && a.phase === "warning" && a.next_tick != null) {
+      const progress = Math.max(
+        0,
+        Math.min(1, (tick - born) / Math.max(1, a.next_tick - born)),
+      );
+      if (item) item.sampleAge = progress * (a.enhanced ? 2.4 : 1.4);
+      const q = frame.map.projection;
+      const falling = scene.place(
+        "meteor/" + a.id,
+        "aurelionsol_r/" + (a.enhanced ? "strong_missile" : "missile"),
+        born,
+        radius / 420,
+        a.position,
+        a.direction,
+        frame,
+        (420 * (1 - progress) * q) / Math.sqrt(1 - q * q),
+        true,
+        true,
+      );
+      falling?.rotation.multiply(
+        new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI),
+      );
+      scene.warm(
+        a.enhanced ? "aurelionsol_r/strong_impact" : "aurelionsol_r/impact",
+      );
+    }
+    if (item && scene.tracks.has(name)) scene.areas.add(a.id);
+  }
+}

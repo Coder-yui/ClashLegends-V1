@@ -1,0 +1,199 @@
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
+import { effectTuning, usesNativeBoundSize, attachmentHeight, particleDimensions } from "./size/dimensions";
+import { effectPhase, emissionTail } from "./size/calibration";
+import { Vector3 } from "three";
+import { jinxMinigun, jinxRocket, jinxPassive } from "./bindings/jinx-effects";
+import { ParticleActor, systems } from "./particles/index";
+import { ticksPerSecond } from "../battle/time";
+import type { EffectFrame } from "./frame";
+import { EffectScene, jinxExplosion, up } from "./scene";
+
+const { pantheon } = battleRules;
+
+const empty = new Set<string>();
+
+export function sampleInstances(scene: EffectScene, input: EffectFrame) {
+  const { frame, tick, units, unitBodies, resized, anchor, skin, socket, model, pointAt, controlsOnly } = input;
+  for (const [key, item] of scene.instances) {
+    const info = systems[item.name],
+      duration = info.duration;
+    let age = Math.max(0, (tick - item.start) / ticksPerSecond);
+    if (item.animation && item.sampleAge !== undefined) {
+      if (!item.seen && item.animation.finish) {
+        item.cutoff ??= item.sampleAge;
+        item.sampleAge += Math.max(0, tick - item.animation.lastTick) / ticksPerSecond;
+        item.animation.lastTick = tick;
+      }
+      age = item.sampleAge;
+    }
+    if (!item.seen && item.name === jinxPassive.streaks && item.cutoff === undefined) {
+      const unit = item.owner === undefined ? undefined : units.get(item.owner);
+      if (unit) item.cutoff = Math.max(0, ((unit.visual?.controlStarts?.Stasis ?? tick) - item.start) / ticksPerSecond);
+    }
+    if (
+      !item.seen &&
+      item.persistent &&
+      item.shot &&
+      item.cutoff === undefined
+    )
+      item.cutoff = age;
+    if (
+      item.name === "void_gate/spawn" &&
+      item.owner !== undefined &&
+      item.cutoff === undefined
+    ) {
+      const until = units.get(item.owner)?.readyTick;
+      if (until !== undefined && tick >= until)
+        item.cutoff = Math.max(0, (until - item.start) / ticksPerSecond);
+    }
+    const expired =
+      item.cutoff !== undefined
+        ? age >= (item.animation ? duration : Math.min(
+            item.name === jinxPassive.streaks ? Infinity : duration,
+            item.cutoff + emissionTail(item.name),
+          ))
+        : item.persistent
+          ? !item.seen
+          : age > duration;
+    if (
+      expired ||
+      (item.actionOwner !== undefined &&
+        (!units.has(item.actionOwner) || (units.get(item.actionOwner)?.visual?.poseStop ?? -1) >= item.start)) ||
+      (item.stop !== undefined &&
+        (tick >= item.stop ||
+          (item.owner !== undefined && !units.has(item.owner))))
+    ) {
+      item.actor?.dispose();
+      scene.instances.delete(key);
+      continue;
+    }
+    const policy = item.sizePolicy;
+    if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
+        (policy === "body" || policy === "rig" || policy === "baseRig" ||
+         policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || policy === "bodyShield" || usesNativeBoundSize(item.name) || item.name === "baron/body")) {
+      const current = unitBodies.get(item.sizeOwner);
+      if (current && current !== item.sizeBody) {
+        item.sizeBody = current;
+        item.dimensions = undefined;
+      }
+    }
+    if (!item.dimensions || item.calibratedScale !== item.scale) {
+      item.dimensions = particleDimensions(policy, item.name, item.scale, item.sizeBody);
+      item.calibratedScale = item.scale;
+    }
+    const dimensions = item.dimensions;
+    const attachment = item.attachment;
+    if (attachment && item.owner !== undefined) {
+      const target = units.get(item.owner);
+      if (target) {
+        pointAt(target, attachment.anchor, item.position);
+        item.position.y -= attachmentHeight(attachment, dimensions);
+      }
+    }
+    if (!item.actor) {
+      const track = scene.tracks.get(item.name);
+      if (!track) continue;
+      const explosion = item.name === jinxRocket.hit || item.name === jinxRocket.ground;
+      if (explosion && !jinxExplosion.every(([, name]) => scene.tracks.has(name))) continue;
+      item.actor = new ParticleActor(item.name, track, key + "/" + item.start);
+      if (item.hitReceiver !== undefined) {
+        item.actor.hitReceiver = item.hitReceiver;
+        item.actor.hitOcclusion = scene.library.hitOcclusion;
+      }
+      if (item.flight) item.actor.setFlightPath(item.flight);
+      scene.root.add(item.actor.root);
+    }
+    if (tick < item.start) {
+      item.actor.root.visible = false;
+      continue;
+    }
+    item.actor.root.visible = true;
+    if (item.thrust) {
+      const sign = scene.seat ? -1 : 1,
+        f = Math.min(1, (tick - item.start) / 6);
+      const p = item.thrust.from,
+        d = item.thrust.direction;
+      item.thrust.launch ??=
+        socket?.(
+          item.thrust.caster,
+          "Buffbone_Glb_Spear_Loc",
+        )?.getWorldPosition(new Vector3()) ?? item.position.clone();
+      const end = new Vector3(
+        sign * (p.x + d.x * pantheon.active_skills[0].length - frame.map.width / 2),
+        item.thrust.launch.y,
+        sign * (p.y + d.y * pantheon.active_skills[0].length - frame.map.height / 2),
+      );
+      item.position.copy(item.thrust.launch).lerp(end, f);
+    }
+    const a = item.actor;
+    const projection = frame.map.projection;
+    a.viewDirection.set(0, -projection, -Math.sqrt(1 - projection * projection));
+    if (item.followAnchor) {
+      const target = units.get(item.followAnchor.id);
+      if (target) pointAt(target, item.followAnchor.slot, item.position);
+    }
+    if (item.followSocket)
+      socket?.(item.followSocket.id, item.followSocket.name)?.getWorldPosition(item.position);
+    if (item.owner !== undefined && item.name.startsWith("void_gate/")) {
+      const node = socket?.(item.owner, "Buffbone_Ground");
+      if (node) {
+        node.getWorldPosition(item.position);
+        node.getWorldQuaternion(item.rotation);
+      }
+    }
+    a.onlyLayers = item.onlyLayers;
+    a.enemyTint = !!item.enemyTint;
+    a.sources =
+      item.ghostSkin ??
+      (item.owner === undefined ? undefined : skin(item.owner));
+    a.cableStart = item.cableStart;
+    a.cableEnd = item.cableEnd;
+    a.beamLength = item.beamWorldLength === undefined ? 3410 : item.beamWorldLength / dimensions.scale;
+    if (item.beamFrom !== undefined && item.beamTo !== undefined) {
+      const from = anchor(item.beamFrom, true),
+        target = units.get(item.beamTo);
+      if (from) item.position.copy(from);
+      if (target) {
+        pointAt(target, "center", scene.delta).sub(item.position);
+        a.beamLength = scene.delta.length() / dimensions.scale;
+        if (scene.delta.lengthSq())
+          item.rotation.setFromRotationMatrix(
+            scene.aim.lookAt(scene.delta, scene.zero, up),
+          );
+      }
+    }
+    a.root.position.copy(item.position);
+    a.root.quaternion.copy(item.rotation);
+    const tuning = effectTuning[item.name];
+    if (item.axes) a.root.scale.copy(item.axes).multiplyScalar(tuning?.scale ?? 1);
+    else if (a.root.scale.x !== dimensions.scale) a.root.scale.setScalar(dimensions.scale);
+    if (tuning?.offset) a.root.position.add(scene.delta.fromArray(tuning.offset)
+      .multiply(a.root.scale).applyQuaternion(a.root.quaternion));
+    a.boundHeight = dimensions.boundHeight;
+    a.lingerAtRest = !!item.lingerAtRest;
+    a.innerFraction = item.innerFraction;
+    a.fieldRadius = item.fieldRadius;
+    a.overlayTime = item.name === "soul_tentacle/avatar" ? age : undefined;
+    a.deathAge = item.deathAge === undefined ? undefined : age;
+    const phase = item.persistent
+      ? effectPhase(item.name, age, duration)
+      : age;
+    const cycleOffset = item.name === jinxPassive.streaks ? age - phase : 0;
+    a.emissionFrom = (item.emissionFrom ?? -Infinity) - cycleOffset;
+    // These Skin0 missiles need time to emit. Show the first emitted
+    // particles at release, even if a close-range shot lands one tick later.
+    const showAtLaunch = item.shot && (item.name === "sun_disc/bolt" || item.name === jinxRocket.flight || item.name === jinxMinigun.flight || item.name === "jayce/bullet");
+    const warmup = showAtLaunch ? 1 / 30 : 0;
+    a.sample(
+      item.sampleAge ?? phase + warmup,
+      controlsOnly ? "low" : scene.quality,
+      item.mutedLayers ?? empty,
+      item.moving,
+      item.cutoff === undefined ? undefined : item.cutoff - cycleOffset + warmup,
+    );
+    if (a.drawn && item.hitReceiver !== undefined) scene.hitReceivers.set(item.hitReceiver, model?.(item.hitReceiver));
+    scene.needsBackdrop |= a.inputs;
+    scene.metrics.particles += a.drawn;
+    if (a.drawn) scene.metrics.instances++;
+  }
+}

@@ -1,4 +1,4 @@
-import clips from "../../../../content/animation_effects.json";
+import clips from "../../../../content/animation_effects.json" with { type: "json" };
 
 type ParticleEvent = {
   system: string;

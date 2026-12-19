@@ -1,0 +1,329 @@
+import { discDeathRate } from "../bindings/sun-disc";
+import { groundElevation } from "../geometry/model-height";
+import artScales from "../model-art-scales.json" with { type: "json" };
+import { isLaneMinion, structureStage } from "./bindings/structure-effects";
+import { bodyGrowth, effectBody, worldPerParticleUnit } from "./size/dimensions";
+import { profileFor } from "../motion/index";
+import { Quaternion, Vector3, type Object3D } from "three";
+import { arrivalPose, arrivalScale } from "./special/pantheon-arrival";
+import { MirrorCast } from "./special/mirror-cast";
+import type { EffectPath, Frame } from "../battle/frame";
+import type { Point } from "../battle/presentation";
+import { animationClipEffects } from "./bindings/animation-effects";
+import { systems } from "./particles/index";
+import { ticksPerSecond } from "../battle/time";
+import type { EffectFrame } from "./frame";
+import { EffectScene, up } from "./scene";
+
+const shockwaveParent = new Set(["Temp_Mesh1"]);
+export function renderPath(scene: EffectScene,
+  path: EffectPath,
+  tick: number,
+  frame: Frame,
+  socket?: (id: number, name: string) => Object3D | undefined,
+) {
+  const { start, impact, end } = path,
+    from = path.path[0],
+    to = path.path.at(-1)!;
+  const dir = scene.facing(path.team === "Blue" ? 0 : 1),
+    sign = scene.seat ? -1 : 1;
+  const team = Number(path.team === "Red");
+  if (path.kind === "inhibitor_reinforcements") {
+    const name = team ? "inhibitor/activation" : "inhibitor/blue_activation";
+    if (tick >= start + systems[name].duration * ticksPerSecond) return;
+    const profile = profileFor({kind: "inhibitor", team})!;
+    const item = scene.place("inhibitor-activation/" + path.owner, name, start,
+      effectBody(profile.asset, 0, profile.scale).nativeScale!, from, scene.facing(team), frame, groundElevation(profile), true);
+    if (item) {
+      // Use the standing crystal's Tower anchor for the detached reinforcement flash.
+      item.rotation.multiply(scene.orientation.setFromAxisAngle(up, profile.yaw ?? 0));
+      item.position.add(scene.delta.set(-0.002815843, 1.864685204, -0.000541236)
+        .multiplyScalar(profile.scale).applyQuaternion(item.rotation));
+      item.rotation.multiply(scene.orientation.set(0.000061037, 0.999999998, 0, 0));
+    }
+    return;
+  }
+  if (path.kind === "minion_birth") {
+    const kind = path.sourceKind ?? frame.units.find(u => u.id === path.owner)?.kind ?? scene.lastUnits.get(path.owner)?.kind;
+    // Older snapshots may contain only the flash after its owner has despawned.
+    const key = "minion-birth/" + path.owner;
+    const scale = isLaneMinion(kind) ? artScales[kind] * 40 : scene.instances.get(key)?.scale ?? worldPerParticleUnit;
+    scene.place(key, team ? "minion/red_birth" : "minion/blue_birth",
+      start, scale, from, scene.facing(team), frame);
+    return;
+  }
+  const stage = structureStage(path.kind, team);
+  if (stage && path.pose) {
+    const kind = path.kind.startsWith("tower_break_") ? "princess_tower" : path.kind;
+    const profile = profileFor({kind, team})!;
+    const scale = effectBody(profile.asset, 0, profile.scale).nativeScale!;
+    const tip = kind === "gold_ward" ? socket?.(path.owner, "Ward_Tip") : undefined;
+    if (kind === "gold_ward" && !tip) return;
+    for (const name of stage) {
+      const destruction = kind === "sun_disc";
+      const age = (tick - start) / ticksPerSecond * (destruction ? discDeathRate : 1);
+      if (age >= systems[name].duration) continue;
+      const item = scene.place("structure/" + path.owner + "/" + start + "/" + name, name, start,
+        scale, from, profile.fixedFacing ? scene.facing(team) : path.pose.facing, frame, groundElevation(profile),
+        destruction);
+      if (!item) continue;
+      if (destruction) item.sampleAge = age;
+      if (tip) {
+        tip.getWorldPosition(item.position);
+        tip.getWorldQuaternion(item.rotation);
+      } else if (kind === "inhibitor") {
+        // Both Root and the unbound DeathVfx point are the same ground origin.
+        item.rotation.multiply(scene.orientation.setFromAxisAngle(up, profile.yaw ?? 0));
+      }
+    }
+    return;
+  }
+  if (path.kind === "apex_turret" && path.pose) {
+    const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")})!;
+    const item = scene.place("turret-death/" + path.owner, "apex_turret/death", start,
+      effectBody(profile.asset, 0, profile.scale).nativeScale!, from, path.pose.facing, frame, groundElevation(profile), true);
+    if (!item) return;
+    const root = socket?.(path.owner, "Root");
+    if (root) {
+      root.getWorldPosition(item.position);
+      root.getWorldQuaternion(item.rotation);
+    } else {
+      // The remaining particles stay at the Root pose at the end of Death.
+      item.position.add(scene.delta.set(-0.302734375, 18.9111328125, -10.619140625).multiplyScalar(profile.scale).applyQuaternion(item.rotation));
+      item.rotation.multiply(scene.orientation.set(-0.50398609, 0.84436099, 0.14011254, 0.11584989));
+    }
+    item.sampleAge = (tick - start) / ticksPerSecond;
+    return;
+  }
+  if ((path.kind === "malphite" || path.kind === "voidmite") && path.pose) {
+    const action = animationClipEffects(path.kind, path.kind === "malphite" ? "Spell3" : "SRU_Horde_Mini_Death2_anm");
+    const mark = action.events.find(event => event.detach)!;
+    const native = mark.detach!;
+    const profile = profileFor({ kind: path.kind, team: Number(path.team === "Red") })!;
+    const clipTicks = path.kind === "voidmite" ? profile.death.ticks : path.pose.cast_end - start;
+    const born = start + clipTicks * (mark.frame! / action.fps) / native.clipDuration;
+    const age = (tick - born) / ticksPerSecond;
+    if (age < 0 || age >= systems[mark.system].duration) return;
+    const growth = bodyGrowth({ kind: path.kind, radius: path.pose.radius });
+    const scale = effectBody(path.kind, 0, profile.scale, growth).nativeScale!;
+    const item = scene.place("detached/" + path.owner + "/" + start + "/" + mark.system,
+      mark.system, born, scale, from, path.pose.facing, frame, groundElevation(profile, profile.scale * growth), true);
+    if (!item) return;
+    if (profile.yaw) item.rotation.multiply(scene.orientation.setFromAxisAngle(up, profile.yaw));
+    item.position.add(scene.delta.fromArray(native.position).multiplyScalar(profile.scale * growth).applyQuaternion(item.rotation));
+    item.rotation.multiply(scene.orientation.fromArray(native.rotation));
+    item.sampleAge = age;
+    item.animation = { lastTick: tick, finish: true };
+    // Newly emitted particles stop with the cast; earlier particles finish in world space.
+    if (tick >= path.pose.cast_end) item.cutoff = (path.pose.cast_end - born) / ticksPerSecond;
+    return;
+  }
+  const add = (
+    name: string,
+    born: number,
+    scale: number,
+    point: Point,
+    height = 0,
+    face = dir,
+  ) =>
+    scene.place(
+      "travel/" + path.owner + "/" + start + "/" + name,
+      name,
+      born,
+      scale,
+      point,
+      face,
+      frame,
+      height,
+      true,
+      true,
+    );
+  const progress = Math.max(
+    0,
+    Math.min(1, (tick - start) / Math.max(1, impact - start)),
+  );
+  if (path.kind === "pantheon") {
+    const p = arrivalPose(path, tick, frame, scene.seat);
+    const part = (
+      name: string,
+      offset: number,
+      at: Vector3,
+      rot?: Quaternion,
+    ) => {
+      const e = add("pantheon/" + name, start + offset, arrivalScale, from);
+      if (e) {
+        e.position.copy(at);
+        if (rot) e.rotation.copy(rot);
+      }
+      return e;
+    };
+    if (p.age >= 0.2 && p.age < 0.65)
+      part("comet", 4, p.comet, p.orientation);
+    if (p.age >= 0.65 && p.age < 1.3) {
+      part("landing", 13, p.landing);
+      part("slide", 13, p.comet, p.orientation);
+    }
+    if (p.age >= 0.65 && p.age < 1.35) {
+      const parent = part("damage", 13, p.damage, p.orientation);
+      if (parent)
+        parent.onlyLayers = p.age >= 1.3 ? shockwaveParent : undefined;
+    }
+    if (p.age >= 1.35) {
+      // Damage_Mis/Temp_Mesh1 dies 0.70 seconds after birth at local (0,-450,0).
+      const at = p.end.clone();
+      at.z -= 450 * arrivalScale * p.dir;
+      part(
+        "aftershock",
+        27,
+        at,
+        new Quaternion().setFromAxisAngle(up, (-p.dir * Math.PI) / 2),
+      );
+    }
+  } else if (path.kind === "reksai") {
+    const lengths = path.path
+      .slice(1)
+      .map((p, i) => Math.hypot(p.x - path.path[i].x, p.y - path.path[i].y));
+    let distance = lengths.reduce((a, b) => a + b, 0) * progress;
+    for (let i = 0; i < lengths.length; i++) {
+      if (distance > lengths[i] && i < lengths.length - 1) {
+        distance -= lengths[i];
+        continue;
+      }
+      const a = path.path[i],
+        b = path.path[i + 1],
+        f = Math.min(1, distance / Math.max(0.001, lengths[i]));
+      // A fresh four-second emission cycle lets existing free particles fade for 1.8s.
+      const cycle = Math.floor((Math.min(tick, impact) - start) / 80);
+      for (let n = Math.max(0, cycle - 1); n <= cycle; n++) {
+        const born = start + 80 * n,
+          stop = Math.min(born + 80, impact);
+        if (tick >= stop + 36) continue;
+        const trail = scene.place(
+          "burrow/" + path.owner + "/" + born,
+          "reksai/travel",
+          born,
+          0.32,
+          { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f },
+          { x: b.x - a.x, y: b.y - a.y },
+          frame,
+          0,
+          true,
+          true,
+        );
+        if (trail && tick >= stop) trail.cutoff = (stop - born) / ticksPerSecond;
+      }
+      if (tick >= impact) {
+        add("reksai/knockup", impact, 0.32, to);
+        const emerging = add("reksai/emerge_cast", impact, 0.32, to);
+        if (emerging) emerging.sizeOwner = path.owner;
+      }
+      break;
+    }
+  } else if (path.kind === "sacrifice") {
+    if (tick >= impact) return;
+    for (const [particle, bone] of [
+      ["energy", "C_Buffbone_Glb_Overhead_Loc"],
+      ["glow", "Buffbone_Glb_Weapon_1"],
+    ]) {
+      const joint = socket?.(path.owner, bone);
+      if (!joint) continue;
+      const e = add("void_spawn/" + particle, start, 0.24, from);
+      if (e) {
+        e.sizeOwner = path.owner;
+        joint.getWorldPosition(e.position);
+        e.sampleAge = (23 / 30) * progress;
+      }
+    }
+    const point = {
+      x: from.x + (to.x - from.x) * progress,
+      y: from.y + (to.y - from.y) * progress,
+    };
+    const trail = add("void_spawn/trail", start, 0.6, point, 20, {
+      x: to.x - from.x,
+      y: to.y - from.y,
+    });
+    if (trail) trail.sizeOwner = path.owner;
+    if (trail)
+      socket?.(path.owner, "Buffbone_Glb_Channel_Loc")?.getWorldPosition(
+        trail.position,
+      );
+  } else if (path.kind === "hook") {
+    const origin =
+      socket?.(path.owner, "R_hand")?.getWorldPosition(new Vector3()) ??
+      new Vector3(
+        sign * (from.x - frame.map.width / 2),
+        25.5,
+        sign * (from.y - frame.map.height / 2),
+      );
+    const returning = tick >= impact;
+    const tip = new Vector3(
+      sign * (to.x - frame.map.width / 2),
+      origin.y,
+      sign * (to.y - frame.map.height / 2),
+    );
+    const f = returning ? (end - tick) / Math.max(1, end - impact) : progress;
+    const hand = add("blitzcrank/qcas", start, 0.425, from);
+    if (hand) hand.position.copy(origin);
+    const face = { x: to.x - from.x, y: to.y - from.y };
+    const fist = add(
+      returning ? "blitzcrank/qreturn" : "blitzcrank/qmis",
+      returning ? impact : start,
+      0.425,
+      from,
+      0,
+      face,
+    );
+    if (fist) {
+      fist.sizeOwner = path.owner;
+      const head = origin.clone().lerp(tip, f);
+      fist.position.copy(head);
+      if (!returning)
+        fist.position.sub(
+          new Vector3(10, 60, -60)
+            .multiplyScalar(0.425)
+            .applyQuaternion(fist.rotation),
+        );
+      fist.cableStart = origin
+        .clone()
+        .sub(fist.position)
+        .applyQuaternion(fist.rotation.clone().invert())
+        .divideScalar(0.425);
+      fist.beamWorldLength = 0;
+      fist.cableEnd = head
+        .sub(fist.position)
+        .applyQuaternion(fist.rotation.clone().invert())
+        .divideScalar(0.425);
+    }
+  }
+}
+
+export function updatePaths(scene: EffectScene, input: EffectFrame) {
+  const { frame, tick, socket } = input;
+  const burrows = new Set<number>();
+  const pantheons = new Set<number>();
+  let mirrorCount = 0;
+  for (const path of frame.effectPaths ?? []) {
+    if (tick < path.start || tick >= path.end || !path.path.length) continue;
+    if (path.kind === "mirror") {
+      const mirror = scene.mirrors[mirrorCount] ??= new MirrorCast();
+      if (!mirror.root.parent) scene.root.add(mirror.root);
+      mirror.sample(path, tick, frame.map, scene.seat);
+      mirrorCount++;
+      continue;
+    }
+    renderPath(scene, path, tick, frame, socket);
+    if (path.kind === "reksai") {
+      burrows.add(path.owner);
+      scene.rocks.show(path, tick, frame, scene.seat, scene.tracks.get("reksai/knockup"));
+    }
+    if (path.kind === "pantheon") {
+      pantheons.add(path.owner);
+      scene.arrivals.show(path, tick, frame, scene.seat);
+    }
+  }
+  while (scene.mirrors.length > mirrorCount) scene.mirrors.pop()!.dispose();
+  scene.rocks.retain(burrows);
+  scene.arrivals.retain(pantheons);
+  scene.metrics.particles += mirrorCount;
+  scene.metrics.instances += mirrorCount;
+}

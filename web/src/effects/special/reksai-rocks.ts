@@ -1,3 +1,4 @@
+import { secondsAt } from "../../battle/time";
 import {
   AnimationMixer,
   DoubleSide,
@@ -13,7 +14,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import assets from "../../reksai-rock-assets.json";
+import assets from "../../reksai-rock-assets.json" with { type: "json" };
 import type { Track } from "../particles/index";
 import type { LiveParticles } from "../../generated/ltk-particles";
 import type { EffectPath, Frame } from "../../battle/frame";
@@ -58,7 +59,7 @@ export class BurrowRocks {
   show(p: EffectPath, tick: number, f: Frame, seat: number, track?: Track) {
     this.prepare();
     if (!this.data || !track?.createShards || tick < p.impact) return;
-    const age = (tick - p.impact) / 20;
+    const age = secondsAt(tick - p.impact);
     let owner = this.owners.get(p.owner);
     if (!owner) {
       owner = { root: new Group(), shards: new Map(), impact: p.impact, run: track.createShards(p.owner ^ p.impact) };

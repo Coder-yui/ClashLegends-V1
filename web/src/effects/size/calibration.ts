@@ -1,5 +1,5 @@
 import { sourceSize } from "./spell-references";
-import rules from "../../../../content/battle_rules.json";
+import rules from "../../../../content/battle_rules.json" with { type: "json" };
 
 export const electrocute = "lightning_spells/electrocute";
 export const stormsurge = "lightning_spells/stormsurge";

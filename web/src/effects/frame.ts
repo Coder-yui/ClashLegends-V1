@@ -1,0 +1,37 @@
+import { type ModelPoint, type TargetPoint } from "../geometry/anchors";
+import { type EffectBody } from "./size/dimensions";
+import { Vector3, Mesh, type Object3D } from "three";
+import type { Frame, Unit } from "../battle/frame";
+
+export interface Launch {
+  form?: boolean;
+  tick: number;
+  x: number;
+  y: number;
+  world: Vector3;
+}
+
+// Model callbacks read the final sampled pose for this frame.
+export interface EffectModels {
+  launches: Map<number, Launch>;
+  unitBodies: ReadonlyMap<number, EffectBody>;
+  resized: ReadonlySet<number>;
+  anchor: (id: number, hand?: boolean) => Vector3 | undefined;
+  skin: (id: number) => readonly Mesh[] | undefined;
+  socket?: (id: number, name: string) => Object3D | undefined;
+  model?: (id: number) => Object3D | undefined;
+  playing?: (
+    id: number,
+  ) =>
+    { clip?: string; time?: number; cycle?: number; profileAsset?: string; motionKey?: string } | undefined;
+  modelPoint?: ModelPoint;
+  releasedBody?: (shot: Frame["shots"][number]) => EffectBody | undefined;
+}
+
+export interface EffectFrame extends EffectModels {
+  frame: Frame;
+  tick: number;
+  units: Map<number, Unit>;
+  controlsOnly: boolean;
+  pointAt: TargetPoint;
+}
