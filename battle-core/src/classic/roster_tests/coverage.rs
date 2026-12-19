@@ -1,0 +1,222 @@
+use super::*;
+
+#[test]
+fn every_spell_and_choice_deploys_from_a_frozen_deck_and_advances() {
+    let mut keys = std::collections::BTreeSet::new();
+    for card in battle_cards() {
+        let Play::CardSpell(_, choice) = card.play else {
+            continue;
+        };
+        keys.insert(card.key);
+        let mut g = game(card.key, choice);
+        let pos = Point::new(340., 860.);
+        let mut dummy = UnitDef::super_minion();
+        dummy.hp = 5000;
+        dummy.speed = 0.;
+        dummy.action = crate::Action::Idle;
+        let enemy = g
+            .battle
+            .spawn(Team::Red, pos + Point::new(70., 0.), dummy.clone())
+            .unwrap();
+        let friend = g.battle.spawn(Team::Blue, pos, dummy).unwrap();
+        g.battle.actors.get_mut(&friend).unwrap().hp = 3000;
+        play_mode(&mut g, card.key, pos, true).unwrap();
+        for step in 1..=170 {
+            g.step(&[]);
+            if step == 18 && card.key == "solar_flare" {
+                assert!(g.battle.actors[&enemy].sunlight.is_some());
+            }
+            if step == 1 && card.key == "pool_of_reflection" {
+                assert_eq!(g.battle.actors[&friend].shields.total(), 123);
+            }
+        }
+        let events: Vec<_> = g.drain_events().collect();
+        let cues: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e.fact {
+                Fact::ActionPhase { source, phase, .. } if source.kind == card.key => {
+                    source.audio_cue(phase).map(|cue| (e.tick, cue))
+                }
+                _ => None,
+            })
+            .collect();
+        let expected: &[&str] = match card.key {
+            "mirror" | "void_summoning" | "corrosion" => &[],
+            "airdrop_bear" => &["spell:cast", "spell:impact", "spell:enraged"],
+            "convergent_pulse" => &["spell:cast", "spell:charge", "spell:hit"],
+            "event_horizon" => &["spell:cast", "spell:hit"],
+            "explosive_cask" | "mega_inferno_bomb" => &["spell:cast", "spell:strike"],
+            "stasis" => &["spell:cast", "spell:landing", "spell:strike"],
+            "final_spark" => &["spell:cast"],
+            "freeze" => &["spell:cast"],
+            "heal" => &["spell:impact", "spell:hit"],
+            "lightning" | "zap" => &["spell:strike"],
+            "medium_lightning" => &[
+                "spell:cast",
+                "spell:warning",
+                "spell:warning_enemy",
+                "spell:strike",
+                "spell:hit",
+            ],
+            "severing_bolt" => &["spell:launch", "spell:warning", "spell:impact"],
+            "solar_flare" => &["spell:cast", "spell:warning", "spell:impact"],
+            "stellar_convergence" => &["spell:cast", "spell:hit", "spell:zone_end"],
+            // Travel audio follows the live missile, independent of one-shot cues.
+            "tidal_wave" => &["spell:cast", "spell:hit"],
+            "pool_of_reflection" => &["spell:cast", "spell:zone_end"],
+            k => panic!("unclassified spell {k}"),
+        };
+        for &phase in expected {
+            assert!(
+                cues.iter().any(|(_, p)| *p == phase),
+                "{} {} {cues:?}",
+                card.key,
+                phase
+            );
+        }
+        if card.key == "medium_lightning" {
+            let time = |phase| cues.iter().find(|(_, p)| *p == phase).unwrap().0;
+            assert_eq!(time("spell:strike") - time("spell:warning_enemy"), 20);
+        }
+        match card.key {
+            "void_summoning" => assert!(
+                g.battle
+                    .actors
+                    .values()
+                    .filter(|a| a.def.key == "voidfish")
+                    .count()
+                    >= 10
+            ),
+            "airdrop_bear" => assert!(g.battle.actors.values().any(|a| a.def.key == "tibbers")),
+            "freeze" | "stasis" => assert!(events
+                .iter()
+                .any(|e| matches!(e.fact,Fact::Controlled(id,_) if id==enemy))),
+            "heal" => assert_eq!(g.battle.actors[&friend].hp, 3300),
+            "solar_flare" => (),
+            "tidal_wave" => assert!(!cues.iter().any(|(_, p)| *p == "spell:launch")),
+            "pool_of_reflection" | "event_horizon" | "final_spark" => (),
+            _ => assert!(
+                events
+                    .iter()
+                    .any(|e| matches!(e.fact,Fact::Damage{target,..} if target==enemy)),
+                "{}",
+                card.key
+            ),
+        }
+    }
+    assert_eq!(keys.len(), 19);
+}
+
+#[test]
+fn all_registered_units_deploy_and_cast_through_the_seat() {
+    for card in battle_cards() {
+        let i = match card.play {
+            Play::RosterUnit(i) => i,
+            Play::Formation(_) => 0,
+            _ => continue,
+        };
+        let mut g = game(card.key, i);
+        let center = Point::new(360., 820.);
+        play(&mut g, card.key, center).unwrap_or_else(|err| panic!("deploy {}: {err:?}", card.key));
+        let due = g.battle.actors[&g.players[0].active[0].unwrap().caster].ready_tick;
+        for _ in g.tick()..due + 2 {
+            g.step(&[]);
+        }
+        g.players[0].gold = 10;
+        let caster = g.players[0].active[0].unwrap().caster;
+        let a = &g.battle.actors[&caster];
+        let origin = a.pos;
+        let facing = a.facing;
+        for distance in [55., 110.] {
+            g.battle
+                .spawn_near(Team::Red, origin + facing * distance, target_dummy(2500))
+                .unwrap();
+        }
+        let mut flying = target_dummy(1500);
+        flying.layer = crate::Layer::Air;
+        g.battle
+            .spawn_near(Team::Red, origin + facing * 65., flying)
+            .unwrap();
+        if card.active_spec()["requires_full_resource"] == true {
+            let id = g.players[0].active[0].unwrap().caster;
+            g.battle.actors.get_mut(&id).unwrap().card_state.meter.value = 5.;
+        }
+        cast(&mut g).unwrap_or_else(|err| panic!("cast {}: {err:?}", card.key));
+        for _ in 0..50 {
+            g.step(&[]);
+        }
+    }
+}
+
+#[test]
+fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
+    let catalog: serde_json::Value =
+        serde_json::from_str(include_str!("../../../../content/catalog.json")).unwrap();
+    let mut cards = vec![];
+    let mut skills = 0;
+    for item in catalog["cards"].as_array().unwrap() {
+        let key = item["id"].as_str().unwrap();
+        let choices: Vec<_> = battle_cards().iter().filter(|c| c.key == key).collect();
+        let variants = item["skills"].as_array().unwrap();
+        assert_eq!(choices.len(), variants.len().max(1), "{key}");
+        for variant in variants {
+            assert!(choices
+                .iter()
+                .any(|c| c.skill_key == variant["id"].as_str()));
+            skills += 1;
+        }
+        cards.push(*choices[0]);
+    }
+    assert!(cards.len() >= 100 && skills >= 105);
+    // Each pair uses disjoint pools, includes all card types and travels through
+    // the same rules, costs and end-of-match detection as the service.
+    let mut checkpoints = vec![];
+    for start in (0..cards.len()).step_by(16) {
+        let decks = [0, 8].map(|offset| {
+            let picks = std::array::from_fn(|n| {
+                let card = cards[(start + offset + n) % cards.len()];
+                (card.key, card.skill_key)
+            });
+            resolve_deck(picks, battle_cards()).unwrap()
+        });
+        let mut g = ClassicMatch::new(start as u64 + 11, decks).unwrap();
+        let mut released = 0;
+        let mut samples = Vec::new();
+        while g.result().is_none() {
+            let commands: Vec<_> = [Team::Blue, Team::Red]
+                .into_iter()
+                .filter_map(|t| roster_bot_input(t, &g.view(t)))
+                .collect();
+            g.step(&commands);
+            released += g
+                .drain_events()
+                .filter(|e| matches!(e.fact, Fact::AttackReleased { .. }))
+                .count();
+            if g.tick() == 1000 || g.result().is_some() {
+                let hp = g
+                    .battle
+                    .actors
+                    .values()
+                    .map(|a| i64::from(a.hp))
+                    .sum::<i64>();
+                samples.push((g.tick(), hp, released));
+            }
+        }
+        assert!(g.tick() <= 6100);
+        checkpoints.push(samples);
+    }
+    // classic-27 restarts incompatible windups and settles lifesteal after damage. Hold the mixed-deck outcomes
+    // fixed through structural changes, including the number of released strikes.
+    assert_eq!(
+        checkpoints,
+        [
+            vec![(1000, 16283, 117), (3700, 11913, 536)],
+            vec![(1000, 13745, 137), (3597, 9357, 539)],
+            vec![(1000, 14740, 255), (1984, 9435, 579)],
+            vec![(1000, 15552, 187), (3360, 12096, 758)],
+            vec![(1000, 15822, 104), (3605, 11366, 509)],
+            vec![(1000, 15479, 174), (3622, 11770, 810)],
+            vec![(1000, 14957, 121), (3555, 9541, 529)],
+        ]
+    );
+}
