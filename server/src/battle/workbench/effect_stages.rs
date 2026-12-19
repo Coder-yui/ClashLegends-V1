@@ -42,7 +42,8 @@ fn jayce_instant_hyper_charge_release_cancels_only_the_previous_windup() {
 
 #[test]
 fn empty_spell_casts_do_not_emit_phantom_target_effects() {
-    let rules: Value = serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+    let rules: Value =
+        serde_json::from_str(include_str!("../../../../content/battle_rules.json")).unwrap();
     let mut checked = 0;
     for (key, rule) in rules.as_object().unwrap() {
         if rule["type"] != "spell" || key == "mirror" {
@@ -60,11 +61,18 @@ fn empty_spell_casts_do_not_emit_phantom_target_effects() {
                     use clash_battle_core::Fact;
                     match event.fact {
                         Fact::SpellPlayed { key: card, .. } if card == key => casts += 1,
-                        Fact::Damage { .. } if key == "final_spark" => panic!("empty beam hit a target"),
+                        Fact::Damage { .. } if key == "final_spark" => {
+                            panic!("empty beam hit a target")
+                        }
                         Fact::SpellContact { key: contact, .. } => {
                             panic!("empty cast {key} produced {contact}")
                         }
-                        Fact::ActionPhase { source, phase, target, .. } if source.kind == key => {
+                        Fact::ActionPhase {
+                            source,
+                            phase,
+                            target,
+                            ..
+                        } if source.kind == key => {
                             assert_eq!(target, None, "empty {key} {phase}");
                             phases.push(phase);
                         }
@@ -75,20 +83,38 @@ fn empty_spell_casts_do_not_emit_phantom_target_effects() {
             }
             assert_eq!(casts, 1, "{key}");
             let count = |name: &str| phases.iter().filter(|&&p| p == name).count();
-            assert_eq!(count("spell:hit"), usize::from(key == "event_horizon"), "{key}");
-            let warns = matches!(key.as_str(), "solar_flare" | "severing_bolt" | "medium_lightning");
+            assert_eq!(
+                count("spell:hit"),
+                usize::from(key == "event_horizon"),
+                "{key}"
+            );
+            let warns = matches!(
+                key.as_str(),
+                "solar_flare" | "severing_bolt" | "medium_lightning"
+            );
             assert_eq!(count("spell:warning"), usize::from(warns), "{key}");
-            assert_eq!(count("spell:warning_enemy"), usize::from(key == "medium_lightning"), "{key}");
-            for name in ["spell:meteor", "spell:sunlight", "spell:execute", "spell:tower_disable"] {
+            assert_eq!(
+                count("spell:warning_enemy"),
+                usize::from(key == "medium_lightning"),
+                "{key}"
+            );
+            for name in [
+                "spell:meteor",
+                "spell:sunlight",
+                "spell:execute",
+                "spell:tower_disable",
+            ] {
                 assert_eq!(count(name), 0, "{key} {name}");
             }
             match key.as_str() {
                 "lightning" => assert_eq!(count("spell:strike"), 0),
                 "zap" => assert_eq!(count("spell:strike"), 1 + usize::from(skill.is_some())),
-                "medium_lightning" | "stasis" | "mega_inferno_bomb" | "explosive_cask" =>
-                    assert_eq!(count("spell:strike"), 1, "{key}"),
-                "airdrop_bear" | "solar_flare" | "severing_bolt" | "heal" =>
-                    assert_eq!(count("spell:impact"), 1, "{key}"),
+                "medium_lightning" | "stasis" | "mega_inferno_bomb" | "explosive_cask" => {
+                    assert_eq!(count("spell:strike"), 1, "{key}")
+                }
+                "airdrop_bear" | "solar_flare" | "severing_bolt" | "heal" => {
+                    assert_eq!(count("spell:impact"), 1, "{key}")
+                }
                 _ => {}
             }
             checked += 1;
@@ -103,7 +129,8 @@ fn empty_spell_casts_do_not_emit_phantom_target_effects() {
 fn export_effect_stages() {
     let out = std::env::var("CLASH_EFFECT_FRAMES").unwrap();
     fs::create_dir_all(&out).unwrap();
-    let catalog: Value = serde_json::from_str(include_str!("../../content/catalog.json")).unwrap();
+    let catalog: Value =
+        serde_json::from_str(include_str!("../../../../content/catalog.json")).unwrap();
     let roster_mode = std::env::var("CLASH_EFFECT_ROSTER").ok();
     let roster = roster_mode.is_some();
     let encounters = roster_mode.as_deref() == Some("encounters");
@@ -111,7 +138,7 @@ fn export_effect_stages() {
     let swings = roster_mode.as_deref() == Some("swings");
     let attacks = std::env::var_os("CLASH_EFFECT_ATTACKS").is_some();
     let rules: Value =
-        serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+        serde_json::from_str(include_str!("../../../../content/battle_rules.json")).unwrap();
     let cases = match roster_mode.as_deref() {
         _ if attacks => [
             "blitzcrank",
@@ -178,10 +205,16 @@ fn export_effect_stages() {
             .into_iter()
             .map(|kind| (kind, Team::Blue, 0))
             .collect(),
-        Some("summons") => ["tibbers", "voidfish", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single"]
-            .into_iter()
-            .map(|kind| (kind, Team::Blue, 0))
-            .collect(),
+        Some("summons") => [
+            "tibbers",
+            "voidfish",
+            "voidfish_ranged",
+            "voidfish_ranged_army",
+            "voidfish_ranged_single",
+        ]
+        .into_iter()
+        .map(|kind| (kind, Team::Blue, 0))
+        .collect(),
         Some("derivatives") => {
             let mut cases = Vec::new();
             for (kind, rule) in rules.as_object().unwrap() {
@@ -235,7 +268,10 @@ fn export_effect_stages() {
         ],
     };
     for (name, team, skill_index) in cases {
-        let skill = if matches!(roster_mode.as_deref(), Some("derivatives" | "summons" | "swings")) {
+        let skill = if matches!(
+            roster_mode.as_deref(),
+            Some("derivatives" | "summons" | "swings")
+        ) {
             let choice = &rules[name]["active_skills"][skill_index];
             choice["id"].as_str().or_else(|| choice["name"].as_str())
         } else {
@@ -294,8 +330,14 @@ fn export_effect_stages() {
         }
         if roster_mode.as_deref() == Some("factions") && name == "siege_minion" {
             for offset in [-36., 66.] {
-                world.deploy("training_unit_dummy", None, team.enemy(),
-                    origin + Point::new(offset, -gap)).unwrap();
+                world
+                    .deploy(
+                        "training_unit_dummy",
+                        None,
+                        team.enemy(),
+                        origin + Point::new(offset, -gap),
+                    )
+                    .unwrap();
             }
         }
         if name == "scarecrow" {
@@ -398,19 +440,28 @@ fn export_effect_stages() {
                     )
                     .unwrap();
             }
-            if tick == 78 && roster_mode.as_deref() == Some("factions") &&
-                matches!(name, "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion") {
+            if tick == 78
+                && roster_mode.as_deref() == Some("factions")
+                && matches!(
+                    name,
+                    "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion"
+                )
+            {
                 let view = lab.world.game().view(team);
                 if let Some(unit) = view.field.units.iter().find(|u| Some(u.id) == selected) {
-                    lab.world.deploy("zap", None, team.enemy(), unit.position).unwrap();
+                    lab.world
+                        .deploy("zap", None, team.enemy(), unit.position)
+                        .unwrap();
                 }
             }
-            if summons && name.starts_with("voidfish_ranged")
-                && tick == match name {
-                    "voidfish_ranged_single" => 105,
-                    "voidfish_ranged" => 114,
-                    _ => 72,
-                }
+            if summons
+                && name.starts_with("voidfish_ranged")
+                && tick
+                    == match name {
+                        "voidfish_ranged_single" => 105,
+                        "voidfish_ranged" => 114,
+                        _ => 72,
+                    }
             {
                 // Early death, sustained regeneration, and the last eligible step.
                 lab.world.kill(selected.unwrap()).unwrap();
@@ -474,9 +525,16 @@ fn export_effect_stages() {
             }
             if encounters && name == "evolution_turret" && tick == 100 {
                 let field = lab.world.game().view(team).field;
-                let dummy = field.units.iter().find(|u| u.kind == "training_unit_dummy").unwrap().id;
+                let dummy = field
+                    .units
+                    .iter()
+                    .find(|u| u.kind == "training_unit_dummy")
+                    .unwrap()
+                    .id;
                 lab.world.kill(dummy).unwrap();
-                lab.world.deploy("garen", None, team.enemy(), origin + Point::new(150., 112.)).unwrap();
+                lab.world
+                    .deploy("garen", None, team.enemy(), origin + Point::new(150., 112.))
+                    .unwrap();
             }
             if encounters
                 && tick == 150
@@ -565,7 +623,7 @@ fn export_card_spell_stages() {
     let out = std::env::var("CLASH_SPELL_FRAMES").unwrap();
     fs::create_dir_all(&out).unwrap();
     let rules: Value =
-        serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+        serde_json::from_str(include_str!("../../../../content/battle_rules.json")).unwrap();
     for (key, rule) in rules.as_object().unwrap() {
         if rule["type"] != "spell" || key == "mirror" {
             continue;
@@ -659,7 +717,9 @@ fn export_card_spell_stages() {
             }
             if tower_bolt {
                 // A separate, real troop for the camera-line occlusion checks.
-                world.deploy("training_unit_dummy", None, team, at + Point::new(160., 0.)).unwrap();
+                world
+                    .deploy("training_unit_dummy", None, team, at + Point::new(160., 0.))
+                    .unwrap();
             }
             if key == "heal" {
                 // Damage one ally before the cast and leave the other at full health.
@@ -714,7 +774,9 @@ fn export_card_spell_stages() {
                     let field = world.game().view(team).field;
                     let bear = field.units.iter().find(|u| u.kind == "tibbers").unwrap();
                     if tick == 60 {
-                        world.control(bear.id, clash_battle_core::Control::Stasis).unwrap();
+                        world
+                            .control(bear.id, clash_battle_core::Control::Stasis)
+                            .unwrap();
                     } else {
                         world.kill(bear.id).unwrap();
                     }
@@ -758,7 +820,9 @@ fn export_card_spell_stages() {
                         "voidfish"
                     };
                     let field = world.game().view(team).field;
-                    let victim = field.units.iter()
+                    let victim = field
+                        .units
+                        .iter()
                         .filter(|u| u.kind == kind && (u.position - at).length() < 160.)
                         .max_by_key(|u| u.deploy_start)
                         .unwrap();
@@ -842,12 +906,28 @@ fn export_structure_effect_stages() {
         };
         let tower = find("princess_tower");
         let nexus = find("nexus");
-        let tower_pos = initial.field.units.iter().find(|u| u.id == tower).unwrap().position;
+        let tower_pos = initial
+            .field
+            .units
+            .iter()
+            .find(|u| u.id == tower)
+            .unwrap()
+            .position;
         world
-            .deploy("training_unit_dummy", None, team.enemy(), tower_pos + Point::new(160., 0.))
+            .deploy(
+                "training_unit_dummy",
+                None,
+                team.enemy(),
+                tower_pos + Point::new(160., 0.),
+            )
             .unwrap();
         let gate = world
-            .deploy("inhibitor", Some("inhibitor.super-reinforcements"), team, Point::new(385., 820.))
+            .deploy(
+                "inhibitor",
+                Some("inhibitor.super-reinforcements"),
+                team,
+                Point::new(385., 820.),
+            )
             .unwrap()
             .unwrap();
         let ward = world

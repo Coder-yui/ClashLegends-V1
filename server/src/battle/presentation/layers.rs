@@ -93,8 +93,13 @@ impl Layers {
                     if let Some(old) = old.filter(|old| !old.muted && !layer.muted) {
                         sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));
                     }
-                    if (state.action || matches!(state.name, "heal_aura" | "lightning_shield" | "solar_aegis" | "stasis_target"))
-                        && state.serial <= field.tick {
+                    if (state.action
+                        || matches!(
+                            state.name,
+                            "heal_aura" | "lightning_shield" | "solar_aegis" | "stasis_target"
+                        ))
+                        && state.serial <= field.tick
+                    {
                         layer.start = state.serial;
                     }
                     let just_cast =
@@ -136,8 +141,10 @@ impl Layers {
                 {
                     sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));
                 }
-            } else if matches!(old.state.name, "continuous_attack" | "lightning_shield" | "solar_aegis")
-                && last.units.contains_key(&old.owner)
+            } else if matches!(
+                old.state.name,
+                "continuous_attack" | "lightning_shield" | "solar_aegis"
+            ) && last.units.contains_key(&old.owner)
                 && facts.iter().any(|e| e.fact == Fact::Died(old.owner))
             {
                 sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));

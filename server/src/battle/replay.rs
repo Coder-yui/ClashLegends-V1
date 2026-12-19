@@ -113,22 +113,10 @@ pub async fn open(
         .and_then(|s| s.iter().position(|v| v["player"] == p))
         .ok_or_else(|| fail("你没有这场比赛的席位"))?;
     let sim = Simulation::load(&cfg, &app.catalog)?;
+    sim.validate_log(end, &log)?;
     Ok(ws.max_message_size(256).on_upgrade(move |socket| {
         playback(socket, sim, app.catalog, cfg, seat, end, Arc::new(log))
     }))
-}
-
-fn advance(sim: &mut Simulation, until: u64, log: &[Batch]) {
-    let mut next = log.partition_point(|b| b.tick <= sim.game.tick());
-    while sim.game.tick() < until && sim.game.result().is_none() {
-        let inputs = if next < log.len() && log[next].tick == sim.game.tick() + 1 {
-            next += 1;
-            &log[next - 1].inputs[..]
-        } else {
-            &[]
-        };
-        sim.step(inputs);
-    }
 }
 
 async fn playback(
@@ -170,7 +158,7 @@ async fn playback(
         let incoming = tokio::select! {
             _ = clock.tick(), if rate > 0.0 => {
                 let next = sim.game.tick() + 1;
-                advance(&mut sim, next, &log);
+                sim.advance_to(next, &log);
                 continue;
             }
             incoming = socket.recv() => incoming,
@@ -184,7 +172,9 @@ async fn playback(
             Ok(Control::Rate(r)) if [0.0, 0.25, 0.5, 1.0, 2.0, 4.0].contains(&r) => {
                 rate = r;
                 if r > 0.0 {
-                    clock = tokio::time::interval(Duration::from_secs_f64(0.05 / r));
+                    clock = tokio::time::interval(Duration::from_secs_f64(
+                        1.0 / TICKS_PER_SECOND as f64 / r,
+                    ));
                     clock.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
                     clock.reset();
                 }
@@ -195,7 +185,7 @@ async fn playback(
                 let log = log.clone();
                 let rebuilt = tokio::task::spawn_blocking(move || {
                     let mut replay = Simulation::load(&cfg, &catalog)?;
-                    advance(&mut replay, t.min(end), &log);
+                    replay.advance_to(t.min(end), &log);
                     Ok::<_, Error>(replay)
                 })
                 .await;
@@ -239,9 +229,9 @@ mod tests {
             }
         }
         let mut replay = Simulation::load(&cfg, &catalog).unwrap();
-        advance(&mut replay, 300, &log);
+        replay.advance_to(300, &log);
         assert_eq!(SeatFrame::new(&replay, 0, true).encode(None), sample);
-        advance(&mut replay, live.game.tick(), &log);
+        replay.advance_to(live.game.tick(), &log);
         assert_eq!(
             SeatFrame::new(&replay, 0, true).encode(None),
             SeatFrame::new(&live, 0, true).encode(None)

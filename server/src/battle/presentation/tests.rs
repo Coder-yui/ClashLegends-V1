@@ -1,0 +1,292 @@
+use super::*;
+use clash_battle_core::{Arena, Battle, Control, Point, Team, UnitDef};
+#[test]
+fn each_socket_recovers_only_undelivered_events_and_overflow_resets() {
+    let battle = Battle::new(Arena::classic()).unwrap();
+    let mut field = battle.snapshot();
+    let mut stream = Stream::default();
+    let mut slow = None;
+    for tick in 0..36 {
+        field.tick = tick;
+        stream.advance(
+            &field,
+            &[Event {
+                tick,
+                sequence: tick,
+                fact: Fact::FirstWave,
+            }],
+            &[],
+        );
+        let history = stream.history();
+        let cursor = history.cursor;
+        if tick == 0 {
+            let first = json!(history.since(None));
+            assert_eq!(first["baseline"], true);
+            assert_eq!(first["events"], json!([]));
+            slow = Some(cursor);
+        } else {
+            assert_eq!(
+                json!(history.since(Some(cursor - 1)))["events"][0]["seq"],
+                cursor
+            );
+            assert_eq!(json!(history.since(Some(cursor)))["events"], json!([]));
+        }
+        if tick == 8 {
+            let skipped = json!(history.since(slow));
+            assert_eq!(skipped["after"], 1);
+            assert_eq!(
+                skipped["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|e| e["seq"].as_u64().unwrap())
+                    .collect::<Vec<_>>(),
+                (2..=9).collect::<Vec<_>>()
+            );
+        }
+        if tick == 35 {
+            let expired = json!(history.since(slow));
+            assert_eq!(expired["baseline"], true);
+            assert_eq!(expired["after"], cursor);
+            assert_eq!(expired["events"], json!([]));
+        }
+    }
+}
+#[test]
+fn wallop_snapshot_restores_only_unexpired_visuals_after_a_seek() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let victims = [740., 820.].map(|y| {
+        world
+            .deploy("training_unit_dummy", None, Team::Red, Point::new(380., y))
+            .unwrap()
+            .unwrap()
+    });
+    let caster = world
+        .deploy(
+            "gnar",
+            Some("gnar.rage-burst"),
+            Team::Blue,
+            Point::new(380., 900.),
+        )
+        .unwrap()
+        .unwrap();
+    let mut frames = Vec::new();
+    for tick in 0..=117 {
+        if tick == 25 {
+            world.cast(caster).unwrap();
+        }
+        frames.push((world.game().view(Team::Blue).field, world.facts()));
+        world.step();
+    }
+    // Like replay seeking, reconstruct a fresh stream up to each requested tick.
+    for (seek, count) in [(117, 0), (116, 1), (77, 1), (76, 3), (39, 3), (36, 0)] {
+        let mut stream = Stream::default();
+        for (field, facts) in &frames[..=seek] {
+            stream.advance(field, facts, &[]);
+        }
+        let tails: Vec<_> = stream.impact_tails().collect();
+        assert_eq!(tails.len(), count, "tick {seek}");
+        assert!(tails
+            .iter()
+            .all(|v| v["tick"] == 37 && v.get("sounds").is_none()));
+        if count > 0 {
+            assert_eq!(tails[0]["fact"]["kind"], "skillImpact");
+        }
+        if count > 1 {
+            for (tail, target) in tails[1..].iter().zip(victims) {
+                assert_eq!(tail["fact"]["data"]["key"], "gnar_wallop_hit");
+                assert_eq!(tail["fact"]["data"]["target"], target);
+            }
+        }
+    }
+}
+
+#[test]
+fn predeployment_arrival_plays_once_on_the_landing_tick() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let mut stream = Stream::default();
+    let id = world
+        .deploy("pantheon", None, Team::Blue, Point::new(365., 825.))
+        .unwrap()
+        .unwrap();
+    let field = world.game().view(Team::Blue).field;
+    let landing = field
+        .units
+        .iter()
+        .find(|u| u.id == id)
+        .unwrap()
+        .deploy_start;
+    assert!(landing > 0);
+    let mut heard = Vec::new();
+    for _ in 0..=landing + 2 {
+        let facts = world.facts();
+        let field = world.game().view(Team::Blue).field;
+        let cursor = stream.cursor;
+        stream.advance(&field, &facts, &[]);
+        for (_, _, event) in stream.events.iter().rev().take_while(|e| e.1 > cursor) {
+            if event["sounds"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|s| s["owner"] == id && s["phase"] == "spawn")
+            {
+                heard.push(field.tick);
+            }
+        }
+        world.step();
+    }
+    assert_eq!(heard, [landing]);
+}
+
+#[test]
+fn stellar_execute_and_inferno_hit_keep_the_victims_plane_after_death() {
+    for (def, air) in [(UnitDef::phoenix(), true), (UnitDef::melee(), false)] {
+        let mut battle = Battle::new(Arena::classic()).unwrap();
+        let position = Point::new(200., 820.);
+        let id = battle.spawn(Team::Blue, position, def).unwrap();
+        let mut field = battle.snapshot();
+        let mut stream = Stream::default();
+        stream.advance(&field, &[], &[]);
+        field.units.retain(|u| u.id != id);
+        field.tick += 1;
+        let execute = Fact::ActionPhase {
+            source: clash_battle_core::ActionOrigin {
+                spell: true,
+                owner: 50,
+                kind: "stellar_convergence",
+                team: Team::Red,
+                form: false,
+                action: "spell",
+            },
+            phase: "spell:execute",
+            position,
+            target: Some(id),
+        };
+        let events = [
+            Event {
+                tick: field.tick,
+                sequence: 1,
+                fact: execute,
+            },
+            Event {
+                tick: field.tick,
+                sequence: 2,
+                fact: Fact::SpellContact {
+                    key: "mega_inferno_bomb",
+                    radius: Some(160.),
+                    target: id,
+                    position,
+                },
+            },
+            Event {
+                tick: field.tick,
+                sequence: 3,
+                fact: Fact::Died(id),
+            },
+        ];
+        stream.advance(&field, &events, &[]);
+        assert_eq!(stream.impact_tails().count(), 2);
+        for (event, tail) in stream.events.iter().zip(stream.impact_tails()) {
+            assert_eq!(event.2["fact"]["data"]["targetAir"], air);
+            assert_eq!(tail["fact"]["data"]["targetAir"], air);
+        }
+    }
+}
+
+#[test]
+fn a_visible_action_phase_survives_without_a_sound_binding() {
+    let battle = Battle::new(Arena::classic()).unwrap();
+    let source = clash_battle_core::ActionOrigin {
+        spell: true,
+        owner: 50,
+        kind: "silent_spell",
+        team: Team::Blue,
+        form: false,
+        action: "cast",
+    };
+    let event = Event {
+        tick: 0,
+        sequence: 1,
+        fact: Fact::ActionPhase {
+            source,
+            phase: "@impact",
+            position: Point::default(),
+            target: None,
+        },
+    };
+    let mut stream = Stream::for_team(0);
+    stream.advance(&battle.snapshot_for(Team::Blue), &[event], &[]);
+    let item = &stream.events.back().unwrap().2;
+    assert_eq!(item["fact"]["data"]["phase"], "cast:impact");
+    assert!(item.get("sounds").is_none());
+}
+
+#[test]
+fn lightning_warning_enters_only_its_intended_seats_window() {
+    let battle = Battle::new(Arena::classic()).unwrap();
+    let source = clash_battle_core::ActionOrigin {
+        spell: true,
+        owner: 50,
+        kind: "medium_lightning",
+        team: Team::Red,
+        form: false,
+        action: "spell",
+    };
+    let phases = [
+        "spell:cast",
+        "spell:warning",
+        "spell:warning_enemy",
+        "spell:strike",
+    ];
+    let facts: Vec<_> = phases
+        .iter()
+        .enumerate()
+        .map(|(i, phase)| Event {
+            tick: 0,
+            sequence: i as u64,
+            fact: Fact::ActionPhase {
+                source,
+                phase,
+                position: Point::default(),
+                target: None,
+            },
+        })
+        .collect();
+    for team in [Team::Blue, Team::Red] {
+        let mut stream = Stream::for_team(team.index());
+        stream.advance(&battle.snapshot_for(team), &facts, &[]);
+        let received: Vec<_> = stream
+            .events
+            .iter()
+            .filter_map(|(_, _, e)| e["sounds"].get(0)?.get("phase")?.as_str())
+            .collect();
+        let expected = if team == Team::Blue {
+            vec![phases[2], phases[3]]
+        } else {
+            vec![phases[0], phases[1], phases[3]]
+        };
+        assert_eq!(received, expected);
+    }
+}
+#[test]
+fn invisible_source_leaves_no_trace_in_the_other_seats_cursor() {
+    let mut b = Battle::new(Arena::classic()).unwrap();
+    let source = b
+        .spawn(Team::Blue, Point::new(200., 820.), UnitDef::melee())
+        .unwrap();
+    let mut seat = Stream::default();
+    let mut field = b.snapshot_for(Team::Red);
+    field.units.retain(|u| u.id != source);
+    seat.advance(
+        &field,
+        &[Event {
+            tick: 0,
+            sequence: 701,
+            fact: Fact::Controlled(source, Control::Freeze),
+        }],
+        &[],
+    );
+    assert_eq!(seat.window(), json!({"after":0,"cursor":0,"events":[]}));
+}

@@ -1,29 +1,24 @@
 //! One authoritative simulation per frozen match. Only the host chooses teams and ticks.
-use super::*;
-#[path = "presentation.rs"]
-mod presentation;
-#[path = "workbench.rs"]
-pub mod workbench;
-use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use clash_battle_core::classic::MatchView;
-use clash_battle_core::{
-    classic::{
-        replay::RULESET, resolve_deck, roster_bot_input, seat_team, Card, ClassicMatch, Input,
-        Intent, MatchError, Outcome,
-    },
-    Aim, Point, Team,
-};
-use model::Deck;
-#[path = "battle_frame.rs"]
-mod battle_frame;
-use battle_frame::{field_frame, SeatFrame, PROTOCOL};
-#[path = "battle_socket.rs"]
-mod battle_socket;
-#[path = "battle_metrics.rs"]
+mod frame;
 mod metrics;
-#[path = "battle_replay.rs"]
+mod presentation;
 pub mod replay;
+mod simulation;
+mod socket;
+pub mod workbench;
+
+use super::*;
+use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+#[cfg(test)]
+use clash_battle_core::classic::replay::RULESET;
+use clash_battle_core::{
+    classic::{ClassicMatch, MatchError, MatchView, Outcome},
+    Point, Team, TICKS_PER_SECOND,
+};
+use frame::{field_frame, SeatFrame, PROTOCOL};
 use serde::{Deserialize, Serialize};
+pub use simulation::compatible;
+use simulation::{Batch, Command, Logged, Simulation};
 use std::{collections::HashMap, time::Duration};
 use tokio::sync::{mpsc, oneshot, watch, Mutex, OnceCell};
 
@@ -37,220 +32,13 @@ pub struct Host {
     queue: mpsc::Sender<Request>,
 }
 
-#[derive(Clone, Copy, Deserialize, Serialize)]
-#[serde(tag = "action", rename_all = "lowercase", deny_unknown_fields)]
-enum Command {
-    Play {
-        #[serde(default)]
-        enhanced: bool,
-        sequence: u64,
-        slot: u8,
-        version: u64,
-        x: f64,
-        y: f64,
-    },
-    Activate {
-        sequence: u64,
-        slot: u8,
-    },
-}
-impl Command {
-    fn input(self, team: Team) -> Input {
-        let (sequence, intent) = match self {
-            Self::Play {
-                enhanced,
-                sequence,
-                slot,
-                version,
-                x,
-                y,
-            } => (
-                sequence,
-                Intent::Play {
-                    enhanced,
-                    slot,
-                    version,
-                    point: Point::new(x, y),
-                },
-            ),
-            Self::Activate { sequence, slot } => (
-                sequence,
-                Intent::Activate {
-                    slot,
-                    aim: Aim::Instant,
-                },
-            ),
-        };
-        Input {
-            team,
-            sequence,
-            intent,
-        }
-    }
-}
 struct Request {
     input: Logged,
     reply: oneshot::Sender<std::result::Result<u64, &'static str>>,
 }
-#[derive(Clone, Copy, Serialize, Deserialize)]
-struct Logged {
-    input_tick: u64,
-    seat: usize,
-    command: Command,
-}
-#[derive(Serialize, Deserialize)]
-struct Batch {
-    tick: u64,
-    inputs: Vec<Logged>,
-}
-
-fn cards(deck: &Deck, catalog: &[Card]) -> Result<[Card; 8]> {
-    let choices: Vec<_> = deck
-        .cards
-        .iter()
-        .map(|key| (key.as_str(), deck.skills.get(key).map(String::as_str)))
-        .collect();
-    resolve_deck(
-        choices.try_into().map_err(|_| fail("比赛卡位无效"))?,
-        catalog,
-    )
-    .map_err(|_| fail("比赛包含尚未接入的卡牌或技能"))
-}
 fn outcome(out: Outcome, tick: u64) -> Value {
     json!({"winner":out.winner.map(Team::index),"reason":format!("{:?}",out.reason),"tick":tick})
 }
-pub fn compatible(cfg: &Value, catalog: &Catalog) -> bool {
-    cfg["rulesVersion"] == RULESET && cfg["contentVersion"] == catalog.version
-}
-struct Simulation {
-    game: ClassicMatch,
-    views: Vec<MatchView>,
-    ai: Vec<bool>,
-    streams: Vec<presentation::Stream>,
-}
-impl Simulation {
-    fn load(cfg: &Value, catalog: &Catalog) -> Result<Self> {
-        if !compatible(cfg, catalog) {
-            return Err(fail("比赛版本与对局内核不兼容"));
-        }
-        let uuid: Uuid = decode(cfg["seed"].clone())?;
-        let seed = uuid.as_u64_pair().0;
-        let seats = cfg["seats"]
-            .as_array()
-            .ok_or_else(|| fail("无效的对局席位"))?;
-        let choices = clash_battle_core::classic::battle_cards();
-        let decks = seats
-            .iter()
-            .map(|seat| cards(&decode(seat["deck"].clone())?, choices))
-            .collect::<Result<Vec<_>>>()?;
-        let mode = clash_battle_core::classic::modes()
-            .iter()
-            .find(|m| cfg["mode"] == m.id && m.map_ids.iter().any(|id| cfg["map"] == *id))
-            .ok_or_else(|| fail("无效模式或地图"))?;
-        let map = clash_battle_core::classic::MatchMap::named(cfg["map"].as_str().unwrap_or(""))
-            .ok_or_else(|| fail("无效地图"))?;
-        let game =
-            ClassicMatch::with_seats(seed, &decks, map, mode).map_err(|_| fail("无法建立战场"))?;
-        Ok(Self {
-            views: (0..seats.len()).map(|seat| game.view_for(seat)).collect(),
-            game,
-            streams: (0..seats.len())
-                .map(|seat| presentation::Stream::for_team(seat_team(seat).index()))
-                .collect(),
-            ai: seats.iter().map(|s| s["ai"] == true).collect(),
-        })
-    }
-    fn decisions(&self) -> Vec<Logged> {
-        let mut inputs = Vec::new();
-        for (seat, &ai) in self.ai.iter().enumerate() {
-            let team = seat_team(seat);
-            if !ai {
-                continue;
-            }
-            if let Some(Input {
-                sequence, intent, ..
-            }) = roster_bot_input(team, &self.views[seat])
-            {
-                let command = match intent {
-                    Intent::Play {
-                        enhanced,
-                        slot,
-                        version,
-                        point,
-                    } => Command::Play {
-                        enhanced,
-                        sequence,
-                        slot,
-                        version,
-                        x: point.x,
-                        y: point.y,
-                    },
-                    Intent::Activate {
-                        slot,
-                        aim: Aim::Instant,
-                    } => Command::Activate { sequence, slot },
-                    _ => unreachable!("classic bots use instant activations"),
-                };
-                inputs.push(Logged {
-                    seat,
-                    input_tick: self.game.tick(),
-                    command,
-                });
-            }
-        }
-        inputs
-    }
-    fn step(&mut self, inputs: &[Logged]) -> Vec<std::result::Result<u64, MatchError>> {
-        let receipts = self.game.step_seats(
-            inputs
-                .iter()
-                .map(|l| (l.seat, l.input_tick, l.command.input(seat_team(l.seat)))),
-        );
-        for (seat, view) in self.views.iter_mut().enumerate() {
-            *view = self.game.view_for(seat);
-        }
-        let facts: Vec<_> = self.game.drain_events().collect();
-        let done = self.game.take_seat_completions();
-        for (seat, &ai) in self.ai.iter().enumerate() {
-            if ai {
-                continue;
-            }
-            let completed: Vec<_> = done
-                .iter()
-                .filter(|(t, _, _)| *t == seat)
-                .map(|(_, seq, r)| (*seq, r.err().map(explanation)))
-                .collect();
-            self.streams[seat].advance(&self.views[seat].field, &facts, &completed);
-        }
-        receipts
-    }
-    fn restore(&mut self, until: i32, log: Vec<Batch>) -> Result<()> {
-        if until < 0
-            || until as u64 > self.game.rules().end
-            || log
-                .iter()
-                .flat_map(|b| &b.inputs)
-                .any(|i| i.seat >= self.ai.len())
-        {
-            return Err(fail("无效的比赛检查点"));
-        }
-        let mut batches = log.iter().peekable();
-        for tick in 1..=until as u64 {
-            if self.game.result().is_some() {
-                return Err(fail("检查点超过终局"));
-            }
-            let batch = batches
-                .next_if(|b| b.tick == tick)
-                .map_or(&[][..], |b| b.inputs.as_slice());
-            self.step(batch);
-        }
-        if batches.next().is_some() {
-            return Err(fail("无效的比赛检查点"));
-        }
-        Ok(())
-    }
-}
-
 pub async fn initialize(app: &App) -> Result<deadpool_postgres::Object> {
     // This deployment serves both peers from one lobby process. Hold ownership
     // across recovery so a second process cannot advance the same database.
@@ -426,7 +214,7 @@ async fn drive(
                     let _ = request.reply.send(Err("正在等待所有玩家进入战场"));
                 }
                 idle += 1;
-                if idle % 20 == 0
+                if idle % TICKS_PER_SECOND == 0
                     && (frames.iter().all(|f| f.receiver_count() == 0)
                         || app
                             .db
@@ -466,7 +254,7 @@ async fn drive(
         let simulated = std::time::Instant::now();
         if let Some(out) = sim.game.result() {
             finish(app, mid, rid, outcome(out, tick), log, tick as i32).await?;
-        } else if has_inputs || tick % 20 == 0 {
+        } else if has_inputs || tick % TICKS_PER_SECOND == 0 {
             app.db
                 .get()
                 .await?
@@ -535,7 +323,7 @@ pub async fn live(
     let host = host(&app, &mid).await?;
     let frames = host.frames[seat].subscribe();
     Ok(ws.max_message_size(1024).on_upgrade(move |socket| {
-        battle_socket::stream(socket, seat, frames, host.ready[seat].clone(), host.queue)
+        socket::stream(socket, seat, frames, host.ready[seat].clone(), host.queue)
     }))
 }
 
@@ -552,201 +340,4 @@ fn explanation(e: MatchError) -> &'static str {
     }
 }
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn recovery_is_pinned_to_authority_and_accepts_changed_presentation_metadata() {
-        let catalog: Catalog = serde_json::from_value(model::battle_catalog()).unwrap();
-        let mut config = json!({"rulesVersion":RULESET,"contentVersion":catalog.version,"assetVersion":"prior-art","protocol":2});
-        assert!(compatible(&config, &catalog));
-        config["rulesVersion"] = json!("archived-rules");
-        assert!(!compatible(&config, &catalog));
-        config["rulesVersion"] = json!(RULESET);
-        config["contentVersion"] = json!("different-loadout-registry");
-        assert!(!compatible(&config, &catalog));
-    }
-    #[test]
-    fn checkpoint_restores_both_private_views_and_the_same_outcome() {
-        let catalog: Catalog = serde_json::from_value(model::battle_catalog()).unwrap();
-        let deck = catalog.default_loadout();
-        for (ai, map) in [(false, "rift"), (true, "training-crossing")] {
-            let cfg = json!({"rulesVersion":RULESET, "contentVersion":catalog.version,
-                "mode":"classic", "map":map, "seed":"9655102d-42b4-41de-bc01-202611191117",
-                "seats":[{"ai":false,"deck":deck},{"ai":ai,"deck":deck}]});
-            let mut sim = Simulation::load(&cfg, &catalog).unwrap();
-            let mut log = vec![];
-            for tick in 1..=420 {
-                let mut inputs = vec![];
-                if tick % 23 == 0 {
-                    for team in TEAMS.into_iter().filter(|team| !sim.ai[team.index()]) {
-                        let own = sim.game.view(team).own;
-                        inputs.push(Logged {
-                            input_tick: tick - 1,
-                            seat: team.index(),
-                            command: Command::Play {
-                                enhanced: false,
-                                sequence: own.acknowledged + 1,
-                                version: own.version,
-                                slot: 0,
-                                x: 220.,
-                                y: if team == Team::Blue { 820. } else { 460. },
-                            },
-                        });
-                    }
-                }
-                inputs.extend(sim.decisions());
-                sim.step(&inputs);
-                if !inputs.is_empty() {
-                    log.push(Batch { tick, inputs });
-                }
-            }
-            let mut restored = Simulation::load(&cfg, &catalog).unwrap();
-            restored.restore(420, decode(json!(log)).unwrap()).unwrap();
-            if ai {
-                assert!(log.iter().flat_map(|b| &b.inputs).any(|i| i.seat == 1));
-            }
-            assert!(sim
-                .game
-                .pending(Team::Blue)
-                .eq(restored.game.pending(Team::Blue)));
-            for team in TEAMS {
-                assert_eq!(
-                    sim.streams[team.index()].window(),
-                    restored.streams[team.index()].window()
-                );
-                assert_eq!(
-                    SeatFrame::new(&sim, team.index(), true).encode(Some(0)),
-                    SeatFrame::new(&restored, team.index(), true).encode(Some(0))
-                );
-                assert_eq!(sim.game.view(team), restored.game.view(team));
-            }
-            while sim.game.result().is_none() {
-                let inputs = sim.decisions();
-                sim.step(&inputs);
-                restored.step(&inputs);
-            }
-            assert_eq!(sim.game.result(), restored.game.result());
-            assert_eq!(sim.game.tick(), restored.game.tick());
-        }
-    }
-}
-
-#[cfg(test)]
-mod bandwidth {
-    use super::*;
-    /// Same fixed seed, input stream and seats for incremental and overlapping-window encodings.
-    #[test]
-    #[ignore = "release benchmark of a complete 20 Hz match"]
-    fn complete_match_wire_bytes() {
-        let catalog: Catalog = serde_json::from_value(model::battle_catalog()).unwrap();
-        let deck = catalog.default_loadout();
-        let cfg = json!({"rulesVersion":RULESET, "contentVersion":catalog.version, "mode":"classic", "map":"rift",
-            "seed":"9655102d-42b4-41de-bc01-202611191117","seats":[{"ai":false,"deck":deck},{"ai":false,"deck":deck}]});
-        let mut sim = Simulation::load(&cfg, &catalog).unwrap();
-        let mut delivered = Some(0);
-        let (mut delta, mut overlapping) = (0, 0);
-        let mut baselines = Vec::new();
-        while sim.game.result().is_none() {
-            sim.ai.fill(true);
-            let inputs = sim.decisions();
-            sim.ai.fill(false);
-            sim.step(&inputs);
-            let mut frame = SeatFrame::new(&sim, 0, true);
-            delta += frame.encode(delivered).len();
-            // Include the bounded pose history in a simulated reconnect.
-            baselines.push(frame.encode(None).len());
-            delivered = Some(frame.history.cursor);
-            overlapping += frame.full_window_bytes(sim.streams[0].window());
-        }
-        println!(
-            "ticks={} incremental_bytes={delta} repeated_window_bytes={overlapping}",
-            sim.game.tick()
-        );
-        baselines.sort_unstable();
-        println!(
-            "baseline_p95={} baseline_max={}",
-            baselines[baselines.len() * 95 / 100],
-            baselines.last().unwrap()
-        );
-        assert!(delta < overlapping);
-    }
-}
-
-#[cfg(test)]
-mod team_tests {
-    use super::*;
-
-    #[test]
-    fn all_seat_combinations_keep_personal_inputs_and_recover_four_private_frames() {
-        let catalog: Catalog = serde_json::from_value(model::battle_catalog()).unwrap();
-        let deck = catalog.default_loadout();
-        for mask in 0u8..8 {
-            let seats: Vec<_> = (0..4)
-                .map(|i| json!({"ai": (mask << 1) & (1 << i) != 0, "deck":deck}))
-                .collect();
-            let cfg = json!({"rulesVersion":RULESET, "contentVersion":catalog.version,
-                "mode":"2v2", "map":"rift", "seed":"9655102d-42b4-41de-bc01-202611191117", "seats":seats});
-            let mut sim = Simulation::load(&cfg, &catalog).unwrap();
-            let mut log = Vec::new();
-            let mut played = [false; 4];
-            for tick in 1..=140 {
-                let mut inputs = sim.decisions();
-                assert!(inputs.iter().all(|i| sim.ai[i.seat]));
-                if tick == 1 {
-                    for (seat, view) in sim
-                        .views
-                        .iter()
-                        .enumerate()
-                        .filter(|(seat, _)| !sim.ai[*seat])
-                    {
-                        let slot = view
-                            .own
-                            .costs
-                            .iter()
-                            .position(|cost| *cost <= view.own.gold)
-                            .unwrap();
-                        inputs.push(Logged {
-                            seat,
-                            input_tick: 0,
-                            command: Command::Play {
-                                enhanced: false,
-                                sequence: 1,
-                                version: 0,
-                                slot: slot as u8,
-                                x: if seat >= 2 { 460. } else { 220. },
-                                y: if seat % 2 == 0 { 860. } else { 420. },
-                            },
-                        });
-                    }
-                }
-                let receipts = sim.step(&inputs);
-                for (i, r) in inputs.iter().zip(&receipts) {
-                    played[i.seat] |= r.is_ok();
-                }
-                if !inputs.is_empty() {
-                    log.push(Batch { tick, inputs });
-                }
-            }
-            assert_eq!(played, [true; 4], "mask {mask}");
-            let mut restored = Simulation::load(&cfg, &catalog).unwrap();
-            restored.restore(140, log).unwrap();
-            for seat in 0..4 {
-                assert_eq!(sim.views[seat], restored.views[seat]);
-                assert_eq!(
-                    SeatFrame::new(&sim, seat, true).encode(None),
-                    SeatFrame::new(&restored, seat, true).encode(None)
-                );
-            }
-            if mask == 7 {
-                while sim.game.result().is_none() {
-                    let inputs = sim.decisions();
-                    sim.step(&inputs);
-                    restored.step(&inputs);
-                }
-                assert_eq!(sim.game.result(), restored.game.result());
-                assert!(sim.views.iter().all(|v| v.result == sim.game.result()));
-            }
-        }
-    }
-}
+mod tests;

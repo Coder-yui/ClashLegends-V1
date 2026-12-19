@@ -63,7 +63,7 @@ fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &m
             shot.volley.is_some()
         );
         witnessed.frames.entry(key).or_insert_with(
-            || json!({"start":view.field.tick, "shots":[super::super::battle_frame::shot(shot)]}),
+            || json!({"start":view.field.tick, "shots":[super::super::frame::shot(shot)]}),
         );
     }
     for area in &view.field.areas {
@@ -78,9 +78,10 @@ fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &m
     for spell in world.game().spell_views(&view.field) {
         let key = format!("spell/{}/{}", spell["key"], spell["team"]);
         if spell.get("pulls").is_some() {
-            witnessed.frames.entry(format!("{key}/pull")).or_insert_with(
-                || json!({"start":view.field.tick, "spells":[spell]}),
-            );
+            witnessed
+                .frames
+                .entry(format!("{key}/pull"))
+                .or_insert_with(|| json!({"start":view.field.tick, "spells":[spell]}));
         }
         witnessed.frames.entry(key).or_insert_with(
             || json!({"start":spell["born"], "end":spell["end"], "spells":[spell]}),
