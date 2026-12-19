@@ -1,12 +1,42 @@
 import { jinxParticleScale } from "../effects/bindings/jinx-effects";
-import artScales from "../model-art-scales.json";
+import artScales from "../model-art-scales.json" with { type: "json" };
 import { isLaneMinion } from "../effects/bindings/structure-effects";
-import models from "../model-effect-scales.json";
-import data from "../../../content/battle_rules.json";
+import models from "../model-effect-scales.json" with { type: "json" };
+import data from "../../../content/battle_rules.json" with { type: "json" };
 import { profileFor, type ModelProfile } from "../motion/index";
-import { gnarMiniScale, gnarMegaScale, wallopSwing, castEffects, controlEffects, missile, missiles, skinIdleHost, staffCrystalScale } from "../effects/bindings/units";
-import { contactScales, electrocute, electrocuteHeight, fixedEffectScale, haymakerScale, haymakerWidthScale, phaseScales, ruleEffectDimensions, ruleEffectScale, stormsurge, stormsurgeBoltHeight, wallopGroundScale, wallopWidthScale } from "../effects/size/calibration";
-import { aatroxParticleScale, effectTuning, isStaffCrystalGlow, worldPerParticleUnit, type LayerSizeRule } from "../effects/size/dimensions";
+import {
+  gnarMiniScale,
+  gnarMegaScale,
+  wallopSwing,
+  castEffects,
+  controlEffects,
+  missile,
+  missiles,
+  skinIdleHost,
+  staffCrystalScale,
+} from "../effects/bindings/units";
+import {
+  contactScales,
+  electrocute,
+  electrocuteHeight,
+  fixedEffectScale,
+  haymakerScale,
+  haymakerWidthScale,
+  phaseScales,
+  ruleEffectDimensions,
+  ruleEffectScale,
+  stormsurge,
+  stormsurgeBoltHeight,
+  wallopGroundScale,
+  wallopWidthScale,
+} from "../effects/size/calibration";
+import {
+  aatroxParticleScale,
+  effectTuning,
+  isStaffCrystalGlow,
+  worldPerParticleUnit,
+  type LayerSizeRule,
+} from "../effects/size/dimensions";
 import { shieldSourceRadius, sizePolicy } from "../effects/size/policy";
 import { arrivalScale } from "../effects/special/pantheon-arrival";
 import { sourceSize, warningCenterReference } from "../effects/size/spell-references";

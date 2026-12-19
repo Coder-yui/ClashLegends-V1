@@ -1,6 +1,7 @@
+import { ticksAt } from "../battle/time";
 import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../effects/bindings/jinx-effects";
 import { sourceSize } from "../effects/size/spell-references";
-import rules from "../../../content/battle_rules.json";
+import rules from "../../../content/battle_rules.json" with { type: "json" };
 import { animationMount } from "../effects/bindings/animation-effects";
 import { impactAnchor } from "../effects/bindings/attack-impact";
 import { aatroxSwingEvents } from "../effects/bindings/unit-presentation";
@@ -9,7 +10,16 @@ import {
   type TargetAttachment, ambientEffects, baronMount, effectSkill, missile, receiverHitSystems, bearFireBones, buffEffects, cardAttachments, castBindings, siegeCharge, skinIdleEffects, skinIdleHost,
   jayceEffectSockets, strutBones, unitEffectSockets, wallopSwing,
 } from "../effects/bindings/units";
-import { fixedEffectScale, phaseScales, ruleEffectScale, wallopNearEdge, wallopWidthScale, wallopGroundScale, haymakerNearEdge, haymakerScale } from "../effects/size/calibration";
+import {
+  fixedEffectScale,
+  phaseScales,
+  ruleEffectScale,
+  wallopNearEdge,
+  wallopWidthScale,
+  wallopGroundScale,
+  haymakerNearEdge,
+  haymakerScale,
+} from "../effects/size/calibration";
 import { effectBody, worldPerParticleUnit } from "../effects/size/dimensions";
 import { sizePolicy } from "../effects/size/policy";
 import { workbenchEffectRange } from "./effect-range";
@@ -135,8 +145,8 @@ export function effectMounts(kind: string, members: string[], name: string) {
         const action = transform ? "transform_active" : "active";
         const clip = profile.actions![action].clips[0];
         const marker = profile.casts![skill.id].marker;
-        const end = (transform ? skill.transform_cast_duration : skill.cast_duration) * 20;
-        const release = (transform ? skill.transform_impact_delay : skill.impact_delay) * 20;
+        const end = ticksAt(transform ? skill.transform_cast_duration : skill.cast_duration);
+        const release = ticksAt(transform ? skill.transform_impact_delay : skill.impact_delay);
         choices.push({
           kind: "gnar", team, profile, clip, skill: skill.id, alternateForm: true,
           label: transform ? "纳尔 · 变身重击" : "大纳尔 · 重击",
@@ -218,7 +228,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({...base, clip: profile.attacks[0].clip, sockets: [{bone: unitEffectSockets[name]}]});
     } else if (profile.deploy && name === "sun_disc/spawn") {
       choices.push({...base, clip: profile.deploy, sockets: [{ground: true}],
-        motion: {key: "deploy", clip: profile.deploy, start: 0, end: rules.sun_disc.deploy_time * 20}});
+        motion: {key: "deploy", clip: profile.deploy, start: 0, end: ticksAt(rules.sun_disc.deploy_time)}});
     } else if (name === "sun_disc/death") {
       const { clip, ticks, clipEnd } = profile.death;
       choices.push({...base, clip, sockets: [{ground: true}],

@@ -1,37 +1,10 @@
 // Validate the effect picker's declared hosts against the published rigs and action packs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
-
-const { outputFiles } = await build({
-  stdin: {
-    contents: `
-      export { associatedSystems, receiverHitSystems } from "./effects/bindings/units";
-      export { sizePolicy } from "./effects/size/policy";
-      export { sharedBody, castPack } from "./motion/index";
-      export { effectMounts, mountLabel } from "./workbench/effect-mount";
-      export { workbenchEffectGroups } from "./workbench/effect-groups";
-      export { workbenchEffectRange } from "./workbench/effect-range";`,
-    resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
-  },
-  bundle: true, platform: "node", format: "esm", write: false,
-});
-const { associatedSystems, receiverHitSystems, sizePolicy, sharedBody, castPack,
-  effectMounts, mountLabel, workbenchEffectRange, workbenchEffectGroups } = await import(
-  "data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64")
-);
-const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-const { cards } = json("../../content/catalog.json");
-const rules = json("../../content/battle_rules.json");
-const members = json("../src/model-members.json");
-const { systems } = json("../src/battle-effect-assets.json");
-const objects = new Map(cards.map(card => [card.id, card.skills]));
-for (const [kind, rule] of Object.entries(rules)) {
-  if (rule.selectable === false && typeof rule.hp === "number" && !objects.has(kind))
-    objects.set(kind, rule.active_skills ?? []);
-}
-for (const kind of ["princess_tower", "nexus"]) objects.set(kind, []);
+import {
+  equippedSystems, receiverHitSystems, sizePolicy, sharedBody, castPack, effectMounts,
+  mountLabel, workbenchEffectRange, workbenchEffectGroups, rules, members, systems, objects, previewSystems,
+} from "./effect-hosts.mjs";
 
 const assets = new Map();
 function rig(name) {
@@ -49,8 +22,17 @@ function rig(name) {
 let spells = 0, stages = 0, mounted = 0, receivers = 0, guides = 0;
 for (const [kind, skills] of objects) {
   const group = members[kind] ?? [];
-  const names = new Set([...associatedSystems(kind, skills.map(s => s.id ?? s.name), group),
-    ...Object.keys(systems).filter(name => name === kind || name.startsWith(kind + "/"))]);
+  const names = previewSystems(kind);
+  // Live preloading is narrower than the workbench. A new binding must still
+  // be discoverable in the picker for its owning card, including squad members.
+  for (const source of [kind, ...group]) {
+    for (const skill of [undefined, ...skills.map(s => s.id || s.name)]) {
+      for (const name of equippedSystems(source, skill)) {
+        assert.ok(systems[name], "Unpublished live system " + name);
+        assert.ok(names.has(name), [kind, source, skill, name].join(" / "));
+      }
+    }
+  }
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));

@@ -1,3 +1,4 @@
+import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
 import { groundElevation } from "../geometry/model-height";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -29,26 +30,43 @@ import {
   type ParticleQuality,
 } from "../effects/particles/index";
 
-import { type EffectRange, workbenchEffectRange } from "./effect-range";
+import { type EffectRange, previewEmissionEnd, workbenchEffectRange } from "./effect-range";
 import { fishBirthAsset, layerSizeNote, previewScale, workbenchSizeNotes } from "./effect-size";
 import { GroundIntersection } from "../terrain/ground-intersection";
 import { previewFloor } from "../terrain/terrain";
 import { sizeDescription, sizePolicy } from "../effects/size/policy";
 import { GroundMarks } from "../models/unit-ground-marks";
-import { continuousEmission, freezeRimLayers, electrocute, electrocuteHeight, phaseScales, stormsurge, stormsurgeBoltHeight, stormsurgeRayScale } from "../effects/size/calibration";
+import {
+  continuousEmission,
+  freezeRimLayers,
+  electrocute,
+  electrocuteHeight,
+  phaseScales,
+  stormsurge,
+  stormsurgeBoltHeight,
+  stormsurgeRayScale,
+} from "../effects/size/calibration";
 import { Choice } from "../controls";
 import type { Skill } from "../platform/api";
 import { workbenchEffectGroups, type EffectGroup } from "./effect-groups";
 import { VoidRegeneration } from "../effects/special/void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "../bindings/tidal-wave";
-import { sun_disc, tidal_wave, voidfish_ranged_single } from "../../../content/battle_rules.json";
-import { attachmentHeight, effectBody, effectTuning, particleDimensions, usesNativeBoundSize } from "../effects/size/dimensions";
+import battleRules from "../../../content/battle_rules.json" with { type: "json" };
+import {
+  attachmentHeight,
+  effectBody,
+  effectTuning,
+  particleDimensions,
+  usesNativeBoundSize,
+} from "../effects/size/dimensions";
 import { effectMounts, mountLabel } from "./effect-mount";
 import { ActorModel, discBodyClip, ModelResources } from "../models/index";
 import { attackClipMarker, castPack, clipTime, profileFor } from "../motion/index";
-import recipes from "../../../content/effect_recipes.json";
-import maps from "../../../content/maps.json";
+import recipes from "../../../content/effect_recipes.json" with { type: "json" };
+import maps from "../../../content/maps.json" with { type: "json" };
 import { associatedSystems, receiverHitSystems, siegeCharge, skinIdleHost, wallopSwing } from "../effects/bindings/units";
+
+const { sun_disc, tidal_wave, voidfish_ranged_single } = battleRules;
 
 const minZoom = 0.2;
 const maxZoom = 4;
@@ -488,16 +506,16 @@ export function EffectInspector({
         surface.dataset.boundSize = String(dimensions.boundHeight);
         const duration = regeneration ? voidfish_ranged_single.active_skills[0].duration :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
-          mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? mount.motion.end / 20 :
+          mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? secondsAt(mount.motion.end) :
           chargeMarker && clip ? clip.duration : track.duration;
         animate(duration, () => {
           const opt = options.current;
           const clipAge = mount.motion && clip
-            ? clipTime(mount.motion, time.current * 20, clip.duration)
+            ? clipTime(mount.motion, ticksAt(time.current), clip.duration)
             : time.current + (mount.start ?? 0);
           // Seeking to the last frame must not loop a one-shot back to its first pose.
           model.mixer.setTime((build || destruction) && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
-          if (destruction) model.root.visible = time.current * 20 < mount.profile.death.ticks;
+          if (destruction) model.root.visible = ticksAt(time.current) < mount.profile.death.ticks;
           const poseTime = action?.time ?? 0;
           if (clip) model.applyClipVisibility(clip.name, poseTime);
           model.root.updateMatrixWorld(true);
@@ -598,9 +616,7 @@ export function EffectInspector({
         },
       } : arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
         (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
-      // A finite cutoff means emission has already stopped. The wave moves
-      // for 1.375 s, but stays active until the end of its 1.4 s host window.
-      const stopAt = name === "tidal_wave/wave" ? tidal_wave.duration : arc?.seconds;
+      const stopAt = previewEmissionEnd(name, normalRange);
       if (flight) actor.setFlightPath(flight);
       if (name === wallopSwing.system) actor.root.rotation.y = wallopSwing.yaw;
       sourceSpace.add(actor.root);
@@ -737,7 +753,7 @@ export function EffectInspector({
         </details>}
         {skinName && <p>附着模型 · {skinName}</p>}
         {mount && name === "sun_disc/death" &&
-          <p>塔身在 {mount.profile.death.ticks / 20} 秒退场，沙尘和碎块继续消散。</p>}
+          <p>塔身在 {secondsAt(mount.profile.death.ticks)} 秒退场，沙尘和碎块继续消散。</p>}
         {mount && name === "sun_disc/spawn" && <p>随 {sun_disc.deploy_time} 秒部署动作播放，塔身升起时开始扬尘。</p>}
         {layers.length > 0 && <section className="wb-emitters">
           <div className="wb-title">

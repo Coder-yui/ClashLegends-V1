@@ -1,8 +1,18 @@
-import { CanvasTexture, Group, HemisphereLight, OrthographicCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { ticksAt } from "../battle/time";
+import {
+  CanvasTexture,
+  Group,
+  HemisphereLight,
+  OrthographicCamera,
+  Scene,
+  SRGBColorSpace,
+  Vector3,
+  WebGLRenderer,
+} from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { sourceSize } from "../effects/size/spell-references";
-import rules from "../../../content/battle_rules.json";
-import maps from "../../../content/maps.json";
+import rules from "../../../content/battle_rules.json" with { type: "json" };
+import maps from "../../../content/maps.json" with { type: "json" };
 import { eventHeight } from "../geometry/anchors";
 import type { Unit } from "../battle/frame";
 import { ActorModel, loadModel, releaseAsset } from "../models/index";
@@ -184,7 +194,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       syncActors(enabled, rig);
       if (o.playing && !pending.size) clock.current = (clock.current + Math.min(.1, (now - (previous || now)) / 1000) * o.speed) % o.duration;
       previous = now;
-      const age = Math.min(clock.current, o.duration), tick = age * 20;
+      const age = Math.min(clock.current, o.duration), tick = ticksAt(age);
       const clip = rig.actions.has(o.clip) ? o.clip : profile.idle;
       const show = svg.style.display !== "none";
       if (o.growth !== lastGrowth) {
@@ -193,7 +203,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       }
       if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
       // A finite clip clock can seek backwards. The normal combat loop accumulates only positive deltas.
-      const period = (rig.actions.get(clip)?.getClip().duration ?? 0) * 20;
+      const period = ticksAt(rig.actions.get(clip)?.getClip().duration ?? 0);
       const pose = u.frozen || !period ? 0 : tick <= period ? tick : tick % period;
       rig.sample({clip, key: clip, start: 0, end: period, blend: 0}, pose, false);
       const shieldRadius = o.shield ? o.shield.radius * body.scale.y : rig.effectBody.bodyRadius;

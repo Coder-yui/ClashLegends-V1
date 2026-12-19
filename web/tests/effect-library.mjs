@@ -1,5 +1,5 @@
 // Load every native system through the same inspector used for manual review.
-// Choose each track's densest frame, including effects that require an actual skinned model.
+// Sample the densest active frame on the appropriate host, then verify rewind from the end.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -7,16 +7,14 @@ import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
 import { prepareLive } from "../src/generated/ltk-particles.js";
 import { chromium } from "playwright-core";
-const index = JSON.parse(
-  readFileSync(new URL("../src/battle-effect-assets.json", import.meta.url)),
-);
+import { inspectorGroups, members, previewEmissionEnd, systems, workbenchEffectRange } from "./effect-hosts.mjs";
+
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
   const errors = [];
   page.on("console", (m) => {
-    if (/THREE.WebGLProgram|GL_INVALID|特效资源载入失败/i.test(m.text()))
-      errors.push(m.text());
+    if (/THREE.WebGLProgram|GL_INVALID|特效资源载入失败/i.test(m.text())) errors.push(m.text());
   });
   page.on("pageerror", (e) => errors.push(e.message));
   // Exercise every imported resource, including ones without a selectable card.
@@ -25,8 +23,10 @@ try {
     stdin: {
       contents: `import {createRoot} from "react-dom/client";
         import {EffectInspector} from "./src/workbench/effects";
-        import {systems} from "./src/effects/particles/index";
-        createRoot(document.querySelector("main")).render(<EffectInspector kind="ashe" members={[]} groups={[{name:"全部", systems:Object.keys(systems)}]} />);`,
+        const root = createRoot(document.querySelector("main"));
+        window.inspect = ({kind, members, names}) => root.render(
+          <EffectInspector key={kind} kind={kind} members={members} groups={[{name:"全部", systems:names}]} />
+        );`,
       loader: "tsx",
       resolveDir: fileURLToPath(new URL("../", import.meta.url)),
     },
@@ -50,18 +50,13 @@ try {
   );
   if (!process.env.LOBBY_URL) {
     await page.route("**/play/media/**", (route) => {
-      const path = new URL(route.request().url()).pathname.slice(
-        "/play/".length,
-      );
+      const path = new URL(route.request().url()).pathname.slice("/play/".length);
       return route.fulfill({
         path: fileURLToPath(new URL("../public/" + path, import.meta.url)),
       });
     });
   }
-  await page.goto(
-    (process.env.LOBBY_URL ?? "http://127.0.0.1:4432") +
-      "/test-effect-inspector",
-  );
+  await page.goto((process.env.LOBBY_URL ?? "http://127.0.0.1:4432") + "/test-effect-inspector");
   await page.addStyleTag({
     content:
       ".wb-fx canvas {width:480px;height:320px} .choice-list {position:absolute;max-height:200px;overflow:auto;background:white;} .choice-list button {display:block;}",
@@ -70,74 +65,84 @@ try {
     slider = page.getByLabel("特效时间");
   let withPixels = 0,
     attachmentOnly = 0;
-  for (const [id, s] of Object.entries(index.systems)) {
-    const b = gunzipSync(
-      readFileSync(new URL("../public/media/vfx/" + s.file, import.meta.url)),
-    );
-    const n = b.readUInt32LE(8),
-      h = JSON.parse(b.subarray(12, 12 + n));
-    assert.equal(b.length, 12 + 4 * Math.ceil(n / 4));
-    const live = prepareLive(h.definition, h.layers, h, s.sizeLayers)(79);
-    let peakRows;
-    let max = 0,
-      t = 0;
-    for (let f = 0; f <= Math.ceil(h.duration * h.liveHz); f++) {
-      live.advanceTo(f / h.liveHz);
-      let count = 0;
-      for (let i = 0; i < h.layers.length; i++) {
-        const particles = live.offsets[i + 1] - live.offsets[i];
-        count +=
-          [4, 5].includes(h.layers[i].quadType) && particles < 2
-            ? 0
-            : particles;
+  let checked = 0;
+  for (const [kind, names] of inspectorGroups()) {
+    await page.evaluate((input) => window.inspect(input), { kind, names, members: members[kind] ?? [] });
+    for (const id of names) {
+      const s = systems[id];
+      if (checked++ % 50 === 0) console.log("Inspecting", checked, id);
+      const b = gunzipSync(readFileSync(new URL("../public/media/vfx/" + s.file, import.meta.url)));
+      const n = b.readUInt32LE(8),
+        h = JSON.parse(b.subarray(12, 12 + n));
+      assert.equal(b.length, 12 + 4 * Math.ceil(n / 4));
+      const live = prepareLive(h.definition, h.layers, h, s.sizeLayers)(79);
+      const stopAt = previewEmissionEnd(id, workbenchEffectRange(kind, id, false)) ?? Infinity;
+      let peakRows;
+      let max = 0,
+        t = 0;
+      for (let f = 0; f <= Math.ceil(h.duration * h.liveHz); f++) {
+        live.advanceTo(f / h.liveHz);
+        // A raw emitter can keep spawning long after the preview missile has landed.
+        if ((f + 0.5) / h.liveHz >= stopAt) continue;
+        let count = 0;
+        for (let i = 0; i < h.layers.length; i++) {
+          const particles = live.offsets[i + 1] - live.offsets[i];
+          count += [4, 5].includes(h.layers[i].quadType) && particles < 2 ? 0 : particles;
+        }
+        if (count > max) {
+          max = count;
+          t = f;
+          peakRows = live.rows.slice(0, live.offsets.at(-1) * h.width);
+        }
       }
-      if (count > max) {
-        max = count;
-        t = f;
-        peakRows = live.rows.slice(0, live.offsets.at(-1) * h.width);
+      if (peakRows) {
+        live.advanceTo(t / h.liveHz);
+        assert.deepEqual(live.rows.subarray(0, live.offsets.at(-1) * h.width), peakRows, id + " rewind");
       }
-    }
-    if (peakRows) {
-      live.advanceTo(t / h.liveHz);
-      assert.deepEqual(live.rows.subarray(0, live.offsets.at(-1) * h.width), peakRows, id + " rewind");
-    }
-    await pick.click();
-    await page
-      .getByRole("listbox", { name: "原生特效" })
-      .locator('[data-value="' + id + '"]')
-      .click();
-    await page.waitForFunction(
-      (k) => document.querySelector(".wb-fx canvas")?.dataset.system === k,
-      id,
-    );
-    await slider.fill(String(Math.min(h.duration, (t + 0.5) / h.liveHz)));
-    if (max) {
+      if (id !== names[0]) {
+        await pick.click();
+        await page
+          .getByRole("listbox", { name: "原生特效" })
+          .locator('[data-value="' + id + '"]')
+          .click();
+      }
       try {
         await page.waitForFunction(
-          () =>
-            Number(document.querySelector(".wb-fx canvas").dataset.particles) >
-            0,
-          null,
-          { timeout: 2500 },
+          (k) => document.querySelector(".wb-fx canvas")?.dataset.system === k,
+          id,
         );
-      } catch {
-        errors.push(
-          id +
-            " produced no submitted geometry at " +
-            t +
-            "/" +
-            h.liveHz +
-            ", slider " +
-            (await slider.inputValue()),
-        );
+      } catch (cause) {
+        const inspector = await page.locator("body").innerText();
+        throw new Error([id, ...errors.slice(-5), inspector.slice(-500)].join("\n"), { cause });
       }
-      if (h.layers.every((l) => l.quadType === 11)) attachmentOnly++;
-      else withPixels++;
-    } else errors.push(id + " has no drawable frame");
+      await slider.fill(String(Math.min(h.duration, (t + 0.5) / h.liveHz)));
+      if (max) {
+        try {
+          await page.waitForFunction(
+            () => Number(document.querySelector(".wb-fx canvas").dataset.particles) > 0,
+            null,
+            { timeout: 2500 },
+          );
+        } catch {
+          errors.push(
+            id +
+              " produced no submitted geometry at " +
+              t +
+              "/" +
+              h.liveHz +
+              ", slider " +
+              (await slider.inputValue()),
+          );
+        }
+        if (h.layers.every((l) => l.quadType === 11)) attachmentOnly++;
+        else withPixels++;
+      } else errors.push(id + " has no drawable frame");
+    }
   }
+  assert.equal(checked, Object.keys(systems).length);
   console.log(
     JSON.stringify({
-      systems: Object.keys(index.systems).length,
+      systems: checked,
       withStandaloneGeometry: withPixels,
       attachmentOnly,
       errors,

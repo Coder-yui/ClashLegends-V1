@@ -4,6 +4,7 @@ import { castPack, profileFor } from "../src/motion/index";
 import { animationClipEffects } from "../src/effects/bindings/animation-effects";
 import { Quaternion, Vector3 } from "three";
 import { skinIdleEffects } from "../src/effects/bindings/units";
+import referenceHeights from "../src/effect-reference-heights.json";
 import art from "../src/model-art-scales.json";
 import baked from "../src/model-effect-scales.json";
 
@@ -37,6 +38,20 @@ window.replay = async (url) => {
       }
     }
   await res.prepare([...used]);
+  // Independent of EffectScene and its policy table. These fixtures use base
+  // bodies with no growth. World-space Ekko end and Rek'Sai travel stay fixed.
+  const rigFactors = new Map();
+  for (const [rig, skill] of rigs.values()) {
+    const asset = rig.asset;
+    if (!["ekko", "reksai", "void_spawn", "void_gate"].includes(asset)) continue;
+    const { bounds } = await res.equipped(rig, skill);
+    const height = (bounds.max.y - bounds.min.y) * art[asset] * 40 / baked[asset];
+    rigFactors.set(asset, height / referenceHeights[asset]);
+  }
+  const followsRig = new Set([
+    "ekko/r-TimeDevice_Active", "ekko/vanish", "reksai/emerge_cast",
+    "void_spawn/glow", "void_spawn/energy", "void_spawn/trail",
+  ]);
   m.reset();
   // A tight replay loop must also let BattleModels finish adopting each prepared
   // body. A new summon can enter after all of its particle systems are already warm.
@@ -831,7 +846,7 @@ window.replay = async (url) => {
         a.key.startsWith("spear/") ||
         /^(ready_|stance_)/.test(stage)
       ) {
-        const desired =
+        const initial =
           group === "pantheon" && stage !== "spear"
             ? (0.3 * 1.05) / 1.3
             : group === "ekko" && ["end", "vanish"].includes(stage)
@@ -839,7 +854,8 @@ window.replay = async (url) => {
               : group === "void_spawn" && ["energy", "glow"].includes(stage)
                 ? 0.24
                 : scales[group];
-        if (desired)
+        const desired = followsRig.has(a.system) ? initial * rigFactors.get(group) : initial;
+        if (initial !== undefined)
           check(
             "size/" + a.system,
             a.scale.every((n) => approach(n, desired, 0.0001)),
@@ -912,7 +928,8 @@ window.replay = async (url) => {
           !!bone &&
             almost(a.position, bone.getWorldPosition(new Vector3()).toArray()),
         );
-        check("gate scale", approach(a.scale[0], 0.96333333));
+        const expected = 0.96333333 * rigFactors.get("void_gate");
+        check("gate scale", a.scale.every(n => approach(n, expected, 0.0001)));
       }
       if (
         a.system === "pillar_of_ice/pillar" &&

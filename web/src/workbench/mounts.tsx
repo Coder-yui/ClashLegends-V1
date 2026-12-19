@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import rules from "../../../content/battle_rules.json";
+import rules from "../../../content/battle_rules.json" with { type: "json" };
 import { discShieldSeconds } from "../bindings/sun-disc";
 import { Choice } from "../controls";
 import { clipRoles, type ModelProfile } from "../motion/index";

@@ -1,5 +1,5 @@
-import data from "../../../content/battle_rules.json";
-import artScales from "../model-art-scales.json";
+import data from "../../../content/battle_rules.json" with { type: "json" };
+import artScales from "../model-art-scales.json" with { type: "json" };
 import {
   castBindings, wallopSwing,
   missile,

@@ -1,5 +1,15 @@
-import rules from "../../../content/battle_rules.json";
-import { associatedSystems, castBindings, effectSkill, skillEffects, skinIdleHost, stagedSystems, missiles, impacts, receiverHitSystems } from "../effects/bindings/units";
+import rules from "../../../content/battle_rules.json" with { type: "json" };
+import {
+  associatedSystems,
+  castBindings,
+  effectSkill,
+  skillEffects,
+  skinIdleHost,
+  stagedSystems,
+  missiles,
+  impacts,
+  receiverHitSystems,
+} from "../effects/bindings/units";
 import { skillRangePhases } from "./skill-range";
 import type { Skill } from "../platform/api";
 
