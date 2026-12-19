@@ -1,3 +1,4 @@
+import type { RoomSetup } from "./room-dialog";
 import { useConfirmation } from "../controls";
 import { href } from "../platform/api";
 import type { Catalog, Room } from "../platform/api";
@@ -18,7 +19,7 @@ export function RoomPage({
   room: Room;
   online: boolean;
   busy: boolean;
-  setup: (kind: string) => void;
+  setup: (kind: RoomSetup) => void;
   run: (fn: () => Promise<void>) => Promise<void>;
   action: (a: string, data?: object) => Promise<void>;
   notify: (s: string) => void;

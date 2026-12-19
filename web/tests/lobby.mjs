@@ -86,8 +86,8 @@ async function exercise(page, requireBothSkills) {
       108,
     ]),
     [".gold-track", 154, 125, 510, 18],
-    [".battle-skills button:first-child", 23, -69, 58, 58],
-    [".battle-skills button:last-child", 639, -69, 58, 58],
+    [".battle-skills .skill-slot:first-child > button[data-caster]", 23, -69, 58, 58],
+    [".battle-skills .skill-slot:last-child > button[data-caster]", 639, -69, 58, 58],
   ]) {
     const box = await page
       .locator(selector)
@@ -138,7 +138,7 @@ async function exercise(page, requireBothSkills) {
   const until = Date.now() + 90000;
   while (Date.now() < until && (deployed < 2 || casts.size < requiredCasts)) {
     for (const [i, key] of ["d", "f"].entries()) {
-      const skill = page.locator(".battle-skills button").nth(i);
+      const skill = page.locator(".battle-skills button[data-caster]").nth(i);
       if (!casts.has(key) && (await skill.isEnabled())) {
         if (capture) await page.screenshot({ path: capture });
         const receipt = liveSockets.get(page).waitForEvent("framereceived", {
@@ -158,7 +158,7 @@ async function exercise(page, requireBothSkills) {
       })),
     );
     const options = choices.filter((c) => c.affordable);
-    const needed = await page.locator(".battle-skills button").evaluateAll(
+    const needed = await page.locator(".battle-skills button[data-caster]").evaluateAll(
       (nodes, used) =>
         nodes
           .filter((_, i) => !used.includes(["d", "f"][i]))

@@ -1,3 +1,4 @@
+import type { RoomSetup } from "./room-dialog";
 import { activeSlot, slotFor } from "../platform/player-data";
 import { href } from "../platform/api";
 import type { Catalog, Room, Session } from "../platform/api";
@@ -11,7 +12,7 @@ export function Hall({
   catalog: Catalog;
   room?: Room;
   session: Session;
-  setup: (kind: string) => void;
+  setup: (kind: RoomSetup) => void;
 }) {
   const preset = slotFor(session, catalog, activeSlot(session));
   return (

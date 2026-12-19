@@ -1,178 +1,51 @@
-import { Choice, Modal } from "./controls";
+import { RoomDialog, type RoomSetup } from "./lobby/room-dialog";
 import { Settings } from "./lobby/settings";
 import { FullscreenButton } from "./platform/fullscreen";
 import { installLobbySounds } from "./platform/mixer";
 import { useLocation, installNavigation } from "./platform/navigation";
 import { PlayerProfile, avatarImage } from "./lobby/profile";
-import { configurePreferences } from "./platform/preferences";
-import { fieldsFor, guestKey, roomLoadout } from "./platform/player-data";
+import { useLobbySession } from "./app/use-lobby-session";
+import { roomLoadout } from "./platform/player-data";
 import { Hall } from "./lobby/hall";
 import { RoomPage } from "./lobby/room-page";
 import { Recordings, ReplayPage } from "./recordings/recordings";
 import { MatchPage } from "./match/match-page";
 import { MatchLoading } from "./match/match-loading";
-import { prepareGame, preparedGameVersion } from "./app/game-startup";
+import { preparedGameVersion } from "./app/game-startup";
 import {
   lazy,
   Suspense,
-  useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { createRoot } from "react-dom/client";
 import { api, go, href, updateRoom } from "./platform/api";
-import type { Catalog, Room, Session, Match } from "./platform/api";
+import type { Room } from "./platform/api";
 import { Editor } from "./preparation/editor";
 import "./style.css";
 
 const Workbench = lazy(() => import("./workbench"));
 
 function App({ url }: { url: string }) {
-  const currentUrl = new URL(url);
-  const [page = "", key = "", sub = ""] = currentUrl.pathname
-    .replace(/^\/play\/?/, "")
-    .split("/");
-  const invite = currentUrl.searchParams.get("invite");
+  const invite = new URL(url).searchParams.get("invite");
   const [profileOpen, showProfile] = useState(false);
   const [settingsOpen, showSettings] = useState(false);
-  const [session, setSession] = useState<Session>(),
-    [catalog, setCatalog] = useState<Catalog>(),
-    [room, setRoom] = useState<Room>(),
-    [match, setMatch] = useState<Match>();
-  const [dialog, setDialog] = useState(""),
-    [mode, setMode] = useState(""),
-    [map, setMapId] = useState(""),
+  const [dialog, setDialog] = useState<RoomSetup | "">(""),
     [code, setCode] = useState(invite ?? ""),
     [err, setError] = useState(""),
     [toast, setToast] = useState(""),
     [busy, setBusy] = useState(false);
-  const [online, setOnline] = useState(false),
-    sequence = useRef(0),
-    lock = useRef(false),
-    previous = useRef<Room | undefined>(undefined);
-  const [boot, setBoot] = useState(false);
+  const lock = useRef(false);
   const [firstLaunch] = useState(() => !preparedGameVersion);
-  const [startupAttempt, setStartupAttempt] = useState(0);
-  const [startupProgress, setStartupProgress] = useState<{ completed: number; total: number }>();
-  const mounted = useRef(false);
-  useLayoutEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  const refresh = useCallback(async () => {
-    const n = ++sequence.current;
-    const s = await api<Session>("session");
-    const rid = page === "rooms" && key !== s.roomId ? undefined : s.roomId;
-    const r = rid ? await api<Room>("rooms/" + rid) : undefined;
-    const m =
-      page === "matches" || (page === "recordings" && key)
-        ? await api<Match>("matches/" + key)
-        : undefined;
-    if (!mounted.current || url !== location.href || n !== sequence.current)
-      return;
-    const old = previous.current;
-    previous.current = r;
-    if (
-      r?.matchId &&
-      page === "rooms" &&
-      (r.status === "locked" || r.status === "playing") &&
-      (sub === "deck" || old?.status === "open")
-    ) {
-      go("matches/" + r.matchId);
-      return;
-    }
-    if (
-      page === "matches" &&
-      m?.status === "withdrawn" &&
-      matchIsCurrentRoom(r, m) &&
-      !new URLSearchParams(location.search).has("history")
-    ) {
-      go("rooms/" + r!.id);
-      return;
-    }
-    s.fields = fieldsFor(s);
-    configurePreferences(s);
-    setSession(s);
-    setRoom(r);
-    setMatch(m);
-  }, []);
+  const {
+    page, key, session, catalog, room, match, online, boot, startupProgress,
+    refresh, reloadFields, retryStartup, isCurrent,
+  } = useLobbySession(url, setError);
   useEffect(() => {
-    let active = true;
-    async function init() {
-      try {
-        const c = await api<Catalog>(
-          page === "decks" && key === "collection"
-            ? "catalog"
-            : "battle/catalog",
-        );
-        if (!active) return;
-        setCatalog(c);
-        await Promise.all([
-          refresh(),
-          !page && c.startup && prepareGame(c.startup, (completed, total) => {
-            if (active) setStartupProgress({ completed, total });
-          }),
-        ]);
-        if (active) {
-          setBoot(true);
-          if (invite) setDialog("join");
-        }
-      } catch (e) {
-        if (active) setError((e as Error).message);
-      }
-    }
-    void init();
-    return () => {
-      active = false;
-    };
-  }, [refresh, startupAttempt]);
-  useEffect(() => {
-    if (!boot) return;
-    let stopped = false,
-      ws: WebSocket | undefined,
-      retry: number;
-    function connect() {
-      ws = new WebSocket(
-        (location.protocol === "https:" ? "wss://" : "ws://") +
-          location.host +
-          "/api/live",
-      );
-      ws.onopen = () => {
-        setOnline(true);
-        refresh().catch((e) => setError(e.message));
-      };
-      ws.onmessage = () => refresh().catch((e) => setError(e.message));
-      ws.onclose = () => {
-        setOnline(false);
-        if (!stopped) retry = window.setTimeout(connect, 1200);
-      };
-    }
-    connect();
-    return () => {
-      stopped = true;
-      clearTimeout(retry);
-      ws?.close();
-    };
-  }, [boot, refresh]);
-  function readGuestFields() {
-    setSession((s) => (s && !s.role ? { ...s, fields: fieldsFor(s) } : s));
-  }
-  async function reloadFields() {
-    if (session?.role) await refresh();
-    else readGuestFields();
-  }
-  useEffect(() => {
-    const sync = (e: StorageEvent) => {
-      if (e.key === "clashlegends.identity") location.reload();
-      if (e.key === guestKey || e.key === null) readGuestFields();
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, [refresh]);
+    if (boot && invite) setDialog("join");
+  }, [boot, invite]);
+
   async function run(fn: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true;
@@ -189,7 +62,7 @@ function App({ url }: { url: string }) {
       setBusy(false);
     }
   }
-  async function enter() {
+  async function enter(mode: string, map: string) {
     if (dialog === "settings" && room) {
       await updateRoom(room, "settings", { mode, map });
       setDialog("");
@@ -210,13 +83,13 @@ function App({ url }: { url: string }) {
             map,
             deck,
           });
-    if (mounted.current && url === location.href)
+    if (isCurrent())
       go(r.matchId ? "matches/" + r.matchId : "rooms/" + r.id);
   }
   async function action(a: string, data: object = {}) {
     if (!room) return;
     const r = await updateRoom(room, a, data);
-    if (!mounted.current || url !== location.href) return;
+    if (!isCurrent()) return;
     if (a === "leave") {
       go();
       return;
@@ -227,20 +100,9 @@ function App({ url }: { url: string }) {
     }
     await refresh();
   }
-  function setup(kind: string) {
+  function setup(kind: RoomSetup) {
     setError("");
     setToast("");
-    if (!catalog) return;
-    setMode(
-      kind === "settings" && room
-        ? room.mode
-        : kind === "2v2"
-          ? kind
-          : catalog.modes[0].id,
-    );
-    setMapId(
-      kind === "settings" && room ? room.map : catalog.modes[0].mapIds[0],
-    );
     setDialog(kind);
   }
   const errors = err && (
@@ -264,11 +126,7 @@ function App({ url }: { url: string }) {
         status={startupProgress ? "正在准备战场引擎和公共单位模型…" : "正在连接大厅…"}
         progress={startupProgress}
       >
-        <button onClick={() => {
-          setError("");
-          setStartupProgress(undefined);
-          setStartupAttempt(n => n + 1);
-        }}>重新加载资源</button>
+        <button onClick={retryStartup}>重新加载资源</button>
       </MatchLoading>
     );
   }
@@ -433,95 +291,20 @@ function App({ url }: { url: string }) {
         <Settings account={!!session?.role} close={() => showSettings(false)} />
       )}
       {dialog && catalog && (
-        <Modal
-          title={
-            dialog === "join"
-              ? "加入好友房间"
-              : dialog === "ai"
-                ? "电脑玩家对战设置"
-                : dialog === "settings"
-                  ? "房间设置"
-                  : dialog === "2v2"
-                    ? "创建 2v2 组队房"
-                    : "创建好友房间"
-          }
-          onClose={() => {
-            if (!busy) setDialog("");
-          }}
-        >
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              run(enter);
-            }}
-          >
-            {dialog === "join" ? (
-              <label>
-                房间邀请码
-                <input
-                  autoFocus
-                  required
-                  maxLength={8}
-                  placeholder="输入 8 位邀请码"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                />
-              </label>
-            ) : (
-              <>
-                <div
-                  className="preview-map"
-                  style={{
-                    backgroundImage:
-                      "url(" +
-                      catalog.maps.find((x) => x.id === map)?.image +
-                      ")",
-                  }}
-                />
-                <Choice
-                  label="对战模式"
-                  value={mode}
-                  items={catalog.modes}
-                  onChange={(id) => {
-                    setMode(id);
-                    setMapId(catalog.modes.find((x) => x.id === id)!.mapIds[0]);
-                  }}
-                />
-                <Choice
-                  label="对战地图"
-                  value={map}
-                  items={catalog.maps.filter((x) =>
-                    catalog.modes
-                      .find((v) => v.id === mode)
-                      ?.mapIds.includes(x.id),
-                  )}
-                  onChange={setMapId}
-                />
-                {catalog.maps.find((item) => item.id === map)?.desktopRecommended && (
-                  <small>三条兵线覆盖较大，建议在电脑上游玩。</small>
-                )}
-              </>
-            )}
-            {errors}
-            <button className="gold" disabled={busy}>
-              {dialog === "join"
-                ? "加入房间"
-                : dialog === "friend" || dialog === "2v2"
-                  ? "创建房间"
-                  : dialog === "settings"
-                    ? "保存设置"
-                    : "进入备战"}{" "}
-              →
-            </button>
-          </form>
-        </Modal>
+        <RoomDialog
+          kind={dialog}
+          catalog={catalog}
+          room={room}
+          busy={busy}
+          code={code}
+          setCode={setCode}
+          errors={errors}
+          submit={(mode, map) => run(() => enter(mode, map))}
+          close={() => setDialog("")}
+        />
       )}
     </>
   );
-}
-function matchIsCurrentRoom(room: Room | undefined, match: Match) {
-  return room?.id === match.roomId && room.status === "open";
 }
 function Lobby() {
   const url = useLocation();
