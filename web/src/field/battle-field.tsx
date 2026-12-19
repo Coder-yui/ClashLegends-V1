@@ -1,8 +1,19 @@
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
-import { bearFallProgress, dockDeploymentMask, drawBearClaws, drawPlacement, warningColors, freezeTicks, lightningPhase, groundWarningOpacity, spellRadii, spellsWithGroundWarnings, states } from "../battle/deployment-preview";
+import {
+  bearFallProgress,
+  dockDeploymentMask,
+  drawBearClaws,
+  drawPlacement,
+  warningColors,
+  freezeTicks,
+  lightningPhase,
+  groundWarningOpacity,
+  spellRadii,
+  spellsWithGroundWarnings,
+  states,
+} from "../battle/deployment-preview";
 import type { DeploymentField } from "./use-deployment-input";
 import { fieldMargin, fieldPoint } from "../battle/projection";
-import type { CaptureFrame } from "../recordings/video-recording";
 import { drawSummonFlight } from "../battle/summon-flight";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { drawHealthBar } from "../models/health-bars";
@@ -12,6 +23,13 @@ import type { ParticleQuality } from "../effects/particles/index";
 import type { ModelResources, BattleModels } from "../models/index";
 import type { Frame } from "../battle/frame";
 export type { Frame, Unit, EffectPath } from "../battle/frame";
+
+export type CaptureFrame = (
+  frame: Frame,
+  models: HTMLCanvasElement,
+  overlay: HTMLCanvasElement,
+  cinema: boolean,
+) => void;
 
 const colors = ["#6cbfff", "#ff9588"];
 const glyphs: Record<string, string> = {

@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+const baseURL = process.env.LOBBY_URL ?? "http://127.0.0.1:4317";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const ctx = await browser.newContext({
-    baseURL: process.env.LOBBY_URL ?? "http://127.0.0.1:4317",
+    baseURL,
     viewport: { width: 1050, height: 820 },
   });
+  // The second clip changes recording preferences. Isolate both from previous runs.
+  await ctx.addCookies([{ name: "clash_account", value: "guest", url: baseURL }]);
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

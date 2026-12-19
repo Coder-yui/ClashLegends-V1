@@ -48,6 +48,7 @@ try {
         true,
       );
     });
+    await p.context().addCookies([{ name: "clash_account", value: "guest", url: base }]);
     await p.request.get("/api/session");
     return p;
   }

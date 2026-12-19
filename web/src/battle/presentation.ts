@@ -30,28 +30,49 @@ export interface BattleEvent {
   fact: { kind: string; data: unknown };
 }
 export interface EventWindow {
-  motion?: import("../motion/history").MotionHistory;
+  motion?: import("./frame").MotionHistory;
   baseline?: boolean;
   after: number;
   cursor: number;
   events: BattleEvent[];
 }
-export class BattleEvents {
+// Keep enough new events for the render clock even if React batches snapshots.
+// One reader per viewer. Reconnecting invalidates the cursor but keeps the
+// baseline counter monotonic, even when returning to exactly the same tick.
+const cueLifetime = 24;
+
+export class FrameStream {
   private cursor?: number;
-  reset = false;
-  read(window: EventWindow) {
+  private tick?: number;
+  private epoch?: number;
+  private baseline = 0;
+  private cues: BattleEvent[] = [];
+
+  reconnect() {
+    this.cursor = undefined;
+    this.cues = [];
+  }
+
+  read<T extends { tick: number; presentation: EventWindow }>(packet: T, epoch?: number) {
+    const { tick, presentation: window } = packet;
     const previous = this.cursor;
-    this.cursor = window.cursor;
-    this.reset = false;
-    if (
-      window.baseline ||
+    const reset =
       previous === undefined ||
+      window.baseline ||
+      this.epoch !== epoch ||
+      (this.tick !== undefined && tick < this.tick) ||
       previous < window.after ||
-      previous > window.cursor
-    ) {
-      this.reset = true;
-      return [];
-    }
-    return window.events.filter((e) => e.seq > previous);
+      previous > window.cursor;
+    const incoming = reset ? [] : window.events.filter((e) => e.seq > previous);
+    if (reset) this.baseline++;
+    this.cursor = window.cursor;
+    this.epoch = epoch;
+    this.tick = tick;
+    this.cues = reset ? [] : [...this.cues.filter((e) => e.tick + cueLifetime >= tick), ...incoming];
+    return {
+      frame: { ...packet, baseline: this.baseline, cues: this.cues },
+      incoming,
+      reset,
+    };
   }
 }

@@ -1,6 +1,8 @@
+import { activeSlots } from "../cards/deck";
+import { battleTime } from "../battle/time";
 import { terrainFor } from "../battle/map";
 import { useEffect, useRef, useState } from "react";
-import type { Frame } from "../battle/frame";
+import type { CaptureFrame } from "../field/battle-field";
 import { fieldMargin } from "../battle/projection";
 import { getMixer } from "../platform/mixer";
 import type { Catalog, Match } from "../platform/api";
@@ -8,24 +10,11 @@ import { cardArt } from "../cards/card-art";
 import { preferences, type RecordingOptions } from "../platform/preferences";
 import { downloadClip, saveClip } from "./video-library";
 
-export type CaptureFrame = (
-  frame: Frame,
-  models: HTMLCanvasElement,
-  overlay: HTMLCanvasElement,
-  cinema: boolean,
-) => void;
 export function videoSupported() {
   return (
     typeof MediaRecorder !== "undefined" &&
     typeof HTMLCanvasElement.prototype.captureStream === "function"
   );
-}
-export function battleTime(ticks: number) {
-  return formatTime(ticks / 20);
-}
-export function formatTime(time: number) {
-  const seconds = Math.floor(time);
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
 function startVideo(
@@ -202,7 +191,7 @@ function startVideo(
       });
       ctx.fillStyle = "#f1d49a";
       ctx.fillText("金币 " + frame.gold, 0, 142);
-      for (const [slot, id] of match.deck.cards.slice(0, 2).entries()) {
+      for (const [slot, id] of match.deck.cards.slice(0, activeSlots).entries()) {
         const c = cards.get(frame.activeCards?.[slot] ?? id);
         const skill = c?.skills.find((s) => s.id === match.deck.skills[c.id]);
         const icon = skill?.image && image(skill.image);

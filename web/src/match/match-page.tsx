@@ -1,66 +1,24 @@
-import { ticksPerSecond } from "../battle/time.ts";
+import { activeSlots } from "../cards/deck";
+import { battleTime } from "../battle/time.ts";
 import { bookmarkReplay } from "../platform/player-data";
-import { cardArt } from "../cards/card-art";
+import { BattleCardFace, cardBorder, artwork } from "../cards/battle-card";
 import { FullscreenButton } from "../platform/fullscreen";
-import { useMatchAssets } from "../field/use-match-assets";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useLiveMatch } from "./use-live-match";
+import { useEffect, useRef, useState } from "react";
 import { MatchLoading } from "./match-loading";
-import type { CSSProperties } from "react";
-import { battleStageStyle, readBattleFrame } from "../battle/map";
+import { battleStageStyle } from "../battle/map";
 import { api, href, go } from "../platform/api";
 import { Modal } from "../controls";
 import { RecordingSettings } from "../recordings/recording-options";
 import { useVideo, videoSupported } from "../recordings/video-recording";
-import type { Card, Catalog, Match, Result, Session } from "../platform/api";
+import type { Catalog, Match, Session } from "../platform/api";
 import { playCost } from "../battle/deployment-preview";
 import { ActiveSkillButton, SpellSkillButton } from "./active-skill-button";
-import { BATTLE_PROTOCOL, BattleEvents } from "../battle/presentation";
 import { useDeploymentInput } from "../field/use-deployment-input";
-import { Battlefield, type Frame } from "../field/battle-field";
+import { Battlefield } from "../field/battle-field";
 import { actions, boundAction, keyLabel, usePreferences } from "../platform/preferences";
-import metadata from "../preparation-data.json";
 import "../field/battle.css";
 
-function duration(ticks: number) {
-  const s = Math.ceil(ticks / ticksPerSecond);
-  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-}
-type Selection = { slot: number; version: number; skill?: string };
-const artwork: Record<
-  string,
-  { color: string; portrait?: string; resourceColor?: string }
-> = metadata;
-export function BattleCardFace({
-  card,
-  source,
-  cost,
-  preview,
-}: {
-  card: Card;
-  source?: Card;
-  cost?: number;
-  preview?: string;
-}) {
-  const portrait = source ?? card;
-  const title = source ? "镜·" + source.name : card.name;
-  return (
-    <>
-      <img src={preview || cardArt(portrait, true)} alt="" />
-      <span className="card-title">{title}</span>
-      {cost !== undefined && (
-        <small
-          className="coin-cost"
-          aria-label={cost === 99 ? "费用待定" : cost + " 金币"}
-        >
-          {cost === 99 ? "?" : cost}
-        </small>
-      )}
-    </>
-  );
-}
-function cardBorder(id: string): CSSProperties {
-  return { "--card-edge": artwork[id]?.color } as CSSProperties;
-}
 export function MatchPage({
   catalog,
   match,
@@ -72,14 +30,11 @@ export function MatchPage({
   session: Session;
   settings: () => void;
 }) {
-  const [frame, setFrame] = useState<Frame>();
-  const [ended, setEnded] = useState<Result | null>(match.result);
-  const [connected, setConnected] = useState(false),
-    [hint, setHint] = useState("");
-  const [selection, select] = useState<Selection | null>(null);
-  const [pendingSlot, setPendingSlot] = useState<number | null>(null);
-  const socket = useRef<WebSocket | null>(null);
-  const inflight = useRef<"receipt" | "frame" | null>(null);
+  const {
+    frame, result, live, connected, online, protocolError, entered, ready,
+    resources, prepared, scenePrepared, failed, completed, total, retryAssets,
+    selection, select, pendingSlot, hint, setHint, send, canPlay,
+  } = useLiveMatch(match, catalog);
   const { bindings, recording: recordOptions } = usePreferences();
   const video = useVideo(match, catalog);
   const [recordMenu, showRecordMenu] = useState(false);
@@ -97,134 +52,10 @@ export function MatchPage({
       setRecordError((e as Error).message);
     }
   }
-  const result = match.result ?? ended;
-  const joinedStream = useRef<string | undefined>(undefined);
-  const live = match.playable && match.status !== "withdrawn" && !result;
-  const receive =
-    live ||
-    (joinedStream.current === match.id &&
-      !ended &&
-      match.status !== "withdrawn");
-  const {
-    resources,
-    failed,
-    completed,
-    total,
-    retry: retryAssets,
-  } = useMatchAssets(match, catalog, receive);
-  const [online, setOnline] = useState(false);
-  const [protocolError, setProtocolError] = useState("");
-  const [greeted, setGreeted] = useState<{
-    socket: WebSocket;
-    preview: boolean;
-  }>();
-  const [prepared, setPrepared] = useState(false);
-  const scenePrepared = useCallback(() => setPrepared(true), []);
-  const baselineId = useRef(0);
-  const readyForSocket = !!resources && (!greeted?.preview || prepared);
-  useEffect(() => {
-    if (readyForSocket && greeted?.socket.readyState === WebSocket.OPEN) {
-      greeted.socket.send(
-        JSON.stringify({ type: "ready", protocol: BATTLE_PROTOCOL }),
-      );
-    }
-  }, [readyForSocket, greeted]);
-  useEffect(() => {
-    if (!receive) return;
-    joinedStream.current = match.id;
-    let stopped = false,
-      done = false,
-      retry: number;
-    function connect() {
-      const url = new URL("/api/matches/" + match.id + "/live", location.href);
-      url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-      const events = new BattleEvents();
-      const ws = new WebSocket(url);
-      socket.current = ws;
-      ws.onmessage = (e) => {
-        if (stopped) return;
-        const message = JSON.parse(e.data);
-        if (message.type === "connected" || message.type === "frame") {
-          if (message.protocol !== BATTLE_PROTOCOL) {
-            done = true;
-            setProtocolError(
-              `网页使用对局协议 ${BATTLE_PROTOCOL}，服务端使用 ${message.protocol ?? "未知版本"}。请确认大厅服务与网页已更新到同一版本。`,
-            );
-            ws.close();
-            return;
-          }
-        }
-        if (message.type === "connected") {
-          setOnline(true);
-          setGreeted({ socket: ws, preview: message.preview === true });
-          return;
-        }
-        if (message.type === "receipt") {
-          inflight.current = "frame";
-          setHint(message.error ?? "");
-          if (!message.error) select(null);
-          return;
-        }
-        if (message.type === "frame") {
-          const world = readBattleFrame(
-            message,
-            catalog.maps.find((map) => map.id === match.map),
-            match.me,
-          );
-          const cues = events.read(message.presentation);
-          for (const { fact } of cues)
-            if (fact.kind === "commandFinished") {
-              const result = fact.data as { error?: string };
-              if (result.error) setHint(result.error);
-            }
-          if (events.reset) baselineId.current++;
-          const baseline = baselineId.current;
-          setFrame((previous) => ({
-            ...world,
-            baseline,
-            cues: [
-              ...(previous?.baseline === baseline
-                ? (previous.cues ?? [])
-                : []
-              ).filter((e) => e.tick + 24 >= message.tick),
-              ...cues,
-            ],
-          }));
-          setConnected(true);
-          if (inflight.current === "frame") {
-            inflight.current = null;
-            setPendingSlot(null);
-          }
-        }
-        if (message.result) {
-          done = true;
-          setEnded(message.result);
-        }
-      };
-      ws.onclose = () => {
-        if (stopped) return;
-        setConnected(false);
-        setOnline(false);
-        setGreeted(undefined);
-        setPendingSlot(null);
-        select(null);
-        inflight.current = null;
-        if (!done) retry = window.setTimeout(connect, 650);
-      };
-    }
-    connect();
-    return () => {
-      stopped = true;
-      clearTimeout(retry);
-      socket.current?.close();
-    };
-  }, [match.id, receive]);
   const card = (id: string) => catalog.cards.find((c) => c.id === id);
   const selected =
     selection?.version === frame?.version ? selection?.slot : undefined;
   const armedSkill = selected === undefined ? undefined : selection?.skill;
-  const entered = resources && prepared && frame?.started && !protocolError;
-  const ready = entered && connected && !result;
   useEffect(() => {
     if (!entered || startedRecording.current || result) return;
     startedRecording.current = true;
@@ -238,23 +69,6 @@ export function MatchPage({
     const timer = window.setTimeout(video.stop, 8000);
     return () => clearTimeout(timer);
   }, [!!result, video.recording]);
-  function send(command: object) {
-    if (
-      !ready ||
-      !frame ||
-      inflight.current ||
-      socket.current?.readyState !== WebSocket.OPEN
-    )
-      return;
-    inflight.current = "receipt";
-    socket.current.send(
-      JSON.stringify({
-        ...command,
-        inputTick: frame.tick,
-        sequence: frame.ack + 1,
-      }),
-    );
-  }
   function selectSlot(slot?: number) {
     if (!frame) return;
     select(slot === undefined ? null : {
@@ -263,12 +77,12 @@ export function MatchPage({
     setHint("");
   }
   function pick(slot: number) {
-    if (ready && !inflight.current)
+    if (canPlay())
       selectSlot(selected === slot ? undefined : slot);
   }
   function toggleSpell(hand: number) {
     const option = frame?.spellOptions?.[hand];
-    if (!frame || !option || !ready || inflight.current) return;
+    if (!frame || !option || !canPlay()) return;
     const cancel = selected === hand && armedSkill === option.skill;
     select({ slot: hand, version: frame.version, skill: cancel ? undefined : option.skill });
     setHint("");
@@ -279,14 +93,14 @@ export function MatchPage({
     selected: ready ? selected : undefined,
     select: selectSlot,
     blocked: setHint,
-    canPlay: () => !!ready && !inflight.current,
+    canPlay,
     armedSkill,
     play(slot, { x, y }) {
       if (frame) send({ action: "play", slot, version: frame.version, enhanced: selected === slot && !!armedSkill, x, y });
     },
   });
   function cast(slot: number, unitOnly = false) {
-    if (!ready || !frame || inflight.current) return;
+    if (!canPlay() || !frame) return;
     const hand = frame.spellOptions?.findIndex(o => o?.slot === slot) ?? -1;
     if (!unitOnly && hand >= 0) return toggleSpell(hand);
     const c = card(frame.activeCards?.[slot] ?? match.deck.cards[slot])!;
@@ -323,10 +137,7 @@ export function MatchPage({
       setHint("单位当前无法起手");
       return;
     }
-    if (socket.current?.readyState === WebSocket.OPEN) {
-      setPendingSlot(slot);
-      send({ action: "activate", slot });
-    }
+    send({ action: "activate", slot });
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -407,7 +218,7 @@ export function MatchPage({
                   Draw: "加时结束，双方平手",
                 }[result.reason]
               }{" "}
-              · 用时 {duration(result.tick)}
+              · 用时 {battleTime(result.tick, "live")}
             </p>
           )}
           {match.teammate && <p>队友 · {match.teammate}</p>}
@@ -506,7 +317,7 @@ export function MatchPage({
         </div>
         <strong className="battle-time">
           {frame?.overtime ? "加时 " : ""}
-          {duration(frame?.remaining ?? 3700)}
+          {battleTime(frame?.remaining ?? 3700, "live")}
         </strong>
       </div>
       <div key="battlefield" className="battle-stage" inert={!entered}>
@@ -562,7 +373,7 @@ export function MatchPage({
                       cost={cost}
                     />
                     <kbd>{keyLabel(bindings[actions[i][0]])}</kbd>
-                    {match.deck.cards.slice(0, 2).includes(id) && (
+                    {match.deck.cards.slice(0, activeSlots).includes(id) && (
                       <i className="active-rune" title="主动槽卡牌" />
                     )}
                   </button>
@@ -584,7 +395,7 @@ export function MatchPage({
               </div>
             </div>
             <div className="battle-skills">
-              {match.deck.cards.slice(0, 2).map((id, i) => {
+              {match.deck.cards.slice(0, activeSlots).map((id, i) => {
                 const c = card(frame.activeCards?.[i] ?? id)!,
                   skill = c.skills.find(
                     (s) => s.id === match.deck.skills[c.id],

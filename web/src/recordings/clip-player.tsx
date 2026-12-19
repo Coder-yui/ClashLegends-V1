@@ -3,7 +3,7 @@ import { PlaybackSpeed } from "./recording-options";
 import { Modal } from "../controls";
 import { FullscreenButton } from "../platform/fullscreen";
 import { downloadClip, type VideoClip } from "./video-library";
-import { formatTime } from "./video-recording";
+import { formatTime } from "../battle/time";
 
 export function ClipPlayer({
   clip,

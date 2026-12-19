@@ -1,14 +1,15 @@
 import { replayBookmarks } from "../platform/player-data";
 import { useEffect, useRef, useState } from "react";
 import { battleStageStyle, readBattleFrame } from "../battle/map";
-import { api, href, type Match, type Catalog } from "../platform/api";
+import { api, href, openSocket, type Match, type Catalog } from "../platform/api";
 import { Battlefield, type Frame } from "../field/battle-field";
 import { useMatchAssets } from "../field/use-match-assets";
-import { BATTLE_PROTOCOL, BattleEvents } from "../battle/presentation";
+import { BATTLE_PROTOCOL, FrameStream } from "../battle/presentation";
 import { ClipPlayer } from "./clip-player";
 import { FullscreenButton } from "../platform/fullscreen";
 import { downloadClip, readClips, type VideoClip } from "./video-library";
-import { battleTime, useVideo, videoSupported } from "./video-recording";
+import { battleTime } from "../battle/time";
+import { useVideo, videoSupported } from "./video-recording";
 import { PlaybackSpeed, RecordingSettings } from "./recording-options";
 import { Modal } from "../controls";
 
@@ -150,18 +151,16 @@ export function ReplayPage({
     [options, showOptions] = useState(false);
   const assets = useMatchAssets(match, catalog, match.playable);
   const video = useVideo(match, catalog);
+  const [stream] = useState(() => new FrameStream());
   const sock = useRef<WebSocket | null>(null);
   const seekTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (!match.playable || !assets.resources) return;
     let closed = false,
-      endTick = 0,
-      baseline = 0;
-    const url = new URL("/api/recordings/" + match.id + "/play", location.href);
-    url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(url);
+      endTick = 0;
+    const ws = openSocket("recordings/" + match.id + "/play");
     sock.current = ws;
-    const events = new BattleEvents();
+    stream.reconnect();
     ws.onmessage = (e) => {
       const msg = JSON.parse(e.data);
       if (closed) return;
@@ -181,20 +180,7 @@ export function ReplayPage({
         catalog.maps.find((map) => map.id === match.map),
         match.me,
       );
-      const cues = events.read(msg.presentation);
-      if (events.reset) baseline++;
-      const generation = baseline;
-      setFrame((previous) => ({
-        ...world,
-        baseline: generation,
-        cues: [
-          ...(previous?.baseline === generation
-            ? (previous.cues ?? [])
-            : []
-          ).filter((c) => c.tick + 24 >= msg.tick),
-          ...cues,
-        ],
-      }));
+      setFrame(stream.read(world).frame);
       if (msg.tick >= endTick && !msg.result) setRate(0);
     };
     ws.onclose = () => {
