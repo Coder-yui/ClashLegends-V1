@@ -12,6 +12,7 @@ try {
   // Observe the actual icon, border pixels and screen position on both canvases.
   for (const page of pages) await page.addInitScript(paths => {
     window.notices = [];
+    const pending = [];
     const original = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
       original.call(this, image, ...args);
@@ -19,9 +20,18 @@ try {
       const path = new URL(image.src).pathname;
       if (!paths.includes(path)) return;
       const { a, e: x, f: y } = this.getTransform();
-      const [r, g, b] = this.getImageData(x + a * 29, y, 1, 1).data;
-      window.notices.push({ path, x, y, rgb: [r, g, b], center: this.canvas.width / 2, half: this.canvas.height / 2 });
+      pending.push({ ctx: this, path, scale: a, x, y, alpha: this.globalAlpha, size: args[2] });
     };
+    // The slim rim is painted on top of the art, so inspect the completed HUD.
+    document.addEventListener("battle-render", ({ detail }) => {
+      for (const { ctx, path, scale, x, y, alpha, size } of pending.splice(0)) {
+        const [r, g, b] = ctx.getImageData(x + scale * 27.5, y, 1, 1).data;
+        window.notices.push({
+          path, x: x - detail.shakeX, y: y - detail.shakeY, tick: detail.tick,
+          scale, alpha, size, rgb: [r, g, b], center: ctx.canvas.width / 2, half: ctx.canvas.height / 2,
+        });
+      }
+    }, true);
   }, catalog.cards.flatMap(c => c.skills.map(s => s.image)));
   const cards = ["heal", "stellar_convergence", "melee_minion", "ranged_minion", "gold_ward", "target_dummy", "melee_minion_squad", "ranged_minion_squad"];
   const deck = { cards, skills: {} };
@@ -85,11 +95,24 @@ try {
   const image = catalog.cards.find(c => c.id === enhanced.spell.key).skills.find(s => s.id === enhanced.skill).image;
   for (const [side, page] of pages.entries()) {
     const notice = [enhanced.spell.born, 1, enhanced.skill];
-    await page.waitForFunction(() => window.notices.at(-1)?.y < window.notices[0]?.y);
+    await page.waitForFunction(() => window.notices.some(i => i.scale >= 1 && i.alpha === 1) &&
+      window.notices.at(-1)?.y < window.notices[0]?.y);
     const icons = await page.evaluate(() => window.notices);
     assert.ok(icons.every(i => i.path === image && i.x === i.center && (i.y > i.half) === !!side));
     assert.ok(icons.at(-1).y < icons[0].y, "the image rises on both screens");
-    assert.deepEqual(icons[0].rgb, side ? [57, 148, 239] : [242, 71, 66]);
+    const { map, units } = enhanced.frame;
+    const nexus = units.find(u => u.kind === "nexus" && u.team === 1);
+    const baseY = icons[0].half + (side ? -1 : 1) * (nexus.y - map.height / 2);
+    for (const icon of icons) {
+      const y = (icon.y - baseY) * map.projection;
+      const progress = (icon.tick - notice[0]) / 24;
+      const rise = (side ? 76 : 9) * (1 - (1 - progress) ** 3);
+      assert.ok(Math.abs(y + rise + 29) < .01, "fixed launch point at the idle crystal centre");
+      assert.equal(icon.size, 56);
+      if (!side) assert.ok(y - 30 * icon.scale > -71, "enemy health stays legible");
+    }
+    assert.ok(icons.some(({ rgb: [r, , b] }) => side ? b > r + 75 : r > b + 75),
+      "thin rim uses the viewer's team colour");
     const uses = frames[side].filter(f => f.skillUses?.length);
     assert.ok(uses.length > 0);
     for (const f of uses) assert.deepEqual(f.skillUses, [notice]);

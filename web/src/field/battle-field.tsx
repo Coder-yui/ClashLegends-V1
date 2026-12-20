@@ -576,7 +576,7 @@ export function Battlefield({
           geometry,
         );
         if (placement) drawPlacement(ctx!, placement, frame, me);
-        notices.draw(ctx!, shown, me, visualTick);
+        notices.draw(ctx!, shown, me, visualTick, reducedMotion.matches);
       }
       surface.style.visibility = free ? "hidden" : "";
       shot.current.onPaint?.(shown, gl, surface, free, visualTick);
