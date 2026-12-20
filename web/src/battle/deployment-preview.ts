@@ -371,35 +371,60 @@ export function placementAt(
   const ruined = rule.tower_ruin_foundation && frame.ruinedTowers?.find(p =>
     dock ? Math.abs(pointer.x - p.x) <= tile / 2 && Math.abs(pointer.y - p.y) <= tile / 2 :
       p.x === gridX && p.y === gridY);
-  const x = ruined ? ruined.x : gridX;
-  const y = ruined ? ruined.y : gridY;
-  const left = Math.round((x - ox - half) / tile);
-  const top = Math.round((y - oy - half) / tile);
+  let x = ruined ? ruined.x : gridX;
+  let y = ruined ? ruined.y : gridY;
   const regions = frame.deployment[slot];
-  let valid = true;
-  for (let col = left; col < left + size; col++)
-    for (let row = top; row < top + size; row++)
-      if (
-        !regions.some(
-          (r) =>
-            col >= r.x &&
-            col < r.x + r.width &&
-            row >= r.y &&
-            row < r.y + r.height,
-        )
-      )
-        valid = false;
+  function inZone(cx: number, cy: number) {
+    const left = Math.round((cx - ox - half) / tile);
+    const top = Math.round((cy - oy - half) / tile);
+    for (let col = left; col < left + size; col++)
+      for (let row = top; row < top + size; row++)
+        if (!regions.some(r => col >= r.x && col < r.x + r.width && row >= r.y && row < r.y + r.height))
+          return false;
+    return true;
+  }
 
-  const ruin = !!ruined;
-  const inDeploymentZone = valid || ruin;
+  const inDeploymentZone = !!ruined || inZone(x, y);
+  let valid = inDeploymentZone;
   let members: { kind: string; x: number; y: number }[] = [];
   if (!spell) {
-    if (ruin) valid = true;
-    else if (
-      (dock && overlapsDockTerrain(frame.map, x, y, half)) ||
-      frame.units.some(u => u.structure && overlapsStructure(frame.map, u, x, y, half))
-    )
+    const building = rule.type === "building";
+    const radius = rules[form].radius ?? 14;
+    const terrain = (cx: number, cy: number) =>
+      dock && overlapsDockTerrain(frame.map, cx, cy, half);
+    const occupied = (cx: number, cy: number) => frame.units.some(u =>
+      u.structure && (overlapsStructure(frame.map, u, cx, cy, half) ||
+        (building && Math.hypot(cx - u.x, cy - u.y) < radius + u.radius + 1.5)));
+    // Ordinary troops are pushed on spawn. Stasis and terrain remain solid.
+    const physical = (cx: number, cy: number) => !building || (
+      cx >= radius && cx <= width - radius && cy >= radius && cy <= height - radius &&
+      ![frame.map.obstacles, frame.map.landObstacles ?? []].some(rects => rects.some(
+        ([l, t, r, b]) => cx >= l - radius && cx <= r + radius && cy >= t - radius && cy <= b + radius,
+      )) && !frame.units.some(u => !u.structure && !(u.air ?? rules[u.kind]?.is_air) &&
+        u.controls.includes("Stasis") && Math.hypot(cx - u.x, cy - u.y) < radius + u.radius)
+    );
+    if (!ruined && terrain(x, y)) valid = false;
+    if (valid && occupied(x, y)) {
       valid = false;
+      if (building || frame.hand[slot] === "mirror") {
+        // Match the host's squared distance and team-relative tie break.
+        const forward = me ? 1 : -1;
+        const startX = x, startY = y;
+        let best = Infinity;
+        for (let cy = oy + half; cy <= height - oy - half; cy += tile) {
+          for (let cx = ox + half; cx <= width - ox - half; cx += tile) {
+            const dist = (cx - startX) ** 2 + (cy - startY) ** 2;
+            if (dist > best || (dist === best && (cy !== y ? cy - y : cx - x) * forward <= 0)) continue;
+            if (!inZone(cx, cy) || terrain(cx, cy) || occupied(cx, cy) || !physical(cx, cy)) continue;
+            best = dist;
+            x = cx;
+            y = cy;
+            valid = true;
+          }
+        }
+      }
+    }
+    if (!physical(x, y)) valid = false;
     members = formation(rule, form, me).map((p) => {
       const r = rules[p.kind]?.radius ?? 14;
       const px = x + p.x,
@@ -415,25 +440,6 @@ export function placementAt(
       if (!pos) valid = false;
       return { kind: p.kind, ...(pos ?? { x: mx, y: my }) };
     });
-    if (rule.type === "building") {
-      const radius = rule.radius ?? 14;
-      if (
-        [frame.map.obstacles, frame.map.landObstacles ?? []].some(rects => rects.some(
-          ([l, t, r, b]) =>
-            x >= l - radius &&
-            x <= r + radius &&
-            y >= t - radius &&
-            y <= b + radius,
-        )) ||
-        frame.units.some(
-          (u) =>
-            !(u.air ?? rules[u.kind]?.is_air) &&
-            !(u.inFlight ?? u.activity === "Displaced") &&
-            Math.hypot(x - u.x, y - u.y) < radius + u.radius + 1.5,
-        )
-      )
-        valid = false;
-    }
   }
   const active = skill
     ? rule.active_skills?.find((s) => s.id === skill)
@@ -454,7 +460,7 @@ export function placementAt(
     cost,
     inDeploymentZone,
     spell,
-    ruin,
+    ruin: !!ruined && x === ruined.x && y === ruined.y,
     radius: spell ? radii.outer : 0,
     inner: spell ? radii.inner : 0,
     executePreview: key === "stellar_convergence" && !!active,

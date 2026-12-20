@@ -53,6 +53,8 @@ func _initialize() -> void:
 			"sections": sections, "passives": CardDetails.passives(stats), "skills": choices}
 		if choices.is_empty():
 			cards[key].activeDescription = CardDetails.active_choice_description(key)
+		if key == "mirror":
+			cards[key].brief = "复制上一张成功使用的卡牌，支付该卡本身的费用。出牌 0.5 秒后开始凝聚魔镜，再过 0.5 秒镜面炸裂，释放复制卡。复制建筑会挤开普通部队，遇到其他建筑则就近选择合法落点。非主动槽的复制体不携带主动技能。镜像不会出现在开局四张手牌中，部署区域与复制目标相同。"
 		if key == "heal":
 			cards[key].brief = heal.description
 			choices[0].description = heal.skills[0].description

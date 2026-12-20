@@ -78,6 +78,10 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
     if card["cost"] is None:
         if card_id != "mirror":
             raise ValueError(f"Unmapped variable cost for {card_id}")
+        result["description"] = (
+            "复制上一张成功使用的非镜像卡，按实际部署形态支付基础费用。"
+            "通用等待后，魔镜用 0.5 秒成形，炸裂时释放复制卡。复制建筑会挤开普通部队，遇到其他建筑则就近选择合法落点。主动席的镜像可继承预选技能。"
+        )
         result["costLabel"] = "随上张牌"
     return result
 

@@ -9,14 +9,16 @@ const map = JSON.parse(
   readFileSync(new URL("../../content/maps.json", import.meta.url)),
 )[0];
 // These coordinates are also checked by the Rust core on the same map.
-const { placementAt } = await import("../src/battle/deployment-preview.ts");
+const { placementAt, rules } = await import("../src/battle/deployment-preview.ts");
 const cases = JSON.parse(readFileSync(new URL("../../battle-core/tests/deployment-cases.json", import.meta.url)));
-for (const { card, side, point, ruin, members } of cases) {
+for (const { card, side, point, ruin, members, occupant, mirror } of cases) {
   const zone = map.home.map(([x,y,width,height]) => ({
     x: side ? map.width / map.tile - width - x : x,
     y: side ? map.height / map.tile - height - y : y, width, height,
   }));
-  const frame = { map, hand: [card], costs: [1], gold: 10, units: [], deployment: [zone],
+  const units = occupant ? [{kind: occupant.key, x: occupant.point[0], y: occupant.point[1], controls: [],
+    radius: rules[occupant.key].radius, structure: rules[occupant.key].type === "building"}] : [];
+  const frame = { map, hand: [mirror ? "mirror" : card], lastCard: card, costs: [1], gold: 10, units, deployment: [zone],
     ruinedTowers: ruin ? [{x:ruin[0], y:ruin[1]}] : [] };
   const preview = placementAt(frame, 0, {x:point[0], y:point[1]}, side);
   assert.equal(preview?.state, members ? "legal" : "invalid", card);
