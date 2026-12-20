@@ -55,6 +55,94 @@ fn gnar_wallop_stays_planted_in_a_crowd_and_hits_its_marked_strip() {
         assert!(targets[1..].iter().all(|id| field.actors[id].hp == 500));
     }
     assert!(field.actors[&neighbor].pos.y > pos.y + 26.);
+    // Keep voluntary movement disabled and apply fresh pressure exactly
+    // when the cast ends. The caster now shares the separation again.
+    field.control(gnar, Control::Root, 5).unwrap();
+    field
+        .spawn(Team::Blue, pos - Point::new(0., 32.), target_dummy(500))
+        .unwrap();
+    field.step(&[]);
+    assert_eq!(field.tick, 24);
+    assert!(field.actors[&gnar].pos.y > pos.y);
+}
+
+#[test]
+fn gnar_wallop_contact_lock_ends_with_an_interrupted_cast() {
+    for (control, cancelled) in [
+        (Control::Stun, false),
+        (Control::Freeze, true),
+        (Control::Stasis, true),
+    ] {
+        let mut field = practice_field();
+        let id = field
+            .spawn(Team::Blue, Point::new(300., 300.), units::unit("gnar"))
+            .unwrap();
+        field.card_ability(
+            field.context(id),
+            &roster::rules()["gnar"]["active_skills"][0],
+            &mut Vec::new(),
+        );
+        field.step(&[]);
+        field.control(id, control, 2).unwrap();
+        assert_eq!(
+            field.actors[&id].card_state.cast.end,
+            if cancelled { 1 } else { 24 }
+        );
+        for _ in 1..12 {
+            field.step(&[]);
+        }
+        assert_eq!(
+            field.drain_events().any(|e| matches!(e.fact,
+                Fact::SkillImpact { caster, .. } if caster == id
+            )),
+            !cancelled
+        );
+    }
+}
+
+#[test]
+fn gnar_contact_lock_allows_knockback_and_keeps_the_original_slam_direction() {
+    let mut field = practice_field();
+    let start = Point::new(300., 300.);
+    let id = field.spawn(Team::Blue, start, units::unit("gnar")).unwrap();
+    let mut ctx = field.context(id);
+    ctx.direction = Point::new(1., 0.);
+    field.actors.get_mut(&id).unwrap().facing = ctx.direction;
+    field.card_ability(
+        ctx,
+        &roster::rules()["gnar"]["active_skills"][0],
+        &mut Vec::new(),
+    );
+    // Move the caster 40 units perpendicular to the strip before impact.
+    let down = Point::new(0., 1.);
+    let targets = [270., 370.].map(|y| {
+        field
+            .spawn(Team::Red, Point::new(400., y), target_dummy(500))
+            .unwrap()
+    });
+    field
+        .motion(
+            id,
+            start - down,
+            down,
+            crate::Motion::Knockback {
+                distance: 90.,
+                ticks: 4,
+                mass_cap: 1.4,
+            },
+        )
+        .unwrap();
+    for _ in 0..12 {
+        field.step(&[]);
+    }
+    let a = &field.actors[&id];
+    assert_eq!(a.card_state.cast.end, 24);
+    assert_eq!(a.pos, Point::new(300., 340.));
+    assert_eq!(targets.map(|t| field.actors[&t].hp), [500, 380]);
+    assert!(field.drain_events().any(|e| matches!(e.fact,
+        Fact::SkillImpact { caster, position, direction, .. }
+            if caster == id && position == Point::new(330., 340.) && direction == ctx.direction
+    )));
 }
 
 #[test]
