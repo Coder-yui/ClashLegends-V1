@@ -158,10 +158,15 @@ impl Battle {
                 continue;
             }
             if s["terrain_traversal"] == true {
-                let mut q = crate::movement::query(&self.map, &blocks, a);
-                q.terrain = crate::space::TerrainPassage::Ordinary;
-                q.blocks = &blocks;
-                let inside = !q.legal(pos);
+                let travel = crate::movement::query(&self.map, &blocks, a);
+                let ordinary = crate::space::Query {
+                    terrain: crate::space::TerrainPassage::Ordinary,
+                    pass_structures: false,
+                    ..travel
+                };
+                // Stasis blocks both queries. It cannot grant a terrain entry
+                // heal or be crossed when stepping out to attack.
+                let inside = travel.legal(pos) && !ordinary.legal(pos);
                 let previous_hp = a.hp;
                 if inside && !a.card_state.mobility.in_terrain && !a.grievous_wounds {
                     a.hp = (a.hp + stat(s, "terrain_entry_heal", 0.) as i32).min(a.def.hp);
@@ -177,9 +182,9 @@ impl Battle {
                     })
                 {
                     let a = self.actors.get_mut(&id).unwrap();
-                    if let Some(p) =
-                        q.nearest(pos, if team == crate::Team::Blue { -1. } else { 1. })
-                    {
+                    if let Some(p) = ordinary.nearest_if(pos, crate::movement::forward(team), |p| {
+                        travel.clear(pos, p)
+                    }) {
                         a.pos = p;
                         a.contact.rejoin = true;
                         a.card_state.mobility.in_terrain = false;

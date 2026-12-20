@@ -60,14 +60,7 @@ impl SpellCast {
     fn spawn_fish(&self, game: &mut ClassicMatch, pos: Point) {
         let def = super::super::units::unit("voidfish");
         let blocks = movement::blockers(&game.battle.actors);
-        let q = crate::space::Query {
-            terrain: def.terrain_passage(),
-            map: &game.battle.map,
-            blocks: &blocks,
-            id: game.battle.next_id,
-            layer: def.layer,
-            radius: def.radius,
-        };
+        let q = game.battle.placement_query(&def, &blocks);
         if let Some(p) = q
             .nearest(pos, if self.team == Team::Blue { -1. } else { 1. })
             .filter(|p| (*p - self.pos).length() <= number(self.spec, "radius", 0.))

@@ -113,6 +113,7 @@ pub(crate) struct Block {
     pub center: Point,
     pub radius: f64,
     pub layer: Layer,
+    pub stasis: bool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TerrainPassage {
@@ -134,6 +135,7 @@ impl crate::UnitDef {
 #[derive(Clone, Copy)]
 pub(crate) struct Query<'a> {
     pub terrain: TerrainPassage,
+    pub pass_structures: bool,
     pub map: &'a Arena,
     pub blocks: &'a [Block],
     pub id: u64,
@@ -158,17 +160,19 @@ impl Query<'_> {
             .map(|r| r.expand(self.radius))
     }
     fn circles(&self) -> impl Iterator<Item = &Block> {
-        self.blocks
-            .iter()
-            .filter(|b| b.id != self.id && b.layer == self.layer)
+        self.blocks.iter().filter(|b| {
+            b.id != self.id && b.layer == self.layer && (!self.pass_structures || b.stasis)
+        })
+    }
+    pub(crate) fn overlaps_block(&self, p: Point) -> bool {
+        self.circles()
+            .any(|b| (p - b.center).length() < self.radius + b.radius)
     }
     pub fn legal(&self, p: Point) -> bool {
         p.finite()
             && self.map.bounds(self.radius).contains(p)
             && !self.obstacles().any(|r| r.contains(p))
-            && !self
-                .circles()
-                .any(|b| (p - b.center).length() < self.radius + b.radius)
+            && !self.overlaps_block(p)
     }
     pub fn clear(&self, a: Point, b: Point) -> bool {
         if !self.legal(b) {

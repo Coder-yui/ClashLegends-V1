@@ -4,6 +4,92 @@ use crate::{Activity, Cast};
 const START: Point = Point { x: 380., y: 600. };
 
 #[test]
+fn stasis_on_a_building_already_occupied_by_kayn_restores_clearance() {
+    let mut field = practice_field();
+    let id = field.spawn(Team::Blue, START, units::unit("kayn")).unwrap();
+    let site = START + Point::new(60., 0.);
+    let ward = field
+        .spawn(Team::Blue, site, units::unit("gold_ward"))
+        .unwrap();
+    field.actors.get_mut(&id).unwrap().field_shift = Point::new(50., 0.);
+    field.step(&[]);
+    assert!((field.actors[&id].pos.x - site.x + 10.).abs() < 1e-6);
+    field.control(ward, Control::Stasis, 20).unwrap();
+    field.step(&[]);
+    let a = &field.actors[&id];
+    assert_eq!(field.actors[&ward].pos, site);
+    assert!(a.pos.x <= site.x - a.def.radius - field.actors[&ward].def.radius - 1.5);
+    assert!(!a.card_state.mobility.in_terrain);
+}
+
+#[test]
+fn kayn_forms_cross_terrain_and_buildings_but_stop_at_same_layer_stasis() {
+    for kind in ["kayn", "kayn_assassin", "kayn_slayer"] {
+        for (role, layer, stasis_at) in [
+            (Role::Building, crate::Layer::Ground, None),
+            (Role::Building, crate::Layer::Ground, Some(0)),
+            (Role::Troop, crate::Layer::Air, Some(0)),
+            (Role::Troop, crate::Layer::Ground, Some(0)),
+            (Role::Troop, crate::Layer::Ground, Some(2)),
+        ] {
+            let mut field = practice_field();
+            let dir = Point::new(1., 0.);
+            let caster = field.spawn(Team::Blue, START, units::unit(kind)).unwrap();
+            let site = START + dir * 75.;
+            let mut obstacle = target_dummy(500);
+            obstacle.role = role;
+            obstacle.layer = layer;
+            let gap = obstacle.radius
+                + field.actors[&caster].def.radius
+                + if role.structure() { 1.5 } else { 0. };
+            let id = field.spawn(Team::Blue, site, obstacle).unwrap();
+            let end = START + dir * 120.;
+            let blocked = stasis_at.is_some() && layer == crate::Layer::Ground;
+            let mut ctx = field.context(caster);
+            ctx.direction = dir;
+            for step in 0..14 {
+                if stasis_at == Some(step) {
+                    field.control(id, Control::Stasis, 50).unwrap();
+                    assert!(!field.actors[&caster].card_state.mobility.in_terrain);
+                }
+                let blocks = crate::movement::blockers(&field.actors);
+                let q = crate::movement::query(&field.map, &blocks, &field.actors[&caster]);
+                let solid = blocked && stasis_at.is_some_and(|when| step >= when);
+                assert_eq!(q.clear(START, end), !solid, "{kind} {role:?} {step}");
+                if step == 0 {
+                    field.card_ability(
+                        ctx,
+                        &roster::rules()[kind]["active_skills"][0],
+                        &mut Vec::new(),
+                    );
+                }
+                field.step(&[]);
+                if solid {
+                    assert!(field.actors[&caster].pos.x <= site.x - gap + 1e-6);
+                    assert!(!field.actors[&caster].card_state.mobility.in_terrain);
+                }
+            }
+            let expected = if blocked { site.x - gap } else { end.x };
+            let a = &field.actors[&caster];
+            assert!(a.flight.is_none());
+            assert!(
+                (a.pos.x - expected).abs() < 1e-5,
+                "{kind} {role:?} {:?} vs {expected}",
+                a.pos
+            );
+            if blocked {
+                field.remove_control(id, Control::Stasis, 0).unwrap();
+                let blocks = crate::movement::blockers(&field.actors);
+                assert!(
+                    crate::movement::query(&field.map, &blocks, &field.actors[&caster])
+                        .clear(START, end)
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn mobile_attack_locks_stop_at_reach_and_resume_combat_without_a_walk_tick() {
     // Exercise real cast windows, including the transformation path. A skill
     // with a forced heading is a different movement owner.

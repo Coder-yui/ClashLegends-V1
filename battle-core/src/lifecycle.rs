@@ -75,14 +75,7 @@ impl Battle {
             return Err(crate::Error::InvalidPoint);
         }
         let blocks = crate::movement::blockers(&self.actors);
-        let q = crate::space::Query {
-            terrain: def.terrain_passage(),
-            map: &self.map,
-            blocks: &blocks,
-            id: self.next_id,
-            layer: def.layer,
-            radius: def.radius,
-        };
+        let q = self.placement_query(def, &blocks);
         q.nearest(pos, if team == Team::Blue { -1. } else { 1. })
             .ok_or(crate::Error::InvalidPoint)
     }

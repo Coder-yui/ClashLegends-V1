@@ -146,20 +146,12 @@ impl Battle {
         blocks: &'a [space::Block],
     ) -> space::Query<'a> {
         space::Query {
-            terrain: def.terrain_passage(),
-            map: &self.map,
-            blocks,
-            id: self.next_id,
-            layer: def.layer,
-            radius: def.radius,
+            pass_structures: false,
+            ..movement::body_query(&self.map, blocks, self.next_id, def)
         }
     }
     fn can_place(&self, pos: Point, def: &UnitDef, viewer: Option<Team>) -> bool {
-        let blocks = if def.terrain_passage() == space::TerrainPassage::All {
-            Vec::new()
-        } else {
-            self.placement_blocks(viewer)
-        };
+        let blocks = self.placement_blocks(viewer);
         // Troops are soft contacts. A new structure separates them in the
         // normal contact pass. Terrain, other structures and stasis stay solid.
         self.placement_query(def, &blocks).legal(pos)

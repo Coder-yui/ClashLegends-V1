@@ -1,4 +1,4 @@
-use crate::{movement, space::Query, Battle, Error, Fact, Id, Team, UnitDef};
+use crate::{movement, Battle, Error, Fact, Id, Team, UnitDef};
 /// The health grant is fixed when received. Radius always uses the current form's base.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct BodyGrowth {
@@ -63,18 +63,7 @@ impl Battle {
         }
         let a = self.actors.get(&id).ok_or(Error::NoTarget)?;
         let blocks = movement::blockers(&self.actors);
-        let q = Query {
-            terrain: def.terrain_passage(),
-            map: &self.map,
-            blocks: if def.terrain_passage() == crate::space::TerrainPassage::All {
-                &[]
-            } else {
-                &blocks
-            },
-            id,
-            layer: def.layer,
-            radius: def.radius,
-        };
+        let q = movement::body_query(&self.map, &blocks, id, &def);
         let (pos, radius) = if a.def.layer == def.layer
             && a.def.terrain_passage() == def.terrain_passage()
             && def.radius > a.def.radius

@@ -9,8 +9,14 @@ struct Shape {
     layer: Layer,
     terrain: crate::space::TerrainPassage,
     structure: bool,
-    hard: bool,
+    stasis: bool,
     participates: bool,
+}
+
+impl Shape {
+    fn hard(self) -> bool {
+        self.structure || self.stasis
+    }
 }
 
 #[derive(Clone, Default, Debug)]
@@ -41,7 +47,9 @@ fn shape(a: &Actor) -> Shape {
         layer: a.def.layer,
         terrain: a.def.terrain_passage(),
         structure: a.def.role.structure(),
-        hard: a.def.role.structure() || a.has(Control::Stasis),
+        // Even an existing structure gains a new constraint for terrain
+        // traversal when it enters stasis.
+        stasis: a.has(Control::Stasis),
         participates: solid(a),
     }
 }
@@ -240,7 +248,7 @@ fn grow_blockers(
         if let Some(prev) = a
             .contact
             .previous
-            .filter(|p| p.hard && p.layer == a.def.layer)
+            .filter(|p| p.hard() && p.layer == a.def.layer)
         {
             block.radius -= (a.def.radius - prev.radius).max(0.);
         }
@@ -316,7 +324,7 @@ pub(crate) fn resolve(map: &Arena, actors: &mut BTreeMap<Id, Actor>, tick: u64, 
     }
     let mut blocks = movement::blockers(actors);
     let hard_change = actors.values().any(|a| {
-        (a.contact.previous.is_some_and(|p| p.hard) || shape(a).hard) && (changed(a) || retry(a))
+        (a.contact.previous.is_some_and(Shape::hard) || shape(a).hard()) && (changed(a) || retry(a))
     });
     let mut stages = 1;
     let mut resized = Vec::new();
@@ -334,7 +342,7 @@ pub(crate) fn resolve(map: &Arena, actors: &mut BTreeMap<Id, Actor>, tick: u64, 
         }
         let now = shape(a);
         let in_transit = a.flight.is_some_and(|f| f.policy.cross_obstacles);
-        if !now.hard && !in_transit && (active || hard_change || retry(a)) {
+        if !now.hard() && !in_transit && (active || hard_change || retry(a)) {
             let mut q = movement::query(map, &blocks, a);
             q.radius = a.nominal_radius();
             let original = a.pos;

@@ -12,22 +12,28 @@ pub(crate) fn blockers(actors: &BTreeMap<Id, Actor>) -> Vec<Block> {
             center: a.pos,
             radius: a.def.radius + if a.def.role.structure() { 1.5 } else { 0. },
             layer: a.def.layer,
+            stasis: a.has(Control::Stasis),
         })
         .collect()
 }
 pub(crate) fn query<'a>(map: &'a Arena, blocks: &'a [Block], a: &Actor) -> Query<'a> {
-    let terrain = a.def.terrain_passage();
+    body_query(map, blocks, a.id, &a.def)
+}
+pub(crate) fn body_query<'a>(
+    map: &'a Arena,
+    blocks: &'a [Block],
+    id: Id,
+    def: &crate::UnitDef,
+) -> Query<'a> {
+    let terrain = def.terrain_passage();
     Query {
         terrain,
+        pass_structures: terrain == crate::space::TerrainPassage::All,
         map,
-        blocks: if terrain == crate::space::TerrainPassage::All {
-            &[]
-        } else {
-            blocks
-        },
-        id: a.id,
-        layer: a.def.layer,
-        radius: a.def.radius,
+        blocks,
+        id,
+        layer: def.layer,
+        radius: def.radius,
     }
 }
 #[derive(Clone, Copy)]
