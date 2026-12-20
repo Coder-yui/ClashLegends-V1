@@ -21,6 +21,7 @@ import { BattleTerrain } from "../terrain/terrain";
 import { GroundMarks } from "./unit-ground-marks";
 import { type ControlPoints } from "./health-bars";
 import { type Frame, type Unit } from "../battle/frame";
+import type { Point } from "../battle/presentation";
 import { castPack, modelBinding, followupProfile, clipTime, motionFor, profileFor, type ModelProfile } from "../motion/index";
 import { enableStructureShadows } from "./surfaces.ts";
 import { type ModelAsset, ModelResources } from "./assets.ts";
@@ -437,12 +438,12 @@ export class BattleModels {
     }
   }
 
-  private prepareCamera(frame: Frame, cinema: boolean) {
+  private prepareCamera(frame: Frame, cinema: boolean, offset: Point) {
     const { width, height, projection } = frame.map;
     const viewWidth = width + 2 * fieldMargin;
     const viewHeight = (height + 2 * fieldMargin) * projection;
-    let left = -viewWidth / 2, right = viewWidth / 2;
-    let top = viewHeight / 2, bottom = -viewHeight / 2;
+    let left = -viewWidth / 2 - offset.x, right = left + viewWidth;
+    let top = viewHeight / 2 + offset.y * projection, bottom = top - viewHeight;
     if (this.overlay && !cinema) {
       // The overlay defines map coordinates. The 3D canvas may show more scenery
       // on any side, e.g. on a wide screen or when the workbench is panned.
@@ -824,13 +825,13 @@ export class BattleModels {
 
   // Pose order matters. Bind live rigs before cues and read sockets only after
   // the final sample. A settled game may still advance its death clock.
-  render(frame: Frame, tick: number, deathTick = tick, cinema = false, placement?: Placement) {
+  render(frame: Frame, tick: number, deathTick = tick, cinema = false, placement?: Placement, offset = { x: 0, y: 0 }) {
     this.resized.clear();
     this.placeGhosts(frame, placement);
     this.metrics.previewModels = this.ghosts.length;
     this.metrics.hitFrames.length = 0;
     const { width, height } = frame.map;
-    const camera = this.prepareCamera(frame, cinema);
+    const camera = this.prepareCamera(frame, cinema, offset);
     const groundSpells = spellsWithGroundWarnings(frame, tick);
     const markCapacity = frame.units.length + groundSpells.length;
     if (markCapacity > this.ground.capacity) {

@@ -14,6 +14,7 @@ import {
 } from "../battle/deployment-preview";
 import type { DeploymentField } from "./use-deployment-input";
 import type { Card } from "../platform/api";
+import { entranceShake } from "./entrance-shake";
 import { skillNotices } from "./skill-notices";
 import { fieldMargin, fieldPoint } from "../battle/projection";
 import { drawSummonFlight } from "../battle/summon-flight";
@@ -73,12 +74,6 @@ function draw(
     ctx.fillStyle = color;
     ctx.fillRect(left, top, w, h);
   }
-  ctx.clearRect(
-    -fieldMargin,
-    -fieldMargin,
-    width + 2 * fieldMargin,
-    height + 2 * fieldMargin,
-  );
   if (!frame.map.terrain && !models)
     for (const [x0, y0, x1, y1] of frame.map.obstacles) {
       rect(
@@ -480,6 +475,8 @@ export function Battlefield({
     let models: BattleModels | undefined;
     const dockMask = dockDeploymentMask();
     const notices = skillNotices(cards);
+    const shake = entranceShake(cards);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const paths: MovementPaths = {active: new Map(), traces: new Set()};
     let disposed = false,
       raf = 0,
@@ -541,6 +538,7 @@ export function Battlefield({
         notices.prepare(frame);
         models?.effects.prepare(frame, deck, current.current.activeSkills);
         if (clock.push(frame, now)) {
+          shake.reset(frame.presentation.cursor);
           paths.active.clear();
           paths.traces.clear();
           models?.reset(frame.presentation.cursor, frame.presentation.motion);
@@ -556,11 +554,15 @@ export function Battlefield({
           ? tick + Math.min(160, (now - endedAt) / tickMs)
           : tick;
       const free = !!models && shot.current.cinema;
-      models?.render(shown, tick, visualTick, free, placement);
+      const offset = shake.sample(shown, tick,
+        playback > 0 && !free && !placement && !reducedMotion.matches);
+      models?.render(shown, tick, visualTick, free, placement, offset);
       audio.render(shown, tick, playback, connected, frame.presentation.cursor, visualTick,
         (owner, bone) => models?.fragmentPosition(owner, bone, shown.map));
       if (!free) {
-        ctx!.setTransform(1, 0, 0, 1, fieldMargin, fieldMargin);
+        ctx!.resetTransform();
+        ctx!.clearRect(0, 0, surface.width, surface.height);
+        ctx!.translate(fieldMargin + offset.x, fieldMargin + offset.y);
         draw(
           ctx!,
           shown,
@@ -592,6 +594,8 @@ export function Battlefield({
           new CustomEvent("battle-render", {
             detail: {
               tick,
+              shakeX: offset.x,
+              shakeY: offset.y,
               ms: performance.now() - start,
               ...models?.metrics,
               vfx: models?.effects.metrics,

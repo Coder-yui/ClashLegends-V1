@@ -3,6 +3,7 @@ import test from "node:test";
 import { battleTime, formatTime, secondsAt, ticksAt } from "../src/battle/time.ts";
 import { FrameStream } from "../src/battle/presentation.ts";
 import { BattleClock } from "../src/battle/clock.ts";
+import { entranceShake } from "../src/field/entrance-shake.ts";
 import { WalkPath, moveStatus, slowLifetime } from "../src/battle/status-effects.ts";
 import {
   activeSlots,
@@ -20,6 +21,51 @@ function packet(tick, after, cursor, baseline = false) {
   return { tick, presentation: { after, cursor, baseline, events, motion: { tick } } };
 }
 const sequences = (events) => events.map((e) => e.seq);
+
+test("8+ gold spawns shake both axes irregularly for half a second with diminishing peaks", () => {
+  const shake = entranceShake([
+    { id: "light", type: "unit", cost: 7 },
+    { id: "heavy", type: "unit", cost: 8 },
+    { id: "tower", type: "building", cost: 9 },
+    { id: "giant", type: "unit", cost: 10 },
+  ]);
+  function spawn(seq, tick, kind, team = 0) {
+    return {
+      map: { height: 1280, projection: 0.81 }, presentation: { cursor: seq },
+      units: [{ id: seq, kind, team, deployStart: tick }],
+      cues: [{ seq, tick, fact: { kind: "spawned", data: seq } }],
+    };
+  }
+  const rest = { x: 0, y: 0 };
+  assert.deepEqual(shake.sample(spawn(1, 1, "light"), 2, true), rest);
+  assert.deepEqual(shake.sample(spawn(2, 2, "tower"), 3, true), rest);
+  const first = spawn(3, 3, "heavy");
+  assert.deepEqual(shake.sample(first, 3, true), rest);
+  const next = spawn(4, 4, "giant", 1);
+  const samples = Array.from({ length: 501 }, (_, ms) =>
+    shake.sample(ms < 50 ? first : next, 3 + ticksAt(ms / 1000), true));
+  for (const axis of ["x", "y"]) {
+    assert.ok(samples.some(p => p[axis] < 0) && samples.some(p => p[axis] > 0));
+  }
+  const distance = samples.map(p => Math.hypot(p.x / first.map.projection, p.y));
+  const peaks = distance.flatMap((d, i) => d > distance[i - 1] && d > distance[i + 1] ? [i] : []);
+  assert.ok(peaks.length >= 5);
+  assert.ok(new Set(peaks.slice(1).map((ms, i) => ms - peaks[i])).size >= 3);
+  assert.ok(peaks.slice(1).every((ms, i) => distance[ms] < distance[peaks[i]]));
+  assert.ok(distance[peaks[0]] < first.map.height * 0.005);
+  assert.ok(distance[490] > 0);
+  assert.deepEqual(samples[500], rest);
+  const enemy = spawn(5, 23, "giant", 1);
+  const other = shake.sample(enemy, 24, true);
+  assert.notDeepEqual(other, rest);
+  assert.notDeepEqual(other, samples[50]);
+  assert.deepEqual(shake.sample(enemy, 24, true), other);
+  assert.deepEqual(shake.sample(enemy, 24, false), rest);
+  first.units[0].deployStart = 50;
+  assert.deepEqual(shake.sample({ ...enemy, units: first.units, cues: [] }, 51, true), rest);
+  shake.reset(enemy.presentation.cursor);
+  assert.deepEqual(shake.sample(enemy, 24, true), rest);
+});
 
 test("slow trails require actual self-propelled steps, even between two host frames", () => {
   const unit = { id: 3, kind: "sett", hp: 300, activity: "Chase", movementRate: 500,
