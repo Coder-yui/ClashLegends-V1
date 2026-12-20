@@ -84,8 +84,7 @@ export function useDeploymentInput({
     if (!frame || !canPlay()) return;
     const target = placementAt(frame, slot, point, me, armedSkill);
     if (!target) return;
-    if (!target.inDeploymentZone) blocked(states.invalid.label);
-    else if (frame.gold < target.cost) blocked(states.poor.label);
+    if (target.state !== "legal") blocked(states[target.state].label);
     else play(slot, point);
   }
   function start(

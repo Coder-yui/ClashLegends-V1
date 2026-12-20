@@ -16,7 +16,7 @@ for (const { card, side, point, ruin, members, occupant } of cases) {
     x: side ? map.width / map.tile - width - x : x,
     y: side ? map.height / map.tile - height - y : y, width, height,
   }));
-  const units = occupant ? [{kind: occupant.key, x: occupant.point[0], y: occupant.point[1], controls: [],
+  const units = occupant ? [{kind: occupant.key, x: occupant.point[0], y: occupant.point[1], controls: occupant.stasis ? ["Stasis"] : [],
     radius: rules[occupant.key].radius, structure: rules[occupant.key].type === "building"}] : [];
   for (const played of [card, "mirror"]) {
     const frame = { map, hand: [played], lastCard: card, costs: [1], gold: 10, units, deployment: [zone],
@@ -24,6 +24,11 @@ for (const { card, side, point, ruin, members, occupant } of cases) {
     const preview = placementAt(frame, 0, {x:point[0], y:point[1]}, side);
     const label = played === card ? card : `mirror of ${card}`;
     assert.equal(preview?.state, members ? "legal" : "invalid", label);
+    if (!members && occupant) {
+      const empty = placementAt({ ...frame, units: [] }, 0, {x:point[0], y:point[1]}, side);
+      assert.equal(empty.state, "legal", label);
+      assert.deepEqual([preview.x, preview.y], [empty.x, empty.y], label);
+    }
     if (members) assert.deepEqual(preview.members.map(p => [p.x,p.y]), members, label);
   }
 }
@@ -310,6 +315,24 @@ try {
     await cleared();
     assert.equal(plays.length, beforeDrag);
 
+    // A visible building blocks the original pointer on both seats. No
+    // adjacent legal site may turn the release into a play.
+    frame.gold = 6;
+    frame.units = [{
+      id: 8, kind: "gold_ward", team: me, structure: true, radius: 22,
+      x: me ? 440 : 280, y: me ? 400 : 880, hp: 640, maxHp: 640,
+      controls: [], activity: "Idle", facing: { x: 0, y: me ? 1 : -1 },
+      attack: null, target: null, movementRate: 1000, since: 0, actionSerial: 0,
+      skill: null, castStart: 0, impactTick: 0, castEnd: 0, frozen: false,
+    }];
+    frame.tick++;
+    socket.send(JSON.stringify(frame));
+    await grab(1);
+    await moveTo(homePoint);
+    await state("invalid");
+    await letGo();
+    assert.equal(plays.length, beforeDrag);
+    frame.units = [];
     frame.gold = 3;
     frame.tick++;
     socket.send(JSON.stringify(frame));

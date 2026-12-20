@@ -217,6 +217,15 @@ fn simultaneous_buildings_claim_distinct_sites_in_command_order() {
 fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
     for case in ["mirror", "new_card", "independent"] {
         let mut g = game("target_dummy", 0);
+        // Two legal 2x2 sites. Only exhaustion of both should cause a refund.
+        g.map.sides[0].home = [(8, 21), (4, 20)]
+            .map(|(x, y)| Tiles {
+                x,
+                y,
+                width: 2,
+                height: 2,
+            })
+            .to_vec();
         let (hand, slot) = draw(&mut g, "target_dummy");
         let other = (slot + 1) % 4;
         if case != "new_card" {
@@ -243,22 +252,17 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
             if case == "new_card" { slot } else { other },
             false,
         );
-        {
-            if let Intent::Play { point, .. } = &mut follow.intent {
-                *point = Point::new(180., 820.)
-            }
-            let blocker = g
-                .battle
-                .spawn(
-                    Team::Blue,
-                    Point::new(360., 880.),
-                    units::unit("melee_minion"),
-                )
-                .unwrap();
-            // Stasis is fixed, unlike an ordinary troop walking into the site.
-            g.battle.control(blocker, Control::Stasis, 99).unwrap();
+        if let Intent::Play { point, .. } = &mut follow.intent {
+            *point = Point::new(180., 820.)
         }
         g.schedule(0, follow).unwrap();
+        for site in [Point::new(360., 880.), Point::new(200., 840.)] {
+            let blocker = g
+                .battle
+                .spawn(Team::Blue, site, units::unit("melee_minion"))
+                .unwrap();
+            g.battle.control(blocker, Control::Stasis, 99).unwrap();
+        }
         for _ in 0..COMMAND_DELAY {
             g.step(&[]);
         }
@@ -335,9 +339,16 @@ fn admission_cannot_reveal_a_hidden_occupant_or_reorder_a_seats_draws() {
     }
     assert_eq!(
         g.take_seat_completions(),
-        [(0, hand.acknowledged + 1, Err(MatchError::Placement))]
+        [(0, hand.acknowledged + 1, Ok(()))]
     );
-    assert_eq!(g.view(Team::Blue).own.hand, hand.hand);
+    assert_eq!(g.view(Team::Blue).own.hand[slot], hand.next);
+    assert_eq!(g.players[0].gold, hand.gold - hand.costs[slot]);
+    assert_eq!(g.battle.actors[&blocker].pos, tile);
+    assert!(g
+        .battle
+        .actors
+        .values()
+        .any(|a| a.def.key == "target_dummy" && a.pos == Point::new(360., 840.)));
 }
 
 #[test]
@@ -397,10 +408,12 @@ fn mirror_waits_twice_without_blocking_following_cards() {
 
 #[test]
 fn mirror_rechecks_the_site_without_recharging_or_refunding() {
-    for (when, blocker, y) in [
-        (1, "target_dummy", 800.),
-        (11, "target_dummy", 800.),
-        (11, "melee_minion", 880.),
+    for (when, blocker, stasis, y) in [
+        (1, "target_dummy", false, 800.),
+        (11, "target_dummy", false, 800.),
+        (11, "melee_minion", false, 880.),
+        (1, "melee_minion", true, 840.),
+        (11, "melee_minion", true, 840.),
     ] {
         let mut g = game("target_dummy", 0);
         g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
@@ -419,6 +432,9 @@ fn mirror_rechecks_the_site_without_recharging_or_refunding() {
                     .spawn(Team::Blue, original, units::unit(blocker))
                     .unwrap();
                 g.battle.actors.get_mut(&block).unwrap().ready_tick = 999;
+                if stasis {
+                    g.battle.control(block, Control::Stasis, 99).unwrap();
+                }
             }
             g.step(&[]);
             if step < 20 {
@@ -450,7 +466,7 @@ fn mirror_rechecks_the_site_without_recharging_or_refunding() {
             .values()
             .any(|a| a.id != block && a.def.key == "target_dummy" && a.pos == site));
         let b = &g.battle.actors[&block];
-        if blocker == "melee_minion" {
+        if blocker == "melee_minion" && !stasis {
             assert!((b.pos - original).length() >= 36.5);
         } else {
             assert_eq!(b.pos, original);
@@ -458,23 +474,26 @@ fn mirror_rechecks_the_site_without_recharging_or_refunding() {
     }
 }
 
-fn troop_order(mirrored: bool) -> (ClassicMatch, HandView, usize) {
-    let mut g = game("melee_minion", 0);
+fn card_order(source: &'static str, mirrored: bool) -> (ClassicMatch, HandView, usize) {
+    let mut g = game(source, 0);
     let key = if mirrored {
         g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
-        play(&mut g, "melee_minion", Point::new(180., 820.)).unwrap();
+        play(&mut g, source, Point::new(180., 820.)).unwrap();
         "mirror"
     } else {
-        "melee_minion"
+        source
     };
     let (hand, slot) = draw(&mut g, key);
     (g, hand, slot)
 }
 
 #[test]
-fn troop_admission_rejects_an_already_occupied_tile_before_payment() {
-    for mirrored in [false, true] {
-        let (mut g, hand, slot) = troop_order(mirrored);
+fn admission_rejects_an_already_occupied_tile_before_payment() {
+    for (source, mirrored) in ["melee_minion", "target_dummy"]
+        .into_iter()
+        .flat_map(|key| [(key, false), (key, true)])
+    {
+        let (mut g, hand, slot) = card_order(source, mirrored);
         g.battle
             .spawn(
                 Team::Blue,
@@ -497,7 +516,7 @@ fn troop_admission_rejects_an_already_occupied_tile_before_payment() {
 
 #[test]
 fn hidden_building_only_affects_the_physical_landing() {
-    let (mut g, hand, slot) = troop_order(false);
+    let (mut g, hand, slot) = card_order("melee_minion", false);
     let site = Point::new(360., 880.);
     let trap = g
         .battle
@@ -521,7 +540,7 @@ fn hidden_building_only_affects_the_physical_landing() {
 
 #[test]
 fn release_reuses_the_original_aim_when_a_temporary_obstruction_disappears() {
-    let (mut g, hand, slot) = troop_order(true);
+    let (mut g, hand, slot) = card_order("melee_minion", true);
     let aim = Point::new(340., 860.);
     g.schedule(g.tick(), command(&hand, slot, false)).unwrap();
     let building = g
@@ -556,7 +575,7 @@ fn release_reuses_the_original_aim_when_a_temporary_obstruction_disappears() {
 fn troop_release_projects_onto_the_body_boundary_without_snapping_or_refunding() {
     // Same obstruction before an ordinary release, before the mark, and during charge.
     for (mirrored, when) in [(false, 1), (true, 1), (true, 11)] {
-        let (mut g, hand, slot) = troop_order(mirrored);
+        let (mut g, hand, slot) = card_order("melee_minion", mirrored);
         let order = command(&hand, slot, false);
         let start = g.tick();
         assert_eq!(g.schedule(start, order), Ok(start + COMMAND_DELAY));

@@ -220,9 +220,8 @@ function formation(rule: Rule, form: string, me: number) {
   return offsets.map((p) => ({ kind: p.kind, x: p.x - midX, y: p.y - midY }));
 }
 
-// A troop that cannot stand at its formation offset lands at the closest
-// legal center. Only visible structures and stasis bodies participate here.
-function troopCenter(frame: Frame, kind: string, desired: Point, me: number) {
+// Only visible structures and stasis bodies participate in the preview.
+function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
   const rule = rules[kind];
   const radius = rule?.radius ?? 14;
   const { width, height } = frame.map;
@@ -253,6 +252,9 @@ function troopCenter(frame: Frame, kind: string, desired: Point, me: number) {
         u.radius + radius + (u.structure ? 1.5 : 0),
     );
   if (legal(desired.x, desired.y)) return desired;
+  // Only troops may adjust their formation offsets. An occupied building
+  // site stays invalid until the player chooses another grid position.
+  if (rule?.type === "building") return;
 
   const gap = 0.00001;
   const xs = [radius, width - radius],
@@ -371,8 +373,8 @@ export function placementAt(
   const ruined = rule.tower_ruin_foundation && frame.ruinedTowers?.find(p =>
     dock ? Math.abs(pointer.x - p.x) <= tile / 2 && Math.abs(pointer.y - p.y) <= tile / 2 :
       p.x === gridX && p.y === gridY);
-  let x = ruined ? ruined.x : gridX;
-  let y = ruined ? ruined.y : gridY;
+  const x = ruined ? ruined.x : gridX;
+  const y = ruined ? ruined.y : gridY;
   const regions = frame.deployment[slot];
   function inZone(cx: number, cy: number) {
     const left = Math.round((cx - ox - half) / tile);
@@ -384,47 +386,12 @@ export function placementAt(
     return true;
   }
 
-  const inDeploymentZone = !!ruined || inZone(x, y);
-  let valid = inDeploymentZone;
+  let valid = !!ruined || inZone(x, y);
   let members: { kind: string; x: number; y: number }[] = [];
   if (!spell) {
-    const building = rule.type === "building";
-    const radius = rules[form].radius ?? 14;
-    const terrain = (cx: number, cy: number) =>
-      dock && overlapsDockTerrain(frame.map, cx, cy, half);
-    const occupied = (cx: number, cy: number) => frame.units.some(u =>
-      u.structure && (overlapsStructure(frame.map, u, cx, cy, half) ||
-        (building && Math.hypot(cx - u.x, cy - u.y) < radius + u.radius + 1.5)));
-    // Ordinary troops are pushed on spawn. Stasis and terrain remain solid.
-    const physical = (cx: number, cy: number) => !building || (
-      cx >= radius && cx <= width - radius && cy >= radius && cy <= height - radius &&
-      ![frame.map.obstacles, frame.map.landObstacles ?? []].some(rects => rects.some(
-        ([l, t, r, b]) => cx >= l - radius && cx <= r + radius && cy >= t - radius && cy <= b + radius,
-      )) && !frame.units.some(u => !u.structure && !(u.air ?? rules[u.kind]?.is_air) &&
-        u.controls.includes("Stasis") && Math.hypot(cx - u.x, cy - u.y) < radius + u.radius)
-    );
-    if (!ruined && terrain(x, y)) valid = false;
-    if (valid && occupied(x, y)) {
+    if (!ruined && dock && overlapsDockTerrain(frame.map, x, y, half)) valid = false;
+    if (frame.units.some(u => u.structure && overlapsStructure(frame.map, u, x, y, half)))
       valid = false;
-      if (building) {
-        // Match the host's squared distance and team-relative tie break.
-        const forward = me ? 1 : -1;
-        const startX = x, startY = y;
-        let best = Infinity;
-        for (let cy = oy + half; cy <= height - oy - half; cy += tile) {
-          for (let cx = ox + half; cx <= width - ox - half; cx += tile) {
-            const dist = (cx - startX) ** 2 + (cy - startY) ** 2;
-            if (dist > best || (dist === best && (cy !== y ? cy - y : cx - x) * forward <= 0)) continue;
-            if (!inZone(cx, cy) || terrain(cx, cy) || occupied(cx, cy) || !physical(cx, cy)) continue;
-            best = dist;
-            x = cx;
-            y = cy;
-            valid = true;
-          }
-        }
-      }
-    }
-    if (!physical(x, y)) valid = false;
     members = formation(rule, form, me).map((p) => {
       const r = rules[p.kind]?.radius ?? 14;
       const px = x + p.x,
@@ -434,9 +401,9 @@ export function placementAt(
       if (rule.deploy_formation_requires_in_bounds && (mx !== px || my !== py))
         valid = false;
       const pos =
-        rule.type === "building" || !valid
+        !valid
           ? { x: mx, y: my }
-          : troopCenter(frame, p.kind, { x: px, y: py }, me);
+          : bodyCenter(frame, p.kind, { x: px, y: py }, me);
       if (!pos) valid = false;
       return { kind: p.kind, ...(pos ?? { x: mx, y: my }) };
     });
@@ -458,9 +425,8 @@ export function placementAt(
     state,
     members,
     cost,
-    inDeploymentZone,
     spell,
-    ruin: !!ruined && x === ruined.x && y === ruined.y,
+    ruin: !!ruined,
     radius: spell ? radii.outer : 0,
     inner: spell ? radii.inner : 0,
     executePreview: key === "stellar_convergence" && !!active,

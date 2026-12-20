@@ -380,10 +380,6 @@ impl ClassicMatch {
                 .values()
                 .filter(|a| a.def.role.structure() && viewer.is_none_or(|t| a.visible_to(t)))
             {
-                if def.role.structure() && (a.pos - pos).length() < a.def.radius + def.radius + 1.5
-                {
-                    return true;
-                }
                 if !side.routes.is_empty() && matches!(a.def.role, Role::Nexus | Role::LaneTower) {
                     let d = a.pos - pos;
                     if (d.x.abs() - half).max(0.).powi(2) + (d.y.abs() - half).max(0.).powi(2)
@@ -401,11 +397,17 @@ impl ClassicMatch {
             }
             false
         };
-        if !occupied(pos) {
-            return Ok(pos);
+        // Never move the player's aim to accept an illegal play. Only an
+        // already admitted building may relocate when its site is blocked.
+        if phase == PlacementPhase::Admission {
+            return (!occupied(pos)).then_some(pos).ok_or(MatchError::Placement);
         }
-        if !def.role.structure() {
-            return Err(MatchError::Placement);
+        // The footprint and the physical body are independent constraints.
+        // A same-layer stasis body blocks only the latter.
+        let blocks = self.battle.placement_blocks(None);
+        let query = self.battle.placement_query(def, &blocks);
+        if !occupied(pos) && !query.overlaps_block(pos) {
+            return Ok(pos);
         }
 
         // Grid centers include even footprints and the surveyed map's origin.
@@ -424,7 +426,7 @@ impl ClassicMatch {
                 if best.is_some_and(|(prev, _)| prev <= rank)
                     || !in_zone(candidate)
                     || occupied(candidate)
-                    || !self.battle.can_place(candidate, def, viewer)
+                    || !query.legal(candidate)
                 {
                     continue;
                 }

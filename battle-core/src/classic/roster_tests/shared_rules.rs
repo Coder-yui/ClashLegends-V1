@@ -565,9 +565,13 @@ fn deployments_match_the_preview_fixtures() {
                 .find(|c| c.key == body["key"])
                 .unwrap()
                 .key;
-            g.battle
+            let id = g
+                .battle
                 .spawn(team, point(&body["point"]), units::unit(kind))
                 .unwrap();
+            if body["stasis"] == true {
+                g.battle.control(id, Control::Stasis, 99).unwrap();
+            }
         }
         let result = g.formation_placements(
             card,
@@ -586,6 +590,19 @@ fn deployments_match_the_preview_fixtures() {
             );
         } else {
             assert!(result.is_err(), "{case}");
+        }
+        // The same board seen only after admission may require a new site.
+        if let Some(expected) = case.get("release") {
+            let plan = g
+                .formation_placements(
+                    card,
+                    card.key,
+                    team,
+                    point(&case["point"]),
+                    PlacementPhase::Release,
+                )
+                .unwrap();
+            assert_eq!(plan.center, point(expected), "{case}");
         }
     }
 }

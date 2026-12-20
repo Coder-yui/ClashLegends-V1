@@ -290,8 +290,9 @@ try {
     previous = to;
   }
   // The burst follows the actual release, including sub-tile body corrections.
-  for (const [source, obstacle] of [
+  for (const [source, obstacle, stasis] of [
     ["target_dummy", "training_unit_dummy"],
+    ["target_dummy", "training_unit_dummy", true],
     ["target_dummy", "gold_ward"],
     ["melee_minion", "target_dummy"],
   ]) {
@@ -308,10 +309,11 @@ try {
     await page.waitForFunction((e) => latest.lab.epoch > e && shown === 10, start);
     const mark = await page.evaluate(() => mirrorPaths[10][0]);
     assert.deepEqual(mark.path, [aim]);
-    await page.evaluate((card) => {
+    await page.evaluate(({card, stasis}) => {
       edit({ action: "deploy", card, skill: null, team: 1, x: 360, y: 880 });
+      if (stasis) edit({ action: "control", kind: "stasis" });
       for (let i = 0; i < 10; i++) edit({ action: "step" });
-    }, obstacle);
+    }, {card: obstacle, stasis});
     await page.waitForFunction(() => shown === 20 && latest.tick === 20);
     const result = await page.evaluate(() => ({
       path: mirrorPaths[20][0], draws: window.draws, units: latest.units,
@@ -322,20 +324,25 @@ try {
       const delta = (23 + 12 + 1.5) / Math.SQRT2;
       assert.ok(Math.hypot(x - (360 - delta), y - (880 - delta)) < 0.001);
     } else {
-      assert.deepEqual([x, y], [360, obstacle === "gold_ward" ? 800 : 880]);
+      // The troop snaps to (380,900). Its stasis body clears the adjacent
+      // center, whereas overlapping 2x2 buildings need two full tiles.
+      assert.deepEqual([x, y], [360, stasis ? 840 : obstacle === "gold_ward" ? 800 : 880]);
     }
     assert.deepEqual(result.draws.map(d => d.position), [[x - 360, 0, y - 640]]);
     const copies = result.units.filter(u => u.kind === source);
     assert.equal(copies.length, 2);
     assert.ok(copies.some(u => Math.hypot(u.x - x, u.y - y) < 0.001));
     const blocker = result.units.find(u => u.kind === obstacle);
-    if (blocker.structure) assert.deepEqual([blocker.x, blocker.y], [360, 880]);
+    if (stasis) {
+      assert.ok(blocker.controls.includes("Stasis"));
+      assert.deepEqual([blocker.x, blocker.y], [380, 900]);
+    } else if (blocker.structure) assert.deepEqual([blocker.x, blocker.y], [360, 880]);
     else assert.ok(Math.hypot(blocker.x - 360, blocker.y - 880) >= 42.49);
-    console.log({ source, obstacle, x, y });
+    console.log({ source, obstacle, stasis: !!stasis, x, y });
     if (process.env.MIRROR_CAPTURE)
       await page.screenshot({
         clip: { x: 760, y: 355, width: 460, height: 335 },
-        path: join(process.env.MIRROR_CAPTURE, "blocked-" + obstacle + ".png"),
+        path: join(process.env.MIRROR_CAPTURE, "blocked-" + obstacle + (stasis ? "-stasis" : "") + ".png"),
       });
   }
   const button = (name) => page.getByRole("button", { name, exact: true });

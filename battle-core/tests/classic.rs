@@ -242,7 +242,12 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
             .into_iter()
             .filter_map(|team| bot_input(team, &g.view(team)))
             .collect();
-        record.step(&mut g, &cmds).unwrap();
+        let receipts = record.step(&mut g, &cmds).unwrap();
+        if g.tick() == 3764 {
+            // Red tried to play a second tombstone on a visible occupied site.
+            assert_eq!(receipts, [Err(MatchError::Placement)]);
+            assert_eq!(g.view(Team::Red).own.hand[3], "tombstone");
+        }
         if [100, 1000, 2000, 2761].contains(&g.tick()) || g.result().is_some() {
             let view = g.view(Team::Blue);
             checkpoints.push((
@@ -259,8 +264,8 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         }
         g.drain_events().for_each(drop);
     }
-    // classic-30, seed 2026. Blue can now deploy over a siege minion at
-    // (220, 820) on tick 2770. Pin that admission as well as the new endpoint.
+    // classic-32, seed 2026. The first rejected tombstone at tick 3763
+    // preserves the hand and changes the final overtime state.
     assert_eq!(
         checkpoints,
         [
@@ -268,7 +273,7 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
             (1000, 14, 16734, 44, 1),
             (2000, 17, 16698, 87, 1),
             (2761, 19, 17551, 121, 0),
-            (4895, 25, 14868, 213, 1),
+            (5916, 29, 14929, 258, 2),
         ]
     );
     assert!(record.commands.len() > 30);

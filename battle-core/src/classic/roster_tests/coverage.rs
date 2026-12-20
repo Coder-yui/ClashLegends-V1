@@ -205,18 +205,18 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         assert!(g.tick() <= 6100);
         checkpoints.push(samples);
     }
-    // classic-30 keeps building casts that previously failed on troop contact
-    // or a contested foundation. Pin both outcomes and strike counts.
+    // classic-32 rejects occupied sites at admission. First changes are
+    // seed 11's turret at tick 3013 and seed 91's dummy at tick 299.
     assert_eq!(
         checkpoints,
         [
-            vec![(1000, 16283, 117), (3700, 10945, 546)],
+            vec![(1000, 16283, 117), (3700, 11913, 536)],
             vec![(1000, 13745, 137), (3597, 9357, 539)],
             // Seed 43 includes Mirror. Its copies now enter ten ticks after the mark.
             vec![(1000, 14772, 254), (1984, 9516, 572)],
             vec![(1000, 15552, 187), (3465, 11393, 797)],
             vec![(1000, 15822, 104), (3700, 12010, 518)],
-            vec![(1000, 15835, 166), (3700, 11003, 723)],
+            vec![(1000, 16105, 177), (3700, 10971, 724)],
             vec![(1000, 14957, 121), (3555, 9541, 529)],
         ]
     );
