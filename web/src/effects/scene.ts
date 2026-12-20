@@ -16,12 +16,12 @@ import { Group, Matrix4, Quaternion, Vector3, Mesh, type Object3D } from "three"
 import { ArrivalModels } from "./special/pantheon-arrival";
 import { BurrowRocks } from "./special/reksai-rocks";
 import { EvolutionComets } from "./special/evolution-comets";
+import type { MirrorCast } from "./special/mirror-cast";
 import type { AttackSlow } from "./special/attack-slow";
 import type { HasteWind } from "./special/movement";
 import { slowSystem, type WalkPath } from "../battle/status-effects";
 import { RestorationHeal, restorationDuration, restorationSystem } from "./special/restoration-heal";
 import { regenerationSystem, VoidRegeneration } from "./special/void-regeneration";
-import { MirrorCast } from "./special/mirror-cast";
 import { RewindHistory } from "./special/rewind-history";
 import type { Frame, Unit } from "../battle/frame";
 import type { Point } from "../battle/presentation";
@@ -119,9 +119,9 @@ export class EffectScene {
   readonly attackSlow = new Map<number, { start: number; effect: AttackSlow }>();
   readonly haste = new Map<number, { start: number; effect: HasteWind }>();
   readonly slowPaths = new Map<number, WalkPath>();
+  readonly mirrors = new Map<number, { start: number; system: string; effect: MirrorCast }>();
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   readonly regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
-  readonly mirrors: MirrorCast[] = [];
   comets?: EvolutionComets;
   readonly tracks = new Map<string, Track>();
   private lastUse = new Map<string, number>();
@@ -363,6 +363,12 @@ export class EffectScene {
         ...(i.sampleAge !== undefined && { sampleAge: i.sampleAge }),
         cutoff: i.cutoff,
       }));
+    for (const [id, { start, system, effect }] of this.mirrors) {
+      const { root, drawn } = effect;
+      if (drawn) active.push({ key: "mirror/" + id, system, start,
+        scale: root.scale.toArray(), position: root.position.toArray(),
+        orientation: root.quaternion.toArray(), particles: drawn, cutoff: undefined });
+    }
     for (const [id, { start, pulse }] of this.restoration) {
       if (!pulse.root.visible) continue;
       active.push({ key: "heal/" + id, system: restorationSystem, start,
@@ -389,8 +395,8 @@ export class EffectScene {
   }
   reset(cursor: number) {
     this.slowPaths.clear();
-    for (const mirror of this.mirrors) mirror.dispose();
-    this.mirrors.length = 0;
+    for (const { effect } of this.mirrors.values()) effect.dispose();
+    this.mirrors.clear();
     for (const entries of [this.attackSlow, this.haste]) {
       for (const { effect } of entries.values()) effect.dispose();
       entries.clear();

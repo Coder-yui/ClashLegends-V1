@@ -1,3 +1,4 @@
+import { MirrorPreview } from "./mirror-preview";
 import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
 import { groundElevation } from "../geometry/model-height";
@@ -92,6 +93,7 @@ export default function EffectPreview({
     ]);
     return workbenchEffectGroups(kind, skills, members, [...related].filter(n => systems[n]));
   }, [kind, skills, members]);
+  if (kind === "mirror") return <MirrorPreview team={rangeToggle.team ?? 0} />;
   return groups.length ? (
     <EffectInspector
       key={kind}
@@ -101,7 +103,7 @@ export default function EffectPreview({
       groups={groups}
     />
   ) : (
-    <p className="wb-empty">{kind === "mirror" ? "镜像分晶 · 项目绘制于施放中心，地面画布 112 × 144 战场单位，固定尺寸。" : "当前对象暂无已接入的特效。"}</p>
+    <p className="wb-empty">当前对象暂无已接入的特效。</p>
   );
 }
 

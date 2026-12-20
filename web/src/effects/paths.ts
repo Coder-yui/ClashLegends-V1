@@ -7,7 +7,7 @@ import { bodyGrowth, effectBody, worldPerParticleUnit } from "./size/dimensions"
 import { profileFor } from "../motion/index";
 import { Quaternion, Vector3, type Object3D } from "three";
 import { arrivalPose, arrivalScale } from "./special/pantheon-arrival";
-import { MirrorCast } from "./special/mirror-cast";
+import { MirrorCast, mirrorTail } from "./special/mirror-cast";
 import type { EffectPath, Frame } from "../battle/frame";
 import type { Point } from "../battle/presentation";
 import { animationClipEffects } from "./bindings/animation-effects";
@@ -305,14 +305,31 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, socket } = input;
   const burrows = new Set<number>();
   const pantheons = new Set<number>();
-  let mirrorCount = 0;
+  const mirrors = new Set<number>();
   for (const path of frame.effectPaths ?? []) {
     if (tick < path.start || tick >= path.end || !path.path.length) continue;
     if (path.kind === "mirror") {
-      const mirror = scene.mirrors[mirrorCount] ??= new MirrorCast();
-      if (!mirror.root.parent) scene.root.add(mirror.root);
-      mirror.sample(path, tick, frame.map, scene.seat);
-      mirrorCount++;
+      // Audio tails keep the path alive longer than the last visible shard.
+      if (tick >= path.impact + mirrorTail * ticksPerSecond) continue;
+      const enhanced = path.sourceKind === "mirror_enhanced";
+      const burst = tick >= path.impact;
+      const system = "mirror/" + (enhanced ? "enhanced_" : "") + (burst ? "burst" : "form");
+      let instance = scene.mirrors.get(path.owner);
+      if (!instance) {
+        instance = { effect: new MirrorCast(), start: path.start, system };
+        scene.mirrors.set(path.owner, instance);
+        scene.root.add(instance.effect.root);
+      }
+      mirrors.add(path.owner);
+      instance.start = burst ? path.impact : path.start;
+      instance.system = system;
+      const { effect } = instance;
+      const sign = scene.seat ? -1 : 1, point = path.path[0];
+      effect.root.position.set(sign * (point.x - frame.map.width / 2), 0, sign * (point.y - frame.map.height / 2));
+      effect.sample((tick - path.start) / ticksPerSecond,
+        Number(path.team === "Red") !== scene.seat, enhanced, scene.quality === "low");
+      scene.metrics.instances++;
+      scene.metrics.particles += effect.drawn;
       continue;
     }
     renderPath(scene, path, tick, frame, socket);
@@ -325,9 +342,11 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
       scene.arrivals.show(path, tick, frame, scene.seat);
     }
   }
-  while (scene.mirrors.length > mirrorCount) scene.mirrors.pop()!.dispose();
+  for (const [id, { effect }] of scene.mirrors) {
+    if (mirrors.has(id)) continue;
+    effect.dispose();
+    scene.mirrors.delete(id);
+  }
   scene.rocks.retain(burrows);
   scene.arrivals.retain(pantheons);
-  scene.metrics.particles += mirrorCount;
-  scene.metrics.instances += mirrorCount;
 }
