@@ -199,11 +199,12 @@ impl Workbench {
             mirror: key == "mirror",
             enhanced: card.skill_uses > 0 && card.skill_key.is_some(),
         };
+        self.game
+            .deployment_center(play, team, PlacementPhase::Admission)?;
         if play.mirror {
             if self.game.pending.len() >= 128 {
                 return Err(MatchError::Slot);
             }
-            self.game.deployment_center(play, team)?;
             self.game.pending.push(Scheduled {
                 due: self.game.tick() + COMMAND_DELAY,
                 seat: team.index(),

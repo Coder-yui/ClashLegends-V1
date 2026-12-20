@@ -165,7 +165,7 @@ fn troops_deployed_between_lanes_cross_the_canal_according_to_their_movement() {
         let mut game = dock();
         let card = battle_cards().iter().find(|card| card.key == key).unwrap();
         let (_, ids) = game
-            .deploy_formation(*card, key, Team::Blue, start, false)
+            .deploy_formation(*card, key, Team::Blue, start)
             .unwrap();
         let id = ids[0];
         let tower_id = game.towers[Team::Red.index()][0];

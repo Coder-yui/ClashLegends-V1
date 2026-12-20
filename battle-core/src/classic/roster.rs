@@ -1,6 +1,6 @@
 //! Executable card choices and formation deployment from the evaluated reference rules.
-use super::{Card, ClassicMatch, MatchError, Play};
-use crate::{space::Query, Aim, Cast, Control, Id, Point, Team, UnitDef};
+use super::{Card, ClassicMatch, MatchError, PlacementPhase, Play};
+use crate::{Aim, Cast, Control, Id, Point, Team, UnitDef};
 use serde_json::Value;
 use std::sync::OnceLock;
 
@@ -136,15 +136,35 @@ pub(super) struct FormationPlan {
 }
 
 impl ClassicMatch {
+    pub(super) fn unit_position(
+        &self,
+        point: Point,
+        team: Team,
+        def: &UnitDef,
+        phase: PlacementPhase,
+    ) -> Result<Point, MatchError> {
+        let center = self.cell_with_rules(point, team, Some(def), &Value::Null, phase, None)?;
+        if def.role.structure() || phase == PlacementPhase::Admission {
+            return self
+                .battle
+                .can_place(center, def, phase.viewer(team))
+                .then_some(center)
+                .ok_or(MatchError::Placement);
+        }
+        self.battle
+            .placement_query(def, &self.battle.placement_blocks(None))
+            .nearest(center, crate::movement::forward(team))
+            .ok_or(MatchError::Placement)
+    }
+
     pub(super) fn deploy_formation(
         &mut self,
         card: Card,
         form: &'static str,
         team: Team,
         point: Point,
-        mirror: bool,
     ) -> Result<(Point, Vec<Id>), MatchError> {
-        let plan = self.formation_placements(card, form, team, point, mirror)?;
+        let plan = self.formation_placements(card, form, team, point, PlacementPhase::Release)?;
         // Check the complete plan before creating the first member. Formation
         // members are troops and do not block one another during spawn.
         if (plan.members.len() > 1 && plan.members.iter().any(|(_, def, ..)| def.role.structure()))
@@ -211,7 +231,7 @@ impl ClassicMatch {
         form: &'static str,
         team: Team,
         point: Point,
-        mirror: bool,
+        phase: PlacementPhase,
     ) -> Result<FormationPlan, MatchError> {
         let rule = &rules()[card.key];
         let defs = if matches!(card.play, Play::RosterUnit(_)) {
@@ -234,7 +254,7 @@ impl ClassicMatch {
                 })
             })
             .flatten();
-        let center = self.cell_with_rules(point, team, Some(&defs[0]), rule, mirror, ruin_pos)?;
+        let center = self.cell_with_rules(point, team, Some(&defs[0]), rule, phase, ruin_pos)?;
         let ruin = ruin_pos == Some(center);
         let plan = &rules()[card.key]["spawn_plan"];
         let offsets = offsets(
@@ -249,7 +269,7 @@ impl ClassicMatch {
                 .unwrap_or(0.),
             team,
         );
-        let blocks = crate::movement::blockers(&self.battle.actors);
+        let blocks = self.battle.placement_blocks(phase.viewer(team));
         let mut placements = Vec::with_capacity(defs.len());
         for (mut def, offset) in defs.into_iter().zip(offsets) {
             if ruin {
@@ -260,22 +280,15 @@ impl ClassicMatch {
             {
                 return Err(MatchError::Placement);
             }
-            let query = Query {
-                terrain: def.terrain_passage(),
-                map: &self.battle.map,
-                blocks: &blocks,
-                id: self.battle.next_id,
-                layer: def.layer,
-                radius: def.radius,
-            };
+            let query = self.battle.placement_query(&def, &blocks);
             let pos = if def.role.structure() {
-                if !self.battle.can_place(center, &def, Some(team)) {
+                if !query.legal(center) {
                     return Err(MatchError::Placement);
                 }
                 center
             } else {
                 query
-                    .nearest(center + offset, if team == Team::Blue { -1. } else { 1. })
+                    .nearest(center + offset, crate::movement::forward(team))
                     .ok_or(MatchError::Placement)?
             };
             if let Play::RosterUnit(choice) = card.play {
@@ -351,7 +364,13 @@ impl ClassicMatch {
             placements.push((pos, def, pre, entry_path));
         }
         Ok(FormationPlan {
-            center,
+            // A single arrival has a physical center. A squad retains one
+            // shared anchor even when only some of its members were displaced.
+            center: if placements.len() == 1 {
+                placements[0].0
+            } else {
+                center
+            },
             members: placements,
         })
     }

@@ -46,7 +46,7 @@ pub use zones::WaveView;
 use crate::{
     Activity, Aim, Battle, Control, Error, Event, Id, Point, Role, Snapshot, Team, UnitDef,
 };
-use deployment::Reserved;
+use deployment::{PlacementPhase, Reserved};
 use player::Player;
 
 #[derive(Clone, Copy, Debug)]

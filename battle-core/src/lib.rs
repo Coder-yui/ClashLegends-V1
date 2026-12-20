@@ -133,28 +133,36 @@ impl Battle {
     }
     /// Preview only considers bodies visible to the acting team. Actual
     /// placement always checks all fixed obstacles, including hidden ones.
-    fn can_place(&self, pos: Point, def: &UnitDef, viewer: Option<Team>) -> bool {
-        let visible = |a: &Actor| viewer.is_none_or(|team| a.visible_to(team));
+    fn placement_blocks(&self, viewer: Option<Team>) -> Vec<space::Block> {
         let mut blocks = movement::blockers(&self.actors);
-        if viewer.is_some() {
-            blocks.retain(|b| visible(&self.actors[&b.id]));
+        if let Some(team) = viewer {
+            blocks.retain(|b| self.actors[&b.id].visible_to(team));
         }
-        let terrain = def.terrain_passage();
-        let query = space::Query {
-            terrain,
+        blocks
+    }
+    fn placement_query<'a>(
+        &'a self,
+        def: &UnitDef,
+        blocks: &'a [space::Block],
+    ) -> space::Query<'a> {
+        space::Query {
+            terrain: def.terrain_passage(),
             map: &self.map,
-            blocks: if terrain == space::TerrainPassage::All {
-                &[]
-            } else {
-                &blocks
-            },
+            blocks,
             id: self.next_id,
             layer: def.layer,
             radius: def.radius,
+        }
+    }
+    fn can_place(&self, pos: Point, def: &UnitDef, viewer: Option<Team>) -> bool {
+        let blocks = if def.terrain_passage() == space::TerrainPassage::All {
+            Vec::new()
+        } else {
+            self.placement_blocks(viewer)
         };
         // Troops are soft contacts. A new structure separates them in the
         // normal contact pass. Terrain, other structures and stasis stay solid.
-        query.legal(pos)
+        self.placement_query(def, &blocks).legal(pos)
     }
     pub fn spawn(&mut self, team: Team, pos: Point, def: UnitDef) -> Result<Id, Error> {
         if !def.valid() {

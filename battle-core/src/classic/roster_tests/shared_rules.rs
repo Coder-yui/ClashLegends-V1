@@ -574,7 +574,7 @@ fn deployments_match_the_preview_fixtures() {
             card.key,
             team,
             point(&case["point"]),
-            case["mirror"] == true,
+            PlacementPhase::Admission,
         );
         if let Some(expected) = case["members"].as_array() {
             let placements = result.unwrap().members;

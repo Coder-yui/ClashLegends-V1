@@ -171,6 +171,67 @@ fn active_consumes_once_after_deployment_and_uses_caster_from_slot() {
     assert_eq!(s.field.units.iter().filter(|u| u.kind == "imp").count(), 6);
 }
 #[test]
+fn contested_deployments_replay_the_same_body_positions_for_both_seats() {
+    // Seed 9 deals both cards to each team. Both orders are admitted before
+    // the tombstone occupies the tile on the same release tick as the troop.
+    let base = representative_deck();
+    let roster = base.map(|c| *battle_cards().iter().find(|r| r.key == c.key).unwrap());
+    for deck in [base, roster] {
+        let mut g = ClassicMatch::new(9, [deck; 2]).unwrap();
+        let mut record = replay::Record::new(&g, "contested").unwrap();
+        let sites = [
+            (Team::Blue, Point::new(340., 860.), -1.),
+            (Team::Red, Point::new(380., 420.), 1.),
+        ];
+        let mut inputs = vec![];
+        for (team, point, _) in sites {
+            let hand = g.view(team).own;
+            for (version, key) in [(0, "tombstone"), (1, "melee_minion")] {
+                inputs.push(Input {
+                    team,
+                    sequence: version + 1,
+                    intent: Intent::Play {
+                        enhanced: false,
+                        slot: hand.hand.iter().position(|&k| k == key).unwrap() as u8,
+                        version,
+                        point,
+                    },
+                });
+            }
+        }
+        assert_eq!(
+            record.step(&mut g, &inputs).unwrap(),
+            [Ok(COMMAND_DELAY); 4]
+        );
+        for _ in 1..COMMAND_DELAY {
+            record.step(&mut g, &[]).unwrap();
+        }
+        let done = g.take_completions();
+        assert_eq!(done.len(), 4);
+        assert!(done.iter().all(|entry| entry.2.is_ok()));
+        let replay = record.replay([deck; 2], "contested").unwrap();
+        for (team, site, forward) in sites {
+            let view = g.view(team);
+            assert_eq!(view, replay.view(team));
+            assert_eq!(view.own.gold, 1);
+            let body = |key| {
+                view.field
+                    .units
+                    .iter()
+                    .find(|u| u.team == team && u.kind == key)
+                    .unwrap()
+            };
+            let tower = body("tombstone");
+            let troop = body("melee_minion");
+            assert_eq!(tower.position, site);
+            let clearance = tower.radius + troop.radius + 1.5;
+            let expected = site + Point::new(0., forward * clearance);
+            assert!((troop.position - expected).length() < 0.001);
+        }
+    }
+}
+
+#[test]
 fn full_match_records_rejections_and_replays_both_private_seats() {
     let d = representative_deck();
     let mut g = ClassicMatch::new(2026, [d, d]).unwrap();

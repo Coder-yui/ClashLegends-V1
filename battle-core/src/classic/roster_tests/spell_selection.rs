@@ -457,3 +457,197 @@ fn mirror_rechecks_the_site_without_recharging_or_refunding() {
         }
     }
 }
+
+fn troop_order(mirrored: bool) -> (ClassicMatch, HandView, usize) {
+    let mut g = game("melee_minion", 0);
+    let key = if mirrored {
+        g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
+        play(&mut g, "melee_minion", Point::new(180., 820.)).unwrap();
+        "mirror"
+    } else {
+        "melee_minion"
+    };
+    let (hand, slot) = draw(&mut g, key);
+    (g, hand, slot)
+}
+
+#[test]
+fn troop_admission_rejects_an_already_occupied_tile_before_payment() {
+    for mirrored in [false, true] {
+        let (mut g, hand, slot) = troop_order(mirrored);
+        g.battle
+            .spawn(
+                Team::Blue,
+                Point::new(360., 880.),
+                units::unit("target_dummy"),
+            )
+            .unwrap();
+        assert_eq!(
+            g.schedule(g.tick(), command(&hand, slot, false)),
+            Err(MatchError::Placement)
+        );
+        let after = g.view(Team::Blue).own;
+        assert_eq!(
+            (after.gold, after.version, after.hand),
+            (hand.gold, hand.version, hand.hand)
+        );
+        assert!(g.pending.is_empty());
+    }
+}
+
+#[test]
+fn hidden_building_only_affects_the_physical_landing() {
+    let (mut g, hand, slot) = troop_order(false);
+    let site = Point::new(360., 880.);
+    let trap = g
+        .battle
+        .spawn(Team::Red, site, units::unit("jack_in_the_box"))
+        .unwrap();
+    g.battle.actors.get_mut(&trap).unwrap().ready_tick = 99;
+    assert!(!g.view(Team::Blue).field.units.iter().any(|u| u.id == trap));
+    g.schedule(0, command(&hand, slot, false)).unwrap();
+    for _ in 0..COMMAND_DELAY {
+        g.step(&[]);
+    }
+    let troop = g
+        .battle
+        .actors
+        .values()
+        .find(|a| a.def.key == "melee_minion")
+        .unwrap();
+    let clearance = g.battle.actors[&trap].def.radius + troop.def.radius + 1.5;
+    assert!(((troop.pos - site).length() - clearance).abs() < 0.001);
+}
+
+#[test]
+fn release_reuses_the_original_aim_when_a_temporary_obstruction_disappears() {
+    let (mut g, hand, slot) = troop_order(true);
+    let aim = Point::new(340., 860.);
+    g.schedule(g.tick(), command(&hand, slot, false)).unwrap();
+    let building = g
+        .battle
+        .spawn(Team::Blue, aim, units::unit("tombstone"))
+        .unwrap();
+    let mark = |g: &ClassicMatch| {
+        g.battle
+            .effect_paths
+            .iter()
+            .find(|p| p.kind == "mirror")
+            .unwrap()
+            .path[0]
+    };
+    for _ in 0..COMMAND_DELAY {
+        g.step(&[]);
+    }
+    assert!((mark(&g) - aim).length() > g.map.tile_size);
+    g.battle.actors.remove(&building);
+    for _ in 0..deployment::MIRROR_CHARGE {
+        g.step(&[]);
+    }
+    assert_eq!(mark(&g), aim);
+    assert!(g
+        .battle
+        .actors
+        .values()
+        .any(|a| a.def.key == "melee_minion" && a.pos == aim));
+}
+
+#[test]
+fn troop_release_projects_onto_the_body_boundary_without_snapping_or_refunding() {
+    // Same obstruction before an ordinary release, before the mark, and during charge.
+    for (mirrored, when) in [(false, 1), (true, 1), (true, 11)] {
+        let (mut g, hand, slot) = troop_order(mirrored);
+        let order = command(&hand, slot, false);
+        let start = g.tick();
+        assert_eq!(g.schedule(start, order), Ok(start + COMMAND_DELAY));
+        let building = Point::new(360., 880.);
+        let desired = Point::new(340., 860.);
+        let expected = building + (desired - building).unit().unwrap() * (23. + 12. + 1.5);
+        let due = if mirrored { 20 } else { 10 };
+        for step in 1..=due {
+            if step == when {
+                g.battle
+                    .spawn(Team::Blue, building, units::unit("target_dummy"))
+                    .unwrap();
+            }
+            g.step(&[]);
+            if step < due {
+                assert!(g.take_completions().is_empty());
+            }
+            if mirrored && (step == 10 || step == 20) {
+                let path = g
+                    .battle
+                    .effect_paths
+                    .iter()
+                    .find(|p| p.kind == "mirror")
+                    .unwrap();
+                let site = if step < when { desired } else { expected };
+                assert!(
+                    (path.path[0] - site).length() < 0.001,
+                    "{step} {:?}",
+                    path.path
+                );
+            }
+        }
+        assert_eq!(g.take_completions(), [(Team::Blue, order.sequence, Ok(()))]);
+        let after = g.view(Team::Blue).own;
+        assert_eq!(
+            (after.gold, after.hand[slot]),
+            (hand.gold - hand.costs[slot], hand.next)
+        );
+        let mut copies = g
+            .battle
+            .actors
+            .values()
+            .filter(|a| a.def.key == "melee_minion" && a.deploy_start == start + due);
+        let pos = copies.next().unwrap().pos;
+        assert!(copies.next().is_none());
+        assert!((pos - expected).length() < 0.001, "{pos:?}");
+        assert_eq!(
+            g.battle
+                .actors
+                .values()
+                .find(|a| a.def.key == "target_dummy")
+                .unwrap()
+                .pos,
+            building
+        );
+    }
+}
+
+#[test]
+fn troop_release_respects_individual_formation_offsets_and_air_layer() {
+    for key in ["heavy_minion_squad", "anivia"] {
+        let mut g = game(key, 0);
+        let (hand, slot) = draw(&mut g, key);
+        g.schedule(0, command(&hand, slot, false)).unwrap();
+        let center = Point::new(340., 860.);
+        let building = Point::new(360., 840.);
+        g.battle
+            .spawn(Team::Blue, building, units::unit("target_dummy"))
+            .unwrap();
+        for _ in 0..COMMAND_DELAY {
+            g.step(&[]);
+        }
+        assert_eq!(
+            g.take_completions(),
+            [(Team::Blue, hand.acknowledged + 1, Ok(()))]
+        );
+        let pos = |key| {
+            g.battle
+                .actors
+                .values()
+                .find(|a| a.def.key == key)
+                .unwrap()
+                .pos
+        };
+        if key == "anivia" {
+            assert_eq!(pos(key), center);
+        } else {
+            let front = center - Point::new(0., 50.);
+            let expected = building + (front - building).unit().unwrap() * (21. + 23. + 1.5);
+            assert!((pos("super_minion") - expected).length() < 0.001);
+            assert_eq!(pos("siege_minion"), center + Point::new(0., 50.));
+        }
+    }
+}

@@ -6,6 +6,18 @@ pub(super) const MIRROR_CHARGE: u64 = crate::TICKS_PER_SECOND / 2;
 // Keep the release in snapshots through the longest remaining audio tail (2.317 s).
 const MIRROR_TAIL: u64 = 47;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum PlacementPhase {
+    Admission,
+    Release,
+}
+
+impl PlacementPhase {
+    pub(super) fn viewer(self, team: Team) -> Option<Team> {
+        (self == Self::Admission).then_some(team)
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Deployment {
     pub card: Card,
@@ -96,7 +108,7 @@ impl ClassicMatch {
                     mirror,
                     enhanced,
                 };
-                self.deployment_center(play, i.team)?;
+                self.deployment_center(play, i.team, PlacementPhase::Admission)?;
                 let player = &mut self.players[seat];
                 let copy_cost = roster::rules()[form]["cost"]
                     .as_u64()
@@ -164,29 +176,16 @@ impl ClassicMatch {
         &self,
         play: Deployment,
         team: Team,
+        phase: PlacementPhase,
     ) -> Result<Point, MatchError> {
         let Deployment {
             card, form, point, ..
         } = play;
         match card.play {
             Play::RosterUnit(_) | Play::Formation(_) => Ok(self
-                .formation_placements(card, form, team, point, play.mirror)?
+                .formation_placements(card, form, team, point, phase)?
                 .center),
-            Play::Unit(make) => {
-                let def = make();
-                let pos = self.cell_with_rules(
-                    point,
-                    team,
-                    Some(&def),
-                    &serde_json::Value::Null,
-                    play.mirror,
-                    None,
-                )?;
-                if !self.battle.can_place(pos, &def, Some(team)) {
-                    return Err(MatchError::Placement);
-                }
-                Ok(pos)
-            }
+            Play::Unit(make) => self.unit_position(point, team, &make(), phase),
             _ => {
                 let pos = self.cell(point, team, None)?;
                 if !self.laboratory && card.home_deployment() && !self.home_tile(pos, team) {
@@ -208,7 +207,7 @@ impl ClassicMatch {
         paid: u8,
     ) -> Result<(), MatchError> {
         let team = seat_team(seat);
-        let center = self.deployment_center(play, team)?;
+        let center = self.deployment_center(play, team, PlacementPhase::Release)?;
         let enhanced = match play.card.play {
             Play::CardSpell(..) | Play::Spell(_) => play.enhanced,
             _ => play.card.skill_uses > 0 && play.card.skill_key.is_some(),
@@ -234,10 +233,9 @@ impl ClassicMatch {
             sequence,
             due,
             command: Reserved::MirrorRelease {
-                play: Deployment {
-                    point: center,
-                    ..play
-                },
+                // Keep the original aim. The projected body center can lie
+                // across a tile boundary and must never be snapped again.
+                play,
                 index,
                 paid,
                 mark,
@@ -264,21 +262,14 @@ impl ClassicMatch {
         let (center, ids) = match card.play {
             Play::Mirror => unreachable!("mirror must resolve its source before deployment"),
             Play::Formation(_) | Play::RosterUnit(_) => {
-                self.deploy_formation(card, form, team, point, play.mirror)?
+                self.deploy_formation(card, form, team, point)?
             }
             Play::Unit(make) => {
                 let mut def = make();
                 if card.skill_uses == 0 {
                     def.skill = None;
                 }
-                let pos = self.cell_with_rules(
-                    point,
-                    team,
-                    Some(&def),
-                    &serde_json::Value::Null,
-                    play.mirror,
-                    None,
-                )?;
+                let pos = self.unit_position(point, team, &def, PlacementPhase::Release)?;
                 let id = self.battle.spawn(team, pos, def)?;
                 let actor = self.battle.actors.get_mut(&id).unwrap();
                 actor.card_state.equipped_skill =

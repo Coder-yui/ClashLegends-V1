@@ -1,4 +1,4 @@
-use super::{ClassicMatch, MatchError};
+use super::{ClassicMatch, MatchError, PlacementPhase};
 use crate::{Point, Role, Team, UnitDef};
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -275,7 +275,14 @@ impl ClassicMatch {
         team: Team,
         actor: Option<&UnitDef>,
     ) -> Result<Point, MatchError> {
-        self.cell_with_rules(point, team, actor, &serde_json::Value::Null, false, None)
+        self.cell_with_rules(
+            point,
+            team,
+            actor,
+            &serde_json::Value::Null,
+            PlacementPhase::Admission,
+            None,
+        )
     }
 
     pub(super) fn cell_with_rules(
@@ -284,7 +291,7 @@ impl ClassicMatch {
         team: Team,
         actor: Option<&UnitDef>,
         rule: &serde_json::Value,
-        mirror: bool,
+        phase: PlacementPhase,
         ruin: Option<Point>,
     ) -> Result<Point, MatchError> {
         if !self.battle.map.contains(point)
@@ -357,12 +364,21 @@ impl ClassicMatch {
             }
             true
         };
+        if ruin.is_none() && !in_zone(pos) {
+            return Err(MatchError::Placement);
+        }
+        // A troop needs an unoccupied tile when played. Once admitted, the
+        // tile only anchors the formation. Each member resolves its own body.
+        if phase == PlacementPhase::Release && !def.role.structure() {
+            return Ok(pos);
+        }
+        let viewer = phase.viewer(team);
         let occupied = |pos: Point| {
             for a in self
                 .battle
                 .actors
                 .values()
-                .filter(|a| a.def.role != Role::Troop)
+                .filter(|a| a.def.role.structure() && viewer.is_none_or(|t| a.visible_to(t)))
             {
                 if def.role.structure() && (a.pos - pos).length() < a.def.radius + def.radius + 1.5
                 {
@@ -385,15 +401,10 @@ impl ClassicMatch {
             }
             false
         };
-        // A bad click must never turn into a deployment on the other bank.
-        // Only a structure blocking an otherwise allowed site triggers a search.
-        if ruin.is_none() && !in_zone(pos) {
-            return Err(MatchError::Placement);
-        }
         if !occupied(pos) {
             return Ok(pos);
         }
-        if !def.role.structure() && !mirror {
+        if !def.role.structure() {
             return Err(MatchError::Placement);
         }
 
@@ -413,7 +424,7 @@ impl ClassicMatch {
                 if best.is_some_and(|(prev, _)| prev <= rank)
                     || !in_zone(candidate)
                     || occupied(candidate)
-                    || (def.role.structure() && !self.battle.can_place(candidate, def, None))
+                    || !self.battle.can_place(candidate, def, viewer)
                 {
                     continue;
                 }
