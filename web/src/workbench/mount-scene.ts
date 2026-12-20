@@ -39,7 +39,8 @@ export type MountOptions = {
   playing: boolean; speed: number; duration: number; enabled: ReadonlySet<string>;
   shield?: ShieldFit & { guide: boolean };
 };
-const stats: Record<string, { type?: string; radius?: number; transformed_stats?: { type?: string; radius?: number } }> = rules;
+type MoveStats = { type?: string; radius?: number; speed?: number };
+const stats: Record<string, MoveStats & { transformed_stats?: MoveStats }> = rules;
 const muted = new Set<string>();
 const controlsByName = new Set(Object.values(controlEffects));
 const projection = maps[0].projection;
@@ -273,9 +274,13 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
         // walk on seek as on play, ending at the origin.
         const walker = {...u};
         path.points.length = 0;
-        const speedPerTick = 56 * u.movementRate / 1000 / ticksPerSecond;
-        const travel = status === "slow" ? ticksAt(Math.min(age, stop)) : elapsedTick;
-        const history = status === "slow" ? Math.min(path.duration, travel) : path.duration;
+        // Preview the wearer's own stride for haste, including slow, bulky rigs.
+        const rule = stats[o.kind];
+        const formSpeed = o.alternateForm ? rule?.transformed_stats?.speed : undefined;
+        const speed = status === "haste" ? formSpeed ?? rule?.speed ?? 56 : 56;
+        const speedPerTick = speed * u.movementRate / 1000 / ticksPerSecond;
+        const travel = status === "slow" ? ticksAt(Math.min(age, stop)) : path.duration;
+        const history = Math.min(path.duration, travel);
         for (let step = Math.ceil(history); step >= 0; step--) {
           const t = step / path.duration;
           const d = speedPerTick * Math.min(step, history);
@@ -283,10 +288,14 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
           walker.y = status === "slow" ? -d : -d * (1 - .25*t);
           path.sample(walker, -Math.min(step, history), undefined);
         }
-        for (const point of path.points) point.distance += (status === "slow" ? travel - history : travel) * speedPerTick;
+        // Only the tiled ground wake needs distance from before the retained path.
+        if (travel > history) {
+          const offset = (travel - history) * speedPerTick;
+          for (const point of path.points) point.distance += offset;
+        }
         if (status === "haste") {
           rig.bodyPoint("modelBase", wind.root.position);
-          drawn += wind.sample(age, u.radius, 0);
+          drawn += wind.sample(age, u.radius, 0, bodyHeight);
         }
       }
       for (const [name, {actor, scale, socket}] of actors) {

@@ -1,9 +1,10 @@
 import {
   BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Mesh, ShaderMaterial,
 } from "three";
-import { WalkPath } from "../../battle/status-effects";
+import { hasteTrailTicks, WalkPath } from "../../battle/status-effects";
+import { estimatedBodyHeight } from "../../geometry/model-height";
 
-const curlSteps = 14;
+const curlSteps = 24;
 const fragment = `
   varying vec3 coord;
   uniform float clock;
@@ -16,17 +17,18 @@ const fragment = `
     float width = abs(x);
     float glow, core, fade;
     if (s < 0.) {
-      // A wind stroke around each ankle. These also identify haste at rest.
-      core = band(x,.21);
-      glow = exp2(-4.*x*x);
-      fade = .85 * sin(t*3.14159);
+      // A tapered, bright leading edge with a softer turquoise slipstream.
+      float swell = sin(t*3.14159);
+      core = band(x-.09,.09+.16*swell);
+      glow = exp2(-4.2*x*x);
+      fade = smoothstep(0.,.34,t) * (1.-smoothstep(.74,1.,t));
     } else {
-      fade = (1. - smoothstep(.2,1.,t)) * smoothstep(0.,.07,t);
-      float outer = width - (.65 - .41*t + .057*sin(6.*t+clock*7.+x));
+      fade = (1. - smoothstep(.42,1.,t)) * smoothstep(0.,.17,t);
+      float outer = width - (.78 - .29*t + .045*sin(6.*t+clock*7.+x));
       float inner = x + .15*sin(5.*t+clock*6.);
       float pulse = .5+.5*cos(12.*t-clock*9.+4.*x);
-      core = band(outer,.066) + band(inner,.035)*pulse;
-      glow = exp2(-42.*outer*outer) + .45*exp2(-26.*inner*inner);
+      core = band(outer,.062-.031*t) + band(inner,.035)*pulse;
+      glow = exp2(-62.*outer*outer) + .42*exp2(-36.*inner*inner);
     }
     vec3 tint = vec3(.06,.88,.79);
     vec3 bright = vec3(.87,1.,.98);
@@ -88,34 +90,44 @@ export class HasteWind {
     this.count += 2;
   }
 
-  sample(seconds: number, radius: number, seat: number) {
-    const { points, duration } = this.path;
+  sample(seconds: number, radius: number, seat: number, height = estimatedBodyHeight(radius)) {
+    const { points } = this.path;
     const sign = seat ? -1 : 1;
-    const width = Math.max(14, Math.min(40, radius * 1.27));
+    // Collision radius drives the footprint. Only the vertical sweep follows the rig.
+    const width = radius * 1.7;
+    const duration = hasteTrailTicks(radius);
+    const length = radius * 2.8;
     this.count = this.drawn = 0;
     const head = points.at(-1);
     if (head && points.length > 1) {
-      for (let i = 0; i < points.length; i++) {
+      let first = 0;
+      while (first + 1 < points.length && (head.tick - points[first+1].tick >= duration ||
+          head.distance - points[first+1].distance >= length)) first++;
+      for (let i = first; i < points.length; i++) {
         // Average the tangent across adjacent steps so path corrections
         // don't flip a whole cross-section about a single subpixel sample.
         const p = points[i], a = points[Math.max(0, i-3)], b = points[Math.min(points.length-1, i+3)];
         const dx = b.x - a.x, dz = b.y - a.y;
-        const t = Math.min(1, (head.tick - p.tick) / duration);
+        const t = Math.min(1, Math.max((head.tick - p.tick) / duration, (head.distance - p.distance) / length));
         const unit = sign / (Math.hypot(dx,dz) || 1);
         const scale = unit * width * (1 - .36*t*t);
-        const back = unit * Math.min(head.distance, radius * .55);
-        const y = 1.5 + width * .30*(1-t);
+        const back = unit * Math.min(head.distance, radius * (1 + 1.32*t));
+        const y = 1.5 + radius * .76*(1-t);
         this.pair(sign*(p.x-head.x) - dx*back, y, sign*(p.y-head.y) - dz*back, -dz*scale, 0, dx*scale,
-          t, p.distance / (.52*width), !i);
+          t, 0, i === first);
       }
     }
-    for (const side of [-1,1]) {
+    const orbit = radius * 1.8;
+    for (let band = 0; band < 2; band++) {
       for (let i = 0; i <= curlSteps; i++) {
         const t = i / curlSteps;
-        const angle = seconds*5 + t*2.6;
-        const r = side * width * (.75 + t*.24);
-        const h = width*(.11 + t*t*.48);
-        this.pair(r*Math.cos(angle), h, r*Math.sin(angle), 0, width*.14, 0, t, -1, !i);
+        const angle = seconds*4.3 + band*2.05 + t*4.5;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const r = orbit * (.94 + .1*Math.sin(t*Math.PI));
+        const h = height * (.055 + .40*band + .47*t);
+        // Tilt the strip inwards to keep the near arc readable from above.
+        const breadth = (.24 + .76*Math.sin(t*Math.PI)) * radius * .3;
+        this.pair(r*c, h, r*s, -.62*breadth*c, breadth, -.62*breadth*s, t, -1, !i);
       }
     }
     const { geometry, material } = this.root;

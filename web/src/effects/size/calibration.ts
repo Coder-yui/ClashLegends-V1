@@ -1,4 +1,5 @@
 import art from "../../model-art-scales.json" with { type: "json" };
+import { slowLifetime, slowSystem } from "../../battle/status-effects";
 import { sourceSize } from "./spell-references";
 import rules from "../../../../content/battle_rules.json" with { type: "json" };
 
@@ -129,9 +130,8 @@ export const oriannaOrbHeight = oriannaFieldHeight + 100 + 50;
 // [end of opening, start of repeating segment, length of repeating segment].
 // Some old actors start with a prewarmed sample; a zero opening models that.
 const loops: Record<string, readonly [number, number, number]> = {
-  // Global_Slow stops emitting after 7 s. Loop a full two-second
-  // population within the three-second track, keeping path distance live.
-  "status/move_slow": [3, 2, 1],
+  // Wrap only once a full population exists. The emitter stops at 7 s.
+  [slowSystem]: [slowLifetime + 1, slowLifetime, 1],
   aurelionsol_q: [4, 1, 3],
   "anivia/missile": [0, 0.05, 1.8],
   "gwen_tristana/missile": [0, 0.025, 2.9],

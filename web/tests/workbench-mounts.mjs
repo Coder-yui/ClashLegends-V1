@@ -105,10 +105,11 @@ try {
       return n >= lo && n <= hi;
     }, [min, max]);
   };
-  await trace(2.9, 119, 121);
-  await trace(4, 59, 61);
+  await trace(2.9, 143, 145);
+  await trace(4, 83, 85);
   assert.notEqual(await canvas.getAttribute("data-clip"), "Run");
-  await trace(5, 0, 0);
+  await trace(5, 23, 25);
+  await trace(5.4, 0, 0);
   await trace(.5, 29, 31);
   await click("移动加速");
   await system("status/move_haste");

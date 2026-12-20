@@ -69,7 +69,7 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
     const base = pointAt(u, "modelBase", origin).y;
     pointAt(u, "ground", origin).y = base;
     effect.path.sample(u, tick, frame.cues);
-    scene.metrics.particles += effect.sample(tick / ticksPerSecond, u.radius, scene.seat);
+    scene.metrics.particles += effect.sample(tick / ticksPerSecond, u.radius, scene.seat, unitBodies.get(u.id)?.height);
     if (effect.drawn) scene.metrics.instances++;
   }
   for (const [id, { lights }] of scene.regeneration) {

@@ -77,8 +77,9 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       }
       slow.root.visible = true;
       const after = [];
-      for (const t of [.9,1.5,2.4]) {
+      for (const t of [.9,1.5,2.4,2.8]) {
         slow.sample(t,"high",new Set(),true,.4);
+        if (t === 2.4 && !slow.drawn) throw Error("Global_Slow lost extended particle lifetime");
         after.push(contrast());
       }
       result.at(-1).after = after;
@@ -922,7 +923,7 @@ async function run(browser) {
   console.log("movement", movement);
   for (const row of movement) {
     assert(row.over > 1000 && row.over > row.under*1.6, JSON.stringify(row));
-    if (row.after) assert(row.after[0] > row.after[1] && row.after[2] === 0, JSON.stringify(row));
+    if (row.after) assert(row.after[0] > row.after[1] && row.after[1] > row.after[2] && row.after[3] === 0, JSON.stringify(row));
   }
   // Use the battle scale and measure the actual highlight against the project radius.
   const locketRim = await page.evaluate(() =>

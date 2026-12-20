@@ -21,7 +21,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { drawHealthBar } from "../models/health-bars";
 import { BattleAudio, type DeploymentAudio } from "../audio/player";
 import { BattleClock } from "../battle/clock";
-import { moveStatus, slowLifetime, WalkPath } from "../battle/status-effects";
+import { hasteTrailTicks, moveStatus, slowLifetime, WalkPath } from "../battle/status-effects";
 import type { ParticleQuality } from "../effects/particles/index";
 import type { ModelResources, BattleModels } from "../models/index";
 import type { Frame } from "../battle/frame";
@@ -46,7 +46,7 @@ const glyphs: Record<string, string> = {
 
 type MovementPaths = {
   active: Map<number, WalkPath>;
-  traces: Map<WalkPath["points"], number>;
+  traces: Set<WalkPath["points"]>;
 };
 
 function draw(
@@ -309,21 +309,21 @@ function draw(
       if (!path) paths.active.set(u.id, path = new WalkPath(status));
       path.sample(u, tick, frame.cues);
       if (status === "slow") {
-        if (path.points.length >= 2) paths.traces.set(path.points, u.radius);
+        if (path.points.length >= 2) paths.traces.add(path.points);
       } else {
         ctx.globalAlpha = u.hidden ? .46 : 1;
         ctx.strokeStyle = "#7afbe3";
         ctx.beginPath();
         ctx.arc(x(u.x), y(u.y), u.radius + 4, tick*.22, tick*.22 + Math.PI*1.6);
         ctx.stroke();
-        trace(path.points, u.radius, path.duration);
+        trace(path.points, u.radius, hasteTrailTicks(u.radius));
       }
     }
     const duration = slowLifetime * ticksPerSecond;
     ctx.strokeStyle = "#ffbd49";
-    for (const [points, r] of paths.traces) {
+    for (const points of paths.traces) {
       if (tick - points.at(-1)!.tick >= duration) paths.traces.delete(points);
-      else trace(points, r, duration);
+      else trace(points, 24, duration); // Fixed footprint for the 2D debug view.
     }
     ctx.restore();
   } else if (paths.active.size || paths.traces.size) {
@@ -480,7 +480,7 @@ export function Battlefield({
     let models: BattleModels | undefined;
     const dockMask = dockDeploymentMask();
     const notices = skillNotices(cards);
-    const paths: MovementPaths = {active: new Map(), traces: new Map()};
+    const paths: MovementPaths = {active: new Map(), traces: new Set()};
     let disposed = false,
       raf = 0,
       previous: Frame | undefined;

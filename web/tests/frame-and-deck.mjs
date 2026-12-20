@@ -3,7 +3,7 @@ import test from "node:test";
 import { battleTime, formatTime, secondsAt, ticksAt } from "../src/battle/time.ts";
 import { FrameStream } from "../src/battle/presentation.ts";
 import { BattleClock } from "../src/battle/clock.ts";
-import { WalkPath, moveStatus } from "../src/battle/status-effects.ts";
+import { WalkPath, moveStatus, slowLifetime } from "../src/battle/status-effects.ts";
 import {
   activeSlots,
   blankDeck,
@@ -49,7 +49,8 @@ test("slow trails require actual self-propelled steps, even between two host fra
   const path = new WalkPath("slow");
   const sample = (tick, y, cues) => path.sample({...unit, y}, tick, cues);
   for (let i = 0; i <= 200; i++) sample(i/4, i/4);
-  assert.ok(path.points.length <= 42 && path.points.length >= 40);
+  assert.equal(slowLifetime, 2.4);
+  assert.ok(path.points.length <= ticksAt(slowLifetime)+2 && path.points.length >= ticksAt(slowLifetime));
   assert.equal(path.points.at(-1).distance, 50);
   sample(50,50);
   assert.equal(path.points.at(-1).distance, 50);

@@ -216,8 +216,8 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   if (Math.max(...fallY) < .4 || Math.min(...fallY) > -.56) throw Error("missing full downward travel");
   for (let i = 1; i < fallY.length; i++)
     if (fallY[i] >= fallY[i-1] && fallY[i-1] > -.5) throw Error("stroke turned back inside the cylinder");
-  const beforeWalk = {x:small.x, y:small.y, activity:small.activity, movementRate:1000};
-  Object.assign(small, {activity:"March", movementRate:500});
+  const beforeWalk = {x:small.x, y:small.y, radius:small.radius, activity:small.activity, movementRate:1000};
+  Object.assign(small, {activity:"March", movementRate:500, radius:12});
   Object.assign(small.visual, {moveSlow:true, walked:true});
   await draw(85);
   const groundTraces = () => [...view.effects.instances.values()].filter(f =>
@@ -227,6 +227,8 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   if (seat) view.effects.slowPaths.get(small.id).start -= 200;
   if (slowTrail()) throw Error("first sample cannot invent a trail");
   for (let i=1; i<=8; i++) {
+    if (i === 3) small.radius = 24;
+    if (i === 7) small.radius = 40;
     if (i<5) small.x+=2; else small.y-=2;
     await draw(85+i, () => !!slowTrail()?.actor?.drawn);
   }
@@ -251,6 +253,16 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(tail.z * sign, 8, "trail follows original Z");
   near(native.root.position.y + tip.y, .4, "wake starts at the arena surface");
   near(native.root.position.y + tail.y, .4, "wake stays on the arena surface");
+  // Compare geometry with each particle's native, still expanding half-width.
+  const widthRatio = i => {
+    const pos = strip.attributes.position;
+    const span = v.clone().fromBufferAttribute(pos,i).distanceTo(v.clone().fromBufferAttribute(pos,i+1));
+    return span / (2 * native.batches.get(0).data.array[40*i+4]);
+  };
+  near(native.root.scale.x, .4, "common wake scale");
+  near(widthRatio(0), 1, "large walker keeps native spread");
+  near(widthRatio(24), 1, "normal walker keeps native spread");
+  near(widthRatio(segments*2), 1, "small walker keeps native spread");
   const mesh = native.batches.get(0).mesh;
   if (!mesh.material.transparent || mesh.renderOrder <= view.ground.mesh.renderOrder)
     throw Error("wake lost behind the affiliation disk");
@@ -262,12 +274,14 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(maskAt(2*Math.floor(segments/2)), Math.floor(segments/2)/segments, "mask covers a short walk");
   const contact = native.root.position.clone(), u0 = uv.getX(0);
   small.visual.walked = false;
+  small.radius = 12;
   small.x += 8;
   await draw(94);
   if (slowTrail()) throw Error("outside displacement during pursuit produced a trail");
   const old = groundTraces()[0];
   if (!old || old.actor !== native || old.cutoff === undefined) throw Error("retired walk vanished");
   near(native.root.position.distanceTo(contact), 0, "footprint stayed behind");
+  near(widthRatio(0), 1, "lingering wake keeps native spread");
   near(uv.getX(0), u0, "ground texture stayed put");
   small.visual.walked = true;
   small.x += 2;
@@ -769,6 +783,46 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   frame.cues = [damage(archer, 276)];
   await draw(276);
   near(frozenRig.root.rotation.z, kick, "new hit after thaw must shake");
+  // At their actual speeds, the Herald needs more clearance than a minion,
+  // even though it travels less distance in the same amount of time.
+  view.reset();
+  frame.cues = [];
+  frame.units = ["melee_minion", "rift_herald"].map((kind, i) => ({
+    ...unit(kind, i+1), x: 180+i*360, y: 480, radius: rules[kind].radius,
+    activity: "March", movementRate: 1500, visual: {walked: true},
+  }));
+  for (let i=0; i<=35; i++) {
+    for (const u of frame.units) u.y += rules[u.kind].speed*1.5/20;
+    await draw(280+i);
+  }
+  const trails = frame.units.map(u => {
+    const wind = view.effects.haste.get(u.id).effect;
+    const geometry = wind.root.geometry, position = geometry.attributes.position;
+    const height = view.actors.get(u.id).effectBody.height;
+    let low = Infinity, high = -Infinity, width = 0, length = 0, orbit = 0;
+    const n = geometry.drawRange.count/3 + wind.drawn*2;
+    for (let i=0; i<n; i+=2) {
+      if (geometry.attributes.coordIn.getZ(i) < 0) {
+        const y = (position.getY(i) + position.getY(i+1)) / 2;
+        const x = (position.getX(i) + position.getX(i+1)) / 2;
+        const z = (position.getZ(i) + position.getZ(i+1)) / 2;
+        orbit = Math.max(orbit, Math.hypot(x, z));
+        low = Math.min(low, y);
+        high = Math.max(high, y);
+      } else {
+        width = Math.max(width, Math.abs(position.getX(i)));
+        length = Math.max(length, -sign*position.getZ(i));
+      }
+    }
+    if (wind.drawn !== 3 || low > height*.1 || high < height*.9 || !wind.root.material.depthTest)
+      throw Error("haste arcs must wrap the full model " + u.kind);
+    return {width, length, orbit};
+  });
+  const ratio = frame.units[1].radius / frame.units[0].radius;
+  near(trails[1].width / trails[0].width, ratio, "haste width follows collision radius alone");
+  near(trails[1].orbit / trails[0].orbit, ratio, "wind arc follows collision radius alone");
+  if (trails[1].length < 2*trails[0].length || !trails[0].length)
+    throw Error("haste trail too small for Herald " + JSON.stringify(trails));
   view.dispose();
   canvas.remove();
   return heights;

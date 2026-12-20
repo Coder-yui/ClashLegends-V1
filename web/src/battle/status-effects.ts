@@ -4,7 +4,11 @@ import { ticksPerSecond } from "./time.ts";
 
 export type MoveStatus = "haste" | "slow";
 export const slowSystem = "status/move_slow";
-export const slowLifetime = 2; // Global_Slow particleLifetime and particleLinger, in seconds.
+export const slowLifetime = 2.4; // Stretch Global_Slow's original two-second decay by 20%.
+const maxHasteSeconds = 1.65;
+export function hasteTrailTicks(radius: number) {
+  return Math.min(maxHasteSeconds, .46 + .03 * radius) * ticksPerSecond;
+}
 
 export function moveStatus(u: Unit): MoveStatus | undefined {
   if (u.structure || u.hp <= 0 || u.controls.includes("Stasis")) return;
@@ -26,7 +30,7 @@ export class WalkPath {
   readonly kind: MoveStatus;
   constructor(kind: MoveStatus) {
     this.kind = kind;
-    this.duration = (kind === "slow" ? slowLifetime : .68) * ticksPerSecond;
+    this.duration = (kind === "slow" ? slowLifetime : maxHasteSeconds) * ticksPerSecond;
   }
 
   sample(u: Unit, tick: number, cues: Frame["cues"]) {

@@ -1,4 +1,4 @@
-import { slowSystem } from "../../battle/status-effects";
+import { slowLifetime, slowSystem } from "../../battle/status-effects";
 import { HitOcclusion } from "./hit-occlusion";
 import { loadEffectTexture } from "./texture";
 import { sourceSize } from "../size/spell-references";
@@ -56,6 +56,10 @@ function spawnOffset(emitter?: PackedEmitter) {
 type PackedHeader = Header & {
   definition: { root: { fields: PackedField<{ items?: PackedEmitter[] }>[] } };
 };
+
+function complexEmitters(source: PackedHeader) {
+  return source.definition.root.fields.find(f => f.hash === "0x868eb76a")?.value.items;
+}
 
 function uvInfo(uv: UV) {
   return new T.Vector4(
@@ -443,17 +447,25 @@ export class ParticleLibrary {
     const { header, bytes } = await (name === "baron/siege_glow"
       ? this.siegeGlowDefinition() : this.readDefinition(name));
     const { definition, ...h } = header;
+    if (name === slowSystem) {
+      // This instance's decoded Global_Slow has one WAKE emitter. Stretch
+      // both clocks together without retiming emission, motion or UVs.
+      const fields = complexEmitters(header)?.[0]?.fields;
+      const lifetime = fields?.find(f => f.hash === "0x2a552694")?.value.fields
+        ?.find(f => f.hash === "0xb4b427aa")?.value; // particleLifetime.constantValue
+      const linger = fields?.find(f => f.hash === "0x2431d42c")?.value; // particleLinger
+      if (lifetime?.value !== 2 || linger?.value !== 2) throw Error("Unexpected Global_Slow lifetime");
+      lifetime.value = linger.value = slowLifetime;
+    }
     const speed = jinxFlightSpeed(name);
     if (speed !== undefined) h.missileSpeed = speed;
     if (name === "baron/siege_hit") {
       // Compose the white flash into the splash instance before simulation, including in previews.
       const glow = (await this.siegeGlowDefinition()).header;
-      const emitters = (source: typeof header) => source.definition.root.fields
-        .find(f => f.hash === "0x868eb76a")?.value.items; // complexEmitterDefinitionData
-      const hit = emitters(header);
+      const hit = complexEmitters(header);
       const named = (emitters: PackedEmitter[] | undefined, name: string) =>
         emitters?.find(e => e.fields.some(f => f.hash === "0x3d25b8ce" && f.value.value === name));
-      const flash = structuredClone(named(emitters(glow), "handglow"));
+      const flash = structuredClone(named(complexEmitters(glow), "handglow"));
       const flashOffset = spawnOffset(flash);
       const coreOffset = spawnOffset(named(hit, "Glow"));
       const layer = glow.layers.find(l => l.name === "handglow");

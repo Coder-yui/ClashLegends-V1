@@ -187,7 +187,7 @@ try {
     check(unit("sett").movementRate === 1500 && hasFx("status/move_haste") &&
       !hasFx("tidal_wave/haste") && !window.paint.effects.some(f => f.system === "status/move_slow" && f.cutoff == null),
       "generic haste must be independent of tidal wave");
-    await until(() => !hasFx("status/move_slow"), 42);
+    await until(() => !hasFx("status/move_slow"), 50);
     await apply("stasis");
     await step();
     check(!hasFx("status/move_haste"), "stasis retained wind");
