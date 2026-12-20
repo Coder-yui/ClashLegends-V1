@@ -406,7 +406,7 @@ export function placementAt(
     if (!ruined && terrain(x, y)) valid = false;
     if (valid && occupied(x, y)) {
       valid = false;
-      if (building || frame.hand[slot] === "mirror") {
+      if (building) {
         // Match the host's squared distance and team-relative tie break.
         const forward = me ? 1 : -1;
         const startX = x, startY = y;

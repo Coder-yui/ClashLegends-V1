@@ -289,20 +289,25 @@ try {
       });
     previous = to;
   }
-  // Occupying the site mid-charge keeps the cue identity and moves the
-  // successful burst to the same cell as the copied building.
-  for (const obstacle of ["training_unit_dummy", "gold_ward"]) {
-    const start = await page.evaluate(() => {
+  // The burst follows the actual release, including sub-tile body corrections.
+  for (const [source, obstacle] of [
+    ["target_dummy", "training_unit_dummy"],
+    ["target_dummy", "gold_ward"],
+    ["melee_minion", "target_dummy"],
+  ]) {
+    const troop = source === "melee_minion";
+    const aim = troop ? { x: 340, y: 860 } : { x: 360, y: 880 };
+    const start = await page.evaluate(({ source, aim }) => {
       const epoch = latest.lab.epoch;
       edit({ action: "clear" });
-      edit({ action: "deploy", card: "target_dummy", skill: null, team: 0, x: 180, y: 820 });
-      edit({ action: "deploy", card: "mirror", skill: null, team: 0, x: 360, y: 880 });
+      edit({ action: "deploy", card: source, skill: null, team: 0, x: 180, y: 820 });
+      edit({ action: "deploy", card: "mirror", skill: null, team: 0, ...aim });
       for (let i = 0; i < 10; i++) edit({ action: "step" });
       return epoch;
-    });
+    }, { source, aim });
     await page.waitForFunction((e) => latest.lab.epoch > e && shown === 10, start);
     const mark = await page.evaluate(() => mirrorPaths[10][0]);
-    assert.deepEqual(mark.path, [{ x: 360, y: 880 }]);
+    assert.deepEqual(mark.path, [aim]);
     await page.evaluate((card) => {
       edit({ action: "deploy", card, skill: null, team: 1, x: 360, y: 880 });
       for (let i = 0; i < 10; i++) edit({ action: "step" });
@@ -311,16 +316,22 @@ try {
     const result = await page.evaluate(() => ({
       path: mirrorPaths[20][0], draws: window.draws, units: latest.units,
     }));
-    const y = obstacle === "gold_ward" ? 800 : 880;
     assert.equal(result.path.owner, mark.owner);
-    assert.deepEqual(result.path.path, [{ x: 360, y }]);
-    assert.deepEqual(result.draws.map(d => d.position), [[0, 0, y - 640]]);
-    const copies = result.units.filter(u => u.kind === "target_dummy");
+    const [{ x, y }] = result.path.path;
+    if (troop) {
+      const delta = (23 + 12 + 1.5) / Math.SQRT2;
+      assert.ok(Math.hypot(x - (360 - delta), y - (880 - delta)) < 0.001);
+    } else {
+      assert.deepEqual([x, y], [360, obstacle === "gold_ward" ? 800 : 880]);
+    }
+    assert.deepEqual(result.draws.map(d => d.position), [[x - 360, 0, y - 640]]);
+    const copies = result.units.filter(u => u.kind === source);
     assert.equal(copies.length, 2);
-    assert.ok(copies.some(u => u.x === 360 && u.y === y));
+    assert.ok(copies.some(u => Math.hypot(u.x - x, u.y - y) < 0.001));
     const blocker = result.units.find(u => u.kind === obstacle);
-    if (obstacle === "gold_ward") assert.deepEqual([blocker.x, blocker.y], [360, 880]);
+    if (blocker.structure) assert.deepEqual([blocker.x, blocker.y], [360, 880]);
     else assert.ok(Math.hypot(blocker.x - 360, blocker.y - 880) >= 42.49);
+    console.log({ source, obstacle, x, y });
     if (process.env.MIRROR_CAPTURE)
       await page.screenshot({
         clip: { x: 760, y: 355, width: 460, height: 335 },
