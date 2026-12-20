@@ -1,0 +1,43 @@
+{
+  "rules": "classic-31",
+  "map": "rift",
+  "source": "melee_minion",
+  "obstacle": "target_dummy",
+  "bodyFields": ["x", "y", "radius"],
+  "blue": {
+    "mark": {
+      "tick": 300,
+      "mark": {"end": 310, "impact": 310, "kind": "mirror", "owner": 40, "path": [{"x": 340, "y": 860}], "start": 300, "target": null, "team": "Blue"}
+    },
+    "live": {
+      "tick": 310,
+      "mark": {"end": 357, "impact": 310, "kind": "mirror", "owner": 40, "path": [{"x": 334.1905954156232, "y": 854.1905954156232}], "start": 300, "target": null, "team": "Blue"},
+      "unit": [334.1905954156232, 854.1905954156232, 12],
+      "building": [360, 880, 23]
+    },
+    "replay": {
+      "tick": 310,
+      "mark": {"end": 357, "impact": 310, "kind": "mirror", "owner": 40, "path": [{"x": 334.1905954156232, "y": 854.1905954156232}], "start": 300, "target": null, "team": "Blue"},
+      "unit": [334.1905954156232, 854.1905954156232, 12],
+      "building": [360, 880, 23]
+    }
+  },
+  "red": {
+    "mark": {
+      "tick": 300,
+      "mark": {"end": 310, "impact": 310, "kind": "mirror", "owner": 40, "path": [{"x": 340, "y": 860}], "start": 300, "target": null, "team": "Blue"}
+    },
+    "live": {
+      "tick": 310,
+      "mark": {"end": 357, "impact": 310, "kind": "mirror", "owner": 40, "path": [{"x": 334.1905954156232, "y": 854.1905954156232}], "start": 300, "target": null, "team": "Blue"},
+      "unit": [334.1905954156232, 854.1905954156232, 12],
+      "building": [360, 880, 23]
+    },
+    "replay": {
+      "tick": 310,
+      "mark": {"end": 357, "impact": 310, "kind": "mirror", "owner": 40, "path": [{"x": 334.1905954156232, "y": 854.1905954156232}], "start": 300, "target": null, "team": "Blue"},
+      "unit": [334.1905954156232, 854.1905954156232, 12],
+      "building": [360, 880, 23]
+    }
+  }
+}
