@@ -116,6 +116,8 @@ export class AudioBanks {
       if (u.audioKind && u.audioKind !== u.kind)
         this.warm(u.audioKind, viewTeam(u.team, me), u.alternateForm, visibleSkill(u));
     }
+    for (const path of frame.effectPaths ?? [])
+      if (path.kind === "mirror") this.warm("mirror", viewTeam(Number(path.team === "Red"), me));
     for (const l of frame.soundLayers ?? []) this.warm(l.kind, viewTeam(l.team, me), l.form);
     for (const spell of frame.spells) warmCard(spell.key, spell.team);
     for (const shot of frame.shots) this.warm(shot.sourceKind, viewTeam(shot.team, me), shot.form);

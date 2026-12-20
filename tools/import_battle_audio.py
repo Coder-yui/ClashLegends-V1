@@ -336,8 +336,28 @@ def main():
         )
 
     solar_end = disc_clip("3190Shield_end_368697889", "3190Shield_OnBuffDeactivate")
+    # Skin0 uses the same three WEMs for both bursts. The shared bus gain
+    # is baked before quantization, and RQ's fixed pitch before bank packing.
+    mirror = {}
+    for phase, node, db, avoid, media in (
+        ("mark", "QMark", -16, 1, (127197078, 337466154, 727287106)),
+        ("mark_enhanced", "RQMark", -13, 1, (46713655, 668310499)),
+        ("burst", "QDetonate", -8.5, 2, (384716067, 487575468, 1009323411)),
+        ("burst_enhanced", "RQDetonate", -7.5, 2, (1009323411, 384716067, 487575468)),
+    ):
+        pool = []
+        for wem in media:
+            path = Path("spells/mirror") / f"{node}_{wem}.flac"
+            pool.append(len(sources))
+            sources.append(local_audio / path)
+            origin = native_source(path, f"Play_sfx_Leblanc_Leblanc{node}_buffactivate", "容器", db)
+            origin["edit"] = "共享总线 -4 dB 已计入文件" + ("，升调 200 音分" if node == "RQDetonate" else "")
+            provenance.append(origin)
+        mirror["mirror:" + phase] = {"pool": pool, "volume_db": db, "bus": "Combat", "random_avoid": avoid}
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
+        if name.split("/")[0] == "mirror":
+            data["events"] = mirror
         if name.split("/")[0] == "sun_disc":
             events = data["events"]
             # env_global_buildings_sfx: 1944436656 stops container 8422 over 400 ms.

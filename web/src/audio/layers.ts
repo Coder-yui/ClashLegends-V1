@@ -32,6 +32,15 @@ export function frameLayerSounds(
 ) {
   const requested = nexusFragmentSounds(frame, shown, position);
   for (const path of frame.effectPaths ?? []) {
+    if (path.kind === "mirror" && path.path.length && shown >= path.start && shown < path.end) {
+      // Keep the onset's natural tail across the release and when seeking.
+      const suffix = path.sourceKind === "mirror_enhanced" ? "_enhanced" : "";
+      const source = { kind: "mirror", team: Number(path.team === "Red"), owner: path.owner,
+        position: path.path[0], loop: false };
+      requested.push({ ...source, phase: "mirror:mark" + suffix, key: path.start });
+      if (shown >= path.impact)
+        requested.push({ ...source, phase: "mirror:burst" + suffix, key: path.impact });
+    }
     if (path.kind === "inhibitor_reinforcements" && path.path.length && shown >= path.start && shown < path.end)
       requested.push({ kind: "inhibitor", team: Number(path.team === "Red"), owner: path.owner,
         phase: "activation", key: path.start, position: path.path[0], loop: false });

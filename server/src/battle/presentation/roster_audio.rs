@@ -45,7 +45,9 @@ fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &m
     // Retain actual frame inputs. The browser owns the cue selection and
     // continues its visual clock after the simulation stops at nexus death.
     for path in &view.field.effect_paths {
-        if matches!(path.kind, "nexus" | "inhibitor_reinforcements") {
+        if matches!(path.kind, "nexus" | "inhibitor_reinforcements")
+            || (path.kind == "mirror" && path.end > path.impact)
+        {
             let key = format!("path/{}/{}", path.kind, path.team.index());
             witnessed.frames.entry(key).or_insert_with(
                 || json!({"start":path.start, "end":path.end, "effectPaths":[path]}),
@@ -265,7 +267,20 @@ fn exercise_audio_roster() {
                 Point::new(260., 340.),
             ]
             .into_iter()
-            .find_map(|p| world.deploy(key, skill.as_deref(), team, p).ok())
+            .find_map(|p| {
+                world
+                    .deploy(
+                        key,
+                        if key == "mirror" && siege {
+                            Some("mirror")
+                        } else {
+                            skill.as_deref()
+                        },
+                        team,
+                        p,
+                    )
+                    .ok()
+            })
             .unwrap_or_else(|| panic!("{} {:?}", key, skill.as_deref()));
             loadouts += 1;
             for i in 0..if siege { 800 } else { 360 } {

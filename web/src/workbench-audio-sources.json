@@ -19066,5 +19066,181 @@
         2986659371
       ]
     }
+  },
+  {
+    "file": "spells/mirror/QMark_127197078.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancQMark_buffactivate · 容器 -16 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -20
+      ],
+      "events": [
+        3173465910
+      ],
+      "fileDb": -4,
+      "appliedDb": -16
+    }
+  },
+  {
+    "file": "spells/mirror/QMark_337466154.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancQMark_buffactivate · 容器 -16 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -20
+      ],
+      "events": [
+        3173465910
+      ],
+      "fileDb": -4,
+      "appliedDb": -16
+    }
+  },
+  {
+    "file": "spells/mirror/QMark_727287106.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancQMark_buffactivate · 容器 -16 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -20
+      ],
+      "events": [
+        3173465910
+      ],
+      "fileDb": -4,
+      "appliedDb": -16
+    }
+  },
+  {
+    "file": "spells/mirror/RQMark_46713655.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancRQMark_buffactivate · 容器 -13 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -17
+      ],
+      "events": [
+        3228113918
+      ],
+      "fileDb": -4,
+      "appliedDb": -13
+    }
+  },
+  {
+    "file": "spells/mirror/RQMark_668310499.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancRQMark_buffactivate · 容器 -13 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -17
+      ],
+      "events": [
+        3228113918
+      ],
+      "fileDb": -4,
+      "appliedDb": -13
+    }
+  },
+  {
+    "file": "spells/mirror/QDetonate_384716067.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancQDetonate_buffactivate · 容器 -8.5 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -12.5
+      ],
+      "events": [
+        1072212343
+      ],
+      "fileDb": -4,
+      "appliedDb": -8.5
+    }
+  },
+  {
+    "file": "spells/mirror/QDetonate_487575468.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancQDetonate_buffactivate · 容器 -8.5 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -12.5
+      ],
+      "events": [
+        1072212343
+      ],
+      "fileDb": -4,
+      "appliedDb": -8.5
+    }
+  },
+  {
+    "file": "spells/mirror/QDetonate_1009323411.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancQDetonate_buffactivate · 容器 -8.5 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件",
+    "native": {
+      "stage": "split",
+      "db": [
+        -12.5
+      ],
+      "events": [
+        1072212343
+      ],
+      "fileDb": -4,
+      "appliedDb": -8.5
+    }
+  },
+  {
+    "file": "spells/mirror/RQDetonate_1009323411.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancRQDetonate_buffactivate · 容器 -7.5 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件，升调 200 音分",
+    "native": {
+      "stage": "split",
+      "db": [
+        -11.5
+      ],
+      "events": [
+        1862830175
+      ],
+      "fileDb": -4,
+      "appliedDb": -7.5
+    }
+  },
+  {
+    "file": "spells/mirror/RQDetonate_384716067.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancRQDetonate_buffactivate · 容器 -7.5 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件，升调 200 音分",
+    "native": {
+      "stage": "split",
+      "db": [
+        -11.5
+      ],
+      "events": [
+        1862830175
+      ],
+      "fileDb": -4,
+      "appliedDb": -7.5
+    }
+  },
+  {
+    "file": "spells/mirror/RQDetonate_487575468.flac",
+    "wwise": "Play_sfx_Leblanc_LeblancRQDetonate_buffactivate · 容器 -7.5 dB · 共享总线 -4 dB",
+    "edit": "共享总线 -4 dB 已计入文件，升调 200 音分",
+    "native": {
+      "stage": "split",
+      "db": [
+        -11.5
+      ],
+      "events": [
+        1862830175
+      ],
+      "fileDb": -4,
+      "appliedDb": -7.5
+    }
   }
 ]

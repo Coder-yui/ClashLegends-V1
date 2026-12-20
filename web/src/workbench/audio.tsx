@@ -22,6 +22,12 @@ import {
 
 type Bank = { bank: number; buffer: AudioBuffer };
 type Slice = ReturnType<typeof clipSlice>;
+const mirrorLabels: Record<string, string> = {
+  "mirror:mark": "普通 Q · 成镜",
+  "mirror:burst": "普通 Q · 引爆",
+  "mirror:mark_enhanced": "强化 RQ · 成镜",
+  "mirror:burst_enhanced": "强化 RQ · 引爆",
+};
 const interfaceCues: Record<Cue, string> = {
   click: "点击",
   select: "选择",
@@ -414,7 +420,9 @@ export default function AudioPreview({
     Number(team),
     hasAlternate && form === "1",
   );
-  const events = useMemo(() => profileSelections(profile), [profile]);
+  const events = useMemo(() => profileSelections(profile).map(({ name, spec }) => ({
+    name: mirrorLabels[name] ?? name, spec,
+  })), [profile]);
   if (kind === "interface_audio") {
     return (
       <section className="wb-audio-panel">
