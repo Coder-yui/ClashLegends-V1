@@ -198,8 +198,15 @@ fn mirror_repeats_the_paid_kayle_form_even_with_a_different_balance() {
         let cast = mirrors.next().unwrap();
         assert_eq!(cast.team, Team::Blue);
         assert_eq!(cast.path, vec![p]);
-        assert_eq!((cast.start, cast.end), (g.tick(), g.tick() + 13));
+        assert_eq!(
+            (cast.start, cast.impact, cast.end),
+            (g.tick(), g.tick() + 10, g.tick() + 10)
+        );
         assert!(mirrors.next().is_none());
+    }
+    for _ in 0..deployment::MIRROR_CHARGE {
+        assert!(g.players[0].active[1].is_none());
+        g.step(&[]);
     }
     assert_eq!(
         g.battle.actors[&g.players[0].active[1].unwrap().caster]

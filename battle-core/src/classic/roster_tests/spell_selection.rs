@@ -130,6 +130,9 @@ fn mirror_buys_its_own_spell_variant_without_inheriting_previous_payment() {
         assert_eq!(hand.spell_options[slot].unwrap().slot, 1);
         play_mode(&mut g, "mirror", pos, enhanced).unwrap();
         assert_eq!(g.players[0].gold, 5);
+        for _ in 0..deployment::MIRROR_CHARGE {
+            g.step(&[]);
+        }
         let choices: Vec<_> = g
             .drain_events()
             .filter_map(|e| match e.fact {
@@ -142,56 +145,77 @@ fn mirror_buys_its_own_spell_variant_without_inheriting_previous_payment() {
 }
 
 #[test]
-fn deployment_preflight_and_release_use_the_same_physical_site() {
-    for (key, offset) in [
-        ("gold_ward", Point::new(0., 45.5)),
-        ("target_dummy", Point::new(0., 46.5)),
-        ("inhibitor", Point::new(16.435, 61.336)),
-    ] {
-        for occupied in [false, true] {
+fn building_keeps_its_site_and_separates_troops_on_either_team() {
+    for key in ["gold_ward", "target_dummy", "inhibitor"] {
+        for side in [Team::Blue, Team::Red] {
             let mut g = game(key, 0);
             let (hand, slot) = draw(&mut g, key);
             let tile = g
                 .cell(Point::new(340., 860.), Team::Blue, Some(&units::unit(key)))
                 .unwrap();
-            g.battle
-                .spawn(
-                    Team::Blue,
-                    if occupied { tile } else { tile + offset },
-                    units::unit("melee_minion"),
-                )
-                .unwrap();
-            let res = g.schedule(0, command(&hand, slot, false));
-            if occupied {
-                assert_eq!(res, Err(MatchError::Placement));
-            } else {
-                assert_eq!(res, Ok(COMMAND_DELAY));
-                let preview = g.view(Team::Blue).own;
-                assert_eq!(preview.last, Some(key));
-                assert_eq!(preview.hand[slot], hand.next);
-                for _ in 0..COMMAND_DELAY {
-                    g.step(&[]);
-                }
-                assert_eq!(
-                    g.take_seat_completions(),
-                    [(0, hand.acknowledged + 1, Err(MatchError::Placement))]
-                );
-                assert!(g.view(Team::Blue).own.version > preview.version);
+            let mut troop = units::unit("melee_minion");
+            troop.speed = 0.;
+            let a = g.battle.spawn(side, tile, troop).unwrap();
+            g.battle.actors.get_mut(&a).unwrap().ready_tick = 99;
+            g.schedule(0, command(&hand, slot, false)).unwrap();
+            let paid = hand.gold - hand.costs[slot];
+            for _ in 1..COMMAND_DELAY {
+                g.step(&[]);
+                assert_eq!(g.battle.actors[&a].pos, tile);
             }
+            g.step(&[]);
+            assert_eq!(
+                g.take_seat_completions(),
+                [(0, hand.acknowledged + 1, Ok(()))]
+            );
+            let building = g.battle.actors.values().find(|b| b.def.key == key).unwrap();
+            let actor = &g.battle.actors[&a];
+            assert_eq!(building.pos, tile);
+            assert!((actor.pos - tile).length() >= actor.def.radius + building.def.radius + 1.5);
             let after = g.view(Team::Blue).own;
             assert_eq!(
-                (after.hand, after.next, after.gold, after.last),
-                (hand.hand, hand.next, hand.gold, hand.last)
+                (after.gold, after.hand[slot], after.last),
+                (paid, hand.next, Some(key))
             );
-            assert_eq!(after.acknowledged, hand.acknowledged + 1);
-            assert!(!g.battle.actors.values().any(|a| a.def.key == key));
         }
     }
 }
 
 #[test]
+fn simultaneous_buildings_claim_distinct_sites_in_command_order() {
+    let mut g = game("target_dummy", 0);
+    let (before, slot) = draw(&mut g, "target_dummy");
+    let other = (slot + 1) % 4;
+    let idx = g.players[0].lookup(other as u8, before.version).unwrap();
+    g.players[0].deck[idx] = *battle_cards()
+        .iter()
+        .find(|c| c.key == "gold_ward")
+        .unwrap();
+    g.schedule(0, command(&before, slot, false)).unwrap();
+    let after = g.view(Team::Blue).own;
+    g.schedule(0, command(&after, other, false)).unwrap();
+    for _ in 0..COMMAND_DELAY {
+        g.step(&[]);
+    }
+    let done = g.take_seat_completions();
+    assert_eq!(done.len(), 2);
+    assert!(done.iter().all(|e| e.2.is_ok()));
+    let site = |key| {
+        g.battle
+            .actors
+            .values()
+            .find(|a| a.def.key == key)
+            .unwrap()
+            .pos
+    };
+    assert_eq!(site("target_dummy"), Point::new(360., 880.));
+    assert_eq!(site("gold_ward"), Point::new(360., 800.));
+    assert_eq!(g.players[0].gold, after.gold - after.costs[other]);
+}
+
+#[test]
 fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
-    for case in ["mirror", "new_card", "independent", "same_site"] {
+    for case in ["mirror", "new_card", "independent"] {
         let mut g = game("target_dummy", 0);
         let (hand, slot) = draw(&mut g, "target_dummy");
         let other = (slot + 1) % 4;
@@ -199,7 +223,6 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
             let idx = g.players[0].lookup(other as u8, hand.version).unwrap();
             let key = match case {
                 "independent" => "zap",
-                "same_site" => "gold_ward",
                 _ => "mirror",
             };
             g.players[0].deck[idx] = *battle_cards().iter().find(|c| c.key == key).unwrap();
@@ -220,7 +243,7 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
             if case == "new_card" { slot } else { other },
             false,
         );
-        if case != "same_site" {
+        {
             if let Intent::Play { point, .. } = &mut follow.intent {
                 *point = Point::new(180., 820.)
             }
@@ -232,7 +255,8 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
                     units::unit("melee_minion"),
                 )
                 .unwrap();
-            g.battle.actors.get_mut(&blocker).unwrap().ready_tick = 99;
+            // Stasis is fixed, unlike an ordinary troop walking into the site.
+            g.battle.control(blocker, Control::Stasis, 99).unwrap();
         }
         g.schedule(0, follow).unwrap();
         for _ in 0..COMMAND_DELAY {
@@ -254,18 +278,17 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
                 (before.hand, before.next, before.gold, before.last)
             );
         } else {
-            let good = if case == "same_site" { slot } else { other };
             assert_eq!(played.as_array().unwrap().len(), 1);
-            assert_eq!(played[0]["key"], before.hand[good]);
-            assert_eq!(played[0]["gold"], before.costs[good]);
+            assert_eq!(played[0]["key"], before.hand[other]);
+            assert_eq!(played[0]["gold"], before.costs[other]);
             let mut expected = before.hand;
-            expected[good] = before.next;
+            expected[other] = before.next;
             assert_eq!(
                 (after.hand, after.last, after.gold),
-                (expected, Some(before.hand[good]), 10 - before.costs[good])
+                (expected, Some(before.hand[other]), 10 - before.costs[other])
             );
-            assert_eq!(done[usize::from(case == "independent")].2, Ok(()));
-            assert!(done[usize::from(case == "same_site")].2.is_err());
+            assert_eq!(done[0].2, Err(MatchError::Placement));
+            assert_eq!(done[1].2, Ok(()));
         }
     }
 }
@@ -282,6 +305,7 @@ fn admission_cannot_reveal_a_hidden_occupant_or_reorder_a_seats_draws() {
         .battle
         .spawn(Team::Red, tile, units::unit("melee_minion"))
         .unwrap();
+    g.battle.control(blocker, Control::Stasis, 99).unwrap();
     let a = g.battle.actors.get_mut(&blocker).unwrap();
     a.ready_tick = 99;
     a.hidden_until = 99;
@@ -314,4 +338,122 @@ fn admission_cannot_reveal_a_hidden_occupant_or_reorder_a_seats_draws() {
         [(0, hand.acknowledged + 1, Err(MatchError::Placement))]
     );
     assert_eq!(g.view(Team::Blue).own.hand, hand.hand);
+}
+
+#[test]
+fn mirror_waits_twice_without_blocking_following_cards() {
+    for enhanced in [false, true] {
+        let mut g = game("heal", 0);
+        g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
+        play(&mut g, "heal", Point::new(340., 860.)).unwrap();
+        g.drain_events().for_each(drop);
+        let (hand, slot) = draw(&mut g, "mirror");
+        let other = (slot + 1) % 4;
+        let idx = g.players[0].lookup(other as u8, hand.version).unwrap();
+        g.players[0].deck[idx] = *battle_cards().iter().find(|c| c.key == "zap").unwrap();
+        let start = g.tick();
+        let order = command(&hand, slot, enhanced);
+        assert_eq!(g.schedule(start, order), Ok(start + 10));
+        let mut played = vec![];
+        let mut completed = vec![];
+        for elapsed in 1..=68 {
+            if elapsed == 4 {
+                let view = g.view(Team::Blue).own;
+                assert_eq!(
+                    g.schedule(g.tick(), command(&view, other, false)),
+                    Ok(start + 13)
+                );
+            }
+            g.step(&[]);
+            for team in [Team::Blue, Team::Red] {
+                let view = g.view(team);
+                let marks: Vec<_> = view
+                    .field
+                    .effect_paths
+                    .iter()
+                    .filter(|p| p.kind == "mirror")
+                    .collect();
+                assert_eq!(marks.len(), usize::from((10..=67).contains(&elapsed)));
+                if let Some(m) = marks.first() {
+                    assert_eq!((m.start, m.impact), (start + 10, start + 20));
+                    assert_eq!(m.end > m.impact, elapsed >= 20);
+                    assert_eq!(m.source_kind.is_some(), enhanced);
+                }
+            }
+            completed.extend(g.take_completions().into_iter().map(|(_, seq, res)| {
+                res.unwrap();
+                (seq, elapsed)
+            }));
+            played.extend(g.drain_events().filter_map(|e| match e.fact {
+                Fact::SpellPlayed { key, enhanced, .. } => Some((key, enhanced, elapsed)),
+                _ => None,
+            }));
+        }
+        assert_eq!(played, [("zap", false, 13), ("heal", enhanced, 20)]);
+        assert_eq!(completed, [(order.sequence + 1, 13), (order.sequence, 20)]);
+        assert_eq!(g.players[0].last_card().unwrap().key, "zap");
+    }
+}
+
+#[test]
+fn mirror_rechecks_the_site_without_recharging_or_refunding() {
+    for (when, blocker, y) in [
+        (1, "target_dummy", 800.),
+        (11, "target_dummy", 800.),
+        (11, "melee_minion", 880.),
+    ] {
+        let mut g = game("target_dummy", 0);
+        g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
+        play(&mut g, "target_dummy", Point::new(180., 820.)).unwrap();
+        let (hand, slot) = draw(&mut g, "mirror");
+        let order = command(&hand, slot, false);
+        g.schedule(g.tick(), order).unwrap();
+        let original = Point::new(360., 880.);
+        let site = Point::new(360., y);
+        let mut mark_id = 0;
+        let mut block = 0;
+        for step in 1..=20 {
+            if step == when {
+                block = g
+                    .battle
+                    .spawn(Team::Blue, original, units::unit(blocker))
+                    .unwrap();
+                g.battle.actors.get_mut(&block).unwrap().ready_tick = 999;
+            }
+            g.step(&[]);
+            if step < 20 {
+                assert!(g.take_completions().is_empty());
+            }
+            if step == 10 || step == 20 {
+                let marks: Vec<_> = g
+                    .battle
+                    .effect_paths
+                    .iter()
+                    .filter(|p| p.kind == "mirror")
+                    .collect();
+                assert_eq!(marks.len(), 1);
+                let mark = marks[0];
+                assert_eq!(mark.path[0], if step < when { original } else { site });
+                if step == 10 {
+                    mark_id = mark.owner;
+                }
+                assert_eq!(mark.owner, mark_id);
+                assert_eq!(mark.end > mark.impact, step == 20);
+            }
+        }
+        assert_eq!(g.take_completions(), [(Team::Blue, order.sequence, Ok(()))]);
+        assert_eq!(g.players[0].gold, hand.gold - hand.costs[slot]);
+        assert_eq!(g.view(Team::Blue).own.hand[slot], hand.next);
+        assert!(g
+            .battle
+            .actors
+            .values()
+            .any(|a| a.id != block && a.def.key == "target_dummy" && a.pos == site));
+        let b = &g.battle.actors[&block];
+        if blocker == "melee_minion" {
+            assert!((b.pos - original).length() >= 36.5);
+        } else {
+            assert_eq!(b.pos, original);
+        }
+    }
 }

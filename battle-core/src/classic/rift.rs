@@ -275,30 +275,17 @@ impl ClassicMatch {
         team: Team,
         actor: Option<&UnitDef>,
     ) -> Result<Point, MatchError> {
-        self.cell_with_rules(point, team, actor, false, false)
+        self.cell_with_rules(point, team, actor, &serde_json::Value::Null, false, None)
     }
-    pub(super) fn deployment_cell(
-        &self,
-        point: Point,
-        team: Team,
-        def: &UnitDef,
-        rule: &serde_json::Value,
-    ) -> Result<Point, MatchError> {
-        self.cell_with_rules(
-            point,
-            team,
-            Some(def),
-            rule["deploy_zone"] == "global",
-            rule["deploy_pocket_requires_both_towers"] == true,
-        )
-    }
-    fn cell_with_rules(
+
+    pub(super) fn cell_with_rules(
         &self,
         point: Point,
         team: Team,
         actor: Option<&UnitDef>,
-        global: bool,
-        both: bool,
+        rule: &serde_json::Value,
+        mirror: bool,
+        ruin: Option<Point>,
     ) -> Result<Point, MatchError> {
         if !self.battle.map.contains(point)
             || point.x >= self.map.arena.width
@@ -328,67 +315,112 @@ impl ClassicMatch {
             snap(point.x, self.map.arena.width, self.map.tile_origin.x),
             snap(point.y, self.map.arena.height, self.map.tile_origin.y),
         );
-        if actor.is_none() {
+        let Some(def) = actor else { return Ok(pos) };
+        let pos = ruin.unwrap_or(pos);
+        let side = &self.map.sides[team.index()];
+        let global = self.laboratory || rule["deploy_zone"] == "global";
+        let open = self.open_pockets(team);
+        let pockets = rule["deploy_pocket_requires_both_towers"] != true || open.iter().all(|&v| v);
+        let in_zone = |pos: Point| {
+            if !global {
+                let low = ((pos.x - self.map.tile_origin.x - half) / tile).round() as i32;
+                let top = ((pos.y - self.map.tile_origin.y - half) / tile).round() as i32;
+                for x in low..low + i32::from(size) {
+                    for y in top..top + i32::from(size) {
+                        if side.home.iter().any(|r| r.contains(x, y)) {
+                            continue;
+                        }
+                        if !pockets
+                            || !side.pockets.iter().zip(&open).any(|(regions, &enabled)| {
+                                enabled && regions.iter().any(|r| r.contains(x, y))
+                            })
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+            // The survey provides the ordinary deployment banks (bridges are neutral).
+            // Global placements can choose either field, but still need a physical site.
+            if !side.routes.is_empty() && !self.laboratory {
+                let overlaps = |r: &crate::Rect| {
+                    pos.x + half > r.min.x
+                        && pos.x - half < r.max.x
+                        && pos.y + half > r.min.y
+                        && pos.y - half < r.max.y
+                };
+                if self.map.arena.land_obstacles.iter().any(overlaps)
+                    || self.map.arena.ground_obstacles.iter().any(overlaps)
+                {
+                    return false;
+                }
+            }
+            true
+        };
+        let occupied = |pos: Point| {
+            for a in self
+                .battle
+                .actors
+                .values()
+                .filter(|a| a.def.role != Role::Troop)
+            {
+                if def.role.structure() && (a.pos - pos).length() < a.def.radius + def.radius + 1.5
+                {
+                    return true;
+                }
+                if !side.routes.is_empty() && matches!(a.def.role, Role::Nexus | Role::LaneTower) {
+                    let d = a.pos - pos;
+                    if (d.x.abs() - half).max(0.).powi(2) + (d.y.abs() - half).max(0.).powi(2)
+                        < a.def.radius.powi(2)
+                    {
+                        return true;
+                    }
+                    continue;
+                }
+                let radius =
+                    (tile / 2.) * (f64::from(size) + f64::from(a.def.lifecycle.footprint.max(1)));
+                if (a.pos.x - pos.x).abs() < radius && (a.pos.y - pos.y).abs() < radius {
+                    return true;
+                }
+            }
+            false
+        };
+        // A bad click must never turn into a deployment on the other bank.
+        // Only a structure blocking an otherwise allowed site triggers a search.
+        if ruin.is_none() && !in_zone(pos) {
+            return Err(MatchError::Placement);
+        }
+        if !occupied(pos) {
             return Ok(pos);
         }
-        let low = ((pos.x - self.map.tile_origin.x - half) / tile).round() as i32;
-        let top = ((pos.y - self.map.tile_origin.y - half) / tile).round() as i32;
-        let side = &self.map.sides[team.index()];
-        for x in low..low + i32::from(size) {
-            for y in top..top + i32::from(size) {
-                let own = side.home.iter().any(|r| r.contains(x, y));
-                let pocket = side.pockets.iter().enumerate().any(|(lane, regions)| {
-                    !self
-                        .battle
-                        .actors
-                        .contains_key(&self.towers[team.enemy().index()][lane])
-                        && regions.iter().any(|r| r.contains(x, y))
-                });
-                let both_down = self.towers[team.enemy().index()]
-                    .iter()
-                    .all(|id| !self.battle.actors.contains_key(id));
-                if !self.laboratory && !global && !own && !(pocket && (!both || both_down)) {
-                    return Err(MatchError::Placement);
-                }
-            }
+        if !def.role.structure() && !mirror {
+            return Err(MatchError::Placement);
         }
-        // The survey provides the ordinary deployment banks (bridges are neutral).
-        // Global placements can choose either field, but still need a physical site.
-        if !side.routes.is_empty() && !self.laboratory {
-            let overlaps = |r: &crate::Rect| {
-                pos.x + half > r.min.x
-                    && pos.x - half < r.max.x
-                    && pos.y + half > r.min.y
-                    && pos.y - half < r.max.y
-            };
-            if self.map.arena.land_obstacles.iter().any(overlaps)
-                || self.map.arena.ground_obstacles.iter().any(overlaps)
-            {
-                return Err(MatchError::Placement);
-            }
-        }
-        for a in self
-            .battle
-            .actors
-            .values()
-            .filter(|a| a.def.role != Role::Troop)
-        {
-            if !side.routes.is_empty() && matches!(a.def.role, Role::Nexus | Role::LaneTower) {
-                let d = a.pos - pos;
-                if (d.x.abs() - half).max(0.).powi(2) + (d.y.abs() - half).max(0.).powi(2)
-                    < a.def.radius.powi(2)
+
+        // Grid centers include even footprints and the surveyed map's origin.
+        // Mirror the tie break for red, just like Query::nearest.
+        let origin = self.map.tile_origin;
+        let columns = ((self.map.arena.width - 2. * origin.x) / tile).round() as i32;
+        let rows = ((self.map.arena.height - 2. * origin.y) / tile).round() as i32;
+        let forward = crate::movement::forward(team);
+        let mut best = None;
+        for row in 0..=rows - i32::from(size) {
+            for col in 0..=columns - i32::from(size) {
+                let candidate =
+                    origin + Point::new(half + f64::from(col) * tile, half + f64::from(row) * tile);
+                let delta = candidate - pos;
+                let rank = (delta.dot(delta), -forward * delta.y, -forward * delta.x);
+                if best.is_some_and(|(prev, _)| prev <= rank)
+                    || !in_zone(candidate)
+                    || occupied(candidate)
+                    || (def.role.structure() && !self.battle.can_place(candidate, def, None))
                 {
-                    return Err(MatchError::Placement);
+                    continue;
                 }
-                continue;
-            }
-            let radius =
-                (tile / 2.) * (f64::from(size) + f64::from(a.def.lifecycle.footprint.max(1)));
-            if (a.pos.x - pos.x).abs() < radius && (a.pos.y - pos.y).abs() < radius {
-                return Err(MatchError::Placement);
+                best = Some((rank, candidate));
             }
         }
-        Ok(pos)
+        best.map(|(_, p)| p).ok_or(MatchError::Placement)
     }
     pub(super) fn wave(&mut self) {
         let t = self.battle.tick;

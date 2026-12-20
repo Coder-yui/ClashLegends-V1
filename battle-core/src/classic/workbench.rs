@@ -11,7 +11,6 @@ pub mod fixtures;
 
 pub struct Workbench {
     game: ClassicMatch,
-    groups: Vec<Vec<Id>>,
     last: [Option<(Card, &'static str)>; 2],
 }
 
@@ -33,7 +32,6 @@ impl Workbench {
         game.battle.classic.stats = Default::default();
         Self {
             game,
-            groups: vec![],
             last: [None; 2],
         }
     }
@@ -96,14 +94,15 @@ impl Workbench {
     }
 
     fn prune_groups(&mut self) {
-        self.groups.retain_mut(|members| {
+        self.game.lab_groups.retain_mut(|members| {
             members.retain(|id| self.game.battle.actors.contains_key(id));
             !members.is_empty()
         });
     }
 
     pub fn batch(&self, id: Id) -> Option<&[Id]> {
-        self.groups
+        self.game
+            .lab_groups
             .iter()
             .find(|members| members.contains(&id))
             .map(Vec::as_slice)
@@ -188,22 +187,33 @@ impl Workbench {
                 self.game.battle.deployment_form(card.key, team, card.cost),
             )
         };
+        let source = card;
         if skill.is_none() {
             card.skill_uses = 0;
             card.skill_key = None;
         }
+        let play = super::deployment::Deployment {
+            card,
+            form,
+            point,
+            mirror: key == "mirror",
+            enhanced: card.skill_uses > 0 && card.skill_key.is_some(),
+        };
+        if play.mirror {
+            if self.game.pending.len() >= 128 {
+                return Err(MatchError::Slot);
+            }
+            self.game.deployment_center(play, team)?;
+            self.game.pending.push(Scheduled {
+                due: self.game.tick() + COMMAND_DELAY,
+                seat: team.index(),
+                sequence: 0,
+                command: Reserved::LabMirror(play),
+            });
+            return Ok(None);
+        }
         let mut changes = vec![];
-        let (ids, _) = self.game.release_card(
-            super::deployment::Deployment {
-                card,
-                form,
-                point,
-                mirror: key == "mirror",
-                enhanced: card.skill_uses > 0 && card.skill_key.is_some(),
-            },
-            team.index(),
-            &mut changes,
-        )?;
+        let (_, ids, _) = self.game.release_card(play, team.index(), &mut changes)?;
         // Lab edits can arrive between ticks. Resolve the new spell's initial tick
         // exactly once, including instantaneous fields and the first lightning strike.
         if matches!(card.play, Play::CardSpell(..)) {
@@ -216,12 +226,22 @@ impl Workbench {
         }
         self.game.battle.commit(changes);
         self.game.spell_deaths();
-        if key != "mirror" {
-            self.last[team.index()] = Some((card, form));
+        // A paused lab may not advance to finish_step after this edit.
+        if ids.iter().any(|id| {
+            self.game
+                .battle
+                .actors
+                .get(id)
+                .is_some_and(|a| a.def.role.structure())
+        }) {
+            let battle = &mut self.game.battle;
+            crate::contact::resolve(&battle.map, &mut battle.actors, battle.tick, false);
         }
+        // Mirror chooses its own enhancement even if the source was played plain.
+        self.last[team.index()] = Some((source, form));
         let first = ids.first().copied();
         if first.is_some() {
-            self.groups.push(ids);
+            self.game.lab_groups.push(ids);
         }
         Ok(first)
     }

@@ -2,6 +2,10 @@
 //! together. A price belongs to a reservation, never to the card copied by Mirror.
 use super::*;
 
+pub(super) const MIRROR_CHARGE: u64 = crate::TICKS_PER_SECOND / 2;
+// Keep the release in snapshots through the longest remaining audio tail (2.317 s).
+const MIRROR_TAIL: u64 = 47;
+
 #[derive(Clone, Copy)]
 pub(super) struct Deployment {
     pub card: Card,
@@ -18,6 +22,14 @@ pub(super) enum Reserved {
         play: Deployment,
         paid: u8,
     },
+    // The lab skips hand admission but uses the same two deadlines as a match.
+    LabMirror(Deployment),
+    MirrorRelease {
+        play: Deployment,
+        index: usize,
+        paid: u8,
+        mark: Id,
+    },
     Skill {
         team: Team,
         n: usize,
@@ -33,7 +45,7 @@ impl ClassicMatch {
         changes: &mut Vec<crate::vitals::Change>,
     ) -> Result<(), MatchError> {
         let cmd = self.reserve(i.team.index(), i)?;
-        self.settle(i.team.index(), cmd, changes)
+        self.settle(i.team.index(), i.sequence, cmd, changes)
     }
     /// Validate against the current private seat, settle the payment and bind the
     /// deployment form or caster once. The returned command owns that payment.
@@ -77,40 +89,20 @@ impl ClassicMatch {
                 if index >= 2 {
                     card.skill_uses = 0;
                 }
-                match card.play {
-                    Play::RosterUnit(_) | Play::Formation(_) => {
-                        self.formation_placements(card, form, i.team, point)?;
-                    }
-                    Play::Unit(def) => {
-                        let def = def();
-                        let pos = self.cell(point, i.team, Some(&def))?;
-                        if !self.battle.can_place(pos, &def, Some(i.team)) {
-                            return Err(MatchError::Placement);
-                        }
-                    }
-                    _ => {
-                        let pos = self.cell(point, i.team, None)?;
-                        if card.home_deployment() && !self.home_tile(pos, i.team) {
-                            return Err(MatchError::Placement);
-                        }
-                    }
-                }
+                let play = Deployment {
+                    card,
+                    form,
+                    point,
+                    mirror,
+                    enhanced,
+                };
+                self.deployment_center(play, i.team)?;
                 let player = &mut self.players[seat];
                 let copy_cost = roster::rules()[form]["cost"]
                     .as_u64()
                     .map_or(original.cost, |cost| cost as u8);
                 let draw = player.reserve_rotation(slot, index, form, copy_cost, paid);
-                Ok(Reserved::Deploy {
-                    draw,
-                    play: Deployment {
-                        card,
-                        form,
-                        point,
-                        mirror,
-                        enhanced,
-                    },
-                    paid,
-                })
+                Ok(Reserved::Deploy { draw, play, paid })
             }
             Intent::Activate { slot, aim } => {
                 let n = usize::from(slot);
@@ -168,32 +160,125 @@ impl ClassicMatch {
             }
         }
     }
+    pub(super) fn deployment_center(
+        &self,
+        play: Deployment,
+        team: Team,
+    ) -> Result<Point, MatchError> {
+        let Deployment {
+            card, form, point, ..
+        } = play;
+        match card.play {
+            Play::RosterUnit(_) | Play::Formation(_) => Ok(self
+                .formation_placements(card, form, team, point, play.mirror)?
+                .center),
+            Play::Unit(make) => {
+                let def = make();
+                let pos = self.cell_with_rules(
+                    point,
+                    team,
+                    Some(&def),
+                    &serde_json::Value::Null,
+                    play.mirror,
+                    None,
+                )?;
+                if !self.battle.can_place(pos, &def, Some(team)) {
+                    return Err(MatchError::Placement);
+                }
+                Ok(pos)
+            }
+            _ => {
+                let pos = self.cell(point, team, None)?;
+                if !self.laboratory && card.home_deployment() && !self.home_tile(pos, team) {
+                    return Err(MatchError::Placement);
+                }
+                Ok(pos)
+            }
+        }
+    }
+
+    // Confirm the draw in hand order. Its second deadline belongs to a cast,
+    // so intervening cards can settle without reordering the confirmed deck.
+    fn start_mirror(
+        &mut self,
+        seat: usize,
+        sequence: u64,
+        play: Deployment,
+        index: usize,
+        paid: u8,
+    ) -> Result<(), MatchError> {
+        let team = seat_team(seat);
+        let center = self.deployment_center(play, team)?;
+        let enhanced = match play.card.play {
+            Play::CardSpell(..) | Play::Spell(_) => play.enhanced,
+            _ => play.card.skill_uses > 0 && play.card.skill_key.is_some(),
+        };
+        let start = self.tick();
+        let due = start + MIRROR_CHARGE;
+        let mark = self.battle.next_id;
+        self.battle.next_id += 1;
+        self.battle.effect_paths.push(crate::model::EffectPath {
+            source_kind: enhanced.then_some("mirror_enhanced"),
+            owner: mark,
+            team,
+            kind: "mirror",
+            target: None,
+            path: vec![center],
+            start,
+            impact: due,
+            end: due,
+            pose: None,
+        });
+        self.pending.push(Scheduled {
+            seat,
+            sequence,
+            due,
+            command: Reserved::MirrorRelease {
+                play: Deployment {
+                    point: center,
+                    ..play
+                },
+                index,
+                paid,
+                mark,
+            },
+        });
+        Ok(())
+    }
+
     pub(super) fn release_card(
         &mut self,
         play: Deployment,
         seat: usize,
         changes: &mut Vec<crate::vitals::Change>,
-    ) -> Result<(Vec<Id>, Option<Id>), MatchError> {
+    ) -> Result<(Point, Vec<Id>, Option<Id>), MatchError> {
         let team = seat_team(seat);
         let Deployment {
             card,
             form,
             point,
-            mirror,
             enhanced,
+            ..
         } = play;
         let mut spell = None;
         let (center, ids) = match card.play {
             Play::Mirror => unreachable!("mirror must resolve its source before deployment"),
             Play::Formation(_) | Play::RosterUnit(_) => {
-                self.deploy_formation(card, form, team, point)?
+                self.deploy_formation(card, form, team, point, play.mirror)?
             }
             Play::Unit(make) => {
                 let mut def = make();
                 if card.skill_uses == 0 {
                     def.skill = None;
                 }
-                let pos = self.cell(point, team, Some(&def))?;
+                let pos = self.cell_with_rules(
+                    point,
+                    team,
+                    Some(&def),
+                    &serde_json::Value::Null,
+                    play.mirror,
+                    None,
+                )?;
                 let id = self.battle.spawn(team, pos, def)?;
                 let actor = self.battle.actors.get_mut(&id).unwrap();
                 actor.card_state.equipped_skill =
@@ -231,32 +316,30 @@ impl ClassicMatch {
                 (pos, vec![])
             }
         };
-        if mirror {
-            let start = self.battle.tick;
-            self.battle.effect_paths.push(crate::model::EffectPath {
-                source_kind: None,
-                owner: self.nexus[team.index()],
-                team,
-                kind: "mirror",
-                target: None,
-                path: vec![center],
-                start,
-                impact: start,
-                end: start + 13,
-                pose: None,
-            });
-        }
-        Ok((ids, spell))
+        Ok((center, ids, spell))
     }
     /// Only the hand projection is speculative. Rebuild it on conflict without
     /// changing a later independent order, its cost or its execution deadline.
     pub(super) fn settle(
         &mut self,
         seat: usize,
+        sequence: u64,
         cmd: Reserved,
         changes: &mut Vec<crate::vitals::Change>,
     ) -> Result<(), MatchError> {
-        let result = self.execute(seat, cmd, changes);
+        let result = match cmd {
+            Reserved::Deploy { play, draw, paid } if play.mirror => {
+                self.start_mirror(seat, sequence, play, draw.index, paid)
+            }
+            Reserved::LabMirror(play) => self.start_mirror(seat, sequence, play, 0, 0),
+            _ => self.execute(seat, cmd, changes),
+        };
+        if let Reserved::MirrorRelease { paid, mark, .. } = cmd {
+            if result.is_err() {
+                self.players[seat].refund(paid);
+                self.battle.effect_paths.retain(|p| p.owner != mark);
+            }
+        }
         if let Reserved::Deploy { draw, paid, .. } = cmd {
             let p = &mut self.players[seat];
             if result.is_ok() {
@@ -293,7 +376,18 @@ impl ClassicMatch {
             }
             let entry = self.pending.remove(i);
             let at = self.completed.len();
-            let result = self.settle(entry.seat, entry.command, changes);
+            let result = self.settle(entry.seat, entry.sequence, entry.command, changes);
+            if result.is_ok()
+                && matches!(
+                    entry.command,
+                    Reserved::Deploy {
+                        play: Deployment { mirror: true, .. },
+                        ..
+                    } | Reserved::LabMirror(_)
+                )
+            {
+                continue;
+            }
             self.completed
                 .insert(at, (entry.seat, entry.sequence, result));
         }
@@ -307,6 +401,11 @@ impl ClassicMatch {
                     p.reset_projection();
                 }
                 Reserved::Skill { cost, .. } => p.refund(cost),
+                Reserved::MirrorRelease { paid, mark, .. } => {
+                    p.refund(paid);
+                    self.battle.effect_paths.retain(|path| path.owner != mark);
+                }
+                Reserved::LabMirror(_) => {}
             }
             self.completed
                 .push((entry.seat, entry.sequence, Err(MatchError::Finished)));
@@ -319,10 +418,36 @@ impl ClassicMatch {
         changes: &mut Vec<crate::vitals::Change>,
     ) -> Result<(), MatchError> {
         match command {
-            Reserved::Deploy { draw, play, paid } => {
-                let index = draw.index;
+            Reserved::LabMirror(_) => unreachable!("handled at admission"),
+            Reserved::Deploy {
+                draw: player::Rotation { index, .. },
+                play,
+                paid,
+            }
+            | Reserved::MirrorRelease {
+                play, index, paid, ..
+            } => {
                 let card = play.card;
-                let (ids, spell) = self.release_card(play, seat, changes)?;
+                let (center, ids, spell) = self.release_card(play, seat, changes)?;
+                if let Reserved::MirrorRelease { mark, .. } = command {
+                    // A second building may arrive after the mirror forms. Keep
+                    // the same cast identity and detonate at the actual site.
+                    if let Some(path) = self
+                        .battle
+                        .effect_paths
+                        .iter_mut()
+                        .find(|p| p.owner == mark && p.kind == "mirror")
+                    {
+                        path.path[0] = center;
+                        path.end = path.impact + MIRROR_TAIL;
+                    }
+                }
+                if self.laboratory {
+                    if !ids.is_empty() {
+                        self.lab_groups.push(ids);
+                    }
+                    return Ok(());
+                }
                 self.battle.classic.stats.play(
                     seat,
                     index,

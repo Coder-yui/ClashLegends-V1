@@ -480,11 +480,20 @@ fn selections_keep_their_group_and_mirror_history_is_per_team() {
     let squad = w.batch(a).unwrap().to_vec();
     assert!(squad.len() > 1);
     assert!(w.deploy("mirror", Some("mirror"), Team::Red, pos).is_err());
-    let b = w
-        .deploy("mirror", Some("mirror"), Team::Blue, Point::new(500., 820.))
-        .unwrap()
-        .unwrap();
-    assert!(w.batch(b).unwrap().iter().all(|id| !squad.contains(id)));
+    assert_eq!(
+        w.deploy("mirror", Some("mirror"), Team::Blue, Point::new(500., 820.))
+            .unwrap(),
+        None
+    );
+    for _ in 0..10 {
+        assert!(!w
+            .game
+            .battle
+            .effect_paths
+            .iter()
+            .any(|p| p.kind == "mirror"));
+        w.step();
+    }
     let mut mirrors = w
         .game
         .battle
@@ -493,7 +502,15 @@ fn selections_keep_their_group_and_mirror_history_is_per_team() {
         .filter(|p| p.kind == "mirror");
     assert_eq!(mirrors.next().unwrap().path, vec![Point::new(500., 820.)]);
     assert!(mirrors.next().is_none());
-    for _ in 0..21 {
+    for _ in 0..10 {
+        assert_eq!(w.game.lab_groups.len(), 1);
+        w.step();
+    }
+    let b = w.game.lab_groups[1][0];
+    assert_eq!(w.batch(b).unwrap().len(), squad.len());
+    assert!(w.batch(b).unwrap().iter().all(|id| !squad.contains(id)));
+    assert_eq!(w.equipped(b), w.equipped(a));
+    for _ in 0..48 {
         w.step();
     }
     w.cast(squad[1]).unwrap();
@@ -851,5 +868,27 @@ fn sandbox_runs_past_regulation_without_waves_or_a_result() {
         w.step();
         assert_eq!(w.game().view(Team::Blue).field.units.len(), 6);
         assert!(w.game().result().is_none());
+    }
+}
+
+#[test]
+fn building_displaces_ground_troops_even_in_a_paused_lab() {
+    for team in [Team::Blue, Team::Red] {
+        let mut w = Workbench::new();
+        let pos = Point::new(340., 860.);
+        let ground = w
+            .deploy("training_unit_dummy", None, team.enemy(), pos)
+            .unwrap()
+            .unwrap();
+        let flying = w.deploy("corki", None, team, pos).unwrap().unwrap();
+        let tower = w.deploy("tombstone", None, team, pos).unwrap().unwrap();
+        let actors = &w.game.battle.actors;
+        assert_eq!(w.game.tick(), 0);
+        assert_eq!(actors[&tower].pos, pos);
+        assert_eq!(actors[&flying].pos, pos);
+        assert!(
+            (actors[&ground].pos - pos).length()
+                >= actors[&ground].def.radius + actors[&tower].def.radius + 1.5
+        );
     }
 }

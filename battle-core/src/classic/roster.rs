@@ -142,8 +142,9 @@ impl ClassicMatch {
         form: &'static str,
         team: Team,
         point: Point,
+        mirror: bool,
     ) -> Result<(Point, Vec<Id>), MatchError> {
-        let plan = self.formation_placements(card, form, team, point)?;
+        let plan = self.formation_placements(card, form, team, point, mirror)?;
         // Check the complete plan before creating the first member. Formation
         // members are troops and do not block one another during spawn.
         if (plan.members.len() > 1 && plan.members.iter().any(|(_, def, ..)| def.role.structure()))
@@ -210,6 +211,7 @@ impl ClassicMatch {
         form: &'static str,
         team: Team,
         point: Point,
+        mirror: bool,
     ) -> Result<FormationPlan, MatchError> {
         let rule = &rules()[card.key];
         let defs = if matches!(card.play, Play::RosterUnit(_)) {
@@ -232,12 +234,8 @@ impl ClassicMatch {
                 })
             })
             .flatten();
-        let ruin = ruin_pos.is_some();
-        let center = if let Some(pos) = ruin_pos {
-            pos
-        } else {
-            self.deployment_cell(point, team, &defs[0], rule)?
-        };
+        let center = self.cell_with_rules(point, team, Some(&defs[0]), rule, mirror, ruin_pos)?;
+        let ruin = ruin_pos == Some(center);
         let plan = &rules()[card.key]["spawn_plan"];
         let offsets = offsets(
             defs.len(),

@@ -559,7 +559,23 @@ fn deployments_match_the_preview_fixtures() {
                 .unwrap();
             g.battle.actors.remove(tower);
         }
-        let result = g.formation_placements(card, card.key, team, point(&case["point"]));
+        if let Some(body) = case.get("occupant") {
+            let kind = battle_cards()
+                .iter()
+                .find(|c| c.key == body["key"])
+                .unwrap()
+                .key;
+            g.battle
+                .spawn(team, point(&body["point"]), units::unit(kind))
+                .unwrap();
+        }
+        let result = g.formation_placements(
+            card,
+            card.key,
+            team,
+            point(&case["point"]),
+            case["mirror"] == true,
+        );
         if let Some(expected) = case["members"].as_array() {
             let placements = result.unwrap().members;
             let actual: Vec<_> = placements.into_iter().map(|(pos, ..)| pos).collect();

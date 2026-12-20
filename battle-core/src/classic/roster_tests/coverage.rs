@@ -205,17 +205,18 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         assert!(g.tick() <= 6100);
         checkpoints.push(samples);
     }
-    // classic-27 restarts incompatible windups and settles lifesteal after damage. Hold the mixed-deck outcomes
-    // fixed through structural changes, including the number of released strikes.
+    // classic-30 keeps building casts that previously failed on troop contact
+    // or a contested foundation. Pin both outcomes and strike counts.
     assert_eq!(
         checkpoints,
         [
-            vec![(1000, 16283, 117), (3700, 11913, 536)],
+            vec![(1000, 16283, 117), (3700, 10945, 546)],
             vec![(1000, 13745, 137), (3597, 9357, 539)],
-            vec![(1000, 14740, 255), (1984, 9435, 579)],
-            vec![(1000, 15552, 187), (3360, 12096, 758)],
-            vec![(1000, 15822, 104), (3605, 11366, 509)],
-            vec![(1000, 15479, 174), (3622, 11770, 810)],
+            // Seed 43 includes Mirror. Its copies now enter ten ticks after the mark.
+            vec![(1000, 14772, 254), (1984, 9516, 572)],
+            vec![(1000, 15552, 187), (3465, 11393, 797)],
+            vec![(1000, 15822, 104), (3700, 12010, 518)],
+            vec![(1000, 15835, 166), (3700, 11003, 723)],
             vec![(1000, 14957, 121), (3555, 9541, 529)],
         ]
     );

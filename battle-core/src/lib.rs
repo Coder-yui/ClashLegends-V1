@@ -132,7 +132,7 @@ impl Battle {
         })
     }
     /// Preview only considers bodies visible to the acting team. Actual
-    /// placement always checks all bodies, including newly arrived troops.
+    /// placement always checks all fixed obstacles, including hidden ones.
     fn can_place(&self, pos: Point, def: &UnitDef, viewer: Option<Team>) -> bool {
         let visible = |a: &Actor| viewer.is_none_or(|team| a.visible_to(team));
         let mut blocks = movement::blockers(&self.actors);
@@ -152,14 +152,9 @@ impl Battle {
             layer: def.layer,
             radius: def.radius,
         };
+        // Troops are soft contacts. A new structure separates them in the
+        // normal contact pass. Terrain, other structures and stasis stay solid.
         query.legal(pos)
-            && (!def.role.structure()
-                || !self.actors.values().any(|a| {
-                    visible(a)
-                        && a.flight.is_none()
-                        && a.def.layer == def.layer
-                        && (a.pos - pos).length() < a.def.radius + def.radius + 1.5
-                }))
     }
     pub fn spawn(&mut self, team: Team, pos: Point, def: UnitDef) -> Result<Id, Error> {
         if !def.valid() {

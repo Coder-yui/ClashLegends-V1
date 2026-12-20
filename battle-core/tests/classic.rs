@@ -182,7 +182,7 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
             .filter_map(|team| bot_input(team, &g.view(team)))
             .collect();
         record.step(&mut g, &cmds).unwrap();
-        if [100, 1000, 2000].contains(&g.tick()) || g.result().is_some() {
+        if [100, 1000, 2000, 2761].contains(&g.tick()) || g.result().is_some() {
             let view = g.view(Team::Blue);
             checkpoints.push((
                 g.tick(),
@@ -198,15 +198,16 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         }
         g.drain_events().for_each(drop);
     }
-    // classic-28, seed 2026. Pin integers at regulation landmarks so a rules change is reviewed
-    // even when an updated engine and its own replay still agree with each other.
+    // classic-30, seed 2026. Blue can now deploy over a siege minion at
+    // (220, 820) on tick 2770. Pin that admission as well as the new endpoint.
     assert_eq!(
         checkpoints,
         [
             (100, 14, 18033, 5, 1),
             (1000, 14, 16734, 44, 1),
             (2000, 17, 16698, 87, 1),
-            (3700, 22, 16122, 161, 2),
+            (2761, 19, 17551, 121, 0),
+            (4895, 25, 14868, 213, 1),
         ]
     );
     assert!(record.commands.len() > 30);

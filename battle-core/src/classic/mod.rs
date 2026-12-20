@@ -277,6 +277,7 @@ struct Scheduled {
 pub const COMMAND_DELAY: u64 = 10;
 pub struct ClassicMatch {
     laboratory: bool,
+    lab_groups: Vec<Vec<Id>>,
     pending: Vec<Scheduled>,
     completed: Vec<(usize, u64, Result<(), MatchError>)>,
     mode: &'static ModeRules,
@@ -400,6 +401,7 @@ impl ClassicMatch {
         }
         Ok(Self {
             laboratory: false,
+            lab_groups: vec![],
             pending: Vec::new(),
             completed: Vec::new(),
             mode,

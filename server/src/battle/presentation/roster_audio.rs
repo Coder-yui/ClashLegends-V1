@@ -172,8 +172,23 @@ fn specialist_encounters(witnessed: &mut Evidence) -> usize {
                 let _ = world.deploy("melee_minion", None, Team::Red, pos - Point::new(0., 100.));
             }
             if let Some(id) = actor {
+                // Ensure the mobile form's death is covered independently of
+                // who survives the general crowd encounter.
+                if key == "scarecrow" && i == 180 {
+                    assert!(world
+                        .game()
+                        .view(Team::Blue)
+                        .field
+                        .units
+                        .iter()
+                        .any(|u| u.id == id && u.kind == "fiddlesticks"));
+                    world.kill(id).unwrap();
+                    observe(&mut world, &mut stream, Team::Blue, witnessed);
+                    break;
+                }
                 let attempt = match key {
                     "rift_herald" if distance == 90. => false,
+                    "scarecrow" => i == 91,
                     "gnar" => i == 255,
                     "aurelionsol" => i == 700,
                     "jayce" => [192, 410, 630].contains(&i),

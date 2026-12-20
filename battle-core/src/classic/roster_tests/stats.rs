@@ -54,15 +54,19 @@ fn mirror_gets_its_own_spells_cost_and_execute_damage() {
     g.battle.actors.get_mut(&enemy).unwrap().hp = 149;
     play(&mut g, "stellar_convergence", center).unwrap();
     play_mode(&mut g, "mirror", center, true).unwrap();
+    for _ in 0..deployment::MIRROR_CHARGE {
+        g.step(&[]);
+    }
     assert!(!g.battle.actors.contains_key(&enemy));
     let board = json!(g.stats());
     let rows = &board["seats"][0]["cards"];
     assert_eq!(rows[0]["gold"], 3);
-    assert_eq!(rows[0]["damage"], 0);
+    // The source field ticks once during the extra half-second before execution.
+    assert_eq!(rows[0]["damage"], 12);
     assert_eq!(rows[1]["key"], "mirror");
     assert_eq!(rows[1]["gold"], 4);
     assert_eq!(rows[1]["enhanced"], 1);
-    assert_eq!(rows[1]["damage"], 149);
+    assert_eq!(rows[1]["damage"], 137);
     assert_eq!(board["teams"][0]["damage"], 149);
 }
 
