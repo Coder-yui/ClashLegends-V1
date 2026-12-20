@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
+function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(256, 256);
   document.body.append(renderer.domElement);
@@ -24,6 +24,68 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
   const flatTerrain = swatch.toDataURL();
   const ground = new T.Color(ctx.fillStyle);
   let actor;
+
+  // Compare both movement effects inside real team disks with the same
+  // composition in reverse order, then follow the stopped native wake.
+  window.movementPixels = async () => {
+    const probe = new T.Scene(), marks = new GroundMarks(1);
+    const eye = new T.OrthographicCamera(-64,64,64,-64,.1,500);
+    eye.position.set(0,200,.01);
+    eye.lookAt(0,0,0);
+    probe.background = ground;
+    const wind = new HasteWind();
+    const slow = new ParticleActor("status/move_slow", await library.load("status/move_slow"));
+    probe.add(marks.mesh, slow.root, wind.root);
+    const points = Array.from({length:9},(_,i)=>({x:0,y:(i-8)*1.4,tick:i,distance:i*1.4}));
+    wind.path.points.push(...points);
+    wind.sample(.4, 20, 0);
+    slow.root.scale.setScalar(.4);
+    slow.setWalkPath(points,.4,0);
+    const gl = renderer.getContext();
+    function pixels() {
+      renderer.render(probe, eye);
+      const data = new Uint8Array(256*256*4);
+      gl.readPixels(0,0,256,256,gl.RGBA,gl.UNSIGNED_BYTE,data);
+      return data;
+    }
+    const result = [];
+    for (const team of [0,1]) {
+      marks.update([{kind:"sett",x:0,y:0,team,radius:28,hp:1000}],[],0,0,0,8);
+      slow.root.visible = wind.root.visible = false;
+      const base = pixels();
+      marks.mesh.visible = false;
+      const bare = pixels();
+      marks.mesh.visible = true;
+      function contrast() {
+        const drawn = pixels();
+        let sum = 0;
+        for (let i=0;i<drawn.length;i+=4) {
+          if (Math.abs(base[i]-bare[i]) + Math.abs(base[i+2]-bare[i+2]) < 40) continue;
+          for (let j=i;j<i+3;j++) sum += Math.abs(drawn[j]-base[j]);
+        }
+        return sum;
+      }
+      for (const fx of [wind,slow]) {
+        if (fx === slow) slow.sample(.4,"high",new Set(),true);
+        fx.root.visible = true;
+        const over = contrast(), order = marks.mesh.renderOrder;
+        marks.mesh.renderOrder = 1000;
+        const under = contrast();
+        marks.mesh.renderOrder = order;
+        result.push({team,effect:fx === wind ? "wind" : "slow",over,under});
+        fx.root.visible = false;
+      }
+      slow.root.visible = true;
+      const after = [];
+      for (const t of [.9,1.5,2.4]) {
+        slow.sample(t,"high",new Set(),true,.4);
+        after.push(contrast());
+      }
+      result.at(-1).after = after;
+    }
+    marks.dispose(); slow.dispose(); wind.dispose();
+    return result;
+  };
 
   // Constant white RGB and alternating alpha isolate the mask when UVs scroll.
   const maskTexels = new Uint8Array([255,255,255,0, 255,255,255,255, 255,255,255,255, 255,255,255,0]);
@@ -196,7 +258,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop) {
         const p = batch.mesh.geometry.getAttribute("p0");
         const y = fx.root.position.y;
         const camera = eye.clone();
-        const scale = 25 / 124.629;
+        const scale = 30.5 / 124.629;
         const chestY = 14.153;
         fx.root.scale.setScalar(scale);
         fx.root.position.y = chestY - p.getZ(0) * scale;
@@ -814,8 +876,10 @@ const bundle = await build({
     contents: `import * as T from "three";
       import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/effects/particles/index";
       import {ruleEffectScale} from "./src/effects/size/calibration";
+      import {GroundMarks} from "./src/models/unit-ground-marks";
+      import {HasteWind} from "./src/effects/special/movement";
       window.locketScale = ruleEffectScale.locket;
-      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop);`,
+      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind);`,
   },
   bundle: true,
   write: false,
@@ -854,6 +918,12 @@ async function run(browser) {
     });
   });
   await page.goto("http://vfx.test/");
+  const movement = await page.evaluate(() => window.movementPixels());
+  console.log("movement", movement);
+  for (const row of movement) {
+    assert(row.over > 1000 && row.over > row.under*1.6, JSON.stringify(row));
+    if (row.after) assert(row.after[0] > row.after[1] && row.after[2] === 0, JSON.stringify(row));
+  }
   // Use the battle scale and measure the actual highlight against the project radius.
   const locketRim = await page.evaluate(() =>
     window.scanRim("locket", "ring", [.08, .125, .2, .3], 80, 340, false, window.locketScale));

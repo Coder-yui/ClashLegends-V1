@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import type { RoomSetup } from "./room-dialog";
+import { viewTeam } from "../battle/projection";
 import { useConfirmation } from "../controls";
 import { href } from "../platform/api";
 import type { Catalog, Room } from "../platform/api";
@@ -12,7 +14,6 @@ export function RoomPage({
   setup,
   run,
   action,
-  notify,
 }: {
   compact?: boolean;
   catalog: Catalog;
@@ -22,11 +23,17 @@ export function RoomPage({
   setup: (kind: RoomSetup) => void;
   run: (fn: () => Promise<void>) => Promise<void>;
   action: (a: string, data?: object) => Promise<void>;
-  notify: (s: string) => void;
 }) {
   const { ask, confirmation } = useConfirmation();
+  const [invite, setInvite] = useState("");
+  useEffect(() => {
+    if (invite !== "邀请链接已复制") return;
+    const timer = window.setTimeout(() => setInvite(""), 2400);
+    return () => clearTimeout(timer);
+  }, [invite]);
   const map = catalog.maps.find((item) => item.id === room.map);
   const doubles = room.mode === "2v2";
+  const viewer = room.seats[room.me].slot % 2;
   const editable = doubles && room.status === "open";
   return (
     <>
@@ -62,7 +69,8 @@ export function RoomPage({
           {(doubles ? [0, 2, 1, 3] : [0, 1]).map((slot) => {
             const index = room.seats.findIndex((s) => s.slot === slot);
             const seat = room.seats[index];
-            const team = slot % 2 === 0 ? "蓝方" : "红方";
+            const side = viewTeam(slot % 2, viewer);
+            const team = side === 0 ? "蓝方" : "红方";
             const label = team + (slot < 2 ? "一号位" : "二号位");
             const control = (command: string, text: string) => (
               <button
@@ -86,16 +94,16 @@ export function RoomPage({
                 aria-label={label}
                 tabIndex={-1}
               >
-                <div className={"sigil team" + (slot % 2)}>{team[0]}</div>
+                <div className={"sigil team" + side}>{team[0]}</div>
                 <div className="seat-info">
-                  <b>{seat?.name ?? "空席"}</b>
+                  <b key={seat?.name}>{seat?.name ?? "空席"}</b>
                   <small>
                     {label}
                     {index === 0 ? " · 房主" : ""}
                     {room.me === index ? " · 你" : ""}
                   </small>
                 </div>
-                <strong>
+                <strong key={String(seat?.ready) + seat?.online} data-ready={seat?.online && seat.ready || undefined}>
                   {seat
                     ? seat.online
                       ? seat.ready
@@ -132,17 +140,19 @@ export function RoomPage({
                 onClick={() =>
                   run(async () => {
                     const link = location.origin + href("?invite=" + room.code);
+                    setInvite("");
                     try {
                       await navigator.clipboard.writeText(link);
-                      notify("邀请链接已复制");
+                      setInvite("邀请链接已复制");
                     } catch {
-                      notify(link);
+                      setInvite(link);
                     }
                   })
                 }
               >
                 复制邀请链接
               </button>
+              {invite && <span className="invite-feedback" role="status">{invite}</span>}
             </div>
           )}
         </article>

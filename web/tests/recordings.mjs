@@ -91,7 +91,7 @@ try {
   await btn("播放视频").click();
   if (process.env.VIDEO_CAPTURE) {
     const download = page.waitForEvent("download");
-    await btn("下载视频").click();
+    await page.getByRole("dialog").getByRole("button", { name: "下载视频" }).click();
     await (await download).saveAs(process.env.VIDEO_CAPTURE);
   }
   await btn("关闭").click();

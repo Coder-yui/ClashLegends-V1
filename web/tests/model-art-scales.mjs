@@ -17,16 +17,16 @@ const { outputFiles } = await build({
     contents: `export { profileFor, followupProfile } from "./motion/index";
       export { specs, piece, sceneScale, saveLayout, loadLayout } from "./workbench/model-comparison-data";
       export { unitSkillRange } from "./workbench/skill-range";
-      export { missile, baronMount, associatedSystems } from "./effects/bindings/units";
+      export { missile, missiles, castBindings, equippedSystems, baronMount, associatedSystems } from "./effects/bindings/units";
       export { attackImpact } from "./effects/bindings/attack-impact";
-      export { particleDimensions } from "./effects/size/dimensions";
+      export { effectBody, particleDimensions } from "./effects/size/dimensions";
       export { previewScale } from "./workbench/effect-size";
       export { default as baked } from "./model-effect-scales.json";
       export { renderPath } from "./effects/paths";`,
   },
 });
 const { profileFor, followupProfile, specs, piece, sceneScale, saveLayout, loadLayout, unitSkillRange,
-  missile, baronMount, associatedSystems, attackImpact, particleDimensions, previewScale, baked, renderPath } =
+  missile, missiles, castBindings, equippedSystems, baronMount, associatedSystems, attackImpact, effectBody, particleDimensions, previewScale, baked, renderPath } =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 const near = (a, b, label) => assert.ok(Math.abs(a - b) < 1e-8, label + ": " + a + " vs " + b);
 
@@ -54,6 +54,64 @@ for (const s of specs.values()) {
     near(follow.scale * baked[follow.asset], art[owner] * 40, follow.asset);
 }
 near(unitSkillRange("sett", "sett/cast_body").scale, art.sett * 40, "Sett range preview");
+
+for (const team of [0, 1]) {
+  for (const kind of Object.keys(missiles)) {
+    const profile = profileFor({ kind, team });
+    const expected = profile.scale * baked[profile.asset];
+    for (const variant of [{}, { volley: true }, { empowered: true }, { direction: { x: 1, y: 0 } },
+        { volley: true, id: 1 }, { volley: true, id: 2 }, { empowered: true, bounce: 1 }, { empowered: true, bounce: 2 }]) {
+      const shot = missile({ sourceKind: kind, team, ...variant });
+      if (shot.system === "sona/wave") continue; // Sized by the skill width.
+      near(shot.scale, expected, kind + " / " + shot.system);
+      near(previewScale(shot.system, kind, [], team), expected, "inspector / " + shot.system);
+    }
+  }
+  for (const [kind, name, owner = kind] of [
+    ["azir", "azir/cast1"], ["azir", "azir/spawn", "sand_soldier"],
+    ["ivern", "ivern/spawn", "daisy"], ["ivern", "ivern/slam", "daisy"], ["malzahar", "malzahar/spawn", "voidling"],
+    ["void_gate", "void_spawn/trail", "void_spawn"], ["evolution_turret", "evolution_turret/spawn"],
+    ["ziggs", "ziggs/passive"], ["vine_lasher", "thorn_spitter/buff"],
+    ["xin", "xin_dash/buff"], ["missfortune", "missfortune_w/trail"],
+    ["olaf", "olaf/shield"], ["ekko", "ekko/r-TimeDevice_Active"], ["blitzcrank", "blitzcrank/qreturn"],
+    ["scarecrow", "fiddlesticks/tether"], ["reksai", "reksai/travel"],
+  ]) {
+    const expected = art[owner] * 40;
+    near(previewScale(name, kind, [], team), expected, kind + " / " + name);
+  }
+}
+for (const kind of ["kayn", "kayn_assassin", "kayn_slayer"]) {
+  const [dash] = castBindings("kayn.reaping-slash", kind);
+  near(dash.scale, art[kind] * 40, kind);
+  near(previewScale(dash.system, kind, [], 0), art[kind] * 40, "inspector / " + kind);
+}
+const testRig = profileFor({ kind: "olaf", team: 0 });
+for (const growth of [.75, 1, 1.5]) {
+  const body = effectBody(testRig.asset, 200, testRig.scale, growth);
+  for (const [name, tune] of [["olaf/shield", 1], ["olaf/cas", .6], ["olaf/buf_glow", .5]]) {
+    const scale = particleDimensions("rig", name, .1, body).scale;
+    near(scale, art.olaf * 40 * tune, name + " no double growth");
+    near(previewScale(name, "olaf", [], 0), scale, "inspector / " + name);
+  }
+  near(particleDimensions("targetLayers", "olaf/hit", .7, body).scale, .4, "receiver");
+}
+for (const [id, names] of Object.entries({
+  "twisted_fate.wild-cards": ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"],
+  "ziggs.bouncing-bomb": ["ziggs/missile", "ziggs/missile2", "ziggs/missile3", "ziggs/hit"],
+  "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone"],
+  "xin.audacious-charge": ["xin_dash/buff", "xin_dash/hit"],
+  "xin.crescent-guard": ["xinzhao/guard", "xinzhao/crescent"],
+  "sett.haymaker": ["sett/cast_body", "sett/max", "sett/min"],
+  "gwen.hallowed-mist": ["gwen_tristana/mist"],
+  "teemo.blinding-dart": ["teemo/blind"], "twitch.spray-and-pray": ["twitch/pierce"],
+  "corki.missile-barrage": ["corki/rocket"],
+})) {
+  const kind = id.split(".")[0];
+  for (const skill of [undefined, ...rules[kind].active_skills.map(s => s.id)]) {
+    const warm = equippedSystems(kind, skill);
+    for (const name of names) assert.equal(warm.includes(name), skill === id, name + " / " + skill);
+  }
+}
 
 const saved = new Map();
 globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (k, v) => saved.set(k, v) };

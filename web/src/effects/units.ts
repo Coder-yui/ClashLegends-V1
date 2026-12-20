@@ -1,3 +1,4 @@
+import { viewTeam } from "../battle/projection";
 import { discShieldRate, discSpawnSeconds } from "../bindings/sun-disc";
 import { estimatedBodyHeight, groundElevation } from "../geometry/model-height";
 import artScales from "../model-art-scales.json" with { type: "json" };
@@ -59,7 +60,7 @@ function rewind(scene: EffectScene,
     scene.histories.set(u.id, history);
   }
   history.capture(Math.floor(tick), body);
-  const add = (name: string, start: number, scale = 0.538) =>
+  const add = (name: string, start: number, scale = artScales.ekko * 40) =>
     scene.place(
       "rewind/" + u.id + "/" + name,
       "ekko/" + name,
@@ -76,7 +77,7 @@ function rewind(scene: EffectScene,
     name: string,
     at: number,
     born: number,
-    scale = 0.538,
+    scale = artScales.ekko * 40,
     ghost = false,
   ) => {
     const p = ghost ? history.pose(at) : history.at(at);
@@ -113,7 +114,7 @@ function rewind(scene: EffectScene,
       enemy ? "r-TrailEnd_Red" : "r-TrailEnd",
       tick - 80,
       deployed,
-      0.538,
+      artScales.ekko * 40,
       true,
     );
     source(
@@ -124,7 +125,7 @@ function rewind(scene: EffectScene,
   } else {
     root.visible = age < 5;
     if (age >= 5) {
-      source("vanish", u.castStart, u.castStart + 5, 140 / 375);
+      source("vanish", u.castStart, u.castStart + 5);
       source("end", u.castStart - 80, u.castStart + 5, 140 / 375, true);
       for (let i = 0; i < 6; i++) {
         const born = u.castStart + 5 + (10 * i) / 6;
@@ -133,6 +134,7 @@ function rewind(scene: EffectScene,
             "r-RewindPose" + (i + 1),
             u.castStart - (80 * (i + 1)) / 6,
             born,
+            0.538,
           );
       }
     }
@@ -169,6 +171,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       scene.histories.delete(id);
     }
   for (const u of frame.units) {
+    const side = viewTeam(u.team, scene.seat);
     const healStart = u.visual?.healPulseStart;
     if (!controlsOnly && healStart !== undefined && tick >= healStart && tick < healStart + restorationDuration * ticksPerSecond)
       scene.startHealing(u.id, healStart);
@@ -283,7 +286,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       }
     }
     if (u.visual?.skillBuffStart != null) {
-      const aura = baronMount(u.kind, u.team);
+      const aura = baronMount(u.kind, side);
       if (aura) {
         const buffStart = u.visual.skillBuffStart;
         const auraEffect = attach(aura.system, buffStart, aura.scale, true, 0, aura.bone);
@@ -300,19 +303,19 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       }
     }
     if (u.kind === "inhibitor") {
-      const profile = profileFor(u)!;
-      attach(u.team === 0 ? "inhibitor/blue_idle" : "inhibitor/idle", u.deployStart ?? 0,
+      const profile = profileFor(u, tick, scene.seat)!;
+      attach(side === 0 ? "inhibitor/blue_idle" : "inhibitor/idle", u.deployStart ?? 0,
         effectBody(profile.asset, 0, profile.scale).nativeScale!, true, 0, "Root");
     }
     if (u.kind === "princess_tower") {
-      const profile = profileFor(u)!;
-      attach(u.team === 0 ? "turret/blue_idle" : "turret/red_idle", 0,
+      const profile = profileFor(u, tick, scene.seat)!;
+      attach(side === 0 ? "turret/blue_idle" : "turret/red_idle", 0,
         effectBody(profile.asset, 0, profile.scale).nativeScale!, true, 0, "joint2");
     }
     if (u.kind === "nexus") {
-      const profile = profileFor(u)!;
+      const profile = profileFor(u, tick, scene.seat)!;
       const born = profile.intro!.ticks;
-      if (tick >= born) scene.place("nexus-idle/" + u.id, u.team === 0 ? "nexus/idle" : "nexus/red_idle", born,
+      if (tick >= born) scene.place("nexus-idle/" + u.id, side === 0 ? "nexus/idle" : "nexus/red_idle", born,
         effectBody(profile.asset, 0, profile.scale).nativeScale!, u, scene.facing(u.team), frame, groundElevation(profile), true);
     }
     const idles = skinIdleEffects(u.kind);
@@ -339,7 +342,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       const age = pose?.clip === "VoidSpawn_Spawn_anm" && pose.time !== undefined
         ? pose.time : duration + (tick - ready) / ticksPerSecond;
       if (age >= 0 && age < duration + 0.4 && (u.visual?.poseStop ?? -1) < born) {
-        const trail = attach("void_spawn/trail", born, 0.6, true, 0, "Thorax");
+        const trail = attach("void_spawn/trail", born, artScales.void_spawn * 40, true, 0, "Thorax");
         if (trail) {
           trail.cutoff = duration;
           trail.sampleAge = age;
@@ -353,8 +356,8 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         // exported body measures (0, 1.68046882, 0.253710948) in model space.
         // A seek after the child turned or walked still needs the entrance pose.
         const facing = scene.facing(u.team);
-        const landing = { x: birth.x, y: birth.y + facing.y * 0.253710948 * profileFor(u)!.scale };
-        const splat = scene.place(splatKey, "void_spawn/spawn", splatTick, 0.6, landing, facing, frame, 0.6);
+        const landing = { x: birth.x, y: birth.y + facing.y * 0.253710948 * profileFor(u, tick, scene.seat)!.scale };
+        const splat = scene.place(splatKey, "void_spawn/spawn", splatTick, artScales.void_spawn * 40, landing, facing, frame, 0.6);
         if (splat) {
           splat.sizeOwner = u.id;
           splat.stop = ready + (2.8 - duration) * ticksPerSecond;
@@ -524,11 +527,11 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     )
       attach("fiddlesticks/channel", u.visual.action?.[1] ?? u.since, 0.4);
     if (u.kind === "samira" && u.visual?.full)
-      attach("samira/ready", since("samira/ready"), 0.408);
+      attach("samira/ready", since("samira/ready"));
     if (u.kind === "ziggs" && u.visual?.empowered) {
       const key = "unit/" + u.id + "/ziggs/passive/Bomb";
       const start = scene.instances.get(key)?.start ?? Math.floor(tick);
-      attach("ziggs/passive", start, 0.56, true, 0, "Bomb");
+      attach("ziggs/passive", start, artScales.ziggs * 40, true, 0, "Bomb");
     }
     if (u.kind === "sett") {
       if (u.visual?.full) attach("sett/full_body", since("sett/full_body"));
@@ -552,7 +555,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         land = start + 10;
       if (tick < land)
         attach(
-          u.team ? "demacian_standard/fall_red" : "demacian_standard/fall",
+          side ? "demacian_standard/fall_red" : "demacian_standard/fall",
           start,
         );
       else {
@@ -571,7 +574,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         attach(
           "azir/cast" + (((u.attack.segment ?? 0) % 2) + 1),
           start,
-          0.44,
+          artScales.azir * 40,
           true,
           0,
           "Weapon",
@@ -602,16 +605,16 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     if ((u.kind === "olaf" || u.kind === "olaf_single") && u.visual?.buff) {
       const base = u.visual.immune ? "olaf/r_buf" : "olaf/buf_blood";
       const start = since(base);
-      attach(base, start, 0.34);
-      if (u.visual.immune) attach("olaf/r_cas", start, 0.34);
-      else if ((u.shield ?? 0) > 0) attach("olaf/shield", start, 0.255);
+      attach(base, start, artScales.olaf * 40);
+      if (u.visual.immune) attach("olaf/r_cas", start, artScales.olaf * 40);
+      else if ((u.shield ?? 0) > 0) attach("olaf/shield", start, artScales.olaf * 40);
       for (const side of ["R", "L"]) {
         const hand = side + "_BUFFBONE_GLB_HAND_LOC";
         if (u.visual.immune)
-          attach("olaf/r_buff_weap", start, 0.34, true, 0, hand);
+          attach("olaf/r_buff_weap", start, artScales.olaf * 40, true, 0, hand);
         else {
-          attach("olaf/cas", start, 0.204, true, 0, hand);
-          attach("olaf/buf_glow", start, 0.17, true, 0, side + "_weapon");
+          attach("olaf/cas", start, artScales.olaf * 40, true, 0, hand);
+          attach("olaf/buf_glow", start, artScales.olaf * 40, true, 0, side + "_weapon");
         }
       }
     }
@@ -640,13 +643,13 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       );
     if (u.kind === "missfortune") {
       if (u.visual?.buff)
-        attach("missfortune_w/trail", since("missfortune_w/trail"), 0.56);
+        attach("missfortune_w/trail", since("missfortune_w/trail"), artScales.missfortune * 40);
       for (const [side, bone] of Object.entries(strutBones)) {
         if (u.visual?.buff)
           attach(
             "missfortune_w/" + side,
             since("missfortune_w/trail"),
-            0.56,
+            artScales.missfortune * 40,
             true,
             0,
             bone,
@@ -655,7 +658,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
           attach(
             "missfortune_w/end_" + side,
             Math.floor(tick),
-            0.56,
+            artScales.missfortune * 40,
             false,
             0,
             bone,
@@ -698,7 +701,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       const nestSpawn = u.kind === "enraged_reksai";
       if (nestSpawn) {
         for (const hand of ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"])
-          attach("reksai/buff", u.deployStart ?? 0, 0.32, true, 0, hand);
+          attach("reksai/buff", u.deployStart ?? 0, artScales.reksai * 40, true, 0, hand);
       }
       if (u.attack && (nestSpawn || u.attack.empowered)) {
         const second = (u.attack.segment ?? 0) % (nestSpawn ? 2 : 3) === 1;
@@ -712,7 +715,10 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
             Math.max(1, u.attack.end - u.attack.start);
       }
     }
-    if (u.activity === "Channeling" || u.visual?.action?.[0] === "channel") {
+    // A stationary cast also publishes Channeling. Nether Grasp has its own
+    // action clock, while the basic beam and drain stop during a locked cast.
+    const channel = u.visual?.action?.[0] === "channel";
+    if (channel || (u.kind !== "malzahar" && u.activity === "Channeling" && !u.skill)) {
       const targets = u.visual?.drainTargets?.length
         ? u.visual.drainTargets
         : u.target == null
@@ -727,7 +733,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
           key,
           system,
           scene.instances.get(key)?.start ?? u.since,
-          u.kind === "aurelionsol" ? 0.24 : 0.4,
+          worldPerParticleUnit,
           u,
           u.facing,
           frame,
@@ -751,7 +757,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
             "channel-end/" + u.id + "/" + id,
             "aurelionsol_q/end",
             item.start,
-            0.24,
+            worldPerParticleUnit,
             target,
             u.facing,
             frame,
@@ -787,19 +793,20 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       attach("sona/heal_self", u.visual.auraStart);
     if (u.visual?.buff && buffEffects[u.kind]) {
       const sys = buffEffects[u.kind];
-      if (sys === "thorn_spitter/buff" || sys === "soul_tentacle/activation" || sys === "aftershock/native/Buff") {
+      if (sys === "xin_dash/buff") attach(sys, u.castStart);
+      else if (sys === "thorn_spitter/buff" || sys === "soul_tentacle/activation" || sys === "aftershock/native/Buff") {
         if (u.visual.skillBuffStart != null) attach(sys, u.visual.skillBuffStart);
       } else if (sys === "reksai/buff") {
         for (const hand of [
           "L_Buffbone_Glb_Hand_Loc",
           "R_Buffbone_Glb_Hand_Loc",
         ])
-          attach(sys, since(sys, hand), 0.32, true, 0, hand);
+          attach(sys, since(sys, hand), artScales.reksai * 40, true, 0, hand);
       } else attach(sys, since(sys));
     }
     if (u.kind === "evolution_turret" && u.castStart > 0 &&
         tick >= u.castStart && tick < u.castStart + 40 && visibleSkill(u) === "evolution_turret.hextech-repair") {
-      const repair = attach("evolution_turret/spawn", u.castStart, 0.88, false, 0, undefined, "/repair");
+      const repair = attach("evolution_turret/spawn", u.castStart, artScales.evolution_turret * 40, false, 0, undefined, "/repair");
       if (repair) {
         repair.stop = u.castStart + 40;
         repair.sampleAge = (tick - u.castStart) / ticksPerSecond;

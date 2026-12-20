@@ -605,6 +605,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
                         silence: "沉默",
                         stasis: "凝滞",
                         blind: "致盲",
+                        moveHaste: "移动加速",
                         moveSlow: "移动减速",
                         attackSlow: "攻击减速",
                       }).map(([id, name]) => ({ id, name }))}
@@ -644,6 +645,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
           <section className="wb-display">
             {frame ? (
               <Stage
+                cards={cards}
                 deploymentAudio={deploymentAudio}
                 frame={frame}
                 point={point}

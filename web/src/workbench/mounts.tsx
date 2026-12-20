@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import { discShieldSeconds } from "../bindings/sun-disc";
+import { slowLifetime, slowSystem } from "../battle/status-effects";
 import { Choice } from "../controls";
 import { clipRoles, type ModelProfile } from "../motion/index";
 import { receiverHitSystems, controlEffects } from "../effects/bindings/units";
@@ -17,8 +18,9 @@ const shields: MountSection = ["外加护盾", [["sun_disc/shield", "太阳圆�
 const sections: MountSection[] = [
   ["血条与标记", [["bar", "血条"], ["forged", "奥恩的锤子"], ["wounds", "重伤"], ["bleed", "流血"], ["shieldBar", "护盾值"]]],
   ["通用状态", [["heal", "回血"], ["Stun", "眩晕"], ["Taunt", "嘲讽"], ["blind", "致盲"],
-    ["attackSlow", "减攻速"], ["moveSlow", "减移速"], [controlEffects.Root, "禁锢"], [controlEffects.Silence, "沉默"]]],
-  ["模型覆盖层", [["flash", "受击闪白"], ["Freeze", "冰冻"], [controlEffects.Stasis, "凝滞"]]],
+    ["moveHaste", "移动加速"], ["moveSlow", "减移速"], ["attackSlow", "减攻速"],
+    [controlEffects.Root, "禁锢"], [controlEffects.Silence, "沉默"]]],
+  ["模型覆盖层", [["flash", "通用受击"], ["Freeze", "冰冻"], [controlEffects.Stasis, "凝滞"]]],
   ["其他附着", [["tidal_wave/haste", "浪潮加速"], ["solar_flare/mark", "日光标记"]]],
 ];
 const labels = new Map<string, string>([shields, ...sections].flatMap(([, items]) => [...items]));
@@ -64,8 +66,10 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
   const [time, setTime] = useState(0);
   const [speed, setSpeed] = useState(1);
   const clock = useRef(0);
-  const clip = clips.some(c => c.name === motion) ? motion : profile.idle;
-  const active = hit ? [...enabled, hit] : enabled;
+  const moving = enabled.includes("moveHaste") || enabled.includes("moveSlow");
+  const clip = clips.some(c => c.name === motion) ? motion : moving ? profile.run : profile.idle;
+  const selectedEffects = hit ? [...enabled, hit] : enabled;
+  const active = enabled.includes("moveSlow") ? [...selectedEffects, slowSystem] : selectedEffects;
   const preset = shieldFits[profile.asset];
   const fit = trial ?? preset;
   const calibrating = fit && preset && enabled.some(name => sizeGroups.bodyShield.includes(name));
@@ -73,6 +77,8 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
     if (id === "sun_disc/shield") return discShieldSeconds;
     if (id === "medium_lightning/shield") return rules.medium_lightning.active_skills[0].shield_duration;
     if (id === "heal" || id === "flash") return 1;
+    if (id === "moveSlow") return 3 + slowLifetime;
+    if (id === "moveHaste" || id === "attackSlow") return 2.4;
     return systems[id]?.duration ?? 0;
   }));
   const duration = Math.max(1, effectSeconds || clips.find(c => c.name === clip)?.duration || 0);
@@ -82,8 +88,9 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
   const roles = clipRoles(profile);
   const start = () => { clock.current = 0; setTime(0); setPlaying(true); };
   function toggle(id: string) {
+    const exclusive = [["Freeze", controlEffects.Stasis], ["moveHaste", "moveSlow", "tidal_wave/haste"]].find(group => group.includes(id));
     setEnabled(old => old.includes(id) ? old.filter(key => key !== id) :
-      [...old.filter(key => !(["Freeze", controlEffects.Stasis].includes(id) && ["Freeze", controlEffects.Stasis].includes(key))), id]);
+      [...old.filter(key => !exclusive?.includes(key)), id]);
     start();
   }
   useEffect(() => {
@@ -107,7 +114,7 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
     setHit(matches[next].id);
     start();
   }
-  const section = ([title, buttons]: MountSection) => <section key={title}>
+  const section = ([title, buttons]: MountSection) => <section className="wb-mount-group" key={title}>
       <h2>{title}</h2>
       <div className="wb-row">{buttons.map(([id, name]) =>
         <button key={id} type="button" aria-pressed={enabled.includes(id)} onClick={() => toggle(id)}>{name}</button>)}</div>
@@ -118,7 +125,7 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
       {section(shields)}
       {ready && calibrating && <section className="wb-shield-fit">
         <h2>外加护盾校准</h2>
-        <Choice label="动态主体中心" value={fit.joint}
+        <Choice compact label="动态主体中心" value={fit.joint}
           items={[{id:"",name:"待机主体中点"}, ...bones.map(id => ({id, name:id}))]}
           onChange={joint => setTrial({...fit, joint})}/>
         <label className="wb-row">护盾半径
@@ -161,7 +168,7 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
         <div className="wb-row">
           <button type="button" onClick={() => {setEnabled([]); setHit(""); setFilter(""); setTrial(undefined); setGuide(false); start();}}>清空挂载</button>
           <small>{enabled.includes(controlEffects.Stasis) ? "凝滞期间隐藏血条和状态标识" :
-            active.map(id => labels.get(id) ?? id).join(" · ") || "选择左侧特效，可同时挂载多项"}</small>
+            selectedEffects.map(id => labels.get(id) ?? id).join(" · ") || "选择左侧特效，可同时挂载多项"}</small>
         </div>
         <div className="wb-row">
           <Choice compact label="挂载动作" value={clip} items={clips.map(({name:id}) => ({id, name: (roles.get(id) ?? "原片") + " · " + id}))}

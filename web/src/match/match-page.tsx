@@ -1,10 +1,14 @@
 import { activeSlots } from "../cards/deck";
-import { battleTime } from "../battle/time.ts";
+import { battleTime, ticksPerSecond } from "../battle/time.ts";
+import { GameIcon } from "../game-icon";
 import { bookmarkReplay } from "../platform/player-data";
 import { BattleCardFace, cardBorder, artwork } from "../cards/battle-card";
 import { FullscreenButton } from "../platform/fullscreen";
 import { useLiveMatch } from "./use-live-match";
+import { StatsButton } from "./battle-stats";
+import { useHandMotion } from "./use-hand-motion";
 import { useEffect, useRef, useState } from "react";
+import { BattlePhase, outcomeFor, ResultTitle, useFinale } from "./outcome";
 import { MatchLoading } from "./match-loading";
 import { battleStageStyle } from "../battle/map";
 import { api, href, go } from "../platform/api";
@@ -18,6 +22,23 @@ import { useDeploymentInput } from "../field/use-deployment-input";
 import { Battlefield } from "../field/battle-field";
 import { actions, boundAction, keyLabel, usePreferences } from "../platform/preferences";
 import "../field/battle.css";
+
+function ConnectionNotice({ connected }: { connected: boolean }) {
+  const [lost, setLost] = useState(false);
+  useEffect(() => {
+    if (!connected) return setLost(true);
+    if (!lost) return;
+    const timer = window.setTimeout(() => setLost(false), 1450);
+    return () => clearTimeout(timer);
+  }, [connected, lost]);
+  if (connected && !lost) return null;
+  return (
+    <span key={String(connected)} className="connection-notice" role="status"
+      data-restored={connected || undefined}>
+      {connected ? "战场连接已恢复" : "正在重新连接战场…"}
+    </span>
+  );
+}
 
 export function MatchPage({
   catalog,
@@ -37,6 +58,7 @@ export function MatchPage({
   } = useLiveMatch(match, catalog);
   const { bindings, recording: recordOptions } = usePreferences();
   const video = useVideo(match, catalog);
+  const finale = useFinale(result, frame, !!entered, video.paint);
   const [recordMenu, showRecordMenu] = useState(false);
   const [saved, setSaved] = useState(false),
     [recordError, setRecordError] = useState("");
@@ -56,6 +78,7 @@ export function MatchPage({
   const selected =
     selection?.version === frame?.version ? selection?.slot : undefined;
   const armedSkill = selected === undefined ? undefined : selection?.skill;
+  const tray = useHandMotion(ready ? frame : undefined, selected);
   useEffect(() => {
     if (!entered || startedRecording.current || result) return;
     startedRecording.current = true;
@@ -172,28 +195,27 @@ export function MatchPage({
     return () => window.removeEventListener("keydown", key);
   });
   const roomLink = session.roomId === match.roomId && (
-    <a className="outline" href={href("rooms/" + match.roomId)}>
-      返回房间
+    <a className="outline" href={href("rooms/" + match.roomId)} aria-label="返回房间" title="返回房间">
+      <span>返回房间</span>
     </a>
   );
   const stageStyle = battleStageStyle(frame?.map);
-  if (result || !live) {
-    const title = result
-      ? result.winner === null
-        ? "平局"
-        : result.winner === match.me
-          ? "胜利"
-          : "战败"
+  const ended = !!result || !live;
+  if (ended && !finale.waiting) {
+    const outcome = result && outcomeFor(result, match.me);
+    const title = outcome ? outcome.title
       : match.status === "withdrawn"
         ? "本次备战已结束"
         : match.status === "claimed"
           ? "等待原版本对局恢复"
           : "旧版备战记录";
     return (
-      <section className="battle-layout battle-ended" style={stageStyle}>
+      <section className="battle-layout battle-ended" style={stageStyle}
+        data-instant={finale.instant || undefined}>
         <div key="battlefield" className="battle-stage" aria-hidden="true">
           {frame && (
             <Battlefield
+              cards={catalog.cards}
               resources={resources}
               frame={frame}
               me={match.me}
@@ -203,31 +225,35 @@ export function MatchPage({
             />
           )}
         </div>
-        <div className="panel battle-result">
-          <span className="eyebrow">
-            第 {match.round} 轮 ·{" "}
-            {catalog.maps.find((m) => m.id === match.map)?.name}
-          </span>
-          <h1>{title}</h1>
-          {result && (
-            <p>
-              {
+        <FullscreenButton className="result-fullscreen" />
+        <div className="battle-result" data-outcome={outcome?.kind}>
+          <ResultTitle title={title} outcome={outcome?.kind} />
+          <div className="result-details">
+            <span className="eyebrow">
+              第 {match.round} 轮 ·{" "}
+              {catalog.maps.find((m) => m.id === match.map)?.name}
+            </span>
+            {result && (
+              <p>
                 {
-                  Nexus: "水晶被摧毁",
-                  Towers: "防御塔数量决胜",
-                  Draw: "加时结束，双方平手",
-                }[result.reason]
-              }{" "}
-              · 用时 {battleTime(result.tick, "live")}
-            </p>
-          )}
-          {match.teammate && <p>队友 · {match.teammate}</p>}
-          <p>对手 · {match.opponent}</p>
-          {(recordError || video.message) && (
-            <p role="status">{recordError || video.message}</p>
-          )}
+                  {
+                    Nexus: outcome?.kind === "draw" ? "双方水晶同时被摧毁" : outcome?.kind === "win" ? "敌方水晶被摧毁" : "我方水晶被摧毁",
+                    Towers: "防御塔数量决胜",
+                    Draw: "加时结束，双方平手",
+                  }[result.reason]
+                }{" "}
+                · 用时 {battleTime(result.tick, "live")}
+              </p>
+            )}
+            {match.teammate && <p>队友 · {match.teammate}</p>}
+            <p>对手 · {match.opponent}</p>
+            {(recordError || video.message) && (
+              <p role="status">{recordError || video.message}</p>
+            )}
+          </div>
           <div className="footer-actions">
-            <a className="outline" href={href()}>
+            {result?.stats && <StatsButton catalog={catalog} source={{ match, result }} />}
+            <a className="gold" href={href()}>
               返回大厅
             </a>
             {roomLink}
@@ -237,7 +263,6 @@ export function MatchPage({
             <a className="outline" href={href("recordings")}>
               我的录制
             </a>
-            <FullscreenButton className="outline" showText />
           </div>
         </div>
       </section>
@@ -248,8 +273,25 @@ export function MatchPage({
   const selectedCard =
     frame && selected !== undefined ? card(frame.hand[selected]) : undefined;
   const placement = selectedCard?.id === "mirror" ? mirrorSource : selectedCard;
+  const payment = frame && selected !== undefined ? playCost(frame, selected, armedSkill) : 0;
+  const clock = battleTime(frame?.remaining ?? 3700, "live");
+  const message = ready && (hint || (armedSkill
+    ? "已选技能 · 共 " + payment + " 金币 · 再按取消"
+    : placement ? "点击战场，或拖牌到落点松手" : ""));
+  const lastSeconds = frame && frame.remaining <= 10 * ticksPerSecond;
   return (
-    <section className="battle-layout" data-map={match.map} style={stageStyle}>
+    <section className={ended ? "battle-layout battle-ended" : "battle-layout"}
+      data-map={match.map} data-finishing={finale.waiting || undefined} style={stageStyle}>
+      {finale.waiting && (
+        <button className="skip-finale outline" onClick={finale.skip}>跳过动画</button>
+      )}
+      {entered && frame && !ended && (
+        <>
+          <link rel="preload" as="image" href="/play/media/outcome.webp" fetchPriority="low" />
+          <BattlePhase frame={frame} />
+          <ConnectionNotice connected={connected} />
+        </>
+      )}
       {!entered && (
         <MatchLoading
           back={roomLink}
@@ -275,7 +317,7 @@ export function MatchPage({
           )}
         </MatchLoading>
       )}
-      {recordMenu && (
+      {recordMenu && !ended && (
         <Modal title="对局录制" onClose={() => showRecordMenu(false)}>
           <div className="footer-actions">
             <button disabled={saved} onClick={() => void saveReplay()}>
@@ -294,15 +336,17 @@ export function MatchPage({
           <RecordingSettings />
         </Modal>
       )}
-      <div className="battle-top" inert={!entered}>
+      <div className="battle-top" inert={!entered || ended}>
         <div className="battle-tools">
           {roomLink}
           <button aria-label="游戏设置" onClick={settings}>
-            ⚙
+            <GameIcon name="settings" />
           </button>
           <FullscreenButton />
-          <button aria-label="对局录制" onClick={() => showRecordMenu(true)}>
-            {video.recording ? "● 录像中" : "录制"}
+          <button className="record-trigger" aria-label="对局录制" title={video.recording ? "录像中" : "对局录制"}
+            data-recording={video.recording || undefined} onClick={() => showRecordMenu(true)}>
+            <GameIcon name="video" />
+            <span>{video.recording ? "录像中" : "录制"}</span>
           </button>
         </div>
         <div className="battle-title">
@@ -310,32 +354,33 @@ export function MatchPage({
             {catalog.maps.find((m) => m.id === match.map)?.name ?? match.map}
           </h1>
           <small>
-            {match.me === 0 ? "蓝方" : "红方"}
+            蓝方
             {match.teammate && ` · 队友 ${match.teammate}`} · 对手{" "}
             {match.opponent}
           </small>
         </div>
-        <strong className="battle-time">
+        <strong className="battle-time" data-urgent={lastSeconds || undefined} data-overtime={frame?.overtime || undefined}>
           {frame?.overtime ? "加时 " : ""}
-          {battleTime(frame?.remaining ?? 3700, "live")}
+          <span key={lastSeconds ? clock : undefined}>{clock}</span>
         </strong>
       </div>
-      <div key="battlefield" className="battle-stage" inert={!entered}>
+      <div key="battlefield" className="battle-stage" inert={!entered || ended}>
         {frame && resources && (
           <Battlefield
+            cards={catalog.cards}
             resources={resources}
             frame={frame}
             me={match.me}
-            connected={connected && frame.started}
+            connected={ended || (connected && frame.started)}
             deck={match.deck.cards}
             activeSkills={match.activeSkills}
-            onPaint={video.paint}
+            onPaint={finale.onPaint}
             onPrepared={scenePrepared}
-            deployment={input.board}
+            deployment={ended ? undefined : input.board}
           />
         )}
       </div>
-      <aside className="battle-controls" inert={!entered}>
+      <aside ref={tray} className="battle-controls" inert={!entered || ended}>
         {frame && (
           <>
             <div className="battle-next">
@@ -362,27 +407,27 @@ export function MatchPage({
                     aria-pressed={selected === i}
                     disabled={!ready}
                     style={cardBorder(id)}
-                    className={
-                      "battle-card" + (frame.gold < cost ? " unaffordable" : "")
-                    }
+                    className={frame.gold < cost ? "unaffordable" : ""}
                     {...input.hand(i)}
                   >
-                    <BattleCardFace
-                      card={c}
-                      source={id === "mirror" ? mirrorSource : undefined}
-                      cost={cost}
-                    />
-                    <kbd>{keyLabel(bindings[actions[i][0]])}</kbd>
-                    {match.deck.cards.slice(0, activeSlots).includes(id) && (
-                      <i className="active-rune" title="主动槽卡牌" />
-                    )}
+                    <div className="battle-card">
+                      <BattleCardFace
+                        card={c}
+                        source={id === "mirror" ? mirrorSource : undefined}
+                        cost={cost}
+                      />
+                      <kbd>{keyLabel(bindings[actions[i][0]])}</kbd>
+                      {match.deck.cards.slice(0, activeSlots).includes(id) && (
+                        <i className="active-rune" title="主动槽卡牌" />
+                      )}
+                    </div>
                   </button>
                 );
               })}
             </div>
             <div className="battle-gold">
               <img src="/play/media/battle/coin.svg" alt="" />
-              <b aria-hidden="true">{frame.gold} / 10</b>
+              <b aria-hidden="true"><strong>{frame.gold}</strong> / 10</b>
               <div
                 className="gold-track"
                 role="meter"
@@ -391,7 +436,11 @@ export function MatchPage({
                 aria-valuemax={10}
                 aria-valuenow={frame.gold}
               >
-                <i style={{ width: frame.gold * 10 + "%" }} />
+                {Array.from({ length: 10 }, (_, i) => (
+                  <i key={i} data-filled={i < frame.gold || undefined}
+                    data-spend={i < frame.gold && payment <= frame.gold && i >= frame.gold - payment || undefined}
+                  />
+                ))}
               </div>
             </div>
             <div className="battle-skills">
@@ -432,13 +481,7 @@ export function MatchPage({
           </>
         )}
         <p className="battle-hint" role="status">
-          {!entered
-            ? ""
-            : !connected
-              ? "正在重新连接战场…"
-              : hint || (armedSkill && selected !== undefined && frame
-              ? "已选技能 · 共 " + playCost(frame, selected, armedSkill) + " 金币 · 再按取消"
-              : placement ? "点击战场，或拖牌到落点松手" : "")}
+          {message && <span key={message}>{message}</span>}
         </p>
       </aside>
     </section>

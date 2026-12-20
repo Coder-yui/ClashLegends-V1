@@ -1,7 +1,8 @@
 import { estimatedBodyHeight } from "../geometry/model-height";
 import { referenceHeight, worldPerParticleUnit } from "./size/dimensions";
-import { BodyGlyphs, slowArrowShader, slowArrowSize } from "./special/body-glyphs";
-import { sampleSlowRain, slowRainCount } from "./special/slow-rain";
+import { moveStatus, slowSystem, WalkPath } from "../battle/status-effects";
+import { AttackSlow } from "./special/attack-slow";
+import { HasteWind } from "./special/movement";
 import { restorationDuration } from "./special/restoration-heal";
 import type { Unit } from "../battle/frame";
 import { ticksPerSecond } from "../battle/time";
@@ -10,36 +11,71 @@ import { EffectScene } from "./scene";
 
 export function updateStatus(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, pointAt } = input;
-  const showSlowRain = (u: Unit | undefined) => u?.visual?.attackSlow && u.hp > 0 &&
+  const visible = (u: Unit | undefined): u is Unit => !!u && u.hp > 0 &&
     !u.controls.includes("Stasis") && (u.deployStart ?? 0) <= tick;
+  for (const [id, { effect }] of scene.attackSlow) {
+    const u = units.get(id);
+    if (visible(u) && u.visual?.attackSlow) continue;
+    effect.dispose();
+    scene.attackSlow.delete(id);
+  }
+  for (const [id, { effect }] of scene.haste) {
+    const u = units.get(id);
+    if (visible(u) && moveStatus(u) === "haste") continue;
+    effect.dispose();
+    scene.haste.delete(id);
+  }
+  for (const id of scene.slowPaths.keys()) {
+    const u = units.get(id);
+    if (!visible(u) || moveStatus(u) !== "slow") scene.slowPaths.delete(id);
+  }
   for (const u of frame.units) {
-    if (!showSlowRain(u)) continue;
-    let item = scene.slowRain.get(u.id);
-    if (!item) {
-      const rain = new BodyGlyphs(slowRainCount, slowArrowShader);
-      rain.root.rotation.y = scene.seat * Math.PI;
-      scene.root.add(rain.root);
-      item = { start: tick, rain };
-      scene.slowRain.set(u.id, item);
+    if (!visible(u)) continue;
+    if (u.visual?.attackSlow) {
+      let effect = scene.attackSlow.get(u.id)?.effect;
+      if (!effect) {
+        effect = new AttackSlow();
+        scene.root.add(effect.root);
+        scene.attackSlow.set(u.id, { start: tick, effect });
+      }
+      const body = unitBodies.get(u.id);
+      const height = body?.height ?? estimatedBodyHeight(u.radius);
+      pointAt(u, "modelBase", effect.root.position).y += height * .5;
+      scene.metrics.particles += effect.sample(u.id, tick, height, body?.bodyRadius ?? height / 2);
+      scene.metrics.instances++;
     }
-    const { rain } = item;
-    const height = unitBodies.get(u.id)?.height ?? estimatedBodyHeight(u.radius);
-    pointAt(u, "modelBase", rain.root.position);
-    rain.root.position.y += height * .5;
-    if (rain.root.scale.x !== height) rain.root.scale.setScalar(height);
-    sampleSlowRain(u.id, tick, (i, x, y, z, alpha) => rain.set(i, x, y, z, slowArrowSize, alpha));
-    scene.metrics.particles += rain.update();
-    scene.metrics.instances++;
+    const status = moveStatus(u);
+    if (!status) continue;
+    if (status === "slow") {
+      let path = scene.slowPaths.get(u.id);
+      if (!path) scene.slowPaths.set(u.id, path = new WalkPath("slow"));
+      path.sample(u, tick, frame.cues);
+      if (path.points.length < 2) continue;
+      // A new walk can start while the previous footprint is drying.
+      // Pin the strip to the arena plane, including under airborne models.
+      // The original emitOffset provides its own clearance above the floor.
+      const key = "unit/" + u.id + "/" + slowSystem + "/" + path.start;
+      const trail = scene.place(key, slowSystem, path.start, worldPerParticleUnit, u, u.facing, frame, 0, true, true);
+      if (trail) trail.walk = path.points;
+      continue;
+    }
+    let effect = scene.haste.get(u.id)?.effect;
+    if (!effect) {
+      effect = new HasteWind();
+      scene.root.add(effect.root);
+      scene.haste.set(u.id, { start: tick, effect });
+    }
+    const origin = effect.root.position;
+    const base = pointAt(u, "modelBase", origin).y;
+    pointAt(u, "ground", origin).y = base;
+    effect.path.sample(u, tick, frame.cues);
+    scene.metrics.particles += effect.sample(tick / ticksPerSecond, u.radius, scene.seat);
+    if (effect.drawn) scene.metrics.instances++;
   }
   for (const [id, { lights }] of scene.regeneration) {
     if (lights.root.visible) continue;
     lights.dispose();
     scene.regeneration.delete(id);
-  }
-  for (const [id, { rain }] of scene.slowRain) {
-    if (showSlowRain(units.get(id))) continue;
-    rain.dispose();
-    scene.slowRain.delete(id);
   }
   for (const [id, { start, pulse }] of scene.restoration) {
     const u = units.get(id), age = (tick - start) / ticksPerSecond;

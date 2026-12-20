@@ -96,3 +96,23 @@
   width: calc(124 * var(--u));
   height: calc(108 * var(--u));
 }
+
+/* Keep the framing controls and capture button beside the whole card. */
+@media (max-height: 980px) {
+  .photo-layout { grid-template-columns: minmax(368px, .72fr) minmax(0, 1.5fr); }
+  .photo-tools section { gap: .28rem; padding: .38rem .6rem; }
+  .photo-tools :is(nav,footer), .photo-tools > p { margin: .38rem .6rem; }
+  .photo-tools .wb-row { gap: .35rem; }
+  .photo-tools section > :is(label,button,.wb-row), .photo-tools section h2 { margin: 0; }
+  .photo-tools .choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; align-items: center; }
+  .photo-tools .choice-list { grid-column: 1 / -1; }
+  .photo-tools .choice > button { min-width: 0; }
+  .photo-tools button { padding: .28rem .45rem; }
+  .photo-tools label.photo-slider { font-size: .875rem; }
+}
+@media (max-height: 740px) {
+  .photo-tools section { gap: .2rem; }
+  .photo-tools .choice, .photo-tools .wb-row { gap: .2rem; }
+  .photo-tools button { padding: .2rem .38rem; font-size: .8rem; line-height: 1.45; }
+  .photo-tools h2 { font-size: .9rem; }
+}

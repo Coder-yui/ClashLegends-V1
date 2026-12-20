@@ -13,12 +13,15 @@ import {
   states,
 } from "../battle/deployment-preview";
 import type { DeploymentField } from "./use-deployment-input";
+import type { Card } from "../platform/api";
+import { skillNotices } from "./skill-notices";
 import { fieldMargin, fieldPoint } from "../battle/projection";
 import { drawSummonFlight } from "../battle/summon-flight";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { drawHealthBar } from "../models/health-bars";
 import { BattleAudio, type DeploymentAudio } from "../audio/player";
 import { BattleClock } from "../battle/clock";
+import { moveStatus, slowLifetime, WalkPath } from "../battle/status-effects";
 import type { ParticleQuality } from "../effects/particles/index";
 import type { ModelResources, BattleModels } from "../models/index";
 import type { Frame } from "../battle/frame";
@@ -29,6 +32,7 @@ export type CaptureFrame = (
   models: HTMLCanvasElement,
   overlay: HTMLCanvasElement,
   cinema: boolean,
+  visualTick: number,
 ) => void;
 
 const colors = ["#6cbfff", "#ff9588"];
@@ -40,11 +44,17 @@ const glyphs: Record<string, string> = {
   imp: "鬼",
 };
 
+type MovementPaths = {
+  active: Map<number, WalkPath>;
+  traces: Map<WalkPath["points"], number>;
+};
+
 function draw(
   ctx: CanvasRenderingContext2D,
   frame: Frame,
   me: number,
   tick: number,
+  paths: MovementPaths,
   regions?: Frame["deployment"][number] | Path2D,
   models?: BattleModels,
   focusId?: number,
@@ -269,6 +279,57 @@ function draw(
     }
   }
   ctx.globalAlpha = 1;
+  // Debug view draws the movement layer over the team disks too. A stopped
+  // path keeps its own points, so a new walk never joins the two ends.
+  if (!models) {
+    ctx.save();
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    const trace = (points: WalkPath["points"], r: number, duration: number) => {
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i-1], b = points[i];
+        const length = Math.hypot(b.x-a.x, b.y-a.y);
+        if (!length || tick - b.tick >= duration) continue;
+        ctx.globalAlpha = 1 - (tick - b.tick) / duration;
+        for (const k of [-.62, .62]) {
+          const dx = k*r*(b.y-a.y)/length, dy = k*r*(a.x-b.x)/length;
+          ctx.beginPath();
+          ctx.moveTo(x(a.x+dx), y(a.y+dy));
+          ctx.lineTo(x(b.x+dx), y(b.y+dy));
+          ctx.stroke();
+        }
+      }
+    };
+    for (const [id, path] of paths.active)
+      if (!frame.units.some(u => u.id === id && moveStatus(u) === path.kind)) paths.active.delete(id);
+    for (const u of frame.units) {
+      const status = moveStatus(u);
+      if (!status || (u.deployStart ?? 0) > tick) continue;
+      let path = paths.active.get(u.id);
+      if (!path) paths.active.set(u.id, path = new WalkPath(status));
+      path.sample(u, tick, frame.cues);
+      if (status === "slow") {
+        if (path.points.length >= 2) paths.traces.set(path.points, u.radius);
+      } else {
+        ctx.globalAlpha = u.hidden ? .46 : 1;
+        ctx.strokeStyle = "#7afbe3";
+        ctx.beginPath();
+        ctx.arc(x(u.x), y(u.y), u.radius + 4, tick*.22, tick*.22 + Math.PI*1.6);
+        ctx.stroke();
+        trace(path.points, u.radius, path.duration);
+      }
+    }
+    const duration = slowLifetime * ticksPerSecond;
+    ctx.strokeStyle = "#ffbd49";
+    for (const [points, r] of paths.traces) {
+      if (tick - points.at(-1)!.tick >= duration) paths.traces.delete(points);
+      else trace(points, r, duration);
+    }
+    ctx.restore();
+  } else if (paths.active.size || paths.traces.size) {
+    paths.active.clear();
+    paths.traces.clear();
+  }
   for (const flight of frame.summons ?? []) {
     drawSummonFlight(ctx, flight, tick, frame.map.projection, x, y);
   }
@@ -321,6 +382,7 @@ function draw(
 
 export function Battlefield({
   frame,
+  cards,
   me,
   deployment,
   focusId,
@@ -339,6 +401,7 @@ export function Battlefield({
   play,
 }: {
   frame: Frame;
+  cards: readonly Card[];
   me: number;
   deployment?: DeploymentField;
   focusId?: number;
@@ -416,6 +479,8 @@ export function Battlefield({
     );
     let models: BattleModels | undefined;
     const dockMask = dockDeploymentMask();
+    const notices = skillNotices(cards);
+    const paths: MovementPaths = {active: new Map(), traces: new Map()};
     let disposed = false,
       raf = 0,
       previous: Frame | undefined;
@@ -473,8 +538,11 @@ export function Battlefield({
         audio.prepare(frame, deck, current.current.activeSkills, preparedDeployment);
       }
       if (frame !== previous) {
+        notices.prepare(frame);
         models?.effects.prepare(frame, deck, current.current.activeSkills);
         if (clock.push(frame, now)) {
+          paths.active.clear();
+          paths.traces.clear();
           models?.reset(frame.presentation.cursor, frame.presentation.motion);
           audio.reset(frame.presentation.cursor);
         }
@@ -498,6 +566,7 @@ export function Battlefield({
           shown,
           me,
           tick,
+          paths,
           selection === undefined ? undefined : frame.map.id === "lowtide-dock"
             ? dockMask(frame, selection, me) : frame.deployment[selection],
           models,
@@ -505,9 +574,10 @@ export function Battlefield({
           geometry,
         );
         if (placement) drawPlacement(ctx!, placement, frame, me);
+        notices.draw(ctx!, shown, me, visualTick);
       }
       surface.style.visibility = free ? "hidden" : "";
-      shot.current.onPaint?.(shown, gl, surface, free);
+      shot.current.onPaint?.(shown, gl, surface, free, visualTick);
       if (
         notifyPrepared &&
         rendererReady &&
@@ -543,7 +613,7 @@ export function Battlefield({
       gl.removeEventListener("webglcontextrestored", load);
       models?.dispose();
     };
-  }, [me, diagnostics, resources, onPrepared, frame.map.id]);
+  }, [me, cards, diagnostics, resources, onPrepared, frame.map.id]);
   return (
     <div
       className={"battle-input" + (cinema ? " cinema" : "")}

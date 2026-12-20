@@ -6,13 +6,15 @@ import {
   phaseEffects,
 } from "../effects/bindings/units";
 import {
-  fixedEffectScale, ruleEffectScale, wallopWidthScale, haymakerWidthScale,
+  fixedEffectScale, ownerScale, ruleEffectScale, wallopWidthScale, haymakerWidthScale,
   haymakerNearEdge,
   haymakerScale,
   nativeAreaRadius,
   phaseScales,
   wallopGroundScale, wallopNearEdge,
 } from "../effects/size/calibration";
+import { sizePolicy } from "../effects/size/policy";
+import { rigProfile, rigScales } from "./effect-rig";
 import type { PreviewFlight } from "../effects/particles/index";
 import type { EffectRange } from "./effect-range";
 
@@ -137,8 +139,10 @@ export function unitSkillRange(
         phaseEffects[kind]?.["active:spin"] === system);
     if (!cast && !shot && !phase) continue;
 
+    const profile = sizePolicy(system) === "rig" ? rigProfile(system, kind, [], 0) : undefined;
     let scale =
-      ruleEffectScale[system] ?? fixedEffectScale[system] ??
+      ruleEffectScale[system] ?? ownerScale[system] ?? fixedEffectScale[system] ??
+      (profile ? rigScales[profile.asset] * profile.scale : undefined) ??
       cast?.scale ??
       shot?.scale ??
       phaseScales[system] ??

@@ -1,3 +1,4 @@
+import { slowSystem } from "../../battle/status-effects";
 import { HitOcclusion } from "./hit-occlusion";
 import { loadEffectTexture } from "./texture";
 import { sourceSize } from "../size/spell-references";
@@ -373,7 +374,7 @@ export class ParticleLibrary {
         m.depthWrite = true;
       }
     }
-    if (l.groundLayer) m.transparent = false;
+    if (l.groundLayer) m.transparent = system === slowSystem;
     if (l.phases.warpsEarly) {
       m.transparent = false;
       m.blending = T.CustomBlending;

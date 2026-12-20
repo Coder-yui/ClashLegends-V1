@@ -2,7 +2,6 @@ import {
   DynamicDrawUsage, GreaterDepth, Group, InstancedBufferAttribute,
   InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial,
 } from "three";
-import { slowArrowHalfHeight, slowArrowHalfWidth, slowArrowStroke, slowRainColor } from "./slow-rain";
 
 // Only the little sign faces the camera. Its centre, depth and motion are in model space.
 // A subdued pass keeps signs inside an opaque torso legible.
@@ -84,16 +83,3 @@ export class BodyGlyphs {
     this.occluded.dispose();
   }
 }
-
-// The glyph quad has a little padding around its round line caps.
-export const slowArrowSize = slowArrowHalfHeight + slowArrowStroke;
-const halfWidth = slowArrowHalfWidth / slowArrowSize, halfHeight = slowArrowHalfHeight / slowArrowSize;
-const color = [1, 3, 5].map(i => parseInt(slowRainColor.slice(i, i + 2), 16) / 255);
-export const slowArrowShader = `
-  vec4 glyph() {
-    vec2 arm = vec2(${halfWidth}, ${2 * halfHeight});
-    vec2 offset = vec2(abs(p.x), p.y + ${halfHeight});
-    float t = clamp(dot(offset, arm) / dot(arm, arm), 0., 1.);
-    float edge = length(offset - t * arm) - ${slowArrowStroke / (2 * slowArrowSize)};
-    return vec4(vec3(${color.join(", ")}), coverage(edge));
-  }`;

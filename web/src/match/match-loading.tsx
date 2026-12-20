@@ -24,10 +24,13 @@ export function MatchLoading({
         <FullscreenButton />
       </div>
       <div className="loading-status">
+        <div className="loading-seal" aria-hidden="true">
+          <img src="/play/media/crest.webp" alt="" />
+        </div>
         <h1>{error
           ? "暂时无法进入" + (game ? "游戏" : "对局")
           : game ? "正在准备游戏资源…" : "正在加载对局…"}</h1>
-        <p role={error ? "alert" : "status"}>{error || status}</p>
+        <p role={error ? "alert" : "status"}><span key={error || status}>{error || status}</span></p>
         {!error && (
           <div
             className="loading-progress"

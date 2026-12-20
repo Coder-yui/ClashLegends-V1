@@ -208,10 +208,12 @@ impl Battle {
         }
         a.placed();
         self.actors.insert(id, a);
+        self.classic.stats.spawn(id, team);
         self.emit(Fact::Spawned(id));
         Ok(id)
     }
     fn inherit_owner(&mut self, source: Id, child: Id) {
+        self.classic.stats.inherit(source, child);
         if let Some(&seat) = self.owners.get(&source) {
             self.owners.insert(child, seat);
         }
@@ -223,6 +225,7 @@ impl Battle {
     fn emit(&mut self, fact: Fact) {
         if let Fact::Health { target, change, .. } = fact {
             if change > 0 {
+                self.classic.stats.heal(target, change);
                 if let Some(actor) = self.actors.get_mut(&target) {
                     let start = &mut actor.card_state.status.heal_pulse_start;
                     if start.is_none_or(|t| self.tick >= t + vitals::HEAL_PULSE_TICKS) {
@@ -276,6 +279,7 @@ impl Battle {
             .cast
             .action = "";
         self.emit(Fact::Cast {
+            team,
             skill: self.actors[&command.caster].card_state.equipped_skill,
             caster: command.caster,
             origin,

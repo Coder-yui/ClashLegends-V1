@@ -1,5 +1,10 @@
 import { BodyGlyphs } from "./body-glyphs";
-import { particleNoise } from "./slow-rain";
+
+function particleNoise(seed: number) {
+  let bits = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
+  bits = Math.imul(bits ^ (bits >>> 15), 0x735a2d97);
+  return ((bits ^ (bits >>> 15)) >>> 0) / 0x100000000;
+}
 
 export const restorationSystem = "heal/restoration";
 export const restorationDuration = 0.8;

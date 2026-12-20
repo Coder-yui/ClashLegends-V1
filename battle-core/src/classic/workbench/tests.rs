@@ -56,7 +56,7 @@ fn pantheon_scales_the_windup_and_continues_from_the_release_pose() {
             (pose.tick, pose.rate, pose.elapsed),
             (first.release, rate, 0)
         );
-        w.apply_debuff(id, "attackSlow").unwrap();
+        w.apply_status(id, "attackSlow").unwrap();
         w.step();
         let pose = w.game.battle.actors[&id]
             .card_state
@@ -97,7 +97,7 @@ fn pantheon_preserves_only_released_stationary_swings() {
     let retry = w.game.battle.actors[&id].attack.unwrap();
     assert_eq!(retry.segment, 0);
     assert!(!retry.released);
-    w.apply_debuff(id, "attackSlow").unwrap();
+    w.apply_status(id, "attackSlow").unwrap();
     w.step();
     let slowed = w.game.battle.actors[&id].attack.unwrap();
     assert_eq!(slowed.release, retry.start + 5);
@@ -366,22 +366,60 @@ fn protected_haymaker_keeps_its_direction_and_impact_after_stun_and_knockback() 
 }
 
 #[test]
+fn generic_speed_and_walk_progress_are_independent_of_external_motion() {
+    let mut w = Workbench::new();
+    let id = w
+        .deploy("sett", None, Team::Blue, Point::new(140., 820.))
+        .unwrap()
+        .unwrap();
+    for _ in 0..60 {
+        w.step();
+        if w.game.battle.actors[&id].contact.walked > 0. {
+            break;
+        }
+    }
+    w.apply_status(id, "moveHaste").unwrap();
+    w.step();
+    let a = &w.game.battle.actors[&id];
+    let state = a.visual_state(w.game.tick());
+    assert_eq!(a.rates().0, 1500);
+    assert_eq!(state.walked, Some(true));
+    assert!(state.tidal_haste.is_none());
+    let before = a.pos;
+    w.apply_status(id, "moveSlow").unwrap();
+    w.control(id, Control::Root).unwrap();
+    w.game.battle.actors.get_mut(&id).unwrap().field_shift = Point::new(6., 0.);
+    w.step();
+    let a = &w.game.battle.actors[&id];
+    let state = a.visual_state(w.game.tick());
+    assert!(a.pos.x > before.x);
+    assert!(state.move_slow);
+    assert_ne!(state.walked, Some(true));
+    for _ in 0..20 {
+        w.step();
+    }
+    let a = &w.game.battle.actors[&id];
+    assert_eq!(a.rates().0, 1000);
+    assert!(!a.visual_state(w.game.tick()).move_slow);
+}
+
+#[test]
 fn overlapping_controls_keep_one_pose_and_restore_only_live_debuffs() {
     let mut w = Workbench::new();
     let id = w
         .deploy("sett", None, Team::Blue, Point::new(380., 820.))
         .unwrap()
         .unwrap();
-    w.apply_debuff(id, "blind").unwrap();
-    w.apply_debuff(id, "moveSlow").unwrap();
-    w.apply_debuff(id, "attackSlow").unwrap();
+    w.apply_status(id, "blind").unwrap();
+    w.apply_status(id, "moveSlow").unwrap();
+    w.apply_status(id, "attackSlow").unwrap();
     let a = &w.game.battle.actors[&id];
     assert_eq!(a.effective_slows(), (500, 500));
     w.game.battle.control(id, Control::Freeze, 50).unwrap();
     let pose = w.game.battle.actors[&id].frozen_pose.clone().unwrap();
     w.step();
     w.game.battle.control(id, Control::Stasis, 40).unwrap();
-    assert!(w.apply_debuff(id, "attackSlow").is_err());
+    assert!(w.apply_status(id, "attackSlow").is_err());
     assert!(w.game.battle.control(id, Control::Stun, 5).is_err());
     while w.game.battle.actors[&id].has(Control::Stasis) {
         w.step();

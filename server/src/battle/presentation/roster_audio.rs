@@ -102,6 +102,8 @@ fn specialist_encounters(witnessed: &mut Evidence) -> usize {
         ("kayn_slayer", 120.),
         ("scarecrow", 160.),
         ("rift_herald", 360.),
+        // Spin shares the second impact pool. Also witness a real second basic hit.
+        ("rift_herald", 90.),
         ("aatrox", 80.),
         ("event_horizon", 120.),
         ("gwen", 120.),
@@ -171,6 +173,7 @@ fn specialist_encounters(witnessed: &mut Evidence) -> usize {
             }
             if let Some(id) = actor {
                 let attempt = match key {
+                    "rift_herald" if distance == 90. => false,
                     "gnar" => i == 255,
                     "aurelionsol" => i == 700,
                     "jayce" => [192, 410, 630].contains(&i),

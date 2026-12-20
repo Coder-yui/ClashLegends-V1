@@ -12,6 +12,7 @@ import modelScales from "../../model-effect-scales.json" with { type: "json" };
 import skinIdleData from "../../../../content/skin_idle_effects.json" with { type: "json" };
 import type { BodyAnchor } from "../../geometry/anchors";
 import type { Frame } from "../../battle/frame";
+import { viewTeam } from "../../battle/projection";
 import { jinxParticleScale, jinxRocket, jinxWeapon } from "./jinx-effects";
 
 const {
@@ -25,6 +26,7 @@ const {
 
 export const unitEffectSockets: Record<string, string> = {
   "sun_disc/cast": "joint2",
+  "xin_dash/buff": "Weapon_Main",
   "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
   "aatrox/passive_ready": "Weapon_Heart",
   "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
@@ -134,83 +136,82 @@ export const wallopSwing = { system: "gnar/swoosh", yaw: Math.PI, scale: gnarMeg
 const rangedFishMissile = { system: "voidfish_ranged/missile", scale: artScales.voidfish_ranged * 40 };
 export const missiles: Record<string, Binding> = {
   gnar: { system: "gnar/boomerang", scale: gnarMiniScale },
-  ashe: { system: "ashe/arrow", scale: 0.4 },
-  anivia: { system: "anivia/missile", scale: 0.44 },
-  sona: { system: "sona/basic", scale: 0.4 },
+  ashe: { system: "ashe/arrow", scale: artScales.ashe * 40 },
+  anivia: { system: "anivia/missile", scale: artScales.anivia * 40 },
+  sona: { system: "sona/basic", scale: artScales.sona * 40 },
   jayce: { system: "jayce/bullet", scale: artScales.jayce * 40 },
-  graves: { system: "graves/missile", scale: 0.6 },
-  ivern: { system: "ivern/basic", scale: 0.4 },
-  samira: { system: "samira/bullet", scale: 0.408 },
-  thorn_spitter: { system: "thorn_spitter/missile", scale: 0.5333 },
-  tristana: { system: "gwen_tristana/missile", scale: 0.4 },
+  graves: { system: "graves/missile", scale: artScales.graves * 40 },
+  ivern: { system: "ivern/basic", scale: artScales.ivern * 40 },
+  samira: { system: "samira/bullet", scale: artScales.samira * 40 },
+  thorn_spitter: { system: "thorn_spitter/missile", scale: artScales.thorn_spitter * 40 },
+  tristana: { system: "gwen_tristana/missile", scale: artScales.tristana * 40 },
   voidfish_ranged_army: rangedFishMissile,
   voidfish_ranged: rangedFishMissile,
   voidfish_ranged_single: rangedFishMissile,
-  jack_in_the_box: { system: "jack_in_the_box/missile", scale: 0.28 },
-  kayle_ranged: { system: "kayle/native/sword", scale: 0.12 },
-  ziggs: { system: "ziggs/basic", scale: 0.56 },
-  lulu: { system: "lulu/bolt", scale: 0.4 },
-  pix: { system: "lulu/pix", scale: 0.4 },
-  pix_single: { system: "lulu/pix", scale: 0.4 },
-  corki: { system: "corki/bullet", scale: 0.4 },
+  jack_in_the_box: { system: "jack_in_the_box/missile", scale: artScales.jack_in_the_box * 40 },
+  kayle_ranged: { system: "kayle/native/sword", scale: artScales.kayle * 40 },
+  ziggs: { system: "ziggs/basic", scale: artScales.ziggs * 40 },
+  lulu: { system: "lulu/bolt", scale: artScales.lulu * 40 },
+  pix: { system: "lulu/pix", scale: artScales.pix * 40 },
+  pix_single: { system: "lulu/pix", scale: artScales.pix * 40 },
+  corki: { system: "corki/bullet", scale: artScales.corki * 40 },
   jinx: { system: jinxRocket.flight, scale: jinxParticleScale },
-  teemo: { system: "teemo/bolt", scale: 0.4 },
-  sivir: { system: "sivir/blade", scale: 0.4 },
-  twitch: { system: "twitch/bolt", scale: 0.4 },
-  twisted_fate: { system: "twistedfate/card", scale: 0.4 },
-  malzahar: { system: "malzahar/basic", scale: 0.4 },
-  missfortune: { system: "missfortune/bullet", scale: 0.4 },
-  apex_turret: { system: "heimerdinger/apex", scale: 0.4 },
+  teemo: { system: "teemo/bolt", scale: artScales.teemo * 40 },
+  sivir: { system: "sivir/blade", scale: artScales.sivir * 40 },
+  twitch: { system: "twitch/bolt", scale: artScales.twitch * 40 },
+  twisted_fate: { system: "twistedfate/card", scale: artScales.twisted_fate * 40 },
+  malzahar: { system: "malzahar/basic", scale: artScales.malzahar * 40 },
+  missfortune: { system: "missfortune/bullet", scale: artScales.missfortune * 40 },
+  apex_turret: { system: "heimerdinger/apex", scale: artScales.apex_turret * 40 },
   sun_disc: { system: "sun_disc/bolt", scale: artScales.sun_disc * 40 },
-  pantheon: { system: "pantheon/spear", scale: 0.4 },
-  kayle: { system: "kayle/native/sword", scale: 0.4 },
-  blitzcrank: { system: "blitzcrank/qmis", scale: 0.4 },
+  pantheon: { system: "pantheon/spear", scale: artScales.pantheon * 40 },
+  kayle: { system: "kayle/native/sword", scale: artScales.kayle * 40 },
+  blitzcrank: { system: "blitzcrank/qmis", scale: artScales.blitzcrank * 40 },
 };
+const alternateShots = {
+  apex_turret: ["heimerdinger/charged"],
+  teemo: ["teemo/blind"],
+  twitch: ["twitch/pierce"],
+  twisted_fate: ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"],
+  corki: ["corki/rocket"],
+  ashe: ["ashe/volley"],
+  ziggs: ["ziggs/missile", "ziggs/missile2", "ziggs/missile3"],
+};
+export const projectileScales: Readonly<Record<string, number>> = Object.fromEntries(
+  Object.entries(missiles).flatMap(([kind, shot]) => [
+    shot.system, ...(alternateShots[kind as keyof typeof alternateShots] ?? []),
+  ].map(name => [name, shot.scale])),
+);
+
 export function missile(
   shot: Pick<
     Frame["shots"][number],
     "sourceKind" | "baron" | "volley" | "form" | "empowered" | "bounce" | "direction" | "releaseRadius"
   > & { id?: number; group?: number | null; team?: number },
+  viewer = 0,
 ) {
   const faction = factionMissiles[shot.sourceKind];
   if (faction) {
-    const team = shot.team === 1 ? 1 : 0;
+    const team = viewTeam(shot.team ?? 0, viewer);
     const profile = profileFor({ kind: shot.sourceKind, team })!;
     const scale = (modelScales as Record<string, number>)[profile.asset] * profile.scale;
     const empowered = shot.baron ? baronFlights[shot.sourceKind] : undefined;
     return { system: empowered ?? faction[team], scale };
   }
-  if (shot.sourceKind === "apex_turret" && shot.volley)
-    return { system: "heimerdinger/charged", scale: 0.4 };
-  if (shot.sourceKind === "teemo" && shot.empowered)
-    return { system: "teemo/blind", scale: 0.4 };
-  if (shot.sourceKind === "twitch" && shot.direction)
-    return { system: "twitch/pierce", scale: 0.4 };
-  if (shot.sourceKind === "jinx")
-    return { system: jinxWeapon(shot.form).flight, scale: jinxParticleScale };
-  if (shot.sourceKind === "twisted_fate") {
-    const cards = ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"];
-    return {
-      system: shot.volley
-        ? cards[((shot.id ?? 0) - (shot.group ?? 0)) % 3]
-        : "twistedfate/card",
-      scale: 0.48,
-    };
+  const kind = shot.sourceKind;
+  if (kind === "jinx") return { system: jinxWeapon(shot.form).flight, scale: jinxParticleScale };
+  if (kind === "sona" && shot.volley) return { system: "sona/wave", scale: 0.5 };
+  if (kind === "twisted_fate" && shot.volley) {
+    const index = ((shot.id ?? 0) - (shot.group ?? 0)) % 3;
+    return { system: alternateShots[kind][index], scale: missiles[kind].scale };
   }
-  if (shot.sourceKind === "corki" && shot.volley)
-    return { system: "corki/rocket", scale: 0.4 };
-  if (shot.sourceKind === "ashe" && shot.volley)
-    return { system: "ashe/volley", scale: 0.4 };
-  if (shot.sourceKind === "sona" && shot.volley)
-    return { system: "sona/wave", scale: 0.5 };
-  if (shot.sourceKind === "ziggs" && shot.empowered)
-    return {
-      system:
-        ["ziggs/missile", "ziggs/missile2", "ziggs/missile3"][
-          shot.bounce ?? 0
-        ] ?? "ziggs/missile",
-      scale: 0.56,
-    };
+  if (kind === "ziggs" && shot.empowered) {
+    const shots = alternateShots[kind];
+    return { system: shots[shot.bounce ?? 0] ?? shots[0], scale: missiles[kind].scale };
+  }
+  if (((kind === "apex_turret" || kind === "corki" || kind === "ashe") && shot.volley) ||
+      (kind === "teemo" && shot.empowered) || (kind === "twitch" && shot.direction))
+    return { system: alternateShots[kind][0], scale: missiles[kind].scale };
   return missiles[shot.sourceKind];
 }
 
@@ -219,13 +220,12 @@ export const castEffects: Record<string, Binding[]> = {
   "hecarim.spirit-of-dread": [{ system: "hecarim/cas", scale: 0.4 }],
   "samira.inferno-trigger": [{ system: "samira/cas", scale: 0.3 }],
   "sion.soul-furnace": [{ system: "sion_w/Cas", scale: 0.4 }],
-  "graves.quickdraw": [{ system: "graves/dash", scale: 0.6 }],
+  "graves.quickdraw": [{ system: "graves/dash", scale: artScales.graves * 40 }],
   "ekko.chronobreak": [{ system: "ekko/r-ChargeUp", scale: 0.4 }],
   "demacian_standard.golden-aegis": [
     { system: "demacian_standard/nova", scale: (standardRule.radius + standardRule.active_skills[0].radius) / (153.06227423519815 * 3) },
   ],
   "reksai.queen-s-wrath": [{ system: "reksai/buff", scale: 0.4 }],
-  "xin.audacious-charge": [{ system: "xin_dash/buff", scale: 0.4 }],
   "jax.counter-strike": [{ system: "jax/buf", scale: 0.4 }],
   "belveth.void-surge": [{ system: "belveth/dash", scale: 0.4 }],
   "blitzcrank.power-fist": [{ system: "blitzcrank/ebuf", scale: 0.4 }],
@@ -255,9 +255,9 @@ export const castEffects: Record<string, Binding[]> = {
     wallopSwing,
   ],
   "sun_disc.solar-aegis": [{ system: "locket", scale: ruleEffectScale.locket }],
-  "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }],
+  "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }, { system: "xinzhao/guard", scale: artScales.xin * 40 }],
   "ornn.searing-charge": [{ system: "ornn/charge", scale: 0.4 }],
-  "kayn.reaping-slash": [{ system: "kayn/dash", scale: 0.4 }],
+  "kayn.reaping-slash": [{ system: "kayn/dash", scale: artScales.kayn * 40 }],
   "twitch.spray-and-pray": [{ system: "twitch/spray", scale: 0.4 }],
 };
 export const buffEffects: Record<string, string> = {
@@ -269,14 +269,13 @@ export const buffEffects: Record<string, string> = {
   target_dummy: "aftershock/native/Buff",
   nocturne: "nocturne/shield",
   sivir: "sivir/shield",
-  xin: "xinzhao/guard",
+  xin: "xin_dash/buff",
   tryndamere: "tryndamere/rage",
   reksai: "reksai/buff",
   soul_tentacle: "soul_tentacle/activation",
 };
 export const spawnEffects: Record<string, string> = {
   void_gate: "void_gate/spawn",
-  daisy: "ivern/spawn",
   voidling: "malzahar/spawn",
   sand_soldier: "azir/spawn",
   shurima_guard: "azir/spawn",
@@ -313,9 +312,13 @@ export const controlEffects: Record<string, string> = {
 };
 
 // Additional independent effects use a public, position-bearing combat phase.
-const assassinDash = [{ system: "kayn/assassin_dash", scale: 0.4 }];
+const assassinDash = [{ system: "kayn/assassin_dash", scale: artScales.kayn_assassin * 40 }];
+const slayerDash = [{ system: "kayn/dash", scale: artScales.kayn_slayer * 40 }];
 export function castBindings(skill: string, kind?: string) {
-  if (kind === "kayn_assassin" && skill === "kayn.reaping-slash") return assassinDash;
+  if (skill === "kayn.reaping-slash") {
+    if (kind === "kayn_assassin") return assassinDash;
+    if (kind === "kayn_slayer") return slayerDash;
+  }
   return castEffects[skill] ?? [];
 }
 export const phaseEffects: Record<string, Record<string, string>> = {
@@ -373,33 +376,6 @@ export const channelSystems: Record<string, string> = {
   malzahar: "malzahar/grasp",
   fiddlesticks: "fiddlesticks/tether",
   scarecrow: "fiddlesticks/tether",
-};
-// Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
-const rangedFishRegeneration = ["voidfish_ranged/regeneration"];
-export const skillEffects: Record<string, readonly string[]> = {
-  "explosive_cask.volatile-powder": ["explosive_cask/hit"],
-  "final_spark.dazzling-radiance": ["final_spark/hit"],
-  "mega_inferno_bomb.inferno-cannon": ["mega_inferno_bomb/hit"],
-  "severing_bolt.severing-thunder": ["severing_bolt/passive_hit"],
-  "apex_turret.hextech-piercing-laser": ["heimerdinger/charged"],
-  "evolution_turret.hextech-repair": ["evolution_turret/spawn"],
-  ...Object.fromEntries(Object.values(unitPresentation).flatMap(p => Object.entries(p?.skillEffects ?? {}))),
-  "medium_lightning.sky-splitter": ["medium_lightning/shield"],
-  "sun_disc.solar-aegis": ["sun_disc/shield", "sun_disc/pop"],
-  "tidal_wave.surging-tides": ["tidal_wave/haste"],
-  "pix.faerie-siphon": ["pix/siphon"],
-  "shurima_guard.sand-aegis": ["azir/shield"],
-  "olaf.vicious-strikes": ["olaf/cas", "olaf/shield", "olaf/buf_glow", "olaf/buf_blood"],
-  "olaf.ragnarok": ["olaf/r_cas", "olaf/r_buf", "olaf/r_buff_weap"],
-  "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
-  "voidfish_ranged.void-regeneration": rangedFishRegeneration,
-  "voidfish_ranged_army.void-regeneration": rangedFishRegeneration,
-  "ashe.volley": ["ashe/volley", volleyImpacts.ashe],
-  "anivia.glacial-storm": ["anivia/storm", "anivia/storm_red"],
-  "aurelionsol.falling-star-the-skies-descend": [
-    "tell", "tell_enemy", "missile", "impact", "strong_tell", "strong_missile", "strong_impact", "wave",
-  ].map(stage => "aurelionsol_r/" + stage),
-  "sona.crescendo": ["sona/wave"],
 };
 const sacrificeEffects = ["energy", "glow", "trail", "burst"].map(part => "void_spawn/" + part);
 export const stagedSystems: Record<string, string[]> = {
@@ -485,6 +461,80 @@ export const stagedSystems: Record<string, string[]> = {
   ],
   ziggs: ["ziggs/missile2", "ziggs/missile3", "ziggs/passive"],
 };
+// Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
+const rangedFishRegeneration = ["voidfish_ranged/regeneration"];
+export const skillEffects: Record<string, readonly string[]> = {
+  "explosive_cask.volatile-powder": ["explosive_cask/hit"],
+  "final_spark.dazzling-radiance": ["final_spark/hit"],
+  "mega_inferno_bomb.inferno-cannon": ["mega_inferno_bomb/hit"],
+  "severing_bolt.severing-thunder": ["severing_bolt/passive_hit"],
+  "apex_turret.hextech-piercing-laser": alternateShots.apex_turret,
+  "corki.missile-barrage": alternateShots.corki,
+  "teemo.blinding-dart": alternateShots.teemo,
+  "twisted_fate.wild-cards": alternateShots.twisted_fate,
+  "twitch.spray-and-pray": alternateShots.twitch,
+  "ziggs.bouncing-bomb": [...alternateShots.ziggs, "ziggs/passive", phaseEffects.ziggs["bomb:impact"]],
+  "demacian_standard.golden-aegis": ["demacian_standard/shield"],
+  "ekko.chronobreak": [...stagedSystems.ekko, phaseEffects.ekko["active:land"]],
+  "gwen.hallowed-mist": ["gwen_tristana/mist"],
+  "hecarim.spirit-of-dread": [buffEffects.hecarim],
+  "jax.counter-strike": Object.values(phaseEffects.jax),
+  "kassadin.riftwalk": [phaseEffects.kassadin["active:land"]],
+  "malphite.ground-slam": [phaseEffects.malphite["active:impact"]],
+  "missfortune.strut": stagedSystems.missfortune,
+  "ornn.searing-charge": [phaseEffects.ornn["charge:impact"]],
+  "reksai.queen-s-wrath": ["reksai/swipe", "reksai/swipe_second"],
+  "samira.inferno-trigger": stagedSystems.samira,
+  "sett.haymaker": stagedSystems.sett,
+  "sion.soul-furnace": ["sion_w/Shield", phaseEffects.sion["shield:explode"]],
+  "sivir.spell-shield": stagedSystems.sivir,
+  "target_dummy.aftershock": Object.values(phaseEffects.target_dummy),
+  "xin.audacious-charge": [buffEffects.xin, phaseEffects.xin["charge:hit"]],
+  "evolution_turret.hextech-repair": ["evolution_turret/spawn"],
+  ...Object.fromEntries(Object.values(unitPresentation).flatMap(p => Object.entries(p?.skillEffects ?? {}))),
+  "medium_lightning.sky-splitter": ["medium_lightning/shield"],
+  "sun_disc.solar-aegis": ["sun_disc/shield", "sun_disc/pop"],
+  "tidal_wave.surging-tides": ["tidal_wave/haste"],
+  "pix.faerie-siphon": ["pix/siphon"],
+  "shurima_guard.sand-aegis": ["azir/shield"],
+  "olaf.vicious-strikes": ["olaf/cas", "olaf/shield", "olaf/buf_glow", "olaf/buf_blood"],
+  "olaf.ragnarok": ["olaf/r_cas", "olaf/r_buf", "olaf/r_buff_weap"],
+  "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
+  "voidfish_ranged.void-regeneration": rangedFishRegeneration,
+  "voidfish_ranged_army.void-regeneration": rangedFishRegeneration,
+  "ashe.volley": [...alternateShots.ashe, volleyImpacts.ashe],
+  "anivia.glacial-storm": ["anivia/storm", "anivia/storm_red"],
+  "aurelionsol.falling-star-the-skies-descend": [
+    "tell", "tell_enemy", "missile", "impact", "strong_tell", "strong_missile", "strong_impact", "wave",
+  ].map(stage => "aurelionsol_r/" + stage),
+  "sona.crescendo": ["sona/wave"],
+};
+// Passive stages are reachable even with an empty active slot. Keep the
+// branch-specific systems above separate from these live dependencies.
+const passiveStages: Record<string, readonly string[]> = {
+  apex_turret: stagedSystems.apex_turret,
+  aurelionsol: [channelSystems.aurelionsol, ...stagedSystems.aurelionsol],
+  azir: stagedSystems.azir,
+  blitzcrank: stagedSystems.blitzcrank,
+  daisy: stagedSystems.daisy,
+  demacian_standard: stagedSystems.demacian_standard.filter(name => name !== "demacian_standard/shield"),
+  fiddlesticks: [channelSystems.fiddlesticks, ...stagedSystems.fiddlesticks],
+  scarecrow: [channelSystems.scarecrow, ...stagedSystems.fiddlesticks],
+  hecarim: stagedSystems.hecarim,
+  kassadin: stagedSystems.kassadin,
+  kayle_ranged: stagedSystems.kayle_ranged,
+  malphite: ["malphite/shield", phaseEffects.malphite["deployment_shield:break"]],
+  malzahar: ["malzahar/portal_start", "malzahar/portal_end"],
+  pantheon: stagedSystems.pantheon.filter(name => name !== "pantheon/spear"),
+  reksai: ["reksai/travel", "reksai/knockup", "reksai/emerge_cast", phaseEffects.reksai["deploy:hit"]],
+  scuttle_crab: stagedSystems.scuttle_crab,
+  soul_tentacle: stagedSystems.soul_tentacle,
+  twitch: ["twitch/stealth_enter", "twitch/stealth_exit"],
+  void_gate: stagedSystems.void_gate,
+  void_scuttle_crab: stagedSystems.void_scuttle_crab,
+  void_spawn: stagedSystems.void_spawn,
+  void_spawn_single: stagedSystems.void_spawn_single,
+};
 const relatedForms: Record<string, string[]> = {
   kayn: ["kayn_assassin", "kayn_slayer"],
   azir: ["sand_soldier"],
@@ -527,7 +577,7 @@ function unitSystems(kind: string, skills: readonly string[], scope: "equipped" 
     ...(ambientEffects[kind] ?? []),
     ...structureSystems(kind),
     ...(skinIdleEffects(kind) ?? []).map(binding => binding.system),
-    ...(catalog ? stagedSystems[kind] ?? [] : []),
+    ...(catalog ? stagedSystems[kind] ?? [] : passiveStages[kind] ?? []),
     ...(unitPresentation[kind]?.baseEffects ?? []),
     ...attackImpactSystems(kind, skills),
     ...animationEffectSystems(kind, skills),
@@ -537,6 +587,7 @@ function unitSystems(kind: string, skills: readonly string[], scope: "equipped" 
 export function equippedSystems(kind: string, skill?: string | null) {
   const selected = skill && effectSkill(kind, skill);
   return [
+    ...(selected === "kayn.reaping-slash" && phaseEffects[kind] ? [phaseEffects[kind]["active:spin"]] : []),
     ...(selected?.endsWith(".hand-of-baron") ? baronSystems(kind) : []),
     ...unitSystems(kind, selected ? [selected] : [], "equipped"),
     ...(selected ? skillEffects[selected] ?? [] : []),

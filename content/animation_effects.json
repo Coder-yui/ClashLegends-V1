@@ -14,6 +14,7 @@
     "Attack2": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]}
   },
   "daisy": {
+    "IvernMinion_spawn_anm": {"fps": 30, "events": [{"system": "ivern/spawn", "frame": 29, "bone": "Root", "finish": true}]},
     "Attack1": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]},
     "Attack2": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]}
   },

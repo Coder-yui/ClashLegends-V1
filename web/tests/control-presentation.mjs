@@ -113,7 +113,7 @@ try {
     check(recolored(originalPixels, frozenPixels, false) > 25, "frost missing on the paused application frame");
     await step();
     const captured = pose();
-    check(hasFx("status/attack_slow") && window.hasMark("#7a3cab") && !hasFx("freeze/body"), "missing debuff marks or obsolete full-body frost");
+    check(hasFx("status/attack_slow") && window.hasMark("#ff687f") && !hasFx("freeze/body"), "missing debuff marks or obsolete full-body frost");
     await apply("stasis");
     const goldPixels = await pixels();
     check(recolored(frozenPixels, goldPixels, true) > 25, "gold missing on the paused application frame");
@@ -139,7 +139,7 @@ try {
     check(originalContrast > 25 * quarter && frozenContrast > originalContrast * 0.4,
       "frost erased the contrast between warm and cool materials " + frozenContrast + "/" + originalContrast);
     await step();
-    check(hasFx("stasis/native/body") && !hasFx("freeze/body") && !hasFx("status/attack_slow") && !window.hasMark("#7a3cab"), "gold must mask attached marks");
+    check(hasFx("stasis/native/body") && !hasFx("freeze/body") && !hasFx("status/attack_slow") && !window.hasMark("#ff687f"), "gold must mask attached marks");
     check(pose().clip === captured.clip && pose().time === captured.time && !unit("sett").skill, "pose advanced or cast survived");
     const stasisStart = unit("sett").visual.controlStarts.Stasis;
     await until(() => window.frame.tick === stasisStart + 15);
@@ -161,7 +161,36 @@ try {
     check(Math.min(brightening, darkening) > 3 && window.paint.effects.find(f => f.system === "stasis/native/body")?.particles === 1,
       "expected simultaneous light and dark regions in the single gold layer " + brightening + "/" + darkening);
     await until(() => !unit("sett").controls.includes("Stasis"));
-    check(window.hasMark("#7a3cab") && !hasFx("status/attack_slow") && !hasFx("sett/warning"), "blind should return, cancelled warning should not");
+    check(window.hasMark("#ff687f") && !hasFx("status/attack_slow") && !hasFx("sett/warning"), "blind should return, cancelled warning should not");
+    // A chase, a refresh and a forced stop on real simulation steps.
+    await send({ action:"clear" });
+    await send({ action:"deploy", card:"sett", team:0, x:140, y:830 });
+    await until(() => unit("sett")?.visual?.walked);
+    await apply("moveSlow");
+    check(!hasFx("status/move_slow"), "new slow invented a path");
+    await until(() => hasFx("status/move_slow"), 4);
+    const slow = window.paint.effects.find(f => f.system === "status/move_slow");
+    await apply("moveSlow");
+    check(window.paint.effects.find(f => f.system === "status/move_slow")?.start === slow.start, "refresh broke path");
+    for (let i = 0; i < 10; i++) await step();
+    const wake = () => window.paint.effects.find(f => f.key === slow.key);
+    const contact = wake().position.join();
+    await apply("root");
+    await step();
+    check(wake()?.cutoff != null && wake().position.join() === contact, "stopped footprint missing");
+    const lastBirth = wake().cutoff;
+    for (let i = 0; i < 6; i++) await step();
+    check(wake()?.cutoff === lastBirth && wake().position.join() === contact, "rooted unit emitted a new trace");
+    await until(() => unit("sett")?.visual?.walked);
+    await apply("moveHaste");
+    await step();
+    check(unit("sett").movementRate === 1500 && hasFx("status/move_haste") &&
+      !hasFx("tidal_wave/haste") && !window.paint.effects.some(f => f.system === "status/move_slow" && f.cutoff == null),
+      "generic haste must be independent of tidal wave");
+    await until(() => !hasFx("status/move_slow"), 42);
+    await apply("stasis");
+    await step();
+    check(!hasFx("status/move_haste"), "stasis retained wind");
     // Pause with a live missile, then put its original target in stasis
     // without advancing the simulation. Observe both host and WebGL state.
     for (const [card, homing] of [["ashe", true], ["ziggs", false]]) {
@@ -189,6 +218,7 @@ try {
     await send({ action: "deploy", card: "demacian_standard", team: 1, x: 380, y: 740 });
     await send({ action: "deploy", card: "jinx", team: 0, x: 380, y: 880 });
     await until(() => hasFx("jinx/passive_buff") && unit("jinx").visual?.structureHaste);
+    check(!hasFx("status/move_haste"), "generic wind doubled Jinx's existing speed lines");
     const end = unit("jinx").visual.structureHaste[1];
     check(window.hasteCues.size === 1, "missing initial haste sound");
     await until(() => window.frame.tick >= end - 60);

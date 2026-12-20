@@ -71,8 +71,8 @@ export function reviewMesh(mesh: Mesh, asset?: string) {
   return asset !== "gnar" || [mesh.material].flat().some(m => m.name === "Gnar");
 }
 
-// Generated offline from projected silhouettes. Radius includes all clearance and
-// is stored in GLB units, so changing A never requires retuning the table.
+// The offline fit includes clearance at the profile's normal battle scale.
+// Refit after changing A. The stored GLB radius follows in-match growth directly.
 export type ShieldFit = Readonly<{ joint: string; radius: number }>;
 export const shieldFits: Readonly<Record<string, ShieldFit | undefined>> = shields;
 

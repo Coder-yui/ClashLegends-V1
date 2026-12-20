@@ -1,5 +1,6 @@
 import { cardSources, visibleSkill } from "../bindings/loadout";
 import type { Frame } from "../battle/frame";
+import { viewTeam } from "../battle/projection";
 import { audioCatalog, profileBanks, profileForSound, soundEvents } from "./catalog";
 
 export interface DeploymentAudio {
@@ -94,21 +95,30 @@ export class AudioBanks {
     for (const e of frame.cues ?? []) {
       if (e.seq <= cursor) continue;
       for (const sound of e.sounds ?? []) {
-        for (const { spec } of soundEvents(sound)) {
+        for (const { spec } of soundEvents(sound, me)) {
           for (const clip of spec.pool) this.warmBank(audioCatalog.clips[clip][0]);
         }
       }
     }
     this.warm("match", 0);
-    const warmCard = (id: string, team: number, skill?: string | null) => {
-      for (const source of cardSources(id)) this.warm(source, team, false, skill);
+    const warmCard = (id: string, owner: number, skill?: string | null) => {
+      const team = viewTeam(owner, me);
+      for (const source of cardSources(id, skill)) {
+        this.warm(source.kind, team, false, source.skill);
+        if (audioCatalog.variants[source.kind + "/1/" + team] !== undefined)
+          this.warm(source.kind, team, true, source.skill);
+      }
     };
     if (deployment) warmCard(deployment.kind, deployment.team, deployment.skill);
     for (const id of deck ?? frame.hand) warmCard(id, me, activeSkills?.[id]);
-    for (const u of frame.units) this.warm(u.audioKind ?? u.kind, u.team, u.alternateForm, visibleSkill(u));
-    for (const l of frame.soundLayers ?? []) this.warm(l.kind, l.team, l.form);
+    for (const u of frame.units) {
+      warmCard(u.kind, u.team, visibleSkill(u));
+      if (u.audioKind && u.audioKind !== u.kind)
+        this.warm(u.audioKind, viewTeam(u.team, me), u.alternateForm, visibleSkill(u));
+    }
+    for (const l of frame.soundLayers ?? []) this.warm(l.kind, viewTeam(l.team, me), l.form);
     for (const spell of frame.spells) warmCard(spell.key, spell.team);
-    for (const shot of frame.shots) this.warm(shot.sourceKind, shot.team, shot.form);
+    for (const shot of frame.shots) this.warm(shot.sourceKind, viewTeam(shot.team, me), shot.form);
     this.trim();
   }
 

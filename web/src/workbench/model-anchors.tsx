@@ -23,11 +23,11 @@ function modelSurfaceContact(root: Object3D, camera: Camera, point: Vector3) {
 const markers = [
   { id: "overhead", label: "头顶", note: "屏幕标识示意 · 眩晕、嘲讽", color: "#edbe70", left: true, row: 0 },
   { id: "head", label: "头部", note: "头骨或轮廓高度的 85% · 致盲", color: "#f397ba", left: false, row: 0 },
-  { id: "surface", label: "模型表面", note: "可见网格取样 · 受击闪白、冰冻覆层", color: "#86d6ad", left: true, row: 1 },
+  { id: "surface", label: "模型表面", note: "可见网格取样 · 受击闪色、冰冻覆层", color: "#86d6ad", left: true, row: 1 },
   { id: "top", label: "主体上缘", note: "参考姿势的有效顶部", color: "#81dfe1", left: false, row: 1 },
   { id: "center", label: "静态主体中心", note: "上下缘中点 · 常规受击、追踪弹终点", color: "#ffdc85", left: false, row: 2 },
   { id: "bottom", label: "主体下缘", note: "参考姿势的有效底部", color: "#81dfe1", left: false, row: 3 },
-  { id: "modelBase", label: "脚边", note: "模型下缘 · 回血、减攻速", color: "#a3c9ff", left: true, row: 2 },
+  { id: "modelBase", label: "脚边", note: "模型下缘 · 回血、移速、减攻速", color: "#a3c9ff", left: true, row: 2 },
   { id: "ground", label: "地面", note: "战场高度 0 · 落地点与地面法术", color: "#c4b3ea", left: false, row: 4 },
   { id: "dynamicCenter", label: "动态主体中心", note: "按模型形态选骨 · 外加护盾", color: "#8fe4ff", left: true, row: 3 },
 ] as const;

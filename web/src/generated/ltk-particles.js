@@ -4923,12 +4923,13 @@ function prepareLive(definition, layers, {
     (d, i) => sizeRules?.[i]?.offset ? [{ ...d, layer: layers[i] }] : []
   );
   return (seed) => {
+    let stopAt = rig.stopAt;
     let capacity = capacityOf(model);
     function start() {
       const driver2 = createDriver(seed, { capacity, seekable: false });
       driver2.swap(model);
       if (surfaces.size) driver2.setSurfaces(surfaces);
-      driver2.steer(rig);
+      driver2.steer({ ...rig, stopAt });
       return driver2;
     }
     let driver = start();
@@ -4986,10 +4987,16 @@ function prepareLive(definition, layers, {
       get birthPositions() {
         return birthPositions;
       },
-      advanceTo(age) {
+      advanceTo(age, stopAfter) {
+        const stop = stopAfter === void 0 ? rig.stopAt : (Math.floor(stopAfter * hz + 1e-8) + 0.5) / hz;
+        const replay = stop !== stopAt && currentStep / hz >= Math.min(stop ?? Infinity, stopAt ?? Infinity);
+        if (stop !== stopAt) {
+          stopAt = stop;
+          driver.steer({ ...rig, stopAt });
+        }
         const step = Math.floor(Math.max(0, age) * hz + 1e-8);
-        if (step === writtenStep) return;
-        if (step < currentStep) {
+        if (step === writtenStep && !replay) return;
+        if (step < currentStep || replay) {
           driver.restart();
           currentStep = 0;
           births = /* @__PURE__ */ new WeakMap();

@@ -6,7 +6,7 @@ use crate::{Battle, Control, Fact, Id};
 pub(crate) const HEAL_PULSE_TICKS: u64 = 16;
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Change {
-    pub(crate) credit: Option<usize>,
+    pub(crate) credited_spell: Option<Id>,
     source: Id,
     target: Id,
     amount: i32,
@@ -22,7 +22,7 @@ pub(crate) struct Change {
 impl Change {
     pub fn new(source: Id, target: Id, amount: i32) -> Self {
         Self {
-            credit: None,
+            credited_spell: None,
             source,
             target,
             amount,
@@ -93,7 +93,7 @@ impl Change {
     }
     pub fn drain(source: Id, target: Id, damage: i32, steal: u16) -> Self {
         Self {
-            credit: None,
+            credited_spell: None,
             source,
             target,
             amount: -damage,
@@ -442,7 +442,7 @@ impl Battle {
 
     fn apply_change(&mut self, input: Change, batch: &mut Batch) {
         let Change {
-            credit,
+            credited_spell,
             source,
             target,
             mut amount,
@@ -502,6 +502,8 @@ impl Battle {
                 return;
             }
         }
+        let credit = credited_spell.and_then(|id| self.owners.get(&id).copied());
+        let damage_source = credited_spell.unwrap_or(source);
         let Some(a) = self.actors.get_mut(&target) else {
             return;
         };
@@ -533,6 +535,7 @@ impl Battle {
             if a.card_state.status.undying <= self.tick
                 && f64::from(a.hp) < f64::from(a.def.hp) * ratio
             {
+                self.classic.stats.damage(damage_source, a, a.hp);
                 a.hp = 0;
                 a.last_combat_tick = Some(self.tick);
                 a.lethal_source = Some(source);
@@ -570,6 +573,9 @@ impl Battle {
             a.killed_by = credit.or_else(|| self.owners.get(&source).copied());
         }
         let change = a.hp - before;
+        if change < 0 {
+            self.classic.stats.damage(damage_source, a, -change);
+        }
         if a.def.key == "princess_tower" && a.hp > 0 && change < 0 {
             // A hit crossing both thresholds starts only the reached stage, as on the tower model.
             let stage = |hp: i32| {

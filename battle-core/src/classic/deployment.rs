@@ -173,7 +173,7 @@ impl ClassicMatch {
         play: Deployment,
         seat: usize,
         changes: &mut Vec<crate::vitals::Change>,
-    ) -> Result<Vec<Id>, MatchError> {
+    ) -> Result<(Vec<Id>, Option<Id>), MatchError> {
         let team = seat_team(seat);
         let Deployment {
             card,
@@ -182,6 +182,7 @@ impl ClassicMatch {
             mirror,
             enhanced,
         } = play;
+        let mut spell = None;
         let (center, ids) = match card.play {
             Play::Mirror => unreachable!("mirror must resolve its source before deployment"),
             Play::Formation(_) | Play::RosterUnit(_) => {
@@ -220,6 +221,7 @@ impl ClassicMatch {
                     pos,
                 );
                 self.battle.owners.insert(cast.id, seat);
+                spell = Some(cast.id);
                 self.spells.push(cast);
                 (pos, vec![])
             }
@@ -244,7 +246,7 @@ impl ClassicMatch {
                 pose: None,
             });
         }
-        Ok(ids)
+        Ok((ids, spell))
     }
     /// Only the hand projection is speculative. Rebuild it on conflict without
     /// changing a later independent order, its cost or its execution deadline.
@@ -317,10 +319,17 @@ impl ClassicMatch {
         changes: &mut Vec<crate::vitals::Change>,
     ) -> Result<(), MatchError> {
         match command {
-            Reserved::Deploy { draw, play, .. } => {
+            Reserved::Deploy { draw, play, paid } => {
                 let index = draw.index;
                 let card = play.card;
-                let ids = self.release_card(play, seat, changes)?;
+                let (ids, spell) = self.release_card(play, seat, changes)?;
+                self.battle.classic.stats.play(
+                    seat,
+                    index,
+                    paid,
+                    play.enhanced,
+                    ids.iter().copied().chain(spell),
+                );
                 for id in &ids {
                     self.battle.owners.insert(*id, seat);
                 }
@@ -388,6 +397,7 @@ impl ClassicMatch {
                     },
                     ..active
                 });
+                self.battle.classic.stats.skill(seat, n, cost);
                 Ok(())
             }
         }

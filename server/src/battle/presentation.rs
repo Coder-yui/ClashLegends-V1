@@ -19,6 +19,8 @@ pub(super) struct Stream {
     previous_areas: BTreeSet<Id>,
     pool_shields: BTreeSet<Id>,
     solar_shields: BTreeSet<Id>,
+    // Public HUD state, independent of caster visibility and the delivery cursor.
+    pub(super) skill_uses: Vec<(u64, usize, &'static str)>,
     spell_tails: Vec<(u64, u64, Value)>,
     impact_tails: Vec<(u64, Value)>,
     events: VecDeque<(u64, u64, Arc<Value>)>,
@@ -52,6 +54,21 @@ impl Stream {
         let unit = |id: &Id| current.units.contains_key(id) || dead.contains(id);
         let mut fired = BTreeSet::new();
         for event in facts {
+            // One Cast per formation, one SpellPlayed per card. Only reveal
+            // the skill and its side, even if the caster is hidden or gone.
+            if let Fact::Cast {
+                team,
+                skill: Some(skill),
+                ..
+            }
+            | Fact::SpellPlayed {
+                team,
+                skill: Some(skill),
+                ..
+            } = event.fact
+            {
+                self.skill_uses.push((event.tick, team.index(), skill));
+            }
             let visible = match &event.fact {
                 Fact::SkillImpact { caster: id, .. }
                 | Fact::SpellContact { target: id, .. }
@@ -310,6 +327,8 @@ impl Stream {
         {
             self.events.pop_front();
         }
+        self.skill_uses
+            .retain(|(tick, _, _)| field.tick < tick + 24);
         self.spell_tails
             .retain(|(_, expires, _)| field.tick < *expires);
         self.impact_tails

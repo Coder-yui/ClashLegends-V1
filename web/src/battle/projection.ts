@@ -1,3 +1,9 @@
+// Asset pairs are ordered blue (own side), red (opponent). Keep the original
+// team for world coordinates, directions, command ownership and results.
+export function viewTeam(team: number, viewer: number) {
+  return team === viewer ? 0 : 1;
+}
+
 // Presentation margin in map coordinates. Input, simulation and terrain still
 // use the original map rectangle, even when actors extend past its edge.
 export const fieldMargin = 160;

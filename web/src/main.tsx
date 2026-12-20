@@ -7,6 +7,7 @@ import { PlayerProfile, avatarImage } from "./lobby/profile";
 import { useLobbySession } from "./app/use-lobby-session";
 import { roomLoadout } from "./platform/player-data";
 import { Hall } from "./lobby/hall";
+import { GameIcon } from "./game-icon";
 import { RoomPage } from "./lobby/room-page";
 import { Recordings, ReplayPage } from "./recordings/recordings";
 import { MatchPage } from "./match/match-page";
@@ -34,7 +35,6 @@ function App({ url }: { url: string }) {
   const [dialog, setDialog] = useState<RoomSetup | "">(""),
     [code, setCode] = useState(invite ?? ""),
     [err, setError] = useState(""),
-    [toast, setToast] = useState(""),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [firstLaunch] = useState(() => !preparedGameVersion);
@@ -51,7 +51,6 @@ function App({ url }: { url: string }) {
     lock.current = true;
     setBusy(true);
     setError("");
-    setToast("");
     try {
       await fn();
     } catch (e) {
@@ -102,7 +101,6 @@ function App({ url }: { url: string }) {
   }
   function setup(kind: RoomSetup) {
     setError("");
-    setToast("");
     setDialog(kind);
   }
   const errors = err && (
@@ -133,49 +131,54 @@ function App({ url }: { url: string }) {
   if (page === "matches" && (!catalog || !session || (!match && !boot))) {
     return <MatchLoading error={err} />;
   }
+  if ((!catalog || !session) && !err) {
+    return (
+      <div className="route-pending" role="status">
+        <img src="/play/media/crest.webp" alt="" />正在连接大厅…
+      </div>
+    );
+  }
   return (
     <>
       <header>
         <div className="top">
-          <a className="brand" href={href()}>
+          <a className="brand" href={href()} aria-label="Clash Legends">
             <img src="/play/media/crest.webp" alt="" />
             <span>
               CLASH<b>LEGENDS</b>
             </span>
           </a>
-          <nav>
-            <a
-              className={
-                page !== "decks" && page !== "workbench" ? "active" : ""
-              }
-              href={href()}
-            >
-              对战大厅
-            </a>
-            <a
-              className={page === "decks" ? "active" : ""}
-              href={href("decks")}
-            >
-              我的卡组
-            </a>
-            {workbench && (
-              <a
-                href={href("workbench")}
-                className={page === "workbench" ? "active" : ""}
-              >
-                开发工作台
-              </a>
+          <nav aria-label="主导航">
+            {([
+              ["", "battle", "对战大厅"],
+              ["decks", "cards", "我的卡组"],
+              ["recordings", "replay", "我的录制"],
+              ["workbench", "tools", "开发工作台"],
+            ] as const).map(([path, icon, label]) =>
+              path === "workbench" && !workbench ? null : (
+                <a
+                  key={path}
+                  href={href(path)}
+                  aria-label={label}
+                  title={label}
+                  aria-current={(page === path || (!path && page === "rooms")) ? "page" : undefined}
+                >
+                  <GameIcon name={icon} />
+                  <span>{label}</span>
+                </a>
+              ),
             )}
           </nav>
           <div className="header-actions">
-            <FullscreenButton className="fullscreen-trigger" showText />
+            <FullscreenButton className="fullscreen-trigger" />
             <button
               className="settings-trigger"
               disabled={!session}
               onClick={() => showSettings(true)}
               aria-label="游戏设置"
+              title="游戏设置"
             >
-              <span aria-hidden="true">⚙</span> 设置
+              <GameIcon name="settings" />
             </button>
           </div>
           <button
@@ -189,20 +192,15 @@ function App({ url }: { url: string }) {
               alt=""
             />
             <i className={online ? "online" : ""} />
-            {session?.name ?? "连接中"}
+            <span>{session?.name ?? "连接中"}</span>
           </button>
         </div>
       </header>
       <main>
         {!dialog && errors}
-        {toast && (
-          <p role="status" className="notice">
-            {toast}
-          </p>
-        )}
         {!catalog || !session ? (
           <div className="panel">
-            <h2>{err ? "暂时无法进入" : "正在连接大厅…"}</h2>
+            <h2>暂时无法进入</h2>
             {err && (
               <a className="outline" href={href()}>
                 返回大厅
@@ -246,7 +244,6 @@ function App({ url }: { url: string }) {
                   setup={setup}
                   action={action}
                   run={run}
-                  notify={setToast}
                 />
               }
               reloadFields={reloadFields}
@@ -261,7 +258,6 @@ function App({ url }: { url: string }) {
               setup={setup}
               action={action}
               run={run}
-              notify={setToast}
             />
           )
         ) : page === "matches" && match ? (
@@ -300,7 +296,10 @@ function App({ url }: { url: string }) {
           setCode={setCode}
           errors={errors}
           submit={(mode, map) => run(() => enter(mode, map))}
-          close={() => setDialog("")}
+          close={() => {
+            setError("");
+            setDialog("");
+          }}
         />
       )}
     </>

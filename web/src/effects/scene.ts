@@ -5,7 +5,7 @@ import battleRules from "../../../content/battle_rules.json" with { type: "json"
 import { isAatroxFlex, particleDimensions, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
 import { sizePolicy, type SizePolicy } from "./size/policy";
 import {
-  fixedEffectScale,
+  fixedEffectScale, ownerScale,
   ruleEffectScale,
   wallopWidthScale,
   haymakerWidthScale,
@@ -16,7 +16,9 @@ import { Group, Matrix4, Quaternion, Vector3, Mesh, type Object3D } from "three"
 import { ArrivalModels } from "./special/pantheon-arrival";
 import { BurrowRocks } from "./special/reksai-rocks";
 import { EvolutionComets } from "./special/evolution-comets";
-import { BodyGlyphs } from "./special/body-glyphs";
+import type { AttackSlow } from "./special/attack-slow";
+import type { HasteWind } from "./special/movement";
+import { slowSystem, type WalkPath } from "../battle/status-effects";
 import { RestorationHeal, restorationDuration, restorationSystem } from "./special/restoration-heal";
 import { regenerationSystem, VoidRegeneration } from "./special/void-regeneration";
 import { MirrorCast } from "./special/mirror-cast";
@@ -85,6 +87,7 @@ export interface Instance {
   beamFrom?: number;
   beamTo?: number;
   sampleAge?: number;
+  walk?: WalkPath["points"];
   animation?: { lastTick: number; finish: boolean };
   innerFraction?: number;
   lingerAtRest?: boolean;
@@ -113,7 +116,9 @@ export class EffectScene {
   readonly metrics = { instances: 0, particles: 0 };
   quality: ParticleQuality = "high";
   readonly instances = new Map<string, Instance>();
-  readonly slowRain = new Map<number, { start: number; rain: BodyGlyphs }>();
+  readonly attackSlow = new Map<number, { start: number; effect: AttackSlow }>();
+  readonly haste = new Map<number, { start: number; effect: HasteWind }>();
+  readonly slowPaths = new Map<number, WalkPath>();
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   readonly regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
   readonly mirrors: MirrorCast[] = [];
@@ -191,7 +196,7 @@ export class EffectScene {
     moving = false,
     forwardY = false,
   ) {
-    scale = ruleEffectScale[name] ?? fixedEffectScale[name] ?? scale;
+    scale = ruleEffectScale[name] ?? ownerScale[name] ?? fixedEffectScale[name] ?? scale;
     if (!systems[name] || scale <= 0) return;
     this.warm(name);
     const sign = this.seat ? -1 : 1;
@@ -285,7 +290,7 @@ export class EffectScene {
     const key = kind + "/" + (skill ?? "");
     let names = this.loadouts.get(key);
     if (!names) {
-      names = equippedSystems(kind, skill);
+      names = cardSources(kind, skill).flatMap(source => equippedSystems(source.kind, source.skill));
       this.loadouts.set(key, names);
     }
     for (const name of names) this.warm(name);
@@ -293,6 +298,7 @@ export class EffectScene {
 
   prepare(frame: Frame, deck?: readonly string[], activeSkills?: Readonly<Record<string, string>>) {
     this.warm("stasis/native/body");
+    this.warm(slowSystem);
     if (this.quality === "off") return;
     if (frame.units.some(u => u.visual?.tidalHaste)) this.warm("tidal_wave/haste");
     // Opposing casts and restored snapshots may never be in our own hand.
@@ -309,7 +315,7 @@ export class EffectScene {
     }
     for (const card of deck ?? frame.hand) {
       const skill = activeSkills?.[card];
-      for (const source of cardSources(card)) this.warmUnit(source, skill);
+      this.warmUnit(card, skill);
       if (card === "reksai") this.rocks.prepare();
       if (card === "pantheon") this.arrivals.prepare();
       const spell = previewSpell(card, this.seat, !!skill);
@@ -369,18 +375,26 @@ export class EffectScene {
         scale: lights.root.scale.toArray(), position: lights.root.position.toArray(),
         orientation: lights.root.quaternion.toArray(), particles: lights.drawn, cutoff: undefined });
     }
-    for (const [id, { start, rain }] of this.slowRain) {
-      active.push({ key: "attackSlow/" + id, system: "status/attack_slow", start,
-        scale: rain.root.scale.toArray(), position: rain.root.position.toArray(),
-        orientation: rain.root.quaternion.toArray(), particles: rain.drawn, cutoff: undefined });
+    for (const entries of [this.attackSlow, this.haste]) {
+      for (const [id, { start, effect }] of entries) {
+        const { root, drawn } = effect;
+        if (!root.visible) continue;
+        const key = "path" in effect ? "move_haste" : "attack_slow";
+        active.push({ key: key + "/" + id, system: "status/" + key, start,
+          scale: root.scale.toArray(), position: root.position.toArray(),
+          orientation: root.quaternion.toArray(), particles: drawn, cutoff: undefined });
+      }
     }
     return active;
   }
   reset(cursor: number) {
+    this.slowPaths.clear();
     for (const mirror of this.mirrors) mirror.dispose();
     this.mirrors.length = 0;
-    for (const { rain } of this.slowRain.values()) rain.dispose();
-    this.slowRain.clear();
+    for (const entries of [this.attackSlow, this.haste]) {
+      for (const { effect } of entries.values()) effect.dispose();
+      entries.clear();
+    }
     for (const { lights } of this.regeneration.values()) lights.dispose();
     this.regeneration.clear();
     for (const { pulse } of this.restoration.values()) pulse.dispose();

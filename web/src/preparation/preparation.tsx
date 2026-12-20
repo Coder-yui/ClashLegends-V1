@@ -308,7 +308,7 @@ export function Preparation(p: Props) {
                       }
                     }}
                   >
-                    <Face card={c} rune={i < activeSlots} empty={i + 1} />
+                    <Face key={id} card={c} rune={i < activeSlots} empty={i + 1} />
                   </button>
                 </div>
               );
@@ -410,7 +410,9 @@ export function Preparation(p: Props) {
               <button onClick={() => setPanel("recording")}>录制设置</button>
               {room.kind === "friend" && (
                 <>
-                  <span>
+                  <span role="status"
+                    key={room.seats.map(s => Number(s.online) + Number(s.ready) * 2).join("")}
+                    data-ready={!doubles && other?.online && other.ready || undefined}>
                     {doubles
                       ? `已准备 ${room.seats.filter((s) => s.ready).length}/4`
                       : other
@@ -439,7 +441,7 @@ export function Preparation(p: Props) {
               ? p.caption
               : `还需选择 ${deckSize - filled.length} 张卡`}
           </button>
-          {p.footerMessage && <small role="status">{p.footerMessage}</small>}
+          {p.footerMessage && <small key={p.footerMessage} role="status">{p.footerMessage}</small>}
         </footer>
       </div>
       {drag && draggedCard && (

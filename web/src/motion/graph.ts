@@ -1,3 +1,4 @@
+import rosterBlends from "../motion-blends.json" with { type: "json" };
 import gnarGraphs from "../gnar-animation-graph.json" with { type: "json" };
 import swordGraph from "../aatrox-animation-graph.json" with { type: "json" };
 import { ticksPerSecond } from "../battle/time.ts";
@@ -40,6 +41,16 @@ export function gnarBlendSeconds(asset: string, from: string | undefined, to: st
   if (decision) return decision.ticks / ticksPerSecond;
 }
 
+// These are sparse, directed TimeBlendData entries. A missing pair leaves the
+// project's bridge, exit and entry policies in force. An explicit zero cuts.
+const nativeTicks = new Map<string, Map<string, number>>();
+for (const [asset, groups] of Object.entries(rosterBlends.assets)) {
+  const edges = new Map<string, number>();
+  for (const [seconds, target, origins] of groups as [number, string, string[]][])
+    for (const origin of origins) edges.set(origin + ">" + target, seconds * ticksPerSecond);
+  nativeTicks.set(asset, edges);
+}
+
 type Destination = Pick<Motion, "clip" | "blend" | "transitionBlend" | "previousExit">;
 
 export function blendDecision(profile: ModelProfile, from: string | undefined, to: Destination) {
@@ -52,7 +63,10 @@ export function blendDecision(profile: ModelProfile, from: string | undefined, t
     if (seconds !== undefined) return { ticks: seconds * ticksPerSecond, source: "native" };
     return { ticks: defaultBlendTicks, source: "native-default" };
   }
-  const edge = profile.clipBlends?.[from + ">" + to.clip];
+  const key = from + ">" + to.clip;
+  const native = nativeTicks.get(profile.asset)?.get(key);
+  if (native !== undefined) return { ticks: native, source: "native" };
+  const edge = profile.clipBlends?.[key] ?? (from ? profile.clipBlends?.["*>" + to.clip] : undefined);
   if (edge !== undefined) return { ticks: edge, source: "edge" };
   if (to.transitionBlend !== undefined) return { ticks: to.transitionBlend, source: "transition" };
   if (to.previousExit !== undefined) return { ticks: to.previousExit, source: "exit" };

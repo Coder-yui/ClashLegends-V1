@@ -425,13 +425,23 @@ try {
     final.result,
     (await json(g, "matches/" + friendMatch)).result,
   );
-  assert.equal((await json(a, "matches/" + aiMatch)).status, "finished");
+  const aiFinal = await json(a, "matches/" + aiMatch);
+  assert.equal(aiFinal.status, "finished");
+  for (const m of [aiFinal, final]) {
+    assert.equal(m.result.stats.teams.length, 2);
+    assert.ok(m.result.stats.seats.every((seat) => seat.cards.length > 0));
+  }
   await a.reload();
   await a.locator(".battle-result h1").waitFor();
-  console.log("AI and both friend seats reached persisted results", {
-    ai: (await json(a, "matches/" + aiMatch)).result,
-    friend: final.result,
-  });
+  for (const [page, summary] of [[a, aiFinal], [h, final], [g, final]]) {
+    const me = page === g ? 1 - summary.me : summary.me;
+    await page.getByRole("button", { name: "战后数据" }).click();
+    const dialog = page.getByRole("dialog", { name: "战后数据" });
+    const damage = summary.result.stats.teams[me].damage.toLocaleString("zh-CN");
+    assert.equal(await dialog.locator(".stats-row").first().locator("[data-side='0']").textContent(), damage);
+    await dialog.getByRole("button", { name: "关闭" }).click();
+  }
+  console.log("AI and both friend seats reached persisted results and opened their reports");
   await Promise.all(
     [h, g].map((p) => p.getByRole("link", { name: "返回房间" }).click()),
   );

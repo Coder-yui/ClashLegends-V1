@@ -1,5 +1,6 @@
 import manifest from "../battle-audio-banks.json" with { type: "json" };
 import type { BattleSound } from "../battle/presentation";
+import { viewTeam } from "../battle/projection";
 
 export interface ClipEvent {
   pool: number[];
@@ -52,10 +53,12 @@ export function profileForSound(
   kind: string,
   team: number,
   form = false,
+  viewer = 0,
 ): Profile {
+  const side = viewTeam(team, viewer);
   const index =
-    audioCatalog.variants[[kind, Number(form), team].join("/")] ??
-    audioCatalog.variants[[kind, 0, team].join("/")] ??
+    audioCatalog.variants[[kind, Number(form), side].join("/")] ??
+    audioCatalog.variants[[kind, 0, side].join("/")] ??
     audioCatalog.variants[kind + "/0/0"];
   return audioCatalog.profiles[index] ?? emptyProfile;
 }
@@ -63,8 +66,8 @@ export interface Selection {
   name: string;
   spec: ClipEvent;
 }
-export function soundEvents(s: BattleSound): Selection[] {
-  const profile = profileForSound(s.kind, s.team, s.form);
+export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
+  const profile = profileForSound(s.kind, s.team, s.form, viewer);
   const events = profile.events ?? {};
   const result: Selection[] = [];
   const add = (name: string, spec = events[name]) => {

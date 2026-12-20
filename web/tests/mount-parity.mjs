@@ -177,7 +177,10 @@ try {
     if (p.startsWith("/play/")) return r.fulfill({ path: fileURLToPath(new URL("public/" + p.slice(6), web)) });
     return r.abort();
   });
-  for (const kind of ["ashe","melee_minion","sion","nocturne","anivia","rift_herald","pix","scuttle_crab","hecarim"]) {
+  for (const kind of [
+    "pix","ranged_minion","melee_minion","ziggs","teemo","scuttle_crab","hecarim",
+    "sett","darius","malzahar","ashe","sion","nocturne","anivia","rift_herald",
+  ]) {
     await page.goto("http://mounts.test/");
     const result = await page.evaluate(kind => window.inspect(kind), kind);
     const {seen, mismatches, first, maxError, shaded, clipped, edge, battle, preview, zoomed, closePixels, farPixels} = result;

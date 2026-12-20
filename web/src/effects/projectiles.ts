@@ -52,7 +52,7 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       // Both original attacks have this Rocket transform at 12.775/30 s.
       const facing = s.releaseFacing ?? units.get(s.owner)?.facing ?? scene.facing(s.team);
       const right = -0.26374914, forward = 5.31622120;
-      const sceneScale = profileFor({kind: s.sourceKind, team: s.team})!.scale;
+      const sceneScale = profileFor({kind: s.sourceKind, team: s.team}, tick, scene.seat)!.scale;
       const origin = launches.get(s.id)?.world ?? scene.point.set(
         sign * (s.origin.x - frame.map.width / 2 + (forward*facing.x + right*facing.y) * sceneScale),
         60.62328922 * sceneScale,
@@ -61,7 +61,7 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       scene.shots.add(s.id);
       continue;
     }
-    const b = missile(s);
+    const b = missile(s, scene.seat);
     if (!b) continue;
     const target = units.get(s.target),
       source = units.get(s.owner);

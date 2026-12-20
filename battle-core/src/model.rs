@@ -534,6 +534,9 @@ pub struct VisualState {
     pub drain_targets: Vec<Id>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub move_slow: bool,
+    /// Progress from the unit's own gait, after contact and external motion.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub walked: Option<bool>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub attack_slow: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -722,6 +725,8 @@ pub enum Fact {
         position: Point,
     },
     SpellPlayed {
+        #[serde(skip)]
+        skill: Option<&'static str>,
         range: f64,
         #[serde(rename = "waveWidth")]
         wave_width: f64,
@@ -807,6 +812,8 @@ pub enum Fact {
     },
     Died(Id),
     Cast {
+        #[serde(skip)]
+        team: Team,
         skill: Option<&'static str>,
         caster: Id,
         origin: Point,

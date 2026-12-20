@@ -145,6 +145,45 @@ fn gwen_snips_use_saved_stacks_and_confirmed_contact_on_each_slice() {
 }
 
 #[test]
+fn falling_star_stops_and_then_restarts_the_basic_beam_sound() {
+    let mut g = game("aurelionsol", 0);
+    play(&mut g, "aurelionsol", Point::new(360., 980.)).unwrap();
+    let caster = g.players[0].active[0].unwrap().caster;
+    let dragon = g.battle.actors.get_mut(&caster).unwrap();
+    dragon.ready_tick = 0;
+    dragon.def.speed = 0.;
+    let pos = dragon.pos + dragon.facing * 100.;
+    g.battle.spawn(Team::Red, pos, target_dummy(10000)).unwrap();
+    let has = |actor: &crate::Actor, tick, name: &str| {
+        actor
+            .audio_states(tick)
+            .iter()
+            .any(|state| state.name == name)
+    };
+    g.step(&[]);
+    assert!(has(
+        &g.battle.actors[&caster],
+        g.tick(),
+        "continuous_attack"
+    ));
+    g.players[0].gold = 10;
+    cast(&mut g).unwrap();
+    let end = g.battle.actors[&caster].card_state.cast.end;
+    while g.tick() < end {
+        let dragon = &g.battle.actors[&caster];
+        assert!(has(dragon, g.tick(), "active"));
+        assert!(!has(dragon, g.tick(), "continuous_attack"));
+        g.step(&[]);
+    }
+    g.step(&[]);
+    assert!(has(
+        &g.battle.actors[&caster],
+        g.tick(),
+        "continuous_attack"
+    ));
+}
+
+#[test]
 fn independent_star_survives_its_owner_but_unreleased_star_dies_with_owner() {
     for (age, expected) in [(4, false), (12, true)] {
         let mut g = game("aurelionsol", 0);

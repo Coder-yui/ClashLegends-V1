@@ -9,6 +9,20 @@ try {
   const room = await api(blue, "rooms", { kind: "friend", mode: "classic", map: "rift" });
   await api(red, "join", {code: room.code});
   const catalog = await api(blue, "battle/catalog");
+  // Observe the actual icon, border pixels and screen position on both canvases.
+  for (const page of pages) await page.addInitScript(paths => {
+    window.notices = [];
+    const original = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+      original.call(this, image, ...args);
+      if (!this.canvas.classList.contains("battle-overlay") || !image.src) return;
+      const path = new URL(image.src).pathname;
+      if (!paths.includes(path)) return;
+      const { a, e: x, f: y } = this.getTransform();
+      const [r, g, b] = this.getImageData(x + a * 29, y, 1, 1).data;
+      window.notices.push({ path, x, y, rgb: [r, g, b], center: this.canvas.width / 2, half: this.canvas.height / 2 });
+    };
+  }, catalog.cards.flatMap(c => c.skills.map(s => s.image)));
   const cards = ["heal", "stellar_convergence", "melee_minion", "ranged_minion", "gold_ward", "target_dummy", "melee_minion_squad", "ranged_minion_squad"];
   const deck = { cards, skills: {} };
   for (const id of cards) deck.skills[id] = catalog.cards.find(c => c.id === id).skills[0].id;
@@ -63,10 +77,23 @@ try {
       const spell = frame.spells.find(s => s.key === f.hand[slot] && s.team === side);
       assert.equal(spell.enhanced, !!side);
       console.log("seat", side, spell.key, "enhanced", spell.enhanced, "gold", prior.gold, accepted.gold);
-      return { frame, spell };
+      return { frame, spell, skill: f.spellOptions[slot].skill };
     }
     throw Error("spell did not rotate into the hand");
   }));
+  const enhanced = cases[1];
+  const image = catalog.cards.find(c => c.id === enhanced.spell.key).skills.find(s => s.id === enhanced.skill).image;
+  for (const [side, page] of pages.entries()) {
+    const notice = [enhanced.spell.born, 1, enhanced.skill];
+    await page.waitForFunction(() => window.notices.at(-1)?.y < window.notices[0]?.y);
+    const icons = await page.evaluate(() => window.notices);
+    assert.ok(icons.every(i => i.path === image && i.x === i.center && (i.y > i.half) === !!side));
+    assert.ok(icons.at(-1).y < icons[0].y, "the image rises on both screens");
+    assert.deepEqual(icons[0].rgb, side ? [57, 148, 239] : [242, 71, 66]);
+    const uses = frames[side].filter(f => f.skillUses?.length);
+    assert.ok(uses.length > 0);
+    for (const f of uses) assert.deepEqual(f.skillUses, [notice]);
+  }
   // The live host durably checkpoints on commands and every second.
   const saved = 20 * Math.ceil(Math.max(...cases.map(c => c.frame.tick)) / 20);
   await blue.waitForFunction(t => Number(document.querySelector(".battle-input").dataset.tick) >= t, saved);
@@ -85,6 +112,7 @@ try {
     await slider.fill(String(frame.tick));
     await blue.waitForFunction(t => Number(document.querySelector(".battle-input").dataset.tick) === t, frame.tick);
     assert.deepEqual(replay.at(-1).spells.find(s => s.id === spell.id), spell);
+    assert.deepEqual(replay.at(-1).skillUses, frame.skillUses);
   }
   assert.deepEqual(errors, []);
 } finally {

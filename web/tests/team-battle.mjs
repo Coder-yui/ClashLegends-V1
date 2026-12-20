@@ -73,7 +73,7 @@ try {
   const mobileDialog = friend.getByRole("dialog");
   assert.ok(
     await mobileDialog
-      .getByRole("group", { name: "红方二号位" })
+      .getByRole("group", { name: "蓝方二号位" })
       .getByText(/· 你/)
       .isVisible(),
   );
@@ -101,6 +101,7 @@ try {
     await p.waitForURL("**/matches/*");
     await p.waitForFunction(() => window.liveFrame?.started);
     await p.waitForSelector(".battle-hand button:enabled");
+    assert.match(await p.locator(".battle-title small").innerText(), /^蓝方/);
   }
   const id = host.url().split("/").pop();
   const read = async (p) => (await p.request.get("/api/matches/" + id)).json();

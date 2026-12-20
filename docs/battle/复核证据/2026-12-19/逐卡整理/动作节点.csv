@@ -1,0 +1,697 @@
+﻿模型,发布片段,原图节点,原片文件名,原图路径,出手依据与片内微秒,原图声音名或键 @起帧,原图粒子键 @起帧,显式入边数,显式零秒入边
+anivia,Attack1,Attack1,anivia_attack1.anm,Champions/Anivia.wad.client / data/characters/anivia/animations/skin0.bin,AniviaBasicAttack 14/30 / 466667,,,0,0
+anivia,Attack2,Attack2,anivia_attack2.anm,Champions/Anivia.wad.client / data/characters/anivia/animations/skin0.bin,AniviaBasicAttack2 14/30 / 466667,,,0,0
+anivia,Death,Death,anivia_death.anm,Champions/Anivia.wad.client / data/characters/anivia/animations/skin0.bin,,Play_sfx_Anivia_Death3D_cast @未写,,6,6
+anivia,Idle1,Idle1,anivia_idle1.anm,Champions/Anivia.wad.client / data/characters/anivia/animations/skin0.bin,,,,0,0
+anivia,Run,Run,anivia_run.anm,Champions/Anivia.wad.client / data/characters/anivia/animations/skin0.bin,,,,0,0
+anivia,Spell4,Spell4,anivia_spell4.anm,Champions/Anivia.wad.client / data/characters/anivia/animations/skin0.bin,,,,0,0
+anivia_egg,Death,Death,rebirthegg_death.anm,Champions/Anivia.wad.client / data/characters/aniviaegg/animations/skin0.bin,,,,2,2
+anivia_egg,Idle1,Idle1,rebirthegg_idle1.anm,Champions/Anivia.wad.client / data/characters/aniviaegg/animations/skin0.bin,,,,0,0
+apex_turret,Attack1,Attack1,heimerturret_mega_attack1.anm,Champions/Heimerdinger.wad.client / data/characters/heimertblue/animations/skin0.bin,HeimerTBlueBasicAttack 12.95/30 / 431667,,Heimerdinger_R_MegaTurret_Smoke @8,0,0
+apex_turret,Attack_Beam,Attack_Beam,heimerturret_mega_attack1.anm,Champions/Heimerdinger.wad.client / data/characters/heimertblue/animations/skin0.bin,,,Heimerdinger_R_MegaTurret_Charged_Cas @12,0,0
+apex_turret,Death,Death,heimerturret_mega_death.anm,Champions/Heimerdinger.wad.client / data/characters/heimertblue/animations/skin0.bin,,,Heimerdinger_R_MegaTurret_Die @未写,5,5
+apex_turret,Idle1,Idle1,heimerturret_mega_idle1.anm,Champions/Heimerdinger.wad.client / data/characters/heimertblue/animations/skin0.bin,,,,0,0
+apex_turret,Spawn,Spawn,heimerturret_mega_spawn.anm,Champions/Heimerdinger.wad.client / data/characters/heimertblue/animations/skin0.bin,,,,0,0
+ashe,Attack1,Attack1,ashe_attack1.anm,Champions/Ashe.wad.client / data/characters/ashe/animations/skin0.bin,AsheBasicAttack 9/30 / 300000,,,0,0
+ashe,Attack2,Attack2,ashe_attack2.anm,Champions/Ashe.wad.client / data/characters/ashe/animations/skin0.bin,AsheBasicAttack2 9/30 / 300000,,,0,0
+ashe,Death,Death,ashe_death.anm,Champions/Ashe.wad.client / data/characters/ashe/animations/skin0.bin,,,,6,6
+ashe,Idle1,Idle1,ashe_idle1.anm,Champions/Ashe.wad.client / data/characters/ashe/animations/skin0.bin,,,,0,0
+ashe,Run,Run,ashe_run_walk.anm,Champions/Ashe.wad.client / data/characters/ashe/animations/skin0.bin,,,,0,0
+ashe,Spell2,Spell2,ashe_spell2.anm,Champions/Ashe.wad.client / data/characters/ashe/animations/skin0.bin,,,,0,0
+aurelionsol,AurelionSol_Spell1_loop_anm,0x53fa2579,aurelionsol_spell1_loop.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,0,0
+aurelionsol,AurelionSol_Spell1_loop_anm,0x50fa20c0,aurelionsol_spell1_loop.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,0,0
+aurelionsol,AurelionSol_Spell1_new_looptoin_anm,0xadcdaa87,aurelionsol_spell1_new_looptoin.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,,0,0
+aurelionsol,AurelionSol_Spell1_newtst_anm,0xd5fd0ee8,aurelionsol_spell1_newtst.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1; 0x96f7179d @未写; 0x4c2ea1be @未写,14,12
+aurelionsol,AurelionSol_Spell4_base_anm,0xebaa1536,aurelionsol_spell4_base.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,0xec044ff @未写; AurelionSol_R_Calamity_Cas @1; AurelionSol_R_Calamity_Cas @1,15,0
+aurelionsol,Death,Death,aurelionsol_death.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,Play_sfx_AurelionSol_Death3D_cast @未写,AurelionSol_Z_Death_Idle_Star @1; AurelionSol_Z_Death_Idle_Star @1; AurelionSol_Z_Death_Idle_Star @1; AurelionSol_Z_Death_Idle_Star @1; AurelionSol_Z_Death_Crumble_Star @1; AurelionSol_Z_Death_Crumble_Star @1; AurelionSol_Death @未写,0,0
+aurelionsol,Idle1_Base,Idle1_Base,aurelionsol_idle1.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,1,1
+aurelionsol,Respawn,Respawn,aurelionsol_respawn.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,Play_sfx_AurelionSol_Respawn3D_buffactivate @未写,AurelionSol_Z_Idle_Star @60; AurelionSol_Z_Idle_Star @48,0,0
+aurelionsol,Run1A,Run1A,aurelionsol_runa.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,6,5
+aurelionsol,Run1B,Run1B,aurelionsol_runb.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,6,5
+aurelionsol,Run1C,Run1C,aurelionsol_runc.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,6,5
+aurelionsol,Run1D,Run1D,aurelionsol_rund.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,6,5
+aurelionsol,RunIn,RunIn,aurelionsol_runin.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,0,0
+aurelionsol,Spell1_2Idle,Spell1_2Idle,aurelionsol_spell1_2idle.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,0,0
+aurelionsol,Spell1_2Run,Spell1_2Run,aurelionsol_spell1_2run.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1,0,0
+aurelionsol,Spell4,Spell4,aurelionsol_spell4_calamity.anm,Champions/AurelionSol.wad.client / data/characters/aurelionsol/animations/skin0.bin,,,0xec044ff @未写; AurelionSol_Z_Idle_Star @1; AurelionSol_Z_Idle_Star @1; AurelionSol_R_cas @1,15,0
+azir,Azir_Attack1_anm,0x3362f8de,azir_attack1.anm,Champions/Azir.wad.client / data/characters/azir/animations/skin0.bin,AzirBasicAttack 7.5/30 / 250000,,Azir_BA_cas @1,3,0
+azir,Azir_Attack2_anm,0xb7fea5f3,azir_attack2.anm,Champions/Azir.wad.client / data/characters/azir/animations/skin0.bin,AzirBasicAttack2 7.5/30 / 250000,,Azir_BA2_cas @1,3,0
+azir,Azir_Spell2_anm,0x8bc9eaf,azir_spell2.anm,Champions/Azir.wad.client / data/characters/azir/animations/skin0.bin,,,,6,0
+azir,Death,Death,azir_death.anm,Champions/Azir.wad.client / data/characters/azir/animations/skin0.bin,,Play_sfx_Azir_Base_Death3D_cast @未写,,7,7
+azir,Idle1_Base,Idle1_Base,azir_idle1.anm,Champions/Azir.wad.client / data/characters/azir/animations/skin0.bin,,,,2,1
+azir,Respawn,Respawn,azir_respawn.anm,Champions/Azir.wad.client / data/characters/azir/animations/skin0.bin,,Play_sfx_Azir_Respawn3D_buffactivate @未写,,2,1
+azir,Run,Run,azir_run_slow.anm,Champions/Azir.wad.client / data/characters/azir/animations/skin0.bin,,,,1,1
+belveth,AttackSwipe1_anm,0x91e28b5c,attackswipe1.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,Play_sfx_Belveth_BelvethBasicAttack_cast_slow @未写,,1,1
+belveth,AttackSwipe1_in_anm,0x817b2b60,attackswipe1_in.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,BelvethBasicAttack 9/30 / 300000,,,0,0
+belveth,AttackSwipe2_anm,0xb54b9d4f,attackswipe2.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,Play_sfx_Belveth_BelvethBasicAttack_cast_slow @未写,,1,1
+belveth,AttackSwipe2_in_anm,0xf40971f3,attackswipe2_in.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,BelvethBasicAttack2 9/30 / 300000,,,0,0
+belveth,Idle_Ult_anm,0x9dbe63dd,idle_ult.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,,,1,0
+belveth,Respawn_Ult_anm,0x721fa083,respawn_ult.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,Play_sfx_Belveth_Respawn3D_buffactivate @未写,,0,0
+belveth,Respawn_Ult_anm,0xabafe717,respawn_ult.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,Play_sfx_Belveth_Respawn3D_buffactivate @未写,,0,0
+belveth,Run_Ult_anm,0x1affb509,run_ult.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,,,0,0
+belveth,Spell1_ult_in_anm,0xa9d25256,spell1_ult_in.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,Play_sfx_Belveth_BelvethQ_cast @未写,,11,0
+belveth,Spell1_ult_out_anm,0xacd30797,spell1_ult_out.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,,,1,1
+belveth,Spell1_ult_toidle_anm,0x113ac9f6,spell1_ult_toidle.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,,,1,1
+belveth,Spell1_ult_torun_anm,0xd1391269,spell1_ult_torun.anm,Champions/Belveth.wad.client / data/characters/belveth/animations/skin0.bin,,,,1,1
+blitzcrank,Attack1,Attack1,blitzcrank_attack1.anm,Champions/Blitzcrank.wad.client / data/characters/blitzcrank/animations/skin0.bin,BlitzcrankBasicAttack 12.96/31 / 418065,,,0,0
+blitzcrank,Attack2,Attack2,blitzcrank_attack2.anm,Champions/Blitzcrank.wad.client / data/characters/blitzcrank/animations/skin0.bin,BlitzcrankBasicAttack2 12.96/31 / 418065,,,0,0
+blitzcrank,Death,Death,blitzcrank_death.anm,Champions/Blitzcrank.wad.client / data/characters/blitzcrank/animations/skin0.bin,,,Blitzcrank_Death_sfx_01 @未写,7,7
+blitzcrank,Idle1,Idle1,blitzcrank_idle1.anm,Champions/Blitzcrank.wad.client / data/characters/blitzcrank/animations/skin0.bin,,,,0,0
+blitzcrank,Run,Run,blitzcrank_run.anm,Champions/Blitzcrank.wad.client / data/characters/blitzcrank/animations/skin0.bin,,,,0,0
+blitzcrank,Spell1,Spell1,blitzcrank_spell1.anm,Champions/Blitzcrank.wad.client / data/characters/blitzcrank/animations/skin0.bin,,,,0,0
+blitzcrank,Spell3,Spell3,blitzcrank_i_spell3.anm,Champions/Blitzcrank.wad.client / data/characters/blitzcrank/animations/skin0.bin,PowerFistAttack 12.96/31 / 418065,,,0,0
+corki,Attack1,Attack1,corki_attack1.anm,Champions/Corki.wad.client / data/characters/corki/animations/skin0.bin,CorkiBasicAttack 5.5/30 / 183333,,Corki_BA_cas @5,0,0
+corki,Attack2,Attack2,corki_attack2.anm,Champions/Corki.wad.client / data/characters/corki/animations/skin0.bin,CorkiBasicAttack2 5.5/30 / 183333,,Corki_BA_cas @5,0,0
+corki,Death,Death,corki_death.anm,Champions/Corki.wad.client / data/characters/corki/animations/skin0.bin,,,Corki_Death_01 @未写,6,6
+corki,Idle1,Idle1,corki_idle1.anm,Champions/Corki.wad.client / data/characters/corki/animations/skin0.bin,,,,0,0
+corki,Run,Run,corki_run.anm,Champions/Corki.wad.client / data/characters/corki/animations/skin0.bin,,,,0,0
+corki,Spell4,Spell4,corki_spell4.anm,Champions/Corki.wad.client / data/characters/corki/animations/skin0.bin,,,,0,0
+daisy,Attack1,Attack1,ivernminion_attack1.anm,Champions/Ivern.wad.client / data/characters/ivernminion/animations/skin0.bin,IvernMinionBasicAttack 18/30 / 600000,Play_sfx_Ivern_IvernR_Daisy_attack_into @13; Mute_sfx_Ivern_IvernR_Daisy_Vox_Breath @未写,IvernMinion_BA @16,0,0
+daisy,Attack2,Attack2,ivernminion_attack2.anm,Champions/Ivern.wad.client / data/characters/ivernminion/animations/skin0.bin,IvernMinionBasicAttack2 18/30 / 600000,Play_sfx_Ivern_IvernR_Daisy_attack_into @13; Mute_sfx_Ivern_IvernR_Daisy_Vox_Breath @未写,IvernMinion_BA @16,0,0
+daisy,Attack3,Attack3,ivernminion_attack3.anm,Champions/Ivern.wad.client / data/characters/ivernminion/animations/skin0.bin,IvernMinionBasicAttack3 18/30 / 600000,Play_sfx_Ivern_IvernR_Daisy_slam_into @未写; Mute_sfx_Ivern_IvernR_Daisy_Vox_Breath @未写; Play_sfx_Ivern_IvernR_Daisy_Vox_Rage @未写,IvernMinion_BA_1_FistSlam @20,0,0
+daisy,Death,Death,ivernminion_death.anm,Champions/Ivern.wad.client / data/characters/ivernminion/animations/skin0.bin,,Stop_sfx_Ivern_IvernR_Daisy_Vox_Breath @未写,IvernMinion_Z_Blue_Death_GroundPoof @23; IvernMinion_Z_Blue_Death_Sound @未写,0,0
+daisy,IvernMinion_idle_anm,0xb6a527d3,ivernminion_idle.anm,Champions/Ivern.wad.client / data/characters/ivernminion/animations/skin0.bin,,UnMute_sfx_Ivern_IvernR_Daisy_Vox_Breath @未写,IvernMinion_idle1_aggro1_sound @未写,0,0
+daisy,IvernMinion_spawn_anm,0x33f041b9,ivernminion_spawn.anm,Champions/Ivern.wad.client / data/characters/ivernminion/animations/skin0.bin,,Play_sfx_Ivern_IvernR_DaisySpawn_cast @1,IvernMinion_R_Spawn @未写; IvernMinion_Z_Blue_Spawn_ReadyFlash @29; IvernMinion_Spawn_GroundSlam @29,0,0
+daisy,Run,Run,ivernminion_run.anm,Champions/Ivern.wad.client / data/characters/ivernminion/animations/skin0.bin,,Play_sfx_Ivern_IvernR_Daisy_FS @12; Play_sfx_Ivern_IvernR_Daisy_FS @32; UnMute_sfx_Ivern_IvernR_Daisy_Vox_Breath @未写,,0,0
+darius,Attack1,Attack1,darius_attack1.anm,Champions/Darius.wad.client / data/characters/darius/animations/skin0.bin,DariusBasicAttack 11/30 / 366667,,,0,0
+darius,Attack2,Attack2,darius_attack2.anm,Champions/Darius.wad.client / data/characters/darius/animations/skin0.bin,DariusBasicAttack2 9/30 / 300000,,,0,0
+darius,Death,Death,darius_death.anm,Champions/Darius.wad.client / data/characters/darius/animations/skin0.bin,,Play_sfx_Darius_Death3D_cast @未写,,6,6
+darius,Idle1,Idle1,darius_idle1.anm,Champions/Darius.wad.client / data/characters/darius/animations/skin0.bin,,,,0,0
+darius,Run,Run,darius_run.anm,Champions/Darius.wad.client / data/characters/darius/animations/skin0.bin,,,,0,0
+darius,Spell4,Spell4,darius_spell4.anm,Champions/Darius.wad.client / data/characters/darius/animations/skin0.bin,DariusExecute 11/30 / 366667,,,6,0
+demacian_standard,summonerbeacon_death,Death,summonerbeacon_death.anm,Champions/JarvanIV.wad.client / data/characters/jarvanivstandard/animations/skin0.bin,,,,2,2
+demacian_standard,summonerbeacon_idle,Idle1,summonerbeacon_idle.anm,Champions/JarvanIV.wad.client / data/characters/jarvanivstandard/animations/skin0.bin,,,,0,0
+ekko,Attack_P_1,Attack_P_1,punkgenius_attack_p_1.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,EkkoBasicAttackP1 8/30 / 266667,,Ekko_P_Trail_1 @2,1,1
+ekko,Attack_P_2,Attack_P_2,punkgenius_attack_p_2.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,EkkoBasicAttackP2 8/30 / 266667,,Ekko_P_Trail_2 @2,1,1
+ekko,Attack_P_3,Attack_P_3,punkgenius_attack_p_3.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,EkkoBasicAttackP3 8/30 / 266667,,Ekko_P_Trail_3 @2,1,1
+ekko,Death,Death,punkgenius_death.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,Play_sfx_Ekko_Death3D_cast @5,Ekko_Death_ActivateDevice @112; Ekko_Death_Avatar @150; Ekko_Death_Lights @162; Ekko_Death_DisappearFlash @160,0,0
+ekko,Idle_In,Idle_In,punkgenius_idle_in.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,1,1
+ekko,PunkGenius_Idle01_anm,0xa83e5078,punkgenius_idle01.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,2,2
+ekko,Run_Base,Run_Base,punkgenius_run1.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,2,1
+ekko,Run_Haste,Run_Haste,punkgenius_run_haste.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,2,0
+ekko,Spell4,Spell4,punkgenius_spell4.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,11,11
+ekko,Spell4_End,Spell4_End,punkgenius_spell4_end.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,1,1
+ekko,Spell4_End_To_Idle,Spell4_End_To_Idle,punkgenius_spell4_end_to_idle.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,2,1
+ekko,Spell4_End_To_Run,Spell4_End_To_Run,punkgenius_spell4_end_to_run.anm,Champions/Ekko.wad.client / data/characters/ekko/animations/skin0.bin,,,,1,1
+enraged_reksai,Death,Death,reksai_death.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,Play_sfx_Reksai_Death3D_cast @未写,,1,1
+enraged_reksai,Idle1_Base,Idle1_Base,reksai_idle01.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,,0,0
+enraged_reksai,Respawn,Respawn,reksai_recall_return.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,RekSai_Burrowed_W_cas @未写,0,0
+enraged_reksai,Run1,Run1,reksai_run.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,,0,0
+enraged_reksai,Spell1,Spell1,reksai_spell1.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiQAttack 9/30 / 300000; RekSaiQAttack3 9/30 / 300000,,,0,0
+enraged_reksai,Spell1B,Spell1B,reksai_spell1_frenzy_mirror.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiQAttack2 9/30 / 300000,,,0,0
+evolution_turret,Activate,Activate,heimerturret_spawn.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,,,,0,0
+evolution_turret,Attack1,Attack1,heimerturret_attack1.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,HeimerTYellowBasicAttack 12.775/30 / 425833,,Heimerdinger_Q_Turret_Cas @8,0,0
+evolution_turret,Attack2,Attack2,heimerturret_attack1.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,HeimerTYellowBasicAttack2 12.775/30 / 425833,,Heimerdinger_Q_Turret_Cas @8,0,0
+evolution_turret,Deactivate,Deactivate,heimerturret_deactivate.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,,,,0,0
+evolution_turret,Deactivate_Idle,Deactivate_Idle,heimerturret_deactivate_idle.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,,,,0,0
+evolution_turret,Death,Death,heimerturret_death.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,,,,8,8
+evolution_turret,Idle1,Idle1,heimerturret_idle1.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,,,Heimerdinger_Q_Turret_Yellow_Idle @未写; Heimerdinger_Q_Turret_Yellow_Idle @未写,2,2
+evolution_turret,Spawn,Spawn,heimerturret_spawn.anm,Champions/Heimerdinger.wad.client / data/characters/heimertyellow/animations/skin0.bin,,,Heimerdinger_Q_Turret_Spawn @未写,0,0
+garen,Attack1,Attack1,garen_2013_attack_01.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,GarenBasicAttack 10/30 / 333333,,Garen_AA_Atk_01 @6; Garen_AA_Sword_Swipe_Front @5,3,3
+garen,Attack2,Attack2,garen_2013_attack_02.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,GarenBasicAttack2 10/30 / 333333,,Garen_AA_Atk_02 @7; Garen_AA_Sword_Swipe_Front @5,1,1
+garen,Death,Death,garen_2013_death.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,,,Garen_emote_death_sound @未写,9,9
+garen,Idle1_Base,Idle1_Base,garen_2013_idle1.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,,,,1,1
+garen,Respawn_Base,Respawn_Base,garen_2013_respawn.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,,,,1,1
+garen,Run_Base,Run_Base,garen_2013_run.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,,,,1,1
+garen,Run_Spell1,Run_Spell1,garen_2013_run_spell1.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,,,,1,1
+garen,Spell1,Spell1,garen_2013_spell1.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,GarenQAttack 10/30 / 333333,,Garen_Q_Jump @未写; Garen_Q_Land @9; Garen_Q_Sword_Trail @8; Garen_Q_Jump_Blur @未写; Garen_AA_Sword_Swipe_Front @未写,9,1
+garen,Spell3_0,Spell3_0,garen_base_spell3_0.anm,Champions/Garen.wad.client / data/characters/garen/animations/skin0.bin,,,,9,9
+gold_ward,sightward_base_idle,Idle1,sightward_base_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sightward/animations/skin0.bin,,,,0,0
+gold_ward,sightward_base_idle_death,Death,sightward_base_idle_death.anm,Maps/Shipping/Map11.wad.client / data/characters/sightward/animations/skin0.bin,,,SightWard_Death @未写,1,1
+gold_ward,sightward_base_idlein,Spawn,sightward_base_idlein.anm,Maps/Shipping/Map11.wad.client / data/characters/sightward/animations/skin0.bin,,,,0,0
+graves,Death,Death,graves_death.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,,,,5,5
+graves,Idle1,Idle1,graves_idle1.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,,,,3,1
+graves,ReloadMove,Run,graves_run.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,,,,4,2
+graves,Run,Run,graves_run.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,,,,4,2
+graves,Spell3,Spell3,graves_spell3.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,,,,1,1
+graves,graves_attack1_anm,0x9fe0c9de,graves_attack1.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,GravesBasicAttack 7/30 / 233333,,,6,5
+graves,graves_attack1_anm,0xb73686eb,graves_attack1.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,GravesBasicAttack 7/30 / 233333,,,6,5
+graves,graves_reload_anm,0x84b644f6,graves_reload.anm,Champions/Graves.wad.client / data/characters/graves/animations/skin0.bin,,Play_sfx_Graves_GravesBasicAttackSpread_reload_open @12; Play_sfx_Graves_GravesBasicAttackSpread_reload_close @15,,7,7
+gwen,Attack1,Attack1,attack1.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,GwenBasicAttack 10/30 / 333333,Play_sfx_Gwen_GwenBasicAttack_Swipe_cast @未写,Gwen_BA_WeaponTrail01 @未写; Gwen_BA_ATK_Swipe01 @未写,18,18
+gwen,Attack2,Attack2,attack2.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,GwenBasicAttack2 10/30 / 333333,Play_sfx_Gwen_GwenBasicAttack_Stab_cast @未写,Gwen_BA_WeaponTrail01 @未写; Gwen_BA_ATK_Swipe02 @未写,18,18
+gwen,Attack3,Attack3,attack3.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,GwenBasicAttack3 10/30 / 333333,Play_sfx_Gwen_GwenBasicAttack_Swipe_cast @未写,Gwen_BA_WeaponTrail01 @未写; Gwen_BA_ATK_Swipe03 @未写,18,18
+gwen,Death,Death,death.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,Play_sfx_Gwen_Death3D_buffactivate @未写,Gwen_Emote_Death_OnRootVisual01 @未写,18,18
+gwen,INTO_Run_-90_anm,0x6082b70c,into_run_-90.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,3,0
+gwen,INTO_Run_180_anm,0x708b3351,into_run_180.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,3,0
+gwen,Idle_anm,0xb87a8ad,idle.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,1,0
+gwen,Into_Run,Into_Run,into_run.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,18,0
+gwen,Respawn,Respawn,respawn.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,Play_sfx_Gwen_Respawn3D_buffactivate @未写,Gwen_Emote_Respawn_01 @未写,18,18
+gwen,Run_anm,0x12d3e7d2,run.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,3,2
+gwen,Spell1_0,Spell1_0,spell1.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,Gwen_Q_WeaponTrail_ATK01 @未写; Gwen_Q_WeaponTrail_ATK01 @未写; Gwen_Q_Hand_Trail @未写; Gwen_Q_Hand_Trail @未写,18,18
+gwen,Spell1_B,Spell1_B,spell1_b.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,Gwen_Q_WeaponTrail_ATK01 @未写; Gwen_Q_WeaponTrail_ATK01 @未写,18,18
+gwen,Spell1_C_anm,0x9ab169b5,spell1_c.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,Gwen_Q_WeaponTrail_ATK01_Decay @未写,18,18
+gwen,Spell1_C_to_Idle_anm,Spell1_C_To_Idle,spell1_c_to_idle.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,1,1
+gwen,Spell1_C_to_Run_anm,0xf8fc4b70,spell1_c_to_run.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,0,0
+gwen,Spell2,Spell2,spell2.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,Play_sfx_Gwen_GwenW_cast @未写,Gwen_W_WeaponTrail_Generic @未写,18,18
+gwen,Spell2_To_Idle,Spell2_To_Idle,spell2_to_idle.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,1,1
+gwen,Spell2_To_Run,Spell2_To_Run,spell2_to_run.anm,Champions/Gwen.wad.client / data/characters/gwen/animations/skin0.bin,,,,1,1
+hecarim,Death,Death,hecarim_death.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_Death_Head_01 @未写; Hecarim_Death_Tail_01 @未写; Hecarim_Death_Flash_01 @5; Hecarim_Death_Legs_01 @未写; Hecarim_Death_Legs_01 @未写; Hecarim_Death_Legs_01 @未写; Hecarim_Death_Legs_01 @未写; Hecarim_Death_Tail_01 @未写; Hecarim_Death_Tail_01 @未写; Hecarim_Death_sfx_01 @未写,8,8
+hecarim,Hecarim_Idle3_anm,0xb99d8609,hecarim_idle3.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_I_MouthIdle @未写,0,0
+hecarim,Hecarim_Spell1_anm,0xa67275e8,hecarim_spell1.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,HecarimRapidSlash 3.04/30 / 101333,,Hecarim_Q_Weapon_01 @6; Hecarim_BA1_weapon @6; Hecarim_I_MouthIdle @未写,0,0
+hecarim,Hecarim_Spell2_anm,0xd21c71fb,hecarim_spell2.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_I_MouthIdle @未写,0,0
+hecarim,Hecarim_idle1_anm,0x56f6d84b,hecarim_idle1.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_I_MouthIdle @未写,0,0
+hecarim,Hecarim_idle1_anm,0x120aa0ea,hecarim_idle1.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_I_MouthIdle @未写,0,0
+hecarim,Run,Run,hecarim_run.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_I_MouthIdle @未写; Hecarim_R_Hooves @6; Hecarim_R_Hooves @26; Hecarim_R_Hooves @45; Hecarim_R_Hooves @8; Hecarim_R_Hooves @28; Hecarim_R_Hooves @47; Hecarim_R_Hooves @5; Hecarim_R_Hooves @42; Hecarim_R_Hooves @未写; Hecarim_R_Hooves @20; Hecarim_R_Hooves @40,0,0
+hecarim,Spell3,Spell3,hecarim_spell3.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_I_MouthIdle @未写,1,1
+hecarim,Spell3run,Spell3run,hecarim_spell3run.anm,Champions/Hecarim.wad.client / data/characters/hecarim/animations/skin0.bin,,,Hecarim_I_MouthIdle @未写,0,0
+imp,Attack1,Attack1,yorick_ghoul_attack1.anm,Champions/Yorick.wad.client / data/characters/yorickghoulmelee/animations/skin0.bin,YorickGhoulMeleeBasicAttack 15/30 / 500000,Play_sfx_Yorick_YorickQ_GhoulAttack_cast @未写,,4,0
+imp,Attack2,Attack2,yorick_ghoul_attack2.anm,Champions/Yorick.wad.client / data/characters/yorickghoulmelee/animations/skin0.bin,YorickGhoulMeleeBasicAttack2 15/30 / 500000,Play_sfx_Yorick_YorickQ_GhoulAttack_cast @未写,,4,0
+imp,Attack3,Attack3,yorick_ghoul_attack3.anm,Champions/Yorick.wad.client / data/characters/yorickghoulmelee/animations/skin0.bin,YorickGhoulMeleeBasicAttack3 15/30 / 500000,Play_sfx_Yorick_YorickQ_GhoulAttack_cast @未写,,4,0
+imp,Death,Death,yorick_ghoul_death.anm,Champions/Yorick.wad.client / data/characters/yorickghoulmelee/animations/skin0.bin,,Play_sfx_Yorick_YorickQ_ghoul_death @未写,,6,6
+imp,Idle1,Idle1,yorick_ghoul_idle.anm,Champions/Yorick.wad.client / data/characters/yorickghoulmelee/animations/skin0.bin,,,,3,0
+imp,Run1,Run1,yorick_ghoul_run.anm,Champions/Yorick.wad.client / data/characters/yorickghoulmelee/animations/skin0.bin,,,,1,1
+imp,Spawn1,Spawn1,yorick_ghoul_spawn.anm,Champions/Yorick.wad.client / data/characters/yorickghoulmelee/animations/skin0.bin,,,,0,0
+inhibitor-blue,Death_Base,Death_Base,sruap_chaosinhibitor_death.anm,Maps/Shipping/Map11.wad.client / data/characters/inhibitor/animations/skin2.bin,,,SRUAP_Chaos_Inhibitor_Explosion @未写; SRUAP_Chaos_Inhibitor_Explosion @未写,3,3
+inhibitor-blue,Idle_Normal1,Idle_Normal1,sruap_chaosinhibitor_idle_normal.anm,Maps/Shipping/Map11.wad.client / data/characters/inhibitor/animations/skin2.bin,,,,2,2
+inhibitor-blue,SRUAP_ChaosInhibitor_spawn.anm,0xe4cb0f58,sruap_chaosinhibitor_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/inhibitor/animations/skin2.bin,,,,0,0
+inhibitor-red,Death_Base,Death_Base,sruap_chaosinhibitor_death.anm,Maps/Shipping/Map11.wad.client / data/characters/inhibitor/animations/skin2.bin,,,SRUAP_Chaos_Inhibitor_Explosion @未写; SRUAP_Chaos_Inhibitor_Explosion @未写,3,3
+inhibitor-red,Idle_Normal1,Idle_Normal1,sruap_chaosinhibitor_idle_normal.anm,Maps/Shipping/Map11.wad.client / data/characters/inhibitor/animations/skin2.bin,,,,2,2
+inhibitor-red,SRUAP_ChaosInhibitor_spawn.anm,0xe4cb0f58,sruap_chaosinhibitor_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/inhibitor/animations/skin2.bin,,,,0,0
+ivern,Death,Death,ivern_death.anm,Champions/Ivern.wad.client / data/characters/ivern/animations/skin0.bin,,Play_sfx_Ivern_Death3D_buffactivate @未写,Ivern_death_leaves @55; Ivern_death_impact @83,7,0
+ivern,Idle1_Base,Idle1_Base,ivern_idle1.anm,Champions/Ivern.wad.client / data/characters/ivern/animations/skin0.bin,,Play_sfx_Ivern_Idle_buffactivate @210,Ivern_Idle1_ground @230,0,0
+ivern,Ivern_ranged_attack01_anm,0xe2fb41aa,ivern_ranged_attack01.anm,Champions/Ivern.wad.client / data/characters/ivern/animations/skin0.bin,IvernBasicAttackRanged 7.75/30 / 258333,Play_sfx_Ivern_IvernBasicAttackRanged_cast @未写,,7,0
+ivern,Ivern_ranged_attack02_anm,0xe1fb4017,ivern_ranged_attack02.anm,Champions/Ivern.wad.client / data/characters/ivern/animations/skin0.bin,IvernBasicAttackRanged2 7.75/30 / 258333,Play_sfx_Ivern_IvernBasicAttackRanged_cast @未写,,7,0
+ivern,Respawn,Respawn,ivern_respawn.anm,Champions/Ivern.wad.client / data/characters/ivern/animations/skin0.bin,,Play_sfx_Ivern_Respawn3D_buffactivate @未写,,1,1
+ivern,Run_Base,Run_Base,ivern_run_base.anm,Champions/Ivern.wad.client / data/characters/ivern/animations/skin0.bin,,,,0,0
+ivern,Spell4,Spell4,ivern_spell4.anm,Champions/Ivern.wad.client / data/characters/ivern/animations/skin0.bin,,,Ivern_R_cas_highfive @10,7,7
+jack_in_the_box,Attack1,Attack1,jackinthebox_attack1.anm,Champions/Shaco.wad.client / data/characters/shacobox/animations/skin0.bin,ShacoBoxSpell 10/30 / 333333,,,0,0
+jack_in_the_box,Death,Death,jackinthebox_death.anm,Champions/Shaco.wad.client / data/characters/shacobox/animations/skin0.bin,,,,3,3
+jack_in_the_box,Idle1,Idle1,jackinthebox_idle1.anm,Champions/Shaco.wad.client / data/characters/shacobox/animations/skin0.bin,,,,0,0
+jax,Attack1_To_Run,Attack1_To_Run,attack_1_to_run.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,1,0
+jax,Attack2_To_Run,Attack2_To_Run,attack_2_to_run.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,1,0
+jax,Attack_1_anm,0x3ee785b1,attack_1.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,JaxBasicAttack 10.5/30 / 350000,,,14,12
+jax,Attack_2_anm,0xf0462cf0,attack_2.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,JaxBasicAttack2 10.5/30 / 350000,,,14,12
+jax,Death,Death,death1.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,Play_sfx_Jax_Death3D_cast @未写,,16,16
+jax,Idle1_Base,Idle1_Base,idle1_v04.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,1,0
+jax,Respawn,Respawn,respawn.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,Play_sfx_Jax_Respawn3D_buffactivate @未写,,0,0
+jax,Run_Base,Run_Base,jax_run2.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,4,3
+jax,Run_In,Run_In,run_in.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,0,0
+jax,Spell3_Attack1,Spell3_Attack1,spell3_attack1.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,JaxBasicAttack 10.5/30 / shared reference / 350000,,,3,3
+jax,Spell3_Attack2,Spell3_Attack2,spell3_attack2.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,JaxBasicAttack2 10.5/30 / shared reference / 350000,,,3,3
+jax,Spell3_Attack3,Spell3_Attack3,spell3_attack3.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,JaxBasicAttack 10.5/30 / shared reference / 350000,,,3,3
+jax,Spell3_B_Idle_anm,0xde4309f7,spell3_b_idle.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,0,0
+jax,Spell3_Idle,Spell3_Idle,spell3_idle_cycle.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,1,1
+jax,Spell3_Run,Spell3_Run,spell3_run_cycle.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,1,1
+jax,Spell3_Run_Intro_anm,Spell3_Intro,spell3_run_intro.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,0,0
+jax,Spell3b_run,Spell3b_run,spell3_b_run.anm,Champions/Jax.wad.client / data/characters/jax/animations/skin0.bin,,,,0,0
+jayce,Death,Death,jayce_death.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,,Play_sfx_Jayce_Death3D_cast @4,Jayce_Death_1 @7; Jayce_Death_1 @7; Jayce_Death_1 @7; Jayce_Death_XP_01 @80,7,7
+jayce,Ranged_Attack1,Ranged_Attack1,jayce_ranged_attack1.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,JayceRangedAttack 3.6/30 / 120000,,,0,0
+jayce,Ranged_Attack2,Ranged_Attack2,jayce_ranged_attack2.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,JaycePassiveRangedAttack 3.6/30 / 120000; JayceRangedAttack2 3.6/30 / 120000,,,0,0
+jayce,Ranged_Run,Ranged_Run,jayce_ranged_run1.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,,,,0,0
+jayce,Ranged_Spell2_Attack1,Ranged_Spell2_Attack1,jayce_ranged_spell2_attack1.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,JayceHyperChargeRangedAttack 4.56/30 / shared reference / 152000,,Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写,0,0
+jayce,Ranged_Spell2_Attack2,Ranged_Spell2_Attack2,jayce_ranged_spell2_attack2.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,JayceHyperChargeRangedAttack 4.56/30 / shared reference / 152000,,Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写; Jayce_W_Attk1_Hex_Buff_01 @未写,0,0
+jayce,jayce_ranged_idle1_anm,0x499584ba,jayce_ranged_idle1.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,,,,0,0
+jayce-alt,Attack1,Attack1,jayce_melee_attack1.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,JayceBasicAttack 9/30 / 300000,,0x6f3aa0d7 @7,0,0
+jayce-alt,Attack2,Attack2,jayce_melee_attack2.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,JayceBasicAttack2 9/30 / 300000,,0xb9a5c5b9 @7,0,0
+jayce-alt,Crit,Crit,jayce_melee_attack3.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,JaycePassiveMeleeAttack 9/30 / 300000,,,0,0
+jayce-alt,Death,Death,jayce_death.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,,Play_sfx_Jayce_Death3D_cast @4,Jayce_Death_1 @7; Jayce_Death_1 @7; Jayce_Death_1 @7; Jayce_Death_XP_01 @80,7,7
+jayce-alt,Melee_Passive,Melee_Passive,jayce_melee_passive.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,,,,0,0
+jayce-alt,Run,Run,jayce_melee_run1.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,,,,0,0
+jayce-alt,jayce_melee_idle1_anm,0x56f6d84b,jayce_melee_idle1.anm,Champions/Jayce.wad.client / data/characters/jayce/animations/skin0.bin,,,,0,0
+jinx,Jinx_Rlauncher_attack1_anm,0x66a26e91,jinx_rlauncher_attack1.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,JinxQAttack 7/30 / 233333,,,9,0
+jinx,Jinx_Rlauncher_attack2_anm,0x63a269d8,jinx_rlauncher_attack2.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,JinxQAttack2 7/30 / 233333,,,9,0
+jinx,Jinx_Rlauncher_death_anm,Rlauncher_Death,jinx_rlauncher_death.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,2,0
+jinx,Jinx_Rlauncher_idle1_anm,0xa6f38079,jinx_rlauncher_idle1.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,3,1
+jinx,Jinx_Rlauncher_run_anm,0x34673efd,jinx_rlauncher_run.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,3,1
+jinx,Jinx_Rlauncher_run_in_anm,0xd003b624,jinx_rlauncher_run_in.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,3,1
+jinx,Respawn,Respawn,jinx_respawn.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,Play_sfx_Jinx_Respawn3D_buffactivate @未写,,3,1
+jinx,minigun_spell1_weapon2_anm,0x1d39abef,minigun_spell1_weapon2.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,3,1
+jinx,minigun_spell1_weapon_GunOnly_anm,0xadc1b4e7,minigun_spell1_weapon_gunonly.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,3,1
+jinx-alt,Attack1,Attack1,jinx_minigun_attack1.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,JinxBasicAttack 8.5/30 / 283333,,,1,1
+jinx-alt,Attack2,Attack2,jinx_minigun_attack5.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,JinxBasicAttack2 8.5/30 / 283333,,,1,1
+jinx-alt,Death,Death,jinx_minigun_death.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,Play_sfx_Jinx_Death3D_cast @未写,,8,8
+jinx-alt,Idle1_Base,Idle1_Base,jinx_minigun_idle1.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,1,1
+jinx-alt,Jinx_minigun_run_in_anm,Runin_BASE,jinx_minigun_run_in.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,1,1
+jinx-alt,Run_Base,Run_Base,jinx_minigun_run.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,1,1
+jinx-alt,launcher_spell1_weapon2_anm,0x5316001f,launcher_spell1_weapon2.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,1,1
+jinx-alt,launcher_spell1_weapon_anm,0xfd7fa17,launcher_spell1_weapon.anm,Champions/Jinx.wad.client / data/characters/jinx/animations/skin0.bin,,,,1,1
+kassadin,Attack1,Attack1,kassadin_attack1.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,KassadinBasicAttack 8.04/30 / 268000,,Kassadin_BA_Trail01 @未写,1,1
+kassadin,Attack2,Attack2,kassadin_attack2.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,KassadinBasicAttack2 7.8/30 / 260000,,Kassadin_BA_Trail02 @未写,1,1
+kassadin,Death,Death,kassadin_death.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,,,,6,6
+kassadin,Idle1,Idle1,kassadin_idle1.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,,,,2,2
+kassadin,Respawn,Respawn,kassadin_respawn.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,,,,0,0
+kassadin,Run_Base,Run_Base,kassadin_run.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,,,,2,0
+kassadin,Spell4,Spell4,kassadin_spell4.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,,,Kassadin_R_vanish @未写,6,0
+kassadin,Spell4_To_Run,Spell4_To_Run,kassadin_spell4_to_run.anm,Champions/Kassadin.wad.client / data/characters/kassadin/animations/skin0.bin,,,,1,1
+kayle,Death,Death,kayle_death.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,Play_sfx_Kayle_Death3D_cast @未写,Kayle_Death_Wings_Avatar_Dissolve @60,7,6
+kayle,Idle1_Base,Idle1_Base,kayle_idle1.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,1,0
+kayle,Respawn,Respawn,kayle_recall_winddown.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,Play_sfx_Kayle_Recall3D_winddown @未写,,1,0
+kayle,Run1,Run1,kayle_run1.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,1,0
+kayle,Run_In,Run_In,kayle_runin.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,1,0
+kayle,Spell2_0,Spell2_0,kayle_spell2.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,1,0
+kayle,kayle_attack1_anm,0x3ee785b1,kayle_attack1.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,KayleBasicAttack 9.5/30 / 316667,,0x19f917d4 @7,1,0
+kayle,kayle_attack2_anm,0xf0462cf0,kayle_attack2.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,KayleBasicAttack2 9.5/30 / 316667,,Kayle_BA_Swipe_2 @7,1,0
+kayle_ranged,Death,Death,kayle_death.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,Play_sfx_Kayle_Death3D_cast @未写,Kayle_Death_Wings_Avatar_Dissolve @60,3,2
+kayle_ranged,IdlePassive,IdlePassive,kayle_idlepassive.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,1,0
+kayle_ranged,Kayle_Attack3_anm,0x201849db,kayle_attack3.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,KayleBasicAttack3 8/30 / 266667,,Kayle_P_Swipe_1 @5,1,0
+kayle_ranged,Kayle_Attack4_anm,0x30d92e0a,kayle_attack4.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,KayleBasicAttack4 8/30 / 266667,,Kayle_P_Swipe_2 @5,1,0
+kayle_ranged,Kayle_RunInPassive_anm,0xce397211,kayle_runinpassive.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,0,0
+kayle_ranged,Kayle_RunPassive_anm,0x785e7d8d,kayle_runpassive.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,1,0
+kayle_ranged,Respawn,Respawn,kayle_recall_winddown.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,Play_sfx_Kayle_Recall3D_winddown @未写,,1,0
+kayle_ranged,Spell2_0,Spell2_0,kayle_spell2.anm,Champions/Kayle.wad.client / data/characters/kayle/animations/skin0.bin,,,,1,0
+kayn,Attack1,Attack1,kayn_attack1.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack 11.5/30 / 383333,,,1,0
+kayn,Attack2,Attack2,kayn_attack2.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack2 11.5/30 / 383333,,,1,0
+kayn,Attack3,Attack3,kayn_attack3.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack3 11.5/30 / 383333,,,1,0
+kayn,Death,Death,kayn_death.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_Death3D_buffactivate @未写,,6,5
+kayn,Deploy_Base,Idle1_In2,kayn_idle1_in2.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,0,0
+kayn,Idle1_Base,Idle1_Base,kayn_idle1_loop.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn,Run,Run,kayn_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn,Spell1_Circle,Spell1_Circle,kayn_spell1_circle.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_KaynQ_spin @未写,,2,0
+kayn,Spell1_Dash,Spell1_Dash,kayn_spell1_dash.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,2,0
+kayn,Spell1_Exit_To_Run,Spell1_Exit_To_Run,kayn_spell1_exit_to_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,3,0
+kayn,Spell1_Stop,Spell1_Stop,kayn_spell1_stop.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn,Spell3_Run,Spell3_Run,kayn_spell3_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_assassin,Attack1,Attack1,kayn_attack1.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack 11.5/30 / 383333,,,1,0
+kayn_assassin,Attack2,Attack2,kayn_attack2.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack2 11.5/30 / 383333,,,1,0
+kayn_assassin,Attack3,Attack3,kayn_attack3.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack3 11.5/30 / 383333,,,1,0
+kayn_assassin,Death,Death,kayn_death.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_Death3D_buffactivate @未写,,8,7
+kayn_assassin,Deploy_Assassin,Idle1_In_Assassin,kayn_idle1_in_assassin.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_Idle1_buffactivate_Assassin @未写,,1,0
+kayn_assassin,Kayn_Idle1_Assassin_anm,0x87fd35ef,kayn_idle1_assassin.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_assassin,Run_Assassin,Run_Assassin,kayn_run_assassin.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_assassin,Spell1_Circle,Spell1_Circle,kayn_spell1_circle.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_KaynQ_spin @未写,,2,0
+kayn_assassin,Spell1_Dash,Spell1_Dash,kayn_spell1_dash.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,2,0
+kayn_assassin,Spell1_Exit_To_Run,Spell1_Exit_To_Run,kayn_spell1_exit_to_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,3,0
+kayn_assassin,Spell1_Stop,Spell1_Stop,kayn_spell1_stop.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_assassin,Spell3_Run,Spell3_Run,kayn_spell3_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_slayer,Attack1,Attack1,kayn_attack1.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack 11.5/30 / 383333,,,1,0
+kayn_slayer,Attack2,Attack2,kayn_attack2.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack2 11.5/30 / 383333,,,1,0
+kayn_slayer,Attack3,Attack3,kayn_attack3.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,KaynBasicAttack3 11.5/30 / 383333,,,1,0
+kayn_slayer,Death,Death,kayn_death.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_Death3D_buffactivate @未写,,9,8
+kayn_slayer,Deploy_Slayer,Idle1_In_Slayer,kayn_idle1_in_slayer.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_Idle1_buffactivate_Slayer @未写,,1,0
+kayn_slayer,Idle1_Slayer,Idle1_Slayer,kayn_idle1_slayer.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_slayer,Run_Slayer,Run_Slayer,kayn_run_slayer.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_slayer,Spell1_Circle,Spell1_Circle,kayn_spell1_circle.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,Play_sfx_Kayn_KaynQ_spin @未写,,2,0
+kayn_slayer,Spell1_Dash,Spell1_Dash,kayn_spell1_dash.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,2,0
+kayn_slayer,Spell1_Exit_To_Run,Spell1_Exit_To_Run,kayn_spell1_exit_to_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,3,0
+kayn_slayer,Spell1_Stop,Spell1_Stop,kayn_spell1_stop.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_slayer,Spell2_Slayer_Run,Spell2_Slayer_Run,kayn_spell2_slayer_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+kayn_slayer,Spell3_Run,Spell3_Run,kayn_spell3_run.anm,Champions/Kayn.wad.client / data/characters/kayn/animations/skin0.bin,,,,1,0
+lulu,Attack1,Attack1,lulu_attack1.anm,Champions/Lulu.wad.client / data/characters/lulu/animations/skin0.bin,LuluBasicAttack 7.5/30 / 250000,,,0,0
+lulu,Attack2,Attack2,lulu_attack2.anm,Champions/Lulu.wad.client / data/characters/lulu/animations/skin0.bin,LuluBasicAttack2 7.5/30 / 250000,,,0,0
+lulu,Death,Death,lulu_death.anm,Champions/Lulu.wad.client / data/characters/lulu/animations/skin0.bin,,,Lulu_emote_death_sfx @未写,6,6
+lulu,Lulu_idle0_anm,0x8f63c0cc,lulu_idle0.anm,Champions/Lulu.wad.client / data/characters/lulu/animations/skin0.bin,,,,0,0
+lulu,Run,Run,lulu_run.anm,Champions/Lulu.wad.client / data/characters/lulu/animations/skin0.bin,,,,0,0
+lulu,Spell4,Spell4,lulu_spell4.anm,Champions/Lulu.wad.client / data/characters/lulu/animations/skin0.bin,,,,0,0
+malphite,Attack1,Attack1,malphite_attack1.anm,Champions/Malphite.wad.client / data/characters/malphite/animations/skin0.bin,MalphiteBasicAttack 11.745/30 / 391500,,Malphite_BA_Sweep_01 @5,0,0
+malphite,Attack2,Attack2,malphite_attack2.anm,Champions/Malphite.wad.client / data/characters/malphite/animations/skin0.bin,MalphiteBasicAttack2 11.57/30 / 385667,,Malphite_BA_Sweep_02 @5,0,0
+malphite,Death,Death,malphite_death.anm,Champions/Malphite.wad.client / data/characters/malphite/animations/skin0.bin,,,,6,6
+malphite,Idle1,Idle1,malphite_idle1.anm,Champions/Malphite.wad.client / data/characters/malphite/animations/skin0.bin,,,,0,0
+malphite,Run,Run,malphite_run.anm,Champions/Malphite.wad.client / data/characters/malphite/animations/skin0.bin,,,,0,0
+malphite,Spell3,Spell3,malphite_spell2.anm,Champions/Malphite.wad.client / data/characters/malphite/animations/skin0.bin,,,Malphite_E_cas @8,0,0
+malzahar,Attack1,Attack1,malzahar_attack1.anm,Champions/Malzahar.wad.client / data/characters/malzahar/animations/skin0.bin,MalzaharBasicAttack 18/61 / 295082,,Malzahar_BA_cas @未写; Malzahar_BA_cas @未写,1,1
+malzahar,Attack2,Attack2,malzahar_attack2.anm,Champions/Malzahar.wad.client / data/characters/malzahar/animations/skin0.bin,MalzaharBasicAttack2 16/61 / 262295,,Malzahar_BA_cas @未写; Malzahar_BA_cas @未写,1,1
+malzahar,Death,Death,malzahar_death.anm,Champions/Malzahar.wad.client / data/characters/malzahar/animations/skin0.bin,,Play_sfx_Malzahar_Death3D_cast @未写,,7,7
+malzahar,Idle1,Idle1,malzahar_idle1.anm,Champions/Malzahar.wad.client / data/characters/malzahar/animations/skin0.bin,,,,1,1
+malzahar,Run,Run,malzahar_run.anm,Champions/Malzahar.wad.client / data/characters/malzahar/animations/skin0.bin,,,,1,1
+malzahar,Spell2,Spell2,malzahar_spell2.anm,Champions/Malzahar.wad.client / data/characters/malzahar/animations/skin0.bin,,,,1,1
+malzahar,Spell4,Spell4,malzahar_spell4.anm,Champions/Malzahar.wad.client / data/characters/malzahar/animations/skin0.bin,,,,1,1
+masteryi,2013_Run_Haste,2013_Run_Haste,masteryi_2013_run_haste.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,,,,0,0
+masteryi,Death,Death,masteryi_2013_death.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,,Play_sfx_MasterYi_Death3D_cast @未写,,7,7
+masteryi,Respawn,Respawn,masteryi_npe_spawn.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,,,,0,0
+masteryi,Run,Run,masteryi_2013_run.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,,,,0,0
+masteryi,masteryi_2013_attack1_anm,0xd5c55cfd,masteryi_2013_attack1.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,MasterYiBasicAttack 8/30 / 266667,,,1,0
+masteryi,masteryi_2013_attack2_anm,0xd6139b0,masteryi_2013_attack2.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,MasterYiBasicAttack2 8/30 / 266667,,,0,0
+masteryi,masteryi_2013_idle1_anm,0x56f6d84b,masteryi_2013_idle1.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,,,,0,0
+masteryi,masteryi_2013_passive_anm,0x85dac0b3,masteryi_2013_passive.anm,Champions/MasterYi.wad.client / data/characters/masteryi/animations/skin0.bin,MasterYiDoubleStrike 7/30 / 233333,,,2,0
+melee-chaos,Attack1,Attack1,minion_melee_attack.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionmelee/animations/skin0.bin,SRU_ChaosMinionMeleeBasicAttack 11.8/30 / 393333,,,0,0
+melee-chaos,Attack2,Attack2,minion_melee_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionmelee/animations/skin0.bin,SRU_ChaosMinionMeleeBasicAttack2 11.8/30 / 393333,,,0,0
+melee-chaos,Death,Death,minion_melee_death.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionmelee/animations/skin0.bin,,,,5,5
+melee-chaos,Idle1,Idle1,minion_melee_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionmelee/animations/skin0.bin,,,,0,0
+melee-chaos,Run,Run,minion_melee_run.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionmelee/animations/skin0.bin,,,,0,0
+melee-order,Attack1,Attack1,minion_melee_attack.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionmelee/animations/skin0.bin,SRU_OrderMinionMeleeBasicAttack 11.8/30 / 393333,,,1,1
+melee-order,Attack2,Attack2,minion_melee_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionmelee/animations/skin0.bin,SRU_OrderMinionMeleeBasicAttack2 11.8/30 / 393333,,,1,1
+melee-order,Death,Death,minion_melee_death.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionmelee/animations/skin0.bin,,,,5,5
+melee-order,Idle1,Idle1,minion_melee_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionmelee/animations/skin0.bin,,,,1,1
+melee-order,Run,Run,minion_melee_run.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionmelee/animations/skin0.bin,,,,1,1
+missfortune,Attack1,Attack1,missfortune_attack1.anm,Champions/MissFortune.wad.client / data/characters/missfortune/animations/skin0.bin,MissFortuneBasicAttack 9/30 / 300000,,MissFortune_BA_cas @6,0,0
+missfortune,Attack2,Attack2,missfortune_attack2.anm,Champions/MissFortune.wad.client / data/characters/missfortune/animations/skin0.bin,MissFortuneBasicAttack2 9/30 / 300000,,MissFortune_BA_cas_left @7,0,0
+missfortune,Death,Death,missfortune_death.anm,Champions/MissFortune.wad.client / data/characters/missfortune/animations/skin0.bin,,,,6,6
+missfortune,Idle1_Base,Idle1_Base,missfortune_idle1.anm,Champions/MissFortune.wad.client / data/characters/missfortune/animations/skin0.bin,,,,1,1
+missfortune,Respawn,Respawn,missfortune_npe_spawn.anm,Champions/MissFortune.wad.client / data/characters/missfortune/animations/skin0.bin,,,,0,0
+missfortune,Run,Run_Base,missfortune_run.anm,Champions/MissFortune.wad.client / data/characters/missfortune/animations/skin0.bin,,,,0,0
+missfortune,Run2,Run2,missfortune_run_passive.anm,Champions/MissFortune.wad.client / data/characters/missfortune/animations/skin0.bin,,,,0,0
+nest_reksai,Attack1,Attack1,reksai_attack1.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiBasicAttack 10/30 / 333333,,RekSai_BA1_Trail_Cas @2,0,0
+nest_reksai,Attack2,Attack2,reksai_attack4.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiBasicAttack2 10/30 / 333333,,RekSai_Ba2_Trail_Cas @2,0,0
+nest_reksai,Death,Death,reksai_death.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,Play_sfx_Reksai_Death3D_cast @未写,,1,1
+nest_reksai,Idle1_Base,Idle1_Base,reksai_idle01.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,,0,0
+nest_reksai,Respawn,Respawn,reksai_recall_return.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,RekSai_Burrowed_W_cas @未写,0,0
+nest_reksai,Run1,Run1,reksai_run.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,,0,0
+nest_reksai,Spell1,Spell1,reksai_spell1.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiQAttack 9/30 / 300000; RekSaiQAttack3 9/30 / 300000,,,0,0
+nest_reksai,Spell1B,Spell1B,reksai_spell1_frenzy_mirror.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiQAttack2 9/30 / 300000,,,0,0
+nexus-blue,Death,Death,nexus_death.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,Nexus_Explosion @未写,4,4
+nexus-blue,Idle1_Base,Idle1_Base,nexus_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,Nexus_Idle @未写,3,3
+nexus-blue,Nexus_spawn.anm,0xdd94ffb9,nexus_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,,3,3
+nexus-blue,Nexus_spawn_hold.anm,0x1115b967,nexus_spawn_hold.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,,0,0
+nexus-red,Death,Death,nexus_death.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,Nexus_Explosion @未写,4,4
+nexus-red,Idle1_Base,Idle1_Base,nexus_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,Nexus_Idle @未写,3,3
+nexus-red,Nexus_spawn.anm,0xdd94ffb9,nexus_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,,3,3
+nexus-red,Nexus_spawn_hold.anm,0x1115b967,nexus_spawn_hold.anm,Maps/Shipping/Map11.wad.client / data/characters/nexus/animations/skin0.bin,,,,0,0
+nocturne,Attack1,Attack1,nocturne_attack1.anm,Champions/Nocturne.wad.client / data/characters/nocturne/animations/skin0.bin,NocturneBasicAttack 9/30 / 300000,,Nocturne_BA_01_Trail @6,0,0
+nocturne,Attack2,Attack2,nocturne_attack2.anm,Champions/Nocturne.wad.client / data/characters/nocturne/animations/skin0.bin,NocturneBasicAttack2 9/30 / 300000,,Nocturne_BA_02_Trail @8,0,0
+nocturne,Attack3,Attack3,nocturne_attack3.anm,Champions/Nocturne.wad.client / data/characters/nocturne/animations/skin0.bin,NocturneUmbraBladesAttack 9/30 / 300000,,,0,0
+nocturne,Death,Death,nocturne_death.anm,Champions/Nocturne.wad.client / data/characters/nocturne/animations/skin0.bin,,,Nocturne_Death_sfx_01 @未写,7,7
+nocturne,Idle1,Idle1,nocturne_idle1.anm,Champions/Nocturne.wad.client / data/characters/nocturne/animations/skin0.bin,,,,0,0
+nocturne,Run,Run,nocturne_run.anm,Champions/Nocturne.wad.client / data/characters/nocturne/animations/skin0.bin,,,,0,0
+nocturne,Spell2,Spell2,nocturne_spell2.anm,Champions/Nocturne.wad.client / data/characters/nocturne/animations/skin0.bin,,,,0,0
+olaf,Attack1,Attack1,olaf_attack1.anm,Champions/Olaf.wad.client / data/characters/olaf/animations/skin0.bin,OlafBasicAttack 9/30 / 300000,,Olaf_BA_Swipe_1 @5,0,0
+olaf,Attack2,Attack2,olaf_attack2.anm,Champions/Olaf.wad.client / data/characters/olaf/animations/skin0.bin,OlafBasicAttack2 9/30 / 300000,,Olaf_BA_Swipe_2 @5,0,0
+olaf,Attack3,Attack3,olaf_attack3.anm,Champions/Olaf.wad.client / data/characters/olaf/animations/skin0.bin,OlafBasicAttack3 9/30 / 300000,,Olaf_BA_Swipe_3 @8,0,0
+olaf,Death,Death,olaf_death.anm,Champions/Olaf.wad.client / data/characters/olaf/animations/skin0.bin,,,,7,7
+olaf,Idle1,Idle1,olaf_idle1.anm,Champions/Olaf.wad.client / data/characters/olaf/animations/skin0.bin,,,,0,0
+olaf,Idle4,Idle4,olaf_idle4.anm,Champions/Olaf.wad.client / data/characters/olaf/animations/skin0.bin,,,,0,0
+olaf,Run,Run,olaf_run.anm,Champions/Olaf.wad.client / data/characters/olaf/animations/skin0.bin,,,,0,0
+ornn,Attack1,Attack1,ornn_attack1.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,OrnnBasicAttack 8.5/30 / 283333,,,14,0
+ornn,Attack2,Attack2,ornn_attack2.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,OrnnBasicAttack2 8.5/30 / 283333,,,14,0
+ornn,Attack3,Attack3,ornn_attack3.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,OrnnBasicAttack3 8.5/30 / 283333,,,14,0
+ornn,Death,Death,ornn_death.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,Play_sfx_Ornn_Death3D_cast @未写,,4,4
+ornn,Forge,Forge,ornn_forge.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,Play_sfx_Ornn_OrnnP_forging @未写; Play_vo_OrnnP_ForgeItem_humming @未写,Ornn_P_Sparks @27; Ornn_P_glow @未写; Ornn_P_Ore @27,13,0
+ornn,Forge_ToIdle,Forge_ToIdle,ornn_forge_toidle.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,13,0
+ornn,Forge_ToRun,Forge_ToRun,ornn_forge_torun.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,13,0
+ornn,Idle1_Base,Idle1_Base,ornn_idle1.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,1,1
+ornn,Respawn,Respawn,ornn_respawn.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,0,0
+ornn,Run_Base,Run_Base,ornn_run.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,2,1
+ornn,Spell3,Spell3,ornn_spell3.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,6,2
+ornn,Spell3_Dash,Spell3_Dash,ornn_spell3_dash.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,Play_sfx_Ornn_OrnnE_fs @8; Play_sfx_Ornn_OrnnE_fs @未写; Play_sfx_Ornn_OrnnE_fs @4; Play_sfx_Ornn_OrnnE_fs @13,Ornn_E_feet_spin @未写,4,0
+ornn,Spell3_Hit,Spell3_Hit,ornn_spell3_hit.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,4,0
+ornn,Spell3_hit_toIdle,Spell3_hit_toIdle,ornn_spell3_hit_toidle.anm,Champions/Ornn.wad.client / data/characters/ornn/animations/skin0.bin,,,,4,0
+pantheon,Attack1,Attack1,pantheon_attack1.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,PantheonBasicAttack 8.97/30 / basicAttack windup 0.1903125 / 299000,,Pantheon_BA_1_Swipe @8,16,0
+pantheon,Attack1_To_PassiveRun,Attack1_To_PassiveRun,pantheon_attack1_to_passiverun.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,1,0
+pantheon,Attack2,Attack2,pantheon_attack2.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,PantheonBasicAttack2 7.8/30 / basicAttack windup 0.1903125 / 260000,,Pantheon_BA_2_Swipe @4,16,0
+pantheon,Attack2_To_PassiveRun,Attack2_To_PassiveRun,pantheon_attack2_to_passiverun.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,1,0
+pantheon,Attack3,Attack3,pantheon_attack3.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,PantheonBasicAttack3 7.8/30 / project uses basicAttack windup / 260000,,Pantheon_BA_1_Swipe @8,16,0
+pantheon,Attack3_To_PassiveRun,Attack3_To_PassiveRun,pantheon_attack3_to_passiverun.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,1,0
+pantheon,Death,Death,pantheon_death.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,Play_sfx_Pantheon_Death3D @未写,Pantheon_Emote_Recall_Spear_Plant @36; Pantheon_Emote_Death_Shield_Impact @22,6,6
+pantheon,Idle1,Idle1,pantheon_idle1.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,1,1
+pantheon,Run_Base,Run_Base,pantheon_run_base.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,1,1
+pantheon,Run_Passive,Run_Passive,pantheon_run_passive.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,2,2
+pantheon,Spell1_Hit,Spell1_Hit,pantheon_spell1_hit.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,16,16
+pantheon,Spell1_Hit_To_Passiverun,Spell1_Hit_To_Passiverun,pantheon_spell1_hit_to_passiverun.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,Play_sfx_Pantheon_Idle_PassiveSpear_cast_anim @3,,0,0
+pantheon,Spell1_Hit_Toidle,Spell1_Hit_Toidle,pantheon_spell1_hit_toidle.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,10,10
+pantheon,Spell1_Hit_Torun,Spell1_Hit_Torun,pantheon_spell1_hit_torun.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,10,10
+pantheon,Spell4_Hit,Spell4_Hit,pantheon_spell4_hit.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,16,16
+pantheon,Spell4_Hit_ToIdle,Spell4_Hit_ToIdle,pantheon_spell4_hit_toidle.anm,Champions/Pantheon.wad.client / data/characters/pantheon/animations/skin0.bin,,,,16,16
+pix,Attack1,Attack1,lulu_faerie_attack.anm,Champions/Lulu.wad.client / data/characters/lulufaerie/animations/skin0.bin,LuluFaerie AttackSlotData / project windup / 506667,,,0,0
+pix,Attack2,Attack2,lulu_faerie_attack.anm,Champions/Lulu.wad.client / data/characters/lulufaerie/animations/skin0.bin,LuluFaerie AttackSlotData / project windup / 506667,,,0,0
+pix,Idle1,Idle1,lulu_faerie_idle1.anm,Champions/Lulu.wad.client / data/characters/lulufaerie/animations/skin0.bin,,,,0,0
+pix,Run,Run,lulu_faerie_idle1.anm,Champions/Lulu.wad.client / data/characters/lulufaerie/animations/skin0.bin,,,,0,0
+powder_keg,Death,Death,gangplankbarrel_death.anm,Champions/Gangplank.wad.client / data/characters/gangplankbarrel/animations/skin0.bin,,,,3,3
+powder_keg,Idle1,Idle1,gangplankbarrel_idle1.anm,Champions/Gangplank.wad.client / data/characters/gangplankbarrel/animations/skin0.bin,,,,0,0
+powder_keg,Spawn,Spawn,gangplankbarrel_spawn.anm,Champions/Gangplank.wad.client / data/characters/gangplankbarrel/animations/skin0.bin,,,,0,0
+powder_keg,Timer,Timer,gangplankbarrel_timer.anm,Champions/Gangplank.wad.client / data/characters/gangplankbarrel/animations/skin0.bin,,,,0,0
+princess_tower-blue,Destroyed,Destroyed,respawn.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+princess_tower-blue,Idle1,Idle1,idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+princess_tower-blue,State2,State2,idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+princess_tower-blue,State3,State3,idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+princess_tower-red,Destroyed,Destroyed,respawn.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+princess_tower-red,Idle1,Idle1,idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+princess_tower-red,State2,State2,idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+princess_tower-red,State3,State3,idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/turret/animations/skin0.bin,,,,4,4
+queen_nest,reksaitunnel_death_open,Death_Open,reksaitunnel_death_open.anm,Champions/RekSai.wad.client / data/characters/reksaitunnel/animations/skin0.bin,,,,0,0
+queen_nest,reksaitunnel_idle1,Idle1,reksaitunnel_idle1.anm,Champions/RekSai.wad.client / data/characters/reksaitunnel/animations/skin0.bin,,,,0,0
+queen_nest,reksaitunnel_spawn,Spawn,reksaitunnel_spawn.anm,Champions/RekSai.wad.client / data/characters/reksaitunnel/animations/skin0.bin,,,,0,0
+ranged-chaos,Attack1,Attack1,minion_caster_attack.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionranged/animations/skin0.bin,SRU_ChaosMinionRangedBasicAttack 14/30 / shared release 14/30 / 466667,,,0,0
+ranged-chaos,Attack2,Attack2,minion_caster_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionranged/animations/skin0.bin,SRU_ChaosMinionRangedBasicAttack2 14/30 / shared release 14/30 / 466667,,,0,0
+ranged-chaos,Death,Death,minion_caster_chaos_death.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionranged/animations/skin0.bin,,,,5,5
+ranged-chaos,Idle1,Idle1,minion_caster_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionranged/animations/skin0.bin,,,,1,1
+ranged-chaos,Run,Run,minion_caster_run.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionranged/animations/skin0.bin,,,,1,1
+ranged-order,Attack1,Attack1,minion_caster_attack1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionranged/animations/skin0.bin,SRU_OrderMinionRangedBasicAttack 14.1/30 / shared release 14/30 / 466667,,,0,0
+ranged-order,Attack2,Attack2,minion_caster_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionranged/animations/skin0.bin,SRU_OrderMinionRangedBasicAttack2 14.1/30 / shared release 14/30 / 466667,,,0,0
+ranged-order,Death,Death,minion_caster_death3.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionranged/animations/skin0.bin,,,,5,5
+ranged-order,Idle1,Idle1,minion_caster_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionranged/animations/skin0.bin,,,,0,0
+ranged-order,Run,Run,minion_caster_run.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionranged/animations/skin0.bin,,,,0,0
+reksai,Attack1,Attack1,reksai_attack1.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiBasicAttack 10/30 / 333333,,RekSai_BA1_Trail_Cas @2,0,0
+reksai,Attack2,Attack2,reksai_attack4.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiBasicAttack2 10/30 / 333333,,RekSai_Ba2_Trail_Cas @2,0,0
+reksai,Death,Death,reksai_death.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,Play_sfx_Reksai_Death3D_cast @未写,,1,1
+reksai,Idle1_Base,Idle1_Base,reksai_idle01.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,,0,0
+reksai,Run1,Run1,reksai_run.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,,0,0
+reksai,Spell1,Spell1,reksai_spell1.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiQAttack 9/30 / 300000; RekSaiQAttack3 9/30 / 300000,,,0,0
+reksai,Spell1B,Spell1B,reksai_spell1_frenzy_mirror.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,RekSaiQAttack2 9/30 / 300000,,,0,0
+reksai,Spell2_Knockup,Spell2_Knockup,reksai_spell2_knockup.anm,Champions/RekSai.wad.client / data/characters/reksai/animations/skin0.bin,,,,0,0
+rift_herald,Attack1,Attack1,sru_riftherald_attack1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,SRU_RiftHeraldBasicAttack 12/30 + AttackSlot 0.5/2 / 400000,,,1,1
+rift_herald,Attack2,Attack2,sru_riftherald_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,SRU_RiftHeraldBasicAttack2 12/30 + AttackSlot 0.5/2 / 400000,,,1,1
+rift_herald,Dash,Dash,sru_riftherald_dash_windup.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,,,0,0
+rift_herald,Dash_Hit,Dash_Hit,sru_riftherald_dash_hit.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,Play_sfx_SRU_RiftHerald_dash_hit_vox @未写; Play_sfx_SRU_RiftHerald_dash_hit @未写,,2,0
+rift_herald,Dash_Windup,Dash_Windup,sru_riftherald_dash_windup.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,Play_sfx_SRU_RiftHerald_dash_run_fs @74; Play_sfx_SRU_RiftHerald_dash_run_fs @82; Play_sfx_SRU_RiftHerald_dash_run_fs @89; Play_sfx_SRU_RiftHerald_dash_run_fs @96; Play_sfx_SRU_RiftHerald_dash_ground_hit @5; Play_sfx_SRU_RiftHerald_dash_windup_vox @11,,2,0
+rift_herald,Death,Death,sru_riftherald_death.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,,,0,0
+rift_herald,Idle_Base,Idle_Base,sru_riftherald_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,Play_sfx_SRU_RiftHerald_idle_base_vox @23,,1,1
+rift_herald,Run,Run,sru_riftherald_run.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,Play_sfx_SRU_RiftHerald_FS @2; Play_sfx_SRU_RiftHerald_FS @21,,1,1
+rift_herald,SRU_RiftHerald_spinningpunch_anm,0x19dac8a1,sru_riftherald_spinningpunch.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,Play_sfx_SRU_RiftHerald_SpinAttack_vox @11; Play_sfx_SRU_RiftHerald_SpinAttack_cast @31,SRU_RiftHerald_SpinAttack_Buff @未写; SRU_RiftHerald_SpinAttack_Swipe @未写,0,0
+rift_herald,SRU_RiftHerald_spinningpunch_anm,0x660a7645,sru_riftherald_spinningpunch.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,,,0,0
+rift_herald,Spawn,Spawn,sru_riftherald_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_riftherald/animations/skin0.bin,,Play_sfx_SRU_RiftHerald_Spawn @10; Play_sfx_SRU_RiftHerald_spawn_vox @30,,1,1
+samira,Attack1_Gun_Hit_anm,Attack1_Gun_Hit,attack1_gun_hit.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack1_Gun_INTO_Idle_anm,0x5a777767,attack1_gun_into_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack1_Gun_Start_anm,Attack1_Gun_Start,attack1_gun_start.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,SamiraBasicAttack 8/30 / 266667,,Samira_BasicAttack_Pistol_Muzzle_Flash @4,27,0
+samira,Attack1_Sword_Hit_anm,0xfa0260b8,attack1_sword_hit.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack1_Sword_INTO_Idle_anm,0x6c3c3618,attack1_sword_into_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack1_Sword_INTO_Run_anm,0x623aa6c7,attack1_sword_into_run.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,28,2
+samira,Attack1_Sword_anm,0xfc82440d,attack1_sword.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,SamiraBasicAttackMelee 8/30 / 266667,,Samira_BA_Melee_One @7,30,17
+samira,Attack2_Gun_Hit_anm,Attack2_Gun_Hit,attack2_gun_hit.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack2_Gun_INTO_Idle_anm,0xf753c3da,attack2_gun_into_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack2_Gun_Start_anm,Attack2_Gun_Start,attack2_gun_start.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,SamiraBasicAttack2 8/30 / 266667,,Samira_BasicAttack_Pistol_Muzzle_Flash @4,30,0
+samira,Attack2_Sword_Hit_anm,0x5161cc49,attack2_sword_hit.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack2_Sword_INTO_Idle_anm,0xe4839231,attack2_sword_into_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,30
+samira,Attack2_Sword_INTO_Run_anm,0xb4168d9c,attack2_sword_into_run.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,30,1
+samira,Attack2_Sword_anm,0x84e39258,attack2_sword.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,SamiraBasicAttackMelee2 8/30 / 266667,,Samira_BA_Melee_Two @7,30,19
+samira,Attack_Gun_INTO_Run_Front_anm,0x36930421,attack_gun_into_run_front.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,0,0
+samira,Death,Death,death.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,Play_sfx_Samira_Death3D_cast @未写,Samira_Emote_Death_Explosion @未写; Samira_Emote_Death_Sword_Impact @22,30,30
+samira,Idle_Gun_anm,0xf1330a3e,idle_gun.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,7,3
+samira,Idle_Sword_anm,0x9b2f0a2d,idle_sword.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,1,1
+samira,Idle_anm,0x86ecbbf9,idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,2,1
+samira,Respawn,Respawn,recall_winddown.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,Play_sfx_Samira_Respawn3D_buffactivate @未写,Samira_Emote_Recall_Windown_explosion @12,30,30
+samira,Run_Gun_anm,0x313f3d19,run_gun.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,2,2
+samira,Run_OOC_anm,0x12ec94a2,run_ooc.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,0,0
+samira,Run_Sword_anm,0xb6fe81c4,run_sword.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,4,2
+samira,Sheath_Gun_Idle_anm,0x5e3c1d14,sheath_gun_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,0,0
+samira,Sheath_Gun_Idle_anm,0xb2d68f8,sheath_gun_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,Play_sfx_Samira_SheathGun_buffactivate @未写,,0,0
+samira,Sheath_Gun_Run_anm,0x1ecf0923,sheath_gun_run.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,Play_sfx_Samira_SheathGun_buffactivate @未写,,28,28
+samira,Sheath_Sword_Idle_anm,0xefb6b72d,sheath_sword_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,0,0
+samira,Sheath_Sword_Idle_anm,0x942cf33c,sheath_sword_idle.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,Play_sfx_Samira_SheathSword_buffactivate @未写,,0,0
+samira,Sheath_Sword_Run_anm,0xa51d5638,sheath_sword_run.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,Play_sfx_Samira_SheathSword_buffactivate @未写,,30,30
+samira,Spell4,Spell4_Loop,spell4.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,Samira_R_After_Images @未写; Samira_R_After_Images @10; Samira_R_After_Images @16; Samira_R_After_Images @25; Samira_R_After_Images @35; Samira_R_After_Images @44,3,3
+samira,Spell4_INTO_Run_anm,Spell4_INTO_Run,spell4_into_run.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,,0,0
+samira,Spell4_Start,Spell4_Start,spell4_start.anm,Champions/Samira.wad.client / data/characters/samira/animations/skin0.bin,,,Samira_R_After_Images @4; Samira_R_After_Images @10; Samira_R_After_Images @16; Samira_R_After_Images @21; Samira_R_After_Images @26,30,30
+sand_soldier,Attack1_BASE,Attack1_BASE,azirsoldier_attack1.anm,Champions/Azir.wad.client / data/characters/azirsoldier/animations/skin0.bin,AzirSoldierBasicAttack 20/30 / 666667,,Azir_Soldier_Cast1_Sound @未写,0,0
+sand_soldier,Attack2_BASE,Attack2_BASE,azirsoldier_attack2.anm,Champions/Azir.wad.client / data/characters/azirsoldier/animations/skin0.bin,AzirSoldierBasicAttack 20/30 / shared reference / 666667,,Azir_Soldier_Cast2_Sound @未写,0,0
+sand_soldier,AzirSoldier_Attack3_anm,0xc656e32,azirsoldier_attack3.anm,Champions/Azir.wad.client / data/characters/azirsoldier/animations/skin0.bin,AzirSoldierBasicAttack 20/30 / shared reference / 666667,,Azir_Soldier_Cast3_Sound @未写,0,0
+sand_soldier,AzirSoldier_Spawn_anm,0xa17752e9,azirsoldier_spawn.anm,Champions/Azir.wad.client / data/characters/azirsoldier/animations/skin0.bin,,,,0,0
+sand_soldier,Death,Death,azirsoldier_death.anm,Champions/Azir.wad.client / data/characters/azirsoldier/animations/skin0.bin,,,,0,0
+sand_soldier,Idle1_Base,Idle1_Base,azirsoldier_idle1.anm,Champions/Azir.wad.client / data/characters/azirsoldier/animations/skin0.bin,,,,3,0
+sand_soldier,Run,Run,azirsoldier_dash2.anm,Champions/Azir.wad.client / data/characters/azirsoldier/animations/skin0.bin,,,,0,0
+scarecrow,fiddlesticks_death_effigies,Death_Effigies,fiddlesticks_death_effigies.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,Play_sfx_Fiddlesticks_Death3D_effigies @未写,,7,7
+scarecrow,fiddlesticks_idle1,IdleA,fiddlesticks_idle1.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,Play_sfx_Fiddlesticks_Idle_loop @未写; Play_sfx_Fiddlesticks_FiddlesticksR_interrupt @未写,,2,2
+scarecrow,fiddlesticks_respawn,Respawn,fiddlesticks_respawn.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,Play_sfx_Fiddlesticks_Respawn3D_buffactivate @未写,FiddleSticks_Emote_Respawn_DemonSoul @未写,7,7
+scarecrow,fiddlesticks_run,Run_Base,fiddlesticks_run.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,Play_sfx_Fiddlesticks_FiddlesticksR_interrupt @未写,FiddleSticks_I_Ground_Scrape_Sparks @未写,0,0
+scarecrow,fiddlesticks_spell2,Spell2,fiddlesticks_spell2.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,,FiddleSticks_W_cas @未写,4,4
+scarecrow,fiddlesticks_spell2_channel,Spell2_Channel,fiddlesticks_spell2_channel.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,Play_sfx_Fiddlesticks_FiddlesticksW_finaltick @55,FiddleSticks_W_Body_Tendrils @未写; FiddleSticks_W_Healing_Sparks @未写,4,4
+scarecrow,fiddlesticks_spell2_channel_toidle,Spell2_Channel_Toidle,fiddlesticks_spell2_channel_toidle.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,,,0,0
+scarecrow,fiddlesticks_spell2_to_run,Spell2_ToRun,fiddlesticks_spell2_to_run.anm,Champions/FiddleSticks.wad.client / data/characters/fiddlesticks/animations/skin0.bin,,,,1,1
+scuttle_crab,Crab_Dance,Crab_Dance,sru_crab_dance.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin0.bin,,Play_sfx_SRU_Crab_Sru_Dance @未写,,0,0
+scuttle_crab,Crab_Spawn,Crab_Spawn,sru_crab_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin0.bin,,Play_sfx_SRU_Crab_spawn_cast @未写,SRU_Crab_Z_Spawn @未写,0,0
+scuttle_crab,Idle1,Idle1,sru_crab_idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin0.bin,,,,0,0
+scuttle_crab,Run,Run,sru_crab_run2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin0.bin,,,SRU_Crab_Z_FootSplashes_02 @未写; SRU_Crab_Z_FootSplashes_02 @未写,0,0
+sett,Attack1_Hit,Attack1_Hit,sett_attack1.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,Sett_BA_Swipe_01 @未写,21,0
+sett,Attack1_Passive_Into_Idle,Attack1_Passive_Into_Idle,sett_attack1_passive_into_idle.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,21,21
+sett,Attack1_Passive_Start,Attack1_Passive_Start,sett_attack1_passive_start.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,SettBasicAttack2 8.97/30 / project split / 300000,Play_sfx_Sett_SettBasicAttack2_cast @未写,,5,0
+sett,Attack1_Start,Attack1_Start,sett_attack1_start.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,SettBasicAttack 8.97/30 / project split / 300000,Play_sfx_Sett_SettBasicAttack_cast @未写,,21,0
+sett,Attack2_Hit,Attack2_Hit,sett_attack2.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,Sett_BA_Swipe_01 @未写,21,21
+sett,Attack2_Passive_Into_Idle,Attack2_Passive_Into_Idle,sett_attack2_passive_into_idle.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,21,21
+sett,Attack2_Passive_Start,Attack2_Passive_Start,sett_attack2_passive_start.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,SettBasicAttack4 8.97/30 / project split / 300000,Play_sfx_Sett_SettBasicAttack2_cast @未写,,0,0
+sett,Attack2_Start,Attack2_Start,sett_attack2_start.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,SettBasicAttack3 8.97/30 / project split / 333333,Play_sfx_Sett_SettBasicAttack_cast @未写,,21,0
+sett,Death,Death,sett_death.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,Play_sfx_Sett_Death3D_cast @未写,Sett_Emote_Death_Impact @30,21,21
+sett,Idle_Base,Idle_Base,sett_idle.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,1,1
+sett,Respawn,Respawn,sett_respawn.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,Play_sfx_Sett_Respawn3D_buffactivate @未写,Sett_Emote_Recall_Gleam @51,0,0
+sett,Run_Base,Run_Base,sett_run.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,2,1
+sett,Run_Passive,Run_Passive,sett_run_passive.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,1,1
+sett,Sett_Attack1_Passive_anm,Attack1_Passive_Hit,sett_attack1_passive.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,Sett_BA_Swipe_02 @未写,21,19
+sett,Sett_Attack2_Passive_anm,0xc39c9139,sett_attack2_passive.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,Sett_BA_Swipe_02 @未写,21,21
+sett,Sett_Passive_INTO_Run_anm,0xb6c6f5b7,sett_passive_into_run.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,21,0
+sett,Sett_Spell2_INTO_Run_anm,0x6c5af74e,sett_spell2_into_run.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,2,2
+sett,Sett_spell2_anm,Spell2_BASE,sett_spell2.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,Play_sfx_Sett_SettW_cast @未写,0x5b0f5975 @未写,21,0
+sett,Spell2_Into_Idle,Spell2_Into_Idle,sett_spell2_into_idle.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,21,21
+sett,Spell2_Strong,Spell2_Strong,sett_spell2_strong.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,Play_sfx_Sett_SettW_maxed_cast @未写,0x4522be8b @未写; 0x7afed70d @未写,21,0
+sett,Spell2_Strong_Into_Idle,Spell2_Strong_Into_Idle,sett_spell2_strong_into_idle.anm,Champions/Sett.wad.client / data/characters/sett/animations/skin0.bin,,,,21,21
+siege-chaos,Attack1_BASE,Attack1_BASE,cannon_chaos_attack1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsiege/animations/skin0.bin,SRU_ChaosMinionSiegeBasicAttack 9/30 / 300000,,,0,0
+siege-chaos,Attack2_BASE,Attack2_BASE,cannon_chaos_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsiege/animations/skin0.bin,SRU_ChaosMinionSiegeBasicAttack 9/30 / shared reference / 300000,,,0,0
+siege-chaos,Death,Death,cannon_chaos_death1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsiege/animations/skin0.bin,,,,5,5
+siege-chaos,Idle1,Idle1,cannon_chaos_idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsiege/animations/skin0.bin,,,,0,0
+siege-chaos,Run,Run,cannon_chaos_run1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsiege/animations/skin0.bin,,,,0,0
+siege-order,Attack1_BASE,Attack1_BASE,cannon_order_attack1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsiege/animations/skin0.bin,SRU_OrderMinionSiegeBasicAttack 9/30 / 300000,,,0,0
+siege-order,Attack2_BASE,Attack2_BASE,cannon_order_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsiege/animations/skin0.bin,SRU_OrderMinionSiegeBasicAttack 9/30 / shared reference / 300000,,,0,0
+siege-order,Death,Death,cannon_order_death1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsiege/animations/skin0.bin,,,,5,5
+siege-order,Idle1,Idle1,cannon_order_idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsiege/animations/skin0.bin,,,,0,0
+siege-order,Run,Run,cannon_order_run1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsiege/animations/skin0.bin,,,,0,0
+sion,Attack_Tower,Attack_Tower,sion_attack_tower.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,SionBasicAttackTower 11/30 / 366667,,,1,1
+sion,Attack_Tower2,Attack_Tower2,sion_attack2_tower.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,SionBasicAttackTower2 11/30 / 366667,,Sion_BA_trail4 @7,1,1
+sion,Death,Death,sion_death.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,Sion_emote_death_sound @未写,1,1
+sion,Idle1_Base,Idle1_Base,sion_idle1.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,,2,2
+sion,Idle_In,Idle_In,sion_idle_in.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,,1,1
+sion,Passive_Death,Passive_Death,sion_passive_death.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,Sion_Passive_Ax @20,1,1
+sion,Run,Run,sion_run.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,,1,1
+sion,Spell2_B,Spell2_B,sion_spell2_b.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,,1,1
+sion-alt,Death,Death,sion_death.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,Sion_emote_death_sound @未写,1,1
+sion-alt,Passive_Attack1,Passive_Attack1,sion_passive_attack1.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,SionBasicAttackPassive 11/30 / 366667,,,1,1
+sion-alt,Passive_Attack2,Passive_Attack2,sion_passive_attack2.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,SionBasicAttackPassive2 11/30 / 366667,,,1,1
+sion-alt,Passive_Idle1,Passive_Idle1,sion_passive_idle1.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,,1,1
+sion-alt,Sion_Passive_Run_anm,0x7ff7bfcd,sion_passive_run.anm,Champions/Sion.wad.client / data/characters/sion/animations/skin0.bin,,,,1,1
+sivir,Death,Death,sivir_base_death.anm,Champions/Sivir.wad.client / data/characters/sivir/animations/skin0.bin,,Play_sfx_Sivir_Death3D_cast @未写,,6,6
+sivir,Idle1_Base,Idle1_Base,sivir_base_idle.anm,Champions/Sivir.wad.client / data/characters/sivir/animations/skin0.bin,,,,0,0
+sivir,Run,Run,sivir_base_run.anm,Champions/Sivir.wad.client / data/characters/sivir/animations/skin0.bin,,,,0,0
+sivir,Sivir_Base_Respawn_anm,Respawn_Base,sivir_base_respawn.anm,Champions/Sivir.wad.client / data/characters/sivir/animations/skin0.bin,,,,0,0
+sivir,Spell1,Spell1,sivir_base_spell1.anm,Champions/Sivir.wad.client / data/characters/sivir/animations/skin0.bin,SivirQMissile 7.5/30 / 250000,,,6,6
+sivir,Spell1_Catch,Spell1_Catch,sivir_base_spell1_catch.anm,Champions/Sivir.wad.client / data/characters/sivir/animations/skin0.bin,,,,0,0
+sona,Attack1,Attack1,sona_attack1.anm,Champions/Sona.wad.client / data/characters/sona/animations/skin0.bin,SonaBasicAttack 11/30 / 366667,,,0,0
+sona,Attack2,Attack2,sona_attack2.anm,Champions/Sona.wad.client / data/characters/sona/animations/skin0.bin,SonaBasicAttack2 11/30 / 366667,,,0,0
+sona,Attack3,Attack3,sona_attack3.anm,Champions/Sona.wad.client / data/characters/sona/animations/skin0.bin,SonaBasicAttack 11/30 / shared reference / 366667,,,0,0
+sona,Death,Death,sona_death.anm,Champions/Sona.wad.client / data/characters/sona/animations/skin0.bin,,,,7,7
+sona,Idle1,Idle1,sona_idle1.anm,Champions/Sona.wad.client / data/characters/sona/animations/skin0.bin,,,,1,0
+sona,Run,Run,sona_run.anm,Champions/Sona.wad.client / data/characters/sona/animations/skin0.bin,,,,0,0
+sona,Spell4,Spell4,sona_spell4.anm,Champions/Sona.wad.client / data/characters/sona/animations/skin0.bin,,,,0,0
+soul_tentacle,illaoiminion_attack1,Attack1_BASE,illaoiminion_attack1.anm,Champions/Illaoi.wad.client / data/characters/illaoiminion/animations/skin0.bin,IllaoiMinion Attack1_BASE ground impact 22/30 / 733333,Play_sfx_Illaoi_IllaoiTentacleAttack_Ground_Hit @22,,2,2
+soul_tentacle,illaoiminion_death,Death,illaoiminion_death.anm,Champions/Illaoi.wad.client / data/characters/illaoiminion/animations/skin0.bin,,,,0,0
+soul_tentacle,illaoiminion_idleangry,Idle1,illaoiminion_idleangry.anm,Champions/Illaoi.wad.client / data/characters/illaoiminion/animations/skin0.bin,,,,1,1
+soul_tentacle,illaoiminion_spawn,Spawn,illaoiminion_spawn.anm,Champions/Illaoi.wad.client / data/characters/illaoiminion/animations/skin0.bin,,,,0,0
+sun_disc,Attack1_BASE,Attack1_BASE,azirsundisc_attack1.anm,Champions/Azir.wad.client / data/characters/azirsundisc/animations/skin0.bin,AzirSunDiscBasicAttack 4.95/30 / 165000,,,0,0
+sun_disc,Attack2_BASE,Attack2_BASE,azirsundisc_attack2.anm,Champions/Azir.wad.client / data/characters/azirsundisc/animations/skin0.bin,AzirSunDiscBasicAttack 4.95/30 / shared reference / 165000,,,0,0
+sun_disc,Death,Death,azirsundisc_death.anm,Champions/Azir.wad.client / data/characters/azirsundisc/animations/skin0.bin,,,,0,0
+sun_disc,Idle1_Base,Idle1_Base,azirsundisc_idle1.anm,Champions/Azir.wad.client / data/characters/azirsundisc/animations/skin0.bin,,,,0,0
+sun_disc,Idle2_Base,Idle2_Base,azirsundisc_idle2.anm,Champions/Azir.wad.client / data/characters/azirsundisc/animations/skin0.bin,,,,0,0
+sun_disc,Spawn,Spawn,azirsundisc_spawn.anm,Champions/Azir.wad.client / data/characters/azirsundisc/animations/skin0.bin,,Play_sfx_Azir_AzirObelisk_buffcast @未写; Play_sfx_Azir_AzirObelisk_buffactivate @123,,0,0
+super-chaos,Attack1,Attack1,superminion_red_attack1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsuper/animations/skin0.bin,SRU_ChaosMinionSuperBasicAttack 15/30 / 500000,,,0,0
+super-chaos,Attack2,Attack2,superminion_red_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsuper/animations/skin0.bin,SRU_ChaosMinionSuperBasicAttack2 15/30 / 500000,,,0,0
+super-chaos,Death_Base,Death_Base,superminion_red_death.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsuper/animations/skin0.bin,,,,5,5
+super-chaos,Idle1,Idle1,superminion_blue_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsuper/animations/skin0.bin,,,,0,0
+super-chaos,Run,Run,superminion_red_run.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_chaosminionsuper/animations/skin0.bin,,,,0,0
+super-order,Attack1,Attack1,superminion_blue_attack1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsuper/animations/skin0.bin,SRU_OrderMinionSuperBasicAttack 15/30 / 500000,,,0,0
+super-order,Attack2,Attack2,superminion_blue_attack2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsuper/animations/skin0.bin,SRU_OrderMinionSuperBasicAttack2 15/30 / 500000,,,0,0
+super-order,Death_Base,Death_Base,superminion_blue_death.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsuper/animations/skin0.bin,,,,5,5
+super-order,Idle1,Idle1,superminion_blue_idle.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsuper/animations/skin0.bin,,,,0,0
+super-order,Run,Run,superminion_blue_run.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_orderminionsuper/animations/skin0.bin,,,,0,0
+target_dummy-blue,Death,Death,targetdummy_death.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,Play_sfx_practicedummy_death @未写,,0,0
+target_dummy-blue,Hit,Hit,targetdummy_onhit.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,Play_sfx_practicedummy_onhit @未写,,0,0
+target_dummy-blue,Idle1_Base,Idle1_Base,targetdummy_idle060.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,,,0,0
+target_dummy-blue,Spawn,Spawn,targetdummy_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,Play_sfx_practicedummy_spawn @未写,,0,0
+target_dummy-red,Death,Death,targetdummy_death.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,Play_sfx_practicedummy_death @未写,,0,0
+target_dummy-red,Hit,Hit,targetdummy_onhit.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,Play_sfx_practicedummy_onhit @未写,,0,0
+target_dummy-red,Idle1_Base,Idle1_Base,targetdummy_idle060.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,,,0,0
+target_dummy-red,Spawn,Spawn,targetdummy_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/practicetool_targetdummy/animations/skin0.bin,,Play_sfx_practicedummy_spawn @未写,,0,0
+teemo,Attack1_ASU_Teemo_anm,0xafb03da9,attack1.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,TeemoBasicAttack 10/30 / 333333,,Teemo_BA_cas @10,0,0
+teemo,Attack1_ToIdle,Attack1_ToIdle,attack1_toidle.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,,,2,0
+teemo,Death,Death,death.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,Play_sfx_Teemo_Death3D_cast @未写,Teemo_Emote_Death_GroundScorch @80; Teemo_Emote_Death_Explosion @79.5,5,5
+teemo,Idle1_Base,Idle1_Base,idle.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,,,0,0
+teemo,Respawn,Respawn,spawn.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,Play_sfx_Teemo_Respawn3D_buffactivate @未写,,0,0
+teemo,Run_Base,Run_Base,run.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,,,0,0
+teemo,Run_In_ASU_Teemo_anm,0x873063aa,run_in.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,,,0,0
+teemo,Spawn_toIdle_ASU_Teemo_anm,0x68538d8e,spawn_toidle.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,,,0,0
+teemo,Spell1,Spell1,spell1.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,TeemoQ 14.79/30 / project split / 300000,,,9,0
+teemo,Spell1_ToIdle,Spell1_ToIdle,spell1_toidle.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,,,0,0
+teemo,Spell1_ToRun,Spell1_ToRun,spell1_torun.anm,Champions/Teemo.wad.client / data/characters/teemo/animations/skin0.bin,,,,0,0
+thorn_spitter,Attack1,Attack1,zyra_plant_blossom_attack1.anm,Champions/Zyra.wad.client / data/characters/zyrathornplant/animations/skin0.bin,ZyraQPlantMissile 2/31 / 64516,,,0,0
+thorn_spitter,Buffbones,Buffbones,zyra_plant_blossom_buffbones.anm,Champions/Zyra.wad.client / data/characters/zyrathornplant/animations/skin0.bin,,,,0,0
+thorn_spitter,Death,Death,zyra_plant_blossom_death.anm,Champions/Zyra.wad.client / data/characters/zyrathornplant/animations/skin0.bin,,,,4,4
+thorn_spitter,Idle1,Idle1,zyra_plant_blossom_idle1.anm,Champions/Zyra.wad.client / data/characters/zyrathornplant/animations/skin0.bin,,,,0,0
+thorn_spitter,Up,Up,zyra_plant_blossom_up.anm,Champions/Zyra.wad.client / data/characters/zyrathornplant/animations/skin0.bin,,,,0,0
+tibbers,annietibbers_attack1,Attack1,annietibbers_attack1.anm,Champions/Annie.wad.client / data/characters/annietibbers/animations/skin0.bin,AnnieTibbersBasicAttack 11/30 / 366667,,AnnieTibbers_BA_ArmSwipe_01 @9,0,0
+tibbers,annietibbers_attack2,Attack2,annietibbers_attack2.anm,Champions/Annie.wad.client / data/characters/annietibbers/animations/skin0.bin,AnnieTibbersBasicAttack2 11/30 / 366667,,AnnieTibbers_BA_ArmSwipe_02 @9,0,0
+tibbers,annietibbers_death,Death,annietibbers_death.anm,Champions/Annie.wad.client / data/characters/annietibbers/animations/skin0.bin,,Play_sfx_AnnieTibbers_AnnieR_death_buffactivate @未写,,5,5
+tibbers,annietibbers_idle1,RAW_Idle1,annietibbers_idle1.anm,Champions/Annie.wad.client / data/characters/annietibbers/animations/skin0.bin,,,,0,0
+tibbers,annietibbers_run,Run,annietibbers_run.anm,Champions/Annie.wad.client / data/characters/annietibbers/animations/skin0.bin,,,,0,0
+tombstone,Death,Death,yorick_w_death.anm,Champions/Yorick.wad.client / data/characters/yorickwghoul/animations/skin0.bin,,,,1,1
+tombstone,Idle1,Idle1,yorick_w_idle1.anm,Champions/Yorick.wad.client / data/characters/yorickwghoul/animations/skin0.bin,,,,1,1
+tombstone,Spawn,Spawn,yorick_w_spawn.anm,Champions/Yorick.wad.client / data/characters/yorickwghoul/animations/skin0.bin,,,,0,0
+tristana,Attack1,Attack1,tristana_attack1.anm,Champions/Tristana.wad.client / data/characters/tristana/animations/skin0.bin,TristanaBasicAttack 6.4625/30 / 215417,,Tristana_BA_cas @5,5,0
+tristana,Attack2,Attack2,tristana_attack2.anm,Champions/Tristana.wad.client / data/characters/tristana/animations/skin0.bin,TristanaBasicAttack2 6.4625/30 / 215417,,Tristana_BA_cas @5,5,0
+tristana,Death,Death,tristana_death.anm,Champions/Tristana.wad.client / data/characters/tristana/animations/skin0.bin,,Play_sfx_Tristana_Base_Death3D_body @未写,Tristana_Emote_Death_Gun @未写,0,0
+tristana,Idle1_Base,Idle1_Base,tristana_idle01.anm,Champions/Tristana.wad.client / data/characters/tristana/animations/skin0.bin,,,,0,0
+tristana,Respawn,Respawn,tristana_respawn.anm,Champions/Tristana.wad.client / data/characters/tristana/animations/skin0.bin,,Play_sfx_Tristana_Base_Recall_winddown @未写,,0,0
+tristana,Run,Run,tristana_run.anm,Champions/Tristana.wad.client / data/characters/tristana/animations/skin0.bin,,,,0,0
+tryndamere,Death,Death,tryndamere_death.anm,Champions/Tryndamere.wad.client / data/characters/tryndamere/animations/skin0.bin,,,,7,7
+tryndamere,DeployIdle,Idle1,tryndamere_idle1.anm,Champions/Tryndamere.wad.client / data/characters/tryndamere/animations/skin0.bin,,,,0,0
+tryndamere,HeldAttack1,Attack1,tryndamere_attack1.anm,Champions/Tryndamere.wad.client / data/characters/tryndamere/animations/skin0.bin,TryndamereBasicAttack 11.5/30 / 784531,,Tryndamere_BA_Weapontrail_01 @11,0,0
+tryndamere,HeldAttack2,Attack2,tryndamere_attack2.anm,Champions/Tryndamere.wad.client / data/characters/tryndamere/animations/skin0.bin,TryndamereBasicAttack2 11.5/30 / 784531,,Tryndamere_BA_Weapontrail_02 @11,0,0
+tryndamere,HeldCrit,Crit,tryndamere_crit.anm,Champions/Tryndamere.wad.client / data/characters/tryndamere/animations/skin0.bin,TryndamereCritAttack 13/30 / 834688,,Tryndamere_BA_Weapontrail_03 @11,0,0
+tryndamere,Idle1,Idle1,tryndamere_idle1.anm,Champions/Tryndamere.wad.client / data/characters/tryndamere/animations/skin0.bin,,,,0,0
+tryndamere,Run,Run,tryndamere_run.anm,Champions/Tryndamere.wad.client / data/characters/tryndamere/animations/skin0.bin,,,Tryndamere_Run_Trail @未写,0,0
+twisted_fate,Attack1,Attack1,twistedfate_2012_attack1.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,TwistedFateBasicAttack 7.321069/30 / 244036,,TwistedFate_BA_slash_01 @6,0,0
+twisted_fate,Attack2,Attack2,twistedfate_2012_attack2.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,TwistedFateBasicAttack2 7.321069/30 / 244036,,TwistedFate_BA_slash_02 @6,0,0
+twisted_fate,Attack3,Attack3,twistedfate_2012_attack3.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,TwistedFateBasicAttack3 7.321069/30 / 244036,,TwistedFate_BA_slash_03 @6,0,0
+twisted_fate,Attack4,Attack4,twistedfate_2012_attack4.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,TwistedFateBasicAttack4 7.321069/30 / 244036,,TwistedFate_BA_slash_04 @6,0,0
+twisted_fate,Crit,Crit,twistedfate_2012_crit.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,TwistedFateCritAttack 11.62/30 / 387333,,,0,0
+twisted_fate,Death,Death,twistedfate_2012_death.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,,,,9,9
+twisted_fate,Run1,Run1,twistedfate_2012_run.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,,,,0,0
+twisted_fate,Spell1,Spell1,twistedfate_2012_spell1.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,,,,0,0
+twisted_fate,twistedfate_2012_idle1_anm,RAW_Idle1,twistedfate_2012_idle1.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,,,,0,0
+twisted_fate,twistedfate_2012_idle_enter_anm,0x54d02d78,twistedfate_2012_idle_enter.anm,Champions/TwistedFate.wad.client / data/characters/twistedfate/animations/skin0.bin,,,,0,0
+twitch,Attack1,Attack1,twitch_base_attack1.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,TwitchBasicAttack 12.74/30 / 424667,,Twitch_AA_cas @7,0,0
+twitch,Attack2,Attack2,twitch_base_attack1.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,TwitchBasicAttack2 13.16/30 / 438667,,Twitch_AA_cas @7,0,0
+twitch,Death,Death,twitch_base_death.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,,Play_sfx_Twitch_Death3D_cast @未写,,9,9
+twitch,Idle1_Base,Idle1_Base,twitch_base_idle1.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,,,,1,1
+twitch,Idle_Stealth,Idle_Stealth,twitch_base_idle_sneak.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,,,,1,1
+twitch,Respawn,Respawn,twitch_base_idlein_run1.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,,,,1,1
+twitch,Run,Run,twitch_base_run.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,,,,1,1
+twitch,Run_Stealth,Run_Stealth,twitch_base_run_sneak.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,,,,1,1
+twitch,Spell4,Spell4,twitch_base_spell4.anm,Champions/Twitch.wad.client / data/characters/twitch/animations/skin0.bin,TwitchSprayAndPrayAttack 7.5/30 / 250000,,Twitch_R_cas @8,0,0
+vine_lasher,Attack1,Attack1,zyra_plant_thorn_attack1.anm,Champions/Zyra.wad.client / data/characters/zyragraspingplant/animations/skin0.bin,ZyraEPlantAttack spellCastTime / 250000,,,0,0
+vine_lasher,Attack2,Attack2,zyra_plant_thorn_attack2.anm,Champions/Zyra.wad.client / data/characters/zyragraspingplant/animations/skin0.bin,ZyraEPlantAttack2 7.5/31 / 241935,,,0,0
+vine_lasher,Death,Death,zyra_plant_thorn_death.anm,Champions/Zyra.wad.client / data/characters/zyragraspingplant/animations/skin0.bin,,,,5,5
+vine_lasher,Idle1,Idle1,zyra_plant_thorn_idle2.anm,Champions/Zyra.wad.client / data/characters/zyragraspingplant/animations/skin0.bin,,,,0,0
+vine_lasher,Up,Up,zyra_plant_thorn_up.anm,Champions/Zyra.wad.client / data/characters/zyragraspingplant/animations/skin0.bin,,,,0,0
+void_gate,Death,Death,jade_voidgate_death.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidgate/animations/skin0.bin,,,Jade_VoidGate_Death_01 @未写,0,0
+void_gate,Idle1,Idle1,jade_voidgate_idle1.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidgate/animations/skin0.bin,,,Jade_VoidGate_Portal_Idle @未写,0,0
+void_gate,Spawn,Spawn,jade_voidgate_spawn.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidgate/animations/skin0.bin,,,Jade_VoidGate_Portal @未写,0,0
+void_gate,Spit,Spit,jade_voidgate_spit.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidgate/animations/skin0.bin,,,Jade_VoidGate_BirthSpit @未写,0,0
+void_scuttle_crab,Crab_Dance,Crab_Dance,sru_crab_dance.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin5.bin,,Play_sfx_SRU_Crab_Sru_Dance @未写,,0,0
+void_scuttle_crab,Crab_Spawn,Crab_Spawn,sru_crab_spawn.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin5.bin,,Play_sfx_SRU_Crab_Void_spawn_cast @未写,SRU_Crab_Z_Spawn @未写,0,0
+void_scuttle_crab,Idle1,Idle1,sru_crab_idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin5.bin,,,,0,0
+void_scuttle_crab,Run,Run,sru_crab_run2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_crab/animations/skin5.bin,,,SRU_Crab_Z_FootSplashes_02 @未写; SRU_Crab_Z_FootSplashes_02 @未写,0,0
+void_spawn,Death,Death,jade_voidspawn_death.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidspawn/animations/skin0.bin,,,Jade_VoidSpawn_NormalDeath_Explosion @未写,0,0
+void_spawn,Idle1,Idle1,jade_voidspawn_idle1.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidspawn/animations/skin0.bin,,,,1,1
+void_spawn,Run,Run,jade_voidspawn_run.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidspawn/animations/skin0.bin,,,,1,1
+void_spawn,VoidSpawn_Spawn_anm,0xa17752e9,jade_voidspawn_spawn.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidspawn/animations/skin0.bin,,,Jade_VoidSpawn_SpawnSplat @18; Jade_VoidSpawn_Trail @未写; Jade_VoidSpawn_spawn_spit_sound @未写; Jade_VoidSpawn_spawn_sound @23,1,1
+void_spawn,VoidSpawn_TurretAttack1_anm,0x79ddcdcd,jade_voidspawn_turretattack1.anm,Maps/Shipping/Map12.wad.client / data/characters/jade_voidspawn/animations/skin0.bin,,,Jade_VoidSpawn_TurretDeath @23; Jade_VoidSpawn_TurretDeath_EnergyBuildUP @未写; Jade_VoidSpawn_turretattack_sound @未写; Jade_VoidSpawn_BuildUpGlow @未写,5,0
+voidfish,Death,Death,melee_death.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,,Play_sfx_Belveth_BelvethRMinion_cast_death @未写,,0,0
+voidfish,Idle1,Idle1,idle.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,,,,0,0
+voidfish,Run,Run,run.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,,,,0,0
+voidfish,attack_1_anm,0xb5864f54,attack_1.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,BelvethVoidlingMeleeAttack 14.1/30 / 470000,Play_sfx_Belveth_BelvethRMinion_cast_melee @未写,,0,0
+voidfish_ranged,ranged_attack,Ranged_Attack1,ranged_attack.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,BelvethVoidlingRangedAttack 14.1/30 / 470000,Play_sfx_Belveth_BelvethRMinion_cast_ranged @11,,0,0
+voidfish_ranged,ranged_death,0x9b445e4b,ranged_death.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,,,,0,0
+voidfish_ranged,ranged_idle,0xdd06b40c,ranged_idle.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,,,,0,0
+voidfish_ranged,ranged_run,Ranged_Run,ranged_run.anm,Champions/Belveth.wad.client / data/characters/belvethvoidling/animations/skin0.bin,,,,0,0
+voidling,Attack1,Attack1,malzahar_voidling_attack1_60fps.anm,Champions/Malzahar.wad.client / data/characters/malzaharvoidling/animations/skin0.bin,MalzaharVoidlingBasicAttack 22/60 / 366667,,,0,0
+voidling,Attack2,Attack2,malzahar_voidling_attack2_60fps.anm,Champions/Malzahar.wad.client / data/characters/malzaharvoidling/animations/skin0.bin,MalzaharVoidlingBasicAttack2 22/60 / 366667,,,0,0
+voidling,Attack3,Attack3,malzahar_voidling_attack3_60fps.anm,Champions/Malzahar.wad.client / data/characters/malzaharvoidling/animations/skin0.bin,MalzaharVoidlingBasicAttack3 22/60 / 366667,,,0,0
+voidling,Death,Death,malzahar_voidling_death.anm,Champions/Malzahar.wad.client / data/characters/malzaharvoidling/animations/skin0.bin,,,,6,6
+voidling,Idle1,Idle1,malzahar_voidling_idle1.anm,Champions/Malzahar.wad.client / data/characters/malzaharvoidling/animations/skin0.bin,,,,0,0
+voidling,Run,Run,malzahar_voidling_run.anm,Champions/Malzahar.wad.client / data/characters/malzaharvoidling/animations/skin0.bin,,,,0,0
+voidmite,Idle1,Idle1,sru_horde_idle1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_horde_mini/animations/skin0.bin,,,,1,0
+voidmite,Ranged_Attack1,Ranged_Attack1,sru_horde_attack1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_horde_mini/animations/skin0.bin,SRU_Horde_MiniBasicAttack 14.1/30 / shared reference / 470000,Play_sfx_Belveth_BelvethRMinion_cast_ranged @11,,0,0
+voidmite,Ranged_Run,Ranged_Run,sru_horde_run1.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_horde_mini/animations/skin0.bin,,,,0,0
+voidmite,SRU_Horde_Mini_Death2_anm,0x9b445e4b,sru_horde_mini_death2.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_horde_mini/animations/skin0.bin,,,,0,0
+voidmite,SRU_Horde_Mini_Hatch_anm,0x124db510,sru_horde_mini_hatch.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_horde_mini/animations/skin0.bin,,,SRU_Horde_Mini_Hatch_Trail @未写,0,0
+voidmite,SRU_Horde_Mini_Hatch_anm,0x154db9c9,sru_horde_mini_hatch.anm,Maps/Shipping/Map11.wad.client / data/characters/sru_horde_mini/animations/skin0.bin,,,SRU_Horde_Mini_Hatch_Trail @未写,0,0
+xin,Attack1_Hit,Attack1_Hit,attack_aa_01_hit.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,XinZhaoBasicAttack 8.1/30 / project split / 233333,,,13,13
+xin,Attack3_Hit,Attack3_Hit,attack_aa_04_hit.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,XinZhaoBasicAttack2 7.8/30 / project split / 233333,,,13,13
+xin,Attack_AA_01_settle_XinZhaoRework_anm,0x96162dae,attack_aa_01_settle.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,1,1
+xin,Attack_AA_03_settle_XinZhaoRework_anm,0x60a99a69,attack_aa_03_settle.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,0,0
+xin,Death,Death,death.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,Play_sfx_XinZhao_Death3D_cast @未写,,4,4
+xin,IdleBase,IdleBase,idlebase.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,1,1
+xin,PassiveAA_to_Run_XinZhaoRework_anm,0xba836ecf,passiveaa_to_run.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,0,0
+xin,Passive_AA_01_XinZhaoRework_anm,0x9ae3e840,passive_aa_01.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,XinZhaoPassiveCritAttack 9/30 / 300000,,,0,0
+xin,RunBase,RunBase,runbase.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,1,0
+xin,RunIn,RunIn,runin.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,1,0
+xin,Spell3,Spell3,spell3.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,13,13
+xin,Spell4,Spell4,spell4_v2.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,XinZhao_R_Cas @未写,13,13
+xin,Spell4_To_Run,Spell4_To_Run,spell4_torun.anm,Champions/XinZhao.wad.client / data/characters/xinzhao/animations/skin0.bin,,,,1,1
+yorick,Attack1,Attack1,yorick_attack1.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,YorickBasicAttack 10/30 / 333333,,,0,0
+yorick,Attack2,Attack2,yorick_attack2.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,YorickBasicAttack2 10/30 / 333333,,,0,0
+yorick,Attack3,Attack3,yorick_attack3.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,YorickBasicAttack 10/30 / shared reference / 333333,,,0,0
+yorick,Death,Death,yorick_death.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,,Play_sfx_Yorick_Base_death @未写,Yorick_Death_HandleDust @10; Yorick_Death_HeadDust @13; Yorick_Death_anime_capefog @未写; Yorick_Death_GroundWhoosh @157; Yorick_Death_ArmWisps @未写,6,6
+yorick,Idle1,Idle1,yorick_idle1.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,,,Yorick_Idle_anime_capefog @未写,1,1
+yorick,IdleIn,IdleIn,yorick_idlein.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,,Play_sfx_Yorick_Base_idle @131,,1,1
+yorick,Run_Base,Run_Base,yorick_run.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,,,,2,1
+yorick,Spell1,Spell1,yorick_spell1.anm,Champions/Yorick.wad.client / data/characters/yorick/animations/skin0.bin,YorickQAttack 10/30 / 333333,,Yorick_Q1_Swipe @未写,8,0
+ziggs,Attack1,Attack1,ziggs_attack1.anm,Champions/Ziggs.wad.client / data/characters/ziggs/animations/skin0.bin,ZiggsBasicAttack 10/30 / 333333,,,0,0
+ziggs,Attack2,Attack2,ziggs_attack2.anm,Champions/Ziggs.wad.client / data/characters/ziggs/animations/skin0.bin,ZiggsBasicAttack2 10/30 / 333333,,,0,0
+ziggs,Death,Death,ziggs_death.anm,Champions/Ziggs.wad.client / data/characters/ziggs/animations/skin0.bin,,,Ziggs_DeathSmoke @未写; Ziggs_Death @83; Ziggs_Emote_death_sound @未写,6,6
+ziggs,Run,Run,ziggs_run.anm,Champions/Ziggs.wad.client / data/characters/ziggs/animations/skin0.bin,,,Ziggs_Audio_run @40,0,0
+ziggs,Spell1,Spell1,ziggs_spell1.anm,Champions/Ziggs.wad.client / data/characters/ziggs/animations/skin0.bin,ZiggsQ 7.5/30 / 250000,,,0,0
+ziggs,Ziggs_Idle1_anm,0xf29d5598,ziggs_idle1.anm,Champions/Ziggs.wad.client / data/characters/ziggs/animations/skin0.bin,,,,0,0

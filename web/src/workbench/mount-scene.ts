@@ -1,4 +1,5 @@
-import { ticksAt } from "../battle/time";
+import { ticksAt, ticksPerSecond } from "../battle/time";
+import { moveStatus, slowLifetime, slowSystem, WalkPath } from "../battle/status-effects";
 import {
   CanvasTexture,
   Group,
@@ -18,7 +19,7 @@ import type { Unit } from "../battle/frame";
 import { ActorModel, loadModel, releaseAsset } from "../models/index";
 import { clipRoles, type ModelProfile } from "../motion/index";
 import { openingRadius, previewFloor } from "../terrain/terrain";
-import { BodyGlyphs, slowArrowShader, slowArrowSize } from "../effects/special/body-glyphs";
+import { AttackSlow } from "../effects/special/attack-slow";
 import { controlEffects, receiverHitSystems } from "../effects/bindings/units";
 import { effectPhase } from "../effects/size/calibration";
 import { discShieldRate } from "../bindings/sun-disc";
@@ -29,7 +30,7 @@ import { GroundIntersection } from "../terrain/ground-intersection";
 import { drawControlMarks, drawHealthBar } from "../models/health-bars";
 import { ParticleActor, ParticleBackdrop, ParticleLibrary, systems } from "../effects/particles/index";
 import { RestorationHeal, restorationDuration } from "../effects/special/restoration-heal";
-import { sampleSlowRain, slowRainCount } from "../effects/special/slow-rain";
+import { HasteWind } from "../effects/special/movement";
 import { stageSizing, receiverSocket } from "./effect-mount";
 import { previewAnchors } from "./model-anchors";
 
@@ -38,7 +39,7 @@ export type MountOptions = {
   playing: boolean; speed: number; duration: number; enabled: ReadonlySet<string>;
   shield?: ShieldFit & { guide: boolean };
 };
-const stats: Record<string, { type?: string; radius?: number; transformed_stats?: { radius?: number } }> = rules;
+const stats: Record<string, { type?: string; radius?: number; transformed_stats?: { type?: string; radius?: number } }> = rules;
 const muted = new Set<string>();
 const controlsByName = new Set(Object.values(controlEffects));
 const projection = maps[0].projection;
@@ -65,16 +66,20 @@ function mountBackground() {
 function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
   const { kind, team, alternateForm, enabled } = o;
   const rule = stats[kind];
-  const radius = (alternateForm ? rule?.transformed_stats?.radius : undefined) ?? rule?.radius ?? 50;
+  const form = alternateForm ? rule?.transformed_stats : undefined;
+  const radius = form?.radius ?? rule?.radius ?? 50;
   const controls = ["Stun", "Taunt", "Freeze"].filter(id => enabled.has(id));
   for (const [control, system] of Object.entries(controlEffects))
     if (enabled.has(system)) controls.push(control);
-  const slow = enabled.has("moveSlow");
+  const slow = enabled.has("moveSlow"), haste = enabled.has("moveHaste");
   return {
     id: 1, kind, team, alternateForm, radius: radius * o.growth, air: profile.air,
+    structure: kind === "princess_tower" || kind === "nexus" || (form?.type ?? rule?.type) === "building",
     x: 0, y: 0, facing: { x: 0, y: 1 }, hp: enabled.has("bar") ? 680 : 1000, maxHp: 1000,
-    controls, activity: slow ? "March" : "Idle", frozen: controls.includes("Freeze") || controls.includes("Stasis"),
-    since: 0, skill: null, attack: null, target: null, castStart: 0, castEnd: 0, impactTick: 0, actionSerial: 0, movementRate: 1,
+    controls, activity: o.clip === profile.run && profile.run !== profile.idle ? "March" : "Idle",
+    frozen: controls.includes("Freeze") || controls.includes("Stasis"),
+    since: 0, skill: null, attack: null, target: null, castStart: 0, castEnd: 0, impactTick: 0, actionSerial: 0,
+    movementRate: slow ? 500 : haste ? 1500 : 1000,
     shield: enabled.has("shieldBar") ? 220 : 0,
     visual: { blind: enabled.has("blind"), moveSlow: slow },
     bar: { shieldCapacity: 220, bleedStacks: enabled.has("bleed") ? 3 : 0, wounds: enabled.has("wounds"),
@@ -101,9 +106,10 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
   const intersection = new GroundIntersection(.4);
   intersection.bind(floor.material);
   library.hitOcclusion.groundIntersection = intersection;
-  const heal = new RestorationHeal(), rain = new BodyGlyphs(slowRainCount, slowArrowShader);
+  const heal = new RestorationHeal(), fatigue = new AttackSlow();
+  const wind = new HasteWind(), slowPath = new WalkPath("slow");
   heal.begin(1, 0, 0);
-  effects.add(heal.root, rain.root);
+  effects.add(heal.root, fatigue.root, wind.root);
   scene.add(effects, floor, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
   let alive = true, raf = 0, previous = 0, lastUI = 0, lastAnchor = -Infinity;
   let model: ActorModel | undefined, asset: Awaited<ReturnType<typeof loadModel>> | undefined;
@@ -192,10 +198,16 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       const o = options.current, {enabled} = o;
       const u = previewUnit(o, profile);
       syncActors(enabled, rig);
-      if (o.playing && !pending.size) clock.current = (clock.current + Math.min(.1, (now - (previous || now)) / 1000) * o.speed) % o.duration;
+      if (o.playing && !pending.size) clock.current += Math.min(.1, (now - (previous || now)) / 1000) * o.speed;
       previous = now;
-      const age = Math.min(clock.current, o.duration), tick = ticksAt(age);
-      const clip = rig.actions.has(o.clip) ? o.clip : profile.idle;
+      // Persistent rain continues across the scrubber loop. Seeking still
+      // sets this same clock.
+      const age = clock.current > o.duration ? clock.current % o.duration : clock.current;
+      const tick = ticksAt(age), elapsedTick = ticksAt(clock.current);
+      // Run, then show the existing ground trace fading under the idle rig.
+      const stop = o.duration - slowLifetime;
+      const resting = enabled.has("moveSlow") && o.clip === profile.run && age >= stop;
+      const clip = !resting && rig.actions.has(o.clip) ? o.clip : profile.idle;
       const show = svg.style.display !== "none";
       if (o.growth !== lastGrowth) {
         rig.setBodyGrowth(o.growth);
@@ -204,7 +216,8 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
       // A finite clip clock can seek backwards. The normal combat loop accumulates only positive deltas.
       const period = ticksAt(rig.actions.get(clip)?.getClip().duration ?? 0);
-      const pose = u.frozen || !period ? 0 : tick <= period ? tick : tick % period;
+      const motionTick = resting ? ticksAt(age - stop) : tick;
+      const pose = u.frozen || !period ? 0 : motionTick <= period ? motionTick : motionTick % period;
       rig.sample({clip, key: clip, start: 0, end: period, blend: 0}, pose, false);
       const shieldRadius = o.shield ? o.shield.radius * body.scale.y : rig.effectBody.bodyRadius;
       const shieldClip = sizeGroups.bodyShield.some(name => enabled.has(name)) ? clip : "";
@@ -236,26 +249,62 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       // Match .wb-arena's full-map framing in this viewport before magnification.
       const map = maps[0];
       const battlePixels = Math.min(width / map.width, height / ((map.height + 2 * map.backMargin) * projection));
-      rig.updateSurface(tick, u, true, pixels / battlePixels, enabled.has("flash") ? 0 : -Infinity);
+      rig.updateSurface(tick, u, 0, true, pixels / battlePixels, enabled.has("flash") ? 0 : -Infinity);
       body.updateMatrixWorld(true);
       camera.updateMatrixWorld();
       const bodyHeight = rig.effectBody.height;
       heal.root.visible = enabled.has("heal") && age < restorationDuration;
-      rain.root.visible = enabled.has("attackSlow");
+      fatigue.root.visible = enabled.has("attackSlow") && !u.controls.includes("Stasis");
       let drawn = 0, inputs = 0, hit = false;
       if (heal.root.visible) {
         rig.bodyPoint("modelBase", heal.root.position);
         heal.root.scale.setScalar(bodyHeight / (referenceHeight * worldPerParticleUnit));
         drawn += heal.sample(age);
       }
-      if (rain.root.visible) {
-        rig.bodyPoint("modelBase", rain.root.position).y += bodyHeight / 2;
-        rain.root.scale.setScalar(bodyHeight);
-        sampleSlowRain(u.id, tick, (i,x,y,z,a) => rain.set(i,x,y,z,slowArrowSize,a));
-        drawn += rain.update();
+      if (fatigue.root.visible) {
+        rig.bodyPoint("modelBase", fatigue.root.position).y += bodyHeight / 2;
+        drawn += fatigue.sample(u.id, elapsedTick, bodyHeight, rig.effectBody.bodyRadius);
+      }
+      wind.root.visible = false;
+      const status = moveStatus(u);
+      if (status) {
+        const path = status === "slow" ? slowPath : wind.path;
+        // A stationary preview rig has no world history. Rebuild the same
+        // walk on seek as on play, ending at the origin.
+        const walker = {...u};
+        path.points.length = 0;
+        const speedPerTick = 56 * u.movementRate / 1000 / ticksPerSecond;
+        const travel = status === "slow" ? ticksAt(Math.min(age, stop)) : elapsedTick;
+        const history = status === "slow" ? Math.min(path.duration, travel) : path.duration;
+        for (let step = Math.ceil(history); step >= 0; step--) {
+          const t = step / path.duration;
+          const d = speedPerTick * Math.min(step, history);
+          walker.x = status === "slow" ? 0 : d * (.3 + .48*t);
+          walker.y = status === "slow" ? -d : -d * (1 - .25*t);
+          path.sample(walker, -Math.min(step, history), undefined);
+        }
+        for (const point of path.points) point.distance += (status === "slow" ? travel - history : travel) * speedPerTick;
+        if (status === "haste") {
+          rig.bodyPoint("modelBase", wind.root.position);
+          drawn += wind.sample(age, u.radius, 0);
+        }
       }
       for (const [name, {actor, scale, socket}] of actors) {
         const root = actor.root;
+        if (name === slowSystem) {
+          root.visible = status === "slow" && slowPath.points.length >= 2;
+          if (!root.visible) continue;
+          root.position.set(body.position.x, 0, body.position.z);
+          root.scale.setScalar(worldPerParticleUnit);
+          const phase = effectPhase(name, Math.min(age, stop), systems[name].duration);
+          actor.setWalkPath(slowPath.points, phase, 0);
+          camera.getWorldDirection(actor.viewDirection);
+          actor.sample(phase + Math.max(0, age - stop), "high", muted, true, resting ? phase : undefined);
+          root.visible = actor.drawn > 0;
+          inputs |= actor.inputs;
+          drawn += actor.drawn;
+          continue;
+        }
         const control = controlsByName.has(name);
         const shield = socket.anchor === "dynamicCenter";
         const dimensions = particleDimensions(sizePolicy(name), name,
@@ -324,7 +373,10 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       }
       if (now - lastUI > 70) {
         canvas.dataset.particles = String(drawn);
-        canvas.dataset.systems = [...actors.keys()].join(",");
+        const names = [...actors.keys()].filter(name => actors.get(name)!.actor.root.visible);
+        if (fatigue.root.visible) names.push("status/attack_slow");
+        if (wind.root.visible) names.push("status/move_haste");
+        canvas.dataset.systems = names.join(",");
         canvas.dataset.growth = String(rig.effectBody.growth);
         canvas.dataset.shieldRadius = String(shieldRadius);
         canvas.dataset.shieldJoint = o.shield?.joint ?? bodyRange.joint ?? "";
@@ -349,7 +401,8 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       observer.disconnect();
       orbit.dispose();
       for (const {actor} of actors.values()) actor.dispose();
-      rain.dispose(); heal.dispose();
+      fatigue.dispose(); heal.dispose();
+      wind.dispose();
       backdrop.dispose(); library.dispose();
       model?.dispose();
       if (asset) releaseAsset(asset);

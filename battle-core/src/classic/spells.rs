@@ -92,6 +92,7 @@ impl SpellCast {
         let id = game.battle.next_id;
         game.battle.next_id += 1;
         game.battle.emit(crate::Fact::SpellPlayed {
+            skill: skill["id"].as_str(),
             range: number(spec, "range", 0.),
             wave_width: number(spec, "wave_width", 0.),
             speed: number(spec, "speed", 0.),
@@ -642,7 +643,9 @@ impl ClassicMatch {
             let first = changes.len();
             cast.run(self, changes, &mut pool);
             for change in &mut changes[first..] {
-                change.credit = self.battle.owners.get(&cast.id).copied();
+                // The combat source may be the team's nexus. Keep the actual
+                // cast for both kill rewards and per-card damage attribution.
+                change.credited_spell = Some(cast.id);
             }
         }
         casts.retain(|cast| cast.active_after(self));

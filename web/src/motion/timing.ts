@@ -46,16 +46,20 @@ export function phaseMotion(
 ): Motion {
   const lengths = sequence.clips.map((_, i) => sequence.durations?.[i] ?? 1);
   const total = lengths.reduce((a, b) => a + b, 0) || 1;
-  let phaseStart = start;
+  let phaseStart = start, entry = 0;
   for (let i = 0; i < lengths.length; i++) {
     const phaseEnd = phaseStart + ((end - start) * lengths[i]) / total;
+    const range = sequence.clip_ranges?.[i];
+    // Adjacent cuts of the same take only change the sampling speed (Sett W).
+    // A repeated clip starting over (Gwen Q) is a fresh entry and emitter.
+    if (!range || sequence.clips[i - 1] !== sequence.clips[i] ||
+        sequence.clip_ranges?.[i - 1]?.[1] !== range[0]) entry = i;
     if (tick < phaseEnd || i === lengths.length - 1) {
-      const range = sequence.clip_ranges?.[i];
       return {
         clip: sequence.clips[i],
         sequence: key,
         exitBlend: sequence.blend_out === undefined ? undefined : sequence.blend_out * ticksPerSecond,
-        key: key + ":" + i,
+        key: key + ":" + entry,
         start: phaseStart,
         end: phaseEnd,
         clipStart: range?.[0],

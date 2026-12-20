@@ -902,6 +902,18 @@ main:has(.wb) {
 .comparison-number { justify-content: space-between; font-size: .86rem; }
 .comparison-number input { width: 6.5em; }
 .comparison-error { position: absolute; top: .5rem; left: .5rem; }
+@media (max-height: 800px) {
+  .comparison-layout { grid-template-rows: minmax(0, 1fr); }
+  .comparison-controls section { padding: .38rem .6rem; }
+  .comparison-controls section, .comparison-fields { gap: .3rem; }
+  .comparison-controls section > button { margin-top: 0; }
+  .comparison-controls button, .comparison-controls input { padding-block: .25rem; }
+}
+@media (max-height: 670px) {
+  .comparison-controls section, .comparison-fields { gap: .2rem; }
+  .comparison-controls h2 { font-size: .875rem; }
+  .comparison-controls button, .comparison-controls input { padding-block: .18rem; line-height: 1.45; }
+}
 
 .wb-anchor-toggle {
   position: absolute;
@@ -929,7 +941,7 @@ main:has(.wb) {
 .wb-mounts .choice button { overflow-wrap: anywhere; }
 .wb-mounts .choice > button { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; display: block; }
 .wb-mounts small { color: #b8cacf; overflow-wrap: anywhere; }
-.wb-shield-fit { display: grid; gap: .45rem; grid-template-columns: minmax(0, 1fr); }
+.wb-shield-fit { display: grid; gap: .45rem; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
 .wb-shield-fit h2 { margin: 0; }
 .wb-shield-fit input { flex: 1; min-width: 0; }
 .wb-shield-fit output { min-width: 3em; text-align: right; }
@@ -956,3 +968,49 @@ main:has(.wb) {
 .wb-mount-hits .choice-heading { background: #24363e; color: #e8cf91; font-size: .8rem; padding: .35rem; }
 .wb-mount-hits .choice-list button { text-align: left; border: none; background: transparent; }
 .wb-mount-hits .choice-list button.highlight, .wb-mount-hits .choice-list button:hover { background: #34434b; }
+
+/* Keep the preview and all mount controls in the same viewport. */
+.wb-mounts {
+  grid-template-columns: minmax(min(442px, 42vw), .72fr) minmax(0, 1.5fr);
+  container-type: size;
+}
+.wb-shield-fit > :is(label, small, div.wb-row) { grid-column: 1 / -1; }
+@container (height < 930px) {
+  .wb-mounts .wb-tools section { padding: .45rem .55rem; }
+  .wb-mounts .wb-tools section:first-child .choice {
+    order: 0; flex: 1; min-width: 0; display: flex; align-items: center; gap: .4rem;
+  }
+  .wb-mounts .wb-tools section:first-child .choice > button { flex: 1; min-width: 0; }
+  .wb-mounts .wb-tools .field-label { white-space: nowrap; }
+  .wb-mounts .wb-mount-group {
+    display: grid;
+    grid-template-columns: 4.7rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: .25rem;
+  }
+  .wb-mounts .wb-tools h2 { font-size: .875rem; margin-bottom: 0; }
+  .wb-mounts .wb-tools button { padding: .32rem .34rem; font-size: .82rem; }
+  .wb-mounts .wb-tools .wb-row { gap: .26rem; }
+  .wb-mounts .wb-shield-fit { gap: .25rem .6rem; font-size: .875rem; }
+}
+@container (height < 630px) {
+  .wb-mounts .wb-tools section { padding: .3rem .45rem; }
+  .wb-mounts .wb-tools .wb-mount-group { grid-template-columns: 4.3rem minmax(0, 1fr); }
+  .wb-mounts .wb-tools h2 { font-size: .84rem; }
+  .wb-mounts .wb-tools button { padding: .23rem .32rem; font-size: .8rem; }
+  .wb-mounts .wb-mount-hits input { padding: .27rem; }
+}
+
+@media (max-width: 1260px) {
+  .wb-head, .wb-head > .wb-row { gap: .3rem; }
+  .wb-head h1 { font-size: 1.25rem; }
+  .wb-head button { font-size: .8rem; padding-inline: .4rem; }
+}
+@container (height < 515px) {
+  .wb-mounts .wb-tools { font-size: .8rem; }
+  .wb-mounts .wb-tools section { padding-block: .2rem; }
+  .wb-mounts .wb-tools .wb-row { gap: .2rem; }
+  .wb-mounts .wb-tools button { padding: .18rem .28rem; line-height: 1.4; }
+  .wb-mounts .wb-shield-fit { font-size: .8rem; }
+  .wb-mounts .wb-mount-hits .choice { margin-top: .2rem; }
+}

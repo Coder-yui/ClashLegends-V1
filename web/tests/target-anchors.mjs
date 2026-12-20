@@ -189,55 +189,144 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   frame.cues = [{ seq: 8, tick: 44, fact: { kind: "health", data: { target: small.id, change: 0, heal_cast: 122 } } }];
   await draw(44);
   if (healed.some(u => pulse(u.id))) throw Error("expired healing or shield-only pulse");
-  const priorDrops = new Map();
-  const births = new Map(healed.map(u => [u.id, [new Set(), new Set()]]));
-  for (let tick = 60; tick < 100; tick++) {
+  const fallY = [];
+  for (let tick = 60; tick <= 84; tick++) {
     await draw(tick);
     for (const u of healed) {
-      const rain = view.effects.slowRain.get(u.id).rain, rig = view.actors.get(u.id);
-      const center = rig.bodyPoint("center", v);
-      near(rain.root.position.x, center.x, "torso X");
-      near(rain.root.position.z, center.z, "torso Z");
-      near(rain.root.scale.x, rig.effectBody.height, "rain follows size");
-      if (rain.centers.count !== 10) throw Error("expected eight core drops and two rim drops");
-      const previous = priorDrops.get(u.id), current = [];
-      for (let i = 0; i < rain.centers.count; i++) {
-        const rim = i >= 8, first = rim ? 8 : 0, cadence = rim ? 8 : 2;
-        const birth = (tick + u.id % 16 + (rim ? 1 : 0)) % cadence === 0;
-        const x = rain.centers.getX(i), y = rain.centers.getY(i), z = rain.centers.getZ(i);
-        const alpha = rain.opacity.getX(i), radius = Math.hypot(x, z);
-        if (radius > (rim ? .30001 : .23001) || (rim && radius < .22999))
-          throw Error("drop outside its radial band on " + u.kind);
-        if (birth && i === first) {
-          births.get(u.id)[Number(rim)].add(radius);
-          near(rain.root.position.y + y * rig.effectBody.height,
-            rig.bodyPoint("modelBase", v).y + .90 * rig.effectBody.height, "common world entry plane");
-        } else if (previous) {
-          const old = previous[birth ? i - 1 : i];
-          near(x, old.x, "straight vertical path X");
-          near(z, old.z, "straight vertical path Z");
-          near(y, old.y - .70 / 16, "distance fallen per tick");
-          if (old.y < .05 && alpha >= old.alpha) throw Error("drop must fade");
-        }
-        current.push({ x, y, z, alpha });
+      const fall = view.effects.attackSlow.get(u.id).effect, rig = view.actors.get(u.id);
+      const base = rig.bodyPoint("modelBase", v);
+      near(fall.root.position.x, base.x, "rain follows X");
+      near(fall.root.position.z, base.z, "rain follows Z");
+      near(fall.root.position.y, base.y + rig.effectBody.height / 2, "rain follows torso");
+      near(fall.root.scale.x, rig.effectBody.bodyRadius, "rain radius follows wearer");
+      near(fall.root.scale.z, fall.root.scale.x, "circular cross section");
+      near(fall.root.scale.y, rig.effectBody.height, "rain spans model height");
+      if (fall.drawn < 18 || !fall.root.material.depthTest) throw Error("missing depth-tested rain");
+      let inner = 0, outer = 0;
+      for (let i = 0; i < fall.drawn; i++) {
+        const r = Math.hypot(fall.drops.getX(i), fall.drops.getZ(i));
+        if (r > 1.001) throw Error("rain outside the cylinder");
+        if (r < .6) inner++;
+        if (r > .74) outer++;
       }
-      priorDrops.set(u.id, current);
+      if (!inner || !outer) throw Error("rain must fill the disk");
+      if (u === small) fallY.push(fall.drops.getY(0));
     }
   }
-  for (const [core, rim] of births.values()) {
-    if (Math.max(...core) < .20) throw Error("core rain never reaches the widened area");
-    if (core.size !== 20 || rim.size !== 5) throw Error("expected fresh core and rim positions at a 4:1 rate");
+  if (Math.max(...fallY) < .4 || Math.min(...fallY) > -.56) throw Error("missing full downward travel");
+  for (let i = 1; i < fallY.length; i++)
+    if (fallY[i] >= fallY[i-1] && fallY[i-1] > -.5) throw Error("stroke turned back inside the cylinder");
+  const beforeWalk = {x:small.x, y:small.y, activity:small.activity, movementRate:1000};
+  Object.assign(small, {activity:"March", movementRate:500});
+  Object.assign(small.visual, {moveSlow:true, walked:true});
+  await draw(85);
+  const groundTraces = () => [...view.effects.instances.values()].filter(f =>
+    f.name === "status/move_slow" && f.sizeOwner === small.id);
+  const slowTrail = () => groundTraces().find(f => f.cutoff === undefined);
+  // One seat starts fresh, the other is already past the native emitter's end.
+  if (seat) view.effects.slowPaths.get(small.id).start -= 200;
+  if (slowTrail()) throw Error("first sample cannot invent a trail");
+  for (let i=1; i<=8; i++) {
+    if (i<5) small.x+=2; else small.y-=2;
+    await draw(85+i, () => !!slowTrail()?.actor?.drawn);
   }
-  // The geometry-only view projects the same cylinder and keeps the 30 degree sign legible.
+  const native = slowTrail().actor, layer = native.track.layers[0];
+  if (!native.track.hostDrivenWake || layer.quadType !== 5 || layer.trail?.mode !== 1 ||
+    !layer.textureFile || !layer.multFile || !layer.erosionFile)
+    throw Error("missing original Global_Slow WAKE layer or texture");
+  const strip = native.batches.get(0).mesh.geometry;
+  if (strip.drawRange.count < 12) throw Error("missing walk samples");
+  const sign = seat ? -1 : 1;
+  const segments = strip.drawRange.count / 6;
+  const world = i => {
+    const pos = strip.attributes.position;
+    return v.clone().fromBufferAttribute(pos,i).lerp(v.clone().fromBufferAttribute(pos,i+1),.5)
+      .multiplyScalar(native.root.scale.x).applyQuaternion(native.root.quaternion);
+  };
+  const tail = world(segments*2), tip = world(0);
+  near(tip.x, 0, "wake starts under the walker X");
+  near(tip.z, 0, "wake starts under the walker Z");
+  const initialGap = seat ? 0 : 2/3;
+  near(tail.x * sign, -8 + initialGap, "trail follows original X");
+  near(tail.z * sign, 8, "trail follows original Z");
+  near(native.root.position.y + tip.y, .4, "wake starts at the arena surface");
+  near(native.root.position.y + tail.y, .4, "wake stays on the arena surface");
+  const mesh = native.batches.get(0).mesh;
+  if (!mesh.material.transparent || mesh.renderOrder <= view.ground.mesh.renderOrder)
+    throw Error("wake lost behind the affiliation disk");
+  const uv = strip.attributes.uv;
+  near(Math.abs(uv.getX(0)-uv.getX(segments*2)), (16-initialGap)/(.4*500), "wake U follows travelled distance");
+  const maskAt = i => uv.getX(i) + native.batches.get(0).data.array[40*i+31];
+  near(maskAt(0), 0, "new mask edge");
+  near(maskAt(segments*2), 1, "old mask edge");
+  near(maskAt(2*Math.floor(segments/2)), Math.floor(segments/2)/segments, "mask covers a short walk");
+  const contact = native.root.position.clone(), u0 = uv.getX(0);
+  small.visual.walked = false;
+  small.x += 8;
+  await draw(94);
+  if (slowTrail()) throw Error("outside displacement during pursuit produced a trail");
+  const old = groundTraces()[0];
+  if (!old || old.actor !== native || old.cutoff === undefined) throw Error("retired walk vanished");
+  near(native.root.position.distanceTo(contact), 0, "footprint stayed behind");
+  near(uv.getX(0), u0, "ground texture stayed put");
+  small.visual.walked = true;
+  small.x += 2;
+  await draw(95);
+  if (slowTrail()) throw Error("connected to the forced displacement");
+  small.x += 1;
+  await draw(95.5);
+  if (groundTraces().length !== 2 || slowTrail().actor === native)
+    throw Error("restarting dragged or erased an old trace");
+  near(native.root.position.distanceTo(contact), 0, "restart moved an old trace");
+  small.visual.moveSlow = false;
+  small.movementRate = 1500;
+  const wind = () => view.effects.haste.get(small.id)?.effect;
+  await draw(96);
+  if (wind().drawn !== 2 || wind().root.renderOrder <= view.ground.mesh.renderOrder)
+    throw Error("wrong haste start or affiliation draw order");
+  if (groundTraces().some(f => f.cutoff === undefined)) throw Error("expiry still emits");
+  small.y -= 4;
+  await draw(97);
+  if (wind().drawn !== 3) throw Error("missing haste ribbon");
+  Object.assign(small, beforeWalk);
+  await draw(98);
+  if (wind()) throw Error("movement effect survived expiry");
   const ctx = document.createElement("canvas").getContext("2d");
-  let path = [], arrows = [];
-  ctx.moveTo = (x, y) => { path = [[x, y]]; };
-  ctx.lineTo = (x, y) => { path.push([x, y]); };
-  ctx.stroke = () => { if (ctx.strokeStyle === "#c38f9f") arrows.push(path); };
-  drawHealthBar(ctx, small, true, 0, 0, 1, 0, 45.5, { fallbackSeat: seat });
-  if (arrows.length !== 10) throw Error("fallback rain count");
-  const [left, tip, right] = arrows[0];
-  near(Math.atan2(right[0]-left[0], 2*(tip[1]-left[1])) * 360 / Math.PI, 30, "angle at the tip");
+  for (const team of [0, 1]) {
+    const ally = team === seat;
+    for (const kind of ["nexus", "princess_tower", "melee_minion"]) {
+      const u = unit(kind, 19);
+      u.team = team;
+      ctx.clearRect(0, 0, 300, 150);
+      const offset = kind === "nexus" ? (ally ? 84 : -80) : kind === "princess_tower" ? (ally ? -40 : -76) : -10.5;
+      drawHealthBar(ctx, u, ally, 150, 75 - offset, 1, 0, 45);
+      const [r, g, b] = ctx.getImageData(144, kind === "melee_minion" ? 77 : 68, 1, 1).data;
+      if ([r, g, b].join() !== (ally ? "57,148,239" : "242,71,66"))
+        throw Error("health bar assigned to wrong side " + [kind, seat, team, r, g, b]);
+    }
+  }
+  const bounds = (radius, x) => {
+    ctx.clearRect(0, 0, 300, 150);
+    const u = {...small, radius, visual:{blind:true}};
+    drawHealthBar(ctx, u, true, 150, 135, 1, 0, 45, {head:{x, y:48}});
+    const rgba = ctx.getImageData(0,0,300,85).data;
+    const xs=[], ys=[];
+    for (let i=3; i<rgba.length; i+=4) if (rgba[i]) {
+      xs.push((i>>2)%300);
+      ys.push(Math.floor((i>>2)/300));
+    }
+    if (!xs.length) throw Error("missing blind eye");
+    near((Math.max(...xs)+Math.min(...xs)+1)/2, x, "blind follows head X");
+    near((Math.max(...ys)+Math.min(...ys)+1)/2, 48, "blind follows head Y");
+    return [Math.max(...xs)-Math.min(...xs)+1, Math.max(...ys)-Math.min(...ys)+1];
+  };
+  const eye = bounds(10,110);
+  if (eye[0] < 23 || eye[0] > 29 || String(eye) !== String(bounds(46,190))) throw Error("blind size " + eye);
+  let strokes = 0;
+  const gradient = ctx.createLinearGradient.bind(ctx);
+  ctx.createLinearGradient = (...args) => { if (args[1] < args[3]) strokes++; return gradient(...args); };
+  drawHealthBar(ctx, small, true, 0, 0, .8, 0, 45.5, { fallbackSeat: seat });
+  if (strokes < 18) throw Error("fallback stroke count " + strokes);
   // Same frozen, healed and slowed target, inside two independent persistent shields.
   const baseRadius = 12;
   small.controls = ["Freeze"];
@@ -248,7 +337,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   const thunderKey = "unit/" + small.id + "/medium_lightning/shield";
   const refs = () => {
     const rig = view.actors.get(small.id);
-    return [pulse(small.id).pulse.root, view.effects.slowRain.get(small.id).rain.root, rig.flakes,
+    return [pulse(small.id).pulse.root, view.effects.attackSlow.get(small.id).effect.root, rig.flakes,
       fx(poolKey).actor.root, fx(thunderKey).actor.root];
   };
   const read = () => refs().map(root => root.getWorldScale(v).y);
@@ -292,10 +381,10 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   small.controls = [];
   view.effects.quality = "off";
   await draw(115);
-  if (!view.effects.slowRain.has(small.id)) throw Error("status missing with decorative particles off");
+  if (!view.effects.attackSlow.has(small.id)) throw Error("status missing with decorative particles off");
   small.visual.attackSlow = false;
   await draw(116);
-  if (view.effects.slowRain.has(small.id)) throw Error("rain survived the status");
+  if (view.effects.attackSlow.has(small.id)) throw Error("rain survived the status");
   // A tower keeps firing at one spot while the recipient alternates attack clips.
   view.effects.quality = "high";
   model = view.actors.get(target.id);
@@ -410,7 +499,11 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   frame.cues = impacts.map(fact => ({seq: ++seq, tick: 165, fact}));
   const bursts = frame.cues.map(e => (e.fact.kind === "spellContact" ? "skill-hit/" : "phase/") + e.seq);
   await draw(166, () => bursts.every(key => fx(key)?.actor));
-  for (const key of bursts) near(fx(key).position.distanceTo(parked), 0, "per-target skill contact");
+  for (const key of bursts) {
+    const contact = fx(key);
+    const point = contact.name === "xin_dash/hit" ? parked.clone().setY(0) : parked;
+    near(contact.position.distanceTo(point), 0, contact.name + " contact");
+  }
   // The same receiver has an allied disc shield and takes an enemy disc hit.
   // The shield follows the posed joint while both attack segments use the body.
   const solar = "unit/" + target.id + "/sun_disc/shield";
@@ -468,7 +561,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   // even when the shooter has changed size since firing.
   const shooters = ["ranged_minion", "siege_minion"].map((kind, i) =>
     ({ ...unit(kind, 301 + i), team: seat, radius: rules[kind].radius }));
-  const heavy = { ...unit("super_minion", 303), team: 1, radius: rules.super_minion.radius };
+  const heavy = { ...unit("super_minion", 303), team: 1 - seat, radius: rules.super_minion.radius };
   view.reset();
   frame.units = [heavy, ...shooters];
   frame.cues = [];
@@ -477,6 +570,9 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     origin: { x: u.x, y: u.y }, position: { x: u.x, y: u.y + 1 }, empowered: false }));
   const readyShots = () => frame.shots.every(s => view.launches.has(s.id));
   await draw(181, readyShots);
+  if (view.actors.get(heavy.id).profile.asset !== "super-chaos" ||
+      shooters.some(u => !view.actors.get(u.id).profile.asset.endsWith("-order")))
+    throw Error("minion models do not match the viewer");
   const heightsAtRelease = frame.shots.map(s => view.launches.get(s.id).world.y);
   const heavyRoot = view.actors.get(heavy.id).root.position.y;
   if (!(heavyRoot < -1)) throw Error("expected calibrated red super minion");
@@ -498,6 +594,13 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     target: t.id, sourceKind: "siege_minion", born: 190, origin: { x: t.x, y: t.y + 120 },
     position: { x: t.x, y: t.y }, contact: { from: { x: t.x, y: t.y + 6 }, tick: 196, fraction: 1 } }));
   await draw(197, () => frame.shots.every(s => fx("shot/" + s.id)?.actor));
+  for (const tower of frame.units) {
+    const side = tower.team === seat ? "blue" : "red";
+    const model = view.actors.get(tower.id);
+    if (model.profile.asset !== "princess_tower-" + side ||
+        (model.root.position.z > 0) !== (tower.team === seat))
+      throw Error("tower color or position mismatched for seat " + seat);
+  }
   for (const s of frame.shots) {
     const midpoint = view.actors.get(s.target).bodyPoint("center", v.clone());
     near(midpoint.y, 88.486, "tower target height");
@@ -550,6 +653,122 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(fx("spell-contact/931").position.y, 0, "ground inferno hit after seek");
   for (const key of ["spell-contact/930", "spell-contact/931"])
     near(fx(key).actor.root.scale.x, 0.4, "inferno hit independent of radius");
+
+  // Compare the same model on both teams, from each seat. The flash changes
+  // the actual framebuffer while the static target and HUD stay in place.
+  view.reset();
+  frame.impactTails = [];
+  frame.units = ["ashe", "ashe", "princess_tower", "apex_turret",
+    "training_unit_dummy", "powder_keg", "melee_minion", "ranged_minion"].map((kind, i) => ({
+    ...unit(kind, i + 1), team: i % 2, x: 90 + 180 * (i % 4), y: i < 4 ? 420 : 860,
+    radius: rules[kind]?.radius ?? 30, structure: kind === "princess_tower" || rules[kind]?.type === "building",
+  }));
+  const damage = (u, tick, killed = false) => ({ seq: ++seq, tick,
+    fact: { kind: "damage", data: { target: u.id, source: 900, lost: 10, killed } } });
+  await draw(230);
+  const rigs = frame.units.map(u => view.actors.get(u.id));
+  const gl = view.renderer.getContext();
+  const pixels = rig => {
+    const point = rig.bodyPoint("center", v).project(view.camera);
+    const rgba = new Uint8Array(80 * 80 * 4);
+    gl.readPixels((point.x + 1) * canvas.width / 2 - 40, (point.y + 1) * canvas.height / 2 - 40,
+      80, 80, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    return rgba;
+  };
+  const unlit = rigs.map(pixels);
+  const aim = rigs[0].bodyPoint("center", v.clone()), bar = view.bars.get(1);
+  frame.cues = frame.units.map((u, i) => damage(u, 230, i === 7));
+  for (const i of [4, 5]) frame.units[i].bodyAction = ["hit", 230, frame.cues[i].seq];
+  await draw(230);
+  for (const i of [0, 1, 2, 3, 6]) {
+    const after = pixels(rigs[i]), ally = frame.units[i].team === seat;
+    let changed = 0;
+    for (let j = 0; j < after.length; j += 4) {
+      const red = after[j] - unlit[i][j], blue = after[j + 2] - unlit[i][j + 2];
+      if ((ally ? blue - red : red - blue) > 25) changed++;
+    }
+    if (changed < 60) throw Error("missing team flash " + [seat, i, changed]);
+  }
+  const roll = () => rigs[0].root.rotation.z;
+  const kick = roll();
+  if (Math.abs(kick) < .01 || Math.abs(kick) > .08 || !rigs[1].root.rotation.z || !rigs[6].root.rotation.z)
+    throw Error("expected small hit shake for both teams and minions");
+  for (const i of [2, 3, 4, 5, 7]) near(rigs[i].root.rotation.z, 0, "building, hit clip or lethal shake");
+  if (rigs[4].playing().clip !== "Hit" || rigs[5].playing().clip !== "Timer") throw Error("lost dedicated hit clip");
+  near(rigs[0].bodyPoint("center", v).distanceTo(aim), 0, "hit moved static target");
+  near(view.bars.get(1), bar, "hit moved health bar");
+  await draw(230);
+  near(roll(), kick, "paused hit accumulated roll");
+  frame.cues = [damage(frame.units[0], 231)];
+  await draw(231);
+  if (roll() * kick >= 0 || Math.abs(roll()) >= Math.abs(kick))
+    throw Error("rapid hit restarted the reaction or failed to recoil");
+  near(rigs[2].hitStrength.value, .11, "tower flash halfway through its fade");
+  await draw(231.99);
+  if (rigs[0].surface !== "hit") throw Error("flash ended before 100 ms");
+  await draw(232);
+  if (rigs[0].surface === "hit" || rigs[2].surface === "hit" || !roll())
+    throw Error("100 ms flash must end before the shake");
+  await draw(233);
+  near(roll(), 0, "residual hit shake");
+  frame.cues = [damage(frame.units[0], 234)];
+  await draw(234);
+  near(roll(), kick, "next hit after cooldown");
+  view.render(frame, 234, 237);
+  near(roll(), 0, "hit held through the end of the match");
+  if (rigs[0].surface === "hit") throw Error("hit tint held through the end of the match");
+  view.reset(seq);
+  await draw(234);
+  near(view.actors.get(1).root.rotation.z, 0, "hit replayed on seek");
+
+  // The second archer plays the same clip without taking damage.
+  frame.units = frame.units.slice(0, 2);
+  const swing = { cycle: 1, start: 248, release: 252, end: 264 };
+  for (const [tick, clip, state] of [
+    [242, "Run", { activity: "March", since: 240, movementRate: 1000 }],
+    [250, "Attack1", { activity: "Windup", attack: { ...swing, released: false } }],
+    [255, "Attack1", { activity: "Recover", attack: { ...swing, released: true } }],
+    [268, "Spell2", { skill: "ashe.volley", castStart: 266, impactTick: 272, castEnd: 282 }],
+  ]) {
+    frame.units = frame.units.map(u => ({ ...u, activity: "Idle", attack: null, ...state }));
+    frame.cues = [];
+    await draw(tick - 1);
+    frame.cues = [damage(frame.units[0], tick)];
+    for (const at of [tick, tick + 1]) {
+      await draw(at);
+      const hit = view.actors.get(1), control = view.actors.get(2);
+      if (!hit.root.rotation.z || control.root.rotation.z || hit.playing().clip !== clip || control.playing().clip !== clip)
+        throw Error("hit overlay interrupted " + clip + " at " + at);
+      near(hit.playing().time, control.playing().time, clip + " playback during hit");
+    }
+  }
+  const archer = frame.units[0], frozenRig = view.actors.get(archer.id);
+  const setFreeze = tick => {
+    archer.frozen = tick !== undefined;
+    archer.controls = archer.frozen ? ["Freeze"] : [];
+    archer.frozenPose = archer.frozen ? { tick, controls: [] } : undefined;
+  };
+  setFreeze(269);
+  await draw(269);
+  near(frozenRig.root.rotation.z, 0, "freeze must cancel active roll immediately");
+  setFreeze();
+  await draw(270);
+  near(frozenRig.root.rotation.z, 0, "thaw resumed cancelled roll");
+  setFreeze(271);
+  await draw(271);
+  const heldTime = frozenRig.playing().time;
+  frame.cues = [damage(archer, 272)];
+  await draw(272);
+  if (frozenRig.surface !== "freeze" || !frozenRig.hitStrength.value)
+    throw Error("frozen target lost ice or hit flash");
+  near(frozenRig.playing().time, heldTime, "frozen cast advanced on damage");
+  near(frozenRig.root.rotation.z, 0, "hit shook frozen target");
+  setFreeze();
+  await draw(273);
+  near(frozenRig.root.rotation.z, 0, "hit during freeze shook target after thaw");
+  frame.cues = [damage(archer, 276)];
+  await draw(276);
+  near(frozenRig.root.rotation.z, kick, "new hit after thaw must shake");
   view.dispose();
   canvas.remove();
   return heights;

@@ -34,7 +34,22 @@ for (const [name, asset] of Object.entries(catalog.systems)) {
   // Sett's two swipe trails emit by speed. Supply synthetic travel only in
   // this fixture so they can produce adjacent knots without an animated rig.
   const motion = name === "sett/anim_w_max_swipe" ? { ...h, missileSpeed: 100 } : h;
-  const live = prepareLive(h.definition, h.layers, motion, asset.sizeLayers)(345);
+  const makeLive = prepareLive(h.definition, h.layers, motion, asset.sizeLayers);
+  const live = makeLive(345);
+  if (name === "status/move_slow") {
+    const stopped = makeLive(345);
+    const newest = column => stopped.rows[(stopped.offsets[1]-1)*h.width + column];
+    stopped.advanceTo(2);
+    stopped.advanceTo(3, 2);
+    assert.equal(newest(38), 2, "last birth stayed on the final active frame");
+    assert(Math.abs(newest(10) - .666) < .005, "native SeparateLingerColor after one second");
+    live.advanceTo(3);
+    assert.equal(live.rows[(live.offsets[1]-1)*h.width+38], 3, "stopping one wearer affected another");
+    stopped.advanceTo(4, 2);
+    assert(stopped.offsets[1] < 2, "expired wake still forms a strip");
+    stopped.advanceTo(3);
+    assert.equal(newest(38), 3, "seek to active loop after decay");
+  }
   const seen = new Set(), multi = new Set();
   for (let frame = 0; frame <= Math.ceil(h.liveHz * h.duration); frame++) {
     live.advanceTo(frame / h.liveHz);

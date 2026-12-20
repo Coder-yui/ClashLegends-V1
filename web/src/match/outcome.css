@@ -1,0 +1,275 @@
+/* A short ribbon clears the field before the first engagement. */
+.battle-phase {
+  position: absolute;
+  top: 31%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 1;
+  pointer-events: none;
+  color: #ffe3a1;
+  text-shadow: 0 2px 3px #030a12, 0 0 15px #eabf686e;
+  text-align: center;
+  background: linear-gradient(90deg, transparent, #061622e8 26% 74%, transparent);
+  font: bold clamp(20px, 3.5dvh, 34px)/1.75 "Songti SC", "STSong", serif;
+  width: min(93vw, 15em);
+  letter-spacing: .18em;
+  text-indent: .18em;
+}
+.battle-phase[data-phase="overtime"] {
+  top: 23%;
+  color: #ffbb89;
+  background: linear-gradient(90deg, transparent, #310d19eb 26% 74%, transparent);
+}
+.battle-phase::before, .battle-phase::after {
+  content: "";
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 10%, currentColor, transparent 90%);
+}
+.battle-phase span { display: block; }
+.battle-ended {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(20px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom));
+}
+.battle-ended .battle-stage { pointer-events: none; }
+.battle-ended > .battle-stage { position: fixed; }
+.battle-ended:not([data-finishing])::before,
+.battle-ended[data-finishing]::after {
+  content: "";
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 88% at center, #04121bec 12%, #04121bb5 58%, transparent),
+    linear-gradient(#020b16bd, #020b1666 42%, #020b16de);
+  pointer-events: none;
+}
+.battle-ended[data-finishing]::after {
+  background: radial-gradient(ellipse 62% 78% at center, transparent 55%, #050c17aa);
+}
+.battle-ended[data-finishing] > :is(.battle-top, .battle-controls) { opacity: 0; }
+.battle-ended .result-fullscreen, .battle-ended .skip-finale {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 3;
+  padding: 10px 12px;
+  background: #04131dd9;
+}
+.battle-ended .result-fullscreen {
+  color: #e2cfab;
+  border-color: #d4ac6647;
+}
+.battle-result, .replay-outcome {
+  --light: #fff7d5;
+  --accent: #ffdb84;
+  --shade: #cd8238;
+  --glow: #0faad6;
+}
+[data-outcome="loss"] {
+  --light: #ffe7ce;
+  --accent: #f7a38c;
+  --shade: #ae4740;
+  --glow: #cf4236;
+}
+[data-outcome="draw"] {
+  --light: #ecfdff;
+  --accent: #b6dbe8;
+  --shade: #6e98ac;
+  --glow: #83b1da;
+}
+.replay-outcome {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: 12px;
+  font: bold 22px/1.8 "Songti SC", "STSong", serif;
+  padding-inline: 18px;
+  color: var(--accent);
+  background: linear-gradient(100deg, #08131fd4, #152431f5);
+  border-block: 1px solid var(--accent);
+  pointer-events: none;
+}
+.battle-result {
+  position: relative;
+  margin: auto;
+  z-index: 2;
+  text-align: center;
+  width: min(94vw, 600px);
+  color: var(--accent);
+  --crest-size: min(78vw, 40dvh, 398px);
+}
+.result-title {
+  position: relative;
+  isolation: isolate;
+}
+.result-crest {
+  position: relative;
+  width: var(--crest-size);
+  margin: auto;
+  aspect-ratio: 2;
+}
+.result-crest::before {
+  content: "";
+  position: absolute;
+  inset: -50% -12%;
+  z-index: -1;
+  background: radial-gradient(ellipse closest-side, var(--glow), transparent);
+  opacity: .47;
+}
+.result-crest i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/play/media/outcome.webp") center top / 100% auto no-repeat;
+  filter: drop-shadow(0 6px 8px #000b);
+}
+[data-outcome="loss"] .result-crest i { background-position: center bottom; }
+[data-outcome="draw"] .result-crest i {
+  background: url("/play/media/crest.webp") center / contain no-repeat;
+  filter: grayscale(.85) drop-shadow(0 5px 8px #0009);
+}
+.result-crest span {
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 52%;
+  height: 90%;
+  background: radial-gradient(closest-side, #fffbdf, transparent 73%),
+    radial-gradient(closest-side, var(--accent), transparent) center / 100% 6% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.battle-result h1 {
+  margin: 0 auto;
+  font-size: clamp(26px, 5vw, 38px);
+  line-height: 1.24;
+  outline: none;
+}
+.battle-result[data-outcome] h1 {
+  position: relative;
+  width: max-content;
+  font-size: clamp(45px, min(18vw, 10.5dvh), 98px);
+  font-weight: 900;
+  letter-spacing: .18em;
+  text-indent: .18em;
+  background: linear-gradient(170deg, var(--light) 16%, var(--accent) 48%, var(--shade) 67%, var(--light) 86%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 #291b1a) drop-shadow(0 3px 8px #0009);
+}
+.battle-result[data-outcome] h1::before, .battle-result[data-outcome] h1::after {
+  content: "";
+  position: absolute;
+  top: 51%;
+  right: 105%;
+  width: min(19vw, 1.8em);
+  height: .115em;
+  background: linear-gradient(90deg, transparent, var(--accent)) left center / 96% 1px no-repeat,
+    linear-gradient(45deg, transparent 25%, var(--light) 25% 75%, transparent 75%) right center / .115em 100% no-repeat;
+  clip-path: polygon(0 44%, 90% 44%, 96% 0, 100% 50%, 96% 100%, 90% 56%, 0 56%);
+  transform-origin: right;
+}
+.battle-result[data-outcome] h1::after { right: auto; left: 105%; translate: -100% 0; rotate: 180deg; }
+.result-details {
+  margin-top: clamp(8px, 2dvh, 22px);
+  text-shadow: 0 2px 4px #000c;
+  overflow-wrap: anywhere;
+}
+.battle-result .eyebrow { font-size: 13px; color: var(--accent); }
+.battle-result p { font-size: 14px; color: #c8d7dc; margin: 4px auto; }
+.battle-result .eyebrow + p { font-size: 16px; color: #fff5d8; }
+.battle-result .footer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: clamp(16px, 3.8dvh, 38px) auto 0;
+  max-width: min(382px, 88vw);
+  color: #fff8df;
+}
+.battle-result .footer-actions > * { min-height: 44px; padding: 9px; }
+.battle-result .footer-actions > :last-child:nth-child(odd) { grid-column: 1/-1; }
+@media (max-height: 480px) and (min-width: 500px) {
+  .battle-result {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 28px;
+    padding-inline: min(4vw, 30px);
+    --crest-size: min(52dvh, 230px);
+  }
+  .result-title { grid-row: span 2; align-self: center; }
+  .battle-result[data-outcome] h1 { font-size: min(12dvh, 55px); }
+  .battle-result[data-outcome] h1::before, .battle-result[data-outcome] h1::after { width: 1em; }
+  .battle-result .footer-actions { width: 100%; margin: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .battle-phase { animation: phase-banner 1.45s ease-out both; }
+  .battle-phase span { animation: phase-words .38s var(--ease-out); }
+  .battle-ended::before, .battle-ended::after { animation: ui-fade-in .5s ease-out; }
+  .battle-ended[data-finishing] > :is(.battle-top, .battle-controls) {
+    animation: hud-retire .24s ease-in;
+  }
+  .skip-finale, .result-fullscreen, .replay-outcome { animation: ui-fade-in .24s ease-out; }
+  .battle-ended[data-instant] .battle-result { animation: ui-fade-in .18s ease-out; }
+  .battle-ended:not([data-instant]) .battle-result {
+    --reveal: cubic-bezier(.36,.07,.26,1);
+    .result-crest { animation: crest-rise .78s .08s var(--reveal) backwards; }
+    .result-crest span { animation: gem-light .7s .42s ease-out; }
+    .result-title h1 { animation: victory .74s .22s var(--reveal) backwards; }
+    .result-title h1::before, .result-title h1::after {
+      animation: result-rule .5s .5s var(--ease-out) backwards;
+    }
+    &[data-outcome="loss"] .result-crest,
+    &[data-outcome="loss"] h1 { animation-name: defeat; }
+    &[data-outcome="loss"] .result-crest span { animation-name: gem-ember; }
+    &[data-outcome="draw"] .result-crest,
+    &[data-outcome="draw"] h1 { animation-name: ui-fade-in; }
+    &[data-outcome="draw"] .result-crest span { animation: none; }
+    .result-details { animation: reveal-dialog .38s .59s var(--ease-out) backwards; }
+    .footer-actions { animation: result-actions .34s .74s var(--ease-out) backwards; }
+  }
+}
+@keyframes hud-retire {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes phase-banner {
+  0% { opacity: 0; scale: .55 1; }
+  18%, 70% { opacity: 1; scale: 1; }
+  100% { opacity: 0; translate: -50% -67%; }
+}
+@keyframes phase-words {
+  from { opacity: 0; translate: 0 12%; }
+}
+@keyframes crest-rise {
+  from { opacity: 0; transform: translateY(14%) scale(.58); }
+  56% { opacity: 1; transform: translateY(-3%) scale(1.04); }
+}
+@keyframes gem-light {
+  0% { opacity: 0; scale: .1; }
+  23% { opacity: .95; }
+  100% { opacity: 0; scale: 1.9 .75; }
+}
+@keyframes gem-ember {
+  35% { opacity: .4; scale: .36; }
+  100% { opacity: 0; scale: .13; }
+}
+@keyframes victory {
+  from { opacity: 0; transform: translateY(18%) scale(.7); }
+  55% { opacity: 1; transform: translateY(-2%) scale(1.07); }
+}
+@keyframes defeat {
+  from { opacity: 0; transform: translateY(-18%); }
+  70% { opacity: 1; transform: translateY(2%); }
+}
+@keyframes result-rule {
+  from { opacity: 0; transform: scaleX(0); }
+}
+@keyframes result-actions {
+  from { visibility: hidden; opacity: 0; transform: translateY(9px); }
+  to { visibility: visible; }
+}

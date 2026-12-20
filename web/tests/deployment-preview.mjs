@@ -427,6 +427,107 @@ try {
     frame.tick++;
     socket.send(JSON.stringify(frame));
     await toggle.waitFor({ state: "detached" });
+    const tray = await page.locator(".battle-controls").boundingBox();
+    assert.ok(Math.abs(tray.x + tray.width / 2 - page.viewportSize().width / 2) < 1,
+      "Touch, focus and hand drag keep the full tray centered");
+
+    // Hold the short HUD animations for geometry checks, including on slow GPUs.
+    await page.evaluate(() => {
+      const animate = Element.prototype.animate;
+      window.moves = [];
+      Element.prototype.animate = function (...args) {
+        const motion = animate.apply(this, args);
+        if (motion.id.startsWith("tray-")) {
+          motion.pause();
+          window.moves.push(motion);
+        }
+        return motion;
+      };
+    });
+    async function update(changes) {
+      await page.evaluate(() => window.moves.length = 0);
+      Object.assign(frame, changes);
+      frame.tick++;
+      socket.send(JSON.stringify(frame));
+      await page.waitForFunction(t => Number(document.querySelector(".battle-input").dataset.tick) === t, frame.tick);
+      return page.evaluate(() => window.moves.map(a => a.id));
+    }
+    async function snapshot(name, milliseconds) {
+      if (!process.env.HAND_MOTION_EVIDENCE) return;
+      await page.evaluate(t => {
+        for (const a of window.moves) a.currentTime = t;
+        for (const a of document.querySelector(".battle-hand").getAnimations({ subtree: true }))
+          if (a instanceof CSSTransition) a.finish();
+      }, milliseconds);
+      await page.screenshot({
+        path: process.env.HAND_MOTION_EVIDENCE + "/" + name + "-" + me + ".png",
+        clip: { ...tray, y: tray.y - tray.height, height: tray.height * 2 },
+      });
+    }
+    const history = frame.presentation;
+    assert.deepEqual(await update({ gold: 4, presentation: { ...history, baseline: true } }), []);
+    const gains = await update({ gold: 6, presentation: history, active: [null, { caster: 1, uses: 1 }] });
+    assert.equal(gains.filter(id => id === "tray-gain").length, 2);
+    for (const name of ["count", "coin", "ready", "affordable"]) assert.ok(gains.includes("tray-" + name), name);
+    const meter = page.getByRole("meter", { name: "金币" });
+    assert.equal(await meter.getAttribute("aria-valuenow"), "6");
+    assert.equal(await meter.locator("[data-filled]").count(), 6);
+    await snapshot("gain", 110);
+    await page.evaluate(() => window.moves.forEach(a => a.finish()));
+    assert.deepEqual(await update({}), []);
+    const next = await page.locator(".battle-next .battle-card").boundingBox();
+    const last = cards.nth(3);
+    await press(last);
+    assert.equal(await meter.locator("[data-spend]").count(), 4);
+    await snapshot("select", 0);
+    const deal = await update({
+      hand: [...frame.hand.slice(0, 3), frame.next], next: "jinx", nextCost: 5,
+      version: frame.version + 1, gold: 2,
+    });
+    assert.equal(deal.filter(id => id === "tray-spend").length, 4);
+    assert.equal(deal.filter(id => id === "tray-deal").length, 1);
+    assert.ok(deal.includes("tray-preview"));
+    const face = last.locator(".battle-card");
+    const start = await face.boundingBox();
+    for (const field of ["x", "y", "width", "height"]) assert.ok(Math.abs(start[field] - next[field]) < 1, field);
+    await page.evaluate(() => {
+      for (const a of window.moves) a.currentTime = a.effect.getTiming().duration * .36;
+    });
+    const mid = await face.boundingBox(), end = await last.boundingBox();
+    assert.ok(mid.x > start.x && mid.x < end.x && mid.y < end.y);
+    await snapshot("deal", 125);
+    // The input target remains in its own slot and interrupts a deal immediately.
+    await press(last);
+    assert.equal(await last.getAttribute("aria-pressed"), "true");
+    assert.equal(await face.evaluate(el => el.getAnimations().length), 0);
+    await press(last);
+    assert.deepEqual(await update({ hand: [...frame.hand.slice(0, 3), "final_spark"],
+      version: frame.version + 1, next: "freeze", gold: 6 }), []); // refund
+    assert.deepEqual(await update({ hand: ["freeze", ...frame.hand.slice(1)],
+      version: frame.version + 1, next: "jinx", gold: 3, presentation: { ...history, baseline: true } }), []);
+    assert.equal(await page.locator(".battle-controls").evaluate(el =>
+      el.getAnimations({ subtree: true }).filter(a => a.id.startsWith("tray-")).length), 0);
+    await update({ hand: [...frame.hand.slice(0, 3), "anivia"], lastCard: "anivia", next: "mirror", gold: 9 });
+    const cap = await update({ gold: 10, presentation: history });
+    assert.equal(cap.filter(id => id === "tray-gain").length, 1);
+    await page.evaluate(() => window.moves.forEach(a => a.finish()));
+    assert.deepEqual(await update({}), []);
+    assert.equal(await meter.locator("[data-filled]").count(), 10);
+    const trackBox = await meter.boundingBox();
+    assert.ok(Math.abs(trackBox.x - tray.x - tray.width * 154 / 720) < 1);
+    for (const area of [last, page.locator(".battle-next")]) {
+      const name = await area.locator(".card-title").boundingBox();
+      const coin = await area.locator(".coin-cost").boundingBox();
+      assert.ok(name.y >= coin.y + coin.height, "Long names fit below the coin");
+    }
+    await snapshot("cap", 500);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForFunction(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+    assert.deepEqual(await update({ gold: 6, presentation: history }), []);
+    assert.deepEqual(await update({ hand: ["mirror", ...frame.hand.slice(1)],
+      version: frame.version + 1, next: "olaf", gold: 2 }), []);
+    assert.equal(await cards.first().getAttribute("data-card"), "mirror");
+    assert.equal(await meter.getAttribute("aria-valuenow"), "2");
     assert.deepEqual(errors, []);
     await page.close();
     console.log(

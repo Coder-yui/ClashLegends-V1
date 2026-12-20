@@ -1,3 +1,4 @@
+import { viewTeam } from "../battle/projection";
 import { placeTowerDisable, towerDisableSystem } from "./bindings/medium-lightning";
 import type { Spell } from "./bindings/spells";
 import { sourceSize } from "./size/spell-references";
@@ -5,7 +6,6 @@ import { eventHeight, type BodyAnchor } from "../geometry/anchors";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { worldPerParticleUnit } from "./size/dimensions";
 import {
-  contactScales,
   nativeAreaRadius,
   wallopGroundScale,
   haymakerNearEdge,
@@ -110,7 +110,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         "skill-hit/" + event.seq,
         d.key === "field_hit" ? "jayce/field_hit" : "ekko/r-Tar_Impact",
         event.tick,
-        d.key === "field_hit" ? worldPerParticleUnit : 0.538,
+        worldPerParticleUnit,
         d.position,
         scene.facing(target?.team ?? 0),
         frame,
@@ -248,7 +248,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
     const volley = d.volley ?? event.sounds?.some((s) => s.phase === "volleyHit");
     const team = d.team ? Number(d.team === "Red") : (cue?.team ?? (target ? 1 - target.team : 0));
     const variant = { ...cue, ...d, volley };
-    const nativeHit = attackImpact(d.source_kind, variant, team, target?.structure);
+    const nativeHit = attackImpact(d.source_kind, variant, viewTeam(team, scene.seat), target?.structure);
     const sys =
         volley && volleyImpacts[d.source_kind]
           ? volleyImpacts[d.source_kind]
@@ -260,7 +260,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         "hit/" + event.seq,
         sys,
         event.tick,
-        contactScales[sys] ?? 0.4,
+        worldPerParticleUnit,
         d.position,
         sys === nativeHit ? scene.facing(team) : scene.facing(target?.team ?? 0),
         frame,
@@ -307,7 +307,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         "burst/" + event.seq,
         "void_spawn/burst",
         event.tick,
-        0.48,
+        worldPerParticleUnit,
         d.position,
         scene.facing(team),
         frame,
@@ -348,7 +348,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         if (d.source.kind === "event_horizon") scale = (cast?.skillRadius ?? horizon.active_skills[0].radius) / nativeAreaRadius.darkMatter;
         if (d.source.kind === "zap") scale = (cast?.radius ?? zap.radius) / nativeAreaRadius.zap;
         const recipient = affected === undefined ? undefined : actor(affected);
-        const targetBurst = id === "jax/tar" || id === "xin_dash/hit";
+        const targetBurst = id === "jax/tar";
         const effect = scene.place(
           "phase/" + event.seq,
           id,
@@ -364,7 +364,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           if (receiverPhases.has(id)) effect.hitReceiver = affected;
           effect.owner = affected;
           effect.attachment = cardAttachments[d.source.kind]?.[id];
-          if (id === "solar_flare/consume" || id === "stellar_convergence/execute")
+          if (effect.sizePolicy === "targetLayers")
             effect.sizeOwner = affected;
           if (id === "solar_flare/consume" && affected !== undefined) {
             effect.moving = true;
@@ -413,7 +413,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       target = actor(d.target);
     const hit = d.contact;
     let system = u && !missiles[u.kind] ? impacts[u.kind] : undefined;
-    const nativeHit = u && hit && attackImpact(u.kind, hit, u.team, target?.structure);
+    const nativeHit = u && hit && attackImpact(u.kind, hit, viewTeam(u.team, scene.seat), target?.structure);
     if (nativeHit) system = nativeHit;
     if (u && hit && target) {
       if (u.kind === "aatrox" && hit.passive) system = "aatrox/passive_hit";
@@ -422,7 +422,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           "azir-beam/" + event.seq,
           "azir/beam",
           event.tick,
-          0.44,
+          worldPerParticleUnit,
           u,
           u.facing,
           frame,
@@ -442,7 +442,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         "contact/" + event.seq,
         system,
         event.tick,
-        contactScales[system] ?? 0.4,
+        worldPerParticleUnit,
         target,
         u.facing,
         frame,
@@ -510,7 +510,6 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       }
       if (spawned && system === "azir/spawn") {
         // Both spawned soldier rigs play 1.8 seconds of dust at the entrance.
-        spawned.scale = 0.44;
         spawned.position.y = 2.4;
         spawned.stop = event.tick + 36;
         spawned.actionOwner = unit.id;

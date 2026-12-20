@@ -1,15 +1,9 @@
 import type { Point } from "../battle/presentation";
 import type { Unit } from "../battle/frame";
 import styles from "../unit-bar-styles.json" with { type: "json" };
-import {
-  sampleSlowRain,
-  slowArrowHalfHeight,
-  slowArrowHalfWidth,
-  slowArrowStroke,
-  slowRainColor,
-} from "../effects/special/slow-rain";
+import { attackSlowDrop, rainCount } from "../battle/status-effects";
 import { estimatedBodyHeight, flightElevation } from "../geometry/model-height";
-import { profileFor, walking } from "../motion/index";
+import { profileFor } from "../motion/index";
 
 const native: Record<
   string,
@@ -42,7 +36,7 @@ function barLayout(width: number, health: number, shield: number) {
   };
 }
 
-const healthColors = [
+export const healthColors = [
   { normal: "#3994ef", ghost: "#8fc3f5", overflow: "#59e3ec" },
   { normal: "#f24742", ghost: "#e79a98", overflow: "#ffab54" },
 ];
@@ -58,7 +52,7 @@ function objective(ctx: CanvasRenderingContext2D, u: Unit, friendly: boolean) {
   const perHp = w / (Math.max(u.hp, u.maxHp) + shieldCapacity);
   ctx.fillStyle = "#1a1a1a";
   ctx.fillRect(x, y, w, 18);
-  const colors = healthColors[u.team];
+  const colors = healthColors[friendly ? 0 : 1];
   ctx.fillStyle = colors.normal;
   ctx.fillRect(x, y, Math.min(u.hp, u.maxHp) * perHp, 18);
   if (u.hp > u.maxHp) {
@@ -137,9 +131,9 @@ export function drawControlMarks(
 ) {
   const stunned = u.controls.includes("Stun");
   const taunted = u.controls.includes("Taunt");
-  const { blind, moveSlow } = u.visual ?? {};
+  const { blind } = u.visual ?? {};
   const attackSlow = u.visual?.attackSlow && points?.fallbackSeat !== undefined;
-  if (!(stunned || taunted || blind || attackSlow || moveSlow)) return;
+  if (!(stunned || taunted || blind || attackSlow)) return;
   ctx.save();
   ctx.translate(x, feet);
   ctx.scale(1, 1 / projection);
@@ -159,44 +153,48 @@ export function drawControlMarks(
     ctx.save();
     const headPoint = points?.head;
     ctx.translate(headPoint ? headPoint.x - x : 0, headPoint ? (headPoint.y - feet) * projection : top * 0.85);
-    ctx.beginPath(); ctx.moveTo(-9, 0);
-    ctx.quadraticCurveTo(0, -10, 9, 0);
-    ctx.quadraticCurveTo(0, 10, -9, 0);
-    ctx.fillStyle = "#f0dfff"; ctx.fill();
-    ctx.strokeStyle = "#36243e"; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, 2 * Math.PI);
-    ctx.fillStyle = "#3b2548"; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-8, 7); ctx.lineTo(8, -7);
-    ctx.lineWidth = 3; ctx.strokeStyle = "#7a3cab"; ctx.stroke();
+    // Fixed HUD size for every wearer. A dark keyline separates the eye and
+    // the cut from each other, even on very light helmets or a frozen pose.
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-12, 0);
+    ctx.bezierCurveTo(-5, -9.6, 5, -9.6, 12, 0);
+    ctx.bezierCurveTo(5, 9.6, -5, 9.6, -12, 0);
+    ctx.closePath();
+    ctx.fillStyle = "#fff2d9"; ctx.fill();
+    ctx.strokeStyle = "#211333"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, 2 * Math.PI);
+    ctx.fillStyle = "#8349b8"; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, 2.5, 4.4, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = "#211333"; ctx.fill();
+    ctx.beginPath(); ctx.arc(-2.7, -2.2, 1.35, 0, 2 * Math.PI);
+    ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-9, 8); ctx.lineTo(9, -8);
+    ctx.lineWidth = 5.1; ctx.strokeStyle = "#211333"; ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = "#ff687f"; ctx.stroke();
     ctx.restore();
   }
   if (attackSlow) {
     ctx.save();
-    const sign = points.fallbackSeat ? -1 : 1;
     const height = estimatedBodyHeight(u.radius), vertical = Math.sqrt(1 - projection ** 2);
     const base = u.air ? flightElevation(height / 2, 0, 1, profileFor(u)?.asset) : 0;
     ctx.translate(0, -(base + height / 2) * vertical);
-    ctx.scale(height, height);
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = slowRainColor;
-    ctx.lineWidth = slowArrowStroke;
     const opacity = ctx.globalAlpha;
-    sampleSlowRain(u.id, tick, (_i, dx, dy, dz, alpha) => {
-      const cx = sign * dx, cy = sign * dz * projection - dy * vertical;
-      ctx.globalAlpha = opacity * alpha;
-      ctx.beginPath();
-      ctx.moveTo(cx - slowArrowHalfWidth, cy - slowArrowHalfHeight);
-      ctx.lineTo(cx, cy + slowArrowHalfHeight);
-      ctx.lineTo(cx + slowArrowHalfWidth, cy - slowArrowHalfHeight);
-      ctx.stroke();
-    });
-    ctx.restore();
-  }
-  if (moveSlow && walking(u)) {
-    ctx.strokeStyle = "#f1d06d"; ctx.lineWidth = 2;
-    for (const side of [-1, 1]) {
-      ctx.beginPath(); ctx.moveTo(side * 6, -2); ctx.lineTo(side * 12, 2); ctx.stroke();
+    const radius = height / 2, count = rainCount(radius);
+    for (let i = 0; i < count; i++) {
+      const {x, z, tip, length} = attackSlowDrop(tick, u.id, i);
+      const bottom = z * radius * projection - Math.max(-.5, tip) * height * vertical;
+      const top = z * radius * projection - Math.min(.5, tip + length) * height * vertical;
+      const width = Math.max(.9, radius * .029);
+      ctx.globalAlpha = opacity * Math.min(1, (.5 - tip) / length, (tip + length + .5) / length);
+      const ink = ctx.createLinearGradient(0, top, 0, bottom);
+      ink.addColorStop(0, "rgba(45,49,56,0)");
+      ink.addColorStop(.72, "#373e47");
+      ink.addColorStop(1, "rgba(23,25,32,0)");
+      ctx.fillStyle = ink;
+      ctx.fillRect(x * radius - width, top, 2 * width, bottom - top);
     }
+    ctx.restore();
   }
   if (taunted) {
     ctx.fillStyle = "#ff9c69"; ctx.font = "bold 15px system-ui";
@@ -279,7 +277,7 @@ export function drawHealthBar(
   if (ghost) ctx.globalAlpha *= 0.45 + 0.15 * Math.cos((tick * Math.PI) / 24);
   ctx.fillStyle = "#262626";
   ctx.fillRect(left, 0, layout.background, 6);
-  const colors = healthColors[u.team];
+  const colors = healthColors[friendly ? 0 : 1];
   ctx.fillStyle = ghost ? colors.ghost : colors.normal;
   ctx.fillRect(left, 0, layout.normal, 6);
   if (layout.overflow > 0) {

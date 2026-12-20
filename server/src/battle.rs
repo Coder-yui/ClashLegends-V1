@@ -12,7 +12,7 @@ use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 #[cfg(test)]
 use clash_battle_core::classic::replay::RULESET;
 use clash_battle_core::{
-    classic::{ClassicMatch, MatchError, MatchView, Outcome},
+    classic::{ClassicMatch, MatchError, MatchView},
     Point, Team, TICKS_PER_SECOND,
 };
 use frame::{field_frame, SeatFrame, PROTOCOL};
@@ -36,8 +36,16 @@ struct Request {
     input: Logged,
     reply: oneshot::Sender<std::result::Result<u64, &'static str>>,
 }
-fn outcome(out: Outcome, tick: u64) -> Value {
-    json!({"winner":out.winner.map(Team::index),"reason":format!("{:?}",out.reason),"tick":tick})
+// Persist exactly the result sent in the final frame. No seat sees another
+// player's card totals while either the live game or a replay is in progress.
+fn outcome(game: &ClassicMatch) -> Option<Value> {
+    let out = game.result()?;
+    Some(json!({
+        "winner": out.winner.map(Team::index),
+        "reason": format!("{:?}", out.reason),
+        "tick": game.tick(),
+        "stats": game.stats(),
+    }))
 }
 pub async fn initialize(app: &App) -> Result<deadpool_postgres::Object> {
     // This deployment serves both peers from one lobby process. Hold ownership
@@ -252,8 +260,8 @@ async fn drive(
             json!([Batch { tick, inputs }])
         };
         let simulated = std::time::Instant::now();
-        if let Some(out) = sim.game.result() {
-            finish(app, mid, rid, outcome(out, tick), log, tick as i32).await?;
+        if let Some(result) = outcome(&sim.game) {
+            finish(app, mid, rid, result, log, tick as i32).await?;
         } else if has_inputs || tick % TICKS_PER_SECOND == 0 {
             app.db
                 .get()

@@ -2,6 +2,7 @@ import attackNodes from "../../../content/attack_nodes.json" with { type: "json"
 import { rigFor } from "./rig.ts";
 export { sharedBody } from "./rig.ts";
 import type { Unit } from "../battle/frame.ts";
+import { viewTeam } from "../battle/projection.ts";
 import { aatroxExit, modelProfiles, models, modelScaleAtA, roster, type ModelProfile } from "./registry.ts";
 export { aatroxExit, modelProfiles, type ActionClip, type ActionSequence, type ModelProfile } from "./registry.ts";
 
@@ -33,6 +34,7 @@ export function castPack(profile: ModelProfile, skill?: string | null) {
 export function profileFor(
   unit: Pick<Unit, "kind" | "team" | "alternateForm" | "visual">,
   tick?: number,
+  viewer = 0,
 ): ModelProfile | undefined {
   const forms = roster[unit.kind];
   const transition = unit.visual;
@@ -42,7 +44,7 @@ export function profileFor(
   if (forms && unit.visual?.action?.[0] === "death_form") return forms[0];
   if (forms) return (unit.alternateForm && forms[1]) || forms[0];
   const entry = models[unit.kind];
-  return Array.isArray(entry) ? entry[unit.team] : entry;
+  return Array.isArray(entry) ? entry[viewTeam(unit.team, viewer)] : entry;
 }
 export function alternateProfile(kind: string) {
   return roster[kind]?.[1];

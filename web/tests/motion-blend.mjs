@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { AnimationClip, AnimationMixer, NumberKeyframeTrack, Object3D } from "three";
 import { MotionBlend } from "../src/models/blend.ts";
-import { phaseMotion } from "../src/motion/timing.ts";
+import { phaseMotion, clipTime } from "../src/motion/timing.ts";
 import { blendDecision, motionBlendTicks, MotionSequence, profileFor, motionFor } from "../src/motion/index.ts";
 
 const root = new Object3D();
@@ -58,7 +58,7 @@ assert.equal(motionBlendTicks(profile, "run", attack), 0);
 assert.equal(motionBlendTicks(profile, "attack", { clip: "run" }), 1);
 console.log("100 interrupted run, idle and repeated attack blends, directed zero, missing edge and mixer cleanup");
 
-for (const [kind, name, seconds] of [["garen", "judgment", 0], ["nocturne", "effect_shield:start", .18]]) {
+for (const [kind, name, seconds, source] of [["garen", "judgment", 0, "native"], ["nocturne", "effect_shield:start", .18, "exit"]]) {
   const u = { kind, team: 0, since: 0, controls: [], activity: "Idle" };
   const p = profileFor(u);
   for (const end of [21, 40]) {
@@ -66,7 +66,7 @@ for (const [kind, name, seconds] of [["garen", "judgment", 0], ["nocturne", "eff
     const cast = { ...u, visual: { action: [name, 20, 40] } };
     const from = timeline.resolve(motionFor(cast, p, 20), 20);
     const to = timeline.resolve(motionFor(u, p, end), end);
-    assert.deepEqual(blendDecision(p, from.clip, to), { source: "exit", ticks: seconds * 20 });
+    assert.deepEqual(blendDecision(p, from.clip, to), { source, ticks: seconds * 20 });
   }
 }
 const phases = { clips: ["a", "b"], blend_out: .18, sequence_blend: .03 };
@@ -84,3 +84,36 @@ assert.deepEqual(blendDecision(profile, "idle", { clip: "walk" }), { source: "de
 for (const asset of ["gnar", "aatrox"]) {
   assert.deepEqual(blendDecision({ asset }, "missing", edge), { source: "native-default", ticks: 2 });
 }
+
+// Only the graph's declared direction wins. Test the values independently of the export.
+for (const [asset, origin, target, seconds] of [
+  ["ashe", "Attack1", "Death", 0],
+  ["darius", "Run", "Spell4", .15],
+  ["ornn", "Spell3_Dash", "Spell3_Hit", .01],
+  ["sand_soldier", "Attack2_BASE", "Idle1_Base", .5],
+  ["kassadin", "Respawn", "Idle1", 0],
+  ["yorick", "IdleIn", "Spell1", .05],
+  ["sett", "Attack1_Start", "Attack1_Hit", .02],
+  ["teemo", "Attack1_ASU_Teemo_anm", "Spell1", .05],
+]) {
+  const profile = { asset, clipBlends: { [origin + ">" + target]: 9 } };
+  assert.deepEqual(blendDecision(profile, origin, {clip: target, blend: 7}),
+    { source: "native", ticks: seconds * 20 }, asset);
+}
+assert.equal(motionBlendTicks({asset:"test", clipBlends:{"*>jump":1}}, "walk", {clip:"jump"}), 1);
+// Spell4 > Run has an empty TimeBlendData, not an explicit zero.
+assert.deepEqual(blendDecision({asset:"darius"}, "Spell4", {clip:"Run"}), {source:"default", ticks:2});
+
+// Haymaker has two timing ranges on one uninterrupted take. A second mixer
+// entry would blend the hit back into itself and respawn the max-grit trail.
+for (const name of ["active", "active_strong"]) {
+  const action = profileFor({kind: "sett", team: 0}).actions[name];
+  const windup = phaseMotion(action, name, 0, 28, 15);
+  const impact = phaseMotion(action, name, 0, 28, 16);
+  assert.equal(impact.key, windup.key);
+  assert.ok(Math.abs(clipTime(impact, 16, 2) - .8) < 1e-8);
+  assert.ok(Math.abs(clipTime(windup, 16, 2) - .8) < 1e-8);
+}
+const snips = profileFor({kind: "gwen", team: 0}).actions.active_3;
+const cuts = new Set(Array.from({length: 200}, (_, i) => phaseMotion(snips, "snip", 0, 200, i).key));
+assert.equal(cuts.size, snips.clips.length, "each repeated snip starts a new take");

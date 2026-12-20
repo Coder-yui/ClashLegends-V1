@@ -67,6 +67,7 @@ impl Actor {
         let hyper_charge_until = self.hyper_charge_until(tick);
         let pool_shield_start = self.shields.pool_start();
         let regeneration = state.lifecycle.death_spawn.filter(|s| tick < s.until);
+        let (movement, attack) = self.effective_slows();
         crate::model::VisualState {
             // During recovery the current attack already carries the segment.
             stance: state.attacks.stance.filter(|&(_, at)| at < tick),
@@ -135,8 +136,12 @@ impl Actor {
                         tick < start + u64::from(ceil_ticks(stat(s, "heal_aura_duration", 0.)))
                     })
             }),
-            move_slow: self.effective_slows().0 < 1000,
-            attack_slow: self.effective_slows().1 < 1000,
+            move_slow: movement < 1000,
+            walked: self
+                .activity
+                .walking()
+                .then_some(self.contact.walked > 1e-8),
+            attack_slow: attack < 1000,
             action: state
                 .presentation
                 .visual_action

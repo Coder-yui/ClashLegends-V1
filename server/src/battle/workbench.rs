@@ -157,10 +157,13 @@ impl Lab {
                 .world
                 .cast(self.selected.ok_or(MatchError::NoAbility)?)?,
             Edit::Control { kind }
-                if matches!(kind.as_str(), "blind" | "moveSlow" | "attackSlow") =>
+                if matches!(
+                    kind.as_str(),
+                    "blind" | "moveHaste" | "moveSlow" | "attackSlow"
+                ) =>
             {
                 self.world
-                    .apply_debuff(self.selected.ok_or(MatchError::NoAbility)?, &kind)?;
+                    .apply_status(self.selected.ok_or(MatchError::NoAbility)?, &kind)?;
             }
             Edit::Control { kind } => {
                 let effect = match kind.as_str() {

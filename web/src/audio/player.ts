@@ -1,6 +1,6 @@
 import { AudioBanks, type DeploymentAudio } from "./banks";
 import { ClipSelection } from "./clip-selection";
-import { tickMs, ticksPerSecond } from "../battle/time";
+import { nexusResultDelay, secondsAt, tickMs, ticksPerSecond } from "../battle/time";
 export type { DeploymentAudio } from "./banks";
 import {
   frameLayerSounds,
@@ -272,7 +272,7 @@ export class BattleAudio {
       for (const voice of this.voices) voice.source.playbackRate.value = rate;
       for (const voice of this.tails) voice.source.playbackRate.value = rate;
     }
-    const requested = frameLayerSounds(frame, shown, fragmentPosition);
+    const requested = frameLayerSounds(frame, shown, fragmentPosition, this.me);
     this.syncLayers(requested, frame, shown, rate);
     const now = performance.now();
     const impacts = new Map<string, Point>();
@@ -294,14 +294,14 @@ export class BattleAudio {
             if (voice.sound.kind === sound.kind && voice.sound.owner === sound.owner &&
                 voice.sound.phase === "spell:meteor") this.stop(voice, 0);
         }
-        const profile = profileForSound(sound.kind, sound.team, sound.form);
+        const profile = profileForSound(sound.kind, sound.team, sound.form, this.me);
         const lead =
           sound.phase === "windup" ? profile.attack_swing_lead_time : undefined;
         const due =
           lead === undefined || sound.release === undefined
             ? e.tick
             : Math.max(e.tick, sound.release - lead * ticksPerSecond);
-        for (const selection of soundEvents(sound)) {
+        for (const selection of soundEvents(sound, this.me)) {
           const grouped = profile.attack_hit_once_by_segment;
           const group =
             selection.spec.scope === "deployment_group"
@@ -519,7 +519,7 @@ export class BattleAudio {
     const starts: { id: string; sound: LayerSound; selection: Selection; start: number }[] = [];
     let active = 0;
     for (const sound of requested) {
-      const selection = soundEvents(sound)[0];
+      const selection = soundEvents(sound, this.me)[0];
       if (!selection) continue;
       const spec = selection.spec;
       const peak = spec.release_peak;
@@ -659,7 +659,7 @@ export class BattleAudio {
     const end = this.terminal;
     if (end.done) return;
     const play = (s: BattleSound) => {
-      const selection = soundEvents(s)[0];
+      const selection = soundEvents(s, this.me)[0];
       if (!selection) return;
       const clip = this.clips.select(s, selection.spec);
       if (!clip) return;
@@ -681,7 +681,7 @@ export class BattleAudio {
       const voice = play(s);
       if (!voice) return now < end.due + 1 && end.explosions.length === 0;
       end.explosions.push(voice);
-      end.due = now + 5;
+      end.due = now + secondsAt(nexusResultDelay);
       return false;
     });
     if (end.destroyed.length || now < end.due) return;

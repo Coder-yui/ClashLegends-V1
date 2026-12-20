@@ -113,6 +113,10 @@ export class BattleModels {
     const key = pack ? bodyName + "/" + pack : bodyName;
     if (this.assets.has(key)) return this.assets.get(key);
     this.assets.set(key, null);
+    // A detached death path has only a kind and team. Keep the same base body
+    // available synchronously on seek even when the live unit used a skill pack.
+    // ModelResources shares the underlying body promise between both requests.
+    if (pack && !this.assets.has(bodyName)) this.load(binding.body);
     void this.resources.equipped(profile, skill)
       .then((asset) => {
         if (!this.disposed) this.assets.set(key, asset);
@@ -143,7 +147,7 @@ export class BattleModels {
     const members = placement?.members ?? [];
     this.trimGhosts(members.length);
     for (const [index, member] of members.entries()) {
-      const profile = profileFor({ kind: member.kind, team: this.me });
+      const profile = profileFor({ kind: member.kind, team: 0 });
       let ghost = this.ghosts[index];
       if (!profile || ghost?.model.profile !== profile) {
         this.trimGhosts(index);
@@ -326,7 +330,7 @@ export class BattleModels {
         ...body, id, hp: 0, maxHp: 1, actionSerial: 0, frozen: false,
         attack: null, skill: null, target: null, ...last,
       };
-      const profile = profileFor(unit, tick);
+      const profile = profileFor(unit, tick, this.me);
       if (!profile || (death && !profile.followup && tick >= death[0] + profile.death.ticks)) {
         delete this.pendingMotion[id];
         continue;
@@ -497,7 +501,7 @@ export class BattleModels {
       const pose = live.frozenPose;
       const u = pose ? { ...live, ...pose, frozen: false } : live;
       const poseTick = pose?.tick ?? tick;
-      const profile = profileFor(u, poseTick);
+      const profile = profileFor(u, poseTick, this.me);
       if (!profile) continue;
       if (this.pendingMotion[u.id]) continue;
       const actor = this.actorFor(u.id, profile, u.skill ?? visibleSkill(live));
@@ -522,7 +526,7 @@ export class BattleModels {
     const falling = new Set<number>();
     for (const spell of frame.spells) {
       if (spell.key !== "airdrop_bear" || tick >= spell.impact) continue;
-      const profile = profileFor({ kind: "tibbers", team: spell.team });
+      const profile = profileFor({ kind: "tibbers", team: spell.team }, tick, this.me);
       if (!profile) continue;
       this.load(profile);
       const progress = bearFallProgress(spell, tick);
@@ -542,12 +546,12 @@ export class BattleModels {
     for (const path of frame.effectPaths ?? []) {
       const stage = path.kind === "tower_break_1" ? 1 : path.kind === "tower_break_2" ? 2 : path.kind === "princess_tower" ? 3 : 0;
       if (!stage || !path.pose || deathTick < path.start) continue;
-      const profile = profileFor({kind: "princess_tower", team: Number(path.team === "Red")})!;
+      const profile = profileFor({kind: "princess_tower", team: Number(path.team === "Red")}, tick, this.me)!;
       this.actorFor(path.owner, profile)?.restoreTowerBreak(stage, path.start, deathTick);
     }
     const ruins = new Set<number>();
     for (const ruin of frame.ruinedTowers ?? []) {
-      const profile = profileFor({ kind: "princess_tower", team: ruin.team })!;
+      const profile = profileFor({ kind: "princess_tower", team: ruin.team }, tick, this.me)!;
       const actor = this.actorFor(ruin.id, profile);
       if (!actor) continue;
       ruins.add(ruin.id);
@@ -584,7 +588,7 @@ export class BattleModels {
       // After the model and its base leave together, only detached dust remains.
       // At match end deathTick can keep advancing while the last frame is held.
       if (path.kind === "sun_disc" && deathTick >= path.pose.cast_end) continue;
-      const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")});
+      const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")}, tick, this.me);
       const actor = profile && this.actorFor(path.owner, profile);
       if (!actor) continue;
       actor.resize({ kind: path.kind, radius: path.pose.radius });
@@ -621,6 +625,9 @@ export class BattleModels {
     for (const [id, actor] of this.actors) {
       if (falling.has(id)) continue;
       const leap = leaps.get(id);
+      const live = leap || ruins.has(id) || actor.death !== undefined ? undefined : units.get(id);
+      // Let final hits settle while the last simulation step is held.
+      actor.updateSurface(deathTick, live, this.me, this.effects.quality !== "off");
       if (leap) {
         actor.root.visible = tick < leap.impact;
         actor.death = undefined;
@@ -660,7 +667,6 @@ export class BattleModels {
         actor.sample(motion, tick, false);
         continue;
       }
-      actor.updateSurface(tick, ruins.has(id) || actor.death !== undefined ? undefined : units.get(id), this.effects.quality !== "off");
       if (actor.profile.asset === "voidfish" || actor.profile.asset === "voidfish_ranged")
         actor.root.visible = actor.death !== undefined || !this.effects.hidesVoidfishBody(units.get(id), deathTick, actor.root);
       if (ruins.has(id)) continue;
@@ -756,7 +762,7 @@ export class BattleModels {
       if (tower) {
         world = this.actors.get(shot.owner)?.hands[0]?.getWorldPosition(new Vector3());
       } else {
-        const profile = profileFor({kind: shot.sourceKind, team: shot.team})!;
+        const profile = profileFor({kind: shot.sourceKind, team: shot.team}, tick, this.me)!;
         const sockets = this.load(profile)?.releaseSockets;
         if (!sockets?.length) continue;
         const segment = shot.cycle ? shot.cycle - 1 : shot.segment ?? 0;
@@ -808,7 +814,7 @@ export class BattleModels {
       releasedBody: shot => {
         if (shot.releaseRadius === undefined) return;
         const source = { kind: shot.sourceKind, team: shot.team, alternateForm: shot.form, radius: shot.releaseRadius };
-        const profile = profileFor(source);
+        const profile = profileFor(source, deathTick, this.me);
         const bounds = profile && this.load(profile)?.bounds;
         if (profile && bounds) return effectBody(profile.asset, bounds.max.y - bounds.min.y, profile.scale, bodyGrowth(source));
       },

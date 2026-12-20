@@ -271,6 +271,63 @@ fn lightning_warning_enters_only_its_intended_seats_window() {
     }
 }
 #[test]
+fn skill_notices_are_public_once_per_successful_activation_and_expire_on_time() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let skill = "melee_minion_squad.hand-of-baron";
+    let caster = world
+        .deploy(
+            "melee_minion_squad",
+            Some(skill),
+            Team::Red,
+            Point::new(380., 420.),
+        )
+        .unwrap()
+        .unwrap();
+    assert!(world.cast(caster).is_err());
+    world
+        .deploy("zap", None, Team::Blue, Point::new(380., 820.))
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    for tick in 0..=49 {
+        if tick == 25 {
+            world.cast(caster).unwrap();
+            world
+                .deploy(
+                    "zap",
+                    Some("zap.multi-zap"),
+                    Team::Blue,
+                    Point::new(380., 820.),
+                )
+                .unwrap();
+        }
+        let facts = world.facts();
+        for (viewer, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            let mut field = world.game().view(viewer).field;
+            if viewer == Team::Blue {
+                field.units.retain(|unit| unit.id != caster);
+            }
+            stream.advance(&field, &facts, &[]);
+            if (25..49).contains(&tick) {
+                assert_eq!(
+                    stream.skill_uses,
+                    [(25, 1, skill), (25, 0, "zap.multi-zap")]
+                );
+            } else {
+                assert!(stream.skill_uses.is_empty());
+            }
+            if viewer == Team::Blue {
+                assert!(stream
+                    .events
+                    .iter()
+                    .all(|(_, _, e)| e["fact"]["kind"] != "cast"));
+            }
+        }
+        world.step();
+    }
+}
+
+#[test]
 fn invisible_source_leaves_no_trace_in_the_other_seats_cursor() {
     let mut b = Battle::new(Arena::classic()).unwrap();
     let source = b

@@ -106,8 +106,7 @@ function fit(model, profile, capture) {
   const p90 = median(masks.map((m) => m.distances[Math.floor(m.distances.length * 0.9)]));
   // Bound the empty area for thin/long shapes and leave a rim on dense shapes.
   const automatic = Math.min(1.55 * equivalent, Math.max(1.18 * equivalent, p90 * 1.06));
-  // Previously calibrated radii and automatic fits are both baselines. Never
-  // feed a generated radius back into this calculation on the next build.
+  // Always start from the input calibration, never the generated radius.
   const baseRadius = manual?.baseRadius ?? round(automatic / scale);
   const baseCoverage = mean(
     masks.map(({ distances }) => distances.filter((d) => d <= baseRadius * scale).length / distances.length),
@@ -116,6 +115,7 @@ function fit(model, profile, capture) {
     asset,
     joint,
     scale,
+    bodyHeight: model.bodyRange.height * scale,
     baseRadius,
     baseCoverage,
     autoJoint: choices[0]?.name ?? "",
@@ -126,15 +126,26 @@ function fit(model, profile, capture) {
   };
 }
 
+// Both inputs are in field units at normal size. Use the larger allowance for
+// visible rims on small bodies and leg coverage on tall ones, then taper it off.
+function clearanceRatio(outlineRadius, bodyHeight) {
+  const rim = 0.07 + Math.max(0, 40 - outlineRadius) * 0.01;
+  const height = (0.51 * bodyHeight) / outlineRadius - 1;
+  const weight = Math.min(1, Math.max(0, (80 - outlineRadius) / (80 - 48)));
+  return Math.min(0.38, Math.max(rim, height)) * weight;
+}
+
 function finish({ masks, ...sample }, coverage = sample.baseCoverage) {
-  // Add 0.9% radius for each percentage point below 88% mean coverage.
-  // Limit the increase so a long weapon or tail can still protrude.
-  const extra = Math.min(0.14, Math.max(0, 0.88 - coverage) * 0.9);
-  const radius = round(sample.baseRadius * (1 + extra));
+  const correction = Math.min(0.14, Math.max(0, 0.88 - coverage) * 0.9);
+  const outlineRadius = sample.baseRadius * (1 + correction) * sample.scale;
+  const allowance = clearanceRatio(outlineRadius, sample.bodyHeight);
+  const radius = round((outlineRadius * (1 + allowance)) / sample.scale);
   const world = radius * sample.scale;
   const covered = masks.map((m) => m.distances.filter((d) => d <= world).length);
   return {
     ...sample,
+    bodyHeight: round(sample.bodyHeight),
+    outlineRadius: round(outlineRadius),
     radius,
     world: round(world),
     baseCoverage: round(sample.baseCoverage),

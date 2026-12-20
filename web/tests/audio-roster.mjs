@@ -1,6 +1,7 @@
 // Run from the repository root. Each row counts a native cue family at a given
 // card/form/team profile; identical inherited profiles count only once per card.
 import assert from "node:assert/strict";
+import catalog from "../../content/catalog.json" with { type: "json" };
 import { build } from "esbuild";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -28,7 +29,7 @@ try {
   const evidence = JSON.parse(await readFile(path));
   const built = await build({
     stdin: {
-      contents: 'export * from "./audio/catalog"; export { frameLayerSounds } from "./audio/layers";',
+      contents: 'export * from "./audio/catalog"; export { AudioBanks } from "./audio/banks"; export { cardSources } from "./bindings/loadout"; export { frameLayerSounds } from "./audio/layers";',
       resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
     },
     bundle: true,
@@ -37,6 +38,7 @@ try {
   });
   const {
     audioCatalog: c,
+    AudioBanks, cardSources, profileBanks, profileForSound,
     frameLayerSounds,
     soundEvents,
     profileSelections,
@@ -44,6 +46,48 @@ try {
     "data:text/javascript;base64," +
       Buffer.from(built.outputFiles[0].contents).toString("base64")
   );
+  const empty = { units: [], spells: [], shots: [], hand: [] };
+  // Exercise the real decoder queue without creating an AudioContext. A hand,
+  // a revealed enemy and the workbench deployment use the same dependencies.
+  let checked = 0;
+  for (const { id, skills } of catalog.cards) {
+    for (const skill of [undefined, ...skills.map(s => s.id)]) for (const team of [0, 1]) {
+      for (const origin of ["deck", "enemy", "deployment"]) {
+        const side = origin === "deck" ? 0 : origin === "enemy" ? 1 : team;
+        const expected = new Set(profileBanks(profileForSound("match", 0)));
+        for (const child of cardSources(id, skill)) {
+          for (const form of [false, true]) for (const bank of profileBanks(profileForSound(child.kind, side, form))) {
+            const required = c.skillBanks[bank];
+            if (!required || required === child.skill || (child.kind === "siege_minion" &&
+                child.skill?.endsWith(".hand-of-baron") && required === "siege_minion.hand-of-baron"))
+              expected.add(bank);
+          }
+        }
+        const banks = new AudioBanks();
+        if (origin === "deck") banks.prepare(empty, team, 0, [id], { [id]: skill });
+        if (origin === "enemy") banks.prepare({ ...empty, units: [{kind: id, team, equippedSkill: skill}] }, 1 - team, 0);
+        if (origin === "deployment") banks.prepare(empty, 0, 0, [], {}, { kind: id, team, skill });
+        assert.deepEqual(banks.wantedBanks, expected, [id, team, skill, origin].join("/"));
+        banks.dispose();
+        checked++;
+      }
+    }
+  }
+  const children = (kind, skill) => cardSources(kind, skill).map(s => s.kind).slice(1).sort();
+  assert.deepEqual(children("ivern"), []);
+  assert.deepEqual(children("ivern", "ivern.daisy"), ["daisy"]);
+  assert.deepEqual(children("queen_nest"), ["nest_reksai"]);
+  assert.deepEqual(children("queen_nest", "queen_nest.queen-s-wrath"), ["enraged_reksai", "nest_reksai"]);
+  assert.deepEqual(children("azir", "azir.arise"), ["sand_soldier", "sun_disc"]);
+  assert.deepEqual(children("void_gate"), ["void_spawn_single"]);
+  assert.deepEqual(children("heavy_minion_squad"), ["siege_minion", "super_minion"]);
+  assert.deepEqual(children("kayn"), ["kayn_assassin", "kayn_slayer"]);
+  console.log(checked, "loadout, revealed opponent and deployment bank checks");
+  // The Herald spin reuses pool two. Seeing those clips alone cannot prove
+  // that a second basic attack made contact.
+  for (const segment of [0, 1])
+    assert.ok(evidence.sounds.some(s => s.kind === "rift_herald" && s.phase === "hit" && s.segment === segment),
+      "Missing Rift Herald basic attack segment " + segment);
   const rows = new Map();
   for (const [v, i] of Object.entries(c.variants)) {
     const [kind] = v.split("/");
@@ -60,8 +104,10 @@ try {
   const available = new Set(),
     observedClips = new Set();
   for (const p of c.profiles)
-    for (const { spec } of profileSelections(p))
+    for (const { name, spec } of profileSelections(p)) {
+      assert.ok(spec.pool.length <= 3, "Too many alternative clips in " + name);
       for (const id of spec.pool) available.add(id);
+    }
   // Sample each distinct host input over its declared lifetime, including
   // fragment sounds scheduled after the last simulation tick.
   const sounds = [...evidence.sounds, ...heard];

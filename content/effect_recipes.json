@@ -2495,6 +2495,13 @@
     "seconds": 4.8,
     "wad": "Champions/Bard.wad.client"
   },
+  "status/move_slow": {
+    "entry": "Shared/Particles/Global_Slow",
+    "seconds": 3,
+    "wad": "Global.wad.client",
+    "hostDrivenWake": true,
+    "liveHz": 60
+  },
   "stellar_convergence/core": {
     "entry": "Characters/AurelionSol/Skins/Skin0/Particles/AurelionSol_Base_E_ExecuteZone_ChildParticle",
     "seconds": 7,

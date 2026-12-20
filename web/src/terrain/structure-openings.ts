@@ -46,13 +46,13 @@ export class StructureOpenings {
       );
     for (const u of frame.units) {
       if (u.kind === "sun_disc" && frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y)) continue;
-      const radius = openingRadius(profileFor(u));
+      const radius = openingRadius(profileFor(u, undefined, me));
       if (radius) add(u.x, u.y, radius * (u.openingScale ?? 1));
     }
     for (const base of frame.discBases ?? [])
       add(base.x, base.y, openingRadius(profileFor({kind: "sun_disc", team: 0})));
     for (const r of frame.ruinedTowers ?? [])
-      add(r.x, r.y, openingRadius(profileFor({ kind: "princess_tower", team: r.team })));
+      add(r.x, r.y, openingRadius(profileFor({ kind: "princess_tower", team: r.team }, undefined, me)));
     const count = openings.length / 4;
     if (count > this.wellData.image.width) {
       this.wellData.dispose();

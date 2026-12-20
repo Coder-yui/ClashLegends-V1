@@ -1,3 +1,4 @@
+import art from "../../model-art-scales.json" with { type: "json" };
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -10,8 +11,8 @@ import {
   Vector3,
 } from "three";
 
-// H-28G's project-authored comet.gdshader, in battle units (0.022 × 40).
-const scale = 0.88,
+// H-28G's project-authored comet.gdshader, in battle units.
+const scale = art.evolution_turret * 40,
   capacity = 32,
   lengthLimit = 85 * scale;
 const colors = `varying vec2 tex;

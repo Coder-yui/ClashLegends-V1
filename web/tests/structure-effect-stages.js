@@ -67,18 +67,18 @@ window.replay = async (url) => {
   const tower = mine.find((u) => u.kind === "princess_tower").id;
   const nexus = mine.find((u) => u.kind === "nexus").id;
   const gate = mine.find(u => u.kind === "inhibitor").id;
-  const faction = team ? "red" : "blue";
+  const faction = team !== seat ? "red" : "blue";
   const idle = "turret/" + faction + "_idle";
   const bolt = "turret/" + faction + "_bolt";
   const hit = "turret/" + faction + "_hit";
-  const explosion = team ? "turret/red_explosion" : "turret/explosion";
-  const nexusIdle = team ? "nexus/red_idle" : "nexus/idle";
-  const nexusDeath = team ? "nexus/red_explosion" : "nexus/explosion";
-  const inhibitorDeath = team ? "inhibitor/explosion" : "inhibitor/blue_explosion";
+  const explosion = team !== seat ? "turret/red_explosion" : "turret/explosion";
+  const nexusIdle = team !== seat ? "nexus/red_idle" : "nexus/idle";
+  const nexusDeath = team !== seat ? "nexus/red_explosion" : "nexus/explosion";
+  const inhibitorDeath = team !== seat ? "inhibitor/explosion" : "inhibitor/blue_explosion";
   captureTicks.set(77, inhibitorDeath);
-  const activation = team ? "inhibitor/activation" : "inhibitor/blue_activation";
-  const minionBirth = team ? "minion/red_birth" : "minion/blue_birth";
-  const expected = new Set([...systems, inhibitorDeath, activation, minionBirth, team ? "inhibitor/idle" : "inhibitor/blue_idle", idle, explosion, nexusIdle, nexusDeath]);
+  const activation = team !== seat ? "inhibitor/activation" : "inhibitor/blue_activation";
+  const minionBirth = team !== seat ? "minion/red_birth" : "minion/blue_birth";
+  const expected = new Set([...systems, inhibitorDeath, activation, minionBirth, team !== seat ? "inhibitor/idle" : "inhibitor/blue_idle", idle, explosion, nexusIdle, nexusDeath]);
   const nexusLayers = {}, nexusPoses = {}, lateIdle = {}, trailPixels = {};
   const release = frames.find(f => f.shots.some(s => s.owner === tower));
   const shot = release.shots.find(s => s.owner === tower);
@@ -103,7 +103,7 @@ window.replay = async (url) => {
   }
   const models = new Map(
     initial
-      .map((u) => profileFor(u))
+      .map((u) => profileFor(u, undefined, seat))
       .filter(Boolean)
       .map((p) => [p.asset, p]),
   );
@@ -376,7 +376,7 @@ window.replay = async (url) => {
     });
   }
   // Change the tower's base model scale, keeping the same host frames and target.
-  const profile = profileFor(mine.find(u => u.id === tower));
+  const profile = profileFor(mine.find(u => u.id === tower), undefined, seat);
   const base = profile.scale;
   const resized = {};
   try {
@@ -397,7 +397,7 @@ window.replay = async (url) => {
   } finally {
     profile.scale = base;
   }
-  const crystalProfile = profileFor(mine.find(u => u.id === nexus));
+  const crystalProfile = profileFor(mine.find(u => u.id === nexus), undefined, seat);
   const scale = crystalProfile.scale;
   try {
     crystalProfile.scale *= 1.25;

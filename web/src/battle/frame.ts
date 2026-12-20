@@ -53,6 +53,7 @@ export interface Unit {
     controlStarts?: Record<string, number>;
     stasisExit?: number;
     moveSlow?: boolean;
+    walked?: boolean;
     attackSlow?: boolean;
     immune?: boolean;
     charge?: boolean;
@@ -261,6 +262,7 @@ export interface Frame {
     speed?: number;
   }[];
   spellTails?: Frame["spells"];
+  skillUses?: [tick: number, team: number, skill: string][];
   impactTails?: BattleEvent[];
   pending: [number, number, number | null][];
   hand: string[];

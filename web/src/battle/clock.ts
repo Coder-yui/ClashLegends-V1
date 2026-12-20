@@ -117,6 +117,10 @@ export class BattleClock {
       return {
         ...u,
         attack,
+        // The interpolated displacement was resolved on the destination step.
+        // Keep all buffs and action transitions on their original clock.
+        ...(u.visual?.walked !== undefined && u.visual.walked !== v.visual?.walked &&
+          { visual: { ...u.visual, walked: v.visual?.walked ?? false } }),
         x: lerp(u.x, v.x),
         y: lerp(u.y, v.y),
         facing: { x: Math.sin(turn), y: Math.cos(turn) },

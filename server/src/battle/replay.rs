@@ -33,7 +33,8 @@ pub async fn save(
 pub async fn list(State(app): State<App>, h: HeaderMap) -> Result<Json<Value>> {
     let p = player(&app, &h).await?;
     let rows = app.db.get().await?.query(
-        "SELECT m.id, m.config, m.battle_tick, m.result IS NOT NULL, extract(epoch from r.saved_at)::bigint
+        "SELECT m.id, m.config, m.battle_tick, m.result IS NOT NULL, extract(epoch from r.saved_at)::bigint,
+                m.result->'stats' IS NOT NULL
          FROM recordings r JOIN matches m ON m.id=r.match_id
          WHERE r.player=$1 AND m.status <> 'withdrawn' ORDER BY r.saved_at DESC", &[&p]).await?;
     Ok(entries(&app, &p, rows))
@@ -49,7 +50,7 @@ pub async fn lookup(
         .get()
         .await?
         .query(
-            "SELECT id,config,battle_tick,result IS NOT NULL,0::bigint FROM matches
+            "SELECT id,config,battle_tick,result IS NOT NULL,0::bigint,result->'stats' IS NOT NULL FROM matches
          WHERE id=ANY($1) AND status <> 'withdrawn' AND
          EXISTS (SELECT 1 FROM jsonb_array_elements(config->'seats') s WHERE s->>'player'=$2)",
             &[&ids, &p],
@@ -71,6 +72,7 @@ fn entries(app: &App, p: &str, rows: Vec<tokio_postgres::Row>) -> Json<Value> {
                 "tick": row.get::<_, i32>(2),
                 "finished": row.get::<_, bool>(3),
                 "savedAt": row.get::<_, i64>(4),
+                "hasStats": row.get::<_, bool>(5),
                 "compatible": compatible(&cfg, &app.catalog)
             }))
         })
@@ -231,11 +233,20 @@ mod tests {
         let mut replay = Simulation::load(&cfg, &catalog).unwrap();
         replay.advance_to(300, &log);
         assert_eq!(SeatFrame::new(&replay, 0, true).encode(None), sample);
+        let midway: Value = serde_json::from_str(&sample).unwrap();
+        assert_eq!(midway.get("result"), Some(&Value::Null));
+        assert!(midway.get("stats").is_none());
         replay.advance_to(live.game.tick(), &log);
-        assert_eq!(
-            SeatFrame::new(&replay, 0, true).encode(None),
-            SeatFrame::new(&live, 0, true).encode(None)
-        );
+        let final_frame = SeatFrame::new(&replay, 0, true).encode(None);
+        assert_eq!(final_frame, SeatFrame::new(&live, 0, true).encode(None));
+        let frame: Value = serde_json::from_str(&final_frame).unwrap();
+        assert_eq!(frame["result"], outcome(&live.game).unwrap());
+        let seats = frame["result"]["stats"]["seats"].as_array().unwrap();
+        assert_eq!(seats.len(), 2);
+        for seat in seats {
+            let cards = seat["cards"].as_array().unwrap();
+            assert!(cards.iter().any(|c| c["damage"].as_u64().unwrap() > 0));
+        }
         assert_eq!(replay.streams[0].window(), live.streams[0].window());
     }
 }

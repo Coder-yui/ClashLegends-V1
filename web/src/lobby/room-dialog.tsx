@@ -68,7 +68,7 @@ export function RoomDialog({
           </label>
         ) : (
           <>
-            <div className="preview-map" style={{ backgroundImage: "url(" + preview?.image + ")" }} />
+            <div key={map} className="preview-map" style={{ backgroundImage: "url(" + preview?.image + ")" }} />
             <Choice
               label="对战模式"
               value={mode}

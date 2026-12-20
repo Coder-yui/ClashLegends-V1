@@ -3,8 +3,10 @@ import { Choice } from "../controls";
 import { Battlefield } from "../field/battle-field";
 import type { DeploymentAudio } from "../audio/player";
 import type { TestFrame } from "./use-laboratory";
+import type { Card } from "../platform/api";
 
 export function Stage({
+  cards,
   deploymentAudio,
   children,
   frame,
@@ -14,6 +16,7 @@ export function Stage({
   reset,
 }: {
   children: ReactNode;
+  cards: readonly Card[];
   deploymentAudio?: DeploymentAudio;
   frame: TestFrame;
   point: (x: number, y: number) => void;
@@ -127,6 +130,7 @@ export function Stage({
         }
       >
         <Battlefield
+          cards={cards}
           deploymentAudio={deploymentAudio}
           frame={frame}
           me={0}

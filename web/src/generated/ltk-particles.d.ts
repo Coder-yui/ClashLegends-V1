@@ -5,7 +5,7 @@ export interface LiveParticles {
   readonly rows: Float32Array;
   readonly birthPositions: Float32Array;
   readonly paletteShifts: (number[] | undefined)[];
-  advanceTo(age: number): void;
+  advanceTo(age: number, stopAfter?: number): void;
 }
 export interface EmissionSampler {
   sample(time: number, rng: { unitFloat(): number }, out: { position: Float32Array; normal: Float32Array }): boolean;

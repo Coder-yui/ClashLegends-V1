@@ -73,6 +73,7 @@ fn checkpoint_restores_both_private_views_and_the_same_outcome() {
         }
         assert_eq!(sim.game.result(), restored.game.result());
         assert_eq!(sim.game.tick(), restored.game.tick());
+        assert_eq!(outcome(&sim.game), outcome(&restored.game));
     }
 }
 
@@ -173,23 +174,83 @@ mod team_tests {
             assert_eq!(played, [true; 4], "mask {mask}");
             let mut restored = Simulation::load(&cfg, &catalog).unwrap();
             restored.restore(140, log).unwrap();
+            assert!(outcome(&sim.game).is_none());
             for seat in 0..4 {
                 assert_eq!(sim.views[seat], restored.views[seat]);
-                assert_eq!(
-                    SeatFrame::new(&sim, seat, true).encode(None),
-                    SeatFrame::new(&restored, seat, true).encode(None)
-                );
+                let live = SeatFrame::new(&sim, seat, true).encode(None);
+                assert_eq!(live, SeatFrame::new(&restored, seat, true).encode(None));
+                let frame: Value = serde_json::from_str(&live).unwrap();
+                assert_eq!(frame.get("result"), Some(&Value::Null));
+                assert!(frame.get("stats").is_none());
             }
             if mask == 7 {
+                let mut tail = Vec::new();
                 while sim.game.result().is_none() {
                     let inputs = sim.decisions();
                     sim.step(&inputs);
-                    restored.step(&inputs);
+                    if !inputs.is_empty() {
+                        tail.push(Batch {
+                            tick: sim.game.tick(),
+                            inputs,
+                        });
+                    }
                 }
+                // Continue the restored checkpoint using the same path as replay seeking.
+                restored.advance_to(sim.game.tick(), &tail);
                 assert_eq!(sim.game.result(), restored.game.result());
                 assert!(sim.views.iter().all(|v| v.result == sim.game.result()));
+                let result = outcome(&sim.game).unwrap();
+                assert_eq!(outcome(&restored.game).unwrap(), result);
+                assert_public_stats(&sim, &result, &deck.cards);
             }
         }
+    }
+
+    fn assert_public_stats(sim: &Simulation, result: &Value, deck: &[String]) {
+        for seat in 0..4 {
+            let frame = SeatFrame::new(sim, seat, true).encode(None);
+            let packet: Value = serde_json::from_str(&frame).unwrap();
+            assert_eq!(&packet["result"], result);
+        }
+        let stats = &result["stats"];
+        let teams = stats["teams"].as_array().unwrap();
+        assert_eq!(teams.len(), 2);
+        for (side, team) in teams.iter().enumerate() {
+            let units = &sim.views[side].field.units;
+            let nexus = units
+                .iter()
+                .find(|u| u.team.index() == side && u.kind == "nexus");
+            let destroyed = sim
+                .game
+                .ruined_towers()
+                .filter(|(_, owner, _)| owner.index() != side)
+                .count();
+            assert_eq!(team["towers"], destroyed);
+            assert_eq!(team["nexusHp"], nexus.map_or(0, |u| u.hp));
+            assert_eq!(team["nexusMaxHp"], clash_battle_core::UnitDef::nexus().hp);
+            assert!(team["damage"].as_u64().unwrap() > 0);
+            assert!(team["siege"].as_u64().unwrap() <= team["damage"].as_u64().unwrap());
+        }
+        let seats = stats["seats"].as_array().unwrap();
+        assert_eq!(seats.len(), 4);
+        for seat in seats {
+            let cards = seat["cards"].as_array().unwrap();
+            assert_eq!(seat, &json!({"cards":cards}));
+            assert!(!cards.is_empty());
+            for card in cards {
+                assert!(deck.iter().any(|key| card["key"] == *key));
+                assert!(card["plays"].as_u64().unwrap() > 0);
+                assert!(card["gold"].as_u64().unwrap() > 0);
+                for field in ["skills", "enhanced", "damage", "siege", "taken", "healing"] {
+                    assert!(card[field].is_u64(), "{field} in {card}");
+                }
+            }
+        }
+        // Only the first seat is human here. Its seven unused cards must stay private.
+        let human = seats[0]["cards"].as_array().unwrap();
+        assert_eq!(human.len(), 1);
+        assert_eq!(human[0]["key"], sim.views[0].own.last.unwrap());
+        assert_eq!(human[0]["plays"], 1);
     }
 }
 

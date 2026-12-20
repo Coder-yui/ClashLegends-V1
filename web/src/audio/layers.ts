@@ -28,6 +28,7 @@ export function frameLayerSounds(
   frame: Pick<Frame, "effectPaths" | "soundLayers" | "shots" | "areas" | "spells">,
   shown: number,
   position?: FragmentPosition,
+  viewer = 0,
 ) {
   const requested = nexusFragmentSounds(frame, shown, position);
   for (const path of frame.effectPaths ?? []) {
@@ -39,7 +40,7 @@ export function frameLayerSounds(
     // The T0 event is already in the connection baseline. Recover the opening
     // audio at its current sample on start, unpause or seek, once per nexus.
     if (sound.kind === "nexus" && sound.phase === "idle:sustain" && sound.key === 0) {
-      const opening = profileForSound("nexus", sound.team).events?.["spawn:start"];
+      const opening = profileForSound("nexus", sound.team, false, viewer).events?.["spawn:start"];
       if (opening && shown < clipSlice(opening.pool[0], opening).duration * ticksPerSecond)
         requested.push({ ...sound, phase: "spawn", loop: false });
     }
@@ -55,7 +56,7 @@ export function frameLayerSounds(
   for (const shot of frame.shots) {
     if (
       !shot.volley &&
-      profileForSound(shot.sourceKind, shot.team, shot.form)
+      profileForSound(shot.sourceKind, shot.team, shot.form, viewer)
         .attack_launch_until_impact
     )
       requested.push({

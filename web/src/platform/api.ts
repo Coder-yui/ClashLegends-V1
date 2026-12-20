@@ -101,10 +101,32 @@ export interface Room {
   deck: Deck;
   deckVersion: number;
 }
+export interface CardStats {
+  key: string;
+  plays: number;
+  skills: number;
+  enhanced: number;
+  gold: number;
+  damage: number;
+  siege: number;
+  taken: number;
+  healing: number;
+}
+export interface BattleStats {
+  teams: {
+    damage: number;
+    siege: number;
+    towers: number;
+    nexusHp: number;
+    nexusMaxHp: number;
+  }[];
+  seats: { cards: CardStats[] }[];
+}
 export interface Result {
   winner: number | null;
   reason: "Nexus" | "Towers" | "Draw";
   tick: number;
+  stats?: BattleStats;
 }
 export interface Match {
   assetVersion?: string;
@@ -117,9 +139,10 @@ export interface Match {
   mode: string;
   map: string;
   round: number;
-  /** Viewing team (blue 0, red 1), also used by recordings and camera. */
+  /** World team index for camera and ownership. Either team sees itself as blue. */
   me: number;
   seat: number;
+  seatNames?: string[];
   teammate?: string | null;
   opponent: string;
   deck: Deck;

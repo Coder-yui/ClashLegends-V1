@@ -1,3 +1,4 @@
+import art from "../../model-art-scales.json" with { type: "json" };
 import { secondsAt } from "../../battle/time";
 import {
   AnimationMixer,
@@ -74,7 +75,7 @@ export class BurrowRocks {
       sign * (pos.y - f.map.height / 2),
     );
     owner.root.rotation.y = (p.team === "Blue") === (seat === 0) ? Math.PI : 0;
-    owner.root.scale.setScalar(0.32);
+    owner.root.scale.setScalar(art.reksai * 40);
     for (const s of owner.shards.values()) s.body.visible = false;
     if (age > track.duration) return;
     if (owner.impact !== p.impact) {

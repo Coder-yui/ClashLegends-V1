@@ -10,7 +10,4 @@ export function visibleSkill(u: Unit) {
 
 // The card itself may own effects and voices in addition to its spawned members.
 export const cardMembers: Readonly<Record<string, string[] | undefined>> = members;
-
-export function cardSources(card: string) {
-  return [card, ...(cardMembers[card] ?? []).filter((member) => member !== card)];
-}
+export { cardSources } from "./card-sources.ts";

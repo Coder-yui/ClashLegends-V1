@@ -1,231 +1,231 @@
 {
   "aatrox": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.649447
+    "radius": 1.698576
   },
   "aatrox-alt": {
     "joint": "spine3",
-    "radius": 1.901921
+    "radius": 1.916295
   },
   "anivia": {
     "joint": "chest",
-    "radius": 1.050501
+    "radius": 1.124036
   },
   "anivia_egg": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 0.377783
+    "radius": 0.479224
   },
   "apex_turret": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 74.636386
+    "radius": 79.655214
   },
   "ashe": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 81.818154
+    "radius": 91.790864
   },
   "aurelionsol": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 1.027733
+    "radius": 1.076657
   },
   "azir": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.552536
+    "radius": 1.594149
   },
   "belveth": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.530001
+    "radius": 1.603164
   },
   "blitzcrank": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 1.126865
+    "radius": 1.205745
   },
   "corki": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 0.984256
+    "radius": 1.053154
   },
   "daisy": {
     "joint": "spine1",
-    "radius": 1.865962
+    "radius": 1.938623
   },
   "darius": {
     "joint": "pelvis",
-    "radius": 1.190746
+    "radius": 1.417966
   },
   "demacian_standard": {
     "joint": "",
-    "radius": 108
+    "radius": 130.058027
   },
   "ekko": {
     "joint": "pelvis",
-    "radius": 0.887346
+    "radius": 1.001463
   },
   "enraged_reksai": {
     "joint": "spine1",
-    "radius": 1.213157
+    "radius": 1.280584
   },
   "evolution_turret": {
     "joint": "",
-    "radius": 48.402718
+    "radius": 51.790908
   },
   "garen": {
     "joint": "pelvis",
-    "radius": 1.567512
+    "radius": 1.626831
   },
   "gnar": {
     "joint": "neck",
-    "radius": 0.835164
+    "radius": 0.988548
   },
   "gnar-alt": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 1.659094
+    "radius": 1.684499
   },
   "gold_ward": {
     "joint": "",
-    "radius": 52.13614
+    "radius": 57.069247
   },
   "graves": {
     "joint": "hip",
-    "radius": 0.948229
+    "radius": 1.102266
   },
   "gwen": {
     "joint": "pelvis",
-    "radius": 1.082511
+    "radius": 1.158287
   },
   "hecarim": {
     "joint": "spine",
-    "radius": 1.232
+    "radius": 1.29668
   },
   "imp": {
     "joint": "spine1",
-    "radius": 0.469165
+    "radius": 0.585904
   },
   "inhibitor-blue": {
     "joint": "",
-    "radius": 2.176785
+    "radius": 2.240668
   },
   "inhibitor-red": {
     "joint": "",
-    "radius": 2.176785
+    "radius": 2.240668
   },
   "ivern": {
     "joint": "pelvis",
-    "radius": 0.894839
+    "radius": 1.244147
   },
   "jack_in_the_box": {
     "joint": "spine",
-    "radius": 10.947782
+    "radius": 12.303955
   },
   "jax": {
     "joint": "spine1",
-    "radius": 1.369417
+    "radius": 1.442273
   },
   "jayce": {
     "joint": "pelvis",
-    "radius": 1.072722
+    "radius": 1.147813
   },
   "jayce-alt": {
     "joint": "spine2",
-    "radius": 1.116065
+    "radius": 1.19419
   },
   "jinx": {
     "joint": "pelvis",
-    "radius": 0.839535
+    "radius": 0.9772
   },
   "jinx-alt": {
     "joint": "pelvis",
-    "radius": 0.839535
+    "radius": 0.9772
   },
   "kassadin": {
     "joint": "pelvis",
-    "radius": 0.979214
+    "radius": 1.113408
   },
   "kayle": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 0.95994
+    "radius": 1.1032
   },
   "kayle_ranged": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.178883
+    "radius": 1.261405
   },
   "kayn": {
     "joint": "pelvis",
-    "radius": 1.302429
+    "radius": 1.393599
   },
   "kayn_assassin": {
     "joint": "pelvis",
-    "radius": 1.560582
+    "radius": 1.635338
   },
   "kayn_slayer": {
     "joint": "pelvis",
-    "radius": 1.587062
+    "radius": 1.641015
   },
   "lulu": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.056175
+    "radius": 1.131872
   },
   "malphite": {
     "joint": "spine",
-    "radius": 1.286046
+    "radius": 1.446471
   },
   "malzahar": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 0.929584
+    "radius": 1.282826
   },
   "masteryi": {
     "joint": "pelvis",
-    "radius": 1.034497
+    "radius": 1.166931
   },
   "melee-chaos": {
     "joint": "spine1",
-    "radius": 83.120656
+    "radius": 101.73659
   },
   "melee-order": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 89.285688
+    "radius": 108.928539
   },
   "missfortune": {
     "joint": "pelvis",
-    "radius": 0.835991
+    "radius": 1.102288
   },
   "nest_reksai": {
     "joint": "spine1",
-    "radius": 1.224778
+    "radius": 1.29145
   },
   "nexus-blue": {
     "joint": "",
-    "radius": 367.762286
+    "radius": 372.949205
   },
   "nexus-red": {
     "joint": "",
-    "radius": 367.762286
+    "radius": 372.949205
   },
   "nocturne": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 1.246584
+    "radius": 1.33143
   },
   "olaf": {
     "joint": "spine",
-    "radius": 1.103618
+    "radius": 1.180871
   },
   "ornn": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 1.443077
+    "radius": 1.499505
   },
   "pantheon": {
     "joint": "spine1",
-    "radius": 1.323869
+    "radius": 1.409494
   },
   "pillar_of_ice": {
     "joint": "",
-    "radius": 147.709064
+    "radius": 163.489501
   },
   "pix": {
     "joint": "chest",
-    "radius": 0.405337
+    "radius": 0.524152
   },
   "powder_keg": {
     "joint": "",
-    "radius": 63.075469
+    "radius": 67.490752
   },
   "princess_tower-blue": {
     "joint": "c_buffbone_glb_chest_loc",
@@ -237,19 +237,19 @@
   },
   "queen_nest": {
     "joint": "",
-    "radius": 114.460634
+    "radius": 121.422754
   },
   "ranged-chaos": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 66.104913
+    "radius": 81.967107
   },
   "ranged-order": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 69.819786
+    "radius": 87.81568
   },
   "reksai": {
     "joint": "spine1",
-    "radius": 1.224778
+    "radius": 1.29145
   },
   "rift_herald": {
     "joint": "spine2",
@@ -257,55 +257,55 @@
   },
   "samira": {
     "joint": "pelvis",
-    "radius": 0.758165
+    "radius": 1.046267
   },
   "sand_soldier": {
     "joint": "pelvis",
-    "radius": 1.02235
+    "radius": 1.115606
   },
   "scarecrow": {
     "joint": "spine2",
-    "radius": 106.803716
+    "radius": 118.001702
   },
   "scuttle_crab": {
     "joint": "crab",
-    "radius": 0.979766
+    "radius": 1.067945
   },
   "scuttle_crab-death": {
     "joint": "crab",
-    "radius": 1.036571
+    "radius": 1.169535
   },
   "sett": {
     "joint": "spine1",
-    "radius": 1.009444
+    "radius": 1.393033
   },
   "siege-chaos": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 110.109292
+    "radius": 117.816942
   },
   "siege-order": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 95.857287
+    "radius": 106.912317
   },
   "sion": {
     "joint": "pelvis",
-    "radius": 1.625041
+    "radius": 1.629911
   },
   "sion-alt": {
     "joint": "spine1",
-    "radius": 1.285353
+    "radius": 1.379338
   },
   "sivir": {
     "joint": "pelvis",
-    "radius": 0.938942
+    "radius": 1.024637
   },
   "sona": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.421068
+    "radius": 1.494889
   },
   "soul_tentacle": {
     "joint": "",
-    "radius": 154.413091
+    "radius": 161.354323
   },
   "sun_disc": {
     "joint": "c_buffbone_glb_center_loc",
@@ -313,98 +313,98 @@
   },
   "super-chaos": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 103.012299
+    "radius": 110.22316
   },
   "super-order": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 100.013004
+    "radius": 107.013914
   },
   "target_dummy-blue": {
     "joint": "body",
-    "radius": 0.546632
+    "radius": 0.601253
   },
   "target_dummy-red": {
     "joint": "body",
-    "radius": 0.546632
+    "radius": 0.601253
   },
   "teemo": {
     "joint": "neck",
-    "radius": 0.88329
+    "radius": 1.008741
   },
   "thorn_spitter": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 72.445545
+    "radius": 77.516733
   },
   "tibbers": {
     "joint": "spine2",
-    "radius": 1.19536
+    "radius": 1.277597
   },
   "tombstone": {
     "joint": "",
-    "radius": 257.222422
+    "radius": 273.28987
   },
   "tristana": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 1.033759
+    "radius": 1.190141
   },
   "tryndamere": {
     "joint": "hip",
-    "radius": 1.423255
+    "radius": 1.497434
   },
   "twisted_fate": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.04188
+    "radius": 1.219757
   },
   "twitch": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.128399
+    "radius": 1.215865
   },
   "vine_lasher": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 70.520826
+    "radius": 85.200639
   },
   "void_gate": {
     "joint": "",
-    "radius": 0.9993
+    "radius": 1.050821
   },
   "void_scuttle_crab": {
     "joint": "crab",
-    "radius": 1.206651
+    "radius": 1.291117
   },
   "void_scuttle_crab-death": {
     "joint": "crab",
-    "radius": 1.422114
+    "radius": 1.521662
   },
   "void_spawn": {
     "joint": "thorax",
-    "radius": 0.717821
+    "radius": 0.852983
   },
   "voidfish": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 0.723128
+    "radius": 0.868773
   },
   "voidfish_ranged": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 0.686415
+    "radius": 0.834026
   },
   "voidling": {
     "joint": "c_buffbone_glb_chest_loc",
-    "radius": 0.650779
+    "radius": 0.772509
   },
   "voidmite": {
     "joint": "spine2",
-    "radius": 0.512872
+    "radius": 0.654896
   },
   "xin": {
     "joint": "spine1",
-    "radius": 1.138217
+    "radius": 1.217892
   },
   "yorick": {
     "joint": "c_buffbone_glb_center_loc",
-    "radius": 1.440873
+    "radius": 1.508374
   },
   "ziggs": {
     "joint": "chest",
-    "radius": 0.702436
+    "radius": 0.866727
   }
 }

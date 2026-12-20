@@ -36,6 +36,11 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  // The project grants an empowered attack and movement speed, no silence.
+  if (kind === "garen") {
+    assert.deepEqual(byName["公共控制 · 沉默"], ["garen/silence"]);
+    assert.ok(!equippedSystems(kind, "garen.decisive-strike").includes("garen/silence"));
+  }
   assert.equal(groups.length, Object.keys(byName).length, kind);
   assert.ok(groups.every(g => g.name && g.name !== "其他" && g.systems.length), kind);
   assert.deepEqual(groups.flatMap(g => g.systems).sort(), published.sort(), kind);

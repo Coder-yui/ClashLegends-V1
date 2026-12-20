@@ -1,3 +1,4 @@
+import { viewTeam } from "../battle/projection";
 import { discDeathRate } from "../bindings/sun-disc";
 import { groundElevation } from "../geometry/model-height";
 import artScales from "../model-art-scales.json" with { type: "json" };
@@ -25,13 +26,14 @@ export function renderPath(scene: EffectScene,
   const { start, impact, end } = path,
     from = path.path[0],
     to = path.path.at(-1)!;
-  const dir = scene.facing(path.team === "Blue" ? 0 : 1),
-    sign = scene.seat ? -1 : 1;
   const team = Number(path.team === "Red");
+  const side = viewTeam(team, scene.seat);
+  const dir = scene.facing(team),
+    sign = scene.seat ? -1 : 1;
   if (path.kind === "inhibitor_reinforcements") {
-    const name = team ? "inhibitor/activation" : "inhibitor/blue_activation";
+    const name = side ? "inhibitor/activation" : "inhibitor/blue_activation";
     if (tick >= start + systems[name].duration * ticksPerSecond) return;
-    const profile = profileFor({kind: "inhibitor", team})!;
+    const profile = profileFor({kind: "inhibitor", team: side})!;
     const item = scene.place("inhibitor-activation/" + path.owner, name, start,
       effectBody(profile.asset, 0, profile.scale).nativeScale!, from, scene.facing(team), frame, groundElevation(profile), true);
     if (item) {
@@ -48,14 +50,14 @@ export function renderPath(scene: EffectScene,
     // Older snapshots may contain only the flash after its owner has despawned.
     const key = "minion-birth/" + path.owner;
     const scale = isLaneMinion(kind) ? artScales[kind] * 40 : scene.instances.get(key)?.scale ?? worldPerParticleUnit;
-    scene.place(key, team ? "minion/red_birth" : "minion/blue_birth",
+    scene.place(key, side ? "minion/red_birth" : "minion/blue_birth",
       start, scale, from, scene.facing(team), frame);
     return;
   }
-  const stage = structureStage(path.kind, team);
+  const stage = structureStage(path.kind, side);
   if (stage && path.pose) {
     const kind = path.kind.startsWith("tower_break_") ? "princess_tower" : path.kind;
-    const profile = profileFor({kind, team})!;
+    const profile = profileFor({kind, team: side})!;
     const scale = effectBody(profile.asset, 0, profile.scale).nativeScale!;
     const tip = kind === "gold_ward" ? socket?.(path.owner, "Ward_Tip") : undefined;
     if (kind === "gold_ward" && !tip) return;
@@ -79,7 +81,7 @@ export function renderPath(scene: EffectScene,
     return;
   }
   if (path.kind === "apex_turret" && path.pose) {
-    const profile = profileFor({kind: path.kind, team: Number(path.team === "Red")})!;
+    const profile = profileFor({kind: path.kind, team: side})!;
     const item = scene.place("turret-death/" + path.owner, "apex_turret/death", start,
       effectBody(profile.asset, 0, profile.scale).nativeScale!, from, path.pose.facing, frame, groundElevation(profile), true);
     if (!item) return;
@@ -99,16 +101,17 @@ export function renderPath(scene: EffectScene,
     const action = animationClipEffects(path.kind, path.kind === "malphite" ? "Spell3" : "SRU_Horde_Mini_Death2_anm");
     const mark = action.events.find(event => event.detach)!;
     const native = mark.detach!;
-    const profile = profileFor({ kind: path.kind, team: Number(path.team === "Red") })!;
+    const profile = profileFor({ kind: path.kind, team: side })!;
     const clipTicks = path.kind === "voidmite" ? profile.death.ticks : path.pose.cast_end - start;
     const born = start + clipTicks * (mark.frame! / action.fps) / native.clipDuration;
     const age = (tick - born) / ticksPerSecond;
     if (age < 0 || age >= systems[mark.system].duration) return;
     const growth = bodyGrowth({ kind: path.kind, radius: path.pose.radius });
-    const scale = effectBody(path.kind, 0, profile.scale, growth).nativeScale!;
+    const scale = effectBody(profile.asset, 0, profile.scale).nativeScale!;
     const item = scene.place("detached/" + path.owner + "/" + start + "/" + mark.system,
       mark.system, born, scale, from, path.pose.facing, frame, groundElevation(profile, profile.scale * growth), true);
     if (!item) return;
+    item.sizeBody ??= effectBody(profile.asset, 0, profile.scale, growth);
     if (profile.yaw) item.rotation.multiply(scene.orientation.setFromAxisAngle(up, profile.yaw));
     item.position.add(scene.delta.fromArray(native.position).multiplyScalar(profile.scale * growth).applyQuaternion(item.rotation));
     item.rotation.multiply(scene.orientation.fromArray(native.rotation));
@@ -202,7 +205,7 @@ export function renderPath(scene: EffectScene,
           "burrow/" + path.owner + "/" + born,
           "reksai/travel",
           born,
-          0.32,
+          artScales.reksai * 40,
           { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f },
           { x: b.x - a.x, y: b.y - a.y },
           frame,
@@ -213,8 +216,8 @@ export function renderPath(scene: EffectScene,
         if (trail && tick >= stop) trail.cutoff = (stop - born) / ticksPerSecond;
       }
       if (tick >= impact) {
-        add("reksai/knockup", impact, 0.32, to);
-        const emerging = add("reksai/emerge_cast", impact, 0.32, to);
+        add("reksai/knockup", impact, artScales.reksai * 40, to);
+        const emerging = add("reksai/emerge_cast", impact, artScales.reksai * 40, to);
         if (emerging) emerging.sizeOwner = path.owner;
       }
       break;
@@ -227,7 +230,7 @@ export function renderPath(scene: EffectScene,
     ]) {
       const joint = socket?.(path.owner, bone);
       if (!joint) continue;
-      const e = add("void_spawn/" + particle, start, 0.24, from);
+      const e = add("void_spawn/" + particle, start, artScales.void_spawn * 40, from);
       if (e) {
         e.sizeOwner = path.owner;
         joint.getWorldPosition(e.position);
@@ -238,7 +241,7 @@ export function renderPath(scene: EffectScene,
       x: from.x + (to.x - from.x) * progress,
       y: from.y + (to.y - from.y) * progress,
     };
-    const trail = add("void_spawn/trail", start, 0.6, point, 20, {
+    const trail = add("void_spawn/trail", start, artScales.void_spawn * 40, point, 20, {
       x: to.x - from.x,
       y: to.y - from.y,
     });
@@ -262,13 +265,14 @@ export function renderPath(scene: EffectScene,
       sign * (to.y - frame.map.height / 2),
     );
     const f = returning ? (end - tick) / Math.max(1, end - impact) : progress;
-    const hand = add("blitzcrank/qcas", start, 0.425, from);
+    const scale = artScales.blitzcrank * 40;
+    const hand = add("blitzcrank/qcas", start, scale, from);
     if (hand) hand.position.copy(origin);
     const face = { x: to.x - from.x, y: to.y - from.y };
     const fist = add(
       returning ? "blitzcrank/qreturn" : "blitzcrank/qmis",
       returning ? impact : start,
-      0.425,
+      scale,
       from,
       0,
       face,
@@ -280,19 +284,19 @@ export function renderPath(scene: EffectScene,
       if (!returning)
         fist.position.sub(
           new Vector3(10, 60, -60)
-            .multiplyScalar(0.425)
+            .multiplyScalar(scale)
             .applyQuaternion(fist.rotation),
         );
       fist.cableStart = origin
         .clone()
         .sub(fist.position)
         .applyQuaternion(fist.rotation.clone().invert())
-        .divideScalar(0.425);
+        .divideScalar(scale);
       fist.beamWorldLength = 0;
       fist.cableEnd = head
         .sub(fist.position)
         .applyQuaternion(fist.rotation.clone().invert())
-        .divideScalar(0.425);
+        .divideScalar(scale);
     }
   }
 }

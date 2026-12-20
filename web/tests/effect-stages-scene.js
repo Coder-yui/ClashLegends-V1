@@ -4,7 +4,6 @@ import { castPack, profileFor } from "../src/motion/index";
 import { animationClipEffects } from "../src/effects/bindings/animation-effects";
 import { Quaternion, Vector3 } from "three";
 import { skinIdleEffects } from "../src/effects/bindings/units";
-import referenceHeights from "../src/effect-reference-heights.json";
 import art from "../src/model-art-scales.json";
 import baked from "../src/model-effect-scales.json";
 
@@ -12,9 +11,10 @@ const c = document.createElement("canvas");
 c.style.cssText = "width:360px;height:580px";
 document.body.append(c);
 const res = new ModelResources();
+const seat = Number(new URLSearchParams(location.search).get("seat") ?? 0);
 const m = new BattleModels(
   c,
-  Number(new URLSearchParams(location.search).get("seat") ?? 0),
+  seat,
   true,
   res,
 );
@@ -29,7 +29,7 @@ window.replay = async (url) => {
   const used = new Set(), rigs = new Map();
   for (const f of frames)
     for (const u of f.units) {
-      const p = profileFor(u);
+      const p = profileFor(u, f.tick, seat);
       if (p) {
         used.add(p.asset);
         const pack = u.equippedSkill && castPack(p, u.equippedSkill);
@@ -38,20 +38,7 @@ window.replay = async (url) => {
       }
     }
   await res.prepare([...used]);
-  // Independent of EffectScene and its policy table. These fixtures use base
-  // bodies with no growth. World-space Ekko end and Rek'Sai travel stay fixed.
-  const rigFactors = new Map();
-  for (const [rig, skill] of rigs.values()) {
-    const asset = rig.asset;
-    if (!["ekko", "reksai", "void_spawn", "void_gate"].includes(asset)) continue;
-    const { bounds } = await res.equipped(rig, skill);
-    const height = (bounds.max.y - bounds.min.y) * art[asset] * 40 / baked[asset];
-    rigFactors.set(asset, height / referenceHeights[asset]);
-  }
-  const followsRig = new Set([
-    "ekko/r-TimeDevice_Active", "ekko/vanish", "reksai/emerge_cast",
-    "void_spawn/glow", "void_spawn/energy", "void_spawn/trail",
-  ]);
+  const cometScale = art.evolution_turret * 40;
   m.reset();
   // A tight replay loop must also let BattleModels finish adopting each prepared
   // body. A new summon can enter after all of its particle systems are already warm.
@@ -77,19 +64,12 @@ window.replay = async (url) => {
     t.last = tick;
   };
   const registered = new Map();
-  const scales = {
-    blitzcrank: 0.425,
-    ekko: 0.538,
-    jayce: 0.4,
-    fiddlesticks: 0.4,
-    heimerdinger: 0.4,
-    reksai: 0.32,
-    malzahar: 0.4,
-    void_spawn: 0.6,
-    pantheon: 0.4,
+  const owners = {
+    blitzcrank: "blitzcrank", ekko: "ekko", jayce: "jayce", fiddlesticks: "scarecrow",
+    heimerdinger: "apex_turret", reksai: "reksai", malzahar: "malzahar",
+    void_spawn: "void_spawn", pantheon: "pantheon",
   };
   const past = new Map(),
-    seat = Number(new URLSearchParams(location.search).get("seat") ?? 0),
     sign = seat ? -1 : 1;
   const world = (p, f, y = 0) => [
     (p.x - f.map.width / 2) * sign,
@@ -157,11 +137,11 @@ window.replay = async (url) => {
     const body = m.actors.get(unit.id);
     const multiplier = active ? {melee_minion: 1.3, ranged_minion: 1, siege_minion: 1.3, super_minion: 1.15}[id] : 1;
     if (body) {
-      const modelRatio = body.root.scale.x / profileFor(unit).scale;
+      const modelRatio = body.root.scale.x / profileFor(unit, undefined, seat).scale;
       const baseRadius = {melee_minion: 12, ranged_minion: 12, siege_minion: 18, super_minion: 21}[id];
       check("Baron radius and rendered body match across activation, steady playback and seek",
         approach(modelRatio, multiplier, .00001) && approach(unit.radius / baseRadius, multiplier, .00001));
-      const skinScale = {melee_minion: unit.team ? .74 : .70, ranged_minion: unit.team ? .87 : .76,
+      const skinScale = {melee_minion: unit.team !== seat ? .74 : .70, ranged_minion: unit.team !== seat ? .87 : .76,
         siege_minion: .925, super_minion: 1.05}[id];
       const modelScale = body.root.scale.x;
       check("Rendered minion uses project A=0.01 and its own Skin0 scale",
@@ -170,7 +150,7 @@ window.replay = async (url) => {
     }
     const system = {
       melee_minion: "baron/body",
-      ranged_minion: unit.team ? "baron/exalted_buf" : "baron/blue_ranged_glow",
+      ranged_minion: unit.team !== seat ? "baron/exalted_buf" : "baron/blue_ranged_glow",
       siege_minion: "baron/siege_glow",
       super_minion: "baron/body",
     }[id];
@@ -212,9 +192,9 @@ window.replay = async (url) => {
       const skin = [...actor.overlays.values()].flatMap(group =>
         group.meshes.map((mesh, i) => mesh.matrixWorld.equals(group.hosts[i].source.matrixWorld)));
       if (id === "ranged_minion") {
-        const staff = body.socket(unit.team ? "L_Staff" : "R_Staff");
+        const staff = body.socket(unit.team !== seat ? "L_Staff" : "R_Staff");
         check("Staff tip is carried by the bone that skins the visible weapon", body.socket(bone)?.parent === staff);
-        if (unit.team) {
+        if (unit.team !== seat) {
           const joint = body.socket(bone);
           check("Red staff socket uses joint 46 local translation and orientation",
             joint.position.distanceTo(new Vector3(3.5101967, 0, 50.415989)) < .01 &&
@@ -254,7 +234,7 @@ window.replay = async (url) => {
       const bound = {
         melee_minion: [204.997426, 212.351456], ranged_minion: [180.51061, 202.49172],
         siege_minion: [220.7830, 224.1455], super_minion: [228.411041, 230.132254],
-      }[id][unit.team];
+      }[id][Number(unit.team !== seat)];
       for (const [i, layer] of actor.track.layers.entries()) {
         const size = id !== "ranged_minion" && ["Avatar", "HitBubble"].includes(layer.name) ? bound * .005 : 1;
         const offset = layer.name === "HitBubble" ? bound * .005 : 1;
@@ -286,6 +266,7 @@ window.replay = async (url) => {
   const detachedState = () => [...fx.instances].filter(([key]) => key.startsWith("detached/"))
     .map(([key, value]) => ({key, start: value.start, age: value.sampleAge, position: value.position.toArray(),
       rotation: value.rotation.toArray(), drawn: !!value.actor?.drawn }));
+  const previousClips = new Map(), motionEdges = new Map();
   const castIds = new Set(), splatSeeks = [], deathSeeks = [], cometSeeks = [];
   const cometSeekError = {};
   const shrinePositions = new Set();
@@ -304,13 +285,76 @@ window.replay = async (url) => {
         await new Promise((r) => setTimeout(r, 5));
       m.render(f, tick);
     }
+    // Measure transitions from the same mixer that supplies the effect sockets.
+    // Remember the first observation of a pair, including interrupted re-entry.
+    for (const unit of f.units) {
+      const actor = m.actors.get(unit.id);
+      if (!actor) continue;
+      const pose = actor.playing(true), last = previousClips.get(unit.id);
+      if (!pose.clip || (last && last.motionKey === pose.motionKey && last.clip === pose.clip &&
+          last.profileAsset === pose.profileAsset)) continue;
+      previousClips.set(unit.id, pose);
+      if (!last) continue;
+      const edge = {kind:unit.kind, asset:pose.profileAsset, from:last.clip, to:pose.clip,
+        source:pose.blendSource, ticks:pose.blendTicks};
+      const key = JSON.stringify(edge);
+      if (!motionEdges.has(key)) motionEdges.set(key, {...edge, at:tick, weight:pose.weight});
+      check("finite blend time and mixer weight", Number.isFinite(pose.blendTicks) && pose.blendTicks >= 0 &&
+        pose.weight >= 0 && pose.weight <= 1);
+    }
+    if (id === "ivern" || id === "daisy") {
+      for (const unit of f.units.filter(u => u.kind === "daisy")) {
+        const actor = m.actors.get(unit.id), pose = actor?.playing();
+        const dust = [...fx.instances.values()].filter(v => v.name === "ivern/spawn" && v.owner === unit.id);
+        if (pose?.clip === "IvernMinion_spawn_anm") {
+          const landed = pose.time >= 29 / 30;
+          check("Daisy emits one landing at frame 29 of Spawn", dust.length === Number(landed));
+          if (landed) check("Daisy lands at the posed Root", dust[0] &&
+            actor.socket("Root").getWorldPosition(new Vector3()).distanceTo(dust[0].position) < .01);
+        }
+      }
+      for (const effect of fx.instances.values()) {
+        if (["ivern/spawn", "ivern/slam"].includes(effect.name) && effect.actor)
+          check("Daisy landing and slam use her A", approach(effect.actor.root.scale.x, art.daisy * 40, .0001));
+      }
+    }
+    if (["malzahar", "aurelionsol", "xin"].includes(id)) {
+      const u = f.units.find(unit => unit.kind === id);
+      const stages = [...fx.instances.values()];
+      const has = name => stages.some(i => i.name === name);
+      if (u?.skill === "malzahar.void-swarm")
+        check("Void Swarm never channels Nether Grasp", !has("malzahar/grasp"));
+      if (u?.skill === "aurelionsol.falling-star-the-skies-descend")
+        check("Falling Star interrupts both the beam and its loop", !has("aurelionsol_q") &&
+          !has("aurelionsol_q/end") && !f.soundLayers?.some(s => s.kind === id && s.phase === "continuous_attack:sustain"));
+      if (u?.kind === "xin") {
+        const glow = stages.find(i => i.name === "xin_dash/buff");
+        if (u.equippedSkill === "xin.audacious-charge") {
+          check("Charge never displays the Crescent Guard ring", !has("xinzhao/guard"));
+          if (u.visual?.buff && m.actors.get(u.id)?.socket("Weapon_Main")) {
+            const weapon = m.actors.get(u.id).socket("Weapon_Main");
+            check("Battle Cry uses the charge clock", glow?.start === u.castStart);
+            check("Battle Cry follows the moving spear", glow &&
+              weapon.getWorldPosition(new Vector3()).distanceTo(glow.position) < .01);
+            check("Battle Cry rotates with the spear", glow &&
+              weapon.getWorldQuaternion(new Quaternion()).normalize().angleTo(glow.rotation.clone().normalize()) < .001);
+          }
+        }
+        if (u.skill === "xin.crescent-guard" && tick < u.castEnd)
+          check("Crescent Guard uses the sweep and ring without the charge glow",
+            has("xinzhao/crescent") && has("xinzhao/guard") && !glow);
+        for (const hit of stages.filter(i => i.name === "xin_dash/hit" && i.actor))
+          check("Charge impact uses the 70-unit ground area", approach(hit.actor.root.scale.x, 70 / 250, .00001) &&
+            approach(hit.actor.root.position.y, 18 * 70 / 250, .0001));
+      }
+    }
     if (summon) {
       if (ranged) checkLights(f);
       for (const u of f.units.filter(unit => unit.kind === id ||
           (ranged && unit.kind === "voidfish_ranged_single"))) {
         const body = m.actors.get(u.id);
         if (!body) continue;
-        const asset = profileFor(u).asset;
+        const asset = profileFor(u, undefined, seat).asset;
         const scale = baked[asset] * body.root.scale.y;
         check("Summon model uses its own A", approach(scale, art[asset] * 40, 1e-5));
         check("Summon collision radius", u.radius === (id === "tibbers" ? 25 : 17));
@@ -384,6 +428,17 @@ window.replay = async (url) => {
     for (const u of f.units) if (u.kind === "ekko") past.set(tick, world(u, f));
     for (const e of f.cues ?? []) registered.set(e.seq, e);
     if (roster) {
+      if (id === "void_gate") {
+        const burst = f.cues.find(e => e.fact.kind === "cast" && e.fact.data.skill === "void_gate.void-burst");
+        if (burst) {
+          const children = f.units.filter(u => u.kind === "void_spawn_single" && u.deployStart === burst.tick);
+          const sounds = f.cues.flatMap(e => e.sounds ?? []);
+          const emitted = name => [...fx.instances.values()].filter(v => v.name === name && v.start === burst.tick);
+          check("Void Burst shares one spit and keeps two child voices", children.length === 2 &&
+            children.every(u => sounds.filter(s => s.owner === u.id && s.phase === "spawn").length === 1) &&
+            emitted("void_gate/spit").length === 1 && emitted("void_gate/death").length === 1);
+        }
+      }
       for (const path of f.effectPaths ?? []) {
         if (!path.pose || !["voidmite", "apex_turret"].includes(path.kind) || path.kind !== id) continue;
         const key = path.kind === "apex_turret" ? "turret-death/" + path.owner
@@ -438,7 +493,7 @@ window.replay = async (url) => {
           check("Flight keeps the shooter's base A", approach(item.dimensions?.scale, expectedScale, .00001));
           if (item.actor && shot.baron && id === "siege_minion") {
             for (const [i, layer] of item.actor.track.layers.entries()) {
-              const expectedOffset = layer.name === "VoidOrbglow" ? (shot.team ? 224.1455 : 220.7830) * .005 : 1;
+              const expectedOffset = layer.name === "VoidOrbglow" ? (shot.team !== seat ? 224.1455 : 220.7830) * .005 : 1;
               check("Baron shell only scales the authored glow offset",
                 (item.actor.birthSizes[i] ?? 1) === 1 &&
                 approach(1 + (item.actor.offsetDeltas[i] ?? 0), expectedOffset, .00001));
@@ -556,7 +611,7 @@ window.replay = async (url) => {
         }
         for (const shot of f.shots.filter(s => s.sourceKind === id)) {
           const kind = id === "siege_minion" ? "siege" : "ranged";
-          const side = shot.team ? "chaos" : "order";
+          const side = shot.team !== seat ? "chaos" : "order";
           const system = shot.baron ? "baron/" + kind + "_flight" : "sru_" + side + "minion" + kind + "/bolt";
           check("Minion missile retains its launch-time visual", fx.instances.get("shot/" + shot.id)?.name === system);
         }
@@ -566,15 +621,15 @@ window.replay = async (url) => {
         const sparks = [...fx.instances.values()].filter(i => i.name === "evolution_turret/spawn");
         const repairing = owner?.castStart > 0 && tick < owner.castStart + 40;
         check("assembly sparks belong exclusively to the repair", repairing ? sparks.length === 1 &&
-          sparks[0].start === owner.castStart && approach(sparks[0].scale,.88) : sparks.length === 0);
+          sparks[0].start === owner.castStart && approach(sparks[0].scale,cometScale) : sparks.length === 0);
         const shots = f.shots.filter(s => s.sourceKind === id), views = fx.comets?.views;
         check("retire every comet at its authoritative impact", (views?.size ?? 0) === shots.length);
         for (const shot of shots) {
           const view = views?.get(shot.id), points = view?.points ?? [];
           const distance = points.slice(1).reduce((n,p,i) => n + p.distanceTo(points[i]), 0);
           check("comet carries the authored head and bounded historical ribbon", !!view && points.length <= 32 &&
-            distance <= 85 * .88 + .001 && view.head.geometry.parameters.width === 22 * .88);
-          if (view) trace("evolution_turret/comet", tick, view.head.position.toArray(), [.88,.88,.88], shot.born, composites);
+            distance <= 85 * cometScale + .001 && view.head.geometry.parameters.width === 22 * cometScale);
+          if (view) trace("evolution_turret/comet", tick, view.head.position.toArray(), Array(3).fill(cometScale), shot.born, composites);
           if (view && tick - shot.born >= 3) {
             const kind = f.units.find(u => u.id === shot.target)?.kind;
             const key = kind === "garen" ? "comet-moving" : "comet";
@@ -805,6 +860,18 @@ window.replay = async (url) => {
       }
     }
     const paths = f.effectPaths ?? [];
+    if (id === "kassadin" && (tick === 35 || tick === 97)) {
+      const unit = f.units.find(u => u.kind === id);
+      const rooted = tick === 35;
+      const system = rooted ? "morgana/rooted" : "garen/silence";
+      const control = rooted ? "Root" : "Silence";
+      const mark = fx.trace().find(a => a.system === system);
+      const body = m.actors.get(unit?.id)?.effectBody;
+      check("Control clock, scale and height/" + control, unit && body && mark &&
+        mark.scale.every(v => approach(v, .25 * body.designScale * body.growth, 1e-5)) &&
+        mark.start === unit.visual.controlStarts[control] &&
+        almost(mark.position, world(unit, f, rooted ? 0 : 2 * unit.radius)));
+    }
     for (const a of fx.trace()) {
       trace(a.system, tick, a.position, a.scale, a.start, tracks);
       if (summon && /^(voidfish(_ranged)?\/|airdrop_bear\/swipe)/.test(a.system))
@@ -846,16 +913,13 @@ window.replay = async (url) => {
         a.key.startsWith("spear/") ||
         /^(ready_|stance_)/.test(stage)
       ) {
-        const initial =
-          group === "pantheon" && stage !== "spear"
-            ? (0.3 * 1.05) / 1.3
-            : group === "ekko" && ["end", "vanish"].includes(stage)
-              ? 140 / 375
-              : group === "void_spawn" && ["energy", "glow"].includes(stage)
-                ? 0.24
-                : scales[group];
-        const desired = followsRig.has(a.system) ? initial * rigFactors.get(group) : initial;
-        if (initial !== undefined)
+        const desired =
+          group === "pantheon" && stage !== "spear" ? (0.3 * 1.05) / 1.3 :
+          group === "ekko" && stage === "end" ? 140 / 375 :
+          group === "ekko" && stage.startsWith("r-RewindPose") ? .538 :
+          group === "ekko" && stage === "r-Tar_Impact" ? .4 :
+          owners[group] ? art[owners[group]] * 40 : undefined;
+        if (desired !== undefined)
           check(
             "size/" + a.system,
             a.scale.every((n) => approach(n, desired, 0.0001)),
@@ -928,7 +992,7 @@ window.replay = async (url) => {
           !!bone &&
             almost(a.position, bone.getWorldPosition(new Vector3()).toArray()),
         );
-        const expected = 0.96333333 * rigFactors.get("void_gate");
+        const expected = art.void_gate * 40;
         check("gate scale", a.scale.every(n => approach(n, expected, 0.0001)));
       }
       if (
@@ -1085,7 +1149,7 @@ window.replay = async (url) => {
                 almost(
                   item.cableStart
                     .clone()
-                    .multiplyScalar(0.425)
+                    .multiplyScalar(art.blitzcrank * 40)
                     .applyQuaternion(item.rotation)
                     .add(item.position)
                     .toArray(),
@@ -1281,6 +1345,8 @@ window.replay = async (url) => {
     m.reset(f.presentation.cursor);
     m.render({...f, cues: []}, f.tick);
     const part = fx.instances.get(key);
+    if (!part || !almost(at, part.position.toArray()) || !almost(q, part.rotation.toArray()) || !approach(age, part.sampleAge))
+      errors.add(JSON.stringify({tick:f.tick, at, q, age, atSeek:part?.position, rotation:part?.rotation, now:part?.sampleAge}));
     check("death particle keeps its source socket and age on direct seek",
       !!part && almost(at, part.position.toArray()) && almost(q, part.rotation.toArray()) && approach(age, part.sampleAge));
   }
@@ -1359,6 +1425,7 @@ window.replay = async (url) => {
       baronSizing, bodyScales, ...(baronSocket.samples && {baronSocket})}),
     ...(shrinePositions.size && { shrineSamplePositions: shrinePositions.size }),
     ...(cometSeeks.length && {cometSeekError}),
+    motionEdges: [...motionEdges.values()],
     tracks,
     composites,
     checks: [...checks],

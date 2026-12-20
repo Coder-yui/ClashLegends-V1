@@ -25,7 +25,10 @@ function checkShield(profile, mesh) {
   const base = shieldBases[asset];
   if (base) {
     assert.equal(fit.joint, base.joint, asset + " changed shield joint");
-    assert.ok(fit.radius >= base.baseRadius && fit.radius <= base.baseRadius * 1.14 + 1e-6, asset + " shield padding");
+    // Outline correction precedes the height allowance. Large shells get no allowance.
+    const maxAllowance = Math.min(1, Math.max(0, (80 - base.baseRadius * profile.scale) / 32));
+    const upper = base.baseRadius * 1.14 * (1 + 0.38 * maxAllowance);
+    assert.ok(fit.radius >= base.baseRadius && fit.radius <= upper + 1e-6, asset + " shield padding");
   }
   shields.add(asset);
 }

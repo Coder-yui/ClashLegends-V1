@@ -1,4 +1,4 @@
-import { ticksPerSecond } from "../battle/time.ts";
+import { ticksAt, ticksPerSecond } from "../battle/time.ts";
 import { NexusTrails } from "./nexus-trails";
 import { rigFor } from "../motion/rig.ts";
 import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial } from "./aatrox-materials";
@@ -6,7 +6,7 @@ import { frostFlakes } from "./control-frost";
 import { tombstoneFog } from "./tombstone-fog";
 import { voidHornLight } from "./void-empowerment";
 import { bodyGrowth, effectBody, type EffectBody } from "../effects/size/dimensions";
-import { AnimationAction, Box3, Material, Mesh, Object3D, SkinnedMesh, Vector3 } from "three";
+import { AnimationAction, Box3, Color, Material, Mesh, Object3D, SkinnedMesh, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { anchorBone, type BodyAnchor } from "../geometry/anchors";
 import { dynamicBodyPoint, shieldFits, type BodyRange } from "./model-body";
@@ -19,6 +19,13 @@ import { MotionSequence, type ModelProfile, type Motion } from "../motion/index"
 import { modelSurfaces } from "./surfaces.ts";
 import { type ModelAsset } from "./assets.ts";
 import { AnimationPlayer } from "./player.ts";
+
+// The ground rings use these sRGB colours. Surface mixing happens in linear light.
+const alliedHit = new Color(0x338cff);
+const enemyHit = new Color(0xff3d2e);
+const flashTicks = ticksAt(.1);
+const shakeTicks = ticksAt(.15);
+const shakeAngle = 3 * Math.PI / 180;
 
 export function referenceAnchorHeight(slot: "modelBase" | "head" | "center", bounds: Box3, centerY: number) {
   if (slot === "modelBase") return bounds.min.y;
@@ -38,13 +45,15 @@ export class ActorModel {
   private bounds: Box3;
   private readonly baseBodyHeight: number;
   private lastHit = -Infinity;
-  private flashStart = -Infinity;
+  private hitStart = -Infinity;
+  private shakeCancelled = false;
   private surface: "normal" | "hit" | "freeze" | "stasis" | "empowered" = "normal";
   private voidTime = { value: -1 };
   private hornLight?: ReturnType<typeof voidHornLight>;
   private tombFog?: ReturnType<typeof tombstoneFog>;
   private controlSurface = { value: 0 };
-  private white = { value: 0 };
+  private hitColor = { value: alliedHit };
+  private hitStrength = { value: 0 };
   private frostTime = { value: 0 };
   private flakes?: ReturnType<typeof frostFlakes>;
   private surfaceMeshes?: {
@@ -59,11 +68,37 @@ export class ActorModel {
   readonly passiveSword?: ReturnType<typeof passiveSwordMaterial>;
   worldEnder?: ReturnType<typeof worldEnderMaterial>;
   hit(eventTick: number, displayTick: number) {
-    if (eventTick - this.lastHit < 3.6 || displayTick - eventTick > 3) return;
+    if (eventTick - this.lastHit < ticksAt(.18) || displayTick - eventTick > 3) return;
     this.lastHit = eventTick;
-    this.flashStart = displayTick;
+    this.hitStart = displayTick;
+    this.shakeCancelled = false;
   }
-  updateSurface(tick: number, unit: Unit | undefined, showEffects: boolean, pixelScale = 1, flashStart = this.flashStart) {
+  private updateHit(age: number, unit: Unit | undefined, viewer: number) {
+    const flash = !!unit && age >= 0 && age < flashTicks;
+    if (flash) {
+      this.hitColor.value = unit.team === viewer ? alliedHit : enemyHit;
+      const tower = this.profile.surfaceMode === "tower" || !!this.profile.intro;
+      this.hitStrength.value = tower ? .22 * (1 - age / flashTicks) : .32;
+    } else this.hitStrength.value = 0;
+
+    // Roll after facing so the feet stay planted even when the unit turns.
+    // Dummies (including the troop dummy) and kegs have their own hit clips.
+    let roll = 0;
+    if (!this.shakeCancelled && age >= 0 && age < shakeTicks && unit && !unit.structure && !this.profile.events?.hit) {
+      const direction = unit.id % 2 ? 1 : -1;
+      roll = direction * shakeAngle * Math.cos(Math.PI * age) * (1 - age / shakeTicks);
+    }
+    if (this.root.rotation.z !== roll) this.root.rotation.set(0, this.root.rotation.y, roll, "ZXY");
+    return flash;
+  }
+
+  updateSurface(tick: number, unit: Unit | undefined, viewer: number, showEffects: boolean, pixelScale = 1, previewHitStart?: number) {
+    const stasis = unit?.controls.includes("Stasis");
+    const frozen = unit?.frozen || unit?.controls.includes("Freeze");
+    // A thaw must not resume the previous shake. The workbench samples each preview independently.
+    if (frozen) this.shakeCancelled = true;
+    else if (previewHitStart !== undefined) this.shakeCancelled = false;
+    const flash = this.updateHit(tick - (previewHitStart ?? this.hitStart), stasis ? undefined : unit, viewer);
     if (this.profile.asset === "tombstone" && this.lastUnit) {
       if (showEffects && !this.tombFog) {
         this.tombFog = tombstoneFog();
@@ -71,9 +106,8 @@ export class ActorModel {
       }
       this.tombFog?.update((tick - (this.lastUnit.deployStart ?? 0)) / ticksPerSecond,
         this.death === undefined ? 0 : (tick - this.death) / this.profile.death.ticks,
-        showEffects && !unit?.controls.includes("Stasis"));
+        showEffects && !stasis);
     }
-    const age = tick - flashStart;
     const voidStart = unit?.visual?.voidEmpowerStart;
     this.voidTime.value = voidStart !== undefined && showEffects ? (tick - voidStart) / ticksPerSecond : -1;
     if (this.voidTime.value >= 0 && !this.hornLight) {
@@ -81,14 +115,12 @@ export class ActorModel {
       if (horn) horn.add(this.hornLight = voidHornLight());
     }
     if (this.hornLight) {
-      this.hornLight.visible = this.voidTime.value >= 0 && !unit?.controls.includes("Stasis");
+      this.hornLight.visible = this.voidTime.value >= 0 && !stasis;
       this.hornLight.material.opacity = .85 * (.94 + .06 * Math.sin(this.voidTime.value * 2.7));
     }
-    const next = !unit ? "normal" : unit.controls.includes("Stasis") ? "stasis"
-      : unit.controls.includes("Freeze") ? "freeze" : age >= 0 && age < 1 ? "hit"
+    const next = !unit ? "normal" : stasis ? "stasis"
+      : frozen ? "freeze" : flash ? "hit"
       : this.voidTime.value >= 0 ? "empowered" : "normal";
-    const tower = this.profile.surfaceMode === "tower" || !!this.profile.intro;
-    this.white.value = age >= 0 && age < 1 && (next === "hit" || next === "freeze") ? 0.22 * (tower ? 1 - age : 1) : 0;
     this.controlSurface.value = next === "freeze" ? 1 : 0;
     if (next === "freeze" && unit) {
       this.frostTime.value = Math.max(0, tick - (unit.visual?.controlStarts?.Freeze ?? 0)) / ticksPerSecond;
@@ -115,7 +147,8 @@ export class ActorModel {
         m.customProgramCacheKey = () => source.customProgramCacheKey() + "/battle-surface";
         m.onBeforeCompile = (shader, renderer) => {
           source.onBeforeCompile(shader, renderer);
-          shader.uniforms.hitWhite = source.name === "Yorick_Cape" ? { value: 0 } : this.white;
+          shader.uniforms.hitColor = this.hitColor;
+          shader.uniforms.hitStrength = source.name === "Yorick_Cape" ? { value: 0 } : this.hitStrength;
           shader.uniforms.controlSurface = this.controlSurface;
           shader.uniforms.frostTime = this.frostTime;
           shader.uniforms.voidTime = this.voidTime;
@@ -128,7 +161,7 @@ export class ActorModel {
                 surfaceUV = uv;
               #endif`);
           shader.fragmentShader =
-            "varying vec3 surfaceViewPos; varying vec2 surfaceUV; uniform float hitWhite, controlSurface, frostTime, voidTime;\n" +
+            "varying vec3 surfaceViewPos; varying vec2 surfaceUV; uniform vec3 hitColor; uniform float hitStrength, controlSurface, frostTime, voidTime;\n" +
             shader.fragmentShader.replace(
               "#include <opaque_fragment>",
               `if (voidTime >= 0.) {
@@ -149,7 +182,7 @@ export class ActorModel {
                  outgoingLight = mix(sRGBTransferEOTF(vec4(glazed, 1.)).rgb,
                    vec3(0.30, 0.75, 0.96), (0.616 + 0.025 * sin(18. * surfaceUV.y - 2. * frostTime)) * rim);
                }
-               outgoingLight = mix(outgoingLight, vec3(1.), hitWhite);
+               outgoingLight = mix(outgoingLight, hitColor, hitStrength);
                #include <opaque_fragment>`,
             );
         };

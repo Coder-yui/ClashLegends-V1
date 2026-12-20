@@ -2,7 +2,7 @@ import { jinxParticleScale } from "../bindings/jinx-effects";
 import artScales from "../../model-art-scales.json" with { type: "json" };
 import battleRules from "../../../../content/battle_rules.json" with { type: "json" };
 import type { Unit } from "../../battle/frame";
-import { shieldSourceRadius, type SizePolicy } from "./policy";
+import { shieldSourceRadius, sizePolicy, type SizePolicy } from "./policy";
 import scales from "../../model-effect-scales.json" with { type: "json" };
 import boxes from "../../native-unit-boxes.json" with { type: "json" };
 import heights from "../../effect-reference-heights.json" with { type: "json" };
@@ -93,7 +93,11 @@ const spellBoundSystems = new Set([
   "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction",
 ]);
 export function usesNativeBoundSize(name: string) {
-  return isAatroxFlex(name) || name.startsWith("jayce/") || name === "gnar/slam" || spellBoundSystems.has(name);
+  // The disc's accepted three-layer hit uses a separate receiver-height calibration.
+  if (name === "sun_disc/hit") return false;
+  const policy = sizePolicy(name);
+  return policy === "rig" || policy === "sourceLayers" || policy === "targetLayers" ||
+    isAatroxFlex(name) || name.startsWith("jayce/") || spellBoundSystems.has(name);
 }
 
 export function isStaffCrystalGlow(name: string) {
@@ -120,6 +124,8 @@ export function attachmentHeight(
 // native axes, before world rotation. Multiple stages may share the same tuning.
 type EffectTuning = { scale?: number; offset?: [number, number, number] };
 export const effectTuning: Readonly<Record<string, EffectTuning>> = {
+  // XinZhao_Base_E_AOE_Swirl_Tar has a ground crack at Y = -18.
+  "xin_dash/hit": { offset: [0, 18, 0] },
   "olaf/cas": { scale: .6 },
   "olaf/buf_glow": { scale: .5 },
 };
@@ -134,6 +140,7 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
   if (policy === "rigLayers" && name.startsWith("voidfish_ranged/")) scale = artScales.voidfish_ranged * 40;
   if (policy === "rigLayers" && name.startsWith("jayce/")) scale = artScales.jayce * 40;
   if (policy === "rigLayers" && name.startsWith("aatrox/")) scale = aatroxParticleScale;
+  if (policy === "targetLayers") scale = worldPerParticleUnit;
   let boundHeight = nativeBound ? 0 : referenceHeight;
   if (!body) {
     return { scale: scale * (effectTuning[name]?.scale ?? 1), boundHeight };
@@ -142,12 +149,12 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
     case "bodyShield":
       if (body.bodyRadius > 0) scale = body.bodyRadius / shieldSourceRadius[name];
       break;
-    case "rig": {
-      const conversion = body.nativeScale ?? scale * body.designScale * body.growth;
-      scale = conversion;
-      boundHeight = body.height / conversion;
+    case "rig":
+    case "baseRig":
+      // The rig conversion already includes A and the live radius multiplier.
+      // Keep the socket transform intact but do not scale the whole system with it.
+      if (body.nativeScale) scale = body.nativeScale / body.growth;
       break;
-    }
     case "surface":
       if (name === "baron/body" && body.nativeScale)
         boundHeight = body.height / (body.nativeScale / body.growth);
@@ -159,9 +166,6 @@ export function particleDimensions(policy: SizePolicy, name: string, scale: numb
     case "body":
       scale *= body.designScale * body.growth;
       boundHeight = body.baseHeight / (worldPerParticleUnit * body.designScale);
-      break;
-    case "baseRig":
-      scale *= body.designScale;
       break;
     case "targetLayers":
     case "sourceLayers":

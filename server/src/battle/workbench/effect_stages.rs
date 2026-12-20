@@ -196,6 +196,8 @@ fn export_effect_stages() {
             ("siege_minion", Team::Blue, 0),
             ("super_minion", Team::Blue, 0),
             ("voidfish", Team::Red, 0),
+            ("melee_minion_squad", Team::Red, 0),
+            ("super_minion_squad", Team::Red, 0),
             ("ranged_minion_squad", Team::Red, 0),
             ("minion_squad", Team::Red, 0),
             ("heavy_minion_squad", Team::Red, 0),
@@ -247,6 +249,7 @@ fn export_effect_stages() {
             ("ekko", Team::Red, 0),
             ("blitzcrank", Team::Blue, 0),
             ("jayce", Team::Blue, 0),
+            ("kassadin", Team::Blue, 0),
             ("scarecrow", Team::Blue, 0),
             ("apex_turret", Team::Blue, 0),
             ("malzahar", Team::Blue, 1),
@@ -267,7 +270,14 @@ fn export_effect_stages() {
             ("shurima_guard", Team::Blue, 0),
         ],
     };
-    for (name, team, skill_index) in cases {
+    // The same skill locks its strength at cast start. Sample incoming Lightning
+    // on both sides of that step without editing the simulated grit.
+    let charged = attacks.then_some(("sett", Team::Blue, 0, true));
+    for (name, team, skill_index, full_grit) in cases
+        .into_iter()
+        .map(|(name, team, index)| (name, team, index, false))
+        .chain(charged)
+    {
         let skill = if matches!(
             roster_mode.as_deref(),
             Some("derivatives" | "summons" | "swings")
@@ -412,8 +422,12 @@ fn export_effect_stages() {
             speed: 4,
             stream: Default::default(),
         };
+        let branch = if full_grit { "--full" } else { "" };
         let mut file = std::io::BufWriter::new(
-            fs::File::create(format!("{out}/{name}--{team:?}--{skill_index}.jsonl")).unwrap(),
+            fs::File::create(format!(
+                "{out}/{name}--{team:?}--{skill_index}{branch}.jsonl"
+            ))
+            .unwrap(),
         );
         let mut cursor = 0;
         let mut past = origin;
@@ -430,6 +444,14 @@ fn export_effect_stages() {
         } else {
             145
         } {
+            if !roster && name == "kassadin" && matches!(tick, 25 | 87) {
+                let control = if tick == 25 {
+                    clash_battle_core::Control::Root
+                } else {
+                    clash_battle_core::Control::Silence
+                };
+                lab.world.control(selected.unwrap(), control).unwrap();
+            }
             if !roster && tick == 96 && ["ekko", "twitch"].contains(&name) {
                 lab.world
                     .deploy(
@@ -477,7 +499,7 @@ fn export_effect_stages() {
             let grasp = skill == Some("malzahar.nether-grasp");
             // Strip Granite Shield or charge Haymaker through real incoming damage.
             if attacks
-                && ((name == "sett" && tick == 145)
+                && ((name == "sett" && tick == if full_grit { 135 } else { 145 })
                     || (name == "malphite" && [90, 110].contains(&tick)))
             {
                 let field = lab.world.game().view(team).field;
@@ -553,7 +575,9 @@ fn export_effect_stages() {
                     let _ = lab.world.kill(id);
                 }
             }
-            if name != "void_gate"
+            // Leave the base and encounter gates intact for natural spawns and
+            // destruction. The roster gate sacrifices itself after its first spawn.
+            if (name != "void_gate" || (roster && !encounters && tick == 55))
                 && (!encounters
                     || tick == 55
                     || (name == "rift_herald" && tick == 85)

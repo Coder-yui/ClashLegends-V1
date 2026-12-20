@@ -1,14 +1,16 @@
 // Build the match's public asset index from the same action profiles as the renderer.
+import { cardSources } from "../web/src/bindings/card-sources.ts";
 import { readFileSync, writeFileSync } from "node:fs";
+// --clips feeds the blend importer, so it must not load its generated graph.
+import { clipRoles } from "../web/src/motion/inspection.ts";
 import {
-  clipRoles,
   reachableProfiles,
   modelBinding,
   profileFor,
   modelProfiles,
   castPack,
   skillPacks,
-} from "../web/src/motion/index.ts";
+} from "../web/src/motion/profiles.ts";
 function writeIndex(file, content) {
   if (!process.argv.includes("--check")) return writeFileSync(file, content);
   if (readFileSync(file, "utf8") !== content)
@@ -40,54 +42,16 @@ if (process.argv.includes("--review-packs")) {
   const rules = JSON.parse(
     readFileSync(new URL("../content/battle_rules.json", import.meta.url)),
   );
-  const references = new Set([
-    "assist_conversion_unit_id",
-    "assist_conversion_building_id",
-    "growth_ranged_id",
-    "growth_melee_id",
-    "deployment_upgrade_id",
-    "spawn_id",
-    "death_spawn_id",
-    "death_replacement_id",
-    "timed_revival_id",
-    "rush_spawn_id",
-  ]);
   function assets(root, team, skill) {
-    const result = new Set(),
-      seen = new Set();
-    function visit(id, active) {
-      const key = id + "/" + (active ?? "");
-      if (seen.has(key)) return;
-      seen.add(key);
-      for (const profile of reachableProfiles(id, team, active)) {
+    const result = new Set();
+    for (const { kind, skill: active } of cardSources(root, skill)) {
+      for (const profile of reachableProfiles(kind, team, active)) {
         const { body, followup, pack } = modelBinding(profile, active);
         result.add(body.asset);
         if (followup) result.add(followup.asset);
         if (pack) result.add(pack);
       }
-      function walk(value) {
-        if (!value || typeof value !== "object") return;
-        for (const [field, child] of Object.entries(value)) {
-          if (field === "active_skills") {
-            const option = child.find((s) => (s.id ?? s.name) === active);
-            if (option) walk(option);
-          } else if (field === "spawn_plan") {
-            for (const member of child.members) visit(member, active);
-          } else if (references.has(field)) {
-            const inherited = [
-              "growth_ranged_id",
-              "growth_melee_id",
-              "deployment_upgrade_id",
-              "timed_revival_id",
-              "death_replacement_id",
-            ].includes(field);
-            visit(child, inherited ? active : null);
-          } else walk(child);
-        }
-      }
-      walk(rules[id]);
     }
-    visit(root, skill);
     return [...result].sort();
   }
   const members = {};

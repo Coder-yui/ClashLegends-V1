@@ -108,6 +108,11 @@ fn crab_bounty_tracks_spells_delayed_summons_and_shared_defenses() {
     assert!(!game.battle.actors.contains_key(&id));
     let cost = battle_cards().iter().find(|c| c.key == "zap").unwrap().cost;
     assert_eq!(gold(&game), [5, 5, 5 - cost + 2, 5]);
+    let stats = serde_json::json!(game.stats());
+    assert_eq!(stats["seats"][2]["cards"][0]["damage"], 1);
+    assert_eq!(stats["seats"][2]["cards"][0]["gold"], cost);
+    assert_eq!(stats["seats"][0]["cards"], serde_json::json!([]));
+    assert_eq!(stats["teams"][0]["damage"], 1);
 
     let parent = game
         .battle

@@ -243,7 +243,10 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
         assert_eq!([done[0].1, done[1].1], [first.sequence, follow.sequence]);
         let after = g.view(Team::Blue).own;
         assert!(g.pending.is_empty());
+        let board = serde_json::json!(g.stats());
+        let played = &board["seats"][0]["cards"];
         if case == "mirror" || case == "new_card" {
+            assert_eq!(played, &serde_json::json!([]));
             assert_eq!(done[0].2, Err(MatchError::Placement));
             assert_eq!(done[1].2, Err(MatchError::StaleHand));
             assert_eq!(
@@ -252,6 +255,9 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
             );
         } else {
             let good = if case == "same_site" { slot } else { other };
+            assert_eq!(played.as_array().unwrap().len(), 1);
+            assert_eq!(played[0]["key"], before.hand[good]);
+            assert_eq!(played[0]["gold"], before.costs[good]);
             let mut expected = before.hand;
             expected[good] = before.next;
             assert_eq!(

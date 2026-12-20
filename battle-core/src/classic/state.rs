@@ -6,6 +6,7 @@ use serde_json::Value;
 
 #[derive(Default)]
 pub(crate) struct WorldState {
+    pub(crate) stats: super::stats::Counters,
     pub(crate) casts: super::cast_queue::CastQueue,
     pub(crate) kayn_forms: [super::marks::Growth; 4],
     pub(crate) grants: Vec<super::specialists::Grant>,

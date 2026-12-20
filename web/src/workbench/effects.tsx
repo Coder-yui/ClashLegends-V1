@@ -31,6 +31,7 @@ import {
 } from "../effects/particles/index";
 
 import { type EffectRange, previewEmissionEnd, workbenchEffectRange } from "./effect-range";
+import { rigProfile } from "./effect-rig";
 import { fishBirthAsset, layerSizeNote, previewScale, workbenchSizeNotes } from "./effect-size";
 import { GroundIntersection } from "../terrain/ground-intersection";
 import { previewFloor } from "../terrain/terrain";
@@ -597,6 +598,9 @@ export function EffectInspector({
         native.boundHeight = particleDimensions(policy, name, baseScale, effectBody(fishBirthAsset(kind), 0, 1)).boundHeight;
       } else if (name === "voidfish_ranged/regeneration") {
         native.boundHeight = particleDimensions(policy, name, baseScale, effectBody("voidfish_ranged", 0, 1)).boundHeight;
+      } else if (policy === "rig" || policy === "sourceLayers" || policy === "targetLayers") {
+        const owner = policy === "targetLayers" ? profileFor({ kind: "super_minion", team }) : rigProfile(name, kind, members, team);
+        if (owner) native.boundHeight = particleDimensions(policy, name, baseScale, effectBody(owner.asset, 0, owner.scale)).boundHeight;
       } else if (policy === "rigLayers" && name.startsWith("jayce/")) {
         native.boundHeight = particleDimensions(policy, name, baseScale, effectBody("jayce", 0, 1)).boundHeight;
       } else if (name === "aatrox/passive_trail") {

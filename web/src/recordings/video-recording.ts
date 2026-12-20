@@ -1,5 +1,4 @@
-import { activeSlots } from "../cards/deck";
-import { battleTime } from "../battle/time";
+import { createCaptureOverlay } from "./capture-overlay";
 import { terrainFor } from "../battle/map";
 import { useEffect, useRef, useState } from "react";
 import type { CaptureFrame } from "../field/battle-field";
@@ -49,6 +48,7 @@ function startVideo(
   const map = catalog.maps.find((m) => m.id === match.map);
   const terrain = terrainFor(map, match.me);
   if (terrain) image(terrain);
+  const overlay = createCaptureOverlay(ctx, match, cards, image, opts.hud);
   const stream = canvas.captureStream(opts.fps);
   let audio: MediaStreamAudioDestinationNode | undefined;
   function cleanup() {
@@ -125,7 +125,7 @@ function startVideo(
 
   // Composite inside the renderer's animation frame, before WebGL clears its drawing buffer.
   let last = -Infinity;
-  const paint: CaptureFrame = (frame, gl, hud, cinema) => {
+  const paint: CaptureFrame = (frame, gl, hud, cinema, visualTick) => {
     const now = performance.now();
     if (recorder.state !== "recording" || now - last < 1000 / opts.fps - 1)
       return;
@@ -168,65 +168,7 @@ function startVideo(
       }
       ctx.drawImage(hud, (w - bw) / 2, cy - bh / 2, bw, bh);
     }
-    if (opts.hud) {
-      ctx.save();
-      ctx.translate(w / 2, h - tray);
-      ctx.scale(unit, unit);
-      ctx.fillStyle = "#12242bef";
-      ctx.fillRect(-360, 0, 720, 160);
-      ctx.textAlign = "center";
-      ctx.font = "bold 19px sans-serif";
-      frame.hand.forEach((id, i) => {
-        const card = cards.get(id);
-        if (!card) return;
-        const x = -242 + i * 125;
-        const face = image(cardArt(card, true));
-        if (face) ctx.drawImage(face, x, 7, 114, 100);
-        ctx.fillStyle = "#08151be8";
-        ctx.fillRect(x, 79, 114, 28);
-        ctx.fillStyle = "#fff";
-        ctx.fillText(card.name, x + 57, 100, 109);
-        ctx.fillStyle = "#f5d18f";
-        ctx.fillText(String(frame.costs[i]), x + 12, 31);
-      });
-      ctx.fillStyle = "#f1d49a";
-      ctx.fillText("金币 " + frame.gold, 0, 142);
-      for (const [slot, id] of match.deck.cards.slice(0, activeSlots).entries()) {
-        const c = cards.get(frame.activeCards?.[slot] ?? id);
-        const skill = c?.skills.find((s) => s.id === match.deck.skills[c.id]);
-        const icon = skill?.image && image(skill.image);
-        if (icon) ctx.drawImage(icon, slot ? 281 : -343, 19, 59, 59);
-        ctx.fillText(
-          String(frame.active[slot]?.uses ?? 0),
-          slot ? 313 : -313,
-          100,
-        );
-      }
-      ctx.restore();
-      ctx.font = "bold " + Math.max(15, 30 * unit) + "px monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#10212bdd";
-      const clockX = m.id === "lowtide-dock" ? w - 64 * unit : w / 2;
-      ctx.fillRect(clockX - 54 * unit, 8 * unit, 108 * unit, 42 * unit);
-      ctx.fillStyle = "white";
-      ctx.fillText(battleTime(frame.remaining), clockX, 39 * unit);
-    }
-    if (frame.result) {
-      ctx.fillStyle = "#0c1924b5";
-      ctx.fillRect(0, cy - 35 * unit, w, 70 * unit);
-      ctx.fillStyle = "white";
-      ctx.textAlign = "center";
-      ctx.font = "bold " + 38 * unit + "px sans-serif";
-      ctx.fillText(
-        frame.result.winner === null
-          ? "平局"
-          : frame.result.winner === match.me
-            ? "胜利"
-            : "战败",
-        w / 2,
-        cy + 14 * unit,
-      );
-    }
+    overlay(frame, visualTick, unit, cy);
   };
   return {
     paint,
@@ -281,10 +223,10 @@ export function useVideo(match: Match, catalog: Catalog) {
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
   }, [recording]);
-  const paint: CaptureFrame = (frame, gl, hud, cinema) => {
+  const paint: CaptureFrame = (frame, gl, hud, cinema, visualTick) => {
     if (!current.current || saving.current) return;
     try {
-      current.current.paint(frame, gl, hud, cinema);
+      current.current.paint(frame, gl, hud, cinema, visualTick);
     } catch {
       stop();
       notify("视频画面采集已中断，正在保存可用片段");

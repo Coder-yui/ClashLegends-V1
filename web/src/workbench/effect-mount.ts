@@ -49,18 +49,13 @@ const socketStages: Record<string, string[]> = {
   "reksai/buff": ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"],
   ...jayceEffectSockets,
 };
-const attachedScales: Record<string, number> = {
-  "azir/cast1": .44, "azir/cast2": .44, "void_spawn/trail": .6,
-  "reksai/buff": .32, "olaf/r_buff_weap": .34, "olaf/cas": .204,
-  "olaf/buf_glow": .17, "airdrop_bear/aura": ruleEffectScale["airdrop_bear/aura"],
-};
 for (const [side, bone] of Object.entries(strutBones)) {
   socketStages["missfortune_w/" + side] = socketStages["missfortune_w/end_" + side] = [bone];
 }
 
 // A receiver is independent of the selected attacker and its formation members.
 // Area contacts keep their ground plane even when a receiver model is shown.
-const groundContacts = new Set(["gnar/slam", jinxRocket.hit, jinxRocket.ground, "baron/siege_hit",
+const groundContacts = new Set(["xin_dash/hit", "gnar/slam", jinxRocket.hit, jinxRocket.ground, "baron/siege_hit",
   "void_spawn/burst", "reksai/emerge", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
 const freeMotion = new Set(["azir/beam", "aurelionsol_q", "malzahar/grasp", "fiddlesticks/tether",
   "blitzcrank/qmis", "blitzcrank/qreturn", "reksai/travel", "sona/wave", "soul_tentacle/slam",
@@ -261,7 +256,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
     else if (socketStages[name] || unitEffectSockets[name] || buffEffects[host] === name || ambientEffects[host]?.includes(name) || cast ||
         ["body", "surface"].includes(sizePolicy(name))) {
       const bones = socketStages[name] ?? [unitEffectSockets[name]];
-      choices.push({...base, scale: attachedScales[name] ?? range?.scale ?? cast?.scale ?? base.scale,
+      choices.push({...base,
         sockets: bones.map(bone => bone ? {bone} : groundSocket(name))});
     } else if (name.startsWith("minion/") ? name === (team ? "minion/red_birth" : "minion/blue_birth") :
         !/^(turret|inhibitor|nexus|sru_.*minion.*)\//.test(name)) {

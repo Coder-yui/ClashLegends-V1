@@ -1,4 +1,6 @@
 import { HitOcclusion } from "./hit-occlusion";
+import { slowSystem, type WalkPath } from "../../battle/status-effects";
+import { ticksPerSecond } from "../../battle/time";
 import { sourceSize, warningCenterReference } from "../size/spell-references";
 import type { LiveParticles } from "../../generated/ltk-particles";
 import * as T from "three";
@@ -163,6 +165,29 @@ export class ParticleActor {
     this.boundHeight = referenceHeight;
     this.root.name = name;
   }
+  // Ground-aligned WAKE particles need the walk direction at birth as well
+  // as distance. A later turn must not rotate the already emitted strip.
+  setWalkPath(points: WalkPath["points"], age: number, seat: number) {
+    const head = points.at(-1)!;
+    const sign = seat ? -1 : 1;
+    const up = this.axis.set(0, 1, 0);
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i], a = points[Math.max(0, i-2)], b = points[Math.min(points.length-1, i+2)];
+      const dx = b.x - a.x, dz = b.y - a.y;
+      const pose = this.path[i] ??= {age: 0, distance: 0, position: new T.Vector3(), orientation: new T.Quaternion()};
+      pose.age = age + (p.tick - head.tick) / ticksPerSecond;
+      pose.distance = p.distance;
+      pose.position.copy(this.root.position);
+      pose.position.x += sign * (p.x - head.x);
+      pose.position.z += sign * (p.y - head.y);
+      pose.orientation.setFromAxisAngle(up, Math.atan2(sign * dx, sign * dz));
+    }
+    this.path.length = points.length;
+    this.knownPath = true;
+    // Birth times are stored as float32. Include the oldest exact step
+    // even when subtracting the live loop offset rounded it up slightly.
+    this.oldest = this.path[0].age - 1e-6;
+  }
   setFlightPath(flight: FlightPath) {
     // Particle births can precede the first displayed frame (seek, late load).
     // Include half steps so cumulative distance also follows the turning arc.
@@ -292,7 +317,8 @@ export class ParticleActor {
     const warning = this.name === "event_horizon/warning" || this.name === "event_horizon/warning_red";
     if (warning && ["GroundRing", "Orbit", "SparklesTrail"].includes(layer.name)) mesh.position.y = -20;
     mesh.frustumCulled = false;
-    mesh.renderOrder = orderOf(layer);
+    // The local affiliation disk (-100) would obscure most of a short wake.
+    mesh.renderOrder = this.name === slowSystem ? -99 : orderOf(layer);
     // The gate draws both BirthSpit layers above the idle ball (native pass 999).
     if (this.name === "void_gate/spit") mesh.renderOrder += 1000 * 4096;
     let secondWarp: T.ShaderMaterial | undefined;
@@ -576,8 +602,9 @@ export class ParticleActor {
       .applyQuaternion(this.rotationInverse);
     this.drawn = 0;
     this.inputs = 0;
-    const endTime = continuousEmission(this.name) ? Infinity : t.duration;
-    this.live.advanceTo(Math.min(age, endTime));
+    const wake = this.name === slowSystem;
+    const endTime = wake || continuousEmission(this.name) ? Infinity : t.duration;
+    this.live.advanceTo(Math.min(age, endTime), wake && Number.isFinite(cutoff) ? cutoff : undefined);
     const point = new T.Vector3(),
       prev = new T.Vector3(),
       side = new T.Vector3(),
@@ -619,7 +646,9 @@ export class ParticleActor {
       this.birthPositions = run.birthPositions;
       this.paletteShifts[i] = run.paletteShifts[i];
       this.streakCenter = t.streakCenters.get(i);
-      const emissionEnd = recovered ? Math.min(cutoff, towerDisableSeconds) : cutoff;
+      // A stopped wake already has its final birth in the native pool.
+      // Don't discard it on a float32 rounding difference at the cutoff.
+      const emissionEnd = wake ? Infinity : recovered ? Math.min(cutoff, towerDisableSeconds) : cutoff;
       const hide =
         (recovered && (layer.name === "Temp_Avatar" || layer.name === "Darkening_B")) ||
         quality === "off" ||
@@ -764,7 +793,11 @@ export class ParticleActor {
                 point.z + side.z * width * sign,
               );
               geo.attributes.uv.setXY(count, u, 0.5 - (sign * v) / 2);
-              batch.data.array.set(rows.subarray(row, row + 38), count++ * 40);
+              const out = count++ * 40;
+              batch.data.array.set(rows.subarray(row, row + 38), out);
+              // Global_Slow's square-mask fades the two ends of the strip.
+              // Map it once, independently of the repeating ground texture.
+              if (wake) batch.data.array[out + 31] += j / (end - start - 1) - u;
             }
           }
           if (count - base < 4) {

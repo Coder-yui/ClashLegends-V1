@@ -24,6 +24,7 @@ pub(crate) mod specialists;
 mod spell_kind;
 mod spells;
 pub(crate) mod state;
+mod stats;
 pub(crate) mod units;
 mod view;
 mod visual;
@@ -38,6 +39,7 @@ pub use player::{Active, HandView, SpellOption};
 pub use rift::{maps, modes, DeploymentZone, MatchMap, ModeRules, SideLayout, Tiles};
 pub use roster::battle_cards;
 pub use spells::CardSpell;
+pub use stats::MatchStats;
 pub use view::{ActiveButtonState, MatchView};
 pub use zones::WaveView;
 
@@ -352,6 +354,7 @@ impl ClassicMatch {
             .map(|(i, deck)| Player::new(*deck, seed ^ (i as u64).wrapping_mul(0x76b15da90c378ff1)))
             .collect::<Result<Vec<_>, _>>()?;
         let mut battle = Battle::new(map.arena.clone())?;
+        battle.classic.stats = stats::Counters::new(players.len());
         battle.classic_attack_nodes = true;
         let mut towers = [Vec::new(), Vec::new()];
         let mut nexus = [0; 2];

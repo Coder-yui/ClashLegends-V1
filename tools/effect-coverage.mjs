@@ -52,7 +52,7 @@ const note = {
   kayle: "远程形态与独立攻击波",
 };
 for (const kind of ["melee_minion", "ranged_minion", "siege_minion", "super_minion"])
-  note[kind] = "按阵营在每个小兵的出生点播放一次出生光。近战兵和超级兵共用蒙皮覆层，远程兵挂杖头光，炮车挂炮筒光。远程兵与炮车各用对应的强化弹体及命中。参见[红蓝小兵实战与原包取舍](units/小兵男爵之力.md)。";
+  note[kind] = "每个小兵的出生点播一次出生光，己方蓝、敌方红。近战兵和超级兵共用蒙皮覆层，远程兵挂杖头光，炮车挂炮筒光。远程兵与炮车各用对应的强化弹体及命中。参见[红蓝小兵实战与原包取舍](units/小兵男爵之力.md)。";
 const referenced = new Set();
 function systemList(id, skills) {
   const names = associatedSystems(id, skills, members[id] ?? []);
@@ -103,6 +103,7 @@ for (const [id, rule] of derivatives) {
 }
 const publicUses = new Map([
   ["annie/stunned", "特效工作台独立预览"],
+  ["status/move_slow", "通用移动减速，受影响单位主动行走时按实际路径绘制原版 Global_Slow"],
   ["freeze/body", "特效工作台独立预览"],
   ["convergent_pulse/hit", "聚合脉冲受击预留，仅供展台预览"],
   ["tidal_wave/hit", "浪潮受击预留，仅供展台预览"],
@@ -111,14 +112,14 @@ for (const name of Object.values(controlEffects)) {
   publicUses.set(name, "通用控制状态，归受控目标");
 }
 for (const name of associatedSystems("princess_tower", [])) {
-  const usage = name.endsWith("_idle") ? "防御塔常驻，按塔的阵营选择纹理"
-    : name.endsWith("explosion") ? "防御塔摧毁，按塔的阵营选择爆光"
+  const usage = name.endsWith("_idle") ? "防御塔常驻，己方蓝、敌方红"
+    : name.endsWith("explosion") ? "防御塔摧毁，己方蓝、敌方红"
     : name.startsWith("turret/break_") ? "防御塔受损或摧毁，归该塔"
-    : "防御塔普攻，按发射方阵营选择";
+    : "防御塔普攻，己方塔发射为蓝、敌方塔发射为红";
   publicUses.set(name, usage);
 }
 for (const name of associatedSystems("nexus", [])) {
-  publicUses.set(name, "主水晶常驻或摧毁，归该水晶");
+  publicUses.set(name, "主水晶常驻或摧毁，己方蓝、敌方红");
 }
 for (const id of publicUses.keys()) {
   if (!systems[id]) throw Error("Missing public or preview system " + id);

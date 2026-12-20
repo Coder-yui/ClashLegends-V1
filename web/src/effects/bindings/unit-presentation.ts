@@ -20,7 +20,7 @@ const aatroxBaseEffects = ["aatrox/passive_sheathe", "aatrox/passive_ready", "aa
 const worldEnderEffects = ["aatrox/r_fear", "aatrox/empowered",
   aatroxSwingEvents.Attack1_Ult.system, aatroxSwingEvents.Attack2_Ult.system];
 
-// Order/Chaos is the firing model's faction in Map11, independent of camera seat.
+// Match the firing model as seen by this viewer, Order for allies and Chaos for enemies.
 export const factionMissiles: Record<string, readonly [string, string]> = {
   ranged_minion: ["sru_orderminionranged/bolt", "sru_chaosminionranged/bolt"],
   siege_minion: ["sru_orderminionsiege/bolt", "sru_chaosminionsiege/bolt"],

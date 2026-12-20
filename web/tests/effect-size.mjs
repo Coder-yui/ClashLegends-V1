@@ -199,7 +199,7 @@ async function scene(BattleModels, map, aatroxScale) {
     const slot = actor.track.layers.findIndex(l => l.name === "shards");
     const first = actor.live.offsets[slot], row = first * actor.track.width;
     const rule = actor.sizeRules[slot].offset;
-    const factor = (1 + rule * actor.boundHeight) / (1 + rule * 200) - 1;
+    const factor = rule * actor.boundHeight - 1;
     for (let axis = 0; axis < 3; axis++) {
       const expected = actor.live.rows[row + 1 + axis] + factor * actor.live.birthPositions[first * 3 + axis];
       if (Math.abs(data[1 + axis] - expected) > 0.001) throw Error("shard birth offset differs");
@@ -659,10 +659,11 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
       const normal = measure(body);
       for (const factor of [1.3, .75, 1]) {
         const changed = measure(effectBody("ashe", local, baseScale, factor));
-        const grows = ["rig", "body", "bodyShield"].includes(policy);
+        const grows = ["body", "bodyShield"].includes(policy);
         const byLayer = ["sourceLayers", "targetLayers", "rigLayers"].includes(policy) || name === "baron/body";
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
-        const nativeBound = ["voidfish_ranged/spawn", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
+        const nativeBound = (["rig", "targetLayers", "sourceLayers"].includes(policy) && name !== "sun_disc/hit") ||
+          ["voidfish_ranged/spawn", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
           "medium_lightning/disabled", "medium_lightning/tower_hit", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
           "stellar_convergence/suction", "mega_inferno_bomb/hit"].includes(name) ||
           name === "gnar/slam" || name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
@@ -672,9 +673,9 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
         close(changed.boundHeight, nativeBound ? (d <= 200 ? d : bound)
           : normal.boundHeight * (byLayer ? factor : 1), name + " layer");
       }
-      if (policy === "baseRig" || policy === "body" || policy === "bodyShield") {
+      if (["rig", "baseRig", "body", "bodyShield"].includes(policy)) {
         close(measure(editedScene).scale, normal.scale * 1.5, name + " scene edit");
-        close(measure(editedMesh).scale, normal.scale * 1.5, name + " mesh edit");
+        close(measure(editedMesh).scale, normal.scale * (policy === "rig" || policy === "baseRig" ? 1 : 1.5), name + " mesh edit");
       }
     }
   }

@@ -249,10 +249,20 @@ try {
         JSON.stringify({ width, height, tab, ...metrics }),
       );
     }
+    const fitsPanel = async selector => {
+      const overflow = await page.locator(selector).evaluate(el =>
+        Math.max(0, el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth));
+      assert.ok(overflow <= 1, selector + " overflowed by " + overflow + " at " + width + "×" + height);
+    };
     await button("卡面摄影").click();
     await page.getByLabel("卡面取景").waitFor();
+    await fitsPanel(".photo-tools");
+    await button("机位与光线").click();
+    await page.locator(".photo-color summary").click();
+    await fitsPanel(".photo-tools");
     await button("模型对比").click();
     await page.locator(".comparison-tag:visible").nth(18).waitFor();
+    await fitsPanel(".comparison-controls");
     const board = await page.getByLabel("模型部署网格").boundingBox();
     const editor = await page.getByRole("spinbutton", { name: "碰撞半径" }).boundingBox();
     assert.ok(board.width > 450 && board.x + board.width <= editor.x);

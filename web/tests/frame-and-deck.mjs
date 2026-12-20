@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { battleTime, formatTime, secondsAt, ticksAt } from "../src/battle/time.ts";
 import { FrameStream } from "../src/battle/presentation.ts";
+import { BattleClock } from "../src/battle/clock.ts";
+import { WalkPath, moveStatus } from "../src/battle/status-effects.ts";
 import {
   activeSlots,
   blankDeck,
@@ -18,6 +20,60 @@ function packet(tick, after, cursor, baseline = false) {
   return { tick, presentation: { after, cursor, baseline, events, motion: { tick } } };
 }
 const sequences = (events) => events.map((e) => e.seq);
+
+test("slow trails require actual self-propelled steps, even between two host frames", () => {
+  const unit = { id: 3, kind: "sett", hp: 300, activity: "Chase", movementRate: 500,
+    x: 0, y: 0, controls: [], facing: {x: 0, y: 1}, visual: { moveSlow: true, walked: true } };
+  assert.equal(moveStatus(unit), "slow");
+  const clock = new BattleClock();
+  clock.push({ ...packet(4,0,0), units: [unit], shots: [] }, 0);
+  clock.push({ ...packet(5,0,0), units: [{ ...unit, y: 4, visual: {...unit.visual, walked: false} }], shots: [] }, 50);
+  const mid = clock.sample(125);
+  assert.equal(mid.frame.units[0].y, 2);
+  assert.equal(mid.frame.units[0].visual.walked, false);
+  assert.equal(unit.visual.walked, true);
+  for (const change of [
+    {activity: "WaitingToAttack"}, {activity:"Idle"}, {activity:"Windup"}, {inFlight:true},
+    {knockedBack:true}, {movementRate:0}, {visual:mid.frame.units[0].visual},
+    ...["Root","Freeze","Stasis","Stun"].map(control => ({controls:[control]})),
+  ]) {
+    const path = new WalkPath("slow");
+    path.sample(unit, 1);
+    path.sample({...unit, y:2}, 2);
+    assert.equal(path.points.length, 2);
+    path.sample({...unit, y:5, ...change}, 3);
+    assert.equal(path.points.length, 0);
+    path.sample({...unit, y:7}, 4);
+    assert.equal(path.points.length, 1);
+  }
+  const path = new WalkPath("slow");
+  const sample = (tick, y, cues) => path.sample({...unit, y}, tick, cues);
+  for (let i = 0; i <= 200; i++) sample(i/4, i/4);
+  assert.ok(path.points.length <= 42 && path.points.length >= 40);
+  assert.equal(path.points.at(-1).distance, 50);
+  sample(50,50);
+  assert.equal(path.points.at(-1).distance, 50);
+  sample(51,50); // Pursuit with no progress.
+  assert.equal(path.points.length, 1);
+  sample(52,52);
+  sample(53,54,[{tick:53,fact:{kind:"blinked",data:[unit.id]}}]);
+  assert.equal(path.points.length, 1);
+  sample(54,55);
+  sample(55,155);
+  assert.equal(path.points.length, 1);
+  sample(56,156);
+  sample(15,154);
+  assert.equal(path.points.length, 1);
+  assert.equal(moveStatus({...unit,visual:{},movementRate:1500}), "haste");
+  assert.equal(moveStatus({...unit,movementRate:1200}), "slow");
+  for (const [kind, key] of [["sett","tidalHaste"],["jinx","structureHaste"],["aatrox","formHaste"]]) {
+    const spedUp = {...unit,kind,visual:{[key]:[1,50]},movementRate:1300};
+    assert.equal(moveStatus(spedUp), undefined);
+  }
+  assert.equal(moveStatus({...unit,visual:{},movementRate:1000}), undefined);
+  assert.equal(moveStatus({...unit,hp:0}), undefined);
+  assert.equal(moveStatus({...unit,structure:true}), undefined);
+});
 
 test("snapshots keep motion, skip historical cues and accept new events at the same tick", () => {
   const stream = new FrameStream();
@@ -105,9 +161,14 @@ test("random selection is without replacement and rolls skills only for active s
 });
 
 test("audio and effects include both a card and its spawned members once", () => {
-  assert.deepEqual(cardSources("ashe"), ["ashe"]);
-  assert.deepEqual(cardSources("minion_squad"), ["minion_squad", "melee_minion", "ranged_minion"]);
-  assert.deepEqual(cardSources("airdrop_bear"), ["airdrop_bear", "tibbers"]);
+  const kinds = card => cardSources(card).map(s => s.kind);
+  assert.deepEqual(kinds("ashe"), ["ashe"]);
+  assert.deepEqual(kinds("minion_squad"), ["minion_squad", "melee_minion", "ranged_minion"]);
+  assert.deepEqual(kinds("airdrop_bear"), ["airdrop_bear", "tibbers"]);
+  const squad = "heavy_minion_squad.hand-of-baron";
+  assert.deepEqual(cardSources("heavy_minion_squad", squad).map(s => s.skill), [squad, squad, squad]);
+  assert.equal(cardSources("ivern", "ivern.daisy")[1].skill, undefined);
+  assert.equal(cardSources("kayle", "kayle.celestial-blessing")[1].skill, "kayle.celestial-blessing");
 });
 
 test("fractional poses, live clocks and elapsed media retain their own rounding", () => {

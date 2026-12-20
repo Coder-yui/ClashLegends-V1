@@ -505,6 +505,17 @@ body:has(.prep-screen) main > .notice {
 .prep-board button.prep-card > * { pointer-events: none; }
 .prep-slots button.prep-card { touch-action: none; }
 .prep-pool button.prep-card { touch-action: pan-y; }
+@media (prefers-reduced-motion: no-preference) {
+  .prep-board button { transition: filter .14s ease-out; }
+  .prep-board .prep-tool:active { filter: brightness(.85); }
+  .prep-slots .prep-art { animation: fit-card .24s var(--ease-out); }
+  .prep-menu { animation: ui-fade-in .12s ease-out; }
+  .prep-pool .prep-art { transition: transform .22s var(--ease-out); }
+  .prep-pool .prep-card[aria-pressed="true"] .prep-art { transform: scale(1.06); }
+}
+@keyframes fit-card {
+  from { transform: translateY(-8%) scale(1.12); opacity: .45; }
+}
 .prep-card[data-drag-source] { opacity: 0.45; }
 .prep-cradle[data-drop-target] .prep-card,
 .prep-pool[data-drop-target] {

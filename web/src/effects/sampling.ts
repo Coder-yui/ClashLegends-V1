@@ -5,6 +5,7 @@ import { Vector3 } from "three";
 import { jinxMinigun, jinxRocket, jinxPassive } from "./bindings/jinx-effects";
 import { ParticleActor, systems } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
+import { slowLifetime } from "../battle/status-effects";
 import type { EffectFrame } from "./frame";
 import { EffectScene, jinxExplosion, up } from "./scene";
 
@@ -46,7 +47,11 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       if (until !== undefined && tick >= until)
         item.cutoff = Math.max(0, (until - item.start) / ticksPerSecond);
     }
+    if (!item.seen && item.walk) {
+      item.cutoff ??= (item.walk.at(-1)!.tick - item.start) / ticksPerSecond;
+    }
     const expired =
+      item.walk ? item.cutoff !== undefined && age >= item.cutoff + slowLifetime :
       item.cutoff !== undefined
         ? age >= (item.animation ? duration : Math.min(
             item.name === jinxPassive.streaks ? Infinity : duration,
@@ -175,17 +180,21 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     a.fieldRadius = item.fieldRadius;
     a.overlayTime = item.name === "soul_tentacle/avatar" ? age : undefined;
     a.deathAge = item.deathAge === undefined ? undefined : age;
+    // Freeze the last birth frame, not the particle clock. Old ground
+    // positions and UVs stay put even if the live loop would have wrapped.
+    const activeAge = item.walk ? item.cutoff ?? age : age;
     const phase = item.persistent
-      ? effectPhase(item.name, age, duration)
-      : age;
-    const cycleOffset = item.name === jinxPassive.streaks ? age - phase : 0;
+      ? effectPhase(item.name, activeAge, duration)
+      : activeAge;
+    if (item.walk) a.setWalkPath(item.walk, phase, scene.seat);
+    const cycleOffset = item.walk || item.name === jinxPassive.streaks ? activeAge - phase : 0;
     a.emissionFrom = (item.emissionFrom ?? -Infinity) - cycleOffset;
     // These Skin0 missiles need time to emit. Show the first emitted
     // particles at release, even if a close-range shot lands one tick later.
     const showAtLaunch = item.shot && (item.name === "sun_disc/bolt" || item.name === jinxRocket.flight || item.name === jinxMinigun.flight || item.name === "jayce/bullet");
     const warmup = showAtLaunch ? 1 / 30 : 0;
     a.sample(
-      item.sampleAge ?? phase + warmup,
+      item.sampleAge ?? phase + (age - activeAge) + warmup,
       controlsOnly ? "low" : scene.quality,
       item.mutedLayers ?? empty,
       item.moving,

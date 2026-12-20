@@ -1,7 +1,7 @@
 import { jinxParticleScale } from "../effects/bindings/jinx-effects";
 import artScales from "../model-art-scales.json" with { type: "json" };
 import { isLaneMinion } from "../effects/bindings/structure-effects";
-import models from "../model-effect-scales.json" with { type: "json" };
+import { rigProfile, rigScales } from "./effect-rig";
 import data from "../../../content/battle_rules.json" with { type: "json" };
 import { profileFor, type ModelProfile } from "../motion/index";
 import {
@@ -10,16 +10,15 @@ import {
   wallopSwing,
   castEffects,
   controlEffects,
-  missile,
+  projectileScales,
   missiles,
-  skinIdleHost,
   staffCrystalScale,
 } from "../effects/bindings/units";
 import {
-  contactScales,
   electrocute,
   electrocuteHeight,
   fixedEffectScale,
+  ownerScale,
   haymakerScale,
   haymakerWidthScale,
   phaseScales,
@@ -43,7 +42,6 @@ import { sourceSize, warningCenterReference } from "../effects/size/spell-refere
 import { formatScale, scaleRatio, type EffectRange } from "./effect-range";
 
 const casts = Object.values(castEffects).flat();
-const rigScales: Readonly<Record<string, number>> = models;
 
 export function fishBirthAsset(kind: string) {
   return kind.startsWith("voidfish_ranged") ? "voidfish_ranged" : "voidfish";
@@ -59,31 +57,16 @@ export function stageScale(name: string, kind: string) {
   if (name === "gnar/grow" || name === "gnar/transform") return gnarMegaScale;
   if (name === "gnar/revert" || name === "gnar/boomerang") return gnarMiniScale;
   if (name.startsWith("jinx/") && sizePolicy(name) !== "range") return jinxParticleScale;
-  if (/^missfortune_w\//.test(name)) return .56;
-  if (/^twistedfate\/(blue|card|fan|red)$/.test(name)) return .48;
-  if (/^olaf\/(r_buf|r_cas|buf_blood)$/.test(name)) return .34;
-  if (name === "olaf/shield") return .255;
-  if (name === "azir/spawn" || name === "azir/beam") return .44;
-  if (/^reksai\/(knockup|travel|emerge_cast)$/.test(name)) return .32;
+  if (ownerScale[name]) return ownerScale[name];
+  if (projectileScales[name]) return projectileScales[name];
+  if (name === "kayn/dash") return (kind === "kayn_slayer" ? artScales.kayn_slayer : artScales.kayn) * 40;
   if (/^pantheon\/(aftershock|comet|damage|landing|slide)$/.test(name)) return arrivalScale;
-  if (/^ekko\/(r-(Rewind|Tar_Impact|TimeDevice|TrailEnd))/.test(name)) return .538;
-  if (name === "ekko/end" || name === "ekko/vanish") return 140 / 375;
-  if (name === "aurelionsol_q" || name === "aurelionsol_q/end") return .24;
+  if (name.startsWith("ekko/r-RewindPose")) return .538;
+  if (name === "ekko/end") return 140 / 375;
+  if (name === "sona/wave") return .5;
   if (/^pool_of_reflection\/(break|shield)$/.test(name)) return .5;
-  if (name === "blitzcrank/qreturn" || name === "blitzcrank/qcas") return .425;
   if (Object.values(controlEffects).includes(name)) return .25;
-  const shot = missile({ sourceKind: kind });
-  if (shot?.system === name) return shot.scale;
-  if (/^ziggs\/missile/.test(name)) return .56;
-  return contactScales[name] ?? casts.find(c => c.system === name)?.scale ?? worldPerParticleUnit;
-}
-
-function rigProfile(name: string, kind: string, members: string[], team: number) {
-  const family = name.split("/")[0];
-  const host = skinIdleHost(name) ?? (family === "airdrop_bear" ? "tibbers" :
-    family === "turret" ? "princess_tower" : profileFor({ kind: family, team: 0 }) ? family : members[0] ?? kind);
-  const mega = name === wallopSwing.system || name === "gnar/grow" || name === "gnar/transform";
-  return profileFor({ kind: host, team, alternateForm: mega });
+  return casts.find(c => c.system === name)?.scale ?? worldPerParticleUnit;
 }
 
 function birthPreviewKind(kind: string, members: string[]) {
@@ -112,10 +95,10 @@ export function previewScale(name: string, kind: string, members: string[], team
   if (policy === "rigLayers") return name.startsWith("aatrox/") ? aatroxParticleScale : artScales[minionEmitterKind(name)] * 40;
   if (policy === "targetLayers") return worldPerParticleUnit;
   const profile = host?.profile ?? rigProfile(name, kind, members, team);
-  if ((policy === "rig" || policy === "structure") && profile && rigScales[profile.asset]) {
+  if ((policy === "rig" || policy === "baseRig" || policy === "structure") && profile && rigScales[profile.asset]) {
     return rigScales[profile.asset] * profile.scale * (effectTuning[name]?.scale ?? 1);
   }
-  return ruleEffectScale[name] ?? fixedEffectScale[name] ?? phaseScales[name] ?? host?.scale ?? stageScale(name, kind);
+  return ruleEffectScale[name] ?? ownerScale[name] ?? projectileScales[name] ?? fixedEffectScale[name] ?? phaseScales[name] ?? host?.scale ?? stageScale(name, kind);
 }
 
 function rigBasis(name: string, kind: string, members: string[]) {
@@ -204,7 +187,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return [`普攻受击基础倍率 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。三层仅出生尺寸随目标身高调整，偏移不变。`];
   if (policy === "bodyShield")
     return [`受盾者标定的主体半径 ÷ 主壳参考半径 ${shieldSourceRadius[name]}，盾心跟随动态主体中心。`,
-      "挂点和半径按各形态的多角度轮廓标定，半径随体型缩放。贴肤层只跟随模型，破盾沿用对应盾壳的比例。"];
+      "半径按轮廓和主体高度标定。小盾多留边，大盾减少余量。局内随体型等比缩放，破盾沿用盾壳比例，贴肤层只跟随模型。"];
   if (name.startsWith("airdrop_bear/") && policy === "rigLayers")
     return [`火焰与挥爪取提伯斯 A ${formatScale(artScales.tibbers)} × 40 = ${formatScale(artScales.tibbers * 40)}。挂点跟随骨骼。`];
   if (name === "voidfish/idle_teeth" || name.startsWith("voidfish_ranged/")) {
@@ -219,7 +202,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (name === "jayce/field") return [scaleRatio(data.jayce.active_skills[0].radius, "jayceField")];
   if (name === "kayle/native/sword") return [`基础形态弹体绑定 ${missiles.kayle.scale}，远程形态 ${missiles.kayle_ranged.scale}`];
   if (name === "kayle/native/wave") return ["本次剑浪宽度 ÷ 360"];
-  if (name === "blitzcrank/qmis") return [`抓取弹道 0.425，通用弹体绑定 ${missiles.blitzcrank.scale}`];
+  if (name === "blitzcrank/qmis") return [`抓取弹道和返回缆绳取机器人 A × 40 = ${formatScale(missiles.blitzcrank.scale)}`];
   if (name === electrocute) return [`整组高度 ${electrocuteHeight} ÷ 1500 = ${formatScale(phaseScales[name])}`];
   if (name === stormsurge) return [...(normal?.notes ?? []), `四层空中雷光高度 ${stormsurgeBoltHeight} ÷ 1500 = ${formatScale(stormsurgeBoltHeight / 1500)}`];
   if (name.startsWith("medium_lightning/") && policy === "structure") return [`受击建筑的碰撞半径 ÷ ${sourceSize.skySplitter.value}`];
@@ -243,7 +226,8 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
         ? "按发射步取样，仅原生字段指定的层响应射手体型"
         : "挂点跟随持有者，尺寸与偏移按各发射器的原始字段计算"];
   }
-  if (policy === "rig" || policy === "structure") {
+  if (policy === "targetLayers") return ["受击初值 0.4。仅原生声明的尺寸和偏移随受击目标变化。"];
+  if (policy === "rig" || policy === "baseRig" || policy === "structure") {
     const values = rigBasis(name, kind, members);
     return values.length ? values : ["取当前骨架的素材换算系数 × 模型场景倍率"];
   }

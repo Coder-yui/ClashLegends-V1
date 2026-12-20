@@ -1,3 +1,4 @@
+import art from "../../model-art-scales.json" with { type: "json" };
 import { sourceSize } from "./spell-references";
 import rules from "../../../../content/battle_rules.json" with { type: "json" };
 
@@ -13,30 +14,37 @@ export const stormsurgeRayScale = stormsurgeBoltHeight / 1500; // Native length 
 export const freezeRimLayers = new Set(["OutterRingPersist_Alpha5", "OutterRingStart_Add1"]);
 
 export const fixedEffectScale: Readonly<Record<string, number>> = {
-  "evolution_turret/spawn": 0.022 * 40,
-  "gwen_tristana/rapid": 0.4,
-  "kassadin/idle_blade": 0.0085 * 40,
-  "malphite/shield": (0.0085 * 2.5 * 40) / 1.75,
-  "malphite/break": (0.0085 * 2.5 * 40) / 1.75,
-  "pillar_of_ice/pillar": 0.009 * 40,
-  "reksai/buff": 0.32,
-  "reksai/swipe": 0.32,
-  "reksai/swipe_second": 0.32,
+  "pillar_of_ice/pillar": art.pillar_of_ice * 40,
   "sivir/shield": 0.3,
   "sivir/shield_impact": 0.3,
-  "thorn_spitter/buff": (0.016 * 40) / 1.2,
-  "tryndamere/rage": 0.013175 * 40,
-  "void_gate/death": 0.0240833333333333 * 40,
-  "void_gate/idle": 0.0240833333333333 * 40,
-  "void_gate/spawn": 0.0240833333333333 * 40,
-  "void_gate/spit": 0.0240833333333333 * 40,
-  "void_spawn/burst": 0.48,
-  "void_spawn/death": 0.48,
-  "void_spawn/energy": 0.24,
-  "void_spawn/glow": 0.24,
-  "void_spawn/spawn": 0.6,
-  "void_spawn/trail": 0.6,
 };
+
+// Detached effects and summons can be drawn before the model loads or after it leaves.
+// Use the asset that supplied the stage, even if a parent card owns the action.
+export const particleOwners = {
+  "azir/spawn": "sand_soldier", "azir/beam": "azir", "azir/shield": "sand_soldier",
+  "evolution_turret/spawn": "evolution_turret",
+  "ivern/spawn": "daisy", "ivern/slam": "daisy", "malzahar/spawn": "voidling",
+  "void_gate/death": "void_gate", "void_gate/idle": "void_gate",
+  "void_gate/spawn": "void_gate", "void_gate/spit": "void_gate",
+  "void_spawn/burst": "void_spawn", "void_spawn/death": "void_spawn",
+  "void_spawn/energy": "void_spawn", "void_spawn/glow": "void_spawn",
+  "void_spawn/spawn": "void_spawn", "void_spawn/trail": "void_spawn",
+  "blitzcrank/qcas": "blitzcrank", "blitzcrank/qmis": "blitzcrank", "blitzcrank/qreturn": "blitzcrank",
+  "reksai/travel": "reksai", "reksai/knockup": "reksai", "reksai/emerge_cast": "reksai",
+  "malphite/break": "malphite", "malzahar/portal_start": "malzahar", "malzahar/portal_end": "malzahar",
+  "aurelionsol_q": "aurelionsol", "malzahar/grasp": "malzahar", "fiddlesticks/tether": "scarecrow",
+  "demacian_standard/landing": "demacian_standard", "demacian_standard/fall": "demacian_standard",
+  "demacian_standard/fall_red": "demacian_standard", "pantheon/spear": "pantheon",
+  "ekko/r-TrailEnd": "ekko", "ekko/r-TrailEnd_Red": "ekko",
+  "ekko/r-RewindIndicator": "ekko", "ekko/r-RewindIndicator_Red": "ekko",
+  "missfortune/bullet": "missfortune", "sona/cast": "sona", "darius/execute": "darius",
+  "ornn/charge": "ornn", "kayn/assassin_dash": "kayn_assassin",
+  "soul_tentacle/activation": "soul_tentacle", "soul_tentacle/base_active": "soul_tentacle",
+} satisfies Record<string, keyof typeof art>;
+export const ownerScale: Readonly<Record<string, number>> = Object.fromEntries(
+  Object.entries(particleOwners).map(([name, owner]) => [name, art[owner] * 40]),
+);
 
 export const voidfishBirth = {
   system: "voidfish_ranged/spawn",
@@ -65,13 +73,6 @@ export const nativeAreaRadius = {
   zap: sourceSize.zap.value,
 };
 export const nativeLuxBeamWidth = sourceSize.luxWidth.value;
-
-export const contactScales: Record<string, number> = {
-  "hecarim/qtar": 0.2,
-  "ivern/slam": 0.48,
-  "azir/hit": 0.44,
-  "blitzcrank/etar": 0.425,
-};
 
 export const phaseScales: Record<string, number> = {
   [electrocute]: electrocuteHeight / 1500, // Native bolt top above the impact, shared scale for all eight layers.
@@ -113,7 +114,7 @@ export const ruleEffectDimensions: Readonly<Record<string, readonly [number, num
   "sona/heal_self": [rules.sona.heal_aura_radius, 400],
   "sona/wave": [rules.sona.active_skills[0].near_width, 280],
   "trundle/domain": [rules.pillar_of_ice.debuff_aura_active_radius, 500],
-  "xin_dash/hit": [rules.xin.active_skills[1].charge_impact_radius!, 175],
+  "xin_dash/hit": [rules.xin.active_skills[1].charge_impact_radius!, 250],
   "xinzhao/crescent": [rules.xin.active_skills[0].radius!, 225],
 };
 
@@ -128,6 +129,9 @@ export const oriannaOrbHeight = oriannaFieldHeight + 100 + 50;
 // [end of opening, start of repeating segment, length of repeating segment].
 // Some old actors start with a prewarmed sample; a zero opening models that.
 const loops: Record<string, readonly [number, number, number]> = {
+  // Global_Slow stops emitting after 7 s. Loop a full two-second
+  // population within the three-second track, keeping path distance live.
+  "status/move_slow": [3, 2, 1],
   aurelionsol_q: [4, 1, 3],
   "anivia/missile": [0, 0.05, 1.8],
   "gwen_tristana/missile": [0, 0.025, 2.9],

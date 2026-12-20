@@ -76,7 +76,7 @@ pub(super) fn field_frame(
         "type": "frame", "protocol": PROTOCOL, "started": started, "tick": game.tick(),
         "map": map_frame, "ruinedTowers": ruins.collect::<Vec<_>>(),
         "remaining": view.remaining_ticks, "overtime": view.overtime,
-        "result": view.result.map(|o| outcome(o, game.tick())),
+        "result": outcome(game),
         "units": view.field.units.iter().map(|u| unit(u,stream)).collect::<Vec<_>>(),
         "shots": view.field.projectiles.iter().map(shot).collect::<Vec<_>>(),
         "effectPaths": view.field.effect_paths, "areas": view.field.areas, "waves": view.field.waves, "summons": view.field.summons,
@@ -90,6 +90,9 @@ pub(super) fn field_frame(
             "locked":b.locked, "cooldownLeft":b.cooldown_left, "cooldownTotal":b.cooldown_total, "freeRecast":b.free_recast
         }))),
     });
+    if !stream.skill_uses.is_empty() {
+        frame["skillUses"] = json!(stream.skill_uses);
+    }
     let impacts = stream.impact_tails().collect::<Vec<_>>();
     if !impacts.is_empty() {
         frame["impactTails"] = json!(impacts);

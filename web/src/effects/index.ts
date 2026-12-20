@@ -1,5 +1,6 @@
 import { resolveTargetPoint, type TargetPoint } from "../geometry/anchors";
 import type { Frame } from "../battle/frame";
+import { moveStatus } from "../battle/status-effects";
 import { controlEffects } from "./bindings/units";
 import type { EffectModels } from "./frame";
 import { EffectScene } from "./scene";
@@ -42,7 +43,7 @@ export class BattleEffects extends EffectScene {
         areas: [],
         effectPaths: [],
         soundLayers: [],
-        units: frame.units.filter((u) => u.visual?.attackSlow || u.controls.some((c) => controlEffects[c])),
+        units: frame.units.filter((u) => u.visual?.attackSlow || moveStatus(u) || u.controls.some((c) => controlEffects[c])),
       };
     }
     const units = new Map(frame.units.map((u) => [u.id, u]));

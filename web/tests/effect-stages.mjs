@@ -100,6 +100,16 @@ const observed = new Set(
     ...Object.keys(r.composites),
   ]),
 );
+if (!structures && !roster) {
+  const controls = results["kassadin--Blue--0"].tracks;
+  for (const [name, start] of [["morgana/rooted", 25], ["garen/silence", 87]]) {
+    const mark = controls[name];
+    assert.deepEqual([mark?.start, mark?.first, mark?.last], [start, start + 1, start + 20], name);
+  }
+}
+if (process.argv.includes("--roster")) {
+  assert.ok(results["void_gate--Blue--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
+}
 const expected = {
   void_gate: ["idle"],
   pillar_of_ice: ["pillar"],
@@ -153,7 +163,7 @@ for (const id of structures ? [
   "samira/ranged_hit", "sett/anim_ba_swipe_01", "sett/anim_w_max_swipe", "tryndamere/crit_hit",
   ...["01", "02", "03", "04"].map(i => "twisted_fate/anim_ba_slash_" + i), "twistedfate/crit_hit",
   "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayn/sweep", "reksai/swipe_second",
-  "samira/bullet", "sett/cast_body", "sett/full_body", "sett/max",
+  "samira/bullet", "sett/cast_body", "sett/full_body", "sett/min", "sett/max",
 ] : encounters ? [
   "jax/cas", "sion_w/Nova", "aftershock/native/AOE",
   "voidmite/hatch", "voidmite/death", "apex_turret/beam_cast", "apex_turret/smoke", "apex_turret/death", "evolution_turret/spawn", "evolution_turret/comet",
@@ -166,8 +176,10 @@ for (const id of structures ? [
   "baron/body", "baron/siege_cast", "baron/siege_flight", "baron/siege_hit",
   "baron/ranged_flight", "baron/ranged_hit",
   "baron/blue_ranged_glow", "baron/exalted_buf", "baron/siege_glow",
-  "sru_chaosminionranged/bolt",
-  "sru_chaosminionsiege/bolt", "turret/red_bolt", "turret/red_hit", "voidfish_ranged/spawn",
+  "sru_chaosminionranged/bolt", "sru_orderminionranged/bolt",
+  "sru_chaosminionsiege/bolt", "sru_orderminionsiege/bolt",
+  Number(seat) === 0 ? "turret/red_bolt" : "turret/blue_bolt",
+  Number(seat) === 0 ? "turret/red_hit" : "turret/blue_hit", "voidfish_ranged/spawn",
 ] : derivatives ? [
   "kayn/dash", "kayn/sweep", "kayn/assassin_dash", "kayn/assassin_sweep",
   "reksai/swipe", "reksai/swipe_second", "yorick/ghoul_hit", "voidfish_ranged/spawn", "voidmite/hit", "airdrop_bear/swipe1",
@@ -185,6 +197,7 @@ for (const id of structures ? [
   "arrival_spear",
   "rock_shards",
   "stasis/native/body",
+  "morgana/rooted", "garen/silence",
   "pix/siphon",
   "voidfish_ranged/regeneration",
   "voidfish_ranged/idle_teeth",
@@ -203,6 +216,20 @@ for (const id of structures ? [
     assert.deepEqual(seen.sort(), layers, id + " drawn mesh layers");
   }
 }
+if (attacks) {
+  for (const [id, row] of Object.entries(results)) {
+    if (!id.startsWith("sett--")) continue;
+    const charged = id.endsWith("--full");
+    const spell = charged ? "Spell2_Strong" : "Sett_spell2_anm";
+    assert.equal(row.motionEdges.filter(e => e.asset === "sett" && e.to === spell).length, 1,
+      id + " one Haymaker clip entry across windup and recovery");
+    for (const name of ["sett/max", "sett/cast_body", "sett/anim_w_max_swipe", "sett/min"]) {
+      if (!!row.tracks[name] !== (name === "sett/min" ? !charged : charged))
+        allErrors.push(id + " incorrect Haymaker branch " + name);
+    }
+  }
+}
+
 if (summons) {
   for (const [id, result] of Object.entries(results)) {
     assert(result.summon?.hits > 0, id + " must land attacks");

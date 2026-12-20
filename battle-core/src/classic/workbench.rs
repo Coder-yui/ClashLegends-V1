@@ -30,6 +30,7 @@ impl Workbench {
         let mut game =
             ClassicMatch::new(1, [representative_deck(); 2]).expect("classic practice map");
         game.laboratory = true;
+        game.battle.classic.stats = Default::default();
         Self {
             game,
             groups: vec![],
@@ -192,7 +193,7 @@ impl Workbench {
             card.skill_key = None;
         }
         let mut changes = vec![];
-        let ids = self.game.release_card(
+        let (ids, _) = self.game.release_card(
             super::deployment::Deployment {
                 card,
                 form,
@@ -265,7 +266,7 @@ impl Workbench {
         self.game.spell_deaths();
         Ok(())
     }
-    pub fn apply_debuff(&mut self, id: Id, kind: &str) -> Result<(), MatchError> {
+    pub fn apply_status(&mut self, id: Id, kind: &str) -> Result<(), MatchError> {
         let tick = self.game.battle.tick;
         let actor = self
             .game
@@ -283,6 +284,13 @@ impl Workbench {
         }
         match kind {
             "blind" => actor.apply_blind(tick, 1),
+            "moveHaste" => {
+                actor.move_haste = Some(crate::model::MoveHaste {
+                    until: tick + 20,
+                    rate: 1500,
+                    wave_start: None,
+                });
+            }
             "moveSlow" => actor.apply_slow(tick, 0, 500, 1000, tick + 20),
             "attackSlow" => actor.apply_slow(tick, id, 1000, 500, tick + 20),
             _ => return Err(MatchError::NoAbility),

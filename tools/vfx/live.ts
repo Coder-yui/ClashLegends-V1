@@ -119,12 +119,13 @@ export function prepareLive(
     sizeRules?.[i]?.offset ? [{ ...d, layer: layers[i] }] : [],
   );
   return (seed: number) => {
+    let stopAt = rig.stopAt;
     let capacity = capacityOf(model);
     function start() {
       const driver = createDriver(seed, { capacity, seekable: false });
       driver.swap(model);
       if (surfaces.size) driver.setSurfaces(surfaces);
-      driver.steer(rig);
+      driver.steer({ ...rig, stopAt });
       return driver;
     }
     let driver = start();
@@ -189,10 +190,18 @@ export function prepareLive(
       get birthPositions() {
         return birthPositions;
       },
-      advanceTo(age: number) {
+      advanceTo(age: number, stopAfter?: number) {
+        // The last active host step still emits. Stop on the following
+        // simulation step so the source's native Linger curves take over.
+        const stop = stopAfter === undefined ? rig.stopAt : (Math.floor(stopAfter * hz + 1e-8) + .5) / hz;
+        const replay = stop !== stopAt && currentStep / hz >= Math.min(stop ?? Infinity, stopAt ?? Infinity);
+        if (stop !== stopAt) {
+          stopAt = stop;
+          driver.steer({ ...rig, stopAt });
+        }
         const step = Math.floor(Math.max(0, age) * hz + 1e-8);
-        if (step === writtenStep) return;
-        if (step < currentStep) {
+        if (step === writtenStep && !replay) return;
+        if (step < currentStep || replay) {
           driver.restart();
           currentStep = 0;
           births = new WeakMap();
