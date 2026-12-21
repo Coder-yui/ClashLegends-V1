@@ -175,9 +175,12 @@ export default function ModelPreview({
             const body = overlay ? asset!.animations.find(c => c.name === "Aatrox_ULT_Idle_anm")! : clip;
             const action = mixer!.clipAction(body);
             if (active !== s.clip) {
-              blendDuration = profile.asset === "sun_disc" ? 0 : profile.asset === "pantheon"
-                ? secondsAt(motionBlendTicks(profile, active, { clip: s.clip }))
-                : gnarBlendSeconds(profile.asset, active, s.clip) ?? 0.3;
+              const death = s.clip === profile.death.clip && profile.death.ticks > 0;
+              blendDuration = death
+                ? secondsAt(motionBlendTicks(profile, active, profile.death))
+                : profile.asset === "sun_disc" ? 0 : profile.asset === "pantheon"
+                  ? secondsAt(motionBlendTicks(profile, active, { clip: s.clip }))
+                  : gnarBlendSeconds(profile.asset, active, s.clip) ?? 0.3;
               blendAge = active ? 0 : blendDuration;
               for (const [layer, weights] of layers) {
                 weights.from = layer.getEffectiveWeight();

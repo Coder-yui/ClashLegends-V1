@@ -34,6 +34,7 @@ function checkShield(profile, mesh) {
 }
 let sockets = 0, deaths = 0;
 for (const profile of modelProfiles) {
+  assert.equal(profile.death.blend, 0, profile.asset + " death entry fallback");
   const { body, rig, followup } = modelBinding(profile);
   const mesh = glb(body.asset);
   checkShield(profile, mesh);

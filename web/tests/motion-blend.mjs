@@ -84,6 +84,19 @@ assert.deepEqual(blendDecision(profile, "idle", { clip: "walk" }), { source: "de
 for (const asset of ["gnar", "aatrox"]) {
   assert.deepEqual(blendDecision({ asset }, "missing", edge), { source: "native-default", ticks: 2 });
 }
+// The common death entry fallback must not override a native edge or the
+// missing-edge policy of a complete graph.
+for (const [kind, from, source, ticks] of [
+  ["scarecrow", "fiddlesticks_spell2_channel_toidle", "entry", 0],
+  ["soul_tentacle", "illaoiminion_idleangry", "entry", 0],
+  ["ashe", "Attack1", "native", 0],
+  ["jinx", "Jinx_Rlauncher_attack1_anm", "native", 2],
+  ["aatrox", "Attack1", "native", 2],
+  ["gnar", "Gnar_Attack1_anm", "native-default", 2],
+]) {
+  const p = profileFor({ kind, team: 0 });
+  assert.deepEqual(blendDecision(p, from, p.death), { source, ticks }, kind + " death");
+}
 
 // Only the graph's declared direction wins. Test the values independently of the export.
 for (const [asset, origin, target, seconds] of [

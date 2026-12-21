@@ -98,7 +98,7 @@ const ashe: ModelProfile = {
   idle: "Idle1",
   run: "Run",
   attacks: attacks(["Attack1", "Attack2"]),
-  death: { clip: "Death", ticks: 16, blend: 2 },
+  death: { clip: "Death", ticks: 16, blend: 0 },
   hand: "R_hand",
   casts: { "ashe.volley": { clip: "Spell2", marker: 9 / 30, blend: 1 } },
 };
@@ -199,7 +199,7 @@ const effigy = building(
       "fiddlesticks_spell2_to_run>fiddlesticks_spell2": 1.6,
       "fiddlesticks_spell2_channel_toidle>fiddlesticks_spell2": 1.6,
     },
-    death: { clip: "fiddlesticks_death_effigies", ticks: 38.8, blend: 1.6 },
+    death: { clip: "fiddlesticks_death_effigies", ticks: 38.8, blend: 0 },
     surfaceMode: "effigy",
   },
 );
@@ -316,7 +316,7 @@ export const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]>
       deploy: "illaoiminion_spawn",
       attacks: attacks(["illaoiminion_attack1"]),
       blends: { attack: 2.4, idle: 3.2 },
-      death: { clip: "illaoiminion_death", ticks: 16, blend: 1.6 },
+      death: { clip: "illaoiminion_death", ticks: 16, blend: 0 },
     },
   ),
   sun_disc: building("sun_disc", "Idle1_Base", "Death", {
