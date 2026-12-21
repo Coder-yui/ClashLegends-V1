@@ -418,10 +418,14 @@ fn baron_bonus_persists_after_enemy_slow_expires() {
         (1250, 810, 700)
     );
     wait(&mut b, 12);
-    assert_eq!(unit(&b, enemy).hp, 210 - 53);
+    // 12 slowed steps and one normal step accumulate 9400 of 9825 units.
     let u = unit(&b, a);
     assert_eq!((u.movement_rate, u.attack_rate), (1350, 1000));
-    wait(&mut b, 68);
+    assert_eq!(unit(&b, enemy).hp, 210);
+    assert_eq!(u.attack.unwrap().release, 14);
+    wait(&mut b, 1);
+    assert_eq!(unit(&b, enemy).hp, 210 - 53);
+    wait(&mut b, 67);
     assert_eq!(unit(&b, a).damage_rate, 1250);
 }
 

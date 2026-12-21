@@ -2,32 +2,25 @@
   "aatrox": {
     "base": {
       "attack": [
-        159420,
-        130435,
-        107143,
-        400000
+        197368
       ]
     },
     "alternate": {
       "attack": [
-        400000,
-        166667,
-        160000
+        197368
       ]
     }
   },
   "anivia": {
     "base": {
       "attack": [
-        411765,
-        411765
+        200000
       ]
     }
   },
   "azir": {
     "base": {
       "attack": [
-        156250,
         156250
       ]
     }
@@ -35,336 +28,285 @@
   "belveth": {
     "base": {
       "attack": [
-        90909,
-        90909
+        147354
       ]
     }
   },
   "blitzcrank": {
     "base": {
       "attack": [
-        482382,
-        482382
+        270000
       ],
       "empowered_attack": [
-        482382
+        270000
       ]
     }
   },
   "corki": {
     "base": {
       "attack": [
-        183333,
-        183333
+        115905
       ]
     }
   },
   "daisy": {
     "base": {
       "attack": [
-        295082,
-        295082,
-        276923
+        293000
       ]
     }
   },
   "darius": {
     "base": {
       "attack": [
-        275000,
-        191489
+        200000
       ],
       "empowered_attack": [
-        275000
+        200000
       ]
     }
   },
   "ekko": {
     "base": {
       "attack": [
-        166667,
-        166667,
-        166667
+        162500
       ]
     }
   },
   "enraged_reksai": {
     "base": {
       "attack": [
-        150000,
-        150000
+        200000
       ]
     }
   },
   "garen": {
     "base": {
       "attack": [
-        166667,
-        166667
+        180000
       ],
       "empowered_attack": [
-        333333
+        200000
       ]
     }
   },
   "gnar": {
     "base": {
       "attack": [
-        133333,
-        133333
+        146000
       ]
     },
     "alternate": {
       "attack": [
-        184615,
-        184615
+        208333
       ],
       "attack_structure": [
-        161765
+        208333
       ]
     }
   },
   "graves": {
     "base": {
       "attack": [
-        155556
+        5000
       ]
     }
   },
   "gwen": {
     "base": {
       "attack": [
-        142857,
-        142857,
-        142857
+        196721
       ]
     }
   },
   "hecarim": {
     "base": {
       "attack": [
-        104828
+        250000
       ]
     }
   },
   "imp": {
     "base": {
       "attack": [
-        227273,
-        227273,
-        227273
+        250000
       ]
     }
   },
   "ivern": {
     "base": {
       "attack": [
-        72430,
-        72430
+        200000
       ]
     }
   },
   "jax": {
     "base": {
       "attack": [
-        161538,
-        161538
+        208110
       ],
       "active_buff_attack": [
-        150000,
-        150000,
-        150000
+        208110
       ]
     }
   },
   "jayce": {
     "base": {
       "attack": [
-        80000,
-        80000
+        95000
       ],
       "active_buff_attack": [
-        101333,
-        101333
+        95000
       ],
       "first_strike_attack": [
-        80000
+        95000
       ]
     },
     "alternate": {
       "attack": [
-        200000,
-        200000
+        95000
       ],
       "first_strike_attack": [
-        200000
+        95000
       ]
     }
   },
   "jinx": {
     "base": {
       "attack": [
-        145833,
-        140000
+        168750
       ]
     },
     "alternate": {
       "attack": [
-        180851,
-        180851
+        177081
       ]
     }
   },
   "kassadin": {
     "base": {
       "attack": [
-        134000,
-        130000
+        150000
       ]
     }
   },
   "kayle": {
     "base": {
       "attack": [
-        146154,
-        146154
+        193548
       ]
     }
   },
   "kayle_ranged": {
     "base": {
       "attack": [
-        123077,
-        123077
+        193548
       ]
     }
   },
   "kayn": {
     "base": {
       "attack": [
-        145570,
-        145570,
-        145570
+        187291
       ]
     }
   },
   "kayn_assassin": {
     "base": {
       "attack": [
-        145570,
-        145570,
-        145570
+        187291
       ]
     }
   },
   "kayn_slayer": {
     "base": {
       "attack": [
-        145570,
-        145570,
-        145570
+        187291
       ]
     }
   },
   "lulu": {
     "base": {
       "attack": [
-        220588,
-        258621
+        187500
       ]
     }
   },
   "malphite": {
     "base": {
       "attack": [
-        451731,
-        462800
+        249681
       ]
     }
   },
   "malzahar": {
     "base": {
       "attack": [
-        300000,
-        266667
+        190000
       ]
     }
   },
   "masteryi": {
     "base": {
       "attack": [
-        145455,
-        145455,
-        127273
+        244000
       ]
     }
   },
   "missfortune": {
     "base": {
       "attack": [
-        112500,
-        112500
+        148007
       ]
     }
   },
   "nest_reksai": {
     "base": {
       "attack": [
-        163934,
-        166667
+        200000
       ]
     }
   },
   "nocturne": {
     "base": {
       "attack": [
-        310345,
-        310345
+        200535
       ],
       "empowered_attack": [
-        310345
+        200535
       ]
     }
   },
   "olaf": {
     "base": {
       "attack": [
-        310345,
-        310345
+        234375
       ],
       "control_immune_attack": [
-        310345,
-        310345
+        234375
       ]
     }
   },
   "olaf_single": {
     "base": {
       "attack": [
-        310345,
-        310345
+        234375
       ],
       "control_immune_attack": [
-        310345,
-        310345
+        234375
       ]
     }
   },
   "ornn": {
     "base": {
       "attack": [
-        132812,
-        128788,
-        132812
+        218750
       ]
     }
   },
   "pantheon": {
     "base": {
       "attack": [
-        190312,
-        190312,
-        190312,
         190312
       ]
     }
@@ -372,36 +314,30 @@
   "pix": {
     "base": {
       "attack": [
-        400000,
-        400000
+        200535
       ]
     }
   },
   "pix_single": {
     "base": {
       "attack": [
-        400000,
-        400000
+        200535
       ]
     }
   },
   "reksai": {
     "base": {
       "attack": [
-        163934,
-        166667
+        200000
       ],
       "empowered_attack": [
-        150000,
-        150000,
-        150000
+        200000
       ]
     }
   },
   "rift_herald": {
     "base": {
       "attack": [
-        250000,
         250000
       ]
     }
@@ -409,28 +345,20 @@
   "samira": {
     "base": {
       "attack": [
-        178571,
-        178571,
-        178571,
-        178571
+        150000
       ]
     }
   },
   "sand_soldier": {
     "base": {
       "attack": [
-        333333,
-        166667,
-        166667
+        206250
       ]
     }
   },
   "sett": {
     "base": {
       "attack": [
-        500000,
-        214286,
-        500000,
         214286
       ]
     }
@@ -438,274 +366,241 @@
   "shurima_guard": {
     "base": {
       "attack": [
-        333333,
-        166667,
-        166667
+        206250
       ]
     }
   },
   "sion": {
     "base": {
       "attack": [
-        200000,
-        200000
+        249094
       ]
     },
     "alternate": {
       "attack": [
-        203704,
-        200000
+        249094
       ]
     }
   },
   "sivir": {
     "base": {
       "attack": [
-        250000
+        120000
       ]
     }
   },
   "sona": {
     "base": {
       "attack": [
-        366667,
-        366667,
-        366667
+        171821
       ]
     }
   },
   "teemo": {
     "base": {
       "attack": [
-        250000
+        200000
       ],
       "empowered_attack": [
-        250000
+        200000
       ]
     }
   },
   "tibbers": {
     "base": {
       "attack": [
-        244444,
-        244444
+        400000
       ]
     }
   },
   "tristana": {
     "base": {
       "attack": [
-        117500,
-        117500
+        148000
       ]
     }
   },
   "tryndamere": {
     "base": {
       "attack": [
-        461489,
-        461489,
-        490993
+        190000
       ]
     }
   },
   "twisted_fate": {
     "base": {
       "attack": [
-        143550,
-        143550,
-        143550,
-        146421,
-        232400
+        200000
       ]
     }
   },
   "twitch": {
     "base": {
       "attack": [
-        231636,
-        239273
+        201916
       ],
       "active_buff_attack": [
-        136364
+        201916
       ]
     }
   },
   "voidfish": {
     "base": {
       "attack": [
-        327907
+        491250
       ]
     }
   },
   "voidfish_ranged": {
     "base": {
       "attack": [
-        371053
+        491250
       ]
     }
   },
   "voidfish_ranged_army": {
     "base": {
       "attack": [
-        371053
+        491250
       ]
     }
   },
   "voidfish_ranged_single": {
     "base": {
       "attack": [
-        371053
+        491250
       ]
     }
   },
   "voidling": {
     "base": {
       "attack": [
-        366667,
-        366667,
-        366667
+        300000
       ]
     }
   },
   "voidmite": {
     "base": {
       "attack": [
-        352500
+        400000
       ]
     }
   },
   "xin": {
     "base": {
       "attack": [
-        333333,
-        333333,
-        333333
+        187097
       ]
     }
   },
   "yorick": {
     "base": {
       "attack": [
-        181818,
-        181818,
-        181818
+        206250
       ],
       "empowered_attack": [
-        181818
+        206250
       ]
     }
   },
   "ziggs": {
     "base": {
       "attack": [
-        333333,
-        333333
+        200000
       ],
       "empowered_attack": [
-        250000
+        200000
       ]
     }
   },
   "ashe": {
     "base": {
       "attack": [
-        142857,
-        142857
+        219298
       ]
     }
   },
   "apex_turret": {
     "base": {
       "attack": [
-        259000
+        288020
       ]
     }
   },
   "evolution_turret": {
     "base": {
       "attack": [
-        255500,
-        255500
+        288020
       ]
     }
   },
   "jack_in_the_box": {
     "base": {
       "attack": [
-        333333
+        288020
       ]
     }
   },
   "soul_tentacle": {
     "base": {
       "attack": [
-        278481
+        200000
       ]
     }
   },
   "thorn_spitter": {
     "base": {
       "attack": [
-        66741
+        219298
       ]
     }
   },
   "vine_lasher": {
     "base": {
       "attack": [
-        250000,
-        241935
+        175440
       ]
     }
   },
   "sun_disc": {
     "base": {
       "attack": [
-        126923,
-        126923
+        50000
       ]
     }
   },
   "melee_minion": {
     "base": {
       "attack": [
-        437037,
-        437037
+        491250
       ]
     }
   },
   "ranged_minion": {
     "base": {
       "attack": [
-        285714,
-        285714
+        313333
       ]
     }
   },
   "siege_minion": {
     "base": {
       "attack": [
-        191489,
-        191489
+        300000
       ]
     }
   },
   "super_minion": {
     "base": {
       "attack": [
-        319149,
-        319149
+        347222
       ]
     }
   },
   "princess_tower": {
     "base": {
       "attack": [
-        206250,
-        206250,
-        206250,
-        206250
+        139000
       ]
     }
   }

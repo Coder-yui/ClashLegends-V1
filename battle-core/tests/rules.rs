@@ -382,7 +382,7 @@ fn spells_and_attacks_obey_distinct_permissions() {
     assert!(view(&b, t).controls.contains(&Control::Freeze));
     steps(&mut b, 2);
     assert!(view(&b, t).controls.is_empty());
-    steps(&mut b, 3);
+    steps(&mut b, 6);
     assert_eq!(view(&b, t).hp, 168);
 }
 #[test]
@@ -395,7 +395,7 @@ fn windup_release_has_twenty_units_of_grace() {
         let t = b.spawn(Team::Red, p(156., 200.), inert()).unwrap();
         b.step(&[]);
         b.displace(t, p(1., 0.), extra, 500., 0.).unwrap();
-        steps(&mut b, 6);
+        steps(&mut b, 9);
         assert_eq!(view(&b, t).hp, 210 - damage);
         if damage == 0 {
             assert_eq!(view(&b, a).activity, Activity::Chase)
@@ -440,7 +440,7 @@ fn projectile_outlives_shooter_and_units_can_trade_kills() {
         )
         .unwrap();
     }
-    steps(&mut b, 7);
+    steps(&mut b, 10);
     assert!(b.snapshot().units.is_empty());
 }
 #[test]
@@ -492,7 +492,7 @@ fn slow_changes_walking_and_attack_clock_but_not_force() {
     let crab = b.spawn(Team::Blue, p(100., 200.), UnitDef::crab()).unwrap();
     b.spawn(Team::Red, p(150., 200.), UnitDef::melee()).unwrap();
     b.step(&[input(crab, Aim::Instant)]);
-    steps(&mut b, 8);
+    steps(&mut b, 13);
     assert_eq!(view(&b, crab).hp, 550);
     b.step(&[]);
     assert_eq!(view(&b, crab).hp, 508);
@@ -544,7 +544,7 @@ fn lock_survives_closer_enemy_and_windup_transfers_on_invalid_target() {
     b.step(&[]);
     assert_eq!(view(&b, a).target, Some(first));
     b.control(first, Control::Stasis, 10).unwrap();
-    steps(&mut b, 5);
+    steps(&mut b, 8);
     assert_eq!(view(&b, a).target, Some(closer));
     assert_eq!(view(&b, closer).hp, 168);
 }

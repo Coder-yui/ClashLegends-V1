@@ -477,6 +477,7 @@ fn jayce_external_shields_and_interrupted_field_keep_separate_presentation() {
     field.step(&[]);
     let actor = &field.actors[&id];
     assert_eq!(actor.attack.unwrap().hyper_charge, Some(false));
+    assert_eq!(actor.attack.unwrap().role, Some("first_strike_attack"));
     assert!(!actor.attack_sound(field.tick).buff);
     assert!(!actor.visual_state(field.tick).buff);
     assert!(actor

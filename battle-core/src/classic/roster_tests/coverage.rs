@@ -205,19 +205,17 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         assert!(g.tick() <= 6100);
         checkpoints.push(samples);
     }
-    // classic-32 rejects occupied sites at admission. First changes are
-    // seed 11's turret at tick 3013 and seed 91's dummy at tick 299.
+    // Recalibrated base attack slots, including both lane towers and minion waves.
     assert_eq!(
         checkpoints,
         [
-            vec![(1000, 16283, 117), (3700, 11913, 536)],
-            vec![(1000, 13745, 137), (3597, 9357, 539)],
-            // Seed 43 includes Mirror. Its copies now enter ten ticks after the mark.
-            vec![(1000, 14772, 254), (1984, 9516, 572)],
-            vec![(1000, 15552, 187), (3465, 11393, 797)],
-            vec![(1000, 15822, 104), (3700, 12010, 518)],
-            vec![(1000, 16105, 177), (3700, 10971, 724)],
-            vec![(1000, 14957, 121), (3555, 9541, 529)],
+            vec![(1000, 16283, 115), (3700, 11889, 535)],
+            vec![(1000, 13657, 137), (3615, 8557, 548)],
+            vec![(1000, 14685, 258), (1950, 10474, 553)],
+            vec![(1000, 15693, 179), (3479, 12013, 798)],
+            vec![(1000, 15896, 103), (3700, 10558, 510)],
+            vec![(1000, 16105, 178), (3700, 10586, 742)],
+            vec![(1000, 14758, 121), (3555, 9632, 525)],
         ]
     );
 }

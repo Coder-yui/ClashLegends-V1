@@ -126,11 +126,12 @@ func _initialize() -> void:
 			cards[key].radius = radius
 			if cards[key].has("transformed_stats"):
 				cards[key].transformed_stats.radius = radius
-	# First swing fallback only. The calibrated node table owns the rotation.
-	cards.pantheon.first_hit = cards.pantheon.interval * (0.30 - 0.1096875)
 	var tiers: Array = JSON.parse_string(FileAccess.get_file_as_string(args[-1].get_base_dir().path_join("unit_size_tiers.json")))
 	for card in cards.values():
 		for form in [card, card.get("transformed_stats", {})]:
+			# Discrete attacks use attack_timing.json, sacrifices use sacrifice_delay.
+			for field in ["first_hit", "passive_first_hit", "empowered_first_hit"]:
+				form.erase(field)
 			var kind: String = form.get("type", card.type)
 			if kind == "building":
 				form.erase("size_tier")

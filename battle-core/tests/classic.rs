@@ -244,9 +244,9 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
             .collect();
         let receipts = record.step(&mut g, &cmds).unwrap();
         if g.tick() == 3764 {
-            // Red tried to play a second tombstone on a visible occupied site.
-            assert_eq!(receipts, [Err(MatchError::Placement)]);
-            assert_eq!(g.view(Team::Red).own.hand[3], "tombstone");
+            // The rejected red play must preserve the super minion in slot 3.
+            assert_eq!(receipts, [Err(MatchError::Gold)]);
+            assert_eq!(g.view(Team::Red).own.hand[3], "super_minion");
         }
         if [100, 1000, 2000, 2761].contains(&g.tick()) || g.result().is_some() {
             let view = g.view(Team::Blue);
@@ -264,16 +264,15 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         }
         g.drain_events().for_each(drop);
     }
-    // classic-32, seed 2026. The first rejected tombstone at tick 3763
-    // preserves the hand and changes the final overtime state.
+    // Seed 2026, after recalibration of the native attack slots.
     assert_eq!(
         checkpoints,
         [
             (100, 14, 18033, 5, 1),
-            (1000, 14, 16734, 44, 1),
-            (2000, 17, 16698, 87, 1),
-            (2761, 19, 17551, 121, 0),
-            (5916, 29, 14929, 258, 2),
+            (1000, 14, 16676, 44, 1),
+            (2000, 17, 16582, 87, 1),
+            (2761, 21, 17345, 121, 0),
+            (4235, 25, 14743, 185, 1),
         ]
     );
     assert!(record.commands.len() > 30);

@@ -191,6 +191,7 @@ try {
         }[clip];
         check(
           sword().attack.release === window.frame.tick &&
+            sword().attack.release - sword().attack.start === 4 &&
             Math.abs(time - marker) < 0.001,
           "displayed contact diverged from 2D release",
         );
@@ -204,7 +205,7 @@ try {
         "Attack1,Attack2,Attack3,Passive_Attack,Attack2,Attack3,Attack2,Passive_Attack",
       "two ground cycles " + clips,
     );
-    check(releases.join() === "25,47,69,91,113,135,157,179", "changed 2D release ticks: " + releases.join());
+    check(releases.join() === "26,48,70,92,114,136,158,180", "changed 2D release ticks: " + releases.join());
     summary.ground = { clips, releases };
     console.log("two ground cycles", clips.join());
 

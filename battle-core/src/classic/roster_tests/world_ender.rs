@@ -173,7 +173,7 @@ fn deathbringer_stance_marks_only_passive_contacts_in_both_forms() {
 }
 
 #[test]
-fn sword_release_tracks_the_selected_clip_and_speed_changes_during_windup() {
+fn sword_swings_share_one_windup_and_deathbringer_tracks_speed_changes() {
     let mut field = practice_field();
     let p = Point::new(300., 300.);
     let sword = field.spawn(Team::Blue, p, units::unit("aatrox")).unwrap();
@@ -195,13 +195,14 @@ fn sword_release_tracks_the_selected_clip_and_speed_changes_during_windup() {
         releases.iter().map(|r| r.1).collect::<Vec<_>>(),
         [0, 1, 2, 3]
     );
-    assert!(releases[0].2 > releases[1].2 && releases[1].2 > releases[2].2);
-    assert!(releases[3].2 > releases[0].2);
+    // All three slashes and the passive thrust inherit the same windup.
+    assert_eq!(releases.iter().map(|r| r.2).collect::<Vec<_>>(), [4342; 4]);
+    assert_eq!(releases[0].0, 5);
     for pair in releases.windows(2) {
         assert_eq!(pair[1].0 - pair[0].0, 22);
     }
 
-    for (rate, expected_delta) in [(500, 12), (2000, 3)] {
+    for (rate, expected_delta) in [(500, 3), (2000, 1)] {
         let mut field = practice_field();
         let sword = field.spawn(Team::Blue, p, units::unit("aatrox")).unwrap();
         field

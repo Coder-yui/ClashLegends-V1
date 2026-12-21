@@ -104,7 +104,7 @@ fn crab_death_shrine_uses_the_imported_heal_rate_on_every_pulse() {
     for rate in [17.5_f64, 25., 39.] {
         let mut stats = roster::rules()["scuttle_crab"].clone();
         stats["death_heal_per_second"] = rate.into();
-        let def = units::from_stats("scuttle_crab", Box::leak(Box::new(stats)));
+        let def = units::from_stats("scuttle_crab", Box::leak(Box::new(stats)), false);
         let mut b = Battle::new(crate::Arena::classic()).unwrap();
         let owner = b.spawn(Team::Blue, Point::new(300., 820.), def).unwrap();
         let patient = b

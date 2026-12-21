@@ -1,12 +1,15 @@
 """Calibrate shipped attack clips against local League property bins and published GLBs."""
 import argparse
+import csv
 import hashlib
 import json
+from math import ceil
 from pathlib import Path
 import re
 import struct
 import subprocess
 import tempfile
+from attack_slots import AttackSlots
 from card_attack_timing import enrich_card_timings
 
 from lol_client import WAD_ROOT
@@ -46,6 +49,7 @@ BINDINGS = {
     "belveth": "1 2", "blitzcrank/empowered_attack": "PowerFistAttack",
     "darius/empowered_attack": "DariusExecute", "ekko": "EkkoBasicAttackP1 EkkoBasicAttackP2 EkkoBasicAttackP3",
     "enraged_reksai": "RekSaiQAttack RekSaiQAttack2",
+    "reksai/empowered_attack": "RekSaiQAttack RekSaiQAttack2 RekSaiQAttack3",
     "garen/empowered_attack": "GarenQAttack", "gnar-alt/attack_structure": "gnar:GnarBigAttackTower",
     "hecarim": "HecarimRapidSlash", "ivern": "IvernBasicAttackRanged IvernBasicAttackRanged2",
     "jack_in_the_box": "ShacoBoxSpell", "jax/active_buff_attack": "1 2 1",
@@ -68,7 +72,6 @@ BINDINGS = {
     "yorick/empowered_attack": "YorickQAttack", "ziggs/empowered_attack": "ZiggsQ",
     "sun_disc": "1 1",
 }
-BINDINGS["reksai/empowered_attack"] = "RekSaiQAttack RekSaiQAttack2 RekSaiQAttack3"
 
 MODEL_ATTACKS = {
     "ashe": ["Attack1", "Attack2"], "apex_turret": ["Attack1"],
@@ -101,6 +104,8 @@ class Source:
         self.texts = {}
         self.spells = {}
         self.paths = {}
+        self.slots = {}
+        self.evidence = {}
 
     def read(self, owner, graph=False):
         key = (owner, graph)
@@ -133,7 +138,7 @@ class Source:
 def clip_lengths(profile):
     lengths = {}
     asset = profile["asset"]
-    for stem in [asset, *profile.get("packFiles", {}).values(), *(asset + "-" + k.split(".")[-1] for k in profile.get("packs", {}))]:
+    for stem in [profile.get("body", asset), *profile.get("packFiles", {}).values(), *(asset + "-" + k.split(".")[-1] for k in profile.get("packs", {}))]:
         path = MODELS / (stem + ".glb")
         if not path.is_file():
             continue
@@ -172,7 +177,7 @@ def sample(source, owner, asset, binding, graph, clip):
     if not frame:
         assert binding == "ZyraEPlantAttack"
         seconds = float(re.search(r'spellCastTime: f32 = ([\d.]+)', block)[1])
-        return seconds, name + " spellCastTime"
+        return name, seconds, name + " spellCastTime", block
     fps = FPS.get(asset, 30)
     if "useAnimatorFramerate: bool = true" in block:
         anim = re.search(r'mAnimationName: string = "([^"]+)"', block)
@@ -187,38 +192,36 @@ def sample(source, owner, asset, binding, graph, clip):
     ref = f"{name} {frame[1]}/{fps:g}"
     if (asset, clip) in SHARED:
         ref += " / shared reference"
-    return float(frame[1]) / fps, ref
+    return name, float(frame[1]) / fps, ref, block
 
 
-def pantheon_windup(source):
-    # Common and all 16 Map11 GameModeConstants entries in 16.24 give
-    # gcd_AttackDelayCastPercent = 0.30. See 潘森/原版普攻时序.md.
-    data = source.read("pantheon")
-    basic = data.split("basicAttack: embed = AttackSlotData {", 1)[1].split("extraAttacks:", 1)[0]
-    extra = data.split("extraAttacks: list[embed] = {", 1)[1].split("critAttacks:", 1)[0]
-    offset = re.search(r"mAttackDelayCastOffsetPercent: option\[f32\] = \{ ([-\d.]+) \}", basic)
-    # Recheck inheritance when the client adds a slot or timing override.
-    def fields(block):
-        return set(re.findall(r"^ +(\w+): ", block, re.M))
-
-    if (not offset or fields(basic) != {"mAttackDelayCastOffsetPercent", "mAttackProbability"}
-            or fields(extra) != {"mAttackName", "mAttackProbability"}
-            or extra.count("AttackSlotData {") != 1 or '"PantheonBasicAttack2"' not in extra):
-        raise ValueError("Pantheon attack slots changed, review attack timing")
+def validate_pantheon(source):
     for suffix in ("", "2", "3"):
         name, spell = source.spell("pantheon", "PantheonBasicAttack" + suffix)
         if ("useAnimatorFramerate: bool = true" in spell
-                or fields(spell) & {"mAnimationWinddownName", "mAnimationLeadOutName", "mAnimationLoopName"}):
+                or re.search(r"\bmAnimation(?:Winddown|LeadOut|Loop)Name:", spell)):
             raise ValueError(f"{name} animation playback changed, review rate and transitions")
-    return 0.30 + float(offset[1])
 
 
-def calibrate(source, profile, stats):
+def windup(source, asset, role, index, name, spell):
+    owner = GRAPH_OWNERS.get(asset, OWNERS.get(asset, "turret" if asset == "princess_tower" else asset))
+    if owner not in source.slots:
+        source.slots[owner] = AttackSlots(owner, source.read(owner))
+    ratio, evidence = source.slots[owner].windup(name, spell)
+    ppm = round(ratio * 1_000_000)
+    if not 0 < ppm <= 1_000_000:
+        raise ValueError((asset, role, name, ratio))
+    source.evidence[asset, role, index] = evidence
+    return ppm
+
+
+def calibrate(source, profile):
     asset = profile["asset"]
     owner = OWNERS.get(asset, asset)
     graph = source.read(GRAPH_OWNERS.get(asset, owner), graph=True)
     lengths = clip_lengths(profile)
-    slot_ratio = pantheon_windup(source) if asset == "pantheon" else None
+    if asset == "pantheon":
+        validate_pantheon(source)
     result = {}
     for role in ROLES:
         clips = profile["roles"].get(role, [])
@@ -229,24 +232,19 @@ def calibrate(source, profile, stats):
         nodes = []
         for i, (clip, binding) in enumerate(zip(clips, bindings, strict=True)):
             window = lengths[clip]
+            spell = ""
             if asset == "pix":
                 source.read(owner)
                 assert f'"{clip}" = AtomicClipData' in graph
                 # Faerie attacks have no per-clip castFrame. LuluPassiveMissile
                 # belongs to the champion Spell1 and cannot identify either clip.
-                ratio = stats["first_hit"] / stats["interval"]
-                marker, ref = ratio * window, "LuluFaerie AttackSlotData / project windup"
+                name, marker, ref = "LuluFaerie", 0.4 * window, "LuluFaerie / project pose 40%"
             elif asset == "soul_tentacle":
                 attack = graph.split('"Attack1_BASE" = AtomicClipData {', 1)[1].split("mAnimationResourceData:", 1)[0]
                 assert "mStartFrame: f32 = 22" in attack
-                marker, ref = 22 / 30, "IllaoiMinion Attack1_BASE ground impact 22/30"
+                name, marker, ref = "IllaoiMinion", 22 / 30, "IllaoiMinion Attack1_BASE ground impact 22/30"
             else:
-                marker, ref = sample(source, owner, asset, binding, graph, clip)
-            if asset in ("ranged-order", "ranged-chaos"):
-                # Keep the native castFrame in the evidence; both teams release
-                # on frame 14 in the shipped clips and in the simulation.
-                marker = 14 / 30
-                ref += " / shared release 14/30"
+                name, marker, ref, spell = sample(source, owner, asset, binding, graph, clip)
             if asset == "tryndamere":
                 marker = 0.4 + marker * 1.07 / (32 / 30)
             if asset in SPLIT:
@@ -258,32 +256,18 @@ def calibrate(source, profile, stats):
                 if abs(marker - end) > 0.001:
                     ref += " / project split"
                 marker = end
-                if asset == "malzahar":
-                    # Two ranges on the same continuous source, 18/60 and
-                    # 16/60 of the full authored action respectively.
-                    ratio = marker / profile["timing"]["attack_hit_clip_ranges"][i][1]
-                else:
-                    interval = stats["attack_pattern"][i] if asset == "sett" else stats["interval"]
-                    windup = stats["first_hit"]
-                    if role == "empowered_attack":
-                        windup = stats.get("empowered_first_hit", windup)
-                    ratio = windup / interval
-            elif asset == "rift_herald":
-                assert "mAttackCastTime: option[f32] = { 0.5 }" in source.read(owner)
-                ratio = 0.5 / 2
-                ref += " + AttackSlot 0.5/2"
-            elif slot_ratio is not None:
-                # BasicAttack2 inherits the base slot. The project also uses
-                # its clock for Attack3, which has no separate ordinary slot.
-                ratio = slot_ratio
-                ref += f" / basicAttack windup {ratio}" if clip != "Attack3" else " / project uses basicAttack windup"
-            else:
-                ratio = marker / window
-            if not 0 <= marker <= window + 0.001 or not 0 < ratio <= 1:
-                raise ValueError((asset, role, clip, marker, window, ratio))
-            nodes.append(dict(clip=clip, markerUs=round(marker * 1e6), windupPpm=round(ratio * 1e6), source=ref))
+            if not 0 <= marker <= window + 0.001:
+                raise ValueError((asset, role, clip, marker, window))
+            ppm = windup(source, asset, role, i, name, spell)
+            nodes.append(dict(clip=clip, markerUs=round(marker * 1e6), windupPpm=ppm, source=ref))
         result[role] = nodes
     return result
+
+
+def rhythm(nodes):
+    """Store a shared cost once. The host cycles mixed costs by segment."""
+    costs = [node["windupPpm"] for node in nodes]
+    return costs[:1] if len(set(costs)) == 1 else costs
 
 
 def generate(source):
@@ -297,22 +281,21 @@ def generate(source):
                 continue
             units.setdefault(key, {})["alternate" if form else "base"] = asset
             if asset not in profiles:
-                stats = rules[key]["transformed_stats"] if form else rules[key]
-                profiles[asset] = calibrate(source, profile, stats)
+                profiles[asset] = calibrate(source, profile)
     for asset, clips in MODEL_ATTACKS.items():
         key, _, side = asset.partition("-")
         if side in ("order", "chaos"):
             key += "_minion"
         units.setdefault(key, {})["red" if side in ("red", "chaos") else "base"] = asset
-        profiles[asset] = calibrate(source, {"asset": asset, "roles": {"attack": clips}}, rules[key])
+        profiles[asset] = calibrate(source, {"asset": asset, "roles": {"attack": clips}})
     # This tower fires from a static body. Keep all four native launch slots
     # for the simulation without injecting an attack clip into its damage poses.
     tower = []
     tower_graph = source.read("turret", graph=True)
     for variant in range(1, 5):
-        marker, ref = sample(source, "turret", "princess_tower", str(variant), tower_graph, "")
+        name, marker, ref, spell = sample(source, "turret", "princess_tower", str(variant), tower_graph, "")
         tower.append(dict(clip="", markerUs=round(marker * 1e6),
-                          windupPpm=round(marker / 0.8 * 1e6), source=ref))
+                          windupPpm=windup(source, "princess_tower", "attack", variant - 1, name, spell), source=ref))
     units["princess_tower"] = {"base": "princess_tower"}
     profiles["princess_tower"] = {"attack": tower}
     # The self-sacrificing model explodes during its independent jump.
@@ -324,16 +307,23 @@ def generate(source):
     for key, stats in rules.items():
         if stats.get("type") not in ("unit", "building"):
             continue
-        if stats.get("damage", 0) and not stats.get("is_continuous_attack") and not stats.get("sacrifice_damage") and stats.get("can_attack", True):
-            if key not in units:
-                raise ValueError(f"Unreviewed attacker: {key}")
+        for form, body in (("base", stats), ("alternate", stats.get("transformed_stats", {}))):
+            if (body.get("damage", 0) and body.get("can_attack", True)
+                    and not body.get("is_continuous_attack") and not body.get("sacrifice_damage")
+                    and form not in units.get(key, {})):
+                raise ValueError(f"Unreviewed attacker: {key}/{form}")
     # Only gameplay forms get separate timings. Both teams use the base form's
     # calibration, even when their own clips have different lengths or castFrames.
     timings = {}
     for key, forms in units.items():
+        if "red" in forms:
+            for role, nodes in profiles[forms["base"]].items():
+                red = profiles[forms["red"]][role]
+                if [n["windupPpm"] for n in nodes] != [n["windupPpm"] for n in red]:
+                    raise ValueError(f"{key}/{role}: review faction timing before sharing")
         timings[key] = {
             form: {
-                role: [node["windupPpm"] for node in nodes]
+                role: rhythm(nodes)
                 for role, nodes in profiles[forms[form]].items()
             }
             for form in ("base", "alternate") if form in forms
@@ -345,13 +335,41 @@ def generate(source):
     return timings, {"units": units, "profiles": profiles, "sourceFiles": dict(sorted(source.paths.items()))}
 
 
+def report(path, source, data, timings):
+    path.mkdir(parents=True, exist_ok=True)
+    rules = json.loads((CONTENT / "battle_rules.json").read_text())
+    metadata = source.final.parents[1] / "content-metadata.json"
+    (path / metadata.name).write_bytes(metadata.read_bytes())
+    with (path / "前摇依据.csv").open("w", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["单位", "形态", "模型", "类型", "段", "动作", "原片依据", "采样微秒",
+                         "前摇百万分比", "时序依据", "基础间隔步", "0.5倍出手步", "1倍出手步", "1.5倍出手步", "2倍出手步"])
+        for unit, forms in data["units"].items():
+            for form, asset in forms.items():
+                timing = timings[unit]["base" if form == "red" else form]
+                stats = rules[unit] if unit != "princess_tower" else {"interval": 0.8}
+                if form == "alternate":
+                    stats = stats["transformed_stats"]
+                pattern = stats.get("attack_pattern", [stats["interval"]])
+                for role, nodes in data["profiles"][asset].items():
+                    for i, node in enumerate(nodes):
+                        interval = ceil(pattern[i % len(pattern)] * 20)
+                        ppm = timing[role][i % len(timing[role])]
+                        cost = (interval * ppm + 500) // 1000
+                        writer.writerow([unit, form, asset, role, i + 1, node["clip"], node["source"],
+                                         node["markerUs"], ppm, source.evidence[asset, role, i],
+                                         interval, *(ceil(cost / rate) for rate in (500, 1000, 1500, 2000))])
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--final", type=Path, default=WAD_ROOT)
     p.add_argument("--check", action="store_true")
+    p.add_argument("--report", type=Path, help="Write a per-segment audit with the client build")
     args = p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        timings, data = generate(Source(args.final, Path(tmp)))
+        source = Source(args.final, Path(tmp))
+        timings, data = generate(source)
     # One complete, reviewable record per line.
     formatted = json.dumps(data, ensure_ascii=False, indent=2)
     formatted = re.sub(r'\{\n\s+"clip": [^}]+\}', lambda m: json.dumps(json.loads(m[0]), ensure_ascii=False), formatted) + "\n"
@@ -366,6 +384,8 @@ def main():
                 raise SystemExit(f"{output.name} differs from the calibrated data")
         else:
             output.write_text(contents)
+    if args.report:
+        report(args.report, source, data, timings)
     print(sum(len(role) for p in data["profiles"].values() for role in p.values()), "calibrated attack segments")
 
 

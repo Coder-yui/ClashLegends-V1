@@ -18,30 +18,66 @@ const phaseText = (key, section = 0) =>
   cards[key].sections[section].attributes.find(a => a.name === "前摇 / 后摇").value;
 assert.equal(phaseText("pantheon"), "0.17 / 0.73 秒");
 assert.deepEqual(catalog.profiles.pantheon.attack.map(n => n.markerUs), [299000, 260000, 260000, 260000]);
-assert.deepEqual(timings.pantheon.base.attack, Array(4).fill(190312));
-assert.equal(phaseText("ashe"), "0.14 / 0.86 秒");
-assert.equal(phaseText("sett"), "左拳 0.30 / 0.30 秒；右拳 0.30 / 1.10 秒");
-assert.equal(phaseText("samira"), "远程 0.25 / 1.15 秒；近战 0.25 / 0.75 秒");
+assert.deepEqual(timings.pantheon.base.attack, [190312]);
+assert.equal(phaseText("ashe"), "0.22 / 0.78 秒");
+assert.equal(phaseText("sett"), "左拳 0.13 / 0.30 秒；右拳 0.30 / 1.27 秒");
+assert.equal(phaseText("samira"), "远程 0.21 / 1.19 秒；近战 0.21 / 0.79 秒");
 assert.equal(phaseText("heavy_minion_squad", 2), phaseText("siege_minion"));
-assert.equal(phaseText("tombstone", 1), "0.16 / 0.54 秒");
-assert.match(cards.aatrox.passives.find(p => p.name === "赐死剑气").attackTiming, /0\.44 \/ 0\.92/);
-assert.match(cards.garen.skills[0].attackTiming, /0\.37 秒，接普通攻击时后摇 0\.92/);
+assert.equal(phaseText("tombstone", 1), "0.17 / 0.52 秒");
+assert.match(cards.aatrox.passives.find(p => p.name === "赐死剑气").attackTiming, /0\.22 \/ 0\.88/);
+assert.match(cards.garen.skills[0].attackTiming, /0\.22 秒，接普通攻击时后摇 0\.90/);
 assert.equal(cards.garen.skills[1].attackTiming, undefined);
-assert.match(cards.ziggs.skills[0].attackTiming, /末击接普通攻击时后摇 1\.00/);
+assert.match(cards.ziggs.skills[0].attackTiming, /强化前摇 0\.30 秒，接普通攻击时后摇 1\.20/);
 assert.match(phaseText("sivir"), /等待回旋镖接回/);
-// Both ranged-minion attacks release on frame 14 of a 49-frame source window.
-assert.deepEqual(timings.ranged_minion.base.attack, Array(2).fill(Math.round(14 / 49 * 1e6)));
-for (const asset of Object.values(catalog.units.ranged_minion)) {
+// Gameplay classes share a cost, even with independent contact markers.
+assert.deepEqual(catalog.profiles.aatrox.attack.map(n => n.markerUs), [366667, 300000, 250000, 400000]);
+assert.deepEqual(timings.aatrox.base.attack, [197368]);
+assert.deepEqual(timings.aatrox.alternate.attack, [197368]);
+assert.deepEqual(timings.sett.base.attack, [214286]);
+assert.deepEqual(timings.garen.base.attack, [180000]);
+assert.deepEqual(timings.garen.base.empowered_attack, [200000]);
+assert.deepEqual(catalog.profiles.reksai.empowered_attack.map(n => [n.clip, n.markerUs]),
+  [["Spell1", 300000], ["Spell1B", 300000], ["Spell1", 300000]]);
+assert.deepEqual(catalog.profiles.enraged_reksai.attack, catalog.profiles.reksai.empowered_attack.slice(0, 2));
+assert.deepEqual(catalog.profiles.nest_reksai.attack, catalog.profiles.reksai.attack);
+for (const kind of ["enraged_reksai", "nest_reksai"]) {
+  assert.deepEqual(Object.keys(catalog.profiles[kind]), ["attack"]);
+  assert.deepEqual(Object.keys(timings[kind].base), ["attack"]);
+}
+for (const [id, forms] of Object.entries(timings)) {
+  for (const [form, roles] of Object.entries(forms)) {
+    for (const [role, nodes] of Object.entries(roles)) {
+      if (id === "garen" && role === "empowered_attack") continue;
+      assert.deepEqual(nodes, roles.attack, [id, form, role].join("/"));
+    }
+  }
+}
+for (const [kind, ppm] of Object.entries({
+  ranged_minion: 313333, melee_minion: 491250, siege_minion: 300000,
+  super_minion: 347222, tibbers: 400000, voidfish: 491250,
+  voidfish_ranged: 491250, sun_disc: 50000, princess_tower: 139000,
+  sand_soldier: 206250, shurima_guard: 206250, jinx: 168750,
+  jayce: 95000, blitzcrank: 270000, reksai: 200000, enraged_reksai: 200000,
+  nest_reksai: 200000, hecarim: 250000, soul_tentacle: 200000, sivir: 120000,
+  darius: 200000, teemo: 200000, ziggs: 200000, yorick: 206250, malzahar: 190000, gnar: 146000,
+})) assert.ok(timings[kind].base.attack.every(v => v === ppm), kind);
+assert.deepEqual(timings.sion.alternate.attack, [249094]);
+assert.deepEqual(timings.jayce.alternate.first_strike_attack, [95000]);
+assert.deepEqual(timings.jayce.base.active_buff_attack, [95000]);
+assert.deepEqual(timings.gnar.alternate.attack_structure, [208333]);
+assert.deepEqual(timings.jinx.alternate.attack, [177081]);
+for (const [asset, frame] of [["ranged-order", 14.1], ["ranged-chaos", 14]]) {
   assert.deepEqual(catalog.profiles[asset].attack.map(node => node.markerUs),
-    Array(2).fill(Math.round(14 / 30 * 1e6)));
+    Array(2).fill(Math.round(frame / 30 * 1e6)));
 }
 for (const [kind, { base, red }] of Object.entries(catalog.units)) {
-  if (!red) continue;
+  if (!red || kind === "ranged_minion") continue;
   for (const [role, nodes] of Object.entries(catalog.profiles[base])) {
     assert.deepEqual(catalog.profiles[red][role].map(node => node.markerUs),
       nodes.map(node => node.markerUs), kind + "/" + role);
   }
 }
+
 let checked = 0;
 for (const [kind, variants] of Object.entries(catalog.units)) {
   for (const [variant, asset] of Object.entries(variants)) {

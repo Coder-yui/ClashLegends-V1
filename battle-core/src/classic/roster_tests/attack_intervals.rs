@@ -1,6 +1,67 @@
 use super::*;
 
 #[test]
+fn first_swing_checks_both_radii_and_the_current_forms_air_permission() {
+    use crate::Layer;
+    // Keep the expected reach independent of the target selector. A formation
+    // contributes its individual members, not a single enclosing radius.
+    for (kind, alternate, range, air) in [
+        ("princess_tower", false, 240., true),
+        ("sun_disc", false, 400., true),
+        ("aatrox", false, 64., false),
+        ("aatrox", true, 64., true),
+        ("jayce", false, 180., true),
+        ("jayce", true, 32., false),
+        ("melee_minion", false, 32., false),
+        ("ranged_minion", false, 150., true),
+        ("siege_minion", false, 170., true),
+        ("super_minion", false, 32., false),
+        ("tibbers", false, 32., false),
+        ("voidfish", false, 32., true),
+        ("voidfish_ranged", false, 140., true),
+        ("voidfish_ranged_army", false, 140., true),
+        ("voidfish_ranged_single", false, 140., true),
+        ("pantheon", false, 40., false),
+    ] {
+        let def = match kind {
+            "princess_tower" => UnitDef::tower(),
+            _ if alternate => {
+                units::from_stats(kind, &roster::rules()[kind]["transformed_stats"], true)
+            }
+            _ => units::unit(kind),
+        };
+        for team in [Team::Blue, Team::Red] {
+            for layer in [Layer::Ground, Layer::Air] {
+                for (radius, delta) in [(12., -0.01), (18., 0.), (30., 0.), (18., 0.01)] {
+                    let mut field = practice_field();
+                    field.classic_attack_nodes = true;
+                    let p = Point::new(500., if team == Team::Blue { 600. } else { 400. });
+                    let source = field.spawn(team, p, def.clone()).unwrap();
+                    let mut enemy = target_dummy(5000);
+                    enemy.layer = layer;
+                    enemy.radius = radius;
+                    let d = def.radius + range + radius + delta;
+                    let pos = p + Point::new(0., if team == Team::Blue { -d } else { d });
+                    let target = field.spawn(team.enemy(), pos, enemy).unwrap();
+                    field.step(&[]);
+                    let expected = delta <= 0. && (layer == Layer::Ground || air);
+                    let started = field.drain_events().any(|e| {
+                        matches!(e.fact, Fact::AttackStarted(a, b) if a == source && b == target)
+                    });
+                    assert_eq!(
+                        started, expected,
+                        "{kind}/{alternate} {team:?} {layer:?} {d}"
+                    );
+                    if expected {
+                        assert_eq!(field.actors[&source].pos, p);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn combat_clock_tracks_resolved_contacts_and_successful_control() {
     use crate::vitals::Change;
     let mut field = practice_field();
@@ -51,10 +112,10 @@ fn walking_preserves_attack_intervals_except_on_configured_swings() {
         ("ashe", 1, 1, 20),
         ("sett", 1, 1, 12),
         ("sett", 2, 0, 28),
-        ("sett", 2, 1, 7),
-        ("graves", 1, 1, 4),
-        ("tryndamere", 1, 13, 34),
-        ("tryndamere", 1, 14, 30),
+        ("sett", 2, 1, 4), // One chase tick, then the three-tick left punch.
+        ("graves", 1, 1, 2),
+        ("tryndamere", 1, 22, 34),
+        ("tryndamere", 1, 23, 30),
     ] {
         let mut field = practice_field();
         let p = Point::new(300., 300.);
@@ -165,7 +226,7 @@ fn control_does_not_refund_a_committed_attack() {
         let other = field
             .spawn(Team::Red, p + Point::new(-60., 0.), target_dummy(5000))
             .unwrap();
-        for _ in 0..7 {
+        for _ in 0..5 {
             field.step(&[]);
         }
         let due = field.actors[&source].next_attack;
@@ -197,7 +258,7 @@ fn forced_movement_counts_toward_the_existing_attack_interval() {
     field
         .spawn(Team::Red, p + Point::new(50., 0.), target_dummy(5000))
         .unwrap();
-    for _ in 0..7 {
+    for _ in 0..5 {
         field.step(&[]);
     }
     assert_eq!(field.actors[&source].card_state.attacks.swing, 1);
@@ -220,7 +281,8 @@ fn losing_a_target_and_reacquiring_without_walking_preserves_setts_interval() {
     let source = field.spawn(Team::Blue, p, units::unit("sett")).unwrap();
     let close = p + Point::new(50., 0.);
     let target = field.spawn(Team::Red, close, target_dummy(5000)).unwrap();
-    for _ in 0..18 {
+    // The left punch lands on T3, the right on T15, the next left on T43.
+    for _ in 0..15 {
         field.step(&[]);
     }
     assert_eq!(field.actors[&source].card_state.attacks.swing, 2);

@@ -8,7 +8,6 @@ interface RigPolicy {
   skill?: string;
   requiresSkill?: boolean;
   reveals?: (unit: Unit) => boolean;
-  attackRole?: (role: string, attack: NonNullable<Unit["attack"]>) => string;
   independentScale?: boolean;
   release?: "hands" | "hand";
   correction?: "staff" | "sword";
@@ -23,14 +22,7 @@ const families: Record<string, RigPolicy> = {
     mode: "weapon-swap", skill: "jinx.switcheroo", requiresSkill: true,
     reveals: u => !!u.alternateForm || u.visual?.weaponSwapStart !== undefined || u.visual?.formStart !== undefined,
   },
-  jayce: {
-    mode: "merge-stances",
-    attackRole(role, attack) {
-      if (attack.first) return "first_strike_attack";
-      if (role === "active_buff_attack" && attack.hyperCharge === false) return "attack";
-      return role;
-    },
-  },
+  jayce: { mode: "merge-stances" },
   gnar: {
     mode: "replace", independentScale: true, skill: "gnar.rage-burst",
     reveals: u => !!u.alternateForm && !!u.visual?.activeForm,

@@ -46,7 +46,7 @@ for (const [kind, forms] of Object.entries(nodes.units)) {
     assert.deepEqual(Object.keys(roles).sort(), Object.keys(timing).sort(), asset);
     for (const [role, entries] of Object.entries(roles)) {
       counts.attackRoles++;
-      assert.equal(entries.length, timing[role].length, asset + "/" + role);
+      assert.ok(timing[role].length === 1 || timing[role].length === entries.length, asset + "/" + role);
       for (const node of entries) {
         assert.ok(node.source && Number.isInteger(node.markerUs) && node.markerUs >= 0, asset);
         if (kind === "princess_tower") continue;

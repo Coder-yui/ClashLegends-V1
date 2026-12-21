@@ -95,7 +95,7 @@ fn sun_disc_builds_for_three_seconds_and_reaches_both_bridge_lane_towers() {
         }
         if in_range {
             assert_eq!(starts, [ready, ready + 30]);
-            assert_eq!(shots, [ready + 3, ready + 33]);
+            assert_eq!(shots, [ready + 1, ready + 31]);
         } else {
             assert!(starts.is_empty() && shots.is_empty());
         }

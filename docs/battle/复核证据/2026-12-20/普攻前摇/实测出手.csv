@@ -1,0 +1,209 @@
+单位,名称,形态,普攻类型,段,原比例ppm,新比例ppm,实测次数,含起手出手步及次数,实际出手动作@秒及次数,出手最低主轨权重,一例场景,起手T,出手T
+aatrox,剑魔,base,attack,1,159420,197368,4,5 × 4,Attack1@0.366667 × 2 | Attack2@0.3 × 1 | Attack3@0.25 × 1,1,swings/aatrox--Blue--0,20,24
+aatrox,剑魔,base,attack,2,130435,197368,3,5 × 3,Attack2@0.3 × 2 | Attack3@0.25 × 1,1,swings/aatrox--Blue--0,42,46
+aatrox,剑魔,base,attack,3,107143,197368,2,5 × 2,Attack3@0.25 × 1 | Attack2@0.3 × 1,1,swings/aatrox--Blue--0,64,68
+aatrox,剑魔,base,attack,4,400000,400000,3,9 × 3,Passive_Attack@0.4 × 3,1,swings/aatrox--Blue--0,82,90
+aatrox,剑魔,alternate,attack,1,400000,400000,3,9 × 3,Passive_Attack_Ult@0.4 × 3,1,swings/aatrox--Blue--0,210,218
+aatrox,剑魔,alternate,attack,2,166667,197368,3,5 × 3,Attack1_Ult@0.4 × 3,1,swings/aatrox--Blue--0,236,240
+aatrox,剑魔,alternate,attack,3,160000,197368,3,5 × 3,Attack2_Ult@0.4 × 3,1,swings/aatrox--Blue--0,258,262
+jayce,未来守护者,base,attack,1,80000,95000,10,3 × 10,Ranged_Attack1@0.12 × 10,1,swings/jayce--Blue--0,75,77
+jayce,未来守护者,base,attack,2,80000,95000,15,3 × 15,Ranged_Attack2@0.12 × 15,1,swings/jayce--Blue--0,47,49
+jayce,未来守护者,base,active_buff_attack,1,101333,70209,4,1 × 4,Ranged_Attack2@0.12 × 2 | Ranged_Spell2_Attack1@0.152 × 2,1,roster/jayce--Blue--0,341,341
+jayce,未来守护者,base,active_buff_attack,2,101333,70209,2,1 × 2,Ranged_Spell2_Attack2@0.152 × 2,1,roster/jayce--Blue--0,351,351
+jayce,未来守护者,base,first_strike_attack,1,80000,70209,4,2 × 4,Ranged_Attack2@0.12 × 4,1,swings/jayce--Blue--0,20,21
+jayce,未来守护者,alternate,attack,1,200000,95000,9,3 × 9,Attack1@0.3 × 9,1,swings/jayce--Blue--0,232,234
+jayce,未来守护者,alternate,attack,2,200000,95000,9,3 × 9,Attack2@0.3 × 9,1,swings/jayce--Blue--0,210,212
+jayce,未来守护者,alternate,first_strike_attack,1,200000,298271,3,7 × 3,Crit@0.3 × 3,1,swings/jayce--Blue--0,184,190
+tibbers,提伯斯,base,attack,1,244444,400000,49,7 × 9 | 10 × 40,annietibbers_attack1@0.366667 × 49,1,swings/tibbers--Blue--0,3,12
+tibbers,提伯斯,base,attack,2,244444,400000,43,7 × 7 | 8 × 2 | 10 × 34,annietibbers_attack2@0.366667 × 43,1,swings/tibbers--Blue--0,27,36
+voidfish,虚空鱼,base,attack,1,327907,491250,154,13 × 154,attack_1_anm@0.47 × 154,1,summons/voidfish--Blue--0,25,37
+voidfish_ranged,远程虚空鱼,base,attack,1,371053,491250,44,13 × 44,ranged_attack@0.47 × 44,1,summons/voidfish_ranged--Blue--0,20,32
+voidfish_ranged_army,远程虚空鱼大军,base,attack,1,371053,491250,57,13 × 57,ranged_attack@0.47 × 57,1,summons/voidfish_ranged_army--Blue--0,20,32
+voidfish_ranged_single,虚空鱼（远程）,base,attack,1,371053,491250,11,13 × 11,ranged_attack@0.47 × 11,1,summons/voidfish_ranged_army--Blue--0,92,104
+sun_disc,太阳圆盘,base,attack,1,126923,50000,10,2 × 10,Attack1_BASE@0.165 × 10,1,spells/medium_lightning-0-0,85,86
+sun_disc,太阳圆盘,base,attack,2,126923,50000,9,2 × 9,Attack2_BASE@0.165 × 9,1,spells/medium_lightning-0-0,115,116
+melee_minion,近战兵,base,attack,1,437037,491250,121,10 × 121,Attack1@0.393333 × 121,1,factions/melee_minion--Blue--0,40,49
+melee_minion,近战兵,base,attack,2,437037,491250,100,10 × 100,Attack2@0.393333 × 100,1,factions/melee_minion--Blue--0,60,69
+ranged_minion,远程兵,base,attack,1,285714,313333,88,7 × 38 | 8 × 50,Attack1@0.466667 × 36 | Attack1@0.47 × 52,1,factions/minion_squad--Red--0,20,27
+ranged_minion,远程兵,base,attack,2,285714,313333,86,7 × 38 | 8 × 48,Attack2@0.466667 × 36 | Attack2@0.47 × 50,1,factions/minion_squad--Red--0,45,52
+siege_minion,炮车兵,base,attack,1,191489,300000,28,10 × 28,Attack1_BASE@0.3 × 28,1,factions/heavy_minion_squad--Red--0,20,29
+siege_minion,炮车兵,base,attack,2,191489,300000,22,10 × 22,Attack2_BASE@0.3 × 22,1,factions/heavy_minion_squad--Red--0,53,62
+super_minion,超级兵,base,attack,1,319149,347222,77,8 × 77,Attack1@0.5 × 77,1,factions/heavy_minion_squad--Red--0,70,77
+super_minion,超级兵,base,attack,2,319149,347222,67,8 × 67,Attack2@0.5 × 67,1,factions/heavy_minion_squad--Red--0,93,100
+princess_tower,防御塔,base,attack,1,206250,139000,1115,3 × 1115,静态塔发弹,,swings/aatrox--Blue--0,1,3
+princess_tower,防御塔,base,attack,2,206250,139000,918,3 × 918,静态塔发弹,,swings/aatrox--Blue--0,17,19
+princess_tower,防御塔,base,attack,3,206250,139000,907,3 × 907,静态塔发弹,,swings/aatrox--Blue--0,33,35
+princess_tower,防御塔,base,attack,4,206250,139000,851,3 × 851,静态塔发弹,,swings/aatrox--Blue--0,49,51
+anivia,艾尼维亚（冰晶凤凰）,base,attack,1,411765,200000,29,7 × 29,Attack1@0.466667 × 29,1,spells/lightning-0-0,29,35
+anivia,艾尼维亚（冰晶凤凰）,base,attack,2,411765,200000,26,7 × 26,Attack2@0.466667 × 26,1,spells/lightning-0-0,63,69
+azir,沙漠皇帝,base,attack,1,156250,156250,3,5 × 3,Azir_Attack1_anm@0.25 × 3,1,roster/azir--Blue--0,40,44
+azir,沙漠皇帝,base,attack,2,156250,156250,2,5 × 2,Azir_Attack2_anm@0.25 × 2,1,roster/azir--Blue--0,71,75
+belveth,虚空女皇,base,attack,1,90909,147354,5,5 × 5,AttackSwipe1_anm@0 × 5,1,roster/belveth--Blue--0,22,26
+belveth,虚空女皇,base,attack,2,90909,147354,3,5 × 3,AttackSwipe2_anm@0 × 3,1,extra/belveth-true-0,55,59
+blitzcrank,蒸汽机器人,base,attack,1,482382,270000,3,9 × 3,Attack1@0.418065 × 3,1,attacks/blitzcrank--Blue--0,52,60
+blitzcrank,蒸汽机器人,base,attack,2,482382,270000,3,9 × 3,Attack2@0.418065 × 3,1,attacks/blitzcrank--Blue--0,84,92
+blitzcrank,蒸汽机器人,base,empowered_attack,1,482382,214938,1,7 × 1,Spell3@0.418065 × 1,1,attacks/blitzcrank--Blue--0,163,169
+corki,库奇,base,attack,1,183333,115905,1,3 × 1,Attack1@0.183333 × 1,1,roster/corki--Blue--0,20,22
+corki,库奇,base,attack,2,183333,115905,1,3 × 1,Attack2@0.183333 × 1,1,roster/corki--Blue--0,44,46
+daisy,小菊,base,attack,1,295082,293000,7,9 × 7,Attack1@0.6 × 7,1,encounters/ivern--Red--0,85,93
+daisy,小菊,base,attack,2,295082,293000,5,9 × 5,Attack2@0.6 × 5,1,encounters/ivern--Red--0,113,121
+daisy,小菊,base,attack,3,276923,293000,3,9 × 3,Attack3@0.6 × 3,1,encounters/ivern--Red--0,141,149
+darius,德莱厄斯,base,attack,1,275000,200000,5,5 × 5,Attack1@0.366667 × 5,1,attacks/darius--Blue--0,21,25
+darius,德莱厄斯,base,attack,2,191489,200000,5,5 × 5,Attack2@0.3 × 5,1,attacks/darius--Blue--0,45,49
+darius,德莱厄斯,base,empowered_attack,1,275000,305583,1,8 × 1,Spell4@0.366667 × 1,1,attacks/darius--Blue--0,163,170
+ekko,时间刺客,base,attack,1,166667,162500,3,4 × 3,Attack_P_1@0.266667 × 3,1,roster/ekko--Blue--0,20,23
+ekko,时间刺客,base,attack,2,166667,162500,1,4 × 1,Attack_P_2@0.266667 × 1,1,roster/ekko--Blue--0,44,47
+ekko,时间刺客,base,attack,3,166667,162500,1,4 × 1,Attack_P_3@0.266667 × 1,1,roster/ekko--Blue--0,68,71
+enraged_reksai,暴怒雷克塞,base,attack,1,150000,166750,27,5 × 27,Spell1@0.3 × 27,1,encounters/queen_nest--Red--0,56,60
+enraged_reksai,暴怒雷克塞,base,attack,2,150000,166750,17,5 × 17,Spell1B@0.3 × 17,1,encounters/queen_nest--Red--0,80,84
+enraged_reksai,暴怒雷克塞,base,empowered_attack,1,150000,166750,0,,无可装备技能，模型合成采样通过,,,,
+enraged_reksai,暴怒雷克塞,base,empowered_attack,2,150000,166750,0,,无可装备技能，模型合成采样通过,,,,
+enraged_reksai,暴怒雷克塞,base,empowered_attack,3,150000,166750,0,,无可装备技能，模型合成采样通过,,,,
+garen,盖伦,base,attack,1,166667,180000,10,4 × 10,Attack1@0.333333 × 10,1,attacks/garen--Blue--0,21,24
+garen,盖伦,base,attack,2,166667,180000,8,4 × 8,Attack2@0.333333 × 8,1,attacks/garen--Blue--0,43,46
+garen,盖伦,base,empowered_attack,1,333333,243750,1,6 × 1,Spell1@0.333333 × 1,1,attacks/garen--Blue--0,163,168
+gnar,纳尔,base,attack,1,133333,146000,9,3 × 9,Gnar_Attack1_anm@0.266667 × 9,1,roster/gnar--Blue--0,20,22
+gnar,纳尔,base,attack,2,133333,146000,5,3 × 5,Gnar_Attack2_anm@0.266667 × 5,1,roster/gnar--Blue--0,37,39
+gnar,纳尔,alternate,attack,1,184615,208333,2,5 × 2,GnarBig_Attack1_anm@0.4 × 2,1,extra/gnar-false-30,59,63
+gnar,纳尔,alternate,attack,2,184615,208333,2,5 × 2,GnarBig_Attack2_anm@0.4 × 2,1,extra/gnar-false-30,82,86
+gnar,纳尔,alternate,attack_structure,1,161765,208333,4,5 × 4,GnarBig_Turret_Attack01_anm@0.366667 × 4,1,extra/gnar-true-30,59,63
+graves,法外狂徒,base,attack,1,155556,5000,12,1 × 12,graves_attack1_anm@0.233333 × 12,1,encounters/graves--Red--0,21,21
+gwen,格温,base,attack,1,142857,196721,3,4 × 3,Attack1@0.333333 × 3,1,roster/gwen--Blue--0,23,26
+gwen,格温,base,attack,2,142857,196721,3,4 × 3,Attack2@0.333333 × 3,1,roster/gwen--Blue--0,40,43
+gwen,格温,base,attack,3,142857,196721,2,4 × 2,Attack3@0.333333 × 2,1,roster/gwen--Blue--1,71,74
+hecarim,战争之影,base,attack,1,104828,125000,2,3 × 2,Hecarim_Spell1_anm@0.101333 × 2,1,roster/hecarim--Blue--0,22,24
+imp,雾行者,base,attack,1,227273,250000,100,4 × 100,Attack1@0.5 × 100,1,encounters/tombstone--Red--0,37,40
+imp,雾行者,base,attack,2,227273,250000,75,4 × 75,Attack2@0.5 × 75,1,encounters/tombstone--Red--0,51,54
+imp,雾行者,base,attack,3,227273,250000,59,4 × 59,Attack3@0.5 × 59,1,encounters/tombstone--Red--0,65,68
+ivern,翠神,base,attack,1,72430,200000,6,6 × 6,Ivern_ranged_attack01_anm@0.258333 × 6,1,encounters/ivern--Red--0,20,25
+ivern,翠神,base,attack,2,72430,200000,6,6 × 6,Ivern_ranged_attack02_anm@0.258333 × 6,1,encounters/ivern--Red--0,50,55
+jax,武器大师,base,attack,1,161538,208110,7,4 × 4 | 5 × 2 | 6 × 1,Attack_1_anm@0.35 × 7,1,encounters/jax--Red--0,107,111
+jax,武器大师,base,attack,2,161538,208110,5,4 × 4 | 5 × 1,Attack_2_anm@0.35 × 5,1,encounters/jax--Red--0,129,133
+jax,武器大师,base,active_buff_attack,1,150000,208110,2,5 × 1 | 6 × 1,Spell3_Attack1@0.35 × 2,1,encounters/jax--Red--0,56,61
+jax,武器大师,base,active_buff_attack,2,150000,208110,3,5 × 1 | 6 × 2,Spell3_Attack2@0.35 × 3,1,encounters/jax--Red--0,82,87
+jax,武器大师,base,active_buff_attack,3,150000,208110,1,5 × 1,Spell3_Attack3@0.35 × 1,1,roster/jax--Blue--0,93,97
+jinx,金克丝,base,attack,1,145833,168750,2,6 × 2,Jinx_Rlauncher_attack1_anm@0.233333 × 2,1,roster/jinx--Blue--0,20,25
+jinx,金克丝,base,attack,2,140000,168750,1,6 × 1,Jinx_Rlauncher_attack2_anm@0.233333 × 1,1,roster/jinx--Blue--0,50,55
+jinx,金克丝,alternate,attack,1,180851,177081,7,3 × 6 | 4 × 1,Attack1@0.283333 × 7,1,extra/jinx-false-45,52,55
+jinx,金克丝,alternate,attack,2,180851,177081,7,3 × 6 | 4 × 1,Attack2@0.283333 × 7,1,extra/jinx-false-45,70,73
+kassadin,虚空行者,base,attack,1,134000,150000,3,4 × 3,Attack1@0.268 × 3,1,roster/kassadin--Blue--0,24,27
+kassadin,虚空行者,base,attack,2,130000,150000,2,4 × 2,Attack2@0.26 × 2,1,roster/kassadin--Blue--0,48,51
+kayle,正义天使,base,attack,1,146154,193548,1,6 × 1,kayle_attack1_anm@0.316667 × 1,1,roster/kayle--Blue--0,20,25
+kayle,正义天使,base,attack,2,146154,193548,1,6 × 1,kayle_attack2_anm@0.316667 × 1,1,roster/kayle--Blue--0,48,53
+kayle_ranged,正义天使（远程）,base,attack,1,123077,193548,6,5 × 4 | 6 × 2,Kayle_Attack3_anm@0.266667 × 6,1,attacks/kayle--Blue--0,20,25
+kayle_ranged,正义天使（远程）,base,attack,2,123077,193548,5,5 × 3 | 6 × 2,Kayle_Attack4_anm@0.266667 × 5,1,attacks/kayle--Blue--0,48,53
+kayn,凯隐,base,attack,1,145570,187291,5,5 × 5,Attack1@0.383333 × 5,1,attacks/kayn--Blue--0,24,28
+kayn,凯隐,base,attack,2,145570,187291,4,5 × 4,Attack2@0.383333 × 4,1,attacks/kayn--Blue--0,46,50
+kayn,凯隐,base,attack,3,145570,187291,3,5 × 3,Attack3@0.383333 × 3,1,attacks/kayn--Blue--0,68,72
+kayn_assassin,影流刺客,base,attack,1,145570,187291,2,4 × 2,Attack1@0.383333 × 2,1,derivatives/kayn_assassin--Blue--0,23,26
+kayn_assassin,影流刺客,base,attack,2,145570,187291,2,4 × 2,Attack2@0.383333 × 2,1,derivatives/kayn_assassin--Blue--0,40,43
+kayn_assassin,影流刺客,base,attack,3,145570,187291,2,4 × 2,Attack3@0.383333 × 2,1,derivatives/kayn_assassin--Blue--0,75,78
+kayn_slayer,拉亚斯特,base,attack,1,145570,187291,2,5 × 2,Attack1@0.383333 × 2,1,derivatives/kayn_slayer--Blue--0,22,26
+kayn_slayer,拉亚斯特,base,attack,2,145570,187291,2,5 × 2,Attack2@0.383333 × 2,1,derivatives/kayn_slayer--Blue--0,44,48
+kayn_slayer,拉亚斯特,base,attack,3,145570,187291,2,5 × 2,Attack3@0.383333 × 2,1,derivatives/kayn_slayer--Blue--0,75,79
+lulu,璐璐,base,attack,1,220588,187500,1,5 × 1,Attack1@0.25 × 1,1,roster/lulu--Blue--0,20,24
+lulu,璐璐,base,attack,2,258621,187500,1,5 × 1,Attack2@0.25 × 1,1,roster/lulu--Blue--0,44,48
+malphite,熔岩巨兽,base,attack,1,451731,249681,4,9 × 4,Attack1@0.3915 × 4,1,attacks/malphite--Blue--0,22,30
+malphite,熔岩巨兽,base,attack,2,462800,249681,3,9 × 3,Attack2@0.385667 × 3,1,attacks/malphite--Blue--0,58,66
+malzahar,虚空先知,base,attack,1,300000,190000,6,5 × 6,Attack1@0.29508196721311475 × 6,1,roster/malzahar--Blue--0,20,24
+malzahar,虚空先知,base,attack,2,266667,190000,6,5 × 6,Attack2@0.26229508196721313 × 6,1,roster/malzahar--Blue--0,44,48
+masteryi,剑圣,base,attack,1,145455,244000,4,3 × 3 | 4 × 1,masteryi_2013_attack1_anm@0.266667 × 4,1,roster/masteryi--Blue--0,23,26
+masteryi,剑圣,base,attack,2,145455,244000,4,3 × 3 | 4 × 1,masteryi_2013_attack2_anm@0.266667 × 4,1,roster/masteryi--Blue--0,37,40
+masteryi,剑圣,base,attack,3,127273,244000,4,3 × 3 | 4 × 1,masteryi_2013_passive_anm@0.233333 × 4,1,roster/masteryi--Blue--0,51,54
+missfortune,赏金猎人,base,attack,1,112500,148007,12,3 × 12,Attack1@0.3 × 12,1,encounters/missfortune--Red--0,20,22
+missfortune,赏金猎人,base,attack,2,112500,148007,12,3 × 12,Attack2@0.3 × 12,1,encounters/missfortune--Red--0,39,41
+nest_reksai,虚空遁地兽,base,attack,1,163934,200000,11,5 × 11,Attack1@0.333333 × 11,1,encounters/queen_nest--Red--1,186,190
+nest_reksai,虚空遁地兽,base,attack,2,166667,200000,9,5 × 9,Attack2@0.333333 × 9,1,encounters/queen_nest--Red--1,210,214
+nest_reksai,虚空遁地兽,base,empowered_attack,1,150000,166750,0,,无可装备技能，模型合成采样通过,,,,
+nest_reksai,虚空遁地兽,base,empowered_attack,2,150000,166750,0,,无可装备技能，模型合成采样通过,,,,
+nest_reksai,虚空遁地兽,base,empowered_attack,3,150000,166750,0,,无可装备技能，模型合成采样通过,,,,
+nocturne,永恒梦魇,base,attack,1,310345,200535,16,6 × 16,Attack1@0.3 × 16,1,attacks/nocturne--Blue--0,23,28
+nocturne,永恒梦魇,base,attack,2,310345,200535,13,6 × 13,Attack2@0.3 × 13,1,attacks/nocturne--Blue--0,51,56
+nocturne,永恒梦魇,base,empowered_attack,1,310345,200535,1,6 × 1,Attack3@0.3 × 1,1,extra/nocturne-false-45,45,50
+olaf,狂战士,base,attack,1,310345,234375,8,5 × 4 | 6 × 4,Attack1@0.3 × 8,1,roster/olaf--Blue--0,25,30
+olaf,狂战士,base,attack,2,310345,234375,8,5 × 4 | 6 × 4,Attack2@0.3 × 8,1,roster/olaf--Blue--0,49,54
+olaf,狂战士,base,control_immune_attack,1,310345,234375,4,5 × 4,Attack3@0.3 × 4,1,roster/olaf--Blue--1,69,73
+olaf,狂战士,base,control_immune_attack,2,310345,234375,4,5 × 4,Attack3@0.3 × 4,1,roster/olaf--Blue--1,88,92
+olaf_single,狂战士（单只）,base,attack,1,310345,234375,4,5 × 2 | 6 × 2,Attack1@0.3 × 4,1,derivatives/olaf_single--Blue--0,23,28
+olaf_single,狂战士（单只）,base,attack,2,310345,234375,4,5 × 2 | 6 × 2,Attack2@0.3 × 4,1,derivatives/olaf_single--Blue--0,47,52
+olaf_single,狂战士（单只）,base,control_immune_attack,1,310345,234375,2,5 × 2,Attack3@0.3 × 2,1,derivatives/olaf_single--Blue--1,68,72
+olaf_single,狂战士（单只）,base,control_immune_attack,2,310345,234375,2,5 × 2,Attack3@0.3 × 2,1,derivatives/olaf_single--Blue--1,87,91
+ornn,奥恩,base,attack,1,132812,218750,3,9 × 3,Attack1@0.283333 × 3,1,roster/ornn--Blue--0,21,29
+ornn,奥恩,base,attack,2,128788,218750,2,9 × 2,Attack2@0.283333 × 2,1,extra/ornn-true-0,61,69
+ornn,奥恩,base,attack,3,132812,218750,1,9 × 1,Attack3@0.283333 × 1,1,extra/ornn-true-0,121,129
+pantheon,潘森,base,attack,1,190312,190312,6,4 × 6,Attack1@0.299 × 6,1,attacks/pantheon--Blue--0,46,49
+pantheon,潘森,base,attack,2,190312,190312,3,4 × 3,Attack2@0.26 × 3,1,attacks/pantheon--Blue--0,64,67
+pantheon,潘森,base,attack,3,190312,190312,3,4 × 3,Attack3@0.26 × 3,1,attacks/pantheon--Blue--0,82,85
+pantheon,潘森,base,attack,4,190312,190312,2,4 × 2,Attack2@0.26 × 2,1,attacks/pantheon--Blue--0,100,103
+pix,皮克斯,base,attack,1,400000,200535,38,5 × 38,Attack1@0.506667 × 38,1,roster/lulu--Blue--0,31,35
+pix,皮克斯,base,attack,2,400000,200535,32,5 × 32,Attack2@0.506667 × 32,1,roster/lulu--Blue--0,51,55
+pix_single,皮克斯（单只）,base,attack,1,400000,200535,14,5 × 14,Attack1@0.506667 × 14,1,spells/pool_of_reflection-0-0,24,28
+pix_single,皮克斯（单只）,base,attack,2,400000,200535,11,5 × 11,Attack2@0.506667 × 11,1,spells/pool_of_reflection-0-0,44,48
+reksai,虚空遁地兽,base,attack,1,163934,200000,5,5 × 5,Attack1@0.333333 × 5,1,attacks/reksai--Blue--0,26,30
+reksai,虚空遁地兽,base,attack,2,166667,200000,4,5 × 4,Attack2@0.333333 × 4,1,attacks/reksai--Blue--0,50,54
+reksai,虚空遁地兽,base,empowered_attack,1,150000,166750,37,5 × 37,Spell1@0.3 × 37,1,attacks/reksai--Blue--0,163,167
+reksai,虚空遁地兽,base,empowered_attack,2,150000,166750,1,5 × 1,Spell1B@0.3 × 1,1,attacks/reksai--Blue--0,187,191
+reksai,虚空遁地兽,base,empowered_attack,3,150000,166750,1,5 × 1,Spell1@0.3 × 1,1,attacks/reksai--Blue--0,211,215
+rift_herald,峡谷先锋,base,attack,1,250000,250000,2,10 × 2,Attack1@0.4 × 2,1,extra/rift_herald-true-0,124,133
+rift_herald,峡谷先锋,base,attack,2,250000,250000,1,10 × 1,Attack2@0.4 × 1,1,extra/rift_herald-true-0,164,173
+samira,沙漠玫瑰,base,attack,1,178571,150000,3,5 × 3,Attack1_Gun_Hit_anm@0 × 3,1,attacks/samira--Blue--0,20,24
+samira,沙漠玫瑰,base,attack,2,178571,150000,2,5 × 2,Attack2_Gun_Hit_anm@0 × 2,1,attacks/samira--Blue--0,48,52
+samira,沙漠玫瑰,base,attack,3,178571,150000,4,5 × 4,Attack1_Sword_Hit_anm@0 × 4,1,attacks/samira--Blue--0,222,226
+samira,沙漠玫瑰,base,attack,4,178571,150000,3,5 × 3,Attack2_Sword_Hit_anm@0 × 3,1,attacks/samira--Blue--0,202,206
+sand_soldier,黄沙士兵,base,attack,1,333333,206250,9,7 × 9,Attack1_BASE@0.666667 × 9,1,roster/azir--Blue--0,80,86
+sand_soldier,黄沙士兵,base,attack,2,166667,206250,5,7 × 5,Attack2_BASE@0.666667 × 5,1,roster/azir--Blue--0,112,118
+sand_soldier,黄沙士兵,base,attack,3,166667,206250,1,7 × 1,AzirSoldier_Attack3_anm@0.666667 × 1,1,derivatives/sand_soldier--Blue--0,84,90
+sett,腕豪,base,attack,1,500000,500000,7,6 × 7,Attack1_Hit@0 × 7,1,attacks/sett--Blue--0--full,20,25
+sett,腕豪,base,attack,2,214286,214286,7,6 × 7,Sett_Attack1_Passive_anm@0 × 7,1,attacks/sett--Blue--0--full,32,37
+sett,腕豪,base,attack,3,500000,500000,5,6 × 5,Attack2_Hit@0 × 5,1,attacks/sett--Blue--0--full,60,65
+sett,腕豪,base,attack,4,214286,214286,4,6 × 4,Sett_Attack2_Passive_anm@0 × 4,1,attacks/sett--Blue--0--full,72,77
+shurima_guard,恕瑞玛卫队,base,attack,1,333333,206250,34,7 × 34,Attack1_BASE@0.666667 × 34,1,encounters/shurima_guard--Red--0,30,36
+shurima_guard,恕瑞玛卫队,base,attack,2,166667,206250,27,7 × 27,Attack2_BASE@0.666667 × 27,1,encounters/shurima_guard--Red--0,62,68
+shurima_guard,恕瑞玛卫队,base,attack,3,166667,206250,23,7 × 23,AzirSoldier_Attack3_anm@0.666667 × 23,1,encounters/shurima_guard--Red--0,94,100
+sion,赛恩,base,attack,1,200000,249094,17,9 × 17,Attack_Tower2@0.366667 × 17,1,spells/medium_lightning-0-0,79,87
+sion,赛恩,base,attack,2,200000,249094,15,9 × 15,Attack_Tower@0.366667 × 15,1,spells/medium_lightning-0-0,115,123
+sion,赛恩,alternate,attack,1,203704,200000,5,3 × 5,Passive_Attack1@0.366667 × 5,1,extra/sion-true-63,102,104
+sion,赛恩,alternate,attack,2,200000,200000,4,3 × 4,Passive_Attack2@0.366667 × 4,1,extra/sion-true-63,114,116
+sivir,战争女神,base,attack,1,250000,250000,16,5 × 16,Spell1@0.25 × 16,1,encounters/sivir--Red--0,20,24
+sona,琴瑟仙女,base,attack,1,366667,171821,5,5 × 5,Attack1@0.366667 × 5,1,encounters/sona--Red--0,20,24
+sona,琴瑟仙女,base,attack,2,366667,171821,5,5 × 5,Attack2@0.366667 × 5,1,encounters/sona--Red--0,48,52
+sona,琴瑟仙女,base,attack,3,366667,171821,3,5 × 3,Attack3@0.366667 × 3,1,encounters/sona--Red--0,75,79
+teemo,提莫,base,attack,1,250000,200000,2,4 × 2,Attack1_ToIdle@0 × 2,1,roster/teemo--Blue--0,20,23
+teemo,提莫,base,empowered_attack,1,250000,250000,18,5 × 18,Spell1_ToIdle@0 × 18,1,roster/teemo--Blue--0,56,60
+tristana,麦林炮手,base,attack,1,117500,148000,10,2 × 8 | 3 × 2,Attack1@0.215417 × 10,1,roster/tristana--Blue--0,20,22
+tristana,麦林炮手,base,attack,2,117500,148000,8,2 × 6 | 3 × 2,Attack2@0.215417 × 8,1,roster/tristana--Blue--0,40,42
+tryndamere,蛮族之王,base,attack,1,461489,190000,3,7 × 3,HeldAttack1@0.784531 × 3,1,attacks/tryndamere--Blue--0,20,26
+tryndamere,蛮族之王,base,attack,2,461489,190000,2,7 × 2,HeldAttack2@0.784531 × 2,1,attacks/tryndamere--Blue--0,54,60
+tryndamere,蛮族之王,base,attack,3,490993,190000,4,7 × 4,HeldCrit@0.834688 × 4,1,attacks/tryndamere--Blue--0,88,94
+twisted_fate,卡牌大师,base,attack,1,143550,200000,4,5 × 4,Attack1@0.244036 × 4,1,attacks/twisted_fate--Blue--0,35,39
+twisted_fate,卡牌大师,base,attack,2,143550,200000,2,5 × 2,Attack2@0.244036 × 2,1,attacks/twisted_fate--Blue--0,59,63
+twisted_fate,卡牌大师,base,attack,3,143550,200000,2,5 × 2,Attack3@0.244036 × 2,1,attacks/twisted_fate--Blue--0,83,87
+twisted_fate,卡牌大师,base,attack,4,146421,200000,2,5 × 2,Attack4@0.244036 × 2,1,attacks/twisted_fate--Blue--0,107,111
+twisted_fate,卡牌大师,base,attack,5,232400,200000,1,5 × 1,Crit@0.387333 × 1,1,attacks/twisted_fate--Blue--0,131,135
+twitch,图奇,base,attack,1,231636,201916,1,5 × 1,Attack1@0.424667 × 1,1,roster/twitch--Blue--0,20,24
+twitch,图奇,base,attack,2,239273,201916,1,5 × 1,Attack2@0.438667 × 1,1,roster/twitch--Blue--0,40,44
+twitch,图奇,base,active_buff_attack,1,136364,201916,11,3 × 11,Spell4@0.25 × 11,1,roster/twitch--Blue--0,59,61
+voidling,虚灵,base,attack,1,366667,300000,32,6 × 32,Attack1@0.366667 × 32,1,roster/malzahar--Blue--0,77,82
+voidling,虚灵,base,attack,2,366667,300000,19,6 × 19,Attack2@0.366667 × 19,1,roster/malzahar--Blue--0,95,100
+voidling,虚灵,base,attack,3,366667,300000,15,6 × 15,Attack3@0.366667 × 15,1,roster/malzahar--Blue--0,113,118
+voidmite,虚空蠕虫,base,attack,1,352500,400000,13,11 × 13,Ranged_Attack1@0.47 × 13,1,encounters/voidmite--Red--0,39,49
+xin,赵信,base,attack,1,333333,187097,8,3 × 6 | 4 × 2,Attack_AA_01_settle_XinZhaoRework_anm@0 × 8,1,roster/xin--Blue--0,20,23
+xin,赵信,base,attack,2,333333,187097,8,3 × 6 | 4 × 2,Attack_AA_03_settle_XinZhaoRework_anm@0 × 8,1,roster/xin--Blue--0,38,41
+xin,赵信,base,attack,3,333333,187097,6,3 × 6,Passive_AA_01_XinZhaoRework_anm@0.3 × 6,1,roster/xin--Blue--1,62,64
+yorick,牧魂人,base,attack,1,181818,206250,4,7 × 4,Attack1@0.333333 × 4,1,roster/yorick--Blue--0,23,29
+yorick,牧魂人,base,attack,2,181818,206250,2,7 × 2,Attack2@0.333333 × 2,1,extra/yorick-false-43,133,139
+yorick,牧魂人,base,attack,3,181818,206250,2,7 × 2,Attack3@0.333333 × 2,1,extra/yorick-false-43,73,79
+yorick,牧魂人,base,empowered_attack,1,181818,208344,1,7 × 1,Spell1@0.333333 × 1,1,extra/yorick-false-43,43,49
+ziggs,爆破鬼才,base,attack,1,333333,200000,5,6 × 5,Attack1@0.333333 × 5,1,encounters/ziggs--Red--0,20,25
+ziggs,爆破鬼才,base,attack,2,333333,200000,5,6 × 5,Attack2@0.333333 × 5,1,encounters/ziggs--Red--0,50,55
+ziggs,爆破鬼才,base,empowered_attack,1,250000,166667,21,5 × 21,Spell1@0.25 × 21,1,encounters/ziggs--Red--0,56,60
+ashe,艾希,base,attack,1,142857,219298,23,5 × 23,Attack1@0.3 × 23,1,spells/medium_lightning-0-0,59,63
+ashe,艾希,base,attack,2,142857,219298,21,5 × 21,Attack2@0.3 × 21,1,spells/medium_lightning-0-0,79,83
+apex_turret,H-28Q尖端炮台,base,attack,1,259000,288020,5,9 × 5,Attack1@0.431667 × 5,1,encounters/apex_turret--Red--0,20,28
+evolution_turret,H-28G进化炮台,base,attack,1,255500,288020,11,5 × 11,Attack1@0.425833 × 11,1,encounters/evolution_turret--Red--0,20,24
+evolution_turret,H-28G进化炮台,base,attack,2,255500,288020,11,5 × 11,Attack2@0.425833 × 11,1,encounters/evolution_turret--Red--0,36,40
+jack_in_the_box,惊吓魔盒,base,attack,1,333333,288020,7,6 × 7,Attack1@0.333333 × 7,1,roster/jack_in_the_box--Blue--0,20,25
+soul_tentacle,灵魂触手,base,attack,1,278481,276730,3,10 × 2 | 15 × 1,illaoiminion_attack1@0.733333 × 3,1,roster/soul_tentacle--Blue--0,20,34
+thorn_spitter,荆棘喷射者,base,attack,1,66741,219298,5,6 × 5,Attack1@0.064516 × 5,1,roster/thorn_spitter--Blue--0,20,25
+vine_lasher,藤蔓鞭击者,base,attack,1,250000,175440,4,3 × 3 | 5 × 1,Attack1@0.25 × 4,1,roster/vine_lasher--Blue--0,20,24
+vine_lasher,藤蔓鞭击者,base,attack,2,241935,175440,3,3 × 2 | 5 × 1,Attack2@0.241935 × 3,1,roster/vine_lasher--Blue--0,45,49

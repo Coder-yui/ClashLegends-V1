@@ -1,5 +1,4 @@
 import { ticksPerSecond } from "../battle/time.ts";
-import { rigFor } from "./rig.ts";
 import type { Unit } from "../battle/frame.ts";
 import { type ModelProfile, nativeAttacks } from "./profiles.ts";
 import { type Motion, recoveryProgress } from "./timing.ts";
@@ -37,10 +36,7 @@ export function attackMotion(u: Unit, profile: ModelProfile, tick: number): Moti
   }
   const atk = u.attack;
   if (atk && (u.activity === "Windup" || u.activity === "Recover") && tick < atk.end) {
-    let attackRole = atk.role ?? "attack";
-    // Hyper Charge owns the accelerated clock. When the same shot consumes
-    // the stance passive, sample its first-strike pose at that release tick.
-    attackRole = rigFor(profile.asset).attackRole?.(attackRole, atk) ?? attackRole;
+    const attackRole = atk.role ?? "attack";
     const starts = roles[attackRole];
     if (starts?.length) {
       let i = (atk.segment ?? atk.cycle - 1) % starts.length;

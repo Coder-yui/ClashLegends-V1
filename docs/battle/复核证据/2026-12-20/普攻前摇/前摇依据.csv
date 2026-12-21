@@ -1,0 +1,217 @@
+单位,形态,模型,类型,段,动作,原片依据,采样微秒,前摇百万分比,时序依据,基础间隔步,0.5倍出手步,1倍出手步,1.5倍出手步,2倍出手步
+aatrox,base,aatrox,attack,1,Attack1,AatroxBasicAttack 11/30,366667,197368,aatrox basicAttack 0.3/1.52,22,9,5,3,3
+aatrox,base,aatrox,attack,2,Attack2,AatroxBasicAttack2 9/30,300000,197368,aatrox extraAttacks 继承基础槽 0.3/1.52,22,9,5,3,3
+aatrox,base,aatrox,attack,3,Attack3,AatroxBasicAttack3 7.5/30,250000,197368,aatrox extraAttacks 继承基础槽 0.3/1.52,22,9,5,3,3
+aatrox,base,aatrox,attack,4,Passive_Attack,AatroxPassiveAttack 12/30,400000,400000,独立槽 mAttackCastTime=0，沿用项目剑气 40%,22,18,9,6,5
+aatrox,alternate,aatrox-alt,attack,1,Passive_Attack_Ult,AatroxPassiveAttack 12/30 / shared reference,400000,400000,独立槽 mAttackCastTime=0，沿用项目剑气 40%,22,18,9,6,5
+aatrox,alternate,aatrox-alt,attack,2,Attack1_Ult,AatroxRAttack1 12/30,400000,197368,aatrox extraAttacks 继承基础槽 0.3/1.52,22,9,5,3,3
+aatrox,alternate,aatrox-alt,attack,3,Attack2_Ult,AatroxRAttack2 12/30,400000,197368,aatrox extraAttacks 继承基础槽 0.3/1.52,22,9,5,3,3
+anivia,base,anivia,attack,1,Attack1,AniviaBasicAttack 14/30,466667,200000,anivia basicAttack 0.30-0.1,34,14,7,5,4
+anivia,base,anivia,attack,2,Attack2,AniviaBasicAttack2 14/30,466667,200000,anivia extraAttacks 继承基础槽 0.30-0.1,34,14,7,5,4
+azir,base,azir,attack,1,Azir_Attack1_anm,AzirBasicAttack 7.5/30,250000,156250,azir basicAttack 0.25/1.6,32,10,5,4,3
+azir,base,azir,attack,2,Azir_Attack2_anm,AzirBasicAttack2 7.5/30,250000,156250,azir extraAttacks 继承基础槽 0.25/1.6,32,10,5,4,3
+belveth,base,belveth,attack,1,AttackSwipe1_in_anm,BelvethBasicAttack 9/30,300000,147354,belveth basicAttack 0.22/1.493,33,10,5,4,3
+belveth,base,belveth,attack,2,AttackSwipe2_in_anm,BelvethBasicAttack2 9/30,300000,147354,belveth extraAttacks 继承基础槽 0.22/1.493,33,10,5,4,3
+blitzcrank,base,blitzcrank,attack,1,Attack1,BlitzcrankBasicAttack 12.96/31,418065,270000,blitzcrank basicAttack 0.30-0.03,32,18,9,6,5
+blitzcrank,base,blitzcrank,attack,2,Attack2,BlitzcrankBasicAttack2 12.96/31,418065,270000,blitzcrank extraAttacks 继承基础槽 0.30-0.03,32,18,9,6,5
+blitzcrank,base,blitzcrank,empowered_attack,1,Spell3,PowerFistAttack 12.96/31,418065,214938,独立估算 spellCastTime 0.3439 × 原基础攻速 0.625,32,14,7,5,4
+corki,base,corki,attack,1,Attack1,CorkiBasicAttack 5.5/30,183333,115905,corki basicAttack 0.18/1.553,24,6,3,2,2
+corki,base,corki,attack,2,Attack2,CorkiBasicAttack2 5.5/30,183333,115905,corki extraAttacks 继承基础槽 0.18/1.553,24,6,3,2,2
+daisy,base,daisy,attack,1,Attack1,IvernMinionBasicAttack 18/30,600000,293000,ivernminion basicAttack 0.30-0.007,28,17,9,6,5
+daisy,base,daisy,attack,2,Attack2,IvernMinionBasicAttack2 18/30,600000,293000,ivernminion extraAttacks 继承基础槽 0.30-0.007,28,17,9,6,5
+daisy,base,daisy,attack,3,Attack3,IvernMinionBasicAttack3 18/30,600000,293000,ivernminion 同类动作共用基础槽 0.30-0.007,28,17,9,6,5
+darius,base,darius,attack,1,Attack1,DariusBasicAttack 11/30,366667,200000,darius basicAttack 0.30-0.1（原攻速修正 0.5）,24,10,5,4,3
+darius,base,darius,attack,2,Attack2,DariusBasicAttack2 9/30,300000,200000,darius extraAttacks 继承基础槽 0.30-0.1（原攻速修正 0.5）,24,10,5,4,3
+darius,base,darius,empowered_attack,1,Spell4,DariusExecute 11/30,366667,305583,技能代普攻 mCastTime 0.3667/1.2,24,15,8,5,4
+ekko,base,ekko,attack,1,Attack_P_1,EkkoBasicAttackP1 8/30,266667,162500,ekko 项目映射本体基础槽 0.26/1.6,24,8,4,3,2
+ekko,base,ekko,attack,2,Attack_P_2,EkkoBasicAttackP2 8/30,266667,162500,ekko 项目映射本体基础槽 0.26/1.6,24,8,4,3,2
+ekko,base,ekko,attack,3,Attack_P_3,EkkoBasicAttackP3 8/30,266667,162500,ekko 项目映射本体基础槽 0.26/1.6,24,8,4,3,2
+enraged_reksai,base,enraged_reksai,attack,1,Spell1,RekSaiQAttack 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+enraged_reksai,base,enraged_reksai,attack,2,Spell1B,RekSaiQAttack2 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+enraged_reksai,base,enraged_reksai,empowered_attack,1,Spell1,RekSaiQAttack 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+enraged_reksai,base,enraged_reksai,empowered_attack,2,Spell1B,RekSaiQAttack2 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+enraged_reksai,base,enraged_reksai,empowered_attack,3,Spell1,RekSaiQAttack3 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+garen,base,garen,attack,1,Attack1,GarenBasicAttack 10/30,333333,180000,garen basicAttack 0.30-0.12（原攻速修正 0.5）,22,8,4,3,2
+garen,base,garen,attack,2,Attack2,GarenBasicAttack2 10/30,333333,180000,garen extraAttacks 继承基础槽 0.30-0.12（原攻速修正 0.5）,22,8,4,3,2
+garen,base,garen,empowered_attack,1,Spell1,GarenQAttack 10/30,333333,243750,独立估算 spellCastTime 0.39000002 × 原基础攻速 0.625,22,11,6,4,3
+gnar,base,gnar,attack,1,Gnar_Attack1_anm,GnarBasicAttack 8/30,266667,146000,gnar basicAttack 0.30-0.154,17,5,3,2,2
+gnar,base,gnar,attack,2,Gnar_Attack2_anm,GnarBasicAttack2 8/30,266667,146000,gnar extraAttacks 继承基础槽 0.30-0.154,17,5,3,2,2
+gnar,alternate,gnar-alt,attack,1,GnarBig_Attack1_anm,GnarBigBasicAttack 12/30,400000,208333,gnarbig basicAttack 0.30-0.09166667,23,10,5,4,3
+gnar,alternate,gnar-alt,attack,2,GnarBig_Attack2_anm,GnarBigBasicAttack2 12/30,400000,208333,gnarbig extraAttacks 继承基础槽 0.30-0.09166667,23,10,5,4,3
+gnar,alternate,gnar-alt,attack_structure,1,GnarBig_Turret_Attack01_anm,GnarBigAttackTower 11/30,366667,208333,gnarbig 项目映射本体基础槽 0.30-0.09166667,23,10,5,4,3
+graves,base,graves,attack,1,graves_attack1_anm,GravesBasicAttack 7/30,233333,5000,graves basicAttack 0.30-0.295（原攻速修正 0.1）,18,1,1,1,1
+gwen,base,gwen,attack,1,Attack1,GwenBasicAttack 10/30,333333,196721,gwen basicAttack 0.3/1.525,17,7,4,3,2
+gwen,base,gwen,attack,2,Attack2,GwenBasicAttack2 10/30,333333,196721,gwen 同类动作共用基础槽 0.3/1.525,17,7,4,3,2
+gwen,base,gwen,attack,3,Attack3,GwenBasicAttack3 10/30,333333,196721,gwen 同类动作共用基础槽 0.3/1.525,17,7,4,3,2
+hecarim,base,hecarim,attack,1,Hecarim_Spell1_anm,HecarimRapidSlash 3.04/30,101333,125000,无独立槽，项目 first_hit/interval,24,6,3,2,2
+imp,base,imp,attack,1,Attack1,YorickGhoulMeleeBasicAttack 15/30,500000,250000,yorickghoulmelee basicAttack 0.5/2,14,7,4,3,2
+imp,base,imp,attack,2,Attack2,YorickGhoulMeleeBasicAttack2 15/30,500000,250000,yorickghoulmelee 同类动作共用基础槽 0.5/2,14,7,4,3,2
+imp,base,imp,attack,3,Attack3,YorickGhoulMeleeBasicAttack3 15/30,500000,250000,yorickghoulmelee critAttacks 0.5/2,14,7,4,3,2
+ivern,base,ivern,attack,1,Ivern_ranged_attack01_anm,IvernBasicAttackRanged 7.75/30,258333,200000,ivern basicAttack 0.30-0.1,30,12,6,4,3
+ivern,base,ivern,attack,2,Ivern_ranged_attack02_anm,IvernBasicAttackRanged2 7.75/30,258333,200000,ivern extraAttacks 继承基础槽 0.30-0.1,30,12,6,4,3
+jax,base,jax,attack,1,Attack_1_anm,JaxBasicAttack 10.5/30,350000,208110,jax basicAttack 0.30-0.09189044,28,12,6,4,3
+jax,base,jax,attack,2,Attack_2_anm,JaxBasicAttack2 10.5/30,350000,208110,jax extraAttacks 继承基础槽 0.30-0.09189044,28,12,6,4,3
+jax,base,jax,active_buff_attack,1,Spell3_Attack1,JaxBasicAttack 10.5/30 / shared reference,350000,208110,jax basicAttack 0.30-0.09189044,28,12,6,4,3
+jax,base,jax,active_buff_attack,2,Spell3_Attack2,JaxBasicAttack2 10.5/30 / shared reference,350000,208110,jax extraAttacks 继承基础槽 0.30-0.09189044,28,12,6,4,3
+jax,base,jax,active_buff_attack,3,Spell3_Attack3,JaxBasicAttack 10.5/30 / shared reference,350000,208110,jax basicAttack 0.30-0.09189044,28,12,6,4,3
+jayce,base,jayce,attack,1,Ranged_Attack1,JayceRangedAttack 3.6/30,120000,95000,jayce 项目映射本体基础槽 0.30-0.205（原攻速修正 0.005）,28,6,3,2,2
+jayce,base,jayce,attack,2,Ranged_Attack2,JayceRangedAttack2 3.6/30,120000,95000,jayce 项目映射本体基础槽 0.30-0.205（原攻速修正 0.005）,28,6,3,2,2
+jayce,base,jayce,active_buff_attack,1,Ranged_Spell2_Attack1,JayceHyperChargeRangedAttack 4.56/30 / shared reference,152000,70209,独立估算 mCastTime 0.1067 × 原基础攻速 0.658,28,4,2,2,1
+jayce,base,jayce,active_buff_attack,2,Ranged_Spell2_Attack2,JayceHyperChargeRangedAttack 4.56/30 / shared reference,152000,70209,独立估算 mCastTime 0.1067 × 原基础攻速 0.658,28,4,2,2,1
+jayce,base,jayce,first_strike_attack,1,Ranged_Attack2,JaycePassiveRangedAttack 3.6/30,120000,70209,独立估算 mCastTime 0.1067 × 原基础攻速 0.658,28,4,2,2,1
+jayce,alternate,jayce-alt,attack,1,Attack1,JayceBasicAttack 9/30,300000,95000,jayce basicAttack 0.30-0.205（原攻速修正 0.005）,22,5,3,2,2
+jayce,alternate,jayce-alt,attack,2,Attack2,JayceBasicAttack2 9/30,300000,95000,jayce 同类动作共用基础槽 0.30-0.205（原攻速修正 0.005）,22,5,3,2,2
+jayce,alternate,jayce-alt,first_strike_attack,1,Crit,JaycePassiveMeleeAttack 9/30,300000,298271,独立估算 mCastTime 0.4533 × 原基础攻速 0.658,22,14,7,5,4
+jinx,base,jinx,attack,1,Jinx_Rlauncher_attack1_anm,JinxQAttack 7/30,233333,168750,jinx extraAttacks 0.27/1.6,30,11,6,4,3
+jinx,base,jinx,attack,2,Jinx_Rlauncher_attack2_anm,JinxQAttack2 7/30,233333,168750,jinx extraAttacks 0.27/1.6,30,11,6,4,3
+jinx,alternate,jinx-alt,attack,1,Attack1,JinxBasicAttack 8.5/30,283333,177081,jinx basicAttack 0.28333/1.6,20,8,4,3,2
+jinx,alternate,jinx-alt,attack,2,Attack2,JinxBasicAttack2 8.5/30,283333,177081,jinx extraAttacks 继承基础槽 0.28333/1.6,20,8,4,3,2
+kassadin,base,kassadin,attack,1,Attack1,KassadinBasicAttack 8.04/30,268000,150000,kassadin basicAttack 0.30-0.15,24,8,4,3,2
+kassadin,base,kassadin,attack,2,Attack2,KassadinBasicAttack2 7.8/30,260000,150000,kassadin extraAttacks 继承基础槽 0.30-0.15,24,8,4,3,2
+kayle,base,kayle,attack,1,kayle_attack1_anm,KayleBasicAttack 9.5/30,316667,193548,kayle basicAttack 0.3/1.55,30,12,6,4,3
+kayle,base,kayle,attack,2,kayle_attack2_anm,KayleBasicAttack2 9.5/30,316667,193548,kayle 同类动作共用基础槽 0.3/1.55,30,12,6,4,3
+kayle_ranged,base,kayle_ranged,attack,1,Kayle_Attack3_anm,KayleBasicAttack3 8/30,266667,193548,kayle 同类动作共用基础槽 0.3/1.55,30,12,6,4,3
+kayle_ranged,base,kayle_ranged,attack,2,Kayle_Attack4_anm,KayleBasicAttack4 8/30,266667,193548,kayle 同类动作共用基础槽 0.3/1.55,30,12,6,4,3
+kayn,base,kayn,attack,1,Attack1,KaynBasicAttack 11.5/30,383333,187291,kayn basicAttack 0.28/1.495,22,9,5,3,3
+kayn,base,kayn,attack,2,Attack2,KaynBasicAttack2 11.5/30,383333,187291,kayn extraAttacks 继承基础槽 0.28/1.495,22,9,5,3,3
+kayn,base,kayn,attack,3,Attack3,KaynBasicAttack3 11.5/30,383333,187291,kayn extraAttacks 继承基础槽 0.28/1.495,22,9,5,3,3
+kayn_assassin,base,kayn_assassin,attack,1,Attack1,KaynBasicAttack 11.5/30,383333,187291,kayn basicAttack 0.28/1.495,17,7,4,3,2
+kayn_assassin,base,kayn_assassin,attack,2,Attack2,KaynBasicAttack2 11.5/30,383333,187291,kayn extraAttacks 继承基础槽 0.28/1.495,17,7,4,3,2
+kayn_assassin,base,kayn_assassin,attack,3,Attack3,KaynBasicAttack3 11.5/30,383333,187291,kayn extraAttacks 继承基础槽 0.28/1.495,17,7,4,3,2
+kayn_slayer,base,kayn_slayer,attack,1,Attack1,KaynBasicAttack 11.5/30,383333,187291,kayn basicAttack 0.28/1.495,22,9,5,3,3
+kayn_slayer,base,kayn_slayer,attack,2,Attack2,KaynBasicAttack2 11.5/30,383333,187291,kayn extraAttacks 继承基础槽 0.28/1.495,22,9,5,3,3
+kayn_slayer,base,kayn_slayer,attack,3,Attack3,KaynBasicAttack3 11.5/30,383333,187291,kayn extraAttacks 继承基础槽 0.28/1.495,22,9,5,3,3
+lulu,base,lulu,attack,1,Attack1,LuluBasicAttack 7.5/30,250000,187500,lulu basicAttack 0.30-0.1125,24,9,5,3,3
+lulu,base,lulu,attack,2,Attack2,LuluBasicAttack2 7.5/30,250000,187500,lulu extraAttacks 继承基础槽 0.30-0.1125,24,9,5,3,3
+malphite,base,malphite,attack,1,Attack1,MalphiteBasicAttack 11.745/30,391500,249681,malphite basicAttack 0.30-0.05031888,36,18,9,6,5
+malphite,base,malphite,attack,2,Attack2,MalphiteBasicAttack2 11.57/30,385667,249681,malphite extraAttacks 继承基础槽 0.30-0.05031888,36,18,9,6,5
+malzahar,base,malzahar,attack,1,Attack1,MalzaharBasicAttack 18/61,295082,190000,malzahar basicAttack 0.30-0.11,24,10,5,4,3
+malzahar,base,malzahar,attack,2,Attack2,MalzaharBasicAttack2 16/61,262295,190000,malzahar extraAttacks 0.30-0.11,24,10,5,4,3
+masteryi,base,masteryi,attack,1,masteryi_2013_attack1_anm,MasterYiBasicAttack 8/30,266667,244000,masteryi extraAttacks 继承基础槽 0.30-0.056,14,7,4,3,2
+masteryi,base,masteryi,attack,2,masteryi_2013_attack2_anm,MasterYiBasicAttack2 8/30,266667,244000,masteryi extraAttacks 继承基础槽 0.30-0.056,14,7,4,3,2
+masteryi,base,masteryi,attack,3,masteryi_2013_passive_anm,MasterYiDoubleStrike 7/30,233333,244000,masteryi extraAttacks 继承基础槽 0.30-0.056,14,7,4,3,2
+missfortune,base,missfortune,attack,1,Attack1,MissFortuneBasicAttack 9/30,300000,148007,missfortune basicAttack 0.30-0.15199336,19,6,3,2,2
+missfortune,base,missfortune,attack,2,Attack2,MissFortuneBasicAttack2 9/30,300000,148007,missfortune extraAttacks 继承基础槽 0.30-0.15199336,19,6,3,2,2
+nest_reksai,base,nest_reksai,attack,1,Attack1,RekSaiBasicAttack 10/30,333333,200000,reksai basicAttack 0.3/1.5（原攻速修正 0.6）,24,10,5,4,3
+nest_reksai,base,nest_reksai,attack,2,Attack2,RekSaiBasicAttack2 10/30,333333,200000,reksai extraAttacks 继承基础槽 0.3/1.5（原攻速修正 0.6）,24,10,5,4,3
+nest_reksai,base,nest_reksai,empowered_attack,1,Spell1,RekSaiQAttack 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+nest_reksai,base,nest_reksai,empowered_attack,2,Spell1B,RekSaiQAttack2 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+nest_reksai,base,nest_reksai,empowered_attack,3,Spell1,RekSaiQAttack3 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+nocturne,base,nocturne,attack,1,Attack1,NocturneBasicAttack 9/30,300000,200535,nocturne extraAttacks 继承基础槽 0.30-0.09946524,28,12,6,4,3
+nocturne,base,nocturne,attack,2,Attack2,NocturneBasicAttack2 9/30,300000,200535,nocturne extraAttacks 继承基础槽 0.30-0.09946524,28,12,6,4,3
+nocturne,base,nocturne,empowered_attack,1,Attack3,NocturneUmbraBladesAttack 9/30,300000,200535,nocturne extraAttacks 继承基础槽 0.30-0.09946524,28,12,6,4,3
+olaf,base,olaf,attack,1,Attack1,OlafBasicAttack 9/30,300000,234375,olaf basicAttack 0.30-0.065625,24,12,6,4,3
+olaf,base,olaf,attack,2,Attack2,OlafBasicAttack2 9/30,300000,234375,olaf extraAttacks 继承基础槽 0.30-0.065625,24,12,6,4,3
+olaf,base,olaf,control_immune_attack,1,Attack3,OlafBasicAttack3 9/30,300000,234375,olaf extraAttacks 继承基础槽 0.30-0.065625,24,12,6,4,3
+olaf,base,olaf,control_immune_attack,2,Attack3,OlafBasicAttack3 9/30,300000,234375,olaf extraAttacks 继承基础槽 0.30-0.065625,24,12,6,4,3
+olaf_single,base,olaf,attack,1,Attack1,OlafBasicAttack 9/30,300000,234375,olaf basicAttack 0.30-0.065625,24,12,6,4,3
+olaf_single,base,olaf,attack,2,Attack2,OlafBasicAttack2 9/30,300000,234375,olaf extraAttacks 继承基础槽 0.30-0.065625,24,12,6,4,3
+olaf_single,base,olaf,control_immune_attack,1,Attack3,OlafBasicAttack3 9/30,300000,234375,olaf extraAttacks 继承基础槽 0.30-0.065625,24,12,6,4,3
+olaf_single,base,olaf,control_immune_attack,2,Attack3,OlafBasicAttack3 9/30,300000,234375,olaf extraAttacks 继承基础槽 0.30-0.065625,24,12,6,4,3
+ornn,base,ornn,attack,1,Attack1,OrnnBasicAttack 8.5/30,283333,218750,ornn basicAttack 0.35/1.6,40,18,9,6,5
+ornn,base,ornn,attack,2,Attack2,OrnnBasicAttack2 8.5/30,283333,218750,ornn extraAttacks 继承基础槽 0.35/1.6,40,18,9,6,5
+ornn,base,ornn,attack,3,Attack3,OrnnBasicAttack3 8.5/30,283333,218750,ornn extraAttacks 继承基础槽 0.35/1.6,40,18,9,6,5
+pantheon,base,pantheon,attack,1,Attack1,PantheonBasicAttack 8.97/30,299000,190312,pantheon basicAttack 0.30-0.1096875,18,7,4,3,2
+pantheon,base,pantheon,attack,2,Attack2,PantheonBasicAttack2 7.8/30,260000,190312,pantheon extraAttacks 继承基础槽 0.30-0.1096875,18,7,4,3,2
+pantheon,base,pantheon,attack,3,Attack3,PantheonBasicAttack3 7.8/30,260000,190312,pantheon 同类动作共用基础槽 0.30-0.1096875,18,7,4,3,2
+pantheon,base,pantheon,attack,4,Attack2,PantheonBasicAttack2 7.8/30,260000,190312,pantheon extraAttacks 继承基础槽 0.30-0.1096875,18,7,4,3,2
+pix,base,pix,attack,1,Attack1,LuluFaerie / project pose 40%,506667,200535,lulufaerie 项目映射本体基础槽 0.30-0.099465,20,9,5,3,3
+pix,base,pix,attack,2,Attack2,LuluFaerie / project pose 40%,506667,200535,lulufaerie 项目映射本体基础槽 0.30-0.099465,20,9,5,3,3
+pix_single,base,pix,attack,1,Attack1,LuluFaerie / project pose 40%,506667,200535,lulufaerie 项目映射本体基础槽 0.30-0.099465,20,9,5,3,3
+pix_single,base,pix,attack,2,Attack2,LuluFaerie / project pose 40%,506667,200535,lulufaerie 项目映射本体基础槽 0.30-0.099465,20,9,5,3,3
+reksai,base,reksai,attack,1,Attack1,RekSaiBasicAttack 10/30,333333,200000,reksai basicAttack 0.3/1.5（原攻速修正 0.6）,24,10,5,4,3
+reksai,base,reksai,attack,2,Attack2,RekSaiBasicAttack2 10/30,333333,200000,reksai extraAttacks 继承基础槽 0.3/1.5（原攻速修正 0.6）,24,10,5,4,3
+reksai,base,reksai,empowered_attack,1,Spell1,RekSaiQAttack 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+reksai,base,reksai,empowered_attack,2,Spell1B,RekSaiQAttack2 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+reksai,base,reksai,empowered_attack,3,Spell1,RekSaiQAttack3 9/30,300000,166750,独立估算 spellCastTime 0.25 × 原基础攻速 0.667,24,9,5,3,3
+rift_herald,base,rift_herald,attack,1,Attack1,SRU_RiftHeraldBasicAttack 12/30,400000,250000,sru_riftherald basicAttack 0.5/2,40,20,10,7,5
+rift_herald,base,rift_herald,attack,2,Attack2,SRU_RiftHeraldBasicAttack2 12/30,400000,250000,sru_riftherald 同类动作共用基础槽 0.5/2,40,20,10,7,5
+samira,base,samira,attack,1,Attack1_Gun_Start_anm,SamiraBasicAttack 8/30,266667,150000,samira basicAttack 0.30-0.15,28,9,5,3,3
+samira,base,samira,attack,2,Attack2_Gun_Start_anm,SamiraBasicAttack2 8/30,266667,150000,samira extraAttacks 0.30-0.15,28,9,5,3,3
+samira,base,samira,attack,3,Attack1_Sword_anm,SamiraBasicAttackMelee 8/30,266667,150000,samira 项目映射本体基础槽 0.30-0.15,28,9,5,3,3
+samira,base,samira,attack,4,Attack2_Sword_anm,SamiraBasicAttackMelee2 8/30,266667,150000,samira 项目映射本体基础槽 0.30-0.15,28,9,5,3,3
+sand_soldier,base,sand_soldier,attack,1,Attack1_BASE,AzirSoldierBasicAttack 20/30,666667,206250,azirsoldier basicAttack 0.33/1.6,32,14,7,5,4
+sand_soldier,base,sand_soldier,attack,2,Attack2_BASE,AzirSoldierBasicAttack 20/30 / shared reference,666667,206250,azirsoldier basicAttack 0.33/1.6,32,14,7,5,4
+sand_soldier,base,sand_soldier,attack,3,AzirSoldier_Attack3_anm,AzirSoldierBasicAttack 20/30 / shared reference,666667,206250,azirsoldier basicAttack 0.33/1.6,32,14,7,5,4
+sett,base,sett,attack,1,Attack1_Start,SettBasicAttack 8.97/30 / project split,300000,500000,项目左右拳 0.3/0.6,12,12,6,4,3
+sett,base,sett,attack,2,Attack1_Passive_Start,SettBasicAttack2 8.97/30 / project split,300000,214286,项目左右拳 0.3/1.4,28,12,6,4,3
+sett,base,sett,attack,3,Attack2_Start,SettBasicAttack3 8.97/30 / project split,333333,500000,项目左右拳 0.3/0.6,12,12,6,4,3
+sett,base,sett,attack,4,Attack2_Passive_Start,SettBasicAttack4 8.97/30 / project split,300000,214286,项目左右拳 0.3/1.4,28,12,6,4,3
+shurima_guard,base,sand_soldier,attack,1,Attack1_BASE,AzirSoldierBasicAttack 20/30,666667,206250,azirsoldier basicAttack 0.33/1.6,32,14,7,5,4
+shurima_guard,base,sand_soldier,attack,2,Attack2_BASE,AzirSoldierBasicAttack 20/30 / shared reference,666667,206250,azirsoldier basicAttack 0.33/1.6,32,14,7,5,4
+shurima_guard,base,sand_soldier,attack,3,AzirSoldier_Attack3_anm,AzirSoldierBasicAttack 20/30 / shared reference,666667,206250,azirsoldier basicAttack 0.33/1.6,32,14,7,5,4
+sion,base,sion,attack,1,Attack_Tower2,SionBasicAttackTower2 11/30,366667,249094,sion 项目映射本体基础槽 0.30-0.050905798,36,18,9,6,5
+sion,base,sion,attack,2,Attack_Tower,SionBasicAttackTower 11/30,366667,249094,sion 项目映射本体基础槽 0.30-0.050905798,36,18,9,6,5
+sion,alternate,sion-alt,attack,1,Passive_Attack1,SionBasicAttackPassive 11/30,366667,200000,无独立槽，项目 first_hit/interval,12,5,3,2,2
+sion,alternate,sion-alt,attack,2,Passive_Attack2,SionBasicAttackPassive2 11/30,366667,200000,无独立槽，项目 first_hit/interval,12,5,3,2,2
+sivir,base,sivir,attack,1,Spell1,SivirQMissile 7.5/30,250000,250000,技能代普攻 mCastTime 0.25/1.0,20,10,5,4,3
+sona,base,sona,attack,1,Attack1,SonaBasicAttack 11/30,366667,171821,sona basicAttack 0.30-0.1281787,28,10,5,4,3
+sona,base,sona,attack,2,Attack2,SonaBasicAttack2 11/30,366667,171821,sona extraAttacks 继承基础槽 0.30-0.1281787,28,10,5,4,3
+sona,base,sona,attack,3,Attack3,SonaBasicAttack 11/30 / shared reference,366667,171821,sona basicAttack 0.30-0.1281787,28,10,5,4,3
+teemo,base,teemo,attack,1,Attack1_ASU_Teemo_anm,TeemoBasicAttack 10/30,333333,200000,teemo basicAttack 0.30-0.1,20,8,4,3,2
+teemo,base,teemo,empowered_attack,1,Spell1,TeemoQ 14.79/30 / project split,300000,250000,技能代普攻 spellCastTime 0.25/1.0,20,10,5,4,3
+tibbers,base,tibbers,attack,1,annietibbers_attack1,AnnieTibbersBasicAttack 11/30,366667,400000,annietibbers basicAttack 0.30+0.1,24,20,10,7,5
+tibbers,base,tibbers,attack,2,annietibbers_attack2,AnnieTibbersBasicAttack2 11/30,366667,400000,annietibbers extraAttacks 继承基础槽 0.30+0.1,24,20,10,7,5
+tristana,base,tristana,attack,1,Attack1,TristanaBasicAttack 6.4625/30,215417,148000,tristana basicAttack 0.30-0.152,20,6,3,2,2
+tristana,base,tristana,attack,2,Attack2,TristanaBasicAttack2 6.4625/30,215417,148000,tristana extraAttacks 继承基础槽 0.30-0.152,20,6,3,2,2
+tryndamere,base,tryndamere,attack,1,HeldAttack1,TryndamereBasicAttack 11.5/30,784531,190000,tryndamere basicAttack 0.30-0.11,34,13,7,5,4
+tryndamere,base,tryndamere,attack,2,HeldAttack2,TryndamereBasicAttack2 11.5/30,784531,190000,tryndamere extraAttacks 继承基础槽 0.30-0.11,34,13,7,5,4
+tryndamere,base,tryndamere,attack,3,HeldCrit,TryndamereCritAttack 13/30,834688,190000,tryndamere critAttacks 0.30-0.11,34,13,7,5,4
+twisted_fate,base,twisted_fate,attack,1,Attack1,TwistedFateBasicAttack 7.321069/30,244036,200000,twistedfate basicAttack 0.30-0.1,24,10,5,4,3
+twisted_fate,base,twisted_fate,attack,2,Attack2,TwistedFateBasicAttack2 7.321069/30,244036,200000,twistedfate extraAttacks 继承基础槽 0.30-0.1,24,10,5,4,3
+twisted_fate,base,twisted_fate,attack,3,Attack3,TwistedFateBasicAttack3 7.321069/30,244036,200000,twistedfate 同类动作共用基础槽 0.30-0.1,24,10,5,4,3
+twisted_fate,base,twisted_fate,attack,4,Attack4,TwistedFateBasicAttack4 7.321069/30,244036,200000,twistedfate 同类动作共用基础槽 0.30-0.1,24,10,5,4,3
+twisted_fate,base,twisted_fate,attack,5,Crit,TwistedFateCritAttack 11.62/30,387333,200000,twistedfate critAttacks 0.30-0.1,24,10,5,4,3
+twitch,base,twitch,attack,1,Attack1,TwitchBasicAttack 12.74/30,424667,201916,twitch basicAttack 0.30-0.09808402,20,9,5,3,3
+twitch,base,twitch,attack,2,Attack2,TwitchBasicAttack2 13.16/30,438667,201916,twitch extraAttacks 继承基础槽 0.30-0.09808402,20,9,5,3,3
+twitch,base,twitch,active_buff_attack,1,Spell4,TwitchSprayAndPrayAttack 7.5/30,250000,201916,twitch 项目映射本体基础槽 0.30-0.09808402,20,9,5,3,3
+voidfish,base,voidfish,attack,1,attack_1_anm,BelvethVoidlingMeleeAttack 14.1/30,470000,491250,belvethvoidling 项目映射本体基础槽 0.393/0.8,25,25,13,9,7
+voidfish_ranged,base,voidfish_ranged,attack,1,ranged_attack,BelvethVoidlingRangedAttack 14.1/30,470000,491250,belvethvoidling 项目映射本体基础槽 0.393/0.8,25,25,13,9,7
+voidfish_ranged_army,base,voidfish_ranged,attack,1,ranged_attack,BelvethVoidlingRangedAttack 14.1/30,470000,491250,belvethvoidling 项目映射本体基础槽 0.393/0.8,25,25,13,9,7
+voidfish_ranged_single,base,voidfish_ranged,attack,1,ranged_attack,BelvethVoidlingRangedAttack 14.1/30,470000,491250,belvethvoidling 项目映射本体基础槽 0.393/0.8,25,25,13,9,7
+voidling,base,voidling,attack,1,Attack1,MalzaharVoidlingBasicAttack 22/60,366667,300000,malzaharvoidling basicAttack 0.30+0,18,11,6,4,3
+voidling,base,voidling,attack,2,Attack2,MalzaharVoidlingBasicAttack2 22/60,366667,300000,malzaharvoidling 同类动作共用基础槽 0.30+0,18,11,6,4,3
+voidling,base,voidling,attack,3,Attack3,MalzaharVoidlingBasicAttack3 22/60,366667,300000,malzaharvoidling 同类动作共用基础槽 0.30+0,18,11,6,4,3
+voidmite,base,voidmite,attack,1,Ranged_Attack1,SRU_Horde_MiniBasicAttack 14.1/30 / shared reference,470000,400000,sru_horde_mini basicAttack 0.3/0.75,27,22,11,8,6
+xin,base,xin,attack,1,Attack1_Hit,XinZhaoBasicAttack 8.1/30 / project split,233333,187097,xinzhao basicAttack 0.29/1.55,18,7,4,3,2
+xin,base,xin,attack,2,Attack3_Hit,XinZhaoBasicAttack2 7.8/30 / project split,233333,187097,xinzhao extraAttacks 0.29/1.55,18,7,4,3,2
+xin,base,xin,attack,3,Passive_AA_01_XinZhaoRework_anm,XinZhaoPassiveCritAttack 9/30,300000,187097,xinzhao extraAttacks 0.29/1.55,18,7,4,3,2
+yorick,base,yorick,attack,1,Attack1,YorickBasicAttack 10/30,333333,206250,yorick basicAttack 0.33/1.6,30,13,7,5,4
+yorick,base,yorick,attack,2,Attack2,YorickBasicAttack2 10/30,333333,206250,yorick 同类动作共用基础槽 0.33/1.6,30,13,7,5,4
+yorick,base,yorick,attack,3,Attack3,YorickBasicAttack 10/30 / shared reference,333333,206250,yorick basicAttack 0.33/1.6,30,13,7,5,4
+yorick,base,yorick,empowered_attack,1,Spell1,YorickQAttack 10/30,333333,208344,独立估算 spellCastTime 0.33335 × 原基础攻速 0.625,30,13,7,5,4
+ziggs,base,ziggs,attack,1,Attack1,ZiggsBasicAttack 10/30,333333,200000,ziggs extraAttacks 继承基础槽 0.30-0.1,30,12,6,4,3
+ziggs,base,ziggs,attack,2,Attack2,ZiggsBasicAttack2 10/30,333333,200000,ziggs extraAttacks 继承基础槽 0.30-0.1,30,12,6,4,3
+ziggs,base,ziggs,empowered_attack,1,Spell1,ZiggsQ 7.5/30,250000,166667,技能代普攻 mCastTime 0.25/1.5,30,10,5,4,3
+ashe,base,ashe,attack,1,Attack1,AsheBasicAttack 9/30,300000,219298,ashe basicAttack 0.30-0.08070175（原攻速修正 1）,20,9,5,3,3
+ashe,base,ashe,attack,2,Attack2,AsheBasicAttack2 9/30,300000,219298,ashe extraAttacks 继承基础槽 0.30-0.08070175（原攻速修正 1）,20,9,5,3,3
+apex_turret,base,apex_turret,attack,1,Attack1,HeimerTBlueBasicAttack 12.95/30,431667,288020,heimertblue basicAttack 0.30-0.01198,30,18,9,6,5
+evolution_turret,base,evolution_turret,attack,1,Attack1,HeimerTYellowBasicAttack 12.775/30,425833,288020,heimertyellow basicAttack 0.30-0.01198,16,10,5,4,3
+evolution_turret,base,evolution_turret,attack,2,Attack2,HeimerTYellowBasicAttack2 12.775/30,425833,288020,heimertyellow extraAttacks 继承基础槽 0.30-0.01198,16,10,5,4,3
+jack_in_the_box,base,jack_in_the_box,attack,1,Attack1,ShacoBoxSpell 10/30,333333,288020,shacobox 项目映射本体基础槽 0.30-0.01198,20,12,6,4,3
+soul_tentacle,base,soul_tentacle,attack,1,illaoiminion_attack1,IllaoiMinion Attack1_BASE ground impact 22/30,733333,276730,独立落地事件 (22/30)/项目间隔,53,30,15,10,8
+thorn_spitter,base,thorn_spitter,attack,1,Attack1,ZyraQPlantMissile 2/31,64516,219298,zyrathornplant 项目映射本体基础槽 0.30-0.08070175,25,11,6,4,3
+vine_lasher,base,vine_lasher,attack,1,Attack1,ZyraEPlantAttack spellCastTime,250000,175440,zyragraspingplant 项目映射本体基础槽 0.30-0.12456,25,9,5,3,3
+vine_lasher,base,vine_lasher,attack,2,Attack2,ZyraEPlantAttack2 7.5/31,241935,175440,zyragraspingplant 项目映射本体基础槽 0.30-0.12456,25,9,5,3,3
+sun_disc,base,sun_disc,attack,1,Attack1_BASE,AzirSunDiscBasicAttack 4.95/30,165000,50000,azirsundisc basicAttack 0.30-0.25,30,3,2,1,1
+sun_disc,base,sun_disc,attack,2,Attack2_BASE,AzirSunDiscBasicAttack 4.95/30 / shared reference,165000,50000,azirsundisc basicAttack 0.30-0.25,30,3,2,1,1
+melee_minion,base,melee-order,attack,1,Attack1,SRU_OrderMinionMeleeBasicAttack 11.8/30,393333,491250,sru_orderminionmelee basicAttack 0.393/0.8,20,20,10,7,5
+melee_minion,base,melee-order,attack,2,Attack2,SRU_OrderMinionMeleeBasicAttack2 11.8/30,393333,491250,sru_orderminionmelee 同类动作共用基础槽 0.393/0.8,20,20,10,7,5
+melee_minion,red,melee-chaos,attack,1,Attack1,SRU_ChaosMinionMeleeBasicAttack 11.8/30,393333,491250,sru_chaosminionmelee basicAttack 0.393/0.8,20,20,10,7,5
+melee_minion,red,melee-chaos,attack,2,Attack2,SRU_ChaosMinionMeleeBasicAttack2 11.8/30,393333,491250,sru_chaosminionmelee 同类动作共用基础槽 0.393/0.8,20,20,10,7,5
+ranged_minion,base,ranged-order,attack,1,Attack1,SRU_OrderMinionRangedBasicAttack 14.1/30,470000,313333,sru_orderminionranged basicAttack 0.47/1.5,25,16,8,6,4
+ranged_minion,base,ranged-order,attack,2,Attack2,SRU_OrderMinionRangedBasicAttack2 14.1/30,470000,313333,sru_orderminionranged 同类动作共用基础槽 0.47/1.5,25,16,8,6,4
+ranged_minion,red,ranged-chaos,attack,1,Attack1,SRU_ChaosMinionRangedBasicAttack 14/30,466667,313333,sru_chaosminionranged basicAttack 0.47/1.5,25,16,8,6,4
+ranged_minion,red,ranged-chaos,attack,2,Attack2,SRU_ChaosMinionRangedBasicAttack2 14/30,466667,313333,sru_chaosminionranged 同类动作共用基础槽 0.47/1.5,25,16,8,6,4
+siege_minion,base,siege-order,attack,1,Attack1_BASE,SRU_OrderMinionSiegeBasicAttack 9/30,300000,300000,sru_orderminionsiege basicAttack 0.3/1,33,20,10,7,5
+siege_minion,base,siege-order,attack,2,Attack2_BASE,SRU_OrderMinionSiegeBasicAttack 9/30 / shared reference,300000,300000,sru_orderminionsiege basicAttack 0.3/1,33,20,10,7,5
+siege_minion,red,siege-chaos,attack,1,Attack1_BASE,SRU_ChaosMinionSiegeBasicAttack 9/30,300000,300000,sru_chaosminionsiege basicAttack 0.3/1,33,20,10,7,5
+siege_minion,red,siege-chaos,attack,2,Attack2_BASE,SRU_ChaosMinionSiegeBasicAttack 9/30 / shared reference,300000,300000,sru_chaosminionsiege basicAttack 0.3/1,33,20,10,7,5
+super_minion,base,super-order,attack,1,Attack1,SRU_OrderMinionSuperBasicAttack 15/30,500000,347222,sru_orderminionsuper basicAttack 0.5/1.44,23,16,8,6,4
+super_minion,base,super-order,attack,2,Attack2,SRU_OrderMinionSuperBasicAttack2 15/30,500000,347222,sru_orderminionsuper 同类动作共用基础槽 0.5/1.44,23,16,8,6,4
+super_minion,red,super-chaos,attack,1,Attack1,SRU_ChaosMinionSuperBasicAttack 15/30,500000,347222,sru_chaosminionsuper basicAttack 0.5/1.44,23,16,8,6,4
+super_minion,red,super-chaos,attack,2,Attack2,SRU_ChaosMinionSuperBasicAttack2 15/30,500000,347222,sru_chaosminionsuper 同类动作共用基础槽 0.5/1.44,23,16,8,6,4
+princess_tower,base,princess_tower,attack,1,,TurretBasicAttack 4.95/30,165000,139000,turret basicAttack 0.30-0.161,16,5,3,2,2
+princess_tower,base,princess_tower,attack,2,,TurretBasicAttack2 4.95/30,165000,139000,turret extraAttacks 继承基础槽 0.30-0.161,16,5,3,2,2
+princess_tower,base,princess_tower,attack,3,,TurretBasicAttack3 4.95/30,165000,139000,turret extraAttacks 继承基础槽 0.30-0.161,16,5,3,2,2
+princess_tower,base,princess_tower,attack,4,,TurretBasicAttack4 4.95/30,165000,139000,turret extraAttacks 继承基础槽 0.30-0.161,16,5,3,2,2

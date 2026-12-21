@@ -77,21 +77,8 @@ impl Actor {
         } else {
             None
         };
-        let windup = node.map_or_else(
-            || {
-                let override_time = if self.card_state.attacks.empowered.is_some() {
-                    s["empowered_first_hit"].as_f64()
-                } else if crate::classic::hits::per_hit(s, "attack_passive_multipliers", cycle, 0.)
-                    > 0.
-                {
-                    s["passive_first_hit"].as_f64()
-                } else {
-                    None
-                };
-                u64::from(override_time.map_or(windup, crate::time::ceil_ticks)) * SCALE
-            },
-            |(_, n)| n.windup(interval),
-        );
+        // Only generic actions and the sacrifice jump have no attack slot.
+        let windup = node.map_or(u64::from(windup) * SCALE, |(_, n)| n.windup(interval));
         Some(SwingPlan {
             cycle,
             segment,

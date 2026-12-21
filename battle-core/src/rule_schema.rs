@@ -103,8 +103,6 @@ pub(crate) struct BodyFields {
     pub mass: Option<f64>,
     #[serde(default)]
     pub projectile_speed: f64,
-    #[serde(default)]
-    pub first_hit: f64,
 }
 
 impl BodyFields {

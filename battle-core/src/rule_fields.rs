@@ -32,7 +32,7 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     deploy_sweep_radius deploy_time deploy_zone deployment_count deployment_formation
     deployment_shield deployment_shield_reduction deployment_spacing deployment_upgrade_id
     description dormant_without_targets drain_duration drain_pause elixir_amount elixir_interval
-    empowered_first_hit first_hit first_strike_damage_multiplier fixed_attack_length
+    first_strike_damage_multiplier fixed_attack_length
     fixed_attack_width footprint_tiles form_burst_delay form_cycle_interval
     form_first_attack_damage form_first_attack_health_ratio form_first_attack_structure_damage
     form_kill_extension form_lifetime form_lifetime_after_transition form_speed_boost_duration
@@ -43,7 +43,7 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     hit_haste_max_stacks hit_haste_name hit_haste_per_stack innate_lifesteal_ratio is_building
     is_continuous_attack isolated_attack_multiplier knockback lifespan lifespan_hp_decay
     magazine_size mass on_hit_max_health_ratio on_hit_passive_name on_hit_slow_duration
-    on_hit_slow_multiplier on_hit_structure_damage passive_first_hit permanent_unit_phasing
+    on_hit_slow_multiplier on_hit_structure_damage permanent_unit_phasing
     position_history_duration pre_deploy_burrow_speed pre_deploy_sweep_damage
     pre_deploy_sweep_distance pre_deploy_sweep_flat_rear pre_deploy_sweep_radius
     pre_deploy_sweep_start pre_deploy_time projectile_collision_radius projectile_spawn_at_edge

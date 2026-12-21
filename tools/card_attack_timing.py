@@ -8,6 +8,8 @@ LABEL = "前摇 / 后摇"
 
 
 def seconds(value):
+    if 0 < value < 0.005:
+        return "<0.01"
     return f"{value:.2f}"
 
 
@@ -34,7 +36,7 @@ def basic_text(key, stats, roles, *, speed=1):
     nodes = roles["attack"]
     if key == "samira":
         return ("远程 " + pairs(rotation(stats, nodes[:2], speed=speed)) +
-                "；近战 " + pairs(rotation(stats, nodes[2:], speed=speed, close=True)))
+                "；近战 " + pairs(rotation(stats, nodes[2:] or nodes, speed=speed, close=True)))
     if key == "sivir":
         return f"{seconds(rotation(stats, nodes)[0][0])} 秒 / 等待回旋镖接回"
     if key == "sett":
@@ -148,7 +150,7 @@ def enrich_card_timings(cards, rules, timings):
             card["passives"][:] = [p for p in card["passives"] if p["name"] != wrong]
         if key == "aatrox":
             card["brief"] = "三次普攻后，下一次攻击单位时触发赐死剑气，附加目标最大生命的10%伤害并吸血。攻击建筑保留就绪的被动。"
-            passive("赐死剑气", "被动前摇 / 后摇 " + pairs([phases(key)[3]]) + "。",
+            passive("赐死剑气", "被动前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。",
                     "三次普攻后，下一次攻击单位时附加目标最大生命值 10% 的伤害，按实际生命伤害的 30% 治疗自身。攻击建筑只造成普通攻击伤害，保留已就绪的赐死剑气。")
         elif key == "sett":
             passive("拳锋连击", LABEL + "：" + text(key) + "。",
@@ -161,13 +163,17 @@ def enrich_card_timings(cards, rules, timings):
             }[key]
             passive(name, "强化一击前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。", description)
         elif key == "jayce":
-            passive("墨丘利变形", "首击前摇 / 后摇：炮形态 " + pairs(phases(key, role="first_strike_attack")) +
-                    "，锤形态 " + pairs(phases(key, "alternate", "first_strike_attack")) + "。")
+            # The next ordinary windup determines how long first-hit recovery lasts.
+            def first(form):
+                start = phases(key, form, "first_strike_attack")[0][0]
+                return pairs([(start, phases(key, form)[0][1])])
+            passive("墨丘利变形", "首击前摇 / 后摇：炮形态 " + first("base") +
+                    "，锤形态 " + first("alternate") + "。")
         elif key == "ekko":
             passive("Z型驱动共振", "触发时前摇 / 后摇 " + text(key) + "。", card["brief"])
         elif key == "samira":
             passive("近身刀击", "刀击前摇 / 后摇 " +
-                    pairs(rotation(rule, forms["base"]["attack"][2:], close=True)) + "。",
+                    pairs(rotation(rule, forms["base"]["attack"][2:] or forms["base"]["attack"], close=True)) + "。",
                     "进入近战距离后改用刀刃，伤害提高 50%。")
         elif key == "darius":
             passive("血怒", "血怒普攻前摇 / 后摇：" + text(key) + "。", card["brief"])

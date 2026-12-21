@@ -12,15 +12,15 @@ pub(crate) fn deploy_ticks(key: &str) -> u32 {
     ceil_ticks(stat(&rules()[key], "deploy_time", 1.))
 }
 pub(crate) fn unit(key: &'static str) -> UnitDef {
-    from_stats(key, &rules()[key])
+    from_stats(key, &rules()[key], false)
 }
-pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
+pub(crate) fn from_stats(key: &'static str, s: &'static Value, alternate: bool) -> UnitDef {
     let body = crate::rule_schema::BodyFields::parse(s)
         .unwrap_or_else(|e| panic!("invalid body {key}: {e}"));
     let damage = body.damage.round() as i32;
     let speed = body.projectile_speed;
     let interval = ceil_ticks(body.interval).max(1);
-    let windup = ceil_ticks(body.first_hit);
+    let basic_ticks = || crate::attack_nodes::basic_ticks(key, alternate, interval);
     let action = if let Some(amount) = s["sacrifice_damage"].as_f64() {
         Action::Strike {
             damage: amount as i32,
@@ -49,14 +49,14 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value) -> UnitDef {
     } else if speed > 0. {
         Action::Shot {
             damage,
-            windup,
+            windup: basic_ticks(),
             interval,
             speed,
         }
     } else {
         Action::Strike {
             damage,
-            windup,
+            windup: basic_ticks(),
             interval,
         }
     };

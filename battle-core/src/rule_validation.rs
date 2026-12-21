@@ -35,7 +35,6 @@ pub(crate) fn validate_fields(rule: &Value) -> Result<(), String> {
                 "cooldown"
                     | "spell_windup"
                     | "interval"
-                    | "first_hit"
                     | "deploy_time"
                     | "range"
                     | "sight"

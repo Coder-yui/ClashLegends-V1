@@ -90,6 +90,7 @@ impl Battle {
                 key
             },
             spec,
+            entering,
         );
         // A living unit keeps its growth. Death forms use their own revival stats.
         if a.hp > 0 {

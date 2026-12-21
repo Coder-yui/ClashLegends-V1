@@ -27,6 +27,24 @@ static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../content/attack_timing.json")).unwrap()
 });
 
+// Action exposes a whole-tick default for generic consumers. The actual
+// attack clock uses the selected role and its unrounded fixed-point cost.
+pub(crate) fn basic_ticks(key: &str, alternate: bool, interval: u32) -> u32 {
+    let variants = &CATALOG[key];
+    let roles = variants.roles(alternate);
+    roles["attack"][0].windup(interval).div_ceil(1000) as u32
+}
+
+impl Variants {
+    fn roles(&self, alternate: bool) -> &AttackRoles {
+        if alternate {
+            self.alternate.as_ref().unwrap_or(&self.base)
+        } else {
+            &self.base
+        }
+    }
+}
+
 pub(crate) fn select(
     a: &Actor,
     tick: u64,
@@ -34,18 +52,20 @@ pub(crate) fn select(
     structure: bool,
     first_cycle: bool,
 ) -> Option<(&'static str, &'static Node)> {
-    let variants = CATALOG.get(a.def.key)?;
-    let roles = if a.card_state.forms.changed {
-        variants.alternate.as_ref().unwrap_or(&variants.base)
+    let roles = CATALOG.get(a.def.key)?.roles(a.card_state.forms.changed);
+    // Hyper Charge speeds up the stance opener without replacing its attack.
+    // An unrelated shield must not select a burst shot.
+    let buff_attack = if a.def.key == "jayce" {
+        a.hyper_charge_until(tick).is_some()
     } else {
-        &variants.base
+        a.active_skill_buff(tick)
     };
     for (role, applies) in [
         ("empowered_attack", a.card_state.attacks.empowered.is_some()),
-        ("active_buff_attack", a.active_skill_buff(tick)),
+        ("first_strike_attack", first_cycle),
+        ("active_buff_attack", buff_attack),
         ("control_immune_attack", a.card_state.status.immunity > tick),
         ("attack_structure", structure),
-        ("first_strike_attack", first_cycle),
         ("attack", true),
     ] {
         if let Some(nodes) = roles.get(role).filter(|_| applies) {
