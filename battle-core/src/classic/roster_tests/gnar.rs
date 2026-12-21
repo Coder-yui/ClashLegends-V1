@@ -253,5 +253,22 @@ fn gnar_boomerang_in_flight_and_headbutt_use_their_released_form() {
         assert_eq!(attack.role, Some(role_name));
         assert_eq!(field.actors[&target].hp, 950 - damage);
         assert_eq!(field.actors[&gnar].card_state.forms.hits, 1);
+        while field.actors[&gnar].card_state.forms.changed {
+            field.step(&[]);
+            assert!(field.tick < end + 200);
+        }
+        let actor = &field.actors[&gnar];
+        assert!(actor.attack.is_none());
+        let pose = actor.visual_state(field.tick);
+        assert_eq!(pose.form_start, Some(field.tick));
+        assert_eq!(
+            pose.form_contact,
+            Some((field.tick - 4, 3, role.structure()))
+        );
+        assert_eq!(field.actors[&target].hp, 950 - 4 * damage);
+        field.step(&[]);
+        let next = field.actors[&gnar].visual_state(field.tick);
+        assert_eq!(next.form_contact, None);
+        assert_eq!(next.form_start, pose.form_start);
     }
 }

@@ -38,6 +38,7 @@ export function profileFor(
 ): ModelProfile | undefined {
   const forms = roster[unit.kind];
   const transition = unit.visual;
+  if (unit.kind === "gnar" && transition?.formContact) return forms[1];
   if (unit.kind === "aatrox" && !unit.alternateForm && transition?.formStart !== undefined &&
       (tick === undefined || tick < transition.formStart + (transition.formTicks ?? 0)))
     return aatroxExit;

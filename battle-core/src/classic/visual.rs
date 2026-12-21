@@ -195,6 +195,7 @@ impl Actor {
                 .filter(|_| self.def.key == "aatrox" && state.forms.changed)
                 .map(|f| (f.start, state.forms.timed_form.due.unwrap_or(0))),
             form_start: form.map(|f| f.start),
+            form_contact: form.filter(|f| f.start == tick).and_then(|f| f.contact),
             weapon_swap_start: state
                 .forms
                 .transition

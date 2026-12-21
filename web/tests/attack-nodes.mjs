@@ -78,6 +78,46 @@ for (const [kind, { base, red }] of Object.entries(catalog.units)) {
   }
 }
 
+// A non-locking shield gesture must never take a hit frame or resume after
+// the next state change. Evaluate from snapshots, including direct seeks.
+for (const [kind, cue, clip] of [
+  ["nocturne", "effect_shield:start", "Spell2"], ["sion", "shield:explode", "Spell2_B"],
+]) {
+  const idle = { kind, team: 0, readyTick: 1, activity: "Idle", since: 2,
+    controls: [], movementRate: 1000, visual: { action: [cue, 10, 20] } };
+  const profile = profileFor(idle);
+  const goal = (state, tick) => motionFor({ ...idle, ...state }, profile, tick);
+  assert.equal(goal({}, 10).clip, clip);
+  assert.equal(goal({}, 20).clip, profile.idle);
+  assert.equal(goal({ since: 12, activity: "March" }, 12).clip, profile.run);
+  assert.equal(goal({ since: 13 }, 13).clip, profile.idle);
+  assert.notEqual(goal({ castStart: 12, castEnd: 18 }, 12).clip, clip);
+  assert.notEqual(goal({ controls: ["Stun"] }, 12).clip, clip);
+  const attack = { cycle: 1, segment: 0, role: "attack", start: 8, release: 12, end: 25 };
+  const swing = catalog.profiles[profile.asset].attack[0];
+  assert.equal(goal({ attack, activity: "Windup", since: 8 }, 10).clip, swing.clip);
+  for (const start of [8, 12]) {
+    const hit = goal({ activity: "Recover", since: 12,
+      attack: { ...attack, start, released: true } }, 12);
+    assert.equal(hit.clip, swing.clip);
+    assert.equal(clipTime(hit, 12, 2), swing.markerUs / 1e6);
+  }
+  assert.equal(goal({ activity: "Recover", since: 8,
+    attack: { ...attack, start: 4, release: 8, released: true } }, 10).clip, clip);
+}
+for (const structure of [false, true]) {
+  const last = { kind: "gnar", team: 0, activity: "Transforming", alternateForm: false,
+    controls: [], attack: null, visual: { formStart: 132, formTicks: 27, formContact: [128, 3, structure] } };
+  const old = profileFor(last, 132);
+  assert.equal(old.asset, "gnar-alt");
+  const hit = motionFor(last, old, 132);
+  assert.equal(hit.clip, structure ? "GnarBig_Turret_Attack01_anm" : "GnarBig_Attack2_anm");
+  assert.ok(Math.abs(clipTime(hit, 132, 2) - (structure ? 11 : 12) / 30) < 1e-6);
+  const next = { ...last, visual: { formStart: 132, formTicks: 27 } };
+  const revert = motionFor(next, profileFor(next, 133), 133);
+  assert.equal(revert.clip, "gnar_runtime_Revert_Transform");
+  assert.equal(revert.start, 132);
+}
 let checked = 0;
 for (const [kind, variants] of Object.entries(catalog.units)) {
   for (const [variant, asset] of Object.entries(variants)) {

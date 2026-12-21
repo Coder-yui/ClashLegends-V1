@@ -563,6 +563,9 @@ pub struct VisualState {
     pub sword_draw: Option<(SwordDraw, u64, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_start: Option<u64>,
+    /// Start, selected segment and structure flag of the outgoing form's last hit.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub form_contact: Option<(u64, u32, bool)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weapon_swap_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]

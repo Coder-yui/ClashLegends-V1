@@ -63,6 +63,7 @@ export interface Unit {
     strong?: boolean;
     castAction?: string;
     formStart?: number;
+    formContact?: [start: number, segment: number, structure: boolean];
     weaponSwapStart?: number;
     weaponStanceStart?: number;
     formTicks?: number;

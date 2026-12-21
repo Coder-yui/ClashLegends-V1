@@ -1,5 +1,5 @@
 import type { Unit } from "../battle/frame.ts";
-import { type ModelProfile, attackClipMarker } from "./profiles.ts";
+import { type ModelProfile, attackClipMarker, nativeAttacks } from "./profiles.ts";
 import { type Motion } from "./timing.ts";
 import { walking, aatroxSwordMotion } from "./locomotion.ts";
 import { releasedSwing, attackMotion } from "./attack.ts";
@@ -126,6 +126,18 @@ function rosterMotion(
 ): Motion | undefined {
   const roles = profile.roles!;
   const state = u.visual;
+  // Gnar's fourth hit and reversion can commit together. Sample the old
+  // contact once, then use the unchanged host transition origin next tick.
+  if (profile.asset === "gnar-alt" && state?.formContact && state.formStart !== undefined) {
+    const [start, index, structure] = state.formContact;
+    const role = structure ? "attack_structure" : "attack";
+    const nodes = nativeAttacks[profile.asset][role];
+    const segment = index % nodes.length;
+    const { clip, markerUs } = nodes[segment];
+    const marker = markerUs / 1e6;
+    return { clip, key: "swing:" + start + ":" + role, segment, start, released: true,
+      release: state.formStart, end: state.formStart + 1, marker, clipEnd: marker };
+  }
   const primary = castMotion(u, profile, tick) ?? attackMotion(u, profile, tick);
   if (primary) return primary;
   if (u.activity === "Channeling" && profile.channel)

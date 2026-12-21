@@ -4,6 +4,20 @@ import { type ModelProfile, aatroxExit } from "./profiles.ts";
 import { type Motion, phaseMotion } from "./timing.ts";
 import { walking } from "./locomotion.ts";
 
+// Visual cues own no cast or movement lock. Use the published activity boundary
+// so an interrupted cue cannot reappear on the next idle frame, seek or reconnect.
+const presentationOnly = new Set(["effect_shield:start", "shield:explode"]);
+
+function canShowCue(u: Unit, start: number, tick: number) {
+  if (u.since > start || u.castStart > start || u.castEnd > tick ||
+      (u.visual?.poseStop ?? -1) >= start || u.inFlight || u.knockedBack ||
+      u.controls.some(c => c === "Stun" || c === "Freeze" || c === "Stasis"))
+    return false;
+  if (u.activity === "Idle" || u.activity === "WaitingToAttack") return true;
+  // The release tick belongs to the weapon even for a one-step windup.
+  return u.activity === "Recover" && u.attack?.released && u.attack.release < start;
+}
+
 export function castMotion(u: Unit, profile: ModelProfile, tick: number): Motion | undefined {
   const roles = profile.roles!;
   const state = u.visual;
@@ -21,8 +35,10 @@ export function castMotion(u: Unit, profile: ModelProfile, tick: number): Motion
   };
   if (state?.action) {
     const [name, start, end] = state.action;
-    const cue = action(name, start, end);
-    if (cue && tick >= start && tick < end) return cue;
+    if (tick >= start && tick < end && (!presentationOnly.has(name) || canShowCue(u, start, tick))) {
+      const cue = action(name, start, end);
+      if (cue) return cue;
+    }
   }
   const formStart = state?.formStart;
   const formEnd = formStart === undefined ? undefined : formStart + (state?.formTicks || 6);

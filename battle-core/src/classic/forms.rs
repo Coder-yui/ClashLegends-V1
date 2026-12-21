@@ -17,6 +17,8 @@ pub(crate) struct FormTransition {
     pub start: u64,
     pub ticks: u32,
     pub active_cast: bool,
+    /// A finishing melee contact can share the first tick of a reversion.
+    pub contact: Option<(u64, u32, bool)>,
     allows_movement: bool,
 }
 
@@ -107,6 +109,14 @@ impl Battle {
                 && f.kind == crate::motion::MotionKind::Knockback
         });
         let prior_target = a.target;
+        // replace_form clears the attack. Keep only the pose of the hit that
+        // triggered reversion, never an older recovery or an in-flight shot.
+        let contact = a
+            .attack
+            .filter(|hit| {
+                key == "gnar" && !entering && !active && hit.released && hit.release == self.tick
+            })
+            .map(|hit| (hit.start, hit.segment, hit.structure_target));
         let old_hp = a.hp;
         let old_max = a.def.hp;
         let max = def.hp;
@@ -135,6 +145,7 @@ impl Battle {
             start: self.tick,
             ticks: duration,
             active_cast: active,
+            contact,
             allows_movement: matches!(key, "aatrox" | "jinx") || (key == "gnar" && !active),
         });
         a.flight = knockback;
