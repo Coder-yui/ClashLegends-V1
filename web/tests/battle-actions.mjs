@@ -8,19 +8,25 @@ import { join } from "node:path";
 
 const browser = await launchLobby();
 const errors = [];
+const pantheon = process.argv.includes("--pantheon");
+const melee = pantheon ? "pantheon" : "melee_minion";
 async function deploy(page, frames, depth) {
   const start = Date.now();
-  let last = 0,
-    usedAshe = false;
+  let last = 0, usedAshe = false, sawPantheon = false, completedRotation = false;
   while (Date.now() - start < 65000) {
     if (frames.at(-1)?.result) break;
     const f = frames.at(-1);
     if (f?.started && f.tick > last + 10 && f.gold) {
-      const hasAshe = f.hand.indexOf("ashe");
+      if (pantheon) {
+        sawPantheon ||= f.units.some(u => u.kind === melee);
+        completedRotation ||= f.units.some(u => u.kind === melee && u.attack?.released && u.attack.cycle >= 4);
+      }
+      const priority = pantheon && !sawPantheon && f.hand.includes(melee) ? melee : "ashe";
+      const preferred = f.hand.indexOf(priority);
       const slot =
-        hasAshe >= 0 && !usedAshe
-          ? f.gold >= f.costs[hasAshe]
-            ? hasAshe
+        preferred >= 0 && (priority !== "ashe" || !usedAshe)
+          ? f.gold >= f.costs[preferred]
+            ? preferred
             : -1
           : f.hand.findIndex(
               (k, i) => f.costs[i] <= f.gold && (k !== "ashe" || !usedAshe),
@@ -52,7 +58,7 @@ async function deploy(page, frames, depth) {
       }
     }
     const sample = await page.evaluate(() => window.renderFrames.at(-1));
-    if (usedAshe && sample?.launches >= 3 && f.tick > 320) break;
+    if (usedAshe && sample?.launches >= 3 && f.tick > 320 && (!pantheon || completedRotation)) break;
     await page.waitForTimeout(250);
   }
 }
@@ -82,7 +88,7 @@ try {
   const catalog = await api(blue, "battle/catalog");
   const cards = [
     "ashe",
-    "melee_minion",
+    melee,
     "melee_minion_squad",
     "ranged_minion",
     "target_dummy",
@@ -164,15 +170,16 @@ try {
     f.units.some((u) => u.kind === "ashe" && u.attack?.released),
   );
   assert.ok(attacking.length > 0);
-  for (const kind of ["ashe", "melee_minion"]) {
+  for (const kind of ["ashe", melee]) {
+    const count = kind === "pantheon" ? 4 : 2;
     const cycles = new Set(
       frames.flatMap((f) =>
         f.units
           .filter((u) => u.kind === kind && u.attack?.released)
-          .map((u) => u.attack.cycle % 2),
+          .map((u) => u.attack.cycle % count),
       ),
     );
-    assert.equal(cycles.size, 2, "both attack variants: " + kind);
+    assert.equal(cycles.size, count, "all attack variants: " + kind);
   }
   if (process.env.ACTION_CAPTURE)
     await blue.screenshot({ path: process.env.ACTION_CAPTURE });
@@ -208,12 +215,19 @@ try {
   const slider = blue.getByRole("slider", { name: "回放进度" });
   await blue.waitForSelector(".battle-overlay");
   const selected = new Set();
-  const releases = ["ashe", "melee_minion"].map(kind => {
-    const frame = frames.find(f => !selected.has(f.tick) && f.units.some(u => u.kind === kind &&
-      u.attack?.released && u.attack.release === f.tick));
+  // Seek all four releases of one actor, even when the two teams field several.
+  const fourth = pantheon && frames.flatMap(f => f.units).find(u =>
+    u.kind === melee && u.attack?.released && u.attack.cycle === 4);
+  if (pantheon) assert.ok(fourth, "missing fourth Pantheon strike");
+  const requests = pantheon ? [1, 2, 3, 4].map(cycle => ({ kind: melee, cycle })) : [{ kind: melee }];
+  requests.push({ kind: "ashe" });
+  const releases = requests.map(({ kind, cycle }) => {
+    const atRelease = f => f.units.find(u => u.kind === kind && (!cycle || (u.id === fourth.id && u.attack?.cycle === cycle)) &&
+      u.attack?.released && u.attack.release === f.tick);
+    const frame = frames.find(f => !selected.has(f.tick) && atRelease(f));
     assert.ok(frame, "missing live " + kind + " release");
     selected.add(frame.tick);
-    return { frame, unit: frame.units.find(u => u.kind === kind && u.attack?.release === frame.tick && u.attack.released) };
+    return { frame, unit: atRelease(frame) };
   }).sort((a, b) => b.frame.tick - a.frame.tick);
   assert.ok(frames.slice(1).every(f => f.presentation.baseline || !f.presentation.motion));
   for (const { frame, unit } of [...releases, releases[0]]) {
@@ -237,6 +251,8 @@ try {
     assert.ok(rebuilt.presentation.motion[unit.id]?.keys.length > 0);
     assert.equal(sample.launches, 0);
     assert.equal(sample.pose.clip, motion.clip);
+    if (unit.kind === "pantheon")
+      assert.equal(sample.pose.clip, ["Attack1", "Attack2", "Attack3", "Attack2"][unit.attack.cycle - 1]);
     assert.deepEqual(sample.pose.outgoing, []);
     assert.ok(Math.abs(sample.pose.time - motion.marker) < .001);
     console.log("Replay", tick, unit.kind, sample.pose.clip, sample.pose.time);

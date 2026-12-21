@@ -10,6 +10,13 @@ try {
     viewport: { width: 1250, height: 860 },
   });
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    if (new URL(location.href).searchParams.get("model") !== "pantheon") return;
+    window.__THREE_DEVTOOLS__ = new EventTarget();
+    window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
+      if (detail.isScene) window.previewScene = detail;
+    });
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -18,6 +25,7 @@ try {
   });
   for (const [model, name] of [
     ["garen", "Dance_Base"],
+    ["pantheon", "Spell1_Hit_Toidle"],
     ["reksai", "Dance"],
     ["scarecrow", "Spell4"],
   ]) {
@@ -100,6 +108,22 @@ try {
           const slider = page.getByLabel("动作时间轴");
           assert.ok(Math.abs(Number(await slider.inputValue()) - frame / 30) < .001, name + " marker");
           assert.ok(Math.abs(Number(await slider.getAttribute("max")) - last / 30) < .001, name + " length");
+        }
+        await clips.locator('[data-value="Death"][data-bound="true"]').click();
+        const slider = page.getByLabel("动作时间轴");
+        assert.ok(Math.abs(Number(await slider.getAttribute("max")) - 5.5) < .001);
+        for (const time of ["2.566", "2.567", "4.100", "1.000"]) {
+          await slider.fill(time);
+          const expected = Number(time) >= 77 / 30 ? "Head+Helmet" : "HeadHelmet+Helmet";
+          await page.waitForFunction(head => {
+            const parts = [];
+            window.previewScene.traverseVisible(o => {
+              if (o.isSkinnedMesh && /head|helm/i.test(o.material.name)) parts.push(o.material.name);
+            });
+            return parts.sort().join("+") === head;
+          }, expected);
+          if (process.env.PANTHEON_REVIEW_TRACE)
+            await page.getByLabel("模型观察").screenshot({ path: process.env.PANTHEON_REVIEW_TRACE + "/" + time + ".png" });
         }
       }
       for (const name of unused) {

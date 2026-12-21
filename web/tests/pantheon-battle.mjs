@@ -37,13 +37,21 @@ try {
       const damage = events("damage").map(d => d.requested);
       const strike = events("attackReleased");
       const impact = u.skill === "pantheon.comet-spear" && tick() === u.impactTick;
+      const tap = p.clip === "Spell1_Hit";
+      const spear = tap && window.paint.effects.find(e => e.system === "pantheon/spear" && e.start === u.castStart);
+      const thrust = spear ? (spear.position[0] - rig.position.x) * u.facing.x +
+        (spear.position[2] - rig.position.z) * u.facing.y : undefined;
       const point = rig.getObjectByName("Buffbone_Glb_Spear_Loc").getWorldPosition(rig.position.clone()).sub(rig.position);
       const row = { team: u.team, tick: tick(), activity: u.activity, clip: p.clip, seconds: +p.time.toFixed(6),
         start: attack?.start, release: attack?.release, end: attack?.end, damage: damage.join("+"),
         event: strike.length ? "attackReleased" : impact ? "Q damage" : "",
         forward: +(point.x * u.facing.x + point.z * u.facing.y).toFixed(3), height: +point.y.toFixed(3),
+        blendSource: p.blendSource, blendTicks: p.blendTicks, weight: p.weight,
         outgoing: p.outgoing.map(o => o.clip + "=" + o.weight.toFixed(2)).join("+"),
         scenario, frame: +(p.time * 30).toFixed(4), rate: clock?.rate, progress: u.attack?.progress,
+        cast: tap ? u.visual.castAction : undefined, castStart: tap ? u.castStart : undefined,
+        impactTick: tap ? u.impactTick : undefined, castEnd: tap ? u.castEnd : undefined,
+        thrust: thrust === undefined ? undefined : +thrust.toFixed(3),
         maxMarkerError: strike.length ? window.paint.maxMarkerError : undefined };
       rows.push(row);
       if (clock && markers[p.clip]) {
@@ -88,8 +96,17 @@ try {
           Math.abs(p.time * 30 - expected) < .001, "wrong strike");
         releases.push(row);
       }
+      if (tap) {
+        const age = tick() - u.castStart;
+        check(u.impactTick === u.castStart + 5 && u.castEnd === u.castStart + 8, "wrong tap deadlines");
+        // Pantheon emits damage directly. SkillImpact is specific to Sett and Gnar.
+        check(damage.length === Number(impact), "missing, early or duplicate Q damage");
+        const expectedFrame = age <= 5 ? age * 1.5 : 7.5 + (age - 5) * 3.5 / 3;
+        check(Math.abs(p.time * 30 - expectedFrame) < .001, "wrong Q animation phase");
+      }
       if (impact) {
-        check(p.clip === "Spell1_Hit" && Math.abs(p.time - .25) < 1e-6 && tick() - u.castStart === 6, "wrong Q");
+        check(tap && Math.abs(p.time - .25) < 1e-6 && p.weight === 1, "wrong Q pose");
+        check(Math.abs(thrust - 120) < .01, "Q spear effect missed impact " + thrust);
         casts.push(row);
       }
     }
@@ -133,7 +150,9 @@ try {
           await edit({ action: "cast" });
           const at = tick();
           await until(() => tick() === at + 8);
-          check(casts.at(-1)?.tick === at + 6 && casts.at(-1)?.damage === String(damage), "Q impact");
+          const hit = casts.at(-1);
+          check(hit?.tick === at + 5 && hit.damage === String(damage), "Q impact");
+          check(hit.cast === (damage === 240 ? "spear_tap_empowered" : "spear_tap"), "wrong Q variant");
           check(pose().clip !== "Spell1_Hit", "cast lock");
         }
       }
@@ -202,6 +221,39 @@ try {
     check(unit().activity === "Windup" && pose().clip === "Attack2", "late or wrong second swing");
     await until(() => releases.at(-1).tick !== first, 4);
     check(tick() === first + 18, "changed attack interval after reacquisition");
+
+    // Let each timer expire while stationary, then acquire a new target
+    // during the return inside the same ANM. No extra idle or recovery step.
+    for (const [i, next] of ["Attack2", "Attack3", "Attack2"].entries()) {
+      scenario = "interruptReturn" + (i + 1);
+      const victim = await deploy(0);
+      const count = releases.length + i + 1;
+      await until(() => releases.length === count);
+      const last = releases.at(-1);
+      check(last.clip === "Attack" + (i + 1) && last.tick === 49 + i * 18, "wrong segment before return");
+      await edit({ action: "control", kind: "root" });
+      await select(victim);
+      await edit({ action: "kill", id: victim });
+      await select(unit().id);
+      while (tick() < last.tick + 25) {
+        if (tick() === last.tick + 14) await edit({ action: "control", kind: "root" });
+        await step();
+        check(!unit().attack && pose().clip === last.clip && !rows.at(-1).damage,
+          "stationary tail restarted the attack or dealt damage");
+      }
+      check(tick() > last.end && pose().time * 30 > 60 && pose().time * 30 < (i === 2 ? 82 : 80),
+        "not in late return");
+      await edit({ action: "deploy", team: 1, card: "training_unit_dummy", x: 380, y: 740 });
+      await step();
+      check(unit().attack?.start === last.tick + 26 && pose().clip === next && !unit().visual.swingPlayback,
+        "return delayed or replaced the next swing");
+      check(pose().blendSource === "native" && pose().blendTicks === 1 && pose().weight === 0 &&
+        rows.at(-1).outgoing === last.clip + "=1.00", "wrong outgoing return");
+      await step();
+      check(pose().weight === 1 && !pose().outgoing.length, "return still weighted after native blend");
+      await until(() => releases.length === count + 1, 2);
+      check(tick() === last.tick + 29 && releases.at(-1).clip === next, "wrong release after return");
+    }
     return { rows, releases, casts };
   });
   if (process.env.PANTHEON_MOTION_TRACE) {

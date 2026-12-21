@@ -81,6 +81,10 @@ func bake(path: String, key: String, form: int, idle: String) -> String:
 	var cache_key := path + "#" + str(form)
 	if exported.has(cache_key): return exported[cache_key]
 	var node: Node3D = load(path).instantiate()
+	# PantheonView replaces the source mesh with a living-only mesh in _ready.
+	var pantheon_source: ArrayMesh
+	if key == "pantheon":
+		pantheon_source = node.find_child("Meshes", true, false).mesh
 	# Preserve the Skin0 additive curve on the receiving rig.
 	if key in ["gnar", "gnar-alt"]: node.additive_scale_start_overrides = {}
 	root.add_child(node)
@@ -112,6 +116,21 @@ func bake(path: String, key: String, form: int, idle: String) -> String:
 		node.free()
 		exported[cache_key] = key
 		return key
+	if key == "pantheon":
+		# Keep the second head on the same skin. The Death event switches
+		# visibility in the renderer, while Helmet stays independently skinned.
+		var body: ArrayMesh = node.find_child("Meshes", true, false).mesh
+		for index in pantheon_source.get_surface_count():
+			var part := pantheon_source.surface_get_material(index)
+			if part == null or part.resource_name.to_lower() != "head": continue
+			body.add_surface_from_arrays(pantheon_source.surface_get_primitive_type(index), pantheon_source.surface_get_arrays(index))
+			body.surface_set_material(body.get_surface_count() - 1, part)
+			body.surface_set_name(body.get_surface_count() - 1, "head")
+			break
+		if body.surface_find_by_name("head") < 0:
+			push_error("Pantheon Death requires the Head surface")
+			quit(1)
+			return key
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		if not mesh.is_visible_in_tree() or mesh.mesh == null:
 			mesh.free()

@@ -4,6 +4,37 @@ import { type ModelProfile } from "../motion/index";
 
 // Each instance owns its mesh visibility. Materials and textures stay shared.
 export function modelSurfaces(root: Object3D, profile: ModelProfile) {
+  if (profile.asset === "pantheon") {
+    const helmet = root.getObjectByName("C_Helmet");
+    const anchor = root.getObjectByName("C_Helmet_Snap");
+    const parts = new Map<string, Mesh>();
+    root.traverse(o => {
+      if (o instanceof Mesh) parts.set(o.material.name, o);
+    });
+    const head = parts.get("Head"), covered = parts.get("HeadHelmet");
+    if (!helmet?.parent || !anchor || !head || !covered) throw Error("Missing Pantheon death parts");
+    const parent = helmet.parent;
+    return (clip: string, time: number) => {
+      // Skin0 Death: JointSnap covers the entire clip. Only the submesh
+      // switch starts at frame 77. The mixer has already scaled source time.
+      const death = clip === profile.death.clip;
+      const exposed = death && time >= 77 / 30;
+      head.visible = exposed;
+      covered.visible = !exposed;
+      if (death) {
+        // Override the rendered matrix only. Keep the animated local pose
+        // intact so leaving Death or seeking backwards needs no bind reset.
+        anchor.updateWorldMatrix(true, false);
+        parent.updateWorldMatrix(true, false);
+        helmet.matrixAutoUpdate = false;
+        helmet.matrix.copy(parent.matrixWorld).invert().multiply(anchor.matrixWorld);
+        helmet.matrixWorldNeedsUpdate = true;
+      } else if (!helmet.matrixAutoUpdate) {
+        helmet.matrixAutoUpdate = true;
+        helmet.updateMatrix();
+      }
+    };
+  }
   if (profile.asset === "sion" || profile.asset === "sion-alt") {
     root.traverse(o => {
       if (o instanceof Mesh && [o.material].flat().some(m => m.name === "Weapon2"))

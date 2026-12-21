@@ -12,6 +12,7 @@ const res = await build({
     contents: `
       export * from "./src/motion/index.ts";
       export * from "./src/models/player.ts";
+      export { modelSurfaces } from "./src/models/surfaces.ts";
       export * from "./src/motion/history.ts";
       export { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
       export { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -25,10 +26,13 @@ const {
   AdditiveAnimationBlendMode,
   MotionSequence,
   AnimationPlayer,
+  modelSurfaces,
   profileFor,
   motionFor,
   restoreMotion,
   sharedBody,
+  castPack,
+  skillPacks,
 } = await import(
   "data:text/javascript;base64," + Buffer.from(res.outputFiles[0].contents).toString("base64")
 );
@@ -51,21 +55,25 @@ function unit(kind) {
   };
 }
 globalThis.self = globalThis;
-async function rig(u) {
+async function rig(u, withSkills = false) {
   const p = profileFor(u);
-  const buf = readFileSync(
-    new URL("../public/media/models/" + sharedBody(p.asset) + ".glb", import.meta.url),
-  );
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(() => ({
     name: "headless",
     loadTexture() {
       return Promise.resolve(null);
     },
   }));
-  const { scene, animations } = await loader.parseAsync(
-    buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
-    "",
-  );
+  function load(stem) {
+    const buf = readFileSync(new URL("../public/media/models/" + stem + ".glb", import.meta.url));
+    return loader.parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "");
+  }
+  const { scene, animations } = await load(sharedBody(p.asset));
+  if (withSkills) {
+    for (const pack of new Set(skillPacks(p).map(skill => castPack(p, skill)))) {
+      for (const clip of (await load(pack)).animations)
+        if (!animations.some(a => a.name === clip.name)) animations.push(clip);
+    }
+  }
   scene.scale.setScalar(p.scale);
   const seq = new MotionSequence(p, (c) => animations.find((a) => a.name === c)?.duration);
   const player = new AnimationPlayer(scene);
@@ -73,8 +81,10 @@ async function rig(u) {
     if (clip.name === p.additive) clip.blendMode = AdditiveAnimationBlendMode;
     player.actions.set(clip.name, player.mixer.clipAction(clip));
   }
+  const surfaces = modelSurfaces(scene, p);
   const sample = (unit, m, t, f) =>
-    player.sample(m, t, f, { profile: p, sequence: seq, lastUnit: unit, applyClipVisibility() {} });
+    player.sample(m, t, f, { profile: p, sequence: seq, lastUnit: unit,
+      applyClipVisibility(clip, time) { surfaces?.(clip, time); } });
   const advance = (unit, t, held = false) =>
     sample(unit, seq.resolve(motionFor(unit, p, t), t, held), t, held);
   const bones = () => {
@@ -87,6 +97,7 @@ async function rig(u) {
   };
   return {
     p,
+    scene,
     seq,
     player,
     advance,
@@ -96,12 +107,71 @@ async function rig(u) {
   };
 }
 
+// Drive the real mixer through the calibrated windup, including speed changes
+// and the case where the entire cost is covered by the first step.
+const content = name => JSON.parse(readFileSync(new URL("../../content/" + name + ".json", import.meta.url)));
+const catalog = content("attack_nodes"), costs = content("attack_timing"), rules = content("battle_rules");
+const speeds = [[500], [1000], [1250], [1500], [2000], [1000, 500, 500, 1500], [500, 1250, 2000]];
+let releases = 0;
+for (const [kind, forms] of Object.entries(catalog.units)) {
+  if (kind === "princess_tower") continue; // Static body with no attack track.
+  for (const [form, asset] of Object.entries(forms)) {
+    const base = { ...unit(kind), team: Number(form === "red"), alternateForm: form === "alternate" };
+    const rigged = await rig(base, true);
+    const stats = base.alternateForm ? rules[kind].transformed_stats : rules[kind];
+    const timing = costs[kind][base.alternateForm ? "alternate" : "base"];
+    let start = 10;
+    for (const [role, list] of Object.entries(catalog.profiles[asset])) {
+      for (const [segment, node] of list.entries()) {
+        const interval = Math.ceil(20 * (stats.attack_pattern?.[segment] ?? stats.interval));
+        const windup = Math.round(interval * timing[role][segment % timing[role].length] / 1000);
+        const { roles, timing: ranges } = rigged.p;
+        const split = (role === "empowered_attack" && roles?.empowered_attack_hit || roles?.attack_hit)?.[segment];
+        const marker = split ? (ranges?.attack_hit_clip_ranges?.[segment]?.[0] ?? 0) : node.markerUs / 1e6;
+        for (const rates of speeds) {
+          const label = [kind, form, role, segment, rates].join("/");
+          start += 100;
+          const cue = { nocturne: "effect_shield:start", sion: "shield:explode" }[kind];
+          const visual = cue && !base.alternateForm ? { action: [cue, start - 2, start + 8] } : {};
+          rigged.advance(base, start - 4);
+          rigged.advance({ ...base, visual }, start - 1);
+          let left = windup, last = 0;
+          for (let tick = start; left > 0; tick++) {
+            const rate = rates[Math.min(tick - start, rates.length - 1)];
+            left = Math.max(0, left - rate);
+            const release = tick + Math.ceil(left / rate);
+            const attack = { start, role, segment, cycle: segment + 1, release, released: !left,
+              end: release + 1 + Math.ceil(Math.max(0, interval * 1000 - Math.max(rate, windup)) / rate),
+              phaseTick: tick, progress: Math.floor(1000 * (1 - left / Math.max(1, windup - rates[0]))),
+              first: role === "first_strike_attack", empowered: role === "empowered_attack",
+              hyperCharge: role === "active_buff_attack" };
+            const pose = kind === "pantheon" && !left
+              ? { swingPlayback: { segment, start, tick, release, elapsed: 0, rate, windup } } : visual;
+            rigged.advance({ ...base, activity: left ? "Windup" : "Recover", attack,
+              visual: pose, since: left ? start : tick }, tick);
+            const shown = rigged.player.playing(true);
+            if (left) {
+              assert.equal(shown.clip, node.clip, label);
+              assert.ok(shown.time >= last - 1e-5, label);
+              last = shown.time;
+            } else {
+              assert.equal(shown.clip, split ?? node.clip, label);
+              assert.ok(Math.abs(shown.time - marker) < 0.001, label);
+              assert.ok(shown.weight > .999 && shown.outgoing.every(o => o.weight < .001), label);
+              releases++;
+            }
+          }
+        }
+      }
+    }
+    rigged.player.mixer.stopAllAction();
+  }
+}
+console.log(releases, "weighted GLB releases at constant and changing attack speeds");
+
 let checks = 0;
-function compare(label, a, b) {
-  const first = a.bones(),
-    second = b.bones();
+function compareBones(label, first, second) {
   assert.ok(first.size && first.size === second.size);
-  assert.deepEqual(a.view(), b.view(), label);
   for (const [key, m] of first) {
     const other = second.get(key);
     assert.ok(
@@ -110,6 +180,79 @@ function compare(label, a, b) {
     );
   }
   checks++;
+}
+function compare(label, a, b) {
+  assert.deepEqual(a.view(), b.view(), label);
+  compareBones(label, a.bones(), b.bones());
+}
+
+// Skin0 Death snaps the helmet on entry, then swaps heads at source frame
+// 77. Check the same poses at native speed and in the battle removal window.
+{
+  const u = unit("pantheon");
+  const native = await rig(u), live = await rig(u);
+  const { death } = live.p;
+  const duration = live.player.actions.get(death.clip).getClip().duration;
+  assert.ok(Math.abs(duration - 5.5) < 1e-5);
+  assert.equal(death.ticks, 16);
+  function heads(r) {
+    const parts = [];
+    r.scene.traverseVisible(o => {
+      if (o.isSkinnedMesh && /head|helm/i.test(o.material.name)) parts.push(o.material.name);
+    });
+    return parts.sort();
+  }
+  const covered = ["HeadHelmet", "Helmet"];
+  const exposed = ["Head", "Helmet"];
+  for (const r of [native, live]) {
+    r.advance(u, 0);
+    assert.deepEqual(heads(r), covered);
+  }
+  for (const frame of [0, 22, 36, 76.99, 77, 82.5, 154, 164.99, 50, 100]) {
+    for (const [r, span] of [[native, duration * 20], [live, death.ticks]]) {
+      r.sample(u, { ...death, key: "death", start: 0, end: span }, frame / 30 / duration * span, false);
+      assert.deepEqual(heads(r), frame >= 77 ? exposed : covered, "head at " + frame);
+      const pose = r.bones();
+      const expected = pose.get("C_Helmet_Snap").elements;
+      assert.ok(pose.get("C_Helmet").elements.every((n, i) => Math.abs(n - expected[i]) < 1e-5));
+    }
+    compare("Pantheon Death frame " + frame, native, live);
+  }
+  const fresh = await rig(u);
+  for (const r of [live, fresh]) r.sample(u, { key: "idle", clip: r.p.idle, start: 20 }, 23, false);
+  assert.deepEqual(heads(live), covered);
+  compare("Pantheon restored after Death", fresh, live);
+}
+
+// Compare against an uninterrupted sample at the same instant. Skip a
+// render step, then interrupt the fade again while both poses contribute.
+for (const segment of [0, 1, 2]) {
+  const base = unit("pantheon");
+  const swingPlayback = { segment, start: 0, release: 3, tick: 3, elapsed: 0, windup: 3426, rate: 1000 };
+  const tail = { ...base, visual: { swingPlayback } };
+  const run = { ...base, activity: "March", since: 28 };
+  const hit = { ...base, activity: "Windup", since: 29,
+    attack: { segment: segment + 1, start: 29, release: 32, end: 47 } };
+  const reference = await rig(base), live = await rig(base);
+  const pose = () => live.player.playing(true);
+  for (const r of [reference, live]) r.advance(tail, 26);
+  reference.advance(tail, 28);
+  const clip = "Attack" + (segment + 1);
+  assert.equal(reference.view()[0], clip);
+  assert.ok(reference.view()[1] * 30 > 60);
+  live.advance(run, 28);
+  assert.deepEqual([pose().clip, pose().blendSource, pose().blendTicks], ["Run_Base", "default", 2]);
+  compareBones(clip + " return to run", reference.bones(), live.bones());
+  reference.advance(run, 28);
+  reference.advance(run, 29);
+  live.advance(hit, 29);
+  assert.deepEqual(pose().outgoing, [{ clip, weight: .5 }, { clip: "Run_Base", weight: .5 }]);
+  compareBones(clip + " interrupted run to attack", reference.bones(), live.bones());
+  live.advance(hit, 29.5);
+  assert.deepEqual([pose().blendSource, pose().blendTicks, pose().weight], ["native", 1, .5]);
+  live.advance(hit, 30);
+  assert.equal(pose().weight, 1);
+  assert.deepEqual(pose().outgoing, []);
 }
 for (const [kind, name, clip] of [
   ["void_gate", "summon", "Spit"],

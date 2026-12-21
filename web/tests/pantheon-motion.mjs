@@ -11,14 +11,17 @@ export async function auditMotion(page, dir) {
       captured = [],
       resets = [];
     const samples = {
-      run: [24, 31, 40, 63, 80, 141, 163, 196],
+      run: [24, 31, 40, 63, 80, 141, 163, 196, 197, 198, 205],
       "q-run": [54, 60, 79, 81, 100],
-      "q-idle": [62, 109],
+      "q-idle": [53, 54, 55, 57, 58, 62, 109],
+      "q-enhanced": [107, 108, 109],
       "q-fullmove": [87, 96, 118, 129],
       "a2-passive": [104, 106, 124, 141, 150, 172],
       "a1-passive": [125, 128],
       "a3-passive": [159, 169],
       "a3-stop": [98, 121, 145],
+      "a3-death": [110, 111, 117, 118],
+      "a1-q": [74, 75, 76],
       "a1-move": [48, 49, 56, 65],
     };
     const time = () => window.frame.tick;
@@ -66,6 +69,27 @@ export async function auditMotion(page, dir) {
       await select(id);
     }
     const pose = () => window.paint?.actions?.find((a) => a.id === id);
+    function headParts(rig) {
+      const materials = [];
+      rig.traverseVisible(o => {
+        if (o.isSkinnedMesh && /head|helm/i.test(o.material.name)) materials.push(o.material.name);
+      });
+      return materials.sort().join("+");
+    }
+    function checkHelmet(rig, p) {
+      const head = headParts(rig);
+      const death = p.clip === "Death";
+      const expected = death && p.time >= 77 / 30 ? "Head+Helmet" : "HeadHelmet+Helmet";
+      if (head !== expected) throw Error(p.clip + " " + p.time + ": visible " + head);
+      if (death) {
+        rig.updateWorldMatrix(true, true);
+        const helmet = rig.getObjectByName("C_Helmet").matrixWorld;
+        const snap = rig.getObjectByName("C_Helmet_Snap").matrixWorld;
+        if (!helmet.elements.every((n, i) => Math.abs(n - snap.elements[i]) < 1e-5))
+          throw Error("Helmet did not follow Death anchor at " + p.time);
+      }
+      return head;
+    }
     function proxyRig() {
       let proxy;
       for (const scene of window.scenes) {
@@ -121,6 +145,9 @@ export async function auditMotion(page, dir) {
         energy: u?.bar?.resource?.[0],
         movementRate: u?.movementRate,
         clip: p?.clip,
+        blendSource: p?.blendSource,
+        blendTicks: p?.blendTicks,
+        weight: round(p?.weight),
         frame: p ? round(p.time * 30) : undefined,
         event: events,
         x: round(u?.x),
@@ -150,7 +177,7 @@ export async function auditMotion(page, dir) {
         const a = pos("C_Helmet"),
           b = pos("C_Helmet_Snap");
         if (a && b) row.helmetGap = round(a.distanceTo(b));
-        const rot = (n) => bone(n)?.getWorldQuaternion(rig.quaternion.clone());
+        const rot = (n) => bone(n)?.getWorldQuaternion(rig.quaternion.clone()).normalize();
         if (a && b) row.helmetAngle = round((rot("C_Helmet").angleTo(rot("C_Helmet_Snap")) * 180) / Math.PI);
         row.headGap = round(pos("Head")?.distanceTo(a));
         if (["run", "q-run", "a2-passive"].includes(scenario) && p.clip !== "Death") {
@@ -169,14 +196,7 @@ export async function auditMotion(page, dir) {
           if (Number.isFinite(low)) row.bodyMinY = round(low);
           if (Number.isFinite(foot)) row.footMinY = round(foot);
         }
-        const mats = [];
-        rig.traverseVisible((o) => {
-          if (o.isSkinnedMesh) mats.push(o.material.name);
-        });
-        row.head = mats
-          .filter((m) => /head|helm/i.test(m))
-          .sort()
-          .join("+");
+        row.head = checkHelmet(rig, p);
         row.leftFoot = round(pos("L_Foot")?.y);
         row.rightFoot = round(pos("R_Foot")?.y);
       }
@@ -260,6 +280,20 @@ export async function auditMotion(page, dir) {
     await control("root");
     await kill(dummy);
     await advance(151, true);
+    // Interrupt late returns with an explicit native cut and with an
+    // unlisted death edge. Both are zero, for different reasons.
+    for (const [name, release] of [["a1-q", 49], ["a3-death", 85]]) {
+      await start(name, 0, true);
+      await advance(release);
+      await control("root");
+      await kill(dummy);
+      await advance(release + 14);
+      await control("root");
+      await advance(release + 25);
+      if (name === "a1-q") await edit({ action: "cast" });
+      else await kill(id);
+      await advance(release + 35);
+    }
     await start("a2-turn", 1, true);
     await advance(103);
     await kill(dummy);
@@ -305,6 +339,8 @@ export async function auditMotion(page, dir) {
         freshFrame: fresh ? round(fresh.time * 30) : "",
         outgoing: row.outgoing ?? "",
         freshOutgoing: fresh?.outgoing.map((o) => o.clip + "=" + o.weight.toFixed(2)).join("+") ?? "",
+        head: row.head ?? "",
+        freshHead: fresh ? checkHelmet(window.rig(fresh.rig), fresh) : "",
       });
     }
     return { rows, resets };
@@ -340,5 +376,29 @@ export async function auditMotion(page, dir) {
   });
   if (process.argv.includes("--check-continuity")) {
     assert.deepEqual({ missing, phase, blends, skips }, { missing: [], phase: [], blends: [], skips: [] });
+    assert.ok(report.resets.every(r => r.head === r.freshHead));
+    for (const [scenario, start] of [["run", 190], ["a3-death", 110]]) {
+      const death = report.rows.filter(r => r.scenario === scenario && r.clip === "Death");
+      assert.equal(death.find(r => r.head === "Head+Helmet")?.tick, start + 8);
+      for (const r of death)
+        assert.ok(Math.abs(r.frame - (r.tick - start) * 165 / 16) < .001, scenario + " Death speed");
+      if (scenario === "run") assert.equal(death.at(-1).tick, start + 15);
+    }
+    const handoff = report.rows.filter(r => r.scenario === "q-idle" && r.tick >= 57 && r.tick <= 59);
+    assert.deepEqual(handoff.map(r => [r.clip, r.blendSource, r.blendTicks, r.weight, r.outgoing]), [
+      ["Idle1", "default", 2, 0, "Spell1_Hit=1.00"],
+      ["Idle1", "default", 2, .5, "Spell1_Hit=0.50"],
+      ["Idle1", "default", 2, 1, ""],
+    ]);
+    for (const [scenario, tick, old, next, source] of [
+      ["a1-q", 75, "Attack1", "Spell1_Hit", "native"],
+      ["a3-death", 111, "Attack3", "Death", "entry"],
+    ]) {
+      const before = report.rows.find(r => r.scenario === scenario && r.tick === tick - 1);
+      const after = report.rows.find(r => r.scenario === scenario && r.tick === tick);
+      assert.ok(before.clip === old && before.frame > 60);
+      assert.deepEqual([after.clip, after.blendSource, after.blendTicks, after.weight, after.outgoing],
+        [next, source, 0, 1, ""]);
+    }
   }
 }

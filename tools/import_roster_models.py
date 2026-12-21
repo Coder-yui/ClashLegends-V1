@@ -43,9 +43,11 @@ def pantheon_animations(legacy):
 
     attacks = set(legacy["attack"])
     goals = {"Idle1": "idle", "Run_Base": "move", "Run_Passive": "full_resource_move"}
+    # Only deployment needs a separate return to idle. Q goes straight to
+    # Idle1, and the attacks already include their return on the same ANM.
     nodes = attacks | set(goals) | {
         "Death", "IdleIn", "IdleIn_To_Idle", "Spell4_Hit", "Spell4_Hit_ToIdle",
-        "Spell1_Hit", "Spell1_Hit_Toidle", "Spell1_Hit_Torun", "Spell1_Hit_To_Passiverun",
+        "Spell1_Hit", "Spell1_Hit_Torun", "Spell1_Hit_To_Passiverun",
         "Attack1_To_PassiveRun", "Attack2_To_PassiveRun", "Attack3_To_PassiveRun",
     }
     with tempfile.TemporaryDirectory() as tmp:
@@ -442,6 +444,15 @@ def build(folder):
             if asset == "gnar-alt":
                 rig["scale"] = [0.01] * 3
                 split_gnar_rock(model)
+            if asset == "pantheon":
+                # Godot disambiguates the Head material from the Head bone.
+                # Restore the skin's surface name without renaming the joint.
+                for material in model.doc["materials"]:
+                    if material.get("name") == "Head2":
+                        material["name"] = "Head"
+                parts = {m.get("name") for m in model.doc["materials"]}
+                if missing := {"Head", "HeadHelmet", "Helmet"} - parts:
+                    raise ValueError(("Re-export Pantheon with both death surfaces", missing))
             if asset == "aatrox":
                 # Skin0 has two graph nodes for this ANM, with different snap and particle events.
                 resheath = next(a for a in model.doc["animations"] if a["name"] == "Aatrox_ReSheath_fullbody_anm")

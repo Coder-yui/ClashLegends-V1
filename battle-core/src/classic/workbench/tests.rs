@@ -70,6 +70,174 @@ fn pantheon_scales_the_windup_and_continues_from_the_release_pose() {
 }
 
 #[test]
+fn pantheon_repeats_the_four_swings_on_the_attack_clock() {
+    // Include the wrap back to the first spear strike. Neither the shield
+    // strike nor the longer third clip may hold the next attack for idle.
+    for rate in [500_u16, 1000, 1250, 1500, 2000] {
+        let (mut w, id, dummy) = pantheon_at_max_range();
+        w.game.battle.actors.get_mut(&id).unwrap().empowerment = Some(crate::status::Empowerment {
+            movement: 1000,
+            attack: rate,
+            damage: 1000,
+            until: 300,
+        });
+        let period = 18_000_u64.div_ceil(u64::from(rate));
+        let windup = 3426_u64.div_ceil(u64::from(rate));
+        let mut hp = w.game.battle.actors[&dummy].hp;
+        for i in 0..5 {
+            let start = 46 + i * period;
+            let release = start + windup - 1;
+            while w.game.tick() < release {
+                w.step();
+                let tick = w.game.tick();
+                let a = &w.game.battle.actors[&id];
+                if tick == 23 {
+                    hp -= 100; // The deployment sweep also hits this target.
+                }
+                if tick < start {
+                    assert!(a.attack.is_none_or(|s| s.start < start));
+                } else {
+                    let s = a.attack.unwrap();
+                    assert_eq!(
+                        (s.start, s.release, u64::from(s.segment)),
+                        (start, release, i)
+                    );
+                    assert_eq!(s.released, tick == release);
+                }
+                if tick == release {
+                    hp -= 72;
+                }
+                assert_eq!(
+                    w.game.battle.actors[&dummy].hp, hp,
+                    "rate {rate} tick {tick}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn pantheon_release_grace_applies_only_to_a_committed_windup() {
+    for (distance, hit) in [(100., true), (100.01, false)] {
+        let (mut w, id, dummy) = pantheon_at_max_range();
+        while w.game.tick() < 48 {
+            w.step();
+        }
+        let actors = &mut w.game.battle.actors;
+        assert_eq!(actors[&id].attack.unwrap().release, 49);
+        let hp = actors[&dummy].hp;
+        actors.get_mut(&dummy).unwrap().pos = Point::new(380., 820. - distance);
+        w.control(id, Control::Root).unwrap();
+        w.step();
+        assert_eq!(
+            w.game.battle.actors[&dummy].hp,
+            hp - if hit { 72 } else { 0 }
+        );
+        while w.game.tick() < 64 {
+            w.step();
+        }
+        let actor = &w.game.battle.actors[&id];
+        assert_eq!(actor.card_state.attacks.swing, u32::from(hit));
+        assert!(actor.attack.is_none());
+    }
+}
+
+#[test]
+fn pantheon_short_spear_uses_the_front_edge_and_spends_only_full_stacks() {
+    use crate::Layer;
+    for (cast_tick, damage, remaining) in [(49, 120, 2.), (103, 240, 0.)] {
+        // Both casts replace recovery on the very step the attack earned a stack.
+        // The strip runs from 22 to 142 in front of the caster, with half-width 20.
+        for (side, ahead, layer, hit) in [
+            (0., 160., Layer::Ground, true),
+            (0., 160.01, Layer::Ground, false),
+            (38., 80., Layer::Ground, true),
+            (38.01, 80., Layer::Ground, false),
+            (38., 22., Layer::Ground, true),
+            (38., 21.99, Layer::Ground, false),
+            (30.8, 156.4, Layer::Ground, true),
+            (30.8, 156.41, Layer::Ground, false),
+            (0., 135., Layer::Air, false),
+            (0., -60., Layer::Ground, false),
+        ] {
+            let (mut w, id, dummy) = pantheon_at_max_range();
+            while w.game.tick() < cast_tick {
+                w.step();
+            }
+            // Isolate the spear boundary from the river at the far end.
+            w.game.battle.map.land_obstacles.clear();
+            w.game.battle.map.ground_obstacles.clear();
+            let pos = w.game.battle.actors[&id].pos;
+            let mut def = w.game.battle.actors[&dummy].def.clone();
+            def.layer = layer;
+            let hp = def.hp;
+            let target = w
+                .game
+                .battle
+                .spawn(Team::Red, pos + Point::new(side, -ahead), def)
+                .unwrap();
+            let before = w.game.battle.actors[&dummy].hp;
+            w.cast(id).unwrap();
+            let cast = &w.game.battle.actors[&id].card_state.cast;
+            assert_eq!((cast.impact_tick, cast.end), (cast_tick + 5, cast_tick + 8));
+            for step in 1..=8 {
+                w.step();
+                let actors = &w.game.battle.actors;
+                let loss = if step < 5 { 0 } else { damage };
+                assert_eq!(actors[&dummy].hp, before - loss);
+                assert_eq!(
+                    actors[&target].hp,
+                    hp - if hit { loss } else { 0 },
+                    "{side} {ahead} {layer:?}"
+                );
+                assert_eq!(actors[&id].pos, pos);
+                if step < 8 {
+                    assert!(actors[&id].attack.is_none());
+                } else {
+                    let next = actors[&id].attack.unwrap();
+                    assert_eq!((next.start, next.release), (cast_tick + 8, cast_tick + 11));
+                }
+            }
+            assert_eq!(w.game.battle.actors[&id].card_state.meter.value, remaining);
+        }
+    }
+}
+
+#[test]
+fn pantheon_short_spear_samples_the_target_on_step_five_only() {
+    for (cast_tick, damage) in [(49, 120), (103, 240)] {
+        for inside_at_impact in [true, false] {
+            let (mut w, id, dummy) = pantheon_at_max_range();
+            while w.game.tick() < cast_tick {
+                w.step();
+            }
+            let center = w.game.battle.actors[&dummy].pos;
+            let outside = center + Point::new(45., 0.);
+            let hp = w.game.battle.actors[&dummy].hp;
+            w.cast(id).unwrap();
+            // Cross the side of the strip just before impact and cross back
+            // before the old deadline. Neither step 4 nor step 6 can hit.
+            for step in 1..=8 {
+                let inside = if step == 5 {
+                    inside_at_impact
+                } else {
+                    !inside_at_impact
+                };
+                w.game.battle.actors.get_mut(&dummy).unwrap().pos =
+                    if inside { center } else { outside };
+                w.step();
+                let loss = if inside_at_impact && step >= 5 {
+                    damage
+                } else {
+                    0
+                };
+                assert_eq!(w.game.battle.actors[&dummy].hp, hp - loss, "step {step}");
+            }
+        }
+    }
+}
+
+#[test]
 fn pantheon_preserves_only_released_stationary_swings() {
     let (mut w, id, dummy) = pantheon_at_max_range();
     for _ in 0..46 {

@@ -68,6 +68,15 @@ for (const [kind, idleClips] of [
 {
   const unit = { kind: "pantheon", team: 0, since: 0, controls: [], movementRate: 1000 };
   const profile = profileFor(unit);
+  const clips = [...clipRoles(profile).keys()];
+  assert.deepEqual(profile.roles.deploy, ["Spell4_Hit", "Spell4_Hit_ToIdle"]);
+  assert.deepEqual(clips.filter(c => /to_?idle|^idlein/i.test(c)), ["Spell4_Hit_ToIdle"]);
+  assert.deepEqual(blendDecision(profile, "Spell1_Hit", { clip: "Idle1" }), { source: "default", ticks: 2 });
+  for (const from of clips) {
+    const nativeDeath = ["Attack1", "Attack2", "Death", "Idle1", "Run_Base", "Run_Passive"].includes(from);
+    assert.deepEqual(blendDecision(profile, from, profile.death),
+      { source: nativeDeath ? "native" : "entry", ticks: 0 }, from + " to Death");
+  }
   const lengths = new Map(timings(profile.asset));
   const duration = name => lengths.get(name);
   const sequence = () => new MotionSequence(profile, duration);

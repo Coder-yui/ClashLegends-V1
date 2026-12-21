@@ -1,0 +1,17 @@
+{
+  "source": "/Applications/League of Legends.app/Contents/LoL",
+  "version": "16.24.8451217+branch.releases-16-24.content.release",
+  "files": {
+    "Champions/Pantheon.wad.client": {
+      "data/characters/pantheon/pantheon.bin": "bd69cd22533c6c18000151dacd146715e1cbc1f3a49b4e5181bdf9df0c4dc201",
+      "data/characters/pantheon/animations/skin0.bin": "2c27a12d78a27d43dc2b88d505125f66dff81fc9f12a7c36517f58affa20982e"
+    },
+    "Scripts.wad.client": {
+      "data/characters/pantheon/spells/pantheonq.luabin64": "6f052729fe35a3ef2217b730e51133ad8dd37014ed46023481c532dbc0de8774",
+      "data/characters/pantheon/spells/pantheonq.preload": "a59b6747015e04d96a0ea6bb0117cfb76c31dd505d44c5991edb80dcc4808cd4",
+      "data/characters/pantheon/spells/pantheonqmarker.luabin64": "ca86c918b5d51dada0b0bfb0eaaad5acacd4b498d78f009de0e930d74a9b2303",
+      "data/characters/pantheon/spells/pantheonqtap.luabin64": "d59ba6b6fa20967f80a244c78902b6de77b17cb4a76964399e96d9933b00b259",
+      "data/characters/pantheon/spells/pantheonqtap.preload": "637d1bd3df12a218bc2f20e14c6f4ddb713a8099bd294287bbce8cf1da025bc5"
+    }
+  }
+}

@@ -2616,26 +2616,9 @@
           "Run_Passive",
           "Spell1_Hit",
           "Spell1_Hit_To_Passiverun",
-          "Spell1_Hit_Toidle",
           "Spell1_Hit_Torun",
           "Spell4_Hit",
           "Spell4_Hit_ToIdle"
-        ]
-      ],
-      [
-        0.0,
-        "Spell1_Hit_Toidle",
-        [
-          "Attack1",
-          "Attack2",
-          "Attack3",
-          "Death",
-          "Idle1",
-          "Run_Base",
-          "Run_Passive",
-          "Spell1_Hit",
-          "Spell1_Hit_Toidle",
-          "Spell1_Hit_Torun"
         ]
       ],
       [
@@ -2650,7 +2633,6 @@
           "Run_Base",
           "Run_Passive",
           "Spell1_Hit",
-          "Spell1_Hit_Toidle",
           "Spell1_Hit_Torun"
         ]
       ],
@@ -2670,7 +2652,6 @@
           "Run_Passive",
           "Spell1_Hit",
           "Spell1_Hit_To_Passiverun",
-          "Spell1_Hit_Toidle",
           "Spell1_Hit_Torun",
           "Spell4_Hit",
           "Spell4_Hit_ToIdle"
@@ -2692,7 +2673,6 @@
           "Run_Passive",
           "Spell1_Hit",
           "Spell1_Hit_To_Passiverun",
-          "Spell1_Hit_Toidle",
           "Spell1_Hit_Torun",
           "Spell4_Hit",
           "Spell4_Hit_ToIdle"
@@ -2714,7 +2694,6 @@
           "Run_Passive",
           "Spell1_Hit",
           "Spell1_Hit_To_Passiverun",
-          "Spell1_Hit_Toidle",
           "Spell1_Hit_Torun",
           "Spell4_Hit",
           "Spell4_Hit_ToIdle"
@@ -2736,7 +2715,6 @@
           "Run_Passive",
           "Spell1_Hit",
           "Spell1_Hit_To_Passiverun",
-          "Spell1_Hit_Toidle",
           "Spell1_Hit_Torun",
           "Spell4_Hit",
           "Spell4_Hit_ToIdle"
@@ -2758,7 +2736,6 @@
           "Run_Passive",
           "Spell1_Hit",
           "Spell1_Hit_To_Passiverun",
-          "Spell1_Hit_Toidle",
           "Spell1_Hit_Torun",
           "Spell4_Hit",
           "Spell4_Hit_ToIdle"

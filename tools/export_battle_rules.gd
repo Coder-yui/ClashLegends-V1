@@ -148,6 +148,10 @@ func _initialize() -> void:
 			skill.transform_impact_delay = skill.impact_delay
 			skill.length = 220
 			skill.width = 80
+	# PantheonQTap.spellCastTime. Keep the total action lock at 0.4 s.
+	for skill in cards.pantheon.active_skills:
+		if skill.id == "pantheon.comet-spear":
+			skill.impact_delay = 0.25
 	for skill in cards.sett.active_skills:
 		if skill.id == "sett.haymaker":
 			skill.uninterruptible_by = ["stun", "knockback"]
