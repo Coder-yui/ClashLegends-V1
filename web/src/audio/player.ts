@@ -297,10 +297,11 @@ export class BattleAudio {
         const profile = profileForSound(sound.kind, sound.team, sound.form, this.me);
         const lead =
           sound.phase === "windup" ? profile.attack_swing_lead_time : undefined;
+        const leadTicks = lead === undefined ? undefined : lead * ticksPerSecond;
         const due =
-          lead === undefined || sound.release === undefined
+          leadTicks === undefined || sound.release === undefined
             ? e.tick
-            : Math.max(e.tick, sound.release - lead * ticksPerSecond);
+            : Math.max(e.tick, sound.release - leadTicks);
         for (const selection of soundEvents(sound, this.me)) {
           const grouped = profile.attack_hit_once_by_segment;
           const group =
@@ -326,6 +327,7 @@ export class BattleAudio {
             contact: contactKey(sound, family, due),
             seq: e.seq,
             tick: due,
+            leadTicks,
             sound: impact ? { ...sound, position: impact } : sound,
             deadline: Infinity,
           });
@@ -337,6 +339,19 @@ export class BattleAudio {
     if (!this.pending.length) return;
     const ready: PendingSound[] = [];
     this.pending = this.pending.filter((item) => {
+      // The start event carries only the first forecast. Follow the same
+      // swing until its sound starts, including a zero lead and fractional ticks.
+      if (item.leadTicks !== undefined) {
+        const { owner, key, release } = item.sound;
+        const attack = frame.units.find(u => u.id === owner)?.attack;
+        if (attack?.start === key && attack.release !== release) {
+          // A speedup can move the desired onset into the past. The first
+          // snapshot reporting the change is then the earliest possible cue.
+          item.tick = Math.max(key, attack.release - item.leadTicks, Math.min(frame.tick, attack.release));
+          item.sound = { ...item.sound, release: attack.release };
+          item.deadline = Infinity;
+        }
+      }
       if (item.tick > shown) return true;
       // Allow one extra tick for these scene changes without clipping speech or the cast.
       const { kind, phase } = item.sound;

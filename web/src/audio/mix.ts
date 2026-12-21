@@ -8,6 +8,7 @@ export interface PendingSound {
   seq: number;
   tick: number;
   sound: BattleSound;
+  leadTicks?: number;
   contact?: string;
 }
 

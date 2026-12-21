@@ -383,6 +383,48 @@ try {
       stasisGain, deathGains,
     };
   });
+  const swings = await page.evaluate(async () => {
+    const kinds = ["anivia", "belveth", "sona", "tryndamere", "voidfish_ranged",
+      "voidfish_ranged_army", "voidfish_ranged_single"];
+    const plays = [];
+    const audio = new battle.BattleAudio(0, e => {
+      if (e.action === "play") plays.push([e.sound.key, e.shown]);
+    });
+    const base = { units: [], areas: [], shots: [], hand: [], spells: [], map: { width: 100 } };
+    audio.prepare(base, kinds);
+    while (audio.preparing) await new Promise(r => setTimeout(r, 5));
+    audio.render({ ...base, tick: 0, cues: [] }, 0, 1, true, 0);
+    function trial(kind, forecast, change, revised, cancel = false) {
+      audio.reset(0);
+      plays.length = 0;
+      let seq = 0;
+      for (let shown = 20; shown <= 38; shown += .5) {
+        const tick = Math.floor(shown), cues = [];
+        const start = cancel && tick >= change ? change : 20;
+        const release = tick >= change ? revised : forecast;
+        if (cancel && shown === change)
+          cues.push({ tick, seq: ++seq, fact: { kind: "attackCancelled", data: { id: 7, start: 20 } } });
+        if (shown === start)
+          cues.push({ tick, seq: ++seq, fact: { kind: "attackStarted", data: [7, 9] },
+            sounds: [{ kind, owner: 7, key: start, team: 0, phase: "windup", release,
+              position: { x: 50, y: 0 } }] });
+        const units = [{ id: 7, kind, team: 0, attack: { start, release } }];
+        audio.render({ ...base, units, tick, cues }, shown, 1, true, seq);
+      }
+      return plays.slice();
+    }
+    const times = kinds.map(kind => [trial(kind, 32, 22, 35), trial(kind, 32, 22, 30)]);
+    const caught = trial("sona", 32, 25, 26);
+    const heard = trial("tryndamere", 26, 22, 35);
+    const restart = trial("voidfish_ranged", 32, 24, 35, true);
+    audio.dispose();
+    return { times, caught, heard, restart };
+  });
+  assert.deepEqual(swings.times, [1.5, 0, 2, 8, 2, 2, 2].map(lead =>
+    [[[20, 35 - lead]], [[20, 30 - lead]]]));
+  assert.deepEqual(swings.caught, [[20, 25]]);
+  assert.deepEqual(swings.heard, [[20, 20]]);
+  assert.deepEqual(swings.restart, [[24, 33]]);
   assert.deepEqual(result.preloaded, [false, true, true, false, true, true, false, true, true]);
   assert.equal(result.finished, 24);
   assert.deepEqual(result.admitted, Array.from({ length: 25 }, (_, i) => 2000 + i));
