@@ -267,6 +267,7 @@ window.replay = async (url) => {
     .map(([key, value]) => ({key, start: value.start, age: value.sampleAge, position: value.position.toArray(),
       rotation: value.rotation.toArray(), drawn: !!value.actor?.drawn }));
   const previousClips = new Map(), motionEdges = new Map();
+  const swingParticles = new Map();
   const castIds = new Set(), splatSeeks = [], deathSeeks = [], cometSeeks = [];
   const cometSeekError = {};
   const shrinePositions = new Set();
@@ -274,7 +275,20 @@ window.replay = async (url) => {
   let shieldsOnly = 0;
   let jayceRig;
   // Short-lived fist and card trails can start and finish between 20 Hz snapshots.
-  const samples = attacks ? frames.flatMap(f => [0, .25, .5, .75].map(sub => [f, f.tick + sub]))
+  // With changing attack speed, interpolate two actual progress samples.
+  // Extrapolating the old forecast can cross a marker twice.
+  const windups = new URLSearchParams(location.search).has("windups");
+  const samples = windups ? frames.flatMap((f, index) => {
+    const next = frames[index + 1];
+    if (!next || next.tick !== f.tick + 1) return [[f, f.tick]];
+    const clock = new BattleClock();
+    clock.push(f, 0);
+    clock.push(next, 50);
+    return [0, 12.5, 25, 37.5].map(ms => {
+      const {frame, tick} = clock.sample(100 + ms);
+      return [frame, tick];
+    });
+  }) : attacks ? frames.flatMap(f => [0, .25, .5, .75].map(sub => [f, f.tick + sub]))
     : frames.map(f => [f, f.tick]);
   for (const [f, tick] of samples) {
     if (attacks && tick === f.tick) await new Promise(r => setTimeout(r, 0));
@@ -285,12 +299,57 @@ window.replay = async (url) => {
         await new Promise((r) => setTimeout(r, 5));
       m.render(f, tick);
     }
+    for (const shot of f.shots) {
+      if (shot.volley || shot.born !== tick) continue;
+      const socket = m.launches.get(shot.id)?.world;
+      const point = shot.sourceKind === "evolution_turret"
+        ? fx.comets?.views.get(shot.id)?.head.position
+        : fx.instances.get("shot/" + shot.id)?.position;
+      if (socket) check(shot.sourceKind + " starts at its release socket",
+        point && socket.distanceTo(point) < .001);
+      else if (shot.sourceKind === "ziggs") check("bomb starts at the published origin",
+        point && almost(point.toArray(), world(shot.origin, f, 28)));
+    }
     // Measure transitions from the same mixer that supplies the effect sockets.
     // Remember the first observation of a pair, including interrupted re-entry.
     for (const unit of f.units) {
       const actor = m.actors.get(unit.id);
       if (!actor) continue;
       const pose = actor.playing(true), last = previousClips.get(unit.id);
+      if (unit.kind === "sion") {
+        const visible = new Set();
+        actor.root.traverseVisible(node => {
+          if (node.isMesh) for (const material of [node.material].flat()) visible.add(material.name);
+        });
+        check("Sion keeps his axe until the passive body takes over",
+          visible.has("Sion") && visible.has("Weapon2") === (pose.profileAsset === "sion"));
+      }
+      if (unit.attack && pose.motionKey?.startsWith("swing:")) {
+        const sweep = pose.clip === "Hecarim_Spell1_anm" ? ["hecarim/qcas", "hecarim/qbuf"] :
+          (unit.kind === "enraged_reksai" || (unit.kind === "reksai" && unit.attack.empowered)) &&
+            ["Spell1", "Spell1B"].includes(pose.clip)
+            ? [pose.clip === "Spell1B" ? "reksai/swipe_second" : "reksai/swipe"] : [];
+        for (const name of sweep) {
+          const item = [...fx.instances.values()].find(i => i.seen && i.owner === unit.id && i.name === name);
+          check(name + " samples the current attack pose", item && approach(item.sampleAge, pose.time, 1e-6));
+        }
+        if (["azir", "ekko", "malzahar"].includes(unit.kind)) {
+          const clip = animationClipEffects(pose.profileAsset, pose.clip);
+          for (const event of clip?.events ?? []) {
+            const items = [...fx.instances.values()].filter(i => i.owner === unit.id && i.seen && i.name === event.system);
+            const active = pose.time >= (event.frame ?? 0) / clip.fps;
+            check(event.system + " follows the clip marker", !!items.length === active);
+            if (!active) continue;
+            const key = [unit.id, unit.attack.start, pose.clip, event.system].join("/");
+            const previous = swingParticles.get(key);
+            if (!previous) swingParticles.set(key, new Set(items));
+            else if (tick === unit.attack.release)
+              check(event.system + " continues across the release cut", items.every(i => previous.has(i)));
+            if (!event.frame) check(event.system + " keeps its original start after an interruption",
+              items.every(i => i.start === unit.attack.start));
+          }
+        }
+      }
       if (!pose.clip || (last && last.motionKey === pose.motionKey && last.clip === pose.clip &&
           last.profileAsset === pose.profileAsset)) continue;
       previousClips.set(unit.id, pose);
@@ -510,7 +569,8 @@ window.replay = async (url) => {
               target: shot.target, baron: !!shot.baron, system: item.name, flightScale: item.dimensions.scale, clip: pose.clip,
               time: pose.time, bone, socket: joint.toArray(), origin: item.position.toArray(), distance});
             check("Minion missile is created on its source release marker", fired?.tick === tick &&
-              approach(pose.time, id === "siege_minion" ? 9/30 : 14/30, 0.0001));
+              approach(pose.time, id === "siege_minion" ? 9/30 :
+                body.profile.asset === "ranged-order" ? 14.1/30 : 14/30, 0.0001));
             check("Minion missile starts at the posed weapon socket", distance < 0.01);
           }
           const sample = minionShots.get(shot.id);
@@ -817,7 +877,9 @@ window.replay = async (url) => {
         const pose = actor.playing();
         check("weapon track leaves body free", !pose.clip?.endsWith("_Passive"));
         if (u.attack?.release === tick && u.attack.released) {
-          const first = u.attack.first, charged = u.attack.role === "active_buff_attack" && !first;
+          const first = u.attack.first, charged = u.attack.hyperCharge && !first && !u.alternateForm;
+          check("host selects the opener even during Hyper Charge",
+            u.attack.role === (first ? "first_strike_attack" : charged ? "active_buff_attack" : "attack"));
           const marker = u.alternateForm ? 0.30 : charged ? 0.152 : 0.12;
           check("release samples source marker", approach(pose.time, marker, 0.0001));
           if (first) check("passive attack pose", pose.clip === (u.alternateForm ? "Crit" : "Ranged_Attack2"));

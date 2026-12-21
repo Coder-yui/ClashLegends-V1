@@ -26,8 +26,9 @@ const factions = process.argv.includes("--factions");
 const encounters = process.argv.includes("--encounters");
 const attacks = process.argv.includes("--attacks");
 const swings = process.argv.includes("--swings");
+const windups = process.argv.includes("--windups");
 const derivatives = process.argv.includes("--derivatives");
-const roster = swings || summons || encounters || factions || attacks || derivatives || process.argv.includes("--roster");
+const roster = windups || swings || summons || encounters || factions || attacks || derivatives || process.argv.includes("--roster");
 const results = {},
   allErrors = [];
 try {
@@ -67,7 +68,7 @@ try {
     });
     await page.goto("http://audit.test/?seat=" + seat + (mobile ? "&vfx=low" : "") + (roster ? "&roster=1" : "") +
       (factions ? "&factions=1" : "") + (attacks || swings ? "&attacks=1" : "") +
-      (swings ? "&swings=1" : ""));
+      (swings ? "&swings=1" : "") + (windups ? "&windups=1" : ""));
     if (structures) await page.locator("canvas").click(); // Unlock Web Audio for the nexus lifecycle.
     for (const f of files.slice(start, start + 6)) {
       const id = f.slice(0, -6);
@@ -149,6 +150,10 @@ for (const id of structures ? [
   "turret/break_1", "turret/break_2", "turret/break_3", "turret/explosion", "turret/red_explosion",
   "minion/blue_birth", "minion/red_birth", "inhibitor/activation", "inhibitor/blue_activation",
   "nexus/idle", "nexus/explosion", "nexus/red_idle", "nexus/red_explosion", "inhibitor/explosion", "inhibitor/blue_explosion", "inhibitor/idle", "inhibitor/blue_idle", "gold_ward/death",
+] : windups ? [
+  "azir/cast1", "azir/cast2", "azir/beam", "azir/hit",
+  "jinx/rocket_cast", "jinx/rocket", "jinx/bullet", "teemo/bolt", "teemo/blind",
+  "kayle/hit", Number(seat) === 0 ? "sru_chaosminionranged/bolt" : "sru_orderminionranged/bolt",
 ] : swings ? [
   "aatrox/aa_trail_01", "aatrox/aa_trail_02", "aatrox/aa_trail_03", "aatrox/passive_trail",
   "aatrox/r_attack_01", "aatrox/r_attack_02", "jayce/swipe_l", "jayce/swipe_r",

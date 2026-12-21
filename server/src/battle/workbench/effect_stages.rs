@@ -38,6 +38,16 @@ fn jayce_instant_hyper_charge_release_cancels_only_the_previous_windup() {
     };
     assert_eq!(at_release("attackReleased", "source"), [json!(341)]);
     assert_eq!(at_release("attackCancelled", "id"), [json!(340)]);
+    let field = world.game().view(Team::Blue).field;
+    let shot = field
+        .units
+        .iter()
+        .find(|u| u.id == jayce)
+        .unwrap()
+        .attack
+        .unwrap();
+    assert_eq!(shot.role, Some("first_strike_attack"));
+    assert_eq!(shot.hyper_charge, Some(true));
 }
 
 #[test]
@@ -132,10 +142,18 @@ fn export_effect_stages() {
     let catalog: Value =
         serde_json::from_str(include_str!("../../../../content/catalog.json")).unwrap();
     let roster_mode = std::env::var("CLASH_EFFECT_ROSTER").ok();
+    let swing_speed = std::env::var("CLASH_SWING_SPEED")
+        .ok()
+        .map(|mode| match mode.as_str() {
+            "slow" => false,
+            "fast" => true,
+            _ => panic!("expected slow or fast"),
+        });
     let roster = roster_mode.is_some();
     let encounters = roster_mode.as_deref() == Some("encounters");
     let summons = roster_mode.as_deref() == Some("summons");
     let swings = roster_mode.as_deref() == Some("swings");
+    let timing = matches!(roster_mode.as_deref(), Some("timing" | "windups"));
     let attacks = std::env::var_os("CLASH_EFFECT_ATTACKS").is_some();
     let rules: Value =
         serde_json::from_str(include_str!("../../../../content/battle_rules.json")).unwrap();
@@ -158,6 +176,30 @@ fn export_effect_stages() {
         .into_iter()
         .map(|name| (name, Team::Blue, 0))
         .collect(),
+        // Keep an uninterrupted target through multiple swings. These forms and
+        // empowered attacks are often preempted in the general effect scenes.
+        Some("windups") => vec![
+            ("azir", Team::Blue, 0),
+            ("jinx", Team::Red, 0),
+            ("kayle", Team::Blue, 0),
+            ("ranged_minion", Team::Red, 0),
+            ("teemo", Team::Blue, 0),
+        ],
+        Some("timing") => vec![
+            ("anivia", Team::Blue, 0),
+            ("belveth", Team::Blue, 0),
+            ("gnar", Team::Blue, 0),
+            ("gnar", Team::Red, 0),
+            ("jinx", Team::Blue, 0),
+            ("nocturne", Team::Blue, 0),
+            ("nocturne", Team::Blue, 1),
+            ("ornn", Team::Blue, 0),
+            ("rift_herald", Team::Blue, 0),
+            ("sion", Team::Blue, 0),
+            ("yorick", Team::Blue, 0),
+            ("enraged_reksai", Team::Blue, 0),
+            ("nest_reksai", Team::Blue, 0),
+        ],
         Some("encounters") => [
             "aurelionsol",
             "ivern",
@@ -297,6 +339,8 @@ fn export_effect_stages() {
         // standing red lane tower's attack radius.
         let origin = if encounters {
             Point::new(380., 340.)
+        } else if timing && name == "ranged_minion" {
+            Point::new(380., 430.)
         } else if attacks {
             Point::new(380., 940.)
         } else if roster_mode.as_deref() == Some("factions") {
@@ -304,7 +348,13 @@ fn export_effect_stages() {
         } else {
             Point::new(380., 820.)
         };
-        let opponent = if (attacks && name == "garen") || (encounters && name == "voidmite") {
+        let opponent = if timing {
+            if team == Team::Red || matches!(name, "rift_herald" | "ornn" | "belveth") {
+                "training_dummy"
+            } else {
+                "training_unit_dummy"
+            }
+        } else if (attacks && name == "garen") || (encounters && name == "voidmite") {
             "training_dummy"
         } else if encounters || attacks || swings {
             "training_unit_dummy"
@@ -431,7 +481,9 @@ fn export_effect_stages() {
         );
         let mut cursor = 0;
         let mut past = origin;
-        for tick in 0..if roster_mode.as_deref() == Some("factions") {
+        for tick in 0..if timing {
+            245
+        } else if roster_mode.as_deref() == Some("factions") {
             190
         } else if encounters {
             305
@@ -577,7 +629,16 @@ fn export_effect_stages() {
             }
             // Leave the base and encounter gates intact for natural spawns and
             // destruction. The roster gate sacrifices itself after its first spawn.
-            if (name != "void_gate" || (roster && !encounters && tick == 55))
+            if timing {
+                match (name, tick) {
+                    ("gnar", 29) => lab.world.transform(selected.unwrap()).unwrap(),
+                    ("sion", 62) => lab.world.kill(selected.unwrap()).unwrap(),
+                    ("jinx", 94) if team == Team::Red => lab.edit(Edit::Cast).unwrap(),
+                    ("jinx", 44) if team == Team::Blue => lab.edit(Edit::Cast).unwrap(),
+                    ("nocturne" | "yorick" | "teemo", 55) => lab.edit(Edit::Cast).unwrap(),
+                    _ => {}
+                }
+            } else if (name != "void_gate" || (roster && !encounters && tick == 55))
                 && (!encounters
                     || tick == 55
                     || (name == "rift_herald" && tick == 85)
@@ -593,6 +654,12 @@ fn export_effect_stages() {
                 && (name != "jayce" || [310, 340].contains(&tick))
             {
                 let _ = lab.edit(Edit::Cast);
+            }
+            if let Some(fast) = swing_speed {
+                clash_battle_core::classic::workbench::fixtures::vary_swing_speed(
+                    &mut lab.world,
+                    fast,
+                );
             }
             lab.world.step();
             let mut v: Value = serde_json::from_str(&lab.snapshot()).unwrap();

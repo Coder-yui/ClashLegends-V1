@@ -1,0 +1,52 @@
+单位,名称,组别,席位,编号,起点T,终点或末个持续步T,范围,特效@首见实例T/首次绘制T,相关声音@展示T,宿主场景
+tibbers,提伯斯,基准,0,14,271,280,出手与死亡同一步，末步无存活模型,airdrop_bear/swipe2@278.5/278.75,windup@271 | hit@280 | death@280,spells/airdrop_bear-1-0.jsonl
+tibbers,提伯斯,基准,1,14,271,280,出手与死亡同一步，末步无存活模型,airdrop_bear/swipe2@278.5/278.75,windup@271 | hit@280 | death@280,spells/airdrop_bear-1-0.jsonl
+tibbers,提伯斯,基准,0,14,271,280,出手与死亡同一步，末步无存活模型,airdrop_bear/swipe2@278.5/278.75,windup@271 | hit@280 | death@280,spells/airdrop_bear-1-1.jsonl
+tibbers,提伯斯,基准,1,14,271,280,出手与死亡同一步，末步无存活模型,airdrop_bear/swipe2@278.5/278.75,windup@271 | hit@280 | death@280,spells/airdrop_bear-1-1.jsonl
+aurelionsol,龙王,基准,0,10,20,55,持续攻击，次步停层,aurelionsol_q/end@20/20.5、aurelionsol_q@20/20.5,continuous_attack:sustain@20 | continuous_attack:release@20 | continuous_attack:start@20 | continuous_attack:sustain@56 停 | continuous_attack:end@56,roster/aurelionsol--Blue--0.jsonl
+aurelionsol,龙王,中途减速,0,10,20,55,持续攻击，次步停层,aurelionsol_q/end@20/20.5、aurelionsol_q@20/20.5,continuous_attack:sustain@20 | continuous_attack:release@20 | continuous_attack:start@20 | continuous_attack:sustain@56 停 | continuous_attack:end@56,roster/aurelionsol--Blue--0.jsonl
+aurelionsol,龙王,中途加速,0,10,20,55,持续攻击，次步停层,aurelionsol_q/end@20/20.5、aurelionsol_q@20/20.5,continuous_attack:sustain@20 | continuous_attack:release@20 | continuous_attack:start@20 | continuous_attack:sustain@56 停 | continuous_attack:end@56,roster/aurelionsol--Blue--0.jsonl
+fiddlesticks,远古恐惧,基准,0,10,20,59,持续攻击，次步停层,fiddlesticks/channel@20/20.75、fiddlesticks/tether@20/20.75,continuous_attack:sustain@20 | continuous_attack:start@20 | continuous_attack:sustain@60 停,derivatives/fiddlesticks--Blue--0.jsonl
+fiddlesticks,远古恐惧,中途减速,0,10,20,59,持续攻击，次步停层,fiddlesticks/channel@20/20.75、fiddlesticks/tether@20/20.75,continuous_attack:sustain@20 | continuous_attack:start@20 | continuous_attack:sustain@60 停,derivatives/fiddlesticks--Blue--0.jsonl
+fiddlesticks,远古恐惧,中途加速,0,10,20,59,持续攻击，次步停层,fiddlesticks/channel@20/20.75、fiddlesticks/tether@20/20.75,continuous_attack:sustain@20 | continuous_attack:start@20 | continuous_attack:sustain@60 停,derivatives/fiddlesticks--Blue--0.jsonl
+scarecrow,草间人,基准,0,11,40,55,持续攻击，次步停层,fiddlesticks/channel@40/40.75、fiddlesticks/tether@40/40.75,continuous_attack:sustain@40 | continuous_attack:start@40 | continuous_attack:sustain@56 停,roster/scarecrow--Blue--0.jsonl
+scarecrow,草间人,中途减速,0,11,40,55,持续攻击，次步停层,fiddlesticks/channel@40/40.75、fiddlesticks/tether@40/40.75,continuous_attack:sustain@40 | continuous_attack:start@40 | continuous_attack:sustain@56 停,roster/scarecrow--Blue--0.jsonl
+scarecrow,草间人,中途加速,0,11,40,55,持续攻击，次步停层,fiddlesticks/channel@40/40.75、fiddlesticks/tether@40/40.75,continuous_attack:sustain@40 | continuous_attack:start@40 | continuous_attack:sustain@56 停,roster/scarecrow--Blue--0.jsonl
+scuttle_crab,峡谷迅捷蟹,基准,0,10,23,145,持续修复，片尾仍在持续,scuttle_crab/foot@23/23,mend:sustain@23,roster/scuttle_crab--Blue--0.jsonl
+scuttle_crab,峡谷迅捷蟹,中途减速,0,10,23,145,持续修复，片尾仍在持续,scuttle_crab/foot@23/23,mend:sustain@23,roster/scuttle_crab--Blue--0.jsonl
+scuttle_crab,峡谷迅捷蟹,中途加速,0,10,23,145,持续修复，片尾仍在持续,scuttle_crab/foot@23/23,mend:sustain@23,roster/scuttle_crab--Blue--0.jsonl
+void_scuttle_crab,虚空迅捷蟹,基准,0,10,22,55,持续修复，次步停层,void_scuttle_crab/foot@22/22,mend:sustain@22 | mend:sustain@56 停,roster/void_scuttle_crab--Blue--0.jsonl
+void_scuttle_crab,虚空迅捷蟹,中途减速,0,10,22,55,持续修复，次步停层,void_scuttle_crab/foot@22/22,mend:sustain@22 | mend:sustain@56 停,roster/void_scuttle_crab--Blue--0.jsonl
+void_scuttle_crab,虚空迅捷蟹,中途加速,0,10,22,55,持续修复，次步停层,void_scuttle_crab/foot@22/22,mend:sustain@22 | mend:sustain@56 停,roster/void_scuttle_crab--Blue--0.jsonl
+void_spawn,虚空兽,基准,0,10,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,roster/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,基准,0,11,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,roster/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途加速,0,8,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,curated/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途加速,0,9,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,curated/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途加速,0,9,162,178,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@178/178.5、void_spawn/trail@162/162.75,sacrifice:impact@178,encounters/void_spawn--Red--0.jsonl
+void_spawn,虚空兽,基准,0,8,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,curated/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途加速,0,10,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,roster/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途加速,0,11,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,roster/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途减速,0,8,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,curated/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途减速,0,9,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,curated/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途减速,0,9,162,178,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@178/178.5、void_spawn/trail@162/162.75,sacrifice:impact@178,encounters/void_spawn--Red--0.jsonl
+void_spawn,虚空兽,基准,0,9,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,curated/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途减速,0,10,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,roster/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,中途减速,0,11,25,41,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@41/41.5、void_spawn/trail@25/25.75,sacrifice:impact@41 | sacrifice:impact@41,roster/void_spawn--Blue--0.jsonl
+void_spawn,虚空兽,基准,0,9,162,178,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@178/178.5、void_spawn/trail@162/162.75,sacrifice:impact@178,encounters/void_spawn--Red--0.jsonl
+void_spawn_single,虚空兽（单只）,基准,0,9,62,78,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@78/78.5、void_spawn/trail@62/62.75,sacrifice:impact@78,curated/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途加速,0,9,62,78,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@78/78.5、void_spawn/trail@62/62.75,sacrifice:impact@78,curated/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途加速,0,10,24,40,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@40/40.5、void_spawn/trail@24/24.75,sacrifice:impact@40,derivatives/void_spawn_single--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途加速,0,14,59,75,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@75/75.5、void_spawn/trail@59/59、void_spawn/trail@59/59.75,sacrifice:impact@75,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途加速,0,17,82,98,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@98/98.5、void_spawn/trail@82/82.75,sacrifice:impact@98,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途加速,0,16,85,101,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@101/101.5、void_spawn/trail@85/85、void_spawn/trail@85/85.75,sacrifice:impact@101,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途减速,0,9,62,78,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@78/78.5、void_spawn/trail@62/62.75,sacrifice:impact@78,curated/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途减速,0,10,24,40,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@40/40.5、void_spawn/trail@24/24.75,sacrifice:impact@40,derivatives/void_spawn_single--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途减速,0,11,210,226,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@226/226.5、void_spawn/trail@210/210.75,sacrifice:impact@226,encounters/void_gate--Red--0.jsonl
+void_spawn_single,虚空兽（单只）,中途减速,0,13,59,75,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@75/75.5、void_spawn/trail@59/59、void_spawn/trail@59/59.75,sacrifice:impact@75,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途减速,0,16,82,98,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@98/98.5、void_spawn/trail@82/82.75,sacrifice:impact@98,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,中途减速,0,15,85,101,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@101/101.5、void_spawn/trail@85/85、void_spawn/trail@85/85.75,sacrifice:impact@101,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,基准,0,10,24,40,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@40/40.5、void_spawn/trail@24/24.75,sacrifice:impact@40,derivatives/void_spawn_single--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,基准,0,11,210,226,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@226/226.5、void_spawn/trail@210/210.75,sacrifice:impact@226,encounters/void_gate--Red--0.jsonl
+void_spawn_single,虚空兽（单只）,基准,0,13,59,75,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@75/75.5、void_spawn/trail@59/59、void_spawn/trail@59/59.75,sacrifice:impact@75,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,基准,0,17,82,98,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@98/98.5、void_spawn/trail@82/82.75,sacrifice:impact@98,roster/void_gate--Blue--0.jsonl
+void_spawn_single,虚空兽（单只）,基准,0,16,85,101,牺牲跃击，按路径到达步查同组爆点和声音,void_spawn/burst@101/101.5、void_spawn/trail@85/85、void_spawn/trail@85/85.75,sacrifice:impact@101,roster/void_gate--Blue--0.jsonl

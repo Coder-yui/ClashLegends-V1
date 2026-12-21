@@ -2,6 +2,29 @@
 use super::{battle_cards, objects, Workbench};
 use crate::{vitals::Change, Action, Id, Point, Team, UnitDef};
 
+/// Change the next three steps after windup begins, then let the modifier expire.
+/// Keep the real attack clock, target selection and presentation events intact.
+pub fn vary_swing_speed(world: &mut Workbench, fast: bool) {
+    let battle = &mut world.game.battle;
+    let tick = battle.tick;
+    for actor in battle.actors.values_mut() {
+        let Some(swing) = actor.attack else { continue };
+        if swing.start != tick || swing.released {
+            continue;
+        }
+        if !fast {
+            actor.apply_slow(tick, actor.id, 1000, 500, tick + 4);
+        } else if actor.empowerment.is_none() {
+            actor.empowerment = Some(crate::status::Empowerment {
+                movement: 1000,
+                attack: 1500,
+                damage: 1000,
+                until: tick + 4,
+            });
+        }
+    }
+}
+
 struct Encounter<'a> {
     world: Workbench,
     observe: &'a mut dyn FnMut(&mut Workbench),
