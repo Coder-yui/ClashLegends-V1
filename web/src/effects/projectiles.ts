@@ -147,8 +147,14 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       }
     }
     // A newly published shot has already advanced one simulation step.
-    if (!homing && (s.sourceKind === "ashe" || s.sourceKind === "jinx") && item.muzzle)
-      item.position.lerp(item.muzzle, Math.max(0, 1 - (tick - s.born) / 2));
+    if (!homing && (!s.volley || s.sourceKind === "ashe" || s.sourceKind === "jinx")) {
+      const weight = Math.max(0, 1 - (tick - s.born) / 2);
+      if (item.muzzle) item.position.lerp(item.muzzle, weight);
+      // Ziggs has an empty start bone. Use the recorded origin at his launch height.
+      else if (s.sourceKind === "ziggs" && weight > 0)
+        item.position.lerp(scene.point.set(sign * (s.origin.x - frame.map.width / 2),
+          height, sign * (s.origin.y - frame.map.height / 2)), weight);
+    }
     if (scene.tracks.has(b.system)) scene.shots.add(s.id);
   }
   for (const w of frame.waves ?? []) {

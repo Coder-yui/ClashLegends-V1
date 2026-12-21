@@ -2,6 +2,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import art from "../src/model-art-scales.json" with { type: "json" };
+import rig from "../src/model-effect-scales.json" with { type: "json" };
+import shields from "../src/model-shields.json" with { type: "json" };
 
 const banks = JSON.parse(readFileSync(new URL("../src/battle-audio-banks.json", import.meta.url)));
 const { events } = banks.profiles[banks.variants["sun_disc/0/0"]];
@@ -112,7 +115,7 @@ try {
         if (collapse) debris.push([detail.tick, collapse.sampleAge, collapse.particles]);
         for (const e of detail.effects ?? []) {
           if (["locket", "sun_disc/shield", "sun_disc/pop"].includes(e.system))
-            aegis[e.key] ??= [e.system, e.start];
+            aegis[e.key] ??= [e.system, e.start, e.scale[0]];
           if (e.system.startsWith("sun_disc/") || e.system === "locket")
             fx[e.system] ??= [
               detail.tick,
@@ -245,10 +248,7 @@ try {
     ]) {
       const info = record.fx["sun_disc/" + key];
       assert.ok(info && info[3] > 0, key);
-      if (key === "shield" || key === "pop") {
-        // Both target dummy rigs have the same resting body sphere.
-        assert.ok(Math.abs(info[2] * 124.629 - 49.390) < .002, key + " " + info[2]);
-      } else assert.ok(Math.abs(info[2] - 0.4) < 1e-6, key);
+      if (key !== "shield" && key !== "pop") assert.ok(Math.abs(info[2] - 0.4) < 1e-6, key);
     }
     assert.equal(record.fx.locket[1], start);
     assert.equal(record.fx.locket[2] * 614, 270);
@@ -302,7 +302,13 @@ try {
     assert.equal(tick("bolt"), tick("cast") + 3);
     assert.equal(tick("shield"), start);
     // Two recipients. One shield is depleted, the other outlives the caster.
-    assert.deepEqual(Object.values(record.aegis).sort(), [
+    const dummy = team ? "target_dummy-red" : "target_dummy-blue";
+    const shieldRadius = shields[dummy].radius * 40 * art.target_dummy / rig[dummy];
+    for (const [key, , scale] of Object.values(record.aegis)) {
+      if (key !== "locket")
+        assert.ok(Math.abs(scale * 124.629 - shieldRadius) < .002, key + " " + scale);
+    }
+    assert.deepEqual(Object.values(record.aegis).map(([key, at]) => [key, at]).sort(), [
       ["locket", start], ["sun_disc/shield", start], ["sun_disc/shield", start],
       ["sun_disc/pop", tick("pop")], ["sun_disc/pop", start + 120],
     ].sort());

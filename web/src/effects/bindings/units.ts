@@ -384,7 +384,7 @@ export const stagedSystems: Record<string, string[]> = {
   gold_ward: ["stasis/native/body"],
   stasis: ["stasis/native/body"],
   aurelionsol: ["aurelionsol_q/end"],
-  azir: ["azir/beam", "azir/cast1", "azir/cast2"],
+  azir: ["azir/beam"],
   blitzcrank: ["qcas", "qmis", "qreturn"].map((k) => "blitzcrank/" + k),
   apex_turret: ["apex_turret/death"],
   pantheon: ["comet", "slide", "landing", "damage", "aftershock", "spear"].map(

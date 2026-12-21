@@ -366,15 +366,22 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       }
     }
     if (clip && pose?.time !== undefined) {
+      // Windup and hit can be contiguous ranges of one authored clip.
+      // Keep its particle instance alive across that playback split.
+      const swing = pose.motionKey?.startsWith("swing:") ? u.attack : undefined;
+      const motion = swing ? pose.motionKey?.replace(/:hit$/, "") : pose.motionKey;
       for (const [index, mark] of clip.events.entries()) {
         if (mark.detach) continue; // Replayed from the transform captured on the host.
         const elapsed = pose.time - (mark.frame ?? 0) / clip.fps;
         if (elapsed < 0 || (mark.endFrame !== undefined && pose.time >= mark.endFrame / clip.fps)) continue;
         const cycle = mark.loop ? "/" + (pose.cycle ?? 0) : "";
-        const generation = "/" + (pose.motionKey ?? u.attack?.start ?? u.castStart) + "/" + pose.clip + cycle + "/" + index;
+        const generation = "/" + (motion ?? u.attack?.start ?? u.castStart) + "/" + pose.clip + cycle + "/" + index;
         const key = "unit/" + u.id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
         const old = scene.instances.get(key);
-        const born = old?.start ?? tick - elapsed * ticksPerSecond;
+        // A channel can interrupt recovery long enough for the emitter to
+        // expire. A frame-zero flash still belongs to the original windup.
+        const born = old?.start ?? (swing && !mark.frame && !mark.loop
+          ? swing.start : tick - elapsed * ticksPerSecond);
         const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
         if (!entry) continue;
         entry.seen = true;
@@ -568,21 +575,12 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       if (u.visual?.goldenAegisStart != null)
         attach("demacian_standard/shield", u.visual.goldenAegisStart);
     }
-    if (u.kind === "azir" && u.attack) {
-      const start = u.attack.start + ticksPerSecond / 30;
-      if (tick >= start && tick < start + 16)
-        attach(
-          "azir/cast" + (((u.attack.segment ?? 0) % 2) + 1),
-          start,
-          artScales.azir * 40,
-          true,
-          0,
-          "Weapon",
-        );
-    }
+    // These sweeps use the attack clip's clock. Its windup and recovery
+    // stretch separately and the projected end can change on every step.
     if (
       u.kind === "hecarim" &&
       u.attack &&
+      pose?.clip === "Hecarim_Spell1_anm" &&
       !u.visual?.action?.[0]?.startsWith("charge")
     ) {
       for (const n of ["hecarim/qcas", "hecarim/qbuf"]) {
@@ -596,9 +594,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         if (q) {
           q.position.y =
             socket?.(u.id, "root")?.getWorldPosition(scene.delta).y ?? 42;
-          q.sampleAge =
-            ((tick - u.attack.start) * 0.96774149) /
-            Math.max(1, u.attack.end - u.attack.start);
+          q.sampleAge = pose.time;
         }
       }
     }
@@ -703,16 +699,14 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         for (const hand of ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"])
           attach("reksai/buff", u.deployStart ?? 0, artScales.reksai * 40, true, 0, hand);
       }
-      if (u.attack && (nestSpawn || u.attack.empowered)) {
-        const second = (u.attack.segment ?? 0) % (nestSpawn ? 2 : 3) === 1;
+      if (u.attack && (nestSpawn || u.attack.empowered) &&
+          (pose?.clip === "Spell1" || pose?.clip === "Spell1B")) {
+        const second = pose.clip === "Spell1B";
         const swipe = attach(
           second ? "reksai/swipe_second" : "reksai/swipe",
           u.attack.start,
         );
-        if (swipe)
-          swipe.sampleAge =
-            (2 * (tick - u.attack.start)) /
-            Math.max(1, u.attack.end - u.attack.start);
+        if (swipe) swipe.sampleAge = pose.time;
       }
     }
     // A stationary cast also publishes Channeling. Nether Grasp has its own

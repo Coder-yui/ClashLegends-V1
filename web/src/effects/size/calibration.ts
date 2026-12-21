@@ -24,6 +24,7 @@ export const fixedEffectScale: Readonly<Record<string, number>> = {
 // Use the asset that supplied the stage, even if a parent card owns the action.
 export const particleOwners = {
   "azir/spawn": "sand_soldier", "azir/beam": "azir", "azir/shield": "sand_soldier",
+  "azir/cast1": "azir", "azir/cast2": "azir",
   "evolution_turret/spawn": "evolution_turret",
   "ivern/spawn": "daisy", "ivern/slam": "daisy", "malzahar/spawn": "voidling",
   "void_gate/death": "void_gate", "void_gate/idle": "void_gate",

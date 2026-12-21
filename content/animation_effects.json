@@ -9,6 +9,10 @@
   "aurelionsol": {
     "Spell4": {"fps": 30, "events": [{"system": "aurelionsol/anim_r_cas", "frame": 1, "bone": "Star2"}], "skill": "aurelionsol.falling-star-the-skies-descend"}
   },
+  "azir": {
+    "Azir_Attack1_anm": {"fps": 30, "events": [{"system": "azir/cast1", "frame": 1, "bone": "Weapon"}]},
+    "Azir_Attack2_anm": {"fps": 30, "events": [{"system": "azir/cast2", "frame": 1, "bone": "Weapon"}]}
+  },
   "corki": {
     "Attack1": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]},
     "Attack2": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]}

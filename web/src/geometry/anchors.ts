@@ -87,7 +87,9 @@ export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vec
     (muzzle?.y ?? height) * hand + aim.y * fraction,
     z + sign * dz * (1 - offset) + ((muzzle?.z ?? z) - z) * hand + (aim.z - sign * (target.y - map.height / 2)) * fraction,
   );
-  if (muzzle && (s.sourceKind === "ashe" || s.sourceKind === "jinx" || s.sourceKind === "princess_tower"))
+  // The first host sample has already moved. Shots without a speed correction
+  // start at the release socket too, then join the published path.
+  if (muzzle && speed === undefined && (!s.volley || s.sourceKind === "ashe" || s.sourceKind === "jinx"))
     out.lerp(muzzle, Math.max(0, 1 - (sampleTick - s.born) / 2));
   if (s.contact) out.lerp(aim, s.contact.fraction);
   return out;
