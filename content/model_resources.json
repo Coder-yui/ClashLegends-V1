@@ -258,12 +258,12 @@
   "enraged_reksai": [
     {
       "base": [
-        "enraged_reksai"
+        "reksai"
       ]
     },
     {
       "base": [
-        "enraged_reksai"
+        "reksai"
       ]
     }
   ],
@@ -506,8 +506,7 @@
   "jayce": [
     {
       "base": [
-        "jayce",
-        "jayce-alt"
+        "jayce"
       ],
       "jayce.hyper-charge-lightning-field": [
         "jayce-hyper-charge-lightning-field"
@@ -515,8 +514,7 @@
     },
     {
       "base": [
-        "jayce",
-        "jayce-alt"
+        "jayce"
       ],
       "jayce.hyper-charge-lightning-field": [
         "jayce-hyper-charge-lightning-field"
@@ -798,12 +796,12 @@
   "nest_reksai": [
     {
       "base": [
-        "nest_reksai"
+        "reksai"
       ]
     },
     {
       "base": [
-        "nest_reksai"
+        "reksai"
       ]
     }
   ],
@@ -954,20 +952,14 @@
   "queen_nest": [
     {
       "base": [
-        "nest_reksai",
-        "queen_nest"
-      ],
-      "queen_nest.queen-s-wrath": [
-        "enraged_reksai"
+        "queen_nest",
+        "reksai"
       ]
     },
     {
       "base": [
-        "nest_reksai",
-        "queen_nest"
-      ],
-      "queen_nest.queen-s-wrath": [
-        "enraged_reksai"
+        "queen_nest",
+        "reksai"
       ]
     }
   ],
@@ -999,17 +991,11 @@
     {
       "base": [
         "reksai"
-      ],
-      "reksai.queen-s-wrath": [
-        "reksai-queen-s-wrath"
       ]
     },
     {
       "base": [
         "reksai"
-      ],
-      "reksai.queen-s-wrath": [
-        "reksai-queen-s-wrath"
       ]
     }
   ],
@@ -1146,8 +1132,7 @@
   "sion": [
     {
       "base": [
-        "sion",
-        "sion-alt"
+        "sion"
       ],
       "sion.soul-furnace": [
         "sion-soul-furnace"
@@ -1155,8 +1140,7 @@
     },
     {
       "base": [
-        "sion",
-        "sion-alt"
+        "sion"
       ],
       "sion.soul-furnace": [
         "sion-soul-furnace"

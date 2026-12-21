@@ -103,7 +103,9 @@ export class BattleModels {
       skill &&
       (profile.packs?.[skill] ??
         (profile.casts?.[skill] ? [profile.casts[skill].clip] : []));
-    const bodyName = binding.body.asset;
+    // Keep the measured stance bounds separate in this view. ModelResources
+    // owns the shared geometry, textures and animations.
+    const bodyName = binding.rig.alternate && profile.body ? profile.asset : binding.body.asset;
     const prepared = this.assets.get(bodyName);
     if (
       !binding.winged && clips &&

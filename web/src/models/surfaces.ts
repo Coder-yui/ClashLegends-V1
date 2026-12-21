@@ -4,6 +4,13 @@ import { type ModelProfile } from "../motion/index";
 
 // Each instance owns its mesh visibility. Materials and textures stay shared.
 export function modelSurfaces(root: Object3D, profile: ModelProfile) {
+  if (profile.asset === "sion" || profile.asset === "sion-alt") {
+    root.traverse(o => {
+      if (o instanceof Mesh && [o.material].flat().some(m => m.name === "Weapon2"))
+        o.visible = profile.asset === "sion";
+    });
+    return;
+  }
   if (profile.asset === "aurelionsol") {
     // Skin0 hides this shell. Only Avatar's draw-always material renders its skinned geometry.
     root.traverse(o => {

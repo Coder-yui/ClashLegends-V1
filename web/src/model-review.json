@@ -61,7 +61,7 @@
       "aurelionsol-falling-star-the-skies-descend"
     ],
     "review": [
-      "6616698b182a8c4fae2ad344",
+      "899b0f4bf759177d6c3a4239",
       "95787ac1ca736dc3889be077"
     ],
     "aliases": {
@@ -150,7 +150,7 @@
       "ekko-chronobreak"
     ],
     "review": [
-      "da8b3998c7766f714b5ce0d9",
+      "3a6e4a9f67bd4142a53704ff",
       "c17353ad381dc5b98ead911d"
     ],
     "aliases": {}
@@ -158,8 +158,8 @@
   "enraged_reksai": {
     "packs": [],
     "review": [
-      "7c7703f37b9dae04ac72b4e9",
-      "0de4167c98be77f85a9e7111"
+      "5b7d9587bf58c25bf5558ad1",
+      "0097cd7fba5a2ba995e35d2d"
     ],
     "aliases": {
       "Recall_Loop": "Idle1_Base",
@@ -278,7 +278,7 @@
   "imp": {
     "packs": [],
     "review": [
-      "682a86618e9e2ebf2089591d"
+      "d4140df39cce98afd508c813"
     ],
     "aliases": {}
   },
@@ -318,10 +318,8 @@
       "jax-counter-strike"
     ],
     "review": [
-      "4b33170e9dbfffb37d6acc1c",
-      "369548bc47b13ae67ab7d306",
-      "9a581e890ef12d2b24c88650",
-      "7a527b0b8d46195807c36dd8"
+      "2637574d36f1f215c4bf69b8",
+      "369548bc47b13ae67ab7d306"
     ],
     "aliases": {
       "Dance_Loop": "Dance",
@@ -333,15 +331,16 @@
       "jayce-hyper-charge-lightning-field"
     ],
     "review": [
-      "192b93303b3947d1786d27dd",
-      "c2cccccd86cb41d6f7c308f6"
+      "ab68de5fa2c018e2ecba59ef"
     ],
     "aliases": {}
   },
   "jayce-alt": {
-    "packs": [],
+    "packs": [
+      "jayce-hyper-charge-lightning-field"
+    ],
     "review": [
-      "dbabb52b4b153e3309d21365"
+      "ab68de5fa2c018e2ecba59ef"
     ],
     "aliases": {}
   },
@@ -546,7 +545,8 @@
   "nest_reksai": {
     "packs": [],
     "review": [
-      "0de4167c98be77f85a9e7111"
+      "5b7d9587bf58c25bf5558ad1",
+      "0097cd7fba5a2ba995e35d2d"
     ],
     "aliases": {
       "Recall_Loop": "Idle1_Base",
@@ -681,17 +681,15 @@
     }
   },
   "reksai": {
-    "packs": [
-      "reksai-queen-s-wrath"
-    ],
+    "packs": [],
     "review": [
       "5b7d9587bf58c25bf5558ad1",
-      "87202001d94b4c21f81e45f2"
+      "0097cd7fba5a2ba995e35d2d"
     ],
     "aliases": {
       "Recall_Loop": "Idle1_Base",
       "Recall_Windup": "Idle1_Base",
-      "Respawn": "Recall_Winddown"
+      "Recall_Winddown": "Respawn"
     }
   },
   "rift_herald": {
@@ -758,7 +756,7 @@
   "scuttle_crab": {
     "packs": [],
     "review": [
-      "b48e2061146521f87471e0c0",
+      "eb83781c10d8c9b0d5fb7342",
       "cf784ac31e392eae9e104032"
     ],
     "aliases": {}
@@ -811,7 +809,7 @@
       "sion-soul-furnace"
     ],
     "review": [
-      "4737d3d089005175c6d9049f",
+      "39465095413935761a6e6b4f",
       "6633d3de608c80ecf5b57148"
     ],
     "aliases": {
@@ -819,9 +817,11 @@
     }
   },
   "sion-alt": {
-    "packs": [],
+    "packs": [
+      "sion-soul-furnace"
+    ],
     "review": [
-      "ee058df0bdb344b2999fc636",
+      "39465095413935761a6e6b4f",
       "6633d3de608c80ecf5b57148"
     ],
     "aliases": {
@@ -1005,7 +1005,7 @@
   "void_scuttle_crab": {
     "packs": [],
     "review": [
-      "1efadff3eb7dec4020dcf09a",
+      "981b2f8747d5c70db7ca3b36",
       "cf784ac31e392eae9e104032"
     ],
     "aliases": {}
@@ -1065,7 +1065,7 @@
       "xin-audacious-charge"
     ],
     "review": [
-      "64d56918c71666c4ee95ac9f",
+      "e19f0959c1e21bd454c05a6a",
       "d72fdb7ff056819d5a22fc03"
     ],
     "aliases": {}

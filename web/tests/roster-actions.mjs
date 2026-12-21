@@ -231,14 +231,14 @@ try {
     [host, opponent].map((p) => api(p, "matches/" + matchId)),
   );
   const [blue, red] = seats.map((m) => m.modelResources);
-  for (const asset of ["aatrox-world-ender", "daisy", "jayce-alt"]) {
+  for (const asset of ["aatrox-world-ender", "daisy", "jayce"]) {
     assert.ok(blue.includes(asset) && !red.includes(asset), asset);
   }
   for (const asset of [
     "garen-decisive-strike",
     "kayn_slayer-reaping-slash",
     "anivia_egg",
-    "sion-alt",
+    "sion",
     "gnar-alt",
   ]) {
     assert.ok(red.includes(asset) && !blue.includes(asset), asset);
@@ -249,6 +249,8 @@ try {
       "ashe-volley",
       "ashe-review",
       "jinx-alt",
+      "jayce-alt",
+      "sion-alt",
       "garen-judgment",
       "gnar-alt-rage-burst",
       "samira",

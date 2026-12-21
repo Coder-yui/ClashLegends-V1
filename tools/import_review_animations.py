@@ -16,7 +16,7 @@ import tempfile
 
 from lol_client import CLIENT_ROOT
 
-from import_roster_models import shared_body
+from import_roster_models import SHARED_BODIES, shared_body
 from import_battle_models import MODELS
 from import_building_models import SOURCES
 from source_glb import Model, pack_tracks
@@ -365,14 +365,18 @@ def main():
     with tempfile.TemporaryDirectory() as stage:
         dest = Path(stage)
         for asset, packs in sorted(bindings.items()):
+            if asset in SHARED_BODIES:
+                continue
             with tempfile.TemporaryDirectory() as folder:
                 print(asset, flush=True)
                 index[asset] = build_asset(asset, packs, args, wads, Path(folder), dest)
+        for asset, body in SHARED_BODIES.items():
+            index[asset] = index[body]
         DEST.mkdir(parents=True, exist_ok=True)
         for pack in dest.glob("*.glb.gz"):
             shutil.copyfile(pack, DEST / pack.name)
         (WEB / "src/model-review.json").write_text(
-            json.dumps(index, ensure_ascii=False, indent=2) + "\n"
+            json.dumps(dict(sorted(index.items())), ensure_ascii=False, indent=2) + "\n"
         )
         # The complete index is now live. Retire only content-addressed preview
         # packs; several models can reference the same pack.

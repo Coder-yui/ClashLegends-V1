@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from source_glb import Model, pack_tracks
+from source_glb import Model, copy_tracks, pack_tracks
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
@@ -18,9 +18,16 @@ PACK = ROOT / "web/node_modules/.bin/gltfpack"
 CAST_MARKERS = {"gnar.rage-burst": 17 / 30, "pantheon.comet-spear": 0.25}
 
 
+# These profiles use the body's always-loaded clips. Keep the skill-only
+# winged and weapon-swap packs separate from these permanent forms.
+SHARED_BODIES = {
+    "enraged_reksai": "reksai", "nest_reksai": "reksai",
+    "jayce-alt": "jayce", "sion-alt": "sion",
+}
 SHARED_FORM_PACKS = {
     "aatrox-alt": ("aatrox", "aatrox.world-ender"),
     "jinx-alt": ("jinx", "jinx.switcheroo"),
+    **{unit: (body, None) for unit, body in SHARED_BODIES.items()},
 }
 
 
@@ -72,6 +79,30 @@ def clips(value):
     if isinstance(value, list):
         return [clip for item in value for clip in clips(item)]
     return []
+
+
+def reachable_bridges(edges, bound):
+    # MotionSequence tests the last clip name only when the destination changes.
+    # A transition can itself be interrupted, but never re-enter its own goal.
+    outgoing = defaultdict(list)
+    for edge, spec in edges.items():
+        source, target = edge.split(">")
+        outgoing[source].append((target, spec["clip"]))
+    used = set()
+    for names in bound.values():
+        pending = [(clip, None) for clip in names]
+        visited = set()
+        while pending:
+            source, goal = pending.pop()
+            if (source, goal) in visited:
+                continue
+            visited.add((source, goal))
+            for target, clip in outgoing[source]:
+                if target != goal:
+                    used.add(source + ">" + target)
+                    names.add(clip)
+                    pending.append((clip, target))
+    return {edge: spec for edge, spec in edges.items() if edge in used}
 
 
 def skill_owner(key, skills, role, action=False):
@@ -157,18 +188,26 @@ def profile(key, form, options):
             continue
         if role == "deploy" and form["asset"] in ("aatrox-alt", "gnar-alt", "jinx-alt"):
             continue  # These forms are reached by changing stance after deployment.
+        if role == "deploy" and key in ("imp", "voidling", "enraged_reksai"):
+            continue  # All production, death and skill spawns of these units are instant.
+        if role == "attack_loop" and key in ("scuttle_crab", "void_scuttle_crab"):
+            continue  # Repairs publish Mending, not an attack channel.
         if key == "aatrox" and role == "empowered_idle":
             continue
         if key == "gnar" and role == "move_enter":
             continue  # Read the actual Run sequencer below for both forms.
         names = clips(value)
         if names:
+            owner = skill_owner(key, skills, role)
+            if key in SHARED_BODIES and role == "empowered_attack" and not owner:
+                # The nest inherits Rek'Sai's animation dictionary, but neither summon casts Q.
+                continue
             roles[role] = (
                 [c.replace("/", "_") for c in value]
                 if isinstance(value, list) and all(isinstance(c, str) for c in value)
                 else names
             )
-            bind(skill_owner(key, skills, role), names)
+            bind(owner, names)
     if key == "gnar":
         graph = json.loads(GNAR_GRAPH.read_text())[form["asset"]]
         if entry := graph["run"][:-1]:
@@ -243,10 +282,6 @@ def profile(key, form, options):
         for name in roles.get(role, ())
     }
     for edge, value in ({} if key == "aatrox" else anim.get("transitions", {})).items():
-        # These Jinx labels describe roles. Playback matches source clip
-        # names, so neither label is a reachable transition.
-        if key == "jinx" and edge in ("attack>idle", "locomotion>idle"):
-            continue
         source, target = edge.split(">", 1)
         names = clips(value)
         if not names:
@@ -257,9 +292,6 @@ def profile(key, form, options):
             continue
         if target == "idle" and (names[0] in idle_entries or source in attack_clips):
             continue
-        owners = [owner for owner, available in bound.items() if source in available]
-        for owner in owners or [None]:
-            bind(owner, names)
         spec = value if isinstance(value, dict) else {}
         bridges[
             source.replace("/", "_") + ">" + ("run" if target == "move" else target)
@@ -271,6 +303,7 @@ def profile(key, form, options):
     idle = roles["idle"][0]
     result = {
         "asset": form["asset"],
+        **({"body": shared_body(form["asset"])} if form["asset"] in SHARED_BODIES else {}),
         "idle": idle,
         "run": roles.get("move", [idle])[0],
         "attacks": [
@@ -309,7 +342,7 @@ def profile(key, form, options):
         result["hands"] = form["hands"]
     if form.get("visual_forward_yaw"):
         result["yaw"] = form["visual_forward_yaw"]
-    if bridges:
+    if bridges := reachable_bridges(bridges, bound):
         result["transitions"] = bridges
     if anim.get("clip_blends") and key not in ("aatrox", "gnar"):
         result["clipBlends"] = {k: v * 20 for k, v in anim["clip_blends"].items()}
@@ -381,6 +414,13 @@ def build(folder):
             followup = entry.get("followup")
             if followup:
                 assets[followup["asset"]][None].add(followup["clip"])
+        # Keep cross-form sources (e.g. Sion's Passive_Death) but no preview-only clips.
+        available = {"*"} | {clip for p in profiles[key] for names in assets[p["asset"]].values() for clip in names}
+        for entry in profiles[key]:
+            if blends := entry.pop("clipBlends", None):
+                edges = {edge: ticks for edge, ticks in blends.items() if set(edge.split(">")) <= available}
+                if edges:
+                    entry["clipBlends"] = edges
     for alternate, (body, skill) in SHARED_FORM_PACKS.items():
         for names in assets.pop(alternate, {}).values():
             assets[body][skill].update(names)
@@ -408,6 +448,10 @@ def build(folder):
                 model.doc["animations"].append({**resheath, "name": "Resheath_To_Idle"})
             native = {a["name"] for a in model.doc["animations"]}
             required = set.union(*groups.values())
+            if asset == "reksai" and "Respawn" in required - native:
+                # Only the nest scene includes the summons' entrance.
+                copy_tracks(Model(folder / "nest_reksai.glb"), {"Respawn"}, model)
+                native = {a["name"] for a in model.doc["animations"]}
             if required - native:
                 raise ValueError((asset, required - native))
             packages = defaultdict(set)
@@ -447,6 +491,7 @@ def build(folder):
                             owner: sorted(packages[name])
                             for owner in groups
                             if owner
+                            and "body" not in entry
                             and (name := package(owner)) in packages
                             and owner
                             in {

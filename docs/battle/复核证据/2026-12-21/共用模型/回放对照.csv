@@ -1,0 +1,35 @@
+席位,原场景,单位采样次数,主轨片名,选片与采样时刻,杰斯或赛恩武器骨骼矩阵,模型范围,特效首次末次与位置,特效缩放
+0,curated/jayce--Blue--0,470,jayce_ranged_idle1_anm、Ranged_Attack2、Ranged_Attack1、Run、Crit、Attack2、Attack1、Ranged_Spell2_Attack2、Ranged_Spell2_Attack1,一致,一致,一致,一致,一致
+0,roster/jayce--Blue--0,470,jayce_ranged_idle1_anm、Ranged_Attack2、Ranged_Attack1、Run、Crit、Attack2、Attack1、Ranged_Spell2_Attack2、Ranged_Spell2_Attack1,一致,一致,一致,一致,一致
+0,swings/jayce--Blue--0,470,jayce_ranged_idle1_anm、Ranged_Attack2、Ranged_Attack1、Run、Crit、Attack2、Attack1,一致,一致,一致,一致,一致
+0,encounters/jax--Red--0,305,Respawn、Run_Base、Spell3_Attack1、Spell3_Attack2、Attack_1_anm、Attack_2_anm,一致,不适用,一致,一致,一致
+0,encounters/aurelionsol--Red--0,305,Respawn、AurelionSol_Spell1_newtst_anm、AurelionSol_Spell1_loop_anm、Spell4、AurelionSol_Spell4_base_anm,一致,不适用,一致,一致,一致
+0,roster/xin--Blue--0,145,Spell4、Attack1_Hit、Attack_AA_01_settle_XinZhaoRework_anm、Attack3_Hit、Attack_AA_03_settle_XinZhaoRework_anm、Passive_AA_01_XinZhaoRework_anm,一致,不适用,一致,一致,一致
+0,roster/xin--Blue--1,145,Spell4、Attack1_Hit、Attack_AA_01_settle_XinZhaoRework_anm、Attack3_Hit、Attack_AA_03_settle_XinZhaoRework_anm、Spell3、Passive_AA_01_XinZhaoRework_anm,一致,不适用,一致,一致,一致
+0,encounters/tombstone--Red--0,2254,Run1、Attack1、Attack2、Attack3、Idle1,一致,不适用,一致,一致,一致
+0,encounters/queen_nest--Red--0,250,Spell1、Spell1B,一致,不适用,一致,一致,一致
+0,roster/malzahar--Blue--1,786,Run、Attack1、Attack2、Attack3,一致,不适用,一致,一致,一致
+0,encounters/scuttle_crab--Red--0,150,Crab_Spawn、Run,一致,不适用,一致,一致,一致
+0,encounters/void_scuttle_crab--Red--0,55,Crab_Spawn、Run,一致,不适用,一致,一致,一致
+0,encounters/voidmite--Red--0,150,SRU_Horde_Mini_Hatch_anm、Ranged_Run、Ranged_Attack1,一致,不适用,一致,一致,一致
+0,curated/ekko--Blue--0,145,Idle_In、Run_Base、Spell4、Attack_P_1,一致,不适用,一致,一致,一致
+1,curated/jayce--Blue--0,470,jayce_ranged_idle1_anm、Ranged_Attack2、Ranged_Attack1、Run、Crit、Attack2、Attack1、Ranged_Spell2_Attack2、Ranged_Spell2_Attack1,一致,一致,一致,一致,一致
+1,roster/jayce--Blue--0,470,jayce_ranged_idle1_anm、Ranged_Attack2、Ranged_Attack1、Run、Crit、Attack2、Attack1、Ranged_Spell2_Attack2、Ranged_Spell2_Attack1,一致,一致,一致,一致,一致
+1,swings/jayce--Blue--0,470,jayce_ranged_idle1_anm、Ranged_Attack2、Ranged_Attack1、Run、Crit、Attack2、Attack1,一致,一致,一致,一致,一致
+1,encounters/jax--Red--0,305,Respawn、Run_Base、Spell3_Attack1、Spell3_Attack2、Attack_1_anm、Attack_2_anm,一致,不适用,一致,一致,一致
+1,encounters/aurelionsol--Red--0,305,Respawn、AurelionSol_Spell1_newtst_anm、AurelionSol_Spell1_loop_anm、Spell4、AurelionSol_Spell4_base_anm,一致,不适用,一致,一致,一致
+1,roster/xin--Blue--0,145,Spell4、Attack1_Hit、Attack_AA_01_settle_XinZhaoRework_anm、Attack3_Hit、Attack_AA_03_settle_XinZhaoRework_anm、Passive_AA_01_XinZhaoRework_anm,一致,不适用,一致,一致,一致
+1,roster/xin--Blue--1,145,Spell4、Attack1_Hit、Attack_AA_01_settle_XinZhaoRework_anm、Attack3_Hit、Attack_AA_03_settle_XinZhaoRework_anm、Spell3、Passive_AA_01_XinZhaoRework_anm,一致,不适用,一致,一致,一致
+1,encounters/tombstone--Red--0,2254,Run1、Attack1、Attack2、Attack3、Idle1,一致,不适用,一致,一致,一致
+1,encounters/queen_nest--Red--0,250,Spell1、Spell1B,一致,不适用,一致,一致,一致
+1,roster/malzahar--Blue--1,786,Run、Attack1、Attack2、Attack3,一致,不适用,一致,一致,一致
+1,encounters/scuttle_crab--Red--0,150,Crab_Spawn、Run,一致,不适用,一致,一致,一致
+1,encounters/void_scuttle_crab--Red--0,55,Crab_Spawn、Run,一致,不适用,一致,一致,一致
+1,encounters/voidmite--Red--0,150,SRU_Horde_Mini_Hatch_anm、Ranged_Run、Ranged_Attack1,一致,不适用,一致,一致,一致
+1,curated/ekko--Blue--0,145,Idle_In、Run_Base、Spell4、Attack_P_1,一致,不适用,一致,一致,一致
+0,encounters/sion--Red--0,305,Idle_In、Run,一致,一致,一致,一致,一致
+0,roster/sion--Blue--0,145,Idle_In、Attack_Tower2、Attack_Tower,一致,一致,一致,一致,一致
+0,timing/sion--Blue--0,245,Idle_In、Run、Passive_Death、Passive_Attack1、Passive_Attack2,一致,一致,被动姿势高度差 0.00910,一致,heal/restoration 减少 0.000114
+1,encounters/sion--Red--0,305,Idle_In、Run,一致,一致,一致,一致,一致
+1,roster/sion--Blue--0,145,Idle_In、Attack_Tower2、Attack_Tower,一致,一致,一致,一致,一致
+1,timing/sion--Blue--0,245,Idle_In、Run、Passive_Death、Passive_Attack1、Passive_Attack2,一致,一致,被动姿势高度差 0.00910,一致,heal/restoration 减少 0.000114

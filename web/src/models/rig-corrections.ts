@@ -1,6 +1,5 @@
 import { type AnimationMixer, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { applyHammerPose } from "./jayce-weapon.ts";
 import { attackClipMarker, type ModelProfile } from "../motion/profiles.ts";
 import { rigFor } from "../motion/rig.ts";
 
@@ -30,7 +29,6 @@ export function correctRig(profile: ModelProfile, asset: GLTF) {
     weapon.position.set(3.5101967, 0, 50.415989);
     weapon.quaternion.set(0, 0.70710677, -0.70710671, 0).normalize();
   }
-  if (rigFor(profile.asset).correction === "hammer") applyHammerPose(asset.animations, profile);
 }
 
 export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer) {

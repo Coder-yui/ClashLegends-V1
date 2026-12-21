@@ -314,11 +314,6 @@
       "attack": [
         {"clip": "Spell1", "markerUs": 300000, "source": "RekSaiQAttack 9/30"},
         {"clip": "Spell1B", "markerUs": 300000, "source": "RekSaiQAttack2 9/30"}
-      ],
-      "empowered_attack": [
-        {"clip": "Spell1", "markerUs": 300000, "source": "RekSaiQAttack 9/30"},
-        {"clip": "Spell1B", "markerUs": 300000, "source": "RekSaiQAttack2 9/30"},
-        {"clip": "Spell1", "markerUs": 300000, "source": "RekSaiQAttack3 9/30"}
       ]
     },
     "garen": {
@@ -494,11 +489,6 @@
       "attack": [
         {"clip": "Attack1", "markerUs": 333333, "source": "RekSaiBasicAttack 10/30"},
         {"clip": "Attack2", "markerUs": 333333, "source": "RekSaiBasicAttack2 10/30"}
-      ],
-      "empowered_attack": [
-        {"clip": "Spell1", "markerUs": 300000, "source": "RekSaiQAttack 9/30"},
-        {"clip": "Spell1B", "markerUs": 300000, "source": "RekSaiQAttack2 9/30"},
-        {"clip": "Spell1", "markerUs": 300000, "source": "RekSaiQAttack3 9/30"}
       ]
     },
     "nocturne": {

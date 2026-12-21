@@ -60,10 +60,9 @@ class Model:
         dest.write_bytes(struct.pack("<4sIII4s",b"glTF",2,28+len(header)+len(self.data),len(header),b"JSON")+header+struct.pack("<I4s",len(self.data),b"BIN\0")+self.data)
 
 
-def pack_tracks(model, chosen, name, tmp, pack, dest):
-    # Animation-only GLB. Copy exactly the referenced tracks, retaining
-    # native joint names so Three binds them to the shared body.
-    strip = Model()
+def copy_tracks(model, chosen, strip):
+    """Bind tracks to the destination skeleton, or create an animation-only strip."""
+    joints = {n["name"]: i for i, n in enumerate(strip.doc.get("nodes", [])) if "name" in n}
     nodes, views, accessors = {}, {}, {}
     def copy_accessor(index):
         if index not in accessors:
@@ -85,12 +84,21 @@ def pack_tracks(model, chosen, name, tmp, pack, dest):
             target = channel["target"].copy()
             node = target["node"]
             if node not in nodes:
-                nodes[node] = strip.add("nodes", {"name": model.doc["nodes"][node]["name"]})
-                strip.doc["scenes"][0]["nodes"].append(nodes[node])
+                name = model.doc["nodes"][node]["name"]
+                if joints:
+                    nodes[node] = joints[name]
+                else:
+                    nodes[node] = strip.add("nodes", {"name": name})
+                    strip.doc["scenes"][0]["nodes"].append(nodes[node])
             target["node"] = nodes[node]
             tracks.append({**channel, "target":target})
         samplers = [{**s, "input":copy_accessor(s["input"]), "output":copy_accessor(s["output"])} for s in anim["samplers"]]
         strip.add("animations", {**anim, "channels":tracks, "samplers":samplers})
+
+
+def pack_tracks(model, chosen, name, tmp, pack, dest):
+    strip = Model()
+    copy_tracks(model, chosen, strip)
     selected = tmp / (name + ".glb")
     strip.write(selected)
     subprocess.run([pack, "-i", selected, "-o", dest / selected.name, "-kn", "-ac", "-cc", "-ce", "ext", "-ar", "16"],check=True)

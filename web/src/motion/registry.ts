@@ -41,6 +41,7 @@ export interface ModelProfile {
     immediate: boolean;
   };
   asset: string;
+  body?: string;
   scale: number;
   barHeight?: number;
   yaw?: number;
@@ -76,7 +77,6 @@ export interface ModelProfile {
 // Shared forms keep their own baked rig conversion but use the same art setting.
 const sharedArt: Partial<Record<string, keyof typeof artScales>> = {
   anivia_egg: "anivia", kayle_ranged: "kayle",
-  enraged_reksai: "reksai", nest_reksai: "reksai",
   "scuttle_crab-death": "scuttle_crab", "void_scuttle_crab-death": "void_scuttle_crab",
 };
 

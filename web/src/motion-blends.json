@@ -67,7 +67,6 @@
           "Run1D",
           "RunIn",
           "Spell1_2Idle",
-          "Spell1_2Run",
           "Spell4"
         ]
       ],
@@ -123,27 +122,6 @@
         ]
       ],
       [
-        0.1,
-        "Run1A",
-        [
-          "Spell1_2Run"
-        ]
-      ],
-      [
-        0.1,
-        "Run1C",
-        [
-          "Spell1_2Run"
-        ]
-      ],
-      [
-        0.1,
-        "Run1D",
-        [
-          "Spell1_2Run"
-        ]
-      ],
-      [
         0.25,
         "AurelionSol_Spell4_base_anm",
         [
@@ -160,7 +138,6 @@
           "Run1D",
           "RunIn",
           "Spell1_2Idle",
-          "Spell1_2Run",
           "Spell4"
         ]
       ],
@@ -181,7 +158,6 @@
           "Run1D",
           "RunIn",
           "Spell1_2Idle",
-          "Spell1_2Run",
           "Spell4"
         ]
       ],
@@ -191,13 +167,6 @@
         [
           "AurelionSol_Spell1_loop_anm",
           "AurelionSol_Spell1_newtst_anm"
-        ]
-      ],
-      [
-        0.6,
-        "Run1B",
-        [
-          "Spell1_2Run"
         ]
       ]
     ],
@@ -477,8 +446,7 @@
           "Run_Base",
           "Run_Haste",
           "Spell4",
-          "Spell4_End",
-          "Spell4_End_To_Idle"
+          "Spell4_End"
         ]
       ],
       [
@@ -486,13 +454,6 @@
         "Spell4_End",
         [
           "Spell4_End"
-        ]
-      ],
-      [
-        0.0,
-        "Spell4_End_To_Idle",
-        [
-          "Spell4_End_To_Idle"
         ]
       ],
       [
@@ -515,13 +476,6 @@
         [
           "Run_Base",
           "Run_Haste"
-        ]
-      ],
-      [
-        0.1,
-        "Spell4_End_To_Idle",
-        [
-          "Spell4_End"
         ]
       ]
     ],
@@ -1294,11 +1248,8 @@
           "Spell3_Attack1",
           "Spell3_Attack2",
           "Spell3_Attack3",
-          "Spell3_B_Idle_anm",
           "Spell3_Idle",
-          "Spell3_Run",
-          "Spell3_Run_Intro_anm",
-          "Spell3b_run"
+          "Spell3_Run"
         ]
       ],
       [
@@ -1312,11 +1263,8 @@
           "Spell3_Attack1",
           "Spell3_Attack2",
           "Spell3_Attack3",
-          "Spell3_B_Idle_anm",
           "Spell3_Idle",
-          "Spell3_Run",
-          "Spell3_Run_Intro_anm",
-          "Spell3b_run"
+          "Spell3_Run"
         ]
       ],
       [
@@ -1334,11 +1282,8 @@
           "Spell3_Attack1",
           "Spell3_Attack2",
           "Spell3_Attack3",
-          "Spell3_B_Idle_anm",
           "Spell3_Idle",
-          "Spell3_Run",
-          "Spell3_Run_Intro_anm",
-          "Spell3b_run"
+          "Spell3_Run"
         ]
       ],
       [
@@ -1378,20 +1323,6 @@
         ]
       ],
       [
-        0.0,
-        "Spell3_Idle",
-        [
-          "Spell3_Run_Intro_anm"
-        ]
-      ],
-      [
-        0.0,
-        "Spell3_Run",
-        [
-          "Spell3_Run_Intro_anm"
-        ]
-      ],
-      [
         0.05,
         "Attack1_To_Run",
         [
@@ -1419,20 +1350,6 @@
         [
           "Attack_1_anm",
           "Attack_2_anm"
-        ]
-      ],
-      [
-        0.1,
-        "Idle1_Base",
-        [
-          "Spell3_B_Idle_anm"
-        ]
-      ],
-      [
-        0.1,
-        "Run_Base",
-        [
-          "Spell3b_run"
         ]
       ]
     ],
@@ -4879,8 +4796,7 @@
           "RunBase",
           "RunIn",
           "Spell3",
-          "Spell4",
-          "Spell4_To_Run"
+          "Spell4"
         ]
       ],
       [
@@ -4898,8 +4814,7 @@
           "RunBase",
           "RunIn",
           "Spell3",
-          "Spell4",
-          "Spell4_To_Run"
+          "Spell4"
         ]
       ],
       [
@@ -4941,8 +4856,7 @@
           "RunBase",
           "RunIn",
           "Spell3",
-          "Spell4",
-          "Spell4_To_Run"
+          "Spell4"
         ]
       ],
       [
@@ -4960,15 +4874,7 @@
           "RunBase",
           "RunIn",
           "Spell3",
-          "Spell4",
-          "Spell4_To_Run"
-        ]
-      ],
-      [
-        0.0,
-        "Spell4_To_Run",
-        [
-          "IdleBase"
+          "Spell4"
         ]
       ],
       [

@@ -78,7 +78,7 @@ export function modelBinding(profile: ModelProfile, skill?: string | null) {
   const partner = forms?.[rig.alternate ? 0 : 1];
   return {
     rig,
-    body: rig.body === profile.asset ? profile : forms[0],
+    body: rig.body === profile.asset ? profile : roster[rig.body][0],
     partner,
     followup: followupProfile(profile),
     pack: castPack(profile, skill),

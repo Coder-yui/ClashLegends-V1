@@ -75,9 +75,24 @@ for (const profile of modelProfiles) {
 assert.deepEqual(shields, new Set(Object.keys(shieldFits)), "stale shield assets");
 assert.deepEqual(shieldFits.jinx, shieldFits["jinx-alt"], "weapon swap must preserve shield size");
 
+// The same two claw clips belong to Q on the champion and to basic attacks on the angry summon.
+const queen = profileFor({ kind: "reksai", team: 0 });
+assert.deepEqual(queen.roles.empowered_attack, ["Spell1", "Spell1B", "Spell1"]);
+assert.equal(queen.deploy, "Spell2_Knockup");
+for (const [kind, attacks] of [
+  ["enraged_reksai", ["Spell1", "Spell1B"]],
+  ["nest_reksai", ["Attack1", "Attack2"]],
+]) {
+  const summon = profileFor({ kind, team: 0 });
+  assert.equal(modelBinding(summon).body, queen);
+  assert.equal(summon.deploy, kind === "nest_reksai" ? "Respawn" : undefined);
+  assert.deepEqual(summon.roles.attack, attacks);
+  assert.equal(summon.roles.empowered_attack, undefined);
+}
+
 for (const [kind, shared, reuse, gated] of [
   ["aatrox", true, true, true], ["jinx", true, true, true],
-  ["jayce", false, true, false], ["gnar", false, false, false], ["sion", false, false, false],
+  ["jayce", true, true, false], ["gnar", false, false, false], ["sion", true, false, false],
 ]) {
   for (const team of [0, 1]) {
     const base = profileFor({ kind, team });

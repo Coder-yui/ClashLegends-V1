@@ -1,9 +1,9 @@
 // Drive the battle selector with the real published clip lengths, including fractional ticks.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import review from "../src/model-review.json" with { type: "json" };
-import { clipRoles, clipTime, motionBlendTicks, motionFor, modelProfiles, MotionSequence, profileFor, sharedBody } from "../src/motion/index.ts";
+import { blendDecision, castPack, clipRoles, clipTime, motionBlendTicks, motionFor, modelProfiles, MotionSequence, profileFor, sharedBody, skillPacks } from "../src/motion/index.ts";
 
 function timings(asset) {
   const bytes = readFileSync(new URL("../public/media/models/" + asset + ".glb", import.meta.url));
@@ -140,24 +140,39 @@ for (const [kind, idleClips] of [
 
 // Stance changes share some bodies and skill packs. Only the union of actually
 // bound clips may ship to battle, and every skill pack must match its manifest.
-for (const kind of ["aatrox", "jinx", "gnar", "jayce", "pantheon"]) {
-  const used = new Set(), files = new Set();
-  for (const alternateForm of [false, true]) {
-    const profile = profileFor({ kind, alternateForm, team: 0 });
-    for (const clip of clipRoles(profile).keys()) used.add(clip);
-    files.add(sharedBody(profile.asset));
-    for (const [skill, pack] of Object.entries(profile.packFiles)) {
-      assert.deepEqual(timings(pack).map(([name]) => name).sort(), [...profile.packs[skill]].sort(), pack);
-      files.add(pack);
-    }
+const bodies = new Map();
+function forBody(asset) {
+  const body = sharedBody(asset);
+  if (!bodies.has(body)) bodies.set(body, { used: new Set(), files: new Set([body]) });
+  return bodies.get(body);
+}
+for (const profile of modelProfiles) {
+  const { used, files } = forBody(profile.asset);
+  const clips = clipRoles(profile);
+  for (const clip of clips.keys()) used.add(clip);
+  for (const edge of Object.keys(profile.transitions ?? {})) {
+    const [source] = edge.split(">");
+    assert.ok(source === "*" || clips.has(source), profile.asset + " unreachable " + edge);
   }
-  const shipped = new Set([...files].flatMap(file => timings(file).map(([name]) => name)));
-  assert.deepEqual(shipped, used, kind + " battle clips");
-  if (kind === "jayce") {
-    assert.ok(!shipped.has("Ranged_Passive"));
-    assert.equal(clipRoles(profileFor({ kind, team: 0, alternateForm: true })).get("Melee_Passive"), "战锤叠加姿势");
+  if (profile.followup) forBody(profile.followup.asset).used.add(profile.followup.clip);
+  for (const skill of skillPacks(profile)) {
+    const pack = castPack(profile, skill);
+    const names = profile.packs?.[skill] ?? [profile.casts[skill].clip];
+    assert.deepEqual(timings(pack).map(([name]) => name).sort(), [...names].sort(), pack);
+    files.add(pack);
   }
 }
+const published = new Set(Object.values(review).flatMap(entry => entry.packs));
+for (const [asset, { used, files }] of bodies) {
+  const shipped = [...files].flatMap(file => timings(file).map(([name]) => name));
+  assert.deepEqual(shipped.sort(), [...used].sort(), asset + " battle clips");
+  for (const file of files) published.add(file);
+}
+const packaged = readdirSync(new URL("../public/media/models/", import.meta.url))
+  .filter(name => name.endsWith(".glb")).map(name => name.slice(0, -4));
+assert.deepEqual(new Set(packaged), published, "unreferenced or missing GLB");
+assert.ok(!bodies.get("jayce").used.has("Ranged_Passive"));
+assert.equal(clipRoles(profileFor({ kind: "jayce", team: 0, alternateForm: true })).get("Melee_Passive"), "战锤叠加姿势");
 
 // Even a one-step chase can interrupt a strike. Stop during the run entrance
 // and again during the loop. A fresh snapshot needs no previous run to exit.
@@ -236,10 +251,14 @@ for (const [asset, ...names] of [
   ["missfortune", "Idle_In"], ["pantheon", "IdleIn", "IdleIn_To_Idle"],
   ["samira", "Idle_Gun_IN_anm", "Idle_Sword_IN_anm"], ["teemo", "Idle_In"],
   ["scarecrow", "fiddlesticks_idlein1"],
+  ["aurelionsol", "Spell1_2Run"], ["ekko", "Spell4_End_To_Idle"],
+  ["jax", "Spell3_Run_Intro_anm", "Spell3_B_Idle_anm", "Spell3b_run"],
+  ["xin", "Spell4_To_Run"], ["imp", "Spawn1"],
+  ["scuttle_crab", "Crab_Dance"], ["void_scuttle_crab", "Crab_Dance"],
 ]) {
   const profile = modelProfiles.find(p => p.asset === asset);
   const bound = clipRoles(profile);
-  const shipped = [asset, ...review[asset].packs].flatMap(file => timings(file).map(([name]) => name));
+  const shipped = [sharedBody(asset), ...review[asset].packs].flatMap(file => timings(file).map(([name]) => name));
   const preview = review[asset].review.flatMap(hash => {
     const file = new URL("../public/review-animations/" + hash + ".glb.gz", import.meta.url);
     const bytes = gunzipSync(readFileSync(file));

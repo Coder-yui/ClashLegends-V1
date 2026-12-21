@@ -68,8 +68,7 @@ BINDINGS = {
     "yorick/empowered_attack": "YorickQAttack", "ziggs/empowered_attack": "ZiggsQ",
     "sun_disc": "1 1",
 }
-for variant in ("reksai", "nest_reksai", "enraged_reksai"):
-    BINDINGS[variant + "/empowered_attack"] = "RekSaiQAttack RekSaiQAttack2 RekSaiQAttack3"
+BINDINGS["reksai/empowered_attack"] = "RekSaiQAttack RekSaiQAttack2 RekSaiQAttack3"
 
 MODEL_ATTACKS = {
     "ashe": ["Attack1", "Attack2"], "apex_turret": ["Attack1"],

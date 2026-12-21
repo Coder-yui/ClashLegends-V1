@@ -11,7 +11,7 @@ interface RigPolicy {
   attackRole?: (role: string, attack: NonNullable<Unit["attack"]>) => string;
   independentScale?: boolean;
   release?: "hands" | "hand";
-  correction?: "staff" | "hammer" | "sword";
+  correction?: "staff" | "sword";
 }
 
 const families: Record<string, RigPolicy> = {
@@ -39,7 +39,6 @@ const families: Record<string, RigPolicy> = {
 };
 
 const overrides: Record<string, Partial<RigPolicy>> = {
-  "jayce-alt": { correction: "hammer" },
   gnar: { release: "hands" },
   "ranged-order": { release: "hand" },
   "ranged-chaos": { release: "hand", correction: "staff" },
@@ -54,19 +53,20 @@ interface Rig extends RigPolicy {
   art: string;
 }
 const rigs = new Map<string, Rig>();
-function register(asset: string, family: string, base: string, alternate: boolean) {
+function register(asset: string, family: string, base: string, alternate: boolean, body?: string) {
   const policy = families[family] ?? { mode: "replace" };
   const shared = policy.mode === "winged" || policy.mode === "weapon-swap";
   rigs.set(asset, {
     ...policy, ...overrides[asset], family, alternate,
-    body: shared ? base : asset,
-    art: policy.independentScale ? asset : base,
+    body: body ?? (shared ? base : asset),
+    art: policy.independentScale ? asset : body ?? base,
   });
 }
 for (const [kind, forms] of Object.entries(roster)) {
   if (forms.length > 1 && (!families[kind] || forms.length !== 2))
     throw new Error("缺少模型切换策略 " + kind);
-  forms.forEach(({ asset }, index) => register(asset, kind, forms[0].asset, index === 1));
+  forms.forEach((form, index) =>
+    register(form.asset, kind, forms[0].asset, index === 1, "body" in form ? form.body : undefined));
 }
 
 export function rigFor(asset: string): Rig {

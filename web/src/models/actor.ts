@@ -388,13 +388,7 @@ export class ActorModel {
   }
 
   switchForm(profile: ModelProfile, asset: ModelAsset) {
-    if (rigFor(profile.asset).mode === "merge-stances") {
-      this.player.weaponChanged();
-      // Each stance file supplies different body clips for the same Skin0 rig.
-      for (const clip of asset.animations) {
-        if (!this.actions.has(clip.name)) this.actions.set(clip.name, this.mixer.clipAction(clip));
-      }
-    }
+    if (rigFor(profile.asset).mode === "merge-stances") this.player.weaponChanged();
     this.sequence = this.formSequence(profile, asset);
   }
 

@@ -358,9 +358,6 @@
         "Respawn>run": {
           "clip": "RunIn",
           "blend": 6.0
-        },
-        "attack>run": {
-          "clip": "Spell1_2Run"
         }
       },
       "clipBlends": {
@@ -378,8 +375,6 @@
         "RunIn>AurelionSol_Spell1_newtst_anm": 0.0,
         "RunIn>Run1B": 0.0,
         "Spell1_2Idle>AurelionSol_Spell1_newtst_anm": 0.0,
-        "Spell1_2Run>AurelionSol_Spell1_newtst_anm": 0.0,
-        "Spell1_2Run>Run1B": 12.0,
         "Spell4>AurelionSol_Spell1_newtst_anm": 0.0
       },
       "timing": {
@@ -894,9 +889,6 @@
         "Spell4>run": {
           "clip": "Spell4_End_To_Run"
         },
-        "Spell4_End>idle": {
-          "clip": "Spell4_End_To_Idle"
-        },
         "Spell4_End>run": {
           "clip": "Spell4_End_To_Run"
         }
@@ -940,7 +932,6 @@
         "ekko.chronobreak": [
           "Spell4",
           "Spell4_End",
-          "Spell4_End_To_Idle",
           "Spell4_End_To_Run"
         ]
       },
@@ -952,6 +943,7 @@
   "enraged_reksai": [
     {
       "asset": "enraged_reksai",
+      "body": "reksai",
       "idle": "Idle1_Base",
       "run": "Run1",
       "attacks": [
@@ -975,14 +967,6 @@
         "death": [
           "Death"
         ],
-        "deploy": [
-          "Respawn"
-        ],
-        "empowered_attack": [
-          "Spell1",
-          "Spell1B",
-          "Spell1"
-        ],
         "idle": [
           "Idle1_Base"
         ],
@@ -993,7 +977,6 @@
       "actions": {},
       "casts": {},
       "air": false,
-      "deploy": "Respawn",
       "packs": {},
       "packFiles": {}
     }
@@ -1508,11 +1491,7 @@
         "Spell1_C_to_Run_anm>Run_anm": 0.0,
         "Spell2>Spell2_To_Idle": 0.0,
         "Spell2>Spell2_To_Run": 0.0,
-        "Spell2_To_Run>Run_anm": 1.0,
-        "Stunned>Attack1": 1.0,
-        "Stunned>Attack2": 1.0,
-        "Stunned>Attack3": 1.0,
-        "Stunned>Spell2": 1.0
+        "Spell2_To_Run>Run_anm": 1.0
       },
       "packs": {
         "gwen.snip-snip": [
@@ -1664,9 +1643,6 @@
         "death": [
           "Death"
         ],
-        "deploy": [
-          "Spawn1"
-        ],
         "idle": [
           "Idle1"
         ],
@@ -1677,7 +1653,6 @@
       "actions": {},
       "casts": {},
       "air": false,
-      "deploy": "Spawn1",
       "clipBlends": {
         "Attack1>Attack2": 2.0,
         "Attack1>Attack3": 2.0,
@@ -1825,22 +1800,6 @@
         },
         "Idle1_Base>run": {
           "clip": "Run_In"
-        },
-        "active_buff:start>idle": {
-          "clip": "Spell3_Run_Intro_anm",
-          "blend": 0.0
-        },
-        "active_buff:start>run": {
-          "clip": "Spell3_Run_Intro_anm",
-          "blend": 0.0
-        },
-        "counter_strike:explode>idle": {
-          "clip": "Spell3_B_Idle_anm",
-          "blend": 0.0
-        },
-        "counter_strike:explode>run": {
-          "clip": "Spell3b_run",
-          "blend": 0.0
         }
       },
       "packs": {
@@ -1958,7 +1917,8 @@
         "BUFFBONE_CSTM_WEAPON_1"
       ],
       "packs": {},
-      "packFiles": {}
+      "packFiles": {},
+      "body": "jayce"
     }
   ],
   "jinx": [
@@ -2949,6 +2909,7 @@
   "nest_reksai": [
     {
       "asset": "nest_reksai",
+      "body": "reksai",
       "idle": "Idle1_Base",
       "run": "Run1",
       "attacks": [
@@ -2974,11 +2935,6 @@
         ],
         "deploy": [
           "Respawn"
-        ],
-        "empowered_attack": [
-          "Spell1",
-          "Spell1B",
-          "Spell1"
         ],
         "idle": [
           "Idle1_Base"
@@ -3638,15 +3594,8 @@
       "casts": {},
       "air": false,
       "deploy": "Spell2_Knockup",
-      "packs": {
-        "reksai.queen-s-wrath": [
-          "Spell1",
-          "Spell1B"
-        ]
-      },
-      "packFiles": {
-        "reksai.queen-s-wrath": "reksai-queen-s-wrath"
-      }
+      "packs": {},
+      "packFiles": {}
     }
   ],
   "rift_herald": [
@@ -3739,8 +3688,6 @@
       "clipBlends": {
         "Attack1>Attack1": 0.0,
         "Attack2>Attack2": 0.0,
-        "Attack3>Attack3": 0.0,
-        "Dance>Dance": 0.0,
         "Dash_Hit>Dash_Hit": 0.2,
         "Dash_Hit>Dash_Windup": 0.2,
         "Dash_Windup>Dash_Hit": 0.2,
@@ -3957,9 +3904,6 @@
         "blend": 0
       },
       "roles": {
-        "attack_loop": [
-          "Crab_Dance"
-        ],
         "deploy": [
           "Crab_Spawn"
         ],
@@ -3979,7 +3923,6 @@
         "immediate": true
       },
       "deploy": "Crab_Spawn",
-      "channel": "Crab_Dance",
       "packs": {},
       "packFiles": {}
     }
@@ -4329,7 +4272,8 @@
         "Passive_Death>Sion_Passive_Run_anm": 3.5999999999999996
       },
       "packs": {},
-      "packFiles": {}
+      "packFiles": {},
+      "body": "sion"
     }
   ],
   "sivir": [
@@ -4529,7 +4473,6 @@
         "Attack1_ToIdle>Attack1_ASU_Teemo_anm": 1.0,
         "Attack1_ToIdle>Spell1": 1.0,
         "Idle1_Base>Spell1": 1.0,
-        "Idle_In>Spell1": 1.0,
         "Run_Base>Spell1": 1.0,
         "Run_In_ASU_Teemo_anm>Spell1": 1.0,
         "Spell1>Spell1": 1.0,
@@ -4861,9 +4804,6 @@
         "blend": 0
       },
       "roles": {
-        "attack_loop": [
-          "Crab_Dance"
-        ],
         "deploy": [
           "Crab_Spawn"
         ],
@@ -4883,7 +4823,6 @@
         "immediate": true
       },
       "deploy": "Crab_Spawn",
-      "channel": "Crab_Dance",
       "packs": {},
       "packFiles": {}
     }
@@ -5193,9 +5132,6 @@
         "death": [
           "Death"
         ],
-        "deploy": [
-          "Idle1"
-        ],
         "idle": [
           "Idle1"
         ],
@@ -5206,7 +5142,6 @@
       "actions": {},
       "casts": {},
       "air": false,
-      "deploy": "Idle1",
       "packs": {},
       "packFiles": {}
     }
@@ -5255,72 +5190,6 @@
       "casts": {},
       "air": false,
       "deploy": "SRU_Horde_Mini_Hatch_anm",
-      "clipBlends": {
-        "Attack1B>Attack1B": 0.0,
-        "Attack1B>Attack1a": 1.0,
-        "Attack1B>Attack2B": 0.0,
-        "Attack1B>Attack2a": 1.0,
-        "Attack1B>Death1": 0.0,
-        "Attack1B>Death2": 0.0,
-        "Attack1B>Death3": 0.0,
-        "Attack1a>Attack1B": 0.0,
-        "Attack1a>Attack1a": 0.0,
-        "Attack1a>Attack2B": 0.0,
-        "Attack1a>Attack2a": 0.0,
-        "Attack1a>Death1": 0.0,
-        "Attack1a>Death2": 0.0,
-        "Attack1a>Death3": 0.0,
-        "Attack2B>Attack1B": 0.0,
-        "Attack2B>Attack1a": 1.0,
-        "Attack2B>Attack2B": 0.0,
-        "Attack2B>Attack2a": 1.0,
-        "Attack2B>Death1": 0.0,
-        "Attack2B>Death2": 0.0,
-        "Attack2B>Death3": 0.0,
-        "Attack2a>Attack1B": 0.0,
-        "Attack2a>Attack1a": 0.0,
-        "Attack2a>Attack2B": 0.0,
-        "Attack2a>Attack2a": 0.0,
-        "Attack2a>Death1": 0.0,
-        "Attack2a>Death2": 0.0,
-        "Attack2a>Death3": 0.0,
-        "Death1>Death1": 0.0,
-        "Death1>Death2": 0.0,
-        "Death1>Death3": 0.0,
-        "Death2>Death1": 0.0,
-        "Death2>Death2": 0.0,
-        "Death2>Death3": 0.0,
-        "Death3>Death1": 0.0,
-        "Death3>Death2": 0.0,
-        "Death3>Death3": 0.0,
-        "Idle1>Death1": 0.0,
-        "Idle1>Death2": 0.0,
-        "Idle1>Death3": 0.0,
-        "Ranged_Attack1>Death1": 0.0,
-        "Ranged_Attack1>Death2": 0.0,
-        "Ranged_Attack1>Death3": 0.0,
-        "Ranged_Run>Death1": 0.0,
-        "Ranged_Run>Death2": 0.0,
-        "Ranged_Run>Death3": 0.0,
-        "Run1>Death1": 0.0,
-        "Run1>Death2": 0.0,
-        "Run1>Death3": 0.0,
-        "Run1>Run1": 0.0,
-        "Run1>Run2": 1.0,
-        "Run1>Run3": 0.0,
-        "Run2>Death1": 0.0,
-        "Run2>Death2": 0.0,
-        "Run2>Death3": 0.0,
-        "Run2>Run1": 1.0,
-        "Run2>Run2": 0.0,
-        "Run2>Run3": 1.0,
-        "Run3>Death1": 0.0,
-        "Run3>Death2": 0.0,
-        "Run3>Death3": 0.0,
-        "Run3>Run1": 0.0,
-        "Run3>Run2": 1.0,
-        "Run3>Run3": 0.0
-      },
       "packs": {},
       "packFiles": {}
     }
@@ -5409,12 +5278,6 @@
       "transitions": {
         "Spell3>run": {
           "clip": "RunIn"
-        },
-        "deploy>run": {
-          "clip": "Spell4_To_Run"
-        },
-        "skill>run": {
-          "clip": "Spell4_To_Run"
         }
       },
       "clipBlends": {

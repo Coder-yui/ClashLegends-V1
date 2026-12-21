@@ -19,6 +19,7 @@ import {
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { measureBody, type BodyRange } from "./model-body";
+import { applyHammerPose } from "./jayce-weapon.ts";
 import { flightRules } from "../geometry/model-height";
 import { openingRadius } from "../terrain/terrain";
 import { applyCrystalWell } from "./crystal-well";
@@ -28,6 +29,7 @@ import { modelSurfaces } from "./surfaces.ts";
 export type ModelAsset = GLTF & {
   bounds: Box3;
   bodyRange: BodyRange;
+  alternate?: { bounds: Box3; bodyRange: BodyRange };
   releaseSockets?: Vector3[];
   nexusTrails?: Awaited<ReturnType<typeof loadNexusTrails>>;
   airBounds?: Box3;
@@ -128,7 +130,7 @@ export async function loadModel(
   mode: "body" | "review" = "body",
   version?: string,
 ) {
-  const { body, rig } = modelBinding(profile);
+  const { body, rig, partner } = modelBinding(profile);
   const asset = await glb(profile, body.asset + ".glb", version);
   const castNames = profile.packs
     ? Object.values(profile.packs).flat()
@@ -165,6 +167,8 @@ export async function loadModel(
     }
   }
   correctRig(profile, asset);
+  const hammer = rig.mode === "merge-stances" ? (rig.alternate ? profile : partner) : undefined;
+  if (hammer) applyHammerPose(asset.animations, hammer);
   const overlay = asset.animations.find(
     (clip) => clip.name === profile.additive,
   );
@@ -234,6 +238,17 @@ export async function loadModel(
     asset.scene.add(floor);
   }
   let bodyRange = measureBody(asset.scene, profile, bounds);
+  // A shared body can have different silhouettes and shield centres at rest.
+  if (partner?.body === profile.asset && mode === "body") {
+    mixer.stopAllAction();
+    mixer.clipAction(asset.animations.find(c => c.name === partner.idle)!).play();
+    mixer.update(0);
+    modelSurfaces(asset.scene, partner)?.(partner.idle, 0);
+    asset.scene.updateMatrixWorld(true);
+    const box = new Box3();
+    (asset as ModelAsset).alternate = { bounds: box, bodyRange: measureBody(asset.scene, partner, box) };
+    modelSurfaces(asset.scene, profile)?.(idle.name, 0);
+  }
   // Keep the library's own framing, but match the shared battle rig's target.
   if (rig.mode === "weapon-swap" && rig.alternate) {
     mixer.stopAllAction();
@@ -327,15 +342,17 @@ export class ModelResources {
   }
 
   body(profile: ModelProfile) {
-    profile = modelBinding(profile).body;
-    let task = this.bodies.get(profile.asset);
+    const { body, rig } = modelBinding(profile);
+    let task = this.bodies.get(body.asset);
     if (!task) {
-      task = loadModel(profile, "body", this.version).catch((error) => {
-        this.bodies.delete(profile.asset);
+      task = loadModel(body, "body", this.version).catch((error) => {
+        this.bodies.delete(body.asset);
         throw error;
       });
-      this.bodies.set(profile.asset, task);
+      this.bodies.set(body.asset, task);
     }
+    if (rig.alternate && profile.body)
+      return task.then(asset => ({ ...asset, ...asset.alternate }));
     return task;
   }
   pack(name: string) {
