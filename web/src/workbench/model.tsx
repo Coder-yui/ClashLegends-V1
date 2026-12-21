@@ -269,8 +269,10 @@ export default function ModelPreview({
         }
         frame = requestAnimationFrame(render);
       })
-      .catch(() => {
-        if (alive) setError("模型加载失败");
+      .catch((error) => {
+        if (!alive) return;
+        console.warn("Model preview unavailable", profile.asset, error);
+        setError("模型加载失败");
       });
     return () => {
       alive = false;

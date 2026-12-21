@@ -101,6 +101,15 @@ try {
       await green.waitFor();
       const color = await green.evaluate(el => getComputedStyle(el).color);
       if (kind === "pantheon") {
+        // The first visit above primed both stable filenames. Even a 304
+        // transfers headers, whereas a fresh disk-cache hit transfers nothing.
+        for (const file of ["pantheon.glb", "pantheon-comet-spear.glb"]) {
+          const checked = await page.evaluate(name => {
+            const url = new URL("/play/media/models/" + name, location.href);
+            return performance.getEntriesByName(url.href, "resource").some(r => r.transferSize > 0);
+          }, file);
+          assert.ok(checked, file + " reused without checking for a new model");
+        }
         for (const [name, frame, last] of [["Attack1", 8.97, 80], ["Attack2", 7.8, 80],
           ["Attack3", 7.8, 82], ["Spell1_Hit", 7.5, 11]]) {
           await clips.locator('[data-value="' + name + '"][data-bound="true"]').click();

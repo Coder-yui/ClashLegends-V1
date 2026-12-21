@@ -12,7 +12,9 @@ async function fetchModel(url: string, versioned: boolean) {
   try {
     const response = await fetch(url, {
       signal: controller.signal,
-      cache: versioned ? "force-cache" : "default",
+      // Workbench GLBs keep their names when rigs and skill packs change.
+      // Revalidate them even when the browser considers yesterday's file fresh.
+      cache: versioned ? "force-cache" : "no-cache",
     });
     if (!response.ok) throw Error("模型加载失败 " + url.split("?")[0] + " HTTP " + response.status);
     return await response.blob();
