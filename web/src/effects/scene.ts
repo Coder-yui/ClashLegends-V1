@@ -1,16 +1,13 @@
 import { enhancedSpellHits, previewSpell, spellLayers, type Spell } from "./bindings/spells";
 import { type BodyAnchor } from "../geometry/anchors";
 import { cardMembers, cardSources } from "../bindings/loadout";
-import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { isAatroxFlex, particleDimensions, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
 import { sizePolicy, type SizePolicy } from "./size/policy";
 import {
   fixedEffectScale, ownerScale,
   ruleEffectScale,
-  wallopWidthScale,
   haymakerWidthScale,
   voidfishBirth,
-  wallopNearEdge,
 } from "./size/calibration";
 import { Group, Matrix4, Quaternion, Vector3, Mesh, type Object3D } from "three";
 import { ArrivalModels } from "./special/pantheon-arrival";
@@ -41,8 +38,6 @@ import {
   type Track,
 } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
-
-const { gnar: gnarRules } = battleRules;
 
 export const jinxExplosion = [["", jinxRocket.hit], ["/ground", jinxRocket.ground]] as const;
 export const up = new Vector3(0, 1, 0);
@@ -83,7 +78,6 @@ export interface Instance {
   ghostSkin?: readonly Mesh[];
   cableStart?: Vector3;
   cableEnd?: Vector3;
-  thrust?: { caster: number; from: Point; direction: Point; launch?: Vector3 };
   beamFrom?: number;
   beamTo?: number;
   sampleAge?: number;
@@ -205,13 +199,6 @@ export class EffectScene {
       height,
       (point.y - frame.map.height / 2) * sign,
     );
-    if (name === "gnar/wallop_area") {
-      // PowProjection's alpha-128 front edge and lateral center in native units.
-      const forward = (point.radius ?? gnarRules.transformed_stats.radius) - wallopNearEdge.z * scale;
-      const side = wallopNearEdge.x * scale * wallopWidthScale;
-      this.point.x += sign * (forward * direction.x - side * direction.y);
-      this.point.z += sign * (forward * direction.y + side * direction.x);
-    }
     this.orientation.setFromAxisAngle(
       up,
       Math.atan2(direction.x * sign, direction.y * sign) + (name === wallopSwing.system ? wallopSwing.yaw : 0),
@@ -241,9 +228,7 @@ export class EffectScene {
       item.persistent = persistent;
       item.seen = true;
     }
-    if (name === "gnar/wallop_area" || name === "gnar/wallop_cracks") {
-      (item.axes ??= new Vector3()).set(scale * wallopWidthScale, scale, scale);
-    } else if (name === "sett/warning" || name === "sett/max" || name === "sett/min") {
+    if (name === "sett/warning" || name === "sett/max" || name === "sett/min") {
       (item.axes ??= new Vector3()).set(.25 * haymakerWidthScale, scale, scale);
     }
     return item;

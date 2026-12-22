@@ -1,3 +1,4 @@
+import { tapRange } from "../effects/bindings/pantheon";
 import { jinxParticleScale } from "../effects/bindings/jinx-effects";
 import artScales from "../model-art-scales.json" with { type: "json" };
 import { isLaneMinion } from "../effects/bindings/structure-effects";
@@ -5,8 +6,6 @@ import { rigProfile, rigScales } from "./effect-rig";
 import data from "../../../content/battle_rules.json" with { type: "json" };
 import { profileFor, type ModelProfile } from "../motion/index";
 import {
-  gnarMiniScale,
-  gnarMegaScale,
   wallopSwing,
   castEffects,
   controlEffects,
@@ -26,8 +25,9 @@ import {
   ruleEffectScale,
   stormsurge,
   stormsurgeBoltHeight,
-  wallopGroundScale,
-  wallopWidthScale,
+  gnarMiniScale,
+  gnarMegaScale,
+  wallopWarning,
 } from "../effects/size/calibration";
 import {
   aatroxParticleScale,
@@ -54,7 +54,7 @@ export function stageScale(name: string, kind: string) {
   if (name === "voidfish/idle_teeth") return artScales.voidfish * 40;
   if (name.startsWith("voidfish_ranged/")) return artScales.voidfish_ranged * 40;
   if (name === wallopSwing.system) return wallopSwing.scale;
-  if (name === "gnar/grow" || name === "gnar/transform") return gnarMegaScale;
+  if (name === "gnar/grow" || name === "gnar/transform" || name.startsWith("gnar/wallop_")) return gnarMegaScale;
   if (name === "gnar/revert" || name === "gnar/boomerang") return gnarMiniScale;
   if (name.startsWith("jinx/") && sizePolicy(name) !== "range") return jinxParticleScale;
   if (ownerScale[name]) return ownerScale[name];
@@ -81,6 +81,7 @@ function minionEmitterKind(name: string) {
 export function previewScale(name: string, kind: string, members: string[], team: number,
   host?: { profile: ModelProfile; scale: number }) {
   const policy = sizePolicy(name);
+  if (tapRange[name]) return tapRange[name].scale;
   if (name === "baron/siege_hit") return data.siege_minion.active_skills[0].projectile_explosion_radius / sourceSize.baronSiege.value;
   if (name === "minion/blue_birth" || name === "minion/red_birth") return artScales[birthPreviewKind(kind, members)] * 40;
   if (isStaffCrystalGlow(name)) return staffCrystalScale;
@@ -198,6 +199,17 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
       "弹体保留发射时的尺寸。";
     return [`A ${formatScale(a)} × 40 = ${formatScale(a * 40)}。${binding}`];
   }
+  if (tapRange[name]) {
+    const tap = data.pantheon.active_skills[0], axes = tapRange[name];
+    return [`普通和红怒短刺从潘森中心向前 ${tap.length}，全宽 ${tap.near_width}。`,
+      `两档按宽度等比缩放，横向和前向均为 ${formatScale(axes.scale)}。枪光高度跟随模型，倍率为 ${formatScale(axes.scaleY)}。`];
+  }
+  if (name === "pantheon/enraged") return [
+    ...rigBasis(name, kind, members),
+    "满层时闪光一次，枪盾覆光随蒙皮保持到消耗。四个 DarkGlow 层的出生尺寸和偏移各乘原生绑定尺寸 × 0.005。",
+  ];
+  if (name === "pantheon/tap_hit" || name === "pantheon/tap_hit_empowered")
+    return ["每个命中目标一组，跟随主体中心。倍率 0.4，无尺寸或偏移绑定。"];
   if (name === "severing_bolt/hit") return ["基础倍率 0.4，条件命中播放完整 QW 受击（5 层）"];
   if (name === "jayce/field") return [scaleRatio(data.jayce.active_skills[0].radius, "jayceField")];
   if (name === "kayle/native/sword") return [`基础形态弹体绑定 ${missiles.kayle.scale}，远程形态 ${missiles.kayle_ranged.scale}`];
@@ -209,7 +221,11 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (name === "airdrop_bear/aura") return [`强化灼烧半径 ${data.airdrop_bear.active_skills[0].radius} ÷ 280 = ${formatScale(ruleEffectScale[name])}（原皮火圈实测）`];
   if (/^gnar\/(wallop_area|wallop_cracks)$/.test(name)) {
     const rule = data.gnar.active_skills[0];
-    return [`长度 ${rule.length} ÷ 550 = ${formatScale(wallopGroundScale)}，宽度 ${rule.width} ÷ 200 = ${formatScale(wallopGroundScale * wallopWidthScale)}（GnarW · MegaLength / MegaWidth）`];
+    if (name === "gnar/wallop_area") return [
+      `判定 ${rule.length} × ${rule.width}。预警左右居中，前端横线对齐身前 ${rule.length}。`,
+      `三轴等比 ${formatScale(gnarMegaScale)}，保留原宽。仅贴图平移，局部 X ${formatScale(wallopWarning.x * gnarMegaScale)}，Z ${formatScale(wallopWarning.z * gnarMegaScale)}。`,
+    ];
+    return [`从纳尔中心向前判定 ${rule.length} × ${rule.width}。特效三轴按大纳尔 A × 40 = ${formatScale(gnarMegaScale)} 等比缩放，保留原生偏移。`];
   }
   if (/^sett\/(min|max|warning)$/.test(name))
     return [`纵向 ${formatScale(haymakerScale)}，横向 ${formatScale(.25 * haymakerWidthScale)}`];

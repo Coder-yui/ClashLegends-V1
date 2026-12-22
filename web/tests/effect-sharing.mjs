@@ -15,7 +15,7 @@ const bundle = await build({
       const names = Object.keys(systems).filter(name =>
         /^(baron|jayce|ziggs)\\//.test(name) ||
         ["mega_inferno_bomb/missile", "aurelionsol/idle_body_beam",
-         "pantheon/spear", "pantheon/idle_cape_screenspace"].includes(name));
+         "pantheon/tap", "pantheon/tap_empowered", "pantheon/enraged"].includes(name));
       const tracks = Object.fromEntries(await Promise.all(names.map(async name =>
         [name, await library.load(name)])));
       while (arrival.loading) await new Promise(resolve => setTimeout(resolve, 10));

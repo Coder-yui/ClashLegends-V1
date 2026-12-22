@@ -25,6 +25,79 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
   const ground = new T.Color(ctx.fillStyle);
   let actor;
 
+
+  // The shield's leading edge scrolls in from U > 1. Stretching the translucent
+  // last texel over the mesh draws a second arc before the shield reaches it.
+  window.shieldSwipePixels = async () => {
+    const name = "pantheon/anim_ba_2_swipe";
+    const fx = new ParticleActor(name, await library.load(name));
+    fx.root.scale.setScalar(.4);
+    fx.root.position.y = -95;
+    const field = new T.Scene();
+    field.background = new T.Color(0x273340);
+    field.add(fx.root);
+    const gl = renderer.getContext(), pixels = new Uint8Array(256 * 256 * 4);
+    const rows = [];
+    for (const layer of ["Temp_Mesh", "Temp_Mesh1"]) {
+      fx.onlyLayers = new Set([layer]);
+      const counts = [];
+      for (const step of [0, 2, 3, 8, 10]) {
+        fx.sample(step / 60, "high", new Set(), false);
+        renderer.render(field, camera);
+        gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        let count = 0;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (pixels[i] - pixels[0] >= 8) count++;
+        counts.push(count);
+      }
+      rows.push({ layer, counts });
+    }
+    fx.dispose();
+    return rows;
+  };
+
+  // Compare both variants at the damage tick with the same axes and brightness threshold.
+  window.spearPixels = async () => {
+    const size = 1440, half = size / 6, center = 110;
+    const view = new T.OrthographicCamera(-half, half, half, -half, 1, 3000);
+    view.position.set(0, 1000, center + .01);
+    view.lookAt(0, 0, center);
+    const field = new T.Scene();
+    field.background = ground;
+    renderer.setSize(size, size);
+    const gl = renderer.getContext(), pixels = new Uint8Array(size * size * 4);
+    const rows = [];
+    for (const [name, scale] of Object.entries(window.tapRange)) {
+      const fx = new ParticleActor(name, await library.load(name));
+      fx.root.scale.set(scale.scale, scale.scaleY, scale.scale);
+      field.add(fx.root);
+      fx.sample(.25, "high", new Set(), false);
+      backdrop.capture(renderer, field, view, fx.root, fx.inputs);
+      renderer.render(field, view);
+      gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      const sides = [];
+      for (let i = 0; i < size * size; i++) {
+        const x = (i % size - size / 2) / 3, z = center + (size / 2 - Math.floor(i / size)) / 3;
+        let delta = 0;
+        for (let c = 0; c < 3; c++) delta = Math.max(delta, Math.abs(pixels[4 * i + c] - pixels[c]));
+        if (delta < 65) continue;
+        if (z > 50 && z < 200) sides.push(Math.abs(x));
+      }
+      sides.sort((a, b) => a - b);
+      const heights = {};
+      for (const { mesh } of fx.batches.values()) {
+        if (!mesh.visible || !["Spear", "Missile Head Blur", "Floor", "Floor Glow"].includes(mesh.name)) continue;
+        const p = mesh.geometry.getAttribute("p0");
+        heights[mesh.name] = mesh.localToWorld(new T.Vector3(p.getY(0), p.getZ(0), p.getW(0))).y;
+      }
+      rows.push({ name, scale, width: 2 * sides[Math.floor(sides.length * .97)], heights });
+      field.remove(fx.root);
+      fx.dispose();
+    }
+    renderer.setSize(256, 256);
+    return rows;
+  };
+
   // Compare both movement effects inside real team disks with the same
   // composition in reverse order, then follow the stopped native wake.
   window.movementPixels = async () => {
@@ -97,7 +170,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
   // Use the actual system on patterned terrain. A flat clear color would make
   // the refraction invisible and hide a lost distortion mask.
   window.layerAlpha = async (system, light) => {
-    const swipe = system.startsWith("jayce/swipe_");
+    const pantheon = system.startsWith("pantheon/");
+    const swipe = system.startsWith("jayce/swipe_") || system.startsWith("pantheon/anim_ba_");
     const size = swipe ? 768 : 256;
     if (swipe) renderer.setSize(size, size);
     const track = await library.load(system);
@@ -118,13 +192,20 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       if (!layer.textureFile || (layer.quadType === 3 && !layer.meshFile))
         throw Error(system + "/" + layer.name + " missing native draw assets");
     }
-    const unit = nexus || summon || disc || /^(aatrox|gnar|jayce|jinx)\//.test(system);
+    const unit = pantheon || nexus || summon || disc || /^(aatrox|gnar|jayce|jinx)\//.test(system);
     const host = track.layers.some(l => l.quadType === 11)
       ? new T.Mesh(new T.SphereGeometry(75, 32, 24), new T.MeshBasicMaterial()) : undefined;
     if (host) {
       if (system === "aatrox/passive_sheathe") host.material.name = "Sword";
       host.position.y = fx.root.position.y;
-      fx.sources = [host];
+      if (system === "pantheon/enraged") {
+        // A separate primitive for each weapon. The real rig is checked in pantheon-effects.
+        host.material.name = "Spear";
+        const shield = host.clone();
+        shield.material = host.material.clone();
+        shield.material.name = "Shield";
+        fx.sources = [host, shield];
+      } else fx.sources = [host];
     }
     const sample = age => {
       if (system === "jayce/bullet" || system === "mega_inferno_bomb/missile" || system === "stasis/native/flight") {
@@ -139,7 +220,8 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       if (moving) fx.previewMotion(age);
       fx.sample(age, "high", new Set(), moving);
     };
-    const ages = disc ? [.02, .05, .08, .125, .2, .3, .4, .6, .8, 1, 1.1, 1.5, 2, 2.45, 2.7, 3, 3.5, 4.2]
+    const ages = pantheon ? [.0167, .034, .05, .08, .1, .15, .18, .21, .23, .24, .25, .28, .33, .4, .53, .65, .8, 1, 1.2, 1.5, 2.4]
+      : disc ? [.02, .05, .08, .125, .2, .3, .4, .6, .8, 1, 1.1, 1.5, 2, 2.45, 2.7, 3, 3.5, 4.2]
       : nexus ? [0.05, 0.15, 0.3, 0.6, 1, 1.5, 2.2, 3, 3.85, 4, 4.05, 4.15, 4.25, 4.5, 4.8, 5.5, 6.25, 7.75, 9, 12]
       : hwei || redemption ? [0.025,0.05,0.1,0.2,0.3,0.5,0.75,0.9,1,1.3,1.5,2,2.5,3,3.5,4.5] : mega || bard ? [0.02, 0.05, 0.1, 0.15, 0.24, 0.35, 0.5, 0.7, 0.9, 1.2, 1.5, 2.1, 2.7] : stellar ? [0.05, 0.15, 0.3, 0.5, 1, 1.5, 2.5, 3.5, 4.5] : unit ? [0, 0.02, 0.04, 0.08, 0.15, 0.26, 0.4, 0.53, 0.57, 0.6, 0.65, 0.7, 0.84, 1.08, 1.5, 2.4] : lux ? [0.05, 0.24, 0.5, 0.77, 0.85, 0.93, 0.95, 1, 1.02, 1.06, 1.08, 1.12, 1.25, 1.45, 1.8, 2.25] :
       [0.04, 0.15, 0.3, 0.45, 0.6, 0.68, 0.75, 0.85, 0.97, 1.08, 1.25];
@@ -190,7 +272,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     const bare = pixels();
     probe.add(fx.root);
     const result = [];
-    const foreground = (disc || nexus || redemption || summon || system === "final_spark/hit") && new T.Mesh(
+    const foreground = (pantheon || disc || nexus || redemption || summon || system === "final_spark/hit") && new T.Mesh(
       new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ colorWrite: false }),
     );
     if (foreground) foreground.renderOrder = -2_000_000_000;
@@ -200,7 +282,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       // Fitting the entire 3410-unit beam on 256 pixels loses subpixel details.
       function frameLayer() {
         // Different child instances can reuse an emitter name in the black hole.
-        if (stellar || hwei) for (const [i, batch] of fx.batches) {
+        if (pantheon || stellar || hwei) for (const [i, batch] of fx.batches) {
           if (i !== index) batch.mesh.visible = false;
         }
         // Suction's two flat trails are perpendicular. From x=0 the dark one is edge-on.
@@ -309,7 +391,9 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
         probe.add(foreground);
         backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
         frontPixels = difference(bare, pixels());
-        const ignoresDepth = !!(layer.miscRenderFlags & 1);
+        // Pantheon's DarkGlow reads the foreground through the soft depth channel
+        // even though the hardware depth test is disabled.
+        const ignoresDepth = !!(layer.miscRenderFlags & 1) && !(pantheon && layer.soft);
         if (ignoresDepth !== (frontPixels > 0))
           throw Error(system + "/" + layer.name + " foreground depth left " + frontPixels + " pixels");
         probe.remove(foreground);
@@ -405,6 +489,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     if (ground) { ground.geometry.dispose(); ground.material.dispose(); }
     if (foreground) { foreground.geometry.dispose(); foreground.material.dispose(); }
     pattern.dispose();
+    if (system === "pantheon/enraged") fx.sources[1].material.dispose();
     host?.geometry.dispose();
     host?.material.dispose();
     fx.dispose();
@@ -876,6 +961,8 @@ const bundle = await build({
     resolveDir: fileURLToPath(new URL("../", import.meta.url)),
     contents: `import * as T from "three";
       import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/effects/particles/index";
+      import {tapRange} from "./src/effects/bindings/pantheon";
+      window.tapRange = tapRange;
       import {ruleEffectScale} from "./src/effects/size/calibration";
       import {GroundMarks} from "./src/models/unit-ground-marks";
       import {HasteWind} from "./src/effects/special/movement";
@@ -919,6 +1006,23 @@ async function run(browser) {
     });
   });
   await page.goto("http://vfx.test/");
+  const swipe = await page.evaluate(() => window.shieldSwipePixels());
+  console.log("shield swipe", swipe);
+  for (const { layer, counts } of swipe) {
+    assert.deepEqual(counts.slice(0, 3), [0, 0, 0], layer + " premature shield arc");
+    assert(counts[3] > 20 && counts[4] > 20, layer + " missing leading edge");
+  }
+  const spear = await page.evaluate(() => window.spearPixels());
+  console.log("spear", spear);
+  assert.equal(spear.length, 2);
+  for (const { name, scale, width, heights } of spear) {
+    assert.deepEqual([scale.scale, scale.scaleY], [1/3, .4]);
+    const ordinary = name === "pantheon/tap";
+    assert(Math.abs(width - (ordinary ? 28 : 60)) < 4, name + " highlight width");
+    assert(Math.abs(heights[ordinary ? "Spear" : "Missile Head Blur"] - (ordinary ? 48 : 52)) < .01,
+      name + " native height");
+    assert.equal(heights[ordinary ? "Floor" : "Floor Glow"], 0);
+  }
   const movement = await page.evaluate(() => window.movementPixels());
   console.log("movement", movement);
   for (const row of movement) {
@@ -930,9 +1034,13 @@ async function run(browser) {
     window.scanRim("locket", "ring", [.08, .125, .2, .3], 80, 340, false, window.locketScale));
   assert(locketRim.every(({ radius }) => Math.abs(radius - 270) <= 4));
   console.log("locket", JSON.stringify(locketRim));
-  if (process.argv.includes("--sun-disc")) {
+  if (process.argv.includes("--sun-disc") || process.argv.includes("--pantheon")) {
     const { systems } = JSON.parse(readFileSync(new URL("../src/battle-effect-assets.json", import.meta.url)));
-    for (const name of Object.keys(systems).filter(n => n === "locket" || n.startsWith("sun_disc/"))) {
+    const focus = process.argv.includes("--pantheon") ?
+      ["anim_ba_1_swipe", "anim_ba_2_swipe", "tap", "tap_empowered", "tap_hit", "tap_hit_empowered",
+        "enraged"].map(n => "pantheon/" + n) :
+      Object.keys(systems).filter(n => n === "locket" || n.startsWith("sun_disc/"));
+    for (const name of focus) {
       for (const light of [false, true]) {
         const rows = await page.evaluate(([n, l]) => window.layerAlpha(n, l), [name, light]);
         console.log(JSON.stringify({name, light, rows}));

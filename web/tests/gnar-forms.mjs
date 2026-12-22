@@ -82,7 +82,11 @@ try {
       clips.add(p.clip);
       const rig = window.rig(p.rig);
       check(rig, "missing rig");
-      check(Math.abs(rig.getObjectByName("Model").scale.x - (u.alternateForm ? 0.01 : 0.0105)) < 1e-7,
+      // Reversion retains the fourth attack's contact on the old model for one tick.
+      const contact = u.visual?.formContact;
+      if (contact) check(p.asset === "gnar-alt" && p.motionKey.startsWith("swing:") &&
+        f.tick === u.visual.formStart, "missing final mega contact");
+      check(Math.abs(rig.getObjectByName("Model").scale.x - (u.alternateForm || contact ? 0.01 : 0.0105)) < 1e-7,
         "wrong model scale");
       check(rig.getObjectByName("Model").position.y === 0, "legacy display offset raises Gnar above the floor");
       check(u.radius === (u.alternateForm ? 30 : 16), "wrong form collision radius");
@@ -225,8 +229,9 @@ try {
         if (point.y < bottom) { bottom = point.y; lowZ = forward(point); }
       }
       check(lowZ > highZ && forward(hand) > 0, "swing does not extend in the punching direction");
-      if (elapsed === 11) check(hand.y > top * .8 && forward(hand) < lowZ / 2, "wrong raised fist");
-      if (elapsed === 13) check(hand.y < bottom + 15 && forward(hand) > lowZ * .7, "wrong landing fist");
+      // At 0.55 s the right hand is already dropping (139 out of 176 units).
+      if (elapsed === 11) check(hand.y > top * .75 && forward(hand) < lowZ / 2, "wrong raised fist");
+      if (elapsed === 12) check(hand.y < 10 && forward(hand) > lowZ * .7, "fist missed the ground on impact");
     }
     async function castLocked(fromSmall) {
       const before = { x: unit().x, y: unit().y };
@@ -243,7 +248,10 @@ try {
         for (const fx of window.paint.effects ?? []) {
           if (fx.start >= started && fx.system.startsWith("gnar/")) {
             observed.add(fx.system);
-            check(Math.abs(fx.scale[0] - 0.4) < 0.001, "wrong skill particle scale " + fx.system);
+            check(fx.scale.every(v => Math.abs(v - .4) < .001), "wrong skill particle scale " + fx.system);
+            if (["gnar/wallop_area", "gnar/swoosh", "gnar/wallop_cracks"].includes(fx.system))
+              check(Math.abs(fx.position[0] - before.x + frame.map.width / 2) < .001 &&
+                Math.abs(fx.position[2] - before.y + frame.map.height / 2) < .001, "off-centre " + fx.system);
           }
           if (fx.system === "gnar/wallop_cracks")
             check(fx.start === started + 12, "wrong impact particle time");
@@ -256,6 +264,8 @@ try {
           }
           if (e.tick >= started && e.fact.kind === "skillImpact" && e.fact.data.caster === u.id) {
             check(e.tick === started + 12 && e.tick === u.impactTick, "impact outside cast marker");
+            const { position } = e.fact.data;
+            check(position.x === before.x && position.y === before.y, "W impact did not use caster centre");
             impacts.add(e.seq);
           }
         }
@@ -269,8 +279,8 @@ try {
             slams[0].position[1] === 0 && slams[0].start === started + 12 && slams[0].particles > 0,
             "missing or duplicated Gnar W contact");
         }
-        if (frame.tick === u.impactTick)
-          check(Math.abs(pose().time - 17 / 30) < 0.002, "W pose missed native frame 17");
+        if (elapsed < 24)
+          check(Math.abs(pose().time - elapsed / 20) < .002, "W must run at native speed");
         if (frame.tick >= u.castEnd) break;
         check(!u.attack && u.x === before.x && u.y === before.y, "walk or auto during skill");
         check(pose().clip === (fromSmall ? "gnar_runtime_Rage_Spell2_Transform" : "GnarBig_Spell2_anm"), "wrong slam action");

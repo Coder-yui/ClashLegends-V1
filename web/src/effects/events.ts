@@ -1,3 +1,4 @@
+import { placeTap, recordedTapDirection } from "./bindings/pantheon";
 import { viewTeam } from "../battle/projection";
 import { placeTowerDisable, towerDisableSystem } from "./bindings/medium-lightning";
 import type { Spell } from "./bindings/spells";
@@ -6,8 +7,8 @@ import { eventHeight, type BodyAnchor } from "../geometry/anchors";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { worldPerParticleUnit } from "./size/dimensions";
 import {
+  gnarMegaScale,
   nativeAreaRadius,
-  wallopGroundScale,
   haymakerNearEdge,
   haymakerScale,
   phaseScales,
@@ -36,7 +37,6 @@ import { EffectScene, type Instance, jinxExplosion, up } from "./scene";
 
 const {
   pillar_of_ice,
-  gnar: gnarRules,
   jinx: jinxRules,
   zap,
   event_horizon: horizon,
@@ -97,12 +97,12 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       position: Point;
       direction: Point;
     };
-    if (d.skill === "gnar.rage-burst") {
-      const baseRadius = gnarRules.transformed_stats.radius;
-      const origin = { x: d.position.x - baseRadius * d.direction.x, y: d.position.y - baseRadius * d.direction.y };
-      // The shared crater extends along local -Z even on a miss.
-      const backward = { x: -d.direction.x, y: -d.direction.y };
-      scene.place("cracks/" + event.seq, "gnar/wallop_cracks", event.tick, wallopGroundScale, origin, backward, frame);
+    if (d.skill === "pantheon.comet-spear") {
+      placeTap(scene, frame, d.caster, event.tick, d.enhanced, d.position, d.direction);
+    } else if (d.skill === "gnar.rage-burst") {
+      // The native -Z offsets already place the crater and flash ahead of the caster.
+      scene.place("cracks/" + event.seq, "gnar/wallop_cracks", event.tick,
+        gnarMegaScale, d.position, aimNegativeZ(d.direction), frame);
     } else if (d.skill === "sett.haymaker") {
       const p = {
         x: d.position.x - haymakerNearEdge * haymakerScale * d.direction.x,
@@ -314,6 +314,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
     const d = data as {
       source: { kind: string; team: string; action: string; owner: number };
       phase: string;
+      direction?: Point;
       targetAir?: boolean;
       position: Point;
     };
@@ -385,13 +386,16 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         if (d.source.kind === "zap") scale = (cast?.radius ?? zap.radius) / nativeAreaRadius.zap;
         const recipient = affected === undefined ? undefined : actor(affected);
         const targetBurst = id === "jax/tar";
+        const thrust = d.source.kind === "pantheon"
+          ? d.direction ?? recordedTapDirection(frame, d.source.owner, event.tick)
+          : undefined;
         const effect = scene.place(
           "phase/" + event.seq,
           id,
           event.tick,
           scale,
           d.position,
-          scene.facing(team),
+          thrust ? aimNegativeZ(thrust) : scene.facing(team),
           frame,
           targetBurst && recipient ? pointAt(recipient, "center", scene.delta).y : eventHeight(id, d.targetAir ?? recipient?.air),
         );
@@ -402,6 +406,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           effect.attachment = cardAttachments[d.source.kind]?.[id];
           if (effect.sizePolicy === "targetLayers")
             effect.sizeOwner = affected;
+          if (d.source.kind === "pantheon" && recipient) attachHit(effect, recipient);
           if (id === "solar_flare/consume" && affected !== undefined) {
             effect.moving = true;
             // A lethal hit can remove the unit in the same frame as consumption.
@@ -563,31 +568,6 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       origin: Point;
       direction: Point;
     };
-    if (d.skill === "pantheon.comet-spear") {
-      const spear = scene.place(
-        "spear/" + event.seq,
-        "pantheon/spear",
-        event.tick,
-        0.4,
-        d.origin,
-        d.direction,
-        frame,
-        38,
-        false,
-        true,
-        true,
-      );
-      if (spear) {
-        spear.sizeOwner = d.caster;
-        spear.stop = event.tick + 7;
-        spear.actionOwner = d.caster;
-        spear.thrust = {
-          caster: d.caster,
-          from: d.origin,
-          direction: d.direction,
-        };
-      }
-    }
     // Zero-duration casts can begin and end between snapshots.
     const owner = actor(d.caster);
     if (
@@ -607,7 +587,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           b.system,
           event.tick,
           b.scale,
-          b.system === "gnar/wallop_area" ? { ...d.origin, radius: owner?.radius } : d.origin,
+          d.origin,
           d.direction,
           frame,
         );

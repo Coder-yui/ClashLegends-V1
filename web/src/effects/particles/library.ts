@@ -196,6 +196,10 @@ export class ParticleLibrary {
       (system === jinxMinigun.flight && l.name === "Trail_Darkness") ||
       (l.name === "SparklesTrail" && l.cell[0] === 1 / 24)
     );
+    // The last column of W_Swipes_Leading_Edge has alpha up to 39/255.
+    // A transparent border keeps it from painting the arc ahead of the shield.
+    const shieldEdge = system === "pantheon/anim_ba_2_swipe" &&
+      (l.name === "Temp_Mesh" || l.name === "Temp_Mesh1");
     const pulseColor = !warps && (system === "convergent_pulse/pulse" || system === "convergent_pulse/ball");
     const bias = l.depthBias.some(Boolean)
       ? l.depthBias
@@ -300,7 +304,7 @@ export class ParticleLibrary {
         },
         address: {
           value: new T.Vector2(
-            l.uv.addressMode ?? 0,
+            shieldEdge ? 3 : l.uv.addressMode ?? 0,
             l.multUv.addressMode ?? 0,
           ),
         },

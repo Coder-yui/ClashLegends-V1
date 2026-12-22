@@ -1,13 +1,14 @@
+import { tapHits } from "./pantheon";
 import { towerDisableSystem, towerHitSystems } from "./medium-lightning";
 import { previewSpell, spellLayers, type Spell } from "./spells";
 import artScales from "../../model-art-scales.json" with { type: "json" };
 import { structureSystems } from "./structure-effects";
 import battleRules from "../../../../content/battle_rules.json" with { type: "json" };
-import { ruleEffectScale, wallopGroundScale, voidfishBirth } from "../size/calibration";
+import { gnarMiniScale, gnarMegaScale, ruleEffectScale, voidfishBirth } from "../size/calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
 import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
-import { profileFor, alternateProfile } from "../../motion/index";
+import { profileFor } from "../../motion/index";
 import modelScales from "../../model-effect-scales.json" with { type: "json" };
 import skinIdleData from "../../../../content/skin_idle_effects.json" with { type: "json" };
 import type { BodyAnchor } from "../../geometry/anchors";
@@ -127,9 +128,6 @@ export function skinIdleEffects(kind: string) {
 export function skinIdleHost(system: string) {
   return Object.keys(skinIdles).find(kind => skinIdles[kind].some(binding => binding.system === system));
 }
-// Recover each form’s particle conversion from its baked rig and current scene scale.
-export const gnarMiniScale = modelScales.gnar * profileFor({ kind: "gnar", team: 0 })!.scale;
-export const gnarMegaScale = modelScales["gnar-alt"] * alternateProfile("gnar")!.scale;
 // Skin0's complete downward arc extends along local -Z, opposite the rig's +Z.
 // Keep the mesh at the cast origin. Its vertices already describe the hand travel.
 export const wallopSwing = { system: "gnar/swoosh", yaw: Math.PI, scale: gnarMegaScale };
@@ -164,7 +162,6 @@ export const missiles: Record<string, Binding> = {
   missfortune: { system: "missfortune/bullet", scale: artScales.missfortune * 40 },
   apex_turret: { system: "heimerdinger/apex", scale: artScales.apex_turret * 40 },
   sun_disc: { system: "sun_disc/bolt", scale: artScales.sun_disc * 40 },
-  pantheon: { system: "pantheon/spear", scale: artScales.pantheon * 40 },
   kayle: { system: "kayle/native/sword", scale: artScales.kayle * 40 },
   blitzcrank: { system: "blitzcrank/qmis", scale: artScales.blitzcrank * 40 },
 };
@@ -251,7 +248,7 @@ export const castEffects: Record<string, Binding[]> = {
   "soul_tentacle.faith-beyond-bounds": [{ system: "soul_tentacle/activation", scale: 0.4 }],
   "kayle.celestial-blessing": [{ system: "kayle/blessing", scale: 0.4 }],
   "gnar.rage-burst": [
-    { system: "gnar/wallop_area", scale: wallopGroundScale },
+    { system: "gnar/wallop_area", scale: gnarMegaScale },
     wallopSwing,
   ],
   "sun_disc.solar-aegis": [{ system: "locket", scale: ruleEffectScale.locket }],
@@ -322,6 +319,7 @@ export function castBindings(skill: string, kind?: string) {
   return castEffects[skill] ?? [];
 }
 export const phaseEffects: Record<string, Record<string, string>> = {
+  pantheon: tapHits,
   lightning: { "spell:strike": "lightning_spells/electrocute" },
   zap: { "spell:strike": "lightning_spells/stormsurge" },
   jax: { "counter_strike:explode": "jax/cas", "counter_strike:hit": "jax/tar" },
@@ -353,6 +351,7 @@ export const phaseEffects: Record<string, Record<string, string>> = {
 };
 // Phases that play at a particular victim. Area casts can also carry an owner or a position.
 export const receiverPhases = new Set([
+  ...Object.values(tapHits),
   phaseEffects.lightning["spell:strike"], phaseEffects.jax["counter_strike:hit"], phaseEffects.xin["charge:hit"],
   phaseEffects.solar_flare["spell:sunlight"], phaseEffects.stellar_convergence["spell:execute"],
   phaseEffects.reksai["deploy:hit"],
@@ -387,7 +386,7 @@ export const stagedSystems: Record<string, string[]> = {
   azir: ["azir/beam"],
   blitzcrank: ["qcas", "qmis", "qreturn"].map((k) => "blitzcrank/" + k),
   apex_turret: ["apex_turret/death"],
-  pantheon: ["comet", "slide", "landing", "damage", "aftershock", "spear"].map(
+  pantheon: ["comet", "slide", "landing", "damage", "aftershock"].map(
     (k) => "pantheon/" + k,
   ),
   ekko: [
@@ -525,7 +524,7 @@ const passiveStages: Record<string, readonly string[]> = {
   kayle_ranged: stagedSystems.kayle_ranged,
   malphite: ["malphite/shield", phaseEffects.malphite["deployment_shield:break"]],
   malzahar: ["malzahar/portal_start", "malzahar/portal_end"],
-  pantheon: stagedSystems.pantheon.filter(name => name !== "pantheon/spear"),
+  pantheon: stagedSystems.pantheon,
   reksai: ["reksai/travel", "reksai/knockup", "reksai/emerge_cast", phaseEffects.reksai["deploy:hit"]],
   scuttle_crab: stagedSystems.scuttle_crab,
   soul_tentacle: stagedSystems.soul_tentacle,

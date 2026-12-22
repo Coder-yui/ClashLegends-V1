@@ -1,17 +1,18 @@
+import { tapRange } from "../effects/bindings/pantheon";
 import data from "../../../content/battle_rules.json" with { type: "json" };
 import artScales from "../model-art-scales.json" with { type: "json" };
 import {
-  castBindings, wallopSwing,
+  castBindings,
   missile,
   phaseEffects,
 } from "../effects/bindings/units";
 import {
-  fixedEffectScale, ownerScale, ruleEffectScale, wallopWidthScale, haymakerWidthScale,
+  fixedEffectScale, ownerScale, ruleEffectScale, haymakerWidthScale,
+  gnarMegaScale,
   haymakerNearEdge,
   haymakerScale,
   nativeAreaRadius,
   phaseScales,
-  wallopGroundScale, wallopNearEdge,
 } from "../effects/size/calibration";
 import { sizePolicy } from "../effects/size/policy";
 import { rigProfile, rigScales } from "./effect-rig";
@@ -26,6 +27,7 @@ type Skill = {
   shape?: string;
   length?: number;
   width?: number;
+  from_center?: boolean;
   near_width?: number;
   far_width?: number;
   center_width?: number;
@@ -98,7 +100,7 @@ export const skillRangePhases: Record<string, readonly string[]> = {
   "kassadin.riftwalk": ["kassadin/appear"],
   "sion.soul-furnace": ["sion_w/Nova"],
   "xin.audacious-charge": ["xin_dash/hit"],
-  "pantheon.comet-spear": ["pantheon/spear"],
+  "pantheon.comet-spear": Object.keys(tapRange),
 };
 
 export function unitSkillRange(
@@ -147,21 +149,16 @@ export function unitSkillRange(
       shot?.scale ??
       phaseScales[system] ??
       0.4;
-    let x = 0,
-      z = (card.radius ?? 0) / scale,
-      forward = 1;
-    if (kind === "gnar") {
-      scale = system === wallopSwing.system ? wallopSwing.scale : wallopGroundScale;
-      z = data.gnar.transformed_stats.radius / scale;
-      if (system === "gnar/wallop_area") ({ x, z } = wallopNearEdge);
-      if (system === "gnar/wallop_cracks") forward = -1;
-    }
+    const tap = tapRange[system];
+    if (tap) scale = tap.scale;
+    if (kind === "gnar") scale = gnarMegaScale;
+    const forward = system === "gnar/wallop_cracks" ? -1 : 1;
+    let z = skill.from_center ? 0 : (card.radius ?? 0) / scale;
     if (kind === "sett") {
       const body = system === "sett/cast_body";
       scale = body ? artScales.sett * 40 : haymakerScale;
       z = body ? data.sett.radius / scale : haymakerNearEdge;
     }
-
     const length = skill.length ?? 0;
     const width = skill.near_width ?? skill.width ?? 0;
     const contours: Contour[] = [];
@@ -231,15 +228,6 @@ export function unitSkillRange(
           (width === far ? `宽 ${width}` : `近宽 ${width} · 远宽 ${far}`) +
           ` · 长 ${length}`;
       }
-      if (system === "pantheon/spear") {
-        flight = {
-          x: 0,
-          z: 0,
-          angle: 0,
-          distance: length / scale,
-          seconds: 0.3,
-        };
-      }
       if (center) label += ` · 中心宽 ${center}`;
     } else if (
       cast &&
@@ -270,15 +258,14 @@ export function unitSkillRange(
         continue;
       return { label: `半径 ${r}`, scale, radius: r / scale };
     }
-    const scaleX = kind === "gnar" && system !== wallopSwing.system ? scale * wallopWidthScale
-      : kind === "sett" && system !== "sett/cast_body" ? .25 * haymakerWidthScale : scale;
+    const scaleX = kind === "sett" && system !== "sett/cast_body" ? .25 * haymakerWidthScale : scale;
     const scaleZ = scale;
     for (const contour of contours) {
       contour.points = contour.points.map(([px, pz]) => [
-        x + px / scaleX,
+        px / scaleX,
         forward * (z + pz / scaleZ),
       ]);
     }
-    return { label, scale, scaleX, contours, flight };
+    return { label, scale, scaleX, scaleY: tap?.scaleY, contours, flight };
   }
 }

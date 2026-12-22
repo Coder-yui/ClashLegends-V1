@@ -238,30 +238,79 @@ async function scene(BattleModels, map, aatroxScale) {
   const gnar = units[3];
   gnar.skill = "gnar.rage-burst";
   const wallop = [];
-  for (const [seq, start, radius] of [[8, 109, 30], [9, 114, 39]]) {
+  const centerZ = gnar.y - map.height / 2;
+  function checkWallopRoot({ root }) {
+    if (Math.abs(root.position.x - gnar.x + map.width / 2) > 1e-5 ||
+        Math.abs(root.position.z - centerZ) > 1e-5 ||
+        root.scale.toArray().some(v => Math.abs(v - .4) > 1e-5))
+      throw Error("Wallop must use caster centre and uniform A × 40 at radius " + gnar.radius);
+  }
+  // Measure the three painted lines, not the transparent quad or the decorative spikes.
+  function wallopLines(warning) {
+    const mesh = warning.root.getObjectByName("PowProjection");
+    if (mesh.scale.toArray().some(v => v !== 1)) throw Error("Wallop decal was stretched");
+    const cam = view.camera.clone(), { x, z } = warning.root.position;
+    Object.assign(cam, { left: -70, right: 70, bottom: -125, top: 125, zoom: 1, near: 1, far: 1500 });
+    cam.position.set(x, 750, z - 125);
+    cam.up.set(0, 0, -1);
+    cam.lookAt(x, 0, z - 125);
+    cam.updateProjectionMatrix();
+    cam.layers.set(30);
+    mesh.layers.enable(30);
+    view.renderer.render(view.scene, cam);
+    mesh.layers.disable(30);
+    const gl = view.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    const pixels = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    const diff = i => Math.abs(pixels[4 * i] - pixels[0]);
+    let peak = 0;
+    for (let i = 0; i < w * h; i++) peak = Math.max(peak, diff(i));
+    if (!peak) throw Error("Wallop warning was not drawn");
+    const left = [], right = [], front = [];
+    for (let i = 0; i < w * h; i++) {
+      if (diff(i) < peak / 2) continue;
+      const col = i % w, row = Math.floor(i / w);
+      const across = (col + .5) * 140 / w - 70, along = (row + .5) * 250 / h;
+      if (along >= 80 && along <= 190 && Math.abs(across) > 24)
+        ((across < 0 ? left : right)[row] ??= []).push(across);
+      if (along > 200 && Math.abs(across) <= 26) (front[col] ??= []).push(along);
+    }
+    const median = scans => {
+      const mid = scans.filter(Boolean).map(row => (row[0] + row.at(-1)) / 2).sort((a,b) => a - b);
+      if (mid.length < 30) throw Error("Missing Wallop stroke");
+      return mid[Math.floor(mid.length / 2)];
+    };
+    const lines = [median(left), median(right), median(front)];
+    if (lines.some((v, i) => Math.abs(v - [-39.1, 39.1, 220][i]) > .6))
+      throw Error("Wallop stroke centres " + lines);
+    return lines;
+  }
+  for (const [seq, start, radius] of [[8, 112, 30], [9, 117, 39]]) {
     gnar.radius = radius;
     Object.assign(gnar, { castStart: start - 12, castEnd: start + 12 });
+    // The warning has already expired by the time the ground cracks are visible.
+    await draw(start - 3, () => instance("unit/4/gnar/wallop_area")?.actor?.drawn);
+    const warning = instance("unit/4/gnar/wallop_area").actor;
+    checkWallopRoot(warning);
+    const lines = wallopLines(warning);
+    // Converting the native (-10, 0, 330) to the renderer basis reflects X.
+    const pow = batch(warning, "PowProjection");
+    if (Math.abs(pow[1] - 10) > .001 || Math.abs(pow[2]) > .001 || Math.abs(pow[3] - 330) > .001)
+      throw Error("Wallop lost its native warning offset");
     frame.cues.push({ seq, tick: start, fact: { kind: "skillImpact", data: {
       caster: gnar.id, skill: gnar.skill, direction: gnar.facing,
-      position: { x: gnar.x, y: gnar.y - radius },
+      position: { x: gnar.x, y: gnar.y },
     } } });
     await draw(start + 2, () => instance("cracks/" + seq)?.actor?.drawn);
     const cracks = instance("cracks/" + seq).actor;
     const pit = cracks.root.position.clone().fromArray(batch(cracks, "Crack_radial"), 1);
     cracks.root.localToWorld(pit);
-    const warning = instance("unit/4/gnar/wallop_area").actor;
-    const centerZ = gnar.y - map.height / 2;
-    const warningEdge = centerZ - warning.root.position.z + 57.734375 * warning.root.scale.z;
-    if (Math.abs(warningEdge - radius) > 1e-5 ||
-        Math.abs(centerZ - pit.z - (radius - 30 + 400 * cracks.root.scale.z)) > 1e-5)
-      throw Error("Wallop ground warning or crater missed its expected position");
-    wallop.push({ radius, warningEdge, warningScale: warning.root.scale.x,
+    checkWallopRoot(cracks);
+    if (Math.abs(centerZ - pit.z - 160) > 1e-5)
+      throw Error("Wallop lost its native crack offset");
+    wallop.push({ radius, lines, warningScale: warning.root.scale.x,
       pitDistance: centerZ - pit.z, cracksScale: cracks.root.scale.x });
   }
-  if (wallop[1].warningScale !== wallop[0].warningScale ||
-      wallop[0].cracksScale !== wallop[1].cracksScale ||
-      Math.abs(wallop[1].pitDistance - wallop[0].pitDistance - 9) > 1e-5)
-    throw Error("Wallop growth changed the footprint or failed to move the distant burst");
   gnar.radius = 30;
   const restored = small.root.scale.y / initialScale;
   // 26 units in the same area, with 25 simultaneous contacts.

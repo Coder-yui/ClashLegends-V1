@@ -126,7 +126,7 @@ export const sceneDepthInput = 1,
 // The two tower PoolGlow layers have a separately accepted walking-surface exemption.
 export const nativeHitTerrain: ReadonlySet<string> = new Set(["aatrox/passive_hit", "baron/siege_hit",
   "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit",
-  "final_spark/hit", "tidal_wave/hit",
+  "final_spark/hit", "tidal_wave/hit", "pantheon/tap_hit", "pantheon/tap_hit_empowered",
   "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction", "lightning_spells/electrocute",
   "medium_lightning/tower_hit", "medium_lightning/tower_crack",
   "jinx/rocket_hit", "jinx/rocket_ground", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "gnar/slam"]);

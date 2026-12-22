@@ -38,7 +38,10 @@ try {
       const strike = events("attackReleased");
       const impact = u.skill === "pantheon.comet-spear" && tick() === u.impactTick;
       const tap = p.clip === "Spell1_Hit";
-      const spear = tap && window.paint.effects.find(e => e.system === "pantheon/spear" && e.start === u.castStart);
+      const enhanced = u.visual?.castAction === "spear_tap_empowered";
+      const system = enhanced ? "pantheon/tap_empowered" : "pantheon/tap";
+      const spear = tap && window.paint.effects.find(e => e.system === system && e.start === u.castStart);
+      check(!window.paint.effects.some(e => e.system === "pantheon/spear"), "thrown spear during melee");
       const thrust = spear ? (spear.position[0] - rig.position.x) * u.facing.x +
         (spear.position[2] - rig.position.z) * u.facing.y : undefined;
       const point = rig.getObjectByName("Buffbone_Glb_Spear_Loc").getWorldPosition(rig.position.clone()).sub(rig.position);
@@ -99,14 +102,15 @@ try {
       if (tap) {
         const age = tick() - u.castStart;
         check(u.impactTick === u.castStart + 5 && u.castEnd === u.castStart + 8, "wrong tap deadlines");
-        // Pantheon emits damage directly. SkillImpact is specific to Sett and Gnar.
+        check(events("skillImpact").length === Number(impact), "wrong number of Q impacts");
         check(damage.length === Number(impact), "missing, early or duplicate Q damage");
         const expectedFrame = age <= 5 ? age * 1.5 : 7.5 + (age - 5) * 3.5 / 3;
         check(Math.abs(p.time * 30 - expectedFrame) < .001, "wrong Q animation phase");
       }
       if (impact) {
         check(tap && Math.abs(p.time - .25) < 1e-6 && p.weight === 1, "wrong Q pose");
-        check(Math.abs(thrust - 120) < .01, "Q spear effect missed impact " + thrust);
+        check(Math.abs(thrust) < .01, "Q did not start on the caster " + thrust);
+        check(spear.scale.every((v, i) => Math.abs(v - [1/3, .4, 1/3][i]) < 1e-6), "wrong Q scale");
         casts.push(row);
       }
     }

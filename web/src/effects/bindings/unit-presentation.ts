@@ -1,3 +1,4 @@
+import { tapHits, tapRange } from "./pantheon.ts";
 import { jinxBaseAttachments, jinxMinigunSystems } from "./jinx-effects.ts";
 
 interface UnitPresentation {
@@ -44,6 +45,9 @@ export const unitPresentation: Record<string, UnitPresentation | undefined> = {
   jinx: {
     baseEffects: jinxBaseAttachments,
     skillEffects: { "jinx.switcheroo": jinxMinigunSystems },
+  },
+  pantheon: {
+    skillEffects: { "pantheon.comet-spear": ["pantheon/enraged", ...Object.keys(tapRange), ...Object.values(tapHits)] },
   },
   gnar: {
     baseEffects: ["gnar/grow", "gnar/revert", "gnar/transform"],

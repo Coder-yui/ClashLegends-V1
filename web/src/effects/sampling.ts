@@ -1,15 +1,11 @@
-import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { effectTuning, usesNativeBoundSize, attachmentHeight, particleDimensions } from "./size/dimensions";
 import { effectPhase, emissionTail } from "./size/calibration";
-import { Vector3 } from "three";
 import { jinxMinigun, jinxRocket, jinxPassive } from "./bindings/jinx-effects";
 import { ParticleActor, systems } from "./particles/index";
-import { ticksAt, ticksPerSecond } from "../battle/time";
+import { ticksPerSecond } from "../battle/time";
 import { slowLifetime } from "../battle/status-effects";
 import type { EffectFrame } from "./frame";
 import { EffectScene, jinxExplosion, up } from "./scene";
-
-const spear = battleRules.pantheon.active_skills[0];
 
 const empty = new Set<string>();
 
@@ -113,27 +109,6 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       continue;
     }
     item.actor.root.visible = true;
-    if (item.thrust) {
-      const caster = units.get(item.thrust.caster);
-      // A late event or replay seek may no longer have the originating cast.
-      const delay = caster?.castStart === item.start
-        ? caster.impactTick - item.start : ticksAt(spear.impact_delay);
-      const sign = scene.seat ? -1 : 1,
-        f = delay > 0 ? Math.min(1, (tick - item.start) / delay) : 1;
-      const p = item.thrust.from,
-        d = item.thrust.direction;
-      item.thrust.launch ??=
-        socket?.(
-          item.thrust.caster,
-          "Buffbone_Glb_Spear_Loc",
-        )?.getWorldPosition(new Vector3()) ?? item.position.clone();
-      const end = new Vector3(
-        sign * (p.x + d.x * spear.length - frame.map.width / 2),
-        item.thrust.launch.y,
-        sign * (p.y + d.y * spear.length - frame.map.height / 2),
-      );
-      item.position.copy(item.thrust.launch).lerp(end, f);
-    }
     const a = item.actor;
     const projection = frame.map.projection;
     a.viewDirection.set(0, -projection, -Math.sqrt(1 - projection * projection));

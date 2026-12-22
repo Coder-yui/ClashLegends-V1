@@ -37,7 +37,7 @@ export const particleOwners = {
   "malphite/break": "malphite", "malzahar/portal_start": "malzahar", "malzahar/portal_end": "malzahar",
   "aurelionsol_q": "aurelionsol", "malzahar/grasp": "malzahar", "fiddlesticks/tether": "scarecrow",
   "demacian_standard/landing": "demacian_standard", "demacian_standard/fall": "demacian_standard",
-  "demacian_standard/fall_red": "demacian_standard", "pantheon/spear": "pantheon",
+  "demacian_standard/fall_red": "demacian_standard",
   "ekko/r-TrailEnd": "ekko", "ekko/r-TrailEnd_Red": "ekko",
   "ekko/r-RewindIndicator": "ekko", "ekko/r-RewindIndicator_Red": "ekko",
   "missfortune/bullet": "missfortune", "sona/cast": "sona", "darius/execute": "darius",
@@ -55,13 +55,24 @@ export const voidfishBirth = {
 };
 
 // Source-space coordinates of the near edge relative to the particle origin.
-export const wallopNearEdge = { x: 13.515625, z: 57.734375 };
 export const haymakerNearEdge = 47;
 export const haymakerScale = rules.sett.active_skills[0].length / (183 / .25);
-// GnarW's MegaLength and MegaWidth describe the same strip for all three ground stages.
-export const wallopGroundScale = rules.gnar.active_skills[0].length / 550;
-export const wallopWidthScale = rules.gnar.active_skills[0].width / (200 * wallopGroundScale);
 export const haymakerWidthScale = rules.sett.active_skills[0].far_width / 194;
+
+// Both forms use A × 40. Skin0's skinScale belongs to the model only.
+export const gnarMiniScale = art.gnar * 40;
+export const gnarMegaScale = art["gnar-alt"] * 40;
+
+// PowProjection is a 360 × 680 quad at (+10, 0, 330) after the X reflection.
+// Median stroke centres in the 256 × 512 texture, excluding the corner spikes.
+// Translate the decal only. The original spacing between the strokes is intentional.
+const wallop = rules.gnar.active_skills[0];
+const sideMid = 10 + ((61.5 + 200.5) / 2 - 128) * 360 / 256;
+const frontLine = 330 + (256 - 73) * 680 / 512;
+export const wallopWarning = {
+  x: -sideMid,
+  z: wallop.length / gnarMegaScale - frontLine,
+};
 
 // Authored reference dimensions used by combat placement and the effect inspector.
 export const nativeAreaRadius = {
@@ -153,7 +164,7 @@ const holds: Record<string, number> = {
 };
 // These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
-  return name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
+  return name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
     name === "voidfish/idle_teeth" || name === "voidfish_ranged/idle_teeth" ||
     name === "baron/body" || name === "baron/siege_glow" ||
     name === "baron/blue_ranged_glow" || name === "baron/exalted_buf" ||

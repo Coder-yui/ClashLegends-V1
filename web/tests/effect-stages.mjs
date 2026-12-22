@@ -102,6 +102,15 @@ const observed = new Set(
   ]),
 );
 if (!structures && !roster) {
+  for (const side of ["Blue", "Red"]) {
+    const { tracks } = results["pantheon--" + side + "--0"];
+    assert(!tracks["pantheon/spear"] && !tracks["pantheon/idle_cape_screenspace"]);
+    for (const [suffix, start] of [["", 55], ["_empowered", 85]]) {
+      const strike = tracks["pantheon/tap" + suffix];
+      const hit = tracks["pantheon/tap_hit" + suffix];
+      assert.deepEqual([strike.start, strike.first, hit.start, hit.first], [start, start + 1, start + 5, start + 5]);
+    }
+  }
   const controls = results["kassadin--Blue--0"].tracks;
   for (const [name, start] of [["morgana/rooted", 25], ["garen/silence", 87]]) {
     const mark = controls[name];
@@ -140,7 +149,7 @@ const expected = {
   fiddlesticks: ["channel"],
   heimerdinger: ["charged"],
   malzahar: ["portal_end"],
-  pantheon: ["spear", "comet", "landing", "slide", "damage", "aftershock"],
+  pantheon: ["tap", "tap_empowered", "tap_hit", "tap_hit_empowered", "enraged", "comet", "landing", "slide", "damage", "aftershock"],
   reksai: ["travel", "knockup"],
   void_spawn: ["trail"],
   twistedfate: ["fan", "red", "blue"],

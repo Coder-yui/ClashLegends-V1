@@ -11,6 +11,7 @@ import {
   pillarLayerScale,
   stormsurge,
   stormsurgeRayScale,
+  wallopWarning,
 } from "../size/calibration";
 import {
   usesNativeBoundSize,
@@ -19,6 +20,7 @@ import {
   referenceHeight,
   type LayerSizeRule,
 } from "../size/dimensions";
+import { tapAge, tapHits, tapRange } from "../bindings/pantheon";
 import { towerDisableSeconds, towerDisableSystem } from "../bindings/medium-lightning";
 import { type Layer, type Track, particleSizeRules, orderOf, inputMask } from "./format";
 import { skinVertex } from "./shaders";
@@ -83,9 +85,10 @@ function surfaceHash(name: string) {
 function overlaySlots(layer: Layer, source: T.Mesh, material: T.ShaderMaterial) {
   const slots = Array.isArray(source.material) ? source.material : [source.material];
   const filtered = !!(layer.hostMeshes || layer.alwaysMeshes);
-  const always = slots.map(slot => !!layer.alwaysMeshes?.includes(surfaceHash(slot.name)));
-  const allowed = slots.map((slot, i) =>
-    !filtered || always[i] || !!layer.hostMeshes?.includes(surfaceHash(slot.name)));
+  const hashes = slots.map(slot => surfaceHash(slot.userData.nativeSubmesh ?? slot.name));
+  const always = hashes.map(hash => !!layer.alwaysMeshes?.includes(hash));
+  const allowed = hashes.map((hash, i) =>
+    !filtered || always[i] || !!layer.hostMeshes?.includes(hash));
   if (!allowed.some(Boolean)) return;
   const selection = (mask: boolean[]) => Array.isArray(source.material) ?
     mask.map(draw => draw ? material : hiddenSlot) : material;
@@ -316,6 +319,8 @@ export class ParticleActor {
     // boundary at the formed cage's ground plane in both camera views.
     const warning = this.name === "event_horizon/warning" || this.name === "event_horizon/warning_red";
     if (warning && ["GroundRing", "Orbit", "SparklesTrail"].includes(layer.name)) mesh.position.y = -20;
+    if (this.name === "gnar/wallop_area" && layer.name === "PowProjection")
+      mesh.position.set(wallopWarning.x, 0, wallopWarning.z);
     mesh.frustumCulled = false;
     // The local affiliation disk (-100) would obscure most of a short wake.
     mesh.renderOrder = this.name === slowSystem ? -99 : orderOf(layer);
@@ -414,7 +419,7 @@ export class ParticleActor {
         material.defines.STASIS_SKIN = 1;
         material.uniforms.skinAnchor = { value: this.root.position };
       }
-      const decodeUV = this.name === "stasis/native/body" || this.track.layers[layer].fixedAlphaUV || this.track.layers[layer].attachedMaterial;
+      const decodeUV = this.name === "pantheon/enraged" || this.name === "stasis/native/body" || this.track.layers[layer].fixedAlphaUV || this.track.layers[layer].attachedMaterial;
       if (decodeUV) {
         material.defines.DECODE_SKIN_UV = 1;
         material.uniforms.skinUvTransform = { value: new T.Matrix3() };
@@ -579,6 +584,10 @@ export class ParticleActor {
     preview = false,
   ) {
     const t = this.track;
+    if (tapRange[this.name]) age = tapAge(age);
+    // Tap hits emit on the first native step. Show that step on contact.
+    if (this.name === tapHits["spear_tap:hit"] || this.name === tapHits["spear_tap_empowered:hit"])
+      age += 1 / 60;
     if (!this.knownPath && age < this.lastAge) {
       this.path = [];
       this.oldest = age;

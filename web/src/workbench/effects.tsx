@@ -1,4 +1,5 @@
 import { MirrorPreview } from "./mirror-preview";
+import { tapRange } from "../effects/bindings/pantheon";
 import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
 import { groundElevation } from "../geometry/model-height";
@@ -62,6 +63,7 @@ import {
   usesNativeBoundSize,
 } from "../effects/size/dimensions";
 import { effectMounts, mountLabel } from "./effect-mount";
+import { modelSurfaces } from "../models/surfaces";
 import { ActorModel, discBodyClip, ModelResources } from "../models/index";
 import { attackClipMarker, castPack, clipTime, profileFor } from "../motion/index";
 import recipes from "../../../content/effect_recipes.json" with { type: "json" };
@@ -509,6 +511,7 @@ export function EffectInspector({
         surface.dataset.boundSize = String(dimensions.boundHeight);
         const duration = regeneration ? voidfish_ranged_single.active_skills[0].duration :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
+          tapRange[name] ? track.duration :
           mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? secondsAt(mount.motion.end) :
           chargeMarker && clip ? clip.duration : track.duration;
         animate(duration, () => {
@@ -517,7 +520,7 @@ export function EffectInspector({
             ? clipTime(mount.motion, ticksAt(time.current), clip.duration)
             : time.current + (mount.start ?? 0);
           // Seeking to the last frame must not loop a one-shot back to its first pose.
-          model.mixer.setTime((build || destruction) && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
+          model.mixer.setTime((build || destruction || tapRange[name] || name === "gnar/wallop_cracks") && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
           if (destruction) model.root.visible = ticksAt(time.current) < mount.profile.death.ticks;
           const poseTime = action?.time ?? 0;
           if (clip) model.applyClipVisibility(clip.name, poseTime);
@@ -534,7 +537,7 @@ export function EffectInspector({
             }
             if (opt.range) {
               const scale = opt.range.scale ?? dimensions.scale;
-              root.scale.set(opt.range.scaleX ?? scale, scale, scale);
+              root.scale.set(opt.range.scaleX ?? scale, opt.range.scaleY ?? scale, scale);
               native.innerFraction = opt.range.innerFraction;
               native.fieldRadius = opt.range.fieldRadius;
             }
@@ -581,7 +584,8 @@ export function EffectInspector({
         if (!alive) return;
         body = model.scene;
         if (sizePolicy(name) === "surface") surfaceScale = profile.scale;
-        if (useRecipient) {
+        if (profile.asset === "pantheon") modelSurfaces(body, profile)?.(profile.idle, 0);
+        if (useRecipient || profile.asset === "pantheon") {
           // In the isolated preview the particle group supplies the outer scale.
           const host = new Group();
           host.scale.setScalar(profile.scale / baseScale);

@@ -335,13 +335,17 @@ window.replay = async (url) => {
           const item = [...fx.instances.values()].find(i => i.seen && i.owner === unit.id && i.name === name);
           check(name + " samples the current attack pose", item && approach(item.sampleAge, pose.time, 1e-6));
         }
-        if (["azir", "ekko", "malzahar"].includes(unit.kind)) {
+        if (["azir", "ekko", "malzahar", "pantheon"].includes(unit.kind)) {
           const clip = animationClipEffects(pose.profileAsset, pose.clip);
           for (const event of clip?.events ?? []) {
             const items = [...fx.instances.values()].filter(i => i.owner === unit.id && i.seen && i.name === event.system);
             const active = pose.time >= (event.frame ?? 0) / clip.fps;
             check(event.system + " follows the clip marker", !!items.length === active);
             if (!active) continue;
+            if (event.system === "pantheon/anim_ba_2_swipe") {
+              check("one shield swipe on the scaled Attack2 clock", items.length === 1 &&
+                pose.clip === "Attack2" && approach(items[0].sampleAge, pose.time - 4 / 30, 1e-6));
+            }
             const key = [unit.id, unit.attack.start, pose.clip, event.system].join("/");
             const previous = swingParticles.get(key);
             if (!previous) swingParticles.set(key, new Set(items));
@@ -853,7 +857,6 @@ window.replay = async (url) => {
               if (layer.hostMeshes || layer.alwaysMeshes) {
                 const names = group.hosts.flatMap(host => [host.source.material].flat().map(m => m.name));
                 const expected = {
-                  "pantheon/idle_cape_screenspace": ["Cape"],
                   "yorick/idle_cape_test": ["Yorick_Cape"],
                   "fiddlesticks/idle_scythe_glow": ["Weapon"],
                   "fiddlesticks/idle_demon_arm_fresnel": ["L_Demon_Arm","R_Demon_Arm"],
@@ -1002,11 +1005,10 @@ window.replay = async (url) => {
         a.key.startsWith("portal-end/") ||
         stage === "charged" ||
         stage === "channel" ||
-        a.key.startsWith("spear/") ||
         /^(ready_|stance_)/.test(stage)
       ) {
         const desired =
-          group === "pantheon" && stage !== "spear" ? (0.3 * 1.05) / 1.3 :
+          group === "pantheon" ? (0.3 * 1.05) / 1.3 :
           group === "ekko" && stage === "end" ? 140 / 375 :
           group === "ekko" && stage.startsWith("r-RewindPose") ? .538 :
           group === "ekko" && stage === "r-Tar_Impact" ? .4 :
@@ -1059,20 +1061,36 @@ window.replay = async (url) => {
               almost(a.position, world(shot.position, f, 46.75)),
           );
       }
-      if (a.key.startsWith("spear/") && stage === "spear") {
+      if (a.key.startsWith("tap/")) {
+        const [, caster, impact] = a.key.split("/").map(Number);
+        check("short Q contact step", impact === a.start + 5);
+        check("short Q shared width, spear height and forward reach",
+          a.scale.every((s, i) => approach(s, [1/3, .4, 1/3][i], 1e-6)));
+        if (tick >= impact) {
+          const commit = [...registered.values()].find(e => e.tick === impact &&
+            e.fact.kind === "skillImpact" && e.fact.data.caster === caster)?.fact.data;
+          check("short Q stays at committed caster center", commit && almost(a.position, world(commit.position, f)));
+          check("short Q variant", commit && stage === (commit.enhanced ? "tap_empowered" : "tap"));
+          const forward = new Vector3(0, 0, 1).applyQuaternion(new Quaternion().fromArray(a.orientation));
+          check("short Q direction", commit && almost(forward.toArray(),
+            [sign * commit.direction.x, 0, sign * commit.direction.y]));
+        }
+      }
+      if (group === "pantheon" && stage.startsWith("tap_hit")) {
         const event = registered.get(Number(a.key.split("/")[1]));
-        const motion = fx.instances.get(a.key).thrust;
-        check("spear timing", event.tick === a.start && tick - a.start <= 6);
-        if (tick - a.start === 6) {
-          const { origin, direction } = event.fact.data,
-            end = {
-              x: origin.x + 120 * direction.x,
-              y: origin.y + 120 * direction.y,
-            };
-          check(
-            "spear endpoint",
-            almost(a.position, world(end, f, motion.launch.y)),
-          );
+        const target = m.actors.get(event.fact.data.target);
+        const strike = [...registered.values()].find(e => e.tick === event.tick &&
+          e.fact.kind === "skillImpact" && e.fact.data.skill === "pantheon.comet-spear" &&
+          e.fact.data.caster === event.fact.data.source.owner)?.fact.data;
+        const dir = event.fact.data.direction;
+        const trail = new Vector3(0, 0, -1).applyQuaternion(new Quaternion().fromArray(a.orientation));
+        check("short Q disperses along the committed thrust", strike && dir &&
+          dir.x === strike.direction.x && dir.y === strike.direction.y &&
+          almost(trail.toArray(), [sign * dir.x, 0, sign * dir.y]));
+        check("short Q recipient", a.hitReceiver === event.fact.data.target && a.start === event.tick);
+        if (target) {
+          const center = target.bodyPoint("center", new Vector3());
+          check("short Q centre", almost(a.position, center.toArray()));
         }
       }
       if (a.system === "void_gate/idle") {
@@ -1340,7 +1358,7 @@ window.replay = async (url) => {
         );
       if (age < 26) check("arrival hides troop", !m.actors.has(owner));
     }
-    if (id === "pantheon" && [2, 9, 19, 26, 31].includes(tick))
+    if (id === "pantheon" && [2, 9, 19, 26, 31, 60, 61, 90, 91].includes(tick))
       capture(String(tick));
     if (id === "ekko" && [96, 106, 111, 115].includes(tick))
       capture(String(tick));

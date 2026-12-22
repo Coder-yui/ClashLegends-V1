@@ -1976,8 +1976,8 @@
     "seconds": 2,
     "wad": "Champions/Pantheon.wad.client"
   },
-  "pantheon/idle_cape_screenspace": {
-    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_I_Cape_Screenspace",
+  "pantheon/enraged": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_P_enraged",
     "seconds": 8,
     "wad": "Champions/Pantheon.wad.client",
     "hostSubmeshes": true
@@ -2023,12 +2023,25 @@
     "seconds": 2,
     "wad": "Champions/Pantheon.wad.client"
   },
-  "pantheon/spear": {
-    "hostDrivenWake": true,
-    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_update_missile",
+  "pantheon/tap": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_Melee_Strike",
     "seconds": 2,
-    "wad": "Champions/Pantheon.wad.client",
-    "liveHz": 30
+    "wad": "Champions/Pantheon.wad.client"
+  },
+  "pantheon/tap_empowered": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_Melee_Strike_Empowered",
+    "seconds": 2,
+    "wad": "Champions/Pantheon.wad.client"
+  },
+  "pantheon/tap_hit": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_Tap_Hit",
+    "seconds": 2,
+    "wad": "Champions/Pantheon.wad.client"
+  },
+  "pantheon/tap_hit_empowered": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_Tap_Hit_Empowered",
+    "seconds": 2,
+    "wad": "Champions/Pantheon.wad.client"
   },
   "pillar_of_ice/pillar": {
     "entry": "Characters/Trundle/Skins/Skin0/Particles/Trundle_Base_E_PlagueBlock",

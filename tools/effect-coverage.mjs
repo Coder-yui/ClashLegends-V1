@@ -21,7 +21,8 @@ const { associatedSystems, controlEffects, sizeGroups, sizePolicy, sizeDescripti
 const { cards } = json("content/catalog.json"),
   rules = json("content/battle_rules.json"),
   members = json("web/src/model-members.json"),
-  { sourceVersion, systems } = json("web/src/battle-effect-assets.json");
+  { systems } = json("web/src/battle-effect-assets.json"),
+  provenance = json("content/effect_provenance.json");
 const derivatives = Object.entries(rules).filter(
   ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
 );
@@ -29,12 +30,13 @@ const note = {
   severing_bolt: "孤立或硬控命中才有目标粒子，普通播放 QW 受击全部五层，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
   aatrox: "剑轨、被动突刺、开启大灭与击杀刷新。[原皮引用与实测](特效系统.md#剑魔原皮复核)",
   gnar: "形态转换、重击地裂与逐目标受击。[原皮引用与实测](units/纳尔.md)",
+  pantheon: "无常驻，普攻枪盾轨迹，满层覆光，普通和强化短 Q 按宽度在地面等比缩放，高度跟随模型，从中心向前判定 200 × 40，逐目标受击沿出枪方向消散。[逐卡记录](units/潘森.md)",
   jayce: "双形态常驻肩光、炮形态常驻武器电弧、换形闪光、挥锤轨迹、被动首击和双形态 W。[原皮引用与实测](units/杰斯.md)",
   jinx: "机枪开火、火箭溅射及被动刷新。[原皮引用与实测](units/金克丝.md)",
   airdrop_bear: "落地、强化灼烧、体火和挥爪分开。提伯斯普攻无命中粒子。",
   heal: "救赎预警与落地按观看席位分色，生命实际增加时使用项目通用回血特效。[治疗术复核](units/治疗术.md)",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
-  ashe: "普攻从右手出箭，命中胸部。八箭从弓发射，命中目标中心，每个目标触发一次",
+  ashe: "普攻从右手出箭，万箭齐发从弓发射八箭。同一轮齐射对每个目标只触发一次命中。两种受击均挂静态主体中心。",
   final_spark: "起手与光束共用。仅夺目光辉逐目标播放七层受击，按 0.4 倍跟随主体中心。[双席实测](units/终极闪光.md#夺目光辉逐目标受击)",
   scarecrow: "切换为费德提克后按公开目标连接汲取",
   anivia: "风暴由独立区域驱动",
@@ -64,14 +66,25 @@ function systemList(id, skills) {
 }
 const skillsCount = cards.reduce((n, card) => n + card.skills.length, 0);
 const published = Object.values(systems);
+const builds = new Map();
+for (const name of Object.keys(systems)) {
+  const build = provenance.systems[name].sourceVersion ?? provenance.sourceVersion;
+  builds.set(build, (builds.get(build) ?? 0) + 1);
+}
+const sources = [...builds].sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
+  .map(([build, count]) => `\`${build}\`（${count} 套）`).join("、");
 const lines = [
   "# 经典模式特效核对表",
   "",
-  `目录包含 ${cards.length} 张卡牌、${skillsCount} 个可选技能及 ${derivatives.length} 个工作台衍生物与独立形态。当前发布清单有 ${published.length} 套原生系统、${published.reduce((n, s) => n + s.layers, 0).toLocaleString("en-US")} 个绘制层，发布时记录的素材版本为 \`${sourceVersion}\`。`,
+  `目录包含 ${cards.length} 张卡牌、${skillsCount} 个可选技能及 ${derivatives.length} 个工作台衍生物与独立形态。当前发布清单有 ${published.length} 套原生系统、${published.reduce((n, s) => n + s.layers, 0).toLocaleString("en-US")} 个绘制层。`,
+  "",
+  `[逐系统导入构建](../../content/effect_provenance.json)按条目版本优先、缺省时沿用整包版本统计。共 ${sources}。`,
+  "",
+  "[验收进度](战场对象验收清单.md) · [命中挂点与朝向](战场特效挂点.md) · [特效验收清单](../tools/特效接入检查清单.md)",
   "",
   "资源列按客户端的弹体、施法、状态、动作事件和法术选择器生成，包含编队成员、关联形态和技能变体。实际播放取决于该次部署的技能、目标和战斗事件。[绑定选择器](../../web/src/effects/bindings/units.ts) · [生成脚本](../../tools/effect-coverage.mjs)",
   "",
-  "12 月的原包引用、战场复测范围和待验证阶段见[部队特效复核](部队特效复核.md)与[法术卡视听复核](法术卡视听复核.md)。专项记录包括[建筑破坏与回放残骸](部队与建筑特效复核.md#地图设施与祭坛)和[部队材质深浅底抽查](复核证据/2026-12-02/部队材质/README.md)。",
+  "原包引用、战场复测范围和待验证阶段见[部队特效复核](部队特效复核.md)与[法术卡视听复核](法术卡视听复核.md)。专项记录包括[建筑破坏与回放残骸](部队与建筑特效复核.md#地图设施与祭坛)和[部队材质深浅底抽查](复核证据/2026-12-02/部队材质/README.md)。",
   "",
   "11 月 21 日的 279 组逐卡快照与双席位专项回放保存在[历史实测](特效实测.md)，可查当时的挂点、坐标、比例、时序与截图。",
   "",

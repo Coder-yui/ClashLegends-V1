@@ -1,3 +1,4 @@
+import { tapRange } from "../effects/bindings/pantheon";
 import { ticksAt } from "../battle/time";
 import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../effects/bindings/jinx-effects";
 import { sourceSize } from "../effects/size/spell-references";
@@ -14,9 +15,6 @@ import {
   fixedEffectScale,
   phaseScales,
   ruleEffectScale,
-  wallopNearEdge,
-  wallopWidthScale,
-  wallopGroundScale,
   haymakerNearEdge,
   haymakerScale,
 } from "../effects/size/calibration";
@@ -81,9 +79,6 @@ function stageHost(kind: string, name: string) {
 }
 
 function groundSocket(name: string): Socket {
-  if (name === "gnar/wallop_area") return { ground: true,
-    x: -wallopNearEdge.x * wallopGroundScale * wallopWidthScale,
-    z: rules.gnar.transformed_stats.radius - wallopNearEdge.z * wallopGroundScale };
   if (name === "gnar/wallop_cracks") return { ground: true, yaw: Math.PI };
   if (["sett/warning", "sett/min", "sett/max"].includes(name))
     return { ground: true, z: rules.sett.radius - haymakerNearEdge * haymakerScale };
@@ -132,7 +127,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
     }
     return choices;
   }
-  if (name === wallopSwing.system) {
+  if (name === wallopSwing.system || name.startsWith("gnar/wallop_")) {
     const skill = rules.gnar.active_skills[0];
     for (const team of [0, 1]) {
       const profile = profileFor({ kind: "gnar", team, alternateForm: true })!;
@@ -145,9 +140,11 @@ export function effectMounts(kind: string, members: string[], name: string) {
         choices.push({
           kind: "gnar", team, profile, clip, skill: skill.id, alternateForm: true,
           label: transform ? "纳尔 · 变身重击" : "大纳尔 · 重击",
-          radius: rules.gnar.transformed_stats.radius, growth: 1, scale: wallopSwing.scale,
-          motion: { clip, key: action, start: 0, end, release, marker },
-          sockets: [{ anchor: "modelBase", yaw: wallopSwing.yaw }],
+          radius: rules.gnar.transformed_stats.radius, growth: 1, scale,
+          // The crack track starts at impact and outlives the spell animation.
+          ...(name === "gnar/wallop_cracks" ? { start: marker } :
+            { motion: { clip, key: action, start: 0, end, release, marker } }),
+          sockets: [name === wallopSwing.system ? { anchor: "modelBase", yaw: wallopSwing.yaw } : groundSocket(name)],
         });
       }
     }
@@ -165,7 +162,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
   for (const host of hosts) for (const team of [0, 1]) {
     const alternateForm = jinxMinigunSystems.includes(name) || name.startsWith("jayce/swipe_") ||
       name === "jayce/stance_m" || name === "jayce/ready_m" || name === "jayce/swap_m" ||
-      name === "gnar/grow" || name === "gnar/transform" || name.startsWith("gnar/wallop_") ||
+      name === "gnar/grow" || name === "gnar/transform" ||
       name.startsWith("aatrox/r_");
     const profile = profileFor({ kind: host, team, alternateForm })!;
     const aura = baronMount(host, team);
@@ -210,15 +207,17 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const structure = host === "princess_tower" ? (team ? "turret/red_idle" : "turret/blue_idle") :
       host === "inhibitor" ? (team ? "inhibitor/idle" : "inhibitor/blue_idle") :
       host === "nexus" ? (team ? "nexus/red_idle" : "nexus/idle") : undefined;
-    if (name === "jayce/swap_m" || name === "jayce/swap_r") {
+    if (tapRange[name]) {
+      const skill = rules.pantheon.active_skills[0];
+      const { clip, marker } = profile.casts![skill.id];
+      choices.push({...base, skill: skill.id, clip, sockets: [{ground: true}],
+        motion: { clip, key: name === "pantheon/tap" ? skill.cast_action.base : skill.cast_action.full,
+          start: 0, end: ticksAt(skill.cast_duration), release: ticksAt(skill.impact_delay), marker }});
+    } else if (name === "jayce/swap_m" || name === "jayce/swap_r") {
       choices.push({...base, clip: profile.idle, sockets: [{ground: true}]});
     } else if (name === "gnar/grow" || name === "gnar/transform" || name === "gnar/revert") {
       const action = name === "gnar/revert" ? "revert" : "transform";
       choices.push({...base, clip: profile.actions?.[action]?.clips[0], sockets: [{ground: true}]});
-    } else if (name.startsWith("gnar/wallop_")) {
-      choices.push({...base, clip: profile.actions?.active?.clips[0], skill: rules.gnar.active_skills[0].id,
-        start: name === "gnar/wallop_cracks" ? profile.casts?.[rules.gnar.active_skills[0].id].marker : 0,
-        sockets: [groundSocket(name)]});
     } else if (name === "sun_disc/cast") {
       choices.push({...base, clip: profile.attacks[0].clip, sockets: [{bone: unitEffectSockets[name]}]});
     } else if (profile.deploy && name === "sun_disc/spawn") {

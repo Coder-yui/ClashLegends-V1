@@ -65,9 +65,6 @@
     {"system": "ornn/idle_horn_smoke", "bone": "L_Horn_Mid"},
     {"system": "ornn/idle_horn_smoke", "bone": "R_Horn_Mid"}
   ],
-  "pantheon": [
-    {"system": "pantheon/idle_cape_screenspace", "bone": "Root"}
-  ],
   "scarecrow": [
     {"system": "fiddlesticks/idle_demon_arm_fresnel", "bone": "C_Buffbone_Glb_Chest_Loc"},
     {"system": "fiddlesticks/idle_scythe_glow", "bone": "Buffbone_Glb_Weapon_1"}

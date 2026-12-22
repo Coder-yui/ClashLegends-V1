@@ -1,6 +1,7 @@
 // Exercise the actual inspector while a particle frame is paused.
 import assert from "node:assert/strict";
 import artScales from "../src/model-art-scales.json" with { type: "json" };
+import rules from "../../content/battle_rules.json" with { type: "json" };
 import { chromium } from "playwright-core";
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -265,8 +266,8 @@ try {
         const sign = effect.endsWith("cracks") ? -1 : 1;
         close((boundary[1][0] - boundary[0][0]) * scale, 80);
         close(sign * (boundary[2][1] - boundary[1][1]) * scale, 220);
-        close((boundary[1][0] + boundary[0][0]) / 2, effect.endsWith("area") ? 13.515625 : 0);
-        close(boundary[0][1], effect.endsWith("area") ? 57.734375 : sign * 30 / scale);
+        close((boundary[1][0] + boundary[0][0]) / 2, 0);
+        close(boundary[0][1], 0);
         const mount = page.getByRole("button", { name: "挂载到模型" });
         await mount.click();
         await page.locator(`canvas[data-model="gnar-alt"][data-system="${effect}"]`).waitFor();
@@ -281,15 +282,46 @@ try {
         });
         for (const [i, [x, z]] of corners.entries()) {
           close(x, sign * [-40, 40, 40, -40][i]);
-          close(z, i < 2 ? 30 : 250);
+          close(z, i < 2 ? 0 : 220);
+        }
+        await mount.click();
+        await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
+      }
+      for (const effect of ["pantheon/tap", "pantheon/tap_empowered"]) {
+        await pick("pantheon", effect);
+        const mount = page.getByRole("button", { name: "挂载到模型" });
+        for (const mounted of [false, true]) {
+          if (mounted) await mount.click();
+          const model = mounted ? '[data-model="pantheon"]' : ':not([data-model])';
+          await page.locator(`canvas[data-system="${effect}"]${model}`).waitFor();
+          await time.fill("0.25");
+          await guideVisible(true);
+          const { axes, corners } = await page.evaluate(name => {
+            const root = window.fxScene.getObjectByName(name);
+            const axes = root.getWorldScale(root.scale.clone()).toArray();
+            const line = window.fxScene.getObjectByName("workbench-effect-range").children.find(c => c.visible);
+            const points = line.geometry.getAttribute("position");
+            const corners = Array.from({length: points.count}, (_, i) => {
+              const p = line.localToWorld(line.position.clone().fromBufferAttribute(points, i));
+              return [p.x, p.z];
+            });
+            return { axes, corners };
+          }, effect);
+          const unit = mounted ? 1 : 1/3;
+          axes.forEach((axis, i) => close(axis * unit, [1/3, .4, 1/3][i]));
+          for (const [i, [x, z]] of corners.entries()) {
+            close(x * unit, [-20, 20, 20, -20][i]);
+            close(z * unit, i < 2 ? 0 : 200);
+          }
         }
         await mount.click();
         await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
       }
       await pick("gwen", "gwen/snip");
       const [fan, band] = await outlines();
-      close(Math.hypot(fan[1][0], fan[1][1] - 18 / 0.4) * 0.4, 135);
-      close(Math.atan2(-fan[1][0], fan[1][1] - 18 / 0.4) * 360 / Math.PI, 78);
+      const snipOrigin = rules.gwen.radius / 0.4;
+      close(Math.hypot(fan[1][0], fan[1][1] - snipOrigin) * 0.4, 135);
+      close(Math.atan2(-fan[1][0], fan[1][1] - snipOrigin) * 360 / Math.PI, 78);
       close(Math.max(...band.map(p => p[0])) * 0.8, 30);
       await pick("gwen", "gwen_tristana/mist");
       close((await guideDimensions())[0][0], 425.593);

@@ -9,7 +9,11 @@ export function modelSurfaces(root: Object3D, profile: ModelProfile) {
     const anchor = root.getObjectByName("C_Helmet_Snap");
     const parts = new Map<string, Mesh>();
     root.traverse(o => {
-      if (o instanceof Mesh) parts.set(o.material.name, o);
+      if (!(o instanceof Mesh)) return;
+      const name = o.material.name;
+      parts.set(name, o);
+      // Godot disambiguates these material slots from the bones of the same name.
+      if (name === "Spear2" || name === "Shield2") o.material.userData.nativeSubmesh = name.slice(0, -1);
     });
     const head = parts.get("Head"), covered = parts.get("HeadHelmet");
     if (!helmet?.parent || !anchor || !head || !covered) throw Error("Missing Pantheon death parts");

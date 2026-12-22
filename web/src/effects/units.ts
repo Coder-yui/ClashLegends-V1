@@ -1,3 +1,4 @@
+import { placeTap } from "./bindings/pantheon";
 import { viewTeam } from "../battle/projection";
 import { discShieldRate, discSpawnSeconds } from "../bindings/sun-disc";
 import { estimatedBodyHeight, groundElevation } from "../geometry/model-height";
@@ -7,7 +8,7 @@ import { visibleSkill } from "../bindings/loadout";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { effectBody, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
 import { profileFor, windupProgress } from "../motion/index";
-import { ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
+import { gnarMiniScale, gnarMegaScale, ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
 import { Vector3, type Object3D } from "three";
 import { restorationDuration } from "./special/restoration-heal";
 import { impactSeconds, VoidRegeneration } from "./special/void-regeneration";
@@ -16,8 +17,6 @@ import type { Frame, Unit } from "../battle/frame";
 import { animationClipEffects } from "./bindings/animation-effects";
 import { jinxParticleScale, jinxPassive } from "./bindings/jinx-effects";
 import {
-  gnarMiniScale,
-  gnarMegaScale,
   baronMount,
   siegeCharge,
   unitEffectSockets,
@@ -533,6 +532,16 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       u.visual?.drainTargets?.length
     )
       attach("fiddlesticks/channel", u.visual.action?.[1] ?? u.since, 0.4);
+    if (u.kind === "pantheon") {
+      if (u.visual?.fullSince !== undefined) {
+        const glow = attach("pantheon/enraged", u.visual.fullSince, artScales.pantheon * 40);
+        if (glow) pointAt(u, "baseOrigin", glow.position);
+      }
+      if (u.skill === "pantheon.comet-spear" && tick >= u.castStart && tick < u.impactTick &&
+          u.castEnd > tick && (u.visual?.poseStop ?? -1) < u.castStart) {
+        placeTap(scene, frame, u.id, u.impactTick, !!u.visual?.strong, u, u.facing, true);
+      }
+    }
     if (u.kind === "samira" && u.visual?.full)
       attach("samira/ready", since("samira/ready"));
     if (u.kind === "ziggs" && u.visual?.empowered) {

@@ -36,6 +36,25 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "pantheon") {
+    const selected = equippedSystems(kind, "pantheon.comet-spear");
+    assert(!byName["死亡"] && !byName["常驻"]);
+    const tap = rules.pantheon.active_skills.find(s => s.id === "pantheon.comet-spear");
+    assert.equal(tap.length * 120, tap.near_width * 600);
+    assert.equal(tap.far_width, tap.near_width);
+    assert.deepEqual(byName["普攻"], ["pantheon/anim_ba_1_swipe", "pantheon/anim_ba_2_swipe"]);
+    assert(!systems["pantheon/spear"] && !names.has("pantheon/spear"));
+    for (const system of byName["技能 · 贯星长枪"]) {
+      assert(selected.includes(system) && !equippedSystems(kind).includes(system));
+    }
+    for (const system of ["pantheon/tap", "pantheon/tap_empowered"]) {
+      const { scale, scaleX, scaleY, contours, flight } = workbenchEffectRange(kind, system, false);
+      assert(!flight);
+      assert.deepEqual([scaleX, scaleY, scale], [1/3, .4, 1/3]);
+      assert.deepEqual(contours[0].points.map(([x, z]) => [x * scaleX, z * scale]),
+        [[-20, 0], [20, 0], [20, 200], [-20, 200]]);
+    }
+  }
   // The project grants an empowered attack and movement speed, no silence.
   if (kind === "garen") {
     assert.deepEqual(byName["公共控制 · 沉默"], ["garen/silence"]);
@@ -76,6 +95,26 @@ for (const [kind, skills] of objects) {
         if (v !== undefined) assert.ok(v > 0 && Number.isFinite(v), key);
     }
     const choices = effectMounts(kind, group, name);
+    if (["gnar/wallop_area", "gnar/swoosh", "gnar/wallop_cracks"].includes(name)) {
+      assert.equal(choices.length, 4);
+      const direction = name.endsWith("cracks") ? -1 : 1;
+      const { scale, scaleX, contours } = ranges[0];
+      assert.equal(scale, .4);
+      assert.equal(scaleX, scale);
+      assert.deepEqual(contours[0].points.map(([x,z]) => [x * scale, direction * z * scale || 0]),
+        [[-40, 0], [40, 0], [40, 220], [-40, 220]]);
+      for (const team of [0, 1]) {
+        assert.deepEqual(choices.filter(c => c.team === team).map(c => c.clip),
+          ["GnarBig_Spell2_anm", "gnar_runtime_Rage_Spell2_Transform"]);
+      }
+      for (const c of choices) {
+        assert.equal(c.scale, .4);
+        assert.equal(c.sockets[0].x ?? 0, 0);
+        assert.equal(c.sockets[0].z ?? 0, 0);
+        if (name.endsWith("cracks")) assert.equal(c.start, .6);
+        else assert.deepEqual([c.motion.marker, c.motion.release, c.motion.end], [.6, 12, 24]);
+      }
+    }
     if (kind === "sun_disc") {
       if (name === "sun_disc/spawn") {
         assert.equal(choices.length, 2);

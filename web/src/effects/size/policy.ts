@@ -72,7 +72,7 @@ export const sizeGroups = {
     "nocturne/anim_ba_01_trail", "nocturne/anim_ba_02_trail", "nocturne/idle_trail", "nocturne/idle_trail_eye_01", "nocturne/idle_trail_head_01", "nocturne/shield",
     "olaf/anim_ba_swipe_1", "olaf/anim_ba_swipe_2", "olaf/anim_ba_swipe_3", "olaf/buf_glow", "olaf/cas", "olaf/r_buff_weap",
     "ornn/anim_e_feet_spin", "ornn/idle_horn_smoke",
-    "pantheon/anim_ba_1_swipe", "pantheon/anim_ba_2_swipe", "pantheon/idle_cape_screenspace",
+    "pantheon/anim_ba_1_swipe", "pantheon/anim_ba_2_swipe", "pantheon/enraged",
     "reksai/anim_ba1_trail_cas", "reksai/anim_ba2_trail_cas",
     "samira/ready",
     "sand_soldier/anim_soldier_cast1_sound", "sand_soldier/anim_soldier_cast2_sound",
@@ -131,6 +131,7 @@ export const sizeGroups = {
     "final_spark/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit",
     "mega_inferno_bomb/hit",
     "gnar/slam",
+    "pantheon/tap_hit", "pantheon/tap_hit_empowered",
     "baron/ranged_hit",
     "aatrox/passive_hit",
     "apex_turret/hit",
@@ -173,7 +174,7 @@ export const sizeGroups = {
   sourceLayers: [
     "aurelionsol_q", "blitzcrank/qreturn", "demacian_standard/landing",
     "ekko/end", "ekko/r-TrailEnd", "ekko/r-TrailEnd_Red",
-    "malzahar/grasp", "missfortune/bullet", "pantheon/spear",
+    "malzahar/grasp", "missfortune/bullet",
   ],
   surface: [
     "aatrox/passive_sheathe",
@@ -200,6 +201,7 @@ export const sizeGroups = {
     "freeze/iceborn", "freeze/trundle",
     "garen/spin",
     "gnar/wallop_area", "gnar/wallop_cracks",
+    "pantheon/tap", "pantheon/tap_empowered",
     "gwen/snip",
     "gwen_tristana/mist",
     "hecarim/aoe", "hecarim/cas", "hecarim/qbuf", "hecarim/qcas",
