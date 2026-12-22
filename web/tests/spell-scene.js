@@ -574,6 +574,15 @@ window.runSpell = async (file, record, bench) => {
       if (flames.length !== (fire ? 10 : 0) || flames.some(e => e.owner !== bear.id))
         throw Error("Bear fire mounts " + f.tick + " " + flames.length);
       if (fire) checkBearFire(body, flames, bearAudit);
+      if (bear?.attack && !bear.attack.released) {
+        const { clip, time } = body.playing();
+        if (clip === "annietibbers_attack1" || clip === "annietibbers_attack2") {
+          const swipes = [...view.effects.instances.values()].filter(e =>
+            e.owner === bear.id && e.name.startsWith("airdrop_bear/swipe"));
+          if (swipes.length !== Number(time >= 9 / 30))
+            throw Error("Bear claw must start at frame 9 on " + clip + " at " + f.tick);
+        }
+      }
     }
     if (key === "lightning" || key === "zap") {
       const ground = view.ground.mesh, marks = ground.geometry.getAttribute("mark");
@@ -943,7 +952,7 @@ window.runSpell = async (file, record, bench) => {
             new Vector3(0, 0, 1).applyQuaternion(actor.root.quaternion).dot(direction) < 0.999)
           throw Error("Suction must point from the receiver to the field center " + fx.key);
       }
-      if (bearAudit) checkBearEffect(view, fx, spell, f.tick, bearAudit);
+      if (bearAudit) checkBearEffect(view, fx, spell, f, bearAudit);
       if (fx.system === stormsurge || fx.system === "void_summoning") {
         checkSpellTint(actor);
         if (fx.system === stormsurge) zapStarts.add(fx.start);

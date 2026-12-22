@@ -123,7 +123,8 @@ function measureArc(mesh, origin, forward, side) {
   return { vertices: position.count, from, front, to, fromY: mean(heights[0]), toY: mean(heights[2]) };
 }
 
-export function checkBearEffect(view, fx, spell, tick, audit) {
+export function checkBearEffect(view, fx, spell, frame, audit) {
+  const { tick } = frame;
   const { actor, owner } = view.effects.instances.get(fx.key);
   if (fx.system.startsWith("airdrop_bear/swipe")) {
     const first = fx.system === "airdrop_bear/swipe1";
@@ -137,21 +138,31 @@ export function checkBearEffect(view, fx, spell, tick, audit) {
     if (actor.root.position.distanceTo(position) > 0.001 ||
         rotation.angleTo(actor.root.quaternion.clone().normalize()) > 0.001)
       throw Error("Bear swipe detached from Root " + fx.key);
-    const previous = audit.swipes[clip];
-    if (previous && tick !== previous.tick + 1) return;
+    // The trail starts at frame 9, while the right paw is still rising.
+    // Compare both claws across the actual release (frame 11) and follow-through.
+    const attack = frame.units.find(u => u.id === owner)?.attack;
+    const swipe = audit.swipes[clip] ??= {
+      system: fx.system, key: fx.key, first: tick, release: attack?.release,
+    };
+    if (tick > swipe.release + 1) return;
+    if (!attack || attack.release !== swipe.release || fx.key !== swipe.key)
+      throw Error("Bear swipe changed attack or instance " + fx.key);
+    if (tick < swipe.release) return;
     const origin = body.root.getWorldPosition(new Vector3());
     const forward = body.root.getWorldDirection(new Vector3());
     const side = new Vector3(forward.z, 0, -forward.x);
     const bone = (first ? "R" : "L") + "_Buffbone_Glb_hand_Loc";
     const paw = body.socket(bone).getWorldPosition(new Vector3()).sub(origin);
     const hand = paw.dot(side);
-    if (previous) {
-      previous.nextHand = hand;
-      previous.nextHandY = paw.y;
+    const arcs = [...actor.batches.values()].filter(b => b.mesh.visible)
+      .map(b => measureArc(b.mesh, origin, forward, side));
+    if (tick === swipe.release) {
+      const pose = body.playing();
+      if (!attack.released || pose.clip !== clip || !(Math.abs(pose.time - 11 / 30) < 1e-5))
+        throw Error("Bear swipe missed the release pose " + fx.key);
+      Object.assign(swipe, { root: position.toArray(), bone, hand, handY: paw.y, arcs });
     } else {
-      const arcs = [...actor.batches.values()].filter(b => b.mesh.visible)
-        .map(b => measureArc(b.mesh, origin, forward, side));
-      audit.swipes[clip] = { system: fx.system, tick, root: position.toArray(), bone, hand, handY: paw.y, arcs };
+      Object.assign(swipe, { nextHand: hand, nextHandY: paw.y, nextArcs: arcs });
     }
   }
   if (fx.system === "airdrop_bear/impact" && tick === spell.impact + 1) {

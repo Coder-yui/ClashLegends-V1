@@ -59,9 +59,11 @@ function check(result) {
       ["Temp_Ray3", 50, 4, 2], ["Temp_Ray2", 51, 4, 6],
     ]);
     assert.equal(Object.keys(result.bearAudit.swipes).length, 2);
-    for (const { system, hand, nextHand, handY, nextHandY, arcs } of Object.values(result.bearAudit.swipes)) {
+    for (const { system, first, release, hand, nextHand, handY, nextHandY, arcs, nextArcs } of Object.values(result.bearAudit.swipes)) {
+      assert.ok(first <= release && arcs && nextArcs, system + " must cover release and follow-through");
       assert.equal(arcs.length, 3, system);
-      for (const { front, from, to, fromY, toY } of arcs) {
+      assert.equal(nextArcs.length, 3, system);
+      for (const { front, from, to, fromY, toY } of [...arcs, ...nextArcs]) {
         assert.ok(front > 0, system + " behind its caster");
         assert.ok((to - from) * (nextHand - hand) > 0, system + " runs against the paw");
         assert.ok((toY - fromY) * (nextHandY - handY) > 0, system + " reversed vertical sweep");
