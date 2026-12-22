@@ -399,8 +399,24 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   small.visual.attackSlow = false;
   await draw(116);
   if (view.effects.attackSlow.has(small.id)) throw Error("rain survived the status");
-  // A tower keeps firing at one spot while the recipient alternates attack clips.
+  // A passive contact uses the two object positions, even when the current pose
+  // faces elsewhere. Seat 0 reads the committed vector, seat 1 a legacy frame.
   view.effects.quality = "high";
+  const original = { x: sword.x, y: sword.y, facing: sword.facing };
+  Object.assign(sword, {x: small.x - 36, y: small.y - 48, facing: {x: -1, y: 0}});
+  const contactAxis = {x: .6, y: .8};
+  frame.cues = [{seq: 10, tick: 117, fact: {kind: "damage", data: {
+    source: sword.id, target: small.id, contact: {passive: true, form: true},
+    ...(!seat && {direction: contactAxis}),
+  }}}];
+  await draw(118, () => fx("contact/10")?.actor?.drawn);
+  Object.assign(sword, original);
+  await draw(119);
+  const passive = fx("contact/10").actor;
+  near(v.set(0, 0, 1).applyQuaternion(passive.root.quaternion)
+    .distanceTo(v.clone().set(sign * contactAxis.x, 0, sign * contactAxis.y)), 0, "passive contact axis");
+  frame.cues = [];
+  // A tower keeps firing at one spot while the recipient alternates attack clips.
   model = view.actors.get(target.id);
   target.controls = [];
   target.visual = { lightningShieldStart: 117, poolShield: true, poolShieldStart: 117 };
@@ -533,8 +549,11 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   for (const segment of [0, 1]) {
     const tick = 167 + segment * 5;
     const key = "hit/" + ++seq;
+    const direction = {x: segment ? -.8 : .8, y: .6};
+    target.facing = direction;
     frame.cues = [{seq, tick, fact: {kind: "projectileHit", data: {
       projectile: 700 + segment, source_kind: "sun_disc", team: "Blue", segment,
+      ...(segment && {direction}), // Also exercise legacy receiver-facing recovery.
       target: target.id, position: {x: target.x, y: target.y},
     }}}];
     await draw(tick + 1, () => fx(key)?.actor?.drawn && fx(solar)?.actor?.drawn);
@@ -542,6 +561,8 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
       const hit = fx(key);
       if (hit.name !== "sun_disc/hit" || hit.hitReceiver !== target.id) throw Error("disc hit ownership");
       near(hit.actor.root.scale.x, 0.4, "disc hit scale");
+      const axis = v.clone().set(0, 0, 1).applyQuaternion(hit.actor.root.quaternion);
+      near(axis.distanceTo(v.set(sign * direction.x, 0, sign * direction.y)), 0, "disc hit keeps contact facing");
       near(hit.actor.root.getWorldPosition(v).distanceTo(center()), 0, "disc hit follows body");
       const joint = model.bodyPoint("dynamicCenter", v.clone());
       if (joint.distanceTo(center()) < 0.1) throw Error("disc anchor fixture must distinguish body and shield");

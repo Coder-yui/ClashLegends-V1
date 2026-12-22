@@ -717,6 +717,9 @@ pub enum Fact {
     },
     SpellContact {
         key: &'static str,
+        /// Map-space direction from the blast centre to this contact.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        direction: Option<Point>,
         #[serde(skip_serializing_if = "Option::is_none")]
         radius: Option<f64>,
         target: Id,
@@ -773,6 +776,8 @@ pub enum Fact {
     Damage {
         #[serde(skip_serializing_if = "Option::is_none")]
         contact: Option<crate::AttackSound>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        direction: Option<Point>,
         source: Id,
         target: Id,
         requested: i32,
@@ -795,6 +800,9 @@ pub enum Fact {
     ProjectileHit {
         #[serde(flatten)]
         attack: crate::AttackSound,
+        /// Horizontal reference for the hit, captured before either body disappears.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        direction: Option<Point>,
         team: Team,
         #[serde(skip_serializing_if = "Option::is_none")]
         /// Center, radius and whether the primary target was airborne at impact.

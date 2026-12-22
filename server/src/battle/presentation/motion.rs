@@ -339,6 +339,7 @@ mod tests {
                         source: other,
                         target: id,
                         contact: None,
+                        direction: None,
                         requested: 3,
                         lost: 3,
                         absorbed: 0,

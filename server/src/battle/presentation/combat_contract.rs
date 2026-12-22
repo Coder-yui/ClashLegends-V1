@@ -54,6 +54,7 @@ fn lethal_hit_uses_the_projectiles_attack_and_impact_point() {
         Fact::Fired(tower, target, 99),
         Fact::ProjectileHit {
             projectile: 99,
+            direction: Some(Point::new(0., 1.)),
             source_kind: "princess_tower",
             team: Team::Blue,
             attack: AttackSound {

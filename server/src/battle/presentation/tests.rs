@@ -175,6 +175,7 @@ fn stellar_execute_and_inferno_hit_keep_the_victims_plane_after_death() {
                 sequence: 2,
                 fact: Fact::SpellContact {
                     key: "mega_inferno_bomb",
+                    direction: Some(Point::new(1., 0.)),
                     radius: Some(160.),
                     target: id,
                     position,
@@ -191,6 +192,9 @@ fn stellar_execute_and_inferno_hit_keep_the_victims_plane_after_death() {
         for (event, tail) in stream.events.iter().zip(stream.impact_tails()) {
             assert_eq!(event.2["fact"]["data"]["targetAir"], air);
             assert_eq!(tail["fact"]["data"]["targetAir"], air);
+            if tail["fact"]["kind"] == "spellContact" {
+                assert_eq!(tail["fact"]["data"]["direction"], json!({"x": 1., "y": 0.}));
+            }
         }
     }
 }

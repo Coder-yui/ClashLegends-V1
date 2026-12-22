@@ -75,6 +75,45 @@ fn cannon_can_fire_at_edge_of_range_and_hits_only_at_target_center() {
 }
 
 #[test]
+fn impacts_distinguish_receiver_facing_from_final_projectile_travel() {
+    let mut field = practice_field();
+    let aim = Point::new(440., 300.);
+    let owner = field
+        .spawn(Team::Blue, Point::new(300., 300.), target_dummy(500))
+        .unwrap();
+    let target = field.spawn(Team::Red, aim, target_dummy(500)).unwrap();
+    let receiver = Point::new(-1., 0.);
+    let travel = Point::new(0., 1.);
+    field.actors.get_mut(&target).unwrap().facing = receiver;
+    for (kind, baron, first, expected) in [
+        ("ranged_minion", false, false, None),
+        ("ranged_minion", true, false, Some(receiver)),
+        ("sun_disc", false, false, Some(receiver)),
+        ("princess_tower", false, false, Some(receiver)),
+        ("siege_minion", false, false, None),
+        ("siege_minion", true, false, Some(travel)),
+        ("jayce", false, true, None),
+    ] {
+        let id = release(&mut field, owner, target, Delivery::Homing);
+        let shot = field.shots.last_mut().unwrap();
+        shot.source_kind = kind;
+        shot.attack_sound.baron = baron;
+        shot.attack_sound.first = first;
+        shot.position = aim - travel * 5.;
+        field.projectile_step();
+        let hit = field.drain_events().find_map(|event| match event.fact {
+            Fact::ProjectileHit {
+                projectile,
+                direction,
+                ..
+            } if projectile == id => Some(direction),
+            _ => None,
+        });
+        assert_eq!(hit, Some(expected), "{kind}");
+    }
+}
+
+#[test]
 fn only_homing_follows_a_moving_target_and_only_it_loses_lock() {
     let mut field = practice_field();
     let pos = Point::new(300., 300.);

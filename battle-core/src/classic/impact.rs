@@ -75,6 +75,7 @@ impl Battle {
                     Some("jayce.hyper-charge-lightning-field" | "ekko.chronobreak")
                 ) {
                     self.emit(crate::Fact::SpellContact {
+                        direction: None,
                         radius: None,
                         key: if s["kind"] == "rewind_nova" {
                             "rewind_hit"
@@ -347,6 +348,7 @@ impl Battle {
             if s["id"] == "gnar.rage-burst" {
                 self.emit(crate::Fact::SpellContact {
                     key: "gnar_wallop_hit",
+                    direction: None,
                     radius: None,
                     target: id,
                     position: self.actors[&id].pos,

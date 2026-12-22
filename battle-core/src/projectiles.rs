@@ -254,6 +254,7 @@ impl Battle {
                 action: p.cast_action,
                 spell: false,
             };
+            let segment_start = p.position;
             let mut hit = |b: Body, position: Point| {
                 if p.volley
                     .is_some_and(|id| !self.volley_hits.entry(id).or_default().insert(b.id))
@@ -261,8 +262,21 @@ impl Battle {
                     return;
                 }
                 changes.push(Change::attack(p.owner, b.id, p.damage, p.on_hit));
+                let direction = match p.source_kind {
+                    // The separate siege splash uses the projectile's last segment.
+                    "siege_minion" if p.attack_sound.baron => Some(
+                        (position - segment_start)
+                            .unit()
+                            .unwrap_or(p.release_facing),
+                    ),
+                    // Direct impacts using the native receiver-facing branch.
+                    "princess_tower" | "sun_disc" => Some(self.actors[&b.id].facing),
+                    "ranged_minion" if p.attack_sound.baron => Some(self.actors[&b.id].facing),
+                    _ => None,
+                };
                 events.push(Fact::ProjectileHit {
                     attack: p.attack_sound,
+                    direction,
                     team: p.team,
                     // The collision point can lie on the hull. Splash damage
                     // is centered on the primary target at impact.

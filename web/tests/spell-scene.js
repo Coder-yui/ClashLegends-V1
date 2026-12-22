@@ -293,7 +293,8 @@ window.runSpell = async (file, record, bench) => {
       void_summoning: [32], explosive_cask: [11, 21]}[key] ?? [])]);
   const snapshots = () => view.effects.trace().filter(fx => paths.includes(fx.system) &&
     /^(spell\/|phase\/|spell-contact\/|disabled\/|shield-break\/|unit\/|suction\/)/.test(fx.key))
-    .map(({ key, system, start, hitReceiver }) => [key, system, start, hitReceiver]).sort();
+    .map(({ key, system, start, hitReceiver, orientation }) => [key, system, start, hitReceiver,
+      system === "final_spark/hit" || system === "mega_inferno_bomb/hit" ? orientation : undefined]).sort();
   const traces = [], childTraces = [],
     tracks = {};
   let audioStart, measuring = false;
@@ -939,6 +940,24 @@ window.runSpell = async (file, record, bench) => {
             actor.root.position.distanceTo(new Vector3(sign * (contact.position.x - f.map.width / 2), 0,
               sign * (contact.position.y - f.map.height / 2))) > 0.01)
           throw Error("Wrong inferno hit receiver or footprint " + fx.key);
+        const outward = new Vector3(contact.position.x - spell.position.x, 0, contact.position.y - spell.position.y);
+        if (!outward.lengthSq()) outward.set(spell.position.x - spell.origin.x, 0, spell.position.y - spell.origin.y);
+        if (!outward.lengthSq()) outward.z = spell.team === "Blue" ? -1 : 1;
+        outward.normalize().multiplyScalar(sign);
+        const axis = new Vector3(0, 0, -1).applyQuaternion(actor.root.quaternion);
+        if (!contact.direction || axis.dot(outward) < .99999) throw Error("Inward inferno sparks " + fx.key);
+        const wave = actor.root.getObjectByName("shockwaves1");
+        if (f.tick === spell.impact + 1 && (!wave?.visible || !wave.geometry.instanceCount))
+          throw Error("Missing inferno shockwave " + fx.key);
+        if (wave?.visible && wave.geometry.instanceCount) {
+          const p = wave.geometry.getAttribute("p0");
+          for (let i = 0; i < wave.geometry.instanceCount; i++) {
+            const point = wave.localToWorld(new Vector3(p.getY(i), p.getZ(i), p.getW(i)));
+            const distance = point.sub(actor.root.position).dot(outward);
+            if (distance < -.001 || (f.tick === spell.impact + 1 && distance < 1))
+              throw Error("Inward or stationary inferno shockwave " + fx.key);
+          }
+        }
       }
       if (fx.system === "stellar_convergence/suction") {
         const cast = f.spells.find(s => s.id === spell.id);

@@ -601,11 +601,20 @@ impl SpellCast {
                 let change =
                     Change::delivered(game.nexus[self.team.index()], id, -damage.round() as i32);
                 if let Some(key) = contact_key {
+                    let position = battle.actors[&id].pos;
+                    // At the exact epicentre continue along the bomb's approach.
+                    let direction = matches!(self.kind, CardSpell::InfernoBomb).then(|| {
+                        (position - self.pos)
+                            .unit()
+                            .or_else(|| (self.pos - self.origin).unit())
+                            .unwrap_or(heading)
+                    });
                     battle.emit(crate::Fact::SpellContact {
                         key,
+                        direction,
                         radius: Some(radius),
                         target: id,
-                        position: battle.actors[&id].pos,
+                        position,
                     });
                 }
                 changes.push(match self.kind {

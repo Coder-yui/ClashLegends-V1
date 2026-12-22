@@ -46,6 +46,28 @@ interface SpellEvent extends Omit<Spell, "team" | "born"> {
   team: "Blue" | "Red";
 }
 
+// place() aims local +Z. Both Tap_Hit and Ziggs_R_tar disperse along -Z.
+function aimNegativeZ(direction: Point) {
+  return { x: -direction.x, y: -direction.y };
+}
+
+// Reconstruct legacy contacts only if a single explosion matches the hit.
+function recordedBlastDirection(scene: EffectScene, tick: number, point: Point, victim?: Unit) {
+  let cast: Spell | undefined;
+  for (const s of scene.spellHistory.values()) {
+    if (s.key !== "mega_inferno_bomb" || !s.enhanced || s.impact !== tick || s.team === victim?.team) continue;
+    if (cast) return;
+    cast = s;
+  }
+  if (!cast) return;
+  const { position, origin } = cast;
+  if (point.x !== position.x || point.y !== position.y)
+    return { x: point.x - position.x, y: point.y - position.y };
+  if (origin.x !== position.x || origin.y !== position.y)
+    return { x: position.x - origin.x, y: position.y - origin.y };
+  return scene.facing(cast.team);
+}
+
 export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFrame) {
   const { frame, units, launches, pointAt, socket } = input;
   const { kind, data } = event.fact;
@@ -97,7 +119,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       );
     }
   } else if (kind === "spellContact") {
-    const d = data as { key: string; position: Point; target: number; radius?: number; targetAir?: boolean };
+    const d = data as { key: string; position: Point; target: number; radius?: number; targetAir?: boolean; direction?: Point };
     if (d.key === "gnar_wallop_hit") {
       // Keep debris and cracks at the contact footprint. Only WhiteFlash uses
       // the moving skin. Hit and Spike take the receiver's native dimensions.
@@ -124,9 +146,11 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
     if (d.key === "mega_inferno_bomb") {
       // R_tar supplies its own vertical offsets relative to the contact footprint.
       const system = "mega_inferno_bomb/hit", victim = actor(d.target);
+      const outward = d.direction ?? recordedBlastDirection(scene, event.tick, d.position, victim);
       const hit = scene.placeHit(d.target, "spell-contact/" + event.seq, system, event.tick,
         worldPerParticleUnit, d.position,
-        scene.facing(victim?.team ?? 0), frame, eventHeight(system, d.targetAir ?? victim?.air));
+        outward ? aimNegativeZ(outward) : scene.facing(victim?.team ?? 0),
+        frame, eventHeight(system, d.targetAir ?? victim?.air));
       if (hit) hit.sizeOwner = d.target;
     } else if (d.key === "explosive_cask") {
       const victim = actor(d.target);
@@ -212,10 +236,19 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       projectile: number;
       target: number;
       position: Point;
+      direction?: Point;
       splash?: [Point, number, boolean?];
     };
     const flight = scene.instances.get("shot/" + d.projectile);
     const target = actor(d.target);
+    let siegeDirection = d.direction;
+    if (d.source_kind === "siege_minion" && !siegeDirection && d.position && flight?.homing) {
+      // Read the last visible segment before snapping legacy shots to the target.
+      const sign = scene.seat ? -1 : 1;
+      const x = d.position.x - frame.map.width / 2 - sign * flight.position.x;
+      const y = d.position.y - frame.map.height / 2 - sign * flight.position.z;
+      if (Math.hypot(x, y) > .001) siegeDirection = { x, y };
+    }
     if (flight?.homing && target) {
       pointAt(target, "center", flight.position);
       flight.cutoff = (event.tick - flight.start) / ticksPerSecond;
@@ -224,7 +257,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       const [center, radius, air] = d.splash;
       const system = "baron/siege_hit";
       scene.placeHit(d.target, "hit/" + event.seq, system, event.tick,
-        radius / sourceSize.baronSiege.value, center, scene.facing(d.team === "Red" ? 1 : 0),
+        radius / sourceSize.baronSiege.value, center, siegeDirection ?? scene.facing(d.team === "Red" ? 1 : 0),
         frame, eventHeight(system, air));
       return;
     }
@@ -256,13 +289,16 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           ? jayceFirstHits.cannon
           : nativeHit ?? impacts[d.source_kind];
     if (sys && d.position) {
+      const receiverFacing = sys === "baron/ranged_hit" || sys === "sun_disc/hit" ||
+        sys === "turret/blue_hit" || sys === "turret/red_hit";
+      const direction = receiverFacing ? d.direction ?? target?.facing : sys === "baron/siege_hit" ? siegeDirection : undefined;
       const hit = scene.placeHit(d.target,
         "hit/" + event.seq,
         sys,
         event.tick,
         worldPerParticleUnit,
         d.position,
-        sys === nativeHit ? scene.facing(team) : scene.facing(target?.team ?? 0),
+        direction ?? (sys === nativeHit ? scene.facing(team) : scene.facing(target?.team ?? 0)),
         frame,
         Math.max(10, target?.radius ?? 16),
       );
@@ -401,6 +437,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
     const d = data as {
         source: number;
         target: number;
+        direction?: Point;
         contact?: HitVariant & {
           first: boolean;
           form: boolean;
@@ -438,13 +475,17 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       if (u.kind === "jayce" && hit.form && hit.first) system = jayceFirstHits.hammer;
     }
     if (system && u && target && d.contact) {
+      // Legacy frames have positions but no committed contact vector.
+      const direction = system === "aatrox/passive_hit"
+        ? d.direction ?? (u.x !== target.x || u.y !== target.y ? { x: target.x - u.x, y: target.y - u.y } : u.facing)
+        : u.facing;
       const impact = scene.placeHit(target.id,
         "contact/" + event.seq,
         system,
         event.tick,
         worldPerParticleUnit,
         target,
-        u.facing,
+        direction,
         frame,
       );
       if (impact) attachHit(impact, target);

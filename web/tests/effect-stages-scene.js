@@ -64,6 +64,8 @@ window.replay = async (url) => {
     t.last = tick;
   };
   const registered = new Map();
+  const directedContacts = new Set(["baron/ranged_hit", "baron/siege_hit", "turret/blue_hit",
+    "turret/red_hit", "sun_disc/hit", "aatrox/passive_hit"]);
   const owners = {
     blitzcrank: "blitzcrank", ekko: "ekko", jayce: "jayce", fiddlesticks: "scarecrow",
     heimerdinger: "apex_turret", reksai: "reksai", malzahar: "malzahar",
@@ -486,6 +488,34 @@ window.replay = async (url) => {
     }
     for (const u of f.units) if (u.kind === "ekko") past.set(tick, world(u, f));
     for (const e of f.cues ?? []) registered.set(e.seq, e);
+    for (const [key, item] of fx.instances) {
+      if (!item.actor?.drawn || !directedContacts.has(item.name) || !/^(hit|contact)\//.test(key)) continue;
+      const data = registered.get(Number(key.split("/")[1]))?.fact.data;
+      check("Recorded impact direction/" + item.name, data?.direction);
+      if (!data?.direction) continue;
+      const axis = new Vector3(0, 0, 1).applyQuaternion(item.actor.root.quaternion);
+      const expected = new Vector3(sign * data.direction.x, 0, sign * data.direction.y);
+      check("Locked impact direction/" + item.name, axis.dot(expected) > .99999);
+      if (item.name === "baron/siege_hit" && [1, 4].includes(tick - item.start)) {
+        const slash = item.actor.root.getObjectByName("VoidSlash");
+        const p = slash.geometry.getAttribute("p0");
+        const along = Array.from({length: slash.geometry.instanceCount}, (_, i) =>
+          slash.localToWorld(new Vector3(p.getY(i), p.getZ(i), p.getW(i))).sub(item.actor.root.position).dot(expected));
+        check("Siege slash starts ahead and sweeps across the impact", slash.visible && along.length > 1 &&
+          (tick === item.start + 1 ? Math.min(...along) > 0 : Math.min(...along) < 0 && Math.max(...along) > 0));
+      }
+      if (item.name === "baron/ranged_hit" || item.name === "aatrox/passive_hit") {
+        for (const [index, batch] of item.actor.batches) {
+          const name = item.actor.track.layers[index].name;
+          if (!batch.mesh.visible || !["Motes", "burst_end", "burst_end1"].includes(name)) continue;
+          const p = batch.mesh.geometry.getAttribute("p0");
+          for (let i = 0; i < batch.mesh.geometry.instanceCount; i++) {
+            const point = batch.mesh.localToWorld(new Vector3(p.getY(i), p.getZ(i), p.getW(i)));
+            check("Forward scatter/" + name, point.sub(item.actor.root.position).dot(expected) >= -.001);
+          }
+        }
+      }
+    }
     if (roster) {
       if (id === "void_gate") {
         const burst = f.cues.find(e => e.fact.kind === "cast" && e.fact.data.skill === "void_gate.void-burst");

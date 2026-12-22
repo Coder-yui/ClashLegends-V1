@@ -2,6 +2,31 @@ use super::*;
 use serde_json::json;
 
 #[test]
+fn aatrox_passive_hit_uses_the_contact_line_even_when_the_attacker_faces_elsewhere() {
+    let mut field = practice_field();
+    let pos = Point::new(300., 320.);
+    let source = field.spawn(Team::Blue, pos, units::unit("aatrox")).unwrap();
+    let target = field
+        .spawn(Team::Red, pos + Point::new(36., 48.), target_dummy(500))
+        .unwrap();
+    field.actors.get_mut(&source).unwrap().facing = Point::new(-1., 0.);
+    for passive in [true, false] {
+        let contact = crate::AttackSound {
+            passive,
+            ..Default::default()
+        };
+        field.commit(vec![
+            crate::vitals::Change::new(source, target, -10).contact(contact)
+        ]);
+        let hit = field.drain_events().find_map(|e| match e.fact {
+            Fact::Damage { direction, .. } => Some(direction),
+            _ => None,
+        });
+        assert_eq!(hit, Some(passive.then_some(Point::new(0.6, 0.8))));
+    }
+}
+
+#[test]
 fn percent_damage_uses_the_released_source_and_fixed_amount_for_all_structures() {
     for (rule, cycle, ratio, fixed) in [
         (&roster::rules()["gwen"], 1, 0.05, 20),
@@ -212,10 +237,14 @@ fn final_spark_marks_only_unblocked_enhanced_hits_and_blinds_only_troops() {
         let mut contacts = Vec::new();
         for e in g.drain_events() {
             if let Fact::SpellContact {
-                key: card, target, ..
+                key: card,
+                target,
+                direction,
+                ..
             } = e.fact
             {
                 assert_eq!(card, key);
+                assert_eq!(direction, None);
                 assert_eq!(e.tick, 20);
                 contacts.push(target);
             }
@@ -282,9 +311,11 @@ fn cask_only_marks_unblocked_targets_for_volatile_powder() {
                 radius,
                 position,
                 target,
+                direction,
             } = e.fact
             {
                 assert_eq!(card, key);
+                assert_eq!(direction, None);
                 assert_eq!(radius, Some(105.));
                 assert_eq!(position, if target == tower { center } else { near });
                 contacts.push(target);
@@ -309,6 +340,7 @@ fn inferno_contacts_only_mark_unblocked_enemy_hits_of_the_enhanced_cast() {
         let mut g = game(key, 0);
         let tower = g.towers[1][0];
         let center = g.battle.actors[&tower].pos;
+        let origin = g.map.sides[Team::Blue.index()].nexus;
         let mut dummy = target_dummy(1000);
         dummy.radius = 18.;
         let edge = center + Point::new(178., 0.);
@@ -343,10 +375,13 @@ fn inferno_contacts_only_mark_unblocked_enemy_hits_of_the_enhanced_cast() {
                 radius,
                 position,
                 target,
+                direction,
             } = e.fact
             {
                 assert_eq!(card, key);
                 assert_eq!(radius, Some(160.));
+                let from = if target == tower { origin } else { center };
+                assert_eq!(direction, (position - from).unit());
                 assert_eq!(position, if target == tower { center } else { edge });
                 contacts.push(target);
             }

@@ -673,6 +673,13 @@ impl Battle {
         if amount < 0 {
             self.emit(Fact::Damage {
                 contact,
+                // AatroxPassiveAttack uses cast type 0 and hit orientation 2:
+                // the zero input falls back to the two object positions.
+                direction: contact
+                    .filter(|hit| hit.passive)
+                    .and_then(|_| self.actors.get(&source))
+                    .filter(|a| a.base_kind() == "aatrox")
+                    .and_then(|a| (position - a.pos).unit()),
                 source,
                 target,
                 requested: -amount,
