@@ -358,6 +358,20 @@ def main():
     for name, data in resolved.items():
         if name.split("/")[0] == "mirror":
             data["events"] = mirror
+        if name.split("/")[0] == "pantheon":
+            events = data["events"]
+            data["attack_shuffle_avoid"] = 0
+            for phase in ("spear_tap:start", "spear_tap_empowered:start", "spear_tap:hit"):
+                events[phase]["shuffle_avoid"] = 0
+            # Q_Tap_Hit_Empowered declares QMissile_hit_empowered_vfx. The
+            # three existing clips are the same WEMs in another order at -11 dB.
+            hit = events["spear_tap_empowered:hit"]
+            first, second, third = hit["pool"]
+            hit.update(pool=[third, first, second], volume_db=-1, random_avoid=1)
+            for clip, wem in zip(hit["pool"], (28829235, 1035332353, 524410692), strict=True):
+                provenance[clip]["wwise"] = (
+                    f"Play_sfx_Pantheon_PantheonQMissile_hit_empowered_vfx · WEM {wem}"
+                )
         if name.split("/")[0] == "sun_disc":
             events = data["events"]
             # env_global_buildings_sfx: 1944436656 stops container 8422 over 400 ms.

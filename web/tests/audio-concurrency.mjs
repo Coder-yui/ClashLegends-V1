@@ -366,10 +366,34 @@ try {
       frame(tick, [cue], [], [], tick + delay);
     }
     const sword = traces.map(t => [t.selection.name, t.reason ?? t.offset]);
+    audio.prepare(base, ["pantheon"], { pantheon: "pantheon.comet-spear" });
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    const spear = (phase, key, segment = 0, x = 50) => ({
+      ...sound(31, x, phase, "pantheon"), key, segment,
+    });
+    // Three rotations exercise independent spear bags and a shared shield bag.
+    for (let i = 0; i < 12; i++) {
+      const at = 2500 + i * 18;
+      frame(at, [spear("windup", at, i)]);
+      frame(at + 3, [spear("hit", at + 3, i)]);
+    }
+    frame(2720, [spear("resource_full", 2720)]);
+    for (const [i, action] of ["spear_tap", "spear_tap_empowered"].entries()) {
+      for (let j = 0; j < 3; j++) {
+        const at = 2730 + 60 * i + 15 * j;
+        frame(at, [spear(action + ":start", at)]);
+        frame(at + 5, [20, 50, 80].map(x => spear(action + ":hit", at + 5, 0, x)));
+      }
+    }
+    frame(2860, [spear("death", 2860)]);
+    const pantheon = heard(traces).map(t => [t.selection.name, t.sound.segment, t.clip,
+      t.sound.position.x, t.selection.spec.volume_db, t.offset]);
     audio.dispose();
     return {
       preloaded, finished, admitted, swapped,
-      solar, sword,
+      solar, sword, pantheon,
       one,
       crowd,
       pair,
@@ -426,6 +450,25 @@ try {
   assert.deepEqual(swings.heard, [[20, 20]]);
   assert.deepEqual(swings.restart, [[24, 33]]);
   assert.deepEqual(result.preloaded, [false, true, true, false, true, true, false, true, true]);
+  const played = name => result.pantheon.filter(([event]) => event === name);
+  const bags = rows => {
+    for (let i = 0; i < rows.length; i += 3)
+      assert.equal(new Set(rows.slice(i, i + 3).map(r => r[2])).size, 3);
+  };
+  for (const name of ["attack_swing", "attack_hit"]) {
+    assert.equal(played(name).length, 12);
+    for (const segment of [0, 1, 2])
+      bags(played(name).filter(([, i]) => [0, 1, 2, 1][i % 4] === segment));
+  }
+  for (const name of ["resource_full", "death", "death:voice"]) assert.equal(played(name).length, 1);
+  for (const action of ["spear_tap", "spear_tap_empowered"]) {
+    const casts = played(action + ":start"), hits = played(action + ":hit");
+    assert.equal(casts.length, 3);
+    bags(casts);
+    assert.deepEqual(hits.map(r => r[3]), [20, 80, 20, 80, 20, 80]);
+    if (action === "spear_tap") bags(hits);
+    else assert(hits.every((r, i) => r[4] === -1 && (!i || r[2] !== hits[i - 1][2])));
+  }
   assert.equal(result.finished, 24);
   assert.deepEqual(result.admitted, Array.from({ length: 25 }, (_, i) => 2000 + i));
   assert(result.swapped.includes(2024) && !result.swapped.includes(2000));

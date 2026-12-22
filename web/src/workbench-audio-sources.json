@@ -10644,38 +10644,47 @@
   },
   {
     "file": "units/pantheon/play_sfx_pantheon_pantheonqtap_hit_empowered_vfx_r1.wav",
+    "wwise": "Play_sfx_Pantheon_PantheonQMissile_hit_empowered_vfx · WEM 1035332353",
     "native": {
-      "stage": "file",
+      "stage": "split",
       "db": [
-        -11
+        -12
       ],
       "events": [
-        412899155
-      ]
+        3120401176
+      ],
+      "fileDb": -11,
+      "appliedDb": -1
     }
   },
   {
     "file": "units/pantheon/play_sfx_pantheon_pantheonqtap_hit_empowered_vfx_r2.wav",
+    "wwise": "Play_sfx_Pantheon_PantheonQMissile_hit_empowered_vfx · WEM 524410692",
     "native": {
-      "stage": "file",
+      "stage": "split",
       "db": [
-        -11
+        -12
       ],
       "events": [
-        412899155
-      ]
+        3120401176
+      ],
+      "fileDb": -11,
+      "appliedDb": -1
     }
   },
   {
     "file": "units/pantheon/play_sfx_pantheon_pantheonqtap_hit_empowered_vfx_r3.wav",
+    "wwise": "Play_sfx_Pantheon_PantheonQMissile_hit_empowered_vfx · WEM 28829235",
     "native": {
-      "stage": "file",
+      "stage": "split",
       "db": [
-        -11
+        -12
       ],
       "events": [
-        412899155
-      ]
+        3120401176
+      ],
+      "fileDb": -11,
+      "appliedDb": -1
     }
   },
   {
