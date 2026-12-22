@@ -4,11 +4,13 @@
 
 在大厅选择「创建组队房」进入 2v2。打开备战页的「房间」，房主可以在指定空位添加或移除电脑玩家，也可以复制邀请码。真人可以移到空席，房主可以与其他席位换位。四个席位坐满且所有真人准备后开局。每位玩家独立使用八张卡、金币和主动技能，两名队友共用防御塔、水晶和兵线。金币守卫收益归部署者，虚空迅捷蟹的两金币归击杀者，团队防御塔或兵线完成击杀时两位队友各得一金币。
 
-[项目架构与改动入口](docs/项目架构.md) · [战斗内核](docs/battle/README.md) · [开发与验证](#验证)
+[项目架构与改动入口](docs/项目架构.md) · [战斗内核](docs/battle/README.md) · [逐卡验收](docs/battle/README.md#逐卡验收) · [验收进度](docs/battle/战场对象验收清单.md) · [开发与验证](#验证)
 
 ## LoL 资源来源
 
-模型、动作、粒子、纹理、卡面、普通音效均从已安装的台服 Mac 客户端读取。默认目录为 `/Applications/League of Legends.app/Contents/LoL`，构建号取 `Game/content-metadata.json`，游戏资源包在 `Game/DATA/FINAL`。中文语音使用保留的国服库 `~/Downloads/LoL-zh_CN-Voice`，包括英雄台词、选禁语音、地图播报及解码所需的同构建 `init.bnk`。网页运行时加载项目发布的资源。提取、转换及打包各阶段的输入见[原皮特效接入](docs/tools/原皮特效接入.md)和[音效接入检查清单](docs/tools/音效接入检查清单.md)。
+模型、动作、粒子、纹理、卡面、普通音效均从已安装的台服 Mac 客户端读取。默认目录为 `/Applications/League of Legends.app/Contents/LoL`，构建号取 `Game/content-metadata.json`，游戏资源包在 `Game/DATA/FINAL`。中文语音使用保留的国服库 `~/Downloads/LoL-zh_CN-Voice`，包括英雄台词、选禁语音、地图播报及解码所需的同构建 `init.bnk`。网页运行时加载项目发布的资源。
+
+逐卡复核沿用已登记的素材与导入构建，从实际播放引用查到战场结果。每次提取记录该安装的 `Game/content-metadata.json`。换版重导、来源冲突或疑似转换丢失时，仅比对受影响的定义和依赖，另记复验构建。见[逐卡验收与检查清单](docs/battle/README.md#逐卡验收)。
 
 ## 独立 2D 内核
 
