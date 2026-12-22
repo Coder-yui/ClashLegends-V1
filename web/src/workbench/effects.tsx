@@ -1,4 +1,5 @@
 import { MirrorPreview } from "./mirror-preview";
+import { impactCenters } from "../effects/bindings/attack-impact";
 import { tapRange } from "../effects/bindings/pantheon";
 import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
@@ -247,6 +248,7 @@ export function EffectInspector({
   const baseScale = useMemo(() => previewScale(name, kind, members, team, selected),
     [name, kind, members, team, selected]);
   const hasVariant = normalRange && enhancedRange && normalRange.label !== enhancedRange.label;
+  const impact = impactCenters[name];
   const sizeNotes = useMemo(() => workbenchSizeNotes(kind, members, name, normalRange, enhancedRange),
     [kind, members, name, normalRange, enhancedRange]);
   const policy = sizePolicy(name);
@@ -743,6 +745,8 @@ export function EffectInspector({
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
         <div className="wb-size-basis" aria-label="实战缩放依据">
           {sizeNotes.map(note => <p key={note}>{note}</p>)}
+          {impact && <p>单播保留原生高度。挂载时以原生 Y = {impact.y}
+            {impact.offsetLayer !== undefined && ` × 第 ${impact.offsetLayer + 1} 层的出生偏移倍率`} 为基准，整组下移，保留层间高差。</p>}
           {kind === "heal" && <p>通用治疗十字 · 受治疗者当前身高 ÷ 80</p>}
           {swipe && <p>{swipe.clip === "annietibbers_attack1" ? "Attack1 · 右爪下扫" : "Attack2 · 左爪上撩"} · 挂点 {swipe.sockets[0].bone} · 动作开始后 {swipe.start} 秒</p>}
           {kind === "airdrop_bear" && !swipe && <p>外圈标出本次施放半径。提伯斯下落时，内圈从外沿收至落点。</p>}

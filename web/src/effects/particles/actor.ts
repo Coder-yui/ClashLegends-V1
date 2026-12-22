@@ -21,6 +21,7 @@ import {
   type LayerSizeRule,
 } from "../size/dimensions";
 import { tapAge, tapHits, tapRange } from "../bindings/pantheon";
+import { impactCenters } from "../bindings/attack-impact";
 import { towerDisableSeconds, towerDisableSystem } from "../bindings/medium-lightning";
 import { type Layer, type Track, particleSizeRules, orderOf, inputMask } from "./format";
 import { skinVertex } from "./shaders";
@@ -110,6 +111,7 @@ export class ParticleActor {
   private height = NaN;
   private readonly birthSizes: number[] = [];
   private readonly offsetDeltas: number[] = [];
+  private impactY = 0;
   get boundHeight() { return this.height; }
   set boundHeight(value: number) {
     if (value === this.height) return;
@@ -558,6 +560,9 @@ export class ParticleActor {
       out.y += this.birthPositions[start + 1] * offsetDelta;
       out.z += this.birthPositions[start + 2] * offsetDelta;
     }
+    // Keep the root (including its motion history) on the receiver. Rebase
+    // only drawable points, never the simulation, velocities or skin matrices.
+    out.y -= this.impactY;
     if (moving && bind < 1) {
       this.birthPose(a[row + 38]);
       this.birthPosition
@@ -584,6 +589,10 @@ export class ParticleActor {
     preview = false,
   ) {
     const t = this.track;
+    // The unmounted asset viewer displays the original system origin.
+    const center = preview ? undefined : impactCenters[this.name];
+    this.impactY = center ? center.y * (center.offsetLayer === undefined
+      ? 1 : 1 + (this.offsetDeltas[center.offsetLayer] ?? 0)) : 0;
     if (tapRange[this.name]) age = tapAge(age);
     // Tap hits emit on the first native step. Show that step on contact.
     if (this.name === tapHits["spear_tap:hit"] || this.name === tapHits["spear_tap_empowered:hit"])

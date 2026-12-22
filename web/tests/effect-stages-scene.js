@@ -1,3 +1,4 @@
+import { checkImpactCenter } from "./impact-centers.js";
 import { BattleModels, ModelResources } from "../src/models/index";
 import { BattleClock } from "../src/battle/clock";
 import { castPack, profileFor } from "../src/motion/index";
@@ -1024,6 +1025,7 @@ window.replay = async (url) => {
         const target = m.actors.get(event.fact.data.target);
         check("target centre/" + stage, target && almost(a.position, target.bodyPoint("center", new Vector3()).toArray()));
         check("impact clock/" + stage, a.start === event.tick);
+        if (target) checkImpactCenter(fx.instances.get(a.key).actor, target.bodyPoint("center", new Vector3()));
       }
       if (group === "jayce" && stage.startsWith("swap_")) {
         const actor = fx.instances.get(a.key).actor;
@@ -1091,6 +1093,7 @@ window.replay = async (url) => {
         if (target) {
           const center = target.bodyPoint("center", new Vector3());
           check("short Q centre", almost(a.position, center.toArray()));
+          checkImpactCenter(fx.instances.get(a.key).actor, center);
         }
       }
       if (a.system === "void_gate/idle") {

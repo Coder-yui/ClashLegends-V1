@@ -1,3 +1,4 @@
+import { checkImpactCenter } from "./impact-centers.js";
 import { Color, OrthographicCamera, Scene, Vector3, WebGLRenderTarget } from "three";
 import { bearClawPixels, checkBearWarning, checkBearFire, checkBearEffect } from "./tibbers-scene.js";
 import { benchmarkBolt, probeBolt } from "./bolt-occlusion.js";
@@ -932,6 +933,11 @@ window.runSpell = async (file, record, bench) => {
       counts.set(trackName, (counts.get(trackName) ?? 0) + 1);
       t.maxInstances = Math.max(t.maxInstances ?? 0, counts.get(trackName));
       const actor = view.effects.instances.get(fx.key).actor;
+      if (fx.system === "final_spark/hit" || fx.system === "explosive_cask/hit" ||
+          fx.system === "severing_bolt/hit" || fx.system === "severing_bolt/passive_hit") {
+        const target = view.actors.get(fx.hitReceiver);
+        if (target) checkImpactCenter(actor, target.bodyPoint("center", new Vector3()));
+      }
       if (fx.system === "mega_inferno_bomb/hit") {
         const contact = frames.find(frame => frame.tick === spell.impact).cues
           .find(e => fx.key === "spell-contact/" + e.seq)?.fact.data;
@@ -1225,14 +1231,15 @@ window.runSpell = async (file, record, bench) => {
         const position = target.bodyPoint("center", new Vector3());
         if (actor.root.position.distanceTo(position) > 0.001)
           throw Error("Sunlight detached from the target dummy's centre at " + f.tick);
-        for (const [i, layer] of actor.track.layers.entries()) {
-          const { rows, offsets } = actor.live;
-          for (let slot = offsets[i]; slot < offsets[i + 1]; slot++) {
-            const at = slot * actor.track.width;
+        checkImpactCenter(actor, position);
+        for (const [i, batch] of actor.batches) {
+          if (!batch.mesh.visible) continue;
+          const name = actor.track.layers[i].name;
+          const points = batch.mesh.geometry.getAttribute("p0");
+          for (let j = 0; j < batch.mesh.geometry.instanceCount; j++) {
             // Only flare1 and flare2 travel sideways after leaving the mark.
-            const movingSideways = layer.name === "flare1" || layer.name === "flare2";
-            if (Math.hypot(movingSideways ? 0 : rows[at + 1], rows[at + 2], rows[at + 3]) > 0.001)
-              throw Error("Sunlight particle displaced from the mark: " + layer.name + " at " + f.tick);
+            const x = name === "flare1" || name === "flare2" ? 0 : points.getY(j);
+            if (Math.hypot(x, points.getW(j)) > .001) throw Error("Sunlight drift " + name);
           }
         }
       }

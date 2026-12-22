@@ -162,6 +162,8 @@ const bundle = await build({ bundle: true, write: false, stdin: {
     import { fieldMargin } from "./src/battle/projection";
     import { profileFor } from "./src/motion/index";
     import rules from "../content/battle_rules.json"; import maps from "../content/maps.json";
+    import { impactMounts } from "./tests/impact-mounts.js";
+    window.impactMounts = impactMounts;
     window.inspect = kind => (${inspect})(BattleModels, ActorModel, ParticleActor, mountScene, profileFor, rules, maps[0], fieldMargin, kind);`,
 } });
 const browser = await chromium.launch({ channel: "chrome" });
@@ -177,6 +179,17 @@ try {
     if (p.startsWith("/play/")) return r.fulfill({ path: fileURLToPath(new URL("public/" + p.slice(6), web)) });
     return r.abort();
   });
+  for (const args of [
+    ["training_unit_dummy", 1, 1], ["melee_minion", 1, 0], ["super_minion", 1.3, 1],
+    ["aatrox", .75, 0], ["aatrox", 1.3, 1], ["inhibitor", 1, 0],
+    ["princess_tower", 1, 0], ["princess_tower", 1, 1], ["anivia", 1, 1],
+  ]) {
+    await page.goto("http://mounts.test/");
+    const result = await page.evaluate(args => window.impactMounts(...args), args);
+    console.log("contacts", JSON.stringify(result));
+    assert.equal(result.contacts, 10);
+    assert.equal(result.mounted, 12);
+  }
   for (const kind of [
     "pix","ranged_minion","melee_minion","ziggs","teemo","scuttle_crab","hecarim",
     "sett","darius","malzahar","ashe","sion","nocturne","anivia","rift_herald",

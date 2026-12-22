@@ -122,3 +122,22 @@ export function impactAnchor(system: string) {
   if (world.has(system)) return "world";
   return system === "teemo/blind_hit" ? "head" : "center";
 }
+
+// Native Y of the contact flash, measured before motion. Subtract one value
+// from the whole burst after applying the individual birth-offset channels.
+// Leave ground contacts, skin overlays and hits already centred at zero alone.
+export const impactCenters: Readonly<Partial<Record<string, { y: number; offsetLayer?: number }>>> = {
+  "pantheon/tap_hit": { y: 120 },
+  "pantheon/tap_hit_empowered": { y: 120 }, // sword6 stays 170 below the flash.
+  "final_spark/hit": { y: 100 }, // motes start at 30 + 80.
+  "severing_bolt/hit": { y: 75 },
+  "severing_bolt/passive_hit": { y: 75 }, // Keep the delayed Birth pair above the ink.
+  // Midpoint of flash_Add and flashAdd. Both use the same offset channel.
+  "explosive_cask/hit": { y: (25 + 60) / 2, offsetLayer: 0 },
+  "solar_flare/consume": { y: 50, offsetLayer: 0 }, // newrays, flarestreak and ring
+  [jayceFirstHits.hammer]: { y: 100 }, // Flicker and Glow
+  [jayceFirstHits.cannon]: { y: 50 }, // Energy at 0 and Glow at 100, excluding the falling bolt
+  // Receiver previews only. Neither spell creates these contacts in battle.
+  "convergent_pulse/hit": { y: 50 },
+  "tidal_wave/hit": { y: 90 },
+};

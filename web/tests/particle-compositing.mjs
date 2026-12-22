@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind) {
+function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(256, 256);
   document.body.append(renderer.domElement);
@@ -25,6 +25,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
   const ground = new T.Color(ctx.fillStyle);
   let actor;
 
+  window.impactPixels = () => impactPixels(T, ParticleActor, library, renderer, backdrop);
 
   // The shield's leading edge scrolls in from U > 1. Stretching the translucent
   // last texel over the mesh draws a second arc before the shield reaches it.
@@ -962,12 +963,13 @@ const bundle = await build({
     contents: `import * as T from "three";
       import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/effects/particles/index";
       import {tapRange} from "./src/effects/bindings/pantheon";
+      import {impactPixels} from "./tests/impact-centers.js";
       window.tapRange = tapRange;
       import {ruleEffectScale} from "./src/effects/size/calibration";
       import {GroundMarks} from "./src/models/unit-ground-marks";
       import {HasteWind} from "./src/effects/special/movement";
       window.locketScale = ruleEffectScale.locket;
-      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind);`,
+      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels);`,
   },
   bundle: true,
   write: false,
@@ -1006,6 +1008,7 @@ async function run(browser) {
     });
   });
   await page.goto("http://vfx.test/");
+  console.log("impact centres", await page.evaluate(() => window.impactPixels()));
   const swipe = await page.evaluate(() => window.shieldSwipePixels());
   console.log("shield swipe", swipe);
   for (const { layer, counts } of swipe) {

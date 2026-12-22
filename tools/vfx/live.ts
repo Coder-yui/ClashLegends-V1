@@ -61,13 +61,6 @@ export function prepareLive(
   emissionMeshes?: ReadonlyMap<number, EmissionSampler>,
 ) {
   let model = readNativeModel(definition, randomBirth);
-  // Sunlight's six point emitters are authored 40–50 units above their system
-  // origin. The card places the burst directly on the existing chest mark.
-  if (definition.name?.endsWith("/Leona_Base_P_tar_hit")) {
-    model = { ...model, emitters: model.emitters.map(e =>
-      e.shape.kind === "point" ? { ...e, shape: { ...e.shape, offset: [0, 0, 0] } } : e
-    ) };
-  }
   // The carried pillar children emit Groundhole1 and Pebbles1 at age 3.
   // The pinned driver retires a 3 s parent before advancing its children on
   // that boundary. Keep the anchor for two integration steps to deliver it.

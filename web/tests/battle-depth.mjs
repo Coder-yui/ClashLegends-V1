@@ -178,7 +178,9 @@ async function check(
       actor.hitOcclusion = library.hitOcclusion;
     }
     scene.add(actor.root);
-    actor.sample(0, "high", new Set(), false);
+    // The synthetic white probe is already at the sampling origin. Use raw
+    // coordinates here. impact-centers.js exercises the real emitter offsets.
+    actor.sample(0, "high", new Set(), false, Infinity, true);
     actor.root.visible = false;
     return actor;
   };
