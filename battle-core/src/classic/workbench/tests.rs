@@ -143,20 +143,28 @@ fn pantheon_release_grace_applies_only_to_a_committed_windup() {
 }
 
 #[test]
-fn pantheon_short_spear_uses_the_front_edge_and_spends_only_full_stacks() {
+fn pantheon_short_spear_starts_at_center_and_spends_only_full_stacks() {
     use crate::Layer;
     for (cast_tick, damage, remaining) in [(49, 120, 2.), (103, 240, 0.)] {
         // Both casts replace recovery on the very step the attack earned a stack.
-        // The strip runs from 22 to 142 in front of the caster, with half-width 20.
+        // The 18-unit target circle can touch the 200 × 40 centre-based
+        // rectangle at either end, along its sides, or around a corner.
         for (side, ahead, layer, hit) in [
-            (0., 160., Layer::Ground, true),
-            (0., 160.01, Layer::Ground, false),
-            (38., 80., Layer::Ground, true),
-            (38.01, 80., Layer::Ground, false),
-            (38., 22., Layer::Ground, true),
-            (38., 21.99, Layer::Ground, false),
-            (30.8, 156.4, Layer::Ground, true),
-            (30.8, 156.41, Layer::Ground, false),
+            (0., 218., Layer::Ground, true),
+            (0., 218.01, Layer::Ground, false),
+            (38., 110., Layer::Ground, true),
+            (38.01, 110., Layer::Ground, false),
+            (-38., 110., Layer::Ground, true),
+            (-38.01, 110., Layer::Ground, false),
+            (40., 80., Layer::Ground, false),
+            (38., 0., Layer::Ground, true),
+            (38., -0.01, Layer::Ground, false),
+            (30.8, -14.4, Layer::Ground, true),
+            (30.8, -14.41, Layer::Ground, false),
+            (30.8, 214.4, Layer::Ground, true),
+            (30.8, 214.41, Layer::Ground, false),
+            (20., -18., Layer::Ground, true),
+            (20., -18.01, Layer::Ground, false),
             (0., 135., Layer::Air, false),
             (0., -60., Layer::Ground, false),
         ] {
@@ -168,6 +176,11 @@ fn pantheon_short_spear_uses_the_front_edge_and_spends_only_full_stacks() {
             w.game.battle.map.land_obstacles.clear();
             w.game.battle.map.ground_obstacles.clear();
             let pos = w.game.battle.actors[&id].pos;
+            // Near-edge probes overlap the normal caster (22 + 18). Isolate
+            // the strip geometry there without changing the target's radius.
+            if ahead <= 0. {
+                w.game.battle.actors.get_mut(&id).unwrap().def.radius = 8.;
+            }
             let mut def = w.game.battle.actors[&dummy].def.clone();
             def.layer = layer;
             let hp = def.hp;
@@ -180,9 +193,31 @@ fn pantheon_short_spear_uses_the_front_edge_and_spends_only_full_stacks() {
             w.cast(id).unwrap();
             let cast = &w.game.battle.actors[&id].card_state.cast;
             assert_eq!((cast.impact_tick, cast.end), (cast_tick + 5, cast_tick + 8));
+            w.facts();
             for step in 1..=8 {
                 w.step();
+                let contacts = w
+                    .facts()
+                    .into_iter()
+                    .filter_map(|e| match e.fact {
+                        crate::Fact::ActionPhase {
+                            source,
+                            phase: "@hit",
+                            position,
+                            target: Some(receiver),
+                        } if source.owner == id => Some((receiver, position)),
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>();
                 let actors = &w.game.battle.actors;
+                assert_eq!(
+                    contacts.len(),
+                    if step == 5 { 1 + usize::from(hit) } else { 0 }
+                );
+                for (receiver, at) in contacts {
+                    assert_eq!(actors[&receiver].pos, at);
+                    assert!(receiver == dummy || (hit && receiver == target));
+                }
                 let loss = if step < 5 { 0 } else { damage };
                 assert_eq!(actors[&dummy].hp, before - loss);
                 assert_eq!(
@@ -212,9 +247,10 @@ fn pantheon_short_spear_samples_the_target_on_step_five_only() {
                 w.step();
             }
             let center = w.game.battle.actors[&dummy].pos;
-            let outside = center + Point::new(45., 0.);
+            let outside = center + Point::new(39., 0.);
             let hp = w.game.battle.actors[&dummy].hp;
             w.cast(id).unwrap();
+            w.facts();
             // Cross the side of the strip just before impact and cross back
             // before the old deadline. Neither step 4 nor step 6 can hit.
             for step in 1..=8 {
@@ -226,6 +262,14 @@ fn pantheon_short_spear_samples_the_target_on_step_five_only() {
                 w.game.battle.actors.get_mut(&dummy).unwrap().pos =
                     if inside { center } else { outside };
                 w.step();
+                let facts = w.facts();
+                assert_eq!(facts.iter().filter(|e| matches!(e.fact,
+                    crate::Fact::SkillImpact { caster, skill: "pantheon.comet-spear", enhanced, position, .. }
+                    if caster == id && enhanced == (damage == 240) && position == w.game.battle.actors[&id].pos
+                )).count(), usize::from(step == 5));
+                assert_eq!(facts.iter().filter(|e| matches!(e.fact,
+                    crate::Fact::ActionPhase { source, phase: "@hit", .. } if source.owner == id
+                )).count(), usize::from(step == 5 && inside_at_impact));
                 let loss = if inside_at_impact && step >= 5 {
                     damage
                 } else {
@@ -233,6 +277,67 @@ fn pantheon_short_spear_samples_the_target_on_step_five_only() {
                 };
                 assert_eq!(w.game.battle.actors[&dummy].hp, hp - loss, "step {step}");
             }
+        }
+    }
+}
+
+#[test]
+fn pantheon_contacts_an_absorbing_shield_but_not_a_spell_block() {
+    for block in [false, true] {
+        let (mut w, id, dummy) = pantheon_at_max_range();
+        for _ in 0..49 {
+            w.step();
+        }
+        let target = w.game.battle.actors.get_mut(&dummy).unwrap();
+        let hp = target.hp;
+        if block {
+            target.effect_shield_until = 60;
+        } else {
+            target.shields.add(150, 60);
+        }
+        w.cast(id).unwrap();
+        w.facts();
+        for _ in 0..5 {
+            w.step();
+        }
+        let target = &w.game.battle.actors[&dummy];
+        assert_eq!(target.hp, hp);
+        assert_eq!(target.effect_shield_until, 0);
+        let contacts = w
+            .facts()
+            .into_iter()
+            .filter(|e| {
+                matches!(
+                    e.fact,
+                    crate::Fact::ActionPhase { source, phase: "@hit", target: Some(victim), .. }
+                        if source.owner == id && victim == dummy
+                )
+            })
+            .count();
+        assert_eq!(contacts, usize::from(!block));
+    }
+}
+
+#[test]
+fn pantheon_only_activates_once_while_equipped_and_full() {
+    for equipped in [false, true] {
+        let (mut w, id, _) = pantheon_at_max_range();
+        if !equipped {
+            w.game
+                .battle
+                .actors
+                .get_mut(&id)
+                .unwrap()
+                .card_state
+                .equipped_skill = None;
+        }
+        for _ in 0..125 {
+            w.step();
+        }
+        let meter = &w.game.battle.actors[&id].card_state.meter;
+        assert_eq!(meter.value, if equipped { 4. } else { 0. });
+        if equipped {
+            assert_eq!(meter.updated, 103);
         }
     }
 }

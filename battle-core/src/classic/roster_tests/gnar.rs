@@ -11,7 +11,7 @@ fn gnar_wallop_stays_planted_in_a_crowd_and_hits_its_marked_strip() {
         .unwrap();
     let mut dummy = target_dummy(500);
     dummy.radius = 1.;
-    let targets = [(249., 39.), (252., 0.), (100., 42.)].map(|(x, y)| {
+    let targets = [(219., 39.), (222., 0.), (100., 42.)].map(|(x, y)| {
         field
             .spawn(Team::Red, pos + Point::new(x, y), dummy.clone())
             .unwrap()
@@ -141,12 +141,12 @@ fn gnar_contact_lock_allows_knockback_and_keeps_the_original_slam_direction() {
     assert_eq!(targets.map(|t| field.actors[&t].hp), [500, 380]);
     assert!(field.drain_events().any(|e| matches!(e.fact,
         Fact::SkillImpact { caster, position, direction, .. }
-            if caster == id && position == Point::new(330., 340.) && direction == ctx.direction
+            if caster == id && position == Point::new(300., 340.) && direction == ctx.direction
     )));
 }
 
 #[test]
-fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
+fn gnar_wallop_keeps_the_same_center_and_bounds_after_growth() {
     use crate::timeline::Origin;
     let mut field = practice_field();
     let pos = Point::new(300., 300.);
@@ -154,7 +154,19 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
     let gnar = field.spawn(Team::Blue, pos, units::unit("gnar")).unwrap();
     let mut dummy = target_dummy(500);
     dummy.radius = 1.;
-    let targets = [(32., 39.), (258., 39.), (261., 0.), (120., 42.), (100., 0.)].map(|(x, y)| {
+    // A one-unit dummy can just touch either end or the side. The two
+    // targets behind the caster sit beyond its enlarged collision circle.
+    let targets = [
+        (120., -41.),
+        (221., 0.),
+        (221.01, 30.),
+        (120., 41.01),
+        (100., 0.),
+        (-1., -40.),
+        (-1.01, 40.),
+        (240., 0.),
+    ]
+    .map(|(x, y)| {
         field
             .spawn(Team::Red, pos + Point::new(x, y), dummy.clone())
             .unwrap()
@@ -175,7 +187,7 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
     for _ in 0..11 {
         field.step(&[]);
     }
-    // A size buff arrives after cast start. The strip now spans X 39..259, Y ±40.
+    // A size buff arrives after cast start. The strip still spans X 0..220, Y ±40.
     // A protected unit inside the strip must not emit a Wallop contact.
     field
         .actors
@@ -187,7 +199,7 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
     field.step(&[]);
     assert_eq!(
         targets.map(|id| field.actors[&id].hp),
-        [500, 380, 500, 500, 500]
+        [380, 380, 500, 500, 500, 380, 500, 500]
     );
     let mut contacts = Vec::new();
     let impacts: Vec<_> = field
@@ -207,8 +219,8 @@ fn gnar_wallop_uses_the_current_front_edge_and_fixed_dimensions() {
             _ => None,
         })
         .collect();
-    assert_eq!(impacts, [pos + direction * radius]);
-    assert_eq!(contacts, [targets[1]]);
+    assert_eq!(impacts, [pos]);
+    assert_eq!(contacts, [targets[0], targets[1], targets[5]]);
 }
 
 #[test]

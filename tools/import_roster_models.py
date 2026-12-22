@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
 GNAR_GRAPH = ROOT / "web/src/gnar-animation-graph.json"
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
-# Animation time in the original clip can differ from the 20 Hz impact delay.
-CAST_MARKERS = {"gnar.rage-burst": 17 / 30, "pantheon.comet-spear": 0.25}
+# Both Wallop clips reach the ground at 0.6 s at native speed (18/30).
+CAST_MARKERS = {"gnar.rage-burst": 0.6, "pantheon.comet-spear": 0.25}
 
 
 # These profiles use the body's always-loaded clips. Keep the skill-only

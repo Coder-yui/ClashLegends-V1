@@ -162,6 +162,8 @@ impl Actor {
             terrain: state.mobility.in_terrain,
             reload: self.reload_left > 0,
             full: max > 0. && state.meter.value >= max,
+            full_since: (self.def.key == "pantheon" && max > 0. && state.meter.value >= max)
+                .then_some(state.meter.updated),
             strong: casting && state.cast.resource >= 0.999,
             cast_action: (casting && !state.cast.action.is_empty()).then_some(state.cast.action),
             deathbringer_ready: self.def.key == "aatrox"

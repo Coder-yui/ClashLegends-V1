@@ -50,6 +50,14 @@ impl Actor {
             return;
         }
         let max = stat(s, "skill_resource_max", 0.);
+        // Only Comet Spear grants Mortal Will. A capped attack must preserve
+        // the original activation tick for the attached weapon glow on seek.
+        if self.def.key == "pantheon"
+            && (self.card_state.equipped_skill != Some("pantheon.comet-spear")
+                || self.card_state.meter.value >= max)
+        {
+            return;
+        }
         self.card_state.meter.value = (self.card_state.meter.value + amount).min(max);
         self.card_state.meter.updated = tick;
     }

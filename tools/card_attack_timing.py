@@ -207,8 +207,14 @@ def enrich_card_timings(cards, rules, timings):
 
         for sk, spec in zip(card["skills"], rule.get("active_skills", []), strict=True):
             assert sk["id"] == spec["id"]
-            if spec["id"] == "gnar.rage-burst":
-                sk["description"] = (f"小形态先变大，向前方 {spec['length']:g} × {spec['width']:g} 像素范围重击。"
+            if spec["id"] == "pantheon.comet-spear":
+                length, width = spec["length"] / 40, spec["near_width"] / 40
+                empowered = spec["damage"] * spec["resource_full_damage_multiplier"]
+                sk["description"] = (f"从潘森中心向前刺击长{length:g}格、宽{width:g}格的区域，对地面敌人造成{spec['damage']:g}点伤害。"
+                                     f"普攻出手获得{rule['skill_resource_attack_gain']:g}层红怒，上限{rule['skill_resource_max']:g}层。"
+                                     f"未满层施放时增加{spec['resource_nonfull_cast_gain']:g}层，满层施放时消耗全部红怒，造成{empowered:g}点伤害。")
+            elif spec["id"] == "gnar.rage-burst":
+                sk["description"] = (f"小形态先变大。从纳尔中心向前重击长 {spec['length']:g}、宽 {spec['width']:g} 的矩形区域。"
                                      f"施法 {spec['cast_duration']:g} 秒期间不能移动或普攻，"
                                      f"第 {spec['impact_delay']:g} 秒对地面敌人造成 {spec['damage']:g} 点伤害并眩晕 {spec['stun_duration']:g} 秒。")
             sk.pop("attackTiming", None)

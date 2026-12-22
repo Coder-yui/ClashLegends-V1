@@ -142,16 +142,24 @@ func _initialize() -> void:
 	# GnarW MegaLength / MegaWidth in LoL units, at A = 0.01 × 40.
 	for skill in cards.gnar.active_skills:
 		if skill.id == "gnar.rage-burst":
+			skill.cast_action = {"base": "active"}
 			skill.cast_locks = ["movement", "attack", "contact", "facing"]
-			# GnarBigW.mCastTime. Spell2 and Spell2_Tran share castFrame 17.
+			# Play both 30 fps clips at native speed through GnarBigW.mCastTime.
 			skill.impact_delay = 0.6
 			skill.transform_impact_delay = skill.impact_delay
+			skill.from_center = true  # Impact-step centre, independent of collision radius.
 			skill.length = 220
 			skill.width = 80
 	# PantheonQTap.spellCastTime. Keep the total action lock at 0.4 s.
 	for skill in cards.pantheon.active_skills:
 		if skill.id == "pantheon.comet-spear":
+			skill.cast_action = {"base": "spear_tap", "full": "spear_tap_empowered"}
 			skill.impact_delay = 0.25
+			# Both thrusts reach five tiles forward from the centre, one tile wide.
+			skill.from_center = true
+			skill.length = 200.0
+			skill.near_width = 40.0
+			skill.far_width = skill.near_width
 	for skill in cards.sett.active_skills:
 		if skill.id == "sett.haymaker":
 			skill.uninterruptible_by = ["stun", "knockback"]

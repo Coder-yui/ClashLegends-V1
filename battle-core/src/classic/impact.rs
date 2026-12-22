@@ -206,15 +206,6 @@ impl Battle {
                 1.
             }
             * (1. + ratio * (stat(s, "resource_damage_scale_max", 1.) - 1.));
-        if let Some(skill @ ("sett.haymaker" | "gnar.rage-burst")) = s["id"].as_str() {
-            self.emit(crate::Fact::SkillImpact {
-                caster: ctx.caster,
-                skill,
-                enhanced: ratio >= 0.999,
-                position: ctx.origin + ctx.direction * a.def.radius,
-                direction: ctx.direction,
-            });
-        }
         self.frontal_amount(ctx, s, damage, "@hit", changes);
     }
     pub(super) fn frontal_amount(
@@ -294,7 +285,23 @@ impl Battle {
             }
             return;
         }
-        let origin = ctx.origin + ctx.direction * radius;
+        // Publish the same origin used to test the strip, even on a miss.
+        let origin = if s["from_center"] == true {
+            ctx.origin
+        } else {
+            ctx.origin + ctx.direction * radius
+        };
+        if let Some(skill @ ("sett.haymaker" | "gnar.rage-burst" | "pantheon.comet-spear")) =
+            s["id"].as_str()
+        {
+            self.emit(Fact::SkillImpact {
+                caster: ctx.caster,
+                skill,
+                enhanced: a.card_state.cast.resource >= 0.999,
+                position: origin,
+                direction: ctx.direction,
+            });
+        }
         let near = stat(s, "near_width", stat(s, "width", 0.));
         let far = stat(s, "far_width", near);
         let shape = if s["shape"] == "fan" {
@@ -363,13 +370,14 @@ impl Battle {
             } else {
                 0
             };
-            changes.push(
-                Change::delivered(ctx.caster, id, -(amount + bonus)).group_sound(
-                    self.actors[&ctx.caster].action_origin(),
-                    phase,
-                    center,
-                ),
-            );
+            let hit = Change::delivered(ctx.caster, id, -(amount + bonus));
+            let source = self.actors[&ctx.caster].action_origin();
+            changes.push(if s["id"] == "pantheon.comet-spear" {
+                // Each Q_Tap_Hit has its own creation sound at the recipient.
+                hit.on_sound(source, phase)
+            } else {
+                hit.group_sound(source, phase, center)
+            });
             let heal = std::mem::take(
                 &mut self
                     .actors

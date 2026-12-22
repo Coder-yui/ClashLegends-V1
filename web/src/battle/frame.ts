@@ -59,6 +59,7 @@ export interface Unit {
     charge?: boolean;
     terrain?: boolean;
     full?: boolean;
+    fullSince?: number;
     reload?: boolean;
     strong?: boolean;
     castAction?: string;

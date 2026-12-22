@@ -53,6 +53,7 @@ impl Stream {
         let mut body_actions = BTreeMap::new();
         let unit = |id: &Id| current.units.contains_key(id) || dead.contains(id);
         let mut fired = BTreeSet::new();
+        let mut tap_directions = BTreeMap::new();
         for event in facts {
             // One Cast per formation, one SpellPlayed per card. Only reveal
             // the skill and its side, even if the caster is hidden or gone.
@@ -173,6 +174,28 @@ impl Stream {
                         ..
                     } => 56,
                     Fact::SkillImpact {
+                        skill: "pantheon.comet-spear",
+                        caster,
+                        direction,
+                        ..
+                    } => {
+                        tap_directions.insert((event.tick, caster), direction);
+                        35 // two-second track, already five steps into the cast
+                    }
+                    Fact::ActionPhase {
+                        source,
+                        phase: "@hit",
+                        target: Some(_),
+                        ..
+                    } if source.kind == "pantheon" => {
+                        // Each hit outlives the thrust. Keep its original aim even
+                        // when a seek restores only the per-target effects.
+                        if let Some(direction) = tap_directions.get(&(event.tick, source.owner)) {
+                            item["fact"]["data"]["direction"] = json!(direction);
+                        }
+                        40
+                    }
+                    Fact::SkillImpact {
                         skill: "gnar.rage-burst",
                         ..
                     } => 80,
@@ -213,6 +236,11 @@ impl Stream {
                     },
                     _ => 0,
                 };
+                if let Fact::ActionPhase { source, phase, .. } = event.fact {
+                    if phase.starts_with('@') {
+                        item["fact"]["data"]["phase"] = json!(source.phase_name(phase));
+                    }
+                }
                 if lifetime > 0 {
                     self.impact_tails
                         .push((event.tick + lifetime, item.clone()));
@@ -235,11 +263,6 @@ impl Stream {
                         field["born"] = json!(event.tick);
                         field["team"] = json!(team.index());
                         self.spell_tails.push((end, end + tail_ticks, field));
-                    }
-                }
-                if let Fact::ActionPhase { source, phase, .. } = event.fact {
-                    if phase.starts_with('@') {
-                        item["fact"]["data"]["phase"] = json!(source.phase_name(phase));
                     }
                 }
                 let sounds = sound_step.sounds(&current, &self.previous, &event.fact, event.tick);

@@ -553,6 +553,8 @@ pub struct VisualState {
     pub terrain: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub full: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub full_since: Option<u64>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub reload: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]

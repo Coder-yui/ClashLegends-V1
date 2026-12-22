@@ -1196,7 +1196,7 @@
         "gnar.rage-burst": {
           "clip": "GnarBig_Spell2_anm",
           "action": "active",
-          "marker": 0.5666666666666667
+          "marker": 0.6
         }
       },
       "air": false,

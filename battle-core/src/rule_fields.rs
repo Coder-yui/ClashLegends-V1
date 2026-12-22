@@ -110,7 +110,7 @@ fn mechanism(kind: &str) -> Option<Fields> {
     on_hit_structure_damage radius spin_delay width"),
         "death_spawn" => ("duration spawn_id", "target_scope"),
         "detonate" => ("cast_duration", "execute_health_ratio"),
-        "dual_form" => ("cast_duration damage impact_delay length transform_cast_duration transform_impact_delay", "ground_only stun_duration width"),
+        "dual_form" => ("cast_duration damage impact_delay length transform_cast_duration transform_impact_delay", "from_center ground_only stun_duration width"),
         "effect_shield" => ("cast_duration duration impact_delay", "block_attack_speed_multiplier block_haste_duration block_heal"),
         "empowered_attack" => ("", "attack_count blind_charges bounce_count bounce_distance cast_duration cleave_damage
     cleave_radius empowered_damage_multiplier empowered_speed_multiplier heal_ratio hit_heal
@@ -123,7 +123,7 @@ fn mechanism(kind: &str) -> Option<Fields> {
     slow_duration slow_multiplier stun_duration uses_skill_resource zone_damage zone_duration
     zone_slow_duration zone_slow_multiplier zone_tick_interval"),
         "frontal" => ("cast_duration damage impact_delay length shape", "applies_on_hit_passive applies_on_hit_slow arc_degrees center_damage_multiplier center_width
-    damage_by_use fan_inner_arc far_width full_resource_first_hit_heal ground_only near_width
+    damage_by_use fan_inner_arc far_width full_resource_first_hit_heal from_center ground_only near_width
     projectile_count projectile_explosion_radius projectile_flight_duration
     projectile_launch_delay projectile_piercing projectile_spawn_offset projectile_stop_on_hit
     resource_consume_only_full resource_damage_scale_max resource_full_damage_multiplier
@@ -175,7 +175,7 @@ const FLAGS: &str =
     can_attack can_attack_air cast_move_forward cleanse_controls control_immunity copy_member_buff
     dash_backward dash_spin deploy_formation_requires_in_bounds deploy_half_only
     deploy_ignore_structures deploy_pocket_requires_both_towers dormant_without_targets
-    execute_buildings fan_inner_arc form_lifetime_after_transition ground_only
+    execute_buildings fan_inner_arc form_lifetime_after_transition from_center ground_only
     ignore_attack_speed_slow ignore_blind ignore_movement_slow independent_on_creation is_air
     is_building is_continuous_attack lifespan_hp_decay pause_lifespan permanent
     permanent_unit_phasing persistent_area piercing_attacks projectile_piercing
