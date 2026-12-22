@@ -1,0 +1,16 @@
+战斗步,系统,差值大于8像素数,差值大于1像素数,最大通道差,相对场地中心X,高度Y,相对场地中心Z
+49,pantheon/anim_ba_1_swipe,0,0,0,-15.45,59.19,156.3
+50,pantheon/anim_ba_1_swipe,955,1574,81,10.69,48.11,96.17
+51,pantheon/anim_ba_1_swipe,922,2684,28,10.33,46.74,98.23
+66,pantheon/anim_ba_2_swipe,476,970,55,21.76,30.1,187.83
+67,pantheon/anim_ba_2_swipe,3218,5416,244,22.28,59.98,177.01
+68,pantheon/anim_ba_2_swipe,1815,4520,187,15.09,50.21,161.78
+69,pantheon/anim_ba_2_swipe,629,1474,44,11.27,32.07,160.12
+70,pantheon/anim_ba_2_swipe,0,0,1,12.15,35.59,161.41
+71,pantheon/anim_ba_2_swipe,0,4,3,13.58,40.69,162.54
+86,pantheon/anim_ba_1_swipe,549,1544,46,26.77,50.43,72.04
+87,pantheon/anim_ba_1_swipe,965,2162,32,23.5,47.6,81.3
+88,pantheon/anim_ba_1_swipe,346,2735,16,22.65,48.36,83.7
+104,pantheon/anim_ba_2_swipe,6754,13667,167,15.09,50.21,161.78
+104,pantheon/enraged,14422,39487,237,20,0,180
+119,pantheon/enraged,1183,1257,140,20,0,180
