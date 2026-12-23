@@ -103,11 +103,14 @@ void main(){
  else if(flags.y>.5){
    vec2 corner=(position.xy+vec2(0.,pivot))*reach;
    float c=cos(p2.w),s=sin(p2.w);
-   vec2 off=vec2(c*corner.x-s*corner.y,s*corner.x+c*corner.y)*size.xy;
+   // A camera quad has two sized axes. Rotate those axes together, or
+   // every long spark gets stretched vertically regardless of its spin.
+   vec2 sized=corner*size.xy;
+   vec2 off=vec2(c*sized.x-s*sized.y,s*sized.x+c*sized.y);
    if(directed>.5){
      vec2 v=(mat3(modelViewMatrix)*axes[1]).xy;
      vec2 up=length(v)>.0001?normalize(v):vec2(0.,1.);
-     off=vec2(up.y,-up.x)*corner.x*size.x+up*corner.y*size.y;
+     off=vec2(up.y,-up.x)*sized.x+up*sized.y;
    }
    vec4 mv=modelViewMatrix*vec4(center,1.);
    #ifdef MODEL_SCALED_BILLBOARD
