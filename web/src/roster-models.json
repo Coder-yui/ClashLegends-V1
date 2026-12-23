@@ -3422,7 +3422,7 @@
       "timing": {
         "deploy_durations": [
           0.3,
-          0.7
+          1.2
         ]
       },
       "packs": {

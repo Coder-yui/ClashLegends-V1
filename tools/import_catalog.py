@@ -60,6 +60,9 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
         "image": save_art(image, card_id + ".webp", (300, 420), 80),
         "skills": skills,
     }
+    if card_id == "pantheon":
+        result["cost"] = rule["cost"]
+        result["description"] = "可在河道外的全图合法地面部署，飞矛落地和滑行各造成一次范围伤害，普攻积攒红怒强化长枪。"
     if card_id == "inhibitor":
         ability = rule["active_skills"][0]
         skills[0]["description"] = (

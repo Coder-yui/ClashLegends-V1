@@ -453,6 +453,7 @@ impl Battle {
 
     pub(super) fn landing_blast(&mut self, id: Id, s: &'static Value) {
         let ctx = self.context(id);
+        let knockback = stat(s, "deploy_sweep_knockback", 0.);
         let mut changes = vec![];
         let targets: Vec<_> = self
             .actors
@@ -474,18 +475,20 @@ impl Battle {
                 Change::delivered(id, other, -(stat(s, "deploy_sweep_damage", 0.) as i32))
                     .on_sound(self.actors[&id].action_origin(), "deploy:hit"),
             );
-            let _ = self.resolve_motion(
-                other,
-                ctx.origin,
-                ctx.direction,
-                Motion::Knockback {
-                    distance: stat(s, "deploy_sweep_knockback", 0.),
-                    ticks: ceil_ticks(stat(s, "deploy_sweep_duration", 0.2)),
-                    mass_cap: stat(s, "deploy_sweep_mass_factor_max", 1.),
-                },
-                self.tick,
-                s,
-            );
+            if knockback > 0. {
+                let _ = self.resolve_motion(
+                    other,
+                    ctx.origin,
+                    ctx.direction,
+                    Motion::Knockback {
+                        distance: knockback,
+                        ticks: ceil_ticks(stat(s, "deploy_sweep_duration", 0.2)),
+                        mass_cap: stat(s, "deploy_sweep_mass_factor_max", 1.),
+                    },
+                    self.tick,
+                    s,
+                );
+            }
         }
         self.commit(changes);
     }

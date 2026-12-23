@@ -68,7 +68,8 @@ def pantheon_animations(legacy):
                 or edge == "Spell4_Hit>Spell4_Hit_ToIdle"
                 or any(bridges.get(origin + ">" + g) == target for g in goals.values())):
             blends[edge] = seconds
-    anim = dict(legacy, transitions=bridges, clip_blends=blends)
+    # Keep the nine-frame pickup at native speed, then recover until ready.
+    anim = dict(legacy, transitions=bridges, clip_blends=blends, deploy_durations=[0.3, 1.2])
     anim.pop("attack_clip_ranges", None)
     return anim
 

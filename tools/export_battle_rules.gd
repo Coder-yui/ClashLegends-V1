@@ -89,6 +89,19 @@ func _initialize() -> void:
 	cards.aatrox.radius = 24.0
 	cards.aatrox.transformed_stats.radius = 24.0
 	cards.pantheon.radius = 22.0
+	cards.pantheon.cost = 5
+	# The spear and sweep have independent hits timed from the same warning.
+	var arrival: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[-1].get_base_dir().path_join("pantheon_arrival.json")))
+	cards.pantheon.pre_deploy_sweep_distance = 240.0
+	var sweep_scale: float = cards.pantheon.pre_deploy_sweep_distance / arrival.sweepRange
+	cards.pantheon.deploy_sweep_delay = arrival.spearLaunchSeconds + arrival.spearFlightSeconds
+	cards.pantheon.deploy_sweep_radius = 36.0
+	cards.pantheon.pre_deploy_sweep_radius = arrival.sweepRadius * sweep_scale
+	cards.pantheon.pre_deploy_sweep_speed = arrival.sweepSpeed * sweep_scale
+	cards.pantheon.pre_deploy_sweep_deceleration = arrival.sweepDeceleration * sweep_scale
+	cards.pantheon.pre_deploy_sweep_start = arrival.sweepStartSeconds
+	cards.pantheon.pre_deploy_time = arrival.revealSeconds
+	cards.pantheon.deploy_time = 1.5
 	cards.tibbers.radius = 25.0
 	cards.sun_disc.radius = 50.0
 	cards.sun_disc.cost = 7
@@ -153,6 +166,7 @@ func _initialize() -> void:
 	# PantheonQTap.spellCastTime. Keep the total action lock at 0.4 s.
 	for skill in cards.pantheon.active_skills:
 		if skill.id == "pantheon.comet-spear":
+			cards.pantheon.deploy_sweep_damage = skill.damage
 			skill.cast_action = {"base": "spear_tap", "full": "spear_tap_empowered"}
 			skill.impact_delay = 0.25
 			# Both thrusts reach five tiles forward from the centre, one tile wide.

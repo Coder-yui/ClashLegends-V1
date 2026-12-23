@@ -19,13 +19,13 @@ fn pantheon_contacts_share_the_thrust_after_the_strike_expires() {
         .unwrap()
         .unwrap();
     let mut stream = presentation::Stream::default();
-    for step in 1..=162 {
-        if step == 123 {
+    for step in 1..=173 {
+        if step == 134 {
             world.cast(caster).unwrap();
         }
         world.step();
         stream.advance(&world.game().view(Team::Blue).field, &world.facts(), &[]);
-        if step == 127 || step == 162 {
+        if step == 138 || step == 173 {
             let mut targets = std::collections::BTreeSet::new();
             let mut strikes = 0;
             for e in stream.impact_tails() {
@@ -39,7 +39,7 @@ fn pantheon_contacts_share_the_thrust_after_the_strike_expires() {
                     targets.insert(fact["data"]["target"].as_u64().unwrap());
                 }
             }
-            assert_eq!(strikes, usize::from(step == 127));
+            assert_eq!(strikes, usize::from(step == 138));
             assert_eq!(targets.len(), 2);
         }
     }
@@ -589,6 +589,8 @@ fn export_effect_stages() {
                 "ekko" => 100,
                 "jayce" => 310,
                 "aatrox" if swings => 190,
+                // Let Pantheon earn the first stack on T78 before the tap sequence.
+                "pantheon" if !roster => 80,
                 _ => 55,
             };
             // Recasting Nether Grasp before its empowered attack lands resets the windup.

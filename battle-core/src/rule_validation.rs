@@ -2,6 +2,27 @@ use serde_json::Value;
 pub(crate) fn validate_fields(rule: &Value) -> Result<(), String> {
     let fields = rule.as_object().ok_or("expected a rule object")?;
     let nonnegative = |v: &Value| v.as_f64().is_some_and(|n| n.is_finite() && n >= 0.);
+    if fields.contains_key("pre_deploy_sweep_damage") {
+        let value = |key: &str| {
+            fields
+                .get(key)
+                .filter(|v| nonnegative(v))
+                .and_then(Value::as_f64)
+                .ok_or_else(|| format!("invalid {key}"))
+        };
+        let distance = value("pre_deploy_sweep_distance")?;
+        let speed = value("pre_deploy_sweep_speed")?;
+        let brake = value("pre_deploy_sweep_deceleration")?;
+        let start = value("pre_deploy_sweep_start")?;
+        let remaining = speed * speed - 2. * brake * distance;
+        if distance <= 0.
+            || speed <= 0.
+            || remaining < 0.
+            || start + 2. * distance / (speed + remaining.sqrt()) > value("pre_deploy_time")?
+        {
+            return Err("deployment sweep must reach the mark before reveal".into());
+        }
+    }
     if let Some(action) = fields.get("cast_action") {
         let name = |value: &Value| value.as_str().is_some_and(|s| !s.trim().is_empty());
         if !name(&action["base"]) {

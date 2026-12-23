@@ -50,6 +50,82 @@ impl Battle {
             .retain(|g| g.target != target || allowed(g.sound.team, g.origin));
     }
 
+    fn entry_sweep(&mut self, id: Id, rule: &Value, start: u64) {
+        let actor = &self.actors[&id];
+        let team = actor.team;
+        let dir = Point::new(0., crate::movement::forward(team));
+        let distance = stat(rule, "pre_deploy_sweep_distance", 0.);
+        let radius = stat(rule, "pre_deploy_sweep_radius", 0.);
+        let speed = stat(rule, "pre_deploy_sweep_speed", 0.);
+        let brake = stat(rule, "pre_deploy_sweep_deceleration", 0.);
+        let delay = stat(rule, "pre_deploy_sweep_start", 0.);
+        let hz = crate::time::TICKS_PER_SECOND as f64;
+        // The first tick at or after impact covers the launch strip, including
+        // when impact falls exactly on a tick and the wave has not moved yet.
+        let age =
+            ((self.tick - start) as f64 + f64::from(crate::time::ceil_ticks(delay))) / hz - delay;
+        let duration = 2. * distance / (speed + (speed * speed - 2. * brake * distance).sqrt());
+        if age - 1. / hz >= duration {
+            return;
+        }
+        let at = |t: f64| {
+            let left = if t >= duration {
+                0.
+            } else {
+                distance - t * (speed - brake * t / 2.)
+            };
+            actor.pos - dir * left
+        };
+        let center = at(age);
+        let rear = if self.tick == start {
+            at(0.) - dir * stat(rule, "pre_deploy_sweep_flat_rear", 0.)
+        } else {
+            at(age - 1. / hz)
+        };
+        // Only this step's strip and leading semicircle are live. Test the
+        // recipient disk against the flat back and corners as well as the arc.
+        let strip = crate::Shape::Strip {
+            length: (center - rear).length(),
+            half_width: radius,
+        };
+        let front = crate::Shape::Circle { radius };
+        let foes: Vec<_> = self
+            .actors
+            .values()
+            .filter(|b| {
+                if b.team == team
+                    || b.def.layer != Layer::Ground
+                    || !Body::from(*b).allows(team, center)
+                {
+                    return false;
+                }
+                if (b.pos - center).dot(dir) >= 0. {
+                    front.hits(b.pos - center, dir, b.def.radius)
+                } else {
+                    strip.hits(b.pos - rear, dir, b.def.radius)
+                }
+            })
+            .map(|b| b.id)
+            .collect();
+
+        let source = actor.action_origin();
+        let amount = stat(rule, "pre_deploy_sweep_damage", 0.) as i32;
+        let mut damage = vec![];
+        for other in foes {
+            let hits = &mut self
+                .actors
+                .get_mut(&id)
+                .unwrap()
+                .card_state
+                .mobility
+                .entry_hits;
+            if hits.insert(other) && !self.consume_effect_shield(other) {
+                damage.push(Change::delivered(id, other, -amount).on_sound(source, "deploy:hit"));
+            }
+        }
+        self.commit(damage);
+    }
+
     pub(crate) fn advance_specialists(&mut self) {
         let tick = self.tick;
         for g in std::mem::take(&mut self.classic.grants) {
@@ -102,52 +178,16 @@ impl Battle {
             }
             if let Some((start, end)) = self.actors[&id].card_state.mobility.entry {
                 if tick >= start && tick <= end && s.get("pre_deploy_sweep_damage").is_some() {
-                    let dir = if team == crate::Team::Blue { -1. } else { 1. };
-                    let dist = stat(s, "pre_deploy_sweep_distance", 0.);
-                    let center = pos
-                        - Point::new(0., dir)
-                            * (dist * (end - tick) as f64 / (end - start).max(1) as f64);
-                    let radius = stat(s, "pre_deploy_sweep_radius", 0.);
-                    let foes: Vec<_> = self
-                        .actors
-                        .values()
-                        .filter(|b| {
-                            b.team != team
-                                && b.def.layer == Layer::Ground
-                                && Body::from(*b).allows(team, center)
-                                && (b.pos - center).length() <= radius + b.def.radius
-                                && (b.pos - center).y * dir
-                                    >= -stat(s, "pre_deploy_sweep_flat_rear", 0.) - b.def.radius
-                        })
-                        .map(|b| b.id)
-                        .collect();
-                    let mut damage = vec![];
-                    for other in foes {
-                        if self
-                            .actors
-                            .get_mut(&id)
-                            .unwrap()
-                            .card_state
-                            .mobility
-                            .entry_hits
-                            .insert(other)
-                            && !self.consume_effect_shield(other)
-                        {
-                            damage.push(
-                                Change::delivered(
-                                    id,
-                                    other,
-                                    -(stat(s, "pre_deploy_sweep_damage", 0.) as i32),
-                                )
-                                .on_sound(self.actors[&id].action_origin(), "deploy:hit"),
-                            );
-                        }
-                    }
-                    self.commit(damage);
+                    self.entry_sweep(id, s, start);
                 }
                 if tick >= end {
                     if let Some(a) = self.actors.get_mut(&id) {
                         a.card_state.mobility.entry = None;
+                        if a.contact.deferred {
+                            a.card_state.mobility.entry_hits.clear();
+                            // Resolve a newly occupied mark like a fresh troop placement.
+                            a.placed();
+                        }
                     }
                 }
             }

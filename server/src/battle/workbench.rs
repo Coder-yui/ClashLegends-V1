@@ -65,7 +65,10 @@ fn scenario(
             world.deploy("garen", None, team.enemy(), point(x, y - 160.))?;
         }
         "dummy" => {
-            world.deploy("training_dummy", None, team.enemy(), point(x, y - 100.))?;
+            // At one tile the dummy touches Pantheon's spear circle and
+            // clears his body on reveal, so both deployment hits are visible.
+            let gap = if key == "pantheon" { 40. } else { 100. };
+            world.deploy("training_dummy", None, team.enemy(), point(x, y - gap))?;
         }
         "surround" => {
             for (dx, dy) in [
@@ -316,6 +319,34 @@ async fn run(mut socket: WebSocket) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn pantheon_practice_dummy_receives_both_hits() {
+        for team in TEAMS {
+            let (mut world, _) = scenario("dummy", "pantheon", None, team).unwrap();
+            let hp = |world: &Workbench| {
+                world
+                    .game()
+                    .view(team)
+                    .field
+                    .units
+                    .iter()
+                    .find(|u| u.kind == "training_dummy")
+                    .unwrap()
+                    .hp
+            };
+            let initial = hp(&world);
+            for tick in 1..=45 {
+                world.step();
+                let damage = match tick {
+                    ..20 => 0,
+                    20..39 => 120,
+                    _ => 220,
+                };
+                assert_eq!(initial - hp(&world), damage, "{team:?} T{tick}");
+            }
+        }
+    }
+
     #[test]
     fn every_layout_rebuilds_for_both_sides() {
         for team in TEAMS {

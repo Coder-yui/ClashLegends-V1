@@ -22,6 +22,9 @@ impl Shape {
 #[derive(Clone, Default, Debug)]
 pub(crate) struct State {
     previous: Option<Shape>,
+    // A reserved deployment mark neither pushes troops nor moves out of
+    // newly created obstacles until the owner requests actual placement.
+    pub deferred: bool,
     pub rejoin: bool,
     pub requested: Option<f64>,
     // Several event batches can end at the same position within one tick.
@@ -32,6 +35,7 @@ pub(crate) struct State {
 
 pub(crate) fn solid(a: &Actor) -> bool {
     !a.def.role.structure()
+        && !a.contact.deferred
         && !a.has(Control::Stasis)
         && !a
             .def
@@ -64,6 +68,7 @@ impl Actor {
         self.route_goal = None;
     }
     pub(crate) fn placed(&mut self) {
+        self.contact.deferred = false;
         self.contact.previous = Some(shape(self));
         self.contact.rejoin = true;
     }
@@ -341,7 +346,7 @@ pub(crate) fn resolve(map: &Arena, actors: &mut BTreeMap<Id, Actor>, tick: u64, 
             a.route_goal = None;
         }
         let now = shape(a);
-        let in_transit = a.flight.is_some_and(|f| f.policy.cross_obstacles);
+        let in_transit = a.contact.deferred || a.flight.is_some_and(|f| f.policy.cross_obstacles);
         if !now.hard() && !in_transit && (active || hard_change || retry(a)) {
             let mut q = movement::query(map, &blocks, a);
             q.radius = a.nominal_radius();

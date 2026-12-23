@@ -1,0 +1,18 @@
+{
+  "spearRange": 3350,
+  "spearSpeed": 14000,
+  "spearLaunchSeconds": 0.8,
+  "spearFlightSeconds": 0.2,
+  "spearFadeSeconds": 0.5,
+  "diveRange": 2000,
+  "diveSpeed": 5000,
+  "sweepStartSeconds": 1.55,
+  "sweepRange": 1350,
+  "sweepRadius": 450,
+  "sweepSpeed": 3400,
+  "sweepDeceleration": 4000,
+  "sweepReleaseSeconds": 0.64,
+  "shockDelaySeconds": 0.1,
+  "slideFadeSeconds": 0.3,
+  "revealSeconds": 2.25
+}

@@ -152,6 +152,15 @@ def enrich_card_timings(cards, rules, timings):
             card["brief"] = "三次普攻后，下一次攻击单位时触发赐死剑气，附加目标最大生命的10%伤害并吸血。攻击建筑保留就绪的被动。"
             passive("赐死剑气", "被动前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。",
                     "三次普攻后，下一次攻击单位时附加目标最大生命值 10% 的伤害，按实际生命伤害的 30% 治疗自身。攻击建筑只造成普通攻击伤害，保留已就绪的赐死剑气。")
+        elif key == "pantheon":
+            distance = rule["pre_deploy_sweep_distance"] / 40
+            width = 2 * rule["pre_deploy_sweep_radius"] / 40
+            card["brief"] = (f"可在河道外的全图合法地面部署。飞矛先落地，潘森再从己方一侧滑行{distance:g}格到达落点，两段各造成一次范围伤害。"
+                             "携带贯星长枪时普攻积累红怒，满4层强化下一次技能。")
+            wave = next(p for p in card["passives"] if p["name"] == "登场冲击波")
+            wave["description"] = (f"预警出现{rule['deploy_sweep_delay']:g}秒后，飞矛在落点小圆内（半径{rule['deploy_sweep_radius']/40:g}格）造成{rule['deploy_sweep_damage']:g}点伤害。"
+                                   f"随后从落点后方{distance:g}格处向前滑行，冲击波宽{width:g}格，造成{rule['pre_deploy_sweep_damage']:g}点伤害。两段都能命中敌方地面单位和建筑，同一目标每段最多受伤一次。"
+                                   f"预警出现{rule['pre_deploy_time']:g}秒后，潘森现身并可受击，再过{rule['deploy_time']:g}秒可行动。")
         elif key == "sett":
             passive("拳锋连击", LABEL + "：" + text(key) + "。",
                     "左拳造成 72 点伤害，右拳造成 108 点伤害。左拳出手后 0.60 秒出右拳，右拳出手后 1.40 秒出左拳。")

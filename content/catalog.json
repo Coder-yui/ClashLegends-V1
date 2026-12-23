@@ -860,9 +860,9 @@
     {
       "id": "pantheon",
       "name": "潘森",
-      "description": "可在河道外的全图合法地面部署，落地滑行造成伤害，普攻积攒红怒强化长枪。",
+      "description": "可在河道外的全图合法地面部署，飞矛落地和滑行各造成一次范围伤害，普攻积攒红怒强化长枪。",
       "type": "unit",
-      "cost": 4,
+      "cost": 5,
       "image": "/play/media/pantheon.webp",
       "skills": [
         {

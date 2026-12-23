@@ -28,7 +28,7 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     death_spawn_spread death_transition_delay debuff_aura_active_radius
     debuff_aura_attack_multiplier debuff_aura_move_multiplier debuff_aura_radius defer_during
     deploy_formation_requires_in_bounds deploy_pocket_requires_both_towers deploy_sweep_damage
-    deploy_sweep_duration deploy_sweep_knockback deploy_sweep_mass_factor_max deploy_sweep_name
+    deploy_sweep_delay deploy_sweep_duration deploy_sweep_knockback deploy_sweep_mass_factor_max deploy_sweep_name
     deploy_sweep_radius deploy_time deploy_zone deployment_count deployment_formation
     deployment_shield deployment_shield_reduction deployment_spacing deployment_upgrade_id
     description dormant_without_targets drain_duration drain_pause elixir_amount elixir_interval
@@ -45,7 +45,8 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     magazine_size mass on_hit_max_health_ratio on_hit_passive_name on_hit_slow_duration
     on_hit_slow_multiplier on_hit_structure_damage permanent_unit_phasing
     position_history_duration pre_deploy_burrow_speed pre_deploy_sweep_damage
-    pre_deploy_sweep_distance pre_deploy_sweep_flat_rear pre_deploy_sweep_radius
+    pre_deploy_sweep_deceleration pre_deploy_sweep_distance pre_deploy_sweep_flat_rear
+    pre_deploy_sweep_radius pre_deploy_sweep_speed
     pre_deploy_sweep_start pre_deploy_time projectile_collision_radius projectile_spawn_at_edge
     projectile_spawn_offset projectile_speed proximity_reveal_stun rage_crit_multiplier
     reload_duration repeat_hit_count repeat_hit_haste_duration repeat_hit_multiplier

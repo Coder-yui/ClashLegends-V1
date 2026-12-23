@@ -1,5 +1,10 @@
 use super::*;
 
+const PANTHEON_REVEAL: u64 = 45;
+const PANTHEON_READY: u64 = PANTHEON_REVEAL + 30;
+const FIRST_RELEASE: u64 = PANTHEON_READY + 3;
+const FULL_RELEASE: u64 = FIRST_RELEASE + 3 * 18;
+
 fn pantheon_at_max_range() -> (Workbench, Id, Id) {
     let mut w = Workbench::new();
     let dummy = w
@@ -23,6 +28,243 @@ fn pantheon_at_max_range() -> (Workbench, Id, Id) {
     (w, id, dummy)
 }
 
+fn pantheon_entry_field() -> Workbench {
+    let mut w = Workbench::new();
+    // Keep map geometry but isolate the deployment from the lane towers' shots.
+    for a in w.game.battle.actors.values_mut() {
+        a.def.action = Action::Idle;
+    }
+    w
+}
+
+#[test]
+fn pantheon_sweeps_only_the_current_segment_with_a_flat_back_and_round_front() {
+    // Positions relative to the spear. An 18-unit dummy just touches the
+    // side at 98, the flat back at -278 and the front tip at +98.
+    for team in [Team::Blue, Team::Red] {
+        let sign = crate::movement::forward(team);
+        // Keep the rear tangent clear of the base crystal.
+        let mark = Point::new(260., if team == Team::Blue { 820. } else { 460. });
+        for (side, along, contact) in [
+            (0., -278., Some(31)),
+            (0., -278.01, None),
+            (-90.8, -274.4, Some(31)),
+            (-90.8, -274.41, None),
+            (98., -240., Some(31)), // At impact the first strip has only its rear extension.
+            (98., -230., Some(32)),
+            (98., -190., Some(33)),
+            (98.01, -190., None),
+            (0., 0., Some(37)),
+            (0., 23., Some(38)),
+            (0., 54., Some(40)), // The spear just touches the 18-unit dummy.
+            (0., 54.01, Some(40)),
+            (0., 80., Some(42)),
+            (0., 98., Some(44)),
+            (0., 98.01, None),
+            (58.8, 78.4, Some(44)),
+            (58.8, 78.41, None),
+        ] {
+            let mut w = pantheon_entry_field();
+            let id = w.deploy("pantheon", None, team, mark).unwrap().unwrap();
+            let d = w
+                .deploy("training_unit_dummy", None, team.enemy(), mark)
+                .unwrap()
+                .unwrap();
+            let target = w.game.battle.actors.get_mut(&d).unwrap();
+            target.pos = mark + Point::new(side, along * sign);
+            let hp = target.hp;
+            for t in 1..PANTHEON_READY {
+                w.step();
+                let spear = t >= 20 && side.hypot(along) <= 54.;
+                let swept = contact.is_some_and(|step| t >= step);
+                let damage = 120 * i32::from(spear) + 100 * i32::from(swept);
+                assert_eq!(
+                    w.game.battle.actors[&d].hp,
+                    hp - damage,
+                    "{team:?} side {side} along {along} at {t}"
+                );
+                let a = &w.game.battle.actors[&id];
+                assert_eq!(a.card_state.meter.value, 0.);
+                assert!(a.attack.is_none());
+            }
+        }
+    }
+}
+
+#[test]
+fn pantheon_spear_samples_the_circle_once_without_reserving_sweep_hits() {
+    let mark = Point::new(380., 820.);
+    for skill in [None, Some("pantheon.comet-spear")] {
+        let mut w = pantheon_entry_field();
+        for _ in 0..7 {
+            w.step();
+        }
+        let id = w
+            .deploy("pantheon", skill, Team::Blue, mark)
+            .unwrap()
+            .unwrap();
+        let mut add = |team, x, y| {
+            w.deploy("training_unit_dummy", None, team, Point::new(x, y))
+                .unwrap()
+                .unwrap()
+        };
+        let shield = add(Team::Red, 340., 820.);
+        let ally = add(Team::Blue, 380., 780.);
+        let air = add(Team::Red, 420., 820.);
+        let late = add(Team::Red, 500., 820.);
+        let leaving = add(Team::Red, 380., 860.);
+        let actors = &mut w.game.battle.actors;
+        actors.get_mut(&shield).unwrap().effect_shield_until = 80;
+        actors.get_mut(&air).unwrap().def.layer = crate::Layer::Air;
+        for t in 1..=44 {
+            if t == 21 {
+                let actors = &mut w.game.battle.actors;
+                actors.get_mut(&late).unwrap().pos = mark;
+                actors.get_mut(&leaving).unwrap().pos = Point::new(540., 860.);
+            }
+            w.step();
+            let actors = &w.game.battle.actors;
+            let lost = |key| actors[&key].def.hp - actors[&key].hp;
+            assert_eq!((lost(ally), lost(air)), (0, 0));
+            assert_eq!(actors[&shield].effect_shield_until > 0, t < 20);
+            assert_eq!(lost(leaving), if t >= 20 { 120 } else { 0 });
+            assert_eq!(lost(late), if t >= 37 { 100 } else { 0 });
+            if t == 44 {
+                assert_eq!(lost(shield), 100);
+            }
+            assert_eq!(actors[&id].card_state.meter.value, 0.);
+            assert!(!actors[&id].visible_to(Team::Red));
+        }
+    }
+}
+
+#[test]
+fn pantheon_entry_respects_shields_layers_and_targets_entering_behind_the_wave() {
+    let mut w = pantheon_entry_field();
+    let mark = Point::new(380., 820.);
+    let id = w
+        .deploy("pantheon", None, Team::Blue, mark)
+        .unwrap()
+        .unwrap();
+    let mut add = |team, x, y| {
+        w.deploy("training_unit_dummy", None, team, Point::new(x, y))
+            .unwrap()
+            .unwrap()
+    };
+    let shield = add(Team::Red, 380., 1020.);
+    let air = add(Team::Red, 420., 980.);
+    let ally = add(Team::Blue, 340., 980.);
+    let late = add(Team::Red, 500., 1020.);
+    let after = add(Team::Red, 540., 820.);
+    let actors = &mut w.game.battle.actors;
+    actors.get_mut(&air).unwrap().def.layer = crate::Layer::Air;
+    actors.get_mut(&shield).unwrap().effect_shield_until = 60;
+    for t in 1..=PANTHEON_REVEAL {
+        if t == 45 {
+            // The wave is over. The terminal shock and pickup cannot deal damage.
+            w.game.battle.actors.get_mut(&after).unwrap().pos = Point::new(380., 740.);
+        }
+        if t == 36 {
+            w.game.battle.actors.get_mut(&late).unwrap().pos = Point::new(420., 1020.);
+        }
+        w.step();
+        let actors = &w.game.battle.actors;
+        for target in [shield, air, ally, late, after] {
+            assert_eq!(actors[&target].hp, actors[&target].def.hp);
+        }
+        assert_eq!(actors[&shield].effect_shield_until > 0, t < 31);
+        assert_eq!(crate::contact::solid(&actors[&id]), t >= PANTHEON_REVEAL);
+    }
+}
+
+#[test]
+fn pantheon_joins_contact_once_at_the_mark_and_unlocks_after_thirty_ticks() {
+    let mut w = pantheon_entry_field();
+    let mark = Point::new(380., 820.);
+    let d = w
+        .deploy("training_unit_dummy", None, Team::Red, mark)
+        .unwrap()
+        .unwrap();
+    let id = w
+        .deploy("pantheon", Some("pantheon.comet-spear"), Team::Blue, mark)
+        .unwrap()
+        .unwrap();
+    let path = w
+        .game
+        .battle
+        .effect_paths
+        .iter()
+        .find(|p| p.owner == id)
+        .unwrap();
+    assert_eq!(
+        (path.start, path.impact, path.end),
+        (0, PANTHEON_REVEAL, 113)
+    );
+    assert_eq!(path.path, [mark]);
+    for t in 0..PANTHEON_READY {
+        let actors = &w.game.battle.actors;
+        let a = &actors[&id];
+        assert_eq!(
+            (a.deploy_start, a.ready_tick),
+            (PANTHEON_REVEAL, PANTHEON_READY)
+        );
+        assert_eq!(a.activity, crate::Activity::Deploying);
+        assert_eq!(a.visible_to(Team::Red), t >= PANTHEON_REVEAL);
+        assert_eq!(
+            crate::targeting::Body::from(a).allows(Team::Red, mark),
+            t >= PANTHEON_REVEAL
+        );
+        if t < PANTHEON_REVEAL {
+            assert_eq!((a.pos, actors[&d].pos), (mark, mark));
+            assert!(w.control(id, Control::Root).is_err());
+        } else if t == PANTHEON_REVEAL {
+            assert!((a.pos - actors[&d].pos).length() > 39.);
+            w.control(id, Control::Root).unwrap();
+        }
+        assert!(w.cast(id).is_err());
+        w.step();
+    }
+    assert_eq!(
+        w.game.battle.actors[&id].attack.unwrap().start,
+        PANTHEON_READY
+    );
+    w.cast(id).unwrap();
+}
+
+#[test]
+fn pantheon_settles_a_new_building_only_after_finishing_the_marked_sweep() {
+    let mut w = pantheon_entry_field();
+    let mark = Point::new(380., 820.);
+    let id = w
+        .deploy("pantheon", None, Team::Blue, mark)
+        .unwrap()
+        .unwrap();
+    for _ in 0..10 {
+        w.step();
+    }
+    let building = w
+        .deploy("training_dummy", None, Team::Red, mark)
+        .unwrap()
+        .unwrap();
+    let hp = w.game.battle.actors[&building].hp;
+    for t in 11..=PANTHEON_REVEAL {
+        w.step();
+        let actors = &w.game.battle.actors;
+        let damage = match t {
+            ..20 => 0,
+            20..37 => 120,
+            _ => 220,
+        };
+        assert_eq!(actors[&building].hp, hp - damage);
+        assert_eq!(actors[&building].pos, mark);
+        if t < PANTHEON_REVEAL {
+            assert_eq!(actors[&id].pos, mark);
+        } else {
+            assert!((actors[&id].pos - mark).length() >= 40. - 1e-8);
+        }
+    }
+}
+
 #[test]
 fn pantheon_scales_the_windup_and_continues_from_the_release_pose() {
     for rate in [500_u16, 1000, 1250, 1500, 2000] {
@@ -33,7 +275,7 @@ fn pantheon_scales_the_windup_and_continues_from_the_release_pose() {
             damage: 1000,
             until: 200,
         });
-        for _ in 0..46 {
+        for _ in 0..PANTHEON_READY {
             w.step();
         }
         let first = w.game.battle.actors[&id].attack.unwrap();
@@ -85,13 +327,13 @@ fn pantheon_repeats_the_four_swings_on_the_attack_clock() {
         let windup = 3426_u64.div_ceil(u64::from(rate));
         let mut hp = w.game.battle.actors[&dummy].hp;
         for i in 0..5 {
-            let start = 46 + i * period;
+            let start = PANTHEON_READY + i * period;
             let release = start + windup - 1;
             while w.game.tick() < release {
                 w.step();
                 let tick = w.game.tick();
                 let a = &w.game.battle.actors[&id];
-                if tick == 23 {
+                if tick == 42 {
                     hp -= 100; // The deployment sweep also hits this target.
                 }
                 if tick < start {
@@ -120,11 +362,11 @@ fn pantheon_repeats_the_four_swings_on_the_attack_clock() {
 fn pantheon_release_grace_applies_only_to_a_committed_windup() {
     for (distance, hit) in [(100., true), (100.01, false)] {
         let (mut w, id, dummy) = pantheon_at_max_range();
-        while w.game.tick() < 48 {
+        while w.game.tick() < FIRST_RELEASE - 1 {
             w.step();
         }
         let actors = &mut w.game.battle.actors;
-        assert_eq!(actors[&id].attack.unwrap().release, 49);
+        assert_eq!(actors[&id].attack.unwrap().release, FIRST_RELEASE);
         let hp = actors[&dummy].hp;
         actors.get_mut(&dummy).unwrap().pos = Point::new(380., 820. - distance);
         w.control(id, Control::Root).unwrap();
@@ -133,7 +375,7 @@ fn pantheon_release_grace_applies_only_to_a_committed_windup() {
             w.game.battle.actors[&dummy].hp,
             hp - if hit { 72 } else { 0 }
         );
-        while w.game.tick() < 64 {
+        while w.game.tick() < PANTHEON_READY + 18 {
             w.step();
         }
         let actor = &w.game.battle.actors[&id];
@@ -145,7 +387,7 @@ fn pantheon_release_grace_applies_only_to_a_committed_windup() {
 #[test]
 fn pantheon_short_spear_starts_at_center_and_spends_only_full_stacks() {
     use crate::Layer;
-    for (cast_tick, damage, remaining) in [(49, 120, 2.), (103, 240, 0.)] {
+    for (cast_tick, damage, remaining) in [(FIRST_RELEASE, 120, 2.), (FULL_RELEASE, 240, 0.)] {
         // Both casts replace recovery on the very step the attack earned a stack.
         // The 18-unit target circle can touch the 200 × 40 centre-based
         // rectangle at either end, along its sides, or around a corner.
@@ -240,7 +482,7 @@ fn pantheon_short_spear_starts_at_center_and_spends_only_full_stacks() {
 
 #[test]
 fn pantheon_short_spear_samples_the_target_on_step_five_only() {
-    for (cast_tick, damage) in [(49, 120), (103, 240)] {
+    for (cast_tick, damage) in [(FIRST_RELEASE, 120), (FULL_RELEASE, 240)] {
         for inside_at_impact in [true, false] {
             let (mut w, id, dummy) = pantheon_at_max_range();
             while w.game.tick() < cast_tick {
@@ -285,15 +527,15 @@ fn pantheon_short_spear_samples_the_target_on_step_five_only() {
 fn pantheon_contacts_an_absorbing_shield_but_not_a_spell_block() {
     for block in [false, true] {
         let (mut w, id, dummy) = pantheon_at_max_range();
-        for _ in 0..49 {
+        for _ in 0..FIRST_RELEASE {
             w.step();
         }
         let target = w.game.battle.actors.get_mut(&dummy).unwrap();
         let hp = target.hp;
         if block {
-            target.effect_shield_until = 60;
+            target.effect_shield_until = FIRST_RELEASE + 11;
         } else {
-            target.shields.add(150, 60);
+            target.shields.add(150, FIRST_RELEASE + 11);
         }
         w.cast(id).unwrap();
         w.facts();
@@ -331,13 +573,13 @@ fn pantheon_only_activates_once_while_equipped_and_full() {
                 .card_state
                 .equipped_skill = None;
         }
-        for _ in 0..125 {
+        for _ in 0..FULL_RELEASE + 4 {
             w.step();
         }
         let meter = &w.game.battle.actors[&id].card_state.meter;
         assert_eq!(meter.value, if equipped { 4. } else { 0. });
         if equipped {
-            assert_eq!(meter.updated, 103);
+            assert_eq!(meter.updated, FULL_RELEASE);
         }
     }
 }
@@ -345,11 +587,14 @@ fn pantheon_only_activates_once_while_equipped_and_full() {
 #[test]
 fn pantheon_preserves_only_released_stationary_swings() {
     let (mut w, id, dummy) = pantheon_at_max_range();
-    for _ in 0..46 {
+    for _ in 0..PANTHEON_READY {
         w.step();
     }
     let first = w.game.battle.actors[&id].attack.unwrap();
-    assert_eq!((first.start, first.release, first.segment), (46, 49, 0));
+    assert_eq!(
+        (first.start, first.release, first.segment),
+        (PANTHEON_READY, FIRST_RELEASE, 0)
+    );
     let before = w.game.battle.actors[&dummy].hp;
     w.control(id, Control::Freeze).unwrap();
     for _ in 0..10 {

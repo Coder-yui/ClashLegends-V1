@@ -182,7 +182,6 @@ impl ClassicMatch {
             let a = self.battle.actors.get_mut(&id).unwrap();
             a.card_state.lifecycle.deployment_group = ids.first().copied().unwrap_or(id);
             a.card_state.equipped_skill = card.skill_key.filter(|_| a.def.skill.is_some());
-            a.begin_deployment(card.deploy_ticks);
             if pre > 0. {
                 let landed = self.battle.tick + u64::from(crate::time::ceil_ticks(pre));
                 a.card_state.mobility.entry = Some((
@@ -196,8 +195,8 @@ impl ClassicMatch {
                 ));
                 a.card_state.status.untargetable = landed;
                 a.hidden_until = landed;
+                a.contact.deferred = rule.get("pre_deploy_sweep_damage").is_some();
                 a.deploy_start = landed;
-                a.ready_tick += u64::from(crate::time::ceil_ticks(pre));
                 if matches!(card.key, "pantheon" | "reksai") {
                     self.battle.effect_paths.push(crate::model::EffectPath {
                         source_kind: None,
@@ -209,16 +208,27 @@ impl ClassicMatch {
                         path: if path.is_empty() { vec![pos] } else { path },
                         start: self.battle.tick,
                         impact: landed,
-                        end: landed + if card.key == "pantheon" { 19 } else { 60 },
+                        // Shock audio starts 40 ms after reveal and lasts 3.314 s.
+                        // Keep the path through the final sample on replay seeks.
+                        end: if card.key == "pantheon" {
+                            landed + 68
+                        } else {
+                            landed + 60
+                        },
                     });
                 }
             }
+            a.begin_deployment(card.deploy_ticks);
             if rule.get("deploy_sweep_radius").is_some() {
-                a.card_state.mobility.landing_due = Some(if pre > 0. {
-                    a.card_state.status.untargetable
-                } else {
-                    self.battle.tick + 1
-                });
+                // A delayed blast can precede the body and its independent moving sweep.
+                a.card_state.mobility.landing_due =
+                    Some(if let Some(delay) = rule["deploy_sweep_delay"].as_f64() {
+                        self.battle.tick + u64::from(crate::time::ceil_ticks(delay).max(1))
+                    } else if pre > 0. {
+                        a.card_state.status.untargetable
+                    } else {
+                        self.battle.tick + 1
+                    });
             }
             ids.push(id);
         }

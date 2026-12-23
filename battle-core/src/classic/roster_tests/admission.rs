@@ -1,6 +1,53 @@
 use super::*;
 
 #[test]
+fn pantheon_cost_and_both_deployment_hits_survive_replay() {
+    for gold in [4, 5] {
+        let mut g = game("pantheon", 0);
+        g.players[0].gold = gold;
+        // An 80-unit separation clears the tower (50 + 22) but the spear
+        // catches its base (50 + 36). No laboratory-only targets in the log.
+        let tower = g.towers[Team::Red.index()][0];
+        let hp = g.battle.actors[&tower].hp;
+        let hand = g.players[0].view();
+        let slot = hand.hand.iter().position(|k| *k == "pantheon").unwrap();
+        assert_eq!(hand.costs[slot], 5);
+        let input = Input {
+            team: Team::Blue,
+            sequence: 1,
+            intent: Intent::Play {
+                slot: slot as u8,
+                version: hand.version,
+                point: g.battle.actors[&tower].pos + Point::new(0., 80.),
+                enhanced: false,
+            },
+        };
+        if gold == 4 {
+            assert_eq!(g.schedule(0, input), Err(MatchError::Gold));
+            assert_eq!(g.players[0].gold, 4);
+            assert_eq!(g.players[0].version, hand.version);
+        } else {
+            let deck = g.players[0].deck;
+            let mut record = replay::Record::new(&g, replay::CONTENT_VERSION).unwrap();
+            assert_eq!(record.step(&mut g, &[input]).unwrap(), [Ok(10)]);
+            assert_eq!(g.players[0].gold, 0);
+            for (tick, damage) in [(29, 0), (30, 120), (54, 220)] {
+                while g.tick() < tick {
+                    record.step(&mut g, &[]).unwrap();
+                }
+                assert_eq!(g.battle.actors[&tower].hp, hp - damage);
+                let rebuilt = record
+                    .replay([deck, deck], replay::CONTENT_VERSION)
+                    .unwrap();
+                for viewer in [Team::Blue, Team::Red] {
+                    assert_eq!(rebuilt.view(viewer), g.view(viewer));
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn mixed_formation_costs_once_and_only_transfers_to_its_survivors() {
     let mut g = game("heavy_minion_squad", 0);
     let point = Point::new(260., 820.);
