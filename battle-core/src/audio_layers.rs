@@ -208,6 +208,13 @@ impl Actor {
         {
             state("idle", 0, true);
         }
+        // BigEnergyBlast OnCast belongs to the actual attacking swing.
+        // A late upgrade starts the layer now. A cancelled windup drops it.
+        if key == "apex_turret" {
+            if let Some(t) = self.attack.filter(|t| t.empowered && tick < t.end) {
+                state("laser", t.start.max(s.cast.start), false);
+            }
+        }
         if self.activity == Activity::Mending && !self.disabled() {
             state("mend", 0, true);
         }

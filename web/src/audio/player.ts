@@ -326,7 +326,7 @@ export class BattleAudio {
             family,
             contact: contactKey(sound, family, due),
             seq: e.seq,
-            tick: due,
+            tick: due + (selection.spec.delay ?? 0) * ticksPerSecond,
             leadTicks,
             sound: impact ? { ...sound, position: impact } : sound,
             deadline: Infinity,

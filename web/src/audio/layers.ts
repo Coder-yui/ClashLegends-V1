@@ -85,10 +85,10 @@ export function frameLayerSounds(
     } else requested.push(sound);
   }
   for (const shot of frame.shots) {
+    const laser = shot.sourceKind === "apex_turret" && shot.empowered;
     if (
-      !shot.volley &&
-      profileForSound(shot.sourceKind, shot.team, shot.form, viewer)
-        .attack_launch_until_impact
+      !shot.volley && (laser ||
+        profileForSound(shot.sourceKind, shot.team, shot.form, viewer).attack_launch_until_impact)
     )
       requested.push({
         kind: shot.sourceKind,
@@ -96,7 +96,7 @@ export function frameLayerSounds(
         cycle: shot.cycle,
         team: shot.team,
         owner: shot.id,
-        phase: "projectileFlight",
+        phase: laser ? "laser:release" : "projectileFlight",
         position: shot.position,
         key: shot.born,
         loop: false,

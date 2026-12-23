@@ -20,6 +20,7 @@ export interface ClipEvent {
   fade_in?: number;
   fade_out?: number;
   fade_out_curve?: string;
+  delay?: number;
   stop_delay?: number;
   release_peak?: number;
   natural_tail?: boolean;
@@ -84,6 +85,15 @@ export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
   const pool = (name: string, ids?: number[], volume_db = 0) => {
     if (ids?.length) add(name, { pool: ids, volume_db, shuffle_avoid: profile.attack_shuffle_avoid });
   };
+  // The swing and the moving missile each own a recoverable, non-looping
+  // layer. Only per-target impacts are one-shots, including posthumous hits.
+  if (s.kind === "apex_turret" && s.empowered) {
+    if (s.phase === "windup" || s.phase === "windup2" || s.phase === "release") return result;
+    if (s.phase === "hit") {
+      add("laser:hit");
+      return result;
+    }
+  }
   switch (s.phase) {
     case "spawn":
       add("spawn:start");

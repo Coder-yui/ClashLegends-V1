@@ -430,6 +430,16 @@ def main():
                 provenance[clip]["wwise"] = (
                     f"Play_sfx_Pantheon_PantheonQMissile_hit_empowered_vfx · WEM {wem}"
                 )
+        if name.split("/")[0] == "apex_turret":
+            events = data["events"]
+            # HeimerTBlue BasicAttack containers 2939–2941 each shuffle separately.
+            data["attack_shuffle_avoid"] = 0
+            events["attack_launch"]["shuffle_avoid"] = 0
+            events["deploy:start"]["random_avoid"] = 1
+            events["death"].update(random_avoid=1, delay=0.06)
+            # Wwise Play/Stop on engine 480407793 and Stop on missile 501682371.
+            events["idle:sustain"].update(fade_in=0.25, fade_out=0.25)
+            events["laser:release"].update(fade_out=0.5, fade_out_curve="exp1")
         if name.split("/")[0] == "sun_disc":
             events = data["events"]
             # env_global_buildings_sfx: 1944436656 stops container 8422 over 400 ms.

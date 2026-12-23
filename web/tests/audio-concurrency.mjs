@@ -251,6 +251,26 @@ try {
       frame(start + 39);
     }
     const tidalLate = traces.map(t => [t.action, t.shown, t.offset ?? 0]);
+    // Jump into a laser with no surviving caster. The visual tail has no
+    // audible owner, even when the last frame of flight is sent twice.
+    base.spells = [];
+    audio.prepare(base, ["apex_turret"], { apex_turret: "apex_turret.hextech-piercing-laser" });
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    base.shots = [{ sourceKind: "apex_turret", team: 0, owner: 8, id: 22, born: 380,
+      empowered: true, position: { x: 40, y: 60 } }];
+    frame(384);
+    frame(386);
+    frame(386);
+    base.shots = [];
+    frame(387);
+    frame(388, [sound(9, 40, "death", "apex_turret")]);
+    frame(389);
+    frame(390, [], [], [], 389.2);
+    frame(390);
+    const apex = traces.filter(t => t.sound?.kind === "apex_turret")
+      .map(t => [t.action, t.sound.phase, t.sound.owner, t.shown, t.offset ?? 0]);
     // Seeking preserves shuffle progress. Start a fresh match to measure complete bags.
     audio.dispose();
     audio = new battle.BattleAudio(0, trace => traces.push(trace));
@@ -446,7 +466,7 @@ try {
       impact,
       missiles,
       layers,
-      interrupted, seek, replaced, refresh, legacySeek, tidalHits, tidalDrops, tidalWaves, emptyWaveShots, tidalLate, pulseBags, horizon, bolts, pools,
+      interrupted, seek, replaced, refresh, legacySeek, tidalHits, tidalDrops, tidalWaves, emptyWaveShots, tidalLate, apex, pulseBags, horizon, bolts, pools,
       replay,
       stasisGain, deathGains,
     };
@@ -630,6 +650,11 @@ try {
   assert.notEqual(result.tidalWaves[0], result.tidalWaves[1]);
   assert.equal(result.tidalWaves[2], result.tidalWaves[0]);
   assert.equal(result.emptyWaveShots, 0);
+  assert.deepEqual(result.apex, [
+    ["layerStart", "laser:release", 22, 384, 0.2],
+    ["layerEnd", "laser:release", 22, 387, 0],
+    ["play", "death", 9, 389.2, 0],
+  ]);
   assert.deepEqual(result.tidalLate, [["layerStart", 357, 0.3], ["layerEnd", 379, 0]]);
   console.log(JSON.stringify(result));
 } finally {

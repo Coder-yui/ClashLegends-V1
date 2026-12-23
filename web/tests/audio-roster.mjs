@@ -46,7 +46,7 @@ try {
     "data:text/javascript;base64," +
       Buffer.from(built.outputFiles[0].contents).toString("base64")
   );
-  const empty = { units: [], spells: [], shots: [], hand: [] };
+  const empty = { units: [], areas: [], spells: [], shots: [], hand: [] };
   // Exercise the real decoder queue without creating an AudioContext. A hand,
   // a revealed enemy and the workbench deployment use the same dependencies.
   let checked = 0;
@@ -72,6 +72,30 @@ try {
         checked++;
       }
     }
+  }
+  for (const team of [0, 1]) {
+    const selected = (phase, empowered) => soundEvents({ kind: "apex_turret", team, phase, empowered })
+      .map(event => event.name);
+    assert.deepEqual(selected("windup", false), ["attack_swing"]);
+    assert.deepEqual(selected("release", false), ["attack_launch"]);
+    assert.deepEqual(selected("hit", false), ["attack_hit"]);
+    assert.deepEqual(selected("windup", true), []);
+    assert.deepEqual(selected("laser:sustain", true), ["laser:sustain"]);
+    assert.deepEqual(selected("release", true), []);
+    const shot = { sourceKind: "apex_turret", id: 12, team, born: 28, position: { x: 7, y: 10 } };
+    assert.deepEqual(frameLayerSounds({ ...empty, shots: [shot] }, 30), []);
+    const flight = frameLayerSounds({ ...empty, shots: [{ ...shot, empowered: true }] }, 30);
+    assert.equal(flight.length, 1);
+    const [layer] = flight;
+    assert.deepEqual([layer.phase, layer.owner, layer.key, layer.position, layer.loop],
+      ["laser:release", shot.id, 28, shot.position, false]);
+    const [missile] = soundEvents(layer);
+    assert.deepEqual([missile.spec.fade_out, missile.spec.fade_out_curve], [0.5, "exp1"]);
+    const events = profileForSound("apex_turret", team).events;
+    assert.equal(events.death.delay, 0.06);
+    assert.equal(events["idle:sustain"].fade_in, 0.25);
+    assert.equal(events["idle:sustain"].fade_out, 0.25);
+    assert.deepEqual(selected("hit", true), ["laser:hit"]);
   }
   const children = (kind, skill) => cardSources(kind, skill).map(s => s.kind).slice(1).sort();
   assert.deepEqual(children("ivern"), []);
