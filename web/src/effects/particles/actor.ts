@@ -1,3 +1,4 @@
+import { sweep as arrivalSweep } from "../../bindings/pantheon-arrival";
 import { HitOcclusion } from "./hit-occlusion";
 import { slowSystem, type WalkPath } from "../../battle/status-effects";
 import { ticksPerSecond } from "../../battle/time";
@@ -47,6 +48,8 @@ interface Batch {
 type Pose = { age: number; distance: number; position: T.Vector3; orientation: T.Quaternion };
 export type FlightPath = {
   seconds: number;
+  /** Join a flat WAKE to the missile tip between emissions and at impact. */
+  closeWakeAtHost?: boolean;
   pose(age: number, position: T.Vector3, orientation: T.Quaternion): void;
 };
 export type ArcSpell = "stasis" | "mega_inferno_bomb" | "explosive_cask";
@@ -107,7 +110,6 @@ export class ParticleActor {
   private readonly paletteShifts: (number[] | undefined)[] = [];
   private rows: Float32Array;
   private birthPositions: Float32Array;
-  private streakCenter?: number;
   private height = NaN;
   private readonly birthSizes: number[] = [];
   private readonly offsetDeltas: number[] = [];
@@ -124,6 +126,7 @@ export class ParticleActor {
   }
   private readonly sizeRules?: Record<number, LayerSizeRule>;
   onlyLayers?: ReadonlySet<string>;
+  private closeWakeAtHost = false;
   enemyTint = false;
   innerFraction?: number;
   lingerAtRest = false;
@@ -167,7 +170,7 @@ export class ParticleActor {
     this.rows = this.live.rows;
     this.birthPositions = this.live.birthPositions;
     this.sizeRules = particleSizeRules(name);
-    this.boundHeight = referenceHeight;
+    this.boundHeight = this.name === "pantheon/spear_impact" ? 0 : referenceHeight;
     this.root.name = name;
   }
   // Ground-aligned WAKE particles need the walk direction at birth as well
@@ -194,6 +197,7 @@ export class ParticleActor {
     this.oldest = this.path[0].age - 1e-6;
   }
   setFlightPath(flight: FlightPath) {
+    this.closeWakeAtHost = !!flight.closeWakeAtHost;
     // Particle births can precede the first displayed frame (seek, late load).
     // Include half steps so cumulative distance also follows the turning arc.
     const steps = Math.max(1, Math.ceil(flight.seconds * this.track.liveHz * 2));
@@ -326,6 +330,10 @@ export class ParticleActor {
     mesh.frustumCulled = false;
     // The local affiliation disk (-100) would obscure most of a short wake.
     mesh.renderOrder = this.name === slowSystem ? -99 : orderOf(layer);
+    // Keep the silhouette in front of its own additive core in Three's
+    // transparent queue, without promoting the whole system over the wave.
+    if (this.name === "pantheon/slide" && layer.name === "PantheonSllide")
+      mesh.renderOrder = Math.max(...this.track.layers.map(l => orderOf(l))) + 1;
     // The gate draws both BirthSpit layers above the idle ball (native pass 999).
     if (this.name === "void_gate/spit") mesh.renderOrder += 1000 * 4096;
     let secondWarp: T.ShaderMaterial | undefined;
@@ -545,15 +553,10 @@ export class ParticleActor {
     moving: boolean,
     out: T.Vector3,
     offsetDelta: number,
+    poseAge?: number,
   ) {
     const a = this.rows;
     out.set(a[row + 1], a[row + 2], a[row + 3]);
-    if (this.streakCenter !== undefined) {
-      const center = a[row + 6] * this.streakCenter;
-      out.x += 125 - a[row + 14] * center;
-      out.y -= a[row + 17] * center;
-      out.z -= a[row + 20] * center;
-    }
     if (offsetDelta) {
       const start = row / this.track.width * 3;
       out.x += this.birthPositions[start] * offsetDelta;
@@ -564,7 +567,7 @@ export class ParticleActor {
     // only drawable points, never the simulation, velocities or skin matrices.
     out.y -= this.impactY;
     if (moving && bind < 1) {
-      this.birthPose(a[row + 38]);
+      this.birthPose(poseAge ?? a[row + 38]);
       this.birthPosition
         .sub(this.root.position)
         .applyQuaternion(this.rotationInverse)
@@ -622,7 +625,11 @@ export class ParticleActor {
     this.inputs = 0;
     const wake = this.name === slowSystem;
     const endTime = wake || continuousEmission(this.name) ? Infinity : t.duration;
-    this.live.advanceTo(Math.min(age, endTime), wake && Number.isFinite(cutoff) ? cutoff : undefined);
+    // The trench emitters have zero native linger. Clip new vertices by
+    // birth time below and let the old strips live for their full lifetime.
+    const stopEmission = wake || this.name === "pantheon/spear_flight" ||
+      this.name === "pantheon/comet" || this.name === "pantheon/damage";
+    this.live.advanceTo(Math.min(age, endTime), stopEmission && Number.isFinite(cutoff) ? cutoff : undefined);
     const point = new T.Vector3(),
       prev = new T.Vector3(),
       side = new T.Vector3(),
@@ -663,10 +670,11 @@ export class ParticleActor {
       this.rows = rows;
       this.birthPositions = run.birthPositions;
       this.paletteShifts[i] = run.paletteShifts[i];
-      this.streakCenter = t.streakCenters.get(i);
       // A stopped wake already has its final birth in the native pool.
       // Don't discard it on a float32 rounding difference at the cutoff.
-      const emissionEnd = wake ? Infinity : recovered ? Math.min(cutoff, towerDisableSeconds) : cutoff;
+      const stoppedSweep = hostTrail && (this.name === "pantheon/slide" || this.name === "pantheon/damage");
+      const emissionEnd = stoppedSweep ? Math.min(arrivalSweep.duration, cutoff) :
+        wake ? Infinity : recovered ? Math.min(cutoff, towerDisableSeconds) : cutoff;
       const hide =
         (recovered && (layer.name === "Temp_Avatar" || layer.name === "Darkening_B")) ||
         quality === "off" ||
@@ -689,7 +697,10 @@ export class ParticleActor {
             this.overlay(i, p - start, p * t.width);
         continue;
       }
-      const batch = this.batch(i, (end - start) * (trail ? 2 : 1), trail),
+      const closeWake = this.closeWakeAtHost && this.knownPath && hostTrail && layer.quadType === 5 &&
+        !layer.trail?.smoothing && !run.trailEnds[i];
+      const capacity = end - start + (closeWake ? 1 : 0);
+      const batch = this.batch(i, capacity * (trail ? 2 : 1), trail),
         geo = batch.mesh.geometry;
       const shape = t.shapes[i];
       const poses = shape.morphAttributes.position;
@@ -743,10 +754,15 @@ export class ParticleActor {
           const stride = quality === "low" && !hostTrail && end - start > 8 ? 2 : 1;
           const base = count;
           let distance = 0;
-          for (let j = 0; j < end - start; j += stride) {
-            const row = (reverse ? end - 1 - j : start + j) * t.width;
-            const born = rows[row + 38];
-            this.localPoint(row, 0, moving, point, offsetDelta);
+          // Use the emitter's pose and arc length for a transparent end pair.
+          // Keep all real knots and their UV phases intact. A terminal hold
+          // may already have emitted at this location, even at an earlier age.
+          const tip = Math.min(age, emissionEnd);
+          const extend = closeWake && this.birthPose(tip) - this.birthPose(rows[(end - 1) * t.width + 38]) > 1e-5;
+          for (let j = extend ? -1 : 0; j < end - start; j += stride) {
+            const row = (reverse ? end - 1 - Math.max(j, 0) : start + j) * t.width;
+            const born = j < 0 ? tip : rows[row + 38];
+            this.localPoint(row, 0, moving, point, offsetDelta, born);
             const smoothing = layer.trail?.smoothing ?? 0;
             if (smoothing && count > base && j + stride < end - start) {
               const center = reverse ? end - 1 - j : start + j;
@@ -813,6 +829,7 @@ export class ParticleActor {
               geo.attributes.uv.setXY(count, u, 0.5 - (sign * v) / 2);
               const out = count++ * 40;
               batch.data.array.set(rows.subarray(row, row + 38), out);
+              if (j < 0) batch.data.array[out + 10] = 0;
               // Global_Slow's square-mask fades the two ends of the strip.
               // Map it once, independently of the repeating ground texture.
               if (wake) batch.data.array[out + 31] += j / (end - start - 1) - u;

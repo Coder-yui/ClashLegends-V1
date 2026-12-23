@@ -99,6 +99,7 @@ const layers = defs.map(({ emitter: e, rank, key }, index) => ({
   emitterKey: key,
   name: e.name,
   ...(!e.particleLocalOrientation && { birthOrientation: true }),
+  ...(options.orientFromHost && !e.localOrientation && { worldAligned: true }),
   ...(missileSpeed !== undefined &&
     !e.localOrientation &&
     !e.particleLocalOrientation &&

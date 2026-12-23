@@ -1,6 +1,6 @@
 import { slowLifetime, slowSystem } from "../../battle/status-effects";
 import { HitOcclusion } from "./hit-occlusion";
-import { loadEffectTexture } from "./texture";
+import { trenchDistance } from "../../bindings/pantheon-arrival";
 import { sourceSize } from "../size/spell-references";
 import type { EmissionSampler } from "../../generated/ltk-particles";
 import * as T from "three";
@@ -18,26 +18,6 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
 }
 
 const base = "/play/media/vfx/";
-const arrivalGround: Record<string, Record<string, number>> = {
-  comet: { Aura2: 1, Temp_GroundGlow4: 1 },
-  slide: { MakerTrench1: 1, MakerTrench2: 1, MakerTrench3: 1, MakerTrench4: 1 },
-  damage: {
-    Temp_GroundGlow: 1,
-    Temp_GroundGlow1: 2,
-    "Dark ground wave'": 2,
-    Temp_Trail9: 1,
-    Temp_Trail10: 1,
-  },
-  landing: {
-    Groundhole_LIGHT: 3,
-    groundcrack: 3,
-    dustRing3: 4,
-    dustRing4: 4,
-    dustRing5: 4,
-    dustRing6: 4,
-  },
-  aftershock: { Temp_GroundGlow: 2, Temp_GroundGlow1: 2, Temp_GroundGlow2: 2 },
-};
 // The impact composition reads emitter names, spawn offsets and lifetime from the packed BIN.
 type PackedField<T> = { hash: string; value: T };
 type PackedValue = {
@@ -102,11 +82,12 @@ export class ParticleLibrary {
   constructor() {
     this.white.needsUpdate = true;
   }
+  private readonly loader = new T.TextureLoader();
   private texture(file?: string) {
     if (!file) return Promise.resolve(this.white);
     let promise = this.textures.get(file);
     if (!promise) {
-      promise = loadEffectTexture("vfx/" + file)
+      promise = this.loader.loadAsync(base + file)
         .then((tex) => {
           tex.flipY = false;
           tex.wrapS = tex.wrapT = T.RepeatWrapping;
@@ -503,10 +484,10 @@ export class ParticleLibrary {
         },
       });
     }));
-    const createLive = prepareLive(definition, h.layers, h, particleSizeRules(name), emissionMeshes);
+    const createLive = prepareLive(definition, h.layers, h, particleSizeRules(name), emissionMeshes,
+      name === "pantheon/slide" ? trenchDistance : undefined);
     const createShards = name === "reksai/knockup"
       ? prepareLive(definition, [{ name: "rockShard_Spike", bind: 0 }], h) : undefined;
-    const streakCenters = new Map<number, number>();
     // Tibbers' GLB retains the SKL's X axis. Both double-sided swipe meshes
     // are authored in that same space, including attack2's 180° birth yaw.
     const mirrorX = name !== "airdrop_bear/swipe1" && name !== "airdrop_bear/swipe2";
@@ -549,34 +530,10 @@ export class ParticleLibrary {
       const warp = h.layers.findIndex(l => l.name === "DistortFAST");
       if (warp >= 0) materials[warp].defines.CASK_DISTORT_FAST = 1;
     }
-    if (name.startsWith("pantheon/")) {
-      const part = name.slice(9);
-      for (const [i, l] of h.layers.entries()) {
-        const mat = materials[i];
-        const projection = arrivalGround[part]?.[l.name];
-        if (projection) {
-          mat.defines.ARRIVAL_GROUND = projection;
-          mat.uniforms.arrivalForward = {
-            value:
-              part === "landing"
-                ? new T.Vector3(0, 0, 1)
-                : part === "aftershock"
-                  ? new T.Vector3(1, 0, 0)
-                  : new T.Vector3(0, 1, 0),
-          };
-        }
-        if (
-          part === "damage" &&
-          (l.name === "Air Streak 1" || l.name === "Air Streak 2")
-        ) {
-          const geom = shapes[i];
-          geom.computeBoundingBox();
-          streakCenters.set(i, geom.boundingBox!.getCenter(new T.Vector3()).z);
-
-        }
-      }
-    }
-    return { ...h, createLive, createShards, definitionBytes: bytes, streakCenters, lateScreen: this.screen,
+    if (name === "pantheon/slide")
+      for (const [i, layer] of h.layers.entries())
+        if (layer.name.startsWith("MakerTrench")) materials[i].defines.ARRIVAL_GROUND = 1;
+    return { ...h, createLive, createShards, definitionBytes: bytes, lateScreen: this.screen,
       lateScreenEncoded: this.screenEncoded, shapes, materials };
   }
   dispose() {

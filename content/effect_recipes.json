@@ -1901,24 +1901,9 @@
   },
   "pantheon/aftershock": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Ending_Shockwave",
-    "only": [
-      "Temp_Mesh",
-      "Temp_Mesh3",
-      "Temp_Mesh6",
-      "Temp_Mesh9",
-      "Temp_Mesh10",
-      "Temp_GroundGlow",
-      "Temp_GroundGlow1",
-      "Temp_GroundGlow2",
-      "Basic",
-      "Basic1",
-      "Dustring1",
-      "Dustring2",
-      "Temp_Mesh11",
-      "Temp_Mesh12"
-    ],
-    "seconds": 2,
-    "wad": "Champions/Pantheon.wad.client"
+    "seconds": 2.1,
+    "wad": "Champions/Pantheon.wad.client",
+    "rootOnly": true
   },
   "pantheon/anim_ba_1_swipe": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_BA_1_Swipe",
@@ -1931,50 +1916,18 @@
     "wad": "Champions/Pantheon.wad.client"
   },
   "pantheon/comet": {
-    "hostDrivenWake": true,
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_update_missile",
-    "only": [
-      "Aura",
-      "Aura1",
-      "Aura2",
-      "Comet",
-      "Comet1",
-      "Comet2",
-      "Pantheon",
-      "Temp_GroundGlow",
-      "Temp_GroundGlow1",
-      "Temp_GroundGlow2",
-      "Pantheon2",
-      "Pantheon4",
-      "Temp_GroundGlow4",
-      "Pantheon5",
-      "Comet3"
-    ],
-    "seconds": 2,
-    "wad": "Champions/Pantheon.wad.client"
+    "seconds": 2.7,
+    "wad": "Champions/Pantheon.wad.client",
+    "rootOnly": true,
+    "hostDrivenWake": true
   },
   "pantheon/damage": {
-    "hostDrivenWake": true,
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Damage_Mis",
-    "only": [
-      "Temp_Mesh1",
-      "Temp_GroundGlow",
-      "Temp_GroundGlow1",
-      "Temp_Mesh5",
-      "Dark ground wave'",
-      "Temp_Mesh8",
-      "Temp_Mesh9",
-      "Air Streak 2",
-      "Air Streak 1",
-      "Temp_Mesh14",
-      "Temp_Trail9",
-      "Temp_Trail10",
-      "Temp_Mesh15",
-      "Temp_GroundGlow5"
-    ],
+    "seconds": 2.7,
+    "wad": "Champions/Pantheon.wad.client",
     "rootOnly": true,
-    "seconds": 2,
-    "wad": "Champions/Pantheon.wad.client"
+    "hostDrivenWake": true
   },
   "pantheon/enraged": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_P_enraged",
@@ -1982,46 +1935,44 @@
     "wad": "Champions/Pantheon.wad.client",
     "hostSubmeshes": true
   },
+  "pantheon/indicator_blue": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Update_Indicator_Ally",
+    "seconds": 3.5,
+    "wad": "Champions/Pantheon.wad.client",
+    "rootOnly": true
+  },
+  "pantheon/indicator_red": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Update_Indicator_Enemy",
+    "seconds": 3.5,
+    "wad": "Champions/Pantheon.wad.client",
+    "rootOnly": true
+  },
   "pantheon/landing": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Update_Impact",
-    "only": [
-      "Dustring",
-      "Dustring1",
-      "Temp_GroundGlow",
-      "Temp_GroundGlow2",
-      "Temp_GroundGlow3",
-      "Temp_Mesh",
-      "Temp_Mesh1",
-      "Temp_Mesh2",
-      "Dustring2",
-      "Temp_Mesh3",
-      "Groundhole_LIGHT",
-      "groundcrack",
-      "dustRing3",
-      "dustRing4",
-      "dustRing5",
-      "dustRing6"
-    ],
-    "seconds": 2,
-    "wad": "Champions/Pantheon.wad.client"
+    "seconds": 2.4,
+    "wad": "Champions/Pantheon.wad.client",
+    "rootOnly": true
   },
   "pantheon/slide": {
-    "hostDrivenWake": true,
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Sliding_Comet",
-    "only": [
-      "Pantheon",
-      "Pantheon1",
-      "Comet",
-      "Comet1",
-      "Comet2",
-      "Temp_Mesh1",
-      "MakerTrench1",
-      "MakerTrench2",
-      "MakerTrench3",
-      "MakerTrench4"
-    ],
-    "seconds": 2,
-    "wad": "Champions/Pantheon.wad.client"
+    "seconds": 2.5,
+    "wad": "Champions/Pantheon.wad.client",
+    "rootOnly": true,
+    "hostDrivenWake": true
+  },
+  "pantheon/spear_flight": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Spear_Landing",
+    "seconds": 4.3,
+    "wad": "Champions/Pantheon.wad.client",
+    "hostDrivenWake": true,
+    "rootOnly": true
+  },
+  "pantheon/spear_impact": {
+    "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_R_Spear_Impact",
+    "seconds": 2.6,
+    "wad": "Champions/Pantheon.wad.client",
+    "rootOnly": true,
+    "orientFromHost": true
   },
   "pantheon/tap": {
     "entry": "Characters/Pantheon/Skins/Skin0/Particles/Pantheon_Base_Q_Melee_Strike",

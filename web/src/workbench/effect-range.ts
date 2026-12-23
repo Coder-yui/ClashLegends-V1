@@ -1,3 +1,4 @@
+import { arrivalIndicators, arrivalScale, spearSeconds } from "../bindings/pantheon-arrival";
 import { sourceSize } from "../effects/size/spell-references";
 import { unitSkillRange, type Contour } from "./skill-range";
 import type { ArcSpell, PreviewFlight } from "../effects/particles/index";
@@ -34,6 +35,7 @@ export type EffectRange = {
 
 // Emission ends at impact. The wave finishes travelling just before its host window closes.
 export function previewEmissionEnd(system: string, range?: EffectRange) {
+  if (system === "pantheon/spear_flight") return spearSeconds;
   return system === "tidal_wave/wave" ? data.tidal_wave.duration : range?.arc?.seconds;
 }
 
@@ -62,6 +64,28 @@ export function workbenchEffectRange(
   const rule = rules[kind];
   if (!rule) return;
   if (rule.type !== "spell") {
+    if (arrivalIndicators.includes(system)) {
+      // Union of entry_sweep's strips and leading semicircles, before
+      // expanding by a target's radius. The spear is at Z=0, forward is -Z.
+      const {
+        deploy_sweep_radius: spearRadius,
+        pre_deploy_sweep_distance: distance, pre_deploy_sweep_radius: radius, pre_deploy_sweep_flat_rear: rear,
+      } = data.pantheon;
+      const r = radius / arrivalScale, back = (distance + rear) / arrivalScale;
+      const points: Contour["points"] = [[-r, back], [r, back]];
+      for (let i = 0; i <= 96; i++) {
+        const angle = Math.PI * i / 96;
+        points.push([r * Math.cos(angle), -r * Math.sin(angle)]);
+      }
+      return {
+        label: `飞矛半径 ${spearRadius} · 扫掠宽 ${2 * radius} · 移动 ${distance} · 前端半径 ${radius} · 后伸 ${rear}`,
+        scale: arrivalScale, inner: spearRadius / arrivalScale, contours: [{ points }],
+      };
+    }
+    if (system === "pantheon/spear_impact") {
+      const radius = data.pantheon.deploy_sweep_radius;
+      return circle(radius, radius / arrivalScale);
+    }
     if (system === "jax/buf" || system === "sona/cast" || system === "sett/cast_body") return;
     if (system === "kayn/assassin_dash" || system === "kayn/assassin_sweep")
       return unitSkillRange("kayn_assassin", system);

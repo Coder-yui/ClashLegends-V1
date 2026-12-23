@@ -10,7 +10,6 @@ import {
   voidfishBirth,
 } from "./size/calibration";
 import { Group, Matrix4, Quaternion, Vector3, Mesh, type Object3D } from "three";
-import { ArrivalModels } from "./special/pantheon-arrival";
 import { BurrowRocks } from "./special/reksai-rocks";
 import { EvolutionComets } from "./special/evolution-comets";
 import type { MirrorCast } from "./special/mirror-cast";
@@ -133,18 +132,14 @@ export class EffectScene {
   readonly zero = new Vector3();
   readonly histories = new Map<number, RewindHistory>();
   readonly rocks = new BurrowRocks();
-  readonly arrivals = new ArrivalModels();
   constructor(readonly seat: number) {
-    this.root.add(
-      this.rocks.root,
-      this.arrivals.root,
-    );
+    this.root.add(this.rocks.root);
   }
 
   get preparing() {
     for (const until of this.waiting.values())
       if (until === Infinity) return true;
-    return this.arrivals.loading || this.rocks.loading;
+    return this.rocks.loading;
   }
   hidesVoidfishBody(u: Unit | undefined, tick: number, root: Object3D) {
     const start = u && voidfishBirthStart(u, tick);
@@ -302,7 +297,6 @@ export class EffectScene {
       const skill = activeSkills?.[card];
       this.warmUnit(card, skill);
       if (card === "reksai") this.rocks.prepare();
-      if (card === "pantheon") this.arrivals.prepare();
       const spell = previewSpell(card, this.seat, !!skill);
       const layers = spellLayers(spell, this.seat);
       for (const layer of layers) this.warm(layer.system);
@@ -399,7 +393,6 @@ export class EffectScene {
     for (const h of this.histories.values()) h.dispose();
     this.histories.clear();
     this.rocks.retain(new Set());
-    this.arrivals.retain(new Set());
     this.spellHistory.clear();
     this.needsBackdrop = 0;
     this.hitReceivers.clear();

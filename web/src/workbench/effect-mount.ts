@@ -9,7 +9,7 @@ import { aatroxSwingEvents } from "../effects/bindings/unit-presentation";
 import { attackClipMarker, profileFor, type Motion, type ModelProfile } from "../motion/index";
 import {
   type TargetAttachment, ambientEffects, baronMount, effectSkill, missile, receiverHitSystems, bearFireBones, buffEffects, cardAttachments, castBindings, siegeCharge, skinIdleEffects, skinIdleHost,
-  jayceEffectSockets, strutBones, unitEffectSockets, wallopSwing,
+  jayceEffectSockets, stagedSystems, strutBones, unitEffectSockets, wallopSwing,
 } from "../effects/bindings/units";
 import {
   fixedEffectScale,
@@ -55,7 +55,7 @@ for (const [side, bone] of Object.entries(strutBones)) {
 // Area contacts keep their ground plane even when a receiver model is shown.
 const groundContacts = new Set(["xin_dash/hit", "gnar/slam", jinxRocket.hit, jinxRocket.ground, "baron/siege_hit",
   "void_spawn/burst", "reksai/emerge", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
-const freeMotion = new Set(["azir/beam", "aurelionsol_q", "malzahar/grasp", "fiddlesticks/tether",
+const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "aurelionsol_q", "malzahar/grasp", "fiddlesticks/tether",
   "blitzcrank/qmis", "blitzcrank/qreturn", "reksai/travel", "sona/wave", "soul_tentacle/slam",
   "soul_tentacle/indicator_blue", "soul_tentacle/indicator_red", "aurelionsol_r/wave",
   "twistedfate/fan", "twistedfate/blue", "twistedfate/red", "teemo/blind", "twitch/pierce",

@@ -11,18 +11,18 @@ export async function auditMotion(page, dir) {
       captured = [],
       resets = [];
     const samples = {
-      run: [24, 31, 40, 63, 80, 141, 163, 196, 197, 198, 205],
-      "q-run": [54, 60, 79, 81, 100],
-      "q-idle": [53, 54, 55, 57, 58, 62, 109],
-      "q-enhanced": [107, 108, 109],
-      "q-fullmove": [87, 96, 118, 129],
-      "a2-passive": [104, 106, 124, 141, 150, 172],
-      "a1-passive": [125, 128],
-      "a3-passive": [159, 169],
-      "a3-stop": [98, 121, 145],
-      "a3-death": [110, 111, 117, 118],
-      "a1-q": [74, 75, 76],
-      "a1-move": [48, 49, 56, 65],
+      run: [12, 16, 19, 20, 23, 31, 37, 43, 44, 45, 50, 51, 56, 74, 75, 92, 109, 170, 192, 225, 226, 227, 234],
+      "q-run": [83, 89, 108, 110, 129],
+      "q-idle": [82, 83, 84, 86, 87, 91, 138],
+      "q-enhanced": [136, 137, 138],
+      "q-fullmove": [116, 125, 147, 158],
+      "a2-passive": [133, 135, 153, 170, 179, 201],
+      "a1-passive": [154, 157],
+      "a3-passive": [188, 198],
+      "a3-stop": [127, 150, 174],
+      "a3-death": [139, 140, 146, 147],
+      "a1-q": [103, 104, 105],
+      "a1-move": [77, 78, 85, 94],
     };
     const time = () => window.frame.tick;
     let id, dummy, scenario, team;
@@ -95,7 +95,8 @@ export async function auditMotion(page, dir) {
       for (const scene of window.scenes) {
         if (!scene?.visible) continue;
         scene.traverseVisible((o) => {
-          if (o.isSkinnedMesh && o.renderOrder >= 650000000 && o.renderOrder < 651000000) proxy = o;
+          if ((o.parent?.name === "pantheon/comet" && o.name === "Temp_Mesh4") ||
+              (o.parent?.name === "pantheon/slide" && o.name === "PantheonSllide")) proxy = o;
         });
       }
       return proxy;
@@ -130,7 +131,7 @@ export async function auditMotion(page, dir) {
       const p = pose(),
         rig = p && window.rig(p.rig);
       if (u && t >= u.deployStart && !rig) throw Error(scenario + " missing live model at " + t);
-      const proxy = t <= 26 ? proxyRig() : null;
+      const proxy = t < 45 ? proxyRig() : null;
       const events = f.presentation.events
         .filter((e) => e.tick === t)
         .filter((e) => e.fact.kind !== "health")
@@ -154,7 +155,7 @@ export async function auditMotion(page, dir) {
         y: round(u?.y),
         angle: u ? round((180 * Math.atan2(u.facing.x, u.facing.y)) / Math.PI) : undefined,
         outgoing: p?.outgoing.map((o) => o.clip + "=" + o.weight.toFixed(2)).join("+"),
-        proxy: proxy ? (proxy.renderOrder > 650000000 ? "fly" : "slide") : "",
+        proxy: proxy ? (proxy.name === "Temp_Mesh4" ? "fly" : "slide") : "",
         opacity: round(proxy?.material?.opacity),
         helmetGap: undefined,
         helmetAngle: undefined,
@@ -211,78 +212,78 @@ export async function auditMotion(page, dir) {
       }
     }
     await start("run", 0, false, false);
-    await advance(51);
+    await advance(80);
     await control("moveSlow");
-    await advance(74);
+    await advance(103);
     await control("root");
-    await advance(143, true);
-    await advance(166);
+    await advance(172, true);
+    await advance(195);
     await control("stun");
-    await advance(190);
+    await advance(219);
     await kill(id);
-    await advance(210);
+    await advance(239);
     await start("q-run", 1);
-    await advance(49);
+    await advance(78);
+    await edit({ action: "cast" });
+    await advance(112);
+    await edit({ action: "cast" });
+    await advance(125);
+    await control("root");
+    await advance(138);
+    await start("q-idle");
+    await advance(77);
+    await control("root");
+    await advance(78);
+    await edit({ action: "cast" });
+    await advance(173, true);
+    await start("q-fullmove", 0, true);
+    await advance(114);
+    await edit({ action: "cast" });
+    await kill(dummy);
+    await advance(149);
+    await control("moveSlow");
+    await advance(155);
+    await control("root");
+    await advance(161);
+    await start("a2-passive", 1, true);
+    await advance(132);
+    await kill(dummy);
+    await advance(157);
+    await control("freeze");
+    await advance(180);
+    await control("stasis");
+    await advance(203);
+    await start("a1-passive", 0, true);
+    await advance(150);
+    await kill(dummy);
+    await advance(155);
+    await control("root");
+    await advance(160);
+    await start("a3-passive", 1, true);
+    await advance(186);
+    await kill(dummy);
+    await advance(209);
+    await start("a1-move", 0, true);
+    await advance(78);
+    await kill(dummy);
+    await advance(81);
     await edit({ action: "cast" });
     await advance(83);
-    await edit({ action: "cast" });
-    await advance(96);
-    await control("root");
-    await advance(109);
-    await start("q-idle");
-    await advance(48);
-    await control("root");
-    await advance(49);
-    await edit({ action: "cast" });
-    await advance(144, true);
-    await start("q-fullmove", 0, true);
-    await advance(85);
-    await edit({ action: "cast" });
-    await kill(dummy);
-    await advance(120);
-    await control("moveSlow");
-    await advance(126);
-    await control("root");
-    await advance(132);
-    await start("a2-passive", 1, true);
-    await advance(103);
-    await kill(dummy);
-    await advance(128);
-    await control("freeze");
-    await advance(151);
-    await control("stasis");
-    await advance(174);
-    await start("a1-passive", 0, true);
-    await advance(121);
-    await kill(dummy);
-    await advance(126);
-    await control("root");
-    await advance(131);
-    await start("a3-passive", 1, true);
-    await advance(157);
-    await kill(dummy);
-    await advance(180);
-    await start("a1-move", 0, true);
-    await advance(49);
-    await kill(dummy);
-    await advance(52);
-    await edit({ action: "cast" });
-    await advance(54);
     await control("stun");
-    await advance(77);
+    await advance(106);
     await start("q-enhanced", 1, true);
-    await advance(103);
+    await advance(132);
     await edit({ action: "cast" });
     await kill(dummy);
-    await advance(132);
+    await advance(161);
     await start("a3-stop", 0, true);
-    await advance(85);
+    await advance(114);
     await control("root");
     await kill(dummy);
-    await advance(151, true);
+    await advance(180, true);
     // Interrupt late returns with an explicit native cut and with an
     // unlisted death edge. Both are zero, for different reasons.
-    for (const [name, release] of [["a1-q", 49], ["a3-death", 85]]) {
+    for (const [name, release] of [["a1-q", 78], ["a3-death", 114]]) {
       await start(name, 0, true);
       await advance(release);
       await control("root");
@@ -295,24 +296,24 @@ export async function auditMotion(page, dir) {
       await advance(release + 35);
     }
     await start("a2-turn", 1, true);
-    await advance(103);
+    await advance(132);
     await kill(dummy);
-    await advance(108);
+    await advance(137);
     await control("root");
-    await advance(111);
+    await advance(140);
     await start("a3-turn", 0, true);
-    await advance(157);
+    await advance(186);
     await kill(dummy);
-    await advance(162);
+    await advance(191);
     await control("root");
-    await advance(165);
+    await advance(194);
     await start("q-passive-turn", 1, true);
-    await advance(85);
+    await advance(114);
     await edit({ action: "cast" });
     await kill(dummy);
-    await advance(96);
+    await advance(125);
     await control("root");
-    await advance(102);
+    await advance(131);
     // A new lab epoch resets BattleClock/ActorModel, just like a replay baseline.
     // Keep exactly the captured unit, pose, and presentation window.
     let epoch = 5000;
@@ -377,22 +378,22 @@ export async function auditMotion(page, dir) {
   if (process.argv.includes("--check-continuity")) {
     assert.deepEqual({ missing, phase, blends, skips }, { missing: [], phase: [], blends: [], skips: [] });
     assert.ok(report.resets.every(r => r.head === r.freshHead));
-    for (const [scenario, start] of [["run", 190], ["a3-death", 110]]) {
+    for (const [scenario, start] of [["run", 219], ["a3-death", 139]]) {
       const death = report.rows.filter(r => r.scenario === scenario && r.clip === "Death");
       assert.equal(death.find(r => r.head === "Head+Helmet")?.tick, start + 8);
       for (const r of death)
         assert.ok(Math.abs(r.frame - (r.tick - start) * 165 / 16) < .001, scenario + " Death speed");
       if (scenario === "run") assert.equal(death.at(-1).tick, start + 15);
     }
-    const handoff = report.rows.filter(r => r.scenario === "q-idle" && r.tick >= 57 && r.tick <= 59);
+    const handoff = report.rows.filter(r => r.scenario === "q-idle" && r.tick >= 86 && r.tick <= 88);
     assert.deepEqual(handoff.map(r => [r.clip, r.blendSource, r.blendTicks, r.weight, r.outgoing]), [
       ["Idle1", "default", 2, 0, "Spell1_Hit=1.00"],
       ["Idle1", "default", 2, .5, "Spell1_Hit=0.50"],
       ["Idle1", "default", 2, 1, ""],
     ]);
     for (const [scenario, tick, old, next, source] of [
-      ["a1-q", 75, "Attack1", "Spell1_Hit", "native"],
-      ["a3-death", 111, "Attack3", "Death", "entry"],
+      ["a1-q", 104, "Attack1", "Spell1_Hit", "native"],
+      ["a3-death", 140, "Attack3", "Death", "entry"],
     ]) {
       const before = report.rows.find(r => r.scenario === scenario && r.tick === tick - 1);
       const after = report.rows.find(r => r.scenario === scenario && r.tick === tick);

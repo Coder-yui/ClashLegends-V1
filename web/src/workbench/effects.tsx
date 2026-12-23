@@ -1,5 +1,9 @@
 import { MirrorPreview } from "./mirror-preview";
 import { impactCenters } from "../effects/bindings/attack-impact";
+import { plantedSpearLayers, arrivalFlight, arrivalHandoff, arrivalSampleAge } from "../effects/special/pantheon-arrival";
+import {
+  arrivalIndicators, diveDistance, indicatorRadius, indicatorSeconds, spearDistance, spearHold, sweep, sweepDistance,
+} from "../bindings/pantheon-arrival";
 import { tapRange } from "../effects/bindings/pantheon";
 import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
@@ -302,8 +306,15 @@ export function EffectInspector({
     const arc = normalRange?.arc;
     // Show the whole approach from the foreground to the range guide at (0,0).
     const arcX = arc ? -0.6 * arc.distance : 0, arcZ = arc ? 0.8 * arc.distance : 0;
-    const minZ = Math.min(0, ...points.map(p => p[1]));
-    const maxZ = Math.max(stripLength, arcZ, ...points.map(p => p[1]));
+    const indicator = arrivalIndicators.includes(name);
+    const margin = indicator ? indicatorRadius : 0;
+    const minZ = Math.min(-margin, ...points.map(p => p[1]));
+    const arrival = arrivalFlight(name, new Vector3(), -1, baseScale);
+    const handoff = name === "pantheon/spear_impact" || name === "pantheon/aftershock";
+    const travel = name === "pantheon/spear_flight" ? spearDistance :
+      name === "pantheon/comet" ? diveDistance : sweepDistance;
+    const maxZ = Math.max(stripLength, indicator ? sweep.range + margin : arrival ? travel / baseScale : arcZ,
+      ...points.map(p => p[1]));
     const center = (minZ + maxZ) / 2;
     const elevation = 54 * Math.PI / 180;
     let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
@@ -620,16 +631,19 @@ export function EffectInspector({
         native.hitOcclusion = library.hitOcclusion;
       }
       actor = native;
-      const flight: FlightPath | undefined = normalRange?.tidal ? {
+      const flight: FlightPath | undefined = arrival ?? (normalRange?.tidal ? {
         seconds: tidalTravelSeconds(tidal_wave, name),
         pose(age, position, rotation) {
           position.set(0, 0, tidalLayerDistance(tidal_wave, name, age) / normalRange.scale!);
           rotation.copy(missileOrientation);
         },
       } : arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
-        (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale);
-      const stopAt = previewEmissionEnd(name, normalRange);
+        (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale));
+      const stopAt = arrival?.seconds ?? previewEmissionEnd(name, normalRange);
       if (flight) actor.setFlightPath(flight);
+      if (handoff) arrivalHandoff(name, actor.root.position, actor.root.quaternion, -1, baseScale);
+      if (indicator) actor.root.position.z = sweep.range;
+      if (indicator || name === "pantheon/landing") actor.root.rotation.y = Math.PI;
       if (name === wallopSwing.system) actor.root.rotation.y = wallopSwing.yaw;
       sourceSpace.add(actor.root);
       if (body) {
@@ -646,7 +660,7 @@ export function EffectInspector({
       const replaced = name === "freeze/iceborn" ? freezeRimLayers : undefined;
       list(track.layers.map(l => l.name).filter(n => !replaced?.has(n)));
 
-      animate(track.duration, () => {
+      animate(indicator ? indicatorSeconds : track.duration, () => {
         mixer?.setTime(time.current);
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);
@@ -662,13 +676,15 @@ export function EffectInspector({
         native.fieldRadius = opt.range?.fieldRadius;
         if (flight) flight.pose(time.current, native.root.position, native.root.quaternion);
         else if (moving) native.previewMotion(time.current, opt.range?.flight, previewSpeed);
-        else native.root.position.y = opt.range?.height ?? 0;
+        else if (!handoff) native.root.position.y = opt.range?.height ?? 0;
         if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
           native.root.quaternion.copy(missileOrientation);
         native.sample(
-          time.current,
+          indicator || arrival || handoff || name === "pantheon/landing"
+            ? arrivalSampleAge(time.current, indicator) : time.current,
           opt.quality,
-          opt.muted,
+          name === "pantheon/spear_impact" && time.current >= spearHold
+            ? new Set([...opt.muted, ...plantedSpearLayers]) : opt.muted,
           moving,
           stopAt !== undefined && time.current >= stopAt ? stopAt : Infinity,
           true,

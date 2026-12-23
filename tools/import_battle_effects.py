@@ -218,6 +218,12 @@ class NativeAssets:
     def publish(self, wad, names, mesh_colors=True, animated_meshes=()):
         resolved = {}
         todo = defaultdict(dict)
+        # A shared SKN/SKL can be baked with different ANMs in different systems.
+        # Cache all three dependencies under the clip that produced the poses.
+        animated_meshes = set(animated_meshes)
+        poses = {path: trio for trio in animated_meshes for path in trio}
+        if len(poses) != sum(map(len, animated_meshes)):
+            raise ValueError("Conflicting particle clips in a single system")
         for original in names:
             path = original.lower().replace("\\", "/")
             if wad != "DATA.wad.client" and Path(path).suffix in (".dds", ".tga", ".png"):
@@ -227,7 +233,7 @@ class NativeAssets:
             ):
                 found = self.index(src).get(path)
                 if found:
-                    key = (src, path, mesh_colors and path.endswith(".scb"))
+                    key = (src, path, mesh_colors and path.endswith(".scb"), poses.get(path))
                     resolved[original] = key
                     if key not in self.published:
                         todo[src][path] = found
@@ -286,7 +292,7 @@ class NativeAssets:
                     )
                 else:
                     raise ValueError("Unsupported source format " + p)
-                self.published[src, p, mesh_colors and p.endswith(".scb")] = record
+                self.published[src, p, mesh_colors and p.endswith(".scb"), poses.get(p)] = record
         return {original: self.published[key] for original, key in resolved.items()}
 
 
@@ -527,8 +533,6 @@ def build(options, tmp):
     published = {s["file"] for s in systems.values()} | {
         d["file"] for origin in provenance.values() for d in origin["dependencies"]
     }
-    arrival = json.loads((ROOT / "web/src/pantheon-arrival-assets.json").read_text())
-    published.update(Path(file).name for file in arrival["files"].values() if file.startswith("vfx/"))
     for file in OUTPUT.iterdir():
         digest = file.name.split(".")[0]
         if (

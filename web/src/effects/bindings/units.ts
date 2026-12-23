@@ -1,3 +1,4 @@
+import { arrivalSystems } from "../../bindings/pantheon-arrival";
 import { tapHits } from "./pantheon";
 import { towerDisableSystem, towerHitSystems } from "./medium-lightning";
 import { previewSpell, spellLayers, type Spell } from "./spells";
@@ -386,9 +387,7 @@ export const stagedSystems: Record<string, string[]> = {
   azir: ["azir/beam"],
   blitzcrank: ["qcas", "qmis", "qreturn"].map((k) => "blitzcrank/" + k),
   apex_turret: ["apex_turret/death"],
-  pantheon: ["comet", "slide", "landing", "damage", "aftershock"].map(
-    (k) => "pantheon/" + k,
-  ),
+  pantheon: arrivalSystems,
   ekko: [
     "end",
     "vanish",

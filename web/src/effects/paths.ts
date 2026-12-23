@@ -5,8 +5,11 @@ import artScales from "../model-art-scales.json" with { type: "json" };
 import { isLaneMinion, structureStage } from "./bindings/structure-effects";
 import { bodyGrowth, effectBody, worldPerParticleUnit } from "./size/dimensions";
 import { profileFor } from "../motion/index";
-import { Quaternion, Vector3, type Object3D } from "three";
-import { arrivalPose, arrivalScale } from "./special/pantheon-arrival";
+import { Vector3, type Object3D } from "three";
+import {
+  arrivalIndicators, arrivalScale, diveTick, indicatorSeconds, shockTick, spearLaunchTick, spearTick, sweepDistance, sweepTick,
+} from "../bindings/pantheon-arrival";
+import { arrivalFlight, arrivalHandoff, arrivalSampleAge, plantedSpearLayers } from "./special/pantheon-arrival";
 import { MirrorCast, mirrorTail } from "./special/mirror-cast";
 import type { EffectPath, Frame } from "../battle/frame";
 import type { Point } from "../battle/presentation";
@@ -16,7 +19,6 @@ import { ticksPerSecond } from "../battle/time";
 import type { EffectFrame } from "./frame";
 import { EffectScene, up } from "./scene";
 
-const shockwaveParent = new Set(["Temp_Mesh1"]);
 export function renderPath(scene: EffectScene,
   path: EffectPath,
   tick: number,
@@ -146,42 +148,45 @@ export function renderPath(scene: EffectScene,
     Math.min(1, (tick - start) / Math.max(1, impact - start)),
   );
   if (path.kind === "pantheon") {
-    const p = arrivalPose(path, tick, frame, scene.seat);
-    const part = (
-      name: string,
-      offset: number,
-      at: Vector3,
-      rot?: Quaternion,
-    ) => {
-      const e = add("pantheon/" + name, start + offset, arrivalScale, from);
-      if (e) {
-        e.position.copy(at);
-        if (rot) e.rotation.copy(rot);
+    const forward = (path.team === "Blue" ? -1 : 1) * sign;
+    const sweep = start + sweepTick;
+    const indicator = arrivalIndicators[side];
+    const part = (name: string, born: number) => {
+      const age = (tick - born) / ticksPerSecond;
+      if (age < 0 || age >= (name === indicator ? indicatorSeconds : systems[name].duration)) return;
+      const item = add(name, born, arrivalScale, from);
+      if (!item) return;
+      // Ground lines are offset +775 and the marker +1350 from the fixed
+      // impact point. Both are already in the authored local +Z frame.
+      if (name === indicator || name === "pantheon/landing" || name === "pantheon/comet")
+        item.position.z -= forward * sweepDistance;
+      item.sampleAge = arrivalSampleAge(age, name === indicator);
+      if (name === indicator) {
+        item.moving = false;
+        return;
       }
-      return e;
+      // Rebuild the full trajectory on a seek, including the birth poses of
+      // unbound particles. Only the two spear meshes disappear at pickup.
+      if (name === "pantheon/spear_impact" || name === "pantheon/aftershock") {
+        arrivalHandoff(name, item.position, item.rotation, forward);
+        item.mutedLayers = name === "pantheon/spear_impact" && tick >= impact ? plantedSpearLayers : undefined;
+      } else if (name !== "pantheon/landing") {
+        item.flight ??= arrivalFlight(name, item.position.clone(), forward);
+      }
+      item.moving = !!item.flight;
+      if (item.flight) {
+        item.flight.pose(age, item.position, item.rotation);
+        item.cutoff = age + 1e-9 >= item.flight.seconds ? item.flight.seconds : undefined;
+      }
     };
-    if (p.age >= 0.2 && p.age < 0.65)
-      part("comet", 4, p.comet, p.orientation);
-    if (p.age >= 0.65 && p.age < 1.3) {
-      part("landing", 13, p.landing);
-      part("slide", 13, p.comet, p.orientation);
-    }
-    if (p.age >= 0.65 && p.age < 1.35) {
-      const parent = part("damage", 13, p.damage, p.orientation);
-      if (parent)
-        parent.onlyLayers = p.age >= 1.3 ? shockwaveParent : undefined;
-    }
-    if (p.age >= 1.35) {
-      // Damage_Mis/Temp_Mesh1 dies 0.70 seconds after birth at local (0,-450,0).
-      const at = p.end.clone();
-      at.z -= 450 * arrivalScale * p.dir;
-      part(
-        "aftershock",
-        27,
-        at,
-        new Quaternion().setFromAxisAngle(up, (-p.dir * Math.PI) / 2),
-      );
-    }
+    part(indicator, start);
+    part("pantheon/spear_flight", start + spearLaunchTick);
+    part("pantheon/spear_impact", start + spearTick);
+    part("pantheon/comet", start + diveTick);
+    part("pantheon/landing", sweep);
+    part("pantheon/slide", sweep);
+    part("pantheon/damage", sweep);
+    part("pantheon/aftershock", start + shockTick);
   } else if (path.kind === "reksai") {
     const lengths = path.path
       .slice(1)
@@ -304,7 +309,6 @@ export function renderPath(scene: EffectScene,
 export function updatePaths(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, socket } = input;
   const burrows = new Set<number>();
-  const pantheons = new Set<number>();
   const mirrors = new Set<number>();
   for (const path of frame.effectPaths ?? []) {
     if (tick < path.start || tick >= path.end || !path.path.length) continue;
@@ -337,10 +341,6 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
       burrows.add(path.owner);
       scene.rocks.show(path, tick, frame, scene.seat, scene.tracks.get("reksai/knockup"));
     }
-    if (path.kind === "pantheon") {
-      pantheons.add(path.owner);
-      scene.arrivals.show(path, tick, frame, scene.seat);
-    }
   }
   for (const [id, { effect }] of scene.mirrors) {
     if (mirrors.has(id)) continue;
@@ -348,5 +348,4 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
     scene.mirrors.delete(id);
   }
   scene.rocks.retain(burrows);
-  scene.arrivals.retain(pantheons);
 }

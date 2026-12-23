@@ -10,9 +10,6 @@ uniform vec2 cells,cells2;
 uniform float reach,pivot,beamLength,directed,channelMeshLength;
 uniform vec2 beamMeshZ;
 uniform vec3 beamStart,beamEnd,cableStart,cableEnd;uniform float cable;
-#ifdef ARRIVAL_GROUND
-uniform vec3 arrivalForward;
-#endif
 #ifdef SPHERE_RIM
 uniform vec4 sphereRim;
 varying vec3 rimColor;
@@ -148,26 +145,10 @@ void main(){
 #endif
  nativeScale=length(modelMatrix[0].xyz);
 #ifdef ARRIVAL_GROUND
- vec3 worldCenter=(modelMatrix*vec4(center,1.)).xyz;
- vec3 f=normalize(mat3(modelMatrix)*arrivalForward), Y=vec3(0.,1.,0.);
- f=normalize(vec3(f.x,0.,f.z));
- vec3 across=normalize(cross(f,Y));
- vec3 world;
- #if ARRIVAL_GROUND == 4
-   world=worldCenter+mat3(f,Y,across)*(position*size)*nativeScale;
- #else
-   worldCenter.y=1.8;
-   if(flags.w>.5){ world=(modelMatrix*vec4(position,1.)).xyz;world.y=1.8; }
-   else{
-     // Ground-facing adaptations use the old actor's QuadMesh UVs. The
-     // source plane's transposed UVs would turn the wavefront along its side.
-     if(flags.z<.5)coord=vec2(position.x+.5,.5-position.y);
-     vec3 horizontal=mat3(modelMatrix)*axes[0];horizontal.y=0.;
-     if(length(horizontal)>.0001 && ARRIVAL_GROUND==1)across=normalize(horizontal);
-     if(ARRIVAL_GROUND==3)across=-across;
-     world=worldCenter+(across*position.x*size.x+cross(Y,across)*(position.y+pivot)*size.y)*reach*nativeScale;
-   }
- #endif
+ // MakerTrench strips are already reconstructed in local space from
+ // their birth poses. Project the finished ribbon onto the lane once.
+ vec3 world=(modelMatrix*vec4(position,1.)).xyz;
+ world.y=1.8;
  gl_Position=projectParticle(viewMatrix*vec4(world,1.));
 #endif
 #ifdef DECAL

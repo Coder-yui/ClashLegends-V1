@@ -59,6 +59,7 @@ export function prepareLive(
   },
   sizeRules?: Record<number, { offset?: number }>,
   emissionMeshes?: ReadonlyMap<number, EmissionSampler>,
+  hostDistance?: (seconds: number) => number,
 ) {
   let model = readNativeModel(definition, randomBirth);
   // The carried pillar children emit Groundhole1 and Pebbles1 at age 3.
@@ -96,14 +97,16 @@ export function prepareLive(
     list.set(emitter.index, { mesh, surface: null });
     surfaces.set(path, list);
   }
-  const distanceAt =
+  // A host-driven trail already has a local basis. Translate the simulation
+  // to drive rateByVelocity, then remove only the translation from its rows.
+  const distanceAt = hostDistance ?? (
     missileSpeed !== undefined
       ? (t: number) => missileSpeed * t
       : wave
         ? (t: number) => 1280 * Math.min(0.5, t)
-        : undefined;
+        : undefined);
   const rig = {
-    motion: distanceAt ? missileMotion(distanceAt) : { kind: "still" as const },
+    motion: distanceAt ? missileMotion(distanceAt, !!hostDistance) : { kind: "still" as const },
     height: 0,
     life: "continuous" as const,
     stopAt: wave ? 0.5 : null,
@@ -164,7 +167,7 @@ export function prepareLive(
                 mirror,
                 distanceAt(pool.birthTime[i]) * (1 - bind) +
                   distanceAt(source.time) * bind,
-                worldAligned,
+                hostDistance !== undefined || worldAligned,
               );
             }
             seen.set(pool.serial[i], position);
@@ -275,7 +278,7 @@ export function prepareLive(
                 const { bind, worldAligned } = layers[layer];
                 const travelled =
                   distanceAt(birth) * (1 - bind) + distanceAt(now) * bind;
-                localMissilePose(xyz, mirror, travelled, worldAligned);
+                localMissilePose(xyz, mirror, travelled, hostDistance !== undefined || worldAligned);
               }
               rows.set(xyz, at + 1);
               const stretch = stretchOf(pool, i, emitter);

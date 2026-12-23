@@ -72,6 +72,37 @@ window.replay = async (url) => {
     heimerdinger: "apex_turret", reksai: "reksai", malzahar: "malzahar",
     void_spawn: "void_spawn", pantheon: "pantheon",
   };
+  const arrivalSeeks = new Map();
+  const arrivalLayers = {};
+  function arrivalState(tick, record) {
+    const state = [];
+    for (const item of fx.instances.values()) {
+      if (!/^pantheon\/(indicator_blue|indicator_red|spear_flight|spear_impact|comet|landing|slide|damage|aftershock)$/.test(item.name) ||
+          !item.actor) continue;
+      const actor = item.actor;
+      for (const [i, batch] of actor.batches) {
+        if (!batch.mesh.visible) continue;
+        const layer = actor.track.layers[i];
+        const geom = batch.mesh.geometry;
+        const count = layer.trail ? geom.drawRange.count / 6 + 1 : geom.instanceCount;
+        const key = item.name + "/" + layer.name;
+        if (record) {
+          const span = (arrivalLayers[key] ??= {first: tick, peak: 0});
+          span.last = tick;
+          span.peak = Math.max(span.peak, count);
+        }
+        const strip = layer.trail ? [...geom.attributes.position.array.slice(0, count * 6),
+          ...geom.attributes.uv.array.slice(0, count * 4)] : [];
+        if (layer.trail && layer.erosion)
+          for (let j = 0; j < count * 2; j++) strip.push(geom.attributes.p9.getY(j));
+        const pose = geom.morphAttributes.position || ["Temp_Mesh4", "PantheonSllide"].includes(layer.name)
+          ? geom.attributes.position.array.slice(0, 24) : [];
+        state.push([key, count, ...actor.root.position.toArray(), ...actor.root.quaternion.toArray(),
+          ...batch.mesh.quaternion.toArray(), ...pose, ...strip]);
+      }
+    }
+    return JSON.stringify(state.sort());
+  }
   const past = new Map(),
     sign = seat ? -1 : 1;
   const world = (p, f, y = 0) => [
@@ -1009,7 +1040,7 @@ window.replay = async (url) => {
         /^(ready_|stance_)/.test(stage)
       ) {
         const desired =
-          group === "pantheon" ? (0.3 * 1.05) / 1.3 :
+          group === "pantheon" && a.key.startsWith("travel/") ? 240 / 1350 :
           group === "ekko" && stage === "end" ? 140 / 375 :
           group === "ekko" && stage.startsWith("r-RewindPose") ? .538 :
           group === "ekko" && stage === "r-Tar_Impact" ? .4 :
@@ -1159,47 +1190,68 @@ window.replay = async (url) => {
       if (path) {
         const age = tick - path.start;
         if (path.kind === "pantheon") {
-          check(
-            "scale/" + a.system,
-            approach(a.scale[0], (0.3 * 1.05) / 1.3, 0.0001),
-          );
-          const stage = a.system.split("/")[1],
-            intervals = {
-              comet: [4, 13],
-              landing: [13, 26],
-              slide: [13, 26],
-              damage: [13, 27],
-              aftershock: [27, 45],
-            };
-          check(
-            "phase/" + stage,
-            age >= intervals[stage][0] && age < intervals[stage][1],
-          );
-          const dir = (path.team === "Blue" ? -1 : 1) * sign,
-            end = world(path.path[0], f);
-          if (stage === "aftershock")
-            check(
-              "aftershock parent",
-              almost(a.position, [
-                end[0],
-                0,
-                end[2] - ((450 * 0.3 * 1.05) / 1.3) * dir,
-              ]),
-            );
-          if (stage === "slide" || stage === "damage") {
-            const progress = Math.min(1, (age - 13) / 13);
-            const remaining =
-              stage === "slide" ? (1 - progress) ** 2 : 1 - progress;
-            check(
-              stage + " trajectory",
-              almost(a.position, [end[0], 0, end[2] - 120 * dir * remaining]),
-            );
+          const stage = a.system.split("/")[1];
+          const scale = 240 / 1350, launch = .8, plant = 1, dive = 1.15;
+          const slam = 1.55, shock = slam + .64;
+          const intervals = {
+            indicator_blue: [0, shock], indicator_red: [0, shock],
+            spear_flight: [launch, 4.3], spear_impact: [plant, 2.6], comet: [dive, 2.7],
+            landing: [slam, 2.4], slide: [slam, 2.5], damage: [slam, 2.7], aftershock: [shock, 2.1],
+          };
+          const [start, duration] = intervals[stage], t = age / 20 - start;
+          check("phase/" + stage, t >= 0 && t < duration && Math.abs(a.start - path.start - start * 20) < 1e-6);
+          const dir = (path.team === "Blue" ? -1 : 1) * sign, end = world(path.path[0], f);
+          const at = (behind, height = 0) => [end[0], height, end[2] - behind * dir];
+          if (stage.startsWith("indicator_")) {
+            const ally = Number(path.team === "Red") === seat;
+            check("indicator follows viewer", stage === (ally ? "indicator_blue" : "indicator_red"));
+            check("warning age at deployment", approach(a.sampleAge, t, 1e-6));
+            check("stationary indicator at first impact", almost(a.position, at(240)));
+            const actor = fx.instances.get(a.key).actor;
+            if ([1, 6, 14, 22, 32].includes(age)) {
+              const visible = [...actor.batches.values()].filter(b => b.mesh.visible).map(b => b.mesh.name);
+              const base = ally ? ["UnderFill1", "base dark", "Ring_A", "Waves_A"] : ["UnderFill", "base", "team_indicator_red"];
+              const delays = ally ? { GroundLines4: 5, GroundLines3: 20, "Energy Push": 30 } :
+                { GroundLines: 20, GroundLines1: 20, Energy: 30 };
+              check("warning base", base.every(n => visible.includes(n)));
+              for (const [name, delay] of Object.entries(delays))
+                check("warning delay/" + name, visible.includes(name) === (age > delay));
+            }
+            if (age === 34) {
+              const layers = [...actor.batches.values()].filter(b => b.mesh.visible);
+              check("complete native warning", layers.length === (ally ? 7 : 6));
+              for (const batch of layers) {
+                const marker = ["Ring_A", "Waves_A", "team_indicator_red"].includes(batch.mesh.name);
+                const point = new Vector3().fromArray(batch.data.array, 1)
+                  .multiply(actor.root.scale).applyQuaternion(actor.root.quaternion).add(actor.root.position);
+                check("warning layer " + batch.mesh.name, almost(point.toArray(), marker ? end : at(240 - 775 * scale, 10 * scale)));
+              }
+            }
           }
-          if (stage === "landing")
-            check(
-              "landing",
-              almost(a.position, [end[0], 0, end[2] - 120 * dir]),
-            );
+          if (stage === "spear_flight" || stage === "comet") {
+            const spear = stage === "spear_flight", range = spear ? 3350 : 2000;
+            const seconds = range / (spear ? 14000 : 5000), remaining = Math.max(0, 1 - t / (spear ? .2 : seconds));
+            const arc = (spear ? 25 : 50) * seconds ** 2 * remaining * (1 - remaining);
+            check(stage + " trajectory", almost(a.position, at((spear ? 0 : 240) + range * scale * remaining,
+              scale * ((spear ? 0 : 50) + .24 * range * remaining + arc))));
+            check(stage + " follows velocity", almost(
+              new Vector3(0, 1, 0).applyQuaternion(new Quaternion().fromArray(a.orientation)).toArray(),
+              new Vector3(0, -.24, dir).normalize().toArray()));
+            const release = spear ? .2 : .4;
+            check(stage + " release", t + 1e-9 >= release ? approach(a.cutoff, release, 1e-6) : a.cutoff === undefined);
+          }
+          if (stage === "spear_impact") check("impact stays on spear mark", almost(a.position, end));
+          if (stage === "aftershock") {
+            const axis = new Vector3(-1, 0, 0).applyQuaternion(new Quaternion().fromArray(a.orientation));
+            check("shock inherits the original -450 offset", axis.z * dir > .98 &&
+              almost(a.position, new Vector3().fromArray(end).addScaledVector(axis, -80).toArray()));
+          }
+          if (stage === "slide" || stage === "damage") {
+            const u = t >= .633 ? 1 : Math.min(1, (3400 - 2000 * t) * t / 1350);
+            const height = scale * 50 * (1350 / (3400 - 4000 * t + 1e-5)) ** 2 * u * (1 - u);
+            check(stage + " trajectory", almost(a.position, at(240 * (1 - u), height)));
+          }
+          if (stage === "landing") check("landing", almost(a.position, at(240)));
         }
         if (
           path.kind === "sacrifice" &&
@@ -1330,38 +1382,108 @@ window.replay = async (url) => {
         );
       }
     }
-    for (const [owner, e] of fx.arrivals.entries) {
-      const p = paths.find((p) => p.owner === owner),
-        age = tick - p.start;
-      check("spear-lifetime", e.spear.visible === age < 26);
-      check("silhouette-lifetime", e.proxy.visible === (age >= 4 && age < 26));
-      if (e.proxy.visible) {
-        check(
-          "clip/" + e.clip,
-          e.clip ===
-            (age < 13 ? "pantheon_spell4_fly" : "pantheon_spell4_slide"),
-        );
-        trace(
-          e.clip,
-          tick,
-          e.proxy.position.toArray(),
-          e.proxy.scale.toArray(),
-          p.start,
-          composites,
-        );
+    for (const p of paths.filter(p => p.kind === "pantheon" && tick >= p.start && tick < p.end)) {
+      const owner = p.owner, age = tick - p.start;
+      const spear = stage => fx.instances.get("travel/" + owner + "/" + p.start + "/pantheon/spear_" + stage)?.actor;
+      const visible = (stage, layer) => spear(stage)?.root.children.some(mesh => mesh.visible && mesh.name === layer);
+      check("single flying spear", !!visible("flight", "spear") === (age >= 16 && age < 20));
+      for (const layer of ["spear1", "spear2"])
+        check("planted spear/" + layer, !!visible("impact", layer) === (age >= 20 && age < 45));
+      if (age === 20) check("impact flash on contact", visible("impact", "Hit") && visible("impact", "Hit3"));
+      if (age === 18 || age === 19) check("moving spear ribbons", visible("flight", "Pantheon"));
+      const arrival = key => fx.instances.get("travel/" + owner + "/" + p.start + "/pantheon/" + key)?.actor;
+      if (age === 20 || age === 22) {
+        const actor = spear("flight");
+        const scale = 240 / 1350;
+        const end = world(p.path[0], f);
+        const dir = (p.team === "Blue" ? -1 : 1) * sign;
+        const axis = new Vector3(0, -.24, dir).normalize();
+        for (const [name, offset, tile] of [
+          ["Pantheon", 40, 700], ["Pantheon1", 20, 1200], ["Pantheon2", 20, 1200], ["Pantheon4", 40, 700],
+        ]) {
+          const mesh = actor.root.children.find(m => m.visible && m.name === name);
+          check("flying ribbons retained/" + name, !!mesh);
+          if (!mesh) continue;
+          const { position, p2, uv } = mesh.geometry.attributes;
+          const tip = new Vector3().fromBufferAttribute(position, 0)
+            .lerp(new Vector3().fromBufferAttribute(position, 1), .5);
+          const expected = new Vector3(...end).addScaledVector(axis, offset * scale);
+          check("scaled spear ribbon endpoint/" + name, actor.root.localToWorld(tip).distanceTo(expected) < .01);
+          check("transparent terminal pair/" + name, p2.getZ(0) === 0 && p2.getZ(1) === 0);
+          check("spear UV keeps native arc length/" + name, approach(uv.getX(0) * tile, Math.hypot(3350, 804)));
+        }
       }
-      if (e.spear.visible)
-        trace(
-          "arrival_spear",
-          tick,
-          e.spear.position.toArray(),
-          e.spear.scale.toArray(),
-          p.start,
-          composites,
-        );
-      if (age < 26) check("arrival hides troop", !m.actors.has(owner));
+      if (age >= 45 && age <= 75) {
+        const body = m.actors.get(owner);
+        check("deployment uses Pantheon body", body?.profile.asset === "pantheon");
+        check("deployment grants no full-stack glow", !fx.trace().some(effect => effect.system === "pantheon/enraged"));
+      }
+      if (age < 16) check("warning alone before launch",
+        ["spear_flight", "spear_impact", "comet", "landing", "slide", "damage", "aftershock"].every(stage => !arrival(stage)));
+      const own = Number(p.team === "Red") === seat;
+      check("only one warning, removed with slide",
+        !!arrival("indicator_blue")?.drawn === (own && age <= 43) &&
+        !!arrival("indicator_red")?.drawn === (!own && age <= 43));
+      for (const [stage, layer, expected] of [
+        ["comet", "Temp_Mesh4", age >= 23 && age < 31],
+        ["slide", "PantheonSllide", age >= 31 && age <= 43],
+      ]) {
+        const actor = arrival(stage);
+        const mesh = actor?.root.children.find(m => m.name === layer && m.visible);
+        check("silhouette-lifetime/" + stage, !!mesh === expected);
+        if (mesh) {
+          const clip = stage === "comet" ? "pantheon_spell4_fly" : "pantheon_spell4_slide";
+          check("animated " + clip, actor.track.shapes[actor.track.layers.findIndex(l => l.name === layer)]
+            .userData.poseTimes.length > 1);
+          trace(clip, tick, actor.root.position.toArray(), actor.root.scale.toArray(), p.start, composites);
+        }
+      }
+      if (age >= 31 && age <= 43) {
+        const slide = arrival("slide").root, wave = arrival("damage").root;
+        check("comet and wave share altitude and pitch", slide.position.equals(wave.position) &&
+          slide.quaternion.equals(wave.quaternion));
+        const crest = wave.children.find(m => m.name === "Temp_Mesh1" && m.visible);
+        check("unshifted wave mesh", crest && approach(crest.position.y, 0) && approach(wave.scale.x, 80 / 450, 1e-6));
+      }
+      for (const e of f.cues ?? []) {
+        if (e.fact.kind !== "actionPhase" || e.fact.data.phase !== "deploy:hit" ||
+            e.fact.data.source.owner !== owner) continue;
+        check("sweep damage has no per-target particle", !fx.instances.has("phase/" + e.seq) &&
+          ![...fx.instances.values()].some(i => i.name.startsWith("pantheon/") && i.hitReceiver === e.fact.data.target));
+      }
+      if (age === 43 || age === 44) {
+        const crest = arrival("damage")?.root.children.some(m => m.visible && m.name === "Temp_Mesh1");
+        check("wave hands off once to shock", !!crest === (age === 43) &&
+          !!arrival("aftershock")?.drawn === (age === 44));
+      }
+      if (age === 48 || age === 54 || age === 60) {
+        const strips = arrival("slide").root.children.filter(m => m.visible && m.name.startsWith("MakerTrench"));
+        check("glow expires before dark trenches", strips.length === (age === 48 ? 4 : 2));
+        for (const name of ["MakerTrench1", "MakerTrench4"]) {
+          const g = strips.find(m => m.name === name).geometry;
+          // Points are submitted newest first. The texture dissolves by point
+          // age, so the landing end recedes while the spear end is still dark.
+          const drive = g.attributes.p9;
+          const firstBorn = g.drawRange.count / 3 + 1;
+          check(name + " erosion by birth time", drive.getY(0) === 0 &&
+            (age === 48 ? drive.getY(firstBorn) === 0 :
+              age === 54 ? drive.getY(firstBorn) > .5 && drive.getY(firstBorn) < .75 :
+                drive.getY(firstBorn) > 1.4));
+        }
+      }
+      if (age < 45) check("arrival hides troop", !m.actors.has(owner));
     }
-    if (id === "pantheon" && [2, 9, 19, 26, 31, 60, 61, 90, 91].includes(tick))
+    if (id === "pantheon" && tick <= 102) {
+      if (tick >= 45) {
+        check("no duplicate spear during pickup", ![...fx.instances.values()].some(item => item.name === "pantheon/spear_impact" &&
+            item.actor?.root.children.some(m => m.visible && ["spear1", "spear2"].includes(m.name))));
+      }
+      if (tick === 102)
+        check("spear tail released", ![...fx.instances.values()].some(i => i.name.startsWith("pantheon/spear_")));
+      const state = arrivalState(tick, true);
+      if ([1, 5, 14, 15, 16, 18, 19, 20, 22, 23, 30, 31, 32, 38, 42, 43, 44, 45, 48, 50, 51, 54, 60, 69, 74, 75, 78, 101, 102].includes(tick)) arrivalSeeks.set(tick, [f, state]);
+    }
+    if (id === "pantheon" && [1, 6, 14, 15, 16, 18, 19, 20, 22, 23, 28, 30, 31, 32, 34, 37, 42, 43, 44, 45, 48, 51, 54, 60, 66, 75, 78, 132].includes(tick))
       capture(String(tick));
     if (id === "ekko" && [96, 106, 111, 115].includes(tick))
       capture(String(tick));
@@ -1429,6 +1551,12 @@ window.replay = async (url) => {
       e.fact.data.source.kind === id && e.fact.data.phase === "active:spin");
     check("dash reaches its native circular slash against a structure", !!tracks[prefix + "dash"] && !!phase &&
       tracks[prefix + "sweep"]?.start === phase.tick && tracks[prefix + "sweep"].first >= phase.tick);
+  }
+  for (const [tick, [f, continuous]] of arrivalSeeks) {
+    m.reset(f.presentation.cursor);
+    m.render({ ...f, cues: [] }, tick);
+    check("arrival replay restores layers, poses, trail points and UVs at T" + tick,
+      arrivalState(tick, false) === continuous);
   }
   if (id === "malphite" && detachedFrames.size) {
     // A seek initializes from one public snapshot with its event cursor advanced.
@@ -1538,6 +1666,7 @@ window.replay = async (url) => {
       baronSizing, bodyScales, ...(baronSocket.samples && {baronSocket})}),
     ...(shrinePositions.size && { shrineSamplePositions: shrinePositions.size }),
     ...(cometSeeks.length && {cometSeekError}),
+    ...(arrivalSeeks.size && {arrivalLayers}),
     motionEdges: [...motionEdges.values()],
     tracks,
     composites,

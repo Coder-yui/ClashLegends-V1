@@ -234,6 +234,9 @@ export function emissionTail(name: string) {
   if (name === "event_horizon/cage" || name === "event_horizon/cage_red") return 0.65;
   if (name === "explosive_cask/flight") return 0.4;
   if (name === "stasis/native/flight") return 1.2;
+  if (name === "pantheon/spear_flight") return 4; // Basic
+  if (name === "pantheon/comet" || name === "pantheon/damage") return 2;
+  if (name === "pantheon/slide") return 1.75; // MakerTrench1/4
   if (name === "voidmite/death") return 2; // The groundfroth emitted at 0.05 s outlives the death pose.
   if (name === "mega_inferno_bomb/missile") return 2;
   if (name === "tidal_wave/wave") return 2.025;

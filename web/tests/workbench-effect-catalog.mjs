@@ -43,6 +43,9 @@ for (const [kind, skills] of objects) {
     assert.equal(tap.length * 120, tap.near_width * 600);
     assert.equal(tap.far_width, tap.near_width);
     assert.deepEqual(byName["普攻"], ["pantheon/anim_ba_1_swipe", "pantheon/anim_ba_2_swipe"]);
+    for (const indicator of ["pantheon/indicator_blue", "pantheon/indicator_red"]) {
+      assert(byName["部署"].includes(indicator) && selected.includes(indicator) && equippedSystems(kind).includes(indicator));
+    }
     assert(!systems["pantheon/spear"] && !names.has("pantheon/spear"));
     for (const system of byName["技能 · 贯星长枪"]) {
       assert(selected.includes(system) && !equippedSystems(kind).includes(system));

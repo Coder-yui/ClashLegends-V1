@@ -219,6 +219,35 @@ try {
   const fourth = pantheon && frames.flatMap(f => f.units).find(u =>
     u.kind === melee && u.attack?.released && u.attack.cycle === 4);
   if (pantheon) assert.ok(fourth, "missing fourth Pantheon strike");
+  if (pantheon) {
+    const arrival = frames.flatMap(f => f.effectPaths ?? []).find(p => p.kind === melee && p.owner === fourth.id);
+    assert.ok(arrival, "missing deployment path in live match");
+    assert.equal(arrival.impact - arrival.start, 45);
+    const prefix = "travel/" + arrival.owner + "/" + arrival.start + "/pantheon/";
+    const indicator = fourth.team === match.me ? "indicator_blue" : "indicator_red";
+    for (const age of [20, 0, 31, 44, 45, 51, 20]) {
+      const tick = arrival.start + age;
+      await slider.fill(String(tick));
+      await blue.waitForFunction(([t, prefix, id, visible]) => {
+        const f = window.renderFrames.at(-1);
+        return f?.tick === t && f.effects?.some(e => e.key.startsWith(prefix)) &&
+          (!visible || f.actions?.some(a => a.id === id));
+      }, [tick, prefix, arrival.owner, age >= 45]);
+      const sample = await blue.evaluate(([prefix, id]) => {
+        const f = window.renderFrames.at(-1);
+        return { parts: f.effects.filter(e => e.key.startsWith(prefix)), pose: f.actions.find(a => a.id === id) };
+      }, [prefix, arrival.owner]);
+      const parts = sample.parts.map(e => e.key.slice(prefix.length));
+      assert.deepEqual(parts.filter(k => k.startsWith("indicator_")), age < 44 ? [indicator] : []);
+      assert(sample.parts.every(e => e.scale.every(x => Math.abs(x - 8/45) < 1e-6)));
+      if (age === 0) assert.deepEqual(parts, [indicator]);
+      if (age === 20) assert(parts.includes("spear_impact") && parts.includes("spear_flight"));
+      if (age === 31) assert(parts.includes("damage") && parts.includes("slide"));
+      if (age === 44 || age === 45) assert(parts.includes("aftershock"));
+      assert.equal(sample.pose?.clip, age < 45 ? undefined : age === 45 ? "Spell4_Hit" : "Spell4_Hit_ToIdle");
+      console.log("Deployment replay", age, parts, sample.pose?.clip);
+    }
+  }
   const requests = pantheon ? [1, 2, 3, 4].map(cycle => ({ kind: melee, cycle })) : [{ kind: melee }];
   requests.push({ kind: "ashe" });
   const releases = requests.map(({ kind, cycle }) => {

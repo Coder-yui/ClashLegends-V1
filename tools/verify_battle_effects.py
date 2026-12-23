@@ -163,21 +163,15 @@ def verify(source, wadtools, reader=None, patterns=()):
         files == {f.name for f in MEDIA.iterdir() if f.is_file()},
         "Unreferenced published files",
     )
-    companions = {}
-    for manifest in ["pantheon-arrival-assets.json", "reksai-rock-assets.json"]:
-        data = read_json(ROOT / "web/src" / manifest)
-        if not patterns:
-            for record in data["inputs"].values():
-                inputs[data["wad"]][record["chunk"]] = record
-        for file in data["files"].values():
-            path = Path(file)
-            if path.parent == Path("vfx"):
-                check(path.name in files, str(path))
-                continue
-            companions[path.name] = MEDIA.parent / "arrival" / path.name
-    check(set(companions.values()) == set((MEDIA.parent / "arrival").glob("*")), "Unreferenced companion files")
-    for name, path in companions.items():
-        check(hashlib.sha256(path.read_bytes()).hexdigest().startswith(name.split(".")[0]), name)
+    rocks = read_json(ROOT / "web/src/reksai-rock-assets.json")
+    if not patterns:
+        for record in rocks["inputs"].values():
+            inputs[rocks["wad"]][record["chunk"]] = record
+    arrival = MEDIA.parent / "arrival"
+    companions = {arrival / name for name in rocks["files"].values()}
+    check(companions == set(arrival.glob("*")), "Unreferenced companion files")
+    for path in companions:
+        check(hashlib.sha256(path.read_bytes()).hexdigest().startswith(path.stem), path.name)
     if reader and not source:
         raise ValueError("--reader requires --source")
     if reader:

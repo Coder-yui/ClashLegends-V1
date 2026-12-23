@@ -35,6 +35,37 @@ try {
       rows.push({ tick: tick(), systems: fx.map(e => [e.system, e.start, e.particles, e.hitReceiver]),
         sounds: sounds().map(s => [s.phase, s.position.x, s.position.y]) });
     }
+    // Two bodies touch the marker. The landing sound belongs to the path,
+    // while the later sweep can independently hit both recipients again.
+    for (const team of [0, 1]) {
+      await edit({ action: "clear" });
+      const y = team ? 460 : 820;
+      const ids = [];
+      for (const x of [340, 420]) {
+        await edit({ action: "deploy", team: 1 - team, card: "training_unit_dummy", x, y });
+        ids.push(window.frame.lab.selected);
+      }
+      await edit({ action: "deploy", team, card: "pantheon", x: 380, y });
+      const owner = window.frame.lab.selected;
+      const hits = new Map(ids.map(id => [id, []]));
+      while (tick() < 45) {
+        await step();
+        for (const { fact } of events()) {
+          if (fact.kind === "damage" && fact.data.source === owner)
+            hits.get(fact.data.target).push([tick(), fact.data.requested]);
+        }
+        if (tick() === 20) {
+          check(system("spear_impact").length === 1, "Missing or duplicate spear plant");
+          check(!sounds().length, "Added a recipient sound to the spear plant");
+          check(!effects().some(e => e.hitReceiver !== undefined), "Spear triggered Q effects");
+        }
+      }
+      for (const list of hits.values()) {
+        check(list.length === 2 && list[0][0] === 20 && list[0][1] === 120 &&
+          list[1][0] >= 31 && list[1][0] <= 44 && list[1][1] === 100,
+          "Wrong deployment damage " + JSON.stringify(list));
+      }
+    }
     await edit({ action: "clear" });
     // Diagonal aim allows an off-axis unit on the 40-unit grid. The second
     // centre is 198 forward and 28.3 across. Its radius crosses the side.
@@ -49,18 +80,22 @@ try {
     await edit({ action: "deploy", team: 0, card: "pantheon", skill: "pantheon.comet-spear", x: 380, y: 900 });
     const id = window.frame.lab.selected;
     let activations = 0;
-    while (tick() < 122) {
+    while (tick() < 151) {
       await step();
-      if (tick() < 46) continue;
+      if (tick() < 132) {
+        check(!system("enraged").length, "Premature full-stack effect");
+        check(!sounds().some(s => s.phase === "resource_full"), "Premature full-stack sound");
+      }
+      if (tick() < 75) continue;
       const t = tick();
       activations += sounds().filter(s => s.phase === "resource_full").length;
       check(!effects().some(e => e.hitReceiver !== undefined), "Basic attack emitted hit FX");
-      if ([49, 66, 86, 102].includes(t)) {
-        check(system([49, 86].includes(t) ? "anim_ba_1_swipe" : "anim_ba_2_swipe").length === 1, "Missing swipe");
+      if ([78, 95, 115, 131].includes(t)) {
+        check(system([78, 115].includes(t) ? "anim_ba_1_swipe" : "anim_ba_2_swipe").length === 1, "Missing swipe");
       }
-      if (sounds().length || [66, 86, 102, 104, 120, 122].includes(t)) record();
-      if (t >= 104) check(system("enraged")[0]?.start === 103, "Ready effect restarted");
-      if (t === 120) {
+      if (sounds().length || [95, 115, 131, 133, 149, 151].includes(t)) record();
+      if (t >= 133) check(system("enraged")[0]?.start === 132, "Ready effect restarted");
+      if (t === 149) {
         const root = window.scenes.map(s => s.getObjectByName("pantheon/enraged")).find(Boolean);
         const rig = window.rig(window.paint.actions.find(a => a.id === id).rig);
         const sources = new Map(), overlays = [];
@@ -140,15 +175,15 @@ try {
     await edit({ action: "deploy", team: 1, card: "training_unit_dummy", x: 380, y: 740 });
     const dummy = window.frame.lab.selected;
     await edit({ action: "deploy", team: 0, card: "pantheon", skill: "pantheon.comet-spear", x: 380, y: 820 });
-    while (tick() < 49) await step();
+    while (tick() < 78) await step();
     await edit({ action: "cast" });
     await step();
     await edit({ action: "select", id: dummy });
     await edit({ action: "kill", id: dummy });
-    while (tick() < 56) {
+    while (tick() < 85) {
       await step();
       check(!system("tap_hit").length && !sounds().some(s => s.phase.endsWith(":hit")), "Phantom hit");
-      if (tick() === 54) check(system("tap").length === 1, "No strike on miss");
+      if (tick() === 83) check(system("tap").length === 1, "No strike on miss");
     }
     let epoch = 8000;
     for (const [frame, expected] of captures.reverse()) {

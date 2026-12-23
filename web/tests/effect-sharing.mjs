@@ -7,19 +7,17 @@ const web = new URL("../", import.meta.url);
 const bundle = await build({
   stdin: { resolveDir: fileURLToPath(web), contents: `
     import { ParticleLibrary, systems } from "./src/effects/particles/index";
-    import { ArrivalModels } from "./src/effects/special/pantheon-arrival";
     window.check = async () => {
       const library = new ParticleLibrary();
-      const arrival = new ArrivalModels();
-      arrival.prepare();
       const names = Object.keys(systems).filter(name =>
-        /^(baron|jayce|ziggs)\\//.test(name) ||
-        ["mega_inferno_bomb/missile", "aurelionsol/idle_body_beam",
-         "pantheon/tap", "pantheon/tap_empowered", "pantheon/enraged"].includes(name));
+        /^(baron|jayce|ziggs|pantheon)\\//.test(name) ||
+        ["mega_inferno_bomb/missile", "aurelionsol/idle_body_beam"].includes(name));
       const tracks = Object.fromEntries(await Promise.all(names.map(async name =>
         [name, await library.load(name)])));
-      while (arrival.loading) await new Promise(resolve => setTimeout(resolve, 10));
-      if (!arrival.data) throw Error("Pantheon arrival failed");
+      const fly = tracks["pantheon/comet"].layers.find(l => l.name === "Temp_Mesh4");
+      const slide = tracks["pantheon/slide"].layers.find(l => l.name === "PantheonSllide");
+      if (!fly?.animationFile || !slide?.animationFile || fly.meshFile === slide.meshFile)
+        throw Error("Shared Pantheon skeleton must retain both clips");
       const bomb = tracks["mega_inferno_bomb/missile"];
       const basic = tracks["ziggs/missile"];
       const i = bomb.layers.findIndex(l => l.meshPivot);

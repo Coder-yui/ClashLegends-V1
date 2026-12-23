@@ -248,7 +248,7 @@ try {
       const outlines = () => page.evaluate(() => window.fxScene.getObjectByName("workbench-effect-range")
         .children.filter(o => o.visible).map(o => {
           const a = o.geometry.getAttribute("position");
-          return Array.from({ length: a.count }, (_, i) => [a.getX(i), a.getZ(i)]);
+          return Array.from({ length: a.count }, (_, i) => [a.getX(i) * o.scale.x, a.getZ(i) * o.scale.z]);
         }));
       const close = (a, b) => assert.ok(Math.abs(a - b) < 0.002, a + " vs " + b);
       for (const effect of ["sett/warning", "sett/min", "sett/max"]) {
@@ -287,6 +287,33 @@ try {
         await mount.click();
         await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
       }
+      for (const effect of ["pantheon/indicator_blue", "pantheon/indicator_red"]) {
+        await pick("pantheon", effect);
+        const lines = await outlines();
+        assert.equal(lines.length, 2);
+        const scale = 40 / await gridStep();
+        for (const [x, z] of lines[0]) close(Math.hypot(x, z) * scale, 36);
+        const [[left, back], [right, rear], ...arc] = lines[1].map(([x, z]) => [x * scale, z * scale]);
+        close(left, -80);
+        close(right, 80);
+        close(back, 260);
+        close(rear, 260);
+        close(arc[0][0], right);
+        close(arc.at(-1)[0], left);
+        close(Math.min(...arc.map(p => p[1])), -80);
+        for (const [x, z] of arc) {
+          assert(z <= .001);
+          close(Math.hypot(x, z), 80);
+        }
+        await toggle.click();
+        await guideVisible(false);
+        await toggle.click();
+        await guideVisible(true);
+        assert.deepEqual(await outlines(), lines);
+      }
+      await pick("pantheon", "pantheon/spear_impact");
+      const [plant] = await outlines(), plantScale = 40 / await gridStep();
+      for (const [x, z] of plant) close(Math.hypot(x, z) * plantScale, 36);
       for (const effect of ["pantheon/tap", "pantheon/tap_empowered"]) {
         await pick("pantheon", effect);
         const mount = page.getByRole("button", { name: "挂载到模型" });

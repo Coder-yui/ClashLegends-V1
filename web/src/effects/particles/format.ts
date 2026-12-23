@@ -112,7 +112,6 @@ export interface Track extends Header {
   createLive: ReturnType<typeof prepareLive>;
   createShards?: ReturnType<typeof prepareLive>;
   definitionBytes: number;
-  streakCenters: Map<number, number>;
   lateScreen: { value: T.Texture | null };
   lateScreenEncoded: { value: number };
   materials: T.ShaderMaterial[];

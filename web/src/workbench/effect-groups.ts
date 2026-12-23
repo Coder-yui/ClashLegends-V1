@@ -5,6 +5,7 @@ import {
   effectSkill,
   skillEffects,
   skinIdleHost,
+  stagedSystems,
   missiles,
   impacts,
   receiverHitSystems,
@@ -52,7 +53,6 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   malzahar: { "召唤物 · 虚灵": /^(voidling\/|malzahar\/(spawn|portal_|voidling_))/ },
   medium_lightning: { "建筑命中": /\/(tower_|disabled)/ },
   nexus: { "召唤物 · 小兵": /^minion\// },
-  pantheon: { "部署": /\/(comet|slide|landing|damage|aftershock)$/ },
   pillar_of_ice: { "部署": /\/pillar$/ },
   pool_of_reflection: { "护盾": /\/(shield|break)$/ },
   princess_tower: { "受损": /\/break_[12]$/, "死亡": /\/break_3$/ },
@@ -76,6 +76,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
 };
 
 function baseGroup(kind: string, system: string) {
+  if (kind === "pantheon" && stagedSystems.pantheon.includes(system)) return "部署";
   for (const [name, match] of Object.entries(cardGroups[kind] ?? {}))
     if (match.test(system)) return name;
   if ((rules as Record<string, {type?: string}>)[kind]?.type === "spell") return "法术";

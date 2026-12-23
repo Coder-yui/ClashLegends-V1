@@ -28,4 +28,5 @@ export function prepareLive(
   },
   sizeRules?: Record<number, { offset?: number; size?: number }>,
   emissionMeshes?: ReadonlyMap<number, EmissionSampler>,
+  hostDistance?: (seconds: number) => number,
 ): (seed: number) => LiveParticles;

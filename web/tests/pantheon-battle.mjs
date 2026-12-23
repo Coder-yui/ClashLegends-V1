@@ -25,7 +25,30 @@ try {
     const select = id => edit({ action: "select", id });
     async function step() {
       await edit({ action: "step" });
-      if (tick() < unit().deployStart) return;
+      if (tick() < unit().deployStart) {
+        if (scenario !== "normal") return;
+        const u = unit();
+        check(u.deployStart === 45 && u.readyTick === 75 && !u.attack, "early deployment");
+        check(events("damage").map(d => d.requested).join() === (tick() === 42 ? "100" : ""), "sweep contact");
+        // Paint traces only contain drawn particles. Check the creation step, the midpoint and the dummy's contact step.
+        if (![31, 37, 42].includes(tick())) return;
+        const part = name => window.paint?.effects.find(e => e.system === "pantheon/" + name);
+        for (let i = 0; i < 180 && (window.paint?.tick !== tick() || !part("damage") || !part("slide")); i++)
+          await new Promise(requestAnimationFrame);
+        check(!pose() && window.paint?.tick === tick(), "body visible during sweep");
+        check(!window.paint.effects.some(e => e.system.startsWith("pantheon/") && e.hitReceiver !== undefined),
+          "sweep damage emitted a contact particle");
+        const slam = 1.55;
+        const age = tick() / 20 - slam;
+        const behind = 240 * (1 - age * (3400 - 2000 * age) / 1350);
+        const z = u.y - window.frame.map.height / 2 + (u.team ? -behind : behind);
+        for (const name of ["damage", "slide"]) {
+          const effect = part(name);
+          check(effect && Math.abs(effect.start - slam * 20) < 1e-6 && Math.abs(effect.position[2] - z) < .01,
+            name + " expected Z " + z + " at T" + tick() + ", got " + JSON.stringify(effect));
+        }
+        return;
+      }
       for (let i = 0; i < 180 && (window.paint?.tick !== tick() || !pose()); i++)
         await new Promise(requestAnimationFrame);
       check(window.paint.tick === tick() && pose(), "missing paint");
@@ -114,7 +137,7 @@ try {
         casts.push(row);
       }
     }
-    async function until(ok, limit = 130) {
+    async function until(ok, limit = 150) {
       for (let i = 0; i < limit && !ok(); i++) await step();
       check(ok(), "timeout: " + ok);
     }
@@ -137,7 +160,7 @@ try {
       const clips = rows.slice(firstRow).filter((r, i, list) => r.clip !== list[i - 1]?.clip);
       check(clips.map(r => r.clip).join() === "Spell4_Hit,Spell4_Hit_ToIdle,Attack1,Attack2,Attack3,Attack2",
         "unexpected transition in deployment or rotation");
-      check(clips.slice(0, 3).map(r => r.tick).join() === "26,32,46", "deployment duration");
+      check(clips.slice(0, 3).map(r => r.tick).join() === "45,51,75", "deployment duration");
       check(hits.map(h => h.clip).join() === "Attack1,Attack2,Attack3,Attack2", "wrong rotation");
       check(hits.every((h, i) => h.tick === hits[0].tick + 18 * i), "wrong cadence");
       check(hits.every(h => h.tick - h.start === 3), "wrong windups");
@@ -184,18 +207,18 @@ try {
     await deploy(0);
     const start = releases.length;
     await until(() => unit().activity === "Windup");
-    check(unit().attack.release === 49, "initial deadline");
+    check(unit().attack.release === 78, "initial deadline");
     await edit({ action: "control", kind: "attackSlow" });
     await step();
-    check(unit().attack.release === 51, "revised deadline");
+    check(unit().attack.release === 80, "revised deadline");
     await until(() => releases.length === start + 2);
     const [slowed, normal] = releases.slice(start);
-    check(slowed.tick === 51 && slowed.rate === 500 && normal.rate === 1000 &&
+    check(slowed.tick === 80 && slowed.rate === 500 && normal.rate === 1000 &&
       normal.tick - normal.start === 3, "slow and recovery");
     const segment = rows.filter(r => r.scenario === scenario && r.tick >= slowed.start && r.tick < normal.start);
     check(segment.every((r, i) => !i || r.frame > segment[i - 1].frame), "frame reversed on speed change");
     const delta = t => segment.find(r => r.tick === t + 1).frame - segment.find(r => r.tick === t).frame;
-    check(Math.abs(delta(67) - delta(60) * 2) < .001, "rate did not double after slow expired");
+    check(Math.abs(delta(96) - delta(89) * 2) < .001, "rate did not double after slow expired");
     scenario = "hasteAura";
     await deploy(0, true);
     const boosted = releases.length;
@@ -234,7 +257,7 @@ try {
       const count = releases.length + i + 1;
       await until(() => releases.length === count);
       const last = releases.at(-1);
-      check(last.clip === "Attack" + (i + 1) && last.tick === 49 + i * 18, "wrong segment before return");
+      check(last.clip === "Attack" + (i + 1) && last.tick === 78 + i * 18, "wrong segment before return");
       await edit({ action: "control", kind: "root" });
       await select(victim);
       await edit({ action: "kill", id: victim });

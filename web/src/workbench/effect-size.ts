@@ -12,6 +12,7 @@ import {
   projectileScales,
   missiles,
   staffCrystalScale,
+  stagedSystems,
 } from "../effects/bindings/units";
 import {
   electrocute,
@@ -37,7 +38,7 @@ import {
   type LayerSizeRule,
 } from "../effects/size/dimensions";
 import { shieldSourceRadius, sizePolicy } from "../effects/size/policy";
-import { arrivalScale } from "../effects/special/pantheon-arrival";
+import { arrivalIndicators, arrivalScale } from "../bindings/pantheon-arrival";
 import { sourceSize, warningCenterReference } from "../effects/size/spell-references";
 import { formatScale, scaleRatio, type EffectRange } from "./effect-range";
 
@@ -60,7 +61,7 @@ export function stageScale(name: string, kind: string) {
   if (ownerScale[name]) return ownerScale[name];
   if (projectileScales[name]) return projectileScales[name];
   if (name === "kayn/dash") return (kind === "kayn_slayer" ? artScales.kayn_slayer : artScales.kayn) * 40;
-  if (/^pantheon\/(aftershock|comet|damage|landing|slide)$/.test(name)) return arrivalScale;
+  if (stagedSystems.pantheon.includes(name)) return arrivalScale;
   if (name.startsWith("ekko/r-RewindPose")) return .538;
   if (name === "ekko/end") return 140 / 375;
   if (name === "sona/wave") return .5;
@@ -204,6 +205,12 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return [`普通和红怒短刺从潘森中心向前 ${tap.length}，全宽 ${tap.near_width}。`,
       `两档按宽度等比缩放，横向和前向均为 ${formatScale(axes.scale)}。枪光高度跟随模型，倍率为 ${formatScale(axes.scaleY)}。`];
   }
+  if (stagedSystems.pantheon.includes(name)) return [
+    `整套入场特效按 240 ÷ 1350 ＝ 80 ÷ 450 缩放，战场倍率为 ${formatScale(arrivalScale)}。`,
+    arrivalIndicators.includes(name)
+      ? `${name === arrivalIndicators[0] ? "友方蓝色" : "敌方红色"}预警固定在撞地点，向前 6 格对准插矛点，随滑行剪影退场。`
+      : "预警后 0.80 秒飞矛，1 秒插地，1.55 秒撞地。彗星与气罩同步滑行 6 格，2.25 秒时实体取矛。",
+  ];
   if (name === "pantheon/enraged") return [
     ...rigBasis(name, kind, members),
     "满层时闪光一次，枪盾覆光随蒙皮保持到消耗。四个 DarkGlow 层的出生尺寸和偏移各乘原生绑定尺寸 × 0.005。",

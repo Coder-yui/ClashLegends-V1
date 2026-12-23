@@ -1,14 +1,14 @@
 import type { Motion } from "@vfx/engine/model/rig";
 
 // Simulate motion in native units so velocity-driven emitters receive the missile's speed.
-export function missileMotion(distanceAt: (time: number) => number): Motion {
+export function missileMotion(distanceAt: (time: number) => number, local = false): Motion {
   return {
     kind: "bone",
     target: null,
     anchor: {
       originAt: (t) => [0, 0, distanceAt(t)],
       basisInto: (_t, out) => {
-        out.set([-1, 0, 0, 0, 0, 1, 0, 1, 0]);
+        out.set(local ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : [-1, 0, 0, 0, 0, 1, 0, 1, 0]);
         return out;
       },
     },

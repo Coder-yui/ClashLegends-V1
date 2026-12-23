@@ -1,3 +1,5 @@
+import { arrivalSystems } from "../../bindings/pantheon-arrival";
+
 // Native mesh radius after expansion. Break effects inherit the matching shell scale.
 export const shieldSourceRadius: Readonly<Record<string, number>> = {
   "medium_lightning/shield": 156.478, // darkBubbleBack
@@ -265,7 +267,7 @@ export const sizeGroups = {
     "lulu/bolt", "lulu/pix",
     "malzahar/basic", "malzahar/portal_end", "malzahar/portal_start",
     "ornn/charge",
-    "pantheon/aftershock", "pantheon/comet", "pantheon/damage", "pantheon/landing", "pantheon/slide",
+    ...arrivalSystems,
     "reksai/knockup", "reksai/travel",
     "samira/bullet",
     "sivir/blade",

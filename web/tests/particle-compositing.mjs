@@ -27,6 +27,42 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
 
   window.impactPixels = () => impactPixels(T, ParticleActor, library, renderer, backdrop);
 
+  // Four 50/s strips last emit at 11/60 s, one step short of the mark.
+  // Isolate the ribbons so neither the spear nor its impact can cover a gap.
+  window.spearWakePixels = async () => {
+    const name = "pantheon/spear_flight", track = await library.load(name);
+    const fx = new ParticleActor(name, track);
+    const flight = window.arrivalFlight(name, new T.Vector3(), 1, window.arrivalScale);
+    flight.pose(flight.seconds, fx.root.position, fx.root.quaternion);
+    fx.onlyLayers = new Set(track.layers.filter(l => l.trail).map(l => l.name));
+    const field = new T.Scene(), view = new T.OrthographicCamera(-256, 256, 256, -256, 1, 2500);
+    field.background = new T.Color(0x202020);
+    view.up.set(0, 0, -1);
+    view.position.set(0, 1000, -192);
+    view.lookAt(0, 0, -192);
+    field.add(fx.root);
+    const gl = renderer.getContext(), pixels = new Uint8Array(256 * 256 * 4);
+    function draw(age, quality = "high") {
+      fx.sample(age, quality, new Set(), true, flight.seconds);
+      renderer.render(field, view);
+      gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      // Count lit cross sections 60–220 units behind the endpoint.
+      let lit = 0;
+      for (let y = 62; y < 142; y++) {
+        for (let x = 108; x < 148; x++) {
+          if (pixels[4 * (y * 256 + x)] > pixels[0] + 8) { lit++; break; }
+        }
+      }
+      return lit;
+    }
+    fx.setFlightPath({ ...flight, closeWakeAtHost: false });
+    const before = draw(.25);
+    fx.setFlightPath(flight);
+    const results = [before, draw(.25), draw(.95), draw(.25, "low")];
+    fx.dispose();
+    return results;
+  };
+
   // The shield's leading edge scrolls in from U > 1. Stretching the translucent
   // last texel over the mesh draws a second arc before the shield reaches it.
   window.shieldSwipePixels = async () => {
@@ -963,6 +999,9 @@ const bundle = await build({
     contents: `import * as T from "three";
       import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/effects/particles/index";
       import {tapRange} from "./src/effects/bindings/pantheon";
+      import {arrivalFlight} from "./src/effects/special/pantheon-arrival";
+      import {arrivalScale} from "./src/bindings/pantheon-arrival";
+      Object.assign(window, {arrivalFlight, arrivalScale});
       import {impactPixels} from "./tests/impact-centers.js";
       window.tapRange = tapRange;
       import {ruleEffectScale} from "./src/effects/size/calibration";
@@ -1009,6 +1048,9 @@ async function run(browser) {
   });
   await page.goto("http://vfx.test/");
   console.log("impact centres", await page.evaluate(() => window.impactPixels()));
+  const wake = await page.evaluate(() => window.spearWakePixels());
+  console.log("spear wake", wake);
+  assert(wake[0] === 0 && wake[1] >= 76 && wake[2] === 0 && wake[3] === wake[1], "spear wake handoff " + wake);
   const swipe = await page.evaluate(() => window.shieldSwipePixels());
   console.log("shield swipe", swipe);
   for (const { layer, counts } of swipe) {

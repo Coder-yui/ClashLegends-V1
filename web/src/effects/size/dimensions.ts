@@ -87,6 +87,7 @@ export function isAatroxFlex(name: string) {
 // Only attached systems have a native owner. A world-area emitter with
 // the same coefficient has no target box to sample.
 const spellBoundSystems = new Set([
+  "pantheon/spear_impact", // Unowned world point, so the offset factor defaults to one.
   "mega_inferno_bomb/hit",
   "voidfish_ranged/spawn", "voidfish_ranged/regeneration", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit",
   "medium_lightning/disabled", "medium_lightning/tower_hit",

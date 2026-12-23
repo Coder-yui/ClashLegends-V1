@@ -104,8 +104,12 @@ const observed = new Set(
 if (!structures && !roster) {
   for (const side of ["Blue", "Red"]) {
     const { tracks } = results["pantheon--" + side + "--0"];
+    const own = Number(side === "Red") === Number(seat);
+    const indicator = tracks[own ? "pantheon/indicator_blue" : "pantheon/indicator_red"];
+    assert.deepEqual([indicator?.start, indicator?.first, indicator?.last], [0, 1, 43]);
+    assert(!tracks[own ? "pantheon/indicator_red" : "pantheon/indicator_blue"]);
     assert(!tracks["pantheon/spear"] && !tracks["pantheon/idle_cape_screenspace"]);
-    for (const [suffix, start] of [["", 55], ["_empowered", 85]]) {
+    for (const [suffix, start] of [["", 80], ["_empowered", 110]]) {
       const strike = tracks["pantheon/tap" + suffix];
       const hit = tracks["pantheon/tap_hit" + suffix];
       assert.deepEqual([strike.start, strike.first, hit.start, hit.first], [start, start + 1, start + 5, start + 5]);
@@ -149,7 +153,7 @@ const expected = {
   fiddlesticks: ["channel"],
   heimerdinger: ["charged"],
   malzahar: ["portal_end"],
-  pantheon: ["tap", "tap_empowered", "tap_hit", "tap_hit_empowered", "enraged", "comet", "landing", "slide", "damage", "aftershock"],
+  pantheon: ["indicator_blue", "indicator_red", "spear_flight", "spear_impact", "tap", "tap_empowered", "tap_hit", "tap_hit_empowered", "enraged", "comet", "landing", "slide", "damage", "aftershock"],
   reksai: ["travel", "knockup"],
   void_spawn: ["trail"],
   twistedfate: ["fan", "red", "blue"],
@@ -208,7 +212,6 @@ for (const id of structures ? [
   "swap_m/avatar", "swap_r/avatar",
   "pantheon_spell4_fly",
   "pantheon_spell4_slide",
-  "arrival_spear",
   "rock_shards",
   "stasis/native/body",
   "morgana/rooted", "garen/silence",
