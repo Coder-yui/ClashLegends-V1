@@ -304,6 +304,24 @@ window.replay = async (url) => {
   const swingParticles = new Map();
   const castIds = new Set(), splatSeeks = [], deathSeeks = [], cometSeeks = [];
   const cometSeekError = {};
+  const apexSeeks = [], flashCenters = new Map();
+  const apexDraw = () => {
+    const result = [];
+    for (const [key, view] of fx.artillery)
+      result.push([key, ...view.root.position.toArray(), view.root.scale.x, view.uniforms.t.value]);
+    for (const [key, item] of fx.instances) {
+      if (!["heimerdinger/charged", "apex_turret/death"].includes(item.name) || !item.actor) continue;
+      for (const [index, batch] of item.actor.batches) {
+        if (!batch.mesh.visible) continue;
+        const count = batch.mesh.geometry.instanceCount;
+        result.push([key + "/" + index, ...item.position.toArray(), count,
+          ...batch.data.array.slice(0, count * 40)]);
+      }
+    }
+    // On a seek, Sparks and Embers first become visible in the same draw.
+    // Batch allocation order may differ. Compare their data by emitter ID.
+    return result.sort(([a], [b]) => a.localeCompare(b));
+  };
   const shrinePositions = new Set();
   const healRecipients = new Set();
   let shieldsOnly = 0;
@@ -338,11 +356,82 @@ window.replay = async (url) => {
       const socket = m.launches.get(shot.id)?.world;
       const point = shot.sourceKind === "evolution_turret"
         ? fx.comets?.views.get(shot.id)?.head.position
-        : fx.instances.get("shot/" + shot.id)?.position;
+        : fx.artillery.get("shot/" + shot.id)?.root.position ?? fx.instances.get("shot/" + shot.id)?.position;
       if (socket) check(shot.sourceKind + " starts at its release socket",
         point && socket.distanceTo(point) < .001);
       else if (shot.sourceKind === "ziggs") check("bomb starts at the published origin",
         point && almost(point.toArray(), world(shot.origin, f, 28)));
+    }
+    if (id === "apex_turret") {
+      const live = fx.trace();
+      check("removed basic particles stay absent", !live.some(e =>
+        ["apex_turret/smoke", "apex_turret/hit", "heimerdinger/apex"].includes(e.system)));
+      for (const cue of f.cues) {
+        if (cue.fact.kind !== "projectileHit" || cue.fact.data.source_kind !== id) continue;
+        const hit = live.find(e => e.key === "hit/" + cue.seq);
+        const d = cue.fact.data;
+        if (!d.empowered) {
+          check("ordinary fire does not trigger the energy burst", !hit);
+          continue;
+        }
+        check("charged contact starts on each victim on the collision tick",
+          hit?.system === "apex_turret/beam_hit" && hit.start === cue.tick && hit.hitReceiver === d.target);
+      }
+      const blasts = (f.effectPaths ?? []).filter(p => p.kind === "apex_blast" && tick < p.end);
+      check("one stationary ring per shell, never per victim", blasts.length ===
+        live.filter(e => e.system === "apex_turret/blast").length);
+      for (const p of blasts) {
+        const e = live.find(e => e.key === "blast/" + p.owner);
+        check("splash follows its damage disc", e && almost(e.position, world(p.path[0], f)) &&
+          e.start === p.start && e.scale.every(x => x === 40));
+      }
+      for (const s of f.shots.filter(s => s.sourceKind === id)) {
+        const e = live.find(e => e.key === "shot/" + s.id);
+        check("one flight for the released round", e?.system === (s.empowered ? "heimerdinger/charged" : "apex_turret/shell"));
+        if (s.empowered && s.born === tick) {
+          const active = m.actors.get(s.owner);
+          const pose = active.playing(true);
+          check("late upgrade keeps the original attack clock", pose.clip === "Attack_Beam" &&
+            approach(pose.time, 13 / 30, 1e-5) && approach(pose.weight, 1, 1e-5));
+          check("charged missile and weapon agree", almost(e.position,
+            active.socket("Buffbone_Glb_Weapon_1").getWorldPosition(new Vector3()).toArray()));
+        }
+      }
+      for (const e of live) {
+        if (["apex_turret/beam_cast", "heimerdinger/charged"].includes(e.system))
+          check("laser uses the calibrated width", e.scale.every(s => approach(s, .3, .0001)));
+        if (e.system === "apex_turret/beam_hit") {
+          check("charged hit uses the receiver scale", e.scale.every(s => approach(s, .4, .0001)));
+          const target = m.actors.get(e.hitReceiver);
+          if (target) {
+            const center = target.bodyPoint("center", new Vector3());
+            check("charged flash follows the hit body", almost(e.position, center.toArray()));
+            checkImpactCenter(fx.instances.get(e.key).actor, center);
+          }
+        }
+        if (e.system === "apex_turret/death") {
+          const actor = fx.instances.get(e.key).actor;
+          const layers = actor.track.layers;
+          const flash = actor.batches.get(0);
+          if (flash.mesh.visible) {
+            check("one burst creates five quads", flash.mesh.geometry.instanceCount === 5);
+            for (let i = 0; i < flash.mesh.geometry.instanceCount; i++) {
+              const center = actor.root.localToWorld(new Vector3().fromArray(flash.data.array, 40 * i + 1)).toArray();
+              if (!flashCenters.has(e.key)) flashCenters.set(e.key, center);
+              check("Flash stays at the shared birth pose as Root moves", almost(flashCenters.get(e.key), center));
+            }
+          }
+          check("only the four non-smoke emitters survive", layers.map(l => l.name).join("/") ===
+            "Flash/bubble/Sparks_01/Embers_01");
+        }
+        if (e.system === "apex_turret/beam_cast") {
+          const item = fx.instances.get(e.key);
+          const ring = m.actors.get(item.owner)?.socket("AlienInvader_Ring3");
+          check("charged cast follows Ring3", ring && almost(e.position, ring.getWorldPosition(new Vector3()).toArray()));
+        }
+      }
+      if ([30, 33, 36, 58, 61, 64, 65, 66, 69, 78, 85, 86, 151, 153, 158, 167].includes(tick))
+        apexSeeks.push([f, apexDraw()]);
     }
     // Measure transitions from the same mixer that supplies the effect sockets.
     // Remember the first observation of a pair, including interrupted re-entry.
@@ -573,7 +662,7 @@ window.replay = async (url) => {
           deathSeeks.push({f, key, at: part.position.toArray(), q: part.rotation.toArray(), age: part.sampleAge});
         if (id === "apex_turret" && elapsed < path.pose.cast_end-path.start) {
           const root = m.actors.get(path.owner)?.socket("Root");
-          check("turret explosion follows Root during collapse", part && root && almost(part.position.toArray(), root.getWorldPosition(new Vector3()).toArray()));
+          check("turret emitter follows Root during collapse", part && root && almost(part.position.toArray(), root.getWorldPosition(new Vector3()).toArray()));
         }
       }
       if (attacks) for (const [key, item] of fx.instances) {
@@ -1040,6 +1129,7 @@ window.replay = async (url) => {
         /^(ready_|stance_)/.test(stage)
       ) {
         const desired =
+          a.system === "heimerdinger/charged" ? .3 :
           group === "pantheon" && a.key.startsWith("travel/") ? 240 / 1350 :
           group === "ekko" && stage === "end" ? 140 / 375 :
           group === "ekko" && stage.startsWith("r-RewindPose") ? .538 :
@@ -1086,13 +1176,9 @@ window.replay = async (url) => {
       }
       if (stage === "charged" && group === "heimerdinger") {
         const shot = f.shots.find((s) => s.id === Number(a.key.split("/")[1]));
-        if (shot && tick - shot.born >= 2)
-          check(
-            "piercing-laser",
-            shot.volley &&
-              a.start === shot.born &&
-              almost(a.position, world(shot.position, f, 46.75)),
-          );
+        if (shot && tick - shot.born >= 1)
+          check("piercing-laser", shot.empowered && !shot.target && a.start === shot.born &&
+            almost(a.position, world(shot.position, f, a.position[1])));
       }
       if (a.key.startsWith("tap/")) {
         const [, caster, impact] = a.key.split("/").map(Number);
@@ -1590,6 +1676,16 @@ window.replay = async (url) => {
       errors.add(JSON.stringify({tick:f.tick, at, q, age, atSeek:part?.position, rotation:part?.rotation, now:part?.sampleAge}));
     check("death particle keeps its source socket and age on direct seek",
       !!part && almost(at, part.position.toArray()) && almost(q, part.rotation.toArray()) && approach(age, part.sampleAge));
+  }
+  for (const [f, expected] of apexSeeks) {
+    m.reset(f.presentation.cursor);
+    m.render({ ...f, cues: [] }, f.tick);
+    const actual = apexDraw();
+    check("shell, splash, laser and collapse births survive a seek at " + f.tick,
+      actual.length === expected.length && actual.every(([key, ...row], i) => {
+        const [id, ...sample] = expected[i];
+        return key === id && row.length === sample.length && almost(row, sample);
+      }));
   }
   for (const sample of cometSeeks) {
     m.reset(sample.f.presentation.cursor);

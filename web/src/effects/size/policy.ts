@@ -50,7 +50,7 @@ export const sizeGroups = {
     "baron/siege_glow", "baron/siege_cast", "baron/blue_ranged_glow", "baron/exalted_buf",
   ],
   rig: [
-    "apex_turret/beam_cast", "apex_turret/smoke",
+    "apex_turret/beam_cast",
     "aurelionsol/anim_r_cas", "aurelionsol/idle_body_beam", "aurelionsol/idle_body_beam_end", "aurelionsol/idle_skin_override",
     "azir/cast1", "azir/cast2", "azir/idle_collar_glow", "azir/idle_left_shoulder_glow", "azir/idle_right_shoulder_glow", "azir/idle_weapon_glow",
     "blitzcrank/ebuf", "blitzcrank/idle_steam",
@@ -117,6 +117,7 @@ export const sizeGroups = {
   bodyShield: Object.keys(shieldSourceRadius),
   targetLayers: [
     "anivia/hit",
+    "apex_turret/beam_hit",
     "blitzcrank/etar",
     "corki/hit",
     "garen/hit",
@@ -136,7 +137,6 @@ export const sizeGroups = {
     "pantheon/tap_hit", "pantheon/tap_hit_empowered",
     "baron/ranged_hit",
     "aatrox/passive_hit",
-    "apex_turret/hit",
     "ashe/hit", "ashe/volley_hit",
     "aurelionsol_q/end",
     "azir/hit",
@@ -256,7 +256,7 @@ export const sizeGroups = {
     "fiddlesticks/tether",
     "graves/missile",
     "gwen_tristana/missile",
-    "heimerdinger/apex", "heimerdinger/charged",
+    "heimerdinger/charged",
     "ivern/basic", "ivern/slam",
     "jack_in_the_box/missile",
     "jayce/bullet",

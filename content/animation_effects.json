@@ -3,7 +3,6 @@
     "Aatrox_ReSheath_fullbody_anm": {"fps": 30, "events": [{"system": "aatrox/passive_sheathe", "frame": 24, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
   },
   "apex_turret": {
-    "Attack1": {"fps": 30, "events": [{"system": "apex_turret/smoke", "frame": 8, "finish": true}]},
     "Attack_Beam": {"fps": 30, "events": [{"system": "apex_turret/beam_cast", "frame": 12, "bone": "AlienInvader_Ring3", "finish": true}], "skill": "apex_turret.hextech-piercing-laser"}
   },
   "aurelionsol": {

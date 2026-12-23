@@ -844,9 +844,125 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(trails[1].orbit / trails[0].orbit, ratio, "wind arc follows collision radius alone");
   if (trails[1].length < 2*trails[0].length || !trails[0].length)
     throw Error("haste trail too small for Herald " + JSON.stringify(trails));
+  // The two large turret actions share one ANM but not the release frame.
+  // Compare the blended live socket, rendered projectile and a source-less seek.
+  const turretSamples = [];
+  for (const [kind, cycle, clip, marker] of [
+    ["apex_turret", 1, "Attack1", .431667],
+    ["apex_turret", 1, "Attack_Beam", 13 / 30],
+    ["evolution_turret", 1, "Attack1", .425833],
+    ["evolution_turret", 2, "Attack2", .425833],
+  ]) {
+    view.reset();
+    const small = kind === "evolution_turret", laser = clip === "Attack_Beam";
+    const born = 360, start = born - (small ? 4 : 8);
+    const facing = {x: -.6, y: .8};
+    const gun = { ...unit(kind, 310), team: 0, structure: true, x: 380, y: 500, facing,
+      radius: rules[kind].radius, activity: "Windup", since: start,
+      attack: {start, release: born, end: start + (small ? 16 : 30), cycle, empowered: laser, released: false} };
+    const at = d => ({x: gun.x + d * facing.x, y: gun.y + d * facing.y});
+    const victim = {...unit("super_minion", 311), ...at(225)};
+    const step = laser ? 45 : small ? 25 : 21;
+    const shot = { id: 312, owner: gun.id, sourceKind: kind, team: 0, target: laser ? 0 : victim.id,
+      born, cycle, releaseFacing: facing, releaseRadius: gun.radius, origin: at(0),
+      position: at(step), empowered: laser, volley: false, direction: laser ? facing : null };
+    frame.units = [gun, victim];
+    frame.cues = [];
+    frame.shots = [];
+    await draw(start);
+    await draw(born - 1);
+    const rig = view.actors.get(gun.id);
+    const muzzle = () => rig.socket(small ? "Rocket" : "Buffbone_Glb_Weapon_1").getWorldPosition(v.clone());
+    const head = () => small ? view.effects.comets?.views.get(shot.id)?.head.position :
+      laser ? fx("shot/312")?.position : view.effects.artillery.get("shot/312")?.root.position;
+    const before = muzzle();
+    if (small && fx("unit/310/evolution_turret/spawn/repair")) throw Error("repair before cast");
+    if (small && cycle === 2) {
+      // A real instant repair has neither a current skill nor a visible loadout.
+      gun.castStart = gun.castEnd = gun.impactTick = born;
+    }
+    gun.activity = "Recover";
+    gun.attack.released = true;
+    frame.shots = [shot];
+    frame.cues = [{seq: ++seq, tick: born, fact: {kind: "fired", data: [gun.id, shot.target, shot.id]}}];
+    await draw(born, () => !!head());
+    const pose = rig.playing(true), launch = muzzle();
+    if (pose.clip !== clip) throw Error(kind + " expected " + clip);
+    near(pose.time, marker, clip + " marker");
+    near(pose.weight, 1, clip + " weight");
+    near(head().distanceTo(launch), 0, clip + " first frame");
+    if (small && cycle === 2) {
+      const repair = fx("unit/310/evolution_turret/spawn/repair");
+      if (repair?.start !== born || repair.stop !== born + 40) throw Error("instant repair missed its window");
+    }
+    frame.cues = [];
+    shot.position = at(2 * step);
+    await draw(born + 1);
+    const after = muzzle();
+    shot.position = at(4 * step);
+    await draw(born + 3);
+    const airborne = head().clone();
+    if (laser) {
+      near(airborne.y, launch.y, "laser retains release height");
+      near(airborne.x, sign * (shot.position.x - map.width / 2), "laser locked x");
+      near(airborne.z, sign * (shot.position.y - map.height / 2), "laser locked z");
+    }
+    frame.units = [victim];
+    view.reset();
+    await draw(born + 3, () => !!head());
+    const error = head().distanceTo(airborne);
+    near(view.launches.get(shot.id).world.distanceTo(launch), 0, clip + " recovered muzzle");
+    near(error, 0, clip + " flight on seek");
+    turretSamples.push({kind, clip, marker, before, launch, after, airborne, error});
+  }
+  // The disc fires from a masked attack on top of a moving idle. A seek
+  // must recover that exact pose even after the source has been destroyed.
+  const discSamples = [];
+  for (const cycle of [1, 2]) {
+    view.reset();
+    const born = 400, start = born - 1, readyTick = born - (cycle === 1 ? 1 : 174);
+    const facing = {x: .6, y: -.8};
+    const disc = { ...unit("sun_disc", 401), x: 140, y: 1020, team: 0, facing,
+      structure: true, radius: 50, readyTick, deployStart: readyTick - 60, activity: "Windup",
+      attack: { cycle, start, release: born, end: start + 30, released: false } };
+    const victim = { ...unit("super_minion", 402), x: 380, y: 700 };
+    const bolt = { id: 403, owner: disc.id, sourceKind: disc.kind, target: victim.id, team: 0,
+      born, cycle, releaseFacing: facing, releaseReadyTick: readyTick, releaseRadius: 50,
+      origin: {x: disc.x, y: disc.y}, position: {x: disc.x + 13.2, y: disc.y - 17.6} };
+    frame.units = [disc, victim];
+    frame.cues = [];
+    frame.shots = [];
+    await draw(start);
+    const rig = view.actors.get(disc.id);
+    const tip = () => rig.socket("joint2").getWorldPosition(v.clone());
+    const before = tip();
+    disc.activity = "Recover";
+    disc.attack.released = true;
+    frame.shots = [bolt];
+    frame.cues = [{seq: ++seq, tick: born, fact: {kind: "fired", data: [disc.id, victim.id, bolt.id]}}];
+    await draw(born, () => fx("shot/403")?.actor);
+    const launch = tip(), pose = rig.playing(true);
+    if (pose.clip !== "Attack" + cycle + "_BASE") throw Error("disc attack cycle " + cycle);
+    near(pose.time, .165, "disc release marker");
+    near(pose.weight, 1, "disc release weight");
+    near(fx("shot/403").position.distanceTo(launch), 0, "disc muzzle");
+    frame.cues = [];
+    bolt.position = { x: disc.x + 26.4, y: disc.y - 35.2 };
+    await draw(born + 1);
+    const after = tip();
+    bolt.position = { x: disc.x + 79.2, y: disc.y - 105.6 };
+    await draw(born + 5);
+    const airborne = fx("shot/403").position.clone();
+    view.reset();
+    frame.units = [victim];
+    await draw(born + 5, () => fx("shot/403")?.actor);
+    const error = fx("shot/403").position.distanceTo(airborne);
+    discSamples.push({cycle, before, launch, after, error});
+    near(error, 0, "disc flight on seek");
+  }
   view.dispose();
   canvas.remove();
-  return heights;
+  return { heights, discSamples, turretSamples };
 }
 
 const web = new URL("../", import.meta.url);
@@ -871,7 +987,7 @@ try {
     return r.abort();
   });
   await page.goto("http://anchors.test/");
-  for (const seat of [0, 1]) console.log({ seat, heights: await page.evaluate(seat => window.inspect(seat), seat) });
+  for (const seat of [0, 1]) console.log(JSON.stringify({seat, ...await page.evaluate(seat => window.inspect(seat), seat)}));
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

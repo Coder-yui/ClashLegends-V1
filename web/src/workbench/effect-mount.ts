@@ -93,6 +93,7 @@ export function receiverSocket(kind: string, name: string): Socket {
 }
 
 export function stageSizing(kind: string, name: string) {
+  if (name === "apex_turret/shell") return { scale: 1, range: undefined };
   const range = workbenchEffectRange(kind, name, false) ?? workbenchEffectRange(kind, name, true);
   const scale = range?.scale ?? ruleEffectScale[name] ?? fixedEffectScale[name] ?? phaseScales[name] ?? stageScale(name, kind);
   return {range, scale};
@@ -171,6 +172,30 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const growth = name.startsWith("baron/")
       ? rule?.active_skills?.find(s => s.id?.endsWith(".hand-of-baron"))?.body_scale_multiplier ?? 1 : 1;
     const base = { kind: host, profile, team, alternateForm, radius, growth, scale };
+    if (host === "apex_turret") {
+      const turret = rules.apex_turret;
+      const laser = name === "heimerdinger/charged";
+      if (laser || name === "apex_turret/shell") {
+        const skill = turret.active_skills[0];
+        const attack = laser ? profile.empoweredAttack! : profile.attacks[0];
+        const distance = laser ? skill.length : turret.range;
+        const seconds = distance / (laser ? skill.projectile_speed : turret.projectile_speed);
+        choices.push({ ...base, clip: attack.clip, skill: laser ? skill.id : undefined,
+          start: laser ? profile.empoweredAttack!.marker : attackClipMarker(profile, attack.clip),
+          flight: { distance, seconds }, scale: laser ? scale : 1, sockets: [{ bone: profile.hand }] });
+        continue;
+      }
+      if (name === "apex_turret/blast") {
+        choices.push({ ...base, scale: 1, sockets: [{ ground: true, z: turret.range }] });
+        continue;
+      }
+      if (name === "apex_turret/death") {
+        const { clip, ticks } = profile.death;
+        choices.push({ ...base, clip, sockets: [{ bone: "Root" }], scale: effectBody(profile.asset, 0, profile.scale).nativeScale!,
+          motion: { key: "death", clip, start: 0, end: ticks } });
+        continue;
+      }
+    }
     if (swing) {
       choices.push({...base, skill: alternateForm ? "aatrox.world-ender" : undefined, clip: swing[0], start: swing[1].time, sockets: [{bone: "C_Buffbone_GLB_Layout_Loc"}]});
       continue;

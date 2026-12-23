@@ -17,6 +17,7 @@ import {
 import {
   electrocute,
   electrocuteHeight,
+  apexBeamScale,
   fixedEffectScale,
   ownerScale,
   haymakerScale,
@@ -119,6 +120,13 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
+  if (name === "heimerdinger/charged")
+    return [`弹体倍率 ${formatScale(apexBeamScale)}，沿直线扫过矩形区域。弹头纵向按 220 / 380 校准，光环和电弧保留原始比例。`];
+  if (name === "apex_turret/beam_hit")
+    return [
+      `通用受击倍率 ${formatScale(worldPerParticleUnit)}。每个被激光扫到的地面敌人触发一次。`,
+      "挂点随受击者的主体中心移动。原版四层的尺寸和偏移均不随体型变化，底层蓝光在 0.3 秒内逐渐脱离。",
+    ];
   if (name === "convergent_pulse/hit") return [
     "仅供展台预览，普通和强化聚合脉冲均未启用。基础倍率 0.4。",
     "前四层尺寸随目标原生绑定尺寸变化，Electricity 的出生偏移也跟随目标尺寸。",

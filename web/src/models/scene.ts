@@ -26,6 +26,12 @@ import { castPack, modelBinding, followupProfile, clipTime, motionFor, profileFo
 import { enableStructureShadows } from "./surfaces.ts";
 import { type ModelAsset, ModelResources } from "./assets.ts";
 import { ActorModel } from "./actor.ts";
+import { blastHeight, withBeamTails } from "../effects/special/apex-artillery";
+import { discReleaseSocket } from "./player.ts";
+
+const animatedMuzzles = new Set([
+  "gnar", "siege_minion", "ranged_minion", "sun_disc", "apex_turret", "evolution_turret",
+]);
 
 export class BattleModels {
   private renderer: WebGLRenderer;
@@ -276,6 +282,7 @@ export class BattleModels {
     if (!target) return;
     const aim = resolveTargetPoint(target, "center", frame.map, this.me,
       (_id, part, out) => model?.bodyPoint(part, out), new Vector3());
+    if (shot.sourceKind === "apex_turret") resolveTargetPoint(target, "ground", frame.map, this.me, undefined, aim).setY(blastHeight);
     const height = this.actors.get(shot.owner)?.bodyPoint("center", this.vector).y ?? 32;
     homingPosition(shot, target, aim, this.launches.get(shot.id)?.world, height, tick, frame.map, this.me, this.vector);
     return projectBattlePoint(this.vector, frame.map);
@@ -339,7 +346,12 @@ export class BattleModels {
         continue;
       }
       // A just-finished cast can still own the exit into locomotion.
-      const skill = visibleSkill(unit) ?? track.keys.slice().reverse().find(([, p]) => p.skill)?.[1].skill;
+      let skill = visibleSkill(unit);
+      for (let i = track.keys.length - 1; !skill && i >= 0; i--) {
+        const pose = track.keys[i][1];
+        skill = pose.skill ?? (profile.empoweredAttack && pose.attack?.empowered
+          ? visibleSkill({ ...unit, attack: pose.attack }) : null);
+      }
       const actor = this.actorFor(id, profile, skill);
       if (!actor) continue;
       delete this.pendingMotion[id];
@@ -408,7 +420,8 @@ export class BattleModels {
       if (fired) actor.sample(motion, event.tick, false);
       if (fired) {
         // A late cue has the right clip time but the shooter's newer position and facing.
-        const useReleasePose = tick > event.tick && (u.kind === "gnar" || u.kind === "siege_minion" || u.kind === "ranged_minion") &&
+        const useReleasePose = tick > event.tick && animatedMuzzles.has(u.kind) &&
+          (u.kind !== "sun_disc" || Math.floor(tick) > event.tick || u.attack?.release !== event.tick) &&
           frame.shots.some(shot => shot.id === data[2] && shot.releaseFacing);
         if (!useReleasePose) {
           const world = hand!.getWorldPosition(this.vector).clone();
@@ -758,7 +771,7 @@ export class BattleModels {
     const anchoredShots = new Set<number>();
     for (const shot of frame.shots) {
       const tower = shot.sourceKind === "princess_tower";
-      if (!tower && shot.sourceKind !== "gnar" && shot.sourceKind !== "ranged_minion" && shot.sourceKind !== "siege_minion") continue;
+      if (!tower && !animatedMuzzles.has(shot.sourceKind)) continue;
       anchoredShots.add(shot.id);
       if (this.launches.has(shot.id)) continue;
       let world: Vector3 | undefined;
@@ -766,11 +779,21 @@ export class BattleModels {
         world = this.actors.get(shot.owner)?.hands[0]?.getWorldPosition(new Vector3());
       } else {
         const profile = profileFor({kind: shot.sourceKind, team: shot.team}, tick, this.me)!;
-        const sockets = this.load(profile)?.releaseSockets;
-        if (!sockets?.length) continue;
+        const asset = this.load(profile);
+        if (!asset) continue;
         const segment = shot.cycle ? shot.cycle - 1 : shot.segment ?? 0;
-        const local = sockets[segment % sockets.length];
         const owner = units.get(shot.owner);
+        const sockets = asset.releaseSockets?.attacks;
+        let local: Vector3 | undefined;
+        if (shot.sourceKind === "sun_disc") {
+          if (shot.releaseReadyTick === undefined || !shot.releaseFacing) continue;
+          local = discReleaseSocket(profile, asset, segment, shot.born - shot.releaseReadyTick);
+        } else if (shot.sourceKind === "apex_turret" && shot.empowered) {
+          local = asset.releaseSockets?.beam;
+        } else {
+          local = sockets?.[segment % sockets.length];
+        }
+        if (!local) continue;
         const facing = shot.releaseFacing ?? owner?.facing ?? {
           x: shot.position.x - shot.origin.x, y: shot.position.y - shot.origin.y,
         };
@@ -810,6 +833,7 @@ export class BattleModels {
           : actor?.root.position;
       },
       skin: (id) => this.actors.get(id)?.skinMeshes(),
+      deathClip: profile => this.load(profile)?.animations.find(c => c.name === profile.death.clip),
       socket: (id, name) => this.actors.get(id)?.socket(name),
       model: (id) => this.actors.get(id)?.root,
       playing: (id) => this.actors.get(id)?.playing(),
@@ -852,8 +876,9 @@ export class BattleModels {
     const units = new Map(frame.units.map((u) => [u.id, u]));
     this.consumeEvents(frame, tick, units);
     const discBases = this.sampleBodies(frame, units, deployed, tick, deathTick, bodies);
-    this.updateLaunches(frame, units, tick);
-    this.updateAttachments(frame, deployed, deathTick);
+    const visuals = withBeamTails(frame, deathTick);
+    this.updateLaunches(visuals, units, tick);
+    this.updateAttachments(visuals, deployed, deathTick);
     // Do not cut a hole before the backing mesh has actually arrived.
     const complete = visible.size === frame.units.length && ruins.size === (frame.ruinedTowers?.length ?? 0);
     const terrainFrame = complete ? frame : {

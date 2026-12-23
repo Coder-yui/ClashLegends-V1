@@ -56,7 +56,8 @@ import {
 } from "../effects/size/calibration";
 import { Choice } from "../controls";
 import type { Skill } from "../platform/api";
-import { workbenchEffectGroups, type EffectGroup } from "./effect-groups";
+import { ApexArtillery, apexBeamFlight, apexDeathPath, beamTravelTime, beamWarmup, blastHeight } from "../effects/special/apex-artillery";
+import { artilleryLabels, workbenchEffectGroups, type EffectGroup } from "./effect-groups";
 import { VoidRegeneration } from "../effects/special/void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "../bindings/tidal-wave";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
@@ -64,7 +65,7 @@ import {
   attachmentHeight,
   effectBody,
   effectTuning,
-  particleDimensions,
+  particleDimensions, referenceHeight,
   usesNativeBoundSize,
 } from "../effects/size/dimensions";
 import { effectMounts, mountLabel } from "./effect-mount";
@@ -161,7 +162,7 @@ const EffectPicker = memo(function EffectPicker({ groups, value, select }: {
   const [filter, setFilter] = useState("");
   const current = groups.find(g => g.name === filter && g.systems.includes(value));
   const items = (current ? [current] : groups).flatMap(g =>
-    g.systems.map(id => ({ id, name: id, sectionLabel: !current && groups.length > 1 ? g.name : undefined })));
+    g.systems.map(id => ({ id, name: artilleryLabels[id] ?? id, sectionLabel: !current && groups.length > 1 ? g.name : undefined })));
   const index = items.findIndex(item => item.id === value);
   function chooseGroup(group?: EffectGroup) {
     setFilter(group?.name ?? "");
@@ -184,7 +185,7 @@ const EffectPicker = memo(function EffectPicker({ groups, value, select }: {
         </div>
       )}
       <div className="wb-fx-switch">
-        <Choice compact label="原生特效" value={value} onChange={select} items={items} />
+        <Choice compact label={groups.some(g => g.systems.some(id => artilleryLabels[id])) ? "特效选择" : "原生特效"} value={value} onChange={select} items={items} />
         {items.length > 1 && <>
           <button type="button" aria-label="上一个特效" disabled={index <= 0}
             onClick={() => select(items[index - 1].id)}>‹</button>
@@ -210,6 +211,10 @@ export function EffectInspector({
   groups: EffectGroup[];
 }) {
   const [name, select] = useState(groups[0].systems[0]);
+  const custom = artilleryLabels[name];
+  const shell = name === "apex_turret/shell";
+  const laser = name === "heimerdinger/charged";
+  const collapse = name === "apex_turret/death";
   const [firstLayer, setFirstLayer] = useState(0);
   const [pageSize, setPageSize] = useState(emitterPageSize);
   useEffect(() => {
@@ -249,13 +254,13 @@ export function EffectInspector({
     workbenchEffectRange(kind, name, false), workbenchEffectRange(kind, name, true),
   ], [kind, name]);
   const range = enhanced ? enhancedRange ?? normalRange : normalRange ?? enhancedRange;
-  const baseScale = useMemo(() => previewScale(name, kind, members, team, selected),
+  const baseScale = useMemo(() => custom ? 1 : previewScale(name, kind, members, team, selected),
     [name, kind, members, team, selected]);
   const hasVariant = normalRange && enhancedRange && normalRange.label !== enhancedRange.label;
   const impact = impactCenters[name];
-  const sizeNotes = useMemo(() => workbenchSizeNotes(kind, members, name, normalRange, enhancedRange),
+  const sizeNotes = useMemo(() => custom ? [] : workbenchSizeNotes(kind, members, name, normalRange, enhancedRange),
     [kind, members, name, normalRange, enhancedRange]);
-  const policy = sizePolicy(name);
+  const policy = custom ? "world" : sizePolicy(name);
   const hasBodyLayers = (["rig", "rigLayers", "body", "sourceLayers", "targetLayers"].includes(policy) || name === "baron/body");
   const layerRules = particleSizeRules(name);
   const variableProperties = Object.values(layerRules ?? {});
@@ -313,13 +318,17 @@ export function EffectInspector({
     const handoff = name === "pantheon/spear_impact" || name === "pantheon/aftershock";
     const travel = name === "pantheon/spear_flight" ? spearDistance :
       name === "pantheon/comet" ? diveDistance : sweepDistance;
-    const maxZ = Math.max(stripLength, indicator ? sweep.range + margin : arrival ? travel / baseScale : arcZ,
+    const maxZ = Math.max(stripLength, shell ? battleRules.apex_turret.range : 0, indicator ? sweep.range + margin : arrival ? travel / baseScale : arcZ,
       ...points.map(p => p[1]));
     const center = (minZ + maxZ) / 2;
     const elevation = 54 * Math.PI / 180;
     let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
     let halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
-    let focusHeight = 0;
+    if (custom) {
+      halfHeight = shell ? battleRules.apex_turret.range * .61 : battleRules.apex_turret.splash_radius * 2;
+      halfWidth = halfHeight;
+    }
+    let focusHeight = shell ? blastHeight : 0;
     if (name === electrocute || name === stormsurge) {
       // Fit the strike top and the nearest edge of the radius guide in the same view.
       const highestPoint = name === stormsurge ? 1700 * stormsurgeRayScale : electrocuteHeight;
@@ -369,6 +378,7 @@ export function EffectInspector({
       previous = 0,
       lastRead = 0;
     const mountedActors: ParticleActor[] = [];
+    let artillery: ApexArtillery | undefined;
     let regeneration: VoidRegeneration | undefined;
     let rig: ActorModel | undefined;
     list([]);
@@ -446,9 +456,36 @@ export function EffectInspector({
       };
       raf = requestAnimationFrame(draw);
     }
-    void library.load(name).then(async (track) => {
+    const showArtillery = (muzzle: Vector3, pose?: () => void) => {
+      const round = artillery = new ApexArtillery(0, shell, 1);
+      const { range, projectile_speed } = battleRules.apex_turret;
+      const aim = new Vector3(0, blastHeight, mount || shell ? range : 0);
+      const duration = shell ? range / projectile_speed : .5;
+      if (!shell) round.root.position.z = aim.z;
+      scene.add(round.root);
+      list(round.root.children.map(layer => layer.name));
+      animate(duration, () => {
+        pose?.();
+        const t = time.current / duration;
+        if (shell) {
+          round.root.position.lerpVectors(muzzle, aim, t);
+          round.fly(muzzle, aim);
+        } else round.burst(t);
+        let drawn = 0;
+        for (const layer of round.root.children) {
+          layer.visible = !options.current.muted.has(layer.name);
+          if (layer.visible) drawn++;
+        }
+        return drawn;
+      });
+    };
+    async function loadPreview() {
+      if (custom && !mount) {
+        showArtillery(new Vector3(0, blastHeight, 0));
+        return;
+      }
+      const track = custom ? undefined : await library.load(name);
       if (!alive) return;
-      const hasSurface = track.layers.some(l => l.quadType === 11);
       if (mount) {
         const asset = mount.profile.asset === "aatrox-alt" ? await models.worldEnder() : await models.body(mount.profile);
         const pack = mount.clip && !asset.animations.some(c => c.name === mount.clip)
@@ -476,14 +513,28 @@ export function EffectInspector({
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
         const reach = Math.max(...[normalRange, enhancedRange].map(r => r ?
           Math.max(r.radius ?? 0, r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
-        halfHeight = Math.max(28, extent.length() * .61, reach * 1.14, (mount.flight?.distance ?? 0) * .8);
+        const distance = mount.flight?.distance ?? (custom ? mount.sockets[0].z ?? 0 : 0);
+        halfHeight = Math.max(28, extent.length() * .61, laser ? 0 : reach * 1.14, distance * .8);
         halfWidth = halfHeight;
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
-        if (mount.flight) focus.z += mount.flight.distance / 2;
+        if (mount.flight || custom) focus.z = distance / 2;
         orbit.target.copy(focus);
         camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
         orbit.update();
         orbit.saveState();
+        if (mount.flight || custom) {
+          model.mixer.setTime(mount.start ?? 0);
+          model.root.updateMatrixWorld(true);
+        }
+        if (!track) {
+          const start = mount.start ?? 0;
+          const node = shell ? model.socket(mount.sockets[0].bone!) : model.root;
+          if (!node) throw new Error("模型缺少炮口挂骨");
+          surface.dataset.model = mount.profile.asset;
+          setSkinName(mount.profile.asset);
+          showArtillery(node.getWorldPosition(new Vector3()), () => model.mixer.setTime(start + time.current));
+          return;
+        }
         const dimensions = particleDimensions(sizePolicy(name), name, mount.scale, model.effectBody);
         const receivers = receiverHitSystems.has(name) ? new Map([[1, body]]) : undefined;
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
@@ -491,10 +542,6 @@ export function EffectInspector({
         const mountedLayers = mount.onlyLayers;
         const build = name === "sun_disc/spawn";
         const destruction = name === "sun_disc/death";
-        if (mount.flight) {
-          model.mixer.setTime(mount.start ?? 0);
-          model.root.updateMatrixWorld(true);
-        }
         const bindings = mount.sockets.map(binding => {
           const node = binding.bone ? model.socket(binding.bone) : undefined;
           if (binding.bone && !node) throw new Error("模型缺少挂骨 " + binding.bone);
@@ -513,7 +560,12 @@ export function EffectInspector({
           effects.add(native.root);
           const release = mount.flight && node ? node.getWorldPosition(new Vector3()) : undefined;
           const flight = release && mount.flight ? { ...mount.flight, angle: 0, x: release.x, y: release.y, z: release.z } : undefined;
-          return { binding, native, node, target, flight };
+          const ray = laser && release ? apexBeamFlight(release, new Vector3(0, release.y, 0),
+            new Vector3(0, 0, 1), missileOrientation) : undefined;
+          if (ray) native.setFlightPath(ray);
+          if (collapse && clip) native.setFlightPath(apexDeathPath(clip, secondsAt(mount.profile.death.ticks),
+            model.root.scale.y, model.root.position.clone(), model.root.quaternion.clone()));
+          return { binding, native, node, target, flight, ray };
         });
         const offset = new Vector3(), up = new Vector3(0, 1, 0), zero = new Vector3(), aim = new Matrix4();
         const tuning = effectTuning[name]?.offset;
@@ -522,7 +574,7 @@ export function EffectInspector({
         surface.dataset.model = mount.profile.asset;
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
-        const duration = regeneration ? voidfish_ranged_single.active_skills[0].duration :
+        const duration = laser ? beamTravelTime + 1 : collapse ? .95 : regeneration ? voidfish_ranged_single.active_skills[0].duration :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
           tapRange[name] ? track.duration :
           mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? secondsAt(mount.motion.end) :
@@ -533,13 +585,13 @@ export function EffectInspector({
             ? clipTime(mount.motion, ticksAt(time.current), clip.duration)
             : time.current + (mount.start ?? 0);
           // Seeking to the last frame must not loop a one-shot back to its first pose.
-          model.mixer.setTime((build || destruction || tapRange[name] || name === "gnar/wallop_cracks") && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
-          if (destruction) model.root.visible = ticksAt(time.current) < mount.profile.death.ticks;
+          model.mixer.setTime((build || destruction || collapse || laser || tapRange[name] || name === "gnar/wallop_cracks") && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
+          if (destruction || collapse) model.root.visible = ticksAt(time.current) < mount.profile.death.ticks;
           const poseTime = action?.time ?? 0;
           if (clip) model.applyClipVisibility(clip.name, poseTime);
           model.root.updateMatrixWorld(true);
           let inputs = 0, drawn = 0;
-          for (const {binding, native, node, target, flight} of bindings) {
+          for (const {binding, native, node, target, flight, ray} of bindings) {
             const root = native.root;
             let particleTime = build ? time.current * discSpawnSeconds / duration :
               name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : time.current;
@@ -554,7 +606,10 @@ export function EffectInspector({
               native.innerFraction = opt.range.innerFraction;
               native.fieldRadius = opt.range.fieldRadius;
             }
-            if (flight) native.previewMotion(particleTime, flight);
+            if (ray) {
+              particleTime += beamWarmup;
+              ray.pose(particleTime, root.position, root.quaternion);
+            } else if (flight) native.previewMotion(particleTime, flight);
             else {
               if (binding.ground) root.position.set(binding.x ?? 0, 0, binding.z ?? 0);
               else if (node) node.getWorldPosition(root.position);
@@ -571,7 +626,8 @@ export function EffectInspector({
             }
             if (tuning) root.position.add(offset.fromArray(tuning).multiplyScalar(dimensions.scale).applyQuaternion(root.quaternion));
             camera.getWorldDirection(native.viewDirection);
-            native.sample(particleTime, opt.quality, opt.muted, true);
+            native.sample(particleTime, opt.quality, opt.muted, true,
+              ray && particleTime >= ray.seconds ? ray.seconds : Infinity);
             inputs |= native.inputs;
             drawn += native.drawn;
           }
@@ -587,8 +643,9 @@ export function EffectInspector({
         });
         return;
       }
+      if (!track) return;
       const native = new ParticleActor(name, track);
-      if (hasSurface) {
+      if (track.layers.some(l => l.quadType === 11)) {
         const useRecipient = receiverHitSystems.has(name) || name === "tidal_wave/haste";
         const profile =
           profileFor({ kind: useRecipient ? "super_minion" : skinIdleHost(name) ?? members[0] ?? kind, team }) ??
@@ -631,7 +688,12 @@ export function EffectInspector({
         native.hitOcclusion = library.hitOcclusion;
       }
       actor = native;
-      const flight: FlightPath | undefined = arrival ?? (normalRange?.tidal ? {
+      // The isolated ruler is in source units. Use the same launch steps and
+      // tail cutoff as the mounted preview, without a weapon offset.
+      const beamOrigin = new Vector3(0, referenceHeight, 0);
+      const ray = laser ? apexBeamFlight(beamOrigin, beamOrigin,
+        new Vector3(0, 0, 1 / (normalRange?.scale ?? baseScale)), missileOrientation) : undefined;
+      const flight: FlightPath | undefined = ray ?? arrival ?? (normalRange?.tidal ? {
         seconds: tidalTravelSeconds(tidal_wave, name),
         pose(age, position, rotation) {
           position.set(0, 0, tidalLayerDistance(tidal_wave, name, age) / normalRange.scale!);
@@ -639,7 +701,7 @@ export function EffectInspector({
         },
       } : arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
         (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale));
-      const stopAt = arrival?.seconds ?? previewEmissionEnd(name, normalRange);
+      const stopAt = laser ? beamTravelTime : arrival?.seconds ?? previewEmissionEnd(name, normalRange);
       if (flight) actor.setFlightPath(flight);
       if (handoff) arrivalHandoff(name, actor.root.position, actor.root.quaternion, -1, baseScale);
       if (indicator) actor.root.position.z = sweep.range;
@@ -660,7 +722,7 @@ export function EffectInspector({
       const replaced = name === "freeze/iceborn" ? freezeRimLayers : undefined;
       list(track.layers.map(l => l.name).filter(n => !replaced?.has(n)));
 
-      animate(indicator ? indicatorSeconds : track.duration, () => {
+      animate(laser ? beamTravelTime + 1 : collapse ? .95 : indicator ? indicatorSeconds : track.duration, () => {
         mixer?.setTime(time.current);
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);
@@ -674,19 +736,19 @@ export function EffectInspector({
         native.innerFraction = opt.range?.innerFraction;
         native.enemyTint = opt.team === 1;
         native.fieldRadius = opt.range?.fieldRadius;
-        if (flight) flight.pose(time.current, native.root.position, native.root.quaternion);
+        if (flight) flight.pose(time.current + (laser ? beamWarmup : 0), native.root.position, native.root.quaternion);
         else if (moving) native.previewMotion(time.current, opt.range?.flight, previewSpeed);
         else if (!handoff) native.root.position.y = opt.range?.height ?? 0;
         if (!opt.range?.flight && (name === "ashe/arrow" || name === "ashe/volley"))
           native.root.quaternion.copy(missileOrientation);
         native.sample(
-          indicator || arrival || handoff || name === "pantheon/landing"
+          laser ? time.current + beamWarmup : indicator || arrival || handoff || name === "pantheon/landing"
             ? arrivalSampleAge(time.current, indicator) : time.current,
           opt.quality,
           name === "pantheon/spear_impact" && time.current >= spearHold
             ? new Set([...opt.muted, ...plantedSpearLayers]) : opt.muted,
           moving,
-          stopAt !== undefined && time.current >= stopAt ? stopAt : Infinity,
+          stopAt !== undefined && time.current >= stopAt ? stopAt + (laser ? beamWarmup : 0) : Infinity,
           true,
         );
         backdrop.capture(
@@ -700,7 +762,8 @@ export function EffectInspector({
         );
         return native.drawn;
       });
-    }).catch((e) => {
+    }
+    void loadPreview().catch((e) => {
       if (alive) fail(String(e));
     });
     return () => {
@@ -716,6 +779,7 @@ export function EffectInspector({
         body.removeFromParent();
       }
       for (const native of mountedActors) native.dispose();
+      artillery?.dispose();
       regeneration?.dispose();
       rig?.dispose();
       actor?.dispose();
@@ -760,6 +824,10 @@ export function EffectInspector({
           `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${usesNativeBoundSize(name) ? "的原生绑定尺寸" : "身高"}调整${follows}` :
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
         <div className="wb-size-basis" aria-label="实战缩放依据">
+          {shell && <p>Attack1 第 12.95 帧从武器骨出弹，射程 {battleRules.apex_turret.range}，速度 {battleRules.apex_turret.projectile_speed}。</p>}
+          {custom && !shell && <p>地面冲击环半径 {battleRules.apex_turret.splash_radius}，火团与余烬持续 0.5 秒。</p>}
+          {laser && mount && <p>Attack_Beam 第 13 帧从武器骨出弹，沿炮台正前方穿透。</p>}
+          {collapse && <p>挂载后随 Death 动作从 Root 发射，闪光和火星出生后脱离炮身。</p>}
           {sizeNotes.map(note => <p key={note}>{note}</p>)}
           {impact && <p>单播保留原生高度。挂载时以原生 Y = {impact.y}
             {impact.offsetLayer !== undefined && ` × 第 ${impact.offsetLayer + 1} 层的出生偏移倍率`} 为基准，整组下移，保留层间高差。</p>}
@@ -787,7 +855,7 @@ export function EffectInspector({
         {mount && name === "sun_disc/spawn" && <p>随 {sun_disc.deploy_time} 秒部署动作播放，塔身升起时开始扬尘。</p>}
         {layers.length > 0 && <section className="wb-emitters">
           <div className="wb-title">
-            <h2>发射器 · {layers.length}</h2>
+            <h2>{custom ? "绘制层" : "发射器"} · {layers.length}</h2>
             {layers.length > pageSize && (
               <div className="wb-row">
                 <button
@@ -835,7 +903,7 @@ export function EffectInspector({
         </section>}
       </aside>
       <div className="wb-fx-stage">
-        <canvas key={name + (mount ? mountLabel(mount) : "")} ref={canvas} aria-label="原生粒子预览" />
+        <canvas key={name + (mount ? mountLabel(mount) : "")} ref={canvas} aria-label={custom ? "自制特效预览" : "原生粒子预览"} />
         <div className="wb-fx-guides">
           <div>
             {mounts.length > 0 && <button type="button" aria-pressed={!!mount} onClick={() => setOnModel(v => !v)}>挂载到模型</button>}

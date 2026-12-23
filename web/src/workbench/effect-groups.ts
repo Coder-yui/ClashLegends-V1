@@ -13,6 +13,11 @@ import {
 import { skillRangePhases } from "./skill-range";
 import type { Skill } from "../platform/api";
 
+export const artilleryLabels: Readonly<Record<string, string>> = {
+  "apex_turret/shell": "自制 · 火焰炮弹",
+  "apex_turret/blast": "自制 · 范围爆炸",
+};
+
 export type EffectGroup = { name: string; systems: string[] };
 
 // These stages are also exposed by the base rig, a related form or a public
@@ -32,7 +37,7 @@ const skillStages: Record<string, readonly string[]> = {
 // Pix's projectile is an attack on Pix and a summoned unit's effect on Lulu.
 const cardGroups: Record<string, Record<string, RegExp>> = {
   airdrop_bear: { "召唤物 · 提伯斯": /\/(body|arm|hand|leg|foot)$/, "普攻 · 提伯斯": /\/swipe/ },
-  apex_turret: { "普攻": /\/smoke$/ },
+  apex_turret: { "普攻": /^apex_turret\/(shell|blast)$/ },
   aurelionsol: { "普攻": /^aurelionsol_q/ },
   azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },
   belveth: { "召唤物 · 虚空鱼": /^voidfish/ },
@@ -122,7 +127,9 @@ export function workbenchEffectGroups(
     ]) owners.set(system, label);
   }
   const grouped = new Map<string, string[]>();
-  for (const system of names) {
+  // Procedural stages don't have a .vfx asset or a native loading entry.
+  const stages = kind === "apex_turret" ? [...Object.keys(artilleryLabels), ...names] : names;
+  for (const system of stages) {
     const name = owners.get(system) ?? baseGroup(kind, system);
     if (!grouped.has(name)) grouped.set(name, []);
     grouped.get(name)!.push(system);

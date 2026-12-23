@@ -1,8 +1,8 @@
 import { homingPosition } from "../geometry/anchors";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
-import { profileFor } from "../motion/index";
 import { nativeAreaRadius } from "./size/calibration";
 import { Quaternion, Vector3 } from "three";
+import { apexBeamFlight, beamTravelTime, beamWarmup, blastHeight } from "./special/apex-artillery";
 import { EvolutionComets } from "./special/evolution-comets";
 import { missile } from "./bindings/units";
 import { missileOrientation } from "./particles/index";
@@ -11,7 +11,6 @@ import type { EffectFrame } from "./frame";
 import { EffectScene, up } from "./scene";
 
 const { evolution_turret: evolutionRules } = battleRules;
-
 const zForwardShots = new Set([
   "gnar",
   "ziggs",
@@ -22,7 +21,6 @@ const zForwardShots = new Set([
   "kayle_ranged",
 ]);
 const baseHeight: Record<string, number> = {
-  apex_turret: 46.75,
   ashe: 45,
   sona: 70,
   anivia: 62,
@@ -38,10 +36,23 @@ const baseHeight: Record<string, number> = {
 export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, launches, units, unitBodies, releasedBody, pointAt } = input;
   for (const s of frame.shots) {
+    const launch = launches.get(s.id);
+    if (s.sourceKind === "apex_turret") {
+      if (!launch) continue;
+      if (!s.empowered) {
+        const target = units.get(s.target);
+        if (!target) continue;
+        const aim = pointAt(target, "ground", scene.delta).setY(blastHeight);
+        const shell = scene.round(s.id, s.born, true);
+        homingPosition(s, target, aim, launch.world, launch.world.y, tick, frame.map, scene.seat, shell.root.position);
+        shell.fly(launch.world, aim);
+        scene.shots.add(s.id);
+        continue;
+      }
+    }
     if (s.sourceKind === "evolution_turret") {
       const target = units.get(s.target);
-      if (!target) continue;
-      const sign = scene.seat ? -1 : 1;
+      if (!target || !launch) continue;
       const targetPoint = pointAt(target, "center", new Vector3());
       const pos = s.contact?.from ?? s.position;
       const distance = Math.hypot(pos.x - s.origin.x, pos.y - s.origin.y);
@@ -49,15 +60,7 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       const age = Math.max(0, (s.contact?.tick ?? tick) - s.born);
       const travelFraction = Math.min(distance, age * evolutionRules.projectile_speed / ticksPerSecond) / Math.max(1, distance + remaining);
       const progress = travelFraction + (1 - travelFraction) * (s.contact?.fraction ?? 0);
-      // Both original attacks have this Rocket transform at 12.775/30 s.
-      const facing = s.releaseFacing ?? units.get(s.owner)?.facing ?? scene.facing(s.team);
-      const right = -0.26374914, forward = 5.31622120;
-      const sceneScale = profileFor({kind: s.sourceKind, team: s.team}, tick, scene.seat)!.scale;
-      const origin = launches.get(s.id)?.world ?? scene.point.set(
-        sign * (s.origin.x - frame.map.width / 2 + (forward*facing.x + right*facing.y) * sceneScale),
-        60.62328922 * sceneScale,
-        sign * (s.origin.y - frame.map.height / 2 + (forward*facing.y - right*facing.x) * sceneScale));
-      (scene.comets ??= new EvolutionComets(scene.root)).show(s.id, origin, targetPoint, progress, s.born, tick);
+      (scene.comets ??= new EvolutionComets(scene.root)).show(s.id, launch.world, targetPoint, progress, s.born, tick);
       scene.shots.add(s.id);
       continue;
     }
@@ -76,10 +79,7 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
         : target
           ? { x: target.x - s.position.x, y: target.y - s.position.y }
           : (source?.facing ?? scene.facing(s.team)));
-    const key = "shot/" + s.id,
-      // The charged beam follows its authored level, free-flight axis.
-      // Only the turret's homing basic shot starts at the animated muzzle.
-      launch = s.sourceKind === "apex_turret" && s.volley ? undefined : launches.get(s.id);
+    const key = "shot/" + s.id;
     const height =
       launch?.world.y ??
       scene.instances.get(key)?.muzzle?.y ??
@@ -115,6 +115,21 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
     if (launch && !item.muzzle) item.muzzle = launch.world.clone();
     const sign = scene.seat ? -1 : 1;
     const homing = !!target && !s.direction;
+    // Blend straight from the animated muzzle to the swept centerline.
+    const laser = s.sourceKind === "apex_turret" && s.empowered;
+    if (laser && item.muzzle && s.direction) {
+      if (!item.flight) {
+        const origin = new Vector3(sign * (s.origin.x - frame.map.width / 2), height,
+          sign * (s.origin.y - frame.map.height / 2));
+        const axis = new Vector3(s.direction.x * sign, 0, s.direction.y * sign);
+        item.flight = apexBeamFlight(item.muzzle, origin, axis, item.rotation.clone());
+      }
+      const age = (tick - s.born) / ticksPerSecond;
+      item.flight.pose(age + beamWarmup, item.position, item.rotation);
+      if (age >= beamTravelTime) item.cutoff = beamTravelTime;
+      else if (scene.tracks.has(b.system)) scene.shots.add(s.id);
+      continue;
+    }
     if (item.muzzle && !homing && s.sourceKind !== "ashe") {
       const remain =
         s.sourceKind === "sona" && s.volley

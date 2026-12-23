@@ -30,7 +30,7 @@ export type ModelAsset = GLTF & {
   bounds: Box3;
   bodyRange: BodyRange;
   alternate?: { bounds: Box3; bodyRange: BodyRange };
-  releaseSockets?: Vector3[];
+  releaseSockets?: ReturnType<typeof measureReleaseSockets>;
   nexusTrails?: Awaited<ReturnType<typeof loadNexusTrails>>;
   airBounds?: Box3;
   airBodyRange?: BodyRange;

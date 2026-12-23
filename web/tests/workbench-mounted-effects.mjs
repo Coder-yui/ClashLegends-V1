@@ -30,6 +30,63 @@ try {
   await button("特效预览").click();
   await button("选择对象").click();
   const dialog = page.getByRole("dialog");
+  await dialog.locator('[data-value="apex_turret"]').click();
+  await dialog.getByRole("button", {name: "关闭"}).click();
+  const turret = async (system, age, mounted = true) => {
+    const canvas = page.locator('canvas[data-system="' + system + '"]' +
+      (mounted ? '[data-model="apex_turret"]' : ':not([data-model])'));
+    await canvas.waitFor({timeout: 8000});
+    await seek(age);
+    assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system + " at " + age);
+    return canvas;
+  };
+  const attach = button("挂载到模型");
+  await turret("apex_turret/shell", .16, false);
+  await attach.click();
+  await turret("apex_turret/shell", .16);
+  await choose("特效选择", "自制 · 范围爆炸");
+  const blast = await turret("apex_turret/blast", .10);
+  assert.equal(await blast.getAttribute("data-particles"), "2");
+  for (const layer of ["GROUND", "BURST"]) {
+    const box = page.getByRole("checkbox", {name: layer, exact: true});
+    await box.uncheck();
+    await page.waitForFunction(() => document.querySelector("canvas[data-model]")?.dataset.particles === "1");
+    await box.check();
+    await page.waitForFunction(() => document.querySelector("canvas[data-model]")?.dataset.particles === "2");
+  }
+  await attach.click();
+  await turret("apex_turret/blast", .1, false);
+  await choose("特效选择", "heimerdinger/charged");
+  await turret("heimerdinger/charged", .15, false);
+  assert.match(await page.locator(".wb-size-basis").innerText(), /弹体倍率 0\.3/);
+  await attach.click();
+  for (const side of ["蓝方", "红方"]) {
+    await choose("挂载模型", side + " · H-28Q尖端炮台");
+    const beam = await turret("heimerdinger/charged", .15);
+    assert.equal(Number(await beam.getAttribute("data-scale")), .3);
+    await turret("heimerdinger/charged", .65);
+    await turret("heimerdinger/charged", .05);
+  }
+  await choose("特效选择", "apex_turret/beam_cast");
+  const cast = await turret("apex_turret/beam_cast", .05);
+  assert.equal(Number(await cast.getAttribute("data-scale")), .3);
+  await choose("特效选择", "apex_turret/beam_hit");
+  await page.locator('canvas[data-model="super-order"][data-system="apex_turret/beam_hit"]').waitFor();
+  await seek(.15);
+  const burst = page.locator('canvas[data-system="apex_turret/beam_hit"]');
+  assert.equal(Number(await burst.getAttribute("data-scale")), .4);
+  const hitNotes = await page.locator(".wb-size-basis").innerText();
+  assert.match(hitNotes, /通用受击倍率 0\.4/);
+  assert.match(hitNotes, /尺寸和偏移均不随体型变化/);
+  assert(Number(await burst.getAttribute("data-particles")) > 0);
+  assert.equal(await page.locator(".wb-emitter-list input").count(), 4);
+  await choose("特效选择", "apex_turret/death");
+  await turret("apex_turret/death", .05);
+  assert.equal(await page.locator(".wb-emitter-list input").count(), 4);
+  assert.equal(await page.getByRole("checkbox", {name: /Smoke/i}).count(), 0);
+  await turret("apex_turret/death", .82);
+  await turret("apex_turret/death", .05);
+  await button("选择对象").click();
   await dialog.locator('[data-value="siege_minion"]').click();
   await dialog.getByRole("button", {name: "关闭"}).click();
   await choose("原生特效", "baron/siege_glow");
@@ -204,7 +261,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
+  console.log("Apex fire, laser and impact, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
 } finally {
   await browser.close();
 }

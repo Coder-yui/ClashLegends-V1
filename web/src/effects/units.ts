@@ -807,8 +807,10 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
           attach(sys, since(sys, hand), artScales.reksai * 40, true, 0, hand);
       } else attach(sys, since(sys));
     }
+    // Repair is this turret's only cast. Its zero-length lock never exposes
+    // u.skill in match snapshots, and equippedSkill is workbench-only.
     if (u.kind === "evolution_turret" && u.castStart > 0 &&
-        tick >= u.castStart && tick < u.castStart + 40 && visibleSkill(u) === "evolution_turret.hextech-repair") {
+        tick >= u.castStart && tick < u.castStart + 40) {
       const repair = attach("evolution_turret/spawn", u.castStart, artScales.evolution_turret * 40, false, 0, undefined, "/repair");
       if (repair) {
         repair.stop = u.castStart + 40;

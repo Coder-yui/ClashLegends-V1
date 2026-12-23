@@ -27,6 +27,7 @@ const derivatives = Object.entries(rules).filter(
   ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
 );
 const note = {
+  apex_turret: "自制火焰炮弹与半径 40 的爆炸。强化普攻沿矩形穿透，每个受击者播放一次原皮 Charged_Tar。死亡保留闪光、气浪、火花和余烬，去掉烟柱。[逐卡记录](units/尖端炮台.md)",
   severing_bolt: "孤立或硬控命中才有目标粒子，普通播放 QW 受击全部五层，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
   aatrox: "剑轨、被动突刺、开启大灭与击杀刷新。[原皮引用与实测](特效系统.md#剑魔原皮复核)",
   gnar: "形态转换、重击地裂与逐目标受击。[原皮引用与实测](units/纳尔.md)",

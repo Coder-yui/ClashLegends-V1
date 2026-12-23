@@ -127,6 +127,7 @@ type EffectTuning = { scale?: number; offset?: [number, number, number] };
 export const effectTuning: Readonly<Record<string, EffectTuning>> = {
   // XinZhao_Base_E_AOE_Swirl_Tar has a ground crack at Y = -18.
   "xin_dash/hit": { offset: [0, 18, 0] },
+  "apex_turret/beam_cast": { scale: .5 }, // Ring3 rig conversion is 0.60.
   "olaf/cas": { scale: .6 },
   "olaf/buf_glow": { scale: .5 },
 };

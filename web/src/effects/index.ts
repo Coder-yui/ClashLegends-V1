@@ -49,6 +49,7 @@ export class BattleEffects extends EffectScene {
     const units = new Map(frame.units.map((u) => [u.id, u]));
     const input = { ...models, frame, tick, units, controlsOnly, pointAt };
     for (const item of this.instances.values()) item.seen = false;
+    for (const item of this.artillery.values()) item.seen = false;
     for (const e of frame.cues ?? [])
       if (e.seq > this.cursor && e.tick <= tick) {
         this.cursor = e.seq;
@@ -63,6 +64,11 @@ export class BattleEffects extends EffectScene {
     sampleInstances(this, input);
     this.trim();
     this.comets?.retain(this.shots);
+    for (const [key, item] of this.artillery) {
+      if (item.seen) continue;
+      item.dispose();
+      this.artillery.delete(key);
+    }
     this.lastUnits = units;
   }
 }

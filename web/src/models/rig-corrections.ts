@@ -37,11 +37,9 @@ export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer:
   const release = rigFor(profile.asset).release;
   const hands = release === "hands" ? profile.hands : release === "hand" && profile.hand ? [profile.hand] : undefined;
   if (!hands?.length) return;
-  return profile.attacks.map(({ clip }, i) => {
-    const socket = hands[i % hands.length];
+  const sample = (clip: string, socket: string, marker?: number) => {
     const bone = asset.scene.getObjectByName(socket);
     const source = asset.animations.find(a => a.name === clip);
-    const marker = attackClipMarker(profile, clip);
     if (!bone || !source || marker === undefined)
       throw Error(`缺少出手挂点、片段或标记 ${profile.asset}/${socket}/${clip}`);
     const action = mixer.clipAction(source);
@@ -51,5 +49,11 @@ export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer:
     const point = asset.scene.worldToLocal(bone.getWorldPosition(new Vector3()));
     mixer.stopAllAction();
     return point;
-  });
+  };
+  const attacks = profile.attacks.map(({ clip }, i) =>
+    sample(clip, hands[i % hands.length], attackClipMarker(profile, clip)));
+  // Attack_Beam and Attack1 reference the same ANM but different cast frames.
+  // The base rig is enough even when the caster and its skill pack are gone.
+  const beam = profile.empoweredAttack;
+  return { attacks, beam: beam && sample("Attack1", hands[0], beam.marker) };
 }

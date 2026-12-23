@@ -7,7 +7,7 @@ import {
   phaseEffects,
 } from "../effects/bindings/units";
 import {
-  fixedEffectScale, ownerScale, ruleEffectScale, haymakerWidthScale,
+  apexBeamScale, fixedEffectScale, ownerScale, ruleEffectScale, haymakerWidthScale,
   gnarMegaScale,
   haymakerNearEdge,
   haymakerScale,
@@ -109,6 +109,15 @@ export function unitSkillRange(
 ): EffectRange | undefined {
   const card = cards[kind];
   if (!card?.active_skills) return;
+  if (kind === "apex_turret" && system === "heimerdinger/charged") {
+    const { length, width, projectile_speed } = data.apex_turret.active_skills[0];
+    const scale = apexBeamScale, span = width / scale;
+    return {
+      label: `穿透激光 · 矩形 ${length} × ${width}`, scale,
+      contours: [{ points: strip(span, span, length / scale) }],
+      flight: { x: 0, z: 0, angle: 0, distance: length / scale, seconds: length / projectile_speed },
+    };
+  }
   if (system === "sona/heal_self") {
     const r = data.sona.heal_aura_radius;
     return { label: `治疗半径 ${r}`, scale: ruleEffectScale[system], radius: r / ruleEffectScale[system] };

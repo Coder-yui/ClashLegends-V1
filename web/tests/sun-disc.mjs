@@ -83,6 +83,7 @@ try {
             window.buildAudio = [];
             window.deathAudio = [];
             window.heights = [];
+            window.shots = {};
             window.deathFrames = [];
             window.foundations = [];
             window.debris = [];
@@ -90,6 +91,8 @@ try {
             window.casts = [];
             window.shown = -1;
           }
+          for (const shot of msg.shots ?? [])
+            if (shot.sourceKind === "sun_disc") shots[shot.id] ??= shot;
           window.frame = msg;
         });
       }
@@ -234,7 +237,7 @@ try {
     }
     // The shield can outlive both the collapsing tower and its one-shot.
     await page.waitForFunction(t => window.deathAudio[0]?.ended && shown >= t + 124, start, { timeout: 8000 });
-    const record = await page.evaluate(() => ({ fx, aegis, sounds, beds, casts, build, buildAudio, heights, deathFrames, foundations, debris, deathAudio }));
+    const record = await page.evaluate(() => ({ fx, aegis, sounds, beds, casts, build, buildAudio, heights, deathFrames, foundations, debris, deathAudio, shots }));
     if (process.env.DISC_CAPTURE)
       console.log(JSON.stringify({ team, start, ...record, errors }));
     for (const key of [
@@ -299,7 +302,15 @@ try {
       assert.ok(cue.first >= 0 && Math.abs(cue.first - delay) < 0.03, JSON.stringify(cue));
     }
     assert.equal(tick("cast"), disc.readyTick);
-    assert.equal(tick("bolt"), tick("cast") + 3);
+    // 5% of a 30-tick interval rounds up to two ticks including windup start.
+    assert.equal(tick("bolt"), tick("cast") + 1);
+    const shots = Object.values(record.shots);
+    assert.deepEqual(shots.slice(0, 2).map(s => [s.cycle, s.born - disc.readyTick]), [[1, 1], [2, 31]]);
+    for (const shot of shots) {
+      assert.equal(shot.releaseReadyTick, disc.readyTick);
+      assert.deepEqual(shot.origin, { x: disc.x, y: disc.y });
+      assert.ok(Math.abs(Math.hypot(shot.releaseFacing.x, shot.releaseFacing.y) - 1) < 1e-6);
+    }
     assert.equal(tick("shield"), start);
     // Two recipients. One shield is depleted, the other outlives the caster.
     const dummy = team ? "target_dummy-red" : "target_dummy-blue";
@@ -385,7 +396,7 @@ try {
   assert.ok(aborted.debris.some(([, age]) => age > 2));
   assert.equal(aborted.fx["sun_disc/idle"], undefined);
   assert.equal(aborted.fx["sun_disc/cast"], undefined);
-  // Destroy a real friendly tower, rebuild on it and kill the disc. The
+  // Select a corner of the real tower's rubble, rebuild and kill the disc. The
   // permanent rubble remains underneath, without a duplicate disc base.
   const oldEpoch = await page.evaluate(() => frame.lab.epoch);
   await send({ action: "clear" });
@@ -398,10 +409,11 @@ try {
   };
   await kill(tower.id);
   await page.waitForFunction(id => frame.ruinedTowers?.some(r => r.id === id), tower.id);
-  await deploy("sun_disc", 0, tower.x, tower.y);
+  await deploy("sun_disc", 0, tower.x + 40, tower.y - 40);
   await page.waitForFunction(() => frame.units.some(u => u.kind === "sun_disc" && shown > u.readyTick));
   const rebuilt = await page.evaluate(() => frame.units.find(u => u.kind === "sun_disc"));
   assert.deepEqual([rebuilt.x, rebuilt.y], [tower.x, tower.y]);
+  assert.equal(rebuilt.hp, 1200);
   await kill(rebuilt.id);
   await page.waitForFunction(() => shown > window.fx["sun_disc/death"]?.[1] + 31);
   const shared = await page.evaluate(() => ({ start: fx["sun_disc/death"][1], foundations }));
@@ -411,6 +423,13 @@ try {
     assert.deepEqual(base, t < shared.start + 16 ? [] : null);
     assert.equal(ruin, "Destroyed");
   }
+  // After the first death, the other team can reuse the same foundation.
+  await deploy("sun_disc", 1, tower.x - 40, tower.y + 40);
+  await page.waitForFunction(() => frame.units.some(u => u.kind === "sun_disc" && u.team === 1 &&
+    shown > u.readyTick + 10));
+  const enemy = await page.evaluate(() => frame.units.find(u => u.kind === "sun_disc"));
+  assert.deepEqual([enemy.x, enemy.y, enemy.hp], [tower.x, tower.y, 1200]);
+  assert.deepEqual(await page.evaluate(() => foundations.at(-1).slice(1)), [[], "Destroyed"]);
   if (process.env.DISC_CAPTURE)
     console.log(JSON.stringify({ tower: tower.id, rebuilt: rebuilt.id, ...shared }));
   assert.deepEqual(errors, []);

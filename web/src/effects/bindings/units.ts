@@ -5,7 +5,7 @@ import { previewSpell, spellLayers, type Spell } from "./spells";
 import artScales from "../../model-art-scales.json" with { type: "json" };
 import { structureSystems } from "./structure-effects";
 import battleRules from "../../../../content/battle_rules.json" with { type: "json" };
-import { gnarMiniScale, gnarMegaScale, ruleEffectScale, voidfishBirth } from "../size/calibration";
+import { apexBeamScale, gnarMiniScale, gnarMegaScale, ruleEffectScale, voidfishBirth } from "../size/calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
 import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
@@ -161,7 +161,6 @@ export const missiles: Record<string, Binding> = {
   twisted_fate: { system: "twistedfate/card", scale: artScales.twisted_fate * 40 },
   malzahar: { system: "malzahar/basic", scale: artScales.malzahar * 40 },
   missfortune: { system: "missfortune/bullet", scale: artScales.missfortune * 40 },
-  apex_turret: { system: "heimerdinger/apex", scale: artScales.apex_turret * 40 },
   sun_disc: { system: "sun_disc/bolt", scale: artScales.sun_disc * 40 },
   kayle: { system: "kayle/native/sword", scale: artScales.kayle * 40 },
   blitzcrank: { system: "blitzcrank/qmis", scale: artScales.blitzcrank * 40 },
@@ -207,7 +206,9 @@ export function missile(
     const shots = alternateShots[kind];
     return { system: shots[shot.bounce ?? 0] ?? shots[0], scale: missiles[kind].scale };
   }
-  if (((kind === "apex_turret" || kind === "corki" || kind === "ashe") && shot.volley) ||
+  if (kind === "apex_turret" && shot.empowered)
+    return { system: alternateShots[kind][0], scale: apexBeamScale };
+  if (((kind === "corki" || kind === "ashe") && shot.volley) ||
       (kind === "teemo" && shot.empowered) || (kind === "twitch" && shot.direction))
     return { system: alternateShots[kind][0], scale: missiles[kind].scale };
   return missiles[shot.sourceKind];

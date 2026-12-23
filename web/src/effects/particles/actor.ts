@@ -494,7 +494,9 @@ export class ParticleActor {
       group.material.uniforms.p8.value.x +=
         0.1 * Math.max(0, this.overlayTime - 1);
     const drift = group.material.uniforms.skinDrift;
-    if (drift) this.tidalDrift(drift.value, this.rows[row + 38], this.track.layers[layer].bind);
+    // Nami GhostImages1 already follows the skinned host. Subtract the
+    // missing share after skinning, outside the inverse bind transform.
+    if (drift) this.linearBindDrift(drift.value, this.rows[row + 38], this.track.layers[layer].bind, .23);
     group.meshes.forEach((mesh, j) => {
       const host = group.hosts[j], source = host.source;
       source.updateWorldMatrix(true, false);
@@ -511,10 +513,9 @@ export class ParticleActor {
       this.drawn++;
     }
   }
-  // Nami_Base_P_buf / GhostImages1. The skin already follows the entire
-  // host translation. Subtract the share left behind by each simulation step
-  // after skinning, so an attached skeleton's inverse bind cannot cancel it.
-  private tidalDrift(out: T.Vector3, birth: number, initial: number) {
+  // Integrate the unbound share of each movement in world space when
+  // bindWeight falls linearly from its initial value to zero.
+  private linearBindDrift(out: T.Vector3, birth: number, initial: number, lifetime: number) {
     out.set(0, 0, 0);
     if (this.path.length < 2) return;
     const hz = this.track.liveHz;
@@ -522,8 +523,7 @@ export class ParticleActor {
     for (let end = this.lastAge; end > birth + 1e-6;) {
       const start = Math.max(birth, (Math.ceil(end * hz - 1e-6) - 1) / hz);
       this.birthPose(start);
-      // Linear bindWeight 0.5 -> 0 over particleLifetime 0.23 s.
-      const weight = initial * Math.max(0, 1 - (end - birth) / 0.23);
+      const weight = initial * Math.max(0, 1 - (end - birth) / lifetime);
       out.addScaledVector(later.sub(this.birthPosition), weight - 1);
       later.copy(this.birthPosition);
       end = start;
@@ -597,8 +597,9 @@ export class ParticleActor {
     this.impactY = center ? center.y * (center.offsetLayer === undefined
       ? 1 : 1 + (this.offsetDeltas[center.offsetLayer] ?? 0)) : 0;
     if (tapRange[this.name]) age = tapAge(age);
-    // Tap hits emit on the first native step. Show that step on contact.
-    if (this.name === tapHits["spear_tap:hit"] || this.name === tapHits["spear_tap_empowered:hit"])
+    // These contacts emit on their first native update. Show it on the hit tick.
+    if (this.name === "apex_turret/beam_hit" ||
+        this.name === tapHits["spear_tap:hit"] || this.name === tapHits["spear_tap_empowered:hit"])
       age += 1 / 60;
     if (!this.knownPath && age < this.lastAge) {
       this.path = [];
@@ -848,16 +849,33 @@ export class ParticleActor {
         geo.attributes.position.needsUpdate = true;
         geo.attributes.uv.needsUpdate = true;
       } else {
+        // Single bursts share one emitter transform. Fractional within-step
+        // spawn times must not smear the five flashes across a recoiling rig.
+        const burstAge = this.name !== "apex_turret/death" ? undefined :
+          layer.name === "Sparks_01" ? .1 : layer.name === "Flash" || layer.name === "bubble" ? 0 : undefined;
+        // The head texture's bright tip extends ~380 units from its centre
+        // along local X after the native quarter turn. Match the -220 pivot
+        // to the front of the swept segment. Leave its width and trail alone.
+        const beamHead = this.name === "heimerdinger/charged" && layer.name === "head";
+        // Only the two lower quads of Charged_Tar lose their attachment.
+        // They share one burst and one bindWeight curve over 0.30 s.
+        const beamFlash = moving && this.name === "apex_turret/beam_hit" && layer.name === "flash";
+        if (beamFlash) {
+          this.linearBindDrift(prev, 0, layer.bind, .3);
+          prev.applyQuaternion(this.rotationInverse).divideScalar(this.root.scale.x);
+        }
         const stride = quality === "low" && end - start > 8 ? 2 : 1;
         for (let j = start; j < end; j += stride) {
           const row = j * t.width, born = rows[row + 38];
           if (born < this.emissionFrom || born > emissionEnd) continue;
-          this.localPoint(row, this.name === "sivir/shield" ? 1 : layer.bind, moving, point, offsetDelta);
+          this.localPoint(row, this.name === "sivir/shield" ? 1 : layer.bind, moving, point, offsetDelta, burstAge);
+          if (beamFlash) point.add(prev);
           batch.data.array.set(rows.subarray(row, row + 38), count * 40);
           const offset = count++ * 40;
           // Only touch the submitted instance. Opposing spells share materials
           // and textures, and the simulation's RGBA must survive a replay seek.
           const draw = batch.data.array;
+          if (beamHead) draw[offset + 4] *= 220 / 380;
           if (redVoid) {
             // Retain some of the native violet in the enemy field.
             const red = rows[row + 7], blue = rows[row + 9];

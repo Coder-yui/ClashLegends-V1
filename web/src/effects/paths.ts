@@ -9,6 +9,7 @@ import { Vector3, type Object3D } from "three";
 import {
   arrivalIndicators, arrivalScale, diveTick, indicatorSeconds, shockTick, spearLaunchTick, spearTick, sweepDistance, sweepTick,
 } from "../bindings/pantheon-arrival";
+import { apexDeathPath } from "./special/apex-artillery";
 import { arrivalFlight, arrivalHandoff, arrivalSampleAge, plantedSpearLayers } from "./special/pantheon-arrival";
 import { MirrorCast, mirrorTail } from "./special/mirror-cast";
 import type { EffectPath, Frame } from "../battle/frame";
@@ -24,6 +25,7 @@ export function renderPath(scene: EffectScene,
   tick: number,
   frame: Frame,
   socket?: (id: number, name: string) => Object3D | undefined,
+  deathClip?: EffectFrame["deathClip"],
 ) {
   const { start, impact, end } = path,
     from = path.path[0],
@@ -32,6 +34,12 @@ export function renderPath(scene: EffectScene,
   const side = viewTeam(team, scene.seat);
   const dir = scene.facing(team),
     sign = scene.seat ? -1 : 1;
+  if (path.kind === "apex_blast") {
+    const blast = scene.round(path.owner, start, false);
+    blast.root.position.set(sign * (from.x - frame.map.width / 2), 0, sign * (from.y - frame.map.height / 2));
+    blast.burst((tick - start) / (end - start));
+    return;
+  }
   if (path.kind === "inhibitor_reinforcements") {
     const name = side ? "inhibitor/activation" : "inhibitor/blue_activation";
     if (tick >= start + systems[name].duration * ticksPerSecond) return;
@@ -84,19 +92,15 @@ export function renderPath(scene: EffectScene,
   }
   if (path.kind === "apex_turret" && path.pose) {
     const profile = profileFor({kind: path.kind, team: side})!;
+    const clip = deathClip?.(profile);
+    if (!clip) return;
     const item = scene.place("turret-death/" + path.owner, "apex_turret/death", start,
-      effectBody(profile.asset, 0, profile.scale).nativeScale!, from, path.pose.facing, frame, groundElevation(profile), true);
+      effectBody(profile.asset, 0, profile.scale).nativeScale!, from, path.pose.facing, frame, groundElevation(profile), true, true);
     if (!item) return;
-    const root = socket?.(path.owner, "Root");
-    if (root) {
-      root.getWorldPosition(item.position);
-      root.getWorldQuaternion(item.rotation);
-    } else {
-      // The remaining particles stay at the Root pose at the end of Death.
-      item.position.add(scene.delta.set(-0.302734375, 18.9111328125, -10.619140625).multiplyScalar(profile.scale).applyQuaternion(item.rotation));
-      item.rotation.multiply(scene.orientation.set(-0.50398609, 0.84436099, 0.14011254, 0.11584989));
-    }
+    item.flight ??= apexDeathPath(clip, (path.pose.cast_end - start) / ticksPerSecond, profile.scale,
+      item.position.clone(), item.rotation.clone());
     item.sampleAge = (tick - start) / ticksPerSecond;
+    item.flight.pose(item.sampleAge, item.position, item.rotation);
     return;
   }
   if ((path.kind === "malphite" || path.kind === "voidmite") && path.pose) {
@@ -312,6 +316,7 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
   const mirrors = new Set<number>();
   for (const path of frame.effectPaths ?? []) {
     if (tick < path.start || tick >= path.end || !path.path.length) continue;
+    if (path.kind === "apex_beam_tail") continue; // Rebuilt alongside live shots.
     if (path.kind === "mirror") {
       // Audio tails keep the path alive longer than the last visible shard.
       if (tick >= path.impact + mirrorTail * ticksPerSecond) continue;
@@ -336,7 +341,7 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
       scene.metrics.particles += effect.drawn;
       continue;
     }
-    renderPath(scene, path, tick, frame, socket);
+    renderPath(scene, path, tick, frame, socket, input.deathClip);
     if (path.kind === "reksai") {
       burrows.add(path.owner);
       scene.rocks.show(path, tick, frame, scene.seat, scene.tracks.get("reksai/knockup"));

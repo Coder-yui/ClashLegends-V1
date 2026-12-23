@@ -39,7 +39,6 @@ const attacks: Record<string, Variants> = {
   yorick: "yorick/hit",
   ziggs: "ziggs/basic_hit",
   sun_disc: "sun_disc/hit",
-  apex_turret: "apex_turret/hit",
   jack_in_the_box: "jack_in_the_box/hit",
   thorn_spitter: "thorn_spitter/hit",
   pix: "pix/hit",
@@ -55,6 +54,7 @@ const teamHits: Record<string, readonly [string, string]> = {
   princess_tower: ["turret/blue_hit", "turret/red_hit"],
 };
 const specialHits: Record<string, { skill: string; system: string }> = {
+  apex_turret: { skill: "apex_turret.hextech-piercing-laser", system: "apex_turret/beam_hit" },
   blitzcrank: { skill: "blitzcrank.power-fist", system: "blitzcrank/etar" },
   darius: { skill: "darius.noxian-guillotine", system: "darius/execute_hit" },
   teemo: { skill: "teemo.blinding-dart", system: "teemo/blind_hit" },
@@ -127,6 +127,7 @@ export function impactAnchor(system: string) {
 // from the whole burst after applying the individual birth-offset channels.
 // Leave ground contacts, skin overlays and hits already centred at zero alone.
 export const impactCenters: Readonly<Partial<Record<string, { y: number; offsetLayer?: number }>>> = {
+  "apex_turret/beam_hit": { y: 100 }, // Flash_Anim and bubble both add 50 + 50.
   "pantheon/tap_hit": { y: 120 },
   "pantheon/tap_hit_empowered": { y: 120 }, // sword6 stays 170 below the flash.
   "final_spark/hit": { y: 100 }, // motes start at 30 + 80.

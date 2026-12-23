@@ -1,6 +1,7 @@
 import { effectTuning, usesNativeBoundSize, attachmentHeight, particleDimensions } from "./size/dimensions";
 import { effectPhase, emissionTail } from "./size/calibration";
 import { jinxMinigun, jinxRocket, jinxPassive } from "./bindings/jinx-effects";
+import { beamWarmup } from "./special/apex-artillery";
 import { ParticleActor, systems } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
 import { slowLifetime } from "../battle/status-effects";
@@ -171,7 +172,7 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     // These Skin0 missiles need time to emit. Show the first emitted
     // particles at release, even if a close-range shot lands one tick later.
     const showAtLaunch = item.shot && (item.name === "sun_disc/bolt" || item.name === jinxRocket.flight || item.name === jinxMinigun.flight || item.name === "jayce/bullet");
-    const warmup = showAtLaunch ? 1 / 30 : 0;
+    const warmup = item.name === "heimerdinger/charged" ? beamWarmup : showAtLaunch ? 1 / 30 : 0;
     a.sample(
       item.sampleAge ?? phase + (age - activeAge) + warmup,
       controlsOnly ? "low" : scene.quality,

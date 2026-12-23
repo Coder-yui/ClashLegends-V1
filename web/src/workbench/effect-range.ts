@@ -64,6 +64,10 @@ export function workbenchEffectRange(
   const rule = rules[kind];
   if (!rule) return;
   if (rule.type !== "spell") {
+    if (system === "apex_turret/blast") {
+      const radius = data.apex_turret.splash_radius;
+      return { label: `爆炸半径 ${radius}`, radius, scale: 1 };
+    }
     if (arrivalIndicators.includes(system)) {
       // Union of entry_sweep's strips and leading semicircles, before
       // expanding by a target's radius. The spear is at Z=0, forward is -Z.

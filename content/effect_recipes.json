@@ -179,21 +179,15 @@
     "wad": "Champions/Heimerdinger.wad.client",
     "liveHz": 60
   },
+  "apex_turret/beam_hit": {
+    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Charged_Tar",
+    "seconds": 1,
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 60
+  },
   "apex_turret/death": {
     "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Die",
     "seconds": 2.75,
-    "wad": "Champions/Heimerdinger.wad.client",
-    "liveHz": 60
-  },
-  "apex_turret/hit": {
-    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Tar",
-    "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client",
-    "liveHz": 60
-  },
-  "apex_turret/smoke": {
-    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Smoke",
-    "seconds": 2,
     "wad": "Champions/Heimerdinger.wad.client",
     "liveHz": 60
   },
@@ -1095,12 +1089,6 @@
     "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_Q_tar",
     "seconds": 1.5,
     "wad": "Champions/Hecarim.wad.client"
-  },
-  "heimerdinger/apex": {
-    "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Mis",
-    "seconds": 2,
-    "wad": "Champions/Heimerdinger.wad.client",
-    "liveHz": 30
   },
   "heimerdinger/charged": {
     "entry": "Characters/HeimerTBlue/Skins/Skin0/Particles/Heimerdinger_Base_R_MegaTurret_Charged_Mis",

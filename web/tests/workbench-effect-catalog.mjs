@@ -36,6 +36,45 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "apex_turret") {
+    const shell = "apex_turret/shell", blast = "apex_turret/blast", beam = "heimerdinger/charged";
+    assert.deepEqual(byName, {
+      "普攻": [shell, blast],
+      "技能 · 海克斯穿透激光": ["apex_turret/beam_cast", beam, "apex_turret/beam_hit"],
+      "死亡": ["apex_turret/death"],
+    });
+    // The two procedural draws have no ParticleLibrary entries.
+    assert(!systems[shell] && !systems[blast]);
+    published.push(shell, blast);
+    assert.equal(workbenchEffectRange(kind, blast, false).radius, 40);
+    const range = workbenchEffectRange(kind, beam, false);
+    assert.deepEqual(range.contours[0].points.map(([x,z]) => [+(x * range.scale).toFixed(6), +(z * range.scale).toFixed(6)]),
+      [[-40,0],[40,0],[40,400],[-40,400]]);
+    assert(!equippedSystems(kind).includes("apex_turret/beam_hit"));
+    assert(equippedSystems(kind, "apex_turret.hextech-piercing-laser").includes("apex_turret/beam_hit"));
+    for (const system of [shell, blast, beam, "apex_turret/death"]) {
+      const mounts = effectMounts(kind, group, system);
+      assert.deepEqual(mounts.map(m => m.team), [0, 1]);
+      for (const m of mounts) {
+        const first = m.sockets[0], body = rig(m.profile.asset);
+        if (system === blast) {
+          assert.deepEqual(first, { ground: true, z: 220 });
+          continue;
+        }
+        assert(body.bones.has(first.bone.toLowerCase()));
+        if (system === "apex_turret/death") {
+          assert.deepEqual([first.bone, m.clip, m.motion.end, m.scale], ["Root", "Death", 16, .6]);
+          continue;
+        }
+        const laser = system === beam;
+        assert.equal(first.bone, "Buffbone_Glb_Weapon_1");
+        assert.equal(m.clip, laser ? "Attack_Beam" : "Attack1");
+        assert(body.clips.has(m.clip) || rig(castPack(m.profile, m.skill)).clips.has(m.clip));
+        assert(Math.abs(m.start - (laser ? 13 : 12.95) / 30) < 1e-6);
+        assert.deepEqual([m.flight.distance, m.scale], laser ? [400, range.scale] : [220, 1]);
+      }
+    }
+  }
   if (kind === "pantheon") {
     const selected = equippedSystems(kind, "pantheon.comet-spear");
     assert(!byName["死亡"] && !byName["常驻"]);

@@ -27,6 +27,94 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
 
   window.impactPixels = () => impactPixels(T, ParticleActor, library, renderer, backdrop);
 
+  window.beamContact = async () => {
+    const name = "apex_turret/beam_hit", fx = new ParticleActor(name, await library.load(name));
+    fx.root.scale.setScalar(window.worldPerParticleUnit);
+    fx.root.rotation.y = Math.PI / 2;
+    const samples = [];
+    for (const age of [0, .1, .2]) {
+      fx.root.position.x = age * 300;
+      fx.sample(age, "high", new Set(), true);
+      const worldX = index => fx.root.localToWorld(new T.Vector3().fromArray(fx.batches.get(index).data.array, 1)).x;
+      samples.push([worldX(1), worldX(3)].map(v => +v.toFixed(3)));
+    }
+    fx.dispose();
+    return samples;
+  };
+
+  // One world unit per pixel. A normal cross-section catches the width
+  // of the rings and the leading bright edge of the textured head.
+  window.beamBounds = async () => {
+    const name = "heimerdinger/charged", field = new T.Scene();
+    const fx = new ParticleActor(name, await library.load(name));
+    const path = window.apexBeamFlight(new T.Vector3(0, 0, 54), new T.Vector3(),
+      new T.Vector3(0, 0, 1), window.missileOrientation);
+    const view = new T.OrthographicCamera(-128, 128, 128, -128, 1, 2000);
+    view.position.set(0, 900, 200);
+    view.up.set(0, 0, -1);
+    view.lookAt(0, 0, 200);
+    view.getWorldDirection(fx.viewDirection);
+    fx.setFlightPath(path);
+    fx.root.scale.setScalar(window.apexBeamScale);
+    field.add(fx.root);
+    const gl = renderer.getContext(), pixels = new Uint8Array(256 * 256 * 4);
+    const age = .25 + window.beamWarmup;
+    path.pose(age, fx.root.position, fx.root.quaternion);
+    const bounds = [];
+    for (const layer of ["rings", "head"]) {
+      const muted = new Set(fx.track.layers.map(l => l.name).filter(n => n !== layer));
+      fx.sample(age, "high", muted, true);
+      renderer.render(field, view);
+      gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let left = 256, right = -1, front = -1;
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+        if (pixels[4 * (y * 256 + x) + 2] < 60) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        front = Math.max(front, 328 - y);
+      }
+      bounds.push({ layer, width: right - left + 1, front });
+    }
+    fx.dispose();
+    return bounds;
+  };
+
+  // Use the actual Flash sprite, isolating a single long quad after spawn.
+  // A square sprite or a particle count cannot detect screen-axis stretching.
+  window.flashAxes = async () => {
+    const name = "apex_turret/death", track = await library.load(name);
+    const fx = new ParticleActor(name, track), field = new T.Scene();
+    field.add(fx.root);
+    fx.root.scale.setScalar(.6);
+    camera.getWorldDirection(fx.viewDirection);
+    fx.sample(.05, "high", new Set(["bubble", "Sparks_01", "Embers_01"]), false);
+    const b = fx.batches.get(0), d = b.data.array;
+    const angles = Array.from({ length: b.mesh.geometry.instanceCount }, (_, i) => d[i * 40 + 11]);
+    b.mesh.geometry.instanceCount = 1;
+    d[1] = d[2] = d[3] = 0;
+    d[4] = 90;
+    d[5] = 360;
+    const gl = renderer.getContext(), pixels = new Uint8Array(256 * 256 * 4);
+    function bounds(angle) {
+      d[11] = angle;
+      b.data.needsUpdate = true;
+      renderer.render(field, camera);
+      gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let left = 256, bottom = 256, right = -1, top = -1;
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+        if (pixels[4 * (y * 256 + x)] <= pixels[0] + 12) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        bottom = Math.min(bottom, y);
+        top = Math.max(top, y);
+      }
+      return [right - left + 1, top - bottom + 1];
+    }
+    const result = { angles, vertical: bounds(0), horizontal: bounds(Math.PI / 2) };
+    fx.dispose();
+    return result;
+  };
+
   // Four 50/s strips last emit at 11/60 s, one step short of the mark.
   // Isolate the ribbons so neither the spear nor its impact can cover a gap.
   window.spearWakePixels = async () => {
@@ -999,6 +1087,11 @@ const bundle = await build({
     contents: `import * as T from "three";
       import {ParticleLibrary, ParticleActor, ParticleBackdrop} from "./src/effects/particles/index";
       import {tapRange} from "./src/effects/bindings/pantheon";
+      import {apexBeamFlight, beamWarmup} from "./src/effects/special/apex-artillery";
+      import {apexBeamScale} from "./src/effects/size/calibration";
+      import {worldPerParticleUnit} from "./src/effects/size/dimensions";
+      import {missileOrientation} from "./src/effects/particles/index";
+      Object.assign(window, {apexBeamFlight, beamWarmup, apexBeamScale, worldPerParticleUnit, missileOrientation});
       import {arrivalFlight} from "./src/effects/special/pantheon-arrival";
       import {arrivalScale} from "./src/bindings/pantheon-arrival";
       Object.assign(window, {arrivalFlight, arrivalScale});
@@ -1048,6 +1141,20 @@ async function run(browser) {
   });
   await page.goto("http://vfx.test/");
   console.log("impact centres", await page.evaluate(() => window.impactPixels()));
+  const contact = await page.evaluate(() => window.beamContact());
+  console.log("apex contact", contact);
+  assert.deepEqual(contact, [[0, 0], [30, 22.5], [60, 35]]);
+  const [rings, head] = await page.evaluate(() => window.beamBounds());
+  console.log("apex beam", rings, head);
+  assert(Math.abs(rings.width - 80) <= 6);
+  assert(Math.abs(head.front - 270) <= 4);
+  const flash = await page.evaluate(() => window.flashAxes());
+  console.log("Flash quad", flash);
+  assert.equal(flash.angles.length, 5);
+  assert.equal(new Set(flash.angles).size, 5);
+  const [w0, h0] = flash.vertical, [w90, h90] = flash.horizontal;
+  assert(w0 > 0 && h0 > 2 * w0 && h90 > 0 && w90 > 2 * h90 && Math.max(h0, w90) < 256);
+  assert(Math.abs(h0 - w90) <= 2 && Math.abs(w0 - h90) <= 2);
   const wake = await page.evaluate(() => window.spearWakePixels());
   console.log("spear wake", wake);
   assert(wake[0] === 0 && wake[1] >= 76 && wake[2] === 0 && wake[3] === wake[1], "spear wake handoff " + wake);

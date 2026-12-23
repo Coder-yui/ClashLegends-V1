@@ -1,6 +1,7 @@
 import { type ModelPoint, type TargetPoint } from "../geometry/anchors";
 import { type EffectBody } from "./size/dimensions";
-import { Vector3, Mesh, type Object3D } from "three";
+import { Vector3, Mesh, type Object3D, type AnimationClip } from "three";
+import type { ModelProfile } from "../motion/index";
 import type { Frame, Unit } from "../battle/frame";
 
 export interface Launch {
@@ -18,6 +19,7 @@ export interface EffectModels {
   resized: ReadonlySet<number>;
   anchor: (id: number, hand?: boolean) => Vector3 | undefined;
   skin: (id: number) => readonly Mesh[] | undefined;
+  deathClip?: (profile: ModelProfile) => AnimationClip | undefined;
   socket?: (id: number, name: string) => Object3D | undefined;
   model?: (id: number) => Object3D | undefined;
   playing?: (

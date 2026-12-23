@@ -14,6 +14,10 @@ export const stormsurgeRayScale = stormsurgeBoltHeight / 1500; // Native length 
 // GroundMarks supplies the two gameplay radii in place of the native soft rim.
 export const freezeRimLayers = new Set(["OutterRingPersist_Alpha5", "OutterRingStart_Add1"]);
 
+// At 0.30 the missile's lit rings and arcs span about 80 world units.
+// Each receiver uses the standard targetLayers scale independently.
+export const apexBeamScale = .3 * (rules.apex_turret.active_skills[0].width / 80);
+
 export const fixedEffectScale: Readonly<Record<string, number>> = {
   "pillar_of_ice/pillar": art.pillar_of_ice * 40,
   "sivir/shield": 0.3,
@@ -232,6 +236,7 @@ export function emissionTail(name: string) {
   if (name === "pool_of_reflection/area") return 5; // Finish particles born during the three-second field.
   // Longest unbound native layers after the carrier reaches its destination.
   if (name === "event_horizon/cage" || name === "event_horizon/cage_red") return 0.65;
+  if (name === "heimerdinger/charged") return 1; // streak
   if (name === "explosive_cask/flight") return 0.4;
   if (name === "stasis/native/flight") return 1.2;
   if (name === "pantheon/spear_flight") return 4; // Basic

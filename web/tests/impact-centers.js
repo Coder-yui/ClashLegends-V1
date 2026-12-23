@@ -5,6 +5,7 @@ import { Vector3 } from "three";
 export function checkImpactCenter(actor, center) {
   const f = actor.boundHeight > 0 ? actor.boundHeight * .005 : 1;
   const expected = {
+    "apex_turret/beam_hit": { Flash_Anim: 0, bubble: 0, flash: -50 },
     "pantheon/tap_hit": { Temp_GroundGlow: 0, sword_sub: 0 },
     "pantheon/tap_hit_empowered": { Temp_GroundGlow: 0, Temp_Sphere: 0, sword6: -170 },
     "final_spark/hit": { smallball: 0, rays: 0 },
@@ -26,8 +27,9 @@ export function checkImpactCenter(actor, center) {
     const points = batch.mesh.geometry.getAttribute("p0");
     const p = new Vector3(points.getY(0), points.getZ(0), points.getW(0));
     const y = batch.mesh.localToWorld(p).y - center.y;
-    if (!(Math.abs(y - .4 * expected[layer]) < .002))
-      throw Error(actor.name + "/" + layer + " Y " + y + " expected " + .4 * expected[layer]);
+    const scale = actor.root.scale.y;
+    if (!(Math.abs(y - scale * expected[layer]) < .002))
+      throw Error(actor.name + "/" + layer + " Y " + y + " expected " + scale * expected[layer]);
     heights[layer] = +y.toFixed(3);
   }
   return heights;
@@ -45,6 +47,7 @@ export async function impactPixels(T, ParticleActor, library, renderer, backdrop
   const results = [];
   const muted = new Set();
   for (const [name, reference] of Object.entries({
+    "apex_turret/beam_hit": 100,
     "pantheon/tap_hit": 120, "pantheon/tap_hit_empowered": 120, "final_spark/hit": 100,
     "severing_bolt/hit": 75, "severing_bolt/passive_hit": 75, "explosive_cask/hit": 42.5,
     "solar_flare/consume": 50, "jayce/first_hit_m": 100, "jayce/first_hit_r": 50,
@@ -61,8 +64,12 @@ export async function impactPixels(T, ParticleActor, library, renderer, backdrop
     }
     let samples = 0, center;
     const scaled = name === "explosive_cask/hit" || name === "solar_flare/consume";
-    for (const bound of scaled ? [120, 200, 250] : [200]) {
-      fx.boundHeight = raw.boundHeight = bound;
+    // Charged_Tar has no size or offset coefficients. Compare each receiver
+    // against the same reference body, including both layers of the flash.
+    const fixedHit = name === "apex_turret/beam_hit";
+    for (const bound of scaled || fixedHit ? [120, 200, 250] : [200]) {
+      fx.boundHeight = bound;
+      raw.boundHeight = fixedHit ? 200 : bound;
       const shift = reference * (scaled ? bound / 200 : 1);
       for (const age of [0, .017, .05, .10, .15, .25, .5]) {
         raw.sample(age, "high", muted, false, Infinity, true);

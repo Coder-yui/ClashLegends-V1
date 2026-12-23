@@ -432,6 +432,15 @@ export class ParticleLibrary {
     const { header, bytes } = await (name === "baron/siege_glow"
       ? this.siegeGlowDefinition() : this.readDefinition(name));
     const { definition, ...h } = header;
+    if (name === "apex_turret/death") {
+      // Remove the last emitter before simulation and texture loading, for
+      // both battle and workbench. Preserve the first four native indices.
+      const emitters = complexEmitters(header);
+      if (emitters?.length !== 5 || h.layers.length !== 5 || h.layers[4].name !== "smoke_column")
+        throw Error("Unexpected MegaTurret_Die emitter layout");
+      emitters.pop();
+      h.layers.pop();
+    }
     if (name === slowSystem) {
       // This instance's decoded Global_Slow has one WAKE emitter. Stretch
       // both clocks together without retiming emission, motion or UVs.

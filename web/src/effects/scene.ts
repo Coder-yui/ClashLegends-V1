@@ -11,6 +11,7 @@ import {
 } from "./size/calibration";
 import { Group, Matrix4, Quaternion, Vector3, Mesh, type Object3D } from "three";
 import { BurrowRocks } from "./special/reksai-rocks";
+import { ApexArtillery } from "./special/apex-artillery";
 import { EvolutionComets } from "./special/evolution-comets";
 import type { MirrorCast } from "./special/mirror-cast";
 import type { AttackSlow } from "./special/attack-slow";
@@ -116,6 +117,20 @@ export class EffectScene {
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   readonly regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
   comets?: EvolutionComets;
+  readonly artillery = new Map<string, ApexArtillery>();
+  round(id: number, start: number, shell: boolean) {
+    const key = (shell ? "shot/" : "blast/") + id;
+    let fx = this.artillery.get(key);
+    if (!fx) {
+      fx = new ApexArtillery(start, shell, id);
+      this.artillery.set(key, fx);
+      this.root.add(fx.root);
+    }
+    fx.seen = true;
+    this.metrics.instances++;
+    this.metrics.particles += fx.root.children.length;
+    return fx;
+  }
   readonly tracks = new Map<string, Track>();
   private lastUse = new Map<string, number>();
   private nextTrim = 0;
@@ -342,6 +357,10 @@ export class EffectScene {
         ...(i.sampleAge !== undefined && { sampleAge: i.sampleAge }),
         cutoff: i.cutoff,
       }));
+    for (const [key, { start, system, root }] of this.artillery) {
+      active.push({ key, system, start, scale: root.scale.toArray(), position: root.position.toArray(),
+        orientation: root.quaternion.toArray(), particles: root.children.length, cutoff: undefined });
+    }
     for (const [id, { start, system, effect }] of this.mirrors) {
       const { root, drawn } = effect;
       if (drawn) active.push({ key: "mirror/" + id, system, start,
@@ -384,6 +403,8 @@ export class EffectScene {
     this.regeneration.clear();
     for (const { pulse } of this.restoration.values()) pulse.dispose();
     this.restoration.clear();
+    for (const item of this.artillery.values()) item.dispose();
+    this.artillery.clear();
     this.comets?.dispose();
     this.comets = undefined;
     for (const i of this.instances.values()) i.actor?.dispose();
