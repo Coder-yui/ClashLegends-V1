@@ -25,6 +25,7 @@ export function clipRoles(profile: ModelProfile): Map<string, string> {
   for (const action of profile.attacks) add(action.clip, "普攻");
   for (const action of Object.values(profile.casts ?? {}))
     add(action.clip, "施法");
+  add(profile.empoweredAttack?.clip, "强化普攻");
   add(profile.dormant, "休眠");
   add(profile.events?.hit?.clip, "受击");
   add(profile.events?.summon?.clip, "召唤");

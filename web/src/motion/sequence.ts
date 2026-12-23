@@ -53,6 +53,7 @@ export class MotionSequence {
   private once(action: ActionClip, start: number, key: string): Motion {
     return {
       clip: action.clip,
+      clipStart: action.clipStart,
       key,
       start,
       end: start + (action.ticks ?? this.duration(action.clip) * ticksPerSecond),
@@ -247,7 +248,8 @@ export class MotionSequence {
     }
     if (this.event && tick < this.event.end!) {
       next = this.event;
-    } else if (this.bridge && tick < this.bridge.end!) {
+    } else if (this.bridge && tick < this.bridge.end! && tick < (goal.release ?? Infinity)) {
+      // An accelerated first shot can finish winding up before Activate ends.
       next = this.bridge;
     } else {
       this.event = this.bridge = undefined;

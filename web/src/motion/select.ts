@@ -80,10 +80,11 @@ function selectMotion(u: Unit, profile: ModelProfile, tick: number, endedAt?: nu
     (u.activity === "Windup" || u.activity === "Recover") &&
     tick < attack.end
   ) {
-    const clip = profile.attacks[(attack.cycle - 1) % profile.attacks.length];
+    const beam = attack.empowered ? profile.empoweredAttack : undefined;
+    const clip = beam ?? profile.attacks[(attack.cycle - 1) % profile.attacks.length];
     return {
       ...clip,
-      marker: attackClipMarker(profile, clip.clip),
+      marker: beam?.marker ?? attackClipMarker(profile, clip.clip),
       phaseTick: attack.phaseTick,
       progress: attack.progress,
       recovery: attack.recovery,

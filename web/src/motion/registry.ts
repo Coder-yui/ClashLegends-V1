@@ -7,6 +7,7 @@ import { rigFor } from "./rig.ts";
 
 export interface ActionClip {
   clip: string;
+  clipStart?: number;
   ticks?: number;
   blend?: number;
   outBlend?: number;
@@ -21,6 +22,7 @@ export interface ActionSequence {
 }
 export interface ModelProfile {
   hands?: string[];
+  empoweredAttack?: { clip: string; marker: number };
   roles?: Record<string, string[]>;
   actions?: Record<string, ActionSequence>;
   packs?: Record<string, string[]>;
@@ -252,12 +254,9 @@ export const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]>
   training_unit_dummy: dummy,
   apex_turret: building("apex_turret", "Idle1", "Death", {
     hand: "Buffbone_Glb_Weapon_1",
-    casts: {
-      "apex_turret.hextech-piercing-laser": {
-        clip: "Attack_Beam",
-        marker: 0.45,
-      },
-    },
+    packs: { "apex_turret.hextech-piercing-laser": ["Attack_Beam"] },
+    // HeimerdingerTurretBigEnergyBlast.castFrame on the shared Attack1 ANM.
+    empoweredAttack: { clip: "Attack_Beam", marker: 13 / 30 },
     deploy: "Spawn",
     attacks: attacks(["Attack1"]),
   }),
@@ -266,8 +265,9 @@ export const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]>
     dormant: "Deactivate_Idle",
     transitions: {
       "*>dormant": { clip: "Deactivate" },
-      "Deactivate_Idle>*": { clip: "Activate", ticks: 4 },
-      "Deactivate>*": { clip: "Activate", ticks: 4 },
+      // Activate shares Spawn's underground launch. Resume at foot contact.
+      "Deactivate_Idle>*": { clip: "Activate", clipStart: 18 / 30, ticks: 4 },
+      "Deactivate>*": { clip: "Activate", clipStart: 18 / 30, ticks: 4 },
     },
     deploy: "Spawn",
     attacks: attacks(standardAttacks),

@@ -1,10 +1,11 @@
 import { PhaseClock } from "../motion/phase-clock";
 import { ticksPerSecond } from "../battle/time.ts";
 import { MotionBlend } from "./blend";
-import { AnimationAction, AnimationClip, AnimationMixer, Object3D } from "three";
+import { AnimationAction, AnimationClip, AnimationMixer, Object3D, Vector3 } from "three";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { JinxWeaponPose } from "./jinx-weapon";
 import { type Unit } from "../battle/frame";
-import { clipTime, MotionSequence, blendDecision, walking, type ModelProfile, type Motion } from "../motion/index";
+import { attackClipMarker, clipTime, MotionSequence, blendDecision, walking, type ModelProfile, type Motion } from "../motion/index";
 
 const discBodies = new WeakMap<AnimationClip, AnimationClip>();
 export function discBodyClip(idle: AnimationClip, attack: AnimationClip) {
@@ -16,6 +17,25 @@ export function discBodyClip(idle: AnimationClip, attack: AnimationClip) {
     discBodies.set(idle, body);
   }
   return body;
+}
+
+// Only needed when entering a flight without its launch cue. The attack
+// animates the tip, while the idle at release supplies its parent Root.
+export function discReleaseSocket(profile: ModelProfile, asset: GLTF, segment: number, elapsed: number) {
+  const clips = new Map(asset.animations.map(clip => [clip.name, clip]));
+  const sequence = new MotionSequence(profile, name => clips.get(name)!.duration);
+  const part = sequence.cycleAt(profile.idleCycle!, elapsed)!;
+  const attack = clips.get(profile.attacks[segment % profile.attacks.length].clip)!;
+  const body = discBodyClip(clips.get(part.clip)!, attack);
+  const mixer = new AnimationMixer(asset.scene);
+  mixer.clipAction(attack).play().time = attackClipMarker(profile, attack.name)!;
+  mixer.clipAction(body).play().time = part.phase / ticksPerSecond;
+  mixer.update(0);
+  const bone = asset.scene.getObjectByName(profile.hand!)!;
+  const point = asset.scene.worldToLocal(bone.getWorldPosition(new Vector3()));
+  mixer.stopAllAction();
+  mixer.uncacheRoot(asset.scene);
+  return point;
 }
 
 interface PoseContext {

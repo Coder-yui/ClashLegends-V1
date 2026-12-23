@@ -22,6 +22,10 @@ const families: Record<string, RigPolicy> = {
     mode: "weapon-swap", skill: "jinx.switcheroo", requiresSkill: true,
     reveals: u => !!u.alternateForm || u.visual?.weaponSwapStart !== undefined || u.visual?.formStart !== undefined,
   },
+  apex_turret: {
+    mode: "replace", skill: "apex_turret.hextech-piercing-laser",
+    reveals: u => !!u.visual?.empowered || !!u.attack?.empowered,
+  },
   jayce: { mode: "merge-stances" },
   gnar: {
     mode: "replace", independentScale: true, skill: "gnar.rage-burst",
@@ -31,6 +35,8 @@ const families: Record<string, RigPolicy> = {
 };
 
 const overrides: Record<string, Partial<RigPolicy>> = {
+  apex_turret: { release: "hand" },
+  evolution_turret: { release: "hand" },
   gnar: { release: "hands" },
   "ranged-order": { release: "hand" },
   "ranged-chaos": { release: "hand", correction: "staff" },

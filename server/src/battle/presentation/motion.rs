@@ -53,6 +53,8 @@ struct Input {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     hidden: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    dormant: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     in_flight: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     knocked_back: bool,
@@ -79,6 +81,7 @@ impl Input {
             cast_end: held.map_or(u.cast_end, |p| p.cast_end),
             impact_tick: held.map_or(u.impact_tick, |p| p.impact_tick),
             hidden: u.hidden,
+            dormant: u.dormant,
             in_flight: held.map_or(u.in_flight, |p| p.in_flight),
             knocked_back: held.map_or(u.knocked_back, |p| p.knocked_back),
             target: u.target.filter(|_| u.activity == Activity::Channeling),
@@ -312,6 +315,32 @@ mod tests {
         assert!(json!(stream.history().since(None))["motion"]
             .get(&key)
             .is_none());
+    }
+
+    #[test]
+    fn turret_history_keeps_sleep_and_wake_with_no_activity_change() {
+        let mut world = Battle::new(Arena::classic()).unwrap();
+        let id = world
+            .spawn(Team::Blue, Point::new(300., 300.), UnitDef::melee())
+            .unwrap();
+        let mut field = world.snapshot();
+        field.units[0].kind = "evolution_turret";
+        field.units[0].structure = true;
+        let mut stream = Stream::default();
+        for (tick, dormant) in [(1, false), (2, true), (3, true), (4, false)] {
+            field.tick = tick;
+            field.units[0].dormant = dormant;
+            stream.advance(&field, &[], &[]);
+        }
+        let history = json!(stream.history().since(None));
+        let keys = history["motion"][id.to_string()]["keys"]
+            .as_array()
+            .unwrap();
+        assert_eq!(keys.len(), 3);
+        assert_eq!(keys[1][0], 2);
+        assert_eq!(keys[1][1]["dormant"], true);
+        assert_eq!(keys[2][0], 4);
+        assert!(keys[2][1].get("dormant").is_none());
     }
 
     #[test]

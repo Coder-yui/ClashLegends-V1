@@ -186,6 +186,45 @@ function compare(label, a, b) {
   compareBones(label, a.bones(), b.bones());
 }
 
+// Wake is an entrance to an already running windup. A short clock must not
+// fire from Activate, even when the previous clip was still folding down.
+for (const [start, windup] of [[30, 2], [46, 3], [46, 4], [46, 9]]) {
+  const base = { ...unit("evolution_turret"), readyTick: 20 };
+  const live = await rig(base);
+  const release = start + windup;
+  const attack = { start, release, cycle: 1, end: release + 12, released: false };
+  const keys = [
+    [0, { activity: "Deploying", since: 0 }],
+    [20, { activity: "Idle", since: 20, dormant: true }],
+    [start, { activity: "Windup", since: start, attack }],
+    [release, { activity: "Recover", since: release, attack: { ...attack, released: true } }],
+  ];
+  for (let t = 0; t <= release + 1; t++) {
+    const u = { ...base, ...keys.findLast(([at]) => at <= t)[1] };
+    live.advance(u, t);
+    const pose = live.player.playing(true);
+    if (t === 21) assert.equal(pose.clip, "Deactivate");
+    if (t === 41) assert.equal(pose.clip, "Deactivate_Idle");
+    if (t >= start && t < Math.min(start + 4, release)) {
+      assert.equal(pose.clip, "Activate");
+      assert.ok(pose.time >= 18 / 30);
+      const root = live.scene.getObjectByName("Root");
+      assert.ok(root.getWorldPosition(root.position.clone()).y < 35, "wake repeated Spawn's jump");
+    }
+    if (t === release) {
+      assert.equal(pose.clip, "Attack1");
+      assert.equal(pose.weight, 1);
+      assert.ok(Math.abs(pose.time - 12.775 / 30) < 1e-6);
+    }
+    if ([21, 41, start, start + 1, release, release + 1].includes(t)) {
+      const seek = await rig(u);
+      restoreMotion({ keys }, u, t, seek.p, seek.seq, seek.sample);
+      seek.advance(u, t);
+      compare("turret wake / seek " + [start, windup, t], live, seek);
+    }
+  }
+}
+
 // Skin0 Death snaps the helmet on entry, then swaps heads at source frame
 // 77. Check the same poses at native speed and in the battle removal window.
 {

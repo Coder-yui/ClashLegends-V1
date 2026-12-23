@@ -18,7 +18,7 @@ export function restoreMotion(
     const stop = Math.min(until, keys[i + 1]?.[0] ?? until);
     const u = {
       ...unit, attack: null, skill: null, target: null, inFlight: false, knockedBack: false,
-      hidden: false, frozenPose: undefined, bodyAction: undefined, rateSince: undefined, ...pose,
+      hidden: false, dormant: false, frozenPose: undefined, bodyAction: undefined, rateSince: undefined, ...pose,
     };
     if (pose.frozenAt !== undefined) {
       const goal = motionFor(u, profile, pose.frozenAt);

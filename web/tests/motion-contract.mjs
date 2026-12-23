@@ -66,8 +66,9 @@ for (const p of modelProfiles) {
   }
   for (const [edge, bridge] of Object.entries({ ...p.events, ...p.transitions })) {
     for (const key of Object.keys(bridge)) {
-      assert.ok(["clip", "ticks", "blend", "outBlend"].includes(key), p.asset + "/" + edge + "/" + key);
+      assert.ok(["clip", "clipStart", "ticks", "blend", "outBlend"].includes(key), p.asset + "/" + edge + "/" + key);
       if (key !== "clip") assert.ok(Number.isFinite(bridge[key]) && bridge[key] >= 0, edge + "/" + key);
+      if (key === "clipStart") assert.ok(bridge.clipStart < lengths(sharedBody(p.asset)).get(bridge.clip), edge);
     }
   }
   for (const [action, seq] of Object.entries(p.actions ?? {})) {
@@ -99,6 +100,22 @@ for (const p of modelProfiles) {
       assert.ok(durations.length, label + "/" + clip);
       const [lo, hi] = seq.clip_ranges?.[i] ?? [];
       if (hi !== undefined) assert.ok(lo >= 0 && hi > lo && hi <= Math.max(...durations) + .001, label);
+    }
+  }
+  if (p.empoweredAttack) {
+    const { clip, marker } = p.empoweredAttack;
+    const skill = Object.keys(p.packs).find(id => p.packs[id].includes(clip));
+    const { spec, bindings } = skills.get(skill);
+    assert.equal(spec.kind, "empowered_attack");
+    assert.ok(marker > 0 && marker < lengths(castPack(p, skill)).get(clip));
+    bindings.push({ asset: p.asset, action: spec.kind, clip, marker });
+    for (const released of [false, true]) {
+      const attack = { start: 10, release: 18, end: 40, cycle: 1, empowered: true, released };
+      const u = { kind: p.asset, controls: [], attack, activity: released ? "Recover" : "Windup" };
+      const motion = motionFor(u, p, released ? 18 : 12);
+      assert.equal(motion.clip, clip);
+      assert.equal(motion.release, attack.release);
+      assert.equal(motion.marker, marker);
     }
   }
   for (const [skill, cast] of Object.entries(p.casts ?? {})) {
