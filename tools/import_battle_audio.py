@@ -67,6 +67,33 @@ def disc_death_pcm(pcm):
     return samples.tobytes()
 
 
+# The missile and slide stops are deterministic relative to their launches.
+# Bake only the envelope so a seek resumes inside the original tail.
+def arrival_pcm(pcm, stem):
+    t = json.loads((ROOT / "content/pantheon_arrival.json").read_text())
+    spear = stem == "PantheonRMissile3_1013463044"
+    if spear:
+        delay = t["spearFlightSeconds"]
+        seconds = t["spearFadeSeconds"]
+    elif stem == "PantheonRMissile_67580815":
+        delay = t["diveRange"] / t["diveSpeed"] + 0.5
+        seconds = 1.0
+    else:
+        delay, seconds = t["sweepReleaseSeconds"], t["slideFadeSeconds"]
+    start, fade = round(RATE * delay), round(RATE * seconds)
+    samples = array("h", pcm[:2 * (start + fade)])
+    if len(samples) <= start or fade <= 1:
+        raise ValueError(f"Invalid arrival time or source length: {stem}")
+    if sys.byteorder != "little":
+        samples.byteswap()
+    for i in range(len(samples) - start):
+        u = i / (fade - 1)
+        samples[start + i] = round(samples[start + i] * (1 - ((u + 1) * u / 2 if spear else u)))
+    if sys.byteorder != "little":
+        samples.byteswap()
+    return samples.tobytes()
+
+
 def read_pcm(path):
     try:
         with wave.open(str(path)) as audio:
@@ -81,6 +108,10 @@ def read_pcm(path):
     pcm = subprocess.check_output([
         "ffmpeg", "-v", "error", "-i", str(path), "-ar", str(RATE), "-f", "s16le", "-"
     ])
+    if path.stem in {"PantheonRMissile3_1013463044", "PantheonRMissile_67580815", "PantheonR_buffactivate_685244675"}:
+        if channels != 1:
+            raise ValueError(f"Expected mono Pantheon arrival layer: {path}")
+        pcm = arrival_pcm(pcm, path.stem)
     if path.parent.name == "sun_disc" and path.stem.startswith(("AzirObelisk_cast_", "AzirObelisk_end_")):
         if channels != 1:
             raise ValueError(f"Expected mono obelisk source: {path}")
@@ -354,12 +385,39 @@ def main():
             origin["edit"] = "共享总线 -4 dB 已计入文件" + ("，升调 200 音分" if node == "RQDetonate" else "")
             provenance.append(origin)
         mirror["mirror:" + phase] = {"pool": pool, "volume_db": db, "bus": "Combat", "random_avoid": avoid}
+    # Reuse the legacy mix slot for the dive to keep unrelated clip IDs stable.
+    arrival = resolved["pantheon/0/0"]["events"]["pre_deploy:start"]["pool"][0]
+    arrival_events = {}
+    for phase, name, media, stop in (
+        ("arrival:dive", "PantheonRMissile_OnMissileLaunch", 67580815, "撞地后延迟 500 毫秒，Stop 593940657 线性淡出 1 秒"),
+        ("arrival_spear:flight", "PantheonRMissile3_OnMissileLaunch", 1013463044, "插地时 Stop 3846421031 用 Exp1 淡出 500 毫秒"),
+        ("arrival_spear:impact", "PantheonR_land_vfx", 931137241, ""),
+        ("arrival:slide", "PantheonR_buffactivate_vfx", 685244675, "余震事件 Stop 138631268 线性淡出 300 毫秒"),
+        ("arrival:impact", "PantheonR_impact_vfx", 427591306, ""),
+        ("arrival:shock", "PantheonR_shockwave_vfx", 962091735, ""),
+        ("arrival:indicator", "PantheonR_indicator_vfx", 38915562, ""),
+    ):
+        stem = name.removesuffix("_OnMissileLaunch").removesuffix("_vfx")
+        path = f"units/pantheon/{stem}_{media}.flac"
+        index = arrival if phase == "arrival:dive" else len(sources)
+        arrival_events[phase] = {"pool": [index], "bus": "Combat", "volume_db": 0, "natural_tail": True}
+        origin = {"file": path, "wwise": f"Play_sfx_Pantheon_{name} · WEM {media}"}
+        if stop:
+            origin["edit"] = stop
+        if index == arrival:
+            sources[index], provenance[index] = local_audio / path, origin
+        else:
+            sources.append(local_audio / path)
+            provenance.append(origin)
+
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
         if name.split("/")[0] == "mirror":
             data["events"] = mirror
         if name.split("/")[0] == "pantheon":
             events = data["events"]
+            events.pop("pre_deploy:start", None)
+            events.update(arrival_events)
             data["attack_shuffle_avoid"] = 0
             for phase in ("spear_tap:start", "spear_tap_empowered:start", "spear_tap:hit"):
                 events[phase]["shuffle_avoid"] = 0

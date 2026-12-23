@@ -1,4 +1,7 @@
 import { ticksPerSecond } from "../battle/time";
+import {
+  arrivalScale, dive, diveTick, shockBehind, shockSoundTick, spear, spearLaunchTick, spearTick, sweep, sweepDistance, sweepTick,
+} from "../bindings/pantheon-arrival";
 import { tidalDistance } from "../bindings/tidal-wave";
 import type { Frame } from "../battle/frame";
 import type { BattleSound, Point } from "../battle/presentation";
@@ -32,6 +35,25 @@ export function frameLayerSounds(
 ) {
   const requested = nexusFragmentSounds(frame, shown, position);
   for (const path of frame.effectPaths ?? []) {
+    if (path.kind === "pantheon" && path.path.length && shown >= path.start && shown < path.end) {
+      const elapsed = shown - path.start;
+      const owner = { kind: "pantheon", team: Number(path.team === "Red"), owner: path.owner, loop: false };
+      const { x, y } = path.path[0];
+      const cue = (phase: string, tick: number, behind = 0) => {
+        if (elapsed < tick) return;
+        requested.push({ ...owner, phase, key: path.start + tick, position: { x, y: y + (owner.team ? -behind : behind) } });
+      };
+      const remaining = (motion: typeof sweep, tick: number) =>
+        (motion.range - motion.distance((elapsed - tick) / ticksPerSecond)) * arrivalScale;
+      // Both warning variants share one soundOnCreateDefault at T0.
+      cue("arrival:indicator", 0, sweepDistance);
+      cue("arrival_spear:flight", spearLaunchTick, remaining(spear, spearLaunchTick));
+      cue("arrival_spear:impact", spearTick);
+      cue("arrival:dive", diveTick, sweepDistance + remaining(dive, diveTick));
+      cue("arrival:impact", sweepTick, sweepDistance);
+      cue("arrival:slide", sweepTick, remaining(sweep, sweepTick));
+      cue("arrival:shock", shockSoundTick, shockBehind);
+    }
     if (path.kind === "mirror" && path.path.length && shown >= path.start && shown < path.end) {
       // Keep the onset's natural tail across the release and when seeking.
       const suffix = path.sourceKind === "mirror_enhanced" ? "_enhanced" : "";

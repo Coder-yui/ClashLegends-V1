@@ -373,6 +373,50 @@ try {
     const spear = (phase, key, segment = 0, x = 50) => ({
       ...sound(31, x, phase, "pantheon"), key, segment,
     });
+    // Seven independent clocks, including the warning at time zero.
+    // Duplicate frames cannot replay layers, even in a mirrored lane.
+    const paths = ["Blue", "Red"].map((team, i) => ({
+      kind: "pantheon", team, owner: 50 + i, start: 2450, impact: 2495, end: 2563,
+      path: [{x: 25 + 50 * i, y: 640}],
+    }));
+    const paint = (elapsed) => {
+      const tick = 2450 + elapsed;
+      audio.render({...base, tick, effectPaths: paths, cues: [], presentation: {cursor: seq}}, tick, 1, true, seq);
+    };
+    const onsets = () => traces.filter(t => t.action === "layerStart").map(t =>
+      [t.sound.owner, t.cue, t.tick, t.sound.position.y, t.offset]);
+    paint(-1);
+    const before = onsets();
+    paint(0);
+    paint(15);
+    const warning = onsets();
+    paint(16);
+    paint(18);
+    const midway = [...audio.layers.values()].filter(layer => layer.voice.sound.phase === "arrival_spear:flight")
+      .map(layer => layer.voice.sound.position.y);
+    for (const step of [20, 23, 31, 37, 44, 45, 46]) {
+      paint(step);
+      paint(step);
+    }
+    const arrival = {before, warning, midway, start: onsets()};
+    audio.reset(seq);
+    traces.length = 0;
+    paint(21);
+    arrival.seek = onsets();
+    audio.reset(seq);
+    traces.length = 0;
+    paint(31);
+    arrival.afterFade = onsets();
+    audio.reset(seq);
+    traces.length = 0;
+    paint(112);
+    arrival.tail = onsets();
+    audio.reset(seq);
+    traces.length = 0;
+    paint(113);
+    arrival.expired = onsets();
+    audio.reset(seq);
+    traces.length = 0;
     // Three rotations exercise independent spear bags and a shared shield bag.
     for (let i = 0; i < 12; i++) {
       const at = 2500 + i * 18;
@@ -393,7 +437,7 @@ try {
     audio.dispose();
     return {
       preloaded, finished, admitted, swapped,
-      solar, sword, pantheon,
+      solar, sword, pantheon, arrival,
       one,
       crowd,
       pair,
@@ -450,6 +494,43 @@ try {
   assert.deepEqual(swings.heard, [[20, 20]]);
   assert.deepEqual(swings.restart, [[24, 33]]);
   assert.deepEqual(result.preloaded, [false, true, true, false, true, true, false, true, true]);
+  const scale = 240 / 1350, launch = .8, plant = 1;
+  const dive = 1.15, slam = 1.55, shock = slam + .74;
+  const indicator = 0;
+  assert.deepEqual(result.arrival.before, []);
+  const close = (a, b, tolerance = 1e-6) => assert(Math.abs(a - b) < tolerance, a + " vs " + b);
+  for (const [side, sign] of [1, -1].entries()) {
+    close(result.arrival.midway[side], 640 + sign * (3350 / 2) * scale);
+    const checkLayers = (list, expected) => {
+      const actual = list.filter(([id]) => id === 50 + side);
+      assert.deepEqual(actual.map(row => row[1]), expected.map(row => row[0]));
+      for (const [i, [, when, behind, shown]] of expected.entries()) {
+        close(actual[i][2], 2450 + when * 20);
+        close(actual[i][3], 640 + sign * behind);
+        close(actual[i][4], shown - when);
+      }
+    };
+    const shockBehind = 79.7327615; // Projection of the -450 offset on the terminal tangent.
+    checkLayers(result.arrival.warning, [["arrival:indicator", indicator, 240, 0]]);
+    checkLayers(result.arrival.start, [
+      ["arrival:indicator", indicator, 240, 0],
+      ["arrival_spear:flight", launch, 3350 * scale, launch], ["arrival_spear:impact", plant, 0, plant],
+      ["arrival:dive", dive, 240 + 2000 * scale, dive], ["arrival:impact", slam, 240, slam],
+      ["arrival:slide", slam, 240, slam],
+      ["arrival:shock", shock, shockBehind, 2.3],
+    ]);
+    checkLayers(result.arrival.seek, [
+      ["arrival:indicator", indicator, 240, 1.05],
+      ["arrival_spear:flight", launch, 0, 1.05], ["arrival_spear:impact", plant, 0, 1.05],
+    ]);
+    checkLayers(result.arrival.afterFade, [
+      ["arrival:indicator", indicator, 240, slam],
+      ["arrival_spear:impact", plant, 0, slam], ["arrival:dive", dive, 240, slam],
+      ["arrival:impact", slam, 240, slam], ["arrival:slide", slam, 240, slam],
+    ]);
+    checkLayers(result.arrival.tail, [["arrival:shock", shock, shockBehind, 5.6]]);
+  }
+  assert.deepEqual(result.arrival.expired, []);
   const played = name => result.pantheon.filter(([event]) => event === name);
   const bags = rows => {
     for (let i = 0; i < rows.length; i += 3)

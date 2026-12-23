@@ -10536,27 +10536,18 @@
     }
   },
   {
-    "file": "units/pantheon/pantheon_r_arrival_original.wav",
-    "edit": "混合 6 层，各层从第 0、200、200、650、650、1300 毫秒进入，截取前 3.45 秒，末尾 0.12 秒线性淡出",
+    "file": "units/pantheon/PantheonRMissile_67580815.flac",
+    "wwise": "Play_sfx_Pantheon_PantheonRMissile_OnMissileLaunch · WEM 67580815",
+    "edit": "撞地后延迟 500 毫秒，Stop 593940657 线性淡出 1 秒",
     "native": {
       "stage": "file",
       "db": [
-        -20,
-        -16,
-        -13,
-        -12,
-        -11
+        -12
       ],
       "events": [
-        3211695541,
-        4066657256,
-        1103856584,
-        3406968847,
-        2582728861,
-        2664078150
+        1103856584
       ]
-    },
-    "layers": "事件 3211695541（-16 dB） · 事件 4066657256（-20 dB） · 事件 1103856584（-12 dB） · 事件 3406968847（-11 dB） · 事件 2582728861（-13 dB） · 事件 2664078150（-12 dB）"
+    }
   },
   {
     "file": "units/pantheon/play_sfx_pantheon_pantheonpassiveready_onbuffactivate.wav",
@@ -19250,6 +19241,86 @@
       ],
       "fileDb": -4,
       "appliedDb": -7.5
+    }
+  },
+  {
+    "file": "units/pantheon/PantheonRMissile3_1013463044.flac",
+    "wwise": "Play_sfx_Pantheon_PantheonRMissile3_OnMissileLaunch · WEM 1013463044",
+    "edit": "插地时 Stop 3846421031 用 Exp1 淡出 500 毫秒",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        3211695541
+      ]
+    }
+  },
+  {
+    "file": "units/pantheon/PantheonR_land_931137241.flac",
+    "wwise": "Play_sfx_Pantheon_PantheonR_land_vfx · WEM 931137241",
+    "native": {
+      "stage": "file",
+      "db": [
+        -20
+      ],
+      "events": [
+        4066657256
+      ]
+    }
+  },
+  {
+    "file": "units/pantheon/PantheonR_buffactivate_685244675.flac",
+    "wwise": "Play_sfx_Pantheon_PantheonR_buffactivate_vfx · WEM 685244675",
+    "edit": "余震事件 Stop 138631268 线性淡出 300 毫秒",
+    "native": {
+      "stage": "file",
+      "db": [
+        -11
+      ],
+      "events": [
+        3406968847
+      ]
+    }
+  },
+  {
+    "file": "units/pantheon/PantheonR_impact_427591306.flac",
+    "wwise": "Play_sfx_Pantheon_PantheonR_impact_vfx · WEM 427591306",
+    "native": {
+      "stage": "file",
+      "db": [
+        -13
+      ],
+      "events": [
+        2582728861
+      ]
+    }
+  },
+  {
+    "file": "units/pantheon/PantheonR_shockwave_962091735.flac",
+    "wwise": "Play_sfx_Pantheon_PantheonR_shockwave_vfx · WEM 962091735",
+    "native": {
+      "stage": "file",
+      "db": [
+        -12
+      ],
+      "events": [
+        2664078150
+      ]
+    }
+  },
+  {
+    "file": "units/pantheon/PantheonR_indicator_38915562.flac",
+    "wwise": "Play_sfx_Pantheon_PantheonR_indicator_vfx · WEM 38915562",
+    "native": {
+      "stage": "file",
+      "db": [
+        -17
+      ],
+      "events": [
+        2007925316
+      ]
     }
   }
 ]

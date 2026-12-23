@@ -45,7 +45,7 @@ fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &m
     // Retain actual frame inputs. The browser owns the cue selection and
     // continues its visual clock after the simulation stops at nexus death.
     for path in &view.field.effect_paths {
-        if matches!(path.kind, "nexus" | "inhibitor_reinforcements")
+        if matches!(path.kind, "nexus" | "inhibitor_reinforcements" | "pantheon")
             || (path.kind == "mirror" && path.end > path.impact)
         {
             let key = format!("path/{}/{}", path.kind, path.team.index());
