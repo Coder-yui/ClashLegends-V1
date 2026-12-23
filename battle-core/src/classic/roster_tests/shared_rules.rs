@@ -638,6 +638,9 @@ fn deployments_match_the_preview_fixtures() {
                 )
                 .unwrap();
             assert_eq!(plan.center, point(expected), "{case}");
+            if key == "sun_disc" {
+                assert_eq!(plan.members[0].1.lifecycle.decay_ticks, 800, "{case}");
+            }
         }
     }
 }

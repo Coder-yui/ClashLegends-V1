@@ -1,7 +1,7 @@
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
 import {
   bearFallProgress,
-  dockDeploymentMask,
+  deploymentMask,
   drawBearClaws,
   drawPlacement,
   warningColors,
@@ -473,7 +473,7 @@ export function Battlefield({
         : undefined,
     );
     let models: BattleModels | undefined;
-    const dockMask = dockDeploymentMask();
+    const mask = deploymentMask();
     const notices = skillNotices(cards);
     const shake = entranceShake(cards);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -569,8 +569,7 @@ export function Battlefield({
           me,
           tick,
           paths,
-          selection === undefined ? undefined : frame.map.id === "lowtide-dock"
-            ? dockMask(frame, selection, me) : frame.deployment[selection],
+          selection === undefined ? undefined : mask(frame, selection, me),
           models,
           focusId,
           geometry,

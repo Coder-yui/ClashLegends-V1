@@ -5,9 +5,10 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const base = process.env.LOBBY_URL ?? "http://127.0.0.1:4317";
-const map = JSON.parse(
+const maps = JSON.parse(
   readFileSync(new URL("../../content/maps.json", import.meta.url)),
-)[0];
+);
+const map = maps[0];
 // These coordinates are also checked by the Rust core on the same map.
 const { placementAt, rules } = await import("../src/battle/deployment-preview.ts");
 const cases = JSON.parse(readFileSync(new URL("../../battle-core/tests/deployment-cases.json", import.meta.url)));
@@ -32,6 +33,22 @@ for (const { card, side, point, ruin, members, occupant } of cases) {
     if (members) assert.deepEqual(preview.members.map(p => [p.x,p.y]), members, label);
   }
 }
+// Surveyed towers are off grid. Never round the aim to the nearest
+// buildable cell before testing the original tower footprint.
+const dock = maps.find(m => m.id === "lowtide-dock");
+for (const side of [0, 1]) {
+  for (const [x, y] of dock.landmarks.flatMap(l => l.towers)) {
+    const frame = { map: dock, hand: ["sun_disc"], costs: [7], gold: 7,
+      deployment: [[{x: 0, y: 0, width: 34, height: 54}]], units: [], ruinedTowers: [{ x, y }] };
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+      const aim = { x: x + dx * dock.tile, y: y + dy * dock.tile };
+      const site = placementAt(frame, 0, aim, side);
+      assert.deepEqual([site.state, site.ruin, site.x, site.y], ["legal", true, x, y]);
+    }
+    const outside = { x: x + (x < dock.width / 2 ? 1 : -1) * 2 * dock.tile, y };
+    assert.equal(placementAt(frame, 0, outside, side).state, "invalid");
+  }
+}
 const hand = ["olaf", "gold_ward", "solar_flare", "final_spark"];
 const deck = {
   cards: ["stellar_convergence", ...hand, "mirror", "freeze", "jinx"],
@@ -52,6 +69,17 @@ try {
       plays = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript(() => {
+      const fill = CanvasRenderingContext2D.prototype.fill;
+      CanvasRenderingContext2D.prototype.fill = function (path) {
+        if (window.checkRuins && path instanceof Path2D && this.canvas.classList.contains("battle-overlay")) {
+          this.save();
+          this.resetTransform();
+          window.ruinMask = [[100, 220], [180, 300], [100, 980], [220, 940], [260, 1020]]
+            .map(([x, y]) => this.isPointInPath(path, x, y));
+          this.restore();
+        }
+        return fill.apply(this, arguments);
+      };
       document.addEventListener(
         "battle-render",
         (e) => {
@@ -556,6 +584,31 @@ try {
       version: frame.version + 1, next: "olaf", gold: 2 }), []);
     assert.equal(await cards.first().getAttribute("data-card"), "mirror");
     assert.equal(await meter.getAttribute("aria-valuenow"), "2");
+    // Both views aim at the far-side corner. Only the snapped preview moves
+    // to the centre. Submit the actual pointer for the host to validate.
+    const world = (x, y) => me ? { x: map.width - x, y: map.height - y } : { x, y };
+    const screen = (x, y) => ({ x: box.x + box.width * x / map.width, y: box.y + box.height * y / map.height });
+    await page.evaluate(() => window.checkRuins = true);
+    await update({ gold: 10, lastCard: "sun_disc", costs: [7, ...frame.costs.slice(1)],
+      hand: [mobile ? "mirror" : "sun_disc", ...frame.hand.slice(1)], version: frame.version + 1,
+      ruinedTowers: [{ id: 11, team: me, ...world(140, 1020) }, { id: 12, team: 1 - me, ...world(140, 260) }] });
+    const count = plays.length;
+    await grab(0);
+    await moveTo(screen(220, 940));
+    await state("invalid");
+    await page.waitForFunction(() => window.ruinMask);
+    assert.deepEqual(await page.evaluate(() => window.ruinMask), [true, true, true, false, true]);
+    await letGo();
+    assert.equal(plays.length, count);
+    await grab(0);
+    await moveTo(screen(100, 220));
+    await state("legal");
+    await page.waitForFunction(() => window.ghosts === 1 && window.rectangles.has("-60,-60,120,120"));
+    await letGo();
+    await cleared();
+    assert.equal(plays.length, count + 1);
+    const aim = world(100, 220);
+    assert.ok(Math.hypot(plays.at(-1).x - aim.x, plays.at(-1).y - aim.y) < 4);
     assert.deepEqual(errors, []);
     await page.close();
     console.log(

@@ -152,9 +152,13 @@ function overlapsDockTerrain(map: Frame["map"], x: number, y: number, half: numb
   return map.obstacles.some(overlaps) || !!map.landObstacles?.some(overlaps);
 }
 
+function overlapsRuin(ruins: Point[], x: number, y: number, reach: number) {
+  return ruins.some(p => Math.abs(x - p.x) < reach && Math.abs(y - p.y) < reach);
+}
+
 // Cache the base cells visible under a held card. Its movable footprint and
 // formation still use placementAt for the exact pointer location every tick.
-export function dockDeploymentMask() {
+export function deploymentMask() {
   let lastZone: Frame["deployment"][number] | undefined;
   let lastGeometry = "";
   let mask: Path2D;
@@ -163,15 +167,28 @@ export function dockDeploymentMask() {
     const card = frame.hand[slot] === "mirror" ? frame.lastCard : frame.hand[slot];
     const rule = card ? rules[card] : undefined;
     const onGround = rule && rule.type !== "spell";
-    const structures = onGround ? frame.units.filter(u => u.structure) : [];
     const ruins = rule?.tower_ruin_foundation ? frame.ruinedTowers ?? [] : [];
-    const geometry = JSON.stringify([me, !!onGround, structures.map(u => [u.kind, u.x, u.y, u.radius, u.footprint]), ruins]);
+    const dock = frame.map.surveyed ?? frame.map.id === "lowtide-dock";
+    if (!dock && !ruins.length) return zone;
+    const structures = onGround ? frame.units.filter(u => u.structure) : [];
+    const blockers = ruins.length
+      ? frame.units.filter(u => u.structure || u.controls.includes("Stasis"))
+      : structures;
+    const geometry = JSON.stringify([me, !!onGround, blockers.map(u => [u.kind, u.x, u.y, u.radius, u.footprint, u.air]), ruins]);
     if (lastZone === zone && geometry === lastGeometry) return mask;
     lastZone = zone;
     lastGeometry = geometry;
     mask = new Path2D();
     const { width, height, tile } = frame.map;
+    const towerHalf = footprint("princess_tower") * tile / 2;
+    const reach = towerHalf + (rule?.footprint_tiles?.[0] ?? 1) * tile / 2;
     const [ox, oy] = frame.map.tileOrigin ?? [0, 0];
+    function openCell(x: number, y: number) {
+      if (overlapsRuin(ruins, x, y, reach)) return false;
+      if (!dock) return true;
+      return !overlapsDockTerrain(frame.map, x, y, tile / 2) &&
+        !structures.some(u => overlapsStructure(frame.map, u, x, y, tile / 2));
+    }
     function rect(x: number, y: number, w: number, h: number) {
       mask.rect(me ? width - x - w : x, me ? height - y - h : y, w, h);
     }
@@ -186,14 +203,18 @@ export function dockDeploymentMask() {
         let start = region.x;
         for (let col = region.x; col <= end; col++) {
           const x = ox + (col + 0.5) * tile;
-          if (col < end && !overlapsDockTerrain(frame.map, x, y, tile / 2) &&
-              !structures.some(u => overlapsStructure(frame.map, u, x, y, tile / 2))) continue;
+          if (col < end && openCell(x, y)) continue;
           if (start < col) rect(ox + start * tile, oy + row * tile, (col - start) * tile, tile);
           start = col + 1;
         }
       }
     }
-    for (const ruin of ruins) rect(ruin.x - tile / 2, ruin.y - tile / 2, tile, tile);
+    // Enemy foundations may be outside the usual deployment regions.
+    for (const ruin of ruins) {
+      const site = placementAt(frame, slot, ruin, me);
+      if (site && site.state !== "invalid")
+        rect(ruin.x - towerHalf, ruin.y - towerHalf, 2 * towerHalf, 2 * towerHalf);
+    }
     return mask;
   };
 }
@@ -370,9 +391,11 @@ export function placementAt(
   };
   const gridX = snap(pointer.x, width, ox), gridY = snap(pointer.y, height, oy);
   const dock = frame.map.surveyed ?? frame.map.id === "lowtide-dock";
-  const ruined = rule.tower_ruin_foundation && frame.ruinedTowers?.find(p =>
-    dock ? Math.abs(pointer.x - p.x) <= tile / 2 && Math.abs(pointer.y - p.y) <= tile / 2 :
-      p.x === gridX && p.y === gridY);
+  const ruins = rule.tower_ruin_foundation ? frame.ruinedTowers ?? [] : [];
+  const towerHalf = footprint("princess_tower") * tile / 2;
+  const ruined = ruins.find(p =>
+    pointer.x >= p.x - towerHalf && pointer.x < p.x + towerHalf &&
+    pointer.y >= p.y - towerHalf && pointer.y < p.y + towerHalf);
   const x = ruined ? ruined.x : gridX;
   const y = ruined ? ruined.y : gridY;
   const regions = frame.deployment[slot];
@@ -386,7 +409,7 @@ export function placementAt(
     return true;
   }
 
-  let valid = !!ruined || inZone(x, y);
+  let valid = !!ruined || (inZone(x, y) && !overlapsRuin(ruins, x, y, towerHalf + half));
   let members: { kind: string; x: number; y: number }[] = [];
   if (!spell) {
     if (!ruined && dock && overlapsDockTerrain(frame.map, x, y, half)) valid = false;

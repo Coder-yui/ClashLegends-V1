@@ -15,5 +15,17 @@
   {"card":"tombstone","side":1,"point":[462,419],"members":[[460,420]]},
   {"card":"shurima_guard","side":0,"point":[1,821],"members":null},
   {"card":"gold_ward","side":1,"point":[269,817],"members":null},
-  {"card":"sun_disc","side":0,"point":[141,259],"ruin":[140,260],"members":[[140,260]]}
+  {"card":"sun_disc","side":0,"point":[141,259],"ruin":[140,260],"members":[[140,260]]},
+  {"card":"sun_disc","side":0,"point":[80,200],"ruin":[140,260],"members":[[140,260]]},
+  {"card":"sun_disc","side":1,"point":[639.99,1079.99],"ruin":[580,1020],"members":[[580,1020]]},
+  {"card":"sun_disc","side":0,"point":[79.99,1020],"ruin":[140,1020],"members":null},
+  {"card":"sun_disc","side":0,"point":[200,1020],"ruin":[140,1020],"members":null},
+  {"card":"sun_disc","side":1,"point":[500,340],"ruin":[580,260],"members":null},
+  {"card":"sun_disc","side":0,"point":[260,1020],"ruin":[140,1020],"members":[[260,1020]]},
+  {"card":"sun_disc","side":0,"point":[180,980],"ruin":[140,1020],"occupant":{"key":"tombstone","point":[140,1020]},"members":null},
+  {"card":"sun_disc","side":0,"point":[180,980],"ruin":[140,1020],"occupant":{"key":"melee_minion","point":[140,1020],"stasis":true},"members":null,"release":[140,900]},
+  {"card":"sun_disc","side":0,"point":[140,1140],"ruin":[140,1020],"occupant":{"key":"melee_minion","point":[140,1140],"stasis":true},"members":null,"release":[60,1140]},
+  {"card":"tombstone","side":0,"point":[140,1020],"ruin":[140,1020],"members":[[140,1020]]},
+  {"card":"tombstone","side":0,"point":[180,980],"ruin":[140,1020],"members":[[180,980]]},
+  {"card":"tombstone","side":1,"point":[500,340],"ruin":[580,260],"members":[[500,340]]}
 ]

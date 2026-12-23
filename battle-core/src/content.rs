@@ -136,6 +136,8 @@ impl UnitDef {
             ..Self::melee()
         }
     }
+    pub(crate) const TOWER_FOOTPRINT: u8 = 3;
+
     pub fn tower() -> Self {
         Self {
             key: "princess_tower",
@@ -157,7 +159,7 @@ impl UnitDef {
                 speed: 420.,
             },
             lifecycle: crate::Lifecycle {
-                footprint: 3,
+                footprint: Self::TOWER_FOOTPRINT,
                 ..Default::default()
             },
             ..Self::melee()

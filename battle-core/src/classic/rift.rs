@@ -281,7 +281,7 @@ impl ClassicMatch {
             actor,
             &serde_json::Value::Null,
             PlacementPhase::Admission,
-            None,
+            &[],
         )
     }
 
@@ -292,7 +292,7 @@ impl ClassicMatch {
         actor: Option<&UnitDef>,
         rule: &serde_json::Value,
         phase: PlacementPhase,
-        ruin: Option<Point>,
+        ruins: &[Point],
     ) -> Result<Point, MatchError> {
         if !self.battle.map.contains(point)
             || point.x >= self.map.arena.width
@@ -323,12 +323,26 @@ impl ClassicMatch {
             snap(point.y, self.map.arena.height, self.map.tile_origin.y),
         );
         let Some(def) = actor else { return Ok(pos) };
+        // The whole former tower footprint selects its foundation. Use the raw
+        // aim so a surveyed tower need not be centered on a grid cell.
+        let tower_half = f64::from(UnitDef::TOWER_FOOTPRINT) * tile / 2.;
+        let ruin = ruins.iter().copied().find(|&p| {
+            let d = point - p;
+            (-tower_half..tower_half).contains(&d.x) && (-tower_half..tower_half).contains(&d.y)
+        });
         let pos = ruin.unwrap_or(pos);
         let side = &self.map.sides[team.index()];
         let global = self.laboratory || rule["deploy_zone"] == "global";
         let open = self.open_pockets(team);
         let pockets = rule["deploy_pocket_requires_both_towers"] != true || open.iter().all(|&v| v);
         let in_zone = |pos: Point| {
+            // Normal sites, including replacements after admission, must
+            // clear every ruin. Only the explicitly selected site bypasses this.
+            if ruins.iter().any(|p| {
+                (p.x - pos.x).abs() < tower_half + half && (p.y - pos.y).abs() < tower_half + half
+            }) {
+                return false;
+            }
             if !global {
                 let low = ((pos.x - self.map.tile_origin.x - half) / tile).round() as i32;
                 let top = ((pos.y - self.map.tile_origin.y - half) / tile).round() as i32;

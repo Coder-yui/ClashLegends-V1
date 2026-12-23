@@ -143,7 +143,7 @@ impl ClassicMatch {
         def: &UnitDef,
         phase: PlacementPhase,
     ) -> Result<Point, MatchError> {
-        let center = self.cell_with_rules(point, team, Some(def), &Value::Null, phase, None)?;
+        let center = self.cell_with_rules(point, team, Some(def), &Value::Null, phase, &[])?;
         if def.role.structure() || phase == PlacementPhase::Admission {
             return self
                 .battle
@@ -249,23 +249,13 @@ impl ClassicMatch {
         } else {
             members(card.key).ok_or(MatchError::Loadout)?
         };
-        let clicked = self.cell(point, team, None)?;
-        let ruin_pos = (rule["tower_ruin_foundation"] == true)
-            .then(|| {
-                self.ruined_towers().find_map(|(_, _, p)| {
-                    let delta = point - p;
-                    let hit = if self.map.sides[0].routes.is_empty() {
-                        p == clicked
-                    } else {
-                        delta.x.abs() <= self.map.tile_size / 2.
-                            && delta.y.abs() <= self.map.tile_size / 2.
-                    };
-                    hit.then_some(p)
-                })
-            })
-            .flatten();
-        let center = self.cell_with_rules(point, team, Some(&defs[0]), rule, phase, ruin_pos)?;
-        let ruin = ruin_pos == Some(center);
+        let ruins = if rule["tower_ruin_foundation"] == true {
+            self.ruined_towers().map(|(_, _, p)| p).collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        };
+        let center = self.cell_with_rules(point, team, Some(&defs[0]), rule, phase, &ruins)?;
+        let ruin = ruins.contains(&center);
         let plan = &rules()[card.key]["spawn_plan"];
         let offsets = offsets(
             defs.len(),

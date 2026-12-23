@@ -75,7 +75,7 @@ fn sun_disc_builds_for_three_seconds_and_reaches_both_bridge_lane_towers() {
         assert_eq!(a.def.lifecycle.decay_ticks, 800);
         let mut starts = Vec::new();
         let mut shots = Vec::new();
-        let mut hit = false;
+        let mut hits = Vec::new();
         while g.tick() < ready + 55 {
             g.step(&[]);
             for event in g.drain_events() {
@@ -86,8 +86,13 @@ fn sun_disc_builds_for_three_seconds_and_reaches_both_bridge_lane_towers() {
                     Fact::Fired(id, target, _) if id == caster && target == tower => {
                         shots.push(event.tick);
                     }
-                    Fact::Damage { source, target, .. } if source == caster && target == tower => {
-                        hit = true;
+                    Fact::Damage {
+                        source,
+                        target,
+                        lost,
+                        ..
+                    } if source == caster && target == tower => {
+                        hits.push((event.tick, lost));
                     }
                     _ => {}
                 }
@@ -96,10 +101,106 @@ fn sun_disc_builds_for_three_seconds_and_reaches_both_bridge_lane_towers() {
         if in_range {
             assert_eq!(starts, [ready, ready + 30]);
             assert_eq!(shots, [ready + 1, ready + 31]);
+            // 480 units at 22 per step. The release step already advances the bolt.
+            assert_eq!(hits, [(ready + 22, 105), (ready + 52, 105)]);
         } else {
-            assert!(starts.is_empty() && shots.is_empty());
+            assert!(starts.is_empty() && shots.is_empty() && hits.is_empty());
         }
-        assert_eq!(hit, in_range);
+    }
+}
+
+#[test]
+fn sun_disc_clock_and_interrupts_keep_one_projectile_per_release() {
+    let arena = || {
+        let mut b = practice_field();
+        let disc = b
+            .spawn(Team::Blue, Point::new(300., 600.), units::unit("sun_disc"))
+            .unwrap();
+        let foe = b
+            .spawn(Team::Red, Point::new(300., 200.), target_dummy(5000))
+            .unwrap();
+        (b, disc, foe)
+    };
+    for (rate, first, second) in [(500, 3, 63), (1000, 2, 32), (1500, 1, 21)] {
+        let (mut b, disc, _) = arena();
+        b.actors.get_mut(&disc).unwrap().empowerment = Some(crate::status::Empowerment {
+            movement: 1000,
+            attack: rate,
+            damage: 1000,
+            until: 100,
+        });
+        for _ in 0..second {
+            b.step(&[]);
+        }
+        let releases: Vec<_> = b
+            .drain_events()
+            .filter_map(|e| matches!(e.fact, Fact::Fired(id, ..) if id == disc).then_some(e.tick))
+            .collect();
+        assert_eq!(releases, [first, second]);
+    }
+    for control in [Control::Stun, Control::Freeze, Control::Stasis] {
+        for elapsed in [1, 2] {
+            let (mut b, disc, foe) = arena();
+            for _ in 0..elapsed {
+                b.step(&[]);
+            }
+            b.control(disc, control, 3).unwrap();
+            while b.tick < 26 {
+                b.step(&[]);
+            }
+            let shots: Vec<_> = b
+                .drain_events()
+                .filter_map(|e| {
+                    matches!(e.fact, Fact::Fired(id, ..) if id == disc).then_some(e.tick)
+                })
+                .collect();
+            // Unreleased windup is interrupted. A committed bolt continues.
+            assert_eq!(shots, [if elapsed == 1 { 6 } else { 2 }], "{control:?}");
+            assert_eq!(b.actors[&foe].hp, 4895);
+        }
+    }
+}
+
+#[test]
+fn sun_disc_selects_all_nine_cells_of_either_teams_ruins_only() {
+    let card = *battle_cards().iter().find(|c| c.key == "sun_disc").unwrap();
+    let deck = representative_deck();
+    for map in ["rift", "lowtide-dock"] {
+        let mut g = ClassicMatch::on_map(51, [deck, deck], MatchMap::named(map).unwrap()).unwrap();
+        let tile = g.map.tile_size;
+        for &id in g.towers.iter().flatten() {
+            let tower = g.battle.actors[&id].pos;
+            let aim = |dx: i32, dy: i32| tower + Point::new(dx as f64, dy as f64) * tile;
+            let plan = |g: &ClassicMatch, team, point, phase| {
+                g.formation_placements(card, card.key, team, point, phase)
+            };
+            for team in [Team::Blue, Team::Red] {
+                for dx in -2..=2 {
+                    for dy in -2..=2 {
+                        assert!(plan(&g, team, aim(dx, dy), PlacementPhase::Admission).is_err());
+                    }
+                }
+            }
+            g.battle.actors.remove(&id);
+            for team in [Team::Blue, Team::Red] {
+                for dx in -2i32..=2 {
+                    for dy in -2i32..=2 {
+                        let point = aim(dx, dy);
+                        let result = plan(&g, team, point, PlacementPhase::Admission);
+                        if dx.abs().max(dy.abs()) == 2 {
+                            assert!(result.is_err(), "{map} {team:?} {point:?}");
+                            continue;
+                        }
+                        let release = plan(&g, team, point, PlacementPhase::Release);
+                        for placement in [result, release] {
+                            let p = placement.unwrap();
+                            assert_eq!((p.center, p.members[0].0), (tower, tower));
+                            assert_eq!(p.members[0].1.lifecycle.decay_ticks, 0);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -107,16 +208,75 @@ fn sun_disc_builds_for_three_seconds_and_reaches_both_bridge_lane_towers() {
 fn sun_disc_on_own_ruins_still_snaps_and_skips_decay() {
     let mut g = game("sun_disc", 0);
     g.battle.actors.remove(&g.towers[0][0]);
-    play(&mut g, "sun_disc", Point::new(141., 1019.)).unwrap();
+    play(&mut g, "sun_disc", Point::new(181., 979.)).unwrap();
     let caster = g.players[0].active[0].unwrap().caster;
     let a = &g.battle.actors[&caster];
     assert_eq!(a.pos, Point::new(140., 1020.));
     assert_eq!(a.ready_tick - a.deploy_start, 60);
     assert_eq!(a.def.lifecycle.decay_ticks, 0);
-    for _ in 0..100 {
-        g.step(&[]);
+    for _ in 0..900 {
+        g.battle.step(&[]);
     }
     assert_eq!(g.battle.actors[&caster].hp, 1200);
+    g.battle
+        .commit(vec![crate::vitals::Change::new(0, caster, -75)]);
+    assert_eq!(g.battle.actors[&caster].hp, 1125);
+}
+
+#[test]
+fn mirrored_sun_disc_selects_enemy_ruins_outside_the_deployment_zone() {
+    let mut g = game("sun_disc", 0);
+    g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
+    play(&mut g, "sun_disc", Point::new(380., 820.)).unwrap();
+    g.players[0].gold = 10;
+    g.battle.actors.remove(&g.towers[1][0]);
+    let tower = Point::new(140., 260.);
+    play(&mut g, "mirror", tower + Point::new(40., 40.)).unwrap();
+    assert!(g
+        .battle
+        .effect_paths
+        .iter()
+        .any(|p| p.kind == "mirror" && p.path == [tower]));
+    for _ in 0..deployment::MIRROR_CHARGE {
+        g.step(&[]);
+    }
+    let copy = g
+        .battle
+        .actors
+        .values()
+        .find(|a| a.def.key == "sun_disc" && a.pos == tower)
+        .unwrap();
+    assert_eq!(copy.def.lifecycle.decay_ticks, 0);
+    assert_eq!(copy.ready_tick - copy.deploy_start, 60);
+}
+
+#[test]
+fn azir_converting_a_fallen_tower_builds_a_decaying_disc_without_a_skill() {
+    use crate::vitals::Change;
+    let mut g = game("azir", 0);
+    let tower = g.towers[1][0];
+    let pos = g.battle.actors[&tower].pos;
+    let azir = g
+        .battle
+        .spawn(Team::Blue, pos + Point::new(0., 160.), units::unit("azir"))
+        .unwrap();
+    let hit = Attack {
+        rules: Some(&roster::rules()["azir"]),
+        ..Default::default()
+    };
+    g.battle.commit(vec![Change::attack(azir, tower, 1, hit)]);
+    g.battle.commit(vec![Change::new(0, tower, -9999)]);
+    let disc = g
+        .battle
+        .actors
+        .values()
+        .find(|a| a.def.key == "sun_disc")
+        .unwrap();
+    assert_eq!((disc.team, disc.pos), (Team::Blue, pos));
+    assert_eq!(disc.ready_tick - disc.deploy_start, 60);
+    assert_eq!(disc.def.lifecycle.decay_ticks, 800);
+    assert!(disc.card_state.equipped_skill.is_none());
+    assert!(g.players[0].active.iter().all(Option::is_none));
 }
 
 #[test]
