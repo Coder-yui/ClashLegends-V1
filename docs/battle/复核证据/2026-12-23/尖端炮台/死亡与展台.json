@@ -1,0 +1,158 @@
+{
+  "scene": "apex_turret--Red--0",
+  "ticks": [
+    151,
+    152,
+    153
+  ],
+  "rootXYZ": [
+    [
+      20,
+      54.528,
+      -315.125
+    ],
+    [
+      20,
+      56.143,
+      -309.575
+    ],
+    [
+      20,
+      56.479,
+      -308.121
+    ]
+  ],
+  "flashXYZFollowingRoot": [
+    [
+      11.648,
+      94.82,
+      -369.114
+    ],
+    [
+      7.224,
+      78.924,
+      -372.231
+    ],
+    [
+      8.035,
+      78.067,
+      -371.357
+    ]
+  ],
+  "flashXYZAtBirth": [
+    [
+      38.27,
+      46.892,
+      -301.748
+    ],
+    [
+      38.27,
+      46.892,
+      -301.748
+    ],
+    [
+      38.27,
+      46.892,
+      -301.748
+    ]
+  ],
+  "bubbleXYZAtBirth": [
+    [
+      20.614,
+      84.272,
+      -267.528
+    ],
+    [
+      20.614,
+      84.272,
+      -267.528
+    ],
+    [
+      20.614,
+      84.272,
+      -267.528
+    ]
+  ],
+  "simulation": {
+    "seed": 11,
+    "hz": 60,
+    "flashBirthAnglesDeg": [
+      69.04,
+      -41.19,
+      -48.42,
+      14.84,
+      -19.07
+    ],
+    "bindWeight": {
+      "Flash": 0,
+      "bubble": 0,
+      "Sparks_01": 0,
+      "Embers_01": 0
+    }
+  },
+  "pixelProbe": {
+    "test": "web/tests/particle-compositing.mjs",
+    "viewport": [
+      256,
+      256
+    ],
+    "ageSeconds": 0.05,
+    "size": [
+      90,
+      360
+    ],
+    "systemScale": 0.6,
+    "redAboveCorner": 12,
+    "boundsPxByAngleDeg": {
+      "0": [
+        46,
+        171
+      ],
+      "90": [
+        171,
+        46
+      ]
+    }
+  },
+  "seekTicks": [
+    151,
+    153,
+    158,
+    167
+  ],
+  "preview": {
+    "shell": {
+      "clip": "Attack1",
+      "sourceFrame": 12.95,
+      "distance": 220
+    },
+    "blast": {
+      "radius": 32,
+      "layers": [
+        "GROUND",
+        "BURST"
+      ]
+    },
+    "cast": {
+      "clip": "Attack_Beam",
+      "sourceFrame": 12,
+      "bone": "AlienInvader_Ring3"
+    },
+    "laser": {
+      "clip": "Attack_Beam",
+      "sourceFrame": 13,
+      "bone": "Buffbone_Glb_Weapon_1",
+      "distance": 360,
+      "width": 40,
+      "step": 45,
+      "lastSweepSeconds": 0.35,
+      "tailSeconds": 1
+    },
+    "collapse": {
+      "clip": "Death",
+      "bone": "Root",
+      "animationTicks": 16,
+      "effectTicks": 19
+    }
+  }
+}

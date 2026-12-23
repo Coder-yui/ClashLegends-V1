@@ -1,0 +1,664 @@
+{
+  "client": "16.24.8451217+branch.releases-16-24.content.release",
+  "sourceCheck": {
+    "systems": [
+      "apex_turret/beam_hit",
+      "apex_turret/beam_cast",
+      "heimerdinger/charged"
+    ],
+    "matchedDefinitions": 3,
+    "matchedDependencies": 11
+  },
+  "nativeSeed11": {
+    "apex_turret/beam_hit": [
+      {
+        "name": "Flash_Anim",
+        "blend": 0,
+        "quad": 0,
+        "bind": 1,
+        "file": "10a4cb26a549ed20bcedaa44.png",
+        "hz": 60,
+        "first": 1,
+        "last": 13,
+        "peak": 1
+      },
+      {
+        "name": "bubble",
+        "blend": 0,
+        "quad": 0,
+        "bind": 1,
+        "file": "5eade364c5f3031ae6b52cd3.png",
+        "hz": 60,
+        "first": 1,
+        "last": 19,
+        "peak": 1
+      },
+      {
+        "name": "lightning",
+        "blend": 0,
+        "quad": 0,
+        "bind": 1,
+        "file": "8db9b2e18e7cd21f68f76c35.png",
+        "hz": 60,
+        "first": 8,
+        "last": 31,
+        "peak": 5
+      },
+      {
+        "name": "flash",
+        "blend": 0,
+        "quad": 1,
+        "bind": 1,
+        "file": "45a50bcef136394efd3deded.png",
+        "hz": 60,
+        "first": 1,
+        "last": 19,
+        "peak": 2
+      }
+    ],
+    "apex_turret/beam_cast": [
+      {
+        "name": "blowback",
+        "blend": 4,
+        "quad": 3,
+        "bind": 0,
+        "file": "212973a3b0a87d1f0abff3fe.png",
+        "hz": 60,
+        "first": 1,
+        "last": 19,
+        "peak": 1
+      },
+      {
+        "name": "glow",
+        "blend": 0,
+        "quad": 0,
+        "bind": 1,
+        "file": "b79c1605cb718bf4654ea4b4.png",
+        "hz": 60,
+        "first": 1,
+        "last": 16,
+        "peak": 1
+      }
+    ],
+    "heimerdinger/charged": [
+      {
+        "name": "streak",
+        "blend": 0,
+        "quad": 1,
+        "bind": 0,
+        "file": "ec53a45967176cafed9a7fa9.png",
+        "hz": 30,
+        "first": 1,
+        "last": 42,
+        "peak": 64
+      },
+      {
+        "name": "rings",
+        "blend": 4,
+        "quad": 3,
+        "bind": 0,
+        "file": "402a615c34b0f63f65ea6ba8.png",
+        "hz": 30,
+        "first": 1,
+        "last": 19,
+        "peak": 8
+      },
+      {
+        "name": "head",
+        "blend": 4,
+        "quad": 1,
+        "bind": 1,
+        "file": "60d54008ac58564a34d298cd.png",
+        "hz": 30,
+        "first": 1,
+        "last": 12,
+        "peak": 7
+      },
+      {
+        "name": "electric",
+        "blend": 4,
+        "quad": 0,
+        "bind": 0,
+        "file": "8db9b2e18e7cd21f68f76c35.png",
+        "hz": 30,
+        "first": 1,
+        "last": 20,
+        "peak": 13
+      }
+    ]
+  },
+  "encounter": "apex_turret--Red--0",
+  "shell": {
+    "launch": {
+      "action": "",
+      "born": 28,
+      "bounce": 0,
+      "buff": false,
+      "cycle": 1,
+      "direction": null,
+      "empowered": false,
+      "form": false,
+      "group": null,
+      "id": 11,
+      "origin": {
+        "x": 380.0,
+        "y": 340.0
+      },
+      "owner": 8,
+      "position": {
+        "x": 380.0,
+        "y": 361.0
+      },
+      "releaseFacing": {
+        "x": 0.0,
+        "y": 1.0
+      },
+      "releaseRadius": 40.0,
+      "segment": 0,
+      "sourceKind": "apex_turret",
+      "target": 7,
+      "team": 1,
+      "volley": false
+    },
+    "blast": {
+      "end": 43,
+      "impact": 33,
+      "kind": "apex_blast",
+      "owner": 11,
+      "path": [
+        {
+          "x": 380.0,
+          "y": 460.0
+        }
+      ],
+      "start": 33,
+      "target": null,
+      "team": "Red"
+    },
+    "radius": 40
+  },
+  "beam": {
+    "launch": {
+      "action": "",
+      "born": 58,
+      "bounce": 0,
+      "buff": false,
+      "cycle": 2,
+      "direction": {
+        "x": 0.0,
+        "y": 1.0
+      },
+      "empowered": true,
+      "form": false,
+      "group": null,
+      "id": 14,
+      "origin": {
+        "x": 380.0,
+        "y": 340.0
+      },
+      "owner": 8,
+      "position": {
+        "x": 380.0,
+        "y": 385.0
+      },
+      "releaseFacing": {
+        "x": 0.0,
+        "y": 1.0
+      },
+      "releaseRadius": 40.0,
+      "segment": 0,
+      "sourceKind": "apex_turret",
+      "target": 0,
+      "team": 1,
+      "volley": false
+    },
+    "stepFrontY": [
+      385.0,
+      430.0,
+      475.0,
+      520.0,
+      565.0,
+      610.0,
+      655.0,
+      700.0,
+      740.0
+    ],
+    "hit": {
+      "fact": {
+        "data": {
+          "buff": false,
+          "cycle": 2,
+          "empowered": true,
+          "first": false,
+          "form": false,
+          "immune": false,
+          "position": {
+            "x": 380.0,
+            "y": 442.0
+          },
+          "projectile": 14,
+          "segment": 0,
+          "source_kind": "apex_turret",
+          "target": 7,
+          "team": "Red"
+        },
+        "kind": "projectileHit"
+      },
+      "seq": 53,
+      "sounds": [
+        {
+          "cycle": 2,
+          "empowered": true,
+          "key": 14,
+          "kind": "apex_turret",
+          "owner": 8,
+          "phase": "hit",
+          "position": {
+            "x": 380.0,
+            "y": 442.0
+          },
+          "projectile": 14,
+          "segment": 0,
+          "team": 1
+        }
+      ],
+      "tick": 60
+    },
+    "tail": {
+      "end": 86,
+      "impact": 66,
+      "kind": "apex_beam_tail",
+      "owner": 14,
+      "path": [
+        {
+          "x": 380.0,
+          "y": 340.0
+        },
+        {
+          "x": 380.0,
+          "y": 740.0
+        }
+      ],
+      "pose": {
+        "cast_end": 66,
+        "facing": {
+          "x": 0.0,
+          "y": 1.0
+        },
+        "radius": 40.0
+      },
+      "start": 58,
+      "target": null,
+      "team": "Red"
+    },
+    "ordinaryAgain": 17
+  },
+  "sceneSamples_tick_system_xyz_scaleOrRadius": [
+    [
+      28,
+      [
+        [
+          "apex_turret/shell",
+          [
+            20,
+            41.315615545604174,
+            -246.92184305018432
+          ],
+          1
+        ]
+      ]
+    ],
+    [
+      31,
+      [
+        [
+          "apex_turret/shell",
+          [
+            20,
+            29.78749656203788,
+            -204.33521565461245
+          ],
+          1
+        ]
+      ]
+    ],
+    [
+      33,
+      [
+        [
+          "apex_turret/blast",
+          [
+            20,
+            0,
+            -180
+          ],
+          40
+        ]
+      ]
+    ],
+    [
+      58,
+      [
+        [
+          "apex_turret/beam_cast",
+          [
+            20,
+            47.856229803333086,
+            -189.57821938799594
+          ],
+          0.3
+        ],
+        [
+          "heimerdinger/charged",
+          [
+            20,
+            41.067626486949386,
+            -245.86453827466065
+          ],
+          0.3
+        ]
+      ]
+    ],
+    [
+      59,
+      [
+        [
+          "apex_turret/beam_cast",
+          [
+            20,
+            40.604264959322094,
+            -264.7001993549376
+          ],
+          0.3
+        ],
+        [
+          "heimerdinger/charged",
+          [
+            20,
+            41.067626486949386,
+            -210
+          ],
+          0.3
+        ]
+      ]
+    ],
+    [
+      60,
+      [
+        [
+          "apex_turret/beam_cast",
+          [
+            20,
+            45.565908848055074,
+            -275.07567980356146
+          ],
+          0.3
+        ],
+        [
+          "heimerdinger/charged",
+          [
+            20,
+            41.067626486949386,
+            -165
+          ],
+          0.3
+        ],
+        [
+          "apex_turret/beam_hit",
+          [
+            20,
+            53.479494215779255,
+            -180
+          ],
+          0.4
+        ]
+      ]
+    ],
+    [
+      65,
+      [
+        [
+          "heimerdinger/charged",
+          [
+            20,
+            41.067626486949386,
+            60
+          ],
+          0.3
+        ],
+        [
+          "apex_turret/beam_hit",
+          [
+            20,
+            53.479494215779255,
+            -180
+          ],
+          0.4
+        ]
+      ]
+    ],
+    [
+      66,
+      [
+        [
+          "heimerdinger/charged",
+          [
+            20,
+            41.067626486949386,
+            100
+          ],
+          0.3
+        ],
+        [
+          "apex_turret/beam_hit",
+          [
+            20,
+            53.479494215779255,
+            -180
+          ],
+          0.4
+        ]
+      ]
+    ]
+  ],
+  "topDown": {
+    "secondsSinceLaunch": 0.25,
+    "pixelsPerUnit": 2,
+    "blueAbove": [
+      20,
+      60,
+      120
+    ],
+    "columns": [
+      "layer",
+      "scale",
+      "simFront",
+      "[width,back,front] per threshold"
+    ],
+    "measurements": [
+      [
+        "all",
+        0.3,
+        270,
+        [
+          [
+            87.5,
+            17.5,
+            272
+          ],
+          [
+            82.5,
+            34,
+            270
+          ],
+          [
+            77.5,
+            68.5,
+            267.5
+          ]
+        ]
+      ],
+      [
+        "rings",
+        0.3,
+        270,
+        [
+          [
+            81.5,
+            17.5,
+            217
+          ],
+          [
+            77.5,
+            34,
+            216
+          ],
+          [
+            74,
+            73.5,
+            215
+          ]
+        ]
+      ],
+      [
+        "head",
+        0.3,
+        270,
+        [
+          [
+            61,
+            178,
+            272
+          ],
+          [
+            52,
+            199,
+            270
+          ],
+          [
+            40,
+            218,
+            267.5
+          ]
+        ]
+      ],
+      [
+        "electric",
+        0.3,
+        270,
+        [
+          [
+            85.5,
+            66.5,
+            257
+          ],
+          [
+            80.5,
+            67.5,
+            254.5
+          ],
+          [
+            75,
+            68.5,
+            251.5
+          ]
+        ]
+      ]
+    ]
+  },
+  "pixelRegression": {
+    "pixelsPerUnit": 1,
+    "blueAtLeast": 60,
+    "ringWidth": 79,
+    "headFront": 270,
+    "movingTarget_seconds_bubbleX_flashX": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0.1,
+        30,
+        22.5
+      ],
+      [
+        0.2,
+        60,
+        35
+      ]
+    ]
+  },
+  "receiverScaleCheck": {
+    "boundSizes": [
+      120,
+      200,
+      250
+    ],
+    "nativeParticleSamples": 108,
+    "desktop": {
+      "heimerdinger/charged": {
+        "first": 58,
+        "last": 85,
+        "position": [
+          20,
+          41.067626486949386,
+          -245.86453827466065
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "start": 58
+      },
+      "apex_turret/beam_hit": {
+        "first": 60,
+        "last": 68,
+        "position": [
+          20,
+          53.479494215779255,
+          -180
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "start": 60
+      }
+    },
+    "mobile": {
+      "heimerdinger/charged": {
+        "first": 58,
+        "last": 85,
+        "position": [
+          -20.000000000000007,
+          41.067626486949386,
+          245.86453827466065
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "start": 58
+      },
+      "apex_turret/beam_hit": {
+        "first": 60,
+        "last": 68,
+        "position": [
+          -20,
+          53.479494215779255,
+          180
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "start": 60
+      }
+    }
+  }
+}

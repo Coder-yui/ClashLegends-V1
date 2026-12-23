@@ -1,0 +1,547 @@
+{
+  "attack": {
+    "offset": -0.01198,
+    "ratio": 0.28802,
+    "sourceFrames30": {"Attack1": 12.95, "Attack_Beam": 13, "Ring3": 12},
+    "columns": ["intervalTicks", "windupMilliTicks", "releaseTickFromStart"],
+    "cases": [[20, 5760, 5], [30, 8641, 8]]
+  },
+  "native": {
+    "apex_turret/death": [
+      {"name": "Flash", "hz": 60, "first": 1, "last": 11, "peak": 5, "file": "928a608ab5a58443215adeeb.png", "quad": 0, "blend": 0, "bind": 0},
+      {"name": "bubble", "hz": 60, "first": 1, "last": 25, "peak": 1, "file": "ec55c1b69e8a139a754fbfb8.png", "quad": 0, "blend": 0, "bind": 0},
+      {"name": "Sparks_01", "hz": 60, "first": 7, "last": 36, "peak": 50, "file": "360d76bdc590af93b8d1f88e.png", "quad": 0, "blend": 0, "bind": 0},
+      {"name": "Embers_01", "hz": 60, "first": 1, "last": 55, "peak": 84, "file": "5f1704cf69a52362e97a7776.png", "quad": 0, "blend": 0, "bind": 0},
+      {"name": "smoke_column", "hz": 60, "first": 1, "last": 165, "peak": 22, "file": "2fb41470eb61c34b1d37d5ad.png", "quad": 0, "blend": 1, "bind": 0}
+    ],
+    "apex_turret/beam_cast": [
+      {"name": "blowback", "hz": 60, "first": 1, "last": 19, "peak": 1, "file": "212973a3b0a87d1f0abff3fe.png", "quad": 3, "blend": 4, "bind": 0},
+      {"name": "glow", "hz": 60, "first": 1, "last": 16, "peak": 1, "file": "b79c1605cb718bf4654ea4b4.png", "quad": 0, "blend": 0, "bind": 1}
+    ],
+    "heimerdinger/charged": [
+      {"name": "streak", "hz": 30, "first": 1, "last": 41, "peak": 57, "file": "ec53a45967176cafed9a7fa9.png", "quad": 1, "blend": 0, "bind": 0},
+      {"name": "rings", "hz": 30, "first": 1, "last": 18, "peak": 8, "file": "402a615c34b0f63f65ea6ba8.png", "quad": 3, "blend": 4, "bind": 0},
+      {"name": "head", "hz": 30, "first": 1, "last": 11, "peak": 7, "file": "60d54008ac58564a34d298cd.png", "quad": 1, "blend": 4, "bind": 1},
+      {"name": "electric", "hz": 30, "first": 1, "last": 20, "peak": 11, "file": "8db9b2e18e7cd21f68f76c35.png", "quad": 0, "blend": 4, "bind": 0}
+    ]
+  },
+  "wwise": {
+    "actions": [
+      ["400172507", "1067960383", "CAkActionPlay", "1038321731", [], ["4 [Linear]"]],
+      ["1297172320", "152504666", "CAkActionPlay", "2940", [], ["4 [Linear]"]],
+      ["1325637216", "840199496", "CAkActionPlay", "2941", [], ["4 [Linear]"]],
+      ["1656553437", "607830811", "CAkActionStop", "480407793", [["0x10 [TransitionTime]", "250"]], ["4 [Linear]"]],
+      ["2132922771", "956106877", "CAkActionPlay", "501682371", [], ["4 [Linear]"]],
+      ["2765171825", "411464859", "CAkActionPlay", "622069794", [], ["4 [Linear]"]],
+      ["2879571716", "527619020", "CAkActionStop", "491348721", [["0x10 [TransitionTime]", "250"]], ["4 [Linear]"]],
+      ["3496710179", "134877596", "CAkActionPlay", "480407793", [["0x10 [TransitionTime]", "250"]], ["4 [Linear]"]],
+      ["3591442195", "1054103509", "CAkActionStop", "501682371", [["0x10 [TransitionTime]", "500"]], ["6 [Exp1]"]],
+      ["3652533003", "66588238", "CAkActionPlay", "589998051", [["0x0F [DelayTime]", "60"]], ["4 [Linear]"]],
+      ["3988756057", "585736282", "CAkActionStop", "501682371", [["0x10 [TransitionTime]", "500"]], ["6 [Exp1]"]],
+      ["4008859642", "998321309", "CAkActionPlay", "491348721", [], ["4 [Linear]"]],
+      ["4217860750", "405166310", "CAkActionPlay", "2939", [], ["4 [Linear]"]]
+    ],
+    "names": {
+      "1297172320": "Play_sfx_HeimerTBlue_HeimerTBlueBasicAttack_OnHit",
+      "4217860750": "Play_sfx_HeimerTBlue_HeimerTBlueBasicAttack_OnMissileLaunch",
+      "1325637216": "Play_sfx_HeimerTBlue_HeimerTBlueBasicAttack_OnCast",
+      "2765171825": "Play_sfx_HeimerTBlue_HeimerdingerTurretBigEnergyBlast_OnHit",
+      "2132922771": "Play_sfx_HeimerTBlue_HeimerdingerTurretBigEnergyBlast_OnMissileLaunch",
+      "400172507": "Play_sfx_HeimerTBlue_HeimerdingerTurretBigEnergyBlast_OnCast",
+      "3988756057": "Stop_sfx_HeimerTBlue_HeimerdingerTurretBigEnergyBlast_OnMissileLaunch",
+      "3496710179": "Play_sfx_HeimerTBlue_HeimerdingerRQEngineAudio_OnBuffActivate",
+      "1656553437": "Stop_sfx_HeimerTBlue_HeimerdingerRQEngineAudio_OnBuffActivate",
+      "3652533003": "Play_sfx_HeimerTYellow_HeimerdingerQSpawnDestroyAudio_OnBuffDeactivate",
+      "4008859642": "Play_sfx_HeimerTYellow_HeimerdingerQSpawnDestroyAudio_OnBuffActivate"
+    },
+    "clip_event_media_db": [
+      [40, 1297172320, 262804252, -16],
+      [41, 1297172320, 343540703, -16],
+      [42, 1297172320, 864232872, -16],
+      [43, 1325637216, 123488026, -16],
+      [44, 1325637216, 333558636, -16],
+      [45, 1325637216, 1041810913, -16],
+      [46, 4217860750, 1010324953, -14],
+      [47, 4217860750, 811032722, -14],
+      [48, 4217860750, 690409167, -14],
+      [49, 3652533003, 703650768, -21],
+      [50, 3652533003, 281129591, -21],
+      [51, 3652533003, 998471615, -21],
+      [52, 4008859642, 5681745, -9],
+      [53, 4008859642, 266734436, -9],
+      [54, 4008859642, 14511344, -9],
+      [55, 3496710179, 912715458, -26],
+      [56, 2765171825, 6555657, -15],
+      [57, 2132922771, 448058728, -12],
+      [58, 400172507, 399013180, -12]
+    ],
+    "clip_duration_firstAboveMinus60dBFS_peakTime_lastAboveMinus60dBFS_peakAmplitude": [
+      [40, 0.857687, 0.0, 0.035306, 0.800748, 0.152771],
+      [41, 0.847891, 0.000385, 0.05195, 0.827166, 0.160858],
+      [42, 0.85, 0.0, 0.060023, 0.803356, 0.166351],
+      [43, 0.464875, 0.000249, 0.144127, 0.462063, 0.163452],
+      [44, 0.359751, 0.000272, 0.028889, 0.355215, 0.149384],
+      [45, 0.452018, 0.0, 0.125896, 0.440385, 0.179779],
+      [46, 1.733197, 0.0, 0.144626, 1.569615, 0.206177],
+      [47, 1.477846, 0.0, 0.002109, 1.393968, 0.201019],
+      [48, 1.53356, 0.0, 0.12381, 1.460227, 0.209503],
+      [49, 1.5, 0.000884, 0.022109, 1.453129, 0.091705],
+      [50, 1.325442, 0.000703, 0.245556, 1.303424, 0.093597],
+      [51, 1.5, 0.000635, 0.581338, 1.394376, 0.085388],
+      [52, 1.005193, 0.000113, 0.058458, 0.97424, 0.36087],
+      [53, 1.122517, 0.0, 0.056871, 1.090884, 0.357513],
+      [54, 1.049683, 4.5e-05, 0.062653, 1.014354, 0.355103],
+      [55, 11.999977, 0.000136, 7.738821, 11.999819, 0.050964],
+      [56, 1.25068, 0.00898, 0.062721, 1.011837, 0.222595],
+      [57, 1.187687, 0.001315, 0.024989, 0.748186, 0.203003],
+      [58, 1.42805, 0.0, 0.047528, 1.057551, 0.239532]
+    ]
+  },
+  "encounters": [
+    {
+      "seat": 0,
+      "mobile": false,
+      "tracks": {
+        "apex_turret/shell": {"first": 28, "last": 152, "position": [20, 41.315616, -246.921843], "scale": [1, 1, 1], "start": 28},
+        "apex_turret/blast": {"first": 33, "last": 162, "position": [20, 0, -180], "scale": [32, 32, 32], "start": 33},
+        "apex_turret/beam_cast": {"first": 58, "last": 63, "position": [20, 47.85623, -189.578219], "scale": [0.6, 0.6, 0.6], "start": 57.333333},
+        "heimerdinger/charged": {"first": 58, "last": 84, "position": [20, 41.067626, -245.864538], "scale": [0.6, 0.6, 0.6], "start": 58},
+        "apex_turret/death": {"first": 151, "last": 168, "position": [20, 54.527774, -315.12457], "scale": [0.6, 0.6, 0.6], "start": 150}
+      },
+      "checks": [
+        "removed basic particles stay absent",
+        "one stationary ring per shell, never per victim",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "princess_tower starts at its release socket",
+        "finite blend time and mixer weight",
+        "Recorded impact direction/turret/red_hit",
+        "Locked impact direction/turret/red_hit",
+        "apex_turret starts at its release socket",
+        "one flight for the released round",
+        "splash follows its damage disc",
+        "late upgrade keeps the original attack clock",
+        "charged missile and weapon agree",
+        "charged cast follows Ring3",
+        "only the four non-smoke emitters survive",
+        "turret explosion follows Root during collapse",
+        "death particle keeps its source socket and age on direct seek",
+        "shell, splash and native laser births survive a seek at 30",
+        "shell, splash and native laser births survive a seek at 33",
+        "shell, splash and native laser births survive a seek at 36",
+        "shell, splash and native laser births survive a seek at 58",
+        "shell, splash and native laser births survive a seek at 61",
+        "shell, splash and native laser births survive a seek at 64",
+        "shell, splash and native laser births survive a seek at 65",
+        "shell, splash and native laser births survive a seek at 69",
+        "shell, splash and native laser births survive a seek at 78",
+        "shell, splash and native laser births survive a seek at 85"
+      ],
+      "errors": []
+    },
+    {
+      "seat": 1,
+      "mobile": true,
+      "tracks": {
+        "apex_turret/shell": {"first": 28, "last": 152, "position": [-20.0, 41.315616, 246.921843], "scale": [1, 1, 1], "start": 28},
+        "apex_turret/blast": {"first": 33, "last": 162, "position": [-20, 0, 180], "scale": [32, 32, 32], "start": 33},
+        "apex_turret/beam_cast": {"first": 58, "last": 63, "position": [-20.0, 47.85623, 189.578219], "scale": [0.6, 0.6, 0.6], "start": 57.333333},
+        "heimerdinger/charged": {"first": 58, "last": 84, "position": [-20.0, 41.067626, 245.864538], "scale": [0.6, 0.6, 0.6], "start": 58},
+        "apex_turret/death": {"first": 151, "last": 168, "position": [-20.0, 54.527774, 315.12457], "scale": [0.6, 0.6, 0.6], "start": 150}
+      },
+      "checks": [
+        "removed basic particles stay absent",
+        "one stationary ring per shell, never per victim",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "princess_tower starts at its release socket",
+        "finite blend time and mixer weight",
+        "Recorded impact direction/turret/blue_hit",
+        "Locked impact direction/turret/blue_hit",
+        "apex_turret starts at its release socket",
+        "one flight for the released round",
+        "splash follows its damage disc",
+        "late upgrade keeps the original attack clock",
+        "charged missile and weapon agree",
+        "charged cast follows Ring3",
+        "only the four non-smoke emitters survive",
+        "turret explosion follows Root during collapse",
+        "death particle keeps its source socket and age on direct seek",
+        "shell, splash and native laser births survive a seek at 30",
+        "shell, splash and native laser births survive a seek at 33",
+        "shell, splash and native laser births survive a seek at 36",
+        "shell, splash and native laser births survive a seek at 58",
+        "shell, splash and native laser births survive a seek at 61",
+        "shell, splash and native laser births survive a seek at 64",
+        "shell, splash and native laser births survive a seek at 65",
+        "shell, splash and native laser births survive a seek at 69",
+        "shell, splash and native laser births survive a seek at 78",
+        "shell, splash and native laser births survive a seek at 85"
+      ],
+      "errors": []
+    }
+  ],
+  "match": {
+    "shots": [
+      {
+        "action": "",
+        "born": 103,
+        "bounce": 0,
+        "buff": false,
+        "cycle": 1,
+        "direction": null,
+        "empowered": false,
+        "form": false,
+        "group": null,
+        "id": 15,
+        "origin": {"x": 380, "y": 740},
+        "owner": 8,
+        "position": {"x": 378.098749, "y": 719.086243},
+        "releaseFacing": {"x": -0.090536, "y": -0.995893},
+        "releaseRadius": 40,
+        "segment": 0,
+        "sourceKind": "apex_turret",
+        "target": 7,
+        "team": 0,
+        "volley": false
+      },
+      {
+        "action": "",
+        "born": 133,
+        "bounce": 0,
+        "buff": false,
+        "cycle": 2,
+        "direction": {"x": -0.090536, "y": -0.995893},
+        "empowered": true,
+        "form": false,
+        "group": null,
+        "id": 22,
+        "origin": {"x": 380, "y": 740},
+        "owner": 8,
+        "position": {"x": 375.925891, "y": 695.184806},
+        "releaseFacing": {"x": -0.090536, "y": -0.995893},
+        "releaseRadius": 40,
+        "segment": 0,
+        "sourceKind": "apex_turret",
+        "target": 0,
+        "team": 0,
+        "volley": false
+      },
+      {
+        "action": "",
+        "born": 163,
+        "bounce": 0,
+        "buff": false,
+        "cycle": 3,
+        "direction": null,
+        "empowered": false,
+        "form": false,
+        "group": null,
+        "id": 25,
+        "origin": {"x": 380, "y": 740},
+        "owner": 8,
+        "position": {"x": 378.098749, "y": 719.086243},
+        "releaseFacing": {"x": -0.090536, "y": -0.995893},
+        "releaseRadius": 40,
+        "segment": 2,
+        "sourceKind": "apex_turret",
+        "target": 7,
+        "team": 0,
+        "volley": false
+      },
+      {
+        "action": "",
+        "born": 193,
+        "bounce": 0,
+        "buff": false,
+        "cycle": 4,
+        "direction": null,
+        "empowered": false,
+        "form": false,
+        "group": null,
+        "id": 28,
+        "origin": {"x": 380, "y": 740},
+        "owner": 8,
+        "position": {"x": 378.098749, "y": 719.086243},
+        "releaseFacing": {"x": -0.090536, "y": -0.995893},
+        "releaseRadius": 40,
+        "segment": 3,
+        "sourceKind": "apex_turret",
+        "target": 7,
+        "team": 0,
+        "volley": false
+      }
+    ],
+    "eventSteps": [
+      [75, "spawned", "spawn", null, false],
+      [95, "attackStarted", "windup", null, false],
+      [103, "attackReleased", "release", null, false],
+      [113, "projectileHit", "hit", 15, false],
+      [120, "cast", "active:cast", null, false],
+      [125, "attackStarted", "windup", null, true],
+      [133, "attackReleased", "release", null, true],
+      [136, "projectileHit", "hit", 22, true],
+      [155, "attackStarted", "windup", null, false],
+      [163, "attackReleased", "release", null, false],
+      [173, "projectileHit", "hit", 25, false],
+      [185, "attackStarted", "windup", null, false],
+      [193, "attackReleased", "release", null, false],
+      [203, "projectileHit", "hit", 28, false]
+    ],
+    "firstDraws": [
+      {
+        "apex_turret/shell": {"shown": 103.162, "start": 103, "key": "shot/15", "scale": [1, 1, 1], "position": [14.935951, 40.928363, 44.295456], "particles": 1},
+        "apex_turret/blast": {"shown": 113.164, "start": 113, "key": "blast/15", "scale": [32, 32, 32], "position": [0, 0, -120], "particles": 2},
+        "apex_turret/beam_cast": {
+          "shown": 132.828,
+          "start": 132.375333,
+          "key": "unit/8/apex_turret/beam_cast/AlienInvader_Ring3/swing:125/Attack_Beam/0",
+          "scale": [0.6, 0.6, 0.6],
+          "position": [10.36399, 51.708511, -5.996107],
+          "particles": 2
+        },
+        "heimerdinger/charged": {"shown": 133.162, "start": 133, "key": "shot/22", "scale": [0.6, 0.6, 0.6], "position": [15.112339, 41.067626, 46.23573], "particles": 9}
+      },
+      {
+        "apex_turret/shell": {"shown": 103.328, "start": 103, "key": "shot/15", "scale": [1, 1, 1], "position": [-14.670987, 40.531548, -41.380857], "particles": 1},
+        "apex_turret/blast": {"shown": 113.328, "start": 113, "key": "blast/15", "scale": [32, 32, 32], "position": [0, 0, 120], "particles": 2},
+        "apex_turret/beam_cast": {
+          "shown": 132.994,
+          "start": 132.361667,
+          "key": "unit/8/apex_turret/beam_cast/AlienInvader_Ring3/swing:125/Attack_Beam/0",
+          "scale": [0.6, 0.6, 0.6],
+          "position": [-10.015245, 47.988418, 9.83231],
+          "particles": 2
+        },
+        "heimerdinger/charged": {"shown": 133.328, "start": 133, "key": "shot/22", "scale": [0.6, 0.6, 0.6], "position": [-15.015293, 41.067626, -45.168225], "particles": 9}
+      }
+    ],
+    "audio": [
+      [
+        {"action": "play", "clip": 54, "tick": 75, "shown": 75.164, "offset": 0, "phase": "spawn", "key": 8, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 45, "tick": 95, "shown": 95.164, "offset": 0, "phase": "windup", "key": 95, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 48, "tick": 103, "shown": 103.162, "offset": 0, "phase": "release", "key": 95, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 42, "tick": 113, "shown": 113.164, "offset": 0, "phase": "hit", "key": 15, "owner": 8, "position": {"x": 360, "y": 520}, "projectile": 15},
+        {
+          "action": "layerStart",
+          "clip": 58,
+          "tick": 125,
+          "shown": 125.162,
+          "offset": 0.0081,
+          "phase": "laser:sustain",
+          "key": 125,
+          "owner": 8,
+          "position": {"x": 380, "y": 740},
+          "loop": false
+        },
+        {
+          "action": "layerStart",
+          "clip": 57,
+          "tick": 133,
+          "shown": 133.162,
+          "offset": 0.0081,
+          "phase": "laser:release",
+          "key": 133,
+          "owner": 22,
+          "position": {"x": 375.265886, "y": 687.924744},
+          "loop": false
+        },
+        {"action": "play", "clip": 56, "tick": 136, "shown": 136.162, "offset": 0, "phase": "hit", "key": 22, "owner": 8, "position": {"x": 364.074109, "y": 564.815194}, "projectile": 22},
+        {"action": "layerEnd", "tick": 140, "shown": 140.162, "phase": "laser:release", "key": 133, "owner": 22, "position": {"x": 351.48124, "y": 426.29364}, "loop": false},
+        {"action": "layerEnd", "tick": 155, "shown": 155.16, "phase": "laser:sustain", "key": 125, "owner": 8, "position": {"x": 380, "y": 740}, "loop": false},
+        {"action": "play", "clip": 44, "tick": 155, "shown": 155.16, "offset": 0, "phase": "windup", "key": 155, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 47, "tick": 163, "shown": 163.162, "offset": 0, "phase": "release", "key": 155, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 40, "tick": 173, "shown": 173.16, "offset": 0, "phase": "hit", "key": 25, "owner": 8, "position": {"x": 360, "y": 520}, "projectile": 25},
+        {"action": "play", "clip": 43, "tick": 185, "shown": 185.16, "offset": 0, "phase": "windup", "key": 185, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 46, "tick": 193, "shown": 193.16, "offset": 0, "phase": "release", "key": 185, "owner": 8, "position": {"x": 380, "y": 740}}
+      ],
+      [
+        {"action": "play", "clip": 54, "tick": 75, "shown": 75.33, "offset": 0, "phase": "spawn", "key": 8, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 45, "tick": 95, "shown": 95.33, "offset": 0, "phase": "windup", "key": 95, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 48, "tick": 103, "shown": 103.328, "offset": 0, "phase": "release", "key": 95, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 42, "tick": 113, "shown": 113.328, "offset": 0, "phase": "hit", "key": 15, "owner": 8, "position": {"x": 360, "y": 520}, "projectile": 15},
+        {
+          "action": "layerStart",
+          "clip": 58,
+          "tick": 125,
+          "shown": 125.328,
+          "offset": 0.0164,
+          "phase": "laser:sustain",
+          "key": 125,
+          "owner": 8,
+          "position": {"x": 380, "y": 740},
+          "loop": false
+        },
+        {
+          "action": "layerStart",
+          "clip": 57,
+          "tick": 133,
+          "shown": 133.328,
+          "offset": 0.0164,
+          "phase": "laser:release",
+          "key": 133,
+          "owner": 22,
+          "position": {"x": 374.589584, "y": 680.485422},
+          "loop": false
+        },
+        {"action": "play", "clip": 56, "tick": 136, "shown": 136.328, "offset": 0, "phase": "hit", "key": 22, "owner": 8, "position": {"x": 364.074109, "y": 564.815194}, "projectile": 22},
+        {"action": "layerEnd", "tick": 140, "shown": 140.326, "phase": "laser:release", "key": 133, "owner": 22, "position": {"x": 351.48124, "y": 426.29364}, "loop": false},
+        {"action": "layerEnd", "tick": 155, "shown": 155.326, "phase": "laser:sustain", "key": 125, "owner": 8, "position": {"x": 380, "y": 740}, "loop": false},
+        {"action": "play", "clip": 44, "tick": 155, "shown": 155.326, "offset": 0, "phase": "windup", "key": 155, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 47, "tick": 163, "shown": 163.326, "offset": 0, "phase": "release", "key": 155, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 40, "tick": 173, "shown": 173.326, "offset": 0, "phase": "hit", "key": 25, "owner": 8, "position": {"x": 360, "y": 520}, "projectile": 25},
+        {"action": "play", "clip": 43, "tick": 185, "shown": 185.326, "offset": 0, "phase": "windup", "key": 185, "owner": 8, "position": {"x": 380, "y": 740}},
+        {"action": "play", "clip": 46, "tick": 193, "shown": 193.326, "offset": 0, "phase": "release", "key": 185, "owner": 8, "position": {"x": 380, "y": 740}}
+      ]
+    ],
+    "seeks": [
+      {"tick": 109, "launches": 0, "pose": ["Attack1", 0.768485, 1], "effects": [["apex_turret/shell", [5.617533, 26.972924, -58.207135]]]},
+      {"tick": 113, "launches": 0, "pose": ["Attack1", 0.993031, 1], "effects": [["apex_turret/blast", [0, 0, -120]]]},
+      {"tick": 115, "launches": 0, "pose": ["Attack1", 1.105303, 1], "effects": [["apex_turret/blast", [0, 0, -120]]]},
+      {"tick": 118, "launches": 0, "pose": ["Attack1", 1.273712, 1], "effects": [["apex_turret/blast", [0, 0, -120]]]},
+      {"tick": 123, "launches": 0, "pose": ["Attack1", 1.554394, 1], "effects": []},
+      {"tick": 140, "launches": 0, "pose": ["Attack_Beam", 0.825758, 1], "effects": [["heimerdinger/charged", [-12.592869, 41.067626, -258.521554]]]},
+      {"tick": 141, "launches": 0, "pose": ["Attack_Beam", 0.881818, 1], "effects": [["heimerdinger/charged", [-12.592869, 41.067626, -258.521554]]]},
+      {"tick": 149, "launches": 0, "pose": ["Attack_Beam", 1.330303, 1], "effects": [["heimerdinger/charged", [-12.592869, 41.067626, -258.521554]]]},
+      {"tick": 159, "launches": 0, "pose": ["Attack1", 0.215834, 1], "effects": [["heimerdinger/charged", [-12.592869, 41.067626, -258.521554]]]},
+      {"tick": 160, "launches": 0, "pose": ["Attack1", 0.269792, 1], "effects": []},
+      {"tick": 141, "launches": 0, "pose": ["Attack_Beam", 0.881818, 1], "effects": [["heimerdinger/charged", [-12.592869, 41.067626, -258.521554]]]},
+      {
+        "tick": 136,
+        "launches": 0,
+        "pose": ["Attack_Beam", 0.601515, 1],
+        "effects": [["apex_turret/beam_cast", [18.015435, 51.342414, 78.169781]], ["heimerdinger/charged", [3.703566, 41.067626, -79.260777]]]
+      },
+      {
+        "tick": 133,
+        "launches": 0,
+        "pose": ["Attack_Beam", 0.433333, 1],
+        "effects": [["apex_turret/beam_cast", [10.002882, 47.85623, -9.968301]], ["heimerdinger/charged", [15.098806, 41.067626, 46.086861]]]
+      },
+      {"tick": 132, "launches": 0, "pose": ["Attack_Beam", 0.379167, 1], "effects": []},
+      {"tick": 125, "launches": 0, "pose": ["Attack_Beam", 0, 0], "effects": []},
+      {"tick": 126, "launches": 0, "pose": ["Attack_Beam", 0.054167, 0.5], "effects": []},
+      {"tick": 129, "launches": 0, "pose": ["Attack_Beam", 0.216667, 1], "effects": []},
+      {
+        "tick": 135,
+        "launches": 0,
+        "pose": ["Attack_Beam", 0.545455, 1],
+        "effects": [["apex_turret/beam_cast", [17.743458, 45.565909, 75.178039]], ["heimerdinger/charged", [7.777674, 41.067626, -34.445583]]]
+      },
+      {"tick": 30, "launches": 0, "pose": null, "effects": []},
+      {"tick": 36, "launches": 0, "pose": null, "effects": []},
+      {"tick": 50, "launches": 0, "pose": null, "effects": []},
+      {"tick": 57, "launches": 0, "pose": null, "effects": []},
+      {"tick": 75, "launches": 0, "pose": ["Spawn", 0, 1], "effects": []},
+      {"tick": 76, "launches": 0, "pose": ["Spawn", 0.05, 1], "effects": []},
+      {"tick": 78, "launches": 0, "pose": ["Spawn", 0.15, 1], "effects": []},
+      {"tick": 79, "launches": 0, "pose": ["Spawn", 0.2, 1], "effects": []},
+      {"tick": 80, "launches": 0, "pose": ["Spawn", 0.25, 1], "effects": []},
+      {"tick": 79, "launches": 0, "pose": ["Spawn", 0.2, 1], "effects": []},
+      {"tick": 95, "launches": 0, "pose": ["Attack1", 0, 0], "effects": []},
+      {"tick": 103, "launches": 0, "pose": ["Attack1", 0.431667, 1], "effects": [["apex_turret/shell", [15.194529, 41.315616, 47.139824]]]},
+      {"tick": 111, "launches": 0, "pose": ["Attack1", 0.880758, 1], "effects": [["apex_turret/shell", [2.425201, 22.192027, -93.322789]]]},
+      {
+        "tick": 133,
+        "launches": 0,
+        "pose": ["Attack_Beam", 0.433333, 1],
+        "effects": [["apex_turret/beam_cast", [10.002882, 47.85623, -9.968301]], ["heimerdinger/charged", [15.098806, 41.067626, 46.086861]]]
+      },
+      {
+        "tick": 136,
+        "launches": 0,
+        "pose": ["Attack_Beam", 0.601515, 1],
+        "effects": [["apex_turret/beam_cast", [18.015435, 51.342414, 78.169781]], ["heimerdinger/charged", [3.703566, 41.067626, -79.260777]]]
+      },
+      {"tick": 154, "launches": 0, "pose": ["Attack_Beam", 1.610606, 1], "effects": [["heimerdinger/charged", [-12.592869, 41.067626, -258.521554]]]},
+      {"tick": 155, "launches": 0, "pose": ["Attack1", 0, 0], "effects": [["heimerdinger/charged", [-12.592869, 41.067626, -258.521554]]]},
+      {"tick": 76, "launches": 0, "pose": ["Spawn", 0.05, 1], "effects": []},
+      {"tick": 36, "launches": 0, "pose": null, "effects": []}
+    ]
+  },
+  "mix": [
+    {
+      "masterPeak": 0.173539,
+      "clips": [
+        {"clip": 54, "phase": "spawn", "tick": 74, "shown": 74.164, "peak": 0.342047, "start": 0.634667, "loop": false, "offset": 0},
+        {"clip": 43, "phase": "windup", "tick": 94, "shown": 94.162, "peak": 0.163781, "start": 1.632, "loop": false, "offset": 0},
+        {"clip": 46, "phase": "release", "tick": 102, "shown": 102.162, "peak": 0.206289, "start": 2.037333, "loop": false, "offset": 0},
+        {"clip": 42, "phase": "hit", "tick": 112, "shown": 112.162, "peak": 0.166145, "start": 2.538667, "loop": false, "offset": 0},
+        {"clip": 58, "phase": "laser:sustain", "tick": 124, "shown": 124.162, "peak": 0.227611, "start": 3.136, "loop": false, "offset": 0.0081},
+        {"clip": 57, "phase": "laser:release", "tick": 132, "shown": 132.16, "peak": 0.202594, "start": 3.536, "loop": false, "offset": 0.008},
+        {"clip": 56, "phase": "hit", "tick": 135, "shown": 135.16, "peak": 0.220624, "start": 3.685333, "loop": false, "offset": 0},
+        {"clip": 44, "phase": "windup", "tick": 154, "shown": 154.162, "peak": 0.153172, "start": 4.634667, "loop": false, "offset": 0},
+        {"clip": 47, "phase": "release", "tick": 162, "shown": 162.158, "peak": 0.206147, "start": 5.034667, "loop": false, "offset": 0},
+        {"clip": 40, "phase": "hit", "tick": 172, "shown": 172.16, "peak": 0.150789, "start": 5.536, "loop": false, "offset": 0},
+        {"clip": 45, "phase": "windup", "tick": 184, "shown": 184.16, "peak": 0.182503, "start": 6.133333, "loop": false, "offset": 0},
+        {"clip": 48, "phase": "release", "tick": 192, "shown": 192.158, "peak": 0.210313, "start": 6.533333, "loop": false, "offset": 0}
+      ]
+    },
+    {
+      "masterPeak": 0.162128,
+      "clips": [
+        {"clip": 54, "phase": "spawn", "tick": 74, "shown": 74.168, "peak": 0.342047, "start": 3.626667, "loop": false, "offset": 0},
+        {"clip": 43, "phase": "windup", "tick": 94, "shown": 94.168, "peak": 0.163781, "start": 4.624, "loop": false, "offset": 0},
+        {"clip": 46, "phase": "release", "tick": 102, "shown": 102.168, "peak": 0.206289, "start": 5.024, "loop": false, "offset": 0},
+        {"clip": 42, "phase": "hit", "tick": 112, "shown": 112.168, "peak": 0.166145, "start": 5.525333, "loop": false, "offset": 0},
+        {"clip": 58, "phase": "laser:sustain", "tick": 124, "shown": 124.168, "peak": 0.227611, "start": 6.122667, "loop": false, "offset": 0.0084},
+        {"clip": 57, "phase": "laser:release", "tick": 132, "shown": 132.168, "peak": 0.202594, "start": 6.528, "loop": false, "offset": 0.0084},
+        {"clip": 56, "phase": "hit", "tick": 135, "shown": 135.168, "peak": 0.220624, "start": 6.672, "loop": false, "offset": 0},
+        {"clip": 44, "phase": "windup", "tick": 154, "shown": 154.168, "peak": 0.153172, "start": 7.621333, "loop": false, "offset": 0},
+        {"clip": 47, "phase": "release", "tick": 162, "shown": 162.168, "peak": 0.206147, "start": 8.026667, "loop": false, "offset": 0},
+        {"clip": 40, "phase": "hit", "tick": 172, "shown": 172.168, "peak": 0.150789, "start": 8.528, "loop": false, "offset": 0},
+        {"clip": 45, "phase": "windup", "tick": 184, "shown": 184.166, "peak": 0.182503, "start": 9.125333, "loop": false, "offset": 0},
+        {"clip": 48, "phase": "release", "tick": 192, "shown": 192.168, "peak": 0.210313, "start": 9.525333, "loop": false, "offset": 0}
+      ]
+    }
+  ],
+  "idleDeath": [
+    {
+      "team": 0,
+      "sounds": [
+        {"action": "play", "clip": 53, "tick": 8, "shown": 8.0825, "offset": 0, "phase": "spawn", "key": 7, "owner": 7, "position": {"x": 220, "y": 860}},
+        {"action": "layerStart", "clip": 55, "tick": 28, "shown": 28.082, "offset": 0.0041, "phase": "idle:sustain", "key": 28, "owner": 7, "position": {"x": 220, "y": 860}, "loop": true},
+        {"action": "layerEnd", "tick": 53, "shown": 53.081, "phase": "idle:sustain", "key": 28, "owner": 7, "position": {"x": 220, "y": 860}, "loop": true},
+        {"action": "play", "clip": 51, "tick": 54.2, "shown": 54.2475, "offset": 0, "phase": "death", "key": 53, "owner": 7, "position": {"x": 220, "y": 860}}
+      ],
+      "levels": {
+        "masterPeak": 0.214512,
+        "clips": [
+          {"clip": 53, "phase": "spawn", "tick": 8, "shown": 8.0825, "peak": 0.352799, "start": 1.829333, "loop": false, "offset": 0},
+          {"clip": 55, "phase": "idle:sustain", "tick": 28, "shown": 28.082, "peak": 0.031926, "start": 5.824, "loop": true, "offset": 0.0041},
+          {"clip": 51, "phase": "death", "tick": 54.2, "shown": 54.2475, "peak": 0.083859, "start": 11.056, "loop": false, "offset": 0}
+        ]
+      },
+      "drawnRange": [[53.4145, 53, 16], [71.6635, 53, 1]]
+    },
+    {
+      "team": 1,
+      "sounds": [
+        {"action": "play", "clip": 53, "tick": 8, "shown": 8, "offset": 0, "phase": "spawn", "key": 7, "owner": 7, "position": {"x": 220, "y": 460}},
+        {
+          "action": "layerStart",
+          "clip": 55,
+          "tick": 28,
+          "shown": 28.0005,
+          "offset": 2.5e-05,
+          "phase": "idle:sustain",
+          "key": 28,
+          "owner": 7,
+          "position": {"x": 220, "y": 460},
+          "loop": true
+        },
+        {"action": "layerEnd", "tick": 53, "shown": 53, "phase": "idle:sustain", "key": 28, "owner": 7, "position": {"x": 220, "y": 460}, "loop": true},
+        {"action": "play", "clip": 51, "tick": 54.2, "shown": 54.25, "offset": 0, "phase": "death", "key": 53, "owner": 7, "position": {"x": 220, "y": 460}}
+      ],
+      "levels": {
+        "masterPeak": 0.20156,
+        "clips": [
+          {"clip": 53, "phase": "spawn", "tick": 8, "shown": 8, "peak": 0.352799, "start": 18.874667, "loop": false, "offset": 0},
+          {"clip": 55, "phase": "idle:sustain", "tick": 28, "shown": 28.0005, "peak": 0.031864, "start": 22.874667, "loop": true, "offset": 2.5e-05},
+          {"clip": 51, "phase": "death", "tick": 54.2, "shown": 54.25, "peak": 0.083859, "start": 28.122667, "loop": false, "offset": 0}
+        ]
+      },
+      "drawnRange": [[53.4165, 53, 16], [71.584, 53, 1]]
+    }
+  ]
+}

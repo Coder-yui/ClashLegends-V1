@@ -1,0 +1,3203 @@
+{
+ "modelHeight": [
+  {
+   "asset": "apex_turret",
+   "joint": "c_buffbone_glb_chest_loc",
+   "radius": 52.572,
+   "dynamic": [
+    -0.006,
+    48.589,
+    0
+   ],
+   "source": "joints",
+   "bottom": 0.01,
+   "top": 76.354,
+   "center": 38.182,
+   "height": 76.344,
+   "fullHeight": 96.564,
+   "fullTop": 96.574,
+   "root": 0.11,
+   "groundBoneRelativeToRoot": 0,
+   "idleSupport": 0.01,
+   "idleLow": 0.01,
+   "localRadius": 79.655214
+  },
+  {
+   "asset": "evolution_turret",
+   "joint": "",
+   "radius": 45.576,
+   "dynamic": [
+    0.002,
+    29.4,
+    -1.509
+   ],
+   "source": "joints",
+   "bottom": 0,
+   "top": 58.799,
+   "center": 29.4,
+   "height": 58.799,
+   "fullHeight": 58.854,
+   "fullTop": 58.799,
+   "root": 0,
+   "groundBoneRelativeToRoot": null,
+   "idleSupport": -0.055,
+   "idleLow": -0.055,
+   "localRadius": 51.790908
+  }
+ ],
+ "seatsAtRelease": [
+  {
+   "seat": 0,
+   "turretSamples": [
+    {
+     "kind": "apex_turret",
+     "clip": "Attack1",
+     "marker": 0.431667,
+     "before": {
+      "x": 1.362471,
+      "y": 47.822366,
+      "z": -115.149962
+     },
+     "launch": {
+      "x": -11.846894,
+      "y": 41.315616,
+      "z": -97.537474
+     },
+     "after": {
+      "x": 10.067573,
+      "y": 42.536181,
+      "z": -126.756764
+     },
+     "airborne": {
+      "x": -50.357387,
+      "y": 36.452746,
+      "z": -46.190151
+     },
+     "error": 0.0
+    },
+    {
+     "kind": "apex_turret",
+     "clip": "Attack_Beam",
+     "marker": 0.433333,
+     "before": {
+      "x": 1.02756,
+      "y": 47.169216,
+      "z": -114.703413
+     },
+     "launch": {
+      "x": -12.481277,
+      "y": 41.067626,
+      "z": -96.691631
+     },
+     "after": {
+      "x": 9.640145,
+      "y": 42.340881,
+      "z": -126.186859
+     },
+     "airborne": {
+      "x": -112,
+      "y": 41.067626,
+      "z": 36
+     },
+     "error": 0.0
+    },
+    {
+     "kind": "evolution_turret",
+     "clip": "Attack1",
+     "marker": 0.425833,
+     "before": {
+      "x": 13.91642,
+      "y": 39.443384,
+      "z": -133.553316
+     },
+     "launch": {
+      "x": 17.007356,
+      "y": 53.348495,
+      "z": -136.39664
+     },
+     "after": {
+      "x": 10.960275,
+      "y": 49.432354,
+      "z": -129.320022
+     },
+     "airborne": {
+      "x": -26.995096,
+      "y": 44.995688,
+      "z": -77.59776
+     },
+     "error": 0.0
+    },
+    {
+     "kind": "evolution_turret",
+     "clip": "Attack2",
+     "marker": 0.425833,
+     "before": {
+      "x": 13.91642,
+      "y": 39.443384,
+      "z": -133.553316
+     },
+     "launch": {
+      "x": 17.007356,
+      "y": 53.348495,
+      "z": -136.39664
+     },
+     "after": {
+      "x": 10.960275,
+      "y": 49.432354,
+      "z": -129.320022
+     },
+     "airborne": {
+      "x": -26.995096,
+      "y": 44.995688,
+      "z": -77.59776
+     },
+     "error": 0.0
+    }
+   ]
+  },
+  {
+   "seat": 1,
+   "turretSamples": [
+    {
+     "kind": "apex_turret",
+     "clip": "Attack1",
+     "marker": 0.431667,
+     "before": {
+      "x": -1.362471,
+      "y": 47.822366,
+      "z": 115.149962
+     },
+     "launch": {
+      "x": 11.846894,
+      "y": 41.315616,
+      "z": 97.537474
+     },
+     "after": {
+      "x": -10.067573,
+      "y": 42.536181,
+      "z": 126.756764
+     },
+     "airborne": {
+      "x": 50.357387,
+      "y": 36.268979,
+      "z": 46.190151
+     },
+     "error": 0.0
+    },
+    {
+     "kind": "apex_turret",
+     "clip": "Attack_Beam",
+     "marker": 0.433333,
+     "before": {
+      "x": -1.02756,
+      "y": 47.169216,
+      "z": 114.703413
+     },
+     "launch": {
+      "x": 12.481277,
+      "y": 41.067626,
+      "z": 96.691631
+     },
+     "after": {
+      "x": -9.640145,
+      "y": 42.340881,
+      "z": 126.186859
+     },
+     "airborne": {
+      "x": 112,
+      "y": 41.067626,
+      "z": -36
+     },
+     "error": 0.0
+    },
+    {
+     "kind": "evolution_turret",
+     "clip": "Attack1",
+     "marker": 0.425833,
+     "before": {
+      "x": -13.91642,
+      "y": 39.443384,
+      "z": 133.553316
+     },
+     "launch": {
+      "x": -17.007356,
+      "y": 53.348495,
+      "z": 136.39664
+     },
+     "after": {
+      "x": -10.960275,
+      "y": 49.432354,
+      "z": 129.320022
+     },
+     "airborne": {
+      "x": 26.995096,
+      "y": 44.83161,
+      "z": 77.59776
+     },
+     "error": 0.0
+    },
+    {
+     "kind": "evolution_turret",
+     "clip": "Attack2",
+     "marker": 0.425833,
+     "before": {
+      "x": -13.91642,
+      "y": 39.443384,
+      "z": 133.553316
+     },
+     "launch": {
+      "x": -17.007356,
+      "y": 53.348495,
+      "z": 136.39664
+     },
+     "after": {
+      "x": -10.960275,
+      "y": 49.432354,
+      "z": 129.320022
+     },
+     "airborne": {
+      "x": 26.995096,
+      "y": 44.83161,
+      "z": 77.59776
+     },
+     "error": 0.0
+    }
+   ]
+  }
+ ],
+ "workbenchDeath": [
+  {
+   "kind": "apex_turret",
+   "team": 0,
+   "ready": 20,
+   "samples": [
+    [
+     37.0835,
+     "Idle1",
+     0.854175,
+     1,
+     "default",
+     2,
+     null
+    ],
+    [
+     45.0005,
+     "Death",
+     5.8e-05,
+     1,
+     "native",
+     0,
+     null
+    ],
+    [
+     53,
+     "Death",
+     0.933333,
+     1,
+     "native",
+     0,
+     [
+      -139.822109,
+      53.049219,
+      226.844922
+     ]
+    ],
+    [
+     60.9165,
+     "Death",
+     1.856925,
+     1,
+     "native",
+     0,
+     [
+      -139.800195,
+      12.591348,
+      227.008633
+     ]
+    ],
+    [
+     71,
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -139.800195,
+      12.591348,
+      227.008633
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "evolution_turret",
+   "team": 0,
+   "ready": 20,
+   "samples": [
+    [
+     37.0835,
+     "Deactivate",
+     0.854175,
+     1,
+     "default",
+     2
+    ],
+    [
+     45.0005,
+     "Death",
+     3.1e-05,
+     1,
+     "native",
+     0
+    ],
+    [
+     53,
+     "Death",
+     0.5,
+     1,
+     "native",
+     0
+    ],
+    [
+     60.9165,
+     "Death",
+     0.994781,
+     1,
+     "native",
+     0
+    ],
+    [
+     71,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "kind": "apex_turret",
+   "team": 1,
+   "ready": 20,
+   "samples": [
+    [
+     37.0005,
+     "Idle1",
+     0.850025,
+     1,
+     "default",
+     2,
+     null
+    ],
+    [
+     45.0835,
+     "Death",
+     0.009742,
+     1,
+     "native",
+     0,
+     null
+    ],
+    [
+     53.0835,
+     "Death",
+     0.943075,
+     1,
+     "native",
+     0,
+     [
+      -140.183918,
+      52.496181,
+      -186.893143
+     ]
+    ],
+    [
+     60.9995,
+     "Death",
+     1.866608,
+     1,
+     "native",
+     0,
+     [
+      -140.199805,
+      12.591348,
+      -187.008633
+     ]
+    ],
+    [
+     71,
+     null,
+     null,
+     null,
+     null,
+     null,
+     [
+      -140.199805,
+      12.591348,
+      -187.008633
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "evolution_turret",
+   "team": 1,
+   "ready": 20,
+   "samples": [
+    [
+     37.0005,
+     "Deactivate",
+     0.850025,
+     1,
+     "default",
+     2
+    ],
+    [
+     45.0835,
+     "Death",
+     0.005219,
+     1,
+     "native",
+     0
+    ],
+    [
+     53.0835,
+     "Death",
+     0.505219,
+     1,
+     "native",
+     0
+    ],
+    [
+     60.9995,
+     "Death",
+     0.999969,
+     1,
+     "native",
+     0
+    ],
+    [
+     71,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  }
+ ],
+ "match": {
+  "host": [
+   [
+    13,
+    [
+     7,
+     "Deploying",
+     false,
+     13,
+     720,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    33,
+    [
+     7,
+     "Idle",
+     true,
+     33,
+     718,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    34,
+    [
+     7,
+     "Idle",
+     true,
+     33,
+     717,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    53,
+    [
+     7,
+     "Idle",
+     true,
+     33,
+     688,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    55,
+    [
+     7,
+     "Idle",
+     true,
+     33,
+     685,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    70,
+    [
+     7,
+     "Idle",
+     true,
+     33,
+     663,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    71,
+    [
+     7,
+     "Windup",
+     false,
+     71,
+     661,
+     0,
+     0,
+     0,
+     1,
+     75,
+     88
+    ],
+    [
+     8,
+     "Deploying",
+     false,
+     71,
+     1450,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    72,
+    [
+     7,
+     "Windup",
+     false,
+     71,
+     660,
+     0,
+     0,
+     0,
+     1,
+     75,
+     88
+    ],
+    [
+     8,
+     "Deploying",
+     false,
+     71,
+     1450,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    74,
+    [
+     7,
+     "Windup",
+     false,
+     71,
+     657,
+     0,
+     0,
+     0,
+     1,
+     75,
+     88
+    ],
+    [
+     8,
+     "Deploying",
+     false,
+     71,
+     1450,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    75,
+    [
+     7,
+     "Recover",
+     false,
+     75,
+     655,
+     0,
+     0,
+     0,
+     1,
+     75,
+     88
+    ],
+    [
+     8,
+     "Deploying",
+     false,
+     71,
+     1450,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    79,
+    [
+     7,
+     "Recover",
+     false,
+     75,
+     649,
+     0,
+     0,
+     0,
+     1,
+     75,
+     87
+    ],
+    [
+     8,
+     "Deploying",
+     false,
+     71,
+     1450,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    87,
+    [
+     7,
+     "Windup",
+     false,
+     87,
+     637,
+     0,
+     0,
+     0,
+     2,
+     91,
+     104
+    ],
+    [
+     8,
+     "Deploying",
+     false,
+     71,
+     1380,
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    91,
+    [
+     7,
+     "Recover",
+     false,
+     91,
+     631,
+     0,
+     0,
+     0,
+     2,
+     91,
+     104
+    ],
+    [
+     8,
+     "Windup",
+     false,
+     91,
+     1378,
+     0,
+     0,
+     0,
+     1,
+     99,
+     122
+    ]
+   ],
+   [
+    98,
+    [
+     7,
+     "Recover",
+     false,
+     91,
+     621,
+     0,
+     0,
+     0,
+     2,
+     91,
+     103
+    ],
+    [
+     8,
+     "Windup",
+     false,
+     91,
+     1367,
+     0,
+     0,
+     0,
+     1,
+     99,
+     122
+    ]
+   ],
+   [
+    99,
+    [
+     7,
+     "Recover",
+     false,
+     91,
+     619,
+     0,
+     0,
+     0,
+     2,
+     91,
+     103
+    ],
+    [
+     8,
+     "Recover",
+     false,
+     99,
+     1295,
+     0,
+     0,
+     0,
+     1,
+     99,
+     122
+    ]
+   ],
+   [
+    100,
+    [
+     7,
+     "Recover",
+     false,
+     91,
+     618,
+     0,
+     0,
+     0,
+     2,
+     91,
+     103
+    ],
+    [
+     8,
+     "Recover",
+     false,
+     99,
+     1294,
+     0,
+     0,
+     0,
+     1,
+     99,
+     121
+    ]
+   ],
+   [
+    107,
+    [
+     7,
+     "Recover",
+     false,
+     107,
+     607,
+     0,
+     0,
+     0,
+     3,
+     107,
+     120
+    ],
+    [
+     8,
+     "Recover",
+     false,
+     99,
+     1283,
+     0,
+     0,
+     0,
+     1,
+     99,
+     121
+    ]
+   ],
+   [
+    109,
+    [
+     7,
+     "Recover",
+     false,
+     107,
+     474,
+     0,
+     0,
+     0,
+     3,
+     107,
+     119
+    ],
+    [
+     8,
+     "Recover",
+     false,
+     99,
+     1279,
+     0,
+     0,
+     0,
+     1,
+     99,
+     121
+    ]
+   ],
+   [
+    110,
+    [
+     7,
+     "Recover",
+     false,
+     107,
+     473,
+     0,
+     0,
+     0,
+     3,
+     107,
+     119
+    ],
+    [
+     8,
+     "Recover",
+     false,
+     99,
+     1278,
+     0,
+     0,
+     0,
+     1,
+     99,
+     121
+    ]
+   ],
+   [
+    116,
+    [
+     7,
+     "Recover",
+     false,
+     107,
+     464,
+     0,
+     0,
+     0,
+     3,
+     107,
+     119
+    ],
+    [
+     8,
+     "Recover",
+     false,
+     99,
+     1198,
+     0,
+     0,
+     0,
+     1,
+     99,
+     121
+    ]
+   ],
+   [
+    117,
+    [
+     7,
+     "Recover",
+     false,
+     107,
+     702,
+     117,
+     117,
+     117,
+     3,
+     107,
+     119
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1196,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    118,
+    [
+     7,
+     "Recover",
+     false,
+     107,
+     701,
+     117,
+     117,
+     117,
+     3,
+     107,
+     119
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1195,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    119,
+    [
+     7,
+     "Windup",
+     false,
+     119,
+     699,
+     117,
+     117,
+     117,
+     4,
+     123,
+     136
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1193,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    123,
+    [
+     7,
+     "Recover",
+     false,
+     123,
+     693,
+     117,
+     117,
+     117,
+     4,
+     123,
+     136
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1187,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    125,
+    [
+     7,
+     "Recover",
+     false,
+     123,
+     690,
+     117,
+     117,
+     117,
+     4,
+     123,
+     135
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1184,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    126,
+    [
+     7,
+     "Recover",
+     false,
+     123,
+     689,
+     117,
+     117,
+     117,
+     4,
+     123,
+     135
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1182,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    127,
+    [
+     7,
+     "Recover",
+     false,
+     123,
+     687,
+     117,
+     117,
+     117,
+     4,
+     123,
+     135
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1180,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    128,
+    [
+     7,
+     "Recover",
+     false,
+     123,
+     686,
+     117,
+     117,
+     117,
+     4,
+     123,
+     135
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1179,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    129,
+    [
+     7,
+     "Recover",
+     false,
+     123,
+     444,
+     117,
+     117,
+     117,
+     4,
+     123,
+     135
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1177,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    130,
+    [
+     7,
+     "Recover",
+     false,
+     123,
+     443,
+     117,
+     117,
+     117,
+     4,
+     123,
+     135
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1176,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    150,
+    [
+     7,
+     "Recover",
+     false,
+     139,
+     413,
+     117,
+     117,
+     117,
+     5,
+     139,
+     151
+    ],
+    [
+     8,
+     "Channeling",
+     false,
+     117,
+     1003,
+     117,
+     126,
+     151,
+     null,
+     null,
+     null
+    ]
+   ],
+   [
+    151,
+    [
+     7,
+     "Windup",
+     false,
+     151,
+     411,
+     117,
+     117,
+     117,
+     6,
+     155,
+     168
+    ],
+    [
+     8,
+     "Windup",
+     false,
+     151,
+     1002,
+     117,
+     126,
+     151,
+     2,
+     159,
+     182
+    ]
+   ],
+   [
+    159,
+    [
+     7,
+     "Recover",
+     false,
+     155,
+     399,
+     117,
+     117,
+     117,
+     6,
+     155,
+     167
+    ],
+    [
+     8,
+     "Recover",
+     false,
+     159,
+     989,
+     117,
+     126,
+     151,
+     2,
+     159,
+     182
+    ]
+   ]
+  ],
+  "shots": [
+   {
+    "action": "",
+    "born": 75,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 1,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 9,
+    "origin": {
+     "x": 360,
+     "y": 520
+    },
+    "owner": 7,
+    "position": {
+     "x": 362.263394,
+     "y": 544.89733
+    },
+    "releaseFacing": {
+     "x": 0.090536,
+     "y": 0.995893
+    },
+    "releaseRadius": 25,
+    "segment": 0,
+    "sourceKind": "evolution_turret",
+    "target": 8,
+    "team": 1,
+    "volley": false
+   },
+   {
+    "action": "",
+    "born": 91,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 2,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 10,
+    "origin": {
+     "x": 360,
+     "y": 520
+    },
+    "owner": 7,
+    "position": {
+     "x": 362.263394,
+     "y": 544.89733
+    },
+    "releaseFacing": {
+     "x": 0.090536,
+     "y": 0.995893
+    },
+    "releaseRadius": 25,
+    "segment": 1,
+    "sourceKind": "evolution_turret",
+    "target": 8,
+    "team": 1,
+    "volley": false
+   },
+   {
+    "action": "",
+    "born": 99,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 1,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 11,
+    "origin": {
+     "x": 380,
+     "y": 740
+    },
+    "owner": 8,
+    "position": {
+     "x": 378.098749,
+     "y": 719.086243
+    },
+    "releaseFacing": {
+     "x": -0.090536,
+     "y": -0.995893
+    },
+    "releaseRadius": 40,
+    "segment": 0,
+    "sourceKind": "apex_turret",
+    "target": 7,
+    "team": 0,
+    "volley": false
+   },
+   {
+    "action": "",
+    "born": 107,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 3,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 16,
+    "origin": {
+     "x": 360,
+     "y": 520
+    },
+    "owner": 7,
+    "position": {
+     "x": 362.263394,
+     "y": 544.89733
+    },
+    "releaseFacing": {
+     "x": 0.090536,
+     "y": 0.995893
+    },
+    "releaseRadius": 25,
+    "segment": 2,
+    "sourceKind": "evolution_turret",
+    "target": 8,
+    "team": 1,
+    "volley": false
+   },
+   {
+    "action": "",
+    "born": 123,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 4,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 21,
+    "origin": {
+     "x": 360,
+     "y": 520
+    },
+    "owner": 7,
+    "position": {
+     "x": 362.263394,
+     "y": 544.89733
+    },
+    "releaseFacing": {
+     "x": 0.090536,
+     "y": 0.995893
+    },
+    "releaseRadius": 25,
+    "segment": 3,
+    "sourceKind": "evolution_turret",
+    "target": 8,
+    "team": 1,
+    "volley": false
+   },
+   {
+    "action": "laser",
+    "born": 126,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 1,
+    "direction": {
+     "x": -0.090536,
+     "y": -0.995893
+    },
+    "empowered": false,
+    "form": false,
+    "group": 22,
+    "id": 22,
+    "origin": {
+     "x": 380,
+     "y": 740
+    },
+    "owner": 8,
+    "position": {
+     "x": 372.304462,
+     "y": 655.349077
+    },
+    "releaseFacing": {
+     "x": -0.090536,
+     "y": -0.995893
+    },
+    "releaseRadius": 40,
+    "segment": 0,
+    "sourceKind": "apex_turret",
+    "target": 0,
+    "team": 0,
+    "volley": true
+   },
+   {
+    "action": "",
+    "born": 139,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 5,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 23,
+    "origin": {
+     "x": 360,
+     "y": 520
+    },
+    "owner": 7,
+    "position": {
+     "x": 362.263394,
+     "y": 544.89733
+    },
+    "releaseFacing": {
+     "x": 0.090536,
+     "y": 0.995893
+    },
+    "releaseRadius": 25,
+    "segment": 4,
+    "sourceKind": "evolution_turret",
+    "target": 8,
+    "team": 1,
+    "volley": false
+   },
+   {
+    "action": "",
+    "born": 155,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 6,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 24,
+    "origin": {
+     "x": 360,
+     "y": 520
+    },
+    "owner": 7,
+    "position": {
+     "x": 362.263394,
+     "y": 544.89733
+    },
+    "releaseFacing": {
+     "x": 0.090536,
+     "y": 0.995893
+    },
+    "releaseRadius": 25,
+    "segment": 5,
+    "sourceKind": "evolution_turret",
+    "target": 8,
+    "team": 1,
+    "volley": false
+   },
+   {
+    "action": "",
+    "born": 159,
+    "bounce": 0,
+    "buff": false,
+    "cycle": 2,
+    "direction": null,
+    "empowered": false,
+    "form": false,
+    "group": null,
+    "id": 25,
+    "origin": {
+     "x": 380,
+     "y": 740
+    },
+    "owner": 8,
+    "position": {
+     "x": 378.098749,
+     "y": 719.086243
+    },
+    "releaseFacing": {
+     "x": -0.090536,
+     "y": -0.995893
+    },
+    "releaseRadius": 40,
+    "segment": 1,
+    "sourceKind": "apex_turret",
+    "target": 7,
+    "team": 0,
+    "volley": false
+   }
+  ],
+  "live": [
+   {
+    "firstVisible": {
+     "apex_turret/smoke": [
+      96.166,
+      [
+       20,
+       0.11,
+       100
+      ]
+     ],
+     "heimerdinger/apex": [
+      99.834,
+      [
+       14.089861,
+       40.449308,
+       34.988469
+      ]
+     ],
+     "evolution_turret/spawn": [
+      117.5,
+      [
+       0,
+       0,
+       -120
+      ]
+     ],
+     "apex_turret/beam_cast": [
+      125.83,
+      [
+       10.319382,
+       51.233806,
+       -6.486797
+      ]
+     ],
+     "heimerdinger/charged": [
+      126.832,
+      [
+       12.526261,
+       41.067626,
+       17.788867
+      ]
+     ]
+    },
+    "actions": [
+     [
+      33.08275,
+      [
+       [
+        7,
+        "Deactivate",
+        0.004137,
+        0.041375
+       ]
+      ]
+     ],
+     [
+      53.3315,
+      [
+       [
+        7,
+        "Deactivate_Idle",
+        0.016575,
+        0.16575
+       ]
+      ]
+     ],
+     [
+      71.24825,
+      [
+       [
+        7,
+        "Activate",
+        0.628963,
+        0.124125
+       ]
+      ]
+     ],
+     [
+      72.24625,
+      [
+       [
+        7,
+        "Activate",
+        0.745396,
+        0.623125
+       ],
+       [
+        8,
+        "Spawn",
+        0.062313,
+        1
+       ]
+      ]
+     ],
+     [
+      74.24825,
+      [
+       [
+        7,
+        "Activate",
+        0.978963,
+        1
+       ],
+       [
+        8,
+        "Spawn",
+        0.162413,
+        1
+       ]
+      ]
+     ],
+     [
+      75.24625,
+      [
+       [
+        7,
+        "Attack1",
+        0.451296,
+        1
+       ],
+       [
+        8,
+        "Spawn",
+        0.212313,
+        1
+       ]
+      ]
+     ],
+     [
+      87.166,
+      [
+       [
+        7,
+        "Attack2",
+        0.017672,
+        0.083
+       ],
+       [
+        8,
+        "Spawn",
+        0.8083,
+        1
+       ]
+      ]
+     ],
+     [
+      91.168,
+      [
+       [
+        7,
+        "Attack2",
+        0.443205,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        0.009428,
+        0.084
+       ]
+      ]
+     ],
+     [
+      99.166,
+      [
+       [
+        7,
+        "Attack2",
+        1.27022,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        0.440986,
+        1
+       ]
+      ]
+     ],
+     [
+      107.166,
+      [
+       [
+        7,
+        "Attack1",
+        0.442998,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        0.890076,
+        1
+       ]
+      ]
+     ],
+     [
+      116.164,
+      [
+       [
+        7,
+        "Attack1",
+        1.373416,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        1.395191,
+        1
+       ]
+      ]
+     ],
+     [
+      117.164,
+      [
+       [
+        7,
+        "Attack1",
+        1.476819,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.007896,
+        0.082
+       ]
+      ]
+     ],
+     [
+      118.166,
+      [
+       [
+        7,
+        "Attack1",
+        1.580429,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.056141,
+        0.583
+       ]
+      ]
+     ],
+     [
+      119.164,
+      [
+       [
+        7,
+        "Attack2",
+        0.017459,
+        0.082
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.104193,
+        1
+       ]
+      ]
+     ],
+     [
+      123.166,
+      [
+       [
+        7,
+        "Attack2",
+        0.442998,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.296881,
+        1
+       ]
+      ]
+     ],
+     [
+      125.166,
+      [
+       [
+        7,
+        "Attack2",
+        0.649803,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.393178,
+        1
+       ]
+      ]
+     ],
+     [
+      126.166,
+      [
+       [
+        7,
+        "Attack2",
+        0.753206,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.441523,
+        1
+       ]
+      ]
+     ],
+     [
+      127.164,
+      [
+       [
+        7,
+        "Attack2",
+        0.856402,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.490757,
+        1
+       ]
+      ]
+     ],
+     [
+      129.164,
+      [
+       [
+        7,
+        "Attack2",
+        1.063208,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.589424,
+        1
+       ]
+      ]
+     ],
+     [
+      150.164,
+      [
+       [
+        7,
+        "Attack1",
+        1.580222,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        1.625424,
+        1
+       ]
+      ]
+     ],
+     [
+      151.164,
+      [
+       [
+        7,
+        "Attack2",
+        0.017459,
+        0.082
+       ],
+       [
+        8,
+        "Attack1",
+        0.009203,
+        0.082
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "firstVisible": {
+     "apex_turret/smoke": [
+      96.33,
+      [
+       -20,
+       0.11,
+       -100
+      ]
+     ],
+     "heimerdinger/apex": [
+      99.996,
+      [
+       -13.758754,
+       40.189646,
+       -31.346294
+      ]
+     ],
+     "evolution_turret/spawn": [
+      117.662,
+      [
+       0,
+       0,
+       120
+      ]
+     ],
+     "apex_turret/beam_cast": [
+      125.662,
+      [
+       -10.642993,
+       54.667882,
+       2.927081
+      ]
+     ],
+     "heimerdinger/charged": [
+      126.996,
+      [
+       -11.686432,
+       41.067626,
+       -8.55075
+      ]
+     ]
+    },
+    "actions": [
+     [
+      33.332,
+      [
+       [
+        7,
+        "Deactivate",
+        0.0166,
+        0.166
+       ]
+      ]
+     ],
+     [
+      53.33,
+      [
+       [
+        7,
+        "Deactivate_Idle",
+        0.0165,
+        0.165
+       ]
+      ]
+     ],
+     [
+      71.332,
+      [
+       [
+        7,
+        "Activate",
+        0.638733,
+        0.166
+       ]
+      ]
+     ],
+     [
+      72.33,
+      [
+       [
+        7,
+        "Activate",
+        0.755167,
+        0.665
+       ],
+       [
+        8,
+        "Spawn",
+        0.0665,
+        1
+       ]
+      ]
+     ],
+     [
+      74.33,
+      [
+       [
+        7,
+        "Activate",
+        0.9885,
+        1
+       ],
+       [
+        8,
+        "Spawn",
+        0.1665,
+        1
+       ]
+      ]
+     ],
+     [
+      75.33,
+      [
+       [
+        7,
+        "Attack1",
+        0.459956,
+        1
+       ],
+       [
+        8,
+        "Spawn",
+        0.2165,
+        1
+       ]
+      ]
+     ],
+     [
+      87.33,
+      [
+       [
+        7,
+        "Attack2",
+        0.035131,
+        0.165
+       ],
+       [
+        8,
+        "Spawn",
+        0.8165,
+        1
+       ]
+      ]
+     ],
+     [
+      91.33,
+      [
+       [
+        7,
+        "Attack2",
+        0.459956,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        0.018519,
+        0.165
+       ]
+      ]
+     ],
+     [
+      99.33,
+      [
+       [
+        7,
+        "Attack2",
+        1.287178,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        0.450192,
+        1
+       ]
+      ]
+     ],
+     [
+      107.328,
+      [
+       [
+        7,
+        "Attack1",
+        0.459749,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        0.899171,
+        1
+       ]
+      ]
+     ],
+     [
+      116.33,
+      [
+       [
+        7,
+        "Attack1",
+        1.390581,
+        1
+       ],
+       [
+        8,
+        "Attack1",
+        1.40451,
+        1
+       ]
+      ]
+     ],
+     [
+      117.328,
+      [
+       [
+        7,
+        "Attack1",
+        1.493777,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.015793,
+        0.164
+       ]
+      ]
+     ],
+     [
+      118.33,
+      [
+       [
+        7,
+        "Attack1",
+        1.597387,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.064037,
+        0.665
+       ]
+      ]
+     ],
+     [
+      119.33,
+      [
+       [
+        7,
+        "Attack2",
+        0.035131,
+        0.165
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.112185,
+        1
+       ]
+      ]
+     ],
+     [
+      123.328,
+      [
+       [
+        7,
+        "Attack2",
+        0.459749,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.304681,
+        1
+       ]
+      ]
+     ],
+     [
+      125.33,
+      [
+       [
+        7,
+        "Attack2",
+        0.666762,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.401074,
+        1
+       ]
+      ]
+     ],
+     [
+      126.33,
+      [
+       [
+        7,
+        "Attack2",
+        0.770164,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.449613,
+        1
+       ]
+      ]
+     ],
+     [
+      127.33,
+      [
+       [
+        7,
+        "Attack2",
+        0.873567,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.498947,
+        1
+       ]
+      ]
+     ],
+     [
+      129.328,
+      [
+       [
+        7,
+        "Attack2",
+        1.080166,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        0.597515,
+        1
+       ]
+      ]
+     ],
+     [
+      150.328,
+      [
+       [
+        7,
+        "Attack1",
+        1.59718,
+        1
+       ],
+       [
+        8,
+        "Attack_Beam",
+        1.633515,
+        1
+       ]
+      ]
+     ],
+     [
+      151.326,
+      [
+       [
+        7,
+        "Attack2",
+        0.034705,
+        0.163
+       ],
+       [
+        8,
+        "Attack1",
+        0.018294,
+        0.163
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "seeks": [
+   {
+    "tick": 129,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      1.04625,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.581333,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ],
+     [
+      "apex_turret/beam_cast",
+      [
+       17.939499,
+       49.246188,
+       77.334486
+      ]
+     ],
+     [
+      "heimerdinger/charged",
+      [
+       0.082136,
+       41.067626,
+       -119.096505
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 126,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      0.736041,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.433333,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ],
+     [
+      "apex_turret/beam_cast",
+      [
+       10.002882,
+       47.85623,
+       -9.968301
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 125,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      0.632639,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.385185,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 117,
+    "poses": [
+     [
+      7,
+      "Attack1",
+      1.459861,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0,
+      0,
+      "default",
+      [
+       {
+        "clip": "Attack1",
+        "weight": 1
+       }
+      ]
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 118,
+    "poses": [
+     [
+      7,
+      "Attack1",
+      1.563264,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.048148,
+      0.5,
+      "default",
+      [
+       {
+        "clip": "Attack1",
+        "weight": 0.5
+       }
+      ]
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 121,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      0.212917,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.192593,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 127,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      0.839444,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.482667,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ],
+     [
+      "apex_turret/beam_cast",
+      [
+       16.557845,
+       39.967249,
+       62.136299
+      ]
+     ],
+     [
+      "heimerdinger/charged",
+      [
+       11.664579,
+       41.067626,
+       8.310372
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 28,
+    "poses": [
+     [
+      7,
+      "Spawn",
+      0.8,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 34,
+    "poses": [
+     [
+      7,
+      "Deactivate",
+      0.05,
+      0.5,
+      "default",
+      [
+       {
+        "clip": "Spawn",
+        "weight": 0.5
+       }
+      ]
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 48,
+    "poses": [
+     [
+      7,
+      "Deactivate",
+      0.75,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 55,
+    "poses": [
+     [
+      7,
+      "Deactivate_Idle",
+      0.1,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 71,
+    "poses": [
+     [
+      7,
+      "Activate",
+      0.6,
+      0,
+      "default",
+      [
+       {
+        "clip": "Deactivate_Idle",
+        "weight": 1
+       }
+      ]
+     ],
+     [
+      8,
+      "Spawn",
+      0,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 72,
+    "poses": [
+     [
+      7,
+      "Activate",
+      0.716667,
+      0.5,
+      "default",
+      [
+       {
+        "clip": "Deactivate_Idle",
+        "weight": 0.5
+       }
+      ]
+     ],
+     [
+      8,
+      "Spawn",
+      0.05,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 74,
+    "poses": [
+     [
+      7,
+      "Activate",
+      0.95,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Spawn",
+      0.15,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 75,
+    "poses": [
+     [
+      7,
+      "Attack1",
+      0.425833,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Spawn",
+      0.2,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 76,
+    "poses": [
+     [
+      7,
+      "Attack1",
+      0.529236,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Spawn",
+      0.25,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 75,
+    "poses": [
+     [
+      7,
+      "Attack1",
+      0.425833,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Spawn",
+      0.2,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 91,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      0.425833,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack1",
+      0,
+      0,
+      "default",
+      [
+       {
+        "clip": "Spawn",
+        "weight": 1
+       }
+      ]
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 99,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      1.253055,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack1",
+      0.431667,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "apex_turret/smoke",
+      [
+       20,
+       0.11,
+       100
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 107,
+    "poses": [
+     [
+      7,
+      "Attack1",
+      0.425833,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack1",
+      0.880758,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "apex_turret/smoke",
+      [
+       20,
+       0.11,
+       100
+      ]
+     ],
+     [
+      "heimerdinger/apex",
+      [
+       2.194655,
+       31.120798,
+       -95.858792
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 126,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      0.736041,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.433333,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ],
+     [
+      "apex_turret/beam_cast",
+      [
+       10.002882,
+       47.85623,
+       -9.968301
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 129,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      1.04625,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      0.581333,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": [
+     [
+      "evolution_turret/spawn",
+      [
+       0,
+       0,
+       -120
+      ]
+     ],
+     [
+      "apex_turret/beam_cast",
+      [
+       17.939499,
+       49.246188,
+       77.334486
+      ]
+     ],
+     [
+      "heimerdinger/charged",
+      [
+       0.082136,
+       41.067626,
+       -119.096505
+      ]
+     ]
+    ]
+   },
+   {
+    "tick": 150,
+    "poses": [
+     [
+      7,
+      "Attack1",
+      1.563264,
+      1,
+      "default",
+      []
+     ],
+     [
+      8,
+      "Attack_Beam",
+      1.617333,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 151,
+    "poses": [
+     [
+      7,
+      "Attack2",
+      0,
+      0,
+      "default",
+      [
+       {
+        "clip": "Attack1",
+        "weight": 1
+       }
+      ]
+     ],
+     [
+      8,
+      "Attack1",
+      0,
+      0,
+      "default",
+      [
+       {
+        "clip": "Attack_Beam",
+        "weight": 1
+       }
+      ]
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 72,
+    "poses": [
+     [
+      7,
+      "Activate",
+      0.716667,
+      0.5,
+      "default",
+      [
+       {
+        "clip": "Deactivate_Idle",
+        "weight": 0.5
+       }
+      ]
+     ],
+     [
+      8,
+      "Spawn",
+      0.05,
+      1,
+      "default",
+      []
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   },
+   {
+    "tick": 34,
+    "poses": [
+     [
+      7,
+      "Deactivate",
+      0.05,
+      0.5,
+      "default",
+      [
+       {
+        "clip": "Spawn",
+        "weight": 0.5
+       }
+      ]
+     ]
+    ],
+    "launches": 0,
+    "effects": []
+   }
+  ]
+ }
+}

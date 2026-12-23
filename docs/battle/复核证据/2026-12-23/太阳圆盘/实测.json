@@ -1,0 +1,571 @@
+{
+  "model": {
+    "asset": "sun_disc",
+    "joint": "c_buffbone_glb_center_loc",
+    "radius": 90.87,
+    "dynamic": [
+      0,
+      108.234,
+      0
+    ],
+    "source": "solid",
+    "bottom": 0,
+    "top": 232.633,
+    "center": 116.317,
+    "height": 232.633,
+    "fullHeight": 232.633,
+    "fullTop": 232.633,
+    "root": 0,
+    "groundBoneRelativeToRoot": -0.002,
+    "idleSupport": null,
+    "idleLow": -104.615,
+    "localRadius": 151.450329
+  },
+  "workbench": [
+    {
+      "team": 0,
+      "events": {
+        "sun_disc/spawn": 8,
+        "sun_disc/cast": 68,
+        "sun_disc/bolt": 69,
+        "sun_disc/hit": 72,
+        "locket": 183,
+        "sun_disc/shield": 183,
+        "sun_disc/pop": 205,
+        "sun_disc/death": 231
+      },
+      "shots": [
+        {
+          "action": "",
+          "born": 69,
+          "bounce": 0,
+          "buff": false,
+          "cycle": 1,
+          "direction": null,
+          "empowered": false,
+          "form": false,
+          "group": null,
+          "id": 12,
+          "origin": {
+            "x": 380,
+            "y": 820
+          },
+          "owner": 11,
+          "position": {
+            "x": 380,
+            "y": 798
+          },
+          "releaseFacing": {
+            "x": 0,
+            "y": -1
+          },
+          "releaseRadius": 50,
+          "releaseReadyTick": 68,
+          "segment": 0,
+          "sourceKind": "sun_disc",
+          "target": 10,
+          "team": 0,
+          "volley": false
+        },
+        {
+          "action": "",
+          "born": 99,
+          "bounce": 0,
+          "buff": false,
+          "cycle": 2,
+          "direction": null,
+          "empowered": false,
+          "form": false,
+          "group": null,
+          "id": 13,
+          "origin": {
+            "x": 380,
+            "y": 820
+          },
+          "owner": 11,
+          "position": {
+            "x": 380,
+            "y": 798
+          },
+          "releaseFacing": {
+            "x": 0,
+            "y": -1
+          },
+          "releaseRadius": 50,
+          "releaseReadyTick": 68,
+          "segment": 1,
+          "sourceKind": "sun_disc",
+          "target": 10,
+          "team": 0,
+          "volley": false
+        }
+      ],
+      "rootY": {
+        "samples": 488,
+        "min": 149.960148,
+        "max": 157.134593
+      },
+      "deathFrames": 48
+    },
+    {
+      "team": 1,
+      "events": {
+        "sun_disc/spawn": 8,
+        "sun_disc/cast": 68,
+        "sun_disc/bolt": 69,
+        "sun_disc/hit": 74,
+        "locket": 82,
+        "sun_disc/shield": 82,
+        "sun_disc/pop": 104,
+        "sun_disc/death": 130
+      },
+      "shots": [
+        {
+          "action": "",
+          "born": 69,
+          "bounce": 0,
+          "buff": false,
+          "cycle": 1,
+          "direction": null,
+          "empowered": false,
+          "form": false,
+          "group": null,
+          "id": 12,
+          "origin": {
+            "x": 380,
+            "y": 460
+          },
+          "owner": 11,
+          "position": {
+            "x": 380,
+            "y": 482
+          },
+          "releaseFacing": {
+            "x": 0,
+            "y": 1
+          },
+          "releaseRadius": 50,
+          "releaseReadyTick": 68,
+          "segment": 0,
+          "sourceKind": "sun_disc",
+          "target": 10,
+          "team": 1,
+          "volley": false
+        },
+        {
+          "action": "",
+          "born": 99,
+          "bounce": 0,
+          "buff": false,
+          "cycle": 2,
+          "direction": null,
+          "empowered": false,
+          "form": false,
+          "group": null,
+          "id": 14,
+          "origin": {
+            "x": 380,
+            "y": 460
+          },
+          "owner": 11,
+          "position": {
+            "x": 380,
+            "y": 482
+          },
+          "releaseFacing": {
+            "x": 0,
+            "y": 1
+          },
+          "releaseRadius": 50,
+          "releaseReadyTick": 68,
+          "segment": 1,
+          "sourceKind": "sun_disc",
+          "target": 10,
+          "team": 1,
+          "volley": false
+        }
+      ],
+      "rootY": {
+        "samples": 186,
+        "min": 149.953418,
+        "max": 157.133476
+      },
+      "deathFrames": 48
+    }
+  ],
+  "rebuilt": {
+    "tower": 1,
+    "disc": 7,
+    "death": 70,
+    "frames": 94,
+    "first": [
+      70.33,
+      [],
+      "Destroyed"
+    ],
+    "atExit": [
+      86.328,
+      null,
+      "Destroyed"
+    ],
+    "last": [
+      101.328,
+      null,
+      "Destroyed"
+    ]
+  },
+  "seatTests": [
+    {
+      "seat": 0,
+      "discSamples": [
+        {
+          "cycle": 1,
+          "before": {
+            "x": -220.000683,
+            "y": 207.047785,
+            "z": 380.003292
+          },
+          "launch": {
+            "x": -220.001211,
+            "y": 213.053292,
+            "z": 380.003368
+          },
+          "after": {
+            "x": -220.001223,
+            "y": 213.015587,
+            "z": 380.003369
+          },
+          "error": 0
+        },
+        {
+          "cycle": 2,
+          "before": {
+            "x": -220.000683,
+            "y": 200.764196,
+            "z": 380.003292
+          },
+          "launch": {
+            "x": -220.001211,
+            "y": 206.565797,
+            "z": 380.003368
+          },
+          "after": {
+            "x": -220.001223,
+            "y": 206.420278,
+            "z": 380.003369
+          },
+          "error": 0
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "discSamples": [
+        {
+          "cycle": 1,
+          "before": {
+            "x": 220.000683,
+            "y": 207.047785,
+            "z": -380.003292
+          },
+          "launch": {
+            "x": 220.001211,
+            "y": 213.053292,
+            "z": -380.003368
+          },
+          "after": {
+            "x": 220.001223,
+            "y": 213.015587,
+            "z": -380.003369
+          },
+          "error": 0
+        },
+        {
+          "cycle": 2,
+          "before": {
+            "x": 220.000683,
+            "y": 200.764196,
+            "z": -380.003292
+          },
+          "launch": {
+            "x": 220.001211,
+            "y": 206.565797,
+            "z": -380.003368
+          },
+          "after": {
+            "x": 220.001223,
+            "y": 206.420278,
+            "z": -380.003369
+          },
+          "error": 0
+        }
+      ]
+    }
+  ],
+  "match": {
+    "deployment": {
+      "id": 15,
+      "deployStart": 126,
+      "readyTick": 186,
+      "x": 140,
+      "y": 740
+    },
+    "shots": [
+      {
+        "action": "",
+        "born": 187,
+        "bounce": 0,
+        "buff": false,
+        "cycle": 1,
+        "direction": null,
+        "empowered": false,
+        "form": false,
+        "group": null,
+        "id": 16,
+        "origin": {
+          "x": 140,
+          "y": 740
+        },
+        "owner": 15,
+        "position": {
+          "x": 140,
+          "y": 718
+        },
+        "releaseFacing": {
+          "x": 0,
+          "y": -1
+        },
+        "releaseRadius": 50,
+        "releaseReadyTick": 186,
+        "segment": 0,
+        "sourceKind": "sun_disc",
+        "target": 3,
+        "team": 0,
+        "volley": false
+      },
+      {
+        "action": "",
+        "born": 217,
+        "bounce": 0,
+        "buff": false,
+        "cycle": 2,
+        "direction": null,
+        "empowered": false,
+        "form": false,
+        "group": null,
+        "id": 17,
+        "origin": {
+          "x": 140,
+          "y": 740
+        },
+        "owner": 15,
+        "position": {
+          "x": 140,
+          "y": 718
+        },
+        "releaseFacing": {
+          "x": 0,
+          "y": -1
+        },
+        "releaseRadius": 50,
+        "releaseReadyTick": 186,
+        "segment": 1,
+        "sourceKind": "sun_disc",
+        "target": 3,
+        "team": 0,
+        "volley": false
+      }
+    ],
+    "replay": [
+      {
+        "tick": 222,
+        "clip": "Attack2_BASE",
+        "time": 0.36069,
+        "y": 156.206242,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.999238,
+          176.652804,
+          -31.99752
+        ]
+      },
+      {
+        "tick": 217,
+        "clip": "Attack2_BASE",
+        "time": 0.165,
+        "y": 154.031242,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.998948,
+          210.095479,
+          100.003421
+        ]
+      },
+      {
+        "tick": 187,
+        "clip": "Attack1_BASE",
+        "time": 0.165,
+        "y": 156.989055,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.998948,
+          213.053292,
+          100.003421
+        ]
+      },
+      {
+        "tick": 185,
+        "clip": "Spawn",
+        "time": 4.883889,
+        "y": 156.897023,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0
+      },
+      {
+        "tick": 156,
+        "clip": "Spawn",
+        "time": 2.483333,
+        "y": 157.157805,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0
+      },
+      {
+        "tick": 186,
+        "clip": "Attack1_BASE",
+        "time": 0,
+        "y": 157.162492,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0
+      },
+      {
+        "tick": 187,
+        "clip": "Attack1_BASE",
+        "time": 0.165,
+        "y": 156.989055,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.998948,
+          213.053292,
+          100.003421
+        ]
+      },
+      {
+        "tick": 192,
+        "clip": "Attack1_BASE",
+        "time": 0.36069,
+        "y": 155.699992,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.999238,
+          178.797219,
+          -31.99752
+        ]
+      },
+      {
+        "tick": 188,
+        "clip": "Attack1_BASE",
+        "time": 0.204138,
+        "y": 156.815617,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.998997,
+          207.343947,
+          78.003264
+        ]
+      },
+      {
+        "tick": 217,
+        "clip": "Attack2_BASE",
+        "time": 0.165,
+        "y": 154.031242,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.998948,
+          210.095479,
+          100.003421
+        ]
+      },
+      {
+        "tick": 222,
+        "clip": "Attack2_BASE",
+        "time": 0.36069,
+        "y": 156.206242,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.999238,
+          176.652804,
+          -31.99752
+        ]
+      },
+      {
+        "tick": 192,
+        "clip": "Attack1_BASE",
+        "time": 0.36069,
+        "y": 155.699992,
+        "weight": 1,
+        "base": [
+          "RuinBase",
+          "InnerFoundation"
+        ],
+        "launches": 0,
+        "bolt": [
+          -219.999238,
+          178.797219,
+          -31.99752
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "source": "/Applications/League of Legends.app/Contents/LoL/Game/DATA/FINAL",
+  "version": "16.24.8451217+branch.releases-16-24.content.release",
+  "Champions/Heimerdinger.wad.client": {
+    "data/characters/heimertblue/heimertblue.bin": "e521e13ecee859557cad3ca1c84b62ed0cb53734c2bedc6d05524c4607e2066b",
+    "data/characters/heimertblue/animations/skin0.bin": "b2d075e2588ca334fcac5b40481cf18c3afc6a8e4076584eb6035234f10428bf",
+    "data/characters/heimertyellow/heimertyellow.bin": "88d02dfd8f063e00fadfe6f76309dfbfd44d1cbee8269053f2a996c86cef910f",
+    "data/characters/heimertyellow/animations/skin0.bin": "1d5c186b560910fc32624be8915472ee62c170538fd78941f3e8df41c7d93993",
+    "assets/characters/heimertblue/skins/base/animations/heimerturret_mega_attack1.anm": "e8accf66f918f9e2b0d3b00c808268352d6d1768b30f74361b7e41a508187771",
+    "assets/characters/heimertblue/skins/base/heimerdingerturret.skl": "87a46628f96c21828e7b526c8b57e71df9ba76bfdcb1e510a7a688887d0db12c",
+    "assets/characters/heimertyellow/skins/base/animations/heimerturret_attack1.anm": "85b040ed9173ce660cb46725533e11991c38919b44d983934229dd9d74ccd653",
+    "assets/characters/heimertyellow/skins/base/heimerdingerturret.skl": "c6dc772bb322c1ba916d518f007d0d905377572c209e98b18363cb890f6c375b",
+    "data/characters/heimerdinger/heimerdinger.bin": "fba61314c2c267f29515ea5526b87a18de3fcc9dee87a16ca6a03d355e5662a8",
+    "data/characters/heimerdinger/skins/skin0.bin": "e34628d4c360d5c7d316986dc8b44e0c096e83b566d2add2b3546d84e4dafb8e",
+    "data/characters/heimertblue/skins/skin0.bin": "747cf26c257953253dea4225a3c357200b72f17968611ff1c3312774a0a2793f",
+    "data/characters/heimertyellow/skins/skin0.bin": "566d7f4756a288eecff434b312a18e1c52a6d34e22c0bfec5e1ffb97158d5141"
+  },
+  "Scripts.wad.client": {
+    "data/characters/heimerdinger/spells/heimerdingerqult.luabin64": "1ff81dc91a7a93e485641a7abd27d9c58d5b65c6c9a599e62440bac08965fb2d",
+    "data/characters/heimerdinger/spells/heimerdingerqult.preload": "8e2b9105e46a60c18b12ffd74fa62d3666ca4cfcd285391c5c16eccb255e25ef",
+    "data/characters/heimerdinger/spells/heimerdingerrocketchargemanager.luabin64": "f74ee5faac083f4ece07021ecaf18abb2d2d5bccfe3979d319aa90472320ba0a",
+    "data/characters/heimerdinger/spells/heimerdingersuperturret.luabin64": "ac5cf48f806ef35587aa4e7714fc05145db2adcb77acbe8575699a9029741902",
+    "data/characters/heimerdinger/spells/heimerdingerturretbehavior.luabin64": "1ff81dc91a7a93e485641a7abd27d9c58d5b65c6c9a599e62440bac08965fb2d",
+    "data/characters/heimerdinger/spells/heimerdingerturretbehavior.preload": "a4443214cdacffd18fe1b6656afcdf13b1cc1d69f0b08176a3fc0666c0b63830",
+    "data/characters/heimerdinger/spells/heimerdingerturretlockon.luabin64": "9f16840b68fe3dba8e3620d008237656de2599933e550e8744d9d075a4ca1987",
+    "data/characters/heimerdinger/spells/heimerdingerturretlockonminion.luabin64": "9f16840b68fe3dba8e3620d008237656de2599933e550e8744d9d075a4ca1987",
+    "data/characters/heimertblue/spells/heimerdingerturretbigenergyblast.luabin64": "0ea117358699912eecc910b94bbe7c13dd77afeaa1a1bcb54213ea52e22d4986",
+    "data/characters/heimertblue/spells/heimerdingerturretbigenergyblast.preload": "600f43b07fbf00b04a57a1d2920243b43788d1fe60361bb33e3d52fa753bced3",
+    "data/characters/heimertblue/spells/heimerdingerultturretslow.luabin64": "2ba7a3b1e49ec2f7066fe8322ffb61d2ea41ba6ee89c31f28c7edc44064ea195",
+    "data/characters/heimertblue/spells/heimertbluebasicattack.luabin64": "97754539b1e1a1fa249fdfa473f0c339d383af9bcd05e0e86d0fd38421454023",
+    "data/characters/heimertblue/spells/heimertbluebasicattack.preload": "600f43b07fbf00b04a57a1d2920243b43788d1fe60361bb33e3d52fa753bced3",
+    "data/characters/heimertyellow/spells/heimerdingerturretenergyblast.luabin64": "0ea117358699912eecc910b94bbe7c13dd77afeaa1a1bcb54213ea52e22d4986",
+    "data/characters/heimertyellow/spells/heimerdingerturretenergyblast.preload": "600f43b07fbf00b04a57a1d2920243b43788d1fe60361bb33e3d52fa753bced3",
+    "data/characters/heimertyellow/spells/heimertyellowbasicattack.luabin64": "97754539b1e1a1fa249fdfa473f0c339d383af9bcd05e0e86d0fd38421454023",
+    "data/characters/heimertyellow/spells/heimertyellowbasicattack.preload": "600f43b07fbf00b04a57a1d2920243b43788d1fe60361bb33e3d52fa753bced3",
+    "data/characters/heimertyellow/spells/heimertyellowbasicattack2.luabin64": "97754539b1e1a1fa249fdfa473f0c339d383af9bcd05e0e86d0fd38421454023",
+    "data/characters/heimertyellow/spells/heimertyellowbasicattack2.preload": "600f43b07fbf00b04a57a1d2920243b43788d1fe60361bb33e3d52fa753bced3"
+  },
+  "published": {
+    "apex_turret": {
+      "glb": "c0d55f762403fd3b5bfeb36e4b1b6acae0b4bc4a802850d3a86e9f562a2b4f70",
+      "skeleton": 49,
+      "parentMismatches": 0,
+      "skin": "Base_Mega_Diffuse",
+      "clips_channels_seconds": {
+        "Attack1": [
+          147,
+          1.666667
+        ],
+        "Death": [
+          147,
+          1.866667
+        ],
+        "Idle1": [
+          147,
+          1.066667
+        ],
+        "Spawn": [
+          147,
+          1
+        ],
+        "Attack_Beam": [
+          147,
+          1.666667
+        ]
+      },
+      "beamPack": "b9dc8f0c3b9f28f1a0f882f778a19dea9030c9ab201fe96f60613d1f80c40962"
+    },
+    "evolution_turret": {
+      "glb": "638b85a8a5e31dc99976886b00d8bbdaed7a0193373c6b6788a22b3bc15304f7",
+      "skeleton": 18,
+      "parentMismatches": 0,
+      "skin": "HeimerTurret_Base_Mat",
+      "clips_channels_seconds": {
+        "Attack1": [
+          54,
+          1.666667
+        ],
+        "Death": [
+          54,
+          1
+        ],
+        "Idle1": [
+          54,
+          1.066667
+        ],
+        "Spawn": [
+          54,
+          1.066667
+        ],
+        "Deactivate": [
+          54,
+          1
+        ],
+        "Attack2": [
+          54,
+          1.666667
+        ],
+        "Activate": [
+          54,
+          1.066667
+        ],
+        "Deactivate_Idle": [
+          51,
+          1
+        ]
+      }
+    }
+  }
+}
