@@ -182,7 +182,8 @@ try {
   await button("放置").waitFor();
   assert.equal(await button("敌方建筑木桩").getAttribute("aria-pressed"), "false");
   const other = await page.context().newPage();
-  await other.goto(base + "/play/workbench");
+  const entry = await other.goto(base + "/play/workbench");
+  assert.match(entry.headers()["cache-control"] ?? "", /\bno-cache\b/, "revalidate the workbench entry on each visit");
   await other.getByRole("button", { name: "场景与事件" }).click();
   await other.getByRole("button", { name: "重建场景" }).click();
   await other.getByRole("button", { name: "部署与单位" }).click();

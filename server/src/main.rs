@@ -6,9 +6,10 @@ mod session;
 
 use axum::{
     extract::{Path, State},
-    http::{HeaderMap, StatusCode},
+    http::{header, HeaderMap, HeaderValue, StatusCode},
+    middleware::map_response,
     response::{IntoResponse, Redirect, Response},
-    routing::{get, post},
+    routing::{get, get_service, post},
     Json, Router,
 };
 use deadpool_postgres::{Manager, Pool};
@@ -119,6 +120,21 @@ async fn match_view(
         "status":if result.is_some() {"finished".into()} else {row.get::<_,String>(1)}
     })))
 }
+// SPA routes share index.html. Revalidate its references after a rebuild,
+// leaving the cache policy for fingerprinted bundles and game media intact.
+async fn revalidate_html(mut response: Response) -> Response {
+    if response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .is_some_and(|value| value.as_bytes().starts_with(b"text/html"))
+    {
+        response
+            .headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    }
+    response
+}
+
 #[tokio::main]
 async fn main() {
     let db_url = std::env::var("DATABASE_URL").expect("Set DATABASE_URL before starting the lobby");
@@ -190,7 +206,8 @@ async fn main() {
         .route("/", get(|| async { Redirect::temporary("/play/") }))
         .nest_service(
             "/play",
-            ServeDir::new("web/dist").fallback(ServeFile::new("web/dist/index.html")),
+            get_service(ServeDir::new("web/dist").fallback(ServeFile::new("web/dist/index.html")))
+                .layer(map_response(revalidate_html)),
         );
     let router = if app.accounts.is_empty() {
         router
