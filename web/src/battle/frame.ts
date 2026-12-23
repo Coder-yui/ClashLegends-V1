@@ -145,7 +145,7 @@ export interface EffectPath {
   owner: number;
   team: "Blue" | "Red";
   kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
-    "sun_disc" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "voidmite";
+    "sun_disc" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "apex_blast" | "apex_beam_tail" | "voidmite";
   pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
   path: Point[];
@@ -184,6 +184,7 @@ export interface Frame {
   shots: {
     born: number;
     releaseFacing?: Point;
+    releaseReadyTick?: number;
     contact?: { from: Point; tick: number; fraction: number };
     releaseRadius?: number;
     segment?: number;
@@ -293,7 +294,7 @@ export interface Frame {
 
 type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "controls" |
   "rateSince" | "bodyAction" | "castStart" | "castEnd" | "impactTick" | "visual"> &
-  Partial<Pick<Unit, "hidden" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
+  Partial<Pick<Unit, "hidden" | "dormant" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
   { frozenAt?: number };
 type LastBody = Pick<Unit, "kind" | "team" | "alternateForm" | "x" | "y" | "facing" |
   "radius" | "deployStart" | "readyTick">;

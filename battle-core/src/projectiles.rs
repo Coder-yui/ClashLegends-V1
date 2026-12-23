@@ -121,12 +121,15 @@ pub(crate) fn fire(
             .and_then(|s| s["projectile_explosion_radius"].as_f64())
             .unwrap_or_default();
     }
+    let beam = on_hit.ability.filter(|s| s["projectile_piercing"] == true);
+    let target_id = if beam.is_some() { 0 } else { target.id };
     let mut launch = |trajectory| {
         let id = out.next_id;
         out.next_id += 1;
         out.shots.push(Projectile {
             release_radius: a.def.radius,
             release_facing: a.facing,
+            release_ready_tick: a.ready_tick,
             attack_sound: a.attack_sound(out.tick),
             cast_action: "",
             born: out.tick,
@@ -136,18 +139,26 @@ pub(crate) fn fire(
             team: a.team,
             origin: a.pos,
             hits_air: a.def.hits_air,
-            radius: a.def.weapon.radius,
-            target: target.id,
+            radius: beam.map_or(a.def.weapon.radius, |s| s["width"].as_f64().unwrap() / 2.),
+            target: target_id,
             position: muzzle,
             damage,
-            speed,
+            speed: beam.map_or(speed, |s| s["projectile_speed"].as_f64().unwrap()),
             trajectory,
             on_hit,
             volley: None,
         });
-        out.facts.push(Fact::Fired(a.id, target.id, id));
+        out.facts.push(Fact::Fired(a.id, target_id, id));
     };
-    let delivery = if let Some(s) = on_hit.ability.filter(|s| s.get("bounce_count").is_some()) {
+    let delivery = if let Some(s) = beam {
+        Delivery::Line {
+            count: 1,
+            degrees: 0.,
+            distance: s["length"].as_f64().unwrap(),
+            pierce: true,
+            returns: false,
+        }
+    } else if let Some(s) = on_hit.ability.filter(|s| s.get("bounce_count").is_some()) {
         Delivery::Ground {
             radius: s["radius"].as_f64().unwrap(),
             bounces: s["bounce_count"].as_u64().unwrap() as u8,
@@ -195,12 +206,21 @@ pub(crate) fn fire(
         }),
     }
 }
-fn first_hit(start: Point, dir: Point, length: f64, center: Point, radius: f64) -> Option<f64> {
+// The swept front is a point for a round projectile or a transverse
+// segment for a flat beam. Only the victim expands a rectangular front.
+fn first_hit(
+    start: Point,
+    dir: Point,
+    length: f64,
+    center: Point,
+    radius: f64,
+    half_width: f64,
+) -> Option<f64> {
     let offset = center - start;
     let along = offset.dot(dir);
     // Work in the ray's local frame. An inflated quadratic radius moves
     // tangent impacts upstream, so use the tolerance for acceptance only.
-    let side = (offset.x * dir.y - offset.y * dir.x).abs();
+    let side = ((offset.x * dir.y - offset.y * dir.x).abs() - half_width).max(0.);
     if (along - along.clamp(0., length)).hypot(side) > radius + RANGE_EPS {
         return None;
     }
@@ -281,6 +301,7 @@ impl Battle {
                     // The collision point can lie on the hull. Splash damage
                     // is centered on the primary target at impact.
                     splash: ((p.source_kind == "jinx" && !p.attack_sound.form)
+                        || (p.source_kind == "apex_turret" && !p.attack_sound.empowered)
                         || p.on_hit.buff_splash_radius > 0.)
                         .then(|| (b.pos, p.on_hit.splash_radius(), b.layer == Layer::Air)),
                     volley: p.volley.is_some(),
@@ -328,6 +349,11 @@ impl Battle {
                     }
                     let travel = step.min(*left);
                     let mid = p.position + *direction * (travel / 2.);
+                    let beam = p.source_kind == "apex_turret"
+                        && p.on_hit
+                            .ability
+                            .is_some_and(|s| s["projectile_piercing"] == true);
+                    let (round, half_width) = if beam { (0., p.radius) } else { (p.radius, 0.) };
                     let mut contacts = vec![];
                     view.nearby(mid, travel / 2. + p.radius, |b| {
                         if eligible(b) && !already.contains(&b.id) {
@@ -336,7 +362,8 @@ impl Battle {
                                 *direction,
                                 travel,
                                 b.pos,
-                                p.radius + b.radius,
+                                round + b.radius,
+                                half_width,
                             ) {
                                 contacts.push((t, b));
                             }
@@ -344,7 +371,16 @@ impl Battle {
                     });
                     contacts.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
                     for (distance, b) in contacts {
-                        hit(b, p.position + *direction * distance);
+                        let mut contact = p.position + *direction * distance;
+                        if beam {
+                            // Keep the contact sound and fallback position on the
+                            // victim's side of the front, even if it dies this step.
+                            let normal = Point::new(-direction.y, direction.x);
+                            let lateral =
+                                (b.pos - contact).dot(normal).clamp(-half_width, half_width);
+                            contact = contact + normal * lateral;
+                        }
+                        hit(b, contact);
                         if !*pierce {
                             return false;
                         }
@@ -360,6 +396,26 @@ impl Battle {
                         *inbound = true;
                         already.clear();
                         return true;
+                    }
+                    if beam {
+                        // After the last swept segment only the unbound particles
+                        // remain. Preserve the same birth path across a seek.
+                        self.effect_paths.push(crate::model::EffectPath {
+                            owner: p.id,
+                            team: p.team,
+                            kind: "apex_beam_tail",
+                            source_kind: None,
+                            target: None,
+                            path: vec![p.origin, p.position],
+                            start: p.born,
+                            impact: self.tick,
+                            end: self.tick + crate::TICKS_PER_SECOND as u64,
+                            pose: Some(crate::model::ReleasedPose {
+                                radius: p.release_radius,
+                                facing: *direction,
+                                cast_end: self.tick,
+                            }),
+                        });
                     }
                     if *inbound {
                         caught.push(p.owner);
@@ -434,6 +490,29 @@ impl Battle {
         self.volley_hits
             .retain(|id, _| self.shots.iter().any(|p| p.volley == Some(*id)));
         for f in events {
+            if let Fact::ProjectileHit {
+                projectile,
+                team,
+                source_kind: "apex_turret",
+                splash: Some((center, _, _)),
+                ..
+            } = &f
+            {
+                // One stationary blast per shell. A seek can land inside the
+                // burst even when both shooter and victim have disappeared.
+                self.effect_paths.push(crate::model::EffectPath {
+                    owner: *projectile,
+                    team: *team,
+                    kind: "apex_blast",
+                    source_kind: None,
+                    target: None,
+                    path: vec![*center],
+                    start: self.tick,
+                    impact: self.tick,
+                    end: self.tick + 10,
+                    pose: None,
+                });
+            }
             self.emit(f)
         }
         self.commit(changes)
@@ -468,7 +547,7 @@ fn finite_ray_includes_rotated_tangencies_and_reports_the_first_contact() {
     let p = Point::new(300., 300.);
     let dir = Point::new(0.6, 0.8);
     let side = Point::new(-0.8, 0.6);
-    let hit = |x, y| first_hit(p, dir, 25., p + dir * x + side * y, 20.);
+    let hit = |x, y| first_hit(p, dir, 25., p + dir * x + side * y, 20., 0.);
     for (x, y, t) in [
         (2., 20., 2.),
         (25., -20., 25.),
@@ -481,5 +560,30 @@ fn finite_ray_includes_rotated_tangencies_and_reports_the_first_contact() {
     }
     for (x, y) in [(2., 20.00001), (45.00001, 0.), (-20.00001, 0.), (26., 20.)] {
         assert_eq!(hit(x, y), None);
+    }
+}
+
+#[test]
+fn flat_front_sweeps_a_rotated_rectangle_without_end_caps() {
+    let p = Point::new(120., 400.);
+    let dir = Point::new(0.6, -0.8);
+    let side = Point::new(0.8, 0.6);
+    let hit = |x, y| first_hit(p, dir, 400., p + dir * x + side * y, 10., 40.);
+    for (x, y, t) in [
+        (-10., 40., 0.),
+        (410., -40., 400.),
+        (408., 46., 400.),
+        (250., 50., 250.),
+        (55., -37., 45.),
+    ] {
+        assert!((hit(x, y).unwrap() - t).abs() < 1e-6, "{x},{y}");
+    }
+    for (x, y) in [
+        (-10.001, 0.),
+        (410.001, 0.),
+        (408., 46.001),
+        (200., -50.001),
+    ] {
+        assert_eq!(hit(x, y), None, "{x},{y}");
     }
 }

@@ -1,6 +1,333 @@
 use super::*;
 
 #[test]
+fn evolution_turret_wakes_on_the_first_swing_even_for_a_late_air_spawn() {
+    for (rate, offset) in [(500, 9), (1000, 4), (1500, 3), (2000, 2)] {
+        let mut b = practice_field();
+        let id = b
+            .spawn(
+                Team::Blue,
+                Point::new(300., 500.),
+                units::unit("evolution_turret"),
+            )
+            .unwrap();
+        b.step(&[]);
+        assert!(b.actors[&id].card_state.lifecycle.dormant);
+        b.begin_step();
+        let mut air = target_dummy(500);
+        air.layer = crate::Layer::Air;
+        let target = b.spawn(Team::Red, Point::new(300., 300.), air).unwrap();
+        b.actors.get_mut(&id).unwrap().empowerment = Some(crate::status::Empowerment {
+            movement: 1000,
+            attack: rate,
+            damage: 1000,
+            until: 100,
+        });
+        b.finish_step();
+        let a = &b.actors[&id];
+        assert!(!a.card_state.lifecycle.dormant);
+        let start = b.tick;
+        assert_eq!(a.attack.unwrap().start, start);
+        while b.tick < start + offset + 8 {
+            b.step(&[]);
+        }
+        let shots: Vec<_> = b
+            .drain_events()
+            .filter_map(|e| {
+                matches!(e.fact, Fact::Fired(owner, _, _) if owner == id).then_some(e.tick)
+            })
+            .collect();
+        assert_eq!(shots[0], start + offset);
+        assert_eq!(b.actors[&target].hp, 430);
+    }
+}
+
+fn ready_apex() -> (ClassicMatch, Id, Point) {
+    let mut g = game("apex_turret", 0);
+    let center = Point::new(140., 900.);
+    play(&mut g, "apex_turret", center).unwrap();
+    let id = g.players[0].active[0].unwrap().caster;
+    let ready = g.battle.actors[&id].ready_tick;
+    while g.tick() < ready {
+        g.step(&[]);
+    }
+    g.battle.actors.get_mut(&id).unwrap().facing = Point::new(0., -1.);
+    (g, id, center)
+}
+
+#[test]
+fn apex_slot_uses_original_windup_ratio_for_both_shots() {
+    for interval in [20, 30] {
+        for laser in [false, true] {
+            let (mut g, id, center) = ready_apex();
+            if let crate::Action::Shot {
+                interval: steps, ..
+            } = &mut g.battle.actors.get_mut(&id).unwrap().def.action
+            {
+                *steps = interval;
+            }
+            if laser {
+                cast(&mut g).unwrap();
+                for _ in 0..45 {
+                    g.step(&[]);
+                }
+                assert!(
+                    cast(&mut g).is_err(),
+                    "cannot spend a second charge before firing"
+                );
+                assert!(!g.battle.actors[&id]
+                    .audio_states(g.tick())
+                    .iter()
+                    .any(|a| a.name == "laser"));
+                assert!(g.battle.shots.is_empty());
+            }
+            g.battle
+                .spawn(
+                    Team::Red,
+                    center + Point::new(0., -200.),
+                    target_dummy(1000),
+                )
+                .unwrap();
+            let start = g.tick() + 1;
+            let release = start + if interval == 20 { 5 } else { 8 };
+            while g.tick() < release {
+                g.step(&[]);
+            }
+            let swing = g.battle.actors[&id].attack.unwrap();
+            assert_eq!(
+                (swing.start, swing.release, swing.empowered),
+                (start, release, laser)
+            );
+            let audio = g.battle.actors[&id].audio_states(g.tick());
+            assert_eq!(
+                audio
+                    .iter()
+                    .find(|a| a.name == "laser")
+                    .map(|a| (a.serial, a.looping)),
+                laser.then_some((start, false))
+            );
+            assert_eq!(swing.windup_units, if interval == 20 { 5760 } else { 8641 });
+            let p = g.battle.shots.iter().find(|p| p.owner == id).unwrap();
+            assert_eq!(
+                (p.born, p.damage, p.attack_sound.empowered),
+                (release, if laser { 240 } else { 130 }, laser)
+            );
+            while g.tick() < release + u64::from(interval) {
+                g.step(&[]);
+            }
+            let next = g.battle.shots.iter().find(|p| p.owner == id).unwrap();
+            assert_eq!(
+                (next.born, next.damage, next.attack_sound.empowered),
+                (g.tick(), 130, false)
+            );
+        }
+    }
+}
+
+#[test]
+fn apex_upgrades_unreleased_swing_and_preserves_recovery_and_inflight_shell() {
+    for after in [4, 10] {
+        let (mut g, id, center) = ready_apex();
+        let mut dummy = target_dummy(1000);
+        dummy.radius = 2.;
+        let mut place = |x, y, air| {
+            let mut d = dummy.clone();
+            if air {
+                d.layer = crate::Layer::Air;
+            }
+            g.battle
+                .spawn(Team::Red, center + Point::new(x, y), d)
+                .unwrap()
+        };
+        let target = place(0., -210., false);
+        let splash = place(if after == 4 { 42. } else { 42.001 }, -210., false);
+        let air = place(-35., -210., true);
+        let start = g.tick() + 1;
+        while g.tick() < start + after - 1 {
+            g.step(&[]);
+        }
+        cast(&mut g).unwrap();
+        while g.tick() < start + 50 {
+            g.step(&[]);
+        }
+        let shots: Vec<_> = g
+            .drain_events()
+            .filter_map(|e| {
+                matches!(e.fact, Fact::Fired(owner, _, _) if owner == id).then(|| e.tick - start)
+            })
+            .collect();
+        assert_eq!(shots, [8, 38]);
+        assert_eq!(g.battle.actors[&target].hp, 630);
+        // At exactly 40 + body radius both the rectangle and the explosion touch.
+        assert_eq!(
+            g.battle.actors[&splash].hp,
+            if after == 4 { 630 } else { 1000 }
+        );
+        assert_eq!(g.battle.actors[&air].hp, 1000);
+    }
+}
+
+#[test]
+fn apex_laser_survives_interrupted_windup_and_commits_once_at_release() {
+    for cause in [
+        Some(Control::Stun),
+        Some(Control::Freeze),
+        Some(Control::Stasis),
+        None,
+    ] {
+        for elapsed in [8, 9] {
+            let (mut g, id, center) = ready_apex();
+            cast(&mut g).unwrap();
+            let start = g.tick();
+            let target = g
+                .battle
+                .spawn(Team::Red, center + Point::new(0., -210.), target_dummy(500))
+                .unwrap();
+            while g.tick() < start + elapsed {
+                g.step(&[]);
+            }
+            if let Some(control) = cause {
+                g.battle.control(id, control, 5).unwrap();
+            } else {
+                g.battle.actors.get_mut(&id).unwrap().hp = 0;
+                g.battle.remove_dead();
+            }
+            while g.tick() < start + 30 {
+                g.step(&[]);
+            }
+            let shots: Vec<_> = g
+                .drain_events()
+                .filter_map(|e| {
+                    matches!(e.fact, Fact::Fired(owner, _, _) if owner == id)
+                        .then(|| e.tick - start)
+                })
+                .collect();
+            let fires = elapsed == 9 || cause.is_some();
+            assert_eq!(shots.len(), usize::from(fires), "{cause:?} at +{elapsed}");
+            if fires {
+                assert_eq!(shots[0] == 9, elapsed == 9);
+            }
+            assert_eq!(g.battle.actors[&target].hp, if fires { 260 } else { 500 });
+        }
+    }
+}
+
+#[test]
+fn apex_beam_aims_at_release_but_does_not_follow_its_first_target() {
+    let (mut g, id, center) = ready_apex();
+    cast(&mut g).unwrap();
+    let mut def = target_dummy(500);
+    def.radius = 10.;
+    let target = g
+        .battle
+        .spawn(Team::Red, center + Point::new(60., -180.), def.clone())
+        .unwrap();
+    for _ in 0..8 {
+        g.step(&[]);
+    }
+    g.battle.actors.get_mut(&target).unwrap().pos.x = center.x;
+    g.step(&[]);
+    let shot = g.battle.shots.iter().find(|p| p.owner == id).unwrap();
+    assert_eq!(shot.release_facing, Point::new(0., -1.));
+    g.battle.actors.get_mut(&target).unwrap().pos.x += 70.;
+    let behind = g
+        .battle
+        .spawn(Team::Red, center + Point::new(0., -290.), def)
+        .unwrap();
+    for _ in 0..7 {
+        g.step(&[]);
+    }
+    assert_eq!(g.battle.actors[&target].hp, 500);
+    assert_eq!(g.battle.actors[&behind].hp, 260);
+}
+
+#[test]
+fn apex_laser_locks_the_release_line_and_pierces_each_ground_body_once() {
+    let (mut g, id, center) = ready_apex();
+    cast(&mut g).unwrap();
+    let start = g.tick();
+    let mut dummy = target_dummy(500);
+    dummy.radius = 10.;
+    let mut place = |x, distance: f64, air| {
+        let mut def = dummy.clone();
+        if air {
+            def.layer = crate::Layer::Air;
+        }
+        g.battle
+            .spawn(Team::Red, center + Point::new(x, -distance), def)
+            .unwrap_or_else(|e| panic!("{x}, {distance}: {e:?}"))
+    };
+    let near = place(0., 75., false);
+    let side = place(50., 135., false);
+    let outside = place(-50.001, 135., false);
+    let air = place(0., 176., true);
+    let moving = place(0., 230., false);
+    let far = place(40., 410., false);
+    let beyond = place(0., 410.001, false);
+    let corner = place(-46., 408., false);
+    let mut contacts = vec![];
+    let mut fired = vec![];
+    let mut hits = vec![];
+    while g.tick() < start + 17 {
+        g.step(&[]);
+        if g.tick() == start + 9 {
+            let p = g.battle.shots.iter().find(|p| p.owner == id).unwrap();
+            assert_eq!(p.origin, center);
+            assert_eq!(p.release_facing, Point::new(0., -1.));
+            assert_eq!(p.position, center + Point::new(0., -45.));
+            assert_eq!(p.radius, 40.);
+            assert!(p.attack_sound.empowered);
+            assert_eq!(p.target, 0);
+            g.battle.actors.get_mut(&moving).unwrap().pos.x += 80.;
+        }
+        for event in g.drain_events() {
+            match event.fact {
+                Fact::Fired(owner, _, _) if owner == id => fired.push(event.tick - start),
+                Fact::ProjectileHit {
+                    source_kind: "apex_turret",
+                    target,
+                    position,
+                    splash,
+                    ..
+                } => {
+                    assert!(splash.is_none());
+                    contacts.push((target, position - center));
+                }
+                Fact::Damage {
+                    source,
+                    target,
+                    lost,
+                    ..
+                } if source == id => hits.push((event.tick - start, target, lost)),
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(fired, [9]);
+    assert_eq!(
+        contacts,
+        [
+            (near, Point::new(0., -65.)),
+            (side, Point::new(40., -135.)),
+            (far, Point::new(40., -400.)),
+            (corner, Point::new(-40., -400.))
+        ]
+    );
+    assert_eq!(
+        hits,
+        [
+            (10, near, 240),
+            (11, side, 240),
+            (17, far, 240),
+            (17, corner, 240)
+        ]
+    );
+    for target in [outside, air, moving, beyond] {
+        assert_eq!(g.battle.actors[&target].hp, 500);
+    }
+}
+
+#[test]
 fn inhibitor_reinforcements_charge_on_cast_and_resolve_once_after_thirty_ticks() {
     for control in [
         None,

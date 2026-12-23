@@ -190,30 +190,20 @@
 	"apex_turret": {
 		"active_skills": [
 			{
-				"cast_duration": 1.67,
-				"cast_locks": [
-					"movement",
-					"attack",
-					"facing"
-				],
+				"attack_count": 1,
+				"cast_duration": 0.0,
+				"cast_locks": [],
 				"cooldown": 2.0,
 				"cost": 1,
 				"damage": 240,
-				"far_width": 28.8,
-				"ground_only": true,
 				"id": "apex_turret.hextech-piercing-laser",
-				"cast_action": {"base": "laser"},
-				"impact_delay": 0.45,
-				"kind": "frontal",
-				"length": 270.0,
+				"kind": "empowered_attack",
+				"length": 400.0,
 				"max_uses": 2,
 				"name": "海克斯穿透激光",
-				"near_width": 28.8,
-				"projectile_count": 1,
-				"projectile_flight_duration": 0.3,
-				"projectile_launch_delay": 0.45,
 				"projectile_piercing": true,
-				"shape": "trapezoid"
+				"projectile_speed": 900.0,
+				"width": 80.0
 			}
 		],
 		"building_only": false,
@@ -238,7 +228,7 @@
 		"radius": 40.0,
 		"range": 220.0,
 		"speed": 0.0,
-		"splash_radius": 32.0,
+		"splash_radius": 40.0,
 		"type": "building"
 	},
 	"ashe": {

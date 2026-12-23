@@ -52,7 +52,7 @@
     {
       "id": "apex_turret",
       "name": "H-28Q尖端炮台",
-      "description": "地面防守炮台，炮弹造成小范围伤害，主动激光可以穿透敌人。",
+      "description": "地面防守炮台，火焰炮弹命中时对半径 40 内的地面敌人造成范围伤害。可将下一次普攻强化为穿透激光。",
       "type": "building",
       "cost": 5,
       "image": "/play/media/apex_turret.webp",
@@ -60,7 +60,7 @@
         {
           "id": "apex_turret.hextech-piercing-laser",
           "name": "海克斯穿透激光",
-          "description": "沿朝向发射穿透激光，伤害路径上的地面敌人。",
+          "description": "下一次普攻发射穿透激光，沿出弹方向扫过长 400（10格）、宽 80（2格）的矩形区域。每个地面敌人只受一次 240 点伤害。激光不追踪、不爆炸。",
           "image": "/play/media/battle/apex_turret_0.webp"
         }
       ]
@@ -1260,7 +1260,7 @@
     {
       "id": "sun_disc",
       "name": "太阳圆盘",
-      "description": "部署需要 3 秒，可远程攻击空中和地面目标。建在防御塔的精确塔墟上时，生命不随时间衰减。",
+      "description": "部署需要 3 秒，可远程攻击空中和地面目标。选中敌我任一塔墟的九格之一，圆盘自动建在塔心，生命不随时间衰减。其他落点的占地不能与塔墟重叠。",
       "type": "building",
       "cost": 7,
       "image": "/play/media/sun_disc.webp",

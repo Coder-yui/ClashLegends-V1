@@ -173,6 +173,9 @@ impl Battle {
                 .any(|f| matches!(f, Fact::AttackStarted(_, _)));
             a.update_action_pose(self.tick, cycle, &view);
             if cycle {
+                // A new target may have deployed after the start-of-step aura scan.
+                // The first windup and the tower's wake must be published together.
+                a.card_state.lifecycle.dormant = false;
                 a.card_state.status.last_stealth_break = self.tick;
                 a.hidden_until = 0;
             }

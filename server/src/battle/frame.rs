@@ -156,9 +156,12 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
     }
     if matches!(
         p.source_kind,
-        "evolution_turret" | "ranged_minion" | "siege_minion" | "gnar"
+        "apex_turret" | "evolution_turret" | "ranged_minion" | "siege_minion" | "gnar" | "sun_disc"
     ) {
         shot["releaseFacing"] = json!(p.release_facing);
+    }
+    if p.source_kind == "sun_disc" {
+        shot["releaseReadyTick"] = json!(p.release_ready_tick);
     }
     shot
 }

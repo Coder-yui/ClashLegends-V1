@@ -56,6 +56,14 @@ func _initialize() -> void:
 	cards.siege_minion.active_skills[0].body_scale_multiplier = 1.3
 	cards.super_minion.active_skills[0].body_scale_multiplier = 1.15
 	cards.siege_minion.active_skills[0].projectile_explosion_radius = 60.0
+	cards.apex_turret.splash_radius = 40.0
+	var beam: Dictionary = cards.apex_turret.active_skills[0]
+	cards.apex_turret.active_skills[0] = {
+		"id": beam.id, "name": beam.name, "cost": beam.cost, "cooldown": beam.cooldown,
+		"max_uses": beam.max_uses, "damage": beam.damage, "kind": "empowered_attack",
+		"attack_count": 1, "cast_duration": 0.0, "cast_locks": [], "projectile_piercing": true,
+		"length": 400.0, "width": 80.0, "projectile_speed": 900.0,
+	}
 	cards.inhibitor.active_skills[0].cast_duration = 1.5
 	cards.inhibitor.active_skills[0].impact_delay = cards.inhibitor.active_skills[0].cast_duration
 	# World Ender extends its remaining duration on kills in the browser battle.

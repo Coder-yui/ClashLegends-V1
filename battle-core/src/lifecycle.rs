@@ -140,7 +140,8 @@ impl Battle {
             // Record the final facing and origin so seeking into their tails works.
             let death_window = match a.def.key {
                 "voidmite" => Some((27, 50)),
-                "apex_turret" => Some((16, 55)),
+                // Last ember at 55/60 s. The omitted smoke column used to last 2.75 s.
+                "apex_turret" => Some((16, 19)),
                 "gold_ward" => Some((16, 16)),
                 // Death and debris share a 2.5x clock. Keep the debris path after the rig exits.
                 "sun_disc" => Some((16, 24)),

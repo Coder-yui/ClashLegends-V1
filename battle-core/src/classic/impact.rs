@@ -218,6 +218,7 @@ impl Battle {
     ) {
         let a = &self.actors[&ctx.caster];
         let radius = a.def.radius;
+        let release_ready_tick = a.ready_tick;
         let source_kind = a.base_kind();
         let attack_sound = a.attack_sound(self.tick);
         let cast_action = a.card_state.cast.action;
@@ -252,6 +253,7 @@ impl Battle {
                 self.shots.push(Projectile {
                     release_radius: radius,
                     release_facing: ctx.direction,
+                    release_ready_tick,
                     attack_sound,
                     cast_action,
                     born: self.tick,

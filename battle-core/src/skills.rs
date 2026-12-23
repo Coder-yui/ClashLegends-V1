@@ -249,6 +249,13 @@ pub(crate) fn activation_locked(a: &Actor, skill: &Skill, tick: u64) -> bool {
     {
         return true;
     }
+    if a.card_state
+        .attacks
+        .empowered
+        .is_some_and(|(s, _)| s["projectile_piercing"] == true)
+    {
+        return true;
+    }
     let cleanse = matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s.spec["cleanse_controls"]==true || s.kind == crate::classic::SkillKind::UndyingRage);
     tick < a.skill_ready_tick()
         || ((!cleanse || a.has(Control::Stasis))

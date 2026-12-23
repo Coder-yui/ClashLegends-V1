@@ -265,7 +265,16 @@ impl Battle {
             }
             SkillKind::EmpoweredAttack => {
                 a.card_state.attacks.empowered = Some((s, stat(s, "attack_count", 1.) as u8));
-                a.reset_attack();
+                if s["projectile_piercing"] == true {
+                    // Same swing and windup. Upgrade an unfired round in place,
+                    // without resetting the cooldown of an already fired one.
+                    if let Some(t) = a.attack.as_mut().filter(|t| !t.released) {
+                        t.empowered = true;
+                        t.segment = 0;
+                    }
+                } else {
+                    a.reset_attack();
+                }
             }
             SkillKind::Buff => {
                 let permanent = s["permanent"] == true;

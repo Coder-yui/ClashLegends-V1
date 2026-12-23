@@ -14,6 +14,15 @@ def apply_damage_text(card, key, rules):
             radius = rules["siege_minion"]["active_skills"][0]["projectile_explosion_radius"]
             text += f"强化炮车发射的炮弹对主目标及半径 {radius:g} 内的其他敌人造成同额伤害。"
         skill["description"] = text
+    if key == "apex_turret":
+        s = rules[key]["active_skills"][0]
+        text = (f"下一次普攻发射穿透激光，沿出弹方向扫过长 {s['length']:g}（{s['length']/40:g}格）、"
+                f"宽 {s['width']:g}（{s['width']/40:g}格）的矩形区域。每个地面敌人只受一次 {s['damage']} 点伤害。激光不追踪、不爆炸。")
+        for skill in card.get("skills", []):
+            if skill["id"] == s["id"]:
+                skill["description"] = f"{s['name']}：{text}" if "brief" in card else text
+        card["brief" if "brief" in card else "description"] = (
+            f"地面防守炮台，火焰炮弹命中时对半径 {rules[key]['splash_radius']:g} 内的地面敌人造成范围伤害。可将下一次普攻强化为穿透激光。")
     if key == "sun_disc":
         rule = rules[key]
         s = rule["active_skills"][0]
@@ -23,7 +32,7 @@ def apply_damage_text(card, key, rules):
             if skill["id"] == s["id"]:
                 skill["description"] = text if "brief" not in card else f"日耀庇护：{text}每个圆盘只能使用 1 次。"
         summary = (f"部署需要 {rule['deploy_time']:g} 秒，可远程攻击空中和地面目标。"
-                   "建在防御塔的精确塔墟上时，生命不随时间衰减。")
+                   "选中敌我任一塔墟的九格之一，圆盘自动建在塔心，生命不随时间衰减。其他落点的占地不能与塔墟重叠。")
         if "brief" in card:
             card["brief"] = summary + "日耀庇护可为周围的友方部队提供护盾。"
         else:

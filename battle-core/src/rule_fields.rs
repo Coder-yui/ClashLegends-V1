@@ -115,7 +115,7 @@ fn mechanism(kind: &str) -> Option<Fields> {
         "effect_shield" => ("cast_duration duration impact_delay", "block_attack_speed_multiplier block_haste_duration block_heal"),
         "empowered_attack" => ("", "attack_count blind_charges bounce_count bounce_distance cast_duration cleave_damage
     cleave_radius empowered_damage_multiplier empowered_speed_multiplier heal_ratio hit_heal
-    impact_delay radius strike_type stun_duration"),
+    damage impact_delay length projectile_piercing projectile_speed radius strike_type stun_duration width"),
         "explosive_shield" => ("cast_duration damage impact_delay radius shield shield_duration", "ground_only"),
         "forward_area" => ("cast_duration damage impact_delay radius", "forward_distance full_resource_cast_duration full_resource_impact_delay
     full_resource_result_creation_delay independent_on_creation resource_full_damage_multiplier
@@ -323,6 +323,14 @@ fn skill(v: &Value, spell: Option<&str>, formation: bool) -> Result<(), String> 
         && v.get("cast_duration").is_none()
     {
         return Err("missing cast_duration".into());
+    }
+    if v["kind"] == "empowered_attack"
+        && v["projectile_piercing"] == true
+        && !["length", "width", "projectile_speed", "damage"]
+            .iter()
+            .all(|k| v[*k].as_f64().is_some_and(|x| x > 0.))
+    {
+        return Err("piercing attack needs length, width, projectile_speed and damage".into());
     }
     if v["independent_on_creation"] == true && v.get("result_creation_delay").is_none() {
         return Err("missing result_creation_delay".into());

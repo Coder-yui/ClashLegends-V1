@@ -402,6 +402,8 @@ impl Actor {
 pub struct Projectile {
     pub release_radius: f64,
     pub release_facing: Point,
+    /// The source's idle clock must survive the source for mid-flight seeks.
+    pub release_ready_tick: u64,
     pub attack_sound: crate::AttackSound,
     pub cast_action: &'static str,
     pub born: u64,

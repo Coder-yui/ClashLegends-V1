@@ -15,6 +15,12 @@ pub struct Attack {
 }
 impl Attack {
     pub(crate) fn splash_radius(self) -> f64 {
+        if self
+            .ability
+            .is_some_and(|s| s["projectile_piercing"] == true)
+        {
+            return 0.;
+        }
         if self.buff_splash_radius > 0. {
             return self.buff_splash_radius;
         }
@@ -96,6 +102,11 @@ impl Attack {
     pub(crate) fn damage(self, a: &mut Actor, target: Id, base: i32) -> i32 {
         let s = self.rules.unwrap_or(&Value::Null);
         let sk = self.ability.unwrap_or(&Value::Null);
+        let base = if sk["projectile_piercing"] == true {
+            stat(sk, "damage", f64::from(base)).round() as i32
+        } else {
+            base
+        };
         let repeat = a
             .card_state
             .attacks
@@ -386,9 +397,11 @@ impl Battle {
         if radius > 0. && sk["kind"] != "channeled_attack" && s["ballistic_attack"] != true {
             let damage = stat(sk, "cleave_damage", f64::from(amount)).round() as i32;
             let source_pos = self.actors.get(&source).map_or(pos, |x| x.pos);
+            let ground_only = s["is_building"] == true && s["can_attack_air"] == false;
             for a in self.actors.values().filter(|a| {
                 a.id != target
                     && a.team == team
+                    && (!ground_only || a.def.layer != crate::Layer::Air)
                     && (a.pos - pos).length() <= radius + a.def.radius
                     && crate::targeting::Body::from(*a).allows(team.enemy(), source_pos)
             }) {
