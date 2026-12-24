@@ -1,0 +1,6385 @@
+{
+  "build": {
+    "version": "16.24.8451217+branch.releases-16-24.content.release"
+  },
+  "wwise": {
+    "names": {
+      "3623187597": "Play_sfx_JarvanIV_JarvanIVDemacianStandard_buffactivate",
+      "310947878": "Play_sfx_JarvanIV_JarvanIVDemacianStandard_fall",
+      "1117149444": "Play_sfx_JarvanIV_JarvanIVDemacianStandard_hit",
+      "139265695": "Play_sfx_JarvanIV_JarvanIVDemacianStandard_OnCast",
+      "2882479871": "Play_sfx_JarvanIV_JarvanIVGoldenAegis_OnBuffActivate",
+      "726397562": "Play_sfx_JarvanIV_JarvanIVGoldenAegis_OnCast",
+      "4294466071": "Stop_sfx_JarvanIV_JarvanIVDemacianStandard_buffactivate",
+      "2497578341": "Stop_sfx_JarvanIV_JarvanIVGoldenAegis_OnBuffActivate"
+    },
+    "actions": [
+      [
+        "139265695",
+        "652081066",
+        "CAkActionPlay",
+        "486512027",
+        [
+          [
+            "0x0F [DelayTime]",
+            "40"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "139265695",
+        "433164717",
+        "CAkActionPlay",
+        "957419345",
+        [
+          [
+            "0x0F [DelayTime]",
+            "150"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "310947878",
+        "324634306",
+        "CAkActionPlay",
+        "674080604",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "726397562",
+        "66497228",
+        "CAkActionPlay",
+        "119186431",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "1117149444",
+        "646877398",
+        "CAkActionPlay",
+        "261285378",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2497578341",
+        "1010875849",
+        "CAkActionPlay",
+        "848283297",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2497578341",
+        "472923598",
+        "CAkActionStop",
+        "480550035",
+        [
+          [
+            "0x10 [TransitionTime]",
+            "500"
+          ]
+        ],
+        [
+          "0 [Log3]"
+        ]
+      ],
+      [
+        "2882479871",
+        "356733263",
+        "CAkActionPlay",
+        "480550035",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "3623187597",
+        "118793015",
+        "CAkActionPlay",
+        "218137414",
+        [
+          [
+            "0x10 [TransitionTime]",
+            "250"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "4294466071",
+        "141115693",
+        "CAkActionStop",
+        "218137414",
+        [
+          [
+            "0x10 [TransitionTime]",
+            "250"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ]
+    ],
+    "targets": {
+      "119186431": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-5.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "65.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "0"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "1053887862"
+          ],
+          [
+            "ulPlayID",
+            "313737329"
+          ]
+        ]
+      ],
+      "218137414": [
+        "CAkSound",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-26.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ],
+          [
+            "0x3A [Loop]",
+            "0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ]
+        ]
+      ],
+      "261285378": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-11.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "65.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "855495961"
+          ],
+          [
+            "ulPlayID",
+            "479074369"
+          ],
+          [
+            "ulPlayID",
+            "591511714"
+          ],
+          [
+            "ulPlayID",
+            "364398289"
+          ]
+        ]
+      ],
+      "480550035": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-20.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "0"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "1"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "40438623"
+          ]
+        ]
+      ],
+      "486512027": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-12.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "65.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "470778618"
+          ],
+          [
+            "ulPlayID",
+            "927924615"
+          ],
+          [
+            "ulPlayID",
+            "940422630"
+          ],
+          [
+            "ulPlayID",
+            "258348550"
+          ]
+        ]
+      ],
+      "674080604": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-16.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "21576017"
+          ],
+          [
+            "ulPlayID",
+            "562184467"
+          ],
+          [
+            "ulPlayID",
+            "50400499"
+          ],
+          [
+            "ulPlayID",
+            "293787060"
+          ]
+        ]
+      ],
+      "848283297": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-20.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "1"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "759763361"
+          ]
+        ]
+      ],
+      "957419345": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-12.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "930129747"
+          ],
+          [
+            "ulPlayID",
+            "547062215"
+          ],
+          [
+            "ulPlayID",
+            "552306440"
+          ],
+          [
+            "ulPlayID",
+            "966354466"
+          ]
+        ]
+      ]
+    }
+  },
+  "systems": {
+    "demacian_standard/fall": {
+      "file": "cce6ba92613f315dd9c82a33.vfx.gz",
+      "layers": {
+        "Weapon": {
+          "blendMode": 3,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 1,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "ee85fd7b6eb714c5e36fb047.png",
+          "hz": 60,
+          "first": 1,
+          "last": 61,
+          "peak": 1,
+          "pose": [
+            0,
+            0,
+            1733.3335,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            -3.1416,
+            1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "teamcircle-green": {
+          "blendMode": 1,
+          "quadType": 1,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": -10,
+          "rank": 0,
+          "billboard": false,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "3605dd52b67583b447962d56.png",
+          "hz": 60,
+          "first": 1,
+          "last": 31,
+          "peak": 1,
+          "pose": [
+            1,
+            0,
+            0,
+            0,
+            272,
+            272,
+            272,
+            1,
+            1,
+            1,
+            1,
+            1.5708,
+            0.848,
+            0.5299,
+            0,
+            0,
+            0,
+            1,
+            0.5299,
+            -0.848,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "demacian_standard/fall_red": {
+      "file": "12c4cf935e0efbf229f46492.vfx.gz",
+      "layers": {
+        "Weapon": {
+          "blendMode": 3,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 1,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "ee85fd7b6eb714c5e36fb047.png",
+          "hz": 60,
+          "first": 1,
+          "last": 61,
+          "peak": 1,
+          "pose": [
+            0,
+            0,
+            1733.3335,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            -3.1416,
+            1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "teamcircle-red": {
+          "blendMode": 1,
+          "quadType": 1,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": -10,
+          "rank": 0,
+          "billboard": false,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "3605dd52b67583b447962d56.png",
+          "hz": 60,
+          "first": 1,
+          "last": 31,
+          "peak": 1,
+          "pose": [
+            1,
+            0,
+            0,
+            0,
+            272,
+            272,
+            272,
+            1,
+            1,
+            1,
+            1,
+            1.5708,
+            0.848,
+            0.5299,
+            0,
+            0,
+            0,
+            1,
+            0.5299,
+            -0.848,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "demacian_standard/flag": {
+      "file": "b6a169dd54ed541f2ae7cc02.vfx.gz",
+      "layers": {
+        "flag": {
+          "blendMode": 1,
+          "quadType": 4,
+          "bind": 1,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 0,
+          "billboard": false,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "b052c92f9bf00e3177075009.png",
+          "hz": 60,
+          "first": 1,
+          "last": 657,
+          "peak": 21,
+          "pose": [
+            0,
+            -2.2607,
+            206.3733,
+            -2.787,
+            18.3333,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            -1.6354,
+            1,
+            0,
+            0,
+            0,
+            -0.0645,
+            -0.9979,
+            0,
+            0.9979,
+            -0.0645,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "demacian_standard/landing": {
+      "file": "c817dbbff6575201134f4aac.vfx.gz",
+      "layers": {
+        "Dustring": {
+          "blendMode": 1,
+          "quadType": 0,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 0,
+          "billboard": true,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "84b611866e5810a989752b2d.png",
+          "hz": 60,
+          "first": 1,
+          "last": 66,
+          "peak": 6,
+          "pose": [
+            0,
+            -69.4165,
+            41.2521,
+            45.8021,
+            83.2648,
+            83.2648,
+            83.2648,
+            1,
+            1,
+            1,
+            1,
+            -0.3037,
+            1,
+            0,
+            0,
+            0,
+            0.9542,
+            -0.2991,
+            0,
+            0.2991,
+            0.9542,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "dustRing1": {
+          "blendMode": 1,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 1,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "d55e09e52b4a06de560a01c8.png",
+          "hz": 60,
+          "first": 1,
+          "last": 27,
+          "peak": 2,
+          "pose": [
+            1,
+            0,
+            0,
+            0,
+            3,
+            15,
+            3,
+            0.5647,
+            0.4863,
+            0.4078,
+            0.442,
+            0,
+            0.9014,
+            0,
+            0.4329,
+            0,
+            1,
+            0,
+            -0.4329,
+            0,
+            0.9014,
+            0,
+            1,
+            1,
+            0,
+            0.8125,
+            0,
+            0
+          ]
+        },
+        "dustRing2": {
+          "blendMode": 1,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 2,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "d55e09e52b4a06de560a01c8.png",
+          "hz": 60,
+          "first": 1,
+          "last": 21,
+          "peak": 2,
+          "pose": [
+            3,
+            0,
+            0,
+            0,
+            5,
+            10,
+            5,
+            0.5098,
+            0.4118,
+            0.349,
+            0.4248,
+            0,
+            -0.7326,
+            0,
+            0.6807,
+            0,
+            1,
+            0,
+            -0.6807,
+            0,
+            -0.7326,
+            0,
+            1,
+            1,
+            0,
+            0.8125,
+            0,
+            0
+          ]
+        },
+        "smoke": {
+          "blendMode": 1,
+          "quadType": 0,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": 2,
+          "rank": 4,
+          "billboard": true,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "d55e09e52b4a06de560a01c8.png",
+          "hz": 60,
+          "first": 1,
+          "last": 48,
+          "peak": 25,
+          "pose": [
+            5,
+            -5.2978,
+            3.866,
+            -32.4474,
+            66.9565,
+            35.7781,
+            72.776,
+            0.6784,
+            0.502,
+            0.4745,
+            0.502,
+            0,
+            1,
+            -0.5303,
+            0,
+            0,
+            0.7082,
+            0,
+            0,
+            -0.466,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0.0248,
+            0,
+            0
+          ]
+        },
+        "Hit": {
+          "blendMode": 4,
+          "quadType": 1,
+          "bind": 0,
+          "miscRenderFlags": 1,
+          "pass": 111,
+          "rank": 5,
+          "billboard": false,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            -1,
+            -30
+          ],
+          "file": "740fd872a65adde47ebb733f.png",
+          "hz": 60,
+          "first": 1,
+          "last": 19,
+          "peak": 20,
+          "pose": [
+            30,
+            -26.4637,
+            28.136,
+            25.1279,
+            75.3674,
+            100.5146,
+            1,
+            1,
+            0.8745,
+            0.3647,
+            0.1882,
+            -1.5708,
+            0.5743,
+            0.6886,
+            -0.4428,
+            -0.6106,
+            0,
+            -0.7919,
+            -0.5453,
+            0.7252,
+            0.4204,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0.5,
+            0.5
+          ]
+        },
+        "Hit1": {
+          "blendMode": 4,
+          "quadType": 1,
+          "bind": 0,
+          "miscRenderFlags": 1,
+          "pass": 111,
+          "rank": 6,
+          "billboard": false,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            -1,
+            -30
+          ],
+          "file": "740fd872a65adde47ebb733f.png",
+          "hz": 60,
+          "first": 1,
+          "last": 7,
+          "peak": 20,
+          "pose": [
+            50,
+            43.1212,
+            0,
+            -11.1563,
+            106.5908,
+            17.5,
+            1,
+            0.84,
+            0.82,
+            1,
+            0.07,
+            -1.5708,
+            0.9681,
+            0.2505,
+            0,
+            0,
+            0,
+            -1,
+            -0.2505,
+            0.9681,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0.5
+          ]
+        },
+        "dustRing3": {
+          "blendMode": 1,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 3,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "d55e09e52b4a06de560a01c8.png",
+          "hz": 60,
+          "first": 1,
+          "last": 27,
+          "peak": 2,
+          "pose": [
+            70,
+            0,
+            0,
+            0,
+            7,
+            9,
+            7,
+            0.5647,
+            0.4863,
+            0.4078,
+            0.442,
+            0,
+            -0.6511,
+            0,
+            -0.759,
+            0,
+            1,
+            0,
+            0.759,
+            0,
+            -0.6511,
+            0,
+            1,
+            1,
+            0,
+            0.8125,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "demacian_standard/nova": {
+      "file": "f93221cbb180c95acd408295.vfx.gz",
+      "layers": {
+        "shockwave2": {
+          "blendMode": 4,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 1,
+          "pass": -2,
+          "rank": -999996,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": true,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "470a327f9088d1f0601d8a2f.png",
+          "hz": 60,
+          "first": 1,
+          "last": 31,
+          "peak": 1,
+          "pose": [
+            0,
+            0,
+            10,
+            0,
+            2.5,
+            2.5,
+            2.5,
+            0.8039,
+            0.6863,
+            1,
+            0.0418,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1.5708,
+            1,
+            1,
+            0.0013,
+            0,
+            0,
+            0
+          ]
+        },
+        "shockwave3": {
+          "blendMode": 1,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 1,
+          "pass": -3,
+          "rank": -1000000,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": true,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "d55e09e52b4a06de560a01c8.png",
+          "hz": 60,
+          "first": 1,
+          "last": 31,
+          "peak": 1,
+          "pose": [
+            1,
+            0,
+            10,
+            0,
+            1.3333,
+            1.3333,
+            1.3333,
+            1,
+            0.76,
+            0.26,
+            0.0587,
+            0,
+            0.9932,
+            0,
+            0.1161,
+            0,
+            1,
+            0,
+            -0.1161,
+            0,
+            0.9932,
+            1.5708,
+            1,
+            2,
+            0.9667,
+            0,
+            0,
+            0
+          ]
+        },
+        "Edge02": {
+          "blendMode": 1,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 1,
+          "pass": -3,
+          "rank": -999999,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": true,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "2bb497ad523e00286ce70c79.png",
+          "hz": 60,
+          "first": 1,
+          "last": 37,
+          "peak": 1,
+          "pose": [
+            2,
+            0,
+            10,
+            0,
+            1.1111,
+            1.1111,
+            1.1111,
+            1,
+            0.76,
+            0.26,
+            0.0733,
+            0,
+            0.973,
+            0,
+            0.2306,
+            0,
+            1,
+            0,
+            -0.2306,
+            0,
+            0.973,
+            1.5708,
+            1,
+            2,
+            0.6013,
+            0,
+            0,
+            0
+          ]
+        },
+        "Edge01": {
+          "blendMode": 1,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 1,
+          "pass": -3,
+          "rank": -999998,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": true,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "2bb497ad523e00286ce70c79.png",
+          "hz": 60,
+          "first": 1,
+          "last": 37,
+          "peak": 1,
+          "pose": [
+            3,
+            0,
+            10,
+            0,
+            1.1111,
+            1.1111,
+            1.1111,
+            1,
+            0.9882,
+            0.549,
+            0.0732,
+            0,
+            0.2306,
+            0,
+            -0.973,
+            0,
+            1,
+            0,
+            0.973,
+            0,
+            0.2306,
+            1.5708,
+            1,
+            3,
+            0.6013,
+            0,
+            0,
+            0
+          ]
+        },
+        "shockwave4": {
+          "blendMode": 1,
+          "quadType": 3,
+          "bind": 0,
+          "miscRenderFlags": 1,
+          "pass": -3,
+          "rank": -999997,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": true,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "2bb497ad523e00286ce70c79.png",
+          "hz": 60,
+          "first": 1,
+          "last": 19,
+          "peak": 1,
+          "pose": [
+            4,
+            0,
+            10,
+            0,
+            0.8889,
+            0.8889,
+            0.8889,
+            1,
+            0.76,
+            0.26,
+            0.2,
+            0,
+            0.9932,
+            0,
+            0.1161,
+            0,
+            1,
+            0,
+            -0.1161,
+            0,
+            0.9932,
+            1.5708,
+            1,
+            1,
+            0.8667,
+            0.3333,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "demacian_standard/shield": {
+      "file": "82a71255e120c0577cafd31d.vfx.gz",
+      "layers": {
+        "spritwheel1": {
+          "blendMode": 4,
+          "quadType": 3,
+          "bind": 1,
+          "miscRenderFlags": 0,
+          "pass": 0,
+          "rank": 0,
+          "billboard": false,
+          "meshDraw": true,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "3ed6b1c6d63a70c56b556405.png",
+          "hz": 60,
+          "first": 1,
+          "last": 301,
+          "peak": 3,
+          "pose": [
+            0,
+            0,
+            100,
+            0,
+            9,
+            9,
+            9,
+            1,
+            0.84,
+            0.45,
+            0.0137,
+            -0.4303,
+            -0.0802,
+            0.5485,
+            0.8323,
+            0.5611,
+            0.7149,
+            -0.4172,
+            -0.8238,
+            0.4336,
+            -0.3651,
+            0,
+            1,
+            1,
+            0,
+            0.0233,
+            0,
+            0
+          ]
+        },
+        "outerring": {
+          "blendMode": 4,
+          "quadType": 0,
+          "bind": 1,
+          "miscRenderFlags": 1,
+          "pass": 0,
+          "rank": 1,
+          "billboard": true,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "c62981688ffe138c0d537423.png",
+          "hz": 60,
+          "first": 1,
+          "last": 306,
+          "peak": 1,
+          "pose": [
+            3,
+            0,
+            80,
+            0,
+            165,
+            165,
+            165,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outerring1": {
+          "blendMode": 1,
+          "quadType": 0,
+          "bind": 1,
+          "miscRenderFlags": 1,
+          "pass": 0,
+          "rank": 2,
+          "billboard": true,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "c62981688ffe138c0d537423.png",
+          "hz": 60,
+          "first": 1,
+          "last": 306,
+          "peak": 1,
+          "pose": [
+            4,
+            0,
+            80,
+            0,
+            165,
+            165,
+            165,
+            1,
+            0.8,
+            0.3961,
+            0.3098,
+            -3.1416,
+            1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outerring2": {
+          "blendMode": 4,
+          "quadType": 0,
+          "bind": 1,
+          "miscRenderFlags": 1,
+          "pass": 0,
+          "rank": 3,
+          "billboard": true,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "c089da707731e0479ce4ef3c.png",
+          "hz": 60,
+          "first": 1,
+          "last": 306,
+          "peak": 1,
+          "pose": [
+            5,
+            0,
+            80,
+            0,
+            125,
+            125,
+            125,
+            1,
+            0.6824,
+            0.1294,
+            0.149,
+            -3.4907,
+            1,
+            0,
+            0,
+            0,
+            -0.9397,
+            0.342,
+            0,
+            -0.342,
+            -0.9397,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outerring3": {
+          "blendMode": 4,
+          "quadType": 0,
+          "bind": 1,
+          "miscRenderFlags": 1,
+          "pass": 0,
+          "rank": 4,
+          "billboard": true,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "6b0e534c1e284e0956fd7b69.png",
+          "hz": 60,
+          "first": 1,
+          "last": 306,
+          "peak": 1,
+          "pose": [
+            6,
+            0,
+            80,
+            0,
+            205,
+            205,
+            205,
+            1,
+            0.82,
+            0.45,
+            0.28,
+            -3.4907,
+            1,
+            0,
+            0,
+            0,
+            -0.9397,
+            0.342,
+            0,
+            -0.342,
+            -0.9397,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "outerring4": {
+          "blendMode": 4,
+          "quadType": 0,
+          "bind": 1,
+          "miscRenderFlags": 1,
+          "pass": 0,
+          "rank": 5,
+          "billboard": true,
+          "meshDraw": false,
+          "groundLayer": false,
+          "reach": 2,
+          "depthPushPull": 0,
+          "depthBias": [
+            0,
+            0
+          ],
+          "file": "a556ad10266abbb6935859f9.png",
+          "hz": 60,
+          "first": 1,
+          "last": 19,
+          "peak": 3,
+          "pose": [
+            7,
+            0,
+            80,
+            0,
+            180,
+            180,
+            180,
+            1,
+            0.8078,
+            0.2235,
+            1,
+            -1.7559,
+            1,
+            0,
+            0,
+            0,
+            -0.184,
+            -0.9829,
+            0,
+            0.9829,
+            -0.184,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "fixture": [
+    {
+      "seat": 0,
+      "before": {
+        "5": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              132,
+              152
+            ],
+            "mesh_0": [
+              264,
+              171
+            ],
+            "demacian_standard/fall_red/Weapon": [
+              279,
+              138
+            ],
+            "demacian_standard/fall_red/teamcircle-red": [
+              346,
+              139
+            ]
+          }
+        },
+        "11": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              132,
+              150
+            ],
+            "mesh_0": [
+              221,
+              109
+            ],
+            "demacian_standard/landing/Dustring": [
+              125,
+              6
+            ],
+            "demacian_standard/landing/dustRing1": [
+              886,
+              104
+            ],
+            "demacian_standard/landing/dustRing2": [
+              1612,
+              100
+            ],
+            "demacian_standard/landing/smoke": [
+              654,
+              109
+            ],
+            "demacian_standard/landing/Hit": [
+              963,
+              191
+            ],
+            "demacian_standard/landing/Hit1": [
+              2492,
+              201
+            ],
+            "demacian_standard/landing/dustRing3": [
+              2845,
+              155
+            ]
+          }
+        },
+        "24": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              114,
+              183
+            ],
+            "mesh_0": [
+              264,
+              147
+            ],
+            "demacian_standard/flag/flag": [
+              238,
+              171
+            ],
+            "demacian_standard/landing/Dustring": [
+              7040,
+              15
+            ],
+            "demacian_standard/landing/smoke": [
+              116,
+              3
+            ]
+          }
+        },
+        "260": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              50,
+              133
+            ],
+            "mesh_0": [
+              159,
+              116
+            ]
+          }
+        }
+      },
+      "after": {
+        "5": {
+          "visible": false,
+          "diff": {
+            "demacian_standard/fall_red/Weapon": [
+              279,
+              138
+            ],
+            "demacian_standard/fall_red/teamcircle-red": [
+              346,
+              139
+            ]
+          }
+        },
+        "11": {
+          "visible": true,
+          "diff": {
+            "mesh_0": [
+              221,
+              84
+            ],
+            "demacian_standard/flag/flag": [
+              291,
+              176
+            ],
+            "demacian_standard/landing/Dustring": [
+              125,
+              6
+            ],
+            "demacian_standard/landing/dustRing1": [
+              896,
+              104
+            ],
+            "demacian_standard/landing/dustRing2": [
+              1624,
+              100
+            ],
+            "demacian_standard/landing/smoke": [
+              654,
+              109
+            ],
+            "demacian_standard/landing/Hit": [
+              963,
+              191
+            ],
+            "demacian_standard/landing/Hit1": [
+              2492,
+              201
+            ],
+            "demacian_standard/landing/dustRing3": [
+              2878,
+              155
+            ]
+          }
+        },
+        "24": {
+          "visible": true,
+          "diff": {
+            "mesh_0": [
+              264,
+              147
+            ],
+            "demacian_standard/flag/flag": [
+              280,
+              174
+            ],
+            "demacian_standard/landing/Dustring": [
+              7072,
+              15
+            ],
+            "demacian_standard/landing/smoke": [
+              116,
+              3
+            ]
+          }
+        },
+        "260": {
+          "visible": true,
+          "diff": {
+            "mesh_0": [
+              162,
+              97
+            ],
+            "demacian_standard/flag/flag": [
+              140,
+              198
+            ]
+          }
+        }
+      },
+      "layers": {
+        "demacian_standard/fall_red/Weapon": {
+          "first": 1,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 0,
+          "transparent": false,
+          "depthTest": true,
+          "depthWrite": true,
+          "renderOrder": 650000001,
+          "diff": {
+            "5": [
+              279,
+              138
+            ]
+          },
+          "last": 9
+        },
+        "demacian_standard/fall_red/teamcircle-red": {
+          "first": 1,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 199959040,
+          "diff": {
+            "5": [
+              346,
+              139
+            ]
+          },
+          "last": 9
+        },
+        "demacian_standard/flag/flag": {
+          "first": 10,
+          "peak": 20,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000000,
+          "diff": {
+            "11": [
+              291,
+              176
+            ],
+            "13": [
+              286,
+              160
+            ],
+            "19": [
+              305,
+              176
+            ],
+            "24": [
+              280,
+              174
+            ],
+            "38": [
+              284,
+              176
+            ],
+            "56": [
+              279,
+              153
+            ],
+            "58": [
+              284,
+              149
+            ],
+            "61": [
+              293,
+              148
+            ],
+            "65": [
+              292,
+              153
+            ],
+            "84": [
+              296,
+              156
+            ],
+            "100": [
+              295,
+              155
+            ],
+            "114": [
+              289,
+              155
+            ],
+            "260": [
+              140,
+              198
+            ],
+            "263": [
+              172,
+              176
+            ]
+          },
+          "last": 274
+        },
+        "demacian_standard/landing/Dustring": {
+          "first": 11,
+          "peak": 6,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000000,
+          "diff": {
+            "11": [
+              125,
+              6
+            ],
+            "13": [
+              3163,
+              45
+            ],
+            "19": [
+              5695,
+              49
+            ],
+            "24": [
+              7072,
+              15
+            ]
+          },
+          "last": 32
+        },
+        "demacian_standard/landing/dustRing1": {
+          "first": 11,
+          "peak": 2,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000001,
+          "diff": {
+            "11": [
+              896,
+              104
+            ],
+            "13": [
+              1212,
+              51
+            ],
+            "19": [
+              0,
+              0
+            ]
+          },
+          "last": 19
+        },
+        "demacian_standard/landing/dustRing2": {
+          "first": 11,
+          "peak": 2,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000002,
+          "diff": {
+            "11": [
+              1624,
+              100
+            ],
+            "13": [
+              1928,
+              82
+            ]
+          },
+          "last": 17
+        },
+        "demacian_standard/landing/smoke": {
+          "first": 11,
+          "peak": 25,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650008196,
+          "diff": {
+            "11": [
+              654,
+              109
+            ],
+            "13": [
+              1536,
+              135
+            ],
+            "19": [
+              2241,
+              51
+            ],
+            "24": [
+              116,
+              3
+            ]
+          },
+          "last": 26
+        },
+        "demacian_standard/landing/Hit": {
+          "first": 11,
+          "peak": 20,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650454661,
+          "diff": {
+            "11": [
+              963,
+              191
+            ],
+            "13": [
+              1335,
+              190
+            ]
+          },
+          "last": 16
+        },
+        "demacian_standard/landing/Hit1": {
+          "first": 11,
+          "peak": 20,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650454662,
+          "diff": {
+            "11": [
+              2492,
+              201
+            ]
+          },
+          "last": 12
+        },
+        "demacian_standard/landing/dustRing3": {
+          "first": 11,
+          "peak": 2,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000003,
+          "diff": {
+            "11": [
+              2878,
+              155
+            ],
+            "13": [
+              3254,
+              93
+            ],
+            "19": [
+              0,
+              0
+            ]
+          },
+          "last": 19
+        },
+        "demacian_standard/nova/shockwave2": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000008188,
+          "diff": {
+            "56": [
+              25028,
+              5
+            ],
+            "58": [
+              28064,
+              21
+            ],
+            "61": [
+              28002,
+              34
+            ],
+            "65": [
+              0,
+              0
+            ]
+          },
+          "last": 65
+        },
+        "demacian_standard/nova/shockwave3": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012288,
+          "diff": {
+            "56": [
+              496,
+              2
+            ],
+            "58": [
+              13149,
+              11
+            ],
+            "61": [
+              18557,
+              22
+            ],
+            "65": [
+              8306,
+              2
+            ]
+          },
+          "last": 65
+        },
+        "demacian_standard/nova/Edge02": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012287,
+          "diff": {
+            "56": [
+              207,
+              3
+            ],
+            "58": [
+              8378,
+              24
+            ],
+            "61": [
+              20007,
+              48
+            ],
+            "65": [
+              15491,
+              20
+            ]
+          },
+          "last": 67
+        },
+        "demacian_standard/nova/Edge01": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012286,
+          "diff": {
+            "56": [
+              211,
+              3
+            ],
+            "58": [
+              7080,
+              23
+            ],
+            "61": [
+              17651,
+              49
+            ],
+            "65": [
+              13290,
+              21
+            ]
+          },
+          "last": 67
+        },
+        "demacian_standard/nova/shockwave4": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012285,
+          "diff": {
+            "56": [
+              216,
+              4
+            ],
+            "58": [
+              6030,
+              69
+            ],
+            "61": [
+              5170,
+              8
+            ]
+          },
+          "last": 61
+        },
+        "demacian_standard/shield/spritwheel1": {
+          "first": 56,
+          "peak": 3,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000000,
+          "diff": {
+            "56": [
+              0,
+              0
+            ],
+            "58": [
+              19,
+              5
+            ],
+            "61": [
+              612,
+              14
+            ],
+            "65": [
+              997,
+              25
+            ],
+            "84": [
+              1688,
+              85
+            ],
+            "100": [
+              1815,
+              106
+            ],
+            "114": [
+              1621,
+              70
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000001,
+          "diff": {
+            "56": [
+              3316,
+              111
+            ],
+            "58": [
+              3353,
+              148
+            ],
+            "61": [
+              3355,
+              143
+            ],
+            "65": [
+              3367,
+              148
+            ],
+            "84": [
+              3363,
+              157
+            ],
+            "100": [
+              3293,
+              141
+            ],
+            "114": [
+              3290,
+              149
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring1": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000002,
+          "diff": {
+            "56": [
+              2535,
+              40
+            ],
+            "58": [
+              2539,
+              34
+            ],
+            "61": [
+              2539,
+              36
+            ],
+            "65": [
+              2543,
+              41
+            ],
+            "84": [
+              2532,
+              36
+            ],
+            "100": [
+              2542,
+              36
+            ],
+            "114": [
+              2532,
+              39
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring2": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000003,
+          "diff": {
+            "56": [
+              705,
+              38
+            ],
+            "58": [
+              728,
+              38
+            ],
+            "61": [
+              731,
+              38
+            ],
+            "65": [
+              733,
+              38
+            ],
+            "84": [
+              737,
+              38
+            ],
+            "100": [
+              732,
+              38
+            ],
+            "114": [
+              734,
+              38
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring3": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000004,
+          "diff": {
+            "56": [
+              10561,
+              32
+            ],
+            "58": [
+              10544,
+              33
+            ],
+            "61": [
+              10554,
+              32
+            ],
+            "65": [
+              10557,
+              32
+            ],
+            "84": [
+              10561,
+              32
+            ],
+            "100": [
+              10565,
+              32
+            ],
+            "114": [
+              10560,
+              32
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring4": {
+          "first": 56,
+          "peak": 3,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000005,
+          "diff": {
+            "56": [
+              4331,
+              141
+            ],
+            "58": [
+              1169,
+              101
+            ],
+            "61": [
+              35,
+              8
+            ]
+          },
+          "last": 61
+        }
+      },
+      "poses": [
+        {
+          "t": 5,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.2,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": false,
+          "root": [
+            20,
+            0,
+            -300
+          ],
+          "meshes": []
+        },
+        {
+          "t": 10,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.45,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            0,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 24,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 1.15,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            0,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 56,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.28333330154418945,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            0,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 258,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.5166665077209469,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            0,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 259,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            0,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 260,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0.06041666865348816,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            0,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 266,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0.4229166805744171,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            -9.9458,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 274,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0.9062500298023224,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            20,
+            -105.4563,
+            -300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 275,
+          "meshes": []
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "before": {
+        "5": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              123,
+              175
+            ],
+            "mesh_0": [
+              259,
+              176
+            ],
+            "demacian_standard/fall/Weapon": [
+              283,
+              135
+            ],
+            "demacian_standard/fall/teamcircle-green": [
+              402,
+              82
+            ]
+          }
+        },
+        "11": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              123,
+              177
+            ],
+            "mesh_0": [
+              190,
+              126
+            ],
+            "demacian_standard/landing/Dustring": [
+              127,
+              9
+            ],
+            "demacian_standard/landing/dustRing1": [
+              773,
+              72
+            ],
+            "demacian_standard/landing/dustRing2": [
+              1530,
+              132
+            ],
+            "demacian_standard/landing/smoke": [
+              585,
+              133
+            ],
+            "demacian_standard/landing/Hit": [
+              955,
+              180
+            ],
+            "demacian_standard/landing/Hit1": [
+              2452,
+              186
+            ],
+            "demacian_standard/landing/dustRing3": [
+              2926,
+              131
+            ]
+          }
+        },
+        "24": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              104,
+              190
+            ],
+            "mesh_0": [
+              259,
+              154
+            ],
+            "demacian_standard/flag/flag": [
+              171,
+              192
+            ],
+            "demacian_standard/landing/Dustring": [
+              8880,
+              20
+            ],
+            "demacian_standard/landing/smoke": [
+              105,
+              4
+            ]
+          }
+        },
+        "260": {
+          "visible": true,
+          "diff": {
+            "mesh_1": [
+              54,
+              131
+            ],
+            "mesh_0": [
+              192,
+              130
+            ]
+          }
+        }
+      },
+      "after": {
+        "5": {
+          "visible": false,
+          "diff": {
+            "demacian_standard/fall/Weapon": [
+              283,
+              135
+            ],
+            "demacian_standard/fall/teamcircle-green": [
+              420,
+              82
+            ]
+          }
+        },
+        "11": {
+          "visible": true,
+          "diff": {
+            "mesh_0": [
+              194,
+              90
+            ],
+            "demacian_standard/flag/flag": [
+              230,
+              110
+            ],
+            "demacian_standard/landing/Dustring": [
+              127,
+              9
+            ],
+            "demacian_standard/landing/dustRing1": [
+              841,
+              72
+            ],
+            "demacian_standard/landing/dustRing2": [
+              1558,
+              132
+            ],
+            "demacian_standard/landing/smoke": [
+              585,
+              133
+            ],
+            "demacian_standard/landing/Hit": [
+              955,
+              180
+            ],
+            "demacian_standard/landing/Hit1": [
+              2452,
+              186
+            ],
+            "demacian_standard/landing/dustRing3": [
+              3014,
+              131
+            ]
+          }
+        },
+        "24": {
+          "visible": true,
+          "diff": {
+            "mesh_0": [
+              263,
+              154
+            ],
+            "demacian_standard/flag/flag": [
+              219,
+              170
+            ],
+            "demacian_standard/landing/Dustring": [
+              8937,
+              20
+            ],
+            "demacian_standard/landing/smoke": [
+              105,
+              4
+            ]
+          }
+        },
+        "260": {
+          "visible": true,
+          "diff": {
+            "mesh_0": [
+              192,
+              122
+            ],
+            "demacian_standard/flag/flag": [
+              292,
+              184
+            ]
+          }
+        }
+      },
+      "layers": {
+        "demacian_standard/fall/Weapon": {
+          "first": 1,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 0,
+          "transparent": false,
+          "depthTest": true,
+          "depthWrite": true,
+          "renderOrder": 650000001,
+          "diff": {
+            "5": [
+              283,
+              135
+            ]
+          },
+          "last": 9
+        },
+        "demacian_standard/fall/teamcircle-green": {
+          "first": 1,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 199959040,
+          "diff": {
+            "5": [
+              420,
+              82
+            ]
+          },
+          "last": 9
+        },
+        "demacian_standard/flag/flag": {
+          "first": 10,
+          "peak": 20,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000000,
+          "diff": {
+            "11": [
+              230,
+              110
+            ],
+            "13": [
+              215,
+              50
+            ],
+            "19": [
+              239,
+              170
+            ],
+            "24": [
+              219,
+              170
+            ],
+            "38": [
+              224,
+              174
+            ],
+            "56": [
+              221,
+              156
+            ],
+            "58": [
+              225,
+              155
+            ],
+            "61": [
+              234,
+              150
+            ],
+            "65": [
+              222,
+              158
+            ],
+            "84": [
+              227,
+              159
+            ],
+            "100": [
+              225,
+              159
+            ],
+            "114": [
+              223,
+              158
+            ],
+            "260": [
+              292,
+              184
+            ],
+            "263": [
+              288,
+              150
+            ]
+          },
+          "last": 274
+        },
+        "demacian_standard/landing/Dustring": {
+          "first": 11,
+          "peak": 6,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000000,
+          "diff": {
+            "11": [
+              127,
+              9
+            ],
+            "13": [
+              3652,
+              53
+            ],
+            "19": [
+              7576,
+              44
+            ],
+            "24": [
+              8937,
+              20
+            ]
+          },
+          "last": 32
+        },
+        "demacian_standard/landing/dustRing1": {
+          "first": 11,
+          "peak": 2,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000001,
+          "diff": {
+            "11": [
+              841,
+              72
+            ],
+            "13": [
+              1245,
+              77
+            ],
+            "19": [
+              0,
+              0
+            ]
+          },
+          "last": 19
+        },
+        "demacian_standard/landing/dustRing2": {
+          "first": 11,
+          "peak": 2,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000002,
+          "diff": {
+            "11": [
+              1558,
+              132
+            ],
+            "13": [
+              1789,
+              70
+            ]
+          },
+          "last": 17
+        },
+        "demacian_standard/landing/smoke": {
+          "first": 11,
+          "peak": 25,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650008196,
+          "diff": {
+            "11": [
+              585,
+              133
+            ],
+            "13": [
+              1622,
+              119
+            ],
+            "19": [
+              2406,
+              58
+            ],
+            "24": [
+              105,
+              4
+            ]
+          },
+          "last": 26
+        },
+        "demacian_standard/landing/Hit": {
+          "first": 11,
+          "peak": 20,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650454661,
+          "diff": {
+            "11": [
+              955,
+              180
+            ],
+            "13": [
+              1344,
+              165
+            ]
+          },
+          "last": 16
+        },
+        "demacian_standard/landing/Hit1": {
+          "first": 11,
+          "peak": 20,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650454662,
+          "diff": {
+            "11": [
+              2452,
+              186
+            ]
+          },
+          "last": 12
+        },
+        "demacian_standard/landing/dustRing3": {
+          "first": 11,
+          "peak": 2,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000003,
+          "diff": {
+            "11": [
+              3014,
+              131
+            ],
+            "13": [
+              3329,
+              125
+            ],
+            "19": [
+              0,
+              0
+            ]
+          },
+          "last": 19
+        },
+        "demacian_standard/nova/shockwave2": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000008188,
+          "diff": {
+            "56": [
+              26236,
+              5
+            ],
+            "58": [
+              29362,
+              21
+            ],
+            "61": [
+              29430,
+              34
+            ],
+            "65": [
+              0,
+              0
+            ]
+          },
+          "last": 65
+        },
+        "demacian_standard/nova/shockwave3": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012288,
+          "diff": {
+            "56": [
+              518,
+              3
+            ],
+            "58": [
+              13764,
+              12
+            ],
+            "61": [
+              18697,
+              25
+            ],
+            "65": [
+              7841,
+              2
+            ]
+          },
+          "last": 65
+        },
+        "demacian_standard/nova/Edge02": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012287,
+          "diff": {
+            "56": [
+              226,
+              3
+            ],
+            "58": [
+              8825,
+              23
+            ],
+            "61": [
+              20601,
+              48
+            ],
+            "65": [
+              15872,
+              21
+            ]
+          },
+          "last": 67
+        },
+        "demacian_standard/nova/Edge01": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012286,
+          "diff": {
+            "56": [
+              217,
+              3
+            ],
+            "58": [
+              7640,
+              23
+            ],
+            "61": [
+              17938,
+              47
+            ],
+            "65": [
+              13554,
+              20
+            ]
+          },
+          "last": 67
+        },
+        "demacian_standard/nova/shockwave4": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.34844205471153794,
+          "blending": 5,
+          "transparent": false,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": -1000012285,
+          "diff": {
+            "56": [
+              196,
+              4
+            ],
+            "58": [
+              6789,
+              59
+            ],
+            "61": [
+              5072,
+              8
+            ]
+          },
+          "last": 61
+        },
+        "demacian_standard/shield/spritwheel1": {
+          "first": 56,
+          "peak": 3,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "renderOrder": 650000000,
+          "diff": {
+            "56": [
+              0,
+              0
+            ],
+            "58": [
+              18,
+              5
+            ],
+            "61": [
+              585,
+              14
+            ],
+            "65": [
+              1076,
+              25
+            ],
+            "84": [
+              1493,
+              59
+            ],
+            "100": [
+              1803,
+              135
+            ],
+            "114": [
+              1842,
+              102
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000001,
+          "diff": {
+            "56": [
+              3322,
+              90
+            ],
+            "58": [
+              3359,
+              143
+            ],
+            "61": [
+              3367,
+              153
+            ],
+            "65": [
+              3364,
+              149
+            ],
+            "84": [
+              3355,
+              164
+            ],
+            "100": [
+              3280,
+              148
+            ],
+            "114": [
+              3281,
+              152
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring1": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000002,
+          "diff": {
+            "56": [
+              2535,
+              35
+            ],
+            "58": [
+              2535,
+              22
+            ],
+            "61": [
+              2535,
+              35
+            ],
+            "65": [
+              2535,
+              35
+            ],
+            "84": [
+              2535,
+              35
+            ],
+            "100": [
+              2535,
+              35
+            ],
+            "114": [
+              2535,
+              35
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring2": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000003,
+          "diff": {
+            "56": [
+              696,
+              38
+            ],
+            "58": [
+              726,
+              38
+            ],
+            "61": [
+              734,
+              38
+            ],
+            "65": [
+              740,
+              38
+            ],
+            "84": [
+              736,
+              38
+            ],
+            "100": [
+              732,
+              38
+            ],
+            "114": [
+              734,
+              38
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring3": {
+          "first": 56,
+          "peak": 1,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000004,
+          "diff": {
+            "56": [
+              10567,
+              32
+            ],
+            "58": [
+              10568,
+              32
+            ],
+            "61": [
+              10567,
+              32
+            ],
+            "65": [
+              10569,
+              32
+            ],
+            "84": [
+              10568,
+              32
+            ],
+            "100": [
+              10572,
+              32
+            ],
+            "114": [
+              10565,
+              32
+            ]
+          },
+          "last": 114
+        },
+        "demacian_standard/shield/outerring4": {
+          "first": 56,
+          "peak": 3,
+          "scale": 0.4,
+          "blending": 5,
+          "transparent": true,
+          "depthTest": false,
+          "depthWrite": false,
+          "renderOrder": 650000005,
+          "diff": {
+            "56": [
+              4343,
+              132
+            ],
+            "58": [
+              1180,
+              96
+            ],
+            "61": [
+              37,
+              8
+            ]
+          },
+          "last": 61
+        }
+      },
+      "poses": [
+        {
+          "t": 5,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.2,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": false,
+          "root": [
+            -20,
+            0,
+            300
+          ],
+          "meshes": []
+        },
+        {
+          "t": 10,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.45,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            0,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 24,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 1.15,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            0,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 56,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.28333330154418945,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            0,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 258,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "idle",
+            "clip": "summonerbeacon_idle",
+            "time": 0.5166665077209469,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            0,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 259,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            0,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 260,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0.06041666865348816,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            0,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 266,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0.4229166805744171,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            -9.9458,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 274,
+          "action": {
+            "profileAsset": "demacian_standard",
+            "motionKey": "death",
+            "clip": "summonerbeacon_death",
+            "time": 0.9062500298023224,
+            "cycle": 0,
+            "blendSource": "native",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          },
+          "visible": true,
+          "root": [
+            -20,
+            -105.4563,
+            300
+          ],
+          "meshes": [
+            [
+              "mesh_0",
+              "jarvanIV_base_RG_weapon_v01:jarvanIV_base_MD_Final:jarvanIV_bas",
+              true
+            ]
+          ]
+        },
+        {
+          "t": 275,
+          "meshes": []
+        }
+      ]
+    }
+  ],
+  "classic-36": {
+    "casts": [
+      66,
+      180
+    ],
+    "death": 274,
+    "levels": [
+      {
+        "masterPeak": 0.14404869079589844,
+        "clips": [
+          {
+            "clip": 194,
+            "phase": "spawn",
+            "tick": 15,
+            "shown": 15.168000000000012,
+            "peak": 0.0900706872344017,
+            "start": 0.72,
+            "loop": false,
+            "offset": 0,
+            "first": 0.72,
+            "last": 1.5773541666666668
+          },
+          {
+            "clip": 192,
+            "phase": "deploy:release",
+            "tick": 25,
+            "shown": 25.168000000000003,
+            "peak": 0.19603069126605988,
+            "start": 1.2213333333333334,
+            "loop": false,
+            "offset": 0,
+            "first": 1.2227083333333333,
+            "last": 2.5113749999999997
+          },
+          {
+            "clip": 1585,
+            "phase": "golden_aegis:sustain",
+            "tick": 66,
+            "shown": 66.16800000000003,
+            "peak": 0.38100379705429077,
+            "start": 3.2693333333333334,
+            "loop": true,
+            "offset": 0.00840000000000174,
+            "first": 3.2693333333333334,
+            "last": 6.7666458333333335
+          },
+          {
+            "clip": 198,
+            "phase": "shield:cast",
+            "tick": 66,
+            "shown": 66.16800000000003,
+            "peak": 0.30767256021499634,
+            "start": 3.2693333333333334,
+            "loop": false,
+            "offset": 0,
+            "first": 3.2693333333333334,
+            "last": 4.999916666666667
+          },
+          {
+            "clip": 1586,
+            "phase": "golden_aegis:end",
+            "tick": 126,
+            "shown": 126.16800000000038,
+            "peak": 0.42221832275390625,
+            "start": 6.266666666666667,
+            "loop": false,
+            "offset": 0,
+            "first": 6.266666666666667,
+            "last": 7.71175
+          },
+          {
+            "clip": 1585,
+            "phase": "golden_aegis:sustain",
+            "tick": 180,
+            "shown": 180.16800000000003,
+            "peak": 0.38100379705429077,
+            "start": 8.965333333333334,
+            "loop": true,
+            "offset": 0.00840000000000174,
+            "first": 8.965333333333334,
+            "last": 12.467979166666666
+          },
+          {
+            "clip": 197,
+            "phase": "shield:cast",
+            "tick": 180,
+            "shown": 180.16800000000003,
+            "peak": 0.3621763288974762,
+            "start": 8.965333333333334,
+            "loop": false,
+            "offset": 0,
+            "first": 8.965333333333334,
+            "last": 10.589770833333333
+          },
+          {
+            "clip": 1586,
+            "phase": "golden_aegis:end",
+            "tick": 240,
+            "shown": 240.166,
+            "peak": 0.42221832275390625,
+            "start": 11.968,
+            "loop": false,
+            "offset": 0,
+            "first": 11.968,
+            "last": 13.413083333333333
+          }
+        ]
+      },
+      {
+        "masterPeak": 0.13851454854011536,
+        "clips": [
+          {
+            "clip": 194,
+            "phase": "spawn",
+            "tick": 15,
+            "shown": 15.164000000000001,
+            "peak": 0.0900706872344017,
+            "start": 0.672,
+            "loop": false,
+            "offset": 0,
+            "first": 0.672,
+            "last": 1.5293541666666666
+          },
+          {
+            "clip": 192,
+            "phase": "deploy:release",
+            "tick": 25,
+            "shown": 25.165999999999986,
+            "peak": 0.19603069126605988,
+            "start": 1.1786666666666668,
+            "loop": false,
+            "offset": 0,
+            "first": 1.1800416666666667,
+            "last": 2.4687083333333333
+          },
+          {
+            "clip": 1585,
+            "phase": "golden_aegis:sustain",
+            "tick": 66,
+            "shown": 66.16399999999999,
+            "peak": 0.38100379705429077,
+            "start": 3.2213333333333334,
+            "loop": true,
+            "offset": 0.008199999999999364,
+            "first": 3.2213333333333334,
+            "last": 6.723979166666667
+          },
+          {
+            "clip": 198,
+            "phase": "shield:cast",
+            "tick": 66,
+            "shown": 66.16399999999999,
+            "peak": 0.30767256021499634,
+            "start": 3.2213333333333334,
+            "loop": false,
+            "offset": 0,
+            "first": 3.2213333333333334,
+            "last": 4.9519166666666665
+          },
+          {
+            "clip": 1586,
+            "phase": "golden_aegis:end",
+            "tick": 126,
+            "shown": 126.16200000000069,
+            "peak": 0.42221832275390625,
+            "start": 6.224,
+            "loop": false,
+            "offset": 0,
+            "first": 6.224,
+            "last": 7.669083333333334
+          },
+          {
+            "clip": 1585,
+            "phase": "golden_aegis:sustain",
+            "tick": 180,
+            "shown": 180.15799999999967,
+            "peak": 0.38100379705429077,
+            "start": 8.922666666666666,
+            "loop": true,
+            "offset": 0.00789999999998372,
+            "first": 8.922666666666666,
+            "last": 12.419979166666666
+          },
+          {
+            "clip": 197,
+            "phase": "shield:cast",
+            "tick": 180,
+            "shown": 180.15799999999967,
+            "peak": 0.3621763288974762,
+            "start": 8.922666666666666,
+            "loop": false,
+            "offset": 0,
+            "first": 8.922666666666666,
+            "last": 10.547104166666665
+          },
+          {
+            "clip": 1586,
+            "phase": "golden_aegis:end",
+            "tick": 240,
+            "shown": 240.15599999999796,
+            "peak": 0.42221832275390625,
+            "start": 11.92,
+            "loop": false,
+            "offset": 0,
+            "first": 11.92,
+            "last": 13.365083333333333
+          }
+        ]
+      }
+    ],
+    "replayAudio": [],
+    "audio": [
+      [
+        {
+          "action": "play",
+          "tick": 15,
+          "shown": 15.168000000000012,
+          "clip": 194,
+          "seq": 7,
+          "audioTime": 0.72,
+          "offset": 0,
+          "pan": -0.2527777850627899,
+          "owner": 7,
+          "key": 7,
+          "phase": "spawn"
+        },
+        {
+          "action": "play",
+          "tick": 25,
+          "shown": 25.168000000000003,
+          "clip": 192,
+          "seq": 10,
+          "audioTime": 1.2213333333333334,
+          "offset": 0,
+          "pan": -0.2527777850627899,
+          "owner": 7,
+          "key": 15,
+          "phase": "deploy:release"
+        },
+        {
+          "action": "layerStart",
+          "tick": 66,
+          "shown": 66.16800000000003,
+          "clip": 1585,
+          "seq": 15,
+          "audioTime": 3.2693333333333334,
+          "offset": 0.00840000000000174,
+          "owner": 7,
+          "key": 66,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 66,
+          "shown": 66.16800000000003,
+          "clip": 198,
+          "seq": 17,
+          "audioTime": 3.2693333333333334,
+          "offset": 0,
+          "pan": -0.2527777850627899,
+          "owner": 7,
+          "key": 66,
+          "phase": "shield:cast"
+        },
+        {
+          "action": "layerEnd",
+          "tick": 126,
+          "shown": 126.16800000000038,
+          "seq": 35,
+          "owner": 7,
+          "key": 66,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 126,
+          "shown": 126.16800000000038,
+          "clip": 1586,
+          "seq": 36,
+          "audioTime": 6.266666666666667,
+          "offset": 0,
+          "pan": -0.2527777850627899,
+          "owner": 7,
+          "key": 66,
+          "phase": "golden_aegis:end"
+        },
+        {
+          "action": "layerStart",
+          "tick": 180,
+          "shown": 180.16800000000003,
+          "clip": 1585,
+          "seq": 36,
+          "audioTime": 8.965333333333334,
+          "offset": 0.00840000000000174,
+          "owner": 7,
+          "key": 180,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 180,
+          "shown": 180.16800000000003,
+          "clip": 197,
+          "seq": 38,
+          "audioTime": 8.965333333333334,
+          "offset": 0,
+          "pan": -0.2527777850627899,
+          "owner": 7,
+          "key": 180,
+          "phase": "shield:cast"
+        },
+        {
+          "action": "layerEnd",
+          "tick": 240,
+          "shown": 240.166,
+          "seq": 63,
+          "owner": 7,
+          "key": 180,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 240,
+          "shown": 240.166,
+          "clip": 1586,
+          "seq": 64,
+          "audioTime": 11.968,
+          "offset": 0,
+          "pan": -0.2527777850627899,
+          "owner": 7,
+          "key": 180,
+          "phase": "golden_aegis:end"
+        }
+      ],
+      [
+        {
+          "action": "play",
+          "tick": 15,
+          "shown": 15.164000000000001,
+          "clip": 194,
+          "seq": 7,
+          "audioTime": 0.672,
+          "offset": 0,
+          "pan": 0.2527777850627899,
+          "owner": 7,
+          "key": 7,
+          "phase": "spawn"
+        },
+        {
+          "action": "play",
+          "tick": 25,
+          "shown": 25.165999999999986,
+          "clip": 192,
+          "seq": 9,
+          "audioTime": 1.1786666666666668,
+          "offset": 0,
+          "pan": 0.2527777850627899,
+          "owner": 7,
+          "key": 15,
+          "phase": "deploy:release"
+        },
+        {
+          "action": "layerStart",
+          "tick": 66,
+          "shown": 66.16399999999999,
+          "clip": 1585,
+          "seq": 13,
+          "audioTime": 3.2213333333333334,
+          "offset": 0.008199999999999364,
+          "owner": 7,
+          "key": 66,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 66,
+          "shown": 66.16399999999999,
+          "clip": 198,
+          "seq": 15,
+          "audioTime": 3.2213333333333334,
+          "offset": 0,
+          "pan": 0.2527777850627899,
+          "owner": 7,
+          "key": 66,
+          "phase": "shield:cast"
+        },
+        {
+          "action": "layerEnd",
+          "tick": 126,
+          "shown": 126.16200000000069,
+          "seq": 32,
+          "owner": 7,
+          "key": 66,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 126,
+          "shown": 126.16200000000069,
+          "clip": 1586,
+          "seq": 33,
+          "audioTime": 6.224,
+          "offset": 0,
+          "pan": 0.2527777850627899,
+          "owner": 7,
+          "key": 66,
+          "phase": "golden_aegis:end"
+        },
+        {
+          "action": "layerStart",
+          "tick": 180,
+          "shown": 180.15799999999967,
+          "clip": 1585,
+          "seq": 33,
+          "audioTime": 8.922666666666666,
+          "offset": 0.00789999999998372,
+          "owner": 7,
+          "key": 180,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 180,
+          "shown": 180.15799999999967,
+          "clip": 197,
+          "seq": 35,
+          "audioTime": 8.922666666666666,
+          "offset": 0,
+          "pan": 0.2527777850627899,
+          "owner": 7,
+          "key": 180,
+          "phase": "shield:cast"
+        },
+        {
+          "action": "layerEnd",
+          "tick": 240,
+          "shown": 240.15599999999796,
+          "seq": 59,
+          "owner": 7,
+          "key": 180,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 240,
+          "shown": 240.15599999999796,
+          "clip": 1586,
+          "seq": 60,
+          "audioTime": 11.92,
+          "offset": 0,
+          "pan": 0.2527777850627899,
+          "owner": 7,
+          "key": 180,
+          "phase": "golden_aegis:end"
+        }
+      ]
+    ],
+    "snapshots": [
+      {
+        "t": 15,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 360,
+          "shield": 0,
+          "visual": {},
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": []
+      },
+      {
+        "t": 25,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 360,
+          "shield": 0,
+          "visual": {},
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": []
+      },
+      {
+        "t": 35,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 358,
+          "shield": 0,
+          "visual": {},
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            260,
+            1060,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "t": 65,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 313,
+          "shield": 0,
+          "visual": {},
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            254.06030303803306,
+            1018.422121266231,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "t": 66,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 312,
+          "shield": 120,
+          "visual": {
+            "goldenAegisStart": 66
+          },
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            253.63603896932113,
+            1015.4522727852475,
+            120,
+            66
+          ]
+        ]
+      },
+      {
+        "t": 70,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 306,
+          "shield": 120,
+          "visual": {
+            "goldenAegisStart": 66
+          },
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            248.099648095077,
+            1004.8057533498834,
+            120,
+            66
+          ]
+        ]
+      },
+      {
+        "t": 125,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 223,
+          "shield": 120,
+          "visual": {
+            "goldenAegisStart": 66
+          },
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            206.76893237160152,
+            849.2259923971397,
+            120,
+            66
+          ]
+        ]
+      },
+      {
+        "t": 126,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 222,
+          "shield": 0,
+          "visual": {},
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            206.41169476215882,
+            846.2473381220686,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "t": 180,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 141,
+          "shield": 120,
+          "visual": {
+            "goldenAegisStart": 180
+          },
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            187.25106143257742,
+            685.3849690286893,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "t": 239,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 52,
+          "shield": 120,
+          "visual": {
+            "goldenAegisStart": 180
+          },
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            185.21457515955052,
+            608.9398922795317,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "t": 240,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 51,
+          "shield": 0,
+          "visual": {},
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            185.21457515955052,
+            608.9398922795317,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "t": 273,
+        "standard": {
+          "id": 7,
+          "kind": "demacian_standard",
+          "x": 220,
+          "y": 1020,
+          "hp": 1,
+          "shield": 0,
+          "visual": {},
+          "readyTick": 35,
+          "deployStart": 15
+        },
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            185.21457515955052,
+            608.9398922795317,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "t": 274,
+        "standard": {},
+        "nearby": [
+          [
+            1,
+            "princess_tower",
+            140,
+            1020,
+            0,
+            null
+          ],
+          [
+            5,
+            "nexus",
+            360,
+            1160,
+            0,
+            null
+          ],
+          [
+            8,
+            "ranged_minion",
+            185.21457515955052,
+            608.9398922795317,
+            0,
+            null
+          ]
+        ]
+      }
+    ],
+    "replay": [
+      {
+        "tick": 15,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0,
+            "weight": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "tick": 17,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.1,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/fall",
+            "start": 15,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 2
+          }
+        ]
+      },
+      {
+        "tick": 20,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.25,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/fall",
+            "start": 15,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 2
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.45,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/fall",
+            "start": 15,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 2
+          }
+        ]
+      },
+      {
+        "tick": 25,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.5,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 18
+          }
+        ]
+      },
+      {
+        "tick": 26,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.55,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 18
+          },
+          {
+            "key": "unit/7/demacian_standard/landing",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 74
+          }
+        ]
+      },
+      {
+        "tick": 30,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.75,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 18
+          },
+          {
+            "key": "unit/7/demacian_standard/landing",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 57
+          }
+        ]
+      },
+      {
+        "tick": 34,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.95,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 18
+          },
+          {
+            "key": "unit/7/demacian_standard/landing",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 35
+          }
+        ]
+      },
+      {
+        "tick": 35,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 1,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 17
+          },
+          {
+            "key": "unit/7/demacian_standard/landing",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 29
+          }
+        ]
+      },
+      {
+        "tick": 65,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.03333330154418945,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 66,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.08333330154418928,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 67,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.13333330154418954,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          },
+          {
+            "key": "cast/7/66/demacian_standard/nova",
+            "start": 66,
+            "scale": [
+              0.34844205471153794,
+              0.34844205471153794,
+              0.34844205471153794
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 5
+          },
+          {
+            "key": "unit/7/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 10
+          },
+          {
+            "key": "unit/8/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.16179379594273624,
+              0.16179379594273624,
+              0.16179379594273624
+            ],
+            "position": [
+              -109.71491998612346,
+              -1.7293433883211957,
+              369.00835463412545
+            ],
+            "particles": 10
+          }
+        ]
+      },
+      {
+        "tick": 70,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.28333330154418945,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 16
+          },
+          {
+            "key": "cast/7/66/demacian_standard/nova",
+            "start": 66,
+            "scale": [
+              0.34844205471153794,
+              0.34844205471153794,
+              0.34844205471153794
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 5
+          },
+          {
+            "key": "unit/7/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 10
+          },
+          {
+            "key": "unit/8/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.16179379594273624,
+              0.16179379594273624,
+              0.16179379594273624
+            ],
+            "position": [
+              -113.86721314180657,
+              -1.7293433883211957,
+              361.0234650576024
+            ],
+            "particles": 10
+          }
+        ]
+      },
+      {
+        "tick": 77,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.6333333015441895,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          },
+          {
+            "key": "cast/7/66/demacian_standard/nova",
+            "start": 66,
+            "scale": [
+              0.34844205471153794,
+              0.34844205471153794,
+              0.34844205471153794
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 2
+          },
+          {
+            "key": "unit/7/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 7
+          },
+          {
+            "key": "unit/8/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.16179379594273624,
+              0.16179379594273624,
+              0.16179379594273624
+            ],
+            "position": [
+              -126.3205702968124,
+              -1.7293433883211957,
+              344.0624926650308
+            ],
+            "particles": 7
+          }
+        ]
+      },
+      {
+        "tick": 96,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.349999952316284,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          },
+          {
+            "key": "unit/7/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 7
+          },
+          {
+            "key": "unit/8/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.16179379594273624,
+              0.16179379594273624,
+              0.16179379594273624
+            ],
+            "position": [
+              -143.3788266652324,
+              -1.7293433883211957,
+              291.37417301492536
+            ],
+            "particles": 7
+          }
+        ]
+      },
+      {
+        "tick": 125,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.5666666030883789,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          },
+          {
+            "key": "unit/7/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 7
+          },
+          {
+            "key": "unit/8/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.16179379594273624,
+              0.16179379594273624,
+              0.16179379594273624
+            ],
+            "position": [
+              -153.73871733907086,
+              -1.7293433883211957,
+              204.99319903786323
+            ],
+            "particles": 7
+          }
+        ]
+      },
+      {
+        "tick": 126,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.6166666030883787,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 129,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.7666666030883791,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 180,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.8499999046325684,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 19
+          }
+        ]
+      },
+      {
+        "tick": 273,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.5666665077209476,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 274,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_death",
+            "time": 0,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 277,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_death",
+            "time": 0.18125000596046448,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 284,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_death",
+            "time": 0.6041666865348816,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              -45.008396681841994,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 292,
+        "launches": 0,
+        "poses": [],
+        "effects": []
+      },
+      {
+        "tick": 299,
+        "launches": 0,
+        "poses": [],
+        "effects": []
+      },
+      {
+        "tick": 70,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.28333330154418945,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 16
+          },
+          {
+            "key": "cast/7/66/demacian_standard/nova",
+            "start": 66,
+            "scale": [
+              0.34844205471153794,
+              0.34844205471153794,
+              0.34844205471153794
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 5
+          },
+          {
+            "key": "unit/7/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 10
+          },
+          {
+            "key": "unit/8/demacian_standard/shield",
+            "start": 66,
+            "scale": [
+              0.16179379594273624,
+              0.16179379594273624,
+              0.16179379594273624
+            ],
+            "position": [
+              -113.86721314180657,
+              -1.7293433883211957,
+              361.0234650576024
+            ],
+            "particles": 10
+          }
+        ]
+      },
+      {
+        "tick": 20,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.25,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/fall",
+            "start": 15,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 2
+          }
+        ]
+      },
+      {
+        "tick": 25,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_idle",
+            "time": 0.5,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 18
+          }
+        ]
+      },
+      {
+        "tick": 277,
+        "launches": 0,
+        "poses": [
+          {
+            "clip": "summonerbeacon_death",
+            "time": 0.18125000596046448,
+            "weight": 1
+          }
+        ],
+        "effects": [
+          {
+            "key": "unit/7/demacian_standard/flag/root",
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              -140,
+              0,
+              380
+            ],
+            "particles": 15
+          }
+        ]
+      }
+    ],
+    "sustainOwner": 7,
+    "sustainTicks": 120
+  },
+  "workbench": [
+    {
+      "phase": "death",
+      "t": 25,
+      "row": [
+        [
+          1,
+          "princess_tower",
+          0,
+          null,
+          140,
+          1020
+        ],
+        [
+          2,
+          "princess_tower",
+          0,
+          null,
+          580,
+          1020
+        ],
+        [
+          3,
+          "princess_tower",
+          0,
+          null,
+          140,
+          260
+        ],
+        [
+          4,
+          "princess_tower",
+          0,
+          null,
+          580,
+          260
+        ],
+        [
+          5,
+          "nexus",
+          0,
+          null,
+          360,
+          1160
+        ],
+        [
+          6,
+          "nexus",
+          0,
+          null,
+          360,
+          120
+        ],
+        [
+          7,
+          "training_unit_dummy",
+          120,
+          25,
+          340,
+          860
+        ],
+        [
+          8,
+          "target_dummy",
+          0,
+          null,
+          520,
+          840
+        ],
+        [
+          9,
+          "demacian_standard",
+          120,
+          25,
+          420,
+          860
+        ]
+      ],
+      "team": 0,
+      "levels": {
+        "masterPeak": 0.14867955446243286,
+        "clips": [
+          {
+            "clip": 193,
+            "phase": "deploy:release",
+            "tick": 10,
+            "shown": 10.082999999999998,
+            "peak": 0.2360970377922058,
+            "start": 2.3733333333333335,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1585,
+            "phase": "golden_aegis:sustain",
+            "tick": 25,
+            "shown": 25.082500000000085,
+            "peak": 0.3806267976760864,
+            "start": 5.365333333333333,
+            "loop": true,
+            "offset": 0.004125000000004242
+          },
+          {
+            "clip": 198,
+            "phase": "shield:cast",
+            "tick": 25,
+            "shown": 25.082500000000085,
+            "peak": 0.30753445625305176,
+            "start": 5.365333333333333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1586,
+            "phase": "golden_aegis:end",
+            "tick": 32,
+            "shown": 32.08250000000016,
+            "peak": 0.4221876561641693,
+            "start": 6.762666666666667,
+            "loop": false,
+            "offset": 0
+          }
+        ]
+      },
+      "sounds": [
+        {
+          "action": "play",
+          "tick": 10,
+          "shown": 10.082999999999998,
+          "clip": 193,
+          "seq": 12,
+          "audioTime": 2.3733333333333335,
+          "offset": 0,
+          "pan": 0.10833333432674408,
+          "owner": 9,
+          "key": 0,
+          "phase": "deploy:release"
+        },
+        {
+          "action": "layerStart",
+          "tick": 25,
+          "shown": 25.082500000000085,
+          "clip": 1585,
+          "seq": 14,
+          "audioTime": 5.365333333333333,
+          "offset": 0.004125000000004242,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 25,
+          "shown": 25.082500000000085,
+          "clip": 198,
+          "seq": 16,
+          "audioTime": 5.365333333333333,
+          "offset": 0,
+          "pan": 0.10833333432674408,
+          "owner": 9,
+          "key": 25,
+          "phase": "shield:cast"
+        },
+        {
+          "action": "layerEnd",
+          "tick": 32,
+          "shown": 32.08250000000016,
+          "seq": 16,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 32,
+          "shown": 32.08250000000016,
+          "clip": 1586,
+          "seq": 18,
+          "audioTime": 6.762666666666667,
+          "offset": 0,
+          "pan": 0.10833333432674408,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:end"
+        }
+      ]
+    },
+    {
+      "phase": "stasis",
+      "t": 25,
+      "row": [
+        [
+          1,
+          "princess_tower",
+          0,
+          null,
+          140,
+          1020
+        ],
+        [
+          2,
+          "princess_tower",
+          0,
+          null,
+          580,
+          1020
+        ],
+        [
+          3,
+          "princess_tower",
+          0,
+          null,
+          140,
+          260
+        ],
+        [
+          4,
+          "princess_tower",
+          0,
+          null,
+          580,
+          260
+        ],
+        [
+          5,
+          "nexus",
+          0,
+          null,
+          360,
+          1160
+        ],
+        [
+          6,
+          "nexus",
+          0,
+          null,
+          360,
+          120
+        ],
+        [
+          7,
+          "training_unit_dummy",
+          120,
+          25,
+          340,
+          460
+        ],
+        [
+          8,
+          "target_dummy",
+          0,
+          null,
+          520,
+          440
+        ],
+        [
+          9,
+          "demacian_standard",
+          120,
+          25,
+          420,
+          460
+        ]
+      ],
+      "team": 1,
+      "levels": {
+        "masterPeak": 0.14600709080696106,
+        "clips": [
+          {
+            "clip": 193,
+            "phase": "deploy:release",
+            "tick": 10,
+            "shown": 10.082999999999998,
+            "peak": 0.2360970377922058,
+            "start": 2.3466666666666667,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1585,
+            "phase": "golden_aegis:sustain",
+            "tick": 25,
+            "shown": 25.082000000000104,
+            "peak": 0.3804991841316223,
+            "start": 5.344,
+            "loop": true,
+            "offset": 0.004100000000005188
+          },
+          {
+            "clip": 198,
+            "phase": "shield:cast",
+            "tick": 25,
+            "shown": 25.082000000000104,
+            "peak": 0.30753445625305176,
+            "start": 5.344,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1585,
+            "phase": "golden_aegis:sustain",
+            "tick": 25,
+            "shown": 53.08099999999959,
+            "peak": 0.3741738498210907,
+            "start": 10.949333333333334,
+            "loop": true,
+            "offset": 1.4040499999999796
+          },
+          {
+            "clip": 1586,
+            "phase": "golden_aegis:end",
+            "tick": 85,
+            "shown": 85.07999999999932,
+            "peak": 0.4221876561641693,
+            "start": 17.344,
+            "loop": false,
+            "offset": 0
+          }
+        ]
+      },
+      "sounds": [
+        {
+          "action": "play",
+          "tick": 10,
+          "shown": 10.082999999999998,
+          "clip": 193,
+          "seq": 12,
+          "audioTime": 2.3466666666666667,
+          "offset": 0,
+          "pan": 0.10833333432674408,
+          "owner": 9,
+          "key": 0,
+          "phase": "deploy:release"
+        },
+        {
+          "action": "layerStart",
+          "tick": 25,
+          "shown": 25.082000000000104,
+          "clip": 1585,
+          "seq": 14,
+          "audioTime": 5.344,
+          "offset": 0.004100000000005188,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 25,
+          "shown": 25.082000000000104,
+          "clip": 198,
+          "seq": 16,
+          "audioTime": 5.344,
+          "offset": 0,
+          "pan": 0.10833333432674408,
+          "owner": 9,
+          "key": 25,
+          "phase": "shield:cast"
+        },
+        {
+          "action": "layerEnd",
+          "tick": 32,
+          "shown": 32.08150000000019,
+          "seq": 16,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "layerStart",
+          "tick": 25,
+          "shown": 53.08099999999959,
+          "clip": 1585,
+          "seq": 17,
+          "audioTime": 10.949333333333334,
+          "offset": 1.4040499999999796,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "layerEnd",
+          "tick": 85,
+          "shown": 85.07999999999932,
+          "seq": 17,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:sustain",
+          "loop": true
+        },
+        {
+          "action": "play",
+          "tick": 85,
+          "shown": 85.07999999999932,
+          "clip": 1586,
+          "seq": 18,
+          "audioTime": 17.344,
+          "offset": 0,
+          "pan": 0.10833333432674408,
+          "owner": 9,
+          "key": 25,
+          "phase": "golden_aegis:end"
+        }
+      ]
+    }
+  ]
+}

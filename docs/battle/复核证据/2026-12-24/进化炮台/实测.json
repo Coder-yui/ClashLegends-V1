@@ -1,0 +1,1220 @@
+{
+  "build": "index-CVbVk2NW.js",
+  "fixture": "classic / rift, red evolution_turret 7 at (360,520) vs blue apex_turret 8 at (380,740)",
+  "ticksPerSecond": 20,
+  "unitColumns": [
+    "tick",
+    "activity",
+    "dormant",
+    "since",
+    "hp",
+    "castStart",
+    "cycle",
+    "attackRelease",
+    "untargetable"
+  ],
+  "units": [
+    [
+      14,
+      "Deploying",
+      false,
+      14,
+      720,
+      0,
+      null,
+      null,
+      false
+    ],
+    [
+      33,
+      "Deploying",
+      false,
+      14,
+      720,
+      0,
+      null,
+      null,
+      false
+    ],
+    [
+      34,
+      "Idle",
+      false,
+      34,
+      718,
+      0,
+      null,
+      null,
+      false
+    ],
+    [
+      43,
+      "Idle",
+      false,
+      34,
+      705,
+      0,
+      null,
+      null,
+      false
+    ],
+    [
+      44,
+      "Folding",
+      false,
+      44,
+      703,
+      0,
+      null,
+      null,
+      false
+    ],
+    [
+      45,
+      "Folding",
+      false,
+      44,
+      702,
+      0,
+      null,
+      null,
+      false
+    ],
+    [
+      63,
+      "Folding",
+      false,
+      44,
+      675,
+      0,
+      null,
+      null,
+      false
+    ],
+    [
+      64,
+      "Dormant",
+      true,
+      64,
+      674,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      65,
+      "Dormant",
+      true,
+      64,
+      673,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      74,
+      "Dormant",
+      true,
+      64,
+      667,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      75,
+      "Waking",
+      false,
+      75,
+      665,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      76,
+      "Waking",
+      false,
+      75,
+      664,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      83,
+      "Waking",
+      false,
+      75,
+      653,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      87,
+      "Waking",
+      false,
+      75,
+      647,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      91,
+      "Waking",
+      false,
+      75,
+      641,
+      0,
+      null,
+      null,
+      true
+    ],
+    [
+      92,
+      "Waking",
+      false,
+      75,
+      719,
+      92,
+      null,
+      null,
+      true
+    ],
+    [
+      94,
+      "Waking",
+      false,
+      75,
+      716,
+      92,
+      null,
+      null,
+      true
+    ],
+    [
+      95,
+      "Windup",
+      false,
+      95,
+      714,
+      92,
+      1,
+      99,
+      false
+    ],
+    [
+      96,
+      "Windup",
+      false,
+      95,
+      713,
+      92,
+      1,
+      99,
+      false
+    ],
+    [
+      98,
+      "Windup",
+      false,
+      95,
+      710,
+      92,
+      1,
+      99,
+      false
+    ],
+    [
+      99,
+      "Recover",
+      false,
+      99,
+      708,
+      92,
+      1,
+      99,
+      false
+    ],
+    [
+      100,
+      "Recover",
+      false,
+      99,
+      707,
+      92,
+      1,
+      99,
+      false
+    ],
+    [
+      111,
+      "Windup",
+      false,
+      111,
+      690,
+      92,
+      2,
+      115,
+      false
+    ],
+    [
+      115,
+      "Recover",
+      false,
+      115,
+      554,
+      92,
+      2,
+      115,
+      false
+    ]
+  ],
+  "shots": [
+    {
+      "action": "",
+      "born": 99,
+      "bounce": 0,
+      "buff": false,
+      "cycle": 1,
+      "direction": null,
+      "empowered": false,
+      "form": false,
+      "group": null,
+      "id": 9,
+      "origin": {
+        "x": 360,
+        "y": 520
+      },
+      "owner": 7,
+      "position": {
+        "x": 362.263393651063,
+        "y": 544.8973301616926
+      },
+      "releaseFacing": {
+        "x": 0.09053574604251853,
+        "y": 0.9958932064677039
+      },
+      "releaseRadius": 25,
+      "segment": 0,
+      "sourceKind": "evolution_turret",
+      "target": 8,
+      "team": 1,
+      "volley": false
+    },
+    {
+      "action": "",
+      "born": 115,
+      "bounce": 0,
+      "buff": false,
+      "cycle": 2,
+      "direction": null,
+      "empowered": false,
+      "form": false,
+      "group": null,
+      "id": 19,
+      "origin": {
+        "x": 360,
+        "y": 520
+      },
+      "owner": 7,
+      "position": {
+        "x": 362.263393651063,
+        "y": 544.8973301616926
+      },
+      "releaseFacing": {
+        "x": 0.09053574604251853,
+        "y": 0.9958932064677039
+      },
+      "releaseRadius": 25,
+      "segment": 1,
+      "sourceKind": "evolution_turret",
+      "target": 8,
+      "team": 1,
+      "volley": false
+    }
+  ],
+  "poseColumns": [
+    "tick",
+    "clip",
+    "seconds",
+    "weight",
+    "blendSource",
+    "outgoing"
+  ],
+  "seeks": [
+    [
+      115,
+      "Attack2",
+      0.425833,
+      1,
+      "default",
+      []
+    ],
+    [
+      94,
+      "Activate",
+      1.013333386182785,
+      1,
+      "default",
+      []
+    ],
+    [
+      95,
+      "Attack1",
+      0,
+      0,
+      "default",
+      [
+        {
+          "clip": "Activate",
+          "weight": 1
+        }
+      ]
+    ],
+    [
+      96,
+      "Attack1",
+      0.11795574100000002,
+      0.5,
+      "default",
+      [
+        {
+          "clip": "Activate",
+          "weight": 0.5
+        }
+      ]
+    ],
+    [
+      98,
+      "Attack1",
+      0.353867223,
+      1,
+      "default",
+      []
+    ],
+    [
+      99,
+      "Attack1",
+      0.425833,
+      1,
+      "default",
+      []
+    ],
+    [
+      100,
+      "Attack1",
+      0.5292358121782939,
+      1,
+      "default",
+      []
+    ],
+    [
+      74,
+      "Deactivate_Idle",
+      0.5,
+      1,
+      "default",
+      []
+    ],
+    [
+      75,
+      "Activate",
+      0,
+      0,
+      "default",
+      [
+        {
+          "clip": "Deactivate_Idle",
+          "weight": 1
+        }
+      ]
+    ],
+    [
+      76,
+      "Activate",
+      0.053333336114883424,
+      0.5,
+      "default",
+      [
+        {
+          "clip": "Deactivate_Idle",
+          "weight": 0.5
+        }
+      ]
+    ],
+    [
+      80,
+      "Activate",
+      0.2666666805744171,
+      1,
+      "default",
+      []
+    ],
+    [
+      83,
+      "Activate",
+      0.4266666889190674,
+      1,
+      "default",
+      []
+    ],
+    [
+      87,
+      "Activate",
+      0.640000033378601,
+      1,
+      "default",
+      []
+    ],
+    [
+      94,
+      "Activate",
+      1.013333386182785,
+      1,
+      "default",
+      []
+    ],
+    [
+      31,
+      "Spawn",
+      0.9066667139530181,
+      1,
+      "default",
+      []
+    ],
+    [
+      34,
+      "Idle1",
+      0,
+      1,
+      "native",
+      []
+    ],
+    [
+      43,
+      "Idle1",
+      0.45,
+      1,
+      "native",
+      []
+    ],
+    [
+      44,
+      "Deactivate",
+      0,
+      0,
+      "default",
+      [
+        {
+          "clip": "Idle1",
+          "weight": 1
+        }
+      ]
+    ],
+    [
+      45,
+      "Deactivate",
+      0.05,
+      0.5,
+      "default",
+      [
+        {
+          "clip": "Idle1",
+          "weight": 0.5
+        }
+      ]
+    ],
+    [
+      55,
+      "Deactivate",
+      0.55,
+      1,
+      "default",
+      []
+    ],
+    [
+      63,
+      "Deactivate",
+      0.95,
+      1,
+      "default",
+      []
+    ],
+    [
+      64,
+      "Deactivate_Idle",
+      0,
+      0,
+      "default",
+      [
+        {
+          "clip": "Deactivate",
+          "weight": 1
+        }
+      ]
+    ],
+    [
+      65,
+      "Deactivate_Idle",
+      0.05,
+      0.5,
+      "default",
+      [
+        {
+          "clip": "Deactivate",
+          "weight": 0.5
+        }
+      ]
+    ],
+    [
+      76,
+      "Activate",
+      0.053333336114883424,
+      0.5,
+      "default",
+      [
+        {
+          "clip": "Deactivate_Idle",
+          "weight": 0.5
+        }
+      ]
+    ],
+    [
+      83,
+      "Activate",
+      0.4266666889190674,
+      1,
+      "default",
+      []
+    ],
+    [
+      99,
+      "Attack1",
+      0.425833,
+      1,
+      "default",
+      []
+    ],
+    [
+      115,
+      "Attack2",
+      0.425833,
+      1,
+      "default",
+      []
+    ]
+  ],
+  "liveSeats": [
+    {
+      "seat": 0,
+      "firstSample_tick_time_weight": {
+        "Spawn": [
+          14.500000000000002,
+          0.026666668057441806,
+          1
+        ],
+        "Idle1": [
+          34.166000000000004,
+          0.008300000000000196,
+          1
+        ],
+        "Deactivate": [
+          44.168,
+          0.008399999999999963,
+          0.08399999999999963
+        ],
+        "Deactivate_Idle": [
+          64.17,
+          0.008500000000000086,
+          0.08500000000000085
+        ],
+        "Activate": [
+          75.16800000000013,
+          0.008960000467307576,
+          0.08400000000006713
+        ],
+        "Attack1": [
+          95.16800000000035,
+          0.01981656448804098,
+          0.08400000000017371
+        ],
+        "Attack2": [
+          111.1660000000005,
+          0.017672069500052612,
+          0.0830000000002471
+        ]
+      },
+      "repair": [
+        92.50200000000031,
+        {
+          "key": "unit/7/evolution_turret/spawn/repair",
+          "system": "evolution_turret/spawn",
+          "start": 92,
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            -120
+          ],
+          "orientation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "particles": 2,
+          "sampleAge": 0.025100000000015398
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "firstSample_tick_time_weight": {
+        "Spawn": [
+          14.334,
+          0.017813334262371045,
+          1
+        ],
+        "Idle1": [
+          34.33399999999999,
+          0.016699999999999448,
+          1
+        ],
+        "Deactivate": [
+          44.331999999999994,
+          0.01659999999999968,
+          0.16599999999999682
+        ],
+        "Deactivate_Idle": [
+          64,
+          0,
+          0
+        ],
+        "Activate": [
+          75.33200000000014,
+          0.017706667590148537,
+          0.16600000000006787
+        ],
+        "Attack1": [
+          95.3300000000004,
+          0.03892539453004674,
+          0.1650000000001981
+        ],
+        "Attack2": [
+          111.33000000000062,
+          0.03513122250006639,
+          0.1650000000003118
+        ]
+      },
+      "repair": [
+        92.66400000000036,
+        {
+          "key": "unit/7/evolution_turret/spawn/repair",
+          "system": "evolution_turret/spawn",
+          "start": 92,
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            120
+          ],
+          "orientation": [
+            0,
+            -1,
+            0,
+            6.123233995736766e-17
+          ],
+          "particles": 2,
+          "sampleAge": 0.03320000000001784
+        }
+      ]
+    }
+  ],
+  "mounts": [
+    {
+      "seat": 0,
+      "samples": [
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack1",
+          "marker": 0.425833,
+          "before": {
+            "x": 13.916419583913871,
+            "y": 39.44338422061841,
+            "z": -133.55331624566745
+          },
+          "launch": {
+            "x": 17.00735578159176,
+            "y": 53.34849505038866,
+            "z": -136.39663978629463
+          },
+          "after": {
+            "x": 10.960275059343346,
+            "y": 49.43235378579246,
+            "z": -129.32002186591023
+          },
+          "airborne": {
+            "x": -26.995096145605498,
+            "y": 44.995687702855214,
+            "z": -77.59775985752975
+          },
+          "error": 3.552713678800501e-15
+        },
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack2",
+          "marker": 0.425833,
+          "before": {
+            "x": 13.916419583913871,
+            "y": 39.44338422061841,
+            "z": -133.55331624566745
+          },
+          "launch": {
+            "x": 17.00735578159176,
+            "y": 53.34849505038866,
+            "z": -136.39663978629463
+          },
+          "after": {
+            "x": 10.960275059343346,
+            "y": 49.43235378579246,
+            "z": -129.32002186591023
+          },
+          "airborne": {
+            "x": -26.995096145605498,
+            "y": 44.995687702855214,
+            "z": -77.59775985752975
+          },
+          "error": 3.552713678800501e-15
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "samples": [
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack1",
+          "marker": 0.425833,
+          "before": {
+            "x": -13.916419583913871,
+            "y": 39.44338422061841,
+            "z": 133.55331624566745
+          },
+          "launch": {
+            "x": -17.00735578159176,
+            "y": 53.34849505038866,
+            "z": 136.39663978629463
+          },
+          "after": {
+            "x": -10.960275059343346,
+            "y": 49.43235378579246,
+            "z": 129.32002186591023
+          },
+          "airborne": {
+            "x": 26.995096145605498,
+            "y": 44.831609665474495,
+            "z": 77.59775985752975
+          },
+          "error": 3.552713678800501e-15
+        },
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack2",
+          "marker": 0.425833,
+          "before": {
+            "x": -13.916419583913871,
+            "y": 39.44338422061841,
+            "z": 133.55331624566745
+          },
+          "launch": {
+            "x": -17.00735578159176,
+            "y": 53.34849505038866,
+            "z": 136.39663978629463
+          },
+          "after": {
+            "x": -10.960275059343346,
+            "y": 49.43235378579246,
+            "z": 129.32002186591023
+          },
+          "airborne": {
+            "x": 26.995096145605498,
+            "y": 44.831609665474495,
+            "z": 77.59775985752975
+          },
+          "error": 3.552713678800501e-15
+        }
+      ]
+    }
+  ],
+  "deaths": [
+    {
+      "phase": "Folding",
+      "kind": "evolution_turret",
+      "team": 0,
+      "skill": null,
+      "ready": 20,
+      "samples": [
+        [
+          28.165999999999997,
+          "Idle1",
+          0.40829999999999983,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          36.166,
+          "Death",
+          0.010374999999999801,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          44.163999999999994,
+          "Death",
+          0.5102499999999996,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          51.83199999999999,
+          "Death",
+          0.9894999999999992,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          61.83000000000001,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "phase": "Folding",
+      "kind": "evolution_turret",
+      "team": 1,
+      "skill": null,
+      "ready": 20,
+      "samples": [
+        [
+          28.165999999999986,
+          "Idle1",
+          0.40829999999999933,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          36.163999999999994,
+          "Death",
+          0.010249999999999648,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          44.16599999999999,
+          "Death",
+          0.5103749999999994,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          51.83,
+          "Death",
+          0.9893749999999999,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          61.83,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "phase": "Dormant",
+      "kind": "evolution_turret",
+      "team": 0,
+      "skill": null,
+      "ready": 20,
+      "samples": [
+        [
+          48.163999999999994,
+          "Deactivate",
+          0.9081999999999997,
+          1,
+          "default",
+          2,
+          null
+        ],
+        [
+          56.166000000000004,
+          "Death",
+          0.010375000000000245,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          64.164,
+          "Death",
+          0.5102500000000001,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          71.8300000000001,
+          "Death",
+          0.9893750000000061,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          81.83000000000021,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "phase": "Dormant",
+      "kind": "evolution_turret",
+      "team": 1,
+      "skill": null,
+      "ready": 20,
+      "samples": [
+        [
+          48.163999999999994,
+          "Deactivate",
+          0.9081999999999997,
+          1,
+          "default",
+          2,
+          null
+        ],
+        [
+          56.162,
+          "Death",
+          0.01012499999999994,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          64.16399999999999,
+          "Death",
+          0.5102499999999992,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          71.83000000000007,
+          "Death",
+          0.9893750000000043,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          81.74450000000022,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "phase": "Waking",
+      "kind": "evolution_turret",
+      "team": 0,
+      "skill": null,
+      "ready": 20,
+      "samples": [
+        [
+          55.164,
+          "Deactivate_Idle",
+          0.2582000000000001,
+          1,
+          "default",
+          2,
+          null
+        ],
+        [
+          63.164,
+          "Death",
+          0.010250000000000092,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          71.16400000000009,
+          "Death",
+          0.5102500000000054,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          78.8300000000002,
+          "Death",
+          0.9893750000000123,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          88.83000000000028,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "phase": "Waking",
+      "kind": "evolution_turret",
+      "team": 1,
+      "skill": null,
+      "ready": 20,
+      "samples": [
+        [
+          55.162000000000035,
+          "Deactivate_Idle",
+          0.2581000000000017,
+          1,
+          "default",
+          2,
+          null
+        ],
+        [
+          63.16400000000002,
+          "Death",
+          0.010250000000001425,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          71.1620000000001,
+          "Death",
+          0.5101250000000066,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          78.8300000000002,
+          "Death",
+          0.9893750000000123,
+          1,
+          "native",
+          0,
+          null
+        ],
+        [
+          88.82800000000033,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    }
+  ],
+  "deathSampleColumns": [
+    "renderTick",
+    "clip",
+    "seconds",
+    "weight",
+    "blendSource",
+    "blendTicks",
+    "effect"
+  ],
+  "mixedDeck": {
+    "seed": 27,
+    "old": {
+      "firstDivergingEvolutionShot": 684,
+      "totalReleases": 548
+    },
+    "new": {
+      "firstDivergingEvolutionShot": 693,
+      "totalReleases": 551
+    },
+    "extraReleases": {
+      "melee_minion": 1,
+      "ivern": 1,
+      "gwen": 1
+    },
+    "finalTick": 3615,
+    "remainingHP": 8557
+  }
+}

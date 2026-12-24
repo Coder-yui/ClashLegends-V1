@@ -1,0 +1,3772 @@
+{
+  "date": "2026-12-24",
+  "content": "16.24.8451217+branch.releases-16-24.content.release",
+  "toolRevision": "712ddd1ecf725b6fc45aff7e629ee63e8137f13e",
+  "source": {
+    "evolution_turret/cast": {
+      "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Cas",
+      "importVersion": "16.24.8451217+branch.releases-16-24.content.release",
+      "entryHash": "9d8e744e",
+      "binChunk": "b0beb90689338796",
+      "resolvedTreeSHA256": "b0ae7d1b4a9b90f86bd869a16bd0bd0db0742cbcf144e881e22ab44713dff91b"
+    },
+    "evolution_turret/missile": {
+      "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Mis",
+      "importVersion": "16.24.8451217+branch.releases-16-24.content.release",
+      "entryHash": "66a96710",
+      "binChunk": "ffeaedeaa8b9b4c3",
+      "resolvedTreeSHA256": "476e2d6bdff841efd261c1d0d2666b59439e3f16cbc7779ffd0535da76edce92"
+    },
+    "evolution_turret/spawn": {
+      "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Spawn",
+      "importVersion": "16.19.8217343+branch.releases-16-19.content.release",
+      "entryHash": "1aaa3298",
+      "binChunk": "ffeaedeaa8b9b4c3",
+      "resolvedTreeSHA256": "a0958028685539800640f265974f8cd27b7e6331ea83c8e08bc434399f072431"
+    }
+  },
+  "liveHz60": {
+    "evolution_turret/cast": [
+      {
+        "name": "muzzle",
+        "blend": 4,
+        "quad": 0,
+        "bind": 1,
+        "file": "4437fdeae3e688cef8553b33.png",
+        "hz": 60,
+        "first": 1,
+        "last": 21,
+        "peak": 4,
+        "pose": [
+          0,
+          0,
+          0,
+          -10,
+          80,
+          80,
+          80,
+          1,
+          1,
+          1,
+          1,
+          -0.4303,
+          -0.4017,
+          0.382,
+          0.8323,
+          0,
+          0.9088,
+          -0.4172,
+          -0.9158,
+          -0.1676,
+          -0.3651,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "flash",
+        "blend": 4,
+        "quad": 0,
+        "bind": 1,
+        "file": "e96c3bfac3c41aeffc26a95e.png",
+        "hz": 60,
+        "first": 1,
+        "last": 61,
+        "peak": 1,
+        "pose": [
+          1,
+          0,
+          0,
+          -20,
+          80,
+          80,
+          80,
+          1,
+          1,
+          1,
+          0.1333,
+          -1.5708,
+          0,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "evolution_turret/missile": [
+      {
+        "name": "trail",
+        "blend": 0,
+        "quad": 1,
+        "bind": 1,
+        "file": "26778f65ec3797ee9c79b444.png",
+        "hz": 60,
+        "first": 1,
+        "last": 120,
+        "peak": 13,
+        "pose": [
+          0,
+          0,
+          0,
+          -55,
+          114.6667,
+          14.6316,
+          7.3158,
+          0.35,
+          0.35,
+          0.35,
+          0.0952,
+          0,
+          0,
+          1,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "blend": 4,
+        "quad": 1,
+        "bind": 1,
+        "file": "c904be152e46e6c6b12bec36.png",
+        "hz": 60,
+        "first": 1,
+        "last": 120,
+        "peak": 2,
+        "pose": [
+          1,
+          0,
+          -40,
+          -52,
+          112.5,
+          26.8452,
+          26.8452,
+          0.35,
+          0.35,
+          0.35,
+          1,
+          0,
+          0,
+          1,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "evolution_turret/spawn": [
+      {
+        "name": "flares",
+        "blend": 4,
+        "quad": 1,
+        "bind": 0,
+        "file": "0e47ab388ccb3e7ad1ba7972.png",
+        "hz": 60,
+        "first": 1,
+        "last": 54,
+        "peak": 12,
+        "pose": [
+          0,
+          36.6305,
+          29.3333,
+          -16.0687,
+          20,
+          120,
+          20,
+          1,
+          1,
+          1,
+          0.96,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "rings",
+        "blend": 0,
+        "quad": 1,
+        "bind": 1,
+        "file": "d0d1840f8202058421c98539.png",
+        "hz": 60,
+        "first": 1,
+        "last": 47,
+        "peak": 2,
+        "pose": [
+          1,
+          0,
+          36.6667,
+          0,
+          75.8571,
+          75.8571,
+          75.8571,
+          1,
+          1,
+          1,
+          1,
+          1.5708,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          -1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "workbench": {
+    "seconds": 0.12,
+    "pixels": {
+      "cast-blue": {
+        "again": {
+          "bbox": null,
+          "pixels": 0,
+          "peak": 0
+        },
+        "off": {
+          "bbox": [
+            99,
+            1,
+            662,
+            502
+          ],
+          "pixels": 244784,
+          "peak": 227
+        },
+        "without-flash": {
+          "bbox": [
+            99,
+            1,
+            662,
+            492
+          ],
+          "pixels": 243815,
+          "peak": 47
+        },
+        "without-muzzle": {
+          "bbox": [
+            121,
+            1,
+            653,
+            502
+          ],
+          "pixels": 175474,
+          "peak": 181
+        }
+      },
+      "cast-red": {
+        "again": {
+          "bbox": null,
+          "pixels": 0,
+          "peak": 0
+        },
+        "off": {
+          "bbox": [
+            99,
+            1,
+            662,
+            502
+          ],
+          "pixels": 244673,
+          "peak": 227
+        },
+        "without-muzzle": {
+          "bbox": [
+            121,
+            1,
+            653,
+            502
+          ],
+          "pixels": 175474,
+          "peak": 181
+        },
+        "without-flash": {
+          "bbox": [
+            99,
+            1,
+            662,
+            492
+          ],
+          "pixels": 243704,
+          "peak": 47
+        }
+      },
+      "missile-blue": {
+        "again": {
+          "bbox": null,
+          "pixels": 0,
+          "peak": 0
+        },
+        "off": {
+          "bbox": [
+            318,
+            183,
+            606,
+            344
+          ],
+          "pixels": 7166,
+          "peak": 231
+        },
+        "without-trail": {
+          "bbox": [
+            318,
+            187,
+            606,
+            344
+          ],
+          "pixels": 6307,
+          "peak": 94
+        },
+        "without-head": {
+          "bbox": [
+            385,
+            183,
+            596,
+            306
+          ],
+          "pixels": 4659,
+          "peak": 182
+        }
+      },
+      "missile-red": {
+        "again": {
+          "bbox": null,
+          "pixels": 0,
+          "peak": 0
+        },
+        "off": {
+          "bbox": [
+            318,
+            183,
+            606,
+            344
+          ],
+          "pixels": 7166,
+          "peak": 231
+        },
+        "without-trail": {
+          "bbox": [
+            318,
+            187,
+            606,
+            344
+          ],
+          "pixels": 6307,
+          "peak": 94
+        },
+        "without-head": {
+          "bbox": [
+            385,
+            183,
+            596,
+            306
+          ],
+          "pixels": 4659,
+          "peak": 182
+        }
+      },
+      "spawn-blue": {
+        "again": {
+          "bbox": null,
+          "pixels": 0,
+          "peak": 0
+        },
+        "off": {
+          "bbox": [
+            199,
+            1,
+            639,
+            518
+          ],
+          "pixels": 100092,
+          "peak": 231
+        },
+        "without-rings": {
+          "bbox": [
+            199,
+            225,
+            639,
+            413
+          ],
+          "pixels": 25125,
+          "peak": 230
+        },
+        "without-flares": {
+          "bbox": [
+            241,
+            1,
+            573,
+            518
+          ],
+          "pixels": 82924,
+          "peak": 161
+        }
+      },
+      "spawn-red": {
+        "again": {
+          "bbox": null,
+          "pixels": 0,
+          "peak": 0
+        },
+        "off": {
+          "bbox": [
+            199,
+            1,
+            639,
+            518
+          ],
+          "pixels": 100092,
+          "peak": 231
+        },
+        "without-rings": {
+          "bbox": [
+            199,
+            225,
+            639,
+            413
+          ],
+          "pixels": 25125,
+          "peak": 230
+        },
+        "without-flares": {
+          "bbox": [
+            241,
+            1,
+            573,
+            518
+          ],
+          "pixels": 82924,
+          "peak": 161
+        }
+      }
+    },
+    "particleCounts": {
+      "cast solo": 5,
+      "cast blue": 5,
+      "cast blue-without-muzzle": 1,
+      "cast blue-without-flash": 4,
+      "cast blue-off": 0,
+      "cast blue-again": 5,
+      "cast red": 5,
+      "cast red-without-muzzle": 1,
+      "cast red-without-flash": 4,
+      "cast red-off": 0,
+      "cast red-again": 5,
+      "missile solo": 10,
+      "missile blue": 10,
+      "missile blue-without-trail": 2,
+      "missile blue-without-head": 8,
+      "missile blue-off": 0,
+      "missile blue-again": 10,
+      "missile red": 10,
+      "missile red-without-trail": 2,
+      "missile red-without-head": 8,
+      "missile red-off": 0,
+      "missile red-again": 10,
+      "spawn solo": 8,
+      "spawn blue": 8,
+      "spawn blue-without-flares": 1,
+      "spawn blue-without-rings": 7,
+      "spawn blue-off": 0,
+      "spawn blue-again": 8,
+      "spawn red": 8,
+      "spawn red-without-flares": 1,
+      "spawn red-without-rings": 7,
+      "spawn red-off": 0,
+      "spawn red-again": 8
+    }
+  },
+  "seats": [
+    {
+      "seat": 0,
+      "encounters": "23 battle scenarios; all phase, scale, position and bone checks passed.",
+      "encounterChecks": [
+        "assembly sparks belong exclusively to the repair",
+        "no native missile left after contact",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "princess_tower starts at its release socket",
+        "finite blend time and mixer weight",
+        "Recorded impact direction/turret/red_hit",
+        "Locked impact direction/turret/red_hit",
+        "Rocket flash starts at frame 8 and follows the attack clock",
+        "both muzzle layers follow Rocket",
+        "evolution_turret starts at its release socket",
+        "Rocket launches the native missile",
+        "trail and head share the flight plane from release",
+        "repair draws flares and hexagons",
+        "seek restores the same flash on release",
+        "seek recovers the actual Rocket at the release frame",
+        "seek recovers the homing missile position"
+      ],
+      "encounterTracks": {
+        "evolution_turret/cast": {
+          "first": 23,
+          "last": 235,
+          "position": [
+            39.1677814,
+            48.1222187,
+            -280.2687551
+          ],
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "start": 21.2559889
+        },
+        "evolution_turret/missile": {
+          "first": 24,
+          "last": 234,
+          "position": [
+            38.8657755,
+            94.9484573,
+            -275.5130375
+          ],
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "start": 24
+        },
+        "evolution_turret/spawn": {
+          "first": 56,
+          "last": 73,
+          "position": [
+            40,
+            0,
+            -280
+          ],
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "start": 55
+        }
+      },
+      "missileSeekError": {
+        "training_unit_dummy": {
+          "head": 0,
+          "samples": 5
+        },
+        "garen": {
+          "head": 5.684341886080802e-14,
+          "samples": 12
+        }
+      },
+      "anchors": [
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack1",
+          "marker": 0.425833,
+          "before": {
+            "x": 13.9164196,
+            "y": 39.4433842,
+            "z": -133.5533162
+          },
+          "launch": {
+            "x": 17.0073558,
+            "y": 53.3484951,
+            "z": -136.3966398
+          },
+          "after": {
+            "x": 10.9602751,
+            "y": 49.4323538,
+            "z": -129.3200219
+          },
+          "airborne": {
+            "x": -32.4954026,
+            "y": 43.9515868,
+            "z": -70.2478999
+          },
+          "error": 0
+        },
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack2",
+          "marker": 0.425833,
+          "before": {
+            "x": 13.9164196,
+            "y": 39.4433842,
+            "z": -133.5533162
+          },
+          "launch": {
+            "x": 17.0073558,
+            "y": 53.3484951,
+            "z": -136.3966398
+          },
+          "after": {
+            "x": 10.9602751,
+            "y": 49.4323538,
+            "z": -129.3200219
+          },
+          "airborne": {
+            "x": -32.4954026,
+            "y": 43.9515868,
+            "z": -70.2478999
+          },
+          "error": 0
+        }
+      ],
+      "liveDraws": {
+        "unit/7/evolution_turret/spawn/repair": {
+          "system": "evolution_turret/spawn",
+          "firstDraw": 94.498,
+          "firstAge": 0.0249,
+          "peak": 14,
+          "lastDraw": 111.41275
+        },
+        "unit/7/evolution_turret/cast/Rocket/swing:98/Attack1/0": {
+          "system": "evolution_turret/cast",
+          "firstDraw": 100.41475,
+          "firstAge": 0.018167,
+          "peak": 5,
+          "lastDraw": 110.41475
+        },
+        "shot/13": {
+          "system": "evolution_turret/missile",
+          "firstDraw": 102.08075,
+          "firstAge": null,
+          "peak": 15,
+          "lastDraw": 109.74875
+        },
+        "unit/7/evolution_turret/cast/Rocket/swing:114/Attack2/0": {
+          "system": "evolution_turret/cast",
+          "firstDraw": 116.74675,
+          "firstAge": 0.0257475,
+          "peak": 5,
+          "lastDraw": 126.41475
+        },
+        "shot/19": {
+          "system": "evolution_turret/missile",
+          "firstDraw": 118.08075,
+          "firstAge": null,
+          "peak": 15,
+          "lastDraw": 125.74675
+        }
+      },
+      "liveAudio": [
+        {
+          "tick": 15,
+          "shown": 15.334,
+          "phase": "spawn",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 249,
+          "offset": 0
+        },
+        {
+          "tick": 35,
+          "shown": 35.332,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.0166
+        },
+        {
+          "tick": 45,
+          "shown": 45.332,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 257,
+          "offset": 0.0166
+        },
+        {
+          "tick": 45,
+          "shown": 45.332,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 65,
+          "shown": 65.332,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 78,
+          "shown": 78.33,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 251,
+          "offset": 0.0165
+        },
+        {
+          "tick": 94,
+          "shown": 94.166,
+          "phase": "active:cast",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 251,
+          "offset": 0
+        },
+        {
+          "tick": 98,
+          "shown": 98.08075,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.0040375
+        },
+        {
+          "tick": 98,
+          "shown": 98.08075,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 100,
+          "shown": 100.08075,
+          "phase": "windup",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 247,
+          "offset": 0
+        },
+        {
+          "tick": 102,
+          "shown": 102.08075,
+          "phase": "release",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 244,
+          "offset": 0
+        },
+        {
+          "tick": 110,
+          "shown": 110.08075,
+          "phase": "hit",
+          "position": {
+            "x": 380,
+            "y": 740
+          },
+          "action": "play",
+          "pan": 0.0361111,
+          "clip": 241,
+          "offset": 0
+        },
+        {
+          "tick": 114,
+          "shown": 114.08075,
+          "phase": "windup",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 246,
+          "offset": 0
+        },
+        {
+          "tick": 118,
+          "shown": 118.08075,
+          "phase": "release",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 243,
+          "offset": 0
+        },
+        {
+          "tick": 126,
+          "shown": 126.08075,
+          "phase": "hit",
+          "position": {
+            "x": 380,
+            "y": 740
+          },
+          "action": "play",
+          "pan": 0.0361111,
+          "clip": 242,
+          "offset": 0
+        }
+      ],
+      "webAudio": {
+        "masterPeak": 0.1553453,
+        "clips": [
+          {
+            "clip": 249,
+            "phase": "spawn",
+            "tick": 15,
+            "shown": 15.334,
+            "peak": 0.3672926,
+            "start": 0.7146667,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1584,
+            "phase": "engine:sustain",
+            "tick": 35,
+            "shown": 35.332,
+            "peak": 0.0289929,
+            "start": 1.7173333,
+            "loop": true,
+            "offset": 0.0166
+          },
+          {
+            "clip": 257,
+            "phase": "fold:sustain",
+            "tick": 45,
+            "shown": 45.332,
+            "peak": 0.0763209,
+            "start": 2.2186667,
+            "loop": false,
+            "offset": 0.0166
+          },
+          {
+            "clip": 251,
+            "phase": "wake:sustain",
+            "tick": 78,
+            "shown": 78.33,
+            "peak": 0.3456219,
+            "start": 3.8666667,
+            "loop": false,
+            "offset": 0.0165
+          },
+          {
+            "clip": 251,
+            "phase": "active:cast",
+            "tick": 94,
+            "shown": 94.166,
+            "peak": 0.3456219,
+            "start": 4.6986667,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1584,
+            "phase": "engine:sustain",
+            "tick": 98,
+            "shown": 98.08075,
+            "peak": 0.0353299,
+            "start": 4.8853333,
+            "loop": true,
+            "offset": 0.0040375
+          },
+          {
+            "clip": 247,
+            "phase": "windup",
+            "tick": 100,
+            "shown": 100.08075,
+            "peak": 0.0919777,
+            "start": 4.9813333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 244,
+            "phase": "release",
+            "tick": 102,
+            "shown": 102.08075,
+            "peak": 0.1272369,
+            "start": 5.0826667,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 241,
+            "phase": "hit",
+            "tick": 110,
+            "shown": 110.08075,
+            "peak": 0.1215522,
+            "start": 5.488,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 246,
+            "phase": "windup",
+            "tick": 114,
+            "shown": 114.08075,
+            "peak": 0.1003733,
+            "start": 5.6853333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 243,
+            "phase": "release",
+            "tick": 118,
+            "shown": 118.08075,
+            "peak": 0.1424576,
+            "start": 5.8826667,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 242,
+            "phase": "hit",
+            "tick": 126,
+            "shown": 126.08075,
+            "peak": 0.100509,
+            "start": 6.2826667,
+            "loop": false,
+            "offset": 0
+          }
+        ]
+      }
+    },
+    {
+      "seat": 1,
+      "encounters": "23 battle scenarios; all phase, scale, position and bone checks passed.",
+      "encounterChecks": [
+        "assembly sparks belong exclusively to the repair",
+        "no native missile left after contact",
+        "finite particle transforms",
+        "positive size and valid clock",
+        "princess_tower starts at its release socket",
+        "finite blend time and mixer weight",
+        "Recorded impact direction/turret/blue_hit",
+        "Locked impact direction/turret/blue_hit",
+        "Rocket flash starts at frame 8 and follows the attack clock",
+        "both muzzle layers follow Rocket",
+        "evolution_turret starts at its release socket",
+        "Rocket launches the native missile",
+        "trail and head share the flight plane from release",
+        "repair draws flares and hexagons",
+        "seek restores the same flash on release",
+        "seek recovers the actual Rocket at the release frame",
+        "seek recovers the homing missile position"
+      ],
+      "encounterTracks": {
+        "evolution_turret/cast": {
+          "first": 23,
+          "last": 235,
+          "position": [
+            -39.1677814,
+            48.1222187,
+            280.2687551
+          ],
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "start": 21.2559889
+        },
+        "evolution_turret/missile": {
+          "first": 24,
+          "last": 234,
+          "position": [
+            -38.8657755,
+            94.9484573,
+            275.5130375
+          ],
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "start": 24
+        },
+        "evolution_turret/spawn": {
+          "first": 56,
+          "last": 73,
+          "position": [
+            -40,
+            0,
+            280
+          ],
+          "scale": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "start": 55
+        }
+      },
+      "missileSeekError": {
+        "training_unit_dummy": {
+          "head": 3.552713678800501e-15,
+          "samples": 5
+        },
+        "garen": {
+          "head": 5.684341886080802e-14,
+          "samples": 12
+        }
+      },
+      "anchors": [
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack1",
+          "marker": 0.425833,
+          "before": {
+            "x": -13.9164196,
+            "y": 39.4433842,
+            "z": 133.5533162
+          },
+          "launch": {
+            "x": -17.0073558,
+            "y": 53.3484951,
+            "z": 136.3966398
+          },
+          "after": {
+            "x": -10.9602751,
+            "y": 49.4323538,
+            "z": 129.3200219
+          },
+          "airborne": {
+            "x": 32.4954026,
+            "y": 43.766999,
+            "z": 70.2478999
+          },
+          "error": 0
+        },
+        {
+          "kind": "evolution_turret",
+          "clip": "Attack2",
+          "marker": 0.425833,
+          "before": {
+            "x": -13.9164196,
+            "y": 39.4433842,
+            "z": 133.5533162
+          },
+          "launch": {
+            "x": -17.0073558,
+            "y": 53.3484951,
+            "z": 136.3966398
+          },
+          "after": {
+            "x": -10.9602751,
+            "y": 49.4323538,
+            "z": 129.3200219
+          },
+          "airborne": {
+            "x": 32.4954026,
+            "y": 43.766999,
+            "z": 70.2478999
+          },
+          "error": 0
+        }
+      ],
+      "liveDraws": {
+        "unit/7/evolution_turret/spawn/repair": {
+          "system": "evolution_turret/spawn",
+          "firstDraw": 94.498,
+          "firstAge": 0.0249,
+          "peak": 14,
+          "lastDraw": 111.498
+        },
+        "unit/7/evolution_turret/cast/Rocket/swing:98/Attack1/0": {
+          "system": "evolution_turret/cast",
+          "firstDraw": 100.5,
+          "firstAge": 0.0282227,
+          "peak": 5,
+          "lastDraw": 110.164
+        },
+        "shot/13": {
+          "system": "evolution_turret/missile",
+          "firstDraw": 102.164,
+          "firstAge": null,
+          "peak": 15,
+          "lastDraw": 109.832
+        },
+        "unit/7/evolution_turret/cast/Rocket/swing:114/Attack2/0": {
+          "system": "evolution_turret/cast",
+          "firstDraw": 116.832,
+          "firstAge": 0.0348231,
+          "peak": 4,
+          "lastDraw": 126.164
+        },
+        "shot/19": {
+          "system": "evolution_turret/missile",
+          "firstDraw": 118.164,
+          "firstAge": null,
+          "peak": 15,
+          "lastDraw": 125.83
+        }
+      },
+      "liveAudio": [
+        {
+          "tick": 15,
+          "shown": 15.0,
+          "phase": "spawn",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 249,
+          "offset": 0
+        },
+        {
+          "tick": 35,
+          "shown": 35.332,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.0166
+        },
+        {
+          "tick": 45,
+          "shown": 45.332,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 257,
+          "offset": 0.0166
+        },
+        {
+          "tick": 45,
+          "shown": 45.332,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 65,
+          "shown": 65.332,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 78,
+          "shown": 78.33,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 251,
+          "offset": 0.0165
+        },
+        {
+          "tick": 94,
+          "shown": 94.166,
+          "phase": "active:cast",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 251,
+          "offset": 0
+        },
+        {
+          "tick": 98,
+          "shown": 98.166,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.0083
+        },
+        {
+          "tick": 98,
+          "shown": 98.166,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 100,
+          "shown": 100.164,
+          "phase": "windup",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 247,
+          "offset": 0
+        },
+        {
+          "tick": 102,
+          "shown": 102.164,
+          "phase": "release",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 244,
+          "offset": 0
+        },
+        {
+          "tick": 110,
+          "shown": 110.164,
+          "phase": "hit",
+          "position": {
+            "x": 380,
+            "y": 740
+          },
+          "action": "play",
+          "pan": -0.0361111,
+          "clip": 241,
+          "offset": 0
+        },
+        {
+          "tick": 114,
+          "shown": 114.164,
+          "phase": "windup",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 246,
+          "offset": 0
+        },
+        {
+          "tick": 118,
+          "shown": 118.164,
+          "phase": "release",
+          "position": {
+            "x": 360,
+            "y": 520
+          },
+          "action": "play",
+          "pan": 0,
+          "clip": 243,
+          "offset": 0
+        },
+        {
+          "tick": 126,
+          "shown": 126.164,
+          "phase": "hit",
+          "position": {
+            "x": 380,
+            "y": 740
+          },
+          "action": "play",
+          "pan": -0.0361111,
+          "clip": 242,
+          "offset": 0
+        }
+      ],
+      "webAudio": {
+        "masterPeak": 0.1590654,
+        "clips": [
+          {
+            "clip": 249,
+            "phase": "spawn",
+            "tick": 15,
+            "shown": 15.0,
+            "peak": 0.3672926,
+            "start": 0.6933333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1584,
+            "phase": "engine:sustain",
+            "tick": 35,
+            "shown": 35.332,
+            "peak": 0.0289929,
+            "start": 1.7066667,
+            "loop": true,
+            "offset": 0.0166
+          },
+          {
+            "clip": 257,
+            "phase": "fold:sustain",
+            "tick": 45,
+            "shown": 45.332,
+            "peak": 0.0763209,
+            "start": 2.208,
+            "loop": false,
+            "offset": 0.0166
+          },
+          {
+            "clip": 251,
+            "phase": "wake:sustain",
+            "tick": 78,
+            "shown": 78.33,
+            "peak": 0.3456219,
+            "start": 3.856,
+            "loop": false,
+            "offset": 0.0165
+          },
+          {
+            "clip": 251,
+            "phase": "active:cast",
+            "tick": 94,
+            "shown": 94.166,
+            "peak": 0.3456219,
+            "start": 4.6773333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 1584,
+            "phase": "engine:sustain",
+            "tick": 98,
+            "shown": 98.166,
+            "peak": 0.0353299,
+            "start": 4.8746667,
+            "loop": true,
+            "offset": 0.0083
+          },
+          {
+            "clip": 247,
+            "phase": "windup",
+            "tick": 100,
+            "shown": 100.164,
+            "peak": 0.0919777,
+            "start": 4.976,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 244,
+            "phase": "release",
+            "tick": 102,
+            "shown": 102.164,
+            "peak": 0.1272369,
+            "start": 5.0773333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 241,
+            "phase": "hit",
+            "tick": 110,
+            "shown": 110.164,
+            "peak": 0.1215522,
+            "start": 5.4773333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 246,
+            "phase": "windup",
+            "tick": 114,
+            "shown": 114.164,
+            "peak": 0.1003733,
+            "start": 5.6746667,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 243,
+            "phase": "release",
+            "tick": 118,
+            "shown": 118.164,
+            "peak": 0.1424576,
+            "start": 5.8773333,
+            "loop": false,
+            "offset": 0
+          },
+          {
+            "clip": 242,
+            "phase": "hit",
+            "tick": 126,
+            "shown": 126.164,
+            "peak": 0.100509,
+            "start": 6.272,
+            "loop": false,
+            "offset": 0
+          }
+        ]
+      }
+    }
+  ],
+  "wwise": {
+    "names": {
+      "2811818664": "Play_sfx_HeimerTYellow_HeimerTYellowBasicAttack2_OnCast",
+      "50697238": "Play_sfx_HeimerTYellow_HeimerTYellowBasicAttack2_OnMissileLaunch",
+      "2085060536": "Play_sfx_HeimerTYellow_HeimerTYellowBasicAttack2_OnHit",
+      "4008859642": "Play_sfx_HeimerTYellow_HeimerdingerQSpawnDestroyAudio_OnBuffActivate",
+      "3652533003": "Play_sfx_HeimerTYellow_HeimerdingerQSpawnDestroyAudio_OnBuffDeactivate",
+      "2342162923": "Play_sfx_HeimerTYellow_HeimerTurretShutdown_OnBuffActivate",
+      "4095629304": "Play_sfx_HeimerTYellow_HeimerTYellowBasicAttack_OnCast",
+      "1258986120": "Play_sfx_HeimerTYellow_HeimerTYellowBasicAttack_OnHit",
+      "1352874150": "Play_sfx_HeimerTYellow_HeimerTYellowBasicAttack_OnMissileLaunch",
+      "2328798914": "Play_sfx_HeimerTYellow_HeimerTurretShutdown_OnBuffDeactivate",
+      "2249421836": "Play_sfx_HeimerTYellow_HeimerdingerEngineAudio_OnBuffActivate",
+      "3133220334": "Stop_sfx_HeimerTYellow_HeimerdingerEngineAudio_OnBuffActivate",
+      "1938189962": "Play_sfx_HeimerTYellow_HeimerdingerEngineAudio_turrettalk_buffactivate",
+      "2879571716": "Stop_sfx_HeimerYellow_HeimerdingerQSpawnDestroyAudio_OnBuffActivate"
+    },
+    "actions": [
+      [
+        "50697238",
+        "476630197",
+        "CAkActionPlay",
+        "950607283",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "1258986120",
+        "376089906",
+        "CAkActionPlay",
+        "4020",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "1352874150",
+        "999827395",
+        "CAkActionPlay",
+        "4019",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "1938189962",
+        "943855559",
+        "CAkActionPlay",
+        "321996158",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2085060536",
+        "534909931",
+        "CAkActionPlay",
+        "487443988",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2249421836",
+        "974320725",
+        "CAkActionPlay",
+        "942899524",
+        [
+          [
+            "0x10 [TransitionTime]",
+            "250"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2328798914",
+        "170282911",
+        "CAkActionPlay",
+        "1012314737",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2342162923",
+        "980885170",
+        "CAkActionPlay",
+        "339343730",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2811818664",
+        "845846286",
+        "CAkActionPlay",
+        "505325266",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "2879571716",
+        "527619020",
+        "CAkActionStop",
+        "491348721",
+        [
+          [
+            "0x10 [TransitionTime]",
+            "250"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "3133220334",
+        "1043179884",
+        "CAkActionStop",
+        "942899524",
+        [
+          [
+            "0x10 [TransitionTime]",
+            "250"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "3652533003",
+        "66588238",
+        "CAkActionPlay",
+        "589998051",
+        [
+          [
+            "0x0F [DelayTime]",
+            "60"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "4008859642",
+        "998321309",
+        "CAkActionPlay",
+        "491348721",
+        [],
+        [
+          "4 [Linear]"
+        ]
+      ],
+      [
+        "4095629304",
+        "200846064",
+        "CAkActionPlay",
+        "4018",
+        [
+          [
+            "0x0F [DelayTime]",
+            "100"
+          ]
+        ],
+        [
+          "4 [Linear]"
+        ]
+      ]
+    ],
+    "targets": {
+      "1012314737": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-11.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "1"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "840030100"
+          ],
+          [
+            "ulPlayID",
+            "449171488"
+          ],
+          [
+            "ulPlayID",
+            "27670488"
+          ]
+        ]
+      ],
+      "321996158": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-23.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "1"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "610039067"
+          ],
+          [
+            "ulPlayID",
+            "414276961"
+          ],
+          [
+            "ulPlayID",
+            "1009066307"
+          ]
+        ]
+      ],
+      "339343730": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-18.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "1"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "644267565"
+          ],
+          [
+            "ulPlayID",
+            "867775057"
+          ],
+          [
+            "ulPlayID",
+            "210716604"
+          ]
+        ]
+      ],
+      "4018": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-16.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "562801787"
+          ],
+          [
+            "ulPlayID",
+            "874702407"
+          ],
+          [
+            "ulPlayID",
+            "498878758"
+          ]
+        ]
+      ],
+      "4019": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-13.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "846761572"
+          ],
+          [
+            "ulPlayID",
+            "488095043"
+          ],
+          [
+            "ulPlayID",
+            "592933388"
+          ]
+        ]
+      ],
+      "4020": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-16.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "308010014"
+          ],
+          [
+            "ulPlayID",
+            "526930947"
+          ],
+          [
+            "ulPlayID",
+            "977493804"
+          ]
+        ]
+      ],
+      "487443988": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-16.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "545168311"
+          ],
+          [
+            "ulPlayID",
+            "352450826"
+          ],
+          [
+            "ulPlayID",
+            "837506560"
+          ]
+        ]
+      ],
+      "491348721": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-5.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "1"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "259574525"
+          ],
+          [
+            "ulPlayID",
+            "863859822"
+          ],
+          [
+            "ulPlayID",
+            "762748284"
+          ]
+        ]
+      ],
+      "505325266": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-16.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "1022802800"
+          ],
+          [
+            "ulPlayID",
+            "895519167"
+          ],
+          [
+            "ulPlayID",
+            "214645624"
+          ]
+        ]
+      ],
+      "589998051": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-17.0"
+          ],
+          [
+            "0x07 [Priority]",
+            "60.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "1"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "284316561"
+          ],
+          [
+            "ulPlayID",
+            "279985814"
+          ],
+          [
+            "ulPlayID",
+            "10770521"
+          ]
+        ]
+      ],
+      "942899524": [
+        "CAkRanSeqCntr",
+        [],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "0"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "1"
+          ],
+          [
+            "eRandomMode",
+            "0x00 [Normal]"
+          ],
+          [
+            "bIsContinuous",
+            "1"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "1066073893"
+          ]
+        ]
+      ],
+      "950607283": [
+        "CAkRanSeqCntr",
+        [
+          [
+            "0x06 [MakeUpGain]",
+            "-13.0"
+          ]
+        ],
+        [
+          [
+            "bIsMidiBreakLoopOnNoteOff",
+            "0"
+          ],
+          [
+            "sLoopCount",
+            "1"
+          ],
+          [
+            "sLoopModMin",
+            "0"
+          ],
+          [
+            "sLoopModMax",
+            "0"
+          ],
+          [
+            "wAvoidRepeatCount",
+            "0"
+          ],
+          [
+            "eRandomMode",
+            "0x01 [Shuffle]"
+          ],
+          [
+            "bIsContinuous",
+            "0"
+          ],
+          [
+            "bIsGlobal",
+            "1"
+          ],
+          [
+            "ulPlayID",
+            "358136175"
+          ],
+          [
+            "ulPlayID",
+            "483633337"
+          ],
+          [
+            "ulPlayID",
+            "809106710"
+          ]
+        ]
+      ]
+    },
+    "media": {
+      "50697238": {
+        "wem": [
+          "330799502",
+          "140771516",
+          "631515596"
+        ],
+        "db": [
+          "-17.0",
+          "-17.0",
+          "-17.0"
+        ]
+      },
+      "1258986120": {
+        "wem": [
+          "224891789",
+          "275716958",
+          "888669"
+        ],
+        "db": [
+          "-20.0",
+          "-20.0",
+          "-20.0"
+        ]
+      },
+      "1352874150": {
+        "wem": [
+          "330799502",
+          "140771516",
+          "631515596"
+        ],
+        "db": [
+          "-17.0",
+          "-17.0",
+          "-17.0"
+        ]
+      },
+      "1938189962": {
+        "wem": [
+          "93672036",
+          "443873088",
+          "431416833"
+        ],
+        "db": [
+          "-27.0",
+          "-27.0",
+          "-27.0"
+        ]
+      },
+      "2085060536": {
+        "wem": [
+          "224891789",
+          "275716958",
+          "888669"
+        ],
+        "db": [
+          "-20.0",
+          "-20.0",
+          "-20.0"
+        ]
+      },
+      "2249421836": {
+        "wem": [
+          "567747790"
+        ],
+        "db": [
+          "-29.0"
+        ]
+      },
+      "2328798914": {
+        "wem": [
+          "5681745",
+          "266734436",
+          "14511344"
+        ],
+        "db": [
+          "-15.0",
+          "-15.0",
+          "-15.0"
+        ]
+      },
+      "2342162923": {
+        "wem": [
+          "948821724",
+          "610270178",
+          "1745931"
+        ],
+        "db": [
+          "-22.0",
+          "-22.0",
+          "-22.0"
+        ]
+      },
+      "2811818664": {
+        "wem": [
+          "129453777",
+          "260610384",
+          "64413714"
+        ],
+        "db": [
+          "-20.0",
+          "-20.0",
+          "-20.0"
+        ]
+      },
+      "3652533003": {
+        "wem": [
+          "703650768",
+          "281129591",
+          "998471615"
+        ],
+        "db": [
+          "-21.0",
+          "-21.0",
+          "-21.0"
+        ]
+      },
+      "4008859642": {
+        "wem": [
+          "5681745",
+          "266734436",
+          "14511344"
+        ],
+        "db": [
+          "-9.0",
+          "-9.0",
+          "-9.0"
+        ]
+      },
+      "4095629304": {
+        "wem": [
+          "129453777",
+          "260610384",
+          "64413714"
+        ],
+        "db": [
+          "-20.0",
+          "-20.0",
+          "-20.0"
+        ]
+      }
+    }
+  },
+  "concurrency": {
+    "onsets": [
+      [
+        "engine:sustain",
+        3000,
+        0
+      ],
+      [
+        "fold:sustain",
+        3140,
+        0
+      ],
+      [
+        "wake:sustain",
+        3155,
+        0.25
+      ],
+      [
+        "engine:sustain",
+        3175,
+        0
+      ]
+    ],
+    "sounds": [
+      [
+        "attack_swing",
+        3022,
+        248
+      ],
+      [
+        "attack_swing",
+        3040,
+        247
+      ],
+      [
+        "attack_swing",
+        3062,
+        246
+      ],
+      [
+        "attack_swing",
+        3080,
+        248
+      ],
+      [
+        "attack_swing",
+        3102,
+        247
+      ],
+      [
+        "attack_swing",
+        3120,
+        246
+      ],
+      [
+        "death",
+        3181.2,
+        254
+      ]
+    ]
+  },
+  "audioBank": "units-evolution_turret-5d7df90d4663.flac",
+  "checks": {
+    "source": [
+      "3 original WAD system definitions verified against 16.24.8451217+branch.releases-16-24.content.release",
+      "543 systems, 3704 emitters, 2800 published files verified",
+      "8 original WAD dependency chunks verified"
+    ],
+    "banks": "Verified 1585 source clips in 144 FLAC banks",
+    "library": "Chrome decoded 144 banks and checked 1585 clip boundaries; four inherited events played from the workbench",
+    "game": "100 cards, 105 skills, 18 derivatives, 543 systems",
+    "rust": [
+      [
+        "198",
+        "0",
+        "0"
+      ],
+      [
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "12",
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "21",
+        "0",
+        "0"
+      ],
+      [
+        "29",
+        "0",
+        "6"
+      ],
+      [
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "browser": [
+      "http://127.0.0.1:4317/play/ 200 true assets/index-DNKU0z1d.js no-cache",
+      "http://127.0.0.1:4317/play/workbench?view=effects&model=evolution_turret 200 true assets/index-DNKU0z1d.js no-cache",
+      "15 loaded assets match local build [",
+      "  'index-DE7FOGRK.css',",
+      "  'index-DNKU0z1d.js',"
+    ]
+  },
+  "seekColumns": [
+    "tick",
+    "[system,position,particles,sampleAge]"
+  ],
+  "seeks": [
+    [
+      118,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            0.192405,
+            53.3484951,
+            -115.3199247
+          ],
+          5,
+          0.1591663
+        ],
+        [
+          "evolution_turret/missile",
+          [
+            0.4590404,
+            94.8465399,
+            -112.4214457
+          ],
+          2,
+          null
+        ]
+      ]
+    ],
+    [
+      97,
+      [
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          10,
+          0.15
+        ]
+      ]
+    ],
+    [
+      98,
+      [
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          13,
+          0.2
+        ]
+      ]
+    ],
+    [
+      99,
+      [
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          14,
+          0.25
+        ]
+      ]
+    ],
+    [
+      101,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            -0.8742798,
+            48.1222187,
+            -120.0212583
+          ],
+          4,
+          0.0872006
+        ],
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          14,
+          0.35
+        ]
+      ]
+    ],
+    [
+      102,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            0.192405,
+            53.3484951,
+            -115.3199247
+          ],
+          5,
+          0.1591663
+        ],
+        [
+          "evolution_turret/missile",
+          [
+            0.4590404,
+            94.8465399,
+            -112.4214457
+          ],
+          2,
+          null
+        ],
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          13,
+          0.4
+        ]
+      ]
+    ],
+    [
+      103,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            0.4441769,
+            49.4323538,
+            -106.0149628
+          ],
+          5,
+          0.2625691
+        ],
+        [
+          "evolution_turret/missile",
+          [
+            2.9867158,
+            92.9111163,
+            -84.9441628
+          ],
+          5,
+          null
+        ],
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          14,
+          0.45
+        ]
+      ]
+    ],
+    [
+      104,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            -1.1349262,
+            35.1950374,
+            -97.6910672
+          ],
+          2,
+          0.365972
+        ],
+        [
+          "evolution_turret/missile",
+          [
+            5.5143913,
+            90.9756926,
+            -57.4668799
+          ],
+          9,
+          null
+        ],
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          14,
+          0.5
+        ]
+      ]
+    ],
+    [
+      105,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            -0.9442916,
+            27.9278206,
+            -94.4941331
+          ],
+          1,
+          0.4693748
+        ],
+        [
+          "evolution_turret/missile",
+          [
+            8.0420668,
+            89.040269,
+            -29.9895969
+          ],
+          11,
+          null
+        ],
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          14,
+          0.55
+        ]
+      ]
+    ],
+    [
+      77,
+      []
+    ],
+    [
+      78,
+      []
+    ],
+    [
+      79,
+      []
+    ],
+    [
+      83,
+      []
+    ],
+    [
+      86,
+      []
+    ],
+    [
+      90,
+      []
+    ],
+    [
+      97,
+      [
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          10,
+          0.15
+        ]
+      ]
+    ],
+    [
+      32,
+      []
+    ],
+    [
+      35,
+      []
+    ],
+    [
+      44,
+      []
+    ],
+    [
+      45,
+      []
+    ],
+    [
+      46,
+      []
+    ],
+    [
+      56,
+      []
+    ],
+    [
+      64,
+      []
+    ],
+    [
+      65,
+      []
+    ],
+    [
+      66,
+      []
+    ],
+    [
+      79,
+      []
+    ],
+    [
+      86,
+      []
+    ],
+    [
+      102,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            0.192405,
+            53.3484951,
+            -115.3199247
+          ],
+          5,
+          0.1591663
+        ],
+        [
+          "evolution_turret/missile",
+          [
+            0.4590404,
+            94.8465399,
+            -112.4214457
+          ],
+          2,
+          null
+        ],
+        [
+          "evolution_turret/spawn",
+          [
+            0,
+            0,
+            -120
+          ],
+          13,
+          0.4
+        ]
+      ]
+    ],
+    [
+      118,
+      [
+        [
+          "evolution_turret/cast",
+          [
+            0.192405,
+            53.3484951,
+            -115.3199247
+          ],
+          5,
+          0.1591663
+        ],
+        [
+          "evolution_turret/missile",
+          [
+            0.4590404,
+            94.8465399,
+            -112.4214457
+          ],
+          2,
+          null
+        ]
+      ]
+    ]
+  ],
+  "transitions": [
+    {
+      "tick": 15,
+      "activity": "Deploying"
+    },
+    {
+      "tick": 35,
+      "activity": "Idle"
+    },
+    {
+      "tick": 45,
+      "activity": "Folding"
+    },
+    {
+      "tick": 65,
+      "activity": "Dormant"
+    },
+    {
+      "tick": 78,
+      "activity": "Waking"
+    },
+    {
+      "tick": 98,
+      "activity": "Windup"
+    },
+    {
+      "tick": 102,
+      "activity": "Recover"
+    },
+    {
+      "tick": 114,
+      "activity": "Windup"
+    },
+    {
+      "tick": 118,
+      "activity": "Recover"
+    },
+    {
+      "tick": 130,
+      "activity": "Windup"
+    }
+  ],
+  "death": [
+    {
+      "team": 0,
+      "phase": "Folding",
+      "events": [
+        {
+          "tick": 20,
+          "shown": 20.0825,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.004125
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 255,
+          "offset": 0.0041
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 36,
+          "shown": 36.0815,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 37.2,
+          "shown": 37.2485,
+          "phase": "death",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "play",
+          "pan": 0.2166667,
+          "clip": 252,
+          "offset": 0
+        }
+      ],
+      "clips": [
+        {
+          "clip": 1584,
+          "phase": "engine:sustain",
+          "tick": 20,
+          "shown": 20.0825,
+          "peak": 0.0289921,
+          "start": 4.3466667,
+          "loop": true,
+          "offset": 0.004125
+        },
+        {
+          "clip": 255,
+          "phase": "fold:sustain",
+          "tick": 30,
+          "shown": 30.082,
+          "peak": 0.0836461,
+          "start": 6.3466667,
+          "loop": false,
+          "offset": 0.0041
+        },
+        {
+          "clip": 252,
+          "phase": "death",
+          "tick": 37.2,
+          "shown": 37.2485,
+          "peak": 0.0915809,
+          "start": 7.776,
+          "loop": false,
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "team": 1,
+      "phase": "Folding",
+      "events": [
+        {
+          "tick": 20,
+          "shown": 20.082,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.0041
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 255,
+          "offset": 0.0041
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 36,
+          "shown": 36.0815,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 37.2,
+          "shown": 37.2485,
+          "phase": "death",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "play",
+          "pan": 0.2166667,
+          "clip": 252,
+          "offset": 0
+        }
+      ],
+      "clips": [
+        {
+          "clip": 1584,
+          "phase": "engine:sustain",
+          "tick": 20,
+          "shown": 20.082,
+          "peak": 0.0289852,
+          "start": 4.3413333,
+          "loop": true,
+          "offset": 0.0041
+        },
+        {
+          "clip": 255,
+          "phase": "fold:sustain",
+          "tick": 30,
+          "shown": 30.082,
+          "peak": 0.0836461,
+          "start": 6.3413333,
+          "loop": false,
+          "offset": 0.0041
+        },
+        {
+          "clip": 252,
+          "phase": "death",
+          "tick": 37.2,
+          "shown": 37.2485,
+          "peak": 0.0915809,
+          "start": 7.7706667,
+          "loop": false,
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "team": 0,
+      "phase": "Dormant",
+      "events": [
+        {
+          "tick": 20,
+          "shown": 20.0825,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.004125
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 255,
+          "offset": 0.0041
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 50,
+          "shown": 50.0815,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 57.2,
+          "shown": 57.2475,
+          "phase": "death",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "play",
+          "pan": 0.2166667,
+          "clip": 254,
+          "offset": 0
+        }
+      ],
+      "clips": [
+        {
+          "clip": 1584,
+          "phase": "engine:sustain",
+          "tick": 20,
+          "shown": 20.0825,
+          "peak": 0.0289921,
+          "start": 4.24,
+          "loop": true,
+          "offset": 0.004125
+        },
+        {
+          "clip": 255,
+          "phase": "fold:sustain",
+          "tick": 30,
+          "shown": 30.082,
+          "peak": 0.0836461,
+          "start": 6.24,
+          "loop": false,
+          "offset": 0.0041
+        },
+        {
+          "clip": 254,
+          "phase": "death",
+          "tick": 57.2,
+          "shown": 57.2475,
+          "peak": 0.0842787,
+          "start": 11.6693333,
+          "loop": false,
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "team": 1,
+      "phase": "Dormant",
+      "events": [
+        {
+          "tick": 20,
+          "shown": 20.0825,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.004125
+        },
+        {
+          "tick": 30,
+          "shown": 30.0825,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 255,
+          "offset": 0.004125
+        },
+        {
+          "tick": 30,
+          "shown": 30.0825,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 50,
+          "shown": 50.082,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 57.2,
+          "shown": 57.248,
+          "phase": "death",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "play",
+          "pan": 0.2166667,
+          "clip": 254,
+          "offset": 0
+        }
+      ],
+      "clips": [
+        {
+          "clip": 1584,
+          "phase": "engine:sustain",
+          "tick": 20,
+          "shown": 20.0825,
+          "peak": 0.0289921,
+          "start": 4.2026667,
+          "loop": true,
+          "offset": 0.004125
+        },
+        {
+          "clip": 255,
+          "phase": "fold:sustain",
+          "tick": 30,
+          "shown": 30.0825,
+          "peak": 0.0848602,
+          "start": 6.2026667,
+          "loop": false,
+          "offset": 0.004125
+        },
+        {
+          "clip": 254,
+          "phase": "death",
+          "tick": 57.2,
+          "shown": 57.248,
+          "peak": 0.0842787,
+          "start": 11.6373333,
+          "loop": false,
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "team": 0,
+      "phase": "Waking",
+      "events": [
+        {
+          "tick": 20,
+          "shown": 20.0825,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.004125
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 255,
+          "offset": 0.0041
+        },
+        {
+          "tick": 30,
+          "shown": 30.082,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 50,
+          "shown": 50.081,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 57,
+          "shown": 57.081,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 249,
+          "offset": 0.00405
+        },
+        {
+          "tick": 63,
+          "shown": 63.059875,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 64.2,
+          "shown": 64.226375,
+          "phase": "death",
+          "position": {
+            "x": 480,
+            "y": 840
+          },
+          "action": "play",
+          "pan": 0.2166667,
+          "clip": 253,
+          "offset": 0
+        }
+      ],
+      "clips": [
+        {
+          "clip": 1584,
+          "phase": "engine:sustain",
+          "tick": 20,
+          "shown": 20.0825,
+          "peak": 0.0289921,
+          "start": 4.32,
+          "loop": true,
+          "offset": 0.004125
+        },
+        {
+          "clip": 255,
+          "phase": "fold:sustain",
+          "tick": 30,
+          "shown": 30.082,
+          "peak": 0.0836461,
+          "start": 6.3253333,
+          "loop": false,
+          "offset": 0.0041
+        },
+        {
+          "clip": 249,
+          "phase": "wake:sustain",
+          "tick": 57,
+          "shown": 57.081,
+          "peak": 0.3599948,
+          "start": 11.7226667,
+          "loop": false,
+          "offset": 0.00405
+        },
+        {
+          "clip": 253,
+          "phase": "death",
+          "tick": 64.2,
+          "shown": 64.226375,
+          "peak": 0.0981105,
+          "start": 13.1733333,
+          "loop": false,
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "team": 1,
+      "phase": "Waking",
+      "events": [
+        {
+          "tick": 20,
+          "shown": 20.083,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 1584,
+          "offset": 0.00415
+        },
+        {
+          "tick": 30,
+          "shown": 30.0825,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 255,
+          "offset": 0.004125
+        },
+        {
+          "tick": 30,
+          "shown": 30.0825,
+          "phase": "engine:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 50,
+          "shown": 50.081,
+          "phase": "fold:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 57,
+          "shown": 57.0815,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerStart",
+          "pan": null,
+          "clip": 249,
+          "offset": 0.004075
+        },
+        {
+          "tick": 63,
+          "shown": 63.081,
+          "phase": "wake:sustain",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "layerEnd",
+          "pan": null,
+          "clip": null,
+          "offset": null
+        },
+        {
+          "tick": 64.2,
+          "shown": 64.248,
+          "phase": "death",
+          "position": {
+            "x": 480,
+            "y": 440
+          },
+          "action": "play",
+          "pan": 0.2166667,
+          "clip": 253,
+          "offset": 0
+        }
+      ],
+      "clips": [
+        {
+          "clip": 1584,
+          "phase": "engine:sustain",
+          "tick": 20,
+          "shown": 20.083,
+          "peak": 0.0289881,
+          "start": 4.3413333,
+          "loop": true,
+          "offset": 0.00415
+        },
+        {
+          "clip": 255,
+          "phase": "fold:sustain",
+          "tick": 30,
+          "shown": 30.0825,
+          "peak": 0.0848602,
+          "start": 6.3413333,
+          "loop": false,
+          "offset": 0.004125
+        },
+        {
+          "clip": 249,
+          "phase": "wake:sustain",
+          "tick": 57,
+          "shown": 57.0815,
+          "peak": 0.3640278,
+          "start": 11.7386667,
+          "loop": false,
+          "offset": 0.004075
+        },
+        {
+          "clip": 253,
+          "phase": "death",
+          "tick": 64.2,
+          "shown": 64.248,
+          "peak": 0.0981105,
+          "start": 13.1733333,
+          "loop": false,
+          "offset": 0
+        }
+      ]
+    }
+  ],
+  "testNotes": [
+    "实战是同一临时对局的双席。声音 peak 为 Chrome Web Audio 各源节点的非静音采样绝对峰值。masterPeak 包含同场其他单位。",
+    "展台固定粒龄、视角和动作。逐层关掉后统计 RGB 变化像素，again 表示重新打开全部发射器。",
+    "首末绘制按粒子提交计，低透明度或全透明尾段仍可能占用实例。复测原始系统时零龄起步。"
+  ]
+}
