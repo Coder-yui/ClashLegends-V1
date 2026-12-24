@@ -86,6 +86,7 @@ mod attack_intervals;
 mod control_rules;
 mod coverage;
 mod gnar;
+mod jack_in_the_box;
 mod movement_intent;
 mod production;
 mod projectile_targets;

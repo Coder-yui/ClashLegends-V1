@@ -248,7 +248,9 @@ impl Actor {
                 _ => (),
             }
         }
-        if self.hidden_until > tick {
+        // A box activates on proximity, never on mute, death or loss of visibility.
+        // reveal_traps emits the activation once for both audio and particles.
+        if self.hidden_until > tick && key != "jack_in_the_box" {
             state("stealth", 0, false);
         }
         if self.reload_left > 0 {

@@ -1,4 +1,11 @@
 [
+  {"card":"jack_in_the_box","side":0,"point":[200,960],"members":null},
+  {"card":"jack_in_the_box","side":0,"point":[240,960],"members":[[240,960]]},
+  {"card":"jack_in_the_box","side":0,"point":[160,1000],"ruin":[140,1020],"members":[[160,1000]]},
+  {"card":"jack_in_the_box","side":1,"point":[560,280],"ruin":[580,260],"members":[[560,280]]},
+  {"card":"jack_in_the_box","side":1,"point":[520,320],"members":null},
+  {"card":"jack_in_the_box","side":1,"point":[480,320],"members":[[480,320]]},
+  {"card":"jack_in_the_box","side":0,"point":[360,880],"occupant":{"key":"gold_ward","point":[360,880]},"members":null,"release":[360,800]},
   {"card":"target_dummy","side":0,"point":[340,860],"occupant":{"key":"melee_minion","point":[360,880]},"members":[[360,880]]},
   {"card":"target_dummy","side":0,"point":[340,860],"occupant":{"key":"gold_ward","point":[360,880]},"members":null,"release":[360,800]},
   {"card":"target_dummy","side":1,"point":[360,400],"occupant":{"key":"gold_ward","point":[360,400]},"members":null,"release":[360,480]},

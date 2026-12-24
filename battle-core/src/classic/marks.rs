@@ -39,8 +39,6 @@ impl Battle {
     }
     pub(crate) fn advance_marks(&mut self) {
         let mut changes = vec![];
-        let mut reveals = vec![];
-        let mut groups = [vec![], vec![]];
         for a in self.actors.values_mut() {
             let id = a.id;
             a.card_state.status.bleed.retain(|&source, mark| {
@@ -52,33 +50,39 @@ impl Battle {
                 }
                 mark.until > self.tick
             });
-            if a.def.key == "jack_in_the_box" && a.hidden_until > 0 && a.ready_tick <= self.tick {
-                reveals.push(id);
-            }
-            groups[a.team.index()].push(Body::from(&*a));
-        }
-        for id in reveals {
-            let a = &self.actors[&id];
-            let foes = &groups[a.team.enemy().index()];
-            if !foes.iter().any(|b| b.attackable_by(a)) {
-                continue;
-            }
-            let pos = a.pos;
-            let team = a.team;
-            let duration = ceil_ticks(stat(a.def.rules.unwrap(), "proximity_reveal_stun", 1.));
-            self.actors.get_mut(&id).unwrap().hidden_until = 0;
-            for b in foes {
-                if b.role == Role::Troop
-                    && b.allows(team, pos)
-                    && b.in_attack_range(&self.actors[&id])
-                    && !self.consume_effect_shield(b.id)
-                {
-                    let _ = self.apply_control(b.id, crate::Control::Stun, id, duration, self.tick);
-                }
-            }
         }
         if !changes.is_empty() {
             self.commit(changes);
+        }
+    }
+
+    pub(crate) fn reveal_traps(&mut self) {
+        // A revealed box can itself trigger another box. Resolve the chain before
+        // either side can break stealth through the ordinary attack-start path.
+        while let Some(a) = self.actors.values().find(|a| {
+            a.hidden_until > 0
+                && a.def.key == "jack_in_the_box"
+                && a.ready_tick <= self.tick
+                && !a.disabled()
+                && self.actors.values().any(|b| Body::from(b).attackable_by(a))
+        }) {
+            let id = a.id;
+            let duration = ceil_ticks(stat(a.def.rules.unwrap(), "proximity_reveal_stun", 1.));
+            let targets: Vec<_> = self
+                .actors
+                .values()
+                .map(Body::from)
+                .filter(|b| b.role == Role::Troop && b.can_be_hit_by(a) && b.in_attack_range(a))
+                .map(|b| b.id)
+                .collect();
+            self.actors.get_mut(&id).unwrap().hidden_until = 0;
+            self.unit_phase(id, "stealth:exit", None);
+            for target in targets {
+                if !self.consume_effect_shield(target) {
+                    let _ =
+                        self.apply_control(target, crate::Control::Stun, id, duration, self.tick);
+                }
+            }
         }
     }
     pub(super) fn deployment_form(&self, key: &'static str, team: Team, gold: u8) -> &'static str {

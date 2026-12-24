@@ -23,6 +23,106 @@ fn a_baseline_with_an_arrow_in_flight_preserves_its_hit_after_the_archer_dies() 
 }
 
 #[test]
+fn box_waves_and_trails_restore_silently_per_seat() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let id = world
+        .deploy(
+            "jack_in_the_box",
+            Some("jack_in_the_box.fright"),
+            Team::Blue,
+            Point::new(360., 880.),
+        )
+        .unwrap()
+        .unwrap();
+    for x in [220., 500.] {
+        world
+            .deploy("training_unit_dummy", None, Team::Red, Point::new(x, 860.))
+            .unwrap();
+    }
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    for tick in 1..=43 {
+        world.step();
+        if tick == 27 {
+            world.cast(id).unwrap();
+        }
+        let events = world.facts();
+        for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            let field = world.game().view(team).field;
+            stream.advance(&field, &events, &[]);
+            if tick == 27 {
+                let sounds = stream.window()["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(|e| e["sounds"].as_array())
+                    .flatten()
+                    .filter(|s| s["kind"] == "jack_in_the_box")
+                    .filter_map(|s| s["phase"].as_str())
+                    .filter(|s| matches!(*s, "stealth:exit" | "active:impact"))
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>();
+                assert_eq!(sounds, ["stealth:exit", "active:impact"]);
+                let waves = stream
+                    .impact_tails()
+                    .filter(|e| e["fact"]["data"]["source"]["kind"] == "jack_in_the_box")
+                    .collect::<Vec<_>>();
+                assert_eq!(waves.len(), 2);
+                assert!(waves.iter().all(|e| e.get("sounds").is_none()));
+                let history = stream.history();
+                let baseline = json!(history.since(None));
+                assert_eq!(baseline["events"], json!([]));
+                let paths = baseline["shotPaths"].as_object().unwrap();
+                assert_eq!(paths.len(), 2);
+                for path in paths.values() {
+                    assert_eq!(path[0][0], 25);
+                    assert_eq!(path[2][0], 27);
+                }
+                assert!(stream.window().get("shotPaths").is_none());
+            }
+        }
+    }
+    for stream in streams {
+        assert!(stream
+            .impact_tails()
+            .all(|e| e["fact"]["data"]["source"]["kind"] != "jack_in_the_box"));
+        assert!(stream.history().shot_paths.is_empty());
+    }
+}
+
+#[test]
+fn box_volley_preserves_one_release_facing_after_its_owner_dies() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let id = world
+        .deploy("jack_in_the_box", None, Team::Blue, Point::new(360., 880.))
+        .unwrap()
+        .unwrap();
+    for x in [220., 500.] {
+        world
+            .deploy("training_unit_dummy", None, Team::Red, Point::new(x, 860.))
+            .unwrap();
+    }
+    for _ in 0..25 {
+        world.step();
+    }
+    let field = world.game().view(Team::Blue).field;
+    let facing = field.units.iter().find(|u| u.id == id).unwrap().facing;
+    world.kill(id).unwrap();
+    world.step();
+    for team in [Team::Blue, Team::Red] {
+        let field = world.game().view(team).field;
+        let faces: Vec<_> = field
+            .projectiles
+            .iter()
+            .filter(|p| p.owner == id)
+            .map(|p| super::super::frame::shot(p)["releaseFacing"].clone())
+            .collect();
+        assert_eq!(faces, [json!(facing), json!(facing)]);
+    }
+}
+
+#[test]
 fn a_homing_arrow_losing_its_target_has_no_impact_sound() {
     check_in_flight_death(true);
 }

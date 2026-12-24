@@ -19,11 +19,8 @@ impl Battle {
         changes: &mut Vec<Change>,
     ) {
         let a = &self.actors[&ctx.caster];
-        let radius = if s["radius_from_attack_range"] == true {
-            a.def.range + a.def.radius
-        } else {
-            stat(s, "radius", 0.)
-        };
+        let attack_range = s["radius_from_attack_range"] == true;
+        let radius = stat(s, "radius", 0.);
         if s["id"] == "malphite.ground-slam" {
             self.effect_paths.push(crate::model::EffectPath {
                 source_kind: None,
@@ -47,10 +44,15 @@ impl Battle {
             .actors
             .values()
             .filter(|b| {
+                let body = Body::from(*b);
                 b.team != ctx.team
-                    && Body::from(*b).allows(ctx.team, ctx.source_pos)
+                    && body.allows(ctx.team, ctx.source_pos)
                     && (s["ground_only"] != true || b.def.layer == crate::Layer::Ground)
-                    && (b.pos - ctx.origin).length() <= radius + b.def.radius
+                    && if attack_range {
+                        body.in_attack_range(a)
+                    } else {
+                        (b.pos - ctx.origin).length() <= radius + b.def.radius
+                    }
             })
             .map(|b| b.id)
             .collect();

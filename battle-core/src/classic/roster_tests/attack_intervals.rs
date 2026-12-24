@@ -8,6 +8,7 @@ fn first_swing_checks_both_radii_and_the_current_forms_air_permission() {
     for (kind, alternate, range, air) in [
         ("princess_tower", false, 240., true),
         ("sun_disc", false, 400., true),
+        ("jack_in_the_box", false, 160., true),
         ("aatrox", false, 64., false),
         ("aatrox", true, 64., true),
         ("jayce", false, 180., true),

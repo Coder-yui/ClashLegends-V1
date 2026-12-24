@@ -119,6 +119,7 @@ impl Battle {
         self.lifecycle_step();
         self.advance_production();
         contact::resolve(&self.map, &mut self.actors, self.tick, false);
+        self.reveal_traps();
         self.decide_actions();
         self.move_and_resolve_hits();
         self.finish_poses();
