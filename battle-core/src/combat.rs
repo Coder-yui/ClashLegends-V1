@@ -40,6 +40,12 @@ pub(crate) fn decide(
     let (movement, attack, damage_rate) = a.rates();
     let rate = u64::from(attack);
     a.attack_clock += rate;
+    if matches!(
+        a.activity,
+        Activity::Folding | Activity::Dormant | Activity::Waking
+    ) {
+        return;
+    }
     if a.disabled() || a.def.action == Action::Idle {
         a.activity = if a.flight.is_some() {
             Activity::Displaced

@@ -44,7 +44,7 @@ impl Battle {
         let a = self.actors.get_mut(&id).ok_or(Error::NoTarget)?;
         if a.card_state.status.immunity > self.tick
             || a.card_state.status.untargetable > self.tick
-            || a.card_state.lifecycle.dormant
+            || a.activity.sleep_protected()
             || a.def.role == Role::Nexus
             || (a.has(Control::Stasis) && kind != Control::Stasis)
         {

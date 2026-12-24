@@ -297,7 +297,7 @@ impl Workbench {
             .ok_or(MatchError::NoAbility)?;
         if actor.has(Control::Stasis)
             || actor.card_state.status.untargetable > tick
-            || actor.card_state.lifecycle.dormant
+            || actor.activity.sleep_protected()
             || actor.card_state.status.immunity > tick
             || actor.def.role == crate::Role::Nexus
         {

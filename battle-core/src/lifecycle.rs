@@ -2,6 +2,29 @@
 use crate::{classic::units, Activity, Actor, Battle, Control, Fact, Id, Point, Team, UnitDef};
 
 impl Actor {
+    // Only count quiet time after combat has resolved a lost windup or recovery.
+    pub(crate) fn check_sleep_delay(&mut self, view: &crate::targeting::Perception, tick: u64) {
+        let Some(cycle) = self.def.lifecycle.sleep else {
+            return;
+        };
+        if self.activity != Activity::Idle
+            || self.disabled()
+            || view
+                .bodies
+                .values()
+                .any(|&b| b.alerts(self, cycle.alert_range))
+        {
+            self.card_state.lifecycle.alert_lost_at = None;
+            return;
+        }
+        let quiet = self.card_state.lifecycle.alert_lost_at.get_or_insert(tick);
+        if tick - *quiet >= u64::from(cycle.delay) {
+            self.card_state.lifecycle.alert_lost_at = None;
+            self.target = None;
+            self.activity = Activity::Folding;
+        }
+    }
+
     pub(crate) fn begin_deployment(&mut self, ticks: u32) {
         self.ready_tick = self.deploy_start + u64::from(ticks);
         self.activity = Activity::Deploying;
@@ -13,8 +36,18 @@ pub struct SpawnBatch {
     pub unit: fn() -> UnitDef,
     pub count: u8,
 }
+#[derive(Clone, Copy, Debug)]
+pub struct SleepCycle {
+    pub alert_range: f64,
+    pub delay: u32,
+    pub fold: u32,
+    pub wake: u32,
+    /// Per mille of normal health decay during stable sleep.
+    pub decay_rate: i64,
+}
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Lifecycle {
+    pub sleep: Option<SleepCycle>,
     pub footprint: u8,
     /// A decaying building loses its nominal maximum health over this period.
     pub decay_ticks: u32,
@@ -79,6 +112,54 @@ impl Battle {
         q.nearest(pos, if team == Team::Blue { -1. } else { 1. })
             .ok_or(crate::Error::InvalidPoint)
     }
+    // Resolve deadlines before spells can select targets on the boundary tick.
+    pub(crate) fn finish_turret_transitions(&mut self) {
+        let mut folded = Vec::new();
+        for a in self.actors.values_mut() {
+            let Some(cycle) = a.def.lifecycle.sleep else {
+                continue;
+            };
+            let (ticks, next) = match a.activity {
+                Activity::Folding => (cycle.fold, Activity::Dormant),
+                Activity::Waking => (cycle.wake, Activity::Idle),
+                _ => continue,
+            };
+            if self.tick >= a.since + u64::from(ticks) {
+                a.activity = next;
+                if next == Activity::Dormant {
+                    folded.push(a.id);
+                }
+            }
+        }
+        for id in folded {
+            self.recheck_projectiles_targeting(id);
+        }
+    }
+
+    pub(crate) fn wake_turrets(&mut self) {
+        use crate::targeting::Body;
+        let mut wake = Vec::new();
+        for a in self
+            .actors
+            .values()
+            .filter(|a| a.activity == Activity::Dormant)
+        {
+            let Some(cycle) = a.def.lifecycle.sleep else {
+                continue;
+            };
+            if self
+                .actors
+                .values()
+                .any(|b| Body::from(b).alerts(a, cycle.alert_range))
+            {
+                wake.push(a.id);
+            }
+        }
+        for id in wake {
+            self.actors.get_mut(&id).unwrap().activity = Activity::Waking;
+        }
+    }
+
     pub(crate) fn lifecycle_step(&mut self) {
         let mut batches = vec![];
         for a in self.actors.values_mut() {
@@ -94,10 +175,15 @@ impl Battle {
                         .buff_spec
                         .is_some_and(|s| s["pause_lifespan"] == true))
             {
-                a.decay_carry += i64::from(a.def.hp);
-                let decay =
-                    (a.decay_carry + i64::from(spec.decay_ticks) / 2) / i64::from(spec.decay_ticks);
-                a.decay_carry -= decay * i64::from(spec.decay_ticks);
+                // Preserve the same fractional remainder across sleep and wake.
+                let rate = match spec.sleep {
+                    Some(cycle) if a.activity == Activity::Dormant => cycle.decay_rate,
+                    _ => 1000,
+                };
+                let period = i64::from(spec.decay_ticks) * 1000;
+                a.decay_carry += i64::from(a.def.hp) * rate;
+                let decay = (a.decay_carry + period / 2) / period;
+                a.decay_carry -= decay * period;
                 a.hp = (a.hp - decay as i32).max(0);
             }
             if a.hp == 0 {

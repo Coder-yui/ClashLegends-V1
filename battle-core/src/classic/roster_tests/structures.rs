@@ -1,18 +1,9 @@
 use super::*;
 
 #[test]
-fn evolution_turret_wakes_on_the_first_swing_even_for_a_late_air_spawn() {
+fn evolution_turret_late_air_spawn_wakes_before_the_first_swing() {
     for (rate, offset) in [(500, 9), (1000, 4), (1500, 3), (2000, 2)] {
-        let mut b = practice_field();
-        let id = b
-            .spawn(
-                Team::Blue,
-                Point::new(300., 500.),
-                units::unit("evolution_turret"),
-            )
-            .unwrap();
-        b.step(&[]);
-        assert!(b.actors[&id].card_state.lifecycle.dormant);
+        let (mut b, id) = sleeping_turret();
         b.begin_step();
         let mut air = target_dummy(500);
         air.layer = crate::Layer::Air;
@@ -24,8 +15,14 @@ fn evolution_turret_wakes_on_the_first_swing_even_for_a_late_air_spawn() {
             until: 100,
         });
         b.finish_step();
+        let wake = b.tick;
+        while b.tick < wake + 20 {
+            let a = &b.actors[&id];
+            assert_eq!((a.activity, a.since), (Activity::Waking, wake));
+            assert!(a.attack.is_none() && a.target.is_none());
+            b.step(&[]);
+        }
         let a = &b.actors[&id];
-        assert!(!a.card_state.lifecycle.dormant);
         let start = b.tick;
         assert_eq!(a.attack.unwrap().start, start);
         while b.tick < start + offset + 8 {
@@ -39,6 +36,221 @@ fn evolution_turret_wakes_on_the_first_swing_even_for_a_late_air_spawn() {
             .collect();
         assert_eq!(shots[0], start + offset);
         assert_eq!(b.actors[&target].hp, 430);
+    }
+}
+
+fn evolution_field() -> (Battle, Id) {
+    let mut b = practice_field();
+    let id = b
+        .spawn(
+            Team::Blue,
+            Point::new(300., 500.),
+            units::unit("evolution_turret"),
+        )
+        .unwrap();
+    (b, id)
+}
+
+fn sleeping_turret() -> (Battle, Id) {
+    let (mut b, id) = evolution_field();
+    for t in 1..=31 {
+        b.step(&[]);
+        let a = &b.actors[&id];
+        let phase = match t {
+            1..=10 => Activity::Idle,
+            11..=30 => Activity::Folding,
+            _ => Activity::Dormant,
+        };
+        assert_eq!(a.activity, phase, "{t}");
+        assert_eq!(
+            a.bar_indicators(t).is_some_and(|bar| bar.untargetable),
+            t == 31
+        );
+    }
+    (b, id)
+}
+
+#[test]
+fn evolution_turret_alert_and_attack_have_separate_inclusive_edges() {
+    let (mut b, id) = sleeping_turret();
+    let dummy = target_dummy(500);
+    let edge = 300. + 25. + dummy.radius;
+    let target = b
+        .spawn(Team::Red, Point::new(edge + 260.001, 500.), dummy)
+        .unwrap();
+    b.step(&[]);
+    assert_eq!(b.actors[&id].activity, Activity::Dormant);
+    b.actors.get_mut(&target).unwrap().pos.x = edge + 260.;
+    b.step(&[]);
+    assert_eq!(b.actors[&id].activity, Activity::Waking);
+    for _ in 0..55 {
+        b.step(&[]);
+    }
+    assert_eq!(b.actors[&id].activity, Activity::Idle);
+    assert!(b.actors[&id].attack.is_none());
+    b.actors.get_mut(&target).unwrap().pos.x = edge + 220.001;
+    b.step(&[]);
+    assert!(b.actors[&id].attack.is_none());
+    b.actors.get_mut(&target).unwrap().pos.x = edge + 220.;
+    b.step(&[]);
+    assert_eq!(b.actors[&id].attack.unwrap().start, b.tick);
+}
+
+#[test]
+fn evolution_turret_commits_fold_and_wake_but_resets_quiet_time() {
+    let (mut b, id) = evolution_field();
+    for _ in 0..10 {
+        b.step(&[]);
+    }
+    let target = b
+        .spawn(Team::Red, Point::new(300., 300.), target_dummy(500))
+        .unwrap();
+    b.step(&[]);
+    assert_eq!(b.actors[&id].activity, Activity::Windup);
+    b.actors.get_mut(&target).unwrap().pos.y = 100.;
+    // A pending swing retains its original target until the release check.
+    for _ in 0..3 {
+        b.step(&[]);
+        assert_eq!(b.actors[&id].activity, Activity::Windup);
+    }
+    for _ in 0..10 {
+        b.step(&[]);
+        assert_eq!(b.actors[&id].activity, Activity::Idle);
+    }
+    b.step(&[]);
+    assert_eq!(b.actors[&id].activity, Activity::Folding);
+    b.actors.get_mut(&target).unwrap().pos.y = 300.;
+    for _ in 0..19 {
+        b.step(&[]);
+        let a = &b.actors[&id];
+        assert_eq!(a.activity, Activity::Folding);
+        assert!(
+            a.attack.is_none() && !a.bar_indicators(b.tick).is_some_and(|bar| bar.untargetable)
+        );
+    }
+    b.step(&[]);
+    let hp = b.actors[&id].hp;
+    b.actors.get_mut(&target).unwrap().pos.y = 100.;
+    for _ in 0..20 {
+        assert_eq!(b.actors[&id].activity, Activity::Waking);
+        b.step(&[]);
+    }
+    assert_eq!(b.actors[&id].activity, Activity::Idle);
+    assert_eq!(hp - b.actors[&id].hp, 30);
+    for _ in 0..10 {
+        b.step(&[]);
+    }
+    assert_eq!(b.actors[&id].activity, Activity::Folding);
+}
+
+#[test]
+fn evolution_turret_interrupts_folding_and_waits_after_control_ends() {
+    for control in [Control::Stun, Control::Freeze, Control::Stasis] {
+        let (mut b, id) = evolution_field();
+        for _ in 0..30 {
+            b.step(&[]);
+        }
+        assert_eq!(b.actors[&id].activity, Activity::Folding);
+        b.control(id, control, 4).unwrap();
+        for _ in 0..14 {
+            b.step(&[]);
+            assert_eq!(b.actors[&id].activity, Activity::Idle);
+        }
+        b.step(&[]);
+        assert_eq!(b.actors[&id].activity, Activity::Folding);
+        assert_eq!(b.actors[&id].since, 45);
+    }
+}
+
+#[test]
+fn evolution_turret_protects_both_teams_and_halves_only_sleep_decay() {
+    let (mut b, id) = sleeping_turret();
+    for phase in [Activity::Dormant, Activity::Waking] {
+        let hp = b.actors[&id].hp;
+        if phase == Activity::Waking {
+            b.spawn(Team::Red, Point::new(300., 300.), target_dummy(500))
+                .unwrap();
+        }
+        for _ in 0..20 {
+            b.step(&[]);
+            let a = &b.actors[&id];
+            assert_eq!(a.activity, phase);
+            let body = crate::targeting::Body::from(a);
+            for team in [Team::Red, Team::Blue] {
+                assert!(!body.allows(team, a.pos));
+            }
+            assert!(a.bar_indicators(b.tick).is_some_and(|bar| bar.untargetable));
+            assert_eq!(b.control(id, Control::Stun, 1), Err(Error::Controlled));
+        }
+        assert_eq!(
+            hp - b.actors[&id].hp,
+            if phase == Activity::Dormant { 15 } else { 30 }
+        );
+    }
+    b.step(&[]);
+    assert_eq!(b.actors[&id].activity, Activity::Windup);
+    assert!(!b.actors[&id]
+        .bar_indicators(b.tick)
+        .is_some_and(|bar| bar.untargetable));
+}
+
+#[test]
+fn evolution_turret_breaks_an_inflight_lock_only_when_fully_folded() {
+    let (mut b, id) = evolution_field();
+    let mut ranged = UnitDef::ranged();
+    ranged.sight = 400.;
+    ranged.range = 400.;
+    ranged.speed = 0.;
+    let crate::Action::Shot { ref mut speed, .. } = ranged.action else {
+        panic!()
+    };
+    *speed = 50.;
+    let foe = b.spawn(Team::Red, Point::new(300., 150.), ranged).unwrap();
+    for _ in 0..30 {
+        b.step(&[]);
+    }
+    assert_eq!(b.actors[&id].activity, Activity::Folding);
+    assert_eq!(b.actors[&foe].target, Some(id));
+    let shot = b.shots.iter().find(|p| p.owner == foe).unwrap().id;
+    b.step(&[]);
+    assert_eq!(b.actors[&id].activity, Activity::Dormant);
+    assert_eq!(b.actors[&foe].target, None);
+    assert!(b
+        .drain_events()
+        .any(|e| matches!(e.fact, Fact::ProjectileLost(n) if n==shot)));
+    b.actors.get_mut(&foe).unwrap().pos.y = 300.;
+    for _ in 0..20 {
+        b.step(&[]);
+        assert_eq!(b.actors[&foe].target, None);
+    }
+    b.step(&[]);
+    assert_eq!(b.actors[&foe].target, Some(id));
+}
+
+#[test]
+fn evolution_turret_self_repair_does_not_cancel_sleep_or_wake() {
+    for phase in [Activity::Dormant, Activity::Waking] {
+        let mut g = game("evolution_turret", 0);
+        let pos = Point::new(140., 900.);
+        play(&mut g, "evolution_turret", pos).unwrap();
+        let id = g.players[0].active[0].unwrap().caster;
+        let ready = g.battle.actors[&id].ready_tick;
+        while g.tick() < ready + 30 {
+            g.step(&[]);
+        }
+        assert_eq!(g.battle.actors[&id].activity, Activity::Dormant);
+        if phase == Activity::Waking {
+            g.battle
+                .spawn(Team::Red, Point::new(140., 700.), target_dummy(500))
+                .unwrap();
+            g.step(&[]);
+        }
+        g.battle.actors.get_mut(&id).unwrap().hp = 200;
+        let since = g.battle.actors[&id].since;
+        cast(&mut g).unwrap();
+        let a = &g.battle.actors[&id];
+        assert_eq!((a.activity, a.since), (phase, since));
+        assert!((438..=440).contains(&a.hp));
     }
 }
 

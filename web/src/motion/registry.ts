@@ -4,6 +4,7 @@ import rosterData from "../roster-models.json" with { type: "json" };
 import { ticksPerSecond } from "../battle/time.ts";
 import { discDeath } from "../bindings/sun-disc.ts";
 import { rigFor } from "./rig.ts";
+import rules from "../../../content/battle_rules.json" with { type: "json" };
 
 export interface ActionClip {
   clip: string;
@@ -52,7 +53,7 @@ export interface ModelProfile {
   deployTail?: boolean;
   channel?: string;
   channelEnter?: string;
-  dormant?: string;
+  sleep?: Record<"Folding" | "Dormant" | "Waking", ActionClip>;
   intro?: { hold: string; clip: string; ticks: number };
   idleCycle?: string[];
   additive?: string;
@@ -262,12 +263,10 @@ export const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]>
   }),
   evolution_turret: building("evolution_turret", "Idle1", "Death", {
     hand: "Rocket",
-    dormant: "Deactivate_Idle",
-    transitions: {
-      "*>dormant": { clip: "Deactivate" },
-      // Activate shares Spawn's underground launch. Resume at foot contact.
-      "Deactivate_Idle>*": { clip: "Activate", clipStart: 18 / 30, ticks: 4 },
-      "Deactivate>*": { clip: "Activate", clipStart: 18 / 30, ticks: 4 },
+    sleep: {
+      Folding: { clip: "Deactivate", ticks: Math.ceil(rules.evolution_turret.fold_duration * ticksPerSecond) },
+      Dormant: { clip: "Deactivate_Idle" },
+      Waking: { clip: "Activate", ticks: Math.ceil(rules.evolution_turret.wake_duration * ticksPerSecond) },
     },
     deploy: "Spawn",
     attacks: attacks(standardAttacks),

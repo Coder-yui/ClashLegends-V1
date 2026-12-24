@@ -56,6 +56,13 @@ func _initialize() -> void:
 	cards.siege_minion.active_skills[0].body_scale_multiplier = 1.3
 	cards.super_minion.active_skills[0].body_scale_multiplier = 1.15
 	cards.siege_minion.active_skills[0].projectile_explosion_radius = 60.0
+	var evolution: Dictionary = cards.evolution_turret
+	evolution.erase("dormant_without_targets")
+	evolution.alert_range = 260.0
+	evolution.sleep_delay = 0.5
+	evolution.fold_duration = 1.0
+	evolution.wake_duration = 1.0
+	evolution.dormant_decay_multiplier = 0.5
 	cards.apex_turret.splash_radius = 40.0
 	var beam: Dictionary = cards.apex_turret.active_skills[0]
 	cards.apex_turret.active_skills[0] = {

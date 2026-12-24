@@ -26,20 +26,18 @@ export function clipRoles(profile: ModelProfile): Map<string, string> {
   for (const action of Object.values(profile.casts ?? {}))
     add(action.clip, "施法");
   add(profile.empoweredAttack?.clip, "强化普攻");
-  add(profile.dormant, "休眠");
+  add(profile.sleep?.Folding.clip, "进入休眠");
+  add(profile.sleep?.Dormant.clip, "休眠");
+  add(profile.sleep?.Waking.clip, "正在唤醒");
   add(profile.events?.hit?.clip, "受击");
   add(profile.events?.summon?.clip, "召唤");
   add(profile.setupPose, "挂点基础姿态");
   add(profile.channelEnter, "引导起手");
   add(profile.channel, "持续引导");
   for (const [edge, action] of Object.entries(profile.transitions ?? {})) {
-    const role = edge.endsWith(">dormant")
-      ? "进入休眠"
-      : edge.endsWith(">*")
-        ? "唤醒"
-        : edge.endsWith(">run") || edge.endsWith(">full_resource_move")
-          ? "衔接移动"
-          : "衔接待机";
+    const role = edge.endsWith(">run") || edge.endsWith(">full_resource_move")
+      ? "衔接移动"
+      : "衔接待机";
     add(action.clip, role);
   }
   if (profile.surfaceMode === "tower") {

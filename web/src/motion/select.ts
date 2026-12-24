@@ -59,8 +59,11 @@ function selectMotion(u: Unit, profile: ModelProfile, tick: number, endedAt?: nu
       end: profile.deploy === profile.idle && !profile.deployTail ? undefined : u.readyTick,
       tail: profile.deployTail,
     };
-  if (profile.dormant && u.dormant)
-    return { clip: profile.dormant, key: "dormant", start: u.since };
+  if (profile.sleep && (u.activity === "Folding" || u.activity === "Dormant" || u.activity === "Waking")) {
+    const { clip, ticks } = profile.sleep[u.activity];
+    return { clip, key: u.activity + ":" + u.since, start: u.since,
+      end: ticks === undefined ? undefined : u.since + ticks };
+  }
   const cast = u.skill && profile.casts?.[u.skill];
   if (cast && tick < u.castEnd) {
     return {

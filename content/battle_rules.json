@@ -791,7 +791,11 @@
 		"can_attack_air": true,
 		"cost": 4,
 		"damage": 70,
-		"dormant_without_targets": true,
+		"alert_range": 260.0,
+		"sleep_delay": 0.5,
+		"fold_duration": 1.0,
+		"wake_duration": 1.0,
+		"dormant_decay_multiplier": 0.5,
 		"footprint_tiles": [
 			2,
 			2

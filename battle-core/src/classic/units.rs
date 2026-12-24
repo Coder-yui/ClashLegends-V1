@@ -117,6 +117,15 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value, alternate: bool) 
             reload: ceil_ticks(stat(s, "reload_duration", 0.)),
         },
         lifecycle: Lifecycle {
+            sleep: s["alert_range"]
+                .as_f64()
+                .map(|alert_range| crate::SleepCycle {
+                    alert_range,
+                    delay: ceil_ticks(stat(s, "sleep_delay", 0.)),
+                    fold: ceil_ticks(stat(s, "fold_duration", 0.)),
+                    wake: ceil_ticks(stat(s, "wake_duration", 0.)),
+                    decay_rate: (stat(s, "dormant_decay_multiplier", 1.) * 1000.).round() as i64,
+                }),
             rebirth: if key == "anivia" {
                 UnitDef::phoenix().lifecycle.rebirth
             } else {

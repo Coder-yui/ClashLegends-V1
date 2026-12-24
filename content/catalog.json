@@ -1,5 +1,5 @@
 {
-  "version": "61bc6190-2e79c5387a3a",
+  "version": "61bc6190-9995b5068a96",
   "cards": [
     {
       "id": "aatrox",
@@ -220,7 +220,7 @@
         {
           "id": "demacian_standard.golden-aegis",
           "name": "黄金圣盾",
-          "description": "旗杆中心4格内友军获得120护盾，持续3秒，包含自身、建筑、防御塔与水晶。范围内敌方单位减速35%，持续2秒，不造成伤害。",
+          "description": "军旗自身和周围 4 格内的友方地面、空中部队获得 120 点护盾，持续 3 秒。范围内敌方部队移速降低 35%，持续 2 秒，不造成伤害。",
           "image": "/play/media/battle/demacian_standard_0.webp"
         }
       ]
@@ -260,7 +260,7 @@
     {
       "id": "evolution_turret",
       "name": "H-28G进化炮台",
-      "description": "对空对地的远程炮台。射程内没有可攻击敌人时收缩待机，敌方不可选取；敌人进入射程后立即恢复攻击。标称自然寿命24秒。",
+      "description": "对空对地。警戒范围 6.5 格内连续 0.5 秒没有敌军后，花 1 秒收起，可被控制打断。休眠时自然衰血减半。敌军进入警戒范围后，花 1 秒唤醒。休眠和唤醒期间双方均不可选中。",
       "type": "building",
       "cost": 4,
       "image": "/play/media/evolution_turret.webp",

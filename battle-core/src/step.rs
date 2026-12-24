@@ -22,6 +22,7 @@ impl Battle {
         self.effect_paths
             .retain(|p| p.end > self.tick || p.kind == "nexus");
         self.tick += 1;
+        self.finish_turret_transitions();
         if !self.scheduled_phases.is_empty() {
             for (due, source, phase, pos) in std::mem::take(&mut self.scheduled_phases) {
                 if due <= self.tick {
@@ -113,6 +114,8 @@ impl Battle {
     }
 
     pub(super) fn finish_step(&mut self) {
+        // Include this step's deployments before decay, targeting and attacks.
+        self.wake_turrets();
         self.lifecycle_step();
         self.advance_production();
         contact::resolve(&self.map, &mut self.actors, self.tick, false);
@@ -167,15 +170,13 @@ impl Battle {
                     &mut out,
                 )
             }
+            a.check_sleep_delay(&view, self.tick);
             a.update_attack_pose(self.tick);
             let cycle = out.facts[start..]
                 .iter()
                 .any(|f| matches!(f, Fact::AttackStarted(_, _)));
             a.update_action_pose(self.tick, cycle, &view);
             if cycle {
-                // A new target may have deployed after the start-of-step aura scan.
-                // The first windup and the tower's wake must be published together.
-                a.card_state.lifecycle.dormant = false;
                 a.card_state.status.last_stealth_break = self.tick;
                 a.hidden_until = 0;
             }

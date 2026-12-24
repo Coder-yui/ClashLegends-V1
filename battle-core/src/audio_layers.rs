@@ -221,7 +221,7 @@ impl Actor {
         if s.mobility.in_terrain {
             state("terrain", 0, true);
         }
-        if s.lifecycle.dormant {
+        if self.activity == Activity::Dormant {
             state("dormant", 0, false);
         }
         if self.hidden_until > tick {

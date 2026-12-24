@@ -59,6 +59,8 @@ pub(crate) fn validate_fields(rule: &Value) -> Result<(), String> {
                     | "deploy_time"
                     | "range"
                     | "sight"
+                    | "alert_range"
+                    | "dormant_decay_multiplier"
                     | "radius"
                     | "projectile_speed"
                     | "projectile_collision_radius"

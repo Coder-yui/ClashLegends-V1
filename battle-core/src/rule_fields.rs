@@ -31,7 +31,7 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     deploy_sweep_delay deploy_sweep_duration deploy_sweep_knockback deploy_sweep_mass_factor_max deploy_sweep_name
     deploy_sweep_radius deploy_time deploy_zone deployment_count deployment_formation
     deployment_shield deployment_shield_reduction deployment_spacing deployment_upgrade_id
-    description dormant_without_targets drain_duration drain_pause elixir_amount elixir_interval
+    description alert_range sleep_delay fold_duration wake_duration dormant_decay_multiplier drain_duration drain_pause elixir_amount elixir_interval
     first_strike_damage_multiplier fixed_attack_length
     fixed_attack_width footprint_tiles form_burst_delay form_cycle_interval
     form_first_attack_damage form_first_attack_health_ratio form_first_attack_structure_damage
@@ -175,7 +175,7 @@ const FLAGS: &str =
     "applies_on_hit_passive applies_on_hit_slow attack_all_in_range ballistic_attack building_only
     can_attack can_attack_air cast_move_forward cleanse_controls control_immunity copy_member_buff
     dash_backward dash_spin deploy_formation_requires_in_bounds deploy_half_only
-    deploy_ignore_structures deploy_pocket_requires_both_towers dormant_without_targets
+    deploy_ignore_structures deploy_pocket_requires_both_towers
     execute_buildings fan_inner_arc form_lifetime_after_transition from_center ground_only
     ignore_attack_speed_slow ignore_blind ignore_movement_slow independent_on_creation is_air
     is_building is_continuous_attack lifespan_hp_decay pause_lifespan permanent

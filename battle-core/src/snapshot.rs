@@ -32,7 +32,7 @@ impl Battle {
                     frozen_pose: a.frozen_pose.clone(),
                     visual: a.visual_state(self.tick),
                     bar: a.bar_indicators(self.tick),
-                    dormant: a.card_state.lifecycle.dormant,
+                    dormant: a.activity == Activity::Dormant,
                     attack_sound: a.attack_sound(self.tick),
                     cast_action: a.card_state.cast.action,
                     audio_states: a.audio_states(self.tick),

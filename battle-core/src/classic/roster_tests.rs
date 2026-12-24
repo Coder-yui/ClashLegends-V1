@@ -92,6 +92,7 @@ mod projectile_targets;
 mod shared_rules;
 mod spell_outcomes;
 mod spell_selection;
+mod standard;
 mod stats;
 mod structures;
 mod unit_skills;

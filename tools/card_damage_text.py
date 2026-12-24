@@ -14,6 +14,21 @@ def apply_damage_text(card, key, rules):
             radius = rules["siege_minion"]["active_skills"][0]["projectile_explosion_radius"]
             text += f"强化炮车发射的炮弹对主目标及半径 {radius:g} 内的其他敌人造成同额伤害。"
         skill["description"] = text
+    if key == "evolution_turret":
+        rule = rules[key]
+        card["brief" if "brief" in card else "description"] = (
+            f"对空对地。警戒范围 {rule['alert_range']/40:g} 格内连续 {rule['sleep_delay']:g} 秒没有敌军后，"
+            f"花 {rule['fold_duration']:g} 秒收起，可被控制打断。休眠时自然衰血减半。"
+            f"敌军进入警戒范围后，花 {rule['wake_duration']:g} 秒唤醒。休眠和唤醒期间双方均不可选中。")
+        for section in card.get("sections", []):
+            attrs = section.get("attributes", [])
+            if any(a["name"] == "警戒范围" for a in attrs):
+                continue
+            for i, attr in enumerate(attrs):
+                if attr["name"] == "攻击距离":
+                    radius = rule["alert_range"]
+                    attrs.insert(i + 1, {"name": "警戒范围", "value": f"{radius:g}（{radius/40:.2f}格）"})
+                    break
     if key == "apex_turret":
         s = rules[key]["active_skills"][0]
         text = (f"下一次普攻发射穿透激光，沿出弹方向扫过长 {s['length']:g}（{s['length']/40:g}格）、"
@@ -23,6 +38,15 @@ def apply_damage_text(card, key, rules):
                 skill["description"] = f"{s['name']}：{text}" if "brief" in card else text
         card["brief" if "brief" in card else "description"] = (
             f"地面防守炮台，火焰炮弹命中时对半径 {rules[key]['splash_radius']:g} 内的地面敌人造成范围伤害。可将下一次普攻强化为穿透激光。")
+    if key == "demacian_standard":
+        rule = rules[key]
+        s = rule["active_skills"][0]
+        reach = (rule["radius"] + s["radius"]) / 40
+        text = (f"军旗自身和周围 {reach:g} 格内的友方地面、空中部队获得 {s['shield']} 点护盾，持续 {s['shield_duration']:g} 秒。"
+                f"范围内敌方部队移速降低 {(1 - s['slow_multiplier']) * 100:g}%，持续 {s['slow_duration']:g} 秒，不造成伤害。")
+        for skill in card.get("skills", []):
+            if skill["id"] == s["id"]:
+                skill["description"] = f"{s['name']}使{text}" if "brief" in card else text
     if key == "sun_disc":
         rule = rules[key]
         s = rule["active_skills"][0]

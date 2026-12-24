@@ -39,7 +39,7 @@ pub use audio_layers::AudioState;
 pub use battle_audio::AttackSound;
 pub use classic::production::SummonFlight;
 pub use forms::{HealthOnChange, Rebirth, Transform};
-pub use lifecycle::{Lifecycle, SpawnBatch};
+pub use lifecycle::{Lifecycle, SleepCycle, SpawnBatch};
 pub use model::{
     Action, Activity, AttackTiming, Control, Event, Fact, Id, Projectile, Role, Snapshot, Team,
     UnitDef, UnitView, VisualState,

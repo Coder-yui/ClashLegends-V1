@@ -127,6 +127,9 @@ pub enum Activity {
     /// No previous attack is playing. Keep the target and use the idle stance.
     WaitingToAttack,
     Mending,
+    Folding,
+    Dormant,
+    Waking,
     Channeling,
     Displaced,
     Deploying,
@@ -134,6 +137,10 @@ pub enum Activity {
 }
 
 impl Activity {
+    pub(crate) fn sleep_protected(self) -> bool {
+        matches!(self, Self::Dormant | Self::Waking)
+    }
+
     pub(crate) fn walking(self) -> bool {
         matches!(self, Self::March | Self::Chase)
     }

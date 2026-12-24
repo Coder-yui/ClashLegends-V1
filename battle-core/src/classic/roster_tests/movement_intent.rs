@@ -360,28 +360,24 @@ fn world_ender_returns_to_an_in_range_target_on_the_first_ground_tick() {
 }
 
 #[test]
-fn wake_and_reveal_use_the_same_inclusive_edge_as_attacks() {
-    for kind in ["evolution_turret", "jack_in_the_box"] {
-        let mut field = practice_field();
-        let def = units::unit(kind);
-        let dummy = target_dummy(5000);
-        let reach = def.range + def.radius + dummy.radius;
-        let id = field.spawn(Team::Blue, START, def).unwrap();
-        let foe = field
-            .spawn(Team::Red, START + Point::new(reach + 0.001, 0.), dummy)
-            .unwrap();
-        field.step(&[]);
-        let a = &field.actors[&id];
-        assert!(!a.activity.walking() && a.attack.is_none());
-        assert!(a.card_state.lifecycle.dormant || a.hidden_until > 0);
-        field.actors.get_mut(&foe).unwrap().pos.x = START.x + reach + crate::skills::RANGE_EPS / 2.;
-        field.step(&[]);
-        let a = &field.actors[&id];
-        assert!(!a.card_state.lifecycle.dormant && a.hidden_until == 0);
-        assert_eq!(a.attack.unwrap().start, field.tick);
-        assert_eq!(
-            field.actors[&foe].has(Control::Stun),
-            kind == "jack_in_the_box"
-        );
-    }
+fn reveal_uses_the_same_inclusive_edge_as_attacks() {
+    let kind = "jack_in_the_box";
+    let mut field = practice_field();
+    let def = units::unit(kind);
+    let dummy = target_dummy(5000);
+    let reach = def.range + def.radius + dummy.radius;
+    let id = field.spawn(Team::Blue, START, def).unwrap();
+    let foe = field
+        .spawn(Team::Red, START + Point::new(reach + 0.001, 0.), dummy)
+        .unwrap();
+    field.step(&[]);
+    let a = &field.actors[&id];
+    assert!(!a.activity.walking() && a.attack.is_none());
+    assert!(a.hidden_until > 0);
+    field.actors.get_mut(&foe).unwrap().pos.x = START.x + reach + crate::skills::RANGE_EPS / 2.;
+    field.step(&[]);
+    let a = &field.actors[&id];
+    assert!(a.hidden_until == 0);
+    assert_eq!(a.attack.unwrap().start, field.tick);
+    assert!(field.actors[&foe].has(Control::Stun));
 }

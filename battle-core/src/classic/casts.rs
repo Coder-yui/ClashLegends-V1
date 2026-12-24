@@ -165,6 +165,8 @@ impl Battle {
     pub(crate) fn interrupt_actions(&mut self, id: Id, cause: Cause, stage: ActionStage) {
         let a = self.actors.get_mut(&id).unwrap();
         if ActionStage::BasicAttack.interrupts(cause) {
+            // Interrupt folding and discard any quiet time before this control.
+            a.card_state.lifecycle.alert_lost_at = None;
             // Losing the current action never refunds a committed strike.
             a.cancel_attack();
             if cause != Cause::Knockback {

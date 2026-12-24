@@ -13,7 +13,9 @@ const map = maps[0];
 const { placementAt, rules } = await import("../src/battle/deployment-preview.ts");
 const cases = JSON.parse(readFileSync(new URL("../../battle-core/tests/deployment-cases.json", import.meta.url)));
 for (const { card, side, point, ruin, members, occupant } of cases) {
-  const zone = map.home.map(([x,y,width,height]) => ({
+  const zone = rules[card].deploy_zone === "global"
+    ? [{x:0, y:0, width:map.width / map.tile, height:map.height / map.tile}]
+    : map.home.map(([x,y,width,height]) => ({
     x: side ? map.width / map.tile - width - x : x,
     y: side ? map.height / map.tile - height - y : y, width, height,
   }));

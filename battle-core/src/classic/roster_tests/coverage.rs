@@ -210,7 +210,8 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         checkpoints,
         [
             vec![(1000, 16283, 115), (3700, 11889, 535)],
-            vec![(1000, 13657, 137), (3615, 8557, 548)],
+            // Evolution turret wakes at 669 and fires at 693 after unfolding.
+            vec![(1000, 13657, 137), (3615, 8557, 551)],
             vec![(1000, 14685, 258), (1950, 10474, 553)],
             vec![(1000, 15693, 179), (3479, 12013, 798)],
             vec![(1000, 15896, 103), (3700, 10558, 510)],

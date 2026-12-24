@@ -318,7 +318,7 @@ mod tests {
     }
 
     #[test]
-    fn turret_history_keeps_sleep_and_wake_with_no_activity_change() {
+    fn turret_history_keeps_the_full_sleep_cycle_before_the_first_attack() {
         let mut world = Battle::new(Arena::classic()).unwrap();
         let id = world
             .spawn(Team::Blue, Point::new(300., 300.), UnitDef::melee())
@@ -327,20 +327,36 @@ mod tests {
         field.units[0].kind = "evolution_turret";
         field.units[0].structure = true;
         let mut stream = Stream::default();
-        for (tick, dormant) in [(1, false), (2, true), (3, true), (4, false)] {
+        for (tick, since, activity) in [
+            (20, 20, Activity::Idle),
+            (30, 30, Activity::Folding),
+            (50, 50, Activity::Dormant),
+            (51, 50, Activity::Dormant),
+            (60, 60, Activity::Waking),
+            (80, 80, Activity::Windup),
+        ] {
             field.tick = tick;
-            field.units[0].dormant = dormant;
+            field.units[0].activity = activity;
+            field.units[0].since = since;
+            field.units[0].dormant = activity == Activity::Dormant;
             stream.advance(&field, &[], &[]);
         }
         let history = json!(stream.history().since(None));
         let keys = history["motion"][id.to_string()]["keys"]
             .as_array()
             .unwrap();
-        assert_eq!(keys.len(), 3);
-        assert_eq!(keys[1][0], 2);
-        assert_eq!(keys[1][1]["dormant"], true);
-        assert_eq!(keys[2][0], 4);
-        assert!(keys[2][1].get("dormant").is_none());
+        assert_eq!(keys.len(), 5);
+        for (key, name) in keys
+            .iter()
+            .zip(["Idle", "Folding", "Dormant", "Waking", "Windup"])
+        {
+            assert_eq!(key[1]["activity"], name);
+            assert_eq!(key[1]["since"], key[0]);
+            assert_eq!(
+                key[1]["dormant"].as_bool().unwrap_or_default(),
+                name == "Dormant"
+            );
+        }
     }
 
     #[test]

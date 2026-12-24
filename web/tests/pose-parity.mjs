@@ -186,16 +186,19 @@ function compare(label, a, b) {
   compareBones(label, a.bones(), b.bones());
 }
 
-// Wake is an entrance to an already running windup. A short clock must not
-// fire from Activate, even when the previous clip was still folding down.
-for (const [start, windup] of [[30, 2], [46, 3], [46, 4], [46, 9]]) {
+// The host owns all three phases. Only the attack after a full wake
+// responds to attack speed. Test both a direct fold-to-wake and a long sleep.
+for (const [wake, windup] of [[50, 2], [66, 3], [120, 4], [66, 9]]) {
   const base = { ...unit("evolution_turret"), readyTick: 20 };
   const live = await rig(base);
-  const release = start + windup;
+  const start = wake + 20, release = start + windup;
   const attack = { start, release, cycle: 1, end: release + 12, released: false };
   const keys = [
     [0, { activity: "Deploying", since: 0 }],
-    [20, { activity: "Idle", since: 20, dormant: true }],
+    [20, { activity: "Idle", since: 20 }],
+    [30, { activity: "Folding", since: 30 }],
+    ...(wake > 50 ? [[50, { activity: "Dormant", since: 50, dormant: true }]] : []),
+    [wake, { activity: "Waking", since: wake }],
     [start, { activity: "Windup", since: start, attack }],
     [release, { activity: "Recover", since: release, attack: { ...attack, released: true } }],
   ];
@@ -203,24 +206,29 @@ for (const [start, windup] of [[30, 2], [46, 3], [46, 4], [46, 9]]) {
     const u = { ...base, ...keys.findLast(([at]) => at <= t)[1] };
     live.advance(u, t);
     const pose = live.player.playing(true);
-    if (t === 21) assert.equal(pose.clip, "Deactivate");
-    if (t === 41) assert.equal(pose.clip, "Deactivate_Idle");
-    if (t >= start && t < Math.min(start + 4, release)) {
+    if (t >= 30 && t < 50) {
+      assert.equal(pose.clip, "Deactivate");
+      assert.ok(Math.abs(pose.time - (t - 30) / 20) < 1e-6);
+    }
+    if (t >= 50 && t < wake) assert.equal(pose.clip, "Deactivate_Idle");
+    if (t >= wake && t < start) {
       assert.equal(pose.clip, "Activate");
-      assert.ok(pose.time >= 18 / 30);
-      const root = live.scene.getObjectByName("Root");
-      assert.ok(root.getWorldPosition(root.position.clone()).y < 35, "wake repeated Spawn's jump");
+      assert.ok(Math.abs(pose.time - (t - wake) / 20 * 32 / 30) < 1e-6);
+      if (t === wake + 8) {
+        const root = live.scene.getObjectByName("Root");
+        assert.ok(root.getWorldPosition(root.position.clone()).y > 65, "full launch arc");
+      }
     }
     if (t === release) {
       assert.equal(pose.clip, "Attack1");
       assert.equal(pose.weight, 1);
       assert.ok(Math.abs(pose.time - 12.775 / 30) < 1e-6);
     }
-    if ([21, 41, start, start + 1, release, release + 1].includes(t)) {
+    if ([30, 31, 49, 50, 51, wake, wake + 1, wake + 8, start - 1, start, start + 1, release, release + 1].includes(t)) {
       const seek = await rig(u);
       restoreMotion({ keys }, u, t, seek.p, seek.seq, seek.sample);
       seek.advance(u, t);
-      compare("turret wake / seek " + [start, windup, t], live, seek);
+      compare("turret wake / seek " + [wake, windup, t], live, seek);
     }
   }
 }

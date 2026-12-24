@@ -180,7 +180,6 @@ impl Battle {
     }
     fn update_building_auras(&mut self) {
         let mut fields = vec![];
-        let mut turrets = vec![];
         for a in self.actors.values_mut() {
             a.card_state.status.aura_attack = 1000;
             let Some(s) = a.def.rules else {
@@ -189,25 +188,9 @@ impl Battle {
             if a.ready_tick > self.tick || a.has(Control::Stasis) {
                 continue;
             }
-            if s["dormant_without_targets"] == true {
-                turrets.push(a.id);
-            }
             if s.get("haste_aura_radius").is_some() || s.get("debuff_aura_radius").is_some() {
                 fields.push((a.id, a.team, a.pos, s, a.slow_field_radius(self.tick)));
             }
-        }
-        for id in turrets {
-            let a = &self.actors[&id];
-            let dormant = !self
-                .actors
-                .values()
-                .any(|b| crate::targeting::Body::from(b).attackable_by(a));
-            self.actors
-                .get_mut(&id)
-                .unwrap()
-                .card_state
-                .lifecycle
-                .dormant = dormant;
         }
         for (id, team, pos, s, slow_radius) in fields {
             let haste = s.get("haste_aura_radius").is_some();

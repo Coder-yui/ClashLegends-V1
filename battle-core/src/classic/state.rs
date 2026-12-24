@@ -134,7 +134,7 @@ pub(crate) struct LifecycleState {
     pub(crate) deployment_group: Id,
     pub(crate) conversion: Option<(u64, Id, crate::Team, &'static Value)>,
     pub(crate) death_spawn: Option<DeathSpawn>,
-    pub(crate) dormant: bool,
+    pub(crate) alert_lost_at: Option<u64>,
     pub(crate) blast_ratio: f64,
     pub(crate) skip_reward: bool,
     pub(crate) void_empower_start: Option<u64>,

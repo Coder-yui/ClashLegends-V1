@@ -297,7 +297,7 @@ impl Actor {
                 0
             },
             untargetable: self.card_state.status.untargetable > tick
-                || self.card_state.lifecycle.dormant,
+                || self.activity.sleep_protected(),
             wounds: self.grievous_wounds,
             bleed_stacks: self
                 .card_state
