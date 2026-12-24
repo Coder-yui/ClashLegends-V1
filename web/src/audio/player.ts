@@ -357,7 +357,8 @@ export class BattleAudio {
       // Allow one extra tick for these scene changes without clipping speech or the cast.
       const { kind, phase } = item.sound;
       const extraTick = (kind === "sun_disc" && phase === "shield:cast") ||
-        (kind === "aatrox" && (phase === "spawn" || phase === "death"));
+        (kind === "aatrox" && (phase === "spawn" || phase === "death")) ||
+        (kind === "gold_ward" && (phase === "death" || phase === "bounty:gain"));
       const windowMs = canCatchUp(item.sound) ? 750 : extraTick ? 100 : 50;
       if (((shown - item.tick) * tickMs) / rate > windowMs || now > item.deadline) {
         const reason = item.deadline === Infinity ? "late" : "bank-timeout";

@@ -363,7 +363,7 @@ try {
     frame(2300, [], shields);
     frame(2301, [], [{ ...fresh, key: 2301 }, ...shields.slice(1)]);
     const swapped = [...audio.layers.values()].map(l => l.voice.sound.owner);
-    audio.prepare(base, ["sun_disc"]);
+    audio.prepare(base, ["sun_disc", "gold_ward"]);
     while (audio.preparing) await wait(10);
     audio.reset(seq);
     traces.length = 0;
@@ -373,6 +373,16 @@ try {
       frame(tick, [sound(tick, 50, "shield:cast", "sun_disc")], [], [], tick + delay);
     frame(2030, [sound(2030, 50, "hit", "sun_disc")], [], [], 2031.326);
     const solar = traces.filter(t => t.sound?.kind === "sun_disc")
+      .map(t => [t.sound.phase, t.action, t.reason ?? t.offset]);
+    audio.reset(seq);
+    traces.length = 0;
+    // An edit can retire the ward just after the current tick was sent.
+    // Its death and income must start together even on the next snapshot.
+    for (const [tick, delay] of [[2100, 1.3], [2110, 2], [2120, 2.01]]) {
+      frame(tick, [sound(tick, 50, "death", "gold_ward"),
+        sound(tick, 50, "bounty:gain", "gold_ward")], [], [], tick + delay);
+    }
+    const ward = traces.filter(t => t.sound?.kind === "gold_ward")
       .map(t => [t.sound.phase, t.action, t.reason ?? t.offset]);
     audio.prepare(base, ["aatrox"], { aatrox: "aatrox.world-ender" });
     while (audio.preparing) await wait(10);
@@ -485,7 +495,7 @@ try {
     audio.dispose();
     return {
       preloaded, finished, admitted, swapped, evolution,
-      solar, sword, pantheon, arrival,
+      solar, ward, sword, pantheon, arrival,
       one,
       crowd,
       pair,
@@ -627,6 +637,11 @@ try {
   assert.deepEqual(result.solar, [
     ["shield:cast", "play", 0], ["shield:cast", "play", 0],
     ["shield:cast", "drop", "late"], ["hit", "drop", "late"],
+  ]);
+  assert.deepEqual(result.ward, [
+    ["death", "play", 0], ["bounty:gain", "play", 0],
+    ["death", "play", 0], ["bounty:gain", "play", 0],
+    ["death", "drop", "late"], ["bounty:gain", "drop", "late"],
   ]);
   assert.deepEqual(result.sword, [
     ["deploy:voice", 0], ["death", 0], ["death:voice", 0],
