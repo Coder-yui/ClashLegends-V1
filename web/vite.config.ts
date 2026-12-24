@@ -10,7 +10,8 @@ export default defineConfig({
           if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
           if (id.endsWith("/three/build/three.core.js")) return "three-core";
           if (id.endsWith("/three/build/three.module.js")) return "three-webgl";
-          if (id.endsWith("/preparation-data.json") || id.endsWith("/card_art.json")) return "card-data";
+          if (id.endsWith("/preparation-data.json") || id.endsWith("/card_art.json") ||
+              id.endsWith("/unit-bar-styles.json")) return "card-data";
         },
       },
     },

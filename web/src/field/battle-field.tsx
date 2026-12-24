@@ -15,6 +15,7 @@ import {
 import type { DeploymentField } from "./use-deployment-input";
 import type { Card } from "../platform/api";
 import { entranceShake } from "./entrance-shake";
+import { goldRewards } from "./gold-rewards";
 import { skillNotices } from "./skill-notices";
 import { fieldMargin, fieldPoint } from "../battle/projection";
 import { drawSummonFlight } from "../battle/summon-flight";
@@ -475,6 +476,7 @@ export function Battlefield({
     let models: BattleModels | undefined;
     const mask = deploymentMask();
     const notices = skillNotices(cards);
+    const rewards = goldRewards();
     const shake = entranceShake(cards);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const paths: MovementPaths = {active: new Map(), traces: new Set()};
@@ -574,6 +576,7 @@ export function Battlefield({
           focusId,
           geometry,
         );
+        rewards(ctx!, shown, me, visualTick, reducedMotion.matches, models?.bars);
         if (placement) drawPlacement(ctx!, placement, frame, me);
         notices.draw(ctx!, shown, me, visualTick, reducedMotion.matches);
       }

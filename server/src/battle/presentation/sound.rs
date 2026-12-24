@@ -144,12 +144,16 @@ impl Step {
                     "position":{"x":0,"y":0}, "key":tick
                 }));
             }
-            Fact::ActionPhase {
-                source,
-                phase,
-                position,
-                ..
+            Fact::GoldReward {
+                source, position, ..
+            }
+            | Fact::ActionPhase {
+                source, position, ..
             } => {
+                let phase = match fact {
+                    Fact::ActionPhase { phase, .. } => *phase,
+                    _ => "bounty:gain",
+                };
                 let Some(phase) = source.audio_cue(phase) else {
                     return sounds;
                 };

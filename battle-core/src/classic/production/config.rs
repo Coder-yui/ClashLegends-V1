@@ -30,6 +30,19 @@ pub(super) struct Period {
     pub(super) trigger: DeferredTrigger,
 }
 impl Period {
+    // The authoritative deadline moves on payment, including any delay from
+    // control. Keep the bar full while overdue and on the payment frame.
+    pub(super) fn progress(&self, now: u64, ready: u64) -> (f64, f64) {
+        let due = self.trigger.due.unwrap_or(ready + self.initial);
+        let elapsed = self.interval.saturating_sub(due.saturating_sub(now));
+        let value = if now > ready && elapsed == 0 {
+            self.interval
+        } else {
+            elapsed
+        };
+        (value as f64, self.interval as f64)
+    }
+
     pub(super) fn take_due(&mut self, now: u64, ready: u64, active: Blockers) -> bool {
         self.trigger.request(ready + self.initial);
         if !self.trigger.ready(now, active) {

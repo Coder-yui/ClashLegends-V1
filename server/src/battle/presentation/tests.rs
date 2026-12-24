@@ -351,3 +351,54 @@ fn invisible_source_leaves_no_trace_in_the_other_seats_cursor() {
     );
     assert_eq!(seat.window(), json!({"after":0,"cursor":0,"events":[]}));
 }
+
+#[test]
+fn ward_payment_is_a_live_sound_with_a_separate_seekable_coin() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let id = world
+        .deploy("gold_ward", None, Team::Red, Point::new(380., 440.))
+        .unwrap()
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let mut payments = Vec::new();
+    for t in 0..=180 {
+        if t > 0 {
+            world.step();
+        }
+        if t == 150 {
+            world.kill(id).unwrap();
+        }
+        let events = world.facts();
+        for (side, stream) in streams.iter_mut().enumerate() {
+            let field = world.game().view([Team::Blue, Team::Red][side]).field;
+            stream.advance(&field, &events, &[]);
+            for (_, _, event) in stream
+                .events
+                .iter()
+                .filter(|(_, _, e)| e["tick"] == t && e["fact"]["kind"] == "goldReward")
+            {
+                let sounds = event["sounds"].as_array().unwrap();
+                assert_eq!(sounds.len(), 1);
+                assert_eq!(sounds[0]["owner"], id);
+                assert_eq!(sounds[0]["phase"], "bounty:gain");
+                assert_eq!(sounds[0]["team"], 1);
+                payments.push((side, t, event["fact"]["data"]["amount"].as_u64().unwrap()));
+            }
+            let coins = stream
+                .impact_tails()
+                .filter(|e| e["fact"]["kind"] == "goldReward")
+                .collect::<Vec<_>>();
+            assert_eq!(
+                coins.len(),
+                usize::from((120..144).contains(&t) || (150..174).contains(&t)),
+                "step {t}"
+            );
+            assert!(coins.iter().all(|e| e.get("sounds").is_none()));
+        }
+    }
+    assert_eq!(
+        payments,
+        [(0, 120, 1), (1, 120, 1), (0, 150, 2), (1, 150, 2)]
+    );
+}

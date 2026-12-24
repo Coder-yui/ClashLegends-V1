@@ -240,7 +240,9 @@ impl Battle {
 impl Actor {
     pub(crate) fn bar_indicators(&self, tick: u64) -> Option<crate::model::BarIndicators> {
         use crate::model::BarIndicators;
-        let resource = if self.card_state.equipped_skill == Some("aatrox.world-ender")
+        let resource = if let Some(income) = self.income_bar(tick) {
+            Some(income)
+        } else if self.card_state.equipped_skill == Some("aatrox.world-ender")
             && self.card_state.forms.changed
             && self
                 .card_state

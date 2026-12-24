@@ -1410,3 +1410,62 @@ fn building_displaces_ground_troops_even_in_a_paused_lab() {
         );
     }
 }
+
+#[test]
+fn ward_progress_tracks_payments_and_overdue_income_in_a_full_lab() {
+    let mut lab = Workbench::new();
+    let id = lab
+        .deploy("gold_ward", None, Team::Blue, Point::new(380., 820.))
+        .unwrap()
+        .unwrap();
+    let ready = lab.game.battle.actors[&id].ready_tick;
+    let bar = |lab: &Workbench| {
+        lab.game.battle.actors[&id]
+            .bar_indicators(lab.game.tick())
+            .and_then(|b| b.resource)
+    };
+    let payouts = |lab: &mut Workbench| {
+        lab.facts()
+            .into_iter()
+            .filter_map(|e| match e.fact {
+                crate::Fact::GoldReward { source, amount, .. } if source.owner == id => {
+                    Some((e.tick, amount))
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let advance = |lab: &mut Workbench, end| {
+        while lab.game.tick() < end {
+            lab.step();
+        }
+    };
+    lab.game.players[0].gold = 10;
+    assert_eq!(bar(&lab), None);
+    for (age, value) in [
+        (0, 0.),
+        (50, 50.),
+        (99, 99.),
+        (100, 100.),
+        (101, 1.),
+        (199, 99.),
+    ] {
+        advance(&mut lab, ready + age);
+        assert_eq!(bar(&lab), Some((value, 100.)));
+    }
+    assert_eq!(payouts(&mut lab), [(ready + 100, 1)]);
+    lab.control(id, Control::Freeze).unwrap();
+    advance(&mut lab, ready + 205);
+    assert_eq!(bar(&lab), Some((100., 100.)));
+    assert!(payouts(&mut lab).is_empty());
+    advance(&mut lab, ready + 225);
+    let delayed = payouts(&mut lab);
+    assert_eq!(delayed.len(), 1);
+    let paid = delayed[0].0;
+    assert_eq!(bar(&lab), Some(((lab.game.tick() - paid) as f64, 100.)));
+    advance(&mut lab, paid + 100);
+    assert_eq!(payouts(&mut lab), [(paid + 100, 1)]);
+    lab.kill(id).unwrap();
+    assert_eq!(payouts(&mut lab), [(paid + 100, 2)]);
+    assert!(payouts(&mut lab).is_empty());
+}

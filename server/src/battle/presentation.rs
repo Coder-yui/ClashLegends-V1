@@ -86,6 +86,7 @@ impl Stream {
                 | Fact::FormChanged { id, .. }
                 | Fact::Cast { caster: id, .. } => unit(id),
                 Fact::FirstWave => true,
+                Fact::GoldReward { source, .. } => unit(&source.owner),
                 Fact::ActionPhase {
                     source,
                     target,
@@ -169,6 +170,7 @@ impl Stream {
                 // the cursor. Lifetimes are upper bounds in 20 Hz steps, shortened by
                 // the renderer when the last native emitter finishes.
                 let lifetime = match event.fact {
+                    Fact::GoldReward { .. } => 24,
                     Fact::Cast {
                         skill: Some("sun_disc.solar-aegis"),
                         ..

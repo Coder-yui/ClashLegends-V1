@@ -29,7 +29,7 @@ try {
       }
     };
   });
-  await page.goto(base + "/play/workbench");
+  await page.goto(base + "/play/workbench?battleMetrics");
   const field = page.locator(".battle-overlay");
   await page.waitForFunction(() =>
     document.querySelector(".wb-stats")?.textContent.includes("模型 6"),
@@ -243,9 +243,54 @@ try {
       return false;
     }, team);
   }
+  // Read the actual reward draws and playback in the live workbench
+  // alongside the server clock, including the next charge.
+  await clock(true);
+  await edit({action: "clear"});
+  await page.waitForFunction(() => frame.lab.paused && frame.tick === 0);
+  await page.keyboard.press("Shift");
+  await page.evaluate(() => {
+    window.ward = { widths: [], texts: new Set(), coins: 0, plays: [] };
+    const canvas = document.querySelector(".battle-overlay");
+    const ctx = canvas.getContext("2d");
+    const {fillRect, fillText, drawImage} = ctx;
+    ctx.fillRect = function(x, y, width, height) {
+      if (this.fillStyle === "#ffcb47" && height === 3) ward.widths.push(width);
+      fillRect.call(this, x, y, width, height);
+    };
+    ctx.fillText = function(text, ...args) {
+      if (text === "+1" || text === "+2") ward.texts.add(text);
+      fillText.call(this, text, ...args);
+    };
+    ctx.drawImage = function(img, ...args) {
+      if (img.src?.endsWith("/battle/coin.svg")) ward.coins++;
+      drawImage.call(this, img, ...args);
+    };
+    canvas.addEventListener("battle-audio", ({detail}) => {
+      if (detail.action === "play" && detail.sound?.kind === "gold_ward" &&
+          detail.sound.phase === "bounty:gain") ward.plays.push(detail.tick);
+    });
+  });
+  await edit({action: "deploy", card: "gold_ward", team: 0, x: 380, y: 820});
+  await page.waitForFunction(() => frame.units.some(u => u.kind === "gold_ward"));
+  const ward = await page.evaluate(() => frame.units.find(u => u.kind === "gold_ward"));
+  await clock(false);
+  await page.waitForFunction(() => window.ward.texts.has("+1") && window.ward.coins > 0 &&
+    window.ward.plays.length && window.ward.widths.at(-1) < Math.max(...window.ward.widths) / 3);
+  // Test a distinct death payout after the first 24-tick notice has expired.
+  await page.waitForFunction(ready => frame.tick >= ready + 130, ward.readyTick);
+  await edit({action: "select", id: ward.id});
+  await edit({action: "kill", id: ward.id});
+  await page.waitForFunction(() => window.ward.texts.has("+2"));
+  await page.waitForFunction(() => window.ward.plays.length >= 2);
+  await clock(true);
+  const sounds = await page.evaluate(() => window.ward.plays);
+  assert.equal(sounds.length, 2);
+  assert.equal(sounds[0], ward.readyTick + 100);
+  assert.ok(sounds[1] > sounds[0]);
   assert.deepEqual(errors, []);
   console.log(
-    "Six objective anchors, full-health hiding, shield compression and expiry, and excess HP with shield passed.",
+    "Six objective anchors, full-health hiding, shield compression and expiry, excess HP with shield and ward income passed.",
     shielded,
   );
 } finally {

@@ -138,3 +138,36 @@ fn crab_bounty_tracks_spells_delayed_summons_and_shared_defenses() {
         assert_eq!(gold(&game), expected);
     }
 }
+
+#[test]
+fn ward_notices_use_the_owners_actual_gain_after_the_wallet_cap() {
+    let mut game = doubles("gold_ward");
+    game.players[2].gold = 10;
+    deploy(&mut game, 2, "gold_ward", Point::new(220., 860.));
+    let id = game.players[2].active[0].unwrap().caster;
+    let ready = game.battle.actors[&id].ready_tick;
+    let payouts = |game: &mut ClassicMatch| {
+        game.drain_events()
+            .filter_map(|event| match event.fact {
+                crate::Fact::GoldReward { source, amount, .. } if source.owner == id => {
+                    Some(amount)
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    game.players[2].gold = 10;
+    game.battle.tick = ready + 100;
+    game.collect_income();
+    assert!(payouts(&mut game).is_empty());
+    game.players[2].gold = 8;
+    game.battle.tick += 100;
+    game.collect_income();
+    assert_eq!(game.players[2].gold, 9);
+    assert_eq!(payouts(&mut game), [1]);
+    game.battle.actors.get_mut(&id).unwrap().hp = 0;
+    game.battle.remove_dead();
+    game.spell_deaths();
+    assert_eq!(game.players[2].gold, 10);
+    assert_eq!(payouts(&mut game), [1]);
+}

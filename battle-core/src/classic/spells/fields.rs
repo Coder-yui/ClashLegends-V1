@@ -290,14 +290,15 @@ impl ClassicMatch {
                     continue;
                 }
                 if let Some(n) = s[field].as_f64() {
+                    if side == team {
+                        self.grant_ward_gold(d.owner_seat, d.sound, d.pos, n as u8);
+                        continue;
+                    }
                     self.battle
                         .action_phase(d.sound, "bounty:gain", d.pos, None);
-                    let recipient = if side == team {
-                        Some(d.owner_seat)
-                    } else {
-                        d.killed_by
-                            .filter(|&seat| super::super::seat_team(seat) == side)
-                    };
+                    let recipient = d
+                        .killed_by
+                        .filter(|&seat| super::super::seat_team(seat) == side);
                     if let Some(seat) = recipient {
                         let p = &mut self.players[seat];
                         p.gold = (p.gold + n as u8).min(10);

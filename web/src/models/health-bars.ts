@@ -310,10 +310,12 @@ export function drawHealthBar(
     const value = end === undefined
       ? snapshotValue
       : Math.max(0, Math.min(max, end - tick));
-    const count = Number.isInteger(max) && max >= 2 && max <= 10 ? max : 1;
+    const income = u.kind === "gold_ward";
+    const count = !income && Number.isInteger(max) && max >= 2 && max <= 10 ? max : 1;
     const gap = 1.6875,
       width = (w - (count - 1) * gap) / count;
-    const color = end !== undefined ? "#ff8440"
+    const color = income ? (value >= max ? "#fff4b3" : "#ffcb47")
+      : end !== undefined ? "#ff8440"
       : value >= max ? (native[u.kind]?.fullColor ?? "#f5f5fff5") : "#f5f5fff5";
     for (let i = 0; i < count; i++) {
       const start = left + i * (width + gap);

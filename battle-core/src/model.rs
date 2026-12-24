@@ -710,6 +710,11 @@ pub struct Snapshot {
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 #[serde(tag = "kind", content = "data", rename_all = "camelCase")]
 pub enum Fact {
+    GoldReward {
+        source: crate::ActionOrigin,
+        position: Point,
+        amount: u8,
+    },
     ActionPhase {
         source: crate::ActionOrigin,
         phase: &'static str,

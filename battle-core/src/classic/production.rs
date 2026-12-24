@@ -325,6 +325,11 @@ impl Battle {
 }
 
 impl Actor {
+    pub(super) fn income_bar(&self, now: u64) -> Option<(f64, f64)> {
+        let (period, _) = self.production.as_ref()?.income.as_ref()?;
+        (now >= self.ready_tick).then(|| period.progress(now, self.ready_tick))
+    }
+
     pub(crate) fn basic_production(&mut self, tick: u64) -> Option<crate::SpawnBatch> {
         self.production.as_ref()?.basic.as_ref()?;
         let active = self.action_blockers();
@@ -335,8 +340,34 @@ impl Actor {
     }
 }
 impl super::ClassicMatch {
+    pub(super) fn grant_ward_gold(
+        &mut self,
+        seat: usize,
+        source: crate::ActionOrigin,
+        position: Point,
+        amount: u8,
+    ) {
+        let player = &mut self.players[seat];
+        let before = player.gold;
+        player.gold = before.saturating_add(amount).min(10);
+        // The workbench previews each reward even after passive regen caps its dummy wallet.
+        let gained = if self.laboratory {
+            amount
+        } else {
+            player.gold - before
+        };
+        if gained > 0 {
+            self.battle.emit(crate::Fact::GoldReward {
+                source,
+                position,
+                amount: gained,
+            });
+        }
+    }
+
     pub(super) fn collect_income(&mut self) {
         let now = self.tick();
+        let mut payouts = Vec::new();
         for a in self.battle.actors.values_mut() {
             if a.production.is_none() || a.ready_tick > now {
                 continue;
@@ -344,15 +375,19 @@ impl super::ClassicMatch {
             let active = a.action_blockers();
             if let Some((period, amount)) = a.production.as_mut().and_then(|p| p.income.as_mut()) {
                 if period.take_due(now, a.ready_tick, active) {
-                    let p = &mut self.players[self
-                        .battle
-                        .owners
-                        .get(&a.id)
-                        .copied()
-                        .unwrap_or(a.team.index())];
-                    p.gold = p.gold.saturating_add(*amount).min(10);
+                    let amount = *amount;
+                    payouts.push((a.action_origin(), a.pos, amount));
                 }
             }
+        }
+        for (source, position, amount) in payouts {
+            let seat = self
+                .battle
+                .owners
+                .get(&source.owner)
+                .copied()
+                .unwrap_or(source.team.index());
+            self.grant_ward_gold(seat, source, position, amount);
         }
     }
 }
