@@ -111,7 +111,8 @@ export const ruleEffectDimensions: Readonly<Record<string, readonly [number, num
   "hecarim/cas": hecarimAura,
   "hecarim/qcas": hecarimCleave,
   "hecarim/qbuf": hecarimCleave,
-  "jack_in_the_box/aoe": [(rules.jack_in_the_box.range + rules.jack_in_the_box.radius), (373 * 181 / 160)],
+  // Peak visible rim at 8/255 on the field background, excluding the faint outer haze.
+  "jack_in_the_box/aoe": [rules.jack_in_the_box.range + rules.jack_in_the_box.radius, 389],
   "airdrop_bear/aura": [rules.airdrop_bear.active_skills[0].radius, 280],
   "garen/spin": [rules.garen.active_skills[1].radius!, 225],
   "gwen/snip": [rules.gwen.active_skills[0].length!, 337.5],

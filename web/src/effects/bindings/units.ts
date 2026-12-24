@@ -234,7 +234,6 @@ export const castEffects: Record<string, Binding[]> = {
   "garen.decisive-strike": [{ system: "garen/strike", scale: 0.4 }],
   "garen.judgment": [{ system: "garen/spin", scale: 0.4 }],
   "gwen.snip-snip": [{ system: "gwen/snip", scale: 0.4 }],
-  "jack_in_the_box.fright": [{ system: "jack_in_the_box/aoe", scale: 0.4 }],
   "lulu.wild-growth": [{ system: "lulu/growth", scale: 0.4 }],
   "masteryi.highlander": [{ system: "masteryi/rush", scale: 0.4 }],
   "malzahar.void-swarm": [{ system: "malzahar/cast", scale: 0.4 }],
@@ -323,6 +322,7 @@ export function castBindings(skill: string, kind?: string) {
   return castEffects[skill] ?? [];
 }
 export const phaseEffects: Record<string, Record<string, string>> = {
+  jack_in_the_box: { "stealth:exit": "jack_in_the_box/aoe", "active:impact": "jack_in_the_box/aoe" },
   pantheon: tapHits,
   lightning: { "spell:strike": "lightning_spells/electrocute" },
   zap: { "spell:strike": "lightning_spells/stormsurge" },
@@ -376,7 +376,7 @@ export const receiverHitSystems = new Set([
   "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
   "final_spark/hit",
   // Reserved contacts are selectable on a target in the inspector only.
-  "convergent_pulse/hit", "tidal_wave/hit",
+  "convergent_pulse/hit", "jack_in_the_box/hit", "tidal_wave/hit",
   "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
   ...towerHitSystems,
 ]);
@@ -520,6 +520,7 @@ export const skillEffects: Record<string, readonly string[]> = {
 // Passive stages are reachable even with an empty active slot. Keep the
 // branch-specific systems above separate from these live dependencies.
 const passiveStages: Record<string, readonly string[]> = {
+  jack_in_the_box: [phaseEffects.jack_in_the_box["stealth:exit"]],
   apex_turret: stagedSystems.apex_turret,
   aurelionsol: [channelSystems.aurelionsol, ...stagedSystems.aurelionsol],
   azir: stagedSystems.azir,

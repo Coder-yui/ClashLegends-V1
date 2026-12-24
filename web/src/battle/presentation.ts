@@ -31,6 +31,8 @@ export interface BattleEvent {
 }
 export interface EventWindow {
   motion?: import("./frame").MotionHistory;
+  // On seek or reconnect only. Tick, visible projectile and visible target.
+  shotPaths?: Record<number, [number, Point, Point][]>;
   baseline?: boolean;
   after: number;
   cursor: number;

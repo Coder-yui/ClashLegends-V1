@@ -59,6 +59,7 @@ export interface Instance {
   position: Vector3;
   rotation: Quaternion;
   muzzle?: Vector3;
+  trailStart?: { age: number; position: Vector3; orientation: Quaternion }[];
   homing?: boolean;
   followAnchor?: { id: number; slot: BodyAnchor };
   attachment?: TargetAttachment;

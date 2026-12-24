@@ -32,7 +32,7 @@ import { blastHeight, withBeamTails } from "../effects/special/apex-artillery";
 import { discReleaseSocket } from "./player.ts";
 
 const animatedMuzzles = new Set([
-  "gnar", "siege_minion", "ranged_minion", "sun_disc", "apex_turret", "evolution_turret",
+  "gnar", "siege_minion", "ranged_minion", "sun_disc", "apex_turret", "evolution_turret", "jack_in_the_box",
 ]);
 
 export class BattleModels {

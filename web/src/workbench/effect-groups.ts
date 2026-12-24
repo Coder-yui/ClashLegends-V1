@@ -54,6 +54,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   hecarim: { "普攻": /\/q/ },
   inhibitor: { "召唤物 · 小兵": /^(minion|sru_)/ },
   ivern: { "召唤物 · 小菊": /^(daisy\/|ivern\/slam)/ },
+  jack_in_the_box: { "预留素材": /\/hit$/ },
   jayce: { "形态切换": /\/swap_/, "常驻": /\/stance_/, "被动 · 首击": /\/(ready|first_hit)_/ },
   jinx: { "普攻 · 火箭炮": /\/rocket/ },
   lulu: { "召唤物 · 皮克斯": /^(lulu\/pix|pix\/)/ },

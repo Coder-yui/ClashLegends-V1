@@ -42,7 +42,7 @@ const hits = Array.from(receiverHitSystems)
     const socket = receiverSocket(family, id);
     const where = socket.ground ? "地面" : socket.anchor === "head" ? "头部" : "静态主体中心";
     const name = aliases[family] ?? names[family]?.name ?? family;
-    const reserved = ["convergent_pulse/hit", "tidal_wave/hit"].includes(id);
+    const reserved = ["convergent_pulse/hit", "jack_in_the_box/hit", "tidal_wave/hit"].includes(id);
     return { id, name: name + " · " + id, sectionLabel: reserved ? "预留素材" : where };
   }).sort((a, b) => a.sectionLabel.localeCompare(b.sectionLabel, "zh") || a.name.localeCompare(b.name, "zh"));
 

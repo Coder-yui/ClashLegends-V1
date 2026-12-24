@@ -952,6 +952,98 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     near(error, 0, clip + " flight on seek");
     turretSamples.push({kind, clip, marker, before, launch, after, airborne, error});
   }
+  // One head pose launches the whole volley, even for targets on opposite
+  // sides. A mid-flight seek must not infer facing from each shot's path.
+  const boxSamples = [];
+  for (const radiusFactor of [1, 1.3, .75, 1]) {
+    view.reset();
+    const born = 380, start = born - 5, facing = { x: -.6, y: .8 };
+    const box = { ...unit("jack_in_the_box", 350), team: 0, structure: true, x: 360, y: 500,
+      radius: rules.jack_in_the_box.radius * radiusFactor, facing, activity: "Windup", since: start,
+      attack: { start, release: born, end: start + 20, cycle: 1, released: false } };
+    const at = (side, d) => ({ x: box.x + side * d * facing.x, y: box.y + side * d * facing.y });
+    const victims = [1, -1].map((side, i) => ({ ...unit("super_minion", 351 + i), ...at(side, 175) }));
+    const shots = victims.map((target, i) => ({ id: 353 + i, owner: box.id, sourceKind: box.kind,
+      team: 0, target: target.id, born, cycle: 1, releaseFacing: facing, releaseRadius: box.radius,
+      origin: at(1, 0), position: at(i ? -1 : 1, 26), volley: false, direction: null }));
+    const positions = () => shots.map(s => fx("shot/" + s.id)?.position.clone());
+    frame.units = [box, ...victims];
+    frame.shots = [];
+    frame.cues = [];
+    await draw(start);
+    await draw(born - 1);
+    const rig = view.actors.get(box.id);
+    near(rig.root.scale.y, rig.profile.scale, "building radius does not scale the rig");
+    const head = () => rig.socket("head").getWorldPosition(v.clone());
+    const before = head();
+    box.activity = "Recover";
+    box.attack.released = true;
+    box.castStart = box.castEnd = box.impactTick = born;
+    frame.shots = shots;
+    frame.cues = shots.map(s => ({seq: ++seq, tick: born, fact: {kind: "fired", data: [box.id, s.target, s.id]}}));
+    await draw(born, () => positions().every(Boolean));
+    const history = Object.fromEntries(shots.map((s, i) => [s.id, [[born, s.position, victims[i]]]]));
+    for (const s of shots) if (!fx("shot/" + s.id)?.actor?.drawn) throw Error("empty box launch");
+    const pose = rig.playing(true), launch = head();
+    if (pose.clip !== "Attack1") throw Error("fright interrupted the volley");
+    near(pose.time, .333333, "box marker");
+    near(pose.weight, 1, "box release weight");
+    for (const p of positions()) near(p.distanceTo(launch), 0, "box volley at head");
+    frame.cues = [];
+    shots.forEach((s, i) => s.position = at(i ? -1 : 1, 52));
+    await draw(born + 1);
+    const after = head(), flight = positions();
+    const trails = () => shots.map(s => {
+      const a = fx("shot/" + s.id).actor;
+      const path = [a.drawn];
+      for (const i of [0, 1]) {
+        const geo = a.batches.get(i).mesh.geometry;
+        if (!geo.drawRange.count) throw Error("empty box trail");
+        const vertices = geo.drawRange.count / 3 + 2;
+        for (const attr of [geo.attributes.position, geo.attributes.uv])
+          path.push(...attr.array.slice(0, vertices * attr.itemSize));
+      }
+      return path;
+    });
+    const second = shots.map(s => s.position);
+    shots.forEach((s, i) => {
+      history[s.id].push([born + 1, s.position, victims[i]]);
+      s.position = at(i ? -1 : 1, 78);
+    });
+    await draw(born + 2);
+    const expectedTrails = trails();
+    shots.forEach((s, i) => s.position = second[i]);
+    // Deliver the same fire events a step late, after the shooter has turned.
+    view.reset();
+    box.facing = { x: -facing.x, y: -facing.y };
+    frame.cues = shots.map(s => ({seq: ++seq, tick: born, fact: {kind: "fired", data: [box.id, s.target, s.id]}}));
+    await draw(born + 1, () => positions().every(Boolean));
+    for (const s of shots) near(view.launches.get(s.id).world.distanceTo(launch), 0, "late box volley");
+    frame.cues = [];
+    frame.units = victims;
+    view.reset();
+    await draw(born + 1, () => positions().every(Boolean));
+    const errors = positions().map((p, i) => p.distanceTo(flight[i]));
+    for (const error of errors) near(error, 0, "box volley on seek");
+    for (const s of shots) near(view.launches.get(s.id).world.distanceTo(launch), 0, "box release facing");
+    view.reset();
+    shots.forEach((s, i) => s.position = at(i ? -1 : 1, 78));
+    frame.presentation.shotPaths = history;
+    await draw(born + 2, () => positions().every(Boolean));
+    trails().forEach((values, i) => {
+      near(values.length, expectedTrails[i].length, "box trail length after seek");
+      values.forEach((v, j) => near(v, expectedTrails[i][j], "box trail geometry after seek"));
+    });
+    delete frame.presentation.shotPaths;
+    frame.shots = [];
+    frame.cues = shots.map((s, i) => ({seq: ++seq, tick: born + 3, fact: {kind: "projectileHit", data: {
+      projectile: s.id, source_kind: box.kind, target: s.target, position: victims[i], team: "Blue" }}}));
+    await draw(born + 3);
+    if ([...view.effects.instances.values()].some(e => e.name.startsWith("jack_in_the_box/")))
+      throw Error("box impact must retire the missile without a new hit");
+    frame.cues = [];
+    boxSamples.push({radiusFactor, before, launch, after, errors});
+  }
   // The disc fires from a masked attack on top of a moving idle. A seek
   // must recover that exact pose even after the source has been destroyed.
   const discSamples = [];
@@ -1109,7 +1201,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   if (fragments()) throw Error("ward death outlived the effect path");
   view.dispose();
   canvas.remove();
-  return { heights, discSamples, turretSamples };
+  return { heights, discSamples, turretSamples, boxSamples };
 }
 
 const web = new URL("../", import.meta.url);

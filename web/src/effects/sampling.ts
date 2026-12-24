@@ -194,7 +194,12 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     // These Skin0 missiles need time to emit. Show the first emitted
     // particles at release, even if a close-range shot lands one tick later.
     const showAtLaunch = item.shot && (item.name === "sun_disc/bolt" || item.name === jinxRocket.flight || item.name === jinxMinigun.flight || item.name === "jayce/bullet");
-    const warmup = item.name === "heimerdinger/charged" ? beamWarmup : showAtLaunch ? 1 / 30 : 0;
+    const warmup = item.name === "heimerdinger/charged" ? beamWarmup :
+      item.name === "jack_in_the_box/missile" ? 1 / 60 : showAtLaunch ? 1 / 30 : 0;
+    if (item.trailStart?.length) {
+      a.seedTrail(item.trailStart, warmup);
+      item.trailStart = undefined;
+    }
     a.sample(
       item.sampleAge ?? phase + (age - activeAge) + warmup,
       controlsOnly ? "low" : scene.quality,

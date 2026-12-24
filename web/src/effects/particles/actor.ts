@@ -197,6 +197,15 @@ export class ParticleActor {
     // even when subtracting the live loop offset rounded it up slightly.
     this.oldest = this.path[0].age - 1e-6;
   }
+  // A partial path supplies earlier births only. Keep following the live shot.
+  seedTrail(points: Omit<Pose, "distance">[], warmup: number) {
+    for (const p of points) {
+      const last = this.path.at(-1);
+      const distance = last ? last.distance + last.position.distanceTo(p.position) : 0;
+      this.path.push({ ...p, age: p.age + warmup, distance });
+    }
+    this.oldest = this.path[0].age;
+  }
   setFlightPath(flight: FlightPath) {
     this.closeWakeAtHost = !!flight.closeWakeAtHost;
     // Particle births can precede the first displayed frame (seek, late load).
@@ -619,7 +628,7 @@ export class ParticleActor {
       });
       while (this.path.length > 2 && this.path[1].age < age - 4)
         this.path.shift();
-      if (this.lastAge < 0) this.oldest = age;
+      if (!lastPose) this.oldest = age;
     }
     this.lastAge = age;
     this.rotationInverse.copy(this.root.quaternion).invert();

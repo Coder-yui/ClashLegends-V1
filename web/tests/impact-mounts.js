@@ -32,7 +32,7 @@ export async function impactMounts(kind, growth, team) {
   cue("jayce/first_hit_m", "damage", {source: 2, contact: {first: true, form: true}});
   cue("jayce/first_hit_r", "projectileHit", {source_kind: "jayce", projectile: 3, first: true});
   cue("jayce/field_hit", "spellContact", {key: "field_hit"});
-  const enabled = new Set([...contacts.keys(), "convergent_pulse/hit", "tidal_wave/hit"]);
+  const enabled = new Set([...contacts.keys(), "convergent_pulse/hit", "jack_in_the_box/hit", "tidal_wave/hit"]);
   const canvas = () => {
     const el = document.body.appendChild(document.createElement("canvas"));
     el.style.cssText = "width:440px;height:680px";

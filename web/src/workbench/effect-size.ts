@@ -128,6 +128,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
       `通用受击倍率 ${formatScale(worldPerParticleUnit)}。每个被激光扫到的地面敌人触发一次。`,
       "挂点随受击者的主体中心移动。原版四层的尺寸和偏移均不随体型变化，底层蓝光在 0.3 秒内逐渐脱离。",
     ];
+  if (name === "jack_in_the_box/hit") return ["仅供展台预览。普攻保留弹体和命中声，命中时不播放粒子。"];
   if (name === "convergent_pulse/hit") return [
     "仅供展台预览，普通和强化聚合脉冲均未启用。基础倍率 0.4。",
     "前四层尺寸随目标原生绑定尺寸变化，Electricity 的出生偏移也跟随目标尺寸。",

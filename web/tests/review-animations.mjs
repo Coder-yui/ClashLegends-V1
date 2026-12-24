@@ -77,6 +77,7 @@ try {
     ["missfortune", [["Idle1_Base", "Idle_In"]]],
     ["samira", [["Idle_anm", "Idle_Gun_IN_anm", "Idle_Sword_IN_anm"]]],
     ["teemo", [["Attack1_ToIdle", "Idle_In"]]],
+    ["jack_in_the_box", [["Attack1", "Run"]]],
     ["scarecrow", [["fiddlesticks_idle1", "fiddlesticks_idlein1"]]],
     ["pantheon", [["Idle1", "IdleIn", "IdleIn_To_Idle", "Idle2", "Crit"]]],
     ["gnar", [

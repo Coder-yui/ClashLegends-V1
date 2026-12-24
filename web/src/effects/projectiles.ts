@@ -30,6 +30,17 @@ const baseHeight: Record<string, number> = {
   thorn_spitter: 50,
 };
 
+function aimMissile(facing: Vector3, rotation: Quaternion, forwardY: boolean) {
+  if (facing.lengthSq() > 0) {
+    facing.normalize();
+    const flat = Math.hypot(facing.x, facing.z);
+    rotation.setFromAxisAngle(up, Math.atan2(facing.x, facing.z))
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.atan2(facing.y, flat)));
+    if (forwardY) rotation.multiply(missileOrientation);
+  }
+  return rotation;
+}
+
 export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, launches, units, unitBodies, releasedBody, pointAt } = input;
   for (const s of frame.shots) {
@@ -128,21 +139,25 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       item.homing = true;
       const targetPoint = pointAt(target, "center", new Vector3());
       homingPosition(s, target, targetPoint, item.muzzle, height, tick, frame.map, scene.seat, item.position);
-      const facing = targetPoint.sub(item.position);
-      if (facing.lengthSq() > 0) {
-        facing.normalize();
-        const flat = Math.hypot(facing.x, facing.z);
-        item.rotation
-          .setFromAxisAngle(up, Math.atan2(facing.x, facing.z))
-          .multiply(
-            new Quaternion().setFromAxisAngle(
-              new Vector3(1, 0, 0),
-              -Math.atan2(facing.y, flat),
-            ),
-          );
-        if (!zForwardShots.has(s.sourceKind))
-          item.rotation.multiply(missileOrientation);
+      if (!item.actor && !item.trailStart && item.muzzle && s.sourceKind === "jack_in_the_box" && tick > s.born) {
+        // Recreate each visible segment with the same socket and aim as live
+        // play. A late first draw without a baseline can still start at head.
+        const trail = [];
+        for (const [at, position, point] of frame.presentation?.shotPaths?.[s.id] ?? []) {
+          if (at >= tick) break;
+          const aim = targetPoint.clone();
+          aim.x += sign * (point.x - target.x);
+          aim.z += sign * (point.y - target.y);
+          const past = homingPosition({ ...s, position, contact: undefined }, { ...target, ...point },
+            aim, item.muzzle, height, at, frame.map, scene.seat, new Vector3());
+          trail.push({ age: (at - s.born) / ticksPerSecond, position: past,
+            orientation: aimMissile(aim.sub(past), new Quaternion(), true) });
+        }
+        if (!trail.length) trail.push({ age: 0, position: item.muzzle,
+          orientation: aimMissile(targetPoint.clone().sub(item.muzzle), new Quaternion(), true) });
+        item.trailStart = trail;
       }
+      aimMissile(targetPoint.sub(item.position), item.rotation, !zForwardShots.has(s.sourceKind));
     }
     // A newly published shot has already advanced one simulation step.
     if (!homing && (!s.volley || s.sourceKind === "ashe" || s.sourceKind === "jinx")) {

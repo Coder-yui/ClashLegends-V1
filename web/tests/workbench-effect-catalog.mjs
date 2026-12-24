@@ -56,6 +56,23 @@ for (const [kind, skills] of objects) {
     assert.deepEqual(hosts.map(m => m.team), [0, 1]);
     for (const host of hosts) assert.deepEqual(host.sockets, [{ground: true}]);
   }
+  if (kind === "jack_in_the_box") {
+    const wave = "jack_in_the_box/aoe", missile = "jack_in_the_box/missile";
+    assert.deepEqual(byName, { "普攻": [missile], "技能 · 惊吓": [wave], "预留素材": ["jack_in_the_box/hit"] });
+    for (const skill of [undefined, "jack_in_the_box.fright"])
+      assert.deepEqual(equippedSystems(kind, skill).sort(), [wave, missile]);
+    const { range, radius } = rules.jack_in_the_box;
+    const guide = workbenchEffectRange(kind, wave, false);
+    assert.equal(guide.scale * guide.radius, range + radius);
+    for (const host of effectMounts(kind, group, wave)) {
+      assert.equal(host.scale, guide.scale);
+      assert.deepEqual(host.sockets, [{ground: true}]);
+    }
+    for (const host of effectMounts(kind, group, missile)) {
+      assert.deepEqual([host.clip, host.sockets[0].bone], ["Attack1", "head"]);
+      assert(Math.abs(host.start - 10 / 30) < 1e-6);
+    }
+  }
   if (kind === "evolution_turret") {
     const cast = "evolution_turret/cast", missile = "evolution_turret/missile", repair = "evolution_turret/spawn";
     assert.deepEqual(byName, { "普攻": [cast, missile], "技能 · 海克斯修复": [repair] });

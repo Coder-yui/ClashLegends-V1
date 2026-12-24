@@ -259,6 +259,8 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({...base, skill: skill.id, clip, sockets: [{ground: true}],
         motion: { clip, key: name === "pantheon/tap" ? skill.cast_action.base : skill.cast_action.full,
           start: 0, end: ticksAt(skill.cast_duration), release: ticksAt(skill.impact_delay), marker }});
+    } else if (name === "jack_in_the_box/aoe") {
+      choices.push({...base, sockets: [{ground: true}], skill: "jack_in_the_box.fright"});
     } else if (name === "jayce/swap_m" || name === "jayce/swap_r") {
       choices.push({...base, clip: profile.idle, sockets: [{ground: true}]});
     } else if (name === "gnar/grow" || name === "gnar/transform" || name === "gnar/revert") {

@@ -1,0 +1,300 @@
+{
+  "map": "rift",
+  "ruleset": "classic-39",
+  "unit": "jack_in_the_box",
+  "owner": 52,
+  "seats": ["blue desktop", "red touch emulation"],
+  "position": [160, 760],
+  "frames": [348, 567, 220],
+  "bothSeatsSameUnitAndProjectiles": true,
+  "eventSteps": {"t0": 348, "ready": 368, "reveal": 428, "cast": 440, "end": 546},
+  "stuns": [[428, 67], [440, 64], [440, 67], [440, 78]],
+  "volleys": [
+    {"start": 428, "born": 433, "primary": 67, "facing": {"x": 0.0054281037544060004, "y": -0.9999852677362959}, "hits": [{"id": 75, "target": 64, "tick": 439, "requested": 50, "lost": 50}, {"id": 76, "target": 67, "tick": 440, "requested": 50, "lost": 50}]},
+    {
+      "start": 448,
+      "born": 453,
+      "primary": 67,
+      "facing": {"x": 0.06856874500636707, "y": -0.9976463938732257},
+      "hits": [{"id": 83, "target": 65, "tick": 458, "requested": 50, "lost": 50}, {"id": 84, "target": 67, "tick": 460, "requested": 50, "lost": 50}, {"id": 85, "target": 78, "tick": 459, "requested": 50, "lost": 50}, {"id": 86, "target": 64, "tick": 458, "requested": 50, "lost": 50}]
+    },
+    {
+      "start": 468,
+      "born": 473,
+      "primary": 67,
+      "facing": {"x": 0.13392131018112968, "y": -0.9909919690286948},
+      "hits": [
+        {"id": 90, "target": 78, "tick": 479, "requested": 50, "lost": 50},
+        {"id": 91, "target": 64, "tick": 477, "requested": 50, "lost": 50},
+        {"id": 92, "target": 65, "tick": 476, "requested": 50, "lost": 50},
+        {"id": 93, "target": 66, "tick": 477, "requested": 50, "lost": 50},
+        {"id": 94, "target": 67, "tick": 477, "requested": 50, "lost": 50},
+        {"id": 95, "target": 71, "tick": 478, "requested": 50, "lost": 50}
+      ]
+    },
+    {
+      "start": 488,
+      "born": 493,
+      "primary": 67,
+      "facing": {"x": 0.20896237372205118, "y": -0.9779236812596603},
+      "hits": [
+        {"id": 100, "target": 78, "tick": 499, "requested": 50, "lost": 35},
+        {"id": 101, "target": 79, "tick": 500, "requested": 50, "lost": 50},
+        {"id": 102, "target": 80, "tick": 499, "requested": 50, "lost": 50},
+        {"id": 103, "target": 87, "tick": 500, "requested": 50, "lost": 50},
+        {"id": 104, "target": 64, "tick": 495, "requested": 50, "lost": 50},
+        {"id": 105, "target": 66, "tick": 496, "requested": 50, "lost": 50},
+        {"id": 106, "target": 67, "tick": 495, "requested": 50, "lost": 50},
+        {"id": 107, "target": 71, "tick": 496, "requested": 50, "lost": 50},
+        {"id": 108, "target": 65, "tick": 495, "requested": 50, "lost": 50}
+      ]
+    },
+    {
+      "start": 508,
+      "born": 513,
+      "primary": 67,
+      "facing": {"x": 0.5696958105618019, "y": -0.8218556341769102},
+      "hits": [
+        {"id": 114, "target": 79, "tick": 520, "requested": 50, "lost": 50},
+        {"id": 115, "target": 80, "tick": 519, "requested": 50, "lost": 50},
+        {"id": 116, "target": 87, "tick": 520, "requested": 50, "lost": 50},
+        {"id": 117, "target": 66, "tick": 515, "requested": 50, "lost": 50},
+        {"id": 118, "target": 71, "tick": 515, "requested": 50, "lost": 50},
+        {"id": 119, "target": 64, "tick": 514, "requested": 50, "lost": 10},
+        {"id": 120, "target": 65, "tick": 515, "requested": 50, "lost": 50},
+        {"id": 121, "target": 67, "tick": 515, "requested": 50, "lost": 10}
+      ]
+    },
+    {
+      "start": 528,
+      "born": 533,
+      "primary": 65,
+      "facing": {"x": -0.547230743817007, "y": -0.8369817877477892},
+      "hits": [
+        {"id": 124, "target": 79, "tick": 540, "requested": 50, "lost": 35},
+        {"id": 125, "target": 80, "tick": 539, "requested": 50, "lost": 35},
+        {"id": 126, "target": 87, "tick": 540, "requested": 50, "lost": 35},
+        {"id": 127, "target": 66, "tick": 535, "requested": 50, "lost": 50},
+        {"id": 128, "target": 71, "tick": 535, "requested": 50, "lost": 50},
+        {"id": 129, "target": 65, "tick": 535, "requested": 50, "lost": 10}
+      ]
+    }
+  ],
+  "jointCheck": {"source": "Shaco.wad.client / ShacoBox Skin0", "joints": 29, "matchesPublishedParentLinksIgnoringSkeletonWrapper": true, "tracks": {"Attack1": 87, "Death": 87, "Idle1": 87}},
+  "viewer": {"clips": [["Attack1", "true"], ["Death", "true"], ["Idle1", "true"], ["Run", "false"]], "model": [["/play/media/models/jack_in_the_box.glb", 300]], "marker": "0.333", "anchors": ["overhead", "head", "surface", "top", "center", "bottom", "modelBase", "ground", "dynamicCenter"]},
+  "workbenchColumns": ["tick", "state", "control", "start", "release", "shots", "clip", "seconds", "weight", "outgoingClipWeight"],
+  "workbench": {
+    "freeze": [
+      [21, "Windup", [], 21, 26, 0, "Attack1", 0, 0, [["Idle1", 1]]],
+      [23, "Windup", [], 21, 26, 0, "Attack1", 0.14, 1, []],
+      [24, "Idle", ["Freeze"], null, null, 0, "Attack1", 0.14, 1, []],
+      [25, "Idle", ["Freeze"], null, null, 0, "Attack1", 0.14, 1, []],
+      [26, "Idle", ["Freeze"], null, null, 0, "Attack1", 0.14, 1, []],
+      [43, "Idle", ["Freeze"], null, null, 0, "Attack1", 0.14, 1, []],
+      [44, "Windup", [], 44, 49, 0, "Attack1", 0, 0, [["Attack1", 1]]],
+      [45, "Windup", [], 44, 49, 0, "Attack1", 0.07, 0.5, [["Attack1", 0.5]]],
+      [48, "Windup", [], 44, 49, 0, "Attack1", 0.28, 1, []],
+      [49, "Recover", [], 44, 49, 1, "Attack1", 0.333333, 1, []],
+      [52, "Recover", [], 44, 49, 1, "Attack1", 0.466666, 1, []]
+    ],
+    "stun": [
+      [21, "Windup", [], 21, 26, 0, "Attack1", 0, 0, [["Idle1", 1]]],
+      [23, "Windup", [], 21, 26, 0, "Attack1", 0.14, 1, []],
+      [24, "Idle", ["Stun"], null, null, 0, "Idle1", 0, 0, [["Attack1", 1]]],
+      [25, "Idle", ["Stun"], null, null, 0, "Idle1", 0.05, 0.5, [["Attack1", 0.5]]],
+      [26, "Idle", ["Stun"], null, null, 0, "Idle1", 0.1, 1, []],
+      [43, "Idle", ["Stun"], null, null, 0, "Idle1", 0.95, 1, []],
+      [44, "Windup", [], 44, 49, 0, "Attack1", 0, 0, [["Idle1", 1]]],
+      [45, "Windup", [], 44, 49, 0, "Attack1", 0.07, 0.5, [["Idle1", 0.5]]],
+      [48, "Windup", [], 44, 49, 0, "Attack1", 0.28, 1, []],
+      [49, "Recover", [], 44, 49, 1, "Attack1", 0.333333, 1, []],
+      [52, "Recover", [], 44, 49, 1, "Attack1", 0.466666, 1, []]
+    ],
+    "stasis": [
+      [21, "Windup", [], 21, 26, 0, "Attack1", 0, 0, [["Idle1", 1]]],
+      [23, "Windup", [], 21, 26, 0, "Attack1", 0.14, 1, []],
+      [24, "Idle", ["Stasis"], null, null, 0, "Attack1", 0.14, 1, []],
+      [25, "Idle", ["Stasis"], null, null, 0, "Attack1", 0.14, 1, []],
+      [26, "Idle", ["Stasis"], null, null, 0, "Attack1", 0.14, 1, []],
+      [43, "Idle", ["Stasis"], null, null, 0, "Attack1", 0.14, 1, []],
+      [44, "Windup", [], 44, 49, 0, "Attack1", 0, 0, [["Attack1", 1]]],
+      [45, "Windup", [], 44, 49, 0, "Attack1", 0.07, 0.5, [["Attack1", 0.5]]],
+      [48, "Windup", [], 44, 49, 0, "Attack1", 0.28, 1, []],
+      [49, "Recover", [], 44, 49, 1, "Attack1", 0.333333, 1, []],
+      [52, "Recover", [], 44, 49, 1, "Attack1", 0.466666, 1, []]
+    ],
+    "leave": [
+      [21, "Windup", [], 21, 26, 0, "Attack1", 0, 0, [["Idle1", 1]]],
+      [23, "Windup", [], 21, 26, 0, "Attack1", 0.14, 1, []],
+      [24, "Idle", [], null, null, 0, "Idle1", 0, 0, [["Attack1", 1]]],
+      [25, "Idle", [], null, null, 0, "Idle1", 0.05, 0.5, [["Attack1", 0.5]]],
+      [26, "Idle", [], null, null, 0, "Idle1", 0.1, 1, []],
+      [43, "Idle", [], null, null, 0, "Idle1", 0.95, 1, []],
+      [44, "Idle", [], null, null, 0, "Idle1", 1, 1, []],
+      [45, "Idle", [], null, null, 0, "Idle1", 1.05, 1, []],
+      [48, "Idle", [], null, null, 0, "Idle1", 1.2, 1, []],
+      [49, "Idle", [], null, null, 0, "Idle1", 0.05, 1, []],
+      [52, "Idle", [], null, null, 0, "Idle1", 0.2, 1, []]
+    ]
+  },
+  "sampleColumns": ["tick", "hp", "hidden", "state", "clip", "seconds", "weight", "outgoing", "headXYZ", "spineXYZ", "staticCenterY", "L_handXYZ", "R_handXYZ", "skinMinMaxY"],
+  "samples": {
+    "blue": [
+      [348, 800, true, "Deploying", "Idle1", 0, 1, [], [-199.90226, 69.39245, 118.40922], [-199.92196, 54.66517, 121.72401], 45.64527, [-211.50682, 52.9248, 120.47659], [-188.29316, 53.02712, 120.19098], [-0.00042, 101.26552]],
+      [367, 800, true, "Deploying", "Idle1", 0.95, 1, [], [-197.27879, 69.37045, 118.59761], [-198.4029, 54.61988, 121.72208], 45.64527, [-210.36118, 54.35234, 120.17461], [-186.60628, 52.40425, 120.09887], [-0.00042, 101.79051]],
+      [368, 799, true, "Idle", "Idle1", 1, 1, [], [-197.79567, 69.50945, 119.10803], [-198.70948, 54.63564, 121.7223], 45.64527, [-210.57, 54.30058, 120.03316], [-186.92277, 52.798, 119.91038], [-0.00042, 102.37929]],
+      [427, 720, true, "Idle", "Idle1", 0.35, 1, [], [-202.52049, 69.39919, 118.68398], [-201.43976, 54.62826, 121.72678], 45.64527, [-213.22417, 52.5934, 120.15897], [-189.40252, 54.20368, 120.1379], [-0.00042, 102.06572]],
+      [428, 719, false, "Windup", "Attack1", 0, 0, [{"clip": "Idle1", "weight": 1}], [-201.99376, 69.53012, 119.16461], [-201.145, 54.64221, 121.72042], 45.64527, [-212.87131, 52.90463, 119.95347], [-189.20402, 54.23059, 119.98374], [-0.00042, 102.60124]],
+      [429, 717, false, "Windup", "Attack1", 0.07, 0.5, [{"clip": "Idle1", "weight": 0.5}], [-201.17411, 68.62615, 116.88487], [-200.69358, 54.60344, 122.4804], 45.64527, [-212.2577, 52.10624, 121.69286], [-188.59565, 53.01109, 121.92067], [-0.00042, 99.15418]],
+      [430, 716, false, "Windup", "Attack1", 0.14, 1, [], [-200.74472, 62.05742, 111.07924], [-200.57073, 54.16389, 123.91579], 45.64527, [-211.59088, 51.49149, 126.64657], [-188.33748, 53.01977, 127.35022], [-0.00042, 98.91323]],
+      [432, 713, false, "Windup", "Attack1", 0.28, 1, [], [-199.12027, 68.41603, 124.54129], [-199.40853, 53.70842, 128.32839], 45.64527, [-212.99819, 50.97214, 123.33408], [-187.06348, 51.35789, 121.6037], [-0.00042, 98.82243]],
+      [433, 712, false, "Recover", "Attack1", 0.333333, 1, [], [-197.42725, 67.58938, 134.50525], [-198.51042, 53.01529, 130.32022], 45.64527, [-211.3113, 54.89813, 123.15131], [-187.81043, 56.98932, 121.15526], [-0.00042, 88.58267]],
+      [434, 711, false, "Recover", "Attack1", 0.377777, 1, [], [-196.3476, 64.61753, 140.11104], [-197.88512, 52.45315, 131.20126], 45.64527, [-209.55882, 62.1661, 126.27313], [-187.40076, 62.35962, 125.43721], [-0.00042, 87.65414]],
+      [435, 709, false, "Recover", "Attack1", 0.422222, 1, [], [-195.88689, 64.1156, 139.75217], [-197.57689, 52.74403, 130.03896], 45.64527, [-208.23181, 63.30806, 126.81833], [-185.47833, 62.36379, 125.74972], [-0.00042, 87.25129]],
+      [440, 703, false, "Recover", "Attack1", 0.644444, 1, [], [-198.21563, 53.22359, 85.31849], [-198.70566, 46.31388, 98.01726], 45.64527, [-210.91461, 50.14136, 100.14096], [-185.34423, 50.48022, 98.95913], [-2.32195, 91.69859]],
+      [447, 693, false, "Recover", "Attack1", 0.955556, 1, [], [-201.15682, 68.86837, 113.96703], [-200.7306, 54.60299, 118.98358], 45.64527, [-212.47074, 52.56079, 117.92664], [-188.88454, 53.43311, 118.15879], [-0.00042, 101.15238]],
+      [448, 692, false, "Windup", "Attack1", 0, 0, [{"clip": "Attack1", "weight": 1}], [-199.83318, 69.3921, 118.415], [-199.99493, 54.66535, 121.72581], 45.64527, [-211.51513, 52.92549, 119.98387], [-188.31192, 53.02701, 120.69157], [-0.00042, 101.26327]],
+      [449, 691, false, "Windup", "Attack1", 0.066667, 0.5, [{"clip": "Attack1", "weight": 0.5}], [-199.99531, 68.55022, 116.677], [-200.17962, 54.61586, 122.45905], 45.64527, [-211.61155, 52.20132, 121.43797], [-188.30769, 52.46132, 122.51075], [-0.00042, 98.36907]],
+      [453, 685, false, "Recover", "Attack1", 0.333333, 1, [], [-198.34843, 67.58938, 134.63877], [-199.16514, 53.01529, 130.39369], 45.64527, [-211.48773, 54.89813, 122.43068], [-187.90772, 56.98932, 121.92276], [-0.00042, 88.58267]],
+      [473, 659, false, "Recover", "Attack1", 0.333333, 1, [], [-199.3131, 67.58938, 134.71562], [-199.84934, 53.01529, 130.42608], 45.64527, [-211.62253, 54.89813, 121.67121], [-188.06005, 56.98932, 122.71253], [-0.00042, 88.58267]],
+      [493, 600, false, "Recover", "Attack1", 0.333333, 1, [], [-200.43518, 67.58938, 134.72521], [-200.64336, 53.01529, 130.4073], 45.64527, [-211.71602, 54.89813, 120.78171], [-188.30115, 56.98932, 123.61347], [-0.00042, 88.58267]],
+      [513, 383, false, "Recover", "Attack1", 0.333333, 1, [], [-206.07639, 67.58938, 133.42008], [-204.60446, 53.01529, 129.35547], 45.64527, [-211.1123, 54.89813, 116.20618], [-190.59737, 56.98932, 127.84288], [-0.00042, 88.58267]],
+      [533, 135, false, "Recover", "Attack1", 0.333333, 1, [], [-189.85083, 67.58938, 130.67781], [-193.06335, 53.01529, 127.78516], 45.64527, [-207.69483, 54.89813, 128.86938], [-189.19647, 56.98932, 114.2377], [-0.00042, 88.58267]],
+      [545, 55, false, "Recover", "Attack1", 0.866667, 1, [], [-195.75196, 61.26766, 98.07332], [-197.95495, 51.14126, 109.12765], 45.64527, [-210.19193, 50.64578, 108.1605], [-186.06786, 51.91291, 113.85823], [-0.00068, 91.82983]],
+      [546, null, null, null, "Death", 0, 1, [], [-199.60171, 69.39625, 118.46033], [-200.41897, 54.66798, 121.67258], 45.64527, [-211.30564, 52.89397, 117.53349], [-188.77616, 53.06316, 123.13515], [-0.00042, 101.31388]],
+      [552, null, null, null, "Death", 0.7, 1, [], [-178.77814, 50.62683, 142.9076], [-182.27386, 49.85307, 129.12214], 45.64527, [-193.45313, 47.83824, 132.62386], [-176.03722, 36.87123, 132.25622], [-5.01652, 66.81363]],
+      [561, null, null, null, "Death", 1.75, 1, [], [-191.88129, 33.89714, 88.91719], [-194.05022, 39.79418, 102.72983], 45.64527, [-203.48445, 28.23644, 97.55149], [-185.26853, 26.98431, 101.44467], [-0.00042, 47.35553]],
+      [562, null, null, null, null, 0, null, null, null, null, null, null, null, []]
+    ],
+    "red": [
+      [368, 799, true, "Idle", "Idle1", 1, 1, [], [197.79567, 69.50945, -119.10803], [198.70948, 54.63564, -121.7223], 45.64527, [210.57, 54.30058, -120.03316], [186.92277, 52.798, -119.91038], [-0.00042, 102.37929]],
+      [428, 719, false, "Windup", "Attack1", 0, 0, [{"clip": "Idle1", "weight": 1}], [201.99376, 69.53012, -119.16461], [201.145, 54.64221, -121.72042], 45.64527, [212.87131, 52.90463, -119.95347], [189.20402, 54.23059, -119.98374], [-0.00042, 102.60124]],
+      [432, 713, false, "Windup", "Attack1", 0.28, 1, [], [199.12027, 68.41603, -124.54129], [199.40853, 53.70842, -128.32839], 45.64527, [212.99819, 50.97214, -123.33408], [187.06348, 51.35789, -121.6037], [-0.00042, 98.82243]],
+      [433, 712, false, "Recover", "Attack1", 0.333333, 1, [], [197.42725, 67.58938, -134.50525], [198.51042, 53.01529, -130.32022], 45.64527, [211.3113, 54.89813, -123.15131], [187.81043, 56.98932, -121.15526], [-0.00042, 88.58267]],
+      [434, 711, false, "Recover", "Attack1", 0.377777, 1, [], [196.3476, 64.61753, -140.11104], [197.88512, 52.45315, -131.20126], 45.64527, [209.55882, 62.1661, -126.27313], [187.40076, 62.35962, -125.43721], [-0.00042, 87.65414]],
+      [440, 703, false, "Recover", "Attack1", 0.644444, 1, [], [198.21563, 53.22359, -85.31849], [198.70566, 46.31388, -98.01726], 45.64527, [210.91461, 50.14136, -100.14096], [185.34423, 50.48022, -98.95913], [-2.32195, 91.69859]],
+      [546, null, null, null, "Death", 0, 1, [], [199.60171, 69.39625, -118.46033], [200.41897, 54.66798, -121.67258], 45.64527, [211.30564, 52.89397, -117.53349], [188.77616, 53.06316, -123.13515], [-0.00042, 101.31388]],
+      [552, null, null, null, "Death", 0.7, 1, [], [178.77814, 50.62683, -142.9076], [182.27386, 49.85307, -129.12214], 45.64527, [193.45313, 47.83824, -132.62386], [176.03722, 36.87123, -132.25622], [-5.01652, 66.81363]],
+      [561, null, null, null, "Death", 1.75, 1, [], [191.88129, 33.89714, -88.91719], [194.05022, 39.79418, -102.72983], 45.64527, [203.48445, 28.23644, -97.55149], [185.26853, 26.98431, -101.44467], [-0.00042, 47.35553]]
+    ]
+  },
+  "replay": {
+    "source": "blue baseline frames rendered with both cameras",
+    "seeks": [349, 367, 368, 428, 429, 430, 432, 433, 434, 435, 440, 441, 545, 546, 552, 561, 562, 433, 552],
+    "baselineEvents": 0,
+    "retriggeredLaunches": 0,
+    "views": [
+      {
+        "seat": 0,
+        "comparedFrames": 19,
+        "maxLaunchToHeadError": 0,
+        "maxRebuiltLaunchToHeadError": 3.1776437161565096e-14,
+        "posesAndBodiesEqual": true,
+        "shotOriginsAndPositionsEqualAt5Decimals": true,
+        "missiles": [
+          {"tick": 433, "id": 75, "position": [-197.42725, 67.58938, 134.50525], "drawnLive": 0, "drawnFirstSeek": 0},
+          {"tick": 433, "id": 76, "position": [-197.42725, 67.58938, 134.50525], "drawnLive": 0, "drawnFirstSeek": 0},
+          {"tick": 434, "id": 75, "position": [-202.04125, 60.51287, 106.73338], "drawnLive": 14, "drawnFirstSeek": 14},
+          {"tick": 434, "id": 76, "position": [-197.63033, 61.1106, 106.565], "drawnLive": 14, "drawnFirstSeek": 14},
+          {"tick": 435, "id": 75, "position": [-211.06062, 46.00883, 51.04792], "drawnLive": 21, "drawnFirstSeek": 9},
+          {"tick": 435, "id": 76, "position": [-198.03647, 48.15303, 50.6845], "drawnLive": 21, "drawnFirstSeek": 9},
+          {"tick": 433, "id": 75, "position": [-197.42725, 67.58938, 134.50525], "drawnLive": 0, "drawnFirstSeek": 0},
+          {"tick": 433, "id": 76, "position": [-197.42725, 67.58938, 134.50525], "drawnLive": 0, "drawnFirstSeek": 0}
+        ]
+      },
+      {
+        "seat": 1,
+        "comparedFrames": 19,
+        "maxLaunchToHeadError": 0,
+        "maxRebuiltLaunchToHeadError": 3.1776437161565096e-14,
+        "posesAndBodiesEqual": true,
+        "shotOriginsAndPositionsEqualAt5Decimals": true,
+        "missiles": [
+          {"tick": 433, "id": 75, "position": [197.42725, 67.58938, -134.50525], "drawnLive": 0, "drawnFirstSeek": 0},
+          {"tick": 433, "id": 76, "position": [197.42725, 67.58938, -134.50525], "drawnLive": 0, "drawnFirstSeek": 0},
+          {"tick": 434, "id": 75, "position": [202.04125, 59.93198, -106.73338], "drawnLive": 14, "drawnFirstSeek": 14},
+          {"tick": 434, "id": 76, "position": [197.63033, 60.57878, -106.565], "drawnLive": 14, "drawnFirstSeek": 14},
+          {"tick": 435, "id": 75, "position": [211.06062, 44.23737, -51.04792], "drawnLive": 21, "drawnFirstSeek": 9},
+          {"tick": 435, "id": 76, "position": [198.03647, 46.55757, -50.6845], "drawnLive": 21, "drawnFirstSeek": 9},
+          {"tick": 433, "id": 75, "position": [197.42725, 67.58938, -134.50525], "drawnLive": 0, "drawnFirstSeek": 0},
+          {"tick": 433, "id": 76, "position": [197.42725, 67.58938, -134.50525], "drawnLive": 0, "drawnFirstSeek": 0}
+        ]
+      }
+    ]
+  },
+  "glbComparison": {
+    "models": [{"vert": 573, "indices": 2067, "joints": 29}, {"vert": 571, "indices": 2067, "joints": 29}],
+    "samples": [
+      {
+        "name": "Idle1",
+        "framesIncludingEndpoints": 37,
+        "maxBoneError": 0.009659397932681234,
+        "maxBoundError": 0.002105292814675863,
+        "lowest": {"frame": 0, "y": -0.0004201413066843296, "source": -0.00031235799026341216},
+        "peak": {"frame": 14, "y": 102.9550986455009, "source": 102.95472252050425},
+        "headReach": {"frame": 27, "value": 3.750390568989265},
+        "last": {"min": -0.0004201413066843296, "max": 101.2655231755443}
+      },
+      {
+        "name": "Attack1",
+        "framesIncludingEndpoints": 31,
+        "maxBoneError": 0.012382745931605295,
+        "maxBoundError": 0.008148105412217888,
+        "lowest": {"frame": 16, "y": -2.6946809104852236, "source": -2.693848678282329},
+        "peak": {"frame": 17, "y": 112.80061698967903, "source": 112.80322179411894},
+        "headReach": {"frame": 16, "value": 37.382883033762766},
+        "last": {"min": -0.0004201413066843296, "max": 101.26327454964446}
+      },
+      {
+        "name": "Death",
+        "framesIncludingEndpoints": 57,
+        "maxBoneError": 0.013595598017740193,
+        "maxBoundError": 0.010887104948878346,
+        "lowest": {"frame": 14, "y": -7.084217305429386, "source": -7.084496169837352},
+        "peak": {"frame": 1, "y": 108.63923584469745, "source": 108.63900350117353},
+        "headReach": {"frame": 3, "value": 70.10671936014256},
+        "last": {"min": -0.07632945326810348, "max": 44.821535930063355}
+      }
+    ],
+    "order": ["box.glb", "jack_in_the_box.glb"],
+    "sampleRate": 30,
+    "rootScale": 3.784000643280109,
+    "groundCorrection": -0.6215221056587579
+  },
+  "activeWorkbench": [
+    {"label": "before", "tick": 20, "hidden": true, "state": "Idle", "castStart": 0, "shots": 0, "clip": "Idle1", "time": 1, "weight": 1, "old": []},
+    {"label": "after", "tick": 20, "hidden": true, "state": "Idle", "castStart": 20, "shots": 0, "clip": "Idle1", "time": 1, "weight": 1, "old": []},
+    {"label": "idleDeath", "tick": 21, "shots": 0, "clip": "Death", "time": 0.11666667461395264, "weight": 1, "old": []},
+    {"label": "idleDeathTail", "tick": 35, "shots": 0, "clip": "Death", "time": 1.7500001192092896, "weight": 1, "old": []},
+    {"label": "idleGone", "tick": 36, "shots": 0},
+    {"label": "before", "tick": 23, "hidden": false, "state": "Windup", "castStart": 0, "released": false, "shots": 0, "clip": "Attack1", "time": 0.13999986, "weight": 1, "old": []},
+    {"label": "after", "tick": 23, "hidden": false, "state": "Windup", "castStart": 23, "released": false, "shots": 0, "clip": "Attack1", "time": 0.13999986, "weight": 1, "old": []},
+    {"label": "release", "tick": 26, "hidden": false, "state": "Recover", "castStart": 23, "released": true, "shots": 1, "clip": "Attack1", "time": 0.333333, "weight": 1, "old": []},
+    {"label": "before", "tick": 26, "hidden": false, "state": "Recover", "castStart": 0, "released": true, "shots": 1, "clip": "Attack1", "time": 0.333333, "weight": 1, "old": []},
+    {"label": "after", "tick": 26, "hidden": false, "state": "Recover", "castStart": 26, "released": true, "shots": 1, "clip": "Attack1", "time": 0.333333, "weight": 1, "old": []},
+    {"label": "noNextTarget", "tick": 27, "hidden": false, "state": "Idle", "castStart": 26, "shots": 0, "clip": "Idle1", "time": 0, "weight": 0, "old": [{"clip": "Attack1", "weight": 1}]},
+    {"label": "noNextTarget", "tick": 28, "hidden": false, "state": "Idle", "castStart": 26, "shots": 0, "clip": "Idle1", "time": 0.05, "weight": 0.5, "old": [{"clip": "Attack1", "weight": 0.5}]},
+    {"label": "noNextTarget", "tick": 29, "hidden": false, "state": "Idle", "castStart": 26, "shots": 0, "clip": "Idle1", "time": 0.1, "weight": 1, "old": []},
+    {"label": "noNextTarget", "tick": 40, "hidden": false, "state": "Idle", "castStart": 26, "shots": 0, "clip": "Idle1", "time": 0.65, "weight": 1, "old": []},
+    {"label": "noNextTarget", "tick": 41, "hidden": false, "state": "Idle", "castStart": 26, "shots": 0, "clip": "Idle1", "time": 0.7, "weight": 1, "old": []},
+    {"label": "noNextTarget", "tick": 42, "hidden": false, "state": "Idle", "castStart": 26, "shots": 0, "clip": "Idle1", "time": 0.75, "weight": 1, "old": []},
+    {"label": "noNextTarget", "tick": 43, "hidden": false, "state": "Idle", "castStart": 26, "shots": 0, "clip": "Idle1", "time": 0.8, "weight": 1, "old": []},
+    {"label": "before", "tick": 29, "hidden": false, "state": "Recover", "castStart": 0, "released": true, "shots": 1, "clip": "Attack1", "time": 0.46666640000000004, "weight": 1, "old": []},
+    {"label": "after", "tick": 29, "hidden": false, "state": "Recover", "castStart": 29, "released": true, "shots": 1, "clip": "Attack1", "time": 0.46666640000000004, "weight": 1, "old": []}
+  ],
+  "initialTargetsPostMovement": [
+    {"tick": 427, "id": 64, "kind": "melee_minion", "surfaceDistance": 163.27832, "controls": []},
+    {"tick": 427, "id": 67, "kind": "melee_minion", "surfaceDistance": 159.33678, "controls": []},
+    {"tick": 428, "id": 64, "kind": "melee_minion", "surfaceDistance": 160.3618, "controls": []},
+    {"tick": 428, "id": 67, "kind": "melee_minion", "surfaceDistance": 159.33678, "controls": ["Stun"]},
+    {"tick": 429, "id": 64, "kind": "melee_minion", "surfaceDistance": 157.44786, "controls": []},
+    {"tick": 429, "id": 67, "kind": "melee_minion", "surfaceDistance": 159.33678, "controls": ["Stun"]},
+    {"tick": 432, "id": 64, "kind": "melee_minion", "surfaceDistance": 148.72264, "controls": []},
+    {"tick": 432, "id": 67, "kind": "melee_minion", "surfaceDistance": 159.33678, "controls": ["Stun"]},
+    {"tick": 433, "id": 64, "kind": "melee_minion", "surfaceDistance": 145.82022, "controls": []},
+    {"tick": 433, "id": 67, "kind": "melee_minion", "surfaceDistance": 159.33678, "controls": ["Stun"]},
+    {"tick": 440, "id": 64, "kind": "melee_minion", "surfaceDistance": 128.47969, "controls": ["Stun"]},
+    {"tick": 440, "id": 67, "kind": "melee_minion", "surfaceDistance": 159.45696, "controls": ["Stun"]},
+    {"tick": 440, "id": 78, "kind": "ranged_minion", "surfaceDistance": 157.85266, "controls": ["Stun"]}
+  ]
+}

@@ -93,6 +93,7 @@ export const skillRangePhases: Record<string, readonly string[]> = {
   "gnar.rage-burst": ["gnar/wallop_cracks"],
   "sett.haymaker": ["sett/warning", "sett/min", "sett/max", "sett/cast_body"],
   "gwen.hallowed-mist": ["gwen_tristana/mist"],
+  "jack_in_the_box.fright": ["jack_in_the_box/aoe"],
   "jayce.hyper-charge-lightning-field": ["jayce/field"],
   "jax.counter-strike": ["jax/cas"],
   "ornn.searing-charge": ["ornn/impact"],

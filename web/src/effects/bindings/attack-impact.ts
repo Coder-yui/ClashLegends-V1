@@ -39,7 +39,6 @@ const attacks: Record<string, Variants> = {
   yorick: "yorick/hit",
   ziggs: "ziggs/basic_hit",
   sun_disc: "sun_disc/hit",
-  jack_in_the_box: "jack_in_the_box/hit",
   thorn_spitter: "thorn_spitter/hit",
   pix: "pix/hit",
   voidmite: "voidmite/hit",
