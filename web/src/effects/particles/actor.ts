@@ -141,6 +141,10 @@ export class ParticleActor {
   >();
   sources?: readonly T.Mesh[];
   private batches = new Map<number, Batch>();
+  drawsLayer(name: string) {
+    const index = this.track.layers.findIndex(layer => layer.name === name);
+    return !!this.batches.get(index)?.mesh.visible;
+  }
   private path: Pose[] = [];
   private knownPath = false;
   private lastAge = -1;

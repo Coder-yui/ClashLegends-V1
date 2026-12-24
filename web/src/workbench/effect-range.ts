@@ -106,7 +106,7 @@ export function workbenchEffectRange(
       return { label: `宽 ${width} · 长 ${length}`, scale: length / l, scaleX: width / w, scaleY: .4,
         contours: [{ points: [[-w / 2, start], [w / 2, start], [w / 2, start + l], [-w / 2, start + l]] }] };
     }
-    if (["hecarim/qcas", "hecarim/qbuf", "nocturne/cleave", "reksai/emerge", "trundle/domain"].includes(system))
+    if (["hecarim/qcas", "hecarim/qbuf", "nocturne/cleave", "reksai/emerge"].includes(system))
       return circle(...ruleEffectDimensions[system]);
     const skill = unitSkillRange(kind, system);
     if (skill) return skill;

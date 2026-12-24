@@ -1,0 +1,804 @@
+{
+  "source": "Mac 台服 Trundle 基础 SFX 与同构建 init，wwiser v20260909。原 WEM 的 txtp 与项目素材在裁切后、淡变外做对照。sourceSHA256 对照旧项目登记，rawSHA256 对照此次重新解码与旧解码，二者不同。",
+  "names": {
+    "1043559024": "Play_sfx_Trundle_TrundleDesecrate_OnCast",
+    "2091014986": "Play_sfx_Trundle_TrundleDesecrate_buffactivate",
+    "1927352864": "Stop_sfx_Trundle_TrundleDesecrate_buffactivate",
+    "159731008": "Play_sfx_Trundle_TrundleCircle_OnCast",
+    "512132890": "Play_sfx_Trundle_TrundleCircle_buffactivate",
+    "142294228": "Stop_sfx_Trundle_TrundleCircle_buffactivate"
+  },
+  "actions": [
+    [
+      "142294228",
+      "1046774428",
+      "CAkActionStop",
+      "1020072771",
+      [
+        [
+          "0x0F [DelayTime]",
+          "2000"
+        ],
+        [
+          "0x10 [TransitionTime]",
+          "100"
+        ]
+      ],
+      [
+        "4 [Linear]"
+      ]
+    ],
+    [
+      "159731008",
+      "930785764",
+      "CAkActionPlay",
+      "793966563",
+      [],
+      [
+        "4 [Linear]"
+      ]
+    ],
+    [
+      "512132890",
+      "589116987",
+      "CAkActionPlay",
+      "1020072771",
+      [],
+      [
+        "4 [Linear]"
+      ]
+    ],
+    [
+      "1043559024",
+      "941598455",
+      "CAkActionPlay",
+      "377532018",
+      [],
+      [
+        "4 [Linear]"
+      ]
+    ],
+    [
+      "1927352864",
+      "498173699",
+      "CAkActionStop",
+      "1024022990",
+      [
+        [
+          "0x10 [TransitionTime]",
+          "1000"
+        ]
+      ],
+      [
+        "6 [Exp1]"
+      ]
+    ],
+    [
+      "2091014986",
+      "133677111",
+      "CAkActionPlay",
+      "1024022990",
+      [
+        [
+          "0x10 [TransitionTime]",
+          "750"
+        ]
+      ],
+      [
+        "4 [Linear]"
+      ]
+    ],
+    [
+      "2091014986",
+      "193741069",
+      "CAkActionStop",
+      "1024022990",
+      [
+        [
+          "0x0F [DelayTime]",
+          "9000"
+        ],
+        [
+          "0x10 [TransitionTime]",
+          "1000"
+        ]
+      ],
+      [
+        "7 [SineRecip]"
+      ]
+    ]
+  ],
+  "columns": [
+    "event",
+    "action",
+    "class",
+    "object",
+    "properties",
+    "fade"
+  ],
+  "clips": [
+    {
+      "clip": 887,
+      "file": "e_rise.wav",
+      "event": "512132890",
+      "variants": [
+        "962097973",
+        "371188057",
+        "697132254",
+        "449247702"
+      ],
+      "selected": "962097973",
+      "gainDb": -16,
+      "times": [
+        0,
+        3.25
+      ],
+      "rate": 44100,
+      "channels": 1,
+      "rawDuration": 8.105034,
+      "duration": 3.25,
+      "firstMs": 0.45,
+      "peakDb": -14.93,
+      "insideFadePCM": false,
+      "rawSHA256": false,
+      "sourceSHA256": true,
+      "gainVsClient": -0.18626,
+      "correlation": 0.997588897,
+      "maxAbsResidual": 790.81
+    },
+    {
+      "clip": 886,
+      "file": "e_fall.wav",
+      "event": "512132890",
+      "variants": [
+        "962097973",
+        "371188057",
+        "697132254",
+        "449247702"
+      ],
+      "selected": "962097973",
+      "gainDb": -16,
+      "times": [
+        4.5,
+        8.105034013605442
+      ],
+      "rate": 44100,
+      "channels": 1,
+      "rawDuration": 8.105034,
+      "duration": 3.605034,
+      "firstMs": 0.7,
+      "peakDb": -18.0,
+      "insideFadePCM": false,
+      "rawSHA256": false,
+      "sourceSHA256": true,
+      "gainVsClient": -0.15096,
+      "correlation": 0.998418221,
+      "maxAbsResidual": 354.99
+    },
+    {
+      "clip": 888,
+      "file": "w_loop.wav",
+      "event": "2091014986",
+      "variants": [
+        "379433480",
+        "46312447"
+      ],
+      "selected": "379433480",
+      "gainDb": -22,
+      "times": [
+        0,
+        4.999773242630385
+      ],
+      "rate": 44100,
+      "channels": 2,
+      "rawDuration": 4.999773,
+      "duration": 4.999773,
+      "firstMs": 0.0,
+      "peakDb": -23.47,
+      "insideFadePCM": false,
+      "rawSHA256": false,
+      "sourceSHA256": true,
+      "gainVsClient": -0.2583,
+      "correlation": 0.997729308,
+      "maxAbsResidual": 233.005
+    },
+    {
+      "clip": 885,
+      "file": "w_cast.wav",
+      "event": "1043559024",
+      "variants": [
+        "1016672825",
+        "1059683906",
+        "306960378",
+        "873869950"
+      ],
+      "selected": "1016672825",
+      "gainDb": -17,
+      "times": [
+        0,
+        5.81031746031746
+      ],
+      "rate": 44100,
+      "channels": 1,
+      "rawDuration": 5.810317,
+      "duration": 5.810317,
+      "firstMs": 2.56,
+      "peakDb": -15.3,
+      "insideFadePCM": false,
+      "rawSHA256": false,
+      "sourceSHA256": true,
+      "gainVsClient": -0.17504,
+      "correlation": 0.996092131,
+      "maxAbsResidual": 1240.627
+    }
+  ],
+  "levels": [
+    {
+      "masterPeak": 0.11246765404939651,
+      "clips": [
+        {
+          "log": {
+            "ended": 4.704
+          },
+          "owner": 8,
+          "clip": 887,
+          "phase": "spawn",
+          "tick": 30,
+          "shown": 30.04049999999998,
+          "peak": 0.18749892711639404,
+          "start": 1.4506666666666668,
+          "loop": false,
+          "offset": 0,
+          "first": 1.4507083333333333,
+          "last": 4.698895833333333
+        },
+        {
+          "log": {
+            "stopIn": 0.15000000000000036,
+            "ended": 12.514666666666667
+          },
+          "owner": 8,
+          "clip": 888,
+          "phase": "idle:sustain",
+          "tick": 50,
+          "shown": 50.289249999999996,
+          "peak": 0.055780068039894104,
+          "start": 2.458666666666667,
+          "loop": true,
+          "offset": 0.014462499999999778,
+          "first": 2.458666666666667,
+          "last": 12.512645833333334
+        },
+        {
+          "log": {
+            "ended": 9.226666666666667
+          },
+          "owner": 8,
+          "clip": 885,
+          "phase": "active_buff:start",
+          "tick": 69,
+          "shown": 69.28925000000007,
+          "peak": 0.17317919433116913,
+          "start": 3.4133333333333336,
+          "loop": false,
+          "offset": 0,
+          "first": 3.4162291666666667,
+          "last": 9.004666666666667
+        },
+        {
+          "log": {
+            "ended": 15.968
+          },
+          "owner": 8,
+          "clip": 886,
+          "phase": "death",
+          "tick": 248,
+          "shown": 248.15999999999718,
+          "peak": 0.12556245923042297,
+          "start": 12.362666666666666,
+          "loop": false,
+          "offset": 0,
+          "first": 12.362770833333332,
+          "last": 15.929229166666667
+        }
+      ]
+    },
+    {
+      "masterPeak": 0.13073796033859253,
+      "clips": [
+        {
+          "log": {
+            "ended": 4.757333333333333
+          },
+          "owner": 8,
+          "clip": 887,
+          "phase": "spawn",
+          "tick": 30,
+          "shown": 30.165999999999997,
+          "peak": 0.18749892711639404,
+          "start": 1.504,
+          "loop": false,
+          "offset": 0,
+          "first": 1.5040416666666667,
+          "last": 4.752229166666666
+        },
+        {
+          "log": {
+            "stopIn": 0.15000000000000036,
+            "ended": 12.557333333333334
+          },
+          "owner": 8,
+          "clip": 888,
+          "phase": "idle:sustain",
+          "tick": 50,
+          "shown": 50.168,
+          "peak": 0.055780068039894104,
+          "start": 2.501333333333333,
+          "loop": true,
+          "offset": 0.008399999999999963,
+          "first": 2.501333333333333,
+          "last": 12.5553125
+        },
+        {
+          "log": {
+            "ended": 9.264
+          },
+          "owner": 8,
+          "clip": 885,
+          "phase": "active_buff:start",
+          "tick": 69,
+          "shown": 69.16800000000005,
+          "peak": 0.17317919433116913,
+          "start": 3.4506666666666668,
+          "loop": false,
+          "offset": 0,
+          "first": 3.4508958333333335,
+          "last": 9.042
+        },
+        {
+          "log": {
+            "ended": 16.010666666666665
+          },
+          "owner": 8,
+          "clip": 886,
+          "phase": "death",
+          "tick": 248,
+          "shown": 248.16799999999998,
+          "peak": 0.12556245923042297,
+          "start": 12.405333333333333,
+          "loop": false,
+          "offset": 0,
+          "first": 12.4054375,
+          "last": 15.971895833333333
+        }
+      ]
+    }
+  ],
+  "schedule": [
+    [
+      {
+        "tick": 30,
+        "shown": 30.04049999999998,
+        "sound": {
+          "cycle": 1,
+          "deploy": true,
+          "group": 8,
+          "key": 8,
+          "kind": "pillar_of_ice",
+          "owner": 8,
+          "phase": "spawn",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "segment": 0,
+          "team": 0
+        },
+        "action": "play",
+        "clip": 887,
+        "offset": 0,
+        "pan": -0.39722222089767456
+      },
+      {
+        "tick": 50,
+        "shown": 50.289249999999996,
+        "sound": {
+          "form": false,
+          "key": 50,
+          "kind": "pillar_of_ice",
+          "loop": true,
+          "owner": 8,
+          "phase": "idle:sustain",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "team": 0
+        },
+        "action": "layerStart",
+        "clip": 888,
+        "offset": 0.014462499999999778,
+        "pan": null
+      },
+      {
+        "tick": 69,
+        "shown": 69.28925000000007,
+        "sound": {
+          "form": false,
+          "key": 69,
+          "kind": "pillar_of_ice",
+          "owner": 8,
+          "phase": "active_buff:start",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "team": 0
+        },
+        "action": "play",
+        "clip": 885,
+        "offset": 0,
+        "pan": -0.39722222089767456
+      },
+      {
+        "tick": 248,
+        "shown": 248.15999999999718,
+        "sound": {
+          "form": false,
+          "key": 50,
+          "kind": "pillar_of_ice",
+          "loop": true,
+          "owner": 8,
+          "phase": "idle:sustain",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "team": 0
+        },
+        "action": "layerEnd",
+        "clip": null,
+        "offset": null,
+        "pan": null
+      },
+      {
+        "tick": 248,
+        "shown": 248.15999999999718,
+        "sound": {
+          "cycle": 1,
+          "key": 248,
+          "kind": "pillar_of_ice",
+          "owner": 8,
+          "phase": "death",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "segment": 0,
+          "team": 0
+        },
+        "action": "play",
+        "clip": 886,
+        "offset": 0,
+        "pan": -0.39722222089767456
+      }
+    ],
+    [
+      {
+        "tick": 30,
+        "shown": 30.165999999999997,
+        "sound": {
+          "cycle": 1,
+          "deploy": true,
+          "group": 8,
+          "key": 8,
+          "kind": "pillar_of_ice",
+          "owner": 8,
+          "phase": "spawn",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "segment": 0,
+          "team": 0
+        },
+        "action": "play",
+        "clip": 887,
+        "offset": 0,
+        "pan": 0.39722222089767456
+      },
+      {
+        "tick": 50,
+        "shown": 50.168,
+        "sound": {
+          "form": false,
+          "key": 50,
+          "kind": "pillar_of_ice",
+          "loop": true,
+          "owner": 8,
+          "phase": "idle:sustain",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "team": 0
+        },
+        "action": "layerStart",
+        "clip": 888,
+        "offset": 0.008399999999999963,
+        "pan": null
+      },
+      {
+        "tick": 69,
+        "shown": 69.16800000000005,
+        "sound": {
+          "form": false,
+          "key": 69,
+          "kind": "pillar_of_ice",
+          "owner": 8,
+          "phase": "active_buff:start",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "team": 0
+        },
+        "action": "play",
+        "clip": 885,
+        "offset": 0,
+        "pan": 0.39722222089767456
+      },
+      {
+        "tick": 248,
+        "shown": 248.16799999999998,
+        "sound": {
+          "form": false,
+          "key": 50,
+          "kind": "pillar_of_ice",
+          "loop": true,
+          "owner": 8,
+          "phase": "idle:sustain",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "team": 0
+        },
+        "action": "layerEnd",
+        "clip": null,
+        "offset": null,
+        "pan": null
+      },
+      {
+        "tick": 248,
+        "shown": 248.16799999999998,
+        "sound": {
+          "cycle": 1,
+          "key": 248,
+          "kind": "pillar_of_ice",
+          "owner": 8,
+          "phase": "death",
+          "position": {
+            "x": 140,
+            "y": 740
+          },
+          "segment": 0,
+          "team": 0
+        },
+        "action": "play",
+        "clip": 886,
+        "offset": 0,
+        "pan": 0.39722222089767456
+      }
+    ]
+  ],
+  "interruptAndSeek": {
+    "levels": {
+      "masterPeak": 0.07457723468542099,
+      "clips": [
+        {
+          "log": {
+            "stopIn": 0.010000000000000009,
+            "ended": 0.21333333333333335
+          },
+          "owner": 54,
+          "clip": 887,
+          "phase": "spawn",
+          "tick": 1,
+          "shown": 1,
+          "peak": 0.18749892711639404,
+          "start": 0.08533333333333333,
+          "loop": false,
+          "offset": 0,
+          "first": 0.085375,
+          "last": 0.2126458333333333
+        },
+        {
+          "log": {
+            "stopIn": 0.010000000000000009,
+            "ended": 1.0666666666666667
+          },
+          "owner": 54,
+          "clip": 886,
+          "phase": "death",
+          "tick": 4,
+          "shown": 4,
+          "peak": 0.12556245923042297,
+          "start": 0.20266666666666666,
+          "loop": false,
+          "offset": 0,
+          "first": 0.20277083333333334,
+          "last": 1.0659791666666667
+        },
+        {
+          "log": {
+            "stopIn": 0.15000000000000002,
+            "ended": 0.816
+          },
+          "owner": 54,
+          "clip": 888,
+          "phase": "idle:sustain",
+          "tick": 20,
+          "shown": 21,
+          "peak": 0.0443955734372139,
+          "start": 0.44266666666666665,
+          "loop": true,
+          "offset": 0.05,
+          "first": 0.44266666666666665,
+          "last": 0.8113125000000001
+        },
+        {
+          "log": {
+            "stopIn": 0.010000000000000009,
+            "ended": 1.0666666666666667
+          },
+          "owner": 58,
+          "clip": 888,
+          "phase": "idle:sustain",
+          "tick": 20,
+          "shown": 21,
+          "peak": 0.049586422741413116,
+          "start": 0.44266666666666665,
+          "loop": true,
+          "offset": 0.05,
+          "first": 0.44266666666666665,
+          "last": 1.0659791666666667
+        },
+        {
+          "log": {
+            "stopIn": 0.010000000000000009,
+            "ended": 0.672
+          },
+          "owner": 54,
+          "clip": 885,
+          "phase": "active_buff:start",
+          "tick": 23,
+          "shown": 23,
+          "peak": 0.020413585007190704,
+          "start": 0.5546666666666666,
+          "loop": false,
+          "offset": 0,
+          "first": 0.5548958333333334,
+          "last": 0.6713125000000001
+        },
+        {
+          "log": {
+            "stopIn": 0.010000000000000009,
+            "ended": 1.0666666666666667
+          },
+          "owner": 54,
+          "clip": 886,
+          "phase": "death",
+          "tick": 25,
+          "shown": 25,
+          "peak": 0.07700015604496002,
+          "start": 0.6613333333333333,
+          "loop": false,
+          "offset": 0,
+          "first": 0.6614375,
+          "last": 1.0659791666666667
+        },
+        {
+          "log": {
+            "stopIn": 0.1499999999999999,
+            "ended": 1.632
+          },
+          "owner": 58,
+          "clip": 888,
+          "phase": "idle:sustain",
+          "tick": 20,
+          "shown": 147,
+          "peak": 0.04724838584661484,
+          "start": 1.1786666666666668,
+          "loop": true,
+          "offset": 1.3502267573696143,
+          "first": 1.1786666666666668,
+          "last": 1.6273125
+        }
+      ]
+    },
+    "traces": [
+      [
+        1,
+        54,
+        "spawn",
+        "play",
+        887,
+        null,
+        0
+      ],
+      [
+        4,
+        54,
+        "death",
+        "play",
+        886,
+        null,
+        0
+      ],
+      [
+        20,
+        54,
+        "idle:sustain",
+        "layerStart",
+        888,
+        null,
+        0.05
+      ],
+      [
+        20,
+        58,
+        "idle:sustain",
+        "layerStart",
+        888,
+        null,
+        0.05
+      ],
+      [
+        23,
+        54,
+        "active_buff:start",
+        "play",
+        885,
+        null,
+        0
+      ],
+      [
+        25,
+        54,
+        "idle:sustain",
+        "layerEnd",
+        null,
+        null,
+        null
+      ],
+      [
+        25,
+        54,
+        "death",
+        "play",
+        886,
+        null,
+        0
+      ],
+      [
+        20,
+        58,
+        "idle:sustain",
+        "layerStart",
+        888,
+        null,
+        1.3502267573696143
+      ],
+      [
+        153,
+        58,
+        "idle:sustain",
+        "layerEnd",
+        null,
+        null,
+        null
+      ]
+    ]
+  }
+}

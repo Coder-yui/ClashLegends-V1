@@ -15,6 +15,7 @@ export interface Launch {
 
 // Model callbacks read the final sampled pose for this frame.
 export interface EffectModels {
+  pillars?: readonly { unit: Unit; death?: number; useModel: boolean }[];
   standards?: readonly Unit[]; // Visible poles, including the sinking death pose.
   launches: Map<number, Launch>;
   bars: ReadonlyMap<number, number>;

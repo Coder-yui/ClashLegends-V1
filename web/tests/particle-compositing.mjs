@@ -112,6 +112,73 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     return bounds;
   };
 
+  window.pillarRing = () => {
+    const field = new T.Scene(), marks = new GroundMarks(2);
+    const eye = new T.OrthographicCamera(-128, 128, 128, -128, 1, 800);
+    eye.position.set(0, 400, 0);
+    eye.up.set(0, 0, -1);
+    eye.lookAt(0, 0, 0);
+    field.add(marks.mesh);
+    const unit = { kind:"pillar_of_ice", hp:600, team:0, radius:30, controls:[], x:0, y:0, deployStart:0, readyTick:20 };
+    const result = [];
+    const rgba = new Uint8Array(4), gl = renderer.getContext();
+    const pixel = x => gl.readPixels(128 + x, 128, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    const data = marks.mesh.geometry.getAttribute("mark");
+    for (const me of [0, 1]) {
+      let halfAlpha;
+      for (const tick of [19, 20, 22, 24, 28, 30, 31.5, 33, 34.5, 36, 129, 130, 132.5, 135, 137.5, 140, 135, 140]) {
+        const visual = tick >= 30 && tick < 130
+          ? { slowFieldRadius:200, skillBuffStart:30 } : { slowFieldRadius:110 };
+        marks.update([{...unit, castStart:tick >= 30 ? 30 : 0, visual}], [], me, 0, 0, tick);
+        result.push(marks.mesh.count === 2 ? [data.getX(0), data.getZ(0), -data.getW(0)] : null);
+        if (tick === 24) {
+          renderer.render(field, eye);
+          pixel(105);
+          halfAlpha = rgba[3];
+        }
+      }
+      // Sample the inset crystal, not just the continuous boundary line.
+      renderer.render(field, eye);
+      pixel(105);
+      if (Math.abs(halfAlpha * 2 - rgba[3]) > 2) throw Error("Pillar crystal fade " + me);
+      if (rgba[3] < 150 || rgba[me ? 0 : 2] <= rgba[me ? 2 : 0]) throw Error("Pillar crystal colour " + me);
+      pixel(113);
+      if (rgba[3] > 3) throw Error("Pillar extends beyond its radius");
+      marks.update([{...unit, castStart:0, visual:{slowFieldRadius:110, stasisExit:101}}], [], me, 0, 0, 105);
+      if (marks.mesh.count !== 2 || data.getX(0) !== 110 || data.getW(0) !== -.5) throw Error("Uncast pillar after stasis");
+      for (const override of [{hp:0}, {controls:["Stasis"]}]) {
+        marks.update([{...unit, ...override, visual:{slowFieldRadius:110}}], [], me, 0, 0, 40);
+        if (marks.mesh.count > 1) throw Error("Inactive pillar aura");
+      }
+    }
+    marks.dispose();
+    return result;
+  };
+
+  window.pillarLayers = async () => {
+    const name = "pillar_of_ice/pillar", track = await library.load(name);
+    const fx = new ParticleActor(name, track, "unit/8/pillar_of_ice/pillar/30");
+    fx.root.scale.setScalar(.36);
+    const seen = new Set();
+    function sample(age, radius, deathAge) {
+      fx.fieldRadius = radius;
+      fx.deathAge = deathAge;
+      fx.sample(age, "high", new Set(), false);
+      const size = {};
+      for (const [i, batch] of fx.batches) {
+        if (!batch.mesh.visible) continue;
+        const key = track.layers[i].name;
+        seen.add(key);
+        size[key] = +(batch.mesh.scale.x * fx.root.scale.x).toFixed(6);
+      }
+      return size;
+    }
+    const burst = sample(.1, 110), normal = sample(4, 110), expanded = sample(4, 200);
+    const held = sample(20, 110), sinking = sample(20.15, 110, .15);
+    fx.dispose();
+    return { count: seen.size, burst, normal, expanded, held, sinking };
+  };
+
   // Use the actual Flash sprite, isolating a single long quad after spawn.
   // A square sprite or a particle count cannot detect screen-axis stretching.
   window.flashAxes = async () => {
@@ -1211,6 +1278,23 @@ async function run(browser) {
   console.log("apex beam", rings, head);
   assert(Math.abs(rings.width - 80) <= 6);
   assert(Math.abs(head.front - 270) <= 4);
+  assert.deepEqual(await page.evaluate(() => window.pillarRing()), [1,0].flatMap(ally =>
+    [null, null, [110,ally,.15625], [110,ally,.5],
+      ...[110,110,124.0625,155,185.9375,200,200,200,185.9375,155,124.0625,110,155,110].map(radius => [radius,ally,1])]));
+  const pillar = await page.evaluate(() => window.pillarLayers());
+  assert.equal(pillar.count, 11);
+  for (const [layer, scale] of Object.entries(pillar.burst)) {
+    if (!["ice_cracks", "smoke_fall", "black_circle"].includes(layer)) assert.equal(scale, .36);
+  }
+  for (const [layer, reference] of Object.entries({ice_cracks:350, smoke_fall:400, black_circle:385})) {
+    assert(Math.abs(pillar.normal[layer] * reference - 110) < .01);
+    assert(Math.abs(pillar.expanded[layer] * reference - 200) < .01);
+  }
+  for (const layer of ["ice_pillar", "falling_rocks", "rays", "base_glow"])
+    assert.equal(pillar.expanded[layer], .36);
+  for (const stage of [pillar.held, pillar.sinking]) {
+    assert.deepEqual(Object.keys(stage).sort(), ["base_glow", "black_circle", "ice_cracks", "ice_pillar", "rays", "smoke_fall"]);
+  }
   const flash = await page.evaluate(() => window.flashAxes());
   console.log("Flash quad", flash);
   assert.equal(flash.angles.length, 5);

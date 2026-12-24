@@ -207,6 +207,10 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       item.moving,
       item.cutoff === undefined ? undefined : item.cutoff - cycleOffset + warmup,
     );
+    if (item.name === "pillar_of_ice/pillar" && item.owner !== undefined && a.drawsLayer("ice_pillar")) {
+      const fallback = model?.(item.owner)?.getObjectByName("IcePillar");
+      if (fallback) fallback.visible = false;
+    }
     if (a.drawn && item.hitReceiver !== undefined) scene.hitReceivers.set(item.hitReceiver, model?.(item.hitReceiver));
     scene.needsBackdrop |= a.inputs;
     scene.metrics.particles += a.drawn;

@@ -1016,3 +1016,52 @@ fn solar_aegis_only_protects_friendly_troops_touching_the_shield_circle() {
     b.step(&[]);
     assert_eq!(b.actors[&edge].shields.total(), 0);
 }
+
+#[test]
+fn pillar_pays_once_and_stasis_alone_pauses_its_passive_and_decay() {
+    let mut g = game("pillar_of_ice", 0);
+    let at = Point::new(380., 820.);
+    play(&mut g, "pillar_of_ice", at).unwrap();
+    assert_eq!(g.players[0].gold, 7);
+    let id = g.players[0].active[0].unwrap().caster;
+    let p = &g.battle.actors[&id];
+    assert_eq!(
+        (p.hp, p.def.radius, p.def.lifecycle.footprint),
+        (600, 30., 3)
+    );
+    let ready = p.ready_tick;
+    assert_eq!(ready - p.deploy_start, 20);
+    assert!(cast(&mut g).is_err());
+    let target = g
+        .battle
+        .spawn(Team::Red, at + Point::new(90., 0.), target_dummy(500))
+        .unwrap();
+    while g.tick() < ready {
+        assert_eq!(g.battle.actors[&id].hp, 600);
+        g.step(&[]);
+    }
+    let gold = g.players[0].gold;
+    cast(&mut g).unwrap();
+    assert_eq!(g.players[0].gold, gold - 1);
+    assert!(cast(&mut g).is_err());
+    for c in [Control::Stun, Control::Freeze, Control::Stasis] {
+        g.battle.control(id, c, 4).unwrap();
+        let hp = g.battle.actors[&id].hp;
+        g.step(&[]);
+        let suspended = c == Control::Stasis;
+        assert_eq!(hp == g.battle.actors[&id].hp, suspended);
+        assert_eq!(
+            g.battle.actors[&target].effective_slows(),
+            if suspended { (1000, 1000) } else { (700, 750) }
+        );
+        for _ in 0..4 {
+            g.step(&[]);
+        }
+        assert_eq!(g.battle.actors[&target].effective_slows(), (700, 750));
+    }
+    let hp = g.battle.actors[&id].hp;
+    for _ in 0..20 {
+        g.step(&[]);
+    }
+    assert_eq!(g.battle.actors[&id].hp, hp - 30);
+}

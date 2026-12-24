@@ -1,0 +1,1779 @@
+{
+  "id": 8,
+  "t0": 30,
+  "ready": 50,
+  "cast": 69,
+  "end": 248,
+  "releases": [],
+  "errors": [],
+  "evidence": "基于双席实战留帧，用最终前端按双方视角重绘。T 为本局步号，glb 表示显示 GLB 柱身。rings 各项依次是显示半径、是否己方、透明度。T50–58 渐显，T69–75 扩大，T169–179 收回。回放基线只恢复当前持续状态。",
+  "seeks": [
+    {
+      "t": 31,
+      "clip": "Rise",
+      "time": 0.05
+    },
+    {
+      "t": 34,
+      "clip": "Rise",
+      "time": 0.2
+    },
+    {
+      "t": 37,
+      "clip": "Rise",
+      "time": 0.35000000000000003
+    },
+    {
+      "t": 38,
+      "clip": "Idle",
+      "time": 0.033333325386047365
+    },
+    {
+      "t": 49,
+      "clip": "Idle",
+      "time": 0.5833333253860473
+    },
+    {
+      "t": 50,
+      "clip": "Idle",
+      "time": 0.6333333253860474
+    },
+    {
+      "t": 68,
+      "clip": "Idle",
+      "time": 0.5333333253860473
+    },
+    {
+      "t": 69,
+      "clip": "Idle",
+      "time": 0.5833333253860473
+    },
+    {
+      "t": 70,
+      "clip": "Idle",
+      "time": 0.6333333253860474
+    },
+    {
+      "t": 101,
+      "clip": "Idle",
+      "time": 0.18333332538604719
+    },
+    {
+      "t": 109,
+      "clip": "Idle",
+      "time": 0.5833333253860475
+    },
+    {
+      "t": 168,
+      "clip": "Idle",
+      "time": 0.5333333253860477
+    },
+    {
+      "t": 169,
+      "clip": "Idle",
+      "time": 0.5833333253860475
+    },
+    {
+      "t": 247,
+      "clip": "Idle",
+      "time": 0.483333325386047
+    },
+    {
+      "t": 248,
+      "clip": "Death",
+      "time": 0
+    },
+    {
+      "t": 254,
+      "clip": "Death",
+      "time": 0.30000002682209015
+    },
+    {
+      "t": 263,
+      "clip": "Death",
+      "time": 0.7500000670552254
+    },
+    {
+      "t": 264,
+      "clip": null,
+      "time": null
+    },
+    {
+      "t": 69,
+      "clip": "Idle",
+      "time": 0.5833333253860473
+    },
+    {
+      "t": 254,
+      "clip": "Death",
+      "time": 0.30000002682209015
+    }
+  ],
+  "replayAudioEvents": 0,
+  "teams": [
+    {
+      "seat": 0,
+      "ticks": [
+        {
+          "t": 30,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": true,
+          "glbY": -340,
+          "meshY": null,
+          "particles": 0
+        },
+        {
+          "t": 31,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -181.242,
+          "meshY": -180.7778,
+          "particles": 104
+        },
+        {
+          "t": 32,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -131.891,
+          "meshY": -131.8889,
+          "particles": 104
+        },
+        {
+          "t": 34,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -59.111,
+          "meshY": -59.1111,
+          "particles": 100
+        },
+        {
+          "t": 37,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -13.185,
+          "meshY": -12.4444,
+          "particles": 78
+        },
+        {
+          "t": 38,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 71
+        },
+        {
+          "t": 49,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 18
+        },
+        {
+          "t": 50,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 21
+        },
+        {
+          "t": 51,
+          "rings": [
+            [
+              110,
+              1,
+              0.04296875
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 20
+        },
+        {
+          "t": 52,
+          "rings": [
+            [
+              110,
+              1,
+              0.15625
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 22
+        },
+        {
+          "t": 53,
+          "rings": [
+            [
+              110,
+              1,
+              0.31640625
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 22
+        },
+        {
+          "t": 54,
+          "rings": [
+            [
+              110,
+              1,
+              0.5
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 24
+        },
+        {
+          "t": 55,
+          "rings": [
+            [
+              110,
+              1,
+              0.68359375
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 25
+        },
+        {
+          "t": 56,
+          "rings": [
+            [
+              110,
+              1,
+              0.84375
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 25
+        },
+        {
+          "t": 57,
+          "rings": [
+            [
+              110,
+              1,
+              0.95703125
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 27
+        },
+        {
+          "t": 58,
+          "rings": [
+            [
+              110,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 27
+        },
+        {
+          "t": 68,
+          "rings": [
+            [
+              110,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 36
+        },
+        {
+          "t": 69,
+          "rings": [
+            [
+              110,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 36
+        },
+        {
+          "t": 70,
+          "rings": [
+            [
+              116.66666412353516,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 116.66666666666667,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 71,
+          "rings": [
+            [
+              133.3333282470703,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 133.33333333333334,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 72,
+          "rings": [
+            [
+              155,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 155,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 73,
+          "rings": [
+            [
+              176.6666717529297,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 176.66666666666669,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 74,
+          "rings": [
+            [
+              193.3333282470703,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 193.33333333333334,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 75,
+          "rings": [
+            [
+              200,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 35
+        },
+        {
+          "t": 101,
+          "rings": [
+            [
+              200,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 37
+        },
+        {
+          "t": 105,
+          "rings": [
+            [
+              200,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 40
+        },
+        {
+          "t": 109,
+          "rings": [
+            [
+              200,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 34
+        },
+        {
+          "t": 168,
+          "rings": [
+            [
+              200,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 35
+        },
+        {
+          "t": 169,
+          "rings": [
+            [
+              200,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 34
+        },
+        {
+          "t": 170,
+          "rings": [
+            [
+              197.47999572753906,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 197.48000000000002,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 34
+        },
+        {
+          "t": 171,
+          "rings": [
+            [
+              190.63999938964844,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 190.64000000000004,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 35
+        },
+        {
+          "t": 172,
+          "rings": [
+            [
+              180.55999755859375,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 180.55999999999992,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 34
+        },
+        {
+          "t": 173,
+          "rings": [
+            [
+              168.32000732421875,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 168.31999999999994,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 34
+        },
+        {
+          "t": 174,
+          "rings": [
+            [
+              155,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 155,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 175,
+          "rings": [
+            [
+              141.67999267578125,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 141.68000000000004,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 33
+        },
+        {
+          "t": 176,
+          "rings": [
+            [
+              129.44000244140625,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 129.44000000000008,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 32
+        },
+        {
+          "t": 177,
+          "rings": [
+            [
+              119.36000061035156,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 119.35999999999994,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 32
+        },
+        {
+          "t": 178,
+          "rings": [
+            [
+              112.5199966430664,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 112.51999999999998,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 33
+        },
+        {
+          "t": 179,
+          "rings": [
+            [
+              110,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 32
+        },
+        {
+          "t": 230,
+          "rings": [
+            [
+              110,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 40
+        },
+        {
+          "t": 247,
+          "rings": [
+            [
+              110,
+              1,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": true,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 37
+        },
+        {
+          "t": 248,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -11.889,
+          "meshY": -11.8889,
+          "particles": 37
+        },
+        {
+          "t": 254,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -84.867,
+          "meshY": -84.8687,
+          "particles": 38
+        },
+        {
+          "t": 263,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -501.031,
+          "meshY": -500.7778,
+          "particles": 41
+        },
+        {
+          "t": 264,
+          "rings": [],
+          "fieldRadius": null,
+          "glb": null,
+          "glbY": null,
+          "meshY": null,
+          "particles": null
+        }
+      ],
+      "layers": {
+        "ice_pillar": {
+          "t": 248,
+          "depth": true,
+          "row": [
+            0,
+            -11.8889,
+            0,
+            1,
+            1,
+            1,
+            0.2531
+          ],
+          "n": 1,
+          "scale": 1,
+          "write": true,
+          "off": [
+            10207,
+            214
+          ]
+        },
+        "Splash_Out": {
+          "t": 34,
+          "depth": false,
+          "row": [
+            100.3042,
+            22.2527,
+            -0.4703,
+            232.0351,
+            345.0067,
+            0,
+            0.6951
+          ],
+          "n": 40,
+          "scale": 1,
+          "write": false,
+          "off": [
+            24334,
+            106
+          ]
+        },
+        "ice_cracks": {
+          "t": 101,
+          "depth": false,
+          "row": [
+            0,
+            0,
+            0,
+            330,
+            330,
+            330,
+            1
+          ],
+          "n": 1,
+          "scale": 1.5873,
+          "write": false,
+          "off": [
+            184702,
+            204
+          ]
+        },
+        "flurrys": {
+          "t": 34,
+          "depth": true,
+          "row": [
+            78.9529,
+            223.8314,
+            259.4782,
+            1.4954,
+            7.7481,
+            2.0695,
+            1
+          ],
+          "n": 17,
+          "scale": 1,
+          "write": false,
+          "off": [
+            483,
+            120
+          ]
+        },
+        "Splash_Out_black": {
+          "t": 38,
+          "depth": true,
+          "row": [
+            -109.893,
+            106.7121,
+            -49.8991,
+            190.6081,
+            220.8065,
+            0,
+            0.5698
+          ],
+          "n": 20,
+          "scale": 1,
+          "write": false,
+          "off": [
+            20861,
+            142
+          ]
+        },
+        "smoke_fall": {
+          "t": 75,
+          "depth": false,
+          "row": [
+            148.1954,
+            76.3473,
+            -223.2823,
+            121.4895,
+            155.5357,
+            140.647,
+            0.7902
+          ],
+          "n": 17,
+          "scale": 1.38889,
+          "write": false,
+          "off": [
+            181967,
+            88
+          ]
+        },
+        "base_glow": {
+          "t": 31,
+          "depth": false,
+          "row": [
+            0,
+            24,
+            0,
+            350,
+            350,
+            350,
+            1
+          ],
+          "n": 1,
+          "scale": 1,
+          "write": false,
+          "off": [
+            54103,
+            177
+          ]
+        },
+        "shooting_rocks_black": {
+          "t": 32,
+          "depth": true,
+          "row": [
+            44.822,
+            60.8972,
+            -134.0428,
+            31.797,
+            31.797,
+            31.797,
+            0.2097
+          ],
+          "n": 29,
+          "scale": 1,
+          "write": false,
+          "off": [
+            5545,
+            147
+          ]
+        },
+        "black_circle": {
+          "t": 109,
+          "depth": false,
+          "row": [
+            0,
+            2,
+            0,
+            630,
+            630,
+            630,
+            1
+          ],
+          "n": 2,
+          "scale": 1.443,
+          "write": false,
+          "off": [
+            204185,
+            107
+          ]
+        },
+        "rays": {
+          "t": 247,
+          "depth": true,
+          "row": [
+            0,
+            159.7156,
+            0,
+            0.0001,
+            115.8136,
+            0.0001,
+            0.5
+          ],
+          "n": 16,
+          "scale": 1,
+          "write": false,
+          "off": [
+            21757,
+            72
+          ]
+        },
+        "falling_rocks": {
+          "t": 105,
+          "depth": true,
+          "row": [
+            60.8285,
+            96.1686,
+            -58.2742,
+            24.2873,
+            24.2873,
+            24.2873,
+            0.2478
+          ],
+          "n": 6,
+          "scale": 1,
+          "write": false,
+          "off": [
+            250,
+            46
+          ]
+        }
+      },
+      "liveCount": 239,
+      "baselineCount": 20
+    },
+    {
+      "seat": 1,
+      "ticks": [
+        {
+          "t": 30,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": true,
+          "glbY": -340,
+          "meshY": null,
+          "particles": 0
+        },
+        {
+          "t": 31,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -181.242,
+          "meshY": -180.7778,
+          "particles": 104
+        },
+        {
+          "t": 32,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -131.891,
+          "meshY": -131.8889,
+          "particles": 104
+        },
+        {
+          "t": 34,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -59.111,
+          "meshY": -59.1111,
+          "particles": 100
+        },
+        {
+          "t": 37,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -13.185,
+          "meshY": -12.4444,
+          "particles": 78
+        },
+        {
+          "t": 38,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 71
+        },
+        {
+          "t": 49,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 18
+        },
+        {
+          "t": 50,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 21
+        },
+        {
+          "t": 51,
+          "rings": [
+            [
+              110,
+              0,
+              0.04296875
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 20
+        },
+        {
+          "t": 52,
+          "rings": [
+            [
+              110,
+              0,
+              0.15625
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 22
+        },
+        {
+          "t": 53,
+          "rings": [
+            [
+              110,
+              0,
+              0.31640625
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 22
+        },
+        {
+          "t": 54,
+          "rings": [
+            [
+              110,
+              0,
+              0.5
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 24
+        },
+        {
+          "t": 55,
+          "rings": [
+            [
+              110,
+              0,
+              0.68359375
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 25
+        },
+        {
+          "t": 56,
+          "rings": [
+            [
+              110,
+              0,
+              0.84375
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 25
+        },
+        {
+          "t": 57,
+          "rings": [
+            [
+              110,
+              0,
+              0.95703125
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 27
+        },
+        {
+          "t": 58,
+          "rings": [
+            [
+              110,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 27
+        },
+        {
+          "t": 68,
+          "rings": [
+            [
+              110,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 36
+        },
+        {
+          "t": 69,
+          "rings": [
+            [
+              110,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 36
+        },
+        {
+          "t": 70,
+          "rings": [
+            [
+              116.66666412353516,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 116.66666666666667,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 71,
+          "rings": [
+            [
+              133.3333282470703,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 133.33333333333334,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 72,
+          "rings": [
+            [
+              155,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 155,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 73,
+          "rings": [
+            [
+              176.6666717529297,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 176.66666666666669,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 74,
+          "rings": [
+            [
+              193.3333282470703,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 193.33333333333334,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 75,
+          "rings": [
+            [
+              200,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 35
+        },
+        {
+          "t": 101,
+          "rings": [
+            [
+              200,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 37
+        },
+        {
+          "t": 105,
+          "rings": [
+            [
+              200,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 40
+        },
+        {
+          "t": 109,
+          "rings": [
+            [
+              200,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 34
+        },
+        {
+          "t": 168,
+          "rings": [
+            [
+              200,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 35
+        },
+        {
+          "t": 169,
+          "rings": [
+            [
+              200,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 200,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 34
+        },
+        {
+          "t": 170,
+          "rings": [
+            [
+              197.47999572753906,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 197.48000000000002,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 34
+        },
+        {
+          "t": 171,
+          "rings": [
+            [
+              190.63999938964844,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 190.64000000000004,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 35
+        },
+        {
+          "t": 172,
+          "rings": [
+            [
+              180.55999755859375,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 180.55999999999992,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 34
+        },
+        {
+          "t": 173,
+          "rings": [
+            [
+              168.32000732421875,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 168.31999999999994,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 34
+        },
+        {
+          "t": 174,
+          "rings": [
+            [
+              155,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 155,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 33
+        },
+        {
+          "t": 175,
+          "rings": [
+            [
+              141.67999267578125,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 141.68000000000004,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 33
+        },
+        {
+          "t": 176,
+          "rings": [
+            [
+              129.44000244140625,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 129.44000000000008,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 32
+        },
+        {
+          "t": 177,
+          "rings": [
+            [
+              119.36000061035156,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 119.35999999999994,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 32
+        },
+        {
+          "t": 178,
+          "rings": [
+            [
+              112.5199966430664,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 112.51999999999998,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 33
+        },
+        {
+          "t": 179,
+          "rings": [
+            [
+              110,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 32
+        },
+        {
+          "t": 230,
+          "rings": [
+            [
+              110,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -12.444,
+          "meshY": -12.4444,
+          "particles": 40
+        },
+        {
+          "t": 247,
+          "rings": [
+            [
+              110,
+              0,
+              1
+            ]
+          ],
+          "fieldRadius": 110,
+          "glb": true,
+          "glbY": -12.444,
+          "meshY": null,
+          "particles": 37
+        },
+        {
+          "t": 248,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -11.889,
+          "meshY": -11.8889,
+          "particles": 37
+        },
+        {
+          "t": 254,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -84.867,
+          "meshY": -84.8687,
+          "particles": 38
+        },
+        {
+          "t": 263,
+          "rings": [],
+          "fieldRadius": 110,
+          "glb": false,
+          "glbY": -501.031,
+          "meshY": -500.7778,
+          "particles": 41
+        },
+        {
+          "t": 264,
+          "rings": [],
+          "fieldRadius": null,
+          "glb": null,
+          "glbY": null,
+          "meshY": null,
+          "particles": null
+        }
+      ],
+      "layers": {
+        "ice_pillar": {
+          "t": 50,
+          "depth": true,
+          "row": [
+            0,
+            -12.4444,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "n": 1,
+          "scale": 1,
+          "write": true,
+          "off": [
+            10128,
+            223
+          ]
+        },
+        "Splash_Out": {
+          "t": 34,
+          "depth": false,
+          "row": [
+            100.3042,
+            22.2527,
+            -0.4703,
+            232.0351,
+            345.0067,
+            0,
+            0.6951
+          ],
+          "n": 40,
+          "scale": 1,
+          "write": false,
+          "off": [
+            26416,
+            91
+          ]
+        },
+        "ice_cracks": {
+          "t": 109,
+          "depth": false,
+          "row": [
+            0,
+            0,
+            0,
+            330,
+            330,
+            330,
+            1
+          ],
+          "n": 1,
+          "scale": 1.5873,
+          "write": false,
+          "off": [
+            191609,
+            222
+          ]
+        },
+        "flurrys": {
+          "t": 34,
+          "depth": true,
+          "row": [
+            78.9529,
+            223.8314,
+            259.4782,
+            1.4954,
+            7.7481,
+            2.0695,
+            1
+          ],
+          "n": 17,
+          "scale": 1,
+          "write": false,
+          "off": [
+            482,
+            121
+          ]
+        },
+        "Splash_Out_black": {
+          "t": 38,
+          "depth": true,
+          "row": [
+            -109.893,
+            106.7121,
+            -49.8991,
+            190.6081,
+            220.8065,
+            0,
+            0.5698
+          ],
+          "n": 20,
+          "scale": 1,
+          "write": false,
+          "off": [
+            23447,
+            142
+          ]
+        },
+        "smoke_fall": {
+          "t": 75,
+          "depth": false,
+          "row": [
+            148.1954,
+            76.3473,
+            -223.2823,
+            121.4895,
+            155.5357,
+            140.647,
+            0.7902
+          ],
+          "n": 17,
+          "scale": 1.38889,
+          "write": false,
+          "off": [
+            189226,
+            91
+          ]
+        },
+        "base_glow": {
+          "t": 31,
+          "depth": false,
+          "row": [
+            0,
+            24,
+            0,
+            350,
+            350,
+            350,
+            1
+          ],
+          "n": 1,
+          "scale": 1,
+          "write": false,
+          "off": [
+            55766,
+            159
+          ]
+        },
+        "shooting_rocks_black": {
+          "t": 32,
+          "depth": true,
+          "row": [
+            44.822,
+            60.8972,
+            -134.0428,
+            31.797,
+            31.797,
+            31.797,
+            0.2097
+          ],
+          "n": 29,
+          "scale": 1,
+          "write": false,
+          "off": [
+            5771,
+            130
+          ]
+        },
+        "black_circle": {
+          "t": 109,
+          "depth": false,
+          "row": [
+            0,
+            2,
+            0,
+            630,
+            630,
+            630,
+            1
+          ],
+          "n": 2,
+          "scale": 1.443,
+          "write": false,
+          "off": [
+            212167,
+            103
+          ]
+        },
+        "rays": {
+          "t": 247,
+          "depth": true,
+          "row": [
+            0,
+            159.7156,
+            0,
+            0.0001,
+            115.8136,
+            0.0001,
+            0.5
+          ],
+          "n": 16,
+          "scale": 1,
+          "write": false,
+          "off": [
+            23673,
+            45
+          ]
+        },
+        "falling_rocks": {
+          "t": 105,
+          "depth": true,
+          "row": [
+            60.8285,
+            96.1686,
+            -58.2742,
+            24.2873,
+            24.2873,
+            24.2873,
+            0.2478
+          ],
+          "n": 6,
+          "scale": 1,
+          "write": false,
+          "off": [
+            287,
+            108
+          ]
+        }
+      },
+      "liveCount": 239,
+      "baselineCount": 20
+    }
+  ]
+}

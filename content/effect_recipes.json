@@ -1996,15 +1996,6 @@
   },
   "pillar_of_ice/pillar": {
     "entry": "Characters/Trundle/Skins/Skin0/Particles/Trundle_Base_E_PlagueBlock",
-    "only": [
-      "Splash_Out",
-      "base_glow",
-      "black_circle",
-      "ice_cracks",
-      "ice_pillar",
-      "rays",
-      "smoke_fall"
-    ],
     "seconds": 47,
     "wad": "Champions/Trundle.wad.client"
   },
@@ -2626,12 +2617,6 @@
     "entry": "Characters/Tristana/Skins/Skin0/Particles/Tristana_Base_BA_cas",
     "seconds": 2,
     "wad": "Champions/Tristana.wad.client"
-  },
-  "trundle/domain": {
-    "entry": "Characters/Trundle/Skins/Skin0/Particles/Trundle_Base_W_ground",
-    "seconds": 2,
-    "wad": "Champions/Trundle.wad.client",
-    "liveHz": 30
   },
   "tryndamere/crit_hit": {
     "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_BA_Crit_tar_01",

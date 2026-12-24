@@ -1,3 +1,4 @@
+import { pillarFieldRadius } from "../bindings/pillar-of-ice";
 import { StandardAura } from "./special/standard-aura";
 import { standardFlagScale, standardLanding } from "../bindings/demacian-standard";
 import { placeTap } from "./bindings/pantheon";
@@ -10,7 +11,7 @@ import { visibleSkill } from "../bindings/loadout";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { effectBody, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
 import { profileFor, windupProgress } from "../motion/index";
-import { effectPhase, gnarMiniScale, gnarMegaScale, ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
+import { effectPhase, fixedEffectScale, gnarMiniScale, gnarMegaScale, ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
 import { Vector3, type Object3D } from "three";
 import { restorationDuration } from "./special/restoration-heal";
 import { impactSeconds, VoidRegeneration } from "./special/void-regeneration";
@@ -39,7 +40,7 @@ import { ticksPerSecond } from "../battle/time";
 import type { EffectFrame } from "./frame";
 import { EffectScene, up, voidfishBirthStart } from "./scene";
 
-const { soul_tentacle, pillar_of_ice, jayce: jayceRules, jinx: jinxRules } = battleRules;
+const { soul_tentacle, jayce: jayceRules, jinx: jinxRules } = battleRules;
 
 const jayceSkillTicks = jayceRules.active_skills[0].duration * ticksPerSecond;
 function rewind(scene: EffectScene,
@@ -161,8 +162,24 @@ function jinxHasteFlashes(scene: EffectScene, u: Unit, frame: Frame, tick: numbe
   if (!sawLatest && tick >= latest) flash(latest, "jinx-haste/snapshot/" + u.id);
 }
 
+const pillarMesh = new Set(["ice_pillar"]);
+
 export function updateUnits(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, anchor, socket, model, playing, pointAt, controlsOnly } = input;
+  // The pillar is itself a PlagueBlock emitter. Continue the deploy instance
+  // through the sinking pose, including on a replay restored without a death cue.
+  if (!controlsOnly && input.pillars) for (const { unit, death, useModel } of input.pillars) {
+    const name = "pillar_of_ice/pillar";
+    const body = scene.place("unit/" + unit.id + "/" + name, name, unit.deployStart ?? 0,
+      fixedEffectScale[name], unit, unit.facing, frame, anchor(unit.id)?.y ?? 0, true, true);
+    if (body) {
+      body.owner = unit.id;
+      body.fieldRadius = pillarFieldRadius(unit, death ?? tick);
+      body.deathAge = death === undefined ? undefined : (tick - death) / ticksPerSecond;
+      // The GLB carries the hit flash and control materials on those frames.
+      body.mutedLayers = useModel ? pillarMesh : undefined;
+    }
+  }
   if (!controlsOnly && input.standards) for (const u of input.standards) {
     const root = socket?.(u.id, "root");
     if (!root) continue;
@@ -833,14 +850,10 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     }
     for (const name of ambientEffects[u.kind] ?? []) {
       const start = u.deployStart ?? 0;
+      if (name === "pillar_of_ice/pillar") continue; // Includes sinking models above.
       if (name === "void_gate/idle" && tick < (u.readyTick ?? start))
         continue;
-      const item = attach(
-        name,
-        name === "void_gate/idle" ? (u.readyTick ?? start) : start,
-      );
-      if (item && name === "pillar_of_ice/pillar")
-        item.fieldRadius = u.visual?.slowFieldRadius ?? pillar_of_ice.debuff_aura_radius;
+      attach(name, name === "void_gate/idle" ? (u.readyTick ?? start) : start);
     }
     if (u.visual?.auraStart != null && u.kind === "sona")
       attach("sona/heal_self", u.visual.auraStart);

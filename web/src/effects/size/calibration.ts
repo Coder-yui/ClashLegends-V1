@@ -133,7 +133,6 @@ export const ruleEffectDimensions: Readonly<Record<string, readonly [number, num
   "sion_w/Nova": [rules.sion.active_skills[0].radius, 500],
   "sona/heal_self": [rules.sona.heal_aura_radius, 400],
   "sona/wave": [rules.sona.active_skills[0].near_width, 280],
-  "trundle/domain": [rules.pillar_of_ice.debuff_aura_active_radius, 500],
   "xin_dash/hit": [rules.xin.active_skills[1].charge_impact_radius!, 250],
   "xinzhao/crescent": [rules.xin.active_skills[0].radius!, 225],
 };
@@ -156,7 +155,6 @@ const loops: Record<string, readonly [number, number, number]> = {
   "gwen_tristana/missile": [0, 0.025, 2.9],
   "demacian_standard/flag": [0, 1, 8],
   "kassadin/idle_blade": [0, 2, 10],
-  "pillar_of_ice/pillar": [24, 27, 20],
   "reksai/buff": [5, 1, 4],
   "samira/ready": [8, 4, 4],
   "sona/heal_self": [4, 2, 2],
@@ -171,7 +169,7 @@ const holds: Record<string, number> = {
 };
 // These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
-  return name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
+  return name === "pillar_of_ice/pillar" || name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
     name === "voidfish/idle_teeth" || name === "voidfish_ranged/idle_teeth" ||
     name === "baron/body" || name === "baron/siege_glow" ||
     name === "baron/blue_ranged_glow" || name === "baron/exalted_buf" ||
@@ -192,18 +190,19 @@ export function effectPhase(name: string, age: number, duration: number) {
     : duration / 2 + (age % (duration / 2));
 }
 
-const pillarRadii: Record<string, number> = {
-  ice_cracks: 330,
+// Stable ground coverage, measured over grass in the original particle space.
+// The crack sprite is a square with bright tips past its 330-unit half width.
+// Use the dark disk's visible rim, not its 630-unit transparent quad.
+export const pillarRadii: Readonly<Record<string, number>> = {
+  ice_cracks: 350,
   smoke_fall: 400,
-  black_circle: 425,
+  black_circle: 385,
 };
-const pillarBody = new Set(["ice_pillar", "Splash_Out", "rays", "base_glow"]);
 export function pillarLayerScale(layer: string, radius: number) {
-  return pillarBody.has(layer)
-    ? 1
-    : radius /
-        ((pillarRadii[layer] ?? 450) *
-          fixedEffectScale["pillar_of_ice/pillar"]);
+  // Only the ground field changes radius. Both sprays, the snow, rays,
+  // base light and shards share the fixed mesh scale.
+  const reference = pillarRadii[layer];
+  return reference ? radius / (reference * fixedEffectScale["pillar_of_ice/pillar"]) : 1;
 }
 export function pillarLayerAge(layer: string, age: number, deathAge?: number) {
   if (layer === "ice_pillar")

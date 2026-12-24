@@ -1,4 +1,5 @@
 import {
+  CanvasTexture,
   DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -9,6 +10,8 @@ import {
 import type { Frame, Unit } from "../battle/frame";
 import { bodyOpacity, bodyHudVisible } from "../battle/status-effects";
 import { profileFor } from "../motion/profiles";
+import { pillarRims, rimDiameter, rimTile } from "../effects/special/pillar-rim";
+import { pillarFieldRadius, pillarRingOpacity } from "../bindings/pillar-of-ice";
 import { visualRadius } from "./health-bars";
 import { bearFallProgress, freezeTicks, groundWarningOpacity, lightningPhase, spellRadii } from "../battle/deployment-preview";
 
@@ -112,6 +115,7 @@ export function usesTeamDisk(u: Pick<Unit, "kind" | "team" | "alternateForm" | "
 // against the actual posed meshes. Grow only if the live actor count needs it.
 export class GroundMarks {
   readonly mesh: InstancedMesh;
+  private readonly pillarAtlas = { value: null as CanvasTexture | null };
   private data: InstancedBufferAttribute;
   private spellStyle: InstancedBufferAttribute;
   private transform = new Matrix4();
@@ -123,10 +127,11 @@ export class GroundMarks {
     ).setUsage(DynamicDrawUsage);
     ground.setAttribute("mark", this.data);
     // x: 0/-1 = ordinary/enhanced bear, 1 = ice, 2/3 = ordinary/enhanced lightning.
-    // y: fall progress (negative during windup) or elapsed strike intervals.
+    // y: fall progress, ice style (0 freeze, 1 pillar), or elapsed strike intervals.
     this.spellStyle = new InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(DynamicDrawUsage);
     ground.setAttribute("spellStyle", this.spellStyle);
     const material = new ShaderMaterial({
+      uniforms: { pillarAtlas: this.pillarAtlas },
       transparent: true,
       depthWrite: false,
       toneMapped: false,
@@ -141,7 +146,8 @@ export class GroundMarks {
           offset = position.xz * max(mark.x+8.,18.);
           gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.);
         }`,
-      fragmentShader: `varying vec4 style;
+      fragmentShader: `uniform sampler2D pillarAtlas;
+        varying vec4 style;
         varying vec2 effect;
         varying vec2 offset;
         ${bearShader}
@@ -158,6 +164,13 @@ export class GroundMarks {
             }
             float rim=1.-smoothstep(.9-aa,.9+aa,abs(d-style.x));
             if(effect.x>.5) {
+              if(effect.y>.5) {
+                vec2 uv=.5+offset/style.x*${rimDiameter / (2 * rimTile)};
+                uv.x=.5*(uv.x+1.-style.z);
+                vec4 texel=texture2D(pillarAtlas,uv);
+                gl_FragColor=vec4(texel.rgb/max(texel.a,.001),texel.a*(-style.w));
+                return;
+              }
               if(style.y>0.)rim=max(rim,1.-smoothstep(.9-aa,.9+aa,abs(d-style.y)));
               gl_FragColor=vec4(team,.85*rim);
               return;
@@ -204,6 +217,12 @@ export class GroundMarks {
     for (const u of units) {
       if (u.kind === "nexus" || u.kind === "princess_tower" ||
           !bodyHudVisible(u, tick)) continue;
+      const opacity = pillarRingOpacity(u, tick);
+      if (opacity > 0) {
+        const sign = me ? -1 : 1;
+        this.iceRing(count++, pillarFieldRadius(u, tick), 0, me === u.team,
+          sign * (u.x - width / 2), sign * (u.y - height / 2), "pillar", opacity);
+      }
       // Only shared models need a disk. Keep the deployment arc for both skins.
       const disk = usesTeamDisk(u, tick);
       const progress = deployProgress(u, tick);
@@ -248,16 +267,22 @@ export class GroundMarks {
     }
     this.commit(count);
   }
-  private iceRing(index: number, outer: number, inner: number, ally: boolean, x: number, z: number) {
+  private iceRing(index: number, outer: number, inner: number, ally: boolean, x: number, z: number, kind: "freeze" | "pillar" = "freeze", opacity = 1) {
+    if (kind === "pillar" && !this.pillarAtlas.value) {
+      const texture = new CanvasTexture(pillarRims());
+      texture.flipY = false;
+      texture.premultiplyAlpha = true;
+      this.pillarAtlas.value = texture;
+    }
     const extent = Math.max(outer + 8, 18);
     this.transform.makeScale(extent, 1, extent).setPosition(x, .4, z);
     this.mesh.setMatrixAt(index, this.transform);
-    this.spellStyle.setXY(index, 1, 0);
-    this.data.setXYZW(index, outer, inner, Number(ally), -1);
+    this.spellStyle.setXY(index, 1, Number(kind === "pillar"));
+    this.data.setXYZW(index, outer, inner, Number(ally), -opacity);
   }
-  previewIce(outer: number, inner: number, ally: boolean) {
-    this.iceRing(0, outer, inner, ally, 0, 0);
-    this.commit(1);
+  previewIce(outer: number, inner: number, ally: boolean, kind: "freeze" | "pillar" = "freeze", opacity = 1) {
+    if (opacity > 0) this.iceRing(0, outer, inner, ally, 0, 0, kind, opacity);
+    this.commit(opacity > 0 ? 1 : 0);
   }
   private commit(count: number) {
     this.mesh.count = count;
@@ -266,6 +291,7 @@ export class GroundMarks {
     this.spellStyle.needsUpdate = true;
   }
   dispose() {
+    this.pillarAtlas.value?.dispose();
     this.mesh.removeFromParent();
     this.mesh.dispose();
     this.mesh.geometry.dispose();

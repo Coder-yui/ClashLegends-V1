@@ -1,0 +1,3891 @@
+{
+  "system": "Characters/Trundle/Skins/Skin0/Particles/Trundle_Base_E_PlagueBlock",
+  "nativeSound": {
+    "soundOnCreate": null,
+    "soundPersistent": "Play_sfx_Trundle_TrundleCircle_buffactivate",
+    "voiceOverOnCreate": null,
+    "voiceOverPersistent": null
+  },
+  "source": "eb34e9db2c1f640dc2f4a2b3b1c001c18f3763bc69e766b03706ec2194789bfb",
+  "sampling": "原定义种子 11，60 Hz，含延迟层，first、last 为含端点的帧号。smoke_fall、rays 在局内随持有者延长，单粒运动不变。",
+  "layers": [
+    {
+      "index": 0,
+      "name": "ice_pillar",
+      "disabled": false,
+      "rate": [
+        1
+      ],
+      "singleParticle": true,
+      "particleLifetime": [
+        9
+      ],
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": [
+        0,
+        0,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "point",
+        "offset": [
+          0,
+          -250,
+          0
+        ]
+      },
+      "reflection": {
+        "fresnel": 1,
+        "fresnelColor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reflectionFresnel": 0.6000000238418579,
+        "reflectionFresnelColor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "opacityDirect": 0.30000001192092896,
+        "opacityGlancing": 0.4000000059604645,
+        "map": {
+          "path": "ASSETS/Shared/Particles/Aatrox_CubeMap.dds",
+          "asset": {
+            "standaloneUrl": "ASSETS/Shared/Particles/Aatrox_CubeMap.dds"
+          }
+        }
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        32,
+        0
+      ],
+      "birthScale0": [
+        1,
+        1,
+        1
+      ],
+      "blendMode": 3,
+      "pass": 100,
+      "groundLayer": false,
+      "quadType": 3,
+      "sample": {
+        "first": 1,
+        "last": 541,
+        "peak": 1,
+        "pose": [
+          0,
+          0,
+          -147.2592,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": 13,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "meshFresnel": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "5f99bd2834cb0a3413ca7755.png",
+        "meshFile": "55ace07b82aa9ea1a466a651.mesh.json",
+        "colorFile": "62ed85b52d6f757f5322176c.png"
+      }
+    },
+    {
+      "index": 1,
+      "name": "Splash_Out",
+      "disabled": false,
+      "rate": [
+        40
+      ],
+      "singleParticle": true,
+      "lifetime": 0.4000000059604645,
+      "particleLifetime": {
+        "constant": [
+          0.550000011920929
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              0.550000011920929
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.6000000238418579
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": {
+        "constant": [
+          30,
+          150,
+          30
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              30,
+              150,
+              30
+            ]
+          },
+          {
+            "time": 0.4000000059604645,
+            "values": [
+              30,
+              150,
+              30
+            ]
+          },
+          {
+            "time": 0.800000011920929,
+            "values": [
+              30,
+              0,
+              30
+            ]
+          },
+          {
+            "time": 1,
+            "values": [
+              0,
+              -300,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            0,
+            0,
+            125
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                0,
+                0,
+                125
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.800000011920929
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              1
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  1
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      1
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      360
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        0,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          50,
+          60,
+          0
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              50,
+              60,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -2
+                ]
+              },
+              {
+                "time": 0.5,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 0.5009999871253967,
+                "values": [
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "blendMode": 1,
+      "pass": 0,
+      "groundLayer": true,
+      "quadType": 0,
+      "sample": {
+        "first": 1,
+        "last": 33,
+        "peak": 40,
+        "pose": [
+          1,
+          106.3481,
+          4.3322,
+          38.4716,
+          -121.7837,
+          250.3963,
+          0,
+          1,
+          1,
+          1,
+          0.9194,
+          0.0341,
+          1,
+          0,
+          0,
+          0,
+          0.9994,
+          0.0341,
+          0,
+          -0.0341,
+          0.9994,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": -1000000,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "05c60d33a52615fe49d6871b.png",
+        "colorFile": "5fdebbcd4bb778fc602e2665.png"
+      }
+    },
+    {
+      "index": 2,
+      "name": "ice_cracks",
+      "disabled": false,
+      "rate": [
+        1
+      ],
+      "singleParticle": true,
+      "lifetime": 1,
+      "particleLifetime": [
+        15
+      ],
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": [
+        0,
+        0,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "point",
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        0,
+        0
+      ],
+      "birthScale0": [
+        330,
+        330,
+        330
+      ],
+      "blendMode": 0,
+      "pass": 1,
+      "groundLayer": true,
+      "quadType": 1,
+      "sample": {
+        "first": 1,
+        "last": 901,
+        "peak": 1,
+        "pose": [
+          41,
+          0,
+          0,
+          0,
+          330,
+          330,
+          330,
+          1,
+          1,
+          1,
+          0.0222,
+          -1.5708,
+          0,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": -999997,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "4a4d431e6d027f01118a2c23.png",
+        "colorFile": "62ed85b52d6f757f5322176c.png"
+      }
+    },
+    {
+      "index": 3,
+      "name": "flurrys",
+      "disabled": false,
+      "rate": {
+        "constant": [
+          100
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              100
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "singleParticle": false,
+      "lifetime": 0.20000000298023224,
+      "particleLifetime": {
+        "constant": [
+          0.5
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              0.5
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        1
+      ],
+      "birthVelocity": {
+        "constant": [
+          200,
+          860,
+          0
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              200,
+              860,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  0.800000011920929
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            190,
+            200,
+            100
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                190,
+                200,
+                100
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    -0.5
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    2
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              1
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  1
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      0
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      360
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        -20,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          10,
+          10,
+          10
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              10,
+              10,
+              10
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "blendMode": 4,
+      "pass": -100,
+      "groundLayer": false,
+      "quadType": 0,
+      "sample": {
+        "first": 1,
+        "last": 39,
+        "peak": 16,
+        "pose": [
+          109,
+          189.8759,
+          180.0155,
+          -46.025,
+          1.1948,
+          6.1157,
+          3.7154,
+          1,
+          1,
+          1,
+          1,
+          15.5716,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": 8,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 1,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "219aac9c6a1d066c36fe4a54.png"
+      }
+    },
+    {
+      "index": 4,
+      "name": "pillar_smoke",
+      "disabled": true,
+      "rate": [
+        10
+      ],
+      "singleParticle": true,
+      "lifetime": 0.6000000238418579,
+      "particleLifetime": {
+        "constant": [
+          1
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              1
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 0.5,
+                "values": [
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": [
+        0,
+        150,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            100,
+            0,
+            180
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                100,
+                0,
+                180
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.75
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    1.25
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              360
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  360
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      -1
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        20,
+        0
+      ],
+      "birthScale0": [
+        30,
+        30,
+        30
+      ],
+      "blendMode": 1,
+      "pass": 2,
+      "groundLayer": true,
+      "quadType": 0
+    },
+    {
+      "index": 5,
+      "name": "Splash_Out_black",
+      "disabled": false,
+      "rate": [
+        20
+      ],
+      "singleParticle": true,
+      "lifetime": 0.10000000149011612,
+      "particleLifetime": {
+        "constant": [
+          1
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              1
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.6000000238418579
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": {
+        "constant": [
+          30,
+          230,
+          30
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              30,
+              230,
+              30
+            ]
+          },
+          {
+            "time": 0.4000000059604645,
+            "values": [
+              30,
+              230,
+              30
+            ]
+          },
+          {
+            "time": 0.800000011920929,
+            "values": [
+              30,
+              0,
+              30
+            ]
+          },
+          {
+            "time": 1,
+            "values": [
+              0,
+              -460,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            0,
+            0,
+            125
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                0,
+                0,
+                125
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.800000011920929
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              1
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  1
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      1
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      360
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        20,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          30,
+          40,
+          0
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              30,
+              40,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -2
+                ]
+              },
+              {
+                "time": 0.5,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 0.5009999871253967,
+                "values": [
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "blendMode": 1,
+      "pass": -10,
+      "groundLayer": false,
+      "quadType": 0,
+      "sample": {
+        "first": 1,
+        "last": 60,
+        "peak": 20,
+        "pose": [
+          44,
+          119.7108,
+          36.1994,
+          0.2584,
+          61.8778,
+          99.2575,
+          0,
+          1,
+          1,
+          1,
+          0.6546,
+          -0.2707,
+          1,
+          0,
+          0,
+          0,
+          0.9636,
+          -0.2674,
+          0,
+          0.2674,
+          0.9636,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": 9,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "1b21da36d36c4e71115524ba.png",
+        "colorFile": "97ff2694b3a5267661f7388b.png"
+      }
+    },
+    {
+      "index": 6,
+      "name": "smoke_fall",
+      "disabled": false,
+      "rate": [
+        10
+      ],
+      "singleParticle": false,
+      "lifetime": 6,
+      "particleLifetime": {
+        "constant": [
+          2
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              2
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 0.5,
+                "values": [
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1.25
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": [
+        440,
+        -150,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            0,
+            0,
+            165
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                0,
+                0,
+                165
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.75
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    1.5
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              360
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  360
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      -1
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        120,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          35,
+          35,
+          35
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              35,
+              35,
+              35
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.699999988079071
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.699999988079071
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.699999988079071
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "blendMode": 1,
+      "pass": 2,
+      "groundLayer": true,
+      "quadType": 0,
+      "sample": {
+        "first": 1,
+        "last": 502,
+        "peak": 19,
+        "pose": [
+          64,
+          166.4943,
+          111.189,
+          93.1054,
+          15.0723,
+          18.2964,
+          17.4566,
+          1,
+          1,
+          1,
+          0.0457,
+          60.6102,
+          0.9886,
+          -0.1133,
+          0.0994,
+          0.0106,
+          -0.6058,
+          -0.7956,
+          0.1503,
+          0.7875,
+          -0.5977,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0.5,
+          0
+        ]
+      },
+      "draw": {
+        "rank": -999995,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          0.5,
+          0.5
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "af8d6e3873072448c41bd0c9.png"
+      }
+    },
+    {
+      "index": 7,
+      "name": "rays",
+      "disabled": false,
+      "rate": [
+        15
+      ],
+      "singleParticle": false,
+      "lifetime": 7,
+      "particleLifetime": {
+        "constant": [
+          1
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              1
+            ]
+          },
+          {
+            "time": 1,
+            "values": [
+              0.800000011920929
+            ]
+          }
+        ],
+        "tables": []
+      },
+      "timeBeforeFirstEmission": 1,
+      "bindWeight": [
+        1
+      ],
+      "birthVelocity": [
+        0,
+        0,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            0,
+            80,
+            0
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                0,
+                80,
+                0
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.30000001192092896
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    -0.30000001192092896
+                  ]
+                }
+              ]
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": []
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [],
+        "axes": []
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        150,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          60,
+          150,
+          50
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              30,
+              75,
+              25
+            ]
+          },
+          {
+            "time": 1,
+            "values": [
+              60,
+              150,
+              50
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.6000000238418579
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1.399999976158142
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.6000000238418579
+                ]
+              },
+              {
+                "time": 0.800000011920929,
+                "values": [
+                  1.399999976158142
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "blendMode": 4,
+      "pass": -1000,
+      "groundLayer": false,
+      "quadType": 2,
+      "sample": {
+        "first": 60,
+        "last": 468,
+        "peak": 16,
+        "pose": [
+          134,
+          0,
+          147.7737,
+          0,
+          56.7685,
+          169.0786,
+          75,
+          1,
+          1,
+          1,
+          0,
+          0.4455,
+          -0.7653,
+          0.2664,
+          -0.5859,
+          -0.0157,
+          0.9023,
+          0.4309,
+          0.6434,
+          0.339,
+          -0.6864,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": 7,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 1,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "28b3dda9cc04464161b5d044.png",
+        "colorFile": "ce6270d0faa6164ab3ae3e67.png"
+      }
+    },
+    {
+      "index": 8,
+      "name": "Splash_down",
+      "disabled": true,
+      "rate": [
+        20
+      ],
+      "singleParticle": false,
+      "lifetime": 4,
+      "particleLifetime": {
+        "constant": [
+          1
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              1
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.6000000238418579
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 3.5,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": {
+        "constant": [
+          50,
+          250,
+          50
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              50,
+              250,
+              50
+            ]
+          },
+          {
+            "time": 0.4000000059604645,
+            "values": [
+              50,
+              250,
+              50
+            ]
+          },
+          {
+            "time": 0.800000011920929,
+            "values": [
+              50,
+              0,
+              50
+            ]
+          },
+          {
+            "time": 1,
+            "values": [
+              0,
+              -500,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            0,
+            0,
+            85
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                0,
+                0,
+                85
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.800000011920929
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              1
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  1
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      1
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      360
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        0,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          40,
+          80,
+          0
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              40,
+              80,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  -2
+                ]
+              },
+              {
+                "time": 0.5,
+                "values": [
+                  -1
+                ]
+              },
+              {
+                "time": 0.5009999871253967,
+                "values": [
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "blendMode": 1,
+      "pass": 0,
+      "groundLayer": true,
+      "quadType": 0
+    },
+    {
+      "index": 9,
+      "name": "base_glow",
+      "disabled": false,
+      "rate": [
+        1
+      ],
+      "singleParticle": true,
+      "lifetime": 2,
+      "particleLifetime": [
+        15
+      ],
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": [
+        0,
+        0,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "point",
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        24,
+        0
+      ],
+      "birthScale0": [
+        350,
+        350,
+        350
+      ],
+      "blendMode": 4,
+      "pass": 11,
+      "groundLayer": true,
+      "quadType": 1,
+      "sample": {
+        "first": 1,
+        "last": 901,
+        "peak": 1,
+        "pose": [
+          65,
+          0,
+          24,
+          0,
+          350,
+          350,
+          350,
+          1,
+          1,
+          1,
+          1,
+          -1.5708,
+          0,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": -999994,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "8f24cfea5f7f781d2cbe8506.png",
+        "colorFile": "62ed85b52d6f757f5322176c.png"
+      }
+    },
+    {
+      "index": 10,
+      "name": "falling_rocks",
+      "disabled": false,
+      "rate": [
+        10
+      ],
+      "singleParticle": false,
+      "lifetime": 4,
+      "particleLifetime": {
+        "constant": [
+          0.4000000059604645
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              0.4000000059604645
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.30000001192092896
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 3.5,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": {
+        "constant": [
+          100,
+          -600,
+          0
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              100,
+              -600,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            110,
+            0,
+            0
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                110,
+                0,
+                0
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.5
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": []
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              1
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  1
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      0
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      360
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        215,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          20,
+          0,
+          0
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              20,
+              0,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.15000000596046448
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.25
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "blendMode": 1,
+      "pass": 60,
+      "groundLayer": false,
+      "quadType": 0,
+      "sample": {
+        "first": 211,
+        "last": 262,
+        "peak": 5,
+        "pose": [
+          186,
+          4.8557,
+          214.9606,
+          77.7493,
+          24.4799,
+          24.4799,
+          24.4799,
+          1,
+          1,
+          1,
+          0.166,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": 12,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "b917f39b38353a73cd8d5366.png"
+      }
+    },
+    {
+      "index": 11,
+      "name": "ghosts",
+      "disabled": true,
+      "rate": [
+        20
+      ],
+      "singleParticle": false,
+      "lifetime": 4.5,
+      "particleLifetime": {
+        "constant": [
+          1
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              1
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.5
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 4,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": [
+        0,
+        -220,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            0,
+            0,
+            120
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              1
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  1
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      0
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      360
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        300,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          45,
+          60,
+          35
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              45,
+              60,
+              35
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": []
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  6
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  13
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "blendMode": 4,
+      "pass": 0,
+      "groundLayer": false,
+      "quadType": 1
+    },
+    {
+      "index": 12,
+      "name": "shooting_rocks_black",
+      "disabled": false,
+      "rate": [
+        35
+      ],
+      "singleParticle": true,
+      "lifetime": 1,
+      "particleLifetime": {
+        "constant": [
+          0.30000001192092896
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              0.30000001192092896
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        0
+      ],
+      "birthVelocity": {
+        "constant": [
+          600,
+          2300,
+          0
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              600,
+              2300,
+              0
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.10000000149011612
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1.2999999523162842
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "legacy",
+        "offset": {
+          "constant": [
+            180,
+            0,
+            0
+          ],
+          "keys": [
+            {
+              "time": 0,
+              "values": [
+                180,
+                0,
+                0
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "channel": 0,
+              "single": 1,
+              "keys": [
+                {
+                  "time": 0,
+                  "values": [
+                    0.30000001192092896
+                  ]
+                },
+                {
+                  "time": 1,
+                  "values": [
+                    1.399999976158142
+                  ]
+                }
+              ]
+            },
+            {
+              "channel": 1,
+              "single": 1,
+              "keys": []
+            },
+            {
+              "channel": 2,
+              "single": 1,
+              "keys": []
+            }
+          ]
+        },
+        "translation": {
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "angles": [
+          {
+            "constant": [
+              1
+            ],
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  1
+                ]
+              }
+            ],
+            "tables": [
+              {
+                "channel": 0,
+                "single": 1,
+                "keys": [
+                  {
+                    "time": 0,
+                    "values": [
+                      0
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "values": [
+                      360
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "axes": [
+          [
+            0,
+            1.0000001,
+            0
+          ]
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        15,
+        0
+      ],
+      "birthScale0": {
+        "constant": [
+          60,
+          10,
+          10
+        ],
+        "keys": [
+          {
+            "time": 0,
+            "values": [
+              60,
+              10,
+              10
+            ]
+          }
+        ],
+        "tables": [
+          {
+            "channel": 0,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.009999999776482582
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1.2999999523162842
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 1,
+            "single": 1,
+            "keys": [
+              {
+                "time": 0,
+                "values": [
+                  0.009999999776482582
+                ]
+              },
+              {
+                "time": 1,
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "channel": 2,
+            "single": 1,
+            "keys": []
+          }
+        ]
+      },
+      "blendMode": 1,
+      "pass": 40,
+      "groundLayer": false,
+      "quadType": 0,
+      "sample": {
+        "first": 1,
+        "last": 17,
+        "peak": 35,
+        "pose": [
+          67,
+          -93.5681,
+          62.0718,
+          8.5803,
+          44.7869,
+          44.7869,
+          44.7869,
+          1,
+          1,
+          1,
+          0.8651,
+          0,
+          1,
+          -0.3198,
+          0,
+          0,
+          0.947,
+          0,
+          0,
+          0.0293,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": 11,
+        "phases": {
+          "colour": "over",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 0,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "b917f39b38353a73cd8d5366.png"
+      }
+    },
+    {
+      "index": 13,
+      "name": "black_circle",
+      "disabled": false,
+      "rate": [
+        2
+      ],
+      "singleParticle": true,
+      "lifetime": 5,
+      "particleLifetime": [
+        15
+      ],
+      "timeBeforeFirstEmission": 0,
+      "bindWeight": [
+        1
+      ],
+      "birthVelocity": [
+        0,
+        0,
+        0
+      ],
+      "acceleration": [
+        0,
+        0,
+        0
+      ],
+      "shape": {
+        "kind": "point",
+        "offset": [
+          0,
+          2,
+          0
+        ]
+      },
+      "depthPushPull": 0,
+      "emitterPosition": [
+        0,
+        0,
+        0
+      ],
+      "birthScale0": [
+        630,
+        630,
+        630
+      ],
+      "blendMode": 1,
+      "pass": 0,
+      "groundLayer": true,
+      "quadType": 1,
+      "sample": {
+        "first": 1,
+        "last": 901,
+        "peak": 2,
+        "pose": [
+          102,
+          0,
+          2,
+          0,
+          630,
+          630,
+          630,
+          1,
+          1,
+          1,
+          1,
+          1.5708,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "draw": {
+        "rank": -999998,
+        "phases": {
+          "colour": "under",
+          "warpsEarly": false,
+          "warpsLate": false
+        },
+        "depthBias": [
+          0,
+          0
+        ],
+        "soft": null,
+        "bind": 1,
+        "uv": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "flipU": false,
+          "flipV": false,
+          "addressMode": 0
+        },
+        "cell": [
+          1,
+          1
+        ],
+        "alphaRef": 0.0196078431372549,
+        "textureFile": "c29028a7a15d80eefaef8319.png",
+        "colorFile": "ee239ba9869e1a7ccb91d024.png"
+      }
+    }
+  ],
+  "probe": "草地 #657b51，正交 768×768，半宽 300。逐层关闭对照，edge 为最大通道差至少 8/255 的最远点，strong 至少 20/255。单位为战场距离。",
+  "ground": [
+    {
+      "radius": 110,
+      "age": 4,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 109.994,
+          "edge": 120.37,
+          "scale": 0.314
+        },
+        "smoke_fall": {
+          "strong": 96.225,
+          "edge": 104.631,
+          "scale": 0.275
+        },
+        "black_circle": {
+          "strong": 95.971,
+          "edge": 109.966,
+          "scale": 0.286
+        }
+      }
+    },
+    {
+      "radius": 110,
+      "age": 6,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 109.994,
+          "edge": 120.37,
+          "scale": 0.314
+        },
+        "smoke_fall": {
+          "strong": 94.646,
+          "edge": 101.9,
+          "scale": 0.275
+        },
+        "black_circle": {
+          "strong": 95.971,
+          "edge": 109.966,
+          "scale": 0.286
+        }
+      }
+    },
+    {
+      "radius": 110,
+      "age": 10,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 109.994,
+          "edge": 120.37,
+          "scale": 0.314
+        },
+        "smoke_fall": {
+          "strong": 101.96,
+          "edge": 106.773,
+          "scale": 0.275
+        },
+        "black_circle": {
+          "strong": 95.971,
+          "edge": 109.966,
+          "scale": 0.286
+        }
+      }
+    },
+    {
+      "radius": 110,
+      "age": 20,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 109.994,
+          "edge": 120.37,
+          "scale": 0.314
+        },
+        "smoke_fall": {
+          "strong": 103.764,
+          "edge": 108.102,
+          "scale": 0.275
+        },
+        "black_circle": {
+          "strong": 95.971,
+          "edge": 109.966,
+          "scale": 0.286
+        }
+      }
+    },
+    {
+      "radius": 110,
+      "age": 27,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 109.994,
+          "edge": 120.37,
+          "scale": 0.314
+        },
+        "smoke_fall": {
+          "strong": 99.629,
+          "edge": 104.239,
+          "scale": 0.275
+        },
+        "black_circle": {
+          "strong": 95.971,
+          "edge": 109.966,
+          "scale": 0.286
+        }
+      }
+    },
+    {
+      "radius": 200,
+      "age": 4,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 200.199,
+          "edge": 219.394,
+          "scale": 0.571
+        },
+        "smoke_fall": {
+          "strong": 175.895,
+          "edge": 190.699,
+          "scale": 0.5
+        },
+        "black_circle": {
+          "strong": 174.33,
+          "edge": 200.178,
+          "scale": 0.519
+        }
+      }
+    },
+    {
+      "radius": 200,
+      "age": 6,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 200.199,
+          "edge": 219.394,
+          "scale": 0.571
+        },
+        "smoke_fall": {
+          "strong": 172.146,
+          "edge": 185.876,
+          "scale": 0.5
+        },
+        "black_circle": {
+          "strong": 174.33,
+          "edge": 200.178,
+          "scale": 0.519
+        }
+      }
+    },
+    {
+      "radius": 200,
+      "age": 10,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 200.199,
+          "edge": 219.394,
+          "scale": 0.571
+        },
+        "smoke_fall": {
+          "strong": 185.567,
+          "edge": 194.694,
+          "scale": 0.5
+        },
+        "black_circle": {
+          "strong": 174.33,
+          "edge": 200.178,
+          "scale": 0.519
+        }
+      }
+    },
+    {
+      "radius": 200,
+      "age": 20,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 200.199,
+          "edge": 219.394,
+          "scale": 0.571
+        },
+        "smoke_fall": {
+          "strong": 189.434,
+          "edge": 196.59,
+          "scale": 0.5
+        },
+        "black_circle": {
+          "strong": 174.33,
+          "edge": 200.178,
+          "scale": 0.519
+        }
+      }
+    },
+    {
+      "radius": 200,
+      "age": 27,
+      "samples": {
+        "ice_pillar": {
+          "strong": 36.93,
+          "edge": 36.93,
+          "scale": 0.36
+        },
+        "ice_cracks": {
+          "strong": 200.199,
+          "edge": 219.394,
+          "scale": 0.571
+        },
+        "smoke_fall": {
+          "strong": 181.735,
+          "edge": 189.698,
+          "scale": 0.5
+        },
+        "black_circle": {
+          "strong": 174.33,
+          "edge": 200.178,
+          "scale": 0.519
+        }
+      }
+    }
+  ]
+}

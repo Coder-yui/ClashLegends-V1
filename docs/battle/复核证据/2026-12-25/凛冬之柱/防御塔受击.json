@@ -1,0 +1,172 @@
+{
+  "scope": "双席经典实战，蓝方将柱放到红方左塔前 (140,460)。相同对局快照在 Chrome 用修复前后的发布模型逐步重绘。T14 落地、T34 就绪、T53 开启冰封领域。只采非致死塔击。",
+  "measurement": "720×648 正交近景，横跨 180 战场单位。单独绘制当前柱身，alpha ≥ 128/255 计入轮廓。每次命中分别比较 T−1 与 T、T+1 与 T+2 的覆盖集合，对称差以像素计。T41 另将受击混色强度临时设为 0 验证。",
+  "layer": {
+    "mesh": "ASSETS/Characters/Trundle/Skins/Base/Particles/Trundle_E_Pillar_base.scb",
+    "birthRotation0": [
+      0,
+      90,
+      0
+    ],
+    "birthRotationalVelocity0": [
+      0,
+      0,
+      0
+    ],
+    "basisAfterXMirror": [
+      6.123234262925839e-17,
+      0,
+      -1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      6.123234262925839e-17
+    ]
+  },
+  "oldSHA256": "ac3e4f712d1fbaab0dac2a37b352b1ac93aa9bb1f22cf982b766a267be923d6e",
+  "newSHA256": "0fd3bdfa9492327b3eb97f905cefcdece630b7bf167bdeefa8627280ad45a498",
+  "towerHits": [
+    25,
+    41,
+    57,
+    73,
+    89,
+    105,
+    121,
+    137
+  ],
+  "views": [
+    {
+      "seat": 0,
+      "before": {
+        "roll": 0,
+        "bodyPixelsAtT40": 75880,
+        "rootPosition": [
+          -220,
+          0,
+          -180
+        ],
+        "flashStrength": 0.32,
+        "enter": [
+          9225,
+          9225,
+          9225,
+          9225,
+          9225,
+          9225,
+          9225,
+          9225
+        ],
+        "exit": [
+          9225,
+          9225,
+          9225,
+          9225,
+          9225,
+          9225,
+          9225,
+          9225
+        ],
+        "withoutTintAtT41": 9225
+      },
+      "aligned": {
+        "roll": 0,
+        "bodyPixelsAtT40": 75880,
+        "rootPosition": [
+          -220,
+          0,
+          -180
+        ],
+        "flashStrength": 0.32,
+        "enter": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "exit": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "withoutTintAtT41": 2
+      }
+    },
+    {
+      "seat": 1,
+      "before": {
+        "roll": 0,
+        "bodyPixelsAtT40": 75367,
+        "rootPosition": [
+          220,
+          0,
+          180
+        ],
+        "flashStrength": 0.32,
+        "enter": [
+          14396,
+          14396,
+          14396,
+          14396,
+          14396,
+          14396,
+          14396,
+          14396
+        ],
+        "exit": [
+          14396,
+          14396,
+          14396,
+          14396,
+          14396,
+          14396,
+          14396,
+          14396
+        ],
+        "withoutTintAtT41": 14396
+      },
+      "aligned": {
+        "roll": 0,
+        "bodyPixelsAtT40": 75367,
+        "rootPosition": [
+          220,
+          0,
+          180
+        ],
+        "flashStrength": 0.32,
+        "enter": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "exit": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "withoutTintAtT41": 5
+      }
+    }
+  ]
+}

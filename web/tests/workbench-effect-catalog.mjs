@@ -56,6 +56,18 @@ for (const [kind, skills] of objects) {
     assert.deepEqual(hosts.map(m => m.team), [0, 1]);
     for (const host of hosts) assert.deepEqual(host.sockets, [{ground: true}]);
   }
+  if (kind === "pillar_of_ice") {
+    const pillar = "pillar_of_ice/pillar";
+    assert.deepEqual(published, [pillar]);
+    assert.equal(systems[pillar].layers, 11);
+    for (const enhanced of [false, true]) {
+      const skill = enhanced ? "pillar_of_ice.frozen-domain" : undefined;
+      assert.deepEqual(equippedSystems(kind, skill), [pillar]);
+      const guide = workbenchEffectRange(kind, pillar, enhanced);
+      assert.equal(guide.fieldRadius, enhanced ? rules[kind].debuff_aura_active_radius : rules[kind].debuff_aura_radius);
+      assert.ok(Math.abs(guide.radius * guide.scale - guide.fieldRadius) < 1e-6);
+    }
+  }
   if (kind === "jack_in_the_box") {
     const wave = "jack_in_the_box/aoe", missile = "jack_in_the_box/missile";
     assert.deepEqual(byName, { "普攻": [missile], "技能 · 惊吓": [wave], "预留素材": ["jack_in_the_box/hit"] });

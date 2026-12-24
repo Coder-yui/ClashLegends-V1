@@ -1470,3 +1470,78 @@ fn ward_progress_tracks_payments_and_overdue_income_in_a_full_lab() {
     assert_eq!(payouts(&mut lab), [(paid + 100, 2)]);
     assert!(payouts(&mut lab).is_empty());
 }
+
+#[test]
+fn pillar_uses_target_edges_and_only_expands_the_radius_for_five_seconds() {
+    for team in [Team::Blue, Team::Red] {
+        let mut w = Workbench::new();
+        for actor in w.game.battle.actors.values_mut() {
+            actor.def.action = Action::Idle;
+        }
+        let pos = Point::new(380., 880.);
+        let source = w
+            .deploy(
+                "pillar_of_ice",
+                Some("pillar_of_ice.frozen-domain"),
+                team,
+                pos,
+            )
+            .unwrap()
+            .unwrap();
+        let pos = w.game.battle.actors[&source].pos;
+        let mut target = |key, side, x, y| {
+            let id = w
+                .deploy(key, None, side, Point::new(340., 740.))
+                .unwrap()
+                .unwrap();
+            w.game.battle.actors.get_mut(&id).unwrap().pos = pos + Point::new(x, y);
+            id
+        };
+        let ground = target("training_unit_dummy", team.enemy(), 128., 0.);
+        let air = target("training_unit_dummy", team.enemy(), -128.01, 0.);
+        let building = target("training_dummy", team.enemy(), 0., -218.);
+        let outside = target("training_dummy", team.enemy(), 0., 218.01);
+        let ally = target("training_unit_dummy", team, 0., -90.);
+        w.game.battle.actors.get_mut(&air).unwrap().def.layer = crate::Layer::Air;
+        let normal = (1000, 1000);
+        let slow = (700, 750);
+        for tick in 1..=122 {
+            w.step();
+            if tick == 21 {
+                w.cast(source).unwrap();
+            }
+            let actors = &w.game.battle.actors;
+            let expanded = (22..121).contains(&tick);
+            assert_eq!(
+                actors[&source].slow_field_radius(tick),
+                Some(if (21..121).contains(&tick) {
+                    200.
+                } else {
+                    110.
+                })
+            );
+            assert!(actors[&source].attack.is_none());
+            assert_eq!(
+                actors[&ground].effective_slows(),
+                if tick >= 20 { slow } else { normal },
+                "ground {tick}"
+            );
+            for id in [air, building] {
+                assert_eq!(
+                    actors[&id].effective_slows(),
+                    if expanded { slow } else { normal },
+                    "{id:?} at {tick}"
+                );
+            }
+            for id in [outside, ally] {
+                assert_eq!(actors[&id].effective_slows(), normal);
+            }
+        }
+        w.game.battle.apply_slow(ground, 0, 600, 900, 130);
+        w.step();
+        assert_eq!(w.game.battle.actors[&ground].effective_slows(), (600, 750));
+        w.kill(source).unwrap();
+        w.step();
+        assert_eq!(w.game.battle.actors[&ground].effective_slows(), (600, 900));
+    }
+}

@@ -1199,6 +1199,48 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   if (fragments()?.actor?.drawn) throw Error("ward particles visible at the end of Death");
   await draw(637);
   if (fragments()) throw Error("ward death outlived the effect path");
+
+  // A stationary root can still appear to turn when the hit material takes
+  // over from a particle mesh. Compare the actual silhouettes in both seats.
+  view.reset();
+  const pillar = { ...unit("pillar_of_ice", 504), structure: true, radius: 30,
+    x: map.width / 2, y: map.height / 2, deployStart: 620, readyTick: 640, visual: { slowFieldRadius: 110 } };
+  frame.units = [pillar];
+  const ice = () => fx("unit/504/pillar_of_ice/pillar")?.actor;
+  await draw(650, () => ice()?.drawsLayer("ice_pillar"));
+  const rig = view.actors.get(pillar.id), pillarCamera = view.camera.clone();
+  pillarCamera.zoom = 4;
+  pillarCamera.updateProjectionMatrix();
+  pillarCamera.layers.set(23);
+  const silhouette = () => {
+    near(rig.root.rotation.z, 0, "pillar roll");
+    const glb = rig.root.getObjectByName("IcePillar");
+    const native = ice().root.getObjectByName("ice_pillar");
+    if (native.visible === glb.visible) throw Error("expected one pillar body");
+    const body = native.visible ? native : glb;
+    body.traverse(o => o.layers.enable(23));
+    view.renderer.render(view.scene, pillarCamera);
+    body.traverse(o => o.layers.disable(23));
+    const rgba = new Uint8Array(canvas.width * canvas.height * 4);
+    gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    return rgba;
+  };
+  const idle = silhouette();
+  frame.cues = [damage(pillar, 651)];
+  for (const tick of [651, 653]) {
+    await draw(tick);
+    frame.cues = [];
+    const image = silhouette();
+    let covered = 0, changed = 0, tinted = 0;
+    for (let i = 0; i < image.length; i += 4) {
+      if ((idle[i+3] >= 128) !== (image[i+3] >= 128)) changed++;
+      if (idle[i+3] < 128) continue;
+      covered++;
+      if (Math.abs(idle[i] - image[i]) + Math.abs(idle[i+2] - image[i+2]) > 18) tinted++;
+    }
+    if (covered < 1000 || changed > covered * .005 || (tinted > covered * .25) !== (tick === 651))
+      throw Error("pillar hit changed pose or lost flash " + [seat, tick, covered, changed, tinted]);
+  }
   view.dispose();
   canvas.remove();
   return { heights, discSamples, turretSamples, boxSamples };

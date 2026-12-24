@@ -19,6 +19,7 @@ import {
   electrocuteHeight,
   apexBeamScale,
   fixedEffectScale,
+  pillarRadii,
   ownerScale,
   haymakerScale,
   haymakerWidthScale,
@@ -267,7 +268,7 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return values.length ? values : ["取当前骨架的素材换算系数 × 模型场景倍率"];
   }
   if (name === "freeze/body" || name === "annie/stunned") return ["素材已收录，当前控制表现未绑定此粒子"];
-  if (name === "pillar_of_ice/pillar") return [`柱身 ${formatScale(fixedEffectScale[name])}，地表各层按光环半径分别除以 330、400、425 或 450`];
+  if (name === "pillar_of_ice/pillar") return [`柱身 ${formatScale(fixedEffectScale[name])}，裂纹、冷雾、暗底按光环半径分别除以 ${pillarRadii.ice_cracks}、${pillarRadii.smoke_fall}、${pillarRadii.black_circle}，其他层随柱身`];
   if (/^soul_tentacle\/(slam|indicator_)/.test(name)) {
     const slam = name.endsWith("slam"), blue = name.endsWith("blue");
     return [`宽度 ${data.soul_tentacle.fixed_attack_width} ÷ ${slam ? 500 : blue ? 240 : 280}，长度 ${data.soul_tentacle.fixed_attack_length} ÷ ${slam ? 1035 : blue ? 1012 : 1081}，高度 0.4`];

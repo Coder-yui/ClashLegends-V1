@@ -27,6 +27,7 @@ const derivatives = Object.entries(rules).filter(
   ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
 );
 const note = {
+  pillar_of_ice: "柱身和光环共用原皮 E 的 11 个启用层，冰封领域只扩大光环。巨魔 W 仅借音效。[逐卡记录](units/凛冬之柱.md)",
   jack_in_the_box: "普攻逐目标发射弹体，无命中粒子。破隐与主动惊吓共用按判定半径缩放的波纹。[逐卡记录](units/惊吓魔盒.md)",
   evolution_turret: "两式普攻共用原皮炮口喷焰和追踪弹体。组装火花只用于海克斯修复，不另播部署和命中特效。[逐卡记录](units/进化炮台.md)",
   apex_turret: "自制火焰炮弹与半径 40 的爆炸。强化普攻沿矩形穿透，每个受击者播放一次原皮 Charged_Tar。死亡保留闪光、气浪、火花和余烬，去掉烟柱。[逐卡记录](units/尖端炮台.md)",

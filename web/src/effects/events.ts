@@ -36,7 +36,6 @@ import type { EffectFrame } from "./frame";
 import { EffectScene, type Instance, jinxExplosion, up } from "./scene";
 
 const {
-  pillar_of_ice,
   jinx: jinxRules,
   zap,
   event_horizon: horizon,
@@ -513,22 +512,6 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
     }
   } else if (kind === "spawned" || kind === "died") {
     const unit = actor(Number(data));
-    if (kind === "died" && unit?.kind === "pillar_of_ice") {
-      const body = scene.place(
-        "pillar-death/" + event.seq,
-        "pillar_of_ice/pillar",
-        event.tick,
-        0.36,
-        unit,
-        unit.facing,
-        frame,
-      );
-      if (body) {
-        body.stop = event.tick + 16;
-        body.fieldRadius = unit.visual?.slowFieldRadius ?? pillar_of_ice.debuff_aura_radius;
-        body.deathAge = 0;
-      }
-    }
     const system =
       unit && (kind === "died" ? deathEffects : spawnEffects)[unit.kind];
     if (

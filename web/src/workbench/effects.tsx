@@ -45,6 +45,7 @@ import { fishBirthAsset, layerSizeNote, previewScale, workbenchSizeNotes } from 
 import { GroundIntersection } from "../terrain/ground-intersection";
 import { previewFloor } from "../terrain/terrain";
 import { sizeDescription, sizePolicy } from "../effects/size/policy";
+import { pillarCastRadius, pillarFadeSeconds, pillarRingFade, pillarSkillSeconds } from "../bindings/pillar-of-ice";
 import { GroundMarks } from "../models/unit-ground-marks";
 import {
   continuousEmission, effectPhase,
@@ -80,6 +81,11 @@ import maps from "../../../content/maps.json" with { type: "json" };
 import { associatedSystems, receiverHitSystems, siegeCharge, skinIdleHost, wallopSwing } from "../effects/bindings/units";
 
 const { sun_disc, demacian_standard, tidal_wave, voidfish_ranged_single } = battleRules;
+
+// Let the base rim finish appearing before the enhanced preview casts.
+const pillarReady = battleRules.pillar_of_ice.deploy_time;
+const pillarCast = pillarReady + pillarFadeSeconds;
+const pillarActive = (time: number) => time >= pillarCast && time < pillarCast + pillarSkillSeconds;
 
 const minZoom = 0.2;
 const maxZoom = 4;
@@ -263,6 +269,7 @@ export function EffectInspector({
     workbenchEffectRange(kind, name, false), workbenchEffectRange(kind, name, true),
   ], [kind, name]);
   const range = enhanced ? enhancedRange ?? normalRange : normalRange ?? enhancedRange;
+  const measuredRange = name === "pillar_of_ice/pillar" && !pillarActive(age) ? normalRange : range;
   const baseScale = useMemo(() => custom ? 1 : previewScale(name, kind, members, team, selected),
     [name, kind, members, team, selected]);
   const hasVariant = normalRange && enhancedRange && normalRange.label !== enhancedRange.label;
@@ -376,7 +383,12 @@ export function EffectInspector({
     const guide = floorRangeGuide(contours);
     scene.add(floor, grid, sourceSpace);
     sourceSpace.add(guide.group);
-    const ice = name === "freeze/iceborn" || name === "freeze/trundle" ? new GroundMarks(1) : undefined;
+    const pillar = name === "pillar_of_ice/pillar";
+    const ice = pillar || name === "freeze/iceborn" || name === "freeze/trundle" ? new GroundMarks(1) : undefined;
+    const fieldRadius = () => {
+      const r = options.current.range?.fieldRadius;
+      return r === undefined ? undefined : pillarCastRadius(r, time.current - pillarCast);
+    };
     if (ice) sourceSpace.add(ice.mesh);
     const library = new ParticleLibrary(),
       backdrop = new ParticleBackdrop(library);
@@ -436,8 +448,13 @@ export function EffectInspector({
         camera.bottom = -camera.top;
         camera.updateProjectionMatrix();
         guide.group.visible = false;
+        if (pillar && ice) {
+          ice.mesh.scale.setScalar(1 / scale);
+          ice.previewIce(fieldRadius()!, 0, (mount?.team ?? opt.team) === 0, "pillar", pillarRingFade(time.current - pillarReady));
+        }
         const drawn = sample();
-        const r = opt.range;
+        // The optional measuring guide follows the rule, including during the visual return.
+        const r = pillar && !pillarActive(time.current) ? normalRange : opt.range;
         guide.group.visible = !!r && opt.showRange;
         if (r && opt.showRange) {
           guide.rectangle.visible = !!r.width;
@@ -594,6 +611,8 @@ export function EffectInspector({
           showArtillery(node.getWorldPosition(new Vector3()), () => model.mixer.setTime(start + time.current));
           return;
         }
+        // PlagueBlock contains the model. Muting ice_pillar should leave just the field.
+        if (name === "pillar_of_ice/pillar") model.root.visible = false;
         if (name === "demacian_standard/flag" && model.previewBanner) model.previewBanner.visible = false;
         const mountedPolicy = name === "demacian_standard/shield" && mount.kind === "demacian_standard" ? "rig" : sizePolicy(name);
         const dimensions = particleDimensions(mountedPolicy, name, mount.scale, model.effectBody);
@@ -668,7 +687,7 @@ export function EffectInspector({
               const scale = opt.range.scale ?? dimensions.scale;
               root.scale.set(opt.range.scaleX ?? scale, opt.range.scaleY ?? scale, scale);
               native.innerFraction = opt.range.innerFraction;
-              native.fieldRadius = opt.range.fieldRadius;
+              native.fieldRadius = fieldRadius();
             }
             if (ray) {
               particleTime += beamWarmup;
@@ -792,7 +811,7 @@ export function EffectInspector({
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);
         const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || previewSpeed !== undefined;
-        if (ice && opt.range?.radius) {
+        if (ice && !pillar && opt.range?.radius) {
           const scale = opt.range.scale ?? 1;
           ice.mesh.scale.setScalar(1 / scale);
           ice.previewIce(opt.range.radius * scale, (opt.range.inner ?? 0) * scale, opt.team === 0);
@@ -800,7 +819,7 @@ export function EffectInspector({
         }
         native.innerFraction = opt.range?.innerFraction;
         native.enemyTint = opt.team === 1;
-        native.fieldRadius = opt.range?.fieldRadius;
+        native.fieldRadius = fieldRadius();
         if (flight) flight.pose(time.current + (laser ? beamWarmup : 0), native.root.position, native.root.quaternion);
         else if (moving) native.previewMotion(time.current, opt.range?.flight, previewSpeed);
         else if (!handoff) native.root.position.y = opt.range?.height ?? 0;
@@ -864,10 +883,13 @@ export function EffectInspector({
     {(mount || standardAura) && selected && mounts.length > 1 &&
       <Choice label={mount ? "挂载模型" : "光环阵营"} value={mountLabel(selected)} onChange={setHostKey}
         items={mounts.map(m => ({ id: mountLabel(m), name: mountLabel(m) }))} />}
-    {range && showRange && (
+    {measuredRange && showRange && (
       <div className="wb-fx-measure">
-        <span>{!normalRange && enhancedRange ? "强化 · " : ""}{range.label}（战场单位）</span>
-        {hasVariant && <button type="button" aria-pressed={enhanced} onClick={() => setEnhanced(!enhanced)}>强化</button>}
+        <span>{!normalRange && enhancedRange ? "强化 · " : ""}{measuredRange.label}（战场单位）</span>
+        {hasVariant && <button type="button" aria-pressed={enhanced} onClick={() => {
+          if (name === "pillar_of_ice/pillar" && !enhanced && playing) goto(pillarCast);
+          setEnhanced(!enhanced);
+        }}>强化</button>}
       </div>
     )}
   </>;
@@ -912,6 +934,7 @@ export function EffectInspector({
           {collapse && <p>挂载后随 Death 动作从 Root 发射，闪光和火星出生后脱离炮身。</p>}
           {name === wardDeath.system && <p>挂载后随死亡动作从 Ward_Tip 发射。冰片跟随挂点，闪光和雪花在出生后脱离。</p>}
           {perfectTiming && <p>完美时机持续 {battleRules.gold_ward.active_skills[0].duration} 秒，金身随守卫模型显示。</p>}
+          {name === "pillar_of_ice/pillar" && <p>强化预览在第 {pillarCast} 秒施放冰封领域，持续 {pillarSkillSeconds} 秒。标尺显示当前判定范围。</p>}
           {sizeNotes.map(note => <p key={note}>{note}</p>)}
           {impact && <p>单播保留原生高度。挂载时以原生 Y = {impact.y}
             {impact.offsetLayer !== undefined && ` × 第 ${impact.offsetLayer + 1} 层的出生偏移倍率`} 为基准，整组下移，保留层间高差。</p>}

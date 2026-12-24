@@ -1,3 +1,4 @@
+import { ticksPerSecond } from "../battle/time.ts";
 import type { Unit } from "../battle/frame.ts";
 import { type ModelProfile, attackClipMarker, nativeAttacks } from "./profiles.ts";
 import { type Motion } from "./timing.ts";
@@ -58,6 +59,10 @@ function selectMotion(u: Unit, profile: ModelProfile, tick: number, endedAt?: nu
       start: u.kind === "sun_disc" ? u.deployStart ?? u.since : u.since,
       end: profile.deploy === profile.idle && !profile.deployTail ? undefined : u.readyTick,
       tail: profile.deployTail,
+      // The preview GLB samples the native particle's rise in real seconds.
+      playback: u.kind === "pillar_of_ice"
+        ? { tick: u.deployStart ?? u.since, seconds: 0, secondsPerTick: 1 / ticksPerSecond }
+        : undefined,
     };
   if (profile.sleep && (u.activity === "Folding" || u.activity === "Dormant" || u.activity === "Waking")) {
     const { clip, ticks } = profile.sleep[u.activity];

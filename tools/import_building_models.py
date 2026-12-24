@@ -53,8 +53,14 @@ def ice_body():
     body = building_body("pillar_of_ice")
     geometry = json.loads((VFX / body["mesh"]).read_bytes())
     model = Model()
-    xyz = geometry["vertices"]
-    xyz[::3] = [-x for x in xyz[::3]]
+    # Match the particle vertex shader: mirror the SCB first, then apply the
+    # emitter's fixed birth axes. The translation track stays in parent space.
+    basis = body["basis"]
+    vertices = iter(geometry["vertices"])
+    xyz = []
+    for x, y, z in zip(vertices, vertices, vertices, strict=True):
+        for i in (0, 3, 6):
+            xyz.append(-x * basis[i] + y * basis[i+1] + z * basis[i+2])
     node = model.mesh("IcePillar", xyz, geometry["uv"], VFX / body["texture"])
     for name, keys in body["clips"].items():
         if len(keys) == 1:

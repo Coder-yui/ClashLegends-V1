@@ -1,3 +1,5 @@
+import { pillarRims, rimTile, rimDiameter } from "../effects/special/pillar-rim";
+import { pillarFieldRadius, pillarRingOpacity } from "../bindings/pillar-of-ice";
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
 import {
   bearFallProgress,
@@ -233,6 +235,17 @@ function draw(
         ctx.stroke();
       }
     }
+    ctx.restore();
+  }
+  if (!models) for (const u of frame.units) {
+    const opacity = pillarRingOpacity(u, tick);
+    if (!opacity) continue;
+    const side = Number(u.team !== me);
+    const half = pillarFieldRadius(u, tick) * rimTile / rimDiameter;
+    ctx.save();
+    ctx.globalAlpha *= opacity;
+    ctx.drawImage(pillarRims(), side * rimTile, 0, rimTile, rimTile,
+      x(u.x) - half, y(u.y) - half, 2 * half, 2 * half);
     ctx.restore();
   }
   ctx.textAlign = "center";

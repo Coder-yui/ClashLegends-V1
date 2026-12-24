@@ -1,4 +1,12 @@
 [
+  {"card":"pillar_of_ice","side":0,"point":[220,340],"members":null},
+  {"card":"pillar_of_ice","side":0,"point":[260,340],"members":[[260,340]]},
+  {"card":"pillar_of_ice","side":1,"point":[500,940],"members":null},
+  {"card":"pillar_of_ice","side":1,"point":[460,940],"members":[[460,940]]},
+  {"card":"pillar_of_ice","side":0,"point":[140,260],"ruin":[140,260],"members":[[140,260]]},
+  {"card":"pillar_of_ice","side":1,"point":[580,1020],"ruin":[580,1020],"members":[[580,1020]]},
+  {"card":"pillar_of_ice","side":0,"point":[380,620],"members":null},
+  {"card":"pillar_of_ice","side":0,"point":[340,860],"occupant":{"key":"tombstone","point":[340,860]},"members":null,"release":[340,740]},
   {"card":"jack_in_the_box","side":0,"point":[200,960],"members":null},
   {"card":"jack_in_the_box","side":0,"point":[240,960],"members":[[240,960]]},
   {"card":"jack_in_the_box","side":0,"point":[160,1000],"ruin":[140,1020],"members":[[160,1000]]},

@@ -4,6 +4,7 @@ import { standardLanding } from "../bindings/demacian-standard";
 import { reusesRig } from "../motion/rig.ts";
 import { restoreMotion, type MotionHistory } from "../motion/history";
 import { visibleSkill } from "../bindings/loadout";
+import type { EffectModels } from "../effects/frame";
 import { bodyGrowth, effectBody, type EffectBody } from "../effects/size/dimensions";
 import { Color, Material, Group, Mesh, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "three";
 import { jinxWeapon, jinxShotForm } from "../effects/bindings/jinx-effects";
@@ -608,6 +609,7 @@ export class BattleModels {
     const { width, height } = frame.map;
     let discBases: Pick<Unit, "x" | "y">[] | undefined;
     let standards: Unit[] | undefined;
+    let pillars: { unit: Unit; death?: number; useModel: boolean }[] | undefined;
     for (const path of frame.effectPaths ?? []) {
       if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
           !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
@@ -725,6 +727,13 @@ export class BattleModels {
       }
       actor.nexusTrails?.update(actor.root, actor.death === undefined || this.effects.quality === "off"
         ? -1 : (deathTick - actor.death) / ticksPerSecond, this.effects.root);
+      if (actor.profile.asset === "pillar_of_ice") {
+        // Keep the GLB as a fallback until the native mesh actually draws.
+        const preview = actor.root.getObjectByName("IcePillar");
+        if (preview) preview.visible = true;
+        if (actor.lastUnit && (live || (actor.death !== undefined && deathTick < actor.death + actor.profile.death.ticks)))
+          (pillars ??= []).push({ unit: live ?? actor.lastUnit, death: actor.death, useModel: actor.hasSurfaceOverride });
+      }
       if (actor.profile.asset === "demacian_standard") {
         // The GLB also serves model-only previews, where there is no particle pass.
         if (actor.previewBanner) actor.previewBanner.visible = this.effects.quality === "off";
@@ -776,7 +785,7 @@ export class BattleModels {
         if (actor.structureShadowChanged()) this.renderer.shadowMap.needsUpdate = true;
       }
     }
-    return { discBases, standards };
+    return { discBases, standards, pillars };
   }
 
   private updateLaunches(frame: Frame, units: ReadonlyMap<number, Unit>, tick: number) {
@@ -828,7 +837,7 @@ export class BattleModels {
       if (tick - launch.tick > 3 && !anchoredShots.has(id)) this.launches.delete(id);
   }
 
-  private updateAttachments(frame: Frame, deployed: Unit[], deathTick: number, standards?: Unit[]) {
+  private updateAttachments(frame: Frame, deployed: Unit[], deathTick: number, { standards, pillars }: Pick<EffectModels, "standards" | "pillars">) {
     // HUD marks sample the same pose as their 3D contact effects.
     for (const u of deployed) {
       if (!u.visual?.blind) continue;
@@ -838,7 +847,7 @@ export class BattleModels {
       });
     }
     this.effects.render(frame, deathTick, {
-      standards,
+      standards, pillars,
       launches: this.launches,
       bars: this.bars,
       unitBodies: this.effectBodies,
@@ -877,7 +886,8 @@ export class BattleModels {
     const { width, height } = frame.map;
     const camera = this.prepareCamera(frame, cinema, offset);
     const groundSpells = spellsWithGroundWarnings(frame, tick);
-    const markCapacity = frame.units.length + groundSpells.length;
+    let markCapacity = frame.units.length + groundSpells.length;
+    for (const unit of frame.units) if (unit.kind === "pillar_of_ice") markCapacity++;
     if (markCapacity > this.ground.capacity) {
       this.ground.dispose();
       this.ground = new GroundMarks(
@@ -893,10 +903,11 @@ export class BattleModels {
     const { visible, ruins } = bodies;
     const units = new Map(frame.units.map((u) => [u.id, u]));
     this.consumeEvents(frame, tick, units);
-    const { discBases, standards } = this.sampleBodies(frame, units, deployed, tick, deathTick, bodies);
+    const attachments = this.sampleBodies(frame, units, deployed, tick, deathTick, bodies);
     const visuals = withBeamTails(frame, deathTick);
     this.updateLaunches(visuals, units, tick);
-    this.updateAttachments(visuals, deployed, deathTick, standards);
+    this.updateAttachments(visuals, deployed, deathTick, attachments);
+    const { discBases } = attachments;
     // Do not cut a hole before the backing mesh has actually arrived.
     const complete = visible.size === frame.units.length && ruins.size === (frame.ruinedTowers?.length ?? 0);
     const terrainFrame = complete ? frame : {

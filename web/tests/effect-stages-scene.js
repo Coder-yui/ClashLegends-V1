@@ -1,3 +1,4 @@
+import { pillarFieldRadius } from "../src/bindings/pillar-of-ice";
 import { checkImpactCenter } from "./impact-centers.js";
 import { BattleModels, ModelResources } from "../src/models/index";
 import { BattleClock } from "../src/battle/clock";
@@ -1101,10 +1102,18 @@ window.replay = async (url) => {
       const control = rooted ? "Root" : "Silence";
       const mark = fx.trace().find(a => a.system === system);
       const body = m.actors.get(unit?.id)?.effectBody;
+      const p = f.map.projection;
+      const height = rooted ? 0 : (m.bars.get(unit?.id) * p + 26) / Math.sqrt(1 - p * p);
       check("Control clock, scale and height/" + control, unit && body && mark &&
-        mark.scale.every(v => approach(v, .25 * body.designScale * body.growth, 1e-5)) &&
+        mark.scale.every(v => approach(v, rooted ? .25 * body.designScale * body.growth : .25, 1e-5)) &&
         mark.start === unit.visual.controlStarts[control] &&
-        almost(mark.position, world(unit, f, rooted ? 0 : 2 * unit.radius)));
+        almost(mark.position, world(unit, f, height)));
+      if (!rooted) {
+        const actor = fx.instances.get(mark?.key)?.actor;
+        const draw = actor?.batches.get(0)?.data.array;
+        check("Silence artwork is centered above the bar, independent of facing",
+          draw && almost(Array.from(draw.slice(1, 4)), [0, 0, 0]));
+      }
     }
     for (const a of fx.trace()) {
       trace(a.system, tick, a.position, a.scale, a.start, tracks);
@@ -1243,15 +1252,14 @@ window.replay = async (url) => {
         const expected = art.void_gate * 40;
         check("gate scale", a.scale.every(n => approach(n, expected, 0.0001)));
       }
-      if (
-        a.system === "pillar_of_ice/pillar" &&
-        !a.key.startsWith("pillar-death/")
-      ) {
-        const item = fx.instances.get(a.key),
-          actor = item.actor;
-        const owner = f.units.find((u) => u.kind === "pillar_of_ice");
-        const radius = owner.visual.slowFieldRadius;
-        check("ice pillar field " + radius, item.fieldRadius === radius);
+      if (a.system === "pillar_of_ice/pillar") {
+        const item = fx.instances.get(a.key), actor = item.actor;
+        const owner = f.units.find(u => u.id === item.owner);
+        const radius = item.fieldRadius;
+        if (owner) check("ice pillar field " + owner.visual.slowFieldRadius, approach(pillarFieldRadius(owner, tick), radius));
+        const mesh = m.actors.get(item.owner)?.root.getObjectByName("IcePillar");
+        check("a single pillar mesh", !!mesh && mesh.visible !== actor.drawsLayer("ice_pillar"));
+        check("all enabled PlagueBlock layers", actor.track.layers.length === 11);
         for (const [index, batch] of actor.batches) {
           const layer = actor.track.layers[index].name;
           if (layer === "ice_pillar")
@@ -1262,7 +1270,7 @@ window.replay = async (url) => {
           if (layer === "ice_cracks")
             check(
               "ice cracks radius",
-              approach(batch.mesh.scale.x * a.scale[0] * 330, radius),
+              approach(batch.mesh.scale.x * a.scale[0] * 350, radius),
             );
         }
       }

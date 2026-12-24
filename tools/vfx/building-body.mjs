@@ -32,6 +32,13 @@ if (isPillar) {
     for (let i = 0; i <= steps; i++) {
       const t = Math.min(end, start + i / h.liveHz);
       run.advanceTo(t);
+      if (run.offsets[1]) {
+        // Mesh axes occupy p3.xyz, (p3.w,p4.xy), (p4.zw,p5.x) in the particle shader.
+        const basis = Array.from(run.rows.subarray(12, 21));
+        body.basis ??= basis;
+        if (basis.some((value, j) => Math.abs(value - body.basis[j]) > 1e-5))
+          throw Error("Animated ice_pillar orientation requires a rotation track");
+      }
       keys.push([
         t - start,
         ...(run.offsets[1] ? run.rows.slice(1, 4) : [0, -340, 0]),

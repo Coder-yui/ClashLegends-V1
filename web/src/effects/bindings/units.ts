@@ -239,7 +239,6 @@ export const castEffects: Record<string, Binding[]> = {
   "malzahar.void-swarm": [{ system: "malzahar/cast", scale: 0.4 }],
   "nocturne.shroud-of-darkness": [{ system: "nocturne/shield", scale: 0.4 }],
   "nocturne.umbra-blades": [{ system: "nocturne/cleave", scale: 0.4 }],
-  "pillar_of_ice.frozen-domain": [{ system: "trundle/domain", scale: 0.4 }],
   "scuttle_crab.humility": [{ system: "scuttle_crab/randuin", scale: 0.4 }],
   "sivir.spell-shield": [{ system: "sivir/shield", scale: 0.4 }],
   "target_dummy.aftershock": [{ system: "aftershock/native/Buff", scale: 0.4 }],

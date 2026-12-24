@@ -239,7 +239,6 @@ export const sizeGroups = {
     "stasis/native/flight", "stasis/native/impact", "stasis/native/landing", "stasis/native/landing_red", "stasis/native/warning", "stasis/native/warning_red",
     "stellar_convergence/core", "stellar_convergence/core_red", "stellar_convergence/zone", "stellar_convergence/zone_red",
     "tidal_wave/splash", "tidal_wave/splash_end", "tidal_wave/wave",
-    "trundle/domain",
     "void_summoning",
     "xin_dash/hit",
     "xinzhao/crescent",

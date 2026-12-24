@@ -441,6 +441,15 @@ export class ParticleLibrary {
       emitters.pop();
       h.layers.pop();
     }
+    if (name === "pillar_of_ice/pillar") {
+      // Only these ambient emitters outlive the spell's native 6/7 s window.
+      // Keep particle lifetimes, the delayed rock burst and all one-shots intact.
+      for (const emitter of complexEmitters(header) ?? []) {
+        const key = emitter.fields.find(f => f.hash === "0x3d25b8ce")?.value.value;
+        if (key === "smoke_fall" || key === "rays")
+          emitter.fields = emitter.fields.filter(f => f.hash !== "0x5212abee");
+      }
+    }
     if (name === slowSystem) {
       // This instance's decoded Global_Slow has one WAKE emitter. Stretch
       // both clocks together without retiming emission, motion or UVs.
