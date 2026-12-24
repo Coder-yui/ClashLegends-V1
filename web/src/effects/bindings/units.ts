@@ -7,7 +7,7 @@ import { structureSystems } from "./structure-effects";
 import battleRules from "../../../../content/battle_rules.json" with { type: "json" };
 import { apexBeamScale, gnarMiniScale, gnarMegaScale, ruleEffectScale, voidfishBirth } from "../size/calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
-import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit } from "./attack-impact";
+import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit, impactAnchor } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
 import { profileFor } from "../../motion/index";
 import modelScales from "../../model-effect-scales.json" with { type: "json" };
@@ -360,6 +360,13 @@ export const receiverPhases = new Set([
   phaseEffects.solar_flare["spell:sunlight"], phaseEffects.stellar_convergence["spell:execute"],
   phaseEffects.reksai["deploy:hit"],
 ]);
+
+// These bursts use the receiver for sizing or occlusion, but stay on the map.
+const groundContacts = new Set(["xin_dash/hit", "gnar/slam", jinxRocket.hit, jinxRocket.ground, baronSiegeHit,
+  "void_spawn/burst", "reksai/emerge", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
+export function contactAnchor(name: string) {
+  return groundContacts.has(name) ? "world" : impactAnchor(name);
+}
 
 // The standalone effect preview has no combat event from which to read the target.
 export const receiverHitSystems = new Set([

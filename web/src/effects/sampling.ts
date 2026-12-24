@@ -1,6 +1,7 @@
 import { effectTuning, usesNativeBoundSize, attachmentHeight, particleDimensions } from "./size/dimensions";
 import { effectPhase, emissionTail } from "./size/calibration";
 import { jinxMinigun, jinxRocket, jinxPassive } from "./bindings/jinx-effects";
+import { contactAnchor, controlEffects } from "./bindings/units";
 import { beamWarmup } from "./special/apex-artillery";
 import { ParticleActor, systems } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
@@ -12,6 +13,7 @@ const empty = new Set<string>();
 
 export function sampleInstances(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, resized, anchor, skin, socket, model, pointAt, controlsOnly } = input;
+  const inStasis = (id?: number) => id !== undefined && !!units.get(id)?.controls.includes("Stasis");
   for (const [key, item] of scene.instances) {
     const info = systems[item.name],
       duration = info.duration;
@@ -47,6 +49,13 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     if (!item.seen && item.walk) {
       item.cutoff ??= (item.walk.at(-1)!.tick - item.start) / ticksPerSecond;
     }
+    // A size reference alone never attaches a projectile or area to its caster.
+    // The standard's cloth is part of the model. Spent speed lines are free particles.
+    const host = item.followAnchor?.id ?? item.followSocket?.id ?? item.owner ?? item.hitReceiver;
+    const masked = (inStasis(host) || inStasis(item.beamFrom) || inStasis(item.beamTo)) &&
+      item.name !== controlEffects.Stasis && item.name !== "demacian_standard/flag" &&
+      !(item.name === jinxPassive.streaks && item.cutoff !== undefined);
+    const groundOnly = masked && item.hitReceiver !== undefined && contactAnchor(item.name) === "world";
     const expired =
       item.walk ? item.cutoff !== undefined && age >= item.cutoff + slowLifetime :
       item.cutoff !== undefined
@@ -55,7 +64,7 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
             item.cutoff + emissionTail(item.name),
           ))
         : item.persistent
-          ? !item.seen
+          ? !item.seen && !(masked && item.owner !== undefined)
           : age > duration;
     if (
       expired ||
@@ -67,6 +76,17 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     ) {
       item.actor?.dispose();
       scene.instances.delete(key);
+      continue;
+    }
+    // Keep the original start and existing particles. On exit the unit pass
+    // renews only effects still active, and finite effects keep their own expiry.
+    if (masked && !groundOnly) {
+      if (item.liveSize && item.sizeOwner !== undefined && resized.has(item.sizeOwner))
+        item.sizeBody = undefined;
+      if (item.actor) {
+        item.actor.root.visible = false;
+        item.actor.drawn = 0;
+      }
       continue;
     }
     const policy = item.sizePolicy;
@@ -128,7 +148,8 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     }
     a.onlyLayers = item.onlyLayers;
     a.enemyTint = !!item.enemyTint;
-    a.sources =
+    // A ground contact can also have a skin flash (Gnar's slam).
+    a.sources = groundOnly ? undefined :
       item.ghostSkin ??
       (item.owner === undefined ? undefined : skin(item.owner));
     a.cableStart = item.cableStart;
@@ -158,8 +179,9 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     a.lingerAtRest = !!item.lingerAtRest;
     a.innerFraction = item.innerFraction;
     a.fieldRadius = item.fieldRadius;
-    a.overlayTime = item.name === "soul_tentacle/avatar" ? age : undefined;
-    a.deathAge = item.deathAge === undefined ? undefined : age;
+    if (item.name === "soul_tentacle/avatar" && item.owner !== undefined)
+      a.tentacleSkin = { age, fade: input.skinFade(item.owner) };
+    a.deathAge = item.deathAge;
     // Freeze the last birth frame, not the particle clock. Old ground
     // positions and UVs stay put even if the live loop would have wrapped.
     const activeAge = item.walk ? item.cutoff ?? age : age;

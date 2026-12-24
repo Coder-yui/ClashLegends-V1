@@ -1,6 +1,6 @@
 import { estimatedBodyHeight } from "../geometry/model-height";
 import { referenceHeight, worldPerParticleUnit } from "./size/dimensions";
-import { moveStatus, slowSystem, WalkPath } from "../battle/status-effects";
+import { bodyHudVisible, moveStatus, slowSystem, WalkPath } from "../battle/status-effects";
 import { AttackSlow } from "./special/attack-slow";
 import { HasteWind } from "./special/movement";
 import { restorationDuration } from "./special/restoration-heal";
@@ -12,7 +12,7 @@ import { EffectScene } from "./scene";
 export function updateStatus(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, pointAt } = input;
   const visible = (u: Unit | undefined): u is Unit => !!u && u.hp > 0 &&
-    !u.controls.includes("Stasis") && (u.deployStart ?? 0) <= tick;
+    bodyHudVisible(u, tick);
   for (const [id, { effect }] of scene.attackSlow) {
     const u = units.get(id);
     if (visible(u) && u.visual?.attackSlow) continue;
@@ -82,6 +82,10 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
     if (!u || u.hp <= 0 || age >= restorationDuration) {
       pulse.dispose();
       scene.restoration.delete(id);
+      continue;
+    }
+    if (!visible(u)) {
+      pulse.root.visible = false;
       continue;
     }
     pointAt(u, "modelBase", pulse.root.position);

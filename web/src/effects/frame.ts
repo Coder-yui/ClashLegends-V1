@@ -3,6 +3,7 @@ import { type EffectBody } from "./size/dimensions";
 import { Vector3, Mesh, type Object3D, type AnimationClip } from "three";
 import type { ModelProfile } from "../motion/index";
 import type { Frame, Unit } from "../battle/frame";
+import type { BodyFade } from "./special/body-fade";
 
 export interface Launch {
   form?: boolean;
@@ -16,10 +17,12 @@ export interface Launch {
 export interface EffectModels {
   standards?: readonly Unit[]; // Visible poles, including the sinking death pose.
   launches: Map<number, Launch>;
+  bars: ReadonlyMap<number, number>;
   unitBodies: ReadonlyMap<number, EffectBody>;
   resized: ReadonlySet<number>;
   anchor: (id: number, hand?: boolean) => Vector3 | undefined;
   skin: (id: number) => readonly Mesh[] | undefined;
+  skinFade: (id: number) => BodyFade | undefined;
   deathClip?: (profile: ModelProfile) => AnimationClip | undefined;
   socket?: (id: number, name: string) => Object3D | undefined;
   model?: (id: number) => Object3D | undefined;

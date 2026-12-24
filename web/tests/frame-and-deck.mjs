@@ -4,7 +4,8 @@ import { battleTime, formatTime, secondsAt, ticksAt } from "../src/battle/time.t
 import { FrameStream } from "../src/battle/presentation.ts";
 import { BattleClock } from "../src/battle/clock.ts";
 import { entranceShake } from "../src/field/entrance-shake.ts";
-import { WalkPath, moveStatus, slowLifetime } from "../src/battle/status-effects.ts";
+import { drawCombatNotices } from "../src/field/combat-text.ts";
+import { bodyOpacity, controlRow, WalkPath, moveStatus, rewindHidesBody, showUntargetable, slowLifetime } from "../src/battle/status-effects.ts";
 import {
   activeSlots,
   blankDeck,
@@ -15,12 +16,133 @@ import {
   swapCards,
 } from "../src/cards/deck.ts";
 import { cardSources } from "../src/bindings/loadout.ts";
+import { activeSkillState } from "../src/match/active-skill.ts";
+import { readySkillMarks } from "../src/models/skill-mark.ts";
+
+test("only a usable private unit skill marks its current caster", () => {
+  const card = { type: "unit" }, skill = { id: "ashe.volley", cost: 2 };
+  const frame = { active: [{ caster: 42, uses: 1 }], gold: 2, activeWait: [0], pending: [] };
+  const state = (change = {}, ready = true, pending = null) =>
+    activeSkillState({ ...frame, ...change }, 0, card, skill, ready, pending);
+  assert.deepEqual(state().mark, { caster: 42, skill, slot: 0 });
+  for (const unavailable of [
+    state({}, false), state({}, true, 0), state({ pending: [[10, 1, 0]] }),
+    state({ active: [null] }), state({ active: [{ caster: 42, uses: 0 }] }),
+    state({ activeWait: [12] }), state({ gold: 1 }), state({ buttons: [{ locked: true }] }),
+    state({ skillResource: [[4, 5, true]], buttons: [{locked: false}] }),
+  ]) {
+    assert.ok(unavailable.disabled);
+    assert.equal(unavailable.mark, undefined);
+  }
+  assert.equal(activeSkillState(frame, 0, {type:"spell"}, skill, true, null).mark, undefined);
+  assert.equal(state({gold: 0, activeCost: [0], buttons: [{freeRecast:true}]}).mark.caster, 42);
+  assert.equal(state({skillResource: [[4, 5, false]]}).mark.caster, 42);
+  const sample = readySkillMarks(() => undefined);
+  const first = state().mark, next = state({active: [{caster: 99, uses: 1}]}).mark;
+  assert.equal(sample([first], 0, false).get(42).progress, 0);
+  const hovered = sample([{...first, highlighted:true}], 160, false).get(42);
+  assert.equal(hovered.progress, .5);
+  assert.ok(hovered.highlighted);
+  assert.equal(sample([first], 500, false).get(42).progress, 1);
+  const rebound = sample([next], 520, false);
+  assert.ok(!rebound.has(42));
+  assert.equal(rebound.get(99).progress, 0);
+  assert.equal(sample([], 540, false).size, 0);
+  assert.equal(sample([next], 560, true).get(99).progress, 1);
+  assert.equal(sample(undefined, 600, false).size, 0);
+});
 
 function packet(tick, after, cursor, baseline = false) {
   const events = Array.from({ length: cursor - after }, (_, i) => ({ seq: i + after + 1, tick }));
   return { tick, presentation: { after, cursor, baseline, events, motion: { tick } } };
 }
 const sequences = (events) => events.map((e) => e.seq);
+
+test("combat labels restore on seek and only the current visible body carries the latest contact", () => {
+  const unit = {id: 5, x: 120, y: 800, hp: 500, controls: []};
+  const contact = (target, resistance, tick, seq) =>
+    ({tick, seq, fact: {kind:"resisted", data:{target, resistance}}});
+  const stream = new FrameStream();
+  const packet = {
+    tick: 33, map: {width:760, height:1280, projection:.8},
+    units: [unit, {...unit, id:6, controls:["Stasis"]}, {...unit, id:7, hp:0}],
+    presentation:{baseline:true, after:5, cursor:5, events:[]},
+    impactTails: [contact(5,"dodge",18,1), contact(5,"slowImmunity",20,2),
+      contact(6,"dodge",21,3), contact(7,"controlImmunity",22,4), contact(8,"unstoppable",23,5)],
+  };
+  const draw = (tick, me, models) => {
+    const {frame, incoming} = stream.read({...packet, tick});
+    assert.equal(incoming.length, 0);
+    const marks = [];
+    const ctx = {
+      globalAlpha:1, save(){}, restore(){this.globalAlpha=1;}, strokeText(){},
+      translate(x,y){this.x=x;this.y=y;},
+      scale(x,y){assert.equal(x,1);assert.equal(y,1/.8);},
+      fillText(text){marks.push([text, this.x, this.y, this.globalAlpha]);},
+    };
+    drawCombatNotices(ctx, frame, me, tick, true, models);
+    return marks;
+  };
+  assert.deepEqual(draw(33, 0), [["减速免疫",120,800,.5]]);
+  assert.deepEqual(draw(33, 1), [["减速免疫",640,480,.5]]);
+  assert.deepEqual(draw(36, 1), []);
+  assert.deepEqual(draw(19, 0), [["闪避",120,800,1]]);
+  assert.deepEqual(draw(25, 1, {bodyCenter: () => ({x:640,y:440})}), [["减速免疫",640,440,1]]);
+
+  // A blind miss and a dodge against a different attack can coexist.
+  // A seek restores the last consumed blind charge without a blind status.
+  packet.units = [unit, {...unit, id:9, x:320}];
+  packet.impactTails = [
+    {tick:20, seq:4, fact:{kind:"missed", data:{source:5, target:9}}},
+    contact(9,"dodge",20,5),
+  ];
+  assert.deepEqual(draw(19, 0), []);
+  assert.deepEqual(draw(20, 0), [["未命中",120,800,1], ["闪避",320,800,1]]);
+  assert.deepEqual(draw(33, 1), [["未命中",640,480,.5], ["闪避",440,480,.5]]);
+  assert.deepEqual(draw(36, 1), []);
+  packet.units = [unit];
+  assert.deepEqual(draw(21, 0), [["未命中",120,800,1]]);
+  unit.controls = ["Stasis"];
+  assert.deepEqual(draw(21, 0), []);
+  packet.units = [{...unit, controls:[], skill:"ekko.chronobreak", castStart:16, impactTick:25}];
+  assert.deepEqual(draw(21, 0), []);
+});
+
+test("overhead controls share one centered row at every body size", () => {
+  const marks = ["Stun", "Taunt", "Silence"];
+  for (let mask = 1; mask < 8; mask++) {
+    const controls = marks.filter((_, i) => mask & (1 << i));
+    const row = controlRow({controls, radius: 12});
+    assert.deepEqual(row, controlRow({controls, radius: 60}));
+    const slots = [[row.stunX,15], [row.tauntX,6], [row.silenceX,15]].filter((_, i) => mask & (1 << i));
+    const left = slots[0][0] - slots[0][1], right = slots.at(-1)[0] + slots.at(-1)[1];
+    assert.equal(left + right, 0);
+    for (let i = 1; i < slots.length; i++)
+      assert.ok(slots[i][0] - slots[i - 1][0] >= slots[i][1] + slots[i - 1][1]);
+    if (controls.includes("Silence")) assert.equal(row.lift, 26);
+    assert.equal(controlRow({controls, bar:{untargetable:true}}).lift, row.lift + 18);
+  }
+});
+
+test("body opacity follows the sampled state, with stasis taking precedence", () => {
+  const unit = { controls: [], hidden: true };
+  const protectedUnit = { ...unit, bar: { untargetable: true } };
+  assert.equal(bodyOpacity(unit), .46);
+  assert.equal(bodyOpacity(protectedUnit), .58);
+  assert.equal(bodyOpacity({ controls: [], dormant: true }), .58);
+  assert.equal(bodyOpacity({ ...protectedUnit, controls: ["Stasis"] }), 1);
+  assert.equal(bodyOpacity({ ...unit, hidden: false }), 1);
+});
+
+test("Chronobreak uses only the original charge and disappearance", () => {
+  const u = {skill: "ekko.chronobreak", castStart: 90, impactTick: 105, controls: [], bar: {untargetable: true}};
+  assert.equal(bodyOpacity(u), 1);
+  assert.equal(showUntargetable(u), false);
+  assert.equal(rewindHidesBody(u, 94), false);
+  assert.equal(rewindHidesBody(u, 95), true);
+  assert.equal(rewindHidesBody(u, 104), true);
+  assert.equal(rewindHidesBody(u, 105), false);
+});
 
 test("8+ gold spawns shake both axes irregularly for half a second with diminishing peaks", () => {
   const shake = entranceShake([
@@ -65,6 +187,9 @@ test("8+ gold spawns shake both axes irregularly for half a second with diminish
   assert.deepEqual(shake.sample({ ...enemy, units: first.units, cues: [] }, 51, true), rest);
   shake.reset(enemy.presentation.cursor);
   assert.deepEqual(shake.sample(enemy, 24, true), rest);
+  const pending = spawn(6, 64, "heavy");
+  pending.units[0].deployStart = 84;
+  assert.deepEqual(shake.sample(pending, 65, true), rest);
 });
 
 test("slow trails require actual self-propelled steps, even between two host frames", () => {

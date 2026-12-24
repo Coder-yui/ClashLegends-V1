@@ -15,6 +15,7 @@ import { Vector3, type Object3D } from "three";
 import { restorationDuration } from "./special/restoration-heal";
 import { impactSeconds, VoidRegeneration } from "./special/void-regeneration";
 import { RewindHistory } from "./special/rewind-history";
+import { controlRow, rewindChargeTicks, rewindHidesBody } from "../battle/status-effects";
 import type { Frame, Unit } from "../battle/frame";
 import { animationClipEffects } from "./bindings/animation-effects";
 import { jinxParticleScale, jinxPassive } from "./bindings/jinx-effects";
@@ -105,8 +106,7 @@ function rewind(scene: EffectScene,
     }
   };
   const deployed = u.deployStart ?? 0,
-    enemy = u.team !== scene.seat,
-    age = tick - u.castStart;
+    enemy = u.team !== scene.seat;
   const device = add("r-TimeDevice_Active", deployed);
   if (device)
     socket?.(u.id, "Weapon_Back_Base")?.getWorldPosition(device.position);
@@ -123,21 +123,19 @@ function rewind(scene: EffectScene,
       tick,
       deployed,
     );
-  } else {
-    root.visible = age < 5;
-    if (age >= 5) {
-      source("vanish", u.castStart, u.castStart + 5);
-      source("end", u.castStart - 80, u.castStart + 5, 140 / 375, true);
-      for (let i = 0; i < 6; i++) {
-        const born = u.castStart + 5 + (10 * i) / 6;
-        if (tick >= born)
-          source(
-            "r-RewindPose" + (i + 1),
-            u.castStart - (80 * (i + 1)) / 6,
-            born,
-            0.538,
-          );
-      }
+  } else if (rewindHidesBody(u, tick)) {
+    const vanish = u.castStart + rewindChargeTicks;
+    source("vanish", u.castStart, vanish);
+    source("end", u.castStart - 80, vanish, 140 / 375, true);
+    for (let i = 0; i < 6; i++) {
+      const born = vanish + (10 * i) / 6;
+      if (tick >= born)
+        source(
+          "r-RewindPose" + (i + 1),
+          u.castStart - (80 * (i + 1)) / 6,
+          born,
+          0.538,
+        );
     }
   }
 }
@@ -203,7 +201,8 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         : u.hidden && tick <= (u.deployStart ?? 0) + 1)
     ) {
       const name = u.hidden ? "twitch/stealth_enter" : "twitch/stealth_exit";
-      scene.place("stealth/" + u.id, name, Math.floor(tick), 0.4, u, u.facing, frame);
+      const transition = scene.place("stealth/" + u.id, name, Math.floor(tick), 0.4, u, u.facing, frame);
+      if (transition) transition.owner = u.id;
     }
     if (
       !existed ||
@@ -265,10 +264,23 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       const sys = controlEffects[control];
       if (!sys) continue;
       const start = u.visual?.controlStarts?.[control];
-      attach(sys, start ?? since(sys), 0.25, true,
-        control === "Silence" ? 2 * u.radius : 0);
+      if (control === "Silence" && rewindHidesBody(u, tick)) continue;
+      const mark = attach(sys, start ?? since(sys), 0.25);
+      if (control === "Silence" && mark) {
+        // The bar's projected head already includes elevation and model growth.
+        const p = frame.map.projection;
+        const head = input.bars.get(u.id) ?? u.radius;
+        const row = controlRow(u);
+        mark.position.x += row.silenceX;
+        mark.position.y = (head * p + row.lift) / Math.sqrt(1 - p * p);
+      }
     }
-    // World areas, missiles and committed impacts are rendered outside this pass.
+    // The mist stays at its cast position for the lifetime of the area.
+    if (!controlsOnly && u.visual?.sanctuary) {
+      const [center, radius, until] = u.visual.sanctuary;
+      scene.place("mist/" + u.id, "gwen_tristana/mist", until - 80,
+        radius / nativeAreaRadius.gwenMist, center, scene.facing(u.team), frame, 0, true);
+    }
     if (stasis || controlsOnly) continue;
     if (u.kind === "sun_disc") {
       const born = u.deployStart ?? 0, ready = u.readyTick ?? born;
@@ -520,20 +532,6 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       tick - (u.deployStart ?? 0) <= 80
     )
       attach("malphite/shield", u.deployStart ?? 0);
-    if (u.visual?.sanctuary) {
-      const [center, radius, until] = u.visual.sanctuary;
-      scene.place(
-        "mist/" + u.id,
-        "gwen_tristana/mist",
-        until - 80,
-        radius / nativeAreaRadius.gwenMist,
-        center,
-        scene.facing(u.team),
-        frame,
-        0,
-        true,
-      );
-    }
     if (u.kind === "ekko") {
       const root = model?.(u.id);
       if (root) rewind(scene, u, frame, tick, root, unitBodies.get(u.id), socket);
@@ -782,7 +780,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       const system = channelSystems[u.kind];
       for (const id of targets) {
         const target = units.get(id);
-        if (!target || !system) continue;
+        if (!target || !system || target.controls.includes("Stasis")) continue;
         const key = "tether/" + u.id + "/" + id;
         const item = scene.place(
           key,

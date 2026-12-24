@@ -6,12 +6,11 @@ import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../eff
 import { sourceSize } from "../effects/size/spell-references";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import { animationClipEffects, animationMount } from "../effects/bindings/animation-effects";
-import { impactAnchor } from "../effects/bindings/attack-impact";
 import { aatroxSwingEvents } from "../effects/bindings/unit-presentation";
 import { attackClipMarker, profileFor, type Motion, type ModelProfile } from "../motion/index";
 import {
   type TargetAttachment, ambientEffects, baronMount, effectSkill, missile, receiverHitSystems, bearFireBones, buffEffects, cardAttachments, castBindings, siegeCharge, skinIdleEffects, skinIdleHost,
-  jayceEffectSockets, stagedSystems, strutBones, unitEffectSockets, wallopSwing,
+  contactAnchor, jayceEffectSockets, stagedSystems, strutBones, unitEffectSockets, wallopSwing,
 } from "../effects/bindings/units";
 import {
   fixedEffectScale,
@@ -53,10 +52,6 @@ for (const [side, bone] of Object.entries(strutBones)) {
   socketStages["missfortune_w/" + side] = socketStages["missfortune_w/end_" + side] = [bone];
 }
 
-// A receiver is independent of the selected attacker and its formation members.
-// Area contacts keep their ground plane even when a receiver model is shown.
-const groundContacts = new Set(["xin_dash/hit", "gnar/slam", jinxRocket.hit, jinxRocket.ground, "baron/siege_hit",
-  "void_spawn/burst", "reksai/emerge", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
 const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "aurelionsol_q", "malzahar/grasp", "fiddlesticks/tether",
   "blitzcrank/qmis", "blitzcrank/qreturn", "reksai/travel", "sona/wave", "soul_tentacle/slam",
   "soul_tentacle/indicator_blue", "soul_tentacle/indicator_red", "aurelionsol_r/wave",
@@ -89,9 +84,8 @@ function groundSocket(name: string): Socket {
 
 export function receiverSocket(kind: string, name: string): Socket {
   if (/^medium_lightning\/tower_(hit|crack)$/.test(name)) return { ground: true };
-  const slot = impactAnchor(name);
-  return cardAttachments[kind]?.[name] ??
-    (slot === "world" || groundContacts.has(name) ? { ground: true } : { anchor: slot });
+  const slot = contactAnchor(name);
+  return cardAttachments[kind]?.[name] ?? (slot === "world" ? { ground: true } : { anchor: slot });
 }
 
 export function stageSizing(kind: string, name: string) {

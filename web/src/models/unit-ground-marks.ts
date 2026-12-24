@@ -7,7 +7,9 @@ import {
   ShaderMaterial,
 } from "three";
 import type { Frame, Unit } from "../battle/frame";
-import { showsTeamRing, visualRadius } from "./health-bars";
+import { bodyOpacity, bodyHudVisible } from "../battle/status-effects";
+import { profileFor } from "../motion/profiles";
+import { visualRadius } from "./health-bars";
 import { bearFallProgress, freezeTicks, groundWarningOpacity, lightningPhase, spellRadii } from "../battle/deployment-preview";
 
 // Three tapered cuts. Local +y follows the swipe down and to the left.
@@ -95,11 +97,15 @@ function deployProgress(u: Unit, tick: number) {
     end <= tick ||
     end <= start ||
     tick < start ||
-    u.bar?.recoveryTicks ||
-    u.controls.includes("Stasis")
+    u.bar?.recoveryTicks
   )
     return -1;
   return Math.max(0, Math.min(1, (tick - start) / (end - start)));
+}
+
+export function usesTeamDisk(u: Pick<Unit, "kind" | "team" | "alternateForm" | "visual">, tick?: number) {
+  return u.kind !== "nexus" && u.kind !== "princess_tower" &&
+    profileFor(u, tick, 0)?.asset === profileFor(u, tick, 1)?.asset;
 }
 
 // One ground pass for both affiliations and deployment arcs, depth-tested
@@ -196,12 +202,14 @@ export class GroundMarks {
   ) {
     let count = 0;
     for (const u of units) {
-      if (u.kind === "nexus" || u.kind === "princess_tower") continue;
-      const radius = visualRadius(u),
-        progress = deployProgress(u, tick),
-        disk = showsTeamRing(u);
+      if (u.kind === "nexus" || u.kind === "princess_tower" ||
+          !bodyHudVisible(u, tick)) continue;
+      // Only shared models need a disk. Keep the deployment arc for both skins.
+      const disk = usesTeamDisk(u, tick);
+      const progress = deployProgress(u, tick);
       if (!disk && progress < 0) continue;
-      const sign = me ? -1 : 1,
+      const radius = visualRadius(u),
+        sign = me ? -1 : 1,
         extent = Math.max(radius + 8, 18);
       this.transform
         .makeScale(extent, 1, extent)
@@ -212,7 +220,7 @@ export class GroundMarks {
         radius,
         progress,
         Number(me === u.team),
-        Number(disk),
+        disk ? bodyOpacity(u) : 0,
       );
     }
     // One mark per cast, even with two freeze boundaries or successive strikes.

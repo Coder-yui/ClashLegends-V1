@@ -1,4 +1,5 @@
 import { hitOcclusionShader } from "./hit-occlusion";
+import { flowVertex, flowFragment } from "../special/body-fade";
 
 export const vertex = /* glsl */ `
 attribute vec4 p0,p1,p2,p3,p4,p5,p6,p7,p8,p9;
@@ -198,6 +199,9 @@ export const skinVertex =
   `
 #include <common>
 #include <skinning_pars_vertex>
+#ifdef BODY_FADE
+ ${flowVertex}
+#endif
 #ifdef SKIN_DRIFT
  uniform vec3 skinDrift;
 #endif
@@ -211,6 +215,9 @@ void main(){
  #include <skinbase_vertex>
  #include <begin_vertex>
  #include <skinning_vertex>
+ #ifdef BODY_FADE
+   locateFlow(transformed);
+ #endif
  nativeScale=length(modelMatrix[0].xyz);
  vec4 mv=modelViewMatrix*vec4(transformed,1.);
  #ifdef SKIN_DRIFT
@@ -243,6 +250,9 @@ void main(){
 }`;
 export const fragment = /* glsl */ `
 #include <packing>
+#ifdef BODY_FADE
+ ${flowFragment}
+#endif
 #ifdef PULSE_COLOR
  uniform bool enemyPulse;
 #endif
@@ -446,6 +456,9 @@ void main(){
  v=linearToOutputTexel(vec4(sRGBTransferEOTF(v).rgb,v.a));
 #endif
 
+ #ifdef BODY_FADE
+   v.a *= bodyFlow().x;
+ #endif
  gl_FragColor=v;
 }
 `;

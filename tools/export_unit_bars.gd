@@ -7,7 +7,6 @@ func _initialize() -> void:
 		if stats.is_empty(): continue
 		var base := float(stats.get("visual_radius", stats.radius))
 		var entry := {"radius": base}
-		if not stats.get("show_team_ring", true): entry.teamRing = false
 		var other: Dictionary = stats.get("transformed_stats", {})
 		if not other.is_empty():
 			var alternate := float(other.get("visual_radius", other.get("radius", base)))

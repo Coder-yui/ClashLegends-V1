@@ -143,6 +143,24 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   await draw(21, () => fx("phase/3")?.actor?.drawn);
   const ground = fx("phase/3").position.clone();
   near(ground.y, 90, "execute on a flying target");
+  frame.impactTails = [{seq: 403, tick: 20, fact: {kind: "spellContact", data: {
+    key: "gnar_wallop_hit", target: target.id, position: {x: target.x, y: target.y},
+  }}}];
+  const slam = () => fx("skill-hit/403")?.actor;
+  await draw(21, () => slam()?.drawn && slam().sources?.length);
+  // Only the hit following the receiver should disappear. A committed ground
+  // effect can have the same hitReceiver for occlusion and stay in the scene.
+  const disks = view.ground.mesh.count;
+  const goldKey = "unit/" + target.id + "/stasis/native/body";
+  target.controls.push("Stasis");
+  await draw(21, () => fx(goldKey)?.actor?.drawn);
+  if (view.ground.mesh.count !== disks - 1 || !fx("phase/3")?.actor?.drawn || !slam()?.drawn || slam().sources ||
+      fx("hit/1")?.actor?.root.visible || fx("phase/2")?.actor?.root.visible)
+    throw Error("stasis did not separate body and ground contacts");
+  target.controls.pop();
+  frame.impactTails = [];
+  await draw(22);
+  if (view.ground.mesh.count !== disks || fx(goldKey)) throw Error("disk or gold skin after stasis");
   target.y += 10;
   const rootY = model.root.position.y;
   await draw(27);
@@ -392,6 +410,26 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   await draw(107, ready);
   checkSizes(1.3, "snapshot restored");
   near(pulse(small.id).start, 100, "snapshot healing phase");
+  const shell = fx(poolKey).actor;
+  small.controls.push("Stasis");
+  const onlyGold = () => fx("unit/" + small.id + "/stasis/native/body")?.actor?.drawn;
+  await draw(108, onlyGold);
+  if (pulse(small.id).pulse.root.visible || shell.root.visible || fx(thunderKey)?.actor?.root.visible ||
+      view.actors.get(small.id).flakes.visible || view.effects.attackSlow.has(small.id))
+    throw Error("stasis left an attached layer visible");
+  small.radius = baseRadius;
+  await draw(109);
+  small.controls.pop();
+  await draw(110, ready);
+  checkSizes(1, "resized during stasis");
+  if (fx(poolKey).actor !== shell || !shell.root.visible || !pulse(small.id).pulse.root.visible ||
+      pulse(small.id).start !== 100 || !view.actors.get(small.id).flakes.visible)
+    throw Error("valid layers did not resume at original age");
+  small.controls.push("Stasis");
+  view.reset(8);
+  await draw(111, onlyGold);
+  if (pulse(small.id)?.pulse.root.visible || fx(poolKey)?.actor?.root.visible)
+    throw Error("seek into stasis showed an attached layer");
   small.controls = [];
   view.effects.quality = "off";
   await draw(115);
@@ -992,6 +1030,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     pole.controls = control ? [control] : [];
     await draw(tick);
     if (!!ring() !== (control !== "Stasis")) throw Error("aura during " + control);
+    if (!fx(ribbon)?.actor?.drawn) throw Error("missing standard cloth during " + control);
   }
   if (ring().drawn !== 31) throw Error("opening repeated after stasis");
   const phase = () => {

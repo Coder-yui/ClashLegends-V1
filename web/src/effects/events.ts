@@ -415,7 +415,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
             if (mark) effect.position.copy(mark.position);
             else if (target) pointAt(target, "center", effect.position);
           }
-          if (id === "malphite/break") effect.sizeOwner = d.source.owner;
+          if (id === "malphite/break") effect.owner = effect.sizeOwner = d.source.owner;
         }
       }
     }

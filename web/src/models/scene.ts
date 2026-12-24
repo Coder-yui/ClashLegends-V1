@@ -1,4 +1,5 @@
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
+import { rewindHidesBody } from "../battle/status-effects";
 import { standardLanding } from "../bindings/demacian-standard";
 import { reusesRig } from "../motion/rig.ts";
 import { restoreMotion, type MotionHistory } from "../motion/history";
@@ -260,7 +261,9 @@ export class BattleModels {
       this.resized.add(u.id);
     }
     actor.placeFlight(u, tick);
-    actor.root.visible = u.kind !== "demacian_standard" || tick >= standardLanding(u);
+    actor.root.visible = u.kind === "demacian_standard"
+      ? tick >= standardLanding(u)
+      : !rewindHidesBody(u, tick);
     actor.root.position.set(
       sign * (u.x - width / 2),
       actor.elevation,
@@ -273,6 +276,11 @@ export class BattleModels {
           : 0
         : Math.atan2(sign * u.facing.x, sign * u.facing.y)) +
       (actor.profile.yaw ?? 0);
+  }
+
+  bodyCenter(id: number, map: Frame["map"]) {
+    const actor = this.actors.get(id);
+    if (actor?.root.visible) return projectBattlePoint(actor.bodyPoint("center", this.vector), map);
   }
 
   // The particle-off view draws the same flight path with a simple 2D glyph.
@@ -832,6 +840,7 @@ export class BattleModels {
     this.effects.render(frame, deathTick, {
       standards,
       launches: this.launches,
+      bars: this.bars,
       unitBodies: this.effectBodies,
       resized: this.resized,
       anchor: (id, hand) => {
@@ -841,6 +850,7 @@ export class BattleModels {
           : actor?.root.position;
       },
       skin: (id) => this.actors.get(id)?.skinMeshes(),
+      skinFade: (id) => this.actors.get(id)?.fade,
       deathClip: profile => this.load(profile)?.animations.find(c => c.name === profile.death.clip),
       socket: (id, name) => this.actors.get(id)?.socket(name),
       model: (id) => this.actors.get(id)?.root,

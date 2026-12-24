@@ -1,19 +1,17 @@
 import type { Point } from "../battle/presentation";
 import type { Unit } from "../battle/frame";
 import styles from "../unit-bar-styles.json" with { type: "json" };
-import { attackSlowDrop, rainCount } from "../battle/status-effects";
+import { attackSlowDrop, controlRow, rainCount, bodyHudVisible, showUntargetable, untargetableOpacity } from "../battle/status-effects";
+import { drawSkillMark, type SkillMark } from "./skill-mark";
 import { estimatedBodyHeight, flightElevation } from "../geometry/model-height";
 import { profileFor } from "../motion/index";
 
 const native: Record<
   string,
-  { radius: number; alternate?: number; fullColor?: string; teamRing?: boolean }
+  { radius: number; alternate?: number; fullColor?: string }
 > = styles;
 function barStyle(u: Unit) {
   return native[u.kind === "training_dummy" || u.kind === "training_unit_dummy" ? "target_dummy" : u.kind];
-}
-export function showsTeamRing(u: Unit) {
-  return barStyle(u)?.teamRing !== false;
 }
 export function visualRadius(u: Unit) {
   const style = barStyle(u);
@@ -76,7 +74,6 @@ function statuses(
   ctx: CanvasRenderingContext2D,
   u: Unit,
   left: number,
-  right: number,
 ) {
   if (u.bar?.rounds != null && u.kind === "graves") {
     if (!shell) {
@@ -86,14 +83,15 @@ function statuses(
     if (shell.naturalWidth) {
       for (let i = 0; i < 2; i++) {
         ctx.filter = i < u.bar.rounds ? "none" : "brightness(.32)";
-        ctx.drawImage(shell, left + i * 10, -12, 10, 10);
+        ctx.drawImage(shell, left + i * 10, showUntargetable(u) ? -30 : -12, 10, 10);
       }
       ctx.filter = "none";
     }
   }
   if (u.bar?.wounds) {
     ctx.save();
-    ctx.translate(right + 10, 3);
+    // The permanent hammer keeps its place when wounds come and go.
+    ctx.translate(left - (u.bar.forged ? 29 : 11), 3);
     ctx.fillStyle = "#f22952";
     ctx.beginPath();
     ctx.moveTo(0, 7);
@@ -131,19 +129,22 @@ export function drawControlMarks(
 ) {
   const stunned = u.controls.includes("Stun");
   const taunted = u.controls.includes("Taunt");
+  const silence = u.controls.includes("Silence") && points?.fallbackSeat !== undefined;
   const { blind } = u.visual ?? {};
   const attackSlow = u.visual?.attackSlow && points?.fallbackSeat !== undefined;
-  if (!(stunned || taunted || blind || attackSlow)) return;
+  if (!(stunned || taunted || blind || attackSlow || silence)) return;
   ctx.save();
   ctx.translate(x, feet);
   ctx.scale(1, 1 / projection);
   const top = -head * projection;
+  const row = controlRow(u);
+  const controlY = top - row.lift;
   ctx.lineCap = "round";
   if (stunned) {
     ctx.beginPath();
     for (let i = 0; i <= 40; i++) {
       const t = i / 40, a = tick * 0.22 + t * 3.1 * Math.PI;
-      const r = 2 + t * 11, px = Math.cos(a) * r, py = top - 23 + Math.sin(a) * r * 0.42;
+      const r = 2 + t * 11, px = row.stunX + Math.cos(a) * r, py = controlY + Math.sin(a) * r * 0.42;
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.strokeStyle = "#422454"; ctx.lineWidth = 4; ctx.stroke();
@@ -196,9 +197,19 @@ export function drawControlMarks(
     }
     ctx.restore();
   }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
   if (taunted) {
     ctx.fillStyle = "#ff9c69"; ctx.font = "bold 15px system-ui";
-    ctx.textAlign = "center"; ctx.fillText("!", stunned ? 19 : 0, top - 17);
+    ctx.fillText("!", row.tauntX, controlY);
+  }
+  if (silence) {
+    ctx.font = "bold 13px system-ui";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#241831";
+    ctx.fillStyle = "#f1d5ff";
+    ctx.strokeText("沉默", row.silenceX, controlY);
+    ctx.fillText("沉默", row.silenceX, controlY);
   }
   ctx.restore();
 }
@@ -213,10 +224,11 @@ export function drawHealthBar(
   head: number | undefined,
   tick: number,
   points?: ControlPoints,
+  skillMark?: SkillMark,
 ) {
   const state = u.bar;
   if (
-    u.controls.includes("Stasis") ||
+    !bodyHudVisible(u, tick) ||
     u.maxHp <= 0 ||
     (u.hp <= 0 && !state?.recoveryTicks)
   )
@@ -230,7 +242,7 @@ export function drawHealthBar(
     ctx.restore();
     return;
   }
-  const ghost = state?.untargetable || u.dormant;
+  const ghost = showUntargetable(u);
   const showBar =
     u.hp !== u.maxHp ||
     !!(
@@ -243,7 +255,8 @@ export function drawHealthBar(
       state?.recoveryTicks
     );
   const bleed = state?.bleedStacks ?? 0;
-  if (!showBar && !bleed) return;
+  const mark = friendly && u.hp > 0 ? skillMark : undefined;
+  if (!showBar && !bleed && !mark) return;
   const radius = visualRadius(u);
   const w = radius * 2;
   const health = state?.recoveryTicks
@@ -262,11 +275,16 @@ export function drawHealthBar(
   ctx.translate(x, y - (head ?? radius));
   ctx.scale(1, 1 / projection);
   ctx.translate(0, -10.5); // 4.5 head gap + 6 bar height, in undistorted HUD pixels.
+  if (mark) drawSkillMark(ctx, left + layout.background, mark);
+  const resourceY = 8.25, resourceHeight = 3;
   if (bleed > 0) {
+    // Leave a narrow gap below the resource bar without moving standalone dots.
+    const dot = 2.5;
+    const center = state?.resource ? Math.max(14, resourceY + resourceHeight + 1.25 + dot) : 14;
     ctx.fillStyle = "#f21f2e";
     for (let i = 0; i < bleed; i++) {
       ctx.beginPath();
-      ctx.arc((i - (bleed - 1) / 2) * 7, 14, 2.5, 0, Math.PI * 2);
+      ctx.arc((i - (bleed - 1) / 2) * 7, center, dot, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -274,7 +292,10 @@ export function drawHealthBar(
     ctx.restore();
     return;
   }
-  if (ghost) ctx.globalAlpha *= 0.45 + 0.15 * Math.cos((tick * Math.PI) / 24);
+  if (ghost) {
+    ctx.save();
+    ctx.globalAlpha *= untargetableOpacity;
+  }
   ctx.fillStyle = "#262626";
   ctx.fillRect(left, 0, layout.background, 6);
   const colors = healthColors[friendly ? 0 : 1];
@@ -293,17 +314,17 @@ export function drawHealthBar(
   ctx.fillStyle = "#f5f5ff";
   ctx.fillRect(left + layout.marker - 0.5, -1, 1, 8);
   if (ghost) {
-    ctx.globalAlpha = 1;
-    ctx.font = "12px system-ui";
+    ctx.restore();
+    ctx.font = "bold 13px system-ui";
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#0a1a1f";
-    ctx.strokeText("不可选取", 0, -5);
+    ctx.strokeText("不可选中", 0, -5);
     ctx.fillStyle = "#c2f5ff";
-    ctx.fillText("不可选取", 0, -5);
+    ctx.fillText("不可选中", 0, -5);
   }
-  statuses(ctx, u, left, left + layout.background);
+  statuses(ctx, u, left);
   if (state?.resource) {
     const [snapshotValue, max] = state.resource;
     const end = u.kind === "aatrox" ? u.visual?.worldEnder?.[1] : undefined;
@@ -320,16 +341,16 @@ export function drawHealthBar(
     for (let i = 0; i < count; i++) {
       const start = left + i * (width + gap);
       ctx.fillStyle = "#1a1a1fe6";
-      ctx.fillRect(start, 8.25, width, 3);
+      ctx.fillRect(start, resourceY, width, resourceHeight);
       ctx.fillStyle = color;
       ctx.fillRect(
         start,
-        8.25,
+        resourceY,
         width *
           (count === 1
             ? Math.min(1, value / max)
             : Number(i < Math.round(value))),
-        3,
+        resourceHeight,
       );
     }
   }

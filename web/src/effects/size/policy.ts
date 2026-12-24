@@ -115,8 +115,8 @@ export const sizeGroups = {
     "xin_dash/buff",
     "xinzhao/guard",
   ],
-  // Existing wearer-height calibrations for the spell shield and shared control effects.
-  body: ["sivir/shield", "sivir/shield_impact", "garen/silence", "morgana/rooted"],
+  // Existing wearer-height calibrations for the spell shield and root.
+  body: ["sivir/shield", "sivir/shield_impact", "morgana/rooted"],
   bodyShield: Object.keys(shieldSourceRadius),
   targetLayers: [
     "anivia/hit",
@@ -246,6 +246,7 @@ export const sizeGroups = {
     "ziggs/hit",
   ],
   world: [
+    "garen/silence", // Fixed scale in the overhead control row.
     "status/move_slow",
     "anivia/missile",
     "annie/stunned",

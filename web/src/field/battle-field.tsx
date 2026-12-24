@@ -16,14 +16,19 @@ import type { DeploymentField } from "./use-deployment-input";
 import type { Card } from "../platform/api";
 import { entranceShake } from "./entrance-shake";
 import { goldRewards } from "./gold-rewards";
+import { drawCombatNotices } from "./combat-text";
 import { skillNotices } from "./skill-notices";
 import { fieldMargin, fieldPoint } from "../battle/projection";
 import { drawSummonFlight } from "../battle/summon-flight";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { drawHealthBar } from "../models/health-bars";
+import { readySkillMarks, type ReadySkill, type SkillMark } from "../models/skill-mark";
 import { BattleAudio, type DeploymentAudio } from "../audio/player";
 import { BattleClock } from "../battle/clock";
-import { hasteTrailTicks, moveStatus, slowLifetime, WalkPath } from "../battle/status-effects";
+import {
+  bodyOpacity, flowMaxOpacity, flowMinOpacity, flowPhase, hasteTrailTicks,
+  moveStatus, bodyPresent, showUntargetable, slowLifetime, WalkPath,
+} from "../battle/status-effects";
 import type { ParticleQuality } from "../effects/particles/index";
 import type { ModelResources, BattleModels } from "../models/index";
 import type { Frame } from "../battle/frame";
@@ -57,6 +62,7 @@ function draw(
   me: number,
   tick: number,
   paths: MovementPaths,
+  skillMarks: ReadonlyMap<number, SkillMark>,
   regions?: Frame["deployment"][number] | Path2D,
   models?: BattleModels,
   focusId?: number,
@@ -232,13 +238,15 @@ function draw(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (const u of frame.units) {
-    if((u.deployStart??0)>tick)continue;
+    if (!bodyPresent(u, tick)) continue;
     const cx = x(u.x),
       cy = y(u.y),
       r = u.radius;
-    ctx.globalAlpha = u.hidden ? 0.46 : 1;
+    const opacity = bodyOpacity(u);
+    ctx.globalAlpha = opacity;
     const color = colors[u.team === me ? 0 : 1];
-    if (focusId === u.id) {
+    const stasis = u.controls.includes("Stasis");
+    if (focusId === u.id && !stasis) {
       ctx.beginPath();
       ctx.ellipse(cx, cy, r + 6, r + 4, 0, 0, 2 * Math.PI);
       ctx.strokeStyle = "#ffe189";
@@ -246,12 +254,25 @@ function draw(
       ctx.stroke();
     }
     if (!models?.bars.has(u.id)) {
-      ctx.fillStyle = u.controls.includes("Stasis") ? "#edbb46" : u.frozen ? "#c6f4ff" : color;
+      if (stasis) ctx.fillStyle = "#edbb46";
+      else if (showUntargetable(u)) {
+        const veil = ctx.createLinearGradient(cx - r * .4, cy + r, cx + r * .4, cy - r);
+        const phase = flowPhase(tick);
+        for (let i = 0; i <= 12; i++) {
+          const wave = .5 + .5 * Math.sin((i / 12 - phase) * Math.PI * 2);
+          const strength = flowMinOpacity + (flowMaxOpacity - flowMinOpacity) * wave;
+          veil.addColorStop(i / 12, "rgba(161,226,255," + strength + ")");
+        }
+        // The gradient already carries the full opacity range.
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = veil;
+      } else ctx.fillStyle = u.frozen ? "#c6f4ff" : color;
       ctx.beginPath();
       if (u.structure) ctx.rect(cx - r, cy - r, 2 * r, 2 * r);
       else ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
-      const cue = frame.cues?.some(({ fact, tick: eventTick }) => {
+      ctx.globalAlpha = opacity;
+      const cue = !stasis && frame.cues?.some(({ fact, tick: eventTick }) => {
         if (eventTick + 5 < frame.tick) return false;
         if (fact.kind === "attackStarted" || fact.kind === "fired")
           return Array.isArray(fact.data) && fact.data[0] === u.id;
@@ -264,7 +285,7 @@ function draw(
       ctx.lineWidth = 2;
       ctx.strokeStyle = cue
         ? "#fff3b0"
-        : u.castEnd > frame.tick
+        : !stasis && u.castEnd > frame.tick
           ? "#c2a4ff"
           : "#132628";
       ctx.stroke();
@@ -300,14 +321,14 @@ function draw(
       if (!frame.units.some(u => u.id === id && moveStatus(u) === path.kind)) paths.active.delete(id);
     for (const u of frame.units) {
       const status = moveStatus(u);
-      if (!status || (u.deployStart ?? 0) > tick) continue;
+      if (!status || !bodyPresent(u, tick)) continue;
       let path = paths.active.get(u.id);
       if (!path) paths.active.set(u.id, path = new WalkPath(status));
       path.sample(u, tick, frame.cues);
       if (status === "slow") {
         if (path.points.length >= 2) paths.traces.add(path.points);
       } else {
-        ctx.globalAlpha = u.hidden ? .46 : 1;
+        ctx.globalAlpha = bodyOpacity(u);
         ctx.strokeStyle = "#7afbe3";
         ctx.beginPath();
         ctx.arc(x(u.x), y(u.y), u.radius + 4, tick*.22, tick*.22 + Math.PI*1.6);
@@ -361,7 +382,6 @@ function draw(
     ctx.restore();
   }
   for (const u of frame.units) {
-    if((u.deployStart??0)>tick)continue;
     drawHealthBar(
       ctx,
       u,
@@ -372,6 +392,7 @@ function draw(
       models?.bars.get(u.id),
       tick,
       models ? models.controlPoints.get(u.id) : { fallbackSeat: me },
+      skillMarks.get(u.id),
     );
   }
 }
@@ -389,6 +410,7 @@ export function Battlefield({
   connected = true,
   deck,
   activeSkills,
+  readySkills,
   deploymentAudio,
   resources,
   onPrepared,
@@ -408,6 +430,7 @@ export function Battlefield({
   connected?: boolean;
   deck?: readonly string[];
   activeSkills?: Record<string, string>;
+  readySkills?: readonly ReadySkill[];
   deploymentAudio?: DeploymentAudio;
   resources?: ModelResources;
   onPrepared?: () => void;
@@ -433,7 +456,7 @@ export function Battlefield({
     effectQuality,
     playback,
     connected,
-    deck, activeSkills, deploymentAudio,
+    deck, activeSkills, readySkills, deploymentAudio,
   });
   useLayoutEffect(() => {
     current.current = {
@@ -443,7 +466,7 @@ export function Battlefield({
       focusId,
       playback,
       connected,
-      deck, activeSkills, deploymentAudio,
+      deck, activeSkills, readySkills, deploymentAudio,
       geometry,
       effectQuality,
     };
@@ -454,7 +477,7 @@ export function Battlefield({
     focusId,
     playback,
     connected,
-    deck, activeSkills, deploymentAudio,
+    deck, activeSkills, readySkills, deploymentAudio,
     geometry,
     effectQuality,
   ]);
@@ -476,6 +499,7 @@ export function Battlefield({
     let models: BattleModels | undefined;
     const mask = deploymentMask();
     const notices = skillNotices(cards);
+    const skillMarks = readySkillMarks(notices.icon);
     const rewards = goldRewards();
     const shake = entranceShake(cards);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -571,11 +595,13 @@ export function Battlefield({
           me,
           tick,
           paths,
+          skillMarks(current.current.readySkills, now, reducedMotion.matches),
           selection === undefined ? undefined : mask(frame, selection, me),
           models,
           focusId,
           geometry,
         );
+        drawCombatNotices(ctx!, shown, me, visualTick, reducedMotion.matches, models);
         rewards(ctx!, shown, me, visualTick, reducedMotion.matches, models?.bars);
         if (placement) drawPlacement(ctx!, placement, frame, me);
         notices.draw(ctx!, shown, me, visualTick, reducedMotion.matches);

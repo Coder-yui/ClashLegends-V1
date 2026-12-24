@@ -9,8 +9,7 @@
 		"radius": 16.5
 	},
 	"apex_turret": {
-		"radius": 55.0,
-		"teamRing": false
+		"radius": 55.0
 	},
 	"ashe": {
 		"radius": 22.5
@@ -47,8 +46,7 @@
 		"radius": 25.5
 	},
 	"evolution_turret": {
-		"radius": 30.0,
-		"teamRing": false
+		"radius": 30.0
 	},
 	"fiddlesticks": {
 		"radius": 29.0
@@ -77,8 +75,7 @@
 		"radius": 16.5
 	},
 	"inhibitor": {
-		"radius": 59.0,
-		"teamRing": false
+		"radius": 59.0
 	},
 	"ivern": {
 		"radius": 22.5
@@ -207,33 +204,28 @@
 		"radius": 25.5
 	},
 	"soul_tentacle": {
-		"radius": 30.0,
-		"teamRing": false
+		"radius": 30.0
 	},
 	"sun_disc": {
-		"radius": 60.0,
-		"teamRing": false
+		"radius": 60.0
 	},
 	"super_minion": {
 		"radius": 25.5
 	},
 	"target_dummy": {
-		"radius": 34.5,
-		"teamRing": false
+		"radius": 34.5
 	},
 	"teemo": {
 		"radius": 19.5
 	},
 	"thorn_spitter": {
-		"radius": 30.0,
-		"teamRing": false
+		"radius": 30.0
 	},
 	"tibbers": {
 		"radius": 28.5
 	},
 	"tombstone": {
-		"radius": 50.0,
-		"teamRing": false
+		"radius": 50.0
 	},
 	"tristana": {
 		"radius": 19.5
@@ -249,8 +241,7 @@
 		"radius": 22.5
 	},
 	"vine_lasher": {
-		"radius": 30.0,
-		"teamRing": false
+		"radius": 30.0
 	},
 	"void_gate": {
 		"radius": 50.0

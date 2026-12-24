@@ -2,6 +2,62 @@ import type { Frame, Unit } from "./frame";
 import { walking } from "../motion/locomotion.ts";
 import { ticksPerSecond } from "./time.ts";
 
+export const untargetableOpacity = .58;
+export const flowSeconds = 1.8;
+export const flowMinOpacity = .4;
+export const flowMaxOpacity = .84;
+
+// One continuous cycle, including fractional battle ticks and replay seeks.
+export function flowPhase(tick: number) {
+  const period = flowSeconds * ticksPerSecond;
+  return (tick % period) / period;
+}
+
+// Chronobreak has its own charge, disappearance and echoes. Keep the
+// original body and its HUD out of the scene until the rewind lands.
+export const rewindChargeTicks = 5;
+export function rewindHidesBody(u: Unit, tick: number) {
+  return u.skill === "ekko.chronobreak" &&
+    tick >= u.castStart + rewindChargeTicks && tick < u.impactTick;
+}
+
+// Shared by health bars, ground marks and body-centred feedback. Death/revival
+// and the special stasis skin have separate rendering rules.
+export function bodyPresent(u: Unit, tick: number) {
+  return (u.deployStart ?? 0) <= tick && !rewindHidesBody(u, tick);
+}
+
+export function bodyHudVisible(u: Unit, tick: number) {
+  return bodyPresent(u, tick) && !u.controls.includes("Stasis");
+}
+
+export function showUntargetable(u: Unit) {
+  return u.skill !== "ekko.chronobreak" && !!(u.bar?.untargetable || u.dormant);
+}
+
+// Center all active marks in one row. Slot widths include the spacing and
+// stay fixed in HUD units, independent of the wearer's size and facing.
+export function controlRow(u: Unit) {
+  const rounds = u.kind === "graves" && u.bar?.rounds != null;
+  const stun = u.controls.includes("Stun") ? 30 : 0;
+  const taunt = u.controls.includes("Taunt") ? 12 : 0;
+  const silence = u.controls.includes("Silence") ? 30 : 0;
+  return {
+    lift: (silence ? 26 : 23) + (rounds ? 12 : 0) + (showUntargetable(u) ? 18 : 0),
+    stunX: -(taunt + silence) / 2,
+    tauntX: (stun - silence) / 2,
+    silenceX: (stun + taunt) / 2,
+  };
+}
+
+// The seat already contains only public bodies and its own pending entrances.
+// Stasis has its own gold skin. Never compound two fades on a single body.
+export function bodyOpacity(u: Unit) {
+  if (u.controls.includes("Stasis")) return 1;
+  if (showUntargetable(u)) return untargetableOpacity;
+  return u.hidden ? .46 : 1;
+}
+
 export type MoveStatus = "haste" | "slow";
 export const slowSystem = "status/move_slow";
 export const slowLifetime = 2.4; // Stretch Global_Slow's original two-second decay by 20%.

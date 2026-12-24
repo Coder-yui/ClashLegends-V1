@@ -1,4 +1,6 @@
 import { ticksAt, ticksPerSecond } from "../battle/time.ts";
+import { bodyOpacity, flowPhase, showUntargetable } from "../battle/status-effects";
+import { bodyFadeUniforms } from "../effects/special/body-fade";
 import { NexusTrails } from "./nexus-trails";
 import { rigFor } from "../motion/rig.ts";
 import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial } from "./aatrox-materials";
@@ -16,7 +18,7 @@ import { applyDockStructureMaterials } from "../terrain/lowtide-structures";
 import { visualRadius } from "./health-bars";
 import { type Unit } from "../battle/frame";
 import { MotionSequence, type ModelProfile, type Motion } from "../motion/index";
-import { modelSurfaces } from "./surfaces.ts";
+import { fadedSurface, modelSurfaces } from "./surfaces.ts";
 import { type ModelAsset } from "./assets.ts";
 import { AnimationPlayer } from "./player.ts";
 
@@ -47,11 +49,13 @@ export class ActorModel {
   private lastHit = -Infinity;
   private hitStart = -Infinity;
   private shakeCancelled = false;
+  get hasSurfaceOverride() { return this.surface !== "normal"; }
   private surface: "normal" | "hit" | "freeze" | "stasis" | "empowered" = "normal";
   private voidTime = { value: -1 };
   private hornLight?: ReturnType<typeof voidHornLight>;
   private tombFog?: ReturnType<typeof tombstoneFog>;
   private controlSurface = { value: 0 };
+  readonly fade = bodyFadeUniforms();
   private hitColor = { value: alliedHit };
   private hitStrength = { value: 0 };
   private frostTime = { value: 0 };
@@ -60,6 +64,7 @@ export class ActorModel {
     mesh: Mesh;
     normal: Mesh["material"];
     effect: Mesh["material"];
+    faded?: Mesh["material"];
     attached: boolean;
     flashes: boolean;
   }[];
@@ -136,7 +141,15 @@ export class ActorModel {
       }
     }
     if (this.flakes) this.flakes.visible = showEffects && next === "freeze";
-    if (next === this.surface) return;
+    const opacity = unit ? bodyOpacity(unit) : 1;
+    // Advance the surface even on a held pose. A seek must sample the same wave.
+    if (unit && !stasis && showUntargetable(unit)) {
+      const { x, y, z } = this.root.position;
+      this.fade.flowOrigin.value.set(x, y, z, 1 / Math.max(1, this.effectBody.height));
+      this.fade.flowPhase.value = flowPhase(tick);
+    } else this.fade.flowPhase.value = -1;
+    if (next === this.surface && opacity === this.fade.bodyOpacity.value) return;
+    this.fade.bodyOpacity.value = opacity;
     this.surface = next;
     if (!this.surfaceMeshes) {
       this.surfaceMeshes = [];
@@ -202,6 +215,13 @@ export class ActorModel {
       });
     }
     for (const item of this.surfaceMeshes) {
+      if (opacity < 1 && item.attached) {
+        item.faded ??= Array.isArray(item.effect)
+          ? item.effect.map(m => fadedSurface(m, this.fade))
+          : fadedSurface(item.effect, this.fade);
+        item.mesh.material = item.faded;
+        continue;
+      }
       const active = next === "hit" ? item.flashes : (next === "freeze" || next === "empowered") && item.attached;
       item.mesh.material = active ? item.effect : item.normal;
     }
@@ -501,6 +521,9 @@ export class ActorModel {
     this.flakes?.geometry.dispose();
     this.passiveSword?.dispose();
     this.worldEnder?.dispose();
+    for (const item of this.surfaceMeshes ?? []) {
+      if (item.faded) for (const mat of [item.faded].flat()) mat.dispose();
+    }
     for (const mat of this.surfaceMaterials.values()) mat.dispose();
     for (const mat of this.dockMaterials) mat.dispose();
     this.root.removeFromParent();

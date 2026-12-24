@@ -20,7 +20,7 @@ export function updateSpells(scene: EffectScene, input: EffectFrame) {
     const sign = scene.seat ? -1 : 1;
     for (const [id, start] of s.pulls ?? []) {
       const target = units.get(id);
-      if (!target || tick < start) continue;
+      if (!target || target.controls.includes("Stasis") || tick < start) continue;
       const item = scene.placeHit(id, "suction/" + s.id + "/" + id,
         "stellar_convergence/suction", start, worldPerParticleUnit, target, target.facing, frame, 0, true, true);
       if (!item) continue;
@@ -36,6 +36,7 @@ export function updateSpells(scene: EffectScene, input: EffectFrame) {
   if (!controlsOnly) for (const e of frame.impactTails ?? []) {
     if (e.tick > tick) continue;
     const { kind, data } = e.fact;
+    if (kind === "goldReward" || kind === "resisted" || kind === "missed") continue;
     if (kind === "solarShieldBreak") {
       const u = units.get(Number(data));
       if (u) scene.solarBreak(u, e.tick, frame);

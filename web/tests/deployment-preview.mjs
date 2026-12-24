@@ -21,6 +21,11 @@ for (const { card, side, point, ruin, members, occupant } of cases) {
   }));
   const units = occupant ? [{kind: occupant.key, x: occupant.point[0], y: occupant.point[1], controls: occupant.stasis ? ["Stasis"] : [],
     radius: rules[occupant.key].radius, structure: rules[occupant.key].type === "building"}] : [];
+  // The paired Rust fixture starts with both sides' towers and removes only the specified ruin.
+  for (const x of map.towerColumns) for (const y of [map.towerDepth, map.height - map.towerDepth]) {
+    if (x !== ruin?.[0] || y !== ruin?.[1])
+      units.push({kind: "princess_tower", x, y, radius: 50, structure: true, controls: []});
+  }
   for (const played of [card, "mirror"]) {
     const frame = { map, hand: [played], lastCard: card, costs: [1], gold: 10, units, deployment: [zone],
       ruinedTowers: ruin ? [{x:ruin[0], y:ruin[1]}] : [] };
@@ -33,6 +38,18 @@ for (const { card, side, point, ruin, members, occupant } of cases) {
       assert.deepEqual([preview.x, preview.y], [empty.x, empty.y], label);
     }
     if (members) assert.deepEqual(preview.members.map(p => [p.x,p.y]), members, label);
+  }
+}
+// The opposing player's stealthed box occupies its public footprint.
+for (const side of [0, 1]) {
+  const point = { x: 360, y: side ? 400 : 880 };
+  const box = { ...point, kind: "jack_in_the_box", structure: true, controls: [],
+    hidden: true, team: 1 - side, radius: rules.jack_in_the_box.radius };
+  for (const card of ["melee_minion", "target_dummy", "mirror"]) {
+    const frame = { map, hand: [card], lastCard: "target_dummy", costs: [1], gold: 10,
+      units: [box], deployment: [[{ x: 0, y: 0, width: map.width / map.tile, height: map.height / map.tile }]] };
+    assert.equal(placementAt(frame, 0, point, side).state, "invalid");
+    assert.equal(placementAt({ ...frame, units: [] }, 0, point, side).state, "legal");
   }
 }
 // Surveyed towers are off grid. Never round the aim to the nearest

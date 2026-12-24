@@ -573,7 +573,11 @@ window.runSpell = async (file, record, bench) => {
         throw Error("Tibbers landing and active model must share the configured A");
       const fire = !!bear && spell.enhanced && (f.tick < 60 || f.tick >= 81);
       const flames = [...view.effects.instances.values()].filter(e => /^airdrop_bear\/(arm|leg|foot|hand|body|aura)$/.test(e.name));
-      if (flames.length !== (fire ? 10 : 0) || flames.some(e => e.owner !== bear.id))
+      const gold = bear?.controls.includes("Stasis");
+      // A live mount can retain its original clock while the gold skin masks it.
+      if (flames.length !== (bear && spell.enhanced ? 10 : 0) ||
+          flames.some(e => e.owner !== bear.id || e.seen !== fire || e.actor?.root.visible !== fire ||
+            (gold && e.actor.drawn)))
         throw Error("Bear fire mounts " + f.tick + " " + flames.length);
       if (fire) checkBearFire(body, flames, bearAudit);
       if (bear?.attack && !bear.attack.released) {

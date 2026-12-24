@@ -1,6 +1,49 @@
 import { worldEnderWingHideTime } from "./aatrox-materials";
-import { Mesh, Matrix4, Object3D } from "three";
+import { type GeometryGroup, type Material, Mesh, Matrix4, Object3D } from "three";
 import { type ModelProfile } from "../motion/index";
+import { type BodyFade, flowFragment, flowVertex } from "../effects/special/body-fade";
+
+// Use the same posed mesh and cutouts for depth and colour. Otherwise the
+// back of a folded turret or the inside of a tentacle blends over itself.
+export function fadedSurface(source: Material, fade: BodyFade) {
+  const faded = source.clone();
+  faded.transparent = true;
+  faded.forceSinglePass = true;
+  faded.customProgramCacheKey = () => source.customProgramCacheKey() + "/fade/" + source.transparent;
+  faded.onBeforeCompile = (shader, renderer) => {
+    source.onBeforeCompile(shader, renderer);
+    Object.assign(shader.uniforms, fade);
+    shader.vertexShader = flowVertex + shader.vertexShader.replace(
+      "#include <project_vertex>", "#include <project_vertex>\nlocateFlow(transformed);",
+    );
+    // Opaque GLBs may store unrelated data in texture alpha.
+    shader.fragmentShader = flowFragment + shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `vec2 current = bodyFlow();
+       if (flowPhase >= 0.) {
+         vec3 normal = normalize(cross(dFdx(flowPoint), dFdy(flowPoint)));
+         float edge = 1. - smoothstep(.05, .68, abs((mat3(viewMatrix) * normal).z));
+         vec3 sheen = vec3(.22, .75, .96);
+         outgoingLight = mix(outgoingLight, sheen, .09 + .26*edge + .32*current.y);
+         outgoingLight += sheen * (.11*edge + .22*current.y);
+       }
+       #include <opaque_fragment>
+       gl_FragColor.a ${source.transparent ? "*=" : "="} current.x;`,
+    );
+  };
+  if (!source.transparent && source.depthWrite) {
+    const depth = source.clone();
+    depth.colorWrite = false;
+    depth.onBeforeCompile = source.onBeforeCompile;
+    depth.customProgramCacheKey = () => source.customProgramCacheKey();
+    faded.onBeforeRender = (renderer, scene, camera, geometry, object, group) => {
+      // Three passes a geometry group here, despite the Object3D Group typing.
+      renderer.renderBufferDirect(camera, scene, geometry, depth, object, group as unknown as GeometryGroup);
+    };
+    faded.addEventListener("dispose", () => depth.dispose());
+  }
+  return faded;
+}
 
 // Each instance owns its mesh visibility. Materials and textures stay shared.
 export function modelSurfaces(root: Object3D, profile: ModelProfile) {

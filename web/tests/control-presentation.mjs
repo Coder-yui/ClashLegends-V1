@@ -7,6 +7,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1180, height: 900 } });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
+  if (process.env.RESISTANCE_CAPTURE) await page.exposeFunction("captureNotice", kind =>
+    page.locator(".wb-arena").screenshot({path:process.env.RESISTANCE_CAPTURE + "/" + kind + ".png"}));
   await page.addInitScript(() => {
     const Socket = WebSocket;
     window.WebSocket = class extends Socket {
@@ -35,9 +37,21 @@ try {
     };
     const marks = new Set();
     const context = CanvasRenderingContext2D.prototype;
-    const stroke = context.stroke, clear = context.clearRect;
+    const stroke = context.stroke, clear = context.clearRect, fill = context.fillText;
+    const labels = ["减速免疫", "控制免疫", "闪避", "不可阻挡", "未命中"];
+    window.combatNotices = [];
+    context.fillText = function (text, ...args) {
+      if (this.canvas.matches(".battle-overlay") && labels.includes(text)) {
+        const { e, f } = this.getTransform();
+        window.combatNotices.push({ text, x: e, y: f, alpha: this.globalAlpha });
+      }
+      return fill.call(this, text, ...args);
+    };
     context.clearRect = function (...args) {
-      if (this.canvas.matches(".battle-overlay")) marks.clear();
+      if (this.canvas.matches(".battle-overlay")) {
+        marks.clear();
+        window.combatNotices = [];
+      }
       return clear.apply(this, args);
     };
     context.stroke = function (...args) {
@@ -162,6 +176,84 @@ try {
       "expected simultaneous light and dark regions in the single gold layer " + brightening + "/" + darkening);
     await until(() => !unit("sett").controls.includes("Stasis"));
     check(window.hasMark("#ff687f") && !hasFx("status/attack_slow") && !hasFx("sett/warning"), "blind should return, cancelled warning should not");
+    // Trigger actual rejections on the paused host. The text follows the moving
+    // body and the original contact tick, independent of the player's wall clock.
+    const resistance = async (card, kind, text) => {
+      const id = unit(card).id;
+      const cue = window.frame.impactTails?.find(e => e.fact.kind === "resisted" &&
+        e.fact.data.target === id && e.fact.data.resistance === kind);
+      check(cue?.tick === window.frame.tick, "missing retained " + kind);
+      await untilPaint(() => window.combatNotices.length === 1 && window.combatNotices[0].text === text);
+      const label = window.combatNotices[0];
+      check(label.alpha === 1 && Math.abs(label.x - (160 + unit(card).x)) < .01 &&
+        label.y < 160 + unit(card).y, "expected model centre for " + kind);
+      await window.captureNotice?.(kind);
+      return label;
+    };
+    async function untilPaint(test) {
+      for (let i = 0; i < 120 && !test(); i++) await raf();
+      check(test(), "unexpected text " + JSON.stringify(window.combatNotices));
+    }
+    await send({action:"scene", scene:"dummy", card:"ashe", team:0});
+    await apply("blind");
+    check(!window.combatNotices.length && unit("ashe").visual?.blind, "blind grant should only mark the status");
+    await until(() => window.frame.impactTails?.some(e => e.fact.kind === "missed"), 80);
+    const [miss, ...extra] = window.frame.impactTails.filter(e => e.fact.kind === "missed");
+    check(!extra.length && miss.tick === window.frame.tick && miss.fact.data.source === unit("ashe").id &&
+      miss.fact.data.target === unit("training_dummy").id && !unit("ashe").visual?.blind &&
+      !window.frame.shots.some(s => s.owner === unit("ashe").id), "expected one miss and no projectile");
+    await untilPaint(() => window.combatNotices.length === 1 && window.combatNotices[0].text === "未命中");
+    const mark = window.combatNotices[0];
+    check(mark.alpha === 1 && Math.abs(mark.x - unit("ashe").x - 160) < .01 &&
+      mark.y < unit("ashe").y + 160 && mark.y > unit("training_dummy").y + 160, "miss belongs to the attacker");
+    await window.captureNotice?.("missed");
+    await until(() => window.frame.tick === miss.tick + 16);
+    check(!window.combatNotices.length, "miss did not expire");
+    await send({action:"clear"});
+    await send({action:"deploy", card:"masteryi", skill:"masteryi.highlander", team:0, x:140, y:830});
+    await until(() => unit("masteryi")?.visual?.walked);
+    await send({action:"cast"});
+    check(!window.combatNotices.length, "granting immunity emitted a label");
+    await apply("moveSlow");
+    const startLabel = await resistance("masteryi", "slowImmunity", "减速免疫");
+    const contactTick = window.frame.tick;
+    await until(() => window.frame.tick === contactTick + 13);
+    const faded = window.combatNotices[0];
+    check(Math.abs(faded.alpha - .5) < .001 && faded.y < startLabel.y, "fade or movement lost");
+    await until(() => window.frame.tick === contactTick + 16);
+    check(!window.combatNotices.length, "expired text");
+    await apply("attackSlow");
+    await untilPaint(() => window.combatNotices.length === 1);
+    await apply("stasis");
+    await untilPaint(() => !window.combatNotices.length);
+    await send({action:"scene", scene:"dummy", card:"olaf", skill:"olaf.ragnarok", team:1});
+    await until(() => unit("olaf")?.readyTick < window.frame.tick);
+    await apply("stun");
+    await send({action:"cast"});
+    check(!window.combatNotices.length, "cleansing emitted a label");
+    await apply("freeze");
+    await resistance("olaf", "controlImmunity", "控制免疫");
+    await send({action:"clear"});
+    await send({action:"deploy", card:"ashe", team:1, x:380, y:740});
+    await send({action:"deploy", card:"jax", skill:"jax.counter-strike", team:0, x:380, y:860});
+    await until(() => unit("jax")?.readyTick < window.frame.tick);
+    await send({action:"cast"});
+    check(!window.combatNotices.length, "starting counter strike emitted a label");
+    await until(() => window.frame.impactTails?.some(e => e.fact.kind === "resisted"), 40);
+    await resistance("jax", "dodge", "闪避");
+    await send({action:"clear"});
+    await send({action:"deploy", card:"training_dummy", team:1, x:380, y:740});
+    await send({action:"deploy", card:"rift_herald", team:0, x:380, y:940});
+    await until(() => unit("rift_herald")?.inFlight);
+    await apply("moveSlow");
+    check(!window.combatNotices.length, "rush suppression emitted a label");
+    await apply("stun");
+    await resistance("rift_herald", "unstoppable", "不可阻挡");
+    await step();
+    await apply("freeze");
+    await untilPaint(() => window.combatNotices.length === 1 && window.combatNotices[0].text === "不可阻挡");
+    await send({action:"kill", id:unit("rift_herald").id});
+    await untilPaint(() => !window.combatNotices.length);
     // A chase, a refresh and a forced stop on real simulation steps.
     await send({ action:"clear" });
     await send({ action:"deploy", card:"sett", team:0, x:140, y:830 });
@@ -214,6 +306,25 @@ try {
           "lost missile produced a hit");
       }
     }
+    // Heal the damaged Garen while Ashe is still firing. The area flash and
+    // old footprints are independent of the cross and hit attached to Garen.
+    await send({ action: "scene", scene: "duel", card: "ashe", team: 0 });
+    await until(() => window.frame.tick === 37);
+    const victim = unit("garen");
+    check(victim.hp < victim.maxHp, "expected a damaged receiver");
+    await send({ action: "deploy", card: "heal", skill: "heal.overheal", team: 1, x: victim.x, y: victim.y });
+    await send({ action: "select", id: victim.id });
+    await until(() => hasFx("heal/restoration") && hasFx("ashe/hit"), 65);
+    const healedAt = unit("garen").visual.healPulseStart;
+    await apply("stasis");
+    await step();
+    check(hasFx("stasis/native/body") && !hasFx("heal/restoration") && !hasFx("ashe/hit") &&
+      !window.hasMark("#ffe189"), "gold retained the heal, attached impact or focus ring");
+    await until(() => hasFx("heal/impact_red"), 6);
+    check(hasFx("status/move_slow") && !hasFx("heal/restoration"), "area flash or detached wake lost");
+    await until(() => !unit("garen").controls.includes("Stasis"));
+    check(window.frame.tick > healedAt + 16 && !hasFx("heal/restoration") &&
+      window.hasMark("#ffe189"), "thaw replayed a spent heal or lost selection");
     await send({ action: "clear" });
     await send({ action: "deploy", card: "demacian_standard", team: 1, x: 380, y: 740 });
     await send({ action: "deploy", card: "jinx", team: 0, x: 380, y: 880 });

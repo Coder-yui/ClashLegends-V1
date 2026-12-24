@@ -2,6 +2,7 @@ import type { Frame } from "../battle/frame";
 import { viewTeam } from "../battle/projection";
 import { ticksAt } from "../battle/time";
 import { healthColors } from "../models/health-bars";
+import { skillIcons } from "../models/skill-mark";
 import type { Card, Skill } from "../platform/api";
 
 // The host retains each confirmed use for 24 ticks. Sample only the battle
@@ -144,18 +145,12 @@ function drawBadge(ctx: CanvasRenderingContext2D, skill: Skill, image: HTMLImage
 
 export function skillNotices(cards: readonly Card[]) {
   const skills = new Map<string, Skill>();
-  const images = new Map<string, HTMLImageElement>();
+  const icon = skillIcons();
   for (const card of cards) for (const skill of card.skills) skills.set(skill.id, skill);
 
-  // Only load icons the host has revealed. The opponent's deck stays private.
+  // Only prepare skills the host has revealed to this seat.
   function prepare(frame: Frame) {
-    for (const [, , id] of frame.skillUses ?? []) {
-      const url = skills.get(id)?.image;
-      if (!url || images.has(url)) continue;
-      const image = new Image();
-      image.src = url;
-      images.set(url, image);
-    }
+    for (const [, , id] of frame.skillUses ?? []) icon(skills.get(id));
   }
 
   function draw(ctx: CanvasRenderingContext2D, frame: Frame, viewer: number, tick: number, reduced = false) {
@@ -178,7 +173,7 @@ export function skillNotices(cards: readonly Card[]) {
       ctx.translate(0, crystalCenter);
       for (const [i, [, , id]] of uses.entries()) {
         const skill = skills.get(id)!;
-        const image = skill.image ? images.get(skill.image) : undefined;
+        const image = icon(skill);
         const t = times[i];
         const rise = reduced ? 1 : 1 - (1 - t) ** 3;
         const lift = riseDistance[side] * rise;
@@ -199,5 +194,5 @@ export function skillNotices(cards: readonly Card[]) {
       ctx.restore();
     }
   }
-  return { prepare, draw };
+  return { prepare, draw, icon };
 }

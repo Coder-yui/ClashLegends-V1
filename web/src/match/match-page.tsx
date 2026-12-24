@@ -18,6 +18,7 @@ import { useVideo, videoSupported } from "../recordings/video-recording";
 import type { Catalog, Match, Session } from "../platform/api";
 import { playCost } from "../battle/deployment-preview";
 import { ActiveSkillButton, SpellSkillButton } from "./active-skill-button";
+import { activeSkillState } from "./active-skill";
 import { useDeploymentInput } from "../field/use-deployment-input";
 import { Battlefield } from "../field/battle-field";
 import { actions, boundAction, keyLabel, usePreferences } from "../platform/preferences";
@@ -60,6 +61,7 @@ export function MatchPage({
   const video = useVideo(match, catalog);
   const finale = useFinale(result, frame, !!entered, video.paint);
   const [recordMenu, showRecordMenu] = useState(false);
+  const [highlightedSkill, highlightSkill] = useState<number>();
   const [saved, setSaved] = useState(false),
     [recordError, setRecordError] = useState("");
   const startedRecording = useRef(false);
@@ -279,6 +281,11 @@ export function MatchPage({
     ? "已选技能 · 共 " + payment + " 金币 · 再按取消"
     : placement ? "点击战场，或拖牌到落点松手" : ""));
   const lastSeconds = frame && frame.remaining <= 10 * ticksPerSecond;
+  const slots = frame && match.deck.cards.slice(0, activeSlots).map((id, i) => {
+    const c = card(frame.activeCards?.[i] ?? id)!;
+    const skill = c.skills.find(s => s.id === match.deck.skills[c.id]);
+    return activeSkillState(frame, i, c, skill, !!ready && !ended, pendingSlot);
+  });
   return (
     <section className={ended ? "battle-layout battle-ended" : "battle-layout"}
       data-map={match.map} data-finishing={finale.waiting || undefined} style={stageStyle}>
@@ -374,6 +381,8 @@ export function MatchPage({
             connected={ended || (connected && frame.started)}
             deck={match.deck.cards}
             activeSkills={match.activeSkills}
+            readySkills={slots?.flatMap(({ mark }) =>
+              mark ? [{ ...mark, highlighted: mark.slot === highlightedSkill }] : [])}
             onPaint={finale.onPaint}
             onPrepared={scenePrepared}
             deployment={ended ? undefined : input.board}
@@ -444,17 +453,13 @@ export function MatchPage({
               </div>
             </div>
             <div className="battle-skills">
-              {match.deck.cards.slice(0, activeSlots).map((id, i) => {
-                const c = card(frame.activeCards?.[i] ?? id)!,
-                  skill = c.skills.find(
-                    (s) => s.id === match.deck.skills[c.id],
-                  );
+              {slots?.map((state, i) => {
                 const hand = frame.spellOptions?.findIndex(o => o?.slot === i) ?? -1;
                 const option = frame.spellOptions?.[hand];
                 const spell = option && card(frame.handForms?.[hand] ?? frame.hand[hand]);
                 const spellSkill = spell?.skills.find(s => s.id === option?.skill);
                 return (
-                  <div className="skill-slot" key={id}>
+                  <div className="skill-slot" key={match.deck.cards[i]}>
                   {option && spell && spellSkill && (
                     <SpellSkillButton card={spell} skill={spellSkill} slot={hand}
                       cost={option.cost} total={frame.costs[hand] + option.cost}
@@ -462,17 +467,10 @@ export function MatchPage({
                       armed={selected === hand && armedSkill === option.skill} />
                   )}
                   {(!option || !!frame.active[i]?.uses) && <ActiveSkillButton
-                    card={c}
-                    skill={skill}
-                    frame={frame}
-                    slot={i}
-                    ready={Boolean(ready)}
-                    pending={
-                      pendingSlot === i ||
-                      frame.pending.some(([, , slot]) => slot === i)
-                    }
+                    state={state}
+                    onHighlight={on => highlightSkill(current => on ? i : current === i ? undefined : current)}
                     onCast={() => cast(i, true)}
-                    fullColor={artwork[c.id]?.resourceColor}
+                    fullColor={artwork[state.card.id]?.resourceColor}
                   />}
                   </div>
                 );

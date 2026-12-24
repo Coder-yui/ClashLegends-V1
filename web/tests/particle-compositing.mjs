@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 
-function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels) {
+function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(256, 256);
   document.body.append(renderer.domElement);
@@ -26,6 +26,39 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
   let actor;
 
   window.impactPixels = () => impactPixels(T, ParticleActor, library, renderer, backdrop);
+
+  // Read the real material's alpha in isolation, away from silhouette edges
+  // where multisampling would include uncovered background.
+  window.flowPixels = () => {
+    const fade = bodyFadeUniforms();
+    fade.flowOrigin.value.set(0, 0, 0, .5);
+    fade.bodyOpacity.value = .58;
+    const surface = new T.MeshBasicMaterial();
+    const mesh = new T.Mesh(new T.PlaneGeometry(3, 3), fadedSurface(surface, fade));
+    const eye = new T.OrthographicCamera(-1, 1, 1, -1, .1, 5);
+    eye.position.z = 2;
+    const layer = new T.Scene();
+    layer.add(mesh);
+    const target = new T.WebGLRenderTarget(64, 64);
+    const rgba = new Uint8Array(64 * 64 * 4);
+    renderer.setRenderTarget(target);
+    let min = 255, max = 0;
+    for (let step = 0; step < 36; step++) {
+      fade.flowPhase.value = step / 36;
+      renderer.render(layer, eye);
+      renderer.readRenderTargetPixels(target, 0, 0, 64, 64, rgba);
+      for (let i = 3; i < rgba.length; i += 4) {
+        min = Math.min(min, rgba[i]);
+        max = Math.max(max, rgba[i]);
+      }
+    }
+    renderer.setRenderTarget(null);
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+    surface.dispose();
+    target.dispose();
+    return [min, max];
+  };
 
   window.beamContact = async () => {
     const name = "apex_turret/beam_hit", fx = new ParticleActor(name, await library.load(name));
@@ -225,7 +258,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
 
   // Compare both movement effects inside real team disks with the same
   // composition in reverse order, then follow the stopped native wake.
-  window.movementPixels = async () => {
+  window.movementPixels = async (kinds) => {
     const probe = new T.Scene(), marks = new GroundMarks(1);
     const eye = new T.OrthographicCamera(-64,64,64,-64,.1,500);
     eye.position.set(0,200,.01);
@@ -248,12 +281,40 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     }
     const result = [];
     for (const team of [0,1]) {
-      marks.update([{kind:"sett",x:0,y:0,team,radius:28,hp:1000}],[],0,0,0,8);
+      const unit = {kind:"sett",x:0,y:0,team,radius:28,hp:1000,controls:[]};
+      const mark = (state) => marks.update([{...unit,...state}],[],0,0,0,8);
+      mark({});
       slow.root.visible = wind.root.visible = false;
       const base = pixels();
       marks.mesh.visible = false;
       const bare = pixels();
       marks.mesh.visible = true;
+      // Draw the ground alone so a wide base cannot mask a missing disk.
+      const center = (128*256+128)*4 + (team ? 0 : 2);
+      if (base[center] <= bare[center] + 40) throw Error("Missing team colour " + team);
+      const paired = ["princess_tower", "nexus", "inhibitor", "target_dummy", "training_dummy",
+        "training_unit_dummy", "melee_minion", "ranged_minion", "siege_minion", "super_minion"];
+      for (const kind of kinds) {
+        mark({kind});
+        const expected = paired.includes(kind) ? bare : base;
+        if (pixels()[center] !== expected[center]) throw Error("Team disk " + kind + "/" + team);
+      }
+      for (const kind of paired.slice(2)) {
+        mark({kind,deployStart:0,readyTick:16});
+        const arc = pixels();
+        if (arc[center] !== bare[center] || !arc.some((v,i) => v > bare[i] + 40))
+          throw Error("Missing or filled deployment arc " + kind);
+      }
+      mark({kind:"evolution_turret",dormant:true});
+      const sleeping = (pixels()[center]-bare[center])/(base[center]-bare[center]);
+      if (!(Math.abs(sleeping-.58)<.04)) throw Error("Dormant turret disk contrast " + sleeping);
+      mark({hidden:true});
+      const faded = pixels();
+      const opacity = (faded[center]-bare[center])/(base[center]-bare[center]);
+      if (!(Math.abs(opacity-.46)<.04)) throw Error("Stealth disk contrast " + opacity);
+      mark({kind:"ekko",skill:"ekko.chronobreak",castStart:0,impactTick:15});
+      if (marks.mesh.count) throw Error("Rewind left a team disk");
+      mark({});
       function contrast() {
         const drawn = pixels();
         let sum = 0;
@@ -1101,7 +1162,9 @@ const bundle = await build({
       import {GroundMarks} from "./src/models/unit-ground-marks";
       import {HasteWind} from "./src/effects/special/movement";
       window.locketScale = ruleEffectScale.locket;
-      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels);`,
+      import {fadedSurface} from "./src/models/surfaces";
+      import {bodyFadeUniforms} from "./src/effects/special/body-fade";
+      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms);`,
   },
   bundle: true,
   write: false,
@@ -1175,7 +1238,14 @@ async function run(browser) {
       name + " native height");
     assert.equal(heights[ordinary ? "Floor" : "Floor Glow"], 0);
   }
-  const movement = await page.evaluate(() => window.movementPixels());
+  const [minAlpha, maxAlpha] = await page.evaluate(() => window.flowPixels());
+  console.log("Untargetable alpha", minAlpha, maxAlpha);
+  assert.equal(minAlpha, 102, "the least opaque part must stay at 40%");
+  assert.ok(Math.abs(maxAlpha / 255 - .84) < .005);
+  const styles = JSON.parse(readFileSync(new URL("../src/unit-bar-styles.json", import.meta.url)));
+  const kinds = [...Object.keys(styles), "training_dummy", "training_unit_dummy", "princess_tower", "nexus"];
+  const movement = await page.evaluate(kinds => window.movementPixels(kinds), kinds);
+  console.log("Ground marks verified for both teams", kinds.length);
   console.log("movement", movement);
   for (const row of movement) {
     assert(row.over > 1000 && row.over > row.under*1.6, JSON.stringify(row));

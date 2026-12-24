@@ -26,6 +26,7 @@ import { impactCenters } from "../bindings/attack-impact";
 import { towerDisableSeconds, towerDisableSystem } from "../bindings/medium-lightning";
 import { type Layer, type Track, particleSizeRules, orderOf, inputMask } from "./format";
 import { skinVertex } from "./shaders";
+import type { BodyFade } from "../special/body-fade";
 
 function writeTrailIndices(indices: { [i: number]: number }, offset: number, first: number, end: number) {
   for (let k = first + 2; k < end; k += 2) {
@@ -132,7 +133,7 @@ export class ParticleActor {
   lingerAtRest = false;
   fieldRadius?: number;
   deathAge?: number;
-  overlayTime?: number;
+  tentacleSkin?: { age: number; fade?: BodyFade };
   readonly root = new T.Group();
   private overlays = new Map<
     string,
@@ -421,6 +422,11 @@ export class ParticleActor {
       material.uniforms = { ...original.uniforms };
       material.vertexColors = false;
       material.vertexShader = skinVertex;
+      if (this.tentacleSkin?.fade) {
+        // All three avatar layers use source alpha and the host's posed skin.
+        material.defines.BODY_FADE = 1;
+        Object.assign(material.uniforms, this.tentacleSkin.fade);
+      }
       if (this.name === "tidal_wave/haste" && this.track.layers[layer].name === "GhostImages1") {
         material.defines.SKIN_DRIFT = 1;
         material.uniforms.skinDrift = { value: new T.Vector3() };
@@ -487,12 +493,9 @@ export class ParticleActor {
         this.rows,
         row + j * 4,
       );
-    if (
-      this.overlayTime !== undefined &&
-      this.track.layers[layer].name === "Additive_Tent_Lines"
-    )
+    if (this.tentacleSkin && this.track.layers[layer].name === "Additive_Tent_Lines")
       group.material.uniforms.p8.value.x +=
-        0.1 * Math.max(0, this.overlayTime - 1);
+        0.1 * Math.max(0, this.tentacleSkin.age - 1);
     const drift = group.material.uniforms.skinDrift;
     // Nami GhostImages1 already follows the skinned host. Subtract the
     // missing share after skinning, outside the inverse bind transform.
@@ -727,7 +730,9 @@ export class ParticleActor {
         batch.mesh.scale.setScalar(
           pillarLayerScale(layer.name, this.fieldRadius!),
         );
-      const offsetDelta = this.offsetDeltas[i] ?? 0;
+      // The mounted silence billboard is centered on its HUD anchor. Remove
+      // the emitter's birth offset once, preserving its own scale animation.
+      const offsetDelta = !preview && this.name === "garen/silence" ? -1 : this.offsetDeltas[i] ?? 0;
       let sizeMultiplier = this.name === "jax/cas" ? 2 : 1;
       if (this.innerFraction !== undefined) {
         const inner = warningCenterReference(this.name, layer.name);

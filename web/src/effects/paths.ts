@@ -279,7 +279,10 @@ export function renderPath(scene: EffectScene,
     const f = returning ? (end - tick) / Math.max(1, end - impact) : progress;
     const scale = artScales.blitzcrank * 40;
     const hand = add("blitzcrank/qcas", start, scale, from);
-    if (hand) hand.position.copy(origin);
+    if (hand) {
+      hand.owner = path.owner;
+      hand.position.copy(origin);
+    }
     const face = { x: to.x - from.x, y: to.y - from.y };
     const fist = add(
       returning ? "blitzcrank/qreturn" : "blitzcrank/qmis",

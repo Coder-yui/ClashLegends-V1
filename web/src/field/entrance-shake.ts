@@ -40,7 +40,7 @@ export function entranceShake(cards: readonly Card[]) {
       for (const event of frame.cues ?? []) {
         if (event.seq <= cursor || event.fact.kind !== "spawned" || event.tick < start + cooldown) continue;
         const unit = frame.units.find(u => u.id === event.fact.data);
-        if (!unit || unit.structure || unit.hidden || !heavy.has(unit.kind)) continue;
+        if (!unit || unit.structure || (unit.deployStart ?? 0) > event.tick || !heavy.has(unit.kind)) continue;
         start = event.tick;
         // Vary the direction between spawns, but keep both viewers and replays in sync.
         angle = 0.32 * Math.sin(start + unit.id * 2.4);

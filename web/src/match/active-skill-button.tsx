@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Card, Skill } from "../platform/api";
-import type { Frame } from "../battle/frame";
+import type { activeSkillState } from "./active-skill";
 
 function resourceRing(value: number, max: number, fullColor: string) {
   const fill = value >= max ? fullColor : "#f5f5fff5";
@@ -19,38 +19,23 @@ function resourceRing(value: number, max: number, fullColor: string) {
 }
 
 export function ActiveSkillButton({
-  frame,
-  slot,
-  card,
-  skill,
-  ready,
-  pending,
+  state,
+  onHighlight,
   onCast,
   fullColor = "#f5f5fff5",
 }: {
-  frame: Frame;
-  slot: number;
-  card: Card;
-  skill?: Skill;
-  ready: boolean;
-  pending: boolean;
+  state: ReturnType<typeof activeSkillState>;
+  onHighlight: (highlight: boolean) => void;
   onCast: () => void;
   fullColor?: string;
 }) {
-  const active = frame.active[slot],
-    state = frame.buttons?.[slot];
-  const cost = frame.activeCost?.[slot] ?? skill?.cost ?? card.skillCost ?? 0;
-  const energy = frame.skillResource?.[slot];
-  const charging = Boolean(energy?.[2] && energy[0] < energy[1]);
-  const wait = frame.activeWait[slot];
-  const locked = state?.locked ?? (charging || wait > 0);
-  const remaining = state?.cooldownLeft ?? wait;
+  const { active, button, card, skill, cost, energy, charging, locked,
+    remaining, poor, pending, disabled } = state;
   const cooldown = (Math.ceil(remaining / 2) / 10).toFixed(1);
   const completed =
-    1 - Math.min(1, remaining / Math.max(1, state?.cooldownTotal ?? 1));
-  const poor = frame.gold < cost;
+    1 - Math.min(1, remaining / Math.max(1, button?.cooldownTotal ?? 1));
   const uses =
-    active?.uses === 255 ? "∞" : state?.freeRecast ? 1 : (active?.uses ?? 0);
+    active?.uses === 255 ? "∞" : button?.freeRecast ? 1 : (active?.uses ?? 0);
   const name = skill?.name ?? card.name;
   const status = !active?.uses
     ? "待部署"
@@ -79,9 +64,11 @@ export function ActiveSkillButton({
       ]
         .filter(Boolean)
         .join("\n")}
-      disabled={
-        !ready || !active?.uses || locked || wait > 0 || poor || pending
-      }
+      disabled={disabled}
+      onPointerEnter={e => { if (e.pointerType === "mouse") onHighlight(true); }}
+      onPointerLeave={() => onHighlight(false)}
+      onFocus={e => { if (e.currentTarget.matches(":focus-visible")) onHighlight(true); }}
+      onBlur={() => onHighlight(false)}
       onClick={onCast}
     >
       <span
@@ -95,7 +82,7 @@ export function ActiveSkillButton({
         ) : (
           ""
         )}
-        {state && remaining > 0 && (
+        {button && remaining > 0 && (
           <i
             className="skill-sweep"
             style={{ "--complete": completed * 100 + "%" } as CSSProperties}

@@ -1,5 +1,7 @@
 // Exercise the same authoritative frames and canvas used in a match.
 import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
 const base = process.env.LOBBY_URL ?? "http://127.0.0.1:4432";
@@ -67,6 +69,59 @@ try {
     objectives.every((checks) => checks.every(Boolean)),
     JSON.stringify(objectives),
   );
+
+  // Exercise combinations the live cards cannot all apply simultaneously.
+  const bundle = await build({
+    entryPoints: [fileURLToPath(new URL("../src/models/health-bars.ts", import.meta.url))],
+    bundle: true, write: false, globalName: "barTest", minify: true,
+  });
+  await page.addScriptTag({content: bundle.outputFiles[0].text});
+  const layout = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    const scale = 4; // Resolve the quarter-unit edges of the resource bar.
+    canvas.width = 180 * scale;
+    canvas.height = 96 * scale;
+    const ctx = canvas.getContext("2d", {willReadFrequently: true});
+    ctx.scale(scale, scale);
+    const mark = {skill: {name: "万箭齐发"}, progress: 1};
+    function measure(bar, friendly = true, shield = 0) {
+      ctx.clearRect(0, 0, 180, 96);
+      const unit = {kind: "ashe", hp: 100, maxHp: 100, controls: [], shield, bar};
+      barTest.drawHealthBar(ctx, unit, friendly, 80, 70, 1, 20, 0, undefined, mark);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const colors = {wounds: 0xf22952, hammer: 0xff820f, life: 0x3994ef,
+        resource: 0x1a1a1f, dot: 0xf21f2e, icon: 0x18171c};
+      const bounds = {};
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i+3] < 220) continue; // Resource background is 90% opaque.
+        const color = (pixels[i] << 16) | (pixels[i+1] << 8) | pixels[i+2];
+        for (const [name, value] of Object.entries(colors)) if (value === color) {
+          const x = ((i / 4) % canvas.width) / scale;
+          const y = Math.floor(i / 4 / canvas.width) / scale;
+          const b = bounds[name] ??= {left:x, top:y, bottom:y};
+          b.left = Math.min(b.left, x);
+          b.bottom = Math.max(b.bottom, y + 1 / scale);
+        }
+      }
+      return bounds;
+    }
+    const both = {wounds: true, forged: true, bleedStacks: 3};
+    return {full: measure({}), wounds: measure({wounds:true}), hammer: measure({forged:true}),
+      both: measure(both), enemy: measure(both, false), shield: measure(both, true, 100),
+      resource: measure({...both, resource:[1, 4]})};
+  });
+  assert.ok(layout.full.icon && !layout.full.life && !layout.enemy.icon);
+  assert.equal(layout.full.icon.left, layout.both.icon.left);
+  assert.ok(layout.shield.icon.left > layout.both.icon.left + 21);
+  assert.equal(layout.enemy.wounds.left, layout.both.wounds.left);
+  assert.equal(layout.hammer.hammer.left, layout.both.hammer.left);
+  assert.ok(layout.both.wounds.left < layout.wounds.wounds.left && layout.wounds.wounds.left < layout.wounds.life.left);
+  assert.equal(layout.both.dot.top, layout.enemy.dot.top);
+  assert.equal(layout.resource.dot.top, layout.both.dot.top + 1);
+  // The outermost pixel of a circle can be antialiased. Measure from its center.
+  const {dot, resource} = layout.resource;
+  assert.ok(dot.top > resource.bottom);
+  assert.equal((dot.top + dot.bottom) / 2 - 2.5 - resource.bottom, 1.25);
 
   await edit({
     action: "scene",
