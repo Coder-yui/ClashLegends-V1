@@ -51,6 +51,7 @@ export function fishBirthAsset(kind: string) {
 
 // Stage-specific bases used by BattleEffects outside the cast/projectile registries.
 export function stageScale(name: string, kind: string) {
+  if (name === "gold_ward/death") return artScales.gold_ward * 40;
   if (name.startsWith("sun_disc/") && sizePolicy(name) === "structure") return artScales.sun_disc * 40;
   if (name === "voidfish_ranged/spawn") return artScales[fishBirthAsset(kind)] * 40;
   if (name === "voidfish/idle_teeth") return artScales.voidfish * 40;

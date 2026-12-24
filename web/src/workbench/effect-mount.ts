@@ -1,4 +1,5 @@
 import { standardAuraSystem } from "../bindings/demacian-standard";
+import { wardDeath } from "../effects/special/gold-ward";
 import { tapRange } from "../effects/bindings/pantheon";
 import { ticksAt } from "../battle/time";
 import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../effects/bindings/jinx-effects";
@@ -274,6 +275,11 @@ export function effectMounts(kind: string, members: string[], name: string) {
     } else if (profile.deploy && name === "sun_disc/spawn") {
       choices.push({...base, clip: profile.deploy, sockets: [{ground: true}],
         motion: {key: "deploy", clip: profile.deploy, start: 0, end: ticksAt(rules.sun_disc.deploy_time)}});
+    } else if (name === wardDeath.system) {
+      const { clip, ticks } = profile.death;
+      choices.push({...base, clip, sockets: [{bone: wardDeath.socket}],
+        scale: effectBody(profile.asset, 0, profile.scale).nativeScale!,
+        motion: {key: "death", clip, start: 0, end: ticks}});
     } else if (name === "sun_disc/death") {
       const { clip, ticks, clipEnd } = profile.death;
       choices.push({...base, clip, sockets: [{ground: true}],

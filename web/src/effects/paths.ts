@@ -10,6 +10,7 @@ import {
   arrivalIndicators, arrivalScale, diveTick, indicatorSeconds, shockTick, spearLaunchTick, spearTick, sweepDistance, sweepTick,
 } from "../bindings/pantheon-arrival";
 import { apexDeathPath } from "./special/apex-artillery";
+import { wardDeath, wardDeathPath } from "./special/gold-ward";
 import { arrivalFlight, arrivalHandoff, arrivalSampleAge, plantedSpearLayers } from "./special/pantheon-arrival";
 import { MirrorCast, mirrorTail } from "./special/mirror-cast";
 import type { EffectPath, Frame } from "../battle/frame";
@@ -69,20 +70,22 @@ export function renderPath(scene: EffectScene,
     const kind = path.kind.startsWith("tower_break_") ? "princess_tower" : path.kind;
     const profile = profileFor({kind, team: side})!;
     const scale = effectBody(profile.asset, 0, profile.scale).nativeScale!;
-    const tip = kind === "gold_ward" ? socket?.(path.owner, "Ward_Tip") : undefined;
-    if (kind === "gold_ward" && !tip) return;
+    const tip = kind === "gold_ward" ? socket?.(path.owner, wardDeath.socket) : undefined;
+    const clip = tip && deathClip?.(profile);
+    if (kind === "gold_ward" && !(tip && clip)) return;
     for (const name of stage) {
       const destruction = kind === "sun_disc";
       const age = (tick - start) / ticksPerSecond * (destruction ? discDeathRate : 1);
       if (age >= systems[name].duration) continue;
       const item = scene.place("structure/" + path.owner + "/" + start + "/" + name, name, start,
         scale, from, profile.fixedFacing ? scene.facing(team) : path.pose.facing, frame, groundElevation(profile),
-        destruction);
+        destruction, !!tip);
       if (!item) continue;
       if (destruction) item.sampleAge = age;
-      if (tip) {
+      if (tip && clip) {
+        item.flight ??= wardDeathPath(clip, (path.pose.cast_end - start) / ticksPerSecond, tip);
         tip.getWorldPosition(item.position);
-        tip.getWorldQuaternion(item.rotation);
+        tip.getWorldQuaternion(item.rotation).normalize();
       } else if (kind === "inhibitor") {
         // Both Root and the unbound DeathVfx point are the same ground origin.
         item.rotation.multiply(scene.orientation.setFromAxisAngle(up, profile.yaw ?? 0));

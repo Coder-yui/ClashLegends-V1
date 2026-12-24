@@ -242,6 +242,8 @@ try {
     ["demacian_standard", "haste_aura", 1, 1.1],
     ["demacian_standard", "flag", art.demacian_standard * 40, 2],
     ["demacian_standard", "shield", art.demacian_standard * 40, .3],
+    ["gold_ward", "death", art.gold_ward * 40, .25],
+    ["gold_ward", "stasis/native/body", .25, 0],
     ["sivir", "shield", sivirShield, .3],
     ["sivir", "shield_impact", sivirShield, .1],
     ["pool_of_reflection", "shield", shields[superMinion.asset].radius * superMinion.scale / 103.759, .3],
@@ -261,7 +263,7 @@ try {
     await button("选择对象").click();
     await dialog.locator('[data-value="' + kind + '"]').click();
     await dialog.getByRole("button", {name: "关闭"}).click();
-    const system = kind + "/" + part;
+    const system = part.includes("/") ? part : kind + "/" + part;
     await choose(kind === "demacian_standard" ? "特效选择" : "原生特效",
       part === "haste_aura" ? "自制 · 攻速光环" : system);
     if (part.startsWith("swipe")) {
@@ -275,6 +277,24 @@ try {
     if (kind === "sivir") assert.equal(await canvas.getAttribute("data-model"), "sivir");
     if (expected) assert.ok(Math.abs(Number(await canvas.getAttribute("data-scale")) - expected) < 1e-5, system + " " + await canvas.getAttribute("data-scale"));
     assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system);
+    if (kind === "gold_ward") {
+      const end = part === "death" ? .8 : 2.5;
+      assert.equal(Number(await page.getByRole("slider", {name: "特效时间"}).getAttribute("max")), end);
+      await seek(end);
+      assert.equal(await canvas.getAttribute("data-particles"), "0", system);
+      await seek(time);
+      assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system);
+      if (part === "death") {
+        const all = Number(await canvas.getAttribute("data-particles"));
+        for (const name of ["IceShards", "Flare", "Snowsparkle"]) {
+          const layer = page.getByRole("checkbox", {name, exact: true});
+          await layer.uncheck();
+          await seek(time);
+          assert.ok(Number(await canvas.getAttribute("data-particles")) < all, name);
+          await layer.check();
+        }
+      }
+    }
     if (part === "haste_aura") {
       for (const [side, team] of [["红方", "1"], ["蓝方", "0"]]) {
         await choose("挂载模型", side + " · 德邦军旗");
@@ -322,7 +342,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Standard aura, cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
+  console.log("Gold ward death and stasis, standard aura, cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
 } finally {
   await browser.close();
 }

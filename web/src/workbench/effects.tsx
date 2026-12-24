@@ -60,6 +60,7 @@ import { Choice } from "../controls";
 import type { Skill } from "../platform/api";
 import { ApexArtillery, apexBeamFlight, apexDeathPath, beamTravelTime, beamWarmup, blastHeight } from "../effects/special/apex-artillery";
 import { customEffectLabels, workbenchEffectGroups, type EffectGroup } from "./effect-groups";
+import { wardDeath, wardDeathPath } from "../effects/special/gold-ward";
 import { VoidRegeneration } from "../effects/special/void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "../bindings/tidal-wave";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
@@ -221,6 +222,7 @@ export function EffectInspector({
   const shell = name === "apex_turret/shell";
   const laser = name === "heimerdinger/charged";
   const collapse = name === "apex_turret/death";
+  const perfectTiming = kind === "gold_ward" && name === "stasis/native/body";
   const [firstLayer, setFirstLayer] = useState(0);
   const [pageSize, setPageSize] = useState(emitterPageSize);
   useEffect(() => {
@@ -531,6 +533,11 @@ export function EffectInspector({
         return;
       }
       const track = custom ? undefined : await library.load(name);
+      const stasisSeconds = battleRules.gold_ward.active_skills[0].duration;
+      const sampleTime = () => {
+        if (!perfectTiming || !track) return time.current;
+        return time.current >= stasisSeconds ? track.duration : effectPhase(name, time.current, track.duration);
+      };
       if (!alive) return;
       if (mount) {
         const asset = mount.profile.asset === "aatrox-alt" ? await models.worldEnder() : await models.body(mount.profile);
@@ -562,8 +569,13 @@ export function EffectInspector({
           Math.max(r.radius ?? 0, r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
         const distance = mount.flight?.distance ?? (custom ? mount.sockets[0].z ?? 0 : 0);
         halfHeight = Math.max(28, extent.length() * .61, laser ? 0 : reach * 1.14, distance * .8);
-        halfWidth = halfHeight;
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
+        if (name === wardDeath.system) {
+          // Death tosses the gem above the idle bounds before it shatters.
+          focus.y += extent.y * .35;
+          halfHeight = Math.max(halfHeight, extent.y * 1.95);
+        }
+        halfWidth = halfHeight;
         if (mount.flight || custom) focus.z = distance / 2;
         orbit.target.copy(focus);
         camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
@@ -591,6 +603,7 @@ export function EffectInspector({
         const mountedLayers = mount.onlyLayers;
         const build = name === "sun_disc/spawn";
         const destruction = name === "sun_disc/death";
+        const dying = mount.motion?.key === "death";
         const bindings = mount.sockets.map(binding => {
           const node = binding.bone ? model.socket(binding.bone) : undefined;
           if (binding.bone && !node) throw new Error("模型缺少挂骨 " + binding.bone);
@@ -612,6 +625,8 @@ export function EffectInspector({
           const ray = laser && release ? apexBeamFlight(release, new Vector3(0, release.y, 0),
             new Vector3(0, 0, 1), missileOrientation) : undefined;
           if (ray) native.setFlightPath(ray);
+          if (name === wardDeath.system && clip && node)
+            native.setFlightPath(wardDeathPath(clip, secondsAt(mount.profile.death.ticks), node));
           if (collapse && clip) native.setFlightPath(apexDeathPath(clip, secondsAt(mount.profile.death.ticks),
             model.root.scale.y, model.root.position.clone(), model.root.quaternion.clone()));
           return { binding, native, node, target, flight, ray };
@@ -625,7 +640,7 @@ export function EffectInspector({
         surface.dataset.boundSize = String(dimensions.boundHeight);
         const duration = laser ? beamTravelTime + 1 : collapse ? .95 : regeneration ? voidfish_ranged_single.active_skills[0].duration :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
-          tapRange[name] ? track.duration :
+          perfectTiming ? stasisSeconds : tapRange[name] ? track.duration :
           mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? secondsAt(mount.motion.end) :
           chargeMarker && clip ? clip.duration : track.duration;
         animate(duration, () => {
@@ -634,8 +649,8 @@ export function EffectInspector({
             ? clipTime(mount.motion, ticksAt(time.current), clip.duration)
             : time.current + (mount.start ?? 0);
           // Seeking to the last frame must not loop a one-shot back to its first pose.
-          model.mixer.setTime((build || destruction || collapse || laser || tapRange[name] || name === "gnar/wallop_cracks") && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
-          if (destruction || collapse) model.root.visible = ticksAt(time.current) < mount.profile.death.ticks;
+          model.mixer.setTime((build || dying || laser || tapRange[name] || name === "gnar/wallop_cracks") && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
+          if (dying) model.root.visible = ticksAt(time.current) < mount.profile.death.ticks;
           const poseTime = action?.time ?? 0;
           if (clip) model.applyClipVisibility(clip.name, poseTime);
           model.root.updateMatrixWorld(true);
@@ -643,7 +658,7 @@ export function EffectInspector({
           for (const {binding, native, node, target, flight, ray} of bindings) {
             const root = native.root;
             let particleTime = build ? time.current * discSpawnSeconds / duration :
-              name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : time.current;
+              name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : sampleTime();
             if (chargeMarker) {
               root.visible = poseTime < chargeMarker;
               if (!root.visible) continue;
@@ -772,7 +787,7 @@ export function EffectInspector({
       const replaced = name === "freeze/iceborn" ? freezeRimLayers : undefined;
       list(track.layers.map(l => l.name).filter(n => !replaced?.has(n)));
 
-      animate(laser ? beamTravelTime + 1 : collapse ? .95 : indicator ? indicatorSeconds : track.duration, () => {
+      animate(laser ? beamTravelTime + 1 : collapse ? .95 : indicator ? indicatorSeconds : perfectTiming ? stasisSeconds : track.duration, () => {
         mixer?.setTime(time.current);
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);
@@ -793,7 +808,7 @@ export function EffectInspector({
           native.root.quaternion.copy(missileOrientation);
         native.sample(
           laser ? time.current + beamWarmup : indicator || arrival || handoff || name === "pantheon/landing"
-            ? arrivalSampleAge(time.current, indicator) : time.current,
+            ? arrivalSampleAge(time.current, indicator) : sampleTime(),
           opt.quality,
           name === "pantheon/spear_impact" && time.current >= spearHold
             ? new Set([...opt.muted, ...plantedSpearLayers]) : opt.muted,
@@ -895,6 +910,8 @@ export function EffectInspector({
           {name === "apex_turret/blast" && <p>地面冲击环半径 {battleRules.apex_turret.splash_radius}，火团与余烬持续 0.5 秒。</p>}
           {laser && mount && <p>Attack_Beam 第 13 帧从武器骨出弹，沿炮台正前方穿透。</p>}
           {collapse && <p>挂载后随 Death 动作从 Root 发射，闪光和火星出生后脱离炮身。</p>}
+          {name === wardDeath.system && <p>挂载后随死亡动作从 Ward_Tip 发射。冰片跟随挂点，闪光和雪花在出生后脱离。</p>}
+          {perfectTiming && <p>完美时机持续 {battleRules.gold_ward.active_skills[0].duration} 秒，金身随守卫模型显示。</p>}
           {sizeNotes.map(note => <p key={note}>{note}</p>)}
           {impact && <p>单播保留原生高度。挂载时以原生 Y = {impact.y}
             {impact.offsetLayer !== undefined && ` × 第 ${impact.offsetLayer + 1} 层的出生偏移倍率`} 为基准，整组下移，保留层间高差。</p>}

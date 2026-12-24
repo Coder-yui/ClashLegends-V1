@@ -36,6 +36,16 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "gold_ward") {
+    const mounts = effectMounts(kind, group, "gold_ward/death");
+    assert.deepEqual(mounts.map(m => m.team), [0, 1]);
+    for (const m of mounts) {
+      const body = rig(m.profile.asset);
+      assert(body.bones.has(m.sockets[0].bone.toLowerCase()) && body.clips.has(m.clip));
+      assert.deepEqual([m.sockets[0].bone, m.clip, m.motion.key, m.motion.end, m.scale],
+        ["Ward_Tip", "sightward_base_idle_death", "death", 16, .72]);
+    }
+  }
   if (kind === "demacian_standard") {
     const aura = "demacian_standard/haste_aura";
     assert.deepEqual(byName["常驻"], [aura, "demacian_standard/flag"]);

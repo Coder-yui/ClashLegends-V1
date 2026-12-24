@@ -24,12 +24,12 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   const target = units.find(u => u.kind === "nocturne");
   const frame = { map, units: [...units, crystal], shots: [], spells: [], areas: [], cues: [],
     presentation: { cursor: 0, events: [] } };
-  const draw = async (tick, ready = () => true) => {
+  const draw = async (tick, ready = () => true, bodies = frame.units.length) => {
     frame.tick = tick;
     const start = performance.now();
     do {
       view.render(frame, tick);
-      if (view.actors.size === frame.units.length && !view.effects.preparing && ready()) return;
+      if (view.actors.size === bodies && !view.effects.preparing && ready()) return;
       if (performance.now() - start > 25000) throw Error("Timed out preparing tick " + tick);
       await new Promise(requestAnimationFrame);
     } while (true);
@@ -1038,6 +1038,36 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   pole.hp = 0;
   view.render({...frame, tick: 603}, 603);
   if (ring()) throw Error("aura survived death");
+  // The ward has already left the roster on a direct seek. The path must
+  // recover the tip at earlier particle births as well as the current pose.
+  view.reset();
+  view.effects.quality = "high";
+  frame.units = [];
+  frame.effectPaths = [{kind: "gold_ward", team: "Blue", owner: 503, start: 620, impact: 620, end: 636,
+    path: [{x: 320, y: 960}], pose: {cast_end: 636, radius: 22, facing: {x: 0, y: -1}}}];
+  const fragments = () => fx("structure/503/620/gold_ward/death");
+  const sockets = new Map();
+  for (const age of [1, 5, 10, 5]) {
+    if (sockets.has(age)) view.reset();
+    await draw(620 + age, () => fragments()?.actor?.drawn, 1);
+    const e = fragments(), tip = view.actors.get(503).socket("Ward_Tip");
+    if (!e.moving || !e.flight || !e.actor.knownPath) throw Error("missing ward birth poses");
+    near(e.actor.root.scale.x, .72, "ward scale");
+    const p = tip.getWorldPosition(v.clone()), q = tip.getWorldQuaternion(e.rotation.clone()).normalize();
+    near(e.position.distanceTo(p), 0, "ward tip");
+    if (!sockets.has(age)) sockets.set(age, {p, q});
+    for (const [step, pose] of sockets) {
+      const rotation = q.clone();
+      e.flight.pose(step / 20, v, rotation);
+      near(v.distanceTo(pose.p), 0, "ward birth position");
+      near(rotation.angleTo(pose.q), 0, "ward birth rotation");
+    }
+  }
+  frame.effectPaths = [];
+  await draw(636);
+  if (fragments()?.actor?.drawn) throw Error("ward particles visible at the end of Death");
+  await draw(637);
+  if (fragments()) throw Error("ward death outlived the effect path");
   view.dispose();
   canvas.remove();
   return { heights, discSamples, turretSamples };
