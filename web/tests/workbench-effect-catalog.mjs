@@ -36,6 +36,24 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "evolution_turret") {
+    const cast = "evolution_turret/cast", missile = "evolution_turret/missile", repair = "evolution_turret/spawn";
+    assert.deepEqual(byName, { "普攻": [cast, missile], "技能 · 海克斯修复": [repair] });
+    assert(!equippedSystems(kind).includes(repair));
+    assert(equippedSystems(kind, "evolution_turret.hextech-repair").includes(repair));
+    for (const system of [cast, missile]) {
+      assert(equippedSystems(kind).includes(system));
+      const mounts = effectMounts(kind, group, system);
+      assert.deepEqual(mounts.map(m => m.clip), ["Attack1", "Attack2", "Attack1", "Attack2"]);
+      assert.equal(new Set(mounts.map(mountLabel)).size, 4);
+      for (const m of mounts) {
+        assert.deepEqual([m.sockets[0].bone, m.scale], ["Rocket", .8]);
+        assert(Math.abs(m.start - (system === cast ? 8 : 12.775) / 30) < 1e-6);
+        assert.deepEqual(m.flight, system === cast ? undefined : {distance: 220, seconds: .44});
+      }
+    }
+    for (const m of effectMounts(kind, group, repair)) assert.deepEqual(m.sockets, [{ground: true}]);
+  }
   if (kind === "apex_turret") {
     const shell = "apex_turret/shell", blast = "apex_turret/blast", beam = "heimerdinger/charged";
     assert.deepEqual(byName, {

@@ -63,7 +63,6 @@ export class BattleEffects extends EffectScene {
     updateStatus(this, input);
     sampleInstances(this, input);
     this.trim();
-    this.comets?.retain(this.shots);
     for (const [key, item] of this.artillery) {
       if (item.seen) continue;
       item.dispose();

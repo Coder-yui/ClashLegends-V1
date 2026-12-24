@@ -1,16 +1,13 @@
 import { homingPosition } from "../geometry/anchors";
-import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { nativeAreaRadius } from "./size/calibration";
 import { Quaternion, Vector3 } from "three";
 import { apexBeamFlight, beamTravelTime, beamWarmup, blastHeight } from "./special/apex-artillery";
-import { EvolutionComets } from "./special/evolution-comets";
 import { missile } from "./bindings/units";
 import { missileOrientation } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
 import type { EffectFrame } from "./frame";
 import { EffectScene, up } from "./scene";
 
-const { evolution_turret: evolutionRules } = battleRules;
 const zForwardShots = new Set([
   "gnar",
   "ziggs",
@@ -49,20 +46,6 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
         scene.shots.add(s.id);
         continue;
       }
-    }
-    if (s.sourceKind === "evolution_turret") {
-      const target = units.get(s.target);
-      if (!target || !launch) continue;
-      const targetPoint = pointAt(target, "center", new Vector3());
-      const pos = s.contact?.from ?? s.position;
-      const distance = Math.hypot(pos.x - s.origin.x, pos.y - s.origin.y);
-      const remaining = Math.hypot(target.x - pos.x, target.y - pos.y);
-      const age = Math.max(0, (s.contact?.tick ?? tick) - s.born);
-      const travelFraction = Math.min(distance, age * evolutionRules.projectile_speed / ticksPerSecond) / Math.max(1, distance + remaining);
-      const progress = travelFraction + (1 - travelFraction) * (s.contact?.fraction ?? 0);
-      (scene.comets ??= new EvolutionComets(scene.root)).show(s.id, launch.world, targetPoint, progress, s.born, tick);
-      scene.shots.add(s.id);
-      continue;
     }
     const b = missile(s, scene.seat);
     if (!b) continue;

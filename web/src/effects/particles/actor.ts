@@ -597,8 +597,9 @@ export class ParticleActor {
     this.impactY = center ? center.y * (center.offsetLayer === undefined
       ? 1 : 1 + (this.offsetDeltas[center.offsetLayer] ?? 0)) : 0;
     if (tapRange[this.name]) age = tapAge(age);
-    // These contacts emit on their first native update. Show it on the hit tick.
-    if (this.name === "apex_turret/beam_hit" ||
+    // The turret missile and these contacts emit on the first native update.
+    // A one-tick flight must already have both quads when it leaves Rocket.
+    if (this.name === "evolution_turret/missile" || this.name === "apex_turret/beam_hit" ||
         this.name === tapHits["spear_tap:hit"] || this.name === tapHits["spear_tap_empowered:hit"])
       age += 1 / 60;
     if (!this.knownPath && age < this.lastAge) {

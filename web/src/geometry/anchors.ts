@@ -65,6 +65,7 @@ export function projectBattlePoint(p: Vector3, map: Frame["map"]) {
 
 // Blend socket offsets onto the host path so a tracking shot can curve as its target moves.
 const releaseSpeeds: Partial<Record<string, number>> = {
+  evolution_turret: battleRules.evolution_turret.projectile_speed,
   apex_turret: battleRules.apex_turret.projectile_speed,
   gnar: gnar.projectile_speed, jayce: jayce.projectile_speed,
   ranged_minion: ranged_minion.projectile_speed, siege_minion: siege_minion.projectile_speed,

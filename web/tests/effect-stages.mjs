@@ -184,7 +184,7 @@ for (const id of structures ? [
   "samira/bullet", "sett/cast_body", "sett/full_body", "sett/min", "sett/max",
 ] : encounters ? [
   "jax/cas", "sion_w/Nova", "aftershock/native/AOE",
-  "voidmite/hatch", "voidmite/death", "apex_turret/beam_cast", "apex_turret/shell", "apex_turret/blast", "heimerdinger/charged", "apex_turret/beam_hit", "apex_turret/death", "evolution_turret/spawn", "evolution_turret/comet",
+  "voidmite/hatch", "voidmite/death", "apex_turret/beam_cast", "apex_turret/shell", "apex_turret/blast", "heimerdinger/charged", "apex_turret/beam_hit", "apex_turret/death", "evolution_turret/spawn", "evolution_turret/cast", "evolution_turret/missile",
   "scuttle_crab/spawn", "scuttle_crab/foot", "void_scuttle_crab/spawn", "void_scuttle_crab/foot",
   "reksai/buff", "reksai/swipe", "reksai/swipe_second", "azir/spawn",
   "sru_riftherald/spin_hands", "sru_riftherald/swipe", "void_spawn/trail", "void_spawn/spawn", "demacian_standard/shield",

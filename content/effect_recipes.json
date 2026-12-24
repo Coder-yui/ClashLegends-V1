@@ -717,6 +717,18 @@
     "nativeMeshFaces": false,
     "nativeAlphaUV": false
   },
+  "evolution_turret/cast": {
+    "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Cas",
+    "seconds": 2,
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 60
+  },
+  "evolution_turret/missile": {
+    "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Mis",
+    "seconds": 2,
+    "wad": "Champions/Heimerdinger.wad.client",
+    "liveHz": 60
+  },
   "evolution_turret/spawn": {
     "entry": "Characters/HeimerTYellow/Skins/Skin0/Particles/Heimerdinger_Base_Q_Turret_Spawn",
     "seconds": 2,

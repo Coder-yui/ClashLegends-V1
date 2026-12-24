@@ -29,6 +29,8 @@ export const fixedEffectScale: Readonly<Record<string, number>> = {
 export const particleOwners = {
   "azir/spawn": "sand_soldier", "azir/beam": "azir", "azir/shield": "sand_soldier",
   "azir/cast1": "azir", "azir/cast2": "azir",
+  "evolution_turret/cast": "evolution_turret",
+  "evolution_turret/missile": "evolution_turret",
   "evolution_turret/spawn": "evolution_turret",
   "ivern/spawn": "daisy", "ivern/slam": "daisy", "malzahar/spawn": "voidling",
   "void_gate/death": "void_gate", "void_gate/idle": "void_gate",

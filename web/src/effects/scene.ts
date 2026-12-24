@@ -12,7 +12,6 @@ import {
 import { Group, Matrix4, Quaternion, Vector3, Mesh, type Object3D } from "three";
 import { BurrowRocks } from "./special/reksai-rocks";
 import { ApexArtillery } from "./special/apex-artillery";
-import { EvolutionComets } from "./special/evolution-comets";
 import type { MirrorCast } from "./special/mirror-cast";
 import type { AttackSlow } from "./special/attack-slow";
 import type { HasteWind } from "./special/movement";
@@ -116,7 +115,6 @@ export class EffectScene {
   readonly mirrors = new Map<number, { start: number; system: string; effect: MirrorCast }>();
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   readonly regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
-  comets?: EvolutionComets;
   readonly artillery = new Map<string, ApexArtillery>();
   round(id: number, start: number, shell: boolean) {
     const key = (shell ? "shot/" : "blast/") + id;
@@ -405,8 +403,6 @@ export class EffectScene {
     this.restoration.clear();
     for (const item of this.artillery.values()) item.dispose();
     this.artillery.clear();
-    this.comets?.dispose();
-    this.comets = undefined;
     for (const i of this.instances.values()) i.actor?.dispose();
     this.cursor = cursor;
     this.instances.clear();

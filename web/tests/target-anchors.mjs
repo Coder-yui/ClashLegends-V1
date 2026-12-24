@@ -873,8 +873,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     await draw(born - 1);
     const rig = view.actors.get(gun.id);
     const muzzle = () => rig.socket(small ? "Rocket" : "Buffbone_Glb_Weapon_1").getWorldPosition(v.clone());
-    const head = () => small ? view.effects.comets?.views.get(shot.id)?.head.position :
-      laser ? fx("shot/312")?.position : view.effects.artillery.get("shot/312")?.root.position;
+    const head = () => small || laser ? fx("shot/312")?.position : view.effects.artillery.get("shot/312")?.root.position;
     const before = muzzle();
     if (small && fx("unit/310/evolution_turret/spawn/repair")) throw Error("repair before cast");
     if (small && cycle === 2) {

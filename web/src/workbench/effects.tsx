@@ -718,7 +718,8 @@ export function EffectInspector({
       }
       // TurretBasicAttack supplies 1200 native units/s for the isolated missile preview.
       const turretBolt = name === "turret/red_bolt" || name === "turret/blue_bolt";
-      const previewSpeed = turretBolt ? 1200 : track.missileSpeed;
+      const previewSpeed = turretBolt ? 1200 : name === "evolution_turret/missile"
+        ? battleRules.evolution_turret.projectile_speed / baseScale : track.missileSpeed;
       const replaced = name === "freeze/iceborn" ? freezeRimLayers : undefined;
       list(track.layers.map(l => l.name).filter(n => !replaced?.has(n)));
 
@@ -824,6 +825,9 @@ export function EffectInspector({
           `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${usesNativeBoundSize(name) ? "的原生绑定尺寸" : "身高"}调整${follows}` :
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
         <div className="wb-size-basis" aria-label="实战缩放依据">
+          {name === "evolution_turret/cast" && <p>两式普攻都在第 8 帧从 Rocket 喷焰，第 12.775 帧出弹。</p>}
+          {name === "evolution_turret/missile" && <p>从 Rocket 追踪目标。挂载时整组沿局部 Z 上移 52，弹速 {battleRules.evolution_turret.projectile_speed}。</p>}
+          {name === "evolution_turret/spawn" && <p>仅在海克斯修复时播放，部署和唤醒时不播放。</p>}
           {shell && <p>Attack1 第 12.95 帧从武器骨出弹，射程 {battleRules.apex_turret.range}，速度 {battleRules.apex_turret.projectile_speed}。</p>}
           {custom && !shell && <p>地面冲击环半径 {battleRules.apex_turret.splash_radius}，火团与余烬持续 0.5 秒。</p>}
           {laser && mount && <p>Attack_Beam 第 13 帧从武器骨出弹，沿炮台正前方穿透。</p>}

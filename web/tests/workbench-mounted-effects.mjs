@@ -87,6 +87,29 @@ try {
   await turret("apex_turret/death", .82);
   await turret("apex_turret/death", .05);
   await button("选择对象").click();
+  await dialog.locator('[data-value="evolution_turret"]').click();
+  await dialog.getByRole("button", {name: "关闭"}).click();
+  for (const stage of ["cast", "missile", "spawn"]) {
+    const system = "evolution_turret/" + stage;
+    await choose("原生特效", system);
+    const sample = async model => {
+      const canvas = page.locator('canvas[data-system="' + system + '"]' +
+        (model ? '[data-model="evolution_turret"]' : ':not([data-model])'));
+      await canvas.waitFor({timeout: 8000});
+      await seek(.12);
+      assert(Number(await canvas.getAttribute("data-particles")) > 0, system);
+      assert.equal(await page.locator(".wb-emitter-list input").count(), 2);
+    };
+    await sample(false);
+    await attach.click();
+    if (stage === "spawn") await sample(true);
+    else for (const side of ["蓝方", "红方"]) for (const attack of [1, 2]) {
+      await choose("挂载模型", side + " · H-28G进化炮台 · 普攻 " + attack);
+      await sample(true);
+    }
+    await attach.click();
+  }
+  await button("选择对象").click();
   await dialog.locator('[data-value="siege_minion"]').click();
   await dialog.getByRole("button", {name: "关闭"}).click();
   await choose("原生特效", "baron/siege_glow");

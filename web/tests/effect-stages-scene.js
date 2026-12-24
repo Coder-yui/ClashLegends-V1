@@ -39,7 +39,7 @@ window.replay = async (url) => {
       }
     }
   await res.prepare([...used]);
-  const cometScale = art.evolution_turret * 40;
+  const turretScale = art.evolution_turret * 40;
   m.reset();
   // A tight replay loop must also let BattleModels finish adopting each prepared
   // body. A new summon can enter after all of its particle systems are already warm.
@@ -302,8 +302,8 @@ window.replay = async (url) => {
       rotation: value.rotation.toArray(), drawn: !!value.actor?.drawn }));
   const previousClips = new Map(), motionEdges = new Map();
   const swingParticles = new Map();
-  const castIds = new Set(), splatSeeks = [], deathSeeks = [], cometSeeks = [];
-  const cometSeekError = {};
+  const castIds = new Set(), splatSeeks = [], deathSeeks = [], missileSeeks = [];
+  const missileSeekError = {}, muzzleSeeks = [];
   const apexSeeks = [], flashCenters = new Map();
   const apexDraw = () => {
     const result = [];
@@ -354,9 +354,7 @@ window.replay = async (url) => {
     for (const shot of f.shots) {
       if (shot.volley || shot.born !== tick) continue;
       const socket = m.launches.get(shot.id)?.world;
-      const point = shot.sourceKind === "evolution_turret"
-        ? fx.comets?.views.get(shot.id)?.head.position
-        : fx.artillery.get("shot/" + shot.id)?.root.position ?? fx.instances.get("shot/" + shot.id)?.position;
+      const point = fx.artillery.get("shot/" + shot.id)?.root.position ?? fx.instances.get("shot/" + shot.id)?.position;
       if (socket) check(shot.sourceKind + " starts at its release socket",
         point && socket.distanceTo(point) < .001);
       else if (shot.sourceKind === "ziggs") check("bomb starts at the published origin",
@@ -836,26 +834,46 @@ window.replay = async (url) => {
         const sparks = [...fx.instances.values()].filter(i => i.name === "evolution_turret/spawn");
         const repairing = owner?.castStart > 0 && tick < owner.castStart + 40;
         check("assembly sparks belong exclusively to the repair", repairing ? sparks.length === 1 &&
-          sparks[0].start === owner.castStart && approach(sparks[0].scale,cometScale) : sparks.length === 0);
-        const shots = f.shots.filter(s => s.sourceKind === id), views = fx.comets?.views;
-        check("retire every comet at its authoritative impact", (views?.size ?? 0) === shots.length);
+          sparks[0].start === owner.castStart && approach(sparks[0].scale,turretScale) : sparks.length === 0);
+        const visible = fx.trace().filter(e => e.system.startsWith("evolution_turret/"));
+        for (const e of visible) {
+          const actor = fx.instances.get(e.key).actor;
+          const layers = actor.track.layers.map((l, i) => actor.batches.get(i)?.mesh.visible ? l.name : null);
+          if (e.system === "evolution_turret/cast" && e.sampleAge < .2) {
+            const rig = m.actors.get(owner.id);
+            const age = rig.playing(true).time - 8 / 30;
+            check("Rocket flash starts at frame 8 and follows the attack clock", approach(e.sampleAge, age, 1e-6));
+            if (tick === owner.attack?.release) muzzleSeeks.push({ f, key: e.key, age, count: actor.drawn });
+            check("both muzzle layers follow Rocket", layers.join("/") === "muzzle/flash" &&
+              rig.socket("Rocket").getWorldPosition(new Vector3()).distanceTo(actor.root.position) < .01);
+          }
+          if (e.system === "evolution_turret/spawn" && tick === owner.castStart + 4)
+            check("repair draws flares and hexagons", layers.join("/") === "flares/rings");
+        }
+        const shots = f.shots.filter(s => s.sourceKind === id);
+        check("no native missile left after contact", visible.filter(e => e.system === "evolution_turret/missile").length === shots.length);
         for (const shot of shots) {
-          const view = views?.get(shot.id), points = view?.points ?? [];
-          const distance = points.slice(1).reduce((n,p,i) => n + p.distanceTo(points[i]), 0);
-          check("comet carries the authored head and bounded historical ribbon", !!view && points.length <= 32 &&
-            distance <= 85 * cometScale + .001 && view.head.geometry.parameters.width === 22 * cometScale);
-          if (view) trace("evolution_turret/comet", tick, view.head.position.toArray(), Array(3).fill(cometScale), shot.born, composites);
+          const view = fx.instances.get("shot/" + shot.id);
+          check("Rocket launches the native missile", view?.name === "evolution_turret/missile" &&
+            view.muzzle && view.start === shot.born && approach(view.scale, turretScale));
+          const actor = view.actor;
+          for (const [i, expected] of [[0, -3], [1, 0]]) {
+            const batch = actor.batches.get(i);
+            const point = new Vector3().fromArray(batch.data.array, 1);
+            const delta = actor.root.localToWorld(point).sub(view.position).applyQuaternion(view.rotation.clone().invert());
+            check("trail and head share the flight plane from release", batch.mesh.visible &&
+              approach(delta.z, expected * turretScale, .001) && approach(delta.y, i ? -40 * turretScale : 0, .001));
+          }
+          const target = f.units.find(u => u.id === shot.target)?.kind;
           if (view && tick - shot.born >= 3) {
-            const kind = f.units.find(u => u.id === shot.target)?.kind;
-            const key = kind === "garen" ? "comet-moving" : "comet";
+            const key = target === "garen" ? "missile-moving" : "missile";
             if (!pictures[key]) capture(key);
           }
-          if (view && [2,4,6].includes(tick - shot.born) && shot.releaseFacing) {
-            const target = f.units.find(u => u.id === shot.target)?.kind;
-            cometSeeks.push({f, id: shot.id, target, origin: view.origin.clone(), head: view.head.position.clone(),
-              points: points.map(p => p.clone())});
+          if (view?.muzzle && [2,4,6].includes(tick - shot.born) && shot.releaseFacing) {
+            missileSeeks.push({f, id: shot.id, target, origin: view.muzzle.clone(), head: view.position.clone()});
           }
         }
+        if (!pictures.muzzle && visible.some(e => e.system === "evolution_turret/cast" && e.sampleAge >= .08)) capture("muzzle");
         if (repairing && tick === owner.castStart + 4) capture("repair");
       }
       for (const u of f.units) {
@@ -1687,24 +1705,23 @@ window.replay = async (url) => {
         return key === id && row.length === sample.length && almost(row, sample);
       }));
   }
-  for (const sample of cometSeeks) {
+  for (const { f, key, age, count } of muzzleSeeks) {
+    m.reset(f.presentation.cursor);
+    m.render({...f, cues: []}, f.tick);
+    const cast = fx.instances.get(key);
+    check("seek restores the same flash on release", cast?.actor?.drawn === count &&
+      approach(cast.sampleAge, age, 1e-6) && approach(age, (12.775 - 8) / 30, 1e-6));
+  }
+  for (const sample of missileSeeks) {
     m.reset(sample.f.presentation.cursor);
     m.render({...sample.f, cues: []}, sample.f.tick);
-    const comet = fx.comets?.views.get(sample.id);
-    check("seek recovers the actual Rocket at the release frame", comet && sample.origin.distanceTo(comet.origin) < .02);
-    if (!comet) continue;
-    const axis = comet.head.position.clone().sub(comet.origin), extent = axis.lengthSq();
-    const cut = comet.points[0], section = comet.head.position.clone().sub(cut);
-    const offset = Math.max(...sample.points.map(p => {
-      const u = Math.max(0,Math.min(1,p.clone().sub(cut).dot(section)/Math.max(.001,section.lengthSq())));
-      return cut.clone().addScaledVector(section,u).distanceTo(p);
-    }));
-    const measure = cometSeekError[sample.target] ??= {head: 0, ribbon: 0, samples: 0};
+    const shot = fx.instances.get("shot/" + sample.id);
+    check("seek recovers the actual Rocket at the release frame", shot?.muzzle && sample.origin.distanceTo(shot.muzzle) < .02);
+    if (!shot) continue;
+    const measure = missileSeekError[sample.target] ??= {head: 0, samples: 0};
     measure.samples++;
-    measure.head = Math.max(measure.head, sample.head.distanceTo(comet.head.position));
-    measure.ribbon = Math.max(measure.ribbon, offset);
-    check("seek rebuilds the missing ribbon samples along the recovered shot", comet.points.length > 2 &&
-      comet.points.every(p => p.clone().sub(comet.origin).dot(axis) <= extent + .001));
+    measure.head = Math.max(measure.head, sample.head.distanceTo(shot.position));
+    check("seek recovers the homing missile position", measure.head < .02);
   }
   if (roster && id === "mirror") check("mirror releases the copied spell twice", castIds.size === 2);
   if ((id === "scuttle_crab" || id === "void_scuttle_crab") && Object.entries(tracks).some(([name, track]) =>
@@ -1761,7 +1778,7 @@ window.replay = async (url) => {
     ...(baronScenario && {baronLayers: Object.fromEntries([...baronLayers].map(([name, layers]) => [name, [...layers]])),
       baronSizing, bodyScales, ...(baronSocket.samples && {baronSocket})}),
     ...(shrinePositions.size && { shrineSamplePositions: shrinePositions.size }),
-    ...(cometSeeks.length && {cometSeekError}),
+    ...(missileSeeks.length && {missileSeekError}),
     ...(arrivalSeeks.size && {arrivalLayers}),
     motionEdges: [...motionEdges.values()],
     tracks,

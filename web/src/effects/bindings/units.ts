@@ -134,6 +134,7 @@ export function skinIdleHost(system: string) {
 export const wallopSwing = { system: "gnar/swoosh", yaw: Math.PI, scale: gnarMegaScale };
 const rangedFishMissile = { system: "voidfish_ranged/missile", scale: artScales.voidfish_ranged * 40 };
 export const missiles: Record<string, Binding> = {
+  evolution_turret: { system: "evolution_turret/missile", scale: artScales.evolution_turret * 40 },
   gnar: { system: "gnar/boomerang", scale: gnarMiniScale },
   ashe: { system: "ashe/arrow", scale: artScales.ashe * 40 },
   anivia: { system: "anivia/missile", scale: artScales.anivia * 40 },

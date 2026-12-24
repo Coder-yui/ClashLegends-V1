@@ -3,7 +3,7 @@ import { ticksAt } from "../battle/time";
 import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../effects/bindings/jinx-effects";
 import { sourceSize } from "../effects/size/spell-references";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
-import { animationMount } from "../effects/bindings/animation-effects";
+import { animationClipEffects, animationMount } from "../effects/bindings/animation-effects";
 import { impactAnchor } from "../effects/bindings/attack-impact";
 import { aatroxSwingEvents } from "../effects/bindings/unit-presentation";
 import { attackClipMarker, profileFor, type Motion, type ModelProfile } from "../motion/index";
@@ -172,6 +172,27 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const growth = name.startsWith("baron/")
       ? rule?.active_skills?.find(s => s.id?.endsWith(".hand-of-baron"))?.body_scale_multiplier ?? 1 : 1;
     const base = { kind: host, profile, team, alternateForm, radius, growth, scale };
+    if (host === "evolution_turret" && name === "evolution_turret/spawn") {
+      choices.push({ ...base, sockets: [{ ground: true }], skill: "evolution_turret.hextech-repair" });
+      continue;
+    }
+    // Both attack clips use Rocket, with a flash before the release marker.
+    if (host === "evolution_turret" && (name === "evolution_turret/cast" || name === "evolution_turret/missile")) {
+      const { range, projectile_speed } = rules.evolution_turret;
+      for (const [i, { clip }] of profile.attacks.entries()) {
+        const label = rule.name + " · 普攻 " + (i + 1);
+        if (name === "evolution_turret/missile") {
+          choices.push({ ...base, clip, label, start: attackClipMarker(profile, clip),
+            flight: { distance: range, seconds: range / projectile_speed }, sockets: [{ bone: profile.hand }] });
+        } else {
+          const action = animationClipEffects(profile.asset, clip);
+          const event = action?.events.find(e => e.system === name);
+          if (action && event) choices.push({ ...base, clip, label,
+            start: (event.frame ?? 0) / action.fps, sockets: [{ bone: event.bone }] });
+        }
+      }
+      continue;
+    }
     if (host === "apex_turret") {
       const turret = rules.apex_turret;
       const laser = name === "heimerdinger/charged";

@@ -127,6 +127,9 @@ type EffectTuning = { scale?: number; offset?: [number, number, number] };
 export const effectTuning: Readonly<Record<string, EffectTuning>> = {
   // XinZhao_Base_E_AOE_Swirl_Tar has a ground crack at Y = -18.
   "xin_dash/hit": { offset: [0, 18, 0] },
+  // The homing path already runs from Rocket to body height. Local Z is
+  // missile up. Cancel the head's -52 once, keeping the trail 3 units lower.
+  "evolution_turret/missile": { offset: [0, 0, 52] },
   "apex_turret/beam_cast": { scale: .5 }, // Ring3 rig conversion is 0.60.
   "olaf/cas": { scale: .6 },
   "olaf/buf_glow": { scale: .5 },

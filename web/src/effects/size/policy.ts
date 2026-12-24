@@ -18,6 +18,8 @@ export const sizeGroups = {
   baseRig: [
     "minion/blue_birth", "minion/red_birth",
     "azir/spawn",
+    "evolution_turret/cast",
+    "evolution_turret/missile",
     "evolution_turret/spawn",
     "ivern/spawn",
     "malzahar/spawn",

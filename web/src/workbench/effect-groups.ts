@@ -37,6 +37,7 @@ const skillStages: Record<string, readonly string[]> = {
 // Pix's projectile is an attack on Pix and a summoned unit's effect on Lulu.
 const cardGroups: Record<string, Record<string, RegExp>> = {
   airdrop_bear: { "召唤物 · 提伯斯": /\/(body|arm|hand|leg|foot)$/, "普攻 · 提伯斯": /\/swipe/ },
+  evolution_turret: { "普攻": /^evolution_turret\/(cast|missile)$/ },
   apex_turret: { "普攻": /^apex_turret\/(shell|blast)$/ },
   aurelionsol: { "普攻": /^aurelionsol_q/ },
   azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },

@@ -26,6 +26,10 @@
     "Attack_P_2": {"fps": 30, "events": [{"system": "ekko/anim_p_trail_2", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
     "Attack_P_3": {"fps": 30, "events": [{"system": "ekko/anim_p_trail_3", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
   },
+  "evolution_turret": {
+    "Attack1": {"fps": 30, "events": [{"system": "evolution_turret/cast", "frame": 8, "bone": "Rocket", "scaleTime": true, "finish": true}]},
+    "Attack2": {"fps": 30, "events": [{"system": "evolution_turret/cast", "frame": 8, "bone": "Rocket", "scaleTime": true, "finish": true}]}
+  },
   "garen": {
     "Attack1": {"fps": 30.0, "events": [{"system": "garen/anim_aa_atk_01", "frame": 6, "bone": "C_Buffbone_Glb_Center_Loc"}, {"system": "garen/anim_aa_sword_swipe_front", "frame": 5, "bone": "weapon", "finish": true}]},
     "Attack2": {"fps": 30.0, "events": [{"system": "garen/anim_aa_atk_02", "frame": 7, "bone": "C_Buffbone_Glb_Center_Loc"}, {"system": "garen/anim_aa_sword_swipe_front", "frame": 5, "bone": "weapon", "finish": true}]},
