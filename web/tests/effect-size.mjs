@@ -713,7 +713,7 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
         close(changed.scale, normal.scale * (grows ? factor : 1), name + " root");
         const nativeBound = (["rig", "targetLayers", "sourceLayers"].includes(policy) && name !== "sun_disc/hit") ||
           ["voidfish_ranged/spawn", "explosive_cask/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit", "severing_bolt/passive_hit", "voidfish_ranged/regeneration",
-          "medium_lightning/disabled", "medium_lightning/tower_hit", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
+          "pantheon/spear_impact", "medium_lightning/disabled", "medium_lightning/tower_hit", "solar_flare/mark", "solar_flare/consume", "stellar_convergence/execute",
           "stellar_convergence/suction", "mega_inferno_bomb/hit"].includes(name) ||
           name === "gnar/slam" || name.startsWith("jayce/") || name === "aatrox/passive_trail" || name === "aatrox/passive_hit" ||
           name === "baron/body" || (policy === "rigLayers" && name.startsWith("baron/"));
