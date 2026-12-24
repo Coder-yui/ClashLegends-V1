@@ -97,6 +97,7 @@ impl Layers {
                         || matches!(
                             state.name,
                             "heal_aura"
+                                | "haste_aura"
                                 | "lightning_shield"
                                 | "solar_aegis"
                                 | "golden_aegis"

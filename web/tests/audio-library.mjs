@@ -90,6 +90,19 @@ try {
     assert.equal(await button.locator(".wb-source-label").innerText(), "原版增益 " + original);
     assert.equal(await button.locator(".wb-project-gain").innerText(), "项目增益 " + project);
   }
+  await selectCard(page, "demacian_standard");
+  const aura = playButton("攻速光环 · 军旗循环 变体 1");
+  await gains(aura, "-30 dB", "0 dB");
+  await aura.click();
+  const info = await details.innerText();
+  assert.match(info, /253084284/);
+  assert.match(info, /Buff 激活.*3623187597/);
+  assert.match(info, /Buff 结束.*4294466071/);
+  assert.match(info, /播放节点总增益 -30 dB/);
+  assert.match(info, /循环区间 0.000–3.588 秒/);
+  assert.match(info, /淡入 0.25 秒/);
+  assert.match(info, /线性淡出 0.25 秒/);
+  await playButton("停止").click();
   await selectCard(page, "evolution_turret");
   for (const [label, gain, note, count] of [
     ["进入休眠 · 收起", "-22 dB", /339343730/, 3],

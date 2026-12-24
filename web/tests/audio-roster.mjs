@@ -80,10 +80,36 @@ try {
       assert.equal(flag[phase].pool.length, count);
     }
     assert.equal(flag["deploy:release"].action_time, .5);
+    const aura = flag["haste_aura:sustain"];
+    assert.deepEqual([aura.pool.length, aura.loop_samples, aura.fade_in, aura.fade_out, aura.volume_db],
+      [1, [0, 158244], .25, .25, -30]);
+    assert.equal(c.clips[aura.pool[0]][2], aura.loop_samples[1]);
+    assert.equal(flag["haste_aura:start"], undefined);
+    assert.equal(flag["haste_aura:end"], undefined);
     const w = flag["golden_aegis:sustain"];
     assert.deepEqual([w.loop_samples, w.fade_out, w.fade_out_curve, w.volume_db],
       [[0, 296162], .5, "log3", -24]);
     assert.equal(flag["golden_aegis:end"].container, 848283297);
+    const pillar = profileForSound("pillar_of_ice", team).events;
+    for (const phase of ["deploy:start", "idle:sustain", "active_buff:start", "death"])
+      assert.equal(pillar[phase].pool.length, 1);
+    assert.deepEqual([pillar["idle:sustain"].fade_in, pillar["idle:sustain"].fade_out], [.1, .15]);
+    assert.equal(pillar["deploy:start"].owner, "unit");
+    assert.equal(pillar["active_buff:start"].owner, "unit");
+    assert.equal(pillar.death.owner, undefined);
+    const box = "jack_in_the_box";
+    const cue = phase => soundEvents({kind: box, phase, team, segment: 0});
+    for (const [phase, container] of [["deploy:start", 9176], ["stealth:exit", 9174],
+        ["active:impact", 9174], ["projectileFlight", 126], ["hit", 127], ["death", 9175]]) {
+      const [{spec}] = cue(phase);
+      assert.deepEqual([spec.container, spec.shuffle_avoid, spec.pool.length], [container, 0, 3]);
+    }
+    assert.deepEqual(cue("stealth:exit")[0].spec, cue("active:impact")[0].spec);
+    assert.deepEqual(cue("release"), []);
+    assert.equal(cue("projectileFlight")[0].spec.fade_out, .1);
+    const shots = [42, 43].map(id => ({ id, team, sourceKind: box, born: 20, position: {x: id, y: 60} }));
+    assert.deepEqual(frameLayerSounds({...empty, shots}, 22).map(s => [s.owner, s.key, s.loop, s.position.x]),
+      [[42, 20, false, 42], [43, 20, false, 43]]);
     const small = profileForSound("evolution_turret", team);
     for (const segment of [0, 1, 2, 3]) {
       const [cast, flight, hit] = ["windup", "release", "hit"].map(phase =>

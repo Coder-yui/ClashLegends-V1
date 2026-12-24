@@ -34,6 +34,9 @@ const mirrorLabels: Record<string, string> = {
   "mirror:mark_enhanced": "强化 RQ · 成镜",
   "mirror:burst_enhanced": "强化 RQ · 引爆",
 };
+const standardLabels: Record<string, string> = {
+  "haste_aura:sustain": "攻速光环 · 军旗循环",
+};
 const interfaceCues: Record<Cue, string> = {
   click: "点击",
   select: "选择",
@@ -437,7 +440,8 @@ export default function AudioPreview({
     hasAlternate && form === "1",
   );
   const events = useMemo(() => profileSelections(profile).map(({ name, spec }) => ({
-    name: (kind === "evolution_turret" ? evolutionLabels : mirrorLabels)[name] ?? name, spec,
+    name: (kind === "evolution_turret" ? evolutionLabels :
+      kind === "demacian_standard" ? standardLabels : mirrorLabels)[name] ?? name, spec,
   })), [kind, profile]);
   if (kind === "interface_audio") {
     return (

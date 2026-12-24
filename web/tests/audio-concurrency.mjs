@@ -492,9 +492,35 @@ try {
       onsets: onsets().map(([, name, tick, , offset]) => [name, tick, offset]),
       sounds: heard(traces).map(t => [t.selection.name, t.tick, t.clip]),
     };
+    audio.reset(seq);
+    audio.prepare(base, ["jack_in_the_box"]);
+    while (audio.preparing) await wait(10);
+    traces.length = 0;
+    const box = "jack_in_the_box";
+    const activate = (phase, key) => ({...sound(74, 50, phase, box), key});
+    frame(3200, [activate("stealth:exit", 3200)]);
+    frame(3201, [activate("active:impact", 3201)]);
+    frame(3202, [{...activate("stealth:exit", 3202), owner: 75}]);
+    base.shots = [81, 82, 83].map(id => ({id, born: 3205, owner: 74, team: 0,
+      sourceKind: box, position: {x: id, y: 10}}));
+    frame(3205, [activate("release", 3205)]);
+    frame(3205);
+    base.shots.shift();
+    frame(3206, [activate("death", 3206)]);
+    const paused = {...base, tick: 3207, presentation: {cursor: seq}};
+    audio.render(paused, 3207, 0, false, seq);
+    audio.render(paused, 3207, 2, true, seq);
+    audio.render(paused, 3207, 2, true, seq);
+    base.shots = [];
+    frame(3208);
+    const trap = {
+      plays: heard(traces).map(t => [t.sound.phase, t.clip]),
+      starts: traces.filter(t => t.action === "layerStart").map(t => [t.sound.owner, t.clip, t.offset]),
+      ends: traces.filter(t => t.action === "layerEnd").map(t => [t.sound.owner, t.tick]),
+    };
     audio.dispose();
     return {
-      preloaded, finished, admitted, swapped, evolution,
+      preloaded, finished, admitted, swapped, evolution, trap,
       solar, ward, sword, pantheon, arrival,
       one,
       crowd,
@@ -551,6 +577,14 @@ try {
   assert.deepEqual(swings.caught, [[20, 25]]);
   assert.deepEqual(swings.heard, [[20, 20]]);
   assert.deepEqual(swings.restart, [[24, 33]]);
+  const trap = result.trap;
+  assert.deepEqual(trap.plays.map(([phase]) => phase), ["stealth:exit", "active:impact", "stealth:exit", "death"]);
+  assert.equal(new Set(trap.plays.slice(0, 3).map(([, clip]) => clip)).size, 3);
+  assert.equal(new Set(trap.starts.slice(0, 3).map(([, clip]) => clip)).size, 3);
+  assert.deepEqual(trap.starts.map(([id, , offset]) => [id, offset]),
+    [[81, 0], [82, 0], [83, 0], [82, .1], [83, .1]]);
+  assert.deepEqual(trap.starts.slice(3).map(t => t[1]), trap.starts.slice(1, 3).map(t => t[1]));
+  assert.deepEqual(trap.ends, [[81, 3206], [82, 3208], [83, 3208]]);
   assert.deepEqual(result.evolution.onsets, [
     ["engine:sustain", 3000, 0], ["fold:sustain", 3140, 0],
     ["wake:sustain", 3155, .25], ["engine:sustain", 3175, 0],

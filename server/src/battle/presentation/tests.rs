@@ -353,6 +353,80 @@ fn invisible_source_leaves_no_trace_in_the_other_seats_cursor() {
 }
 
 #[test]
+fn standard_aura_loops_once_per_ready_flag_on_both_seats() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let mut flags = Vec::new();
+    for x in [300., 420.] {
+        let pos = Point::new(x, 860.);
+        let id = world
+            .deploy("demacian_standard", None, Team::Blue, pos)
+            .unwrap()
+            .unwrap();
+        flags.push((id, pos));
+    }
+    let first = flags[0].0;
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    for tick in 0..=105 {
+        if tick > 0 {
+            world.step();
+        }
+        match tick {
+            24 => {
+                world
+                    .deploy(
+                        "training_unit_dummy",
+                        None,
+                        Team::Blue,
+                        Point::new(380., 760.),
+                    )
+                    .unwrap();
+            }
+            30 => world.control(first, Control::Freeze).unwrap(),
+            55 => world.control(first, Control::Stasis).unwrap(),
+            85 => world.kill(first).unwrap(),
+            100 => world.kill(flags[1].0).unwrap(),
+            _ => (),
+        }
+        let events = world.facts();
+        for (side, stream) in streams.iter_mut().enumerate() {
+            let field = world.game().view([Team::Blue, Team::Red][side]).field;
+            stream.advance(&field, &events, &[]);
+            let aura = |s: &Stream| {
+                s.layers()
+                    .into_iter()
+                    .filter(|l| l["phase"] == "haste_aura:sustain")
+                    .collect::<Vec<_>>()
+            };
+            let layers = aura(stream);
+            let expected: Vec<_> = flags
+                .iter()
+                .filter(|(id, _)| {
+                    tick >= 20
+                        && if *id == first {
+                            tick < 85 && !(55..76).contains(&tick)
+                        } else {
+                            tick < 100
+                        }
+                })
+                .collect();
+            assert_eq!(layers.len(), expected.len(), "seat {side} tick {tick}");
+            for (id, pos) in expected {
+                let layer = layers.iter().find(|l| l["owner"] == *id).unwrap();
+                assert_eq!(layer["key"], 20);
+                assert_eq!(layer["loop"], true);
+                assert_eq!(layer["position"], json!({"x":pos.x, "y":pos.y}));
+            }
+            if tick == 80 {
+                let mut restored = Stream::for_team(side);
+                restored.advance(&field, &[], &[]);
+                assert_eq!(aura(&restored), layers);
+            }
+        }
+    }
+}
+
+#[test]
 fn ward_payment_is_a_live_sound_with_a_separate_seekable_coin() {
     use clash_battle_core::classic::workbench::Workbench;
     let mut world = Workbench::new();

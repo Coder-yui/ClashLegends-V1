@@ -254,6 +254,7 @@
   "units/darius/play_sfx_darius_dariushemomax_onbuffactivate_r1.wav": {"sha256":"f9fbaba66f803f511391210a76a6e7b9504f48a9cf89c7fbc006342068e04e7a","native":{"stage":"file","db":[-11],"events":[1231644270]}},
   "units/darius/play_sfx_darius_dariushemomax_onbuffactivate_r2.wav": {"sha256":"fd4e6f0a6f0a86a8bde95e0b64e46012ac075a10982f1d576f475ac6f7a74fa4","native":{"stage":"file","db":[-11],"events":[1231644270]}},
   "units/darius/play_sfx_darius_death3d_cast.wav": {"sha256":"62e56bd9bd249d7c6e154ee0e52d4d735eccdcd35149e734146791da1f8eaa2d","native":{"stage":"file","db":[-17],"events":[3661532348]}},
+  "units/demacian_standard/JarvanIVDemacianStandard_253084284.flac": {"sha256":"28430d5ea047ae64eb589fe9ba44e1fb87d9980803c7e4d971448a47cad15c5a","native":{"stage":"playback","db":[-30],"appliedDb":-30,"events":[3623187597]},"layers":"Buff 激活（Play 3623187597）淡入循环，Buff 结束（Stop 4294466071）淡出同一音源。"},
   "units/demacian_standard/JarvanIVGoldenAegis_443847257.flac": {"sha256":"61cecca306d4a8caf651829ab9b210a9fed7024e541c108cbf8a17d6b5860f78","native":{"stage":"playback","db":[-24],"appliedDb":-24,"events":[2882479871]}},
   "units/demacian_standard/JarvanIVGoldenAegis_751734805.flac": {"sha256":"a867af59933bccd185cd315b177270e9b4a6af13dbebb2db31bb352c5cdedf2d","native":{"stage":"playback","db":[-24],"appliedDb":-24,"events":[2497578341]}},
   "units/demacian_standard/play_sfx_jarvaniv_jarvanivdemacianstandard_fall_r1.wav": {"sha256":"fdc739809211690828c8d91aa061561de2517ad9d28a3611337d148726536498","native":{"stage":"file","db":[-20],"events":[310947878]}},

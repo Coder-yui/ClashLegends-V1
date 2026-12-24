@@ -19363,5 +19363,20 @@
         2497578341
       ]
     }
+  },
+  {
+    "file": "units/demacian_standard/JarvanIVDemacianStandard_253084284.flac",
+    "wwise": "Play_sfx_JarvanIV_JarvanIVDemacianStandard_buffactivate · WEM 253084284 · 声音层 -26 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -30
+      ],
+      "appliedDb": -30,
+      "events": [
+        3623187597
+      ]
+    },
+    "layers": "Buff 激活（Play 3623187597）淡入循环，Buff 结束（Stop 4294466071）淡出同一音源。"
   }
 ]

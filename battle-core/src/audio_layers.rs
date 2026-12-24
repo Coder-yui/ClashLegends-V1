@@ -169,6 +169,11 @@ impl Actor {
             add("sun_disc", "solar_aegis", start, true, pos, false);
         }
         if key == "demacian_standard" {
+            // One emitter per standard, even with no allies in range. The
+            // presentation stream mutes it in stasis without losing its clock.
+            if tick >= self.ready_tick && self.hp > 0 {
+                add(key, "haste_aura", self.ready_tick, true, pos, false);
+            }
             if let Some(start) = self.shields.golden_aegis_start() {
                 add(key, "golden_aegis", start, true, pos, false);
             }

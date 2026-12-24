@@ -423,6 +423,12 @@ def main():
         event = f"{command}_sfx_JarvanIV_JarvanIVGoldenAegis_OnBuffActivate"
         provenance.append(native_source(path, event, f"WEM {media} · 容器", -20))
 
+    standard_loop = len(sources)
+    path = "units/demacian_standard/JarvanIVDemacianStandard_253084284.flac"
+    sources.append(local_audio / path)
+    provenance.append(native_source(path, "Play_sfx_JarvanIV_JarvanIVDemacianStandard_buffactivate",
+                                    "WEM 253084284 · 声音层", -26))
+
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
         if name.split("/")[0] == "mirror":
@@ -458,6 +464,21 @@ def main():
                 "pool": [golden["end"]], "bus": "Combat", "volume_db": -20 + native_bus_db,
                 "container": 848283297,
             }
+            # E Play and Stop both target sound 218137414. Stop has no release clip.
+            events["haste_aura:sustain"] = {
+                "pool": [standard_loop], "bus": "Combat", "volume_db": -26 + native_bus_db,
+                "loop_samples": [0, 158244], "fade_in": 0.25, "fade_out": 0.25,
+            }
+        if name.split("/")[0] == "jack_in_the_box":
+            # BuffActivate shares one global shuffle between reveal and fright.
+            data["attack_shuffle_avoid"] = 0
+            data["attack_containers"] = {"attack_hit": [127]}
+            data["attack_launch_until_impact"] = True
+            events = data["events"]
+            for stage, container in (("deploy:start", 9176), ("stealth:exit", 9174),
+                                     ("active:impact", 9174), ("attack_launch", 126), ("death", 9175)):
+                events[stage].update(shuffle_avoid=0, container=container)
+            events["attack_launch"].update(fade_out=0.1)  # Stop 64288556, linear
         if name.split("/")[0] == "evolution_turret":
             events = data["events"]
             # Both attacks use the same WEMs but six different shuffle containers.

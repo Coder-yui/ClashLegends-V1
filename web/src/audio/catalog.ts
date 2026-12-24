@@ -39,7 +39,7 @@ interface Profile {
   attack_hit_once_by_segment?: boolean[];
   attack_launch_until_impact?: boolean;
   attack_shuffle_avoid?: number;
-  attack_containers?: Record<string, number[]>;
+  attack_containers?: Partial<Record<string, number[]>>;
   attack_swing_delays?: number[];
   attack_swing_lead_time?: number;
   attack_swing_volume_db?: number;

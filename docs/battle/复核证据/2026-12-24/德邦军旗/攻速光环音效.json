@@ -1,0 +1,486 @@
+{
+  "build": "16.24.8451217+branch.releases-16-24.content.release",
+  "skin": "JarvanIV Skin0",
+  "wad": "Champions/JarvanIV.wad.client",
+  "sourceSHA256": {
+    "jarvaniv_base_sfx_events.bnk": "67acd6f21cc1ff1afd4e0fb0d98b1adac670fedacd3f80d5b73107874a52d794",
+    "jarvaniv_base_sfx_audio.bnk": "84dc68a76317e918423fa6142617847f4c4d81a94b2a901f28aa2f9954f95e03",
+    "init.bnk": "c67473d10568c53ca64401922bd1e4667a0a585dfe7814357b29019ddc0ebb9c",
+    "253084284.wem": "201998c226c099c4fd4fcf7b72efc0dd6bd28f2906711e8434e126706960300f"
+  },
+  "events": {
+    "3623187597": "Play_sfx_JarvanIV_JarvanIVDemacianStandard_buffactivate",
+    "4294466071": "Stop_sfx_JarvanIV_JarvanIVDemacianStandard_buffactivate"
+  },
+  "actions": [
+    [
+      "3623187597",
+      "118793015",
+      "CAkActionPlay",
+      "218137414",
+      [
+        [
+          "0x10 [TransitionTime]",
+          "250"
+        ]
+      ],
+      [
+        "4 [Linear]"
+      ]
+    ],
+    [
+      "4294466071",
+      "141115693",
+      "CAkActionStop",
+      "218137414",
+      [
+        [
+          "0x10 [TransitionTime]",
+          "250"
+        ]
+      ],
+      [
+        "4 [Linear]"
+      ]
+    ]
+  ],
+  "sound": [
+    "CAkSound",
+    [
+      [
+        "0x06 [MakeUpGain]",
+        "-26.0"
+      ],
+      [
+        "0x07 [Priority]",
+        "60.0"
+      ],
+      [
+        "0x3A [Loop]",
+        "0"
+      ]
+    ],
+    [
+      [
+        "bIsMidiBreakLoopOnNoteOff",
+        "0"
+      ]
+    ]
+  ],
+  "sourceId": 253084284,
+  "txtp": "../jarvaniv_base_sfx_audio.bnk #s29 #e  #v -30.0dB  ##253084284.wem",
+  "sampleRate": 44100,
+  "samples": 158244,
+  "channels": 1,
+  "bank": 35,
+  "clip": 1587,
+  "pcm16SHA256": "6d65727333cd0cf786f902f8d2cb0da1befb553f697b9a4deb502a84a885ace3",
+  "notes": {
+    "edgeLog": [
+      "action",
+      "layer origin tick or stop tick",
+      "render tick",
+      "owner",
+      "ready tick",
+      "clip position seconds"
+    ],
+    "meters": "Chrome GainNode, before family mixing. at, transitions and ended use AudioContext seconds. peakAfterWrap is sampled after 3.65 seconds.",
+    "seeks": "[tick, active layer keys] verified against the real-time frames on seat 0. Paused seeks produce no onset."
+  },
+  "live": {
+    "ready": 157,
+    "death": 396,
+    "id": 18,
+    "x": 220,
+    "y": 1020,
+    "w": 180,
+    "seats": [
+      {
+        "first": [
+          157,
+          {
+            "form": false,
+            "key": 157,
+            "kind": "demacian_standard",
+            "loop": true,
+            "owner": 18,
+            "phase": "haste_aura:sustain",
+            "position": {
+              "x": 220,
+              "y": 1020
+            },
+            "team": 0
+          }
+        ],
+        "last": [
+          395,
+          {
+            "form": false,
+            "key": 157,
+            "kind": "demacian_standard",
+            "loop": true,
+            "owner": 18,
+            "phase": "haste_aura:sustain",
+            "position": {
+              "x": 220,
+              "y": 1020
+            },
+            "team": 0
+          }
+        ],
+        "count": 239,
+        "meters": [
+          {
+            "owner": 18,
+            "clip": 1587,
+            "at": 7.754666666666667,
+            "shown": 157.1620000000005,
+            "offset": 0.008100000000024466,
+            "loop": true,
+            "length": 3.5882993197278914,
+            "pan": -0.2527777850627899,
+            "peak": 0.013632656075060368,
+            "peakAfterWrap": 0.013630957342684269,
+            "transitions": [
+              [
+                "setValueAtTime",
+                0.0010245779618976497,
+                7.754666666666667
+              ],
+              [
+                "linearRampToValueAtTime",
+                0.03162277660168379,
+                7.996566666666642
+              ],
+              [
+                "setValueAtTime",
+                0.03162277489900589,
+                19.701333333333334
+              ],
+              [
+                "linearRampToValueAtTime",
+                0,
+                19.951333333333334
+              ]
+            ],
+            "ended": 19.952
+          }
+        ],
+        "edgeLog": [
+          [
+            "layerStart",
+            157,
+            157.1620000000005,
+            18,
+            157,
+            0.008100000000024466
+          ],
+          [
+            "layerEnd",
+            396,
+            396.1499999999984,
+            18,
+            157,
+            null
+          ]
+        ]
+      },
+      {
+        "first": [
+          157,
+          {
+            "form": false,
+            "key": 157,
+            "kind": "demacian_standard",
+            "loop": true,
+            "owner": 18,
+            "phase": "haste_aura:sustain",
+            "position": {
+              "x": 220,
+              "y": 1020
+            },
+            "team": 0
+          }
+        ],
+        "last": [
+          395,
+          {
+            "form": false,
+            "key": 157,
+            "kind": "demacian_standard",
+            "loop": true,
+            "owner": 18,
+            "phase": "haste_aura:sustain",
+            "position": {
+              "x": 220,
+              "y": 1020
+            },
+            "team": 0
+          }
+        ],
+        "count": 239,
+        "meters": [
+          {
+            "owner": 18,
+            "clip": 1587,
+            "at": 7.7973333333333334,
+            "shown": 157.168,
+            "offset": 0.008400000000000319,
+            "loop": true,
+            "length": 3.5882993197278914,
+            "pan": 0.2527777850627899,
+            "peak": 0.013632656075060368,
+            "peakAfterWrap": 0.013630957342684269,
+            "transitions": [
+              [
+                "setValueAtTime",
+                0.0010625252938166157,
+                7.7973333333333334
+              ],
+              [
+                "linearRampToValueAtTime",
+                0.03162277660168379,
+                8.038933333333333
+              ],
+              [
+                "setValueAtTime",
+                0.03162277489900589,
+                19.744
+              ],
+              [
+                "linearRampToValueAtTime",
+                0,
+                19.994
+              ]
+            ],
+            "ended": 19.994666666666667
+          }
+        ],
+        "edgeLog": [
+          [
+            "layerStart",
+            157,
+            157.168,
+            18,
+            157,
+            0.008400000000000319
+          ],
+          [
+            "layerEnd",
+            396,
+            396.16799999999995,
+            18,
+            157,
+            null
+          ]
+        ]
+      }
+    ],
+    "seeks": [
+      [
+        156,
+        []
+      ],
+      [
+        157,
+        [
+          157
+        ]
+      ],
+      [
+        253,
+        [
+          157
+        ]
+      ],
+      [
+        395,
+        [
+          157
+        ]
+      ],
+      [
+        396,
+        []
+      ],
+      [
+        253,
+        [
+          157
+        ]
+      ]
+    ],
+    "replayAudio": []
+  },
+  "workbench": {
+    "meters": [
+      {
+        "owner": 7,
+        "clip": 1587,
+        "at": 1.1306666666666667,
+        "shown": 20.08275,
+        "offset": 0.004137500000000039,
+        "loop": true,
+        "length": 3.5882993197278914,
+        "pan": -0.10833333432674408,
+        "peak": 0.013632656075060368,
+        "peakAfterWrap": 0,
+        "transitions": [
+          [
+            "setValueAtTime",
+            0.0005233569527578716,
+            1.1306666666666667
+          ],
+          [
+            "linearRampToValueAtTime",
+            0.03162277660168379,
+            1.3765291666666666
+          ],
+          [
+            "setValueAtTime",
+            0.03162277489900589,
+            3.7866666666666666
+          ],
+          [
+            "linearRampToValueAtTime",
+            0,
+            4.036666666666667
+          ]
+        ],
+        "ended": 4.037333333333334
+      },
+      {
+        "owner": 8,
+        "clip": 1587,
+        "at": 1.1306666666666667,
+        "shown": 20.08275,
+        "offset": 0.004137500000000039,
+        "loop": true,
+        "length": 3.5882993197278914,
+        "pan": 0.10833333432674408,
+        "peak": 0.013632656075060368,
+        "peakAfterWrap": 0.013628607615828514,
+        "transitions": [
+          [
+            "setValueAtTime",
+            0.0005233569527578716,
+            1.1306666666666667
+          ],
+          [
+            "linearRampToValueAtTime",
+            0.03162277660168379,
+            1.3765291666666666
+          ],
+          [
+            "setValueAtTime",
+            0.03162277489900589,
+            7.248
+          ],
+          [
+            "linearRampToValueAtTime",
+            0,
+            7.498
+          ]
+        ],
+        "ended": 7.498666666666667
+      },
+      {
+        "owner": 7,
+        "clip": 1587,
+        "at": 4.832,
+        "shown": 94.0787500000004,
+        "offset": 0.11563818027212891,
+        "loop": true,
+        "length": 3.5882993197278914,
+        "pan": -0.10833333432674408,
+        "peak": 0.013632656075060368,
+        "peakAfterWrap": 0,
+        "transitions": [
+          [
+            "setValueAtTime",
+            0.03162277489900589,
+            6.448
+          ],
+          [
+            "linearRampToValueAtTime",
+            0,
+            6.698
+          ]
+        ],
+        "ended": 6.698666666666667
+      }
+    ],
+    "edgeLog": [
+      [
+        "layerStart",
+        20,
+        20.08275,
+        7,
+        20,
+        0.004137500000000039
+      ],
+      [
+        "layerStart",
+        20,
+        20.08275,
+        8,
+        20,
+        0.004137500000000039
+      ],
+      [
+        "layerEnd",
+        73,
+        73.08075000000011,
+        7,
+        20,
+        null
+      ],
+      [
+        "layerStart",
+        20,
+        94.0787500000004,
+        7,
+        20,
+        0.11563818027212891
+      ],
+      [
+        "layerEnd",
+        126,
+        126.24425000000076,
+        7,
+        20,
+        null
+      ],
+      [
+        "layerEnd",
+        142,
+        142.24425000000056,
+        8,
+        20,
+        null
+      ]
+    ]
+  },
+  "gainReview": {
+    "originalDb": -30,
+    "projectDb": 0,
+    "runtimeDb": -30,
+    "previewGain": 0.03162277489900589,
+    "workbenchGains": [
+      0.03162277489900589,
+      0.03162277489900589,
+      0.03162277489900589
+    ],
+    "firstFlagPeak": 0.013632656075060368,
+    "activationSeconds": [
+      0.25,
+      0.25
+    ],
+    "stopSeconds": [
+      0.25,
+      0.25,
+      0.25
+    ],
+    "notes": "取消额外增益后在同一双旗场景复测。初次激活的淡入按已过时间补偿，凝滞解除按原时钟接续。"
+  }
+}
