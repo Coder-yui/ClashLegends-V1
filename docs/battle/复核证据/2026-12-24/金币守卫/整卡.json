@@ -1,0 +1,3449 @@
+{
+  "说明": "本地 Chrome 双席实战。20 步/秒。快照定位比对单位与收益尾迹。修正挂点与出生姿势后重放两席同场帧，固定相机逐层关闭测像素差。工作台外部凝滞为独立场景。",
+  "发布素材": {
+    "model": "gold_ward.glb",
+    "animationGraph": "Map11 SightWard Skin0",
+    "animationReviewBuild": "16.24.8451217+branch.releases-16-24.content.release",
+    "effectsBuild": "16.19.8217343+branch.releases-16-19.content.release",
+    "emitters60Hz": {
+      "gold_ward/death": [
+        {
+          "name": "IceShards",
+          "blend": 4,
+          "quad": 0,
+          "bind": 1,
+          "file": "cffcd2abb6ee2cab8d6ffbc7.png",
+          "hz": 60,
+          "first": 1,
+          "last": 45,
+          "peak": 10,
+          "pose": [
+            0,
+            7.0522,
+            -16.1172,
+            4.5405,
+            -74.8795,
+            67.7824,
+            7.5314,
+            0.8471,
+            1,
+            0.7529,
+            1,
+            -0.472,
+            1,
+            0,
+            0,
+            0,
+            0.8906,
+            -0.4547,
+            0,
+            0.4547,
+            0.8906,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Flare",
+          "blend": 0,
+          "quad": 0,
+          "bind": 0,
+          "file": "20dd566711f0872368d72733.png",
+          "hz": 60,
+          "first": 2,
+          "last": 25,
+          "peak": 4,
+          "pose": [
+            11,
+            0,
+            0,
+            0,
+            43.5592,
+            43.5592,
+            43.5592,
+            0.569,
+            1,
+            0.3364,
+            1,
+            -4.0631,
+            0.9998,
+            0.0139,
+            0.0106,
+            0,
+            -0.6046,
+            0.7965,
+            0.0175,
+            -0.7964,
+            -0.6045,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Snowsparkle",
+          "blend": 0,
+          "quad": 0,
+          "bind": 0,
+          "file": "33a3c15bba985b68c4af4f78.png",
+          "hz": 60,
+          "first": 1,
+          "last": 42,
+          "peak": 3,
+          "pose": [
+            10,
+            21.7385,
+            224.5866,
+            43.1569,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0.4,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "stasis/native/body": [
+        {
+          "name": "Temp_Avatar",
+          "blend": 1,
+          "quad": 11,
+          "bind": 1,
+          "file": "7381919da7c9523050fabe38.png",
+          "hz": 60,
+          "first": 2,
+          "last": 167,
+          "peak": 1,
+          "pose": [
+            0,
+            0,
+            0,
+            0,
+            1.02,
+            1.02,
+            1.02,
+            1,
+            1,
+            1,
+            0.1697,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0.0133,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "实战字段": [
+    "tick",
+    "hp",
+    "resource",
+    "controls",
+    "uses",
+    "gold",
+    "goldReward"
+  ],
+  "实战": [
+    [
+      244,
+      640,
+      null,
+      [],
+      1,
+      0,
+      0
+    ],
+    [
+      263,
+      640,
+      null,
+      [],
+      1,
+      0,
+      0
+    ],
+    [
+      264,
+      639,
+      [
+        0,
+        100
+      ],
+      [],
+      1,
+      0,
+      0
+    ],
+    [
+      346,
+      557,
+      [
+        82,
+        100
+      ],
+      [],
+      1,
+      2,
+      0
+    ],
+    [
+      347,
+      557,
+      [
+        83,
+        100
+      ],
+      [
+        "Stasis"
+      ],
+      0,
+      2,
+      0
+    ],
+    [
+      364,
+      557,
+      [
+        100,
+        100
+      ],
+      [
+        "Stasis"
+      ],
+      0,
+      2,
+      0
+    ],
+    [
+      396,
+      557,
+      [
+        100,
+        100
+      ],
+      [
+        "Stasis"
+      ],
+      0,
+      3,
+      0
+    ],
+    [
+      397,
+      556,
+      [
+        100,
+        100
+      ],
+      [],
+      0,
+      4,
+      1
+    ],
+    [
+      398,
+      555,
+      [
+        1,
+        100
+      ],
+      [],
+      0,
+      4,
+      0
+    ],
+    [
+      497,
+      456,
+      [
+        100,
+        100
+      ],
+      [],
+      0,
+      6,
+      1
+    ],
+    [
+      597,
+      356,
+      [
+        100,
+        100
+      ],
+      [],
+      0,
+      9,
+      1
+    ],
+    [
+      697,
+      256,
+      [
+        100,
+        100
+      ],
+      [],
+      0,
+      10,
+      0
+    ],
+    [
+      797,
+      156,
+      [
+        100,
+        100
+      ],
+      [],
+      0,
+      10,
+      0
+    ],
+    [
+      897,
+      56,
+      [
+        100,
+        100
+      ],
+      [],
+      0,
+      10,
+      0
+    ],
+    [
+      952,
+      1,
+      [
+        55,
+        100
+      ],
+      [],
+      0,
+      10,
+      0
+    ],
+    [
+      953,
+      null,
+      null,
+      null,
+      null,
+      10,
+      0
+    ],
+    [
+      969,
+      null,
+      null,
+      null,
+      null,
+      10,
+      0
+    ]
+  ],
+  "声音": [
+    {
+      "events": [
+        [
+          244,
+          "play",
+          "spawn",
+          341
+        ],
+        [
+          347,
+          "layerStart",
+          "stasis_target:sustain",
+          342
+        ],
+        [
+          397,
+          "layerEnd",
+          "stasis_target:sustain",
+          null
+        ],
+        [
+          397,
+          "play",
+          "bounty:gain",
+          336
+        ],
+        [
+          497,
+          "play",
+          "bounty:gain",
+          336
+        ],
+        [
+          597,
+          "play",
+          "bounty:gain",
+          335
+        ],
+        [
+          953,
+          "play",
+          "death",
+          338
+        ]
+      ],
+      "masterPeak": 0.12444231,
+      "clips": [
+        {
+          "clip": 341,
+          "phase": "spawn",
+          "tick": 244,
+          "shown": 244.326,
+          "peak": 0.17967308,
+          "start": 12.17066667,
+          "loop": false,
+          "offset": 0,
+          "first": 12.17066667,
+          "last": 15.61314583
+        },
+        {
+          "clip": 342,
+          "phase": "stasis_target:sustain",
+          "tick": 347,
+          "shown": 347.32,
+          "peak": 0.29680306,
+          "start": 17.33333333,
+          "loop": false,
+          "offset": 0.016,
+          "first": 17.33333333,
+          "last": 19.83395833
+        },
+        {
+          "clip": 336,
+          "phase": "bounty:gain",
+          "tick": 397,
+          "shown": 397.318,
+          "peak": 0.06586647,
+          "start": 19.824,
+          "loop": false,
+          "offset": 0,
+          "first": 19.824,
+          "last": 21.4961875
+        },
+        {
+          "clip": 336,
+          "phase": "bounty:gain",
+          "tick": 497,
+          "shown": 497.316,
+          "peak": 0.06586647,
+          "start": 24.82133333,
+          "loop": false,
+          "offset": 0,
+          "first": 24.82133333,
+          "last": 26.49352083
+        },
+        {
+          "clip": 335,
+          "phase": "bounty:gain",
+          "tick": 597,
+          "shown": 597.31,
+          "peak": 0.05117366,
+          "start": 29.81866667,
+          "loop": false,
+          "offset": 0,
+          "first": 29.81866667,
+          "last": 31.08772917
+        },
+        {
+          "clip": 338,
+          "phase": "death",
+          "tick": 953,
+          "shown": 953.296,
+          "peak": 0.17406109,
+          "start": 47.62133333,
+          "loop": false,
+          "offset": 0,
+          "first": 47.62133333,
+          "last": 49.3173125
+        }
+      ]
+    },
+    {
+      "events": [
+        [
+          244,
+          "play",
+          "spawn",
+          341
+        ],
+        [
+          347,
+          "layerStart",
+          "stasis_target:sustain",
+          342
+        ],
+        [
+          397,
+          "layerEnd",
+          "stasis_target:sustain",
+          null
+        ],
+        [
+          397,
+          "play",
+          "bounty:gain",
+          336
+        ],
+        [
+          497,
+          "play",
+          "bounty:gain",
+          336
+        ],
+        [
+          597,
+          "play",
+          "bounty:gain",
+          335
+        ],
+        [
+          953,
+          "play",
+          "death",
+          338
+        ]
+      ],
+      "masterPeak": 0.11657768,
+      "clips": [
+        {
+          "clip": 341,
+          "phase": "spawn",
+          "tick": 244,
+          "shown": 244.3215,
+          "peak": 0.17967308,
+          "start": 12.14933333,
+          "loop": false,
+          "offset": 0,
+          "first": 12.14933333,
+          "last": 15.5918125
+        },
+        {
+          "clip": 342,
+          "phase": "stasis_target:sustain",
+          "tick": 347,
+          "shown": 347.236,
+          "peak": 0.29680306,
+          "start": 17.312,
+          "loop": false,
+          "offset": 0.0118,
+          "first": 17.312,
+          "last": 19.8073125
+        },
+        {
+          "clip": 336,
+          "phase": "bounty:gain",
+          "tick": 397,
+          "shown": 397.166,
+          "peak": 0.06586647,
+          "start": 19.79733333,
+          "loop": false,
+          "offset": 0,
+          "first": 19.8,
+          "last": 21.46952083
+        },
+        {
+          "clip": 336,
+          "phase": "bounty:gain",
+          "tick": 497,
+          "shown": 497.162,
+          "peak": 0.06586647,
+          "start": 24.8,
+          "loop": false,
+          "offset": 0,
+          "first": 24.8,
+          "last": 26.4721875
+        },
+        {
+          "clip": 335,
+          "phase": "bounty:gain",
+          "tick": 597,
+          "shown": 597.158,
+          "peak": 0.05117366,
+          "start": 29.79733333,
+          "loop": false,
+          "offset": 0,
+          "first": 29.79733333,
+          "last": 31.06639583
+        },
+        {
+          "clip": 338,
+          "phase": "death",
+          "tick": 953,
+          "shown": 953.05875,
+          "peak": 0.17406109,
+          "start": 47.6,
+          "loop": false,
+          "offset": 0,
+          "first": 47.6,
+          "last": 49.31197917
+        }
+      ]
+    }
+  ],
+  "工作台外部凝滞与完美时机": {
+    "audio": [
+      [
+        34,
+        "layerStart",
+        "stasis",
+        "stasis_target:sustain",
+        1542
+      ],
+      [
+        34,
+        "layerStart",
+        "stasis",
+        "stasis_target:resonance",
+        1544
+      ],
+      [
+        34,
+        "layerStart",
+        "gold_ward",
+        "stasis_target:sustain",
+        342
+      ],
+      [
+        55,
+        "layerEnd",
+        "stasis",
+        "stasis_target:sustain",
+        null
+      ],
+      [
+        55,
+        "layerEnd",
+        "stasis",
+        "stasis_target:resonance",
+        null
+      ],
+      [
+        84,
+        "layerEnd",
+        "gold_ward",
+        "stasis_target:sustain",
+        null
+      ]
+    ],
+    "health": [
+      [
+        35,
+        0,
+        625,
+        [
+          "Stasis"
+        ]
+      ],
+      [
+        35,
+        1,
+        625,
+        [
+          "Stasis"
+        ]
+      ],
+      [
+        54,
+        0,
+        625,
+        [
+          "Stasis"
+        ]
+      ],
+      [
+        54,
+        1,
+        625,
+        [
+          "Stasis"
+        ]
+      ],
+      [
+        55,
+        0,
+        624,
+        []
+      ],
+      [
+        55,
+        1,
+        625,
+        [
+          "Stasis"
+        ]
+      ],
+      [
+        83,
+        0,
+        596,
+        []
+      ],
+      [
+        83,
+        1,
+        625,
+        [
+          "Stasis"
+        ]
+      ],
+      [
+        84,
+        0,
+        595,
+        []
+      ],
+      [
+        84,
+        1,
+        624,
+        []
+      ]
+    ]
+  },
+  "回放": {
+    "unitsAndImpactTailsCompared": 28,
+    "audio": [],
+    "samples": [
+      {
+        "tick": 244,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "deploy",
+            "clip": "sightward_base_idlein",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 245,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "deploy",
+            "clip": "sightward_base_idlein",
+            "time": 0.02,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 250,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "deploy",
+            "clip": "sightward_base_idlein",
+            "time": 0.12000001,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 259,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "deploy",
+            "clip": "sightward_base_idlein",
+            "time": 0.30000003,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 263,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "deploy",
+            "clip": "sightward_base_idlein",
+            "time": 0.38000003,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 264,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 0,
+            "outgoing": [
+              {
+                "clip": "sightward_base_idlein",
+                "weight": 1
+              }
+            ],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 265,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 0.5,
+            "outgoing": [
+              {
+                "clip": "sightward_base_idlein",
+                "weight": 0.5
+              }
+            ],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 266,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 347,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "unit/16/stasis/native/body",
+            "system": "stasis/native/body",
+            "start": 347,
+            "scale": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              0.0
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      {
+        "tick": 348,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "unit/16/stasis/native/body",
+            "system": "stasis/native/body",
+            "start": 347,
+            "scale": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              0.0
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      {
+        "tick": 349,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "unit/16/stasis/native/body",
+            "system": "stasis/native/body",
+            "start": 347,
+            "scale": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              0.0
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      {
+        "tick": 370,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "unit/16/stasis/native/body",
+            "system": "stasis/native/body",
+            "start": 347,
+            "scale": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              0.0
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      {
+        "tick": 396,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "unit/16/stasis/native/body",
+            "system": "stasis/native/body",
+            "start": 347,
+            "scale": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              0.0
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      {
+        "tick": 397,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 400,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 421,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 952,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 953,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "death",
+            "clip": "sightward_base_idle_death",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "entry",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 954,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "death",
+            "clip": "sightward_base_idle_death",
+            "time": 0.04791667,
+            "cycle": 0,
+            "blendSource": "entry",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "structure/16/953/gold_ward/death",
+            "system": "gold_ward/death",
+            "start": 953,
+            "scale": [
+              0.72,
+              0.72,
+              0.72
+            ],
+            "position": [
+              -39.99638838,
+              89.13437214,
+              319.21857827
+            ],
+            "orientation": [
+              0.00065745,
+              -4.01e-06,
+              -6.147e-05,
+              0.99996191
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 958,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "death",
+            "clip": "sightward_base_idle_death",
+            "time": 0.23958335,
+            "cycle": 0,
+            "blendSource": "entry",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "structure/16/953/gold_ward/death",
+            "system": "gold_ward/death",
+            "start": 953,
+            "scale": [
+              0.72,
+              0.72,
+              0.72
+            ],
+            "position": [
+              -39.97702531,
+              89.50859128,
+              320.00941075
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "particles": 15
+          }
+        ]
+      },
+      {
+        "tick": 963,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "death",
+            "clip": "sightward_base_idle_death",
+            "time": 0.47916669,
+            "cycle": 0,
+            "blendSource": "entry",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "structure/16/953/gold_ward/death",
+            "system": "gold_ward/death",
+            "start": 953,
+            "scale": [
+              0.72,
+              0.72,
+              0.72
+            ],
+            "position": [
+              -40.01677631,
+              89.50501705,
+              320.01034891
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "particles": 11
+          }
+        ]
+      },
+      {
+        "tick": 968,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "death",
+            "clip": "sightward_base_idle_death",
+            "time": 0.71875004,
+            "cycle": 0,
+            "blendSource": "entry",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 969,
+        "poses": [],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 973,
+        "poses": [],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 977,
+        "poses": [],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 370,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "unit/16/stasis/native/body",
+            "system": "stasis/native/body",
+            "start": 347,
+            "scale": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              0.0
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      {
+        "tick": 400,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "idle",
+            "clip": "sightward_base_idle",
+            "time": 0,
+            "cycle": 0,
+            "blendSource": "default",
+            "blendTicks": 2,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": []
+      },
+      {
+        "tick": 958,
+        "poses": [
+          {
+            "id": 16,
+            "asset": "gold_ward",
+            "profileAsset": "gold_ward",
+            "motionKey": "death",
+            "clip": "sightward_base_idle_death",
+            "time": 0.23958335,
+            "cycle": 0,
+            "blendSource": "entry",
+            "blendTicks": 0,
+            "weight": 1,
+            "outgoing": [],
+            "layers": []
+          }
+        ],
+        "launches": 0,
+        "effects": [
+          {
+            "key": "structure/16/953/gold_ward/death",
+            "system": "gold_ward/death",
+            "start": 953,
+            "scale": [
+              0.72,
+              0.72,
+              0.72
+            ],
+            "position": [
+              -39.97702531,
+              89.50859128,
+              320.00941075
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "particles": 15
+          }
+        ]
+      }
+    ]
+  },
+  "重绘字段": {
+    "layers": [
+      "emitter",
+      "instances",
+      "threeBlending",
+      "transparent",
+      "depthTest",
+      "depthWrite",
+      "renderOrder"
+    ],
+    "diff": [
+      "changedPixels",
+      "peakChannelDelta"
+    ],
+    "error": [
+      "distanceToWardTip",
+      "angleRadians"
+    ],
+    "sha256": "T958 顺播 PNG 与重建 PNG"
+  },
+  "重绘0": {
+    "sha256": [
+      "19aa6a13d1dc7b558f6fb3de80c3a7105c079d349a5d2acc5876a791a8ced187",
+      "19aa6a13d1dc7b558f6fb3de80c3a7105c079d349a5d2acc5876a791a8ced187"
+    ],
+    "frames": [
+      {
+        "body": {
+          "posedBounds": [
+            -89.60462993,
+            107.36388973
+          ]
+        },
+        "t": 244,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "deploy",
+          "clip": "sightward_base_idlein",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -40.01151,
+          99.02533,
+          320.01151
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -27.37737687,
+            149.92293878
+          ]
+        },
+        "t": 250,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "deploy",
+          "clip": "sightward_base_idlein",
+          "time": 0.12000001,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99988,
+          130.46585,
+          320.01382
+        ],
+        "effects": [],
+        "diff": {}
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.65250944
+          ]
+        },
+        "t": 263,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "deploy",
+          "clip": "sightward_base_idlein",
+          "time": 0.38000003,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99698,
+          49.41563,
+          320.00302
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 264,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": [],
+        "diff": {}
+      },
+      {
+        "body": {
+          "scale": 0.72000014,
+          "base": 0,
+          "bounds": [
+            -0.00165694,
+            98.95485474
+          ],
+          "range": {
+            "bottom": 0,
+            "top": 98.95485474,
+            "center": 49.47742737,
+            "height": 98.95485474,
+            "source": "joints",
+            "restCenter": {
+              "x": -0.0054486,
+              "y": 49.47742737,
+              "z": -0.21856674
+            },
+            "joint": "",
+            "radius": 57.069247
+          },
+          "anchors": {
+            "center": [
+              -40,
+              35.62375,
+              320
+            ],
+            "modelBase": [
+              -40,
+              0,
+              320
+            ],
+            "head": [
+              -40,
+              60.5602,
+              320
+            ],
+            "dynamicCenter": [
+              -39.99608,
+              35.62375,
+              320.15737
+            ]
+          },
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 266,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 346,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 347,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": [
+          {
+            "name": "stasis/native/body",
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "scale": 0.25,
+            "drawn": 1,
+            "layers": [
+              [
+                "Temp_Avatar",
+                1,
+                5,
+                true,
+                true,
+                false,
+                650000001
+              ]
+            ]
+          }
+        ],
+        "diff": {
+          "Temp_Avatar": [
+            14794,
+            198
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 350,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": [
+          {
+            "name": "stasis/native/body",
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "scale": 0.25,
+            "drawn": 1,
+            "layers": [
+              [
+                "Temp_Avatar",
+                1,
+                5,
+                true,
+                true,
+                false,
+                650000001
+              ]
+            ]
+          }
+        ],
+        "diff": {
+          "Temp_Avatar": [
+            14794,
+            211
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 396,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": [
+          {
+            "name": "stasis/native/body",
+            "position": [
+              -40,
+              0,
+              320
+            ],
+            "scale": 0.25,
+            "drawn": 1,
+            "layers": [
+              [
+                "Temp_Avatar",
+                1,
+                5,
+                true,
+                true,
+                false,
+                650000001
+              ]
+            ]
+          }
+        ],
+        "diff": {
+          "Temp_Avatar": [
+            14794,
+            194
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 397,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": [],
+        "diff": {}
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 400,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 952,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99701,
+          49.01063,
+          320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -4.85477581,
+            47.36140297
+          ]
+        },
+        "t": 953,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99772,
+          31.6215,
+          329.42008
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -39.99772,
+              31.6215,
+              329.42008
+            ],
+            "scale": 0.72,
+            "drawn": 0,
+            "layers": [],
+            "error": [
+              0,
+              0
+            ],
+            "moving": true
+          }
+        ]
+      },
+      {
+        "body": {
+          "posedBounds": [
+            30.8986478,
+            122.46022329
+          ]
+        },
+        "t": 954,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.04791667,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.99639,
+          89.13437,
+          319.21858
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -39.99639,
+              89.13437,
+              319.21858
+            ],
+            "scale": 0.72,
+            "drawn": 15,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Flare",
+                4,
+                5,
+                true,
+                false,
+                false,
+                650000001
+              ],
+              [
+                "Snowsparkle",
+                1,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              7e-08,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            30337,
+            230
+          ],
+          "Flare": [
+            8865,
+            139
+          ],
+          "Snowsparkle": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -6.96452237,
+            89.50859128
+          ]
+        },
+        "t": 958,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.23958335,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.97703,
+          89.50859,
+          320.00941
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -39.97703,
+              89.50859,
+              320.00941
+            ],
+            "scale": 0.72,
+            "drawn": 15,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Flare",
+                2,
+                5,
+                true,
+                false,
+                false,
+                650000001
+              ],
+              [
+                "Snowsparkle",
+                3,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              1.37e-06,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            20168,
+            182
+          ],
+          "Flare": [
+            64362,
+            62
+          ],
+          "Snowsparkle": [
+            1110,
+            135
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -88.10552561,
+            89.50782973
+          ]
+        },
+        "t": 961,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.38333336,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -40.01484,
+          89.50783,
+          320.00411
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -40.01484,
+              89.50783,
+              320.00411
+            ],
+            "scale": 0.72,
+            "drawn": 13,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Snowsparkle",
+                3,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              0.0,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            14416,
+            176
+          ],
+          "Snowsparkle": [
+            6054,
+            163
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -138.8528912,
+            89.50501705
+          ]
+        },
+        "t": 963,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.47916669,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -40.01678,
+          89.50502,
+          320.01035
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -40.01678,
+              89.50502,
+              320.01035
+            ],
+            "scale": 0.72,
+            "drawn": 11,
+            "layers": [
+              [
+                "IceShards",
+                9,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Snowsparkle",
+                2,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              0.0,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            8176,
+            147
+          ],
+          "Snowsparkle": [
+            4334,
+            162
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -220.48993483,
+            89.50501675
+          ]
+        },
+        "t": 968,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.71875004,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -40.02277,
+          89.50502,
+          320.01405
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -40.02277,
+              89.50502,
+              320.01405
+            ],
+            "scale": 0.72,
+            "drawn": 0,
+            "layers": [],
+            "error": [
+              0,
+              0
+            ],
+            "moving": true
+          }
+        ]
+      },
+      {
+        "t": 969,
+        "seek": false,
+        "visible": false,
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -40.02277,
+              89.50502,
+              320.01405
+            ],
+            "scale": 0.72,
+            "drawn": 0,
+            "layers": [],
+            "error": [
+              0,
+              0
+            ],
+            "moving": true
+          }
+        ]
+      },
+      {
+        "t": 971,
+        "seek": false,
+        "visible": false,
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -6.96452237,
+            89.50859128
+          ]
+        },
+        "t": 958,
+        "seek": true,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.23958335,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          -39.97703,
+          89.50859,
+          320.00941
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              -39.97703,
+              89.50859,
+              320.00941
+            ],
+            "scale": 0.72,
+            "drawn": 15,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Flare",
+                2,
+                5,
+                true,
+                false,
+                false,
+                650000001
+              ],
+              [
+                "Snowsparkle",
+                3,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              1.37e-06,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            20168,
+            182
+          ],
+          "Flare": [
+            64362,
+            62
+          ],
+          "Snowsparkle": [
+            1110,
+            135
+          ]
+        }
+      }
+    ]
+  },
+  "重绘1": {
+    "sha256": [
+      "67a3022c490d98b75bd45be1f6fcb6097d4eb8ce94c04173f7fc47bed5f28b56",
+      "67a3022c490d98b75bd45be1f6fcb6097d4eb8ce94c04173f7fc47bed5f28b56"
+    ],
+    "frames": [
+      {
+        "body": {
+          "posedBounds": [
+            -89.60462993,
+            107.36388973
+          ]
+        },
+        "t": 244,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "deploy",
+          "clip": "sightward_base_idlein",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          40.01151,
+          99.02533,
+          -320.01151
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -27.37737687,
+            149.92293878
+          ]
+        },
+        "t": 250,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "deploy",
+          "clip": "sightward_base_idlein",
+          "time": 0.12000001,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99988,
+          130.46585,
+          -320.01382
+        ],
+        "effects": [],
+        "diff": {}
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.65250944
+          ]
+        },
+        "t": 263,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "deploy",
+          "clip": "sightward_base_idlein",
+          "time": 0.38000003,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99698,
+          49.41563,
+          -320.00302
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 264,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": [],
+        "diff": {}
+      },
+      {
+        "body": {
+          "scale": 0.72000014,
+          "base": 0,
+          "bounds": [
+            -0.00165694,
+            98.95485474
+          ],
+          "range": {
+            "bottom": 0,
+            "top": 98.95485474,
+            "center": 49.47742737,
+            "height": 98.95485474,
+            "source": "joints",
+            "restCenter": {
+              "x": -0.0054486,
+              "y": 49.47742737,
+              "z": -0.21856674
+            },
+            "joint": "",
+            "radius": 57.069247
+          },
+          "anchors": {
+            "center": [
+              40,
+              35.62375,
+              -320
+            ],
+            "modelBase": [
+              40,
+              0,
+              -320
+            ],
+            "head": [
+              40,
+              60.5602,
+              -320
+            ],
+            "dynamicCenter": [
+              39.99608,
+              35.62375,
+              -320.15737
+            ]
+          },
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 266,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 346,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 347,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": [
+          {
+            "name": "stasis/native/body",
+            "position": [
+              40,
+              0,
+              -320
+            ],
+            "scale": 0.25,
+            "drawn": 1,
+            "layers": [
+              [
+                "Temp_Avatar",
+                1,
+                5,
+                true,
+                true,
+                false,
+                650000001
+              ]
+            ]
+          }
+        ],
+        "diff": {
+          "Temp_Avatar": [
+            14790,
+            200
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 350,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": [
+          {
+            "name": "stasis/native/body",
+            "position": [
+              40,
+              0,
+              -320
+            ],
+            "scale": 0.25,
+            "drawn": 1,
+            "layers": [
+              [
+                "Temp_Avatar",
+                1,
+                5,
+                true,
+                true,
+                false,
+                650000001
+              ]
+            ]
+          }
+        ],
+        "diff": {
+          "Temp_Avatar": [
+            14790,
+            191
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 396,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": [
+          {
+            "name": "stasis/native/body",
+            "position": [
+              40,
+              0,
+              -320
+            ],
+            "scale": 0.25,
+            "drawn": 1,
+            "layers": [
+              [
+                "Temp_Avatar",
+                1,
+                5,
+                true,
+                true,
+                false,
+                650000001
+              ]
+            ]
+          }
+        ],
+        "diff": {
+          "Temp_Avatar": [
+            14790,
+            200
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 397,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": [],
+        "diff": {}
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 400,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -0.00119299,
+            71.24750966
+          ]
+        },
+        "t": 952,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "idle",
+          "clip": "sightward_base_idle",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99701,
+          49.01063,
+          -320.00299
+        ],
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -4.85477581,
+            47.36140297
+          ]
+        },
+        "t": 953,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99772,
+          31.6215,
+          -329.42008
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              39.99772,
+              31.6215,
+              -329.42008
+            ],
+            "scale": 0.72,
+            "drawn": 0,
+            "layers": [],
+            "error": [
+              0,
+              0
+            ],
+            "moving": true
+          }
+        ]
+      },
+      {
+        "body": {
+          "posedBounds": [
+            30.8986478,
+            122.46022329
+          ]
+        },
+        "t": 954,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.04791667,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.99639,
+          89.13437,
+          -319.21858
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              39.99639,
+              89.13437,
+              -319.21858
+            ],
+            "scale": 0.72,
+            "drawn": 15,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Flare",
+                4,
+                5,
+                true,
+                false,
+                false,
+                650000001
+              ],
+              [
+                "Snowsparkle",
+                1,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              7e-08,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            30318,
+            230
+          ],
+          "Flare": [
+            7249,
+            220
+          ],
+          "Snowsparkle": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -6.96452237,
+            89.50859128
+          ]
+        },
+        "t": 958,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.23958335,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.97703,
+          89.50859,
+          -320.00941
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              39.97703,
+              89.50859,
+              -320.00941
+            ],
+            "scale": 0.72,
+            "drawn": 15,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Flare",
+                2,
+                5,
+                true,
+                false,
+                false,
+                650000001
+              ],
+              [
+                "Snowsparkle",
+                3,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              1.37e-06,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            20175,
+            183
+          ],
+          "Flare": [
+            63375,
+            71
+          ],
+          "Snowsparkle": [
+            944,
+            147
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -88.10552561,
+            89.50782973
+          ]
+        },
+        "t": 961,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.38333336,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          40.01484,
+          89.50783,
+          -320.00411
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              40.01484,
+              89.50783,
+              -320.00411
+            ],
+            "scale": 0.72,
+            "drawn": 13,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Snowsparkle",
+                3,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              0.0,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            14415,
+            159
+          ],
+          "Snowsparkle": [
+            6127,
+            211
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -138.8528912,
+            89.50501705
+          ]
+        },
+        "t": 963,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.47916669,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          40.01678,
+          89.50502,
+          -320.01035
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              40.01678,
+              89.50502,
+              -320.01035
+            ],
+            "scale": 0.72,
+            "drawn": 11,
+            "layers": [
+              [
+                "IceShards",
+                9,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Snowsparkle",
+                2,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              0.0,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            8169,
+            130
+          ],
+          "Snowsparkle": [
+            4371,
+            131
+          ]
+        }
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -220.48993483,
+            89.50501675
+          ]
+        },
+        "t": 968,
+        "seek": false,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.71875004,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          40.02277,
+          89.50502,
+          -320.01405
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              40.02277,
+              89.50502,
+              -320.01405
+            ],
+            "scale": 0.72,
+            "drawn": 0,
+            "layers": [],
+            "error": [
+              0,
+              0
+            ],
+            "moving": true
+          }
+        ]
+      },
+      {
+        "t": 969,
+        "seek": false,
+        "visible": false,
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              40.02277,
+              89.50502,
+              -320.01405
+            ],
+            "scale": 0.72,
+            "drawn": 0,
+            "layers": [],
+            "error": [
+              0,
+              0
+            ],
+            "moving": true
+          }
+        ]
+      },
+      {
+        "t": 971,
+        "seek": false,
+        "visible": false,
+        "effects": []
+      },
+      {
+        "body": {
+          "posedBounds": [
+            -6.96452237,
+            89.50859128
+          ]
+        },
+        "t": 958,
+        "seek": true,
+        "visible": true,
+        "action": {
+          "profileAsset": "gold_ward",
+          "motionKey": "death",
+          "clip": "sightward_base_idle_death",
+          "time": 0.23958335,
+          "cycle": 0,
+          "layers": []
+        },
+        "tip": [
+          39.97703,
+          89.50859,
+          -320.00941
+        ],
+        "effects": [
+          {
+            "name": "gold_ward/death",
+            "position": [
+              39.97703,
+              89.50859,
+              -320.00941
+            ],
+            "scale": 0.72,
+            "drawn": 15,
+            "layers": [
+              [
+                "IceShards",
+                10,
+                5,
+                true,
+                false,
+                false,
+                650000003
+              ],
+              [
+                "Flare",
+                2,
+                5,
+                true,
+                false,
+                false,
+                650000001
+              ],
+              [
+                "Snowsparkle",
+                3,
+                5,
+                true,
+                false,
+                false,
+                650000002
+              ]
+            ],
+            "error": [
+              1.37e-06,
+              0
+            ],
+            "moving": true
+          }
+        ],
+        "diff": {
+          "IceShards": [
+            20175,
+            183
+          ],
+          "Flare": [
+            63375,
+            71
+          ],
+          "Snowsparkle": [
+            944,
+            147
+          ]
+        }
+      }
+    ]
+  }
+}
