@@ -96,7 +96,11 @@ impl Layers {
                     if (state.action
                         || matches!(
                             state.name,
-                            "heal_aura" | "lightning_shield" | "solar_aegis" | "stasis_target"
+                            "heal_aura"
+                                | "lightning_shield"
+                                | "solar_aegis"
+                                | "golden_aegis"
+                                | "stasis_target"
                         ))
                         && state.serial <= field.tick
                     {
@@ -143,7 +147,7 @@ impl Layers {
                 }
             } else if matches!(
                 old.state.name,
-                "continuous_attack" | "lightning_shield" | "solar_aegis"
+                "continuous_attack" | "lightning_shield" | "solar_aegis" | "golden_aegis"
             ) && last.units.contains_key(&old.owner)
                 && facts.iter().any(|e| e.fact == Fact::Died(old.owner))
             {

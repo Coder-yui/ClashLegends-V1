@@ -60,9 +60,7 @@ static INDEX: LazyLock<(Index<'static>, Vec<Families>)> = LazyLock::new(|| {
                 }
                 match phase {
                     "start" | "voice" => group.start.push(cue),
-                    "enter" if matches!(name, "terrain" | "stealth" | "dormant") => {
-                        group.start.push(cue)
-                    }
+                    "enter" if matches!(name, "terrain" | "stealth") => group.start.push(cue),
                     "release" if name == "continuous_attack" => group.start.push(cue),
                     "end" | "exit" => group.end.push(cue),
                     "sustain" => group.sustain = Some(cue),
@@ -127,10 +125,19 @@ impl Actor {
                         name,
                         family,
                         serial,
-                        release: if kind == "stasis" && name == "stasis_target" {
-                            self.controls.until(Control::Stasis)
-                        } else {
-                            None
+                        release: match (kind, name) {
+                            ("stasis", "stasis_target") => self.controls.until(Control::Stasis),
+                            ("evolution_turret", "fold" | "wake") => {
+                                self.def.lifecycle.sleep.map(|cycle| {
+                                    serial
+                                        + u64::from(if name == "fold" {
+                                            cycle.fold
+                                        } else {
+                                            cycle.wake
+                                        })
+                                })
+                            }
+                            _ => None,
                         },
                         position,
                         looping,
@@ -160,6 +167,11 @@ impl Actor {
         }
         if let Some((start, _)) = self.shields.solar_aegis() {
             add("sun_disc", "solar_aegis", start, true, pos, false);
+        }
+        if key == "demacian_standard" {
+            if let Some(start) = self.shields.golden_aegis_start() {
+                add(key, "golden_aegis", start, true, pos, false);
+            }
         }
         if let Some(start) = self.shields.lightning_start() {
             add(
@@ -221,8 +233,20 @@ impl Actor {
         if s.mobility.in_terrain {
             state("terrain", 0, true);
         }
-        if self.activity == Activity::Dormant {
-            state("dormant", 0, false);
+        if key == "evolution_turret" && tick >= self.ready_tick {
+            // Only actual transitions own a shutdown or wake sound. The motor
+            // keeps its playhead through repeated attacks and instant repairs.
+            match self.activity {
+                Activity::Folding => state("fold", self.since, false),
+                Activity::Waking => state("wake", self.since, false),
+                Activity::Idle
+                | Activity::Windup
+                | Activity::Recover
+                | Activity::WaitingToAttack => {
+                    state("engine", 0, true);
+                }
+                _ => (),
+            }
         }
         if self.hidden_until > tick {
             state("stealth", 0, false);

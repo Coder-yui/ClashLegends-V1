@@ -28,7 +28,9 @@ export class ClipSelection {
         ? undefined
         // Different swing segments can own distinct shuffle containers.
         // The second and fourth shield strike deliberately share one pool.
-        : sound.kind + "/" + sound.phase + "/" + spec.pool.join(",");
+        : spec.container !== undefined
+          ? "wwise/" + spec.container
+          : sound.kind + "/" + sound.phase + "/" + spec.pool.join(",");
     const identity = container && [container, sound.owner, sound.key, seq].join("/");
     const previous = identity && this.shuffledClips.get(identity);
     const history = container ? this.shuffleHistory.get(container) : undefined;

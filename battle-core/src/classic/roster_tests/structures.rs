@@ -71,6 +71,36 @@ fn sleeping_turret() -> (Battle, Id) {
 }
 
 #[test]
+fn evolution_audio_tracks_only_the_actual_transition() {
+    let (mut b, id) = evolution_field();
+    let sound = |b: &Battle| {
+        b.actors[&id]
+            .audio_states(b.tick)
+            .into_iter()
+            .map(|s| (s.name, s.serial, s.release, s.looping))
+            .collect::<Vec<_>>()
+    };
+    for t in 1..=31 {
+        b.step(&[]);
+        let expected = match t {
+            1..=10 => vec![("engine", 0, None, true)],
+            11..=30 => vec![("fold", 11, Some(31), false)],
+            _ => vec![],
+        };
+        assert_eq!(sound(&b), expected);
+    }
+    b.spawn(Team::Red, Point::new(300., 300.), target_dummy(500))
+        .unwrap();
+    for _ in 0..20 {
+        b.step(&[]);
+        assert_eq!(sound(&b), vec![("wake", 32, Some(52), false)]);
+    }
+    b.step(&[]);
+    assert_eq!(b.actors[&id].activity, Activity::Windup);
+    assert_eq!(sound(&b), vec![("engine", 0, None, true)]);
+}
+
+#[test]
 fn evolution_turret_alert_and_attack_have_separate_inclusive_edges() {
     let (mut b, id) = sleeping_turret();
     let dummy = target_dummy(500);
@@ -155,6 +185,10 @@ fn evolution_turret_interrupts_folding_and_waits_after_control_ends() {
         for _ in 0..14 {
             b.step(&[]);
             assert_eq!(b.actors[&id].activity, Activity::Idle);
+            assert!(!b.actors[&id]
+                .audio_states(b.tick)
+                .iter()
+                .any(|s| matches!(s.name, "fold" | "wake")));
         }
         b.step(&[]);
         assert_eq!(b.actors[&id].activity, Activity::Folding);

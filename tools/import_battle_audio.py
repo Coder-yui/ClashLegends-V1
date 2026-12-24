@@ -410,6 +410,19 @@ def main():
             sources.append(local_audio / path)
             provenance.append(origin)
 
+    engine = len(sources)
+    path = "units/evolution_turret/HeimerdingerEngineAudio_567747790.flac"
+    sources.append(local_audio / path)
+    provenance.append(native_source(path, "Play_sfx_HeimerTYellow_HeimerdingerEngineAudio_OnBuffActivate", "声音层", -25))
+
+    golden = {}
+    for phase, command, media in [("sustain", "Play", 443847257), ("end", "Stop", 751734805)]:
+        path = f"units/demacian_standard/JarvanIVGoldenAegis_{media}.flac"
+        golden[phase] = len(sources)
+        sources.append(local_audio / path)
+        event = f"{command}_sfx_JarvanIV_JarvanIVGoldenAegis_OnBuffActivate"
+        provenance.append(native_source(path, event, f"WEM {media} · 容器", -20))
+
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
         if name.split("/")[0] == "mirror":
@@ -430,6 +443,44 @@ def main():
                 provenance[clip]["wwise"] = (
                     f"Play_sfx_Pantheon_PantheonQMissile_hit_empowered_vfx · WEM {wem}"
                 )
+        if name.split("/")[0] == "demacian_standard":
+            events = data["events"]
+            for phase, container in (("deploy:start", 674080604), ("deploy:release", 261285378),
+                                     ("shield:cast", 119186431)):
+                events[phase].update(shuffle_avoid=0, container=container)
+            # Stop_OnBuffActivate plays its own one-shot while stopping the loop.
+            events["golden_aegis:sustain"] = {
+                "pool": [golden["sustain"]], "bus": "Combat", "volume_db": -20 + native_bus_db,
+                "container": 480550035, "loop_samples": [0, 296162],
+                "fade_out": 0.5, "fade_out_curve": "log3",
+            }
+            events["golden_aegis:end"] = {
+                "pool": [golden["end"]], "bus": "Combat", "volume_db": -20 + native_bus_db,
+                "container": 848283297,
+            }
+        if name.split("/")[0] == "evolution_turret":
+            events = data["events"]
+            # Both attacks use the same WEMs but six different shuffle containers.
+            data["attack_shuffle_avoid"] = 0
+            data["attack_containers"] = {
+                "attack_swing": [4018, 505325266],
+                "attack_launch": [4019, 950607283],
+                "attack_hit": [4020, 487443988],
+            }
+            data["attack_swing_delays"] = [0.1, 0]  # Play 200846064 only
+            for stage in ("deploy:start", "active:cast"):
+                events[stage].update(random_avoid=1, container=491348721)
+            events["death"].update(random_avoid=1, delay=0.06)
+            # Shutdown Off uses the same 5681745/266734436/14511344 as QSpawn
+            # at -15 instead of -9 dB. Keep the shared files and separate selectors.
+            events["fold:sustain"] = events.pop("dormant:enter")
+            events["fold:sustain"].update(random_avoid=1, natural_tail=True, container=339343730)
+            events["wake:sustain"] = events.pop("dormant:exit")
+            events["wake:sustain"].update(random_avoid=1, natural_tail=True, container=1012314737)
+            events["engine:sustain"] = {
+                "pool": [engine], "volume_db": 0, "fade_in": 0.25, "fade_out": 0.25,
+                "loop_samples": [0, 529200],
+            }
         if name.split("/")[0] == "apex_turret":
             events = data["events"]
             # HeimerTBlue BasicAttack containers 2939–2941 each shuffle separately.

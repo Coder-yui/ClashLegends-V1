@@ -22,6 +22,12 @@ import {
 
 type Bank = { bank: number; buffer: AudioBuffer };
 type Slice = ReturnType<typeof clipSlice>;
+const evolutionLabels: Record<string, string> = {
+  "fold:sustain": "进入休眠 · 收起",
+  "wake:sustain": "正在唤醒 · 展开",
+  "engine:sustain": "运转 · 引擎循环",
+  "active:cast": "海克斯修复",
+};
 const mirrorLabels: Record<string, string> = {
   "mirror:mark": "普通 Q · 成镜",
   "mirror:burst": "普通 Q · 引爆",
@@ -63,9 +69,17 @@ const sources: ClipSource[] = sourceData;
 const signed = (db: number) => (db > 0 ? "+" : "") + Number(db.toFixed(2));
 const decibels = (db: number) => signed(db) + " dB";
 
+// QSpawn and Shutdown Off share media, but have different original gains.
+// Attribute the -6 dB correction to the wake event in both the picker and details.
+function nativeGain(id: number, spec: ClipEvent): ClipSource["native"] {
+  if (spec.container === 1012314737)
+    return { stage: "split", fileDb: -9, appliedDb: -6, db: [-15], events: [2328798914] };
+  return sources[id].native;
+}
+
 function gainLabels(id: number, spec: ClipEvent) {
-  const { native, productionDb = 0 } = sources[id];
-  const { stage, db, appliedDb = 0 } = native;
+  const { productionDb = 0 } = sources[id];
+  const { stage, db, appliedDb = 0 } = nativeGain(id, spec);
   const runtimeDb = clipGainDb(id, spec);
   const playbackDb = runtimeDb - appliedDb;
   let original = "待核实";
@@ -85,10 +99,10 @@ function SourceDetails({ id, spec }: { id: number; spec: ClipEvent }) {
     file,
     edit,
     wwise,
-    native,
     layers,
     productionDb = 0,
   } = sources[id];
+  const native = nativeGain(id, spec);
   const { original, project, playbackDb, runtimeDb } = gainLabels(id, spec);
   const placement: Record<string, string> = {
     file: "随事件写入文件",
@@ -107,10 +121,12 @@ function SourceDetails({ id, spec }: { id: number; spec: ClipEvent }) {
     const [start, end] = spec.loop_samples.map(frame => (frame / 44100).toFixed(3));
     playback.push(`对局${spec.random_seek ? "随机起播，" : ""}循环区间 ${start}–${end} 秒`);
   }
+  if (spec.container) playback.push(`Wwise 容器 ${spec.container}`);
+  if (spec.delay) playback.push(`起音延迟 ${spec.delay * 1000} 毫秒`);
   if (spec.fade_in) playback.push(`进入时淡入 ${spec.fade_in} 秒`);
   if (spec.stop_delay) playback.push(`退出后 ${spec.stop_delay} 秒停止`);
   if (spec.fade_out && !spec.natural_tail) {
-    const curve = spec.fade_out_curve === "exp1" ? "Exp1 曲线" : "线性";
+    const curve = spec.fade_out_curve === "exp1" ? "Exp1 曲线" : spec.fade_out_curve === "log3" ? "Log3 曲线" : "线性";
     playback.push(`退出时${curve}淡出 ${spec.fade_out} 秒`);
   }
   return (
@@ -421,8 +437,8 @@ export default function AudioPreview({
     hasAlternate && form === "1",
   );
   const events = useMemo(() => profileSelections(profile).map(({ name, spec }) => ({
-    name: mirrorLabels[name] ?? name, spec,
-  })), [profile]);
+    name: (kind === "evolution_turret" ? evolutionLabels : mirrorLabels)[name] ?? name, spec,
+  })), [kind, profile]);
   if (kind === "interface_audio") {
     return (
       <section className="wb-audio-panel">

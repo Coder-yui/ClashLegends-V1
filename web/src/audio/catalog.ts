@@ -7,6 +7,7 @@ export interface ClipEvent {
   volume_db?: number;
   clip_volume_db?: Partial<Record<string, number>>;
   shuffle_avoid?: number;
+  container?: number;
   random_avoid?: number;
   loop_samples?: number[];
   random_seek?: boolean;
@@ -38,6 +39,8 @@ interface Profile {
   attack_hit_once_by_segment?: boolean[];
   attack_launch_until_impact?: boolean;
   attack_shuffle_avoid?: number;
+  attack_containers?: Record<string, number[]>;
+  attack_swing_delays?: number[];
   attack_swing_lead_time?: number;
   attack_swing_volume_db?: number;
   attack_hit_volume_db?: number;
@@ -67,6 +70,14 @@ export interface Selection {
   name: string;
   spec: ClipEvent;
 }
+function attackSpec(profile: Profile, name: string, index: number, pool: number[], volume_db: number): ClipEvent {
+  const containers = profile.attack_containers?.[name];
+  const delays = name === "attack_swing" && profile.attack_swing_delays;
+  return { pool, volume_db, shuffle_avoid: profile.attack_shuffle_avoid,
+    ...(containers?.length && { container: containers[index % containers.length] }),
+    ...(delays && delays.length && { delay: delays[index % delays.length] }) };
+}
+
 export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
   const profile = profileForSound(s.kind, s.team, s.form, viewer);
   const events = profile.events ?? {};
@@ -83,7 +94,7 @@ export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
   const segment = (pools?: number[][]) =>
     pools?.length ? pools[index % pools.length] : undefined;
   const pool = (name: string, ids?: number[], volume_db = 0) => {
-    if (ids?.length) add(name, { pool: ids, volume_db, shuffle_avoid: profile.attack_shuffle_avoid });
+    if (ids?.length) add(name, attackSpec(profile, name, index, ids, volume_db));
   };
   // The swing and the moving missile each own a recoverable, non-looping
   // layer. Only per-target impacts are one-shots, including posthumous hits.
@@ -224,7 +235,9 @@ export function profileSelections(profile: Profile): Selection[] {
     profile.attack_hit_volume_db,
   );
   const segments = (name: string, pools?: number[][], db = 0) =>
-    pools?.forEach((pool, i) => group(name + " [" + (i + 1) + "]", pool, db));
+    pools?.forEach((pool, i) => {
+      if (pool.length) selections.push({ name: name + " [" + (i + 1) + "]", spec: attackSpec(profile, name, i, pool, db) });
+    });
   segments(
     "attack_swing",
     profile.attack_swing,

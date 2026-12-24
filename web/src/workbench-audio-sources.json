@@ -19322,5 +19322,46 @@
         2007925316
       ]
     }
+  },
+  {
+    "file": "units/evolution_turret/HeimerdingerEngineAudio_567747790.flac",
+    "wwise": "Play_sfx_HeimerTYellow_HeimerdingerEngineAudio_OnBuffActivate · 声音层 -25 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -29
+      ],
+      "events": [
+        2249421836
+      ]
+    }
+  },
+  {
+    "file": "units/demacian_standard/JarvanIVGoldenAegis_443847257.flac",
+    "wwise": "Play_sfx_JarvanIV_JarvanIVGoldenAegis_OnBuffActivate · WEM 443847257 · 容器 -20 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -24
+      ],
+      "appliedDb": -24,
+      "events": [
+        2882479871
+      ]
+    }
+  },
+  {
+    "file": "units/demacian_standard/JarvanIVGoldenAegis_751734805.flac",
+    "wwise": "Stop_sfx_JarvanIV_JarvanIVGoldenAegis_OnBuffActivate · WEM 751734805 · 容器 -20 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -24
+      ],
+      "appliedDb": -24,
+      "events": [
+        2497578341
+      ]
+    }
   }
 ]

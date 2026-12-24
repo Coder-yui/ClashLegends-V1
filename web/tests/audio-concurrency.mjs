@@ -454,9 +454,37 @@ try {
     frame(2860, [spear("death", 2860)]);
     const pantheon = heard(traces).map(t => [t.selection.name, t.sound.segment, t.clip,
       t.sound.position.x, t.selection.spec.volume_db, t.offset]);
+    audio.reset(seq);
+    audio.prepare(base, ["evolution_turret"]);
+    while (audio.preparing) await wait(10);
+    traces.length = 0;
+    const turret = (phase, key, segment = 0) => ({
+      ...sound(72, 50, phase, "evolution_turret"), key, segment, loop: phase === "engine:sustain",
+    });
+    const engine = turret("engine:sustain", 3000);
+    frame(3000, [turret("windup", 3000)], [engine]);
+    frame(3001, [], [engine], [{kind: "attackCancelled", data: {id: 72, start: 3000}}]);
+    frame(3002, [], [engine]);
+    for (let i = 0; i < 6; ++i) {
+      const at = 3020 + i * 20;
+      frame(at, [turret("windup", at, i)], [engine]);
+      frame(at + 2, [], [engine]);
+    }
+    const fold = {...turret("fold:sustain", 3140), release: 3160};
+    frame(3140, [], [fold]);
+    frame(3145);
+    frame(3150);
+    frame(3160, [], [turret("wake:sustain", 3155)]);
+    frame(3175, [], [turret("engine:sustain", 3175)]);
+    frame(3180, [turret("death", 3180)]);
+    frame(3182);
+    const evolution = {
+      onsets: onsets().map(([, name, tick, , offset]) => [name, tick, offset]),
+      sounds: heard(traces).map(t => [t.selection.name, t.tick, t.clip]),
+    };
     audio.dispose();
     return {
-      preloaded, finished, admitted, swapped,
+      preloaded, finished, admitted, swapped, evolution,
       solar, sword, pantheon, arrival,
       one,
       crowd,
@@ -513,6 +541,15 @@ try {
   assert.deepEqual(swings.caught, [[20, 25]]);
   assert.deepEqual(swings.heard, [[20, 20]]);
   assert.deepEqual(swings.restart, [[24, 33]]);
+  assert.deepEqual(result.evolution.onsets, [
+    ["engine:sustain", 3000, 0], ["fold:sustain", 3140, 0],
+    ["wake:sustain", 3155, .25], ["engine:sustain", 3175, 0],
+  ]);
+  const attacks = result.evolution.sounds.filter(([name]) => name === "attack_swing");
+  assert.deepEqual(attacks.map(([, t]) => t), [3022, 3040, 3062, 3080, 3102, 3120]);
+  for (const side of [0, 1])
+    assert.equal(new Set(attacks.filter((_, i) => i % 2 === side).map(a => a[2])).size, 3);
+  assert.deepEqual(result.evolution.sounds.at(-1).slice(0, 2), ["death", 3181.2]);
   assert.deepEqual(result.preloaded, [false, true, true, false, true, true, false, true, true]);
   const scale = 240 / 1350, launch = .8, plant = 1;
   const dive = 1.15, slam = 1.55, shock = slam + .74;

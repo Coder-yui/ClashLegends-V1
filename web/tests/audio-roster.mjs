@@ -74,6 +74,31 @@ try {
     }
   }
   for (const team of [0, 1]) {
+    const flag = profileForSound("demacian_standard", team).events;
+    for (const [phase, count] of [["deploy:start", 3], ["deploy:release", 3], ["shield:cast", 2]]) {
+      assert.equal(flag[phase].shuffle_avoid, 0);
+      assert.equal(flag[phase].pool.length, count);
+    }
+    assert.equal(flag["deploy:release"].action_time, .5);
+    const w = flag["golden_aegis:sustain"];
+    assert.deepEqual([w.loop_samples, w.fade_out, w.fade_out_curve, w.volume_db],
+      [[0, 296162], .5, "log3", -24]);
+    assert.equal(flag["golden_aegis:end"].container, 848283297);
+    const small = profileForSound("evolution_turret", team);
+    for (const segment of [0, 1, 2, 3]) {
+      const [cast, flight, hit] = ["windup", "release", "hit"].map(phase =>
+        soundEvents({kind: "evolution_turret", phase, team, segment})[0].spec);
+      assert.deepEqual([cast.delay, cast.container, flight.container, hit.container], segment % 2 ?
+        [0, 505325266, 950607283, 487443988] : [.1, 4018, 4019, 4020]);
+      for (const spec of [cast, flight, hit]) assert.equal(spec.shuffle_avoid, 0);
+    }
+    const wake = small.events["wake:sustain"];
+    assert.equal(wake.volume_db, -6);
+    assert.deepEqual(wake.pool, small.events["deploy:start"].pool);
+    assert.equal(small.events["dormant:exit"], undefined);
+    assert.equal(small.events.death.delay, .06);
+    const motor = small.events["engine:sustain"];
+    assert.deepEqual([motor.fade_in, motor.fade_out, motor.loop_samples], [.25, .25, [0, 529200]]);
     const selected = (phase, empowered) => soundEvents({ kind: "apex_turret", team, phase, empowered })
       .map(event => event.name);
     assert.deepEqual(selected("windup", false), ["attack_swing"]);

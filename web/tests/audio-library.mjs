@@ -90,6 +90,25 @@ try {
     assert.equal(await button.locator(".wb-source-label").innerText(), "原版增益 " + original);
     assert.equal(await button.locator(".wb-project-gain").innerText(), "项目增益 " + project);
   }
+  await selectCard(page, "evolution_turret");
+  for (const [label, gain, note, count] of [
+    ["进入休眠 · 收起", "-22 dB", /339343730/, 3],
+    ["正在唤醒 · 展开", "-15 dB", /2328798914/, 3],
+    ["运转 · 引擎循环", "-29 dB", /循环区间 0.000–12.000 秒/, 1],
+    ["attack_swing [1]", "-20 dB", /起音延迟 100 毫秒/, 3],
+    ["attack_swing [2]", "-20 dB", /505325266/, 3],
+    ["death", "-21 dB", /起音延迟 60 毫秒/, 3],
+  ]) {
+    for (let i = 1; i <= count; i++) {
+      const button = playButton(label + " 变体 " + i);
+      await gains(button, gain, "0 dB");
+      const before = await page.evaluate(() => window.previewStarts.length);
+      await button.click();
+      await page.waitForFunction(n => window.previewStarts.length > n, before);
+      assert.match(await details.innerText(), note);
+      await playButton("停止").click();
+    }
+  }
   for (const [card, counts] of [
     ["severing_bolt", { launch: 3, warning: 3, impact: 3 }],
     ["pool_of_reflection", { cast: 3, zone_start: 3, zone_sustain: 1, zone_end: 3, shield_end: 3 }],

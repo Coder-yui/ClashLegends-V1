@@ -170,6 +170,13 @@ fn standard_aegis_ownership_and_inclusive_body_edges() {
             (id == flag || granted).then_some(start)
         );
         assert_eq!(
+            a.audio_states(start)
+                .iter()
+                .filter(|s| s.name == "golden_aegis" && s.looping && s.serial == start)
+                .count(),
+            usize::from(id == flag)
+        );
+        assert_eq!(
             a.rates().1,
             if [ally, edge, other, peer, flag].contains(&id) {
                 1250
@@ -200,6 +207,10 @@ fn standard_aegis_ownership_and_inclusive_body_edges() {
         let a = &g.battle.actors[&id];
         assert_eq!(a.shields.total(), 30);
         assert_eq!(a.shields.golden_aegis_start(), None);
+        assert!(!a
+            .audio_states(start)
+            .iter()
+            .any(|s| s.name == "golden_aegis"));
     }
     while g.tick() < start + 60 {
         assert_eq!(

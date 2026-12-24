@@ -84,6 +84,7 @@ function unitOwns(name: string, spec: ClipEvent) {
       "effect_shield",
       "pool_shield",
       "solar_aegis",
+      "golden_aegis",
       "explosive_shield",
     ].includes(family)
   )
@@ -169,12 +170,12 @@ export class BattleAudio {
     const initial = gain.value;
     gain.cancelScheduledValues(now);
     gain.setValueAtTime(initial, now);
-    if (curve === "exp1") {
-      // The original Wwise Exp1 fade uses (t + 1) * t / 2 in linear amplitude.
+    if (curve === "exp1" || curve === "log3") {
+      // Sample Wwise-style fades in linear amplitude. Approximate Log3 with cubic ease-out.
       for (let i = 1; i <= 16; i++) {
         const t = i / 16;
         gain.linearRampToValueAtTime(
-          initial * (1 - ((t + 1) * t) / 2),
+          initial * (curve === "log3" ? (1 - t) ** 3 : 1 - ((t + 1) * t) / 2),
           now + fade * t,
         );
       }
