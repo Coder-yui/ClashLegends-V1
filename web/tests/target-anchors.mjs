@@ -978,6 +978,29 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   await draw(510);
   if (!view.actors.get(501).root.visible || view.actors.get(501).previewBanner?.visible ||
       fx(fall) || !fx(ribbon)?.actor?.drawn) throw Error("pole / flag handoff");
+  const ring = () => view.effects.standardAuras.get(501);
+  await draw(519);
+  if (!ring()?.drawn || ring().drawn > 52) throw Error("missing opening pulse");
+  const front = () => ring().root.geometry.attributes.rect.getZ(1);
+  if (front() >= 360 || front() < 300) throw Error("wave should still be expanding");
+  await draw(520);
+  if (ring()?.start !== 510 || ring().side !== (seat ? 0 : 1)) throw Error("aura start or team");
+  near(front(), 360, "pulse reaches the boundary at readiness");
+  near(ring().root.position.distanceTo(view.actors.get(501).root.position), 0, "aura ground center");
+  near(ring().root.scale.x * 160, rules.demacian_standard.haste_aura_radius, "aura radius");
+  for (const [tick, control] of [[521, "Stun"], [522, "Freeze"], [523, "Stasis"], [524, null]]) {
+    pole.controls = control ? [control] : [];
+    await draw(tick);
+    if (!!ring() !== (control !== "Stasis")) throw Error("aura during " + control);
+  }
+  if (ring().drawn !== 31) throw Error("opening repeated after stasis");
+  const phase = () => {
+    const {rect, spin} = ring().root.geometry.attributes;
+    const n = ring().drawn;
+    return JSON.stringify([n, ...rect.array.subarray(0, n * rect.itemSize), ...spin.array.subarray(0, n * spin.itemSize)]);
+  };
+  await draw(544);
+  const beforeSeek = phase();
   pole.castStart = 540;
   pole.visual = {goldenAegisStart: 540};
   friend.visual = {goldenAegisStart: 540};
@@ -986,6 +1009,7 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     friend.radius = rules.nocturne.radius * growth;
     await draw(544, () => fx(selfShield)?.actor && fx(allyShield)?.actor);
     const flag = view.actors.get(501), host = view.actors.get(502);
+    if (beforeSeek !== phase()) throw Error("aura changed phase on seek or W");
     if (!fx(ribbon)?.actor?.drawn || !fx(nova)?.actor?.drawn) throw Error("snapshot lost cloth or nova");
     near(fx(ribbon).position.distanceTo(flag.socket("root").getWorldPosition(v)), 0, "cloth root");
     near(fx(selfShield).position.distanceTo(flag.root.position), 0, "native W origin");
@@ -1004,7 +1028,16 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     throw Error("allied W and the native self shell must expire independently");
   pole.visual = {};
   await draw(600);
-  if (fx(selfShield) || fx(nova) || !fx(ribbon)?.actor?.drawn) throw Error("W cleanup");
+  if (fx(selfShield) || fx(nova) || !fx(ribbon)?.actor?.drawn || !ring()?.drawn) throw Error("W cleanup");
+  view.effects.quality = "off";
+  await draw(601);
+  if (ring()) throw Error("aura enabled with effects off");
+  view.effects.quality = "low";
+  await draw(602);
+  if (ring()?.drawn !== 22) throw Error("aura quality change");
+  pole.hp = 0;
+  view.render({...frame, tick: 603}, 603);
+  if (ring()) throw Error("aura survived death");
   view.dispose();
   canvas.remove();
   return { heights, discSamples, turretSamples };

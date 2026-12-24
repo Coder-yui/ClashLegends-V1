@@ -1,3 +1,4 @@
+import { standardAuraSystem } from "../bindings/demacian-standard";
 import { arrivalIndicators, arrivalScale, spearSeconds } from "../bindings/pantheon-arrival";
 import { sourceSize } from "../effects/size/spell-references";
 import { unitSkillRange, type Contour } from "./skill-range";
@@ -64,6 +65,10 @@ export function workbenchEffectRange(
   const rule = rules[kind];
   if (!rule) return;
   if (rule.type !== "spell") {
+    if (system === standardAuraSystem) {
+      const radius = data.demacian_standard.haste_aura_radius;
+      return { label: `攻速光环半径 ${radius}`, radius, scale: 1 };
+    }
     if (system === "apex_turret/blast") {
       const radius = data.apex_turret.splash_radius;
       return { label: `爆炸半径 ${radius}`, radius, scale: 1 };

@@ -1,3 +1,5 @@
+import { standardAuraSystem, standardFlagScale, standardLandingSeconds } from "../bindings/demacian-standard";
+import { StandardAura, auraLayers } from "../effects/special/standard-aura";
 import { MirrorPreview } from "./mirror-preview";
 import { impactCenters } from "../effects/bindings/attack-impact";
 import { plantedSpearLayers, arrivalFlight, arrivalHandoff, arrivalSampleAge } from "../effects/special/pantheon-arrival";
@@ -45,7 +47,7 @@ import { previewFloor } from "../terrain/terrain";
 import { sizeDescription, sizePolicy } from "../effects/size/policy";
 import { GroundMarks } from "../models/unit-ground-marks";
 import {
-  continuousEmission,
+  continuousEmission, effectPhase,
   freezeRimLayers,
   electrocute,
   electrocuteHeight,
@@ -57,7 +59,7 @@ import {
 import { Choice } from "../controls";
 import type { Skill } from "../platform/api";
 import { ApexArtillery, apexBeamFlight, apexDeathPath, beamTravelTime, beamWarmup, blastHeight } from "../effects/special/apex-artillery";
-import { artilleryLabels, workbenchEffectGroups, type EffectGroup } from "./effect-groups";
+import { customEffectLabels, workbenchEffectGroups, type EffectGroup } from "./effect-groups";
 import { VoidRegeneration } from "../effects/special/void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "../bindings/tidal-wave";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
@@ -76,7 +78,7 @@ import recipes from "../../../content/effect_recipes.json" with { type: "json" }
 import maps from "../../../content/maps.json" with { type: "json" };
 import { associatedSystems, receiverHitSystems, siegeCharge, skinIdleHost, wallopSwing } from "../effects/bindings/units";
 
-const { sun_disc, tidal_wave, voidfish_ranged_single } = battleRules;
+const { sun_disc, demacian_standard, tidal_wave, voidfish_ranged_single } = battleRules;
 
 const minZoom = 0.2;
 const maxZoom = 4;
@@ -162,7 +164,7 @@ const EffectPicker = memo(function EffectPicker({ groups, value, select }: {
   const [filter, setFilter] = useState("");
   const current = groups.find(g => g.name === filter && g.systems.includes(value));
   const items = (current ? [current] : groups).flatMap(g =>
-    g.systems.map(id => ({ id, name: artilleryLabels[id] ?? id, sectionLabel: !current && groups.length > 1 ? g.name : undefined })));
+    g.systems.map(id => ({ id, name: customEffectLabels[id] ?? id, sectionLabel: !current && groups.length > 1 ? g.name : undefined })));
   const index = items.findIndex(item => item.id === value);
   function chooseGroup(group?: EffectGroup) {
     setFilter(group?.name ?? "");
@@ -185,7 +187,7 @@ const EffectPicker = memo(function EffectPicker({ groups, value, select }: {
         </div>
       )}
       <div className="wb-fx-switch">
-        <Choice compact label={groups.some(g => g.systems.some(id => artilleryLabels[id])) ? "特效选择" : "原生特效"} value={value} onChange={select} items={items} />
+        <Choice compact label={groups.some(g => g.systems.some(id => customEffectLabels[id])) ? "特效选择" : "原生特效"} value={value} onChange={select} items={items} />
         {items.length > 1 && <>
           <button type="button" aria-label="上一个特效" disabled={index <= 0}
             onClick={() => select(items[index - 1].id)}>‹</button>
@@ -210,8 +212,12 @@ export function EffectInspector({
   members: string[];
   groups: EffectGroup[];
 }) {
-  const [name, select] = useState(groups[0].systems[0]);
-  const custom = artilleryLabels[name];
+  const [name, select] = useState(() => {
+    const initial = new URLSearchParams(location.search).get("effect");
+    return initial && groups.some(g => g.systems.includes(initial)) ? initial : groups[0].systems[0];
+  });
+  const standardAura = name === standardAuraSystem;
+  const custom = customEffectLabels[name];
   const shell = name === "apex_turret/shell";
   const laser = name === "heimerdinger/charged";
   const collapse = name === "apex_turret/death";
@@ -236,11 +242,12 @@ export function EffectInspector({
     [kind, memberKey, name]);
   const selected = mounts.find(m => mountLabel(m) === hostKey) ?? mounts.find(m => m.team === team) ?? mounts[0];
   const mount = onModel ? selected : undefined;
+  const auraSide = standardAura ? selected?.team ?? team : undefined;
   const swipe = selected?.profile.asset === "tibbers" && name.startsWith("airdrop_bear/swipe") ? selected : undefined;
   const [playing, play] = useState(true),
     [age, seek] = useState(0),
     [duration, length] = useState(1);
-  const continuous = !mount?.flight && continuousEmission(name);
+  const continuous = standardAura || (!mount?.flight && continuousEmission(name));
   const [layers, list] = useState<string[]>([]),
     [muted, mute] = useState(new Set<string>());
   const previewMuted = useMemo(() => name === "freeze/iceborn"
@@ -325,7 +332,8 @@ export function EffectInspector({
     let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
     let halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
     if (custom) {
-      halfHeight = shell ? battleRules.apex_turret.range * .61 : battleRules.apex_turret.splash_radius * 2;
+      halfHeight = standardAura ? maxRadius * 1.18 :
+        shell ? battleRules.apex_turret.range * .61 : battleRules.apex_turret.splash_radius * 2;
       halfWidth = halfHeight;
     }
     let focusHeight = shell ? blastHeight : 0;
@@ -379,6 +387,7 @@ export function EffectInspector({
       lastRead = 0;
     const mountedActors: ParticleActor[] = [];
     let artillery: ApexArtillery | undefined;
+    let aura: StandardAura | undefined;
     let regeneration: VoidRegeneration | undefined;
     let rig: ActorModel | undefined;
     list([]);
@@ -479,7 +488,44 @@ export function EffectInspector({
         return drawn;
       });
     };
+    async function showStandardAura(model?: ActorModel) {
+      const flag = "demacian_standard/flag";
+      const track = model ? await library.load(flag) : undefined;
+      if (!alive) return;
+      const ring = new StandardAura(auraSide ?? 0);
+      aura = ring;
+      scene.add(ring.root);
+      list(auraLayers);
+      surface.dataset.scale = String(ring.root.scale.x);
+      surface.dataset.team = String(ring.side);
+      const node = model?.socket("root");
+      const cloth = track && new ParticleActor(flag, track);
+      if (model && cloth) {
+        if (!node) throw new Error("军旗缺少旗面挂骨");
+        if (model.previewBanner) model.previewBanner.visible = false;
+        mountedActors.push(cloth);
+        cloth.root.scale.setScalar(standardFlagScale);
+        scene.add(cloth.root);
+        setSkinName("demacian_standard");
+        surface.dataset.model = "demacian_standard";
+      }
+      const noMutedLayers = new Set<string>();
+      const travel = Math.max(0, demacian_standard.deploy_time - standardLandingSeconds);
+      animate(travel + demacian_standard.lifespan, () => {
+        const opt = options.current;
+        if (model && node && cloth && track) {
+          model.mixer.setTime(time.current);
+          model.root.updateMatrixWorld(true);
+          node.getWorldPosition(cloth.root.position);
+          node.getWorldQuaternion(cloth.root.quaternion);
+          camera.getWorldDirection(cloth.viewDirection);
+          cloth.sample(effectPhase(flag, time.current, track.duration), opt.quality, noMutedLayers, false);
+        }
+        return ring.sample(time.current, travel, opt.quality === "low", opt.muted);
+      });
+    }
     async function loadPreview() {
+      if (standardAura && !mount) return showStandardAura();
       if (custom && !mount) {
         showArtillery(new Vector3(0, blastHeight, 0));
         return;
@@ -510,6 +556,7 @@ export function EffectInspector({
           effects.add(regeneration.root);
         }
         scene.add(body, effects, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
+        if (standardAura) return showStandardAura(model);
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
         const reach = Math.max(...[normalRange, enhancedRange].map(r => r ?
           Math.max(r.radius ?? 0, r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
@@ -782,6 +829,7 @@ export function EffectInspector({
         body.removeFromParent();
       }
       for (const native of mountedActors) native.dispose();
+      aura?.dispose();
       artillery?.dispose();
       regeneration?.dispose();
       rig?.dispose();
@@ -796,7 +844,18 @@ export function EffectInspector({
       renderer.dispose();
       if (!surface.isConnected) renderer.forceContextLoss();
     };
-  }, [name, continuous, normalRange, enhancedRange, mount]);
+  }, [name, continuous, normalRange, enhancedRange, mount, auraSide]);
+  const hostSettings = <>
+    {(mount || standardAura) && selected && mounts.length > 1 &&
+      <Choice label={mount ? "挂载模型" : "光环阵营"} value={mountLabel(selected)} onChange={setHostKey}
+        items={mounts.map(m => ({ id: mountLabel(m), name: mountLabel(m) }))} />}
+    {range && showRange && (
+      <div className="wb-fx-measure">
+        <span>{!normalRange && enhancedRange ? "强化 · " : ""}{range.label}（战场单位）</span>
+        {hasVariant && <button type="button" aria-pressed={enhanced} onClick={() => setEnhanced(!enhanced)}>强化</button>}
+      </div>
+    )}
+  </>;
   return (
     <section className="wb-fx">
       <aside>
@@ -823,6 +882,7 @@ export function EffectInspector({
             />
           </label>
         </div>
+        {standardAura && <div className="wb-fx-settings">{hostSettings}</div>}
         <p>战场尺寸 · {layerPolicy ? (follows ?
           `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${usesNativeBoundSize(name) ? "的原生绑定尺寸" : "身高"}调整${follows}` :
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
@@ -831,7 +891,8 @@ export function EffectInspector({
           {name === "evolution_turret/missile" && <p>从 Rocket 追踪目标。挂载时整组沿局部 Z 上移 52，弹速 {battleRules.evolution_turret.projectile_speed}。</p>}
           {name === "evolution_turret/spawn" && <p>仅在海克斯修复时播放，部署和唤醒时不播放。</p>}
           {shell && <p>Attack1 第 12.95 帧从武器骨出弹，射程 {battleRules.apex_turret.range}，速度 {battleRules.apex_turret.projectile_speed}。</p>}
-          {custom && !shell && <p>地面冲击环半径 {battleRules.apex_turret.splash_radius}，火团与余烬持续 0.5 秒。</p>}
+          {standardAura && <p>落地时鼓舞波向外扩散，就绪后光环常驻，半径 {demacian_standard.haste_aura_radius / mapTile} 格。范围内友方部队和普通建筑攻速提升 {Math.round((demacian_standard.haste_aura_multiplier - 1) * 100)}%。</p>}
+          {name === "apex_turret/blast" && <p>地面冲击环半径 {battleRules.apex_turret.splash_radius}，火团与余烬持续 0.5 秒。</p>}
           {laser && mount && <p>Attack_Beam 第 13 帧从武器骨出弹，沿炮台正前方穿透。</p>}
           {collapse && <p>挂载后随 Death 动作从 Root 发射，闪光和火星出生后脱离炮身。</p>}
           {sizeNotes.map(note => <p key={note}>{note}</p>)}
@@ -919,14 +980,7 @@ export function EffectInspector({
             <button type="button" onClick={() => controls.current?.reset()}>复位视角</button>
           </div>
           <span className="wb-fx-grid-size">每格 {mapTile} × {mapTile} 战场单位</span>
-          {mount && mounts.length > 1 && <Choice label="挂载模型" value={mountLabel(mount)} onChange={setHostKey}
-            items={mounts.map(m => ({ id: mountLabel(m), name: mountLabel(m) }))} />}
-          {range && showRange && (
-            <div className="wb-fx-measure">
-              <span>{!normalRange && enhancedRange ? "强化 · " : ""}{range.label}（战场单位）</span>
-              {hasVariant && <button type="button" aria-pressed={enhanced} onClick={() => setEnhanced(!enhanced)}>强化</button>}
-            </div>
-          )}
+          {!standardAura && hostSettings}
         </div>
         {error && <p role="alert">{error}</p>}
         <div className="wb-row">
@@ -949,6 +1003,7 @@ export function EffectInspector({
           >
             后一 Tick
           </button>
+          {standardAura && <button onClick={() => { goto(0); play(true); }}>重播建立</button>}
           <output>
             {continuous ? age.toFixed(2) + (name.startsWith("baron/") ? " s · 强化持续至离场" : " s · 持续发射") : age.toFixed(2) + " / " + duration.toFixed(2) + " s"}
           </output>

@@ -239,6 +239,7 @@ try {
   const sivirShield = .3 * 58.535 / referenceHeights.sivir;
   const superMinion = profileFor({ kind: "super_minion", team: 0 });
   for (const [kind, part, expected, time] of [
+    ["demacian_standard", "haste_aura", 1, 1.1],
     ["demacian_standard", "flag", art.demacian_standard * 40, 2],
     ["demacian_standard", "shield", art.demacian_standard * 40, .3],
     ["sivir", "shield", sivirShield, .3],
@@ -261,7 +262,8 @@ try {
     await dialog.locator('[data-value="' + kind + '"]').click();
     await dialog.getByRole("button", {name: "关闭"}).click();
     const system = kind + "/" + part;
-    await choose("原生特效", system);
+    await choose(kind === "demacian_standard" ? "特效选择" : "原生特效",
+      part === "haste_aura" ? "自制 · 攻速光环" : system);
     if (part.startsWith("swipe")) {
       const attack = part === "swipe1" ? "Attack1 · 右爪下扫" : "Attack2 · 左爪上撩";
       await page.getByText(attack + " · 挂点 Root · 动作开始后 0.3 秒", {exact: true}).waitFor();
@@ -273,6 +275,40 @@ try {
     if (kind === "sivir") assert.equal(await canvas.getAttribute("data-model"), "sivir");
     if (expected) assert.ok(Math.abs(Number(await canvas.getAttribute("data-scale")) - expected) < 1e-5, system + " " + await canvas.getAttribute("data-scale"));
     assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, system);
+    if (part === "haste_aura") {
+      for (const [side, team] of [["红方", "1"], ["蓝方", "0"]]) {
+        await choose("挂载模型", side + " · 德邦军旗");
+        await page.locator('canvas[data-model="demacian_standard"][data-team="' + team + '"]').waitFor();
+        await seek(1.1);
+        assert.equal(await canvas.getAttribute("data-particles"), "31");
+      }
+      await seek(.3);
+      assert.equal(await canvas.getAttribute("data-particles"), "52");
+      const wave = page.getByRole("checkbox", {name: "鼓舞能量波", exact: true});
+      await wave.uncheck();
+      await seek(.3);
+      assert.equal(await canvas.getAttribute("data-particles"), "0");
+      await wave.check();
+      await seek(1.5);
+      assert.equal(await canvas.getAttribute("data-particles"), "27");
+      await button("重播建立").click();
+      await button("暂停特效").waitFor();
+      const rim = page.getByRole("checkbox", {name: "范围金边", exact: true});
+      await rim.uncheck();
+      await seek(1.1);
+      assert.equal(await canvas.getAttribute("data-particles"), "30");
+      await rim.check();
+      await choose("画质", "低");
+      await seek(1.1);
+      assert.equal(await canvas.getAttribute("data-particles"), "22");
+      await choose("画质", "高");
+      await toggle.click();
+      await page.locator('canvas[data-system="' + system + '"]:not([data-model])').waitFor();
+      await choose("光环阵营", "红方 · 德邦军旗");
+      await page.locator('canvas[data-team="1"]:not([data-model])').waitFor();
+      await seek(1.1);
+      await toggle.click();
+    }
     if (part === "regeneration") {
       const lights = button("自制持续光");
       await seek(1.2);
@@ -286,7 +322,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Standard cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
+  console.log("Standard aura, cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
 } finally {
   await browser.close();
 }

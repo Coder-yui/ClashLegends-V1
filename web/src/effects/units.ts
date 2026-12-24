@@ -1,4 +1,5 @@
-import { standardLanding } from "../bindings/demacian-standard";
+import { StandardAura } from "./special/standard-aura";
+import { standardFlagScale, standardLanding } from "../bindings/demacian-standard";
 import { placeTap } from "./bindings/pantheon";
 import { viewTeam } from "../battle/projection";
 import { discShieldRate, discSpawnSeconds } from "../bindings/sun-disc";
@@ -172,7 +173,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     // CameraTrail is the cloth itself. Sample in pole space so a seek or a
     // loop wrap can rebuild the entire ribbon without a history of world poses.
     const flag = scene.place("unit/" + u.id + "/" + name + "/root", name, start,
-      artScales.demacian_standard * 40, u, u.facing, frame, 0, true, false);
+      standardFlagScale, u, u.facing, frame, 0, true, false);
     if (flag) {
       flag.owner = u.id;
       root.getWorldPosition(flag.position);
@@ -182,6 +183,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         effectPhase(name, Math.max(0, frozen - start) / ticksPerSecond, systems[name].duration);
     }
   }
+  for (const aura of scene.standardAuras.values()) aura.root.visible = false;
   for (const { lights } of scene.regeneration.values()) lights.root.visible = false;
   for (const [id, h] of scene.histories)
     if (!units.has(id)) {
@@ -610,6 +612,23 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         const impact = attach("demacian_standard/landing", land);
         if (impact) impact.liveSize = false;
       }
+      // One visual lead-in from pole landing to readiness. Never restart it on a seek or thaw.
+      const ready = u.readyTick ?? start + battleRules.demacian_standard.deploy_time * ticksPerSecond;
+      if (tick >= land && u.hp > 0) {
+        let aura = scene.standardAuras.get(u.id);
+        if (!aura || aura.side !== side || aura.start !== land) {
+          aura?.dispose();
+          aura = new StandardAura(side, land);
+          scene.standardAuras.set(u.id, aura);
+          scene.root.add(aura.root);
+        }
+        pointAt(u, "ground", aura.root.position);
+        aura.root.visible = true;
+        scene.metrics.instances++;
+        scene.metrics.particles += aura.sample(
+          (tick - land) / ticksPerSecond, Math.max(0, ready - land) / ticksPerSecond, scene.quality === "low",
+        );
+      }
       // A baseline has no cast event. Reuse the live event key and original clock.
       if (u.castStart > 0 && tick >= u.castStart)
         for (const {system, scale} of castBindings("demacian_standard.golden-aegis", u.kind)) {
@@ -855,5 +874,10 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       for (const b of castBindings(castingSkill, u.kind))
         if (!(b.system === buffEffects[u.kind] && u.visual?.buff))
           attach(b.system, u.castStart, b.scale, castingSkill !== "gnar.rage-burst");
+  }
+  for (const [id, aura] of scene.standardAuras) {
+    if (aura.root.visible) continue;
+    aura.dispose();
+    scene.standardAuras.delete(id);
   }
 }

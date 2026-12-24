@@ -36,6 +36,16 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "demacian_standard") {
+    const aura = "demacian_standard/haste_aura";
+    assert.deepEqual(byName["常驻"], [aura, "demacian_standard/flag"]);
+    assert(!systems[aura] && !equippedSystems(kind).includes(aura));
+    published.push(aura);
+    assert.equal(workbenchEffectRange(kind, aura, false).radius, rules.demacian_standard.haste_aura_radius);
+    const hosts = effectMounts(kind, group, aura);
+    assert.deepEqual(hosts.map(m => m.team), [0, 1]);
+    for (const host of hosts) assert.deepEqual(host.sockets, [{ground: true}]);
+  }
   if (kind === "evolution_turret") {
     const cast = "evolution_turret/cast", missile = "evolution_turret/missile", repair = "evolution_turret/spawn";
     assert.deepEqual(byName, { "普攻": [cast, missile], "技能 · 海克斯修复": [repair] });

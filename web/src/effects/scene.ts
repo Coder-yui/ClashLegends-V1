@@ -1,3 +1,5 @@
+import { standardAuraSystem } from "../bindings/demacian-standard";
+import type { StandardAura } from "./special/standard-aura";
 import { enhancedSpellHits, previewSpell, spellLayers, type Spell } from "./bindings/spells";
 import { type BodyAnchor } from "../geometry/anchors";
 import { cardMembers, cardSources } from "../bindings/loadout";
@@ -115,6 +117,7 @@ export class EffectScene {
   readonly mirrors = new Map<number, { start: number; system: string; effect: MirrorCast }>();
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   readonly regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
+  readonly standardAuras = new Map<number, StandardAura>();
   readonly artillery = new Map<string, ApexArtillery>();
   round(id: number, start: number, shell: boolean) {
     const key = (shell ? "shot/" : "blast/") + id;
@@ -355,6 +358,11 @@ export class EffectScene {
         ...(i.sampleAge !== undefined && { sampleAge: i.sampleAge }),
         cutoff: i.cutoff,
       }));
+    for (const [id, { root, start, drawn }] of this.standardAuras) {
+      active.push({ key: "unit/" + id + "/" + standardAuraSystem, system: standardAuraSystem, start,
+        scale: root.scale.toArray(), position: root.position.toArray(), orientation: root.quaternion.toArray(),
+        particles: drawn, cutoff: undefined });
+    }
     for (const [key, { start, system, root }] of this.artillery) {
       active.push({ key, system, start, scale: root.scale.toArray(), position: root.position.toArray(),
         orientation: root.quaternion.toArray(), particles: root.children.length, cutoff: undefined });
@@ -399,6 +407,8 @@ export class EffectScene {
     }
     for (const { lights } of this.regeneration.values()) lights.dispose();
     this.regeneration.clear();
+    for (const aura of this.standardAuras.values()) aura.dispose();
+    this.standardAuras.clear();
     for (const { pulse } of this.restoration.values()) pulse.dispose();
     this.restoration.clear();
     for (const item of this.artillery.values()) item.dispose();

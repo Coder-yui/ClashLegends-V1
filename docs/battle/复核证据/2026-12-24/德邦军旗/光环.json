@@ -1,0 +1,443 @@
+{
+  "scenario": "demacian_standard--Red--0",
+  "renderer": "Chrome · BattleModels",
+  "ticks": [
+    1,
+    305
+  ],
+  "landing": 10,
+  "waveAtEdge": 20,
+  "crossfadeEnd": 24,
+  "removed": 259,
+  "frameSize": [
+    960,
+    768
+  ],
+  "pixelComparison": "有光环与隐藏光环两次实绘比对。pixelsChanged 为 RGB 任一通道有变的像素数，maxChannelChange 为最大通道差。",
+  "seat0": [
+    {
+      "tick": 10,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 0
+    },
+    {
+      "tick": 11,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 18
+    },
+    {
+      "tick": 13,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 15,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 17,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 19,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 20,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 79
+    },
+    {
+      "tick": 21,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 83
+    },
+    {
+      "tick": 22,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 83
+    },
+    {
+      "tick": 24,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 31
+    },
+    {
+      "tick": 32,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 31,
+      "pixelsChanged": 276171,
+      "maxChannelChange": 212
+    },
+    {
+      "tick": 44,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 27
+    },
+    {
+      "tick": 60,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 31,
+      "pixelsChanged": 273188,
+      "maxChannelChange": 214
+    },
+    {
+      "tick": 76,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 31
+    },
+    {
+      "tick": 115,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 27
+    },
+    {
+      "tick": 258,
+      "poleVisible": true,
+      "side": 1,
+      "position": [
+        20,
+        0,
+        -300
+      ],
+      "scale": 1,
+      "instances": 27
+    },
+    {
+      "tick": 259,
+      "poleVisible": true,
+      "instances": 0
+    },
+    {
+      "tick": 270,
+      "poleVisible": true,
+      "instances": 0
+    },
+    {
+      "tick": 276,
+      "poleVisible": false,
+      "instances": 0
+    }
+  ],
+  "seat1": [
+    {
+      "tick": 10,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 0
+    },
+    {
+      "tick": 11,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 18
+    },
+    {
+      "tick": 13,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 15,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 17,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 19,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 52
+    },
+    {
+      "tick": 20,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 79
+    },
+    {
+      "tick": 21,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 83
+    },
+    {
+      "tick": 22,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 83
+    },
+    {
+      "tick": 24,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 31
+    },
+    {
+      "tick": 32,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 31,
+      "pixelsChanged": 279841,
+      "maxChannelChange": 185
+    },
+    {
+      "tick": 44,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 27
+    },
+    {
+      "tick": 60,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 31,
+      "pixelsChanged": 278962,
+      "maxChannelChange": 187
+    },
+    {
+      "tick": 76,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 31
+    },
+    {
+      "tick": 115,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 27
+    },
+    {
+      "tick": 258,
+      "poleVisible": true,
+      "side": 0,
+      "position": [
+        -20,
+        0,
+        300
+      ],
+      "scale": 1,
+      "instances": 27
+    },
+    {
+      "tick": 259,
+      "poleVisible": true,
+      "instances": 0
+    },
+    {
+      "tick": 270,
+      "poleVisible": true,
+      "instances": 0
+    },
+    {
+      "tick": 276,
+      "poleVisible": false,
+      "instances": 0
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { standardAuraSystem } from "../bindings/demacian-standard";
 import { tapRange } from "../effects/bindings/pantheon";
 import { ticksAt } from "../battle/time";
 import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../effects/bindings/jinx-effects";
@@ -172,6 +173,10 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const growth = name.startsWith("baron/")
       ? rule?.active_skills?.find(s => s.id?.endsWith(".hand-of-baron"))?.body_scale_multiplier ?? 1 : 1;
     const base = { kind: host, profile, team, alternateForm, radius, growth, scale };
+    if (name === standardAuraSystem) {
+      choices.push({ ...base, sockets: [{ ground: true }] });
+      continue;
+    }
     if (host === "evolution_turret" && name === "evolution_turret/spawn") {
       choices.push({ ...base, sockets: [{ ground: true }], skill: "evolution_turret.hextech-repair" });
       continue;

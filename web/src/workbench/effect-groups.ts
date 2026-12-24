@@ -1,3 +1,4 @@
+import { standardAuraSystem } from "../bindings/demacian-standard";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import {
   associatedSystems,
@@ -13,7 +14,8 @@ import {
 import { skillRangePhases } from "./skill-range";
 import type { Skill } from "../platform/api";
 
-export const artilleryLabels: Readonly<Record<string, string>> = {
+export const customEffectLabels: Readonly<Record<string, string>> = {
+  [standardAuraSystem]: "自制 · 攻速光环",
   "apex_turret/shell": "自制 · 火焰炮弹",
   "apex_turret/blast": "自制 · 范围爆炸",
 };
@@ -43,7 +45,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },
   belveth: { "召唤物 · 虚空鱼": /^voidfish/ },
   blitzcrank: { "机械飞爪": /\/q/ },
-  demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/flag$/ },
+  demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/(flag|haste_aura)$/ },
   ekko: { "被动": /\/anim_p_/ },
   enraged_reksai: { "普攻": /\/buff$/ },
   fiddlesticks: { "普攻": /\/(channel|tether)$/ },
@@ -129,7 +131,8 @@ export function workbenchEffectGroups(
   }
   const grouped = new Map<string, string[]>();
   // Procedural stages don't have a .vfx asset or a native loading entry.
-  const stages = kind === "apex_turret" ? [...Object.keys(artilleryLabels), ...names] : names;
+  const custom = Object.keys(customEffectLabels).filter(id => id.startsWith(kind + "/"));
+  const stages = [...custom, ...names];
   for (const system of stages) {
     const name = owners.get(system) ?? baseGroup(kind, system);
     if (!grouped.has(name)) grouped.set(name, []);
