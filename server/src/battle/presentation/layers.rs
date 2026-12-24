@@ -42,7 +42,7 @@ impl Layers {
     pub fn advance(
         &mut self,
         field: &Snapshot,
-        last: &super::sound::Scene,
+        last: &super::scene::Scene,
         facts: &[clash_battle_core::Event],
     ) -> Vec<Value> {
         let mut next = BTreeMap::new();

@@ -1,6 +1,23 @@
 //! Integer health and per-source shield layers. Lifesteal reads the receipt from
 //! the exact hit, before corpses are removed from the current batch.
-use crate::{Battle, Control, Fact, Id};
+use crate::{classic::Attack, combat::StrikeType, Battle, Control, Fact, Id};
+
+/// Only a primary strike can produce an on-hit receipt. A secondary hit
+/// inherits dodge eligibility, never the primary hit's triggers.
+#[derive(Clone, Copy, Debug)]
+enum Strike {
+    Primary(Attack),
+    Secondary(StrikeType),
+}
+
+impl Strike {
+    fn kind(self) -> StrikeType {
+        match self {
+            Self::Primary(hit) => hit.strike_type(),
+            Self::Secondary(kind) => kind,
+        }
+    }
+}
 
 /// Duration of a single three-cross healing animation at 20 Hz.
 pub(crate) const HEAL_PULSE_TICKS: u64 = 16;
@@ -17,7 +34,7 @@ pub(crate) struct Change {
     sound: Option<(crate::ActionOrigin, &'static str)>,
     contact: Option<crate::AttackSound>,
     group: Option<(crate::ActionOrigin, &'static str, bool)>,
-    attack: Option<crate::classic::Attack>,
+    strike: Option<Strike>,
 }
 impl Change {
     pub fn new(source: Id, target: Id, amount: i32) -> Self {
@@ -33,15 +50,24 @@ impl Change {
             contact: None,
             group: None,
             sound: None,
-            attack: None,
+            strike: None,
         }
     }
-    pub fn attack(source: Id, target: Id, damage: i32, hit: crate::classic::Attack) -> Self {
+    pub fn attack(source: Id, target: Id, damage: i32, hit: Attack) -> Self {
         Self {
-            attack: Some(hit),
+            strike: Some(Strike::Primary(hit)),
             steal: hit.steal,
             ..Self::new(source, target, -damage)
         }
+    }
+    pub fn strike(source: Id, target: Id, damage: i32, kind: StrikeType) -> Self {
+        Self {
+            strike: Some(Strike::Secondary(kind)),
+            ..Self::new(source, target, -damage)
+        }
+    }
+    pub fn secondary_attack(source: Id, target: Id, damage: i32) -> Self {
+        Self::strike(source, target, damage, StrikeType::Basic)
     }
     pub fn contact(mut self, sound: crate::AttackSound) -> Self {
         self.contact = Some(sound);
@@ -88,23 +114,15 @@ impl Change {
     pub fn skill_hit(source: Id, target: Id, amount: i32, steal: f64) -> Self {
         Self {
             steal: (steal * 1000.).round() as u16,
+            strike: Some(Strike::Secondary(StrikeType::Skill)),
             ..Self::delivered(source, target, -amount)
         }
     }
     pub fn drain(source: Id, target: Id, damage: i32, steal: u16) -> Self {
+        // Continuous attacks use the auto-attack clock, with skill contacts.
         Self {
-            credited_spell: None,
-            source,
-            target,
-            amount: -damage,
             steal,
-            check_shield: true,
-            overflow: None,
-            execute: None,
-            contact: None,
-            group: None,
-            sound: None,
-            attack: None,
+            ..Self::strike(source, target, damage, StrikeType::Skill)
         }
     }
 }
@@ -348,7 +366,7 @@ struct Batch {
 struct HitReceipt {
     source: Id,
     target: Id,
-    hit: crate::classic::Attack,
+    hit: Attack,
     requested: i32,
     lost: i32,
 }
@@ -453,8 +471,15 @@ impl Battle {
             mut sound,
             group,
             contact,
-            attack,
+            strike,
         } = input;
+        if strike.map(Strike::kind) == Some(StrikeType::Basic) && self.dodge_attack(target) {
+            return;
+        }
+        let attack = match strike {
+            Some(Strike::Primary(hit)) => Some(hit),
+            _ => None,
+        };
         if let Some(hit) = attack {
             if let Some(sk) = hit.ability.filter(|s| s["kind"] == "bleeding_execute") {
                 let stacks = self
@@ -475,23 +500,6 @@ impl Battle {
                     * rage
                     * (1. + f64::from(stacks) * sk["execute_damage_per_stack"].as_f64().unwrap()))
                 .round() as i32;
-            }
-            if hit
-                .ability
-                .is_none_or(|s| s["strike_type"] != "skill" && s["kind"] != "frontal")
-            {
-                if let Some((end, n, s)) = self
-                    .actors
-                    .get_mut(&target)
-                    .and_then(|a| a.card_state.status.counter.as_mut())
-                {
-                    if *end > self.tick {
-                        *n = n
-                            .saturating_add(1)
-                            .min(s["max_dodges"].as_u64().unwrap_or(5) as u8);
-                        return;
-                    }
-                }
             }
         }
         if amount < 0 && check_shield && self.actors.get(&target).is_some_and(|a| a.hp > 0) {

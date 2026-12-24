@@ -23,6 +23,7 @@ struct CastFields {
     full_resource_result_creation_delay: f64,
     independent_on_creation: bool,
     cast_move_forward: bool,
+    cast_while_controlled: bool,
     cast_locks: Option<Vec<Lock>>,
 }
 
@@ -40,6 +41,7 @@ pub(crate) struct CastDefinition {
     pub lock_move: bool,
     pub anchor: bool,
     pub move_forward: bool,
+    pub while_controlled: bool,
 }
 
 impl CastDefinition {
@@ -82,6 +84,7 @@ impl CastDefinition {
                 .as_ref()
                 .is_some_and(|v| v.contains(&Lock::Contact)),
             move_forward: fields.cast_move_forward,
+            while_controlled: fields.cast_while_controlled,
         })
     }
 }

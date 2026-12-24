@@ -104,7 +104,8 @@ pub(crate) struct StatusState {
     pub(crate) on_block: Option<&'static Value>,
     pub(crate) aura_attack: u16,
     pub(crate) lifesteal: Option<(u64, f64, f64)>,
-    pub(crate) immunity: u64,
+    pub(crate) control_immunity_until: u64,
+    pub(crate) dodge_until: u64,
     pub(crate) last_stealth_break: u64,
     pub(crate) untargetable: u64,
     pub(crate) undying: u64,
@@ -144,6 +145,7 @@ pub(crate) struct LifecycleState {
 
 #[derive(Default, Debug, Clone)]
 pub(crate) struct PresentationState {
+    pub(crate) last_resistance: Option<(crate::Resistance, u64)>,
     pub(crate) persistent_audio_until: u64,
     pub(crate) tower_disable_audio_until: u64,
     pub(crate) visual_action: Option<(&'static str, u64, u64)>,

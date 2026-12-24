@@ -102,13 +102,13 @@ impl Battle {
                     hit.group_sound(source, "@hit", false)
                 });
             }
-            let b = self.actors.get_mut(&id).unwrap();
+            let b = &self.actors[&id];
             if !matches!(b.def.role, Role::Troop | Role::Building) {
                 continue;
             }
             if let Some(duration) = s["slow_duration"].as_f64() {
-                b.apply_slow(
-                    self.tick,
+                self.apply_slow(
+                    id,
                     ctx.caster,
                     (1000. * stat(s, "slow_multiplier", 1.)).round() as u16,
                     if b.def.role == Role::Troop {

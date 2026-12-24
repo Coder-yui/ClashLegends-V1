@@ -1,7 +1,41 @@
 //! Control application, interruption and frozen-pose capture.
 use super::*;
 
+/// Valid contacts can be resisted. Invalid contacts return an error even in the lab.
+pub(crate) enum ControlOutcome {
+    Applied,
+    Resisted,
+}
+
+impl Actor {
+    pub(crate) fn accepts_status(&self, tick: u64) -> bool {
+        self.def.role != Role::Nexus && self.untargetable_until() <= tick
+    }
+}
+
 impl Battle {
+    pub(crate) fn cleanse_controls(&mut self, id: Id) {
+        let Some(a) = self.actors.get_mut(&id) else {
+            return;
+        };
+        if a.has(Control::Stasis) {
+            return;
+        }
+        a.controls = Default::default();
+        a.finish_control_presentation(self.tick);
+        a.slows = Default::default();
+        a.blind = 0;
+        a.field_shift = Point::default();
+        if a.flight.is_some_and(|f| f.kind != motion::MotionKind::Dash) {
+            let blocks = movement::blockers(&self.actors);
+            let a = self.actors.get_mut(&id).unwrap();
+            if movement::settle(&self.map, &blocks, a) {
+                a.activity = Activity::Idle;
+                a.contact.rejoin = true;
+            }
+        }
+    }
+
     pub fn control(&mut self, id: Id, kind: Control, ticks: u32) -> Result<(), Error> {
         self.control_from(id, kind, 0, ticks)
     }
@@ -28,6 +62,20 @@ impl Battle {
         ticks: u32,
         first_tick: u64,
     ) -> Result<(), Error> {
+        match self.try_control(id, kind, source, ticks, first_tick)? {
+            ControlOutcome::Applied => Ok(()),
+            ControlOutcome::Resisted => Err(Error::Controlled),
+        }
+    }
+
+    pub(crate) fn try_control(
+        &mut self,
+        id: Id,
+        kind: Control,
+        source: Id,
+        ticks: u32,
+        first_tick: u64,
+    ) -> Result<ControlOutcome, Error> {
         if ticks == 0 {
             return Err(Error::InvalidDefinition);
         }
@@ -41,15 +89,14 @@ impl Battle {
                 return Err(Error::NoTarget);
             }
         }
-        let a = self.actors.get_mut(&id).ok_or(Error::NoTarget)?;
-        if a.card_state.status.immunity > self.tick
-            || a.card_state.status.untargetable > self.tick
-            || a.activity.sleep_protected()
-            || a.def.role == Role::Nexus
-            || (a.has(Control::Stasis) && kind != Control::Stasis)
-        {
+        let a = self.actors.get(&id).ok_or(Error::NoTarget)?;
+        if !a.accepts_status(self.tick) || (a.has(Control::Stasis) && kind != Control::Stasis) {
             return Err(Error::Controlled);
         }
+        if self.resists(id, kind.into()) {
+            return Ok(ControlOutcome::Resisted);
+        }
+        let a = &self.actors[&id];
         let cause = control_rules::Cause::from_control(kind);
         let stage = a.current_action_stage(self.tick);
         let previous_flight = a.flight;
@@ -121,6 +168,6 @@ impl Battle {
         if kind == Control::Stasis {
             self.recheck_projectiles_targeting(id);
         }
-        Ok(())
+        Ok(ControlOutcome::Applied)
     }
 }

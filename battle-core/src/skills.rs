@@ -256,10 +256,11 @@ pub(crate) fn activation_locked(a: &Actor, skill: &Skill, tick: u64) -> bool {
     {
         return true;
     }
-    let cleanse = matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s.spec["cleanse_controls"]==true || s.kind == crate::classic::SkillKind::UndyingRage);
+    let while_controlled =
+        matches!(skill.effects.first(), Some(Effect::CardAbility(s)) if s.cast.while_controlled);
     tick < a.skill_ready_tick()
-        || ((!cleanse || a.has(Control::Stasis))
-            && (a.disabled() || a.has(Control::Taunt) || a.has(Control::Silence)))
+        || a.has(Control::Stasis)
+        || (!while_controlled && (a.disabled() || a.has(Control::Taunt) || a.has(Control::Silence)))
 }
 
 pub(crate) fn resolve(

@@ -1,22 +1,9 @@
 //! Audible context is captured from the same seat-visible facts as the models.
-use clash_battle_core::{AttackSound, Fact, Id, Point, Snapshot, Team, UnitView};
+use super::scene::{Pose, Scene, Shot};
+use clash_battle_core::{Fact, Id, Point};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, Copy)]
-pub(super) struct Pose {
-    kind: &'static str,
-    pub(super) air: bool,
-    team: Team,
-    point: Point,
-    attack: AttackSound,
-    action: &'static str,
-    deploying: bool,
-    deploy_at: u64,
-    release: u64,
-    group: Id,
-    stage: u8,
-}
 impl Pose {
     fn cue(&self, owner: Id, phase: &str, point: Point, key: Id) -> Value {
         let mut data = json!(self.attack);
@@ -37,41 +24,6 @@ impl Pose {
         format!("{}:{}", self.action, phase)
     }
 }
-impl From<&UnitView> for Pose {
-    fn from(u: &UnitView) -> Self {
-        let hp = i64::from(u.hp) * 3;
-        let max = i64::from(u.max_hp);
-        Self {
-            kind: u.audio_kind,
-            air: u.air,
-            team: u.team,
-            point: u.position,
-            action: u.cast_action,
-            release: u.attack.map_or(0, |a| a.release),
-            group: u.deployment_group,
-            deploying: u.ready_tick > u.deploy_start,
-            deploy_at: u.deploy_start,
-            attack: u.attack_sound,
-            stage: if hp <= max {
-                2
-            } else if hp <= 2 * max {
-                1
-            } else {
-                0
-            },
-        }
-    }
-}
-#[derive(Clone, Copy)]
-pub(super) struct Shot {
-    source: Pose,
-    owner: Id,
-}
-#[derive(Default)]
-pub(super) struct Scene {
-    pub units: BTreeMap<Id, Pose>,
-    pub shots: BTreeMap<Id, Shot>,
-}
 impl Scene {
     pub fn landings(&self, previous: &Scene, before: Option<u64>, tick: u64) -> Vec<Value> {
         let Some(before) = before else {
@@ -90,38 +42,8 @@ impl Scene {
             .map(|(&id, u)| u.spawn(id))
             .collect()
     }
-
-    pub fn from_field(field: &Snapshot) -> Self {
-        Self {
-            units: field.units.iter().map(|u| (u.id, Pose::from(u))).collect(),
-            shots: field
-                .projectiles
-                .iter()
-                .map(|p| {
-                    (
-                        p.id,
-                        Shot {
-                            owner: p.owner,
-                            source: Pose {
-                                kind: p.source_kind,
-                                air: false,
-                                team: p.team,
-                                point: p.origin,
-                                attack: p.attack_sound,
-                                action: p.cast_action,
-                                deploying: false,
-                                deploy_at: 0,
-                                group: 0,
-                                release: 0,
-                                stage: 0,
-                            },
-                        },
-                    )
-                })
-                .collect(),
-        }
-    }
 }
+
 #[derive(Default)]
 pub(super) struct Step {
     fired: BTreeMap<Id, Shot>,

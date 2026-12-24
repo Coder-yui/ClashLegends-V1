@@ -78,6 +78,11 @@ fn validate_rule(rule: &Value) -> Result<(), String> {
             for (key, value) in options.as_object().ok_or("invalid motion options")? {
                 match key.as_str() {
                     "cross_obstacles" if value.is_boolean() => (),
+                    "unstoppable" | "suppress_movement_slow" | "suppress_attraction"
+                        if kind == "dash" && value.is_boolean() =>
+                    {
+                        ()
+                    }
                     "interrupt_on" if kind != "blink" => {
                         control_rules::Blockers::parse(value, false)?;
                     }

@@ -280,7 +280,7 @@ impl Actor {
         } else {
             self.active_skill_buff(tick)
         };
-        if s.status.immunity > tick && local.is_some_and(|f| f.contains_key("control_immunity")) {
+        if self.control_immune(tick) && local.is_some_and(|f| f.contains_key("control_immunity")) {
             state("control_immunity", 0, false);
         } else if active_buff {
             state("active_buff", 0, false);

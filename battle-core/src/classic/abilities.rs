@@ -49,10 +49,16 @@ impl Battle {
         use super::SkillKind;
         let s = ability.spec;
         let tick = self.tick;
+        if s["cleanse_controls"] == true {
+            self.cleanse_controls(ctx.caster);
+        }
         let Some(a) = self.actors.get_mut(&ctx.caster) else {
             return;
         };
         let duration = u64::from(ceil_ticks(stat(s, "duration", 0.)));
+        if s["dodge"] == true {
+            a.card_state.status.dodge_until = tick + duration;
+        }
         match ability.kind {
             SkillKind::MovementStrike => {
                 a.card_state.mobility.prepared_charge = Some(s);
@@ -288,12 +294,7 @@ impl Battle {
                 a.card_state.status.buff_start = tick;
                 a.card_state.status.buff_spec = Some(s);
                 if s["control_immunity"] == true {
-                    a.card_state.status.immunity = tick + duration;
-                    if s["cleanse_controls"] == true {
-                        a.controls = Default::default();
-                        a.finish_control_presentation(self.tick);
-                        a.slows = Default::default();
-                    }
+                    a.card_state.status.control_immunity_until = end;
                 }
                 if s.get("shield").is_some() {
                     let expires = if permanent {
@@ -435,8 +436,8 @@ impl Battle {
                         && s.get("slow_duration").is_some()
                         && !self.consume_effect_shield(id)
                     {
-                        self.actors.get_mut(&id).unwrap().apply_slow(
-                            self.tick,
+                        self.apply_slow(
+                            id,
                             ctx.caster,
                             (stat(s, "slow_multiplier", 1.) * 1000.).round() as u16,
                             1000,

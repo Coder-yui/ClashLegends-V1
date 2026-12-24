@@ -199,6 +199,7 @@ impl Battle {
             } else {
                 slow_radius.unwrap_or(0.)
             };
+            let mut slowed = Vec::new();
             for b in self.actors.values_mut() {
                 if b.id == id
                     || (b.team == team) != haste
@@ -215,14 +216,17 @@ impl Battle {
                         .aura_attack
                         .max((1000. * stat(s, "haste_aura_multiplier", 1.)).round() as u16);
                 } else {
-                    b.apply_slow(
-                        self.tick,
-                        id,
-                        (1000. * stat(s, "debuff_aura_move_multiplier", 1.)).round() as u16,
-                        (1000. * stat(s, "debuff_aura_attack_multiplier", 1.)).round() as u16,
-                        self.tick + 1,
-                    );
+                    slowed.push(b.id);
                 }
+            }
+            for target in slowed {
+                self.apply_slow(
+                    target,
+                    id,
+                    (1000. * stat(s, "debuff_aura_move_multiplier", 1.)).round() as u16,
+                    (1000. * stat(s, "debuff_aura_attack_multiplier", 1.)).round() as u16,
+                    self.tick + 1,
+                );
             }
         }
     }

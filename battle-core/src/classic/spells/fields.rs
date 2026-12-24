@@ -220,7 +220,11 @@ impl SpellCast {
                             .on_sound(sound, "spell:execute"),
                     );
                 }
-                if tick < self.last && a.def.role == Role::Troop && a.flight.is_none() {
+                if tick < self.last
+                    && a.def.role == Role::Troop
+                    && !battle.resists(id, crate::resistance::Incoming::Attraction)
+                    && battle.actors[&id].accepts_attraction()
+                {
                     self.pull_starts
                         .insert(id, previous_pulls.get(&id).copied().unwrap_or(tick));
                     let delta = center - pos;
@@ -228,6 +232,7 @@ impl SpellCast {
                         * delta
                             .length()
                             .min(crate::time::per_tick(number(s, "pull_speed", 0.)));
+                    let a = battle.actors.get_mut(&id).unwrap();
                     a.field_shift = a.field_shift + step;
                 }
             } else {

@@ -13,6 +13,18 @@ pub(crate) struct Body {
     pub hidden: bool,
     pub sanctuary: Option<crate::status::Sanctuary>,
 }
+impl Actor {
+    // Turret sleep ends on an activity transition, independently of timed effects.
+    // Stasis is tracked separately because it has its own interaction and HUD rules.
+    pub(crate) fn untargetable_until(&self) -> u64 {
+        if self.activity.sleep_protected() {
+            u64::MAX
+        } else {
+            self.card_state.status.untargetable
+        }
+    }
+}
+
 impl From<&Actor> for Body {
     fn from(a: &Actor) -> Self {
         Self {
@@ -22,9 +34,8 @@ impl From<&Actor> for Body {
             layer: a.def.layer,
             role: a.def.role,
             team: a.team,
-            isolated: a.has(Control::Stasis)
-                || a.card_state.status.untargetable > 0
-                || a.activity.sleep_protected(),
+            // The tick's status pass has already cleared expired deadlines.
+            isolated: a.has(Control::Stasis) || a.untargetable_until() > 0,
             hidden: a.hidden_until > 0,
             sanctuary: a.sanctuary,
         }

@@ -152,7 +152,7 @@ impl Actor {
             } else {
                 self.active_skill_buff(tick)
             },
-            immune: state.status.immunity > tick,
+            immune: self.control_immune(tick),
             charge: self.def.rules.is_some_and(|s| {
                 s["charge_distance"]
                     .as_f64()

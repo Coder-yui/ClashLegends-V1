@@ -124,55 +124,63 @@ pub(crate) struct Empowerment {
     pub damage: u16,
     pub until: u64,
 }
-impl crate::Actor {
+impl crate::Battle {
     pub(crate) fn apply_slow(
         &mut self,
-        tick: u64,
+        target: Id,
         source: Id,
         movement: u16,
         attack: u16,
         until: u64,
     ) {
-        if movement < NORMAL || attack < NORMAL {
-            self.last_combat_tick = Some(tick);
+        if until <= self.tick
+            || (movement >= NORMAL && attack >= NORMAL)
+            || self.resists(target, crate::resistance::Incoming::Slow)
+        {
+            return;
         }
-        self.slows.apply(source, movement, attack, until);
+        let a = self.actors.get_mut(&target).unwrap();
+        a.last_combat_tick = Some(self.tick);
+        a.slows.apply(source, movement, attack, until);
     }
 
-    pub(crate) fn apply_blind(&mut self, tick: u64, charges: u8) {
-        if charges > 0 {
-            self.last_combat_tick = Some(tick);
-            self.blind = self.blind.max(charges);
+    pub(crate) fn apply_blind(&mut self, target: Id, charges: u8) {
+        if charges == 0
+            || matches!(
+                self.actors[&target].def.action,
+                crate::Action::Beam { .. } | crate::Action::Drain { .. }
+            )
+            || self.resists(target, crate::resistance::Incoming::Blind)
+        {
+            return;
         }
+        let a = self.actors.get_mut(&target).unwrap();
+        a.last_combat_tick = Some(self.tick);
+        a.blind = a.blind.max(charges);
     }
+}
 
+impl crate::Actor {
     pub(crate) fn effective_slows(&self) -> (u16, u16) {
-        let (mut movement, mut attack) = self.slows.rates();
-        if let Some(s) = self.card_state.status.buff_spec {
-            if s["ignore_attack_speed_slow"] == true {
-                attack = NORMAL;
-            }
-            if s["ignore_movement_slow"] == true {
-                movement = NORMAL;
-            }
+        // Existing slows keep their own clocks. Rejected new ones never enter Slows.
+        if self.slow_immune() {
+            (NORMAL, NORMAL)
+        } else {
+            let (movement, attack) = self.slows.rates();
+            let suspended = self.flight.is_some_and(|f| {
+                f.kind == crate::motion::MotionKind::Dash && f.policy.suppress_movement_slow
+            });
+            (if suspended { NORMAL } else { movement }, attack)
         }
-        (movement, attack)
     }
+
     pub fn rates(&self) -> (u16, u16, u16) {
-        let (mut movement, mut attack) = self.slows.rates();
+        let (mut movement, mut attack) = self.effective_slows();
         if let Some((_, _, haste)) = self.card_state.attacks.hit_haste {
             attack = (u32::from(attack) * u32::from(haste) / 1000) as u16;
         }
         if let Some((_, _, rate)) = self.card_state.attacks.burst {
             attack = (f64::from(attack) * rate).round() as u16;
-        }
-        if let Some(s) = self.card_state.status.buff_spec {
-            if s["ignore_attack_speed_slow"] == true {
-                attack = 1000;
-            }
-            if s["ignore_movement_slow"] == true {
-                movement = 1000;
-            }
         }
         if let Some((s, _)) = self.card_state.attacks.empowered {
             movement = (f64::from(movement)

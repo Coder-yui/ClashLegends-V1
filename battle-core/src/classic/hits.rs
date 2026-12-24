@@ -1,7 +1,7 @@
 //! The projectile retains its released attack and selected ability after the
 //! shooter changes forms, uses another charge, or dies.
 use super::units::stat;
-use crate::{vitals::Change, Actor, Battle, Control, Id, Role};
+use crate::{combat::StrikeType, vitals::Change, Actor, Battle, Control, Fact, Id, Role};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -10,10 +10,30 @@ pub struct Attack {
     pub(crate) ability: Option<&'static Value>,
     pub(crate) cycle: u32,
     pub(crate) close: bool,
+    pub(crate) kick: bool,
     pub(crate) buff_splash_radius: f64,
     pub(crate) steal: u16,
 }
 impl Attack {
+    pub(crate) fn strike_type(self) -> StrikeType {
+        match self.ability {
+            Some(s) if s["strike_type"] == "skill" || s["kind"] == "frontal" => StrikeType::Skill,
+            _ => StrikeType::Basic,
+        }
+    }
+
+    /// Check once on release, before splitting a swing into recipients or projectiles.
+    pub(crate) fn blind_miss(self, attacker: &mut Actor, target: Id) -> Option<Fact> {
+        if attacker.blind == 0 || self.strike_type() != StrikeType::Basic {
+            return None;
+        }
+        attacker.blind -= 1;
+        Some(Fact::Missed {
+            source: attacker.id,
+            target,
+        })
+    }
+
     pub(crate) fn splash_radius(self) -> f64 {
         if self
             .ability
@@ -95,6 +115,7 @@ impl Attack {
             ability,
             cycle,
             close: false,
+            kick: false,
             buff_splash_radius: 0.,
             steal: (steal * 1000.).round() as u16,
         }
@@ -359,13 +380,41 @@ impl Battle {
                 self.ground_pulses(ctx, sound, sk);
             }
         }
-        let b = self.actors.get_mut(&target).unwrap();
-        if b.hp > 0 {
-            if role == Role::Troop {
-                b.apply_blind(self.tick, stat(sk, "blind_charges", 0.) as u8);
-                if let Some(slow) = s["on_hit_slow_multiplier"].as_f64() {
-                    b.apply_slow(
+        if self.actors[&target].hp > 0 {
+            // Kick control is part of the attack receipt. A dodge or effect
+            // shield cancels it along with the hit, without cancelling the run.
+            if hit.kick {
+                if let Some(a) = self.actors.get(&source) {
+                    let _ = self.resolve_motion(
+                        target,
+                        a.pos,
+                        a.facing,
+                        crate::Motion::Knockback {
+                            distance: stat(s, "charge_knockback", 40.),
+                            ticks: crate::time::ceil_ticks(stat(
+                                s,
+                                "charge_knockback_duration",
+                                0.5,
+                            )),
+                            mass_cap: 1.,
+                        },
                         self.tick,
+                        s,
+                    );
+                }
+                let _ = self.apply_control(
+                    target,
+                    Control::Stun,
+                    source,
+                    crate::time::ceil_ticks(stat(s, "charge_stun_duration", 1.5)),
+                    self.tick,
+                );
+            }
+            if role == Role::Troop {
+                self.apply_blind(target, stat(sk, "blind_charges", 0.) as u8);
+                if let Some(slow) = s["on_hit_slow_multiplier"].as_f64() {
+                    self.apply_slow(
+                        target,
                         source,
                         (slow * 1000.).round() as u16,
                         1000,
@@ -405,7 +454,7 @@ impl Battle {
                     && (a.pos - pos).length() <= radius + a.def.radius
                     && crate::targeting::Body::from(*a).allows(team.enemy(), source_pos)
             }) {
-                extras.push(Change::new(source, a.id, -damage));
+                extras.push(Change::strike(source, a.id, damage, hit.strike_type()));
             }
         }
     }

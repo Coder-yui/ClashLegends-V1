@@ -73,7 +73,7 @@ impl Actor {
             } else {
                 self.active_skill_buff(tick)
             },
-            immune: self.card_state.status.immunity > tick,
+            immune: self.control_immune(tick),
         }
     }
 }

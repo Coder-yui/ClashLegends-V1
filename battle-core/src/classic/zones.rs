@@ -180,8 +180,8 @@ impl Battle {
                 });
                 let a = self.actors.get_mut(&id).unwrap();
                 if a.def.role != Role::Nexus && duration > 0. {
-                    a.apply_slow(
-                        self.tick,
+                    self.apply_slow(
+                        id,
                         z.ctx.caster,
                         (slow * 1000.) as u16,
                         1000,
@@ -328,10 +328,10 @@ impl Battle {
                     && w.hit.insert(a.id)
                 {
                     damage.push(
-                        Change::new(
+                        Change::secondary_attack(
                             w.ctx.caster,
                             a.id,
-                            -(stat(w.spec, "attack_wave_damage", 0.) as i32),
+                            stat(w.spec, "attack_wave_damage", 0.) as i32,
                         )
                         .on_sound(w.sound, "attack_wave:hit"),
                     );

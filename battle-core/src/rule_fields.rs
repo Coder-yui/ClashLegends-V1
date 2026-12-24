@@ -42,7 +42,7 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     heal_aura_trigger_interval heal_every_hits heal_on_hit_name hit_haste_duration
     hit_haste_max_stacks hit_haste_name hit_haste_per_stack innate_lifesteal_ratio is_building
     is_continuous_attack isolated_attack_multiplier knockback lifespan lifespan_hp_decay
-    magazine_size mass on_hit_max_health_ratio on_hit_passive_name on_hit_slow_duration
+    magazine_size mass motion on_hit_max_health_ratio on_hit_passive_name on_hit_slow_duration
     on_hit_slow_multiplier on_hit_structure_damage permanent_unit_phasing
     position_history_duration pre_deploy_burrow_speed pre_deploy_sweep_damage
     pre_deploy_sweep_deceleration pre_deploy_sweep_distance pre_deploy_sweep_flat_rear
@@ -87,7 +87,7 @@ const FORMATION_FIELDS: &str =
 
 const ABILITY: &str = "cooldown cost kind max_uses name";
 
-const CAST: &str = "cast_action cast_locks id motion uninterruptible_by";
+const CAST: &str = "cast_action cast_locks cast_while_controlled id motion uninterruptible_by";
 
 fn mechanism(kind: &str) -> Option<Fields> {
     Some(match kind {
@@ -95,17 +95,17 @@ fn mechanism(kind: &str) -> Option<Fields> {
         "area_shield" => ("radius shield shield_duration", "slow_duration slow_multiplier"),
         "attack_burst" => ("attack_count damage duration radius tick_interval", "attack_speed_multiplier form_kinds persistent_area"),
         "attack_lifesteal" => ("", "heal_ratio max_health_ratio target_scope"),
-        "bleeding_execute" => ("damage", "execute_damage_per_stack strike_type"),
+        "bleeding_execute" => ("damage strike_type", "execute_damage_per_stack"),
         "blink_nova" => ("cast_duration damage impact_delay length radius", "cost_by_use damage_by_use ground_only landing_extension unlimited_uses"),
         "buff" => ("", "attack_speed_multiplier body_scale_multiplier cast_duration cleanse_controls control_immunity
-    damage_multiplier duration heal_amount heal_ratio health_bonus_ratio ignore_attack_speed_slow
-    ignore_movement_slow impact_delay pause_lifespan permanent piercing_attacks piercing_distance
+    damage_multiplier duration heal_amount heal_ratio health_bonus_ratio dodge slow_immunity
+    impact_delay pause_lifespan permanent piercing_attacks piercing_distance
     projectile_explosion_radius projectile_speed_multiplier range_bonus shield shield_duration
     speed_multiplier target_scope untargetable"),
-        "channeled_attack" => ("duration radius", "strike_type zone_damage zone_duration zone_tick_interval"),
+        "channeled_attack" => ("duration radius strike_type", "zone_damage zone_duration zone_tick_interval"),
         "continuous_area" => ("cast_duration damage duration impact_delay radius tick_interval", "cast_move_forward ground_only heal_ratio requires_full_resource unlimited_uses
     uses_skill_resource"),
-        "counter_strike" => ("damage duration radius", "damage_per_dodge ground_only max_dodges stun_duration"),
+        "counter_strike" => ("damage duration radius", "damage_per_dodge dodge ground_only max_dodges stun_duration"),
         "dash" => ("cast_duration impact_delay length", "ammo_restore dash_backward landing_extension"),
         "dash_strike" => ("cast_duration damage dash_duration impact_delay length", "dash_reference_speed dash_spin ground_only hit_heal on_hit_max_health_ratio
     on_hit_structure_damage radius spin_delay width"),
@@ -113,9 +113,9 @@ fn mechanism(kind: &str) -> Option<Fields> {
         "detonate" => ("cast_duration", "execute_health_ratio"),
         "dual_form" => ("cast_duration damage impact_delay length transform_cast_duration transform_impact_delay", "from_center ground_only stun_duration width"),
         "effect_shield" => ("cast_duration duration impact_delay", "block_attack_speed_multiplier block_haste_duration block_heal"),
-        "empowered_attack" => ("", "attack_count blind_charges bounce_count bounce_distance cast_duration cleave_damage
+        "empowered_attack" => ("strike_type", "attack_count blind_charges bounce_count bounce_distance cast_duration cleave_damage
     cleave_radius empowered_damage_multiplier empowered_speed_multiplier heal_ratio hit_heal
-    damage impact_delay length projectile_piercing projectile_speed radius strike_type stun_duration width"),
+    damage impact_delay length projectile_piercing projectile_speed radius stun_duration width"),
         "explosive_shield" => ("cast_duration damage impact_delay radius shield shield_duration", "ground_only"),
         "forward_area" => ("cast_duration damage impact_delay radius", "forward_distance full_resource_cast_duration full_resource_impact_delay
     full_resource_result_creation_delay independent_on_creation resource_full_damage_multiplier
@@ -131,8 +131,8 @@ fn mechanism(kind: &str) -> Option<Fields> {
     resource_hit_damage_sequences resource_hit_delay_sequences resource_nonfull_cast_gain
     resource_shield_max shield_decay shield_duration shield_on_cast_start stun_duration
     uses_skill_resource"),
-        "movement_strike" => ("cast_duration duration impact_delay", "attack_speed_multiplier charge_attack_range charge_dash_speed charge_impact_radius
-    charge_visual_duration ignore_blind"),
+        "movement_strike" => ("cast_duration duration impact_delay strike_type", "attack_speed_multiplier charge_attack_range charge_dash_speed charge_impact_radius
+    charge_visual_duration"),
         "nova" => ("cast_duration damage radius", "attack_slow_multiplier ground_only impact_delay knockback knockback_duration
     knockback_mass_factor_max radius_from_attack_range slow_duration slow_multiplier stun_duration"),
         "permanent_growth" => ("cast_duration impact_delay radius", "body_scale_multiplier health_bonus_ratio knockback knockback_duration knockback_radius"),
@@ -177,7 +177,7 @@ const FLAGS: &str =
     dash_backward dash_spin deploy_formation_requires_in_bounds deploy_half_only
     deploy_ignore_structures deploy_pocket_requires_both_towers
     execute_buildings fan_inner_arc form_lifetime_after_transition from_center ground_only
-    ignore_attack_speed_slow ignore_blind ignore_movement_slow independent_on_creation is_air
+    cast_while_controlled dodge slow_immunity independent_on_creation is_air
     is_building is_continuous_attack lifespan_hp_decay pause_lifespan permanent
     permanent_unit_phasing persistent_area piercing_attacks projectile_piercing
     projectile_spawn_at_edge projectile_stop_on_hit radius_from_attack_range
@@ -191,7 +191,7 @@ const NAMES: &str =
     death_replacement_id death_spawn_id death_spawn_side deploy_sweep_name deploy_zone
     deployment_formation deployment_upgrade_id description growth_melee_id growth_ranged_id
     heal_on_hit_name hit_haste_name id kind name on_hit_passive_name rush_spawn_id shape size_tier
-    spawn_id spawn_side spell_kind strike_type target_scope timed_revival_id type";
+    spawn_id spawn_side spell_kind target_scope timed_revival_id type";
 
 const ARRAYS: &str = "active_skills attack_damage_multipliers attack_extra_hit_damage_multipliers
     attack_extra_hit_delays attack_lifesteal_ratios attack_passive_multipliers attack_pattern
@@ -238,6 +238,8 @@ fn check(v: &Value, scopes: &[Fields]) -> Result<(), String> {
         }
         let valid = if listed(FLAGS, key) {
             value.is_boolean()
+        } else if key == "strike_type" {
+            matches!(value.as_str(), Some("skill" | "attack"))
         } else if listed(NAMES, key) || key == "formation" {
             value.as_str().is_some_and(|s| !s.trim().is_empty())
         } else if listed(OBJECTS, key) {
@@ -503,6 +505,21 @@ mod tests {
             serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
         for (key, rule) in catalog.as_object().unwrap() {
             validate(rule).unwrap_or_else(|e| panic!("{key}: {e}"));
+        }
+        for (card, index) in [
+            ("darius", 0),
+            ("malzahar", 0),
+            ("xin", 1),
+            ("blitzcrank", 0),
+        ] {
+            let mut unit = catalog[card].clone();
+            unit["active_skills"][index]["strike_type"] = json!("unknown");
+            assert!(validate(&unit).unwrap_err().contains("strike_type"));
+            unit["active_skills"][index]
+                .as_object_mut()
+                .unwrap()
+                .remove("strike_type");
+            assert!(validate(&unit).unwrap_err().contains("missing strike_type"));
         }
         for key in ["hp", "radius", "mass", "heal_every_hits"] {
             let mut invalid = catalog["aatrox"].clone();

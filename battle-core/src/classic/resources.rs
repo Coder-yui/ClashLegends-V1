@@ -298,8 +298,7 @@ impl Actor {
             } else {
                 0
             },
-            untargetable: self.card_state.status.untargetable > tick
-                || self.activity.sleep_protected(),
+            untargetable: self.untargetable_until() > tick,
             wounds: self.grievous_wounds,
             bleed_stacks: self
                 .card_state

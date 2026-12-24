@@ -255,7 +255,7 @@ impl Battle {
                         .get(&id)
                         .is_some_and(|b| Body::from(b).allows(job.ctx.team, job.ctx.origin))
                     {
-                        changes.push(Change::new(job.ctx.caster, id, -n));
+                        changes.push(Change::secondary_attack(job.ctx.caster, id, n));
                     }
                 }
                 Stage::Pulse(left) => {

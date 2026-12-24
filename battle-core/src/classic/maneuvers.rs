@@ -254,7 +254,7 @@ impl Battle {
                         stat(s, "rush_path_damage", stat(s, "damage", 0.)),
                     ) + extra;
                     let origin = self.actors[&id].action_origin();
-                    let hit = Change::delivered(id, other, -(dmg.round() as i32));
+                    let hit = Change::skill_hit(id, other, dmg.round() as i32, 0.);
                     changes.push(match sweep.kind {
                         Kind::Herald => hit.on_sound(origin, "rush:path_hit"),
                         Kind::Terrain => hit.on_sound(origin, "charge:trail_hit"),
@@ -333,12 +333,19 @@ impl Battle {
                     }
                 }
                 Kind::Herald => {
+                    // The automatic rush is a skill. Neither path contacts nor the
+                    // building impact release a basic attack or spend a blind.
                     let Some(target) = sweep.target.filter(|i| self.actors.contains_key(i)) else {
                         continue;
                     };
                     changes.push(
-                        Change::new(id, target, -(stat(s, "rush_building_damage", 0.) as i32))
-                            .on_sound(self.actors[&id].action_origin(), "rush:hit"),
+                        Change::strike(
+                            id,
+                            target,
+                            stat(s, "rush_building_damage", 0.) as i32,
+                            crate::combat::StrikeType::Skill,
+                        )
+                        .on_sound(self.actors[&id].action_origin(), "rush:hit"),
                     );
                     let a = self.actors.get_mut(&id).unwrap();
                     a.hp -=
@@ -376,12 +383,16 @@ impl Battle {
                         a.card_state.presentation.visual_action =
                             Some(("charge_followthrough", self.tick, self.tick + 14));
                     }
-                    let missed = a.blind > 0 && s["ignore_blind"] != true;
-                    if missed {
-                        a.blind -= 1;
+                    let mut hit = super::Attack::release(a, a.card_state.attacks.swing + 1);
+                    if sweep.kind == Kind::Xin {
+                        hit.ability = Some(s);
+                    } else {
+                        hit.kick = true;
+                    }
+                    if let Some(miss) = hit.blind_miss(a, target) {
+                        self.emit(miss);
                     } else {
                         let dmg = stat(a.def.rules.unwrap(), "damage", 0.) as i32;
-                        let hit = super::Attack::release(a, a.card_state.attacks.swing + 1);
                         if sweep.kind == Kind::Xin {
                             a.empowerment = Some(crate::status::Empowerment {
                                 attack: (1000. * stat(s, "attack_speed_multiplier", 1.)) as u16,
@@ -401,32 +412,13 @@ impl Battle {
                                     Change::attack(id, b.id, dmg, hit)
                                         .on_sound(origin, "charge:hit")
                                 } else {
-                                    Change::new(id, b.id, -dmg)
+                                    Change::strike(id, b.id, dmg, hit.strike_type())
                                 });
                             }
                         } else {
                             changes.push(
                                 Change::attack(id, target, dmg, hit)
                                     .on_sound(a.action_origin(), "charge:hit"),
-                            );
-                            let _ = self.resolve_motion(
-                                target,
-                                pos,
-                                facing,
-                                Motion::Knockback {
-                                    distance: stat(s, "charge_knockback", 40.),
-                                    ticks: ceil_ticks(stat(s, "charge_knockback_duration", 0.5)),
-                                    mass_cap: 1.,
-                                },
-                                self.tick,
-                                s,
-                            );
-                            let _ = self.apply_control(
-                                target,
-                                Control::Stun,
-                                id,
-                                ceil_ticks(stat(s, "charge_stun_duration", 1.5)),
-                                self.tick,
                             );
                         }
                     }

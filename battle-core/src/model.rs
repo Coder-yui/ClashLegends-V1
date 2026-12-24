@@ -723,6 +723,10 @@ pub enum Fact {
     },
     FirstWave,
     EffectBlocked(Id),
+    Resisted {
+        target: Id,
+        resistance: crate::Resistance,
+    },
     Spawned(Id),
     SkillImpact {
         caster: Id,

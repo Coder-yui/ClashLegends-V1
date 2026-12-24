@@ -1,0 +1,201 @@
+//! One seat's frame of reference for motion, visual contacts and sound.
+//! A fact that fails the visibility filter must not advance this seat's cursor.
+use clash_battle_core::{AttackSound, Event, Fact, Id, Point, Snapshot, Team, UnitView};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Copy)]
+pub(super) struct Pose {
+    pub(super) kind: &'static str,
+    pub(super) air: bool,
+    pub(super) team: Team,
+    pub(super) point: Point,
+    pub(super) attack: AttackSound,
+    pub(super) action: &'static str,
+    pub(super) deploying: bool,
+    pub(super) deploy_at: u64,
+    pub(super) release: u64,
+    pub(super) group: Id,
+    pub(super) stage: u8,
+}
+impl From<&UnitView> for Pose {
+    fn from(u: &UnitView) -> Self {
+        let hp = i64::from(u.hp) * 3;
+        let max = i64::from(u.max_hp);
+        Self {
+            kind: u.audio_kind,
+            air: u.air,
+            team: u.team,
+            point: u.position,
+            action: u.cast_action,
+            release: u.attack.map_or(0, |a| a.release),
+            group: u.deployment_group,
+            deploying: u.ready_tick > u.deploy_start,
+            deploy_at: u.deploy_start,
+            attack: u.attack_sound,
+            stage: if hp <= max {
+                2
+            } else if hp <= 2 * max {
+                1
+            } else {
+                0
+            },
+        }
+    }
+}
+#[derive(Clone, Copy)]
+pub(super) struct Shot {
+    pub(super) source: Pose,
+    pub(super) owner: Id,
+}
+#[derive(Default)]
+pub(super) struct Scene {
+    pub(super) units: BTreeMap<Id, Pose>,
+    pub(super) shots: BTreeMap<Id, Shot>,
+    areas: BTreeSet<Id>,
+}
+impl Scene {
+    pub(super) fn from_field(field: &Snapshot) -> Self {
+        Self {
+            areas: field.areas.iter().map(|a| a.id).collect(),
+            units: field.units.iter().map(|u| (u.id, Pose::from(u))).collect(),
+            shots: field
+                .projectiles
+                .iter()
+                .map(|p| {
+                    (
+                        p.id,
+                        Shot {
+                            owner: p.owner,
+                            source: Pose {
+                                kind: p.source_kind,
+                                air: false,
+                                team: p.team,
+                                point: p.origin,
+                                attack: p.attack_sound,
+                                action: p.cast_action,
+                                deploying: false,
+                                deploy_at: 0,
+                                group: 0,
+                                release: 0,
+                                stage: 0,
+                            },
+                        },
+                    )
+                })
+                .collect(),
+        }
+    }
+}
+
+/// Tracks projectiles that may be fired and resolved between snapshots,
+/// and units whose final action was visible just before they died.
+pub(super) struct Visibility<'a> {
+    team: usize,
+    current: &'a Scene,
+    previous: &'a Scene,
+    pub(super) dead: BTreeSet<Id>,
+    fired: BTreeSet<Id>,
+}
+
+impl<'a> Visibility<'a> {
+    pub(super) fn new(
+        team: usize,
+        current: &'a Scene,
+        previous: &'a Scene,
+        facts: &[Event],
+    ) -> Self {
+        let dead = facts
+            .iter()
+            .filter_map(|e| match e.fact {
+                Fact::Died(id) if previous.units.contains_key(&id) => Some(id),
+                _ => None,
+            })
+            .collect();
+        Self {
+            team,
+            current,
+            previous,
+            dead,
+            fired: BTreeSet::new(),
+        }
+    }
+
+    pub(super) fn unit(&self, id: &Id) -> bool {
+        self.current.units.contains_key(id) || self.dead.contains(id)
+    }
+
+    fn projectile(&self, id: &Id) -> bool {
+        self.fired.contains(id)
+            || self.current.shots.contains_key(id)
+            || self.previous.shots.contains_key(id)
+    }
+
+    /// Process facts in simulation order to track launches between snapshots.
+    pub(super) fn observe(&mut self, fact: &Fact) -> bool {
+        match fact {
+            Fact::SkillImpact { caster: id, .. }
+            | Fact::SpellContact { target: id, .. }
+            | Fact::EffectBlocked(id)
+            | Fact::Resisted { target: id, .. }
+            | Fact::Spawned(id)
+            | Fact::Died(id)
+            | Fact::CastInterrupted { id, .. }
+            | Fact::Controlled(id, _)
+            | Fact::Displaced(id, _)
+            | Fact::Landed(id, _)
+            | Fact::Blinked(id, _)
+            | Fact::ActionChanged { id, .. }
+            | Fact::WorldEnderBurst { id, .. }
+            | Fact::FormChanged { id, .. }
+            | Fact::Cast { caster: id, .. } => self.unit(id),
+            Fact::FirstWave => true,
+            Fact::GoldReward { source, .. } => self.unit(&source.owner),
+            Fact::ActionPhase {
+                source,
+                target,
+                phase,
+                ..
+            } => {
+                let intended_seat = if source.kind == "medium_lightning" {
+                    match *phase {
+                        "spell:warning" | "spell:cast" => self.team == source.team.index(),
+                        "spell:warning_enemy" => self.team != source.team.index(),
+                        _ => true,
+                    }
+                } else {
+                    true
+                };
+                (source.owner == 0
+                    || self.unit(&source.owner)
+                    || self.projectile(&source.owner)
+                    || self.current.areas.contains(&source.owner)
+                    || self.previous.areas.contains(&source.owner)
+                    || source.spell)
+                    && target.as_ref().is_none_or(|id| self.unit(id))
+                    && intended_seat
+            }
+            Fact::Rejected { .. } => false,
+            Fact::AreaStarted(id) => self.current.areas.contains(id),
+            Fact::AreaEnded(id) => self.previous.areas.contains(id),
+            Fact::SpellPlayed { .. } | Fact::SpellImpact { .. } => true,
+            Fact::Missed { source, target }
+            | Fact::Damage { source, target, .. }
+            | Fact::Summoned {
+                source,
+                child: target,
+            }
+            | Fact::Health { source, target, .. }
+            | Fact::AttackStarted(source, target)
+            | Fact::AttackReleased { source, target, .. } => self.unit(source) && self.unit(target),
+            Fact::Fired(source, target, id) => {
+                self.unit(source) && (*target == 0 || self.unit(target)) && self.fired.insert(*id)
+            }
+            Fact::ProjectileLost(id) => {
+                self.fired.contains(id) || self.previous.shots.contains_key(id)
+            }
+            Fact::ProjectileHit {
+                projectile, target, ..
+            } => self.unit(target) && self.projectile(projectile),
+        }
+    }
+}

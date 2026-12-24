@@ -402,3 +402,91 @@ fn ward_payment_is_a_live_sound_with_a_separate_seekable_coin() {
         [(0, 120, 1), (1, 120, 1), (0, 150, 2), (1, 150, 2)]
     );
 }
+
+#[test]
+fn resistance_events_follow_target_visibility_and_use_the_delivery_cursor() {
+    use clash_battle_core::Resistance;
+    let mut world = Battle::new(Arena::classic()).unwrap();
+    let id = world
+        .spawn(Team::Blue, Point::new(380., 900.), UnitDef::melee())
+        .unwrap();
+    let mut stream = Stream::default();
+    let field = world.snapshot();
+    stream.advance(&field, &[], &[]);
+    let before = stream.history().cursor;
+    let resisted = |target, sequence| Event {
+        tick: field.tick,
+        sequence,
+        fact: Fact::Resisted {
+            target,
+            resistance: Resistance::Unstoppable,
+        },
+    };
+    stream.advance(&field, &[resisted(id, 1), resisted(id + 1, 2)], &[]);
+    let history = stream.history();
+    let events = json!(history.since(Some(before)));
+    assert_eq!(events["events"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        events["events"][0]["fact"],
+        json!({"kind":"resisted","data":{"target":id,"resistance":"unstoppable"}})
+    );
+    // A seek can reconstruct the text from the snapshot without delivering the cue twice.
+    let mut sample = field.clone();
+    for offset in [0, 15, 16] {
+        sample.tick = field.tick + offset;
+        stream.advance(&sample, &[], &[]);
+        let visible: Vec<_> = stream.impact_tails().collect();
+        assert_eq!(visible.len(), usize::from(offset < 16));
+        if let Some(tail) = visible.first() {
+            assert_eq!(tail["fact"], events["events"][0]["fact"]);
+            assert_eq!(tail["tick"], field.tick);
+        }
+    }
+    assert_eq!(stream.history().cursor, history.cursor);
+    assert_eq!(
+        json!(history.since(Some(history.cursor)))["events"],
+        json!([])
+    );
+}
+
+#[test]
+fn blind_miss_keeps_the_attacker_and_expires_without_incrementing_the_cursor() {
+    let mut world = Battle::new(Arena::classic()).unwrap();
+    let source = world
+        .spawn(Team::Blue, Point::new(380., 900.), UnitDef::melee())
+        .unwrap();
+    let target = world
+        .spawn(Team::Red, Point::new(380., 780.), UnitDef::melee())
+        .unwrap();
+    let mut field = world.snapshot();
+    let mut stream = Stream::default();
+    let miss = |source, target, sequence| Event {
+        tick: field.tick,
+        sequence,
+        fact: Fact::Missed { source, target },
+    };
+    // Preserve the existing seat filter on both participants.
+    stream.advance(
+        &field,
+        &[
+            miss(source, target, 1),
+            miss(source, 9999, 2),
+            miss(9999, target, 3),
+        ],
+        &[],
+    );
+    let history = stream.history();
+    assert_eq!(history.cursor, 1);
+    let fact = json!({"kind":"missed","data":{"source":source,"target":target}});
+    assert_eq!(json!(history.since(Some(0)))["events"][0]["fact"], fact);
+    field.tick += 15;
+    stream.advance(&field, &[], &[]);
+    let visible: Vec<_> = stream.impact_tails().collect();
+    assert_eq!(visible.len(), 1);
+    assert_eq!(visible[0]["fact"], fact);
+    assert!(visible[0].get("sounds").is_none());
+    field.tick += 1;
+    stream.advance(&field, &[], &[]);
+    assert_eq!(stream.impact_tails().count(), 0);
+    assert_eq!(stream.history().cursor, history.cursor);
+}

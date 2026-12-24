@@ -337,7 +337,7 @@ pub(crate) fn advance(
             radius = radius.min(a.def.radius);
         }
         let shift = std::mem::take(&mut a.field_shift);
-        if shift != Point::default() && a.flight.is_none() && !a.has(Control::Stasis) {
+        if shift != Point::default() && a.accepts_attraction() {
             max_shift = max_shift.max(shift.length());
             fields.insert(a.id, (shift, Point::default()));
         }
@@ -355,9 +355,16 @@ pub(crate) fn advance(
         }
         for (&id, (shift, applied)) in &mut fields {
             let a = actors.get_mut(&id).unwrap();
-            let next = query(map, &blocks, a).slide(a.pos, *shift * portion);
+            let q = query(map, &blocks, a);
+            if a.flight.is_some() && !q.legal(a.pos) {
+                continue; // A traversal may temporarily be inside terrain.
+            }
+            let next = q.slide(a.pos, *shift * portion);
             *applied = *applied + (next - a.pos);
             a.pos = next;
+            if a.contact.sweep_end.is_some() {
+                a.contact.sweep_end = Some(next);
+            }
         }
         if part + 1 < parts {
             crate::contact::resolve(map, actors, tick, true);

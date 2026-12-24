@@ -18,6 +18,7 @@ mod movement;
 mod navigation;
 pub mod path_search;
 mod projectiles;
+mod resistance;
 #[cfg(test)]
 mod rule_fields;
 mod rule_schema;
@@ -46,6 +47,7 @@ pub use model::{
 };
 pub use motion::Motion;
 pub use projectiles::{Delivery, Trajectory, Weapon};
+pub use resistance::Resistance;
 pub use skills::{Aim, AimKind, Cast, Effect, Shape, Skill};
 pub use space::{Arena, Layer, Point, Rect};
 pub use time::{TICKS_PER_SECOND, TICK_MS};

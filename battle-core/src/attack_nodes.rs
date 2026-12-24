@@ -64,7 +64,7 @@ pub(crate) fn select(
         ("empowered_attack", a.card_state.attacks.empowered.is_some()),
         ("first_strike_attack", first_cycle),
         ("active_buff_attack", buff_attack),
-        ("control_immune_attack", a.card_state.status.immunity > tick),
+        ("control_immune_attack", a.control_immune(tick)),
         ("attack_structure", structure),
         ("attack", true),
     ] {

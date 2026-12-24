@@ -1,6 +1,15 @@
 use crate::skills::RANGE_EPS;
 use crate::targeting::Perception;
 use crate::{Action, Activity, Actor, Fact, Id, Projectile, TICKS_PER_SECOND};
+
+// A swing, projectile or charge is a delivery mechanism. Only the resolved
+// strike type determines whether blind and dodge apply.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum StrikeType {
+    Basic,
+    Skill,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(crate) struct DrainState {
     pub(crate) targets: Vec<Id>,
@@ -159,12 +168,8 @@ pub(crate) fn decide(
                     out.tick,
                 );
             }
-            if a.blind > 0 && attack.ability.is_none_or(|s| s["strike_type"] != "skill") {
-                a.blind -= 1;
-                out.facts.push(Fact::Missed {
-                    source: a.id,
-                    target: b.id,
-                });
+            if let Some(miss) = attack.blind_miss(a, b.id) {
+                out.facts.push(miss);
                 return;
             }
             let damage = attack.damage(a, b.id, damage);

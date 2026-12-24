@@ -7,13 +7,14 @@ use crate::{vitals::Change, Action, Id, Point, Team, UnitDef};
 pub fn vary_swing_speed(world: &mut Workbench, fast: bool) {
     let battle = &mut world.game.battle;
     let tick = battle.tick;
+    let mut slowed = Vec::new();
     for actor in battle.actors.values_mut() {
         let Some(swing) = actor.attack else { continue };
         if swing.start != tick || swing.released {
             continue;
         }
         if !fast {
-            actor.apply_slow(tick, actor.id, 1000, 500, tick + 4);
+            slowed.push(actor.id);
         } else if actor.empowerment.is_none() {
             actor.empowerment = Some(crate::status::Empowerment {
                 movement: 1000,
@@ -22,6 +23,9 @@ pub fn vary_swing_speed(world: &mut Workbench, fast: bool) {
                 until: tick + 4,
             });
         }
+    }
+    for id in slowed {
+        battle.apply_slow(id, id, 1000, 500, tick + 4);
     }
 }
 

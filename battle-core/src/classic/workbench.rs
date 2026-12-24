@@ -295,16 +295,11 @@ impl Workbench {
             .actors
             .get_mut(&id)
             .ok_or(MatchError::NoAbility)?;
-        if actor.has(Control::Stasis)
-            || actor.card_state.status.untargetable > tick
-            || actor.activity.sleep_protected()
-            || actor.card_state.status.immunity > tick
-            || actor.def.role == crate::Role::Nexus
-        {
+        if actor.has(Control::Stasis) || !actor.accepts_status(tick) {
             return Err(MatchError::Rule(Error::Controlled));
         }
         match kind {
-            "blind" => actor.apply_blind(tick, 1),
+            "blind" => self.game.battle.apply_blind(id, 1),
             "moveHaste" => {
                 actor.move_haste = Some(crate::model::MoveHaste {
                     until: tick + 20,
@@ -312,17 +307,21 @@ impl Workbench {
                     wave_start: None,
                 });
             }
-            "moveSlow" => actor.apply_slow(tick, 0, 500, 1000, tick + 20),
-            "attackSlow" => actor.apply_slow(tick, id, 1000, 500, tick + 20),
+            "moveSlow" => self.game.battle.apply_slow(id, 0, 500, 1000, tick + 20),
+            "attackSlow" => self.game.battle.apply_slow(id, id, 1000, 500, tick + 20),
             _ => return Err(MatchError::NoAbility),
         }
         Ok(())
     }
     pub fn control(&mut self, id: Id, control: Control) -> Result<(), MatchError> {
-        self.game.battle.control(id, control, 20)?;
+        let battle = &mut self.game.battle;
+        // Both applied and resisted contacts are valid lab actions.
+        battle.try_control(id, control, 0, 20, battle.tick + 1)?;
         Ok(())
     }
 }
 
+#[cfg(test)]
+mod resistance_tests;
 #[cfg(test)]
 mod tests;

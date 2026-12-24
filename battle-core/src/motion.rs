@@ -11,7 +11,12 @@ pub(crate) enum MotionKind {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct TravelPolicy {
     explicit_interrupts: bool,
+    // A self-initiated follow-through also uses Forced travel, but is not a control.
+    external_force: bool,
     pub cross_obstacles: bool,
+    pub unstoppable: bool,
+    pub suppress_movement_slow: bool,
+    pub suppress_attraction: bool,
     pub interrupts: crate::control_rules::Blockers,
 }
 impl TravelPolicy {
@@ -28,6 +33,10 @@ impl TravelPolicy {
         };
         interrupts.insert(Cause::Stasis);
         Self {
+            unstoppable: kind == "dash" && settings["unstoppable"] == true,
+            suppress_movement_slow: settings["suppress_movement_slow"] == true,
+            suppress_attraction: settings["suppress_attraction"] == true,
+            external_force: matches!(kind, "forced" | "pull"),
             explicit_interrupts: settings.get("interrupt_on").is_some(),
             cross_obstacles: settings["cross_obstacles"]
                 .as_bool()
@@ -127,15 +136,19 @@ impl Battle {
             return Err(Error::InvalidMotion);
         }
         let a = self.actors.get(&id).ok_or(Error::NoTarget)?;
+        if a.has(Control::Stasis) || a.def.role.structure() {
+            return Err(Error::Controlled);
+        }
+        if policy.external_force && self.resists(id, crate::resistance::Incoming::Hard) {
+            return Err(Error::Controlled);
+        }
+        let a = &self.actors[&id];
         if kind == MotionKind::Forced
             && a.flight.is_some_and(|f| {
                 f.policy
                     .rejects_replacement(crate::control_rules::Cause::OtherMotion)
             })
         {
-            return Err(Error::Controlled);
-        }
-        if a.has(Control::Stasis) || a.def.role.structure() {
             return Err(Error::Controlled);
         }
         let blocks = movement::blockers(&self.actors);
@@ -279,11 +292,16 @@ impl Battle {
         let a = self.actors.get(&id).ok_or(Error::NoTarget)?;
         if a.def.role.structure()
             || a.has(Control::Stasis)
-            || (!spec.autonomous() && a.card_state.status.immunity > self.tick)
             || (spec.autonomous() && (a.has(Control::Root) || a.disabled()))
         {
             return Err(Error::Controlled);
         }
+        if matches!(spec, Motion::Knockback { .. })
+            && self.resists(id, crate::resistance::Incoming::Hard)
+        {
+            return Err(Error::Controlled);
+        }
+        let a = &self.actors[&id];
         let blocks = movement::blockers(&self.actors);
         let q = movement::query(&self.map, &blocks, a);
         let forward = if a.team == Team::Blue { -1. } else { 1. };

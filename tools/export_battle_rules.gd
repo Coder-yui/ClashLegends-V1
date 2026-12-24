@@ -47,6 +47,22 @@ func _initialize() -> void:
 	for pair in [["kayle_ranged","kayle"],["kayn_assassin","kayn"],["kayn_slayer","kayn"]]:
 		for skill in cards[pair[0]].active_skills:
 			skill.id = ids[pair[1]][skill.name]
+	cards.rift_herald.motion = {"dash": {"unstoppable": true, "suppress_movement_slow": true, "suppress_attraction": true}}
+	cards.hecarim.motion = {"dash": {"interrupt_on": ["freeze", "stasis", "knockback", "other_motion"]}}
+	for key in ["olaf", "olaf_single", "tryndamere", "masteryi", "jax", "xin"]:
+		for skill in cards[key].active_skills:
+			match skill.name:
+				"诸神黄昏", "无尽怒火":
+					skill.cast_while_controlled = true
+				"高原血统":
+					skill.erase("ignore_attack_speed_slow")
+					skill.erase("ignore_movement_slow")
+					skill.slow_immunity = true
+				"反击风暴":
+					skill.dodge = true
+				"无畏冲锋":
+					skill.erase("ignore_blind")
+					skill.strike_type = "skill"
 	cards.lulu.defer_during = {"summon": ["freeze", "stasis", "stun", "knockback"]}
 	cards.gnar.defer_during = {"hit_form": ["freeze", "stasis"]}
 	cards.jayce.defer_during = {"timed_form": ["stun", "knockback", "freeze", "stasis", "other_motion"]}
@@ -90,6 +106,8 @@ func _initialize() -> void:
 				if block.has(pair[0]):
 					block[pair[1]] = block[pair[0]]
 					block.erase(pair[0])
+			if block.get("kind") == "empowered_attack" and not block.has("strike_type"):
+				block.strike_type = "attack"
 			if block.get("kind") == "terrain_charge":
 				block.motion = {"dash": {"cross_obstacles": false}}
 			if card.get("type") == "spell":
