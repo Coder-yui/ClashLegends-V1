@@ -17,6 +17,7 @@ import {
 import {
   electrocute,
   electrocuteHeight,
+  apexBeamHeadOffset,
   apexBeamScale,
   fixedEffectScale,
   pillarRadii,
@@ -123,7 +124,7 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
   if (name === "heimerdinger/charged")
-    return [`弹体倍率 ${formatScale(apexBeamScale)}，沿直线扫过矩形区域。弹头纵向按 220 / 380 校准，光环和电弧保留原始比例。`];
+    return [`弹体倍率 ${formatScale(apexBeamScale)}，四层保留原始比例。弹头向炮口方向后移 ${formatScale(-apexBeamHeadOffset * apexBeamScale)} 个战场单位，使箭尖贴合判定前缘。`];
   if (name === "apex_turret/beam_hit")
     return [
       `通用受击倍率 ${formatScale(worldPerParticleUnit)}。每个被激光扫到的地面敌人触发一次。`,

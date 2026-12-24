@@ -99,14 +99,15 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       fx.sample(age, "high", muted, true);
       renderer.render(field, view);
       gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-      let left = 256, right = -1, front = -1;
+      let left = 256, right = -1, front = -1, back = Infinity;
       for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
         if (pixels[4 * (y * 256 + x) + 2] < 60) continue;
         left = Math.min(left, x);
         right = Math.max(right, x);
         front = Math.max(front, 328 - y);
+        back = Math.min(back, 328 - y);
       }
-      bounds.push({ layer, width: right - left + 1, front });
+      bounds.push({ layer, width: right - left + 1, front, length: front - back + 1 });
     }
     fx.dispose();
     return bounds;
@@ -1278,6 +1279,8 @@ async function run(browser) {
   console.log("apex beam", rings, head);
   assert(Math.abs(rings.width - 80) <= 6);
   assert(Math.abs(head.front - 270) <= 4);
+  // A correct contact point alone also passes with a squashed arrowhead.
+  assert(Math.abs(head.length - 123) <= 6 && Math.abs(head.width - 52) <= 5);
   assert.deepEqual(await page.evaluate(() => window.pillarRing()), [1,0].flatMap(ally =>
     [null, null, [110,ally,.15625], [110,ally,.5],
       ...[110,110,124.0625,155,185.9375,200,200,200,185.9375,155,124.0625,110,155,110].map(radius => [radius,ally,1])]));

@@ -17,6 +17,9 @@ export const freezeRimLayers = new Set(["OutterRingPersist_Alpha5", "OutterRingS
 // At 0.30 the missile's lit rings and arcs span about 80 world units.
 // Each receiver uses the standard targetLayers scale independently.
 export const apexBeamScale = .3 * (rules.apex_turret.active_skills[0].width / 80);
+// Charged_Mis/head starts at Y = -220. After its 90° turn the lit tip
+// extends ~380 local units from that origin. Move only this layer to contact.
+export const apexBeamHeadOffset = 220 - 380;
 
 export const fixedEffectScale: Readonly<Record<string, number>> = {
   "pillar_of_ice/pillar": art.pillar_of_ice * 40,

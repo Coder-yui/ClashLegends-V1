@@ -1,0 +1,95 @@
+{
+  "scope": "尖端炮台技能 Charged_Mis/head。原资源沿用 16.24.8451217 复核记录，三组均为项目绘制。",
+  "source": "../../2026-12-23/双炮台/来源.json",
+  "scene": "apex_turret--Red--0 / shot/14 / T58 离手，T60 命中，T66 抵达终点",
+  "sample": "正交俯视，2 px/战场单位，蓝通道 ≥ 60，沿弹道取最远和最近像素的坐标差。每步 0.05 秒，预进 1/30 秒，弹体倍率 0.30。",
+  "atStep5": {
+    "前 · 长轴 × 220/380": {
+      "front2D": 270,
+      "headBack": 199,
+      "headFront": 270,
+      "headLength": 71,
+      "headWidth": 52.5,
+      "ringsWidth": 77.5
+    },
+    "仅取消压缩": {
+      "front2D": 270,
+      "headBack": 195.5,
+      "headFront": 318.5,
+      "headLength": 123.0,
+      "headWidth": 52.5,
+      "ringsWidth": 77.5
+    },
+    "恢复比例并沿局部 Y 平移 −160": {
+      "front2D": 270,
+      "headBack": 147.5,
+      "headFront": 270.5,
+      "headLength": 123.0,
+      "headWidth": 52.5,
+      "ringsWidth": 77.5
+    }
+  },
+  "flightColumns": ["step", "pathOriginOnAxis", "headBack", "headFront", "headWidth", "ringsWidth"],
+  "flight": [
+    [0, 54.14, 18, 53.5, 32, null],
+    [1, 90, 18.5, 90.5, 52, 54.5],
+    [2, 135, 32, 135.5, 52.5, 77.5],
+    [3, 180, 70.5, 180.5, 52.5, 77.5],
+    [4, 225, 102.5, 225.5, 52.5, 77.5],
+    [5, 270, 147.5, 270.5, 52.5, 77.5],
+    [6, 315, 192.5, 315.5, 52.5, 77.5],
+    [7, 360, 237.5, 360.5, 52.5, 77.5],
+    [7.99, 400, 277.5, 400.5, 52.5, 77.5],
+    [8, 400, null, null, null, 77.5],
+    [9, 400, null, null, null, 77.5]
+  ],
+  "otherLayers": "俯视和斜视各 19 帧。分别隔离 rings、electric、streak，三档蓝通道阈值 12、60、120 下的边界与像素数均和调整前相同。",
+  "battle": "T57–86 对比调整前后，逐步核对实例开始时间、根位置、倍率和各发射器粒子数。峰值像素为单独隐藏该层后任一 RGB 通道变化超过 1 的像素数最大值，画面 288 × 738。",
+  "layerColumns": ["firstDrawTick", "lastDrawTick", "peakChangedPixels"],
+  "seats": [
+    {
+      "seat": 0,
+      "encounterChecks": "desktop",
+      "layers": {
+        "apex_turret/beam_cast": {
+          "blowback": [58, 63, 4469],
+          "glow": [58, 62, 9888]
+        },
+        "heimerdinger/charged": {
+          "streak": [58, 85, 44510],
+          "rings": [58, 70, 19173],
+          "head": [58, 65, 10760],
+          "electric": [58, 70, 11249]
+        },
+        "apex_turret/beam_hit": {
+          "Flash_Anim": [60, 64, 11781],
+          "bubble": [60, 66, 18113],
+          "flash": [60, 66, 11234],
+          "lightning": [63, 68, 8691]
+        }
+      }
+    },
+    {
+      "seat": 1,
+      "encounterChecks": "mobile low",
+      "layers": {
+        "apex_turret/beam_cast": {
+          "blowback": [58, 63, 3516],
+          "glow": [58, 62, 8200]
+        },
+        "heimerdinger/charged": {
+          "streak": [58, 85, 43255],
+          "rings": [58, 70, 19067],
+          "head": [58, 65, 10855],
+          "electric": [58, 70, 12451]
+        },
+        "apex_turret/beam_hit": {
+          "Flash_Anim": [60, 64, 11774],
+          "bubble": [60, 66, 17070],
+          "flash": [60, 66, 8952],
+          "lightning": [63, 68, 7411]
+        }
+      }
+    }
+  ]
+}

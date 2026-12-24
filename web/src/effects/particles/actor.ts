@@ -6,6 +6,7 @@ import { sourceSize, warningCenterReference } from "../size/spell-references";
 import type { LiveParticles } from "../../generated/ltk-particles";
 import * as T from "three";
 import {
+  apexBeamHeadOffset,
   continuousEmission,
   phaseScales,
   pillarLayerAge,
@@ -339,6 +340,8 @@ export class ParticleActor {
     // boundary at the formed cage's ground plane in both camera views.
     const warning = this.name === "event_horizon/warning" || this.name === "event_horizon/warning_red";
     if (warning && ["GroundRing", "Orbit", "SparklesTrail"].includes(layer.name)) mesh.position.y = -20;
+    if (this.name === "heimerdinger/charged" && layer.name === "head")
+      mesh.position.y = apexBeamHeadOffset;
     if (this.name === "gnar/wallop_area" && layer.name === "PowProjection")
       mesh.position.set(wallopWarning.x, 0, wallopWarning.z);
     mesh.frustumCulled = false;
@@ -872,10 +875,6 @@ export class ParticleActor {
         // spawn times must not smear the five flashes across a recoiling rig.
         const burstAge = this.name !== "apex_turret/death" ? undefined :
           layer.name === "Sparks_01" ? .1 : layer.name === "Flash" || layer.name === "bubble" ? 0 : undefined;
-        // The head texture's bright tip extends ~380 units from its centre
-        // along local X after the native quarter turn. Match the -220 pivot
-        // to the front of the swept segment. Leave its width and trail alone.
-        const beamHead = this.name === "heimerdinger/charged" && layer.name === "head";
         // Only the two lower quads of Charged_Tar lose their attachment.
         // They share one burst and one bindWeight curve over 0.30 s.
         const beamFlash = moving && this.name === "apex_turret/beam_hit" && layer.name === "flash";
@@ -894,7 +893,6 @@ export class ParticleActor {
           // Only touch the submitted instance. Opposing spells share materials
           // and textures, and the simulation's RGBA must survive a replay seek.
           const draw = batch.data.array;
-          if (beamHead) draw[offset + 4] *= 220 / 380;
           if (redVoid) {
             // Retain some of the native violet in the enemy field.
             const red = rows[row + 7], blue = rows[row + 9];
