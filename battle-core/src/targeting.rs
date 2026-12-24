@@ -52,8 +52,13 @@ impl Body {
     pub(crate) fn in_attack_range(self, a: &Actor) -> bool {
         gap(a, self) <= a.def.range + RANGE_EPS
     }
-    pub(crate) fn alerts(self, a: &Actor, radius: f64) -> bool {
-        self.eligible(a) && gap(a, self) <= radius + RANGE_EPS
+    pub(crate) fn alerts(self, a: &Actor, troop_range: f64) -> bool {
+        // Only troops can approach the turret from beyond its firing range.
+        if self.role.structure() {
+            self.attackable_by(a)
+        } else {
+            self.eligible(a) && gap(a, self) <= troop_range + RANGE_EPS
+        }
     }
     pub(crate) fn attackable_by(self, a: &Actor) -> bool {
         self.eligible(a) && self.in_attack_range(a)

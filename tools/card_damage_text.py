@@ -3,6 +3,24 @@ import re
 
 
 def apply_damage_text(card, key, rules):
+    summary = "brief" if "brief" in card else "description"
+    if key == "jack_in_the_box":
+        card[summary] = (
+            "部署时隐身。双方玩家可见，敌军无法锁定，仍会受到范围伤害。"
+            "部署完成后首次发现射程内敌人时破隐，使范围内敌方部队眩晕1秒。"
+            "每轮同时射击范围内全部敌人，仅一个目标时伤害翻倍。破隐后不再隐身。")
+    elif key == "twitch":
+        delay = rules[key]["stealth_delay"]
+        card[summary] = (
+            f"部署时隐身，脱战{delay:g}秒后重新隐身。双方玩家可见，敌军无法锁定，仍会受到范围伤害。"
+            "攻击起手破隐，开启技能保持隐身。")
+        if summary == "brief":
+            card[summary] += "攻击、施法、伤害交互、硬控和战斗减益均阻止脱战。"
+    elif key == "sion":
+        card[summary] = card[summary].replace("不可选取", "不可选中")
+    elif key == "soul_tentacle":
+        for skill in card["skills"]:
+            skill["description"] = skill["description"].replace("不可选取", "不可选中")
     for skill in card.get("skills", []):
         if skill.get("id") != key + ".hand-of-baron":
             continue
@@ -16,18 +34,20 @@ def apply_damage_text(card, key, rules):
         skill["description"] = text
     if key == "evolution_turret":
         rule = rules[key]
-        card["brief" if "brief" in card else "description"] = (
-            f"对空对地。警戒范围 {rule['alert_range']/40:g} 格内连续 {rule['sleep_delay']:g} 秒没有敌军后，"
+        card[summary] = (
+            f"对空对地。对部队的警戒范围为 {rule['alert_range']/40:g} 格，对建筑则为攻击距离（{rule['range']/40:g} 格）。"
+            f"警戒范围内连续 {rule['sleep_delay']:g} 秒没有敌军后，"
             f"花 {rule['fold_duration']:g} 秒收起，可被控制打断。休眠时自然衰血减半。"
             f"敌军进入警戒范围后，花 {rule['wake_duration']:g} 秒唤醒。休眠和唤醒期间双方均不可选中。")
         for section in card.get("sections", []):
             attrs = section.get("attributes", [])
-            if any(a["name"] == "警戒范围" for a in attrs):
-                continue
+            attrs[:] = [a for a in attrs if a["name"] not in ("警戒范围", "对部队警戒", "对建筑警戒")]
             for i, attr in enumerate(attrs):
                 if attr["name"] == "攻击距离":
-                    radius = rule["alert_range"]
-                    attrs.insert(i + 1, {"name": "警戒范围", "value": f"{radius:g}（{radius/40:.2f}格）"})
+                    attrs[i + 1:i + 1] = [
+                        {"name": name, "value": f"{radius:g}（{radius/40:.2f}格）"}
+                        for name, radius in (("对部队警戒", rule["alert_range"]), ("对建筑警戒", rule["range"]))
+                    ]
                     break
     if key == "apex_turret":
         s = rules[key]["active_skills"][0]

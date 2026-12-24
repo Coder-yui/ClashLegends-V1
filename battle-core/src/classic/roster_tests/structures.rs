@@ -147,6 +147,66 @@ fn evolution_turret_alert_and_attack_have_separate_inclusive_edges() {
 }
 
 #[test]
+fn evolution_turret_ignores_structures_outside_attack_range_even_when_awake() {
+    for role in [Role::Building, Role::LaneTower, Role::Nexus] {
+        let (mut b, id) = evolution_field();
+        let mut building = units::unit("target_dummy");
+        building.role = role;
+        let edge = 300. + 25. + building.radius + 220.;
+        let target = b
+            .spawn(Team::Red, Point::new(edge + 0.001, 500.), building)
+            .unwrap();
+        for _ in 0..11 {
+            b.step(&[]);
+        }
+        assert_eq!(b.actors[&id].activity, Activity::Folding, "{role:?}");
+        for _ in 0..21 {
+            b.step(&[]);
+        }
+        assert_eq!(b.actors[&id].activity, Activity::Dormant, "{role:?}");
+        b.actors.get_mut(&target).unwrap().pos.x = edge;
+        b.step(&[]);
+        assert_eq!(b.actors[&id].activity, Activity::Waking, "{role:?}");
+        for _ in 0..20 {
+            b.step(&[]);
+        }
+        assert_eq!(b.actors[&id].activity, Activity::Windup);
+        assert_eq!(b.actors[&id].target, Some(target));
+    }
+}
+
+#[test]
+fn evolution_turret_stays_alert_only_while_a_troop_is_in_the_outer_ring() {
+    for layer in [crate::Layer::Ground, crate::Layer::Air] {
+        let (mut b, id) = sleeping_turret();
+        b.spawn(
+            Team::Red,
+            Point::new(588., 500.),
+            units::unit("target_dummy"),
+        )
+        .unwrap();
+        b.step(&[]);
+        assert_eq!(b.actors[&id].activity, Activity::Dormant);
+        let mut troop = target_dummy(500);
+        troop.layer = layer;
+        let edge = 500. + 25. + troop.radius + 260.;
+        let target = b.spawn(Team::Red, Point::new(300., edge), troop).unwrap();
+        b.step(&[]);
+        assert_eq!(b.actors[&id].activity, Activity::Waking);
+        for _ in 0..35 {
+            b.step(&[]);
+        }
+        assert_eq!(b.actors[&id].activity, Activity::Idle);
+        assert!(b.actors[&id].attack.is_none());
+        b.actors.get_mut(&target).unwrap().pos.y += 0.001;
+        for _ in 0..31 {
+            b.step(&[]);
+        }
+        assert_eq!(b.actors[&id].activity, Activity::Dormant);
+    }
+}
+
+#[test]
 fn evolution_turret_commits_fold_and_wake_but_resets_quiet_time() {
     let (mut b, id) = evolution_field();
     for _ in 0..10 {

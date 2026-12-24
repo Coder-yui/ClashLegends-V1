@@ -1,5 +1,5 @@
 {
-  "version": "61bc6190-9995b5068a96",
+  "version": "61bc6190-b19adf96ed82",
   "cards": [
     {
       "id": "aatrox",
@@ -260,7 +260,7 @@
     {
       "id": "evolution_turret",
       "name": "H-28G进化炮台",
-      "description": "对空对地。警戒范围 6.5 格内连续 0.5 秒没有敌军后，花 1 秒收起，可被控制打断。休眠时自然衰血减半。敌军进入警戒范围后，花 1 秒唤醒。休眠和唤醒期间双方均不可选中。",
+      "description": "对空对地。对部队的警戒范围为 6.5 格，对建筑则为攻击距离（5.5 格）。警戒范围内连续 0.5 秒没有敌军后，花 1 秒收起，可被控制打断。休眠时自然衰血减半。敌军进入警戒范围后，花 1 秒唤醒。休眠和唤醒期间双方均不可选中。",
       "type": "building",
       "cost": 4,
       "image": "/play/media/evolution_turret.webp",
@@ -496,7 +496,7 @@
     {
       "id": "jack_in_the_box",
       "name": "惊吓魔盒",
-      "description": "部署时隐身，部署完成后首次发现射程内敌人时破隐，使范围内敌方单位眩晕1秒。每轮同时射击范围内全部敌人，仅一个目标时伤害翻倍；破隐后不再隐身。",
+      "description": "部署时隐身。双方玩家可见，敌军无法锁定，仍会受到范围伤害。部署完成后首次发现射程内敌人时破隐，使范围内敌方部队眩晕1秒。每轮同时射击范围内全部敌人，仅一个目标时伤害翻倍。破隐后不再隐身。",
       "type": "building",
       "cost": 5,
       "image": "/play/media/jack_in_the_box.webp",
@@ -1220,7 +1220,7 @@
         {
           "id": "soul_tentacle.faith-beyond-bounds",
           "name": "过界信仰",
-          "description": "8秒内不可选取，暂停自然生命衰减，攻速提高50%。",
+          "description": "8秒内不可选中，暂停自然生命衰减，攻速提高50%。",
           "image": "/play/media/battle/soul_tentacle_0.webp"
         }
       ]
@@ -1436,7 +1436,7 @@
     {
       "id": "twitch",
       "name": "图奇",
-      "description": "脱战后隐身的射手。攻击起手破隐，隐身不免疫范围伤害。",
+      "description": "部署时隐身，脱战2秒后重新隐身。双方玩家可见，敌军无法锁定，仍会受到范围伤害。攻击起手破隐，开启技能保持隐身。",
       "type": "unit",
       "cost": 4,
       "image": "/play/media/twitch.webp",
