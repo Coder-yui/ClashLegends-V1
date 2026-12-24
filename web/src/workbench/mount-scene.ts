@@ -1,5 +1,5 @@
 import { ticksAt, ticksPerSecond } from "../battle/time";
-import { moveStatus, slowLifetime, slowSystem, WalkPath } from "../battle/status-effects";
+import { controlRow, moveStatus, slowLifetime, slowSystem, WalkPath } from "../battle/status-effects";
 import {
   CanvasTexture,
   Group,
@@ -15,7 +15,9 @@ import { sourceSize } from "../effects/size/spell-references";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import maps from "../../../content/maps.json" with { type: "json" };
 import { eventHeight } from "../geometry/anchors";
+import { drawCombatText, type CombatTextKind } from "../field/combat-text";
 import type { Unit } from "../battle/frame";
+import type { Skill } from "../platform/api";
 import { ActorModel, loadModel, releaseAsset } from "../models/index";
 import { clipRoles, type ModelProfile } from "../motion/index";
 import { openingRadius, previewFloor } from "../terrain/terrain";
@@ -27,7 +29,9 @@ import { attachmentHeight, particleDimensions, referenceHeight, worldPerParticle
 import { dynamicBodyPoint, type ShieldFit } from "../models/model-body";
 import { sizeGroups, sizePolicy } from "../effects/size/policy";
 import { GroundIntersection } from "../terrain/ground-intersection";
-import { drawControlMarks, drawHealthBar } from "../models/health-bars";
+import { drawControlMarks, drawHealthBar, visualRadius } from "../models/health-bars";
+import { skillIcons, skillMarkProgress } from "../models/skill-mark";
+import { GroundMarks } from "../models/unit-ground-marks";
 import { ParticleActor, ParticleBackdrop, ParticleLibrary, systems } from "../effects/particles/index";
 import { RestorationHeal, restorationDuration } from "../effects/special/restoration-heal";
 import { HasteWind } from "../effects/special/movement";
@@ -37,6 +41,8 @@ import { previewAnchors } from "./model-anchors";
 export type MountOptions = {
   kind: string; team: number; alternateForm: boolean; clip: string; growth: number;
   playing: boolean; speed: number; duration: number; enabled: ReadonlySet<string>;
+  skill?: Skill;
+  combatText?: CombatTextKind;
   shield?: ShieldFit & { guide: boolean };
 };
 type MoveStats = { type?: string; radius?: number; speed?: number };
@@ -81,6 +87,7 @@ function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
   const slow = enabled.has("moveSlow"), haste = enabled.has("moveHaste");
   return {
     id: 1, kind, team, alternateForm, radius: radius * o.growth, air: profile.air,
+    hidden: enabled.has("stealth"),
     structure: mountIsStructure(kind, alternateForm),
     x: 0, y: 0, facing: { x: 0, y: 1 }, hp: enabled.has("bar") ? 680 : 1000, maxHp: 1000,
     controls, activity: o.clip === profile.run && profile.run !== profile.idle ? "March" : "Idle",
@@ -90,7 +97,7 @@ function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
     shield: enabled.has("shieldBar") ? 220 : 0,
     visual: { blind: enabled.has("blind"), moveSlow: slow },
     bar: { shieldCapacity: 220, bleedStacks: enabled.has("bleed") ? 3 : 0, wounds: enabled.has("wounds"),
-      forged: enabled.has("forged"), rounds: null, recoveryTicks: 0, resource: null, untargetable: false },
+      forged: enabled.has("forged"), rounds: null, recoveryTicks: 0, resource: null, untargetable: enabled.has("untargetable") },
   };
 }
 
@@ -102,6 +109,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
   catch { ui.fail("WebGL 无法启动"); return; }
   renderer.localClippingEnabled = true;
   const ctx = hud.getContext("2d")!;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const scene = new Scene(), camera = new OrthographicCamera(-1,1,1,-1,.1,12000);
   const background = scene.background = mountBackground();
   const orbit = new OrbitControls(camera, canvas);
@@ -109,6 +117,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
   orbit.minZoom = .2;
   orbit.maxZoom = 8;
   const effects = new Group(), floor = previewFloor(openingRadius(profile));
+  const ground = new GroundMarks(1), icon = skillIcons();
   const library = new ParticleLibrary(), backdrop = new ParticleBackdrop(library);
   const intersection = new GroundIntersection(.4);
   intersection.bind(floor.material);
@@ -117,7 +126,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
   const wind = new HasteWind(), slowPath = new WalkPath("slow");
   heal.begin(1, 0, 0);
   effects.add(heal.root, fatigue.root, wind.root);
-  scene.add(effects, floor, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
+  scene.add(effects, floor, ground.mesh, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
   let alive = true, raf = 0, previous = 0, lastUI = 0, lastAnchor = -Infinity;
   let model: ActorModel | undefined, asset: Awaited<ReturnType<typeof loadModel>> | undefined;
   const pending = new Set<string>(), failed = new Set<string>();
@@ -199,11 +208,13 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
     const clips = data.animations.map(({name,duration}) => ({name,duration})).sort((a,b) => Number(usage.has(b.name)) - Number(usage.has(a.name)) || a.name.localeCompare(b.name));
     ui.ready(clips, [...new Set(bones)].sort());
     canvas.dataset.model = profile.asset;
-    let lastGrowth = 0, lastShow = false, lastShieldClip = "", lastHud = false;
+    let lastGrowth = 0, lastShow = false, lastShieldClip = "", lastHud = 0, lastDisk = false;
+    let poseAge: number | undefined;
     function draw(now: number) {
       if (!alive) return;
       const o = options.current, {enabled} = o;
       const u = previewUnit(o, profile);
+      const stasis = u.controls.includes("Stasis");
       syncActors(enabled, rig);
       if (o.playing && !pending.size) clock.current += Math.min(.1, (now - (previous || now)) / 1000) * o.speed;
       previous = now;
@@ -211,9 +222,11 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       // sets this same clock.
       const age = clock.current > o.duration ? clock.current % o.duration : clock.current;
       const tick = ticksAt(age), elapsedTick = ticksAt(clock.current);
+      // Hold the last displayed pose while the gold skin keeps scrolling.
+      if (!stasis || poseAge === undefined) poseAge = u.controls.includes("Freeze") ? 0 : age;
       // Run, then show the existing ground trace fading under the idle rig.
       const stop = o.duration - slowLifetime;
-      const resting = enabled.has("moveSlow") && o.clip === profile.run && age >= stop;
+      const resting = enabled.has("moveSlow") && o.clip === profile.run && poseAge >= stop;
       const clip = !resting && rig.actions.has(o.clip) ? o.clip : profile.idle;
       const show = svg.style.display !== "none";
       if (o.growth !== lastGrowth) {
@@ -223,20 +236,31 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
       // A finite clip clock can seek backwards. The normal combat loop accumulates only positive deltas.
       const period = ticksAt(rig.actions.get(clip)?.getClip().duration ?? 0);
-      const motionTick = resting ? ticksAt(age - stop) : tick;
-      const pose = u.frozen || !period ? 0 : motionTick <= period ? motionTick : motionTick % period;
+      const motionTick = ticksAt(resting ? poseAge - stop : poseAge);
+      const pose = !period ? 0 : motionTick <= period ? motionTick : motionTick % period;
       rig.sample({clip, key: clip, start: 0, end: period, blend: 0}, pose, false);
       const shieldRadius = o.shield ? o.shield.radius * body.scale.y : rig.effectBody.bodyRadius;
       const shieldClip = sizeGroups.bodyShield.some(name => enabled.has(name)) ? clip : "";
-      const healthBar = !!(enabled.has("bar") || u.shield || u.bar?.wounds || u.bar?.forged || u.bar?.bleedStacks);
-      const reserveHud = !shieldClip || healthBar || u.controls.length > 0 || enabled.has("blind");
-      if (o.growth !== lastGrowth || show !== lastShow || shieldClip !== lastShieldClip || reserveHud !== lastHud) {
+      const disk = enabled.has("teamDisk");
+      ground.mesh.visible = disk;
+      if (disk) ground.update([u], [], 0, 0, 0, tick);
+      const healthBar = !!(o.skill || enabled.has("bar") || u.shield || u.bar?.wounds || u.bar?.forged || u.bar?.bleedStacks || u.bar?.untargetable);
+      // Keep the same camera framing when stasis masks the selected mounts.
+      const row = controlRow(u);
+      const reserveHud = !shieldClip || healthBar || u.controls.some(c => c !== "Stasis") || enabled.has("blind")
+        ? row.lift + (u.controls.includes("Silence") ? 16 : 9) : 0;
+      if (o.growth !== lastGrowth || show !== lastShow || shieldClip !== lastShieldClip || reserveHud !== lastHud || disk !== lastDisk) {
         const box = bounds.clone();
         box.min.multiplyScalar(body.scale.y);
         box.max.multiplyScalar(body.scale.y);
         box.translate(body.position);
         if (show) box.expandByPoint(v.set(0,0,0));
-        if (reserveHud) box.max.y = Math.max(box.max.y, (rig.head(u, projection) * projection + 32) / vertical);
+        if (disk) {
+          const r = Math.max(visualRadius(u), 16.8);
+          box.expandByPoint(v.set(-r, 0, -r));
+          box.expandByPoint(v.set(r, 0, r));
+        }
+        if (reserveHud) box.max.y = Math.max(box.max.y, (rig.head(u, projection) * projection + reserveHud) / vertical);
         const center = box.getCenter(v);
         camera.position.sub(orbit.target).add(center);
         orbit.target.copy(center);
@@ -250,7 +274,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
           extent = Math.max(extent, orbit.target.distanceTo(rig.bodyPoint("dynamicCenter", v)) + rig.effectBody.bodyRadius * 1.25);
         }
         resize();
-        lastGrowth = o.growth; lastShow = show; lastShieldClip = shieldClip; lastHud = reserveHud;
+        lastGrowth = o.growth; lastShow = show; lastShieldClip = shieldClip; lastHud = reserveHud; lastDisk = disk;
       }
       const pixels = height * camera.zoom / (camera.top - camera.bottom);
       // Match .wb-arena's full-map framing in this viewport before magnification.
@@ -259,9 +283,12 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       rig.updateSurface(tick, u, 0, true, pixels / battlePixels, enabled.has("flash") ? 0 : -Infinity);
       body.updateMatrixWorld(true);
       camera.updateMatrixWorld();
+      // Keep the battle head clearance as the inspection camera tilts around the model.
+      const centerHeight = rig.bodyPoint("center", v).y;
+      const bar = rig.head(u, projection) + centerHeight * (camera.matrixWorld.elements[5] - vertical) / projection;
       const bodyHeight = rig.effectBody.height;
-      heal.root.visible = enabled.has("heal") && age < restorationDuration;
-      fatigue.root.visible = enabled.has("attackSlow") && !u.controls.includes("Stasis");
+      heal.root.visible = !stasis && enabled.has("heal") && age < restorationDuration;
+      fatigue.root.visible = !stasis && enabled.has("attackSlow");
       let drawn = 0, inputs = 0, hit = false;
       if (heal.root.visible) {
         rig.bodyPoint("modelBase", heal.root.position);
@@ -306,6 +333,8 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       }
       for (const [name, {actor, scale, socket}] of actors) {
         const root = actor.root;
+        root.visible = !stasis || name === controlEffects.Stasis;
+        if (!root.visible) continue;
         if (name === slowSystem) {
           root.visible = status === "slow" && slowPath.points.length >= 2;
           if (!root.visible) continue;
@@ -329,7 +358,10 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
         actor.boundHeight = dimensions.boundHeight;
         if (control) {
           root.position.copy(body.position);
-          if (name === controlEffects.Silence) root.position.y += 2 * u.radius;
+          if (name === controlEffects.Silence) {
+            root.position.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(bar * projection + row.lift);
+            root.position.addScaledVector(v.setFromMatrixColumn(camera.matrixWorld, 0), row.silenceX);
+          }
         } else if (socket.ground) root.position.set(0,eventHeight(name, u.air),0);
         else {
           if (shield) shieldCenter(root.position);
@@ -337,28 +369,30 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
           root.position.y -= attachmentHeight(socket, dimensions);
         }
         camera.getWorldDirection(actor.viewDirection);
-        const phase = name === "sun_disc/shield" ? age * discShieldRate :
+        const phase = name === controlEffects.Stasis ? effectPhase(name, clock.current, systems[name].duration) :
+          name === "sun_disc/shield" ? age * discShieldRate :
           control || socket.anchor === "dynamicCenter" && name.endsWith("/shield") ? effectPhase(name, age, systems[name].duration) : age;
         actor.sample(phase, "high", muted, true);
         inputs |= actor.inputs;
         drawn += actor.drawn;
         hit ||= !!actor.hitReceiver;
       }
-      backdrop.capture(renderer, scene, camera, effects, inputs, [body], hit ? receivers : undefined);
+      backdrop.capture(renderer, scene, camera, effects, inputs, [body, ground.mesh], hit ? receivers : undefined);
       renderer.render(scene, camera);
       // The battle HUD is drawn in field units before the screen's vertical projection.
       const origin = v.set(0,0,0).project(camera);
       const x = (1 + origin.x) * width / 2, y = (1 - origin.y) * height / 2;
-      const head = rig.bodyPoint("head", v).project(camera);
-      const headPoint = { x: ((1 + head.x) * width / 2 - x) / pixels, y: ((1 - head.y) * height / 2 - y) / pixels / projection };
-      // Keep the battle head clearance as the inspection camera tilts around the model.
-      const centerHeight = rig.bodyPoint("center", v).y;
-      const bar = rig.head(u, projection) + centerHeight * (camera.matrixWorld.elements[5] - vertical) / projection;
-      overhead = y - (bar * projection + 23) * pixels;
+      const hudPoint = (anchor: "head" | "center") => {
+        const point = rig.bodyPoint(anchor, v).project(camera);
+        return { x: ((1 + point.x) * width / 2 - x) / pixels,
+          y: ((1 - point.y) * height / 2 - y) / (pixels * projection) };
+      };
+      const headPoint = hudPoint("head");
+      overhead = y - (bar * projection + row.lift) * pixels;
       ctx.resetTransform();
       ctx.clearRect(0, 0, hud.width, hud.height);
       ctx.scale(hud.width / width, hud.height / height);
-      if (o.shield?.guide) {
+      if (!stasis && o.shield?.guide) {
         // An orthographic sphere has a circular outline at any camera angle.
         const point = shieldCenter(v).project(camera);
         const radius = pixels * shieldRadius;
@@ -379,9 +413,14 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       ctx.translate(x,y);
       ctx.scale(pixels,pixels * projection);
       if (healthBar)
-        drawHealthBar(ctx, u, u.team === 0, 0, 0, projection, bar, tick, {head: headPoint});
-      else if (!u.controls.includes("Stasis"))
+        drawHealthBar(ctx, u, u.team === 0, 0, 0, projection, bar, tick, {head: headPoint},
+          o.skill && {skill: o.skill, image: icon(o.skill), highlighted: false, progress: skillMarkProgress(clock.current * 1000)});
+      else if (!stasis)
         drawControlMarks(ctx, u, 0, 0, bar, projection, tick, {head: headPoint});
+      if (!stasis && o.combatText) {
+        const point = hudPoint("center");
+        drawCombatText(ctx, o.combatText, tick, point.x, point.y, projection, reducedMotion.matches);
+      }
       if (show && now - lastAnchor > 36) {
         anchors(camera, width, height, -body.position.y / body.scale.y);
         lastAnchor = now;
@@ -418,6 +457,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       for (const {actor} of actors.values()) actor.dispose();
       fatigue.dispose(); heal.dispose();
       wind.dispose();
+      ground.dispose();
       backdrop.dispose(); library.dispose();
       model?.dispose();
       if (asset) releaseAsset(asset);

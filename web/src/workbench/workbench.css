@@ -1014,3 +1014,8 @@ main:has(.wb) {
   .wb-mounts .wb-shield-fit { font-size: .8rem; }
   .wb-mounts .wb-mount-hits .choice { margin-top: .2rem; }
 }
+@container (height < 520px) {
+  .wb-mounts .wb-tools:has(.wb-shield-fit) section { padding-block: .125rem; }
+  .wb-mounts .wb-tools .wb-shield-fit { row-gap: .125rem; }
+  .wb-mounts .wb-shield-fit > label { margin-top: 0; }
+}

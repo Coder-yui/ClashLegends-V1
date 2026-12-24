@@ -85,11 +85,135 @@ try {
   await click("通用受击");
   const bar = await hud();
   assert.ok(bar>0);
+  const overlay = page.locator(".wb-mount-hud");
+  await overlay.evaluate(c => {
+    const ctx = c.getContext("2d");
+    const {fillRect, fillText, clearRect, drawImage} = ctx;
+    ctx.clearRect = function(...args) {
+      c.marks = {};
+      return clearRect.apply(this, args);
+    };
+    ctx.fillRect = function(...args) {
+      if (args[3] === 6) c.marks.bar = this.globalAlpha;
+      return fillRect.apply(this, args);
+    };
+    ctx.fillText = function(...args) {
+      c.marks.label = [args[0], this.globalAlpha];
+      const {e, f} = this.getTransform();
+      c.marks.center = [e * c.clientWidth / c.width, f * c.clientHeight / c.height];
+      return fillText.apply(this, args);
+    };
+    ctx.drawImage = function(image, ...args) {
+      if (image.src) c.marks.icon = new URL(image.src).pathname;
+      return drawImage.call(this, image, ...args);
+    };
+  });
+  const notices = ["减速免疫", "控制免疫", "闪避", "未命中", "不可阻挡"];
+  for (const name of notices) {
+    await click(name);
+    await slider("挂载时间轴", .25);
+    await page.waitForFunction(name => {
+      const mark = document.querySelector(".wb-mount-hud").marks?.label;
+      return mark?.[0] === name && mark[1] === 1;
+    }, name);
+    if (name === "未命中" && process.env.RESISTANCE_CAPTURE)
+      await page.screenshot({path:process.env.RESISTANCE_CAPTURE + "/mount-missed.png"});
+    assert.equal(await page.locator(".wb-mount-group").filter({hasText:"战斗提示"})
+      .locator('[aria-pressed=true]').count(), 1);
+  }
+  if (process.env.RESISTANCE_CAPTURE) await page.screenshot({path:process.env.RESISTANCE_CAPTURE + "/mount.png"});
+  await click("特效挂点");
+  for (const growth of [1, 1.5]) {
+    await slider("体型", growth);
+    await page.waitForFunction(growth => {
+      const c = document.querySelector(".wb-mount-hud");
+      const dot = document.querySelector('[data-anchor=center] circle');
+      const [x, y] = c.marks.center;
+      return Number(document.querySelector(".wb-mounts canvas").dataset.growth) === growth &&
+        Math.hypot(x - dot.cx.baseVal.value, y - dot.cy.baseVal.value) < 1;
+    }, growth);
+  }
+  await click("特效挂点");
+  await slider("体型", 1);
+  await slider("挂载时间轴", .65);
+  await page.waitForFunction(() => Math.abs(document.querySelector(".wb-mount-hud").marks.label?.[1] - .5) < .001);
+  await slider("挂载时间轴", .8);
+  await page.waitForFunction(() => !document.querySelector(".wb-mount-hud").marks.label);
+  await slider("挂载时间轴", .25);
+  await click("凝滞");
+  await system("stasis/native/body");
+  assert.equal(await hud(), 0);
+  await click("凝滞");
+  await page.waitForFunction(() => document.querySelector(".wb-mount-hud").marks.label?.[0] === "不可阻挡");
+  await click("不可阻挡");
+  const waitIcon = name => page.waitForFunction(name =>
+    document.querySelector(".wb-mount-hud").marks?.icon === "/play/media/battle/" + name + ".webp", name);
+  await click("技能就绪");
+  await waitIcon("ashe_0");
+  await click("阵营盘");
+  await slider("挂载时间轴", .5);
+  const diskColor = async () => canvas.evaluate(async c => {
+    await new Promise(requestAnimationFrame);
+    const copy = document.createElement("canvas");
+    copy.width = c.width; copy.height = c.height;
+    const ctx = copy.getContext("2d");
+    ctx.drawImage(c, 0, 0);
+    const {data} = ctx.getImageData(0, c.height / 2, c.width, Math.floor(c.height / 2));
+    let blue = 0, red = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i+2] - data[i] > 115) blue++;
+      if (data[i] - data[i+2] > 115) red++;
+    }
+    return blue - red;
+  });
+  assert.ok(await diskColor() > 1000);
+  await page.keyboard.press("q");
+  await page.waitForFunction(() => !document.querySelector(".wb-mount-hud").marks?.icon);
+  assert.ok(await diskColor() < -1000);
+  await page.keyboard.press("q");
+  await waitIcon("ashe_0");
+  await slider("挂载时间轴", .35);
+  await click("凝滞");
+  await system("stasis/native/body");
+  assert.equal(await hud(), 0);
+  // Gold itself passes the red threshold. A shared model at the same paused
+  // time should have identical colours on both sides with the disks hidden.
+  const goldColor = await diskColor();
+  await page.keyboard.press("q");
+  await model("ashe");
+  await system("stasis/native/body");
+  assert.ok(Math.abs(await diskColor() - goldColor) < 100, "team disk visible during stasis");
+  await page.keyboard.press("q");
+  await click("凝滞");
+  await waitIcon("ashe_0");
+  assert.ok(await diskColor() > 1000);
+  await click("阵营盘");
+  await click("技能就绪");
+  async function statusDetail(toggle, protectedBody) {
+    if (toggle) await click(toggle);
+    await slider("挂载时间轴", .2);
+    await button("继续").waitFor();
+    const pixels = await bodyPixels();
+    const marks = await overlay.evaluate(c => c.marks);
+    assert.ok(Math.abs(marks.bar - (protectedBody ? .58 : 1)) < .001, JSON.stringify(marks));
+    assert.deepEqual(marks.label, protectedBody ? ["不可选中", 1] : undefined);
+    return pixels;
+  }
+  const solid = await statusDetail(null, false);
+  const stealth = await statusDetail("隐身", false);
+  const both = await statusDetail("不可选中", true);
+  const untargetable = await statusDetail("隐身", true);
+  const restored = await statusDetail("不可选中", false);
+  const detail = JSON.stringify({solid, stealth, both, untargetable, restored});
+  assert.ok(stealth > 200 && stealth < solid * .9 && untargetable > 200 && untargetable < solid * .9, detail);
+  assert.ok(Math.abs(both / untargetable - 1) < .02 && Math.abs(restored / solid - 1) < .02, detail);
   async function fitsOnScreen() {
     for (const [width, height] of [[1470,721], [1366,650], [1280,720], [1180,700], [1024,600], [1440,900]]) {
       await page.setViewportSize({width,height});
       const overflow = await page.locator(".wb-mounts .wb-tools").evaluate(tools =>
         [document.documentElement, tools].map(el => Math.max(0, el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth)));
+      if (width === 1024 && process.env.RESISTANCE_CAPTURE)
+        await page.screenshot({path:process.env.RESISTANCE_CAPTURE + "/compact.png"});
       assert.deepEqual(overflow, [0,0], "mount controls must fit " + width + " × " + height);
     }
     await page.setViewportSize({width:1366,height:768});
@@ -134,10 +258,30 @@ try {
   await click("清空挂载");
   await inspectFromBelow("nocturne");
   await click("冰冻");
+  await click("不可选中");
+  for (const id of ["回血", "减攻速", "黄金圣盾", "日光标记", "禁锢", "浪潮加速", "沉默"]) await click(id);
+  await choose("受击特效", "ashe/hit");
+  await slider("挂载时间轴", .35);
+  const mounts = ["status/attack_slow", "demacian_standard/shield", "solar_flare/mark", "morgana/rooted",
+    "tidal_wave/haste", "garen/silence", "ashe/hit"];
+  for (const name of mounts) await system(name);
   await click("凝滞");
   await system("stasis/native/body");
-  assert.equal(await button("冰冻").getAttribute("aria-pressed"),"false");
+  assert.equal(await canvas.getAttribute("data-systems"), "stasis/native/body");
+  assert.equal(await canvas.getAttribute("data-particles"), "1");
+  assert.equal(await button("冰冻").getAttribute("aria-pressed"),"true");
   assert.equal(await hud(),0);
+  await click("凝滞");
+  for (const name of mounts) await system(name);
+  assert.equal(await page.getByRole("slider",{name:"挂载时间轴"}).inputValue(), "0.35");
+  assert.ok(await hud()>0);
+  await click("清空挂载");
+  await pick("garen");
+  await model("garen");
+  await click("技能就绪");
+  await waitIcon("garen_0");
+  await choose("就绪技能", "garen.judgment");
+  await waitIcon("garen_1");
   await click("清空挂载");
   await pick("gnar");
   await model("gnar");
@@ -145,6 +289,7 @@ try {
   await model("gnar-alt");
   await pick("heavy_minion_squad");
   await model("super-order");
+  assert.equal(await button("阵营盘").count(), 0);
   await page.keyboard.press("q");
   await model("super-chaos");
   await page.setViewportSize({width:1024,height:640});
@@ -168,6 +313,8 @@ try {
   await click("清空挂载");
   await pick("princess_tower");
   await model("princess_tower-red");
+  assert.equal(await button("阵营盘").count(), 0);
+  assert.equal(await button("技能就绪").count(), 0);
   assert.equal(await button("黄金圣盾").count(), 0);
   await inspectFromBelow("princess_tower");
   assert.ok(await canvas.isVisible());
@@ -208,6 +355,39 @@ try {
     await shieldFit(joint, radius);
     assert.equal(await button("中型雷电").getAttribute("aria-pressed"), "true");
   }
+  // The folded turret holds a static pose. Opposite wave phases brighten
+  // some of its pixels while dimming others, even with the clock paused.
+  await page.goto(preview + "evolution_turret&mount=untargetable");
+  await model("evolution_turret");
+  await choose("挂载动作", "Deactivate_Idle");
+  const compare = async (t, save = false) => {
+    await slider("挂载时间轴", t);
+    await button("继续").waitFor();
+    return canvas.evaluate(async (c, save) => {
+      await new Promise(requestAnimationFrame);
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.canvas.width = c.width;
+      ctx.canvas.height = c.height;
+      ctx.drawImage(c, 0, 0);
+      const rgba = ctx.getImageData(0, 0, c.width, c.height).data;
+      if (save) c.reference = rgba;
+      let lighter = 0, darker = 0;
+      for (let i = 2; i < rgba.length; i += 4) {
+        const delta = rgba[i] - c.reference[i];
+        if (delta > 16) lighter++;
+        if (delta < -16) darker++;
+      }
+      return [lighter, darker];
+    }, save);
+  };
+  await compare(.2, true);
+  assert.ok((await compare(1.1)).every(n => n > 500), "no travelling veil on a held pose");
+  assert.deepEqual(await compare(2), [0,0], "flow loop seam");
+  assert.deepEqual(await compare(.2), [0,0], "flow changed after a seek");
+  await click("不可选中");
+  await click("隐身");
+  await compare(.2, true);
+  assert.deepEqual(await compare(.8), [0,0], "stealth must stay uniform");
   assert.deepEqual(errors,[]);
   console.log("Mounted effects verified", ids.length);
 } finally {await browser.close();}

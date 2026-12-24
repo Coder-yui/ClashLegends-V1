@@ -79,6 +79,8 @@ const facts: Record<string, string> = {
   died: "死亡",
   formChanged: "变形",
   controlled: "控制",
+  resisted: "抵抗",
+  missed: "未命中",
   spellImpact: "法术命中",
   spellPlayed: "释放法术",
 };
@@ -711,6 +713,8 @@ function WorkbenchSession({ catalog, restarted, restart }: {
       ) : tab === "mounts" && profile ? (
         <Suspense fallback={<p>载入通用特效挂载…</p>}>
           <MountPreview profile={profile} kind={kind} team={team} alternateForm={alternateId === kind}
+            skills={card && card.type !== "spell" && profile === body ? card.skills : []}
+            selectedSkill={skill}
             showAnchors={showAnchors} toggleAnchors={() => setShowAnchors(v => !v)}>
             {modelOptions}
           </MountPreview>

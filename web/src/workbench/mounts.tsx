@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import { discShieldSeconds } from "../bindings/sun-disc";
-import { slowLifetime, slowSystem } from "../battle/status-effects";
+import { flowSeconds, slowLifetime, slowSystem } from "../battle/status-effects";
 import { Choice } from "../controls";
+import { isCombatText, combatTextOptions, combatTextSeconds } from "../field/combat-text";
+import type { Skill } from "../platform/api";
+import { usesTeamDisk } from "../models/unit-ground-marks";
 import { clipRoles, type ModelProfile } from "../motion/index";
 import { receiverHitSystems, controlEffects } from "../effects/bindings/units";
 import { systems } from "../effects/particles/index";
@@ -16,10 +19,13 @@ type MountSection = [string, [string, string][]];
 const shields: MountSection = ["外加护盾", [["sun_disc/shield", "太阳圆盘"], ["demacian_standard/shield", "黄金圣盾"], ["pool_of_reflection/shield", "庇护清泉"], ["medium_lightning/shield", "中型雷电"],
     ["sun_disc/pop", "圆盘消散"], ["pool_of_reflection/break", "清泉破盾"]]];
 const sections: MountSection[] = [
-  ["血条与标记", [["bar", "血条"], ["forged", "奥恩的锤子"], ["wounds", "重伤"], ["bleed", "流血"], ["shieldBar", "护盾值"]]],
-  ["通用状态", [["heal", "回血"], ["Stun", "眩晕"], ["Taunt", "嘲讽"], ["blind", "致盲"],
+  ["血条与标记", [["bar", "血条"], ["forged", "奥恩的锤子"], ["wounds", "重伤"], ["bleed", "流血"], ["shieldBar", "护盾值"],
+    ["skillReady", "技能就绪"], ["teamDisk", "阵营盘"]]],
+  ["通用状态", [["stealth", "隐身"], ["untargetable", "不可选中"],
+    ["heal", "回血"], ["Stun", "眩晕"], ["Taunt", "嘲讽"], ["blind", "致盲"],
     ["moveHaste", "移动加速"], ["moveSlow", "减移速"], ["attackSlow", "减攻速"],
     [controlEffects.Root, "禁锢"], [controlEffects.Silence, "沉默"]]],
+  ["战斗提示", combatTextOptions],
   ["模型覆盖层", [["flash", "通用受击"], ["Freeze", "冰冻"], [controlEffects.Stasis, "凝滞"]]],
   ["其他附着", [["tidal_wave/haste", "浪潮加速"], ["solar_flare/mark", "日光标记"]]],
 ];
@@ -41,10 +47,11 @@ const hits = Array.from(receiverHitSystems)
   }).sort((a, b) => a.sectionLabel.localeCompare(b.sectionLabel, "zh") || a.name.localeCompare(b.name, "zh"));
 
 type Props = Pick<MountOptions, "kind" | "team" | "alternateForm"> & {
+  skills: Skill[]; selectedSkill?: string;
   profile: ModelProfile; children: ReactNode; showAnchors: boolean; toggleAnchors: () => void;
 };
 
-export default function MountPreview({profile, kind, team, alternateForm, children, showAnchors, toggleAnchors}: Props) {
+export default function MountPreview({profile, kind, team, alternateForm, skills, selectedSkill, children, showAnchors, toggleAnchors}: Props) {
   const canvas = useRef<HTMLCanvasElement>(null), hud = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<SVGSVGElement>(null);
   const reset = useRef<() => void>(undefined);
@@ -52,6 +59,8 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
   const [ready, setReady] = useState(false);
   const [clips, setClips] = useState<{name: string; duration: number}[]>([]);
   const [motion, setMotion] = useState("");
+  const [previewSkill, setPreviewSkill] = useState<string>();
+  const skill = skills.find(s => s.id === previewSkill) ?? skills.find(s => s.id === selectedSkill) ?? skills[0];
   const [enabled, setEnabled] = useState<string[]>(() => {
     const mount = new URLSearchParams(location.search).get("mount");
     return mount && labels.has(mount) ? [mount] : ["bar"];
@@ -69,8 +78,15 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
   const moving = enabled.includes("moveHaste") || enabled.includes("moveSlow");
   const clip = clips.some(c => c.name === motion) ? motion : moving ? profile.run : profile.idle;
   // The caster's own W is previewed on the card's native effect stage.
-  const eligible = (name: string) => name !== "demacian_standard/shield" || !mountIsStructure(kind, alternateForm);
+  const eligible = (name: string) => {
+    if (name === "teamDisk") return usesTeamDisk({kind, team, alternateForm});
+    if (name === "skillReady") return !!skill && team === 0;
+    if (name === "untargetable" || name === "stealth")
+      return kind !== "princess_tower" && kind !== "nexus";
+    return name !== "demacian_standard/shield" || !mountIsStructure(kind, alternateForm);
+  };
   const selectedEffects = (hit ? [...enabled, hit] : enabled).filter(eligible);
+  const stasis = enabled.includes(controlEffects.Stasis);
   const active = enabled.includes("moveSlow") ? [...selectedEffects, slowSystem] : selectedEffects;
   const preset = shieldFits[profile.asset];
   const fit = trial ?? preset;
@@ -80,6 +96,8 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
     if (id === "demacian_standard/shield") return rules.demacian_standard.active_skills[0].shield_duration;
     if (id === "medium_lightning/shield") return rules.medium_lightning.active_skills[0].shield_duration;
     if (id === "heal" || id === "flash") return 1;
+    if (isCombatText(id)) return combatTextSeconds + .5;
+    if (id === "untargetable") return 2 * flowSeconds;
     if (id === "moveSlow") return 3 + slowLifetime;
     if (id === "moveHaste" || id === "attackSlow") return 2.4;
     return systems[id]?.duration ?? 0;
@@ -87,14 +105,19 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
   const duration = Math.max(1, effectSeconds || clips.find(c => c.name === clip)?.duration || 0);
   const options = useRef<MountOptions>(null!);
   options.current = {kind, team, alternateForm, clip, growth, playing, speed, duration, enabled: new Set(active),
+    combatText: active.find(isCombatText),
+    skill: active.includes("skillReady") ? skill : undefined,
     shield: calibrating && (trial || guide) ? {...fit, guide} : undefined};
   const roles = clipRoles(profile);
   const start = () => { clock.current = 0; setTime(0); setPlaying(true); };
   function toggle(id: string) {
-    const exclusive = [["Freeze", controlEffects.Stasis], ["moveHaste", "moveSlow", "tidal_wave/haste"]].find(group => group.includes(id));
+    const speeds = ["moveHaste", "moveSlow", "tidal_wave/haste"];
+    const conflicts = (key: string) => isCombatText(id) ? isCombatText(key) :
+      speeds.includes(id) && speeds.includes(key);
     setEnabled(old => old.includes(id) ? old.filter(key => key !== id) :
-      [...old.filter(key => !exclusive?.includes(key)), id]);
-    start();
+      [...old.filter(key => !conflicts(key)), id]);
+    // Toggle the gold skin on the current frame without restarting the other mounts.
+    if (id !== controlEffects.Stasis) start();
   }
   useEffect(() => {
     setReady(false);
@@ -162,16 +185,19 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
       <div className="wb-view">
         <canvas key={profile.asset} ref={canvas} aria-label="通用特效挂载预览" />
         <canvas ref={hud} className="wb-mount-hud" aria-hidden="true" />
-        <AnchorOverlay overlay={overlay} visible={showAnchors && ready && !error}/>
-        <button type="button" className="wb-anchor-toggle" aria-pressed={showAnchors}
-          disabled={!ready} onClick={toggleAnchors}>特效挂点</button>
+        <AnchorOverlay overlay={overlay} visible={showAnchors && ready && !error && !stasis}/>
+        <button type="button" className="wb-anchor-toggle" aria-pressed={showAnchors && !stasis}
+          disabled={!ready || stasis} onClick={toggleAnchors}>特效挂点</button>
         {error ? <p role="alert">{error}</p> : !ready && <p>正在加载模型与特效…</p>}
       </div>
       <div className="wb-mount-player">
         <div className="wb-row">
           <button type="button" onClick={() => {setEnabled([]); setHit(""); setFilter(""); setTrial(undefined); setGuide(false); start();}}>清空挂载</button>
-          <small>{enabled.includes(controlEffects.Stasis) ? "凝滞期间隐藏血条和状态标识" :
+          <small>{stasis ? "凝滞期间只显示模型本体和金身" :
             selectedEffects.map(id => labels.get(id) ?? id).join(" · ") || "选择左侧特效，可同时挂载多项"}</small>
+          {active.includes("skillReady") && skills.length > 1 &&
+            <Choice compact label="就绪技能" value={skill.id} items={skills}
+              onChange={id => {setPreviewSkill(id); start();}}/>}
         </div>
         <div className="wb-row">
           <Choice compact label="挂载动作" value={clip} items={clips.map(({name:id}) => ({id, name: (roles.get(id) ?? "原片") + " · " + id}))}
