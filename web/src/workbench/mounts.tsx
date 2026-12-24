@@ -9,11 +9,11 @@ import { systems } from "../effects/particles/index";
 import { sizeGroups } from "../effects/size/policy";
 import { shieldFits, type ShieldFit } from "../models/model-body";
 import { AnchorOverlay } from "./model-anchors";
-import { mountScene, type MountOptions } from "./mount-scene";
+import { mountIsStructure, mountScene, type MountOptions } from "./mount-scene";
 import { receiverSocket } from "./effect-mount";
 
 type MountSection = [string, [string, string][]];
-const shields: MountSection = ["外加护盾", [["sun_disc/shield", "太阳圆盘"], ["pool_of_reflection/shield", "庇护清泉"], ["medium_lightning/shield", "中型雷电"],
+const shields: MountSection = ["外加护盾", [["sun_disc/shield", "太阳圆盘"], ["demacian_standard/shield", "黄金圣盾"], ["pool_of_reflection/shield", "庇护清泉"], ["medium_lightning/shield", "中型雷电"],
     ["sun_disc/pop", "圆盘消散"], ["pool_of_reflection/break", "清泉破盾"]]];
 const sections: MountSection[] = [
   ["血条与标记", [["bar", "血条"], ["forged", "奥恩的锤子"], ["wounds", "重伤"], ["bleed", "流血"], ["shieldBar", "护盾值"]]],
@@ -68,13 +68,16 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
   const clock = useRef(0);
   const moving = enabled.includes("moveHaste") || enabled.includes("moveSlow");
   const clip = clips.some(c => c.name === motion) ? motion : moving ? profile.run : profile.idle;
-  const selectedEffects = hit ? [...enabled, hit] : enabled;
+  // The caster's own W is previewed on the card's native effect stage.
+  const eligible = (name: string) => name !== "demacian_standard/shield" || !mountIsStructure(kind, alternateForm);
+  const selectedEffects = (hit ? [...enabled, hit] : enabled).filter(eligible);
   const active = enabled.includes("moveSlow") ? [...selectedEffects, slowSystem] : selectedEffects;
   const preset = shieldFits[profile.asset];
   const fit = trial ?? preset;
-  const calibrating = fit && preset && enabled.some(name => sizeGroups.bodyShield.includes(name));
+  const calibrating = fit && preset && selectedEffects.some(name => sizeGroups.bodyShield.includes(name));
   const effectSeconds = Math.max(0, ...active.map(id => {
     if (id === "sun_disc/shield") return discShieldSeconds;
+    if (id === "demacian_standard/shield") return rules.demacian_standard.active_skills[0].shield_duration;
     if (id === "medium_lightning/shield") return rules.medium_lightning.active_skills[0].shield_duration;
     if (id === "heal" || id === "flash") return 1;
     if (id === "moveSlow") return 3 + slowLifetime;
@@ -116,7 +119,7 @@ export default function MountPreview({profile, kind, team, alternateForm, childr
   }
   const section = ([title, buttons]: MountSection) => <section className="wb-mount-group" key={title}>
       <h2>{title}</h2>
-      <div className="wb-row">{buttons.map(([id, name]) =>
+      <div className="wb-row">{buttons.filter(([id]) => eligible(id)).map(([id, name]) =>
         <button key={id} type="button" aria-pressed={enabled.includes(id)} onClick={() => toggle(id)}>{name}</button>)}</div>
     </section>;
   return <div className="wb-layout wb-mounts">

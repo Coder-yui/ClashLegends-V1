@@ -64,6 +64,12 @@ function mountBackground() {
   return texture;
 }
 
+export function mountIsStructure(kind: string, alternateForm?: boolean) {
+  const rule = stats[kind];
+  const form = alternateForm ? rule?.transformed_stats : undefined;
+  return kind === "princess_tower" || kind === "nexus" || (form?.type ?? rule?.type) === "building";
+}
+
 function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
   const { kind, team, alternateForm, enabled } = o;
   const rule = stats[kind];
@@ -75,7 +81,7 @@ function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
   const slow = enabled.has("moveSlow"), haste = enabled.has("moveHaste");
   return {
     id: 1, kind, team, alternateForm, radius: radius * o.growth, air: profile.air,
-    structure: kind === "princess_tower" || kind === "nexus" || (form?.type ?? rule?.type) === "building",
+    structure: mountIsStructure(kind, alternateForm),
     x: 0, y: 0, facing: { x: 0, y: 1 }, hp: enabled.has("bar") ? 680 : 1000, maxHp: 1000,
     controls, activity: o.clip === profile.run && profile.run !== profile.idle ? "March" : "Idle",
     frozen: controls.includes("Freeze") || controls.includes("Stasis"),

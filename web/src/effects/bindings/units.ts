@@ -100,6 +100,7 @@ export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>>
   // Nami_P_buf has no AutoBuffActivateAttachBoneName. Bind to the recipient's
   // origin and leave the water meshes' native +60 Y offsets intact.
   tidal_wave: { "tidal_wave/haste": { anchor: "baseOrigin", nativeY: 0 } },
+  demacian_standard: { "demacian_standard/shield": { anchor: "dynamicCenter", nativeY: 80 } },
   medium_lightning: { "medium_lightning/shield": { anchor: "dynamicCenter", nativeY: 0 } },
   sun_disc: {
     "sun_disc/shield": { anchor: "dynamicCenter", nativeY: 100 },

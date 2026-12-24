@@ -535,7 +535,9 @@ export function EffectInspector({
           showArtillery(node.getWorldPosition(new Vector3()), () => model.mixer.setTime(start + time.current));
           return;
         }
-        const dimensions = particleDimensions(sizePolicy(name), name, mount.scale, model.effectBody);
+        if (name === "demacian_standard/flag" && model.previewBanner) model.previewBanner.visible = false;
+        const mountedPolicy = name === "demacian_standard/shield" && mount.kind === "demacian_standard" ? "rig" : sizePolicy(name);
+        const dimensions = particleDimensions(mountedPolicy, name, mount.scale, model.effectBody);
         const receivers = receiverHitSystems.has(name) ? new Map([[1, body]]) : undefined;
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
           ? attackClipMarker(mount.profile, clip.name) : undefined;
@@ -626,7 +628,7 @@ export function EffectInspector({
             }
             if (tuning) root.position.add(offset.fromArray(tuning).multiplyScalar(dimensions.scale).applyQuaternion(root.quaternion));
             camera.getWorldDirection(native.viewDirection);
-            native.sample(particleTime, opt.quality, opt.muted, true,
+            native.sample(particleTime, opt.quality, opt.muted, name !== "demacian_standard/flag",
               ray && particleTime >= ray.seconds ? ray.seconds : Infinity);
             inputs |= native.inputs;
             drawn += native.drawn;

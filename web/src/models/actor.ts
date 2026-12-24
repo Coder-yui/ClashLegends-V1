@@ -298,6 +298,7 @@ export class ActorModel {
     { mesh: Mesh; action: AnimationAction; start?: number }
   >();
   private baseMeshes: Mesh[] = [];
+  previewBanner?: Mesh;
   private readonly headBone?: Object3D;
   private bodyJoint?: Object3D;
   private readonly shieldRest?: Vector3;
@@ -320,6 +321,8 @@ export class ActorModel {
     const wingedRig = rigFor(profile.asset).mode === "winged";
     this.root.traverse((o) => {
       if (o.type === "Bone") this.sockets.set(o.name.toLowerCase(), o);
+      if (profile.asset === "demacian_standard" && o instanceof Mesh && o.material.name === "Banner")
+        this.previewBanner = o;
       // Respawn starts far below and behind the landing point. Its first-pose
       // bounding spheres can stay outside the camera even after the rig lands.
       if (wingedRig && o instanceof SkinnedMesh) o.frustumCulled = false;

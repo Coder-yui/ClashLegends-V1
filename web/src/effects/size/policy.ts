@@ -7,6 +7,7 @@ export const shieldSourceRadius: Readonly<Record<string, number>> = {
   "pool_of_reflection/break": 103.759,
   "sun_disc/shield": 124.629, // Sphere
   "sun_disc/pop": 124.629,
+  "demacian_standard/shield": 165, // outerring, billboard half-width 0.5 × reach 2 × size 165
 };
 
 // Size ownership is independent of the bone, ground point or trajectory used for placement.
@@ -96,7 +97,7 @@ export const sizeGroups = {
     "aftershock/native/Buff",
     "azir/shield",
     "belveth/dash",
-    "demacian_standard/flag", "demacian_standard/shield",
+    "demacian_standard/flag",
     "ekko/r-ChargeUp", "ekko/r-TimeDevice_Active", "ekko/vanish",
     "fiddlesticks/channel",
     "graves/dash",

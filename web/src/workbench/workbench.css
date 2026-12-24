@@ -1006,7 +1006,7 @@ main:has(.wb) {
   .wb-head h1 { font-size: 1.25rem; }
   .wb-head button { font-size: .8rem; padding-inline: .4rem; }
 }
-@container (height < 515px) {
+@container (height < 600px) {
   .wb-mounts .wb-tools { font-size: .8rem; }
   .wb-mounts .wb-tools section { padding-block: .2rem; }
   .wb-mounts .wb-tools .wb-row { gap: .2rem; }

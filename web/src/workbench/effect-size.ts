@@ -195,6 +195,8 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return ["仅夺目光辉触发。七层受击跟随目标主体中心，基础倍率 0.4，不随光束长宽或目标体型变化。"];
   if (name === "sun_disc/hit")
     return [`普攻受击基础倍率 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。三层仅出生尺寸随目标身高调整，偏移不变。`];
+  if (name === "demacian_standard/shield")
+    return ["自身盾挂军旗模型原点，保留原生高度和模型倍率。", "友军盾挂动态主体中心，按主体半径 ÷ 165 缩放并抵消主环上移的 80 个源单位。可在模型挂载展台的外加护盾中查看。"];
   if (policy === "bodyShield")
     return [`受盾者标定的主体半径 ÷ 主壳参考半径 ${shieldSourceRadius[name]}，盾心跟随动态主体中心。`,
       "半径按轮廓和主体高度标定。小盾多留边，大盾减少余量。局内随体型等比缩放，破盾沿用盾壳比例，贴肤层只跟随模型。"];

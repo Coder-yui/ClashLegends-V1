@@ -688,7 +688,8 @@ function checkPolicies(groups, effectBody, dimensions, calibratedHeight, bodyGro
     }
   }
   for (const name of groups.bodyShield) {
-    const source = name.startsWith("sun_disc/") ? 124.629 : name.startsWith("pool_") ? 103.759 : 156.478;
+    const source = name === "demacian_standard/shield" ? 165 :
+      name.startsWith("sun_disc/") ? 124.629 : name.startsWith("pool_") ? 103.759 : 156.478;
     for (const growth of [.75, 1, 1.3]) {
       const host = effectBody("ashe", local, baseScale, growth, 37);
       const expected = 37 * baseScale * growth;

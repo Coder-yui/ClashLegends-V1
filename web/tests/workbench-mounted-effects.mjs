@@ -239,6 +239,8 @@ try {
   const sivirShield = .3 * 58.535 / referenceHeights.sivir;
   const superMinion = profileFor({ kind: "super_minion", team: 0 });
   for (const [kind, part, expected, time] of [
+    ["demacian_standard", "flag", art.demacian_standard * 40, 2],
+    ["demacian_standard", "shield", art.demacian_standard * 40, .3],
     ["sivir", "shield", sivirShield, .3],
     ["sivir", "shield_impact", sivirShield, .1],
     ["pool_of_reflection", "shield", shields[superMinion.asset].radius * superMinion.scale / 103.759, .3],
@@ -284,7 +286,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Apex fire, laser and impact, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
+  console.log("Standard cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
 } finally {
   await browser.close();
 }

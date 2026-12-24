@@ -959,6 +959,52 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     discSamples.push({cycle, before, launch, after, error});
     near(error, 0, "disc flight on seek");
   }
+  // A model-only preview includes a baked Banner. In battle the CameraTrail
+  // owns that surface, including the first frame after a baseline-only seek.
+  view.reset();
+  const pole = {...unit("demacian_standard", 501), structure: true, deployStart: 500, readyTick: 520,
+    castStart: 0, x: 300, y: 900, visual: {}};
+  const friend = {...unit("nocturne", 502), air: true, radius: rules.nocturne.radius, visual: {}};
+  frame.units = [pole, friend];
+  frame.shots = [];
+  frame.cues = [];
+  const ribbon = "unit/501/demacian_standard/flag/root";
+  const selfShield = "unit/501/demacian_standard/shield";
+  const allyShield = "unit/502/demacian_standard/shield";
+  const nova = "cast/501/540/demacian_standard/nova";
+  const fall = "unit/501/demacian_standard/fall" + (seat ? "" : "_red");
+  await draw(509, () => fx(fall)?.actor?.drawn);
+  if (view.actors.get(501).root.visible || fx(ribbon)) throw Error("premature pole");
+  await draw(510);
+  if (!view.actors.get(501).root.visible || view.actors.get(501).previewBanner?.visible ||
+      fx(fall) || !fx(ribbon)?.actor?.drawn) throw Error("pole / flag handoff");
+  pole.castStart = 540;
+  pole.visual = {goldenAegisStart: 540};
+  friend.visual = {goldenAegisStart: 540};
+  for (const growth of [1, 1.3, .75]) {
+    view.reset();
+    friend.radius = rules.nocturne.radius * growth;
+    await draw(544, () => fx(selfShield)?.actor && fx(allyShield)?.actor);
+    const flag = view.actors.get(501), host = view.actors.get(502);
+    if (!fx(ribbon)?.actor?.drawn || !fx(nova)?.actor?.drawn) throw Error("snapshot lost cloth or nova");
+    near(fx(ribbon).position.distanceTo(flag.socket("root").getWorldPosition(v)), 0, "cloth root");
+    near(fx(selfShield).position.distanceTo(flag.root.position), 0, "native W origin");
+    near(fx(selfShield).actor.root.scale.x, flag.effectBody.nativeScale, "native W scale");
+    const shell = fx(allyShield).actor;
+    near(shell.root.scale.x * 165, host.effectBody.bodyRadius, "allied W radius");
+    const center = shell.root.position.clone();
+    center.y += shell.root.scale.x * 80;
+    near(center.distanceTo(host.bodyPoint("dynamicCenter", v)), 0, "allied W center");
+    if (shell.drawn <= 0 || shell.batches.size !== 6) throw Error("incomplete W");
+  }
+  friend.visual = {};
+  friend.shield = 60; // an unrelated shield survives
+  await draw(545);
+  if (fx(allyShield) || fx(selfShield)?.start !== 540 || fx(selfShield)?.sizePolicy !== "rig")
+    throw Error("allied W and the native self shell must expire independently");
+  pole.visual = {};
+  await draw(600);
+  if (fx(selfShield) || fx(nova) || !fx(ribbon)?.actor?.drawn) throw Error("W cleanup");
   view.dispose();
   canvas.remove();
   return { heights, discSamples, turretSamples };

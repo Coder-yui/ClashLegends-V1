@@ -1,4 +1,5 @@
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
+import { standardLanding } from "../bindings/demacian-standard";
 import { reusesRig } from "../motion/rig.ts";
 import { restoreMotion, type MotionHistory } from "../motion/history";
 import { visibleSkill } from "../bindings/loadout";
@@ -259,7 +260,7 @@ export class BattleModels {
       this.resized.add(u.id);
     }
     actor.placeFlight(u, tick);
-    actor.root.visible=true;
+    actor.root.visible = u.kind !== "demacian_standard" || tick >= standardLanding(u);
     actor.root.position.set(
       sign * (u.x - width / 2),
       actor.elevation,
@@ -598,6 +599,7 @@ export class BattleModels {
     const { visible, falling, ruins } = bodies;
     const { width, height } = frame.map;
     let discBases: Pick<Unit, "x" | "y">[] | undefined;
+    let standards: Unit[] | undefined;
     for (const path of frame.effectPaths ?? []) {
       if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
           !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
@@ -715,6 +717,11 @@ export class BattleModels {
       }
       actor.nexusTrails?.update(actor.root, actor.death === undefined || this.effects.quality === "off"
         ? -1 : (deathTick - actor.death) / ticksPerSecond, this.effects.root);
+      if (actor.profile.asset === "demacian_standard") {
+        // The GLB also serves model-only previews, where there is no particle pass.
+        if (actor.previewBanner) actor.previewBanner.visible = this.effects.quality === "off";
+        if (actor.root.visible && actor.lastUnit) (standards ??= []).push(actor.lastUnit);
+      }
       const death = actor.deathFollow ?? actor.profile.death;
       const u = units.get(id);
       if (
@@ -761,7 +768,7 @@ export class BattleModels {
         if (actor.structureShadowChanged()) this.renderer.shadowMap.needsUpdate = true;
       }
     }
-    return discBases;
+    return { discBases, standards };
   }
 
   private updateLaunches(frame: Frame, units: ReadonlyMap<number, Unit>, tick: number) {
@@ -813,7 +820,7 @@ export class BattleModels {
       if (tick - launch.tick > 3 && !anchoredShots.has(id)) this.launches.delete(id);
   }
 
-  private updateAttachments(frame: Frame, deployed: Unit[], deathTick: number) {
+  private updateAttachments(frame: Frame, deployed: Unit[], deathTick: number, standards?: Unit[]) {
     // HUD marks sample the same pose as their 3D contact effects.
     for (const u of deployed) {
       if (!u.visual?.blind) continue;
@@ -823,6 +830,7 @@ export class BattleModels {
       });
     }
     this.effects.render(frame, deathTick, {
+      standards,
       launches: this.launches,
       unitBodies: this.effectBodies,
       resized: this.resized,
@@ -875,10 +883,10 @@ export class BattleModels {
     const { visible, ruins } = bodies;
     const units = new Map(frame.units.map((u) => [u.id, u]));
     this.consumeEvents(frame, tick, units);
-    const discBases = this.sampleBodies(frame, units, deployed, tick, deathTick, bodies);
+    const { discBases, standards } = this.sampleBodies(frame, units, deployed, tick, deathTick, bodies);
     const visuals = withBeamTails(frame, deathTick);
     this.updateLaunches(visuals, units, tick);
-    this.updateAttachments(visuals, deployed, deathTick);
+    this.updateAttachments(visuals, deployed, deathTick, standards);
     // Do not cut a hole before the backing mesh has actually arrived.
     const complete = visible.size === frame.units.length && ruins.size === (frame.ruinedTowers?.length ?? 0);
     const terrainFrame = complete ? frame : {

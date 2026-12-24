@@ -115,9 +115,9 @@ try {
   await system("status/move_haste");
   assert.doesNotMatch(await canvas.getAttribute("data-systems"), /move_slow/);
   await click("移动加速");
-  for (const name of ["奥恩的锤子","重伤","眩晕","致盲","特效挂点","减攻速","回血","庇护清泉","中型雷电","太阳圆盘"]) await click(name);
+  for (const name of ["奥恩的锤子","重伤","眩晕","致盲","特效挂点","减攻速","回血","庇护清泉","中型雷电","太阳圆盘","黄金圣盾"]) await click(name);
   await system("status/attack_slow");
-  for (const name of ["pool_of_reflection/shield","medium_lightning/shield","sun_disc/shield"]) await system(name);
+  for (const name of ["pool_of_reflection/shield","medium_lightning/shield","sun_disc/shield","demacian_standard/shield"]) await system(name);
   assert.ok(await hud()>bar);
   await fitsOnScreen();
   await slider("挂载时间轴", .35);
@@ -168,6 +168,7 @@ try {
   await click("清空挂载");
   await pick("princess_tower");
   await model("princess_tower-red");
+  assert.equal(await button("黄金圣盾").count(), 0);
   await inspectFromBelow("princess_tower");
   assert.ok(await canvas.isVisible());
   const shieldFit = (joint, radius) => page.waitForFunction(([joint,radius]) => {

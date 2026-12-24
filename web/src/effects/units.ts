@@ -1,3 +1,4 @@
+import { standardLanding } from "../bindings/demacian-standard";
 import { placeTap } from "./bindings/pantheon";
 import { viewTeam } from "../battle/projection";
 import { discShieldRate, discSpawnSeconds } from "../bindings/sun-disc";
@@ -8,7 +9,7 @@ import { visibleSkill } from "../bindings/loadout";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { effectBody, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
 import { profileFor, windupProgress } from "../motion/index";
-import { gnarMiniScale, gnarMegaScale, ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
+import { effectPhase, gnarMiniScale, gnarMegaScale, ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
 import { Vector3, type Object3D } from "three";
 import { restorationDuration } from "./special/restoration-heal";
 import { impactSeconds, VoidRegeneration } from "./special/void-regeneration";
@@ -163,6 +164,24 @@ function jinxHasteFlashes(scene: EffectScene, u: Unit, frame: Frame, tick: numbe
 
 export function updateUnits(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, anchor, socket, model, playing, pointAt, controlsOnly } = input;
+  if (!controlsOnly && input.standards) for (const u of input.standards) {
+    const root = socket?.(u.id, "root");
+    if (!root) continue;
+    const name = "demacian_standard/flag";
+    const start = standardLanding(u);
+    // CameraTrail is the cloth itself. Sample in pole space so a seek or a
+    // loop wrap can rebuild the entire ribbon without a history of world poses.
+    const flag = scene.place("unit/" + u.id + "/" + name + "/root", name, start,
+      artScales.demacian_standard * 40, u, u.facing, frame, 0, true, false);
+    if (flag) {
+      flag.owner = u.id;
+      root.getWorldPosition(flag.position);
+      root.getWorldQuaternion(flag.rotation);
+      const frozen = units.get(u.id)?.frozenPose?.tick;
+      flag.sampleAge = frozen == null ? undefined :
+        effectPhase(name, Math.max(0, frozen - start) / ticksPerSecond, systems[name].duration);
+    }
+  }
   for (const { lights } of scene.regeneration.values()) lights.root.visible = false;
   for (const [id, h] of scene.histories)
     if (!units.has(id)) {
@@ -455,6 +474,19 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         if (trail) trail.sampleAge = motion.time - event.time;
       }
     }
+    if (u.visual?.goldenAegisStart != null) {
+      const start = u.visual.goldenAegisStart;
+      if (u.kind === "demacian_standard") {
+        // The caster uses the native unshifted W system, including its +80 Y.
+        const own = attach("demacian_standard/shield", start);
+        if (own) {
+          own.attachment = undefined;
+          own.sizePolicy = "rig";
+        }
+      } else if (!u.structure) {
+        granted("demacian_standard", "demacian_standard/shield", start);
+      }
+    }
     if (u.visual?.solarAegis) {
       const [start] = u.visual.solarAegis;
       const age = (tick - start) / ticksPerSecond;
@@ -568,21 +600,22 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     }
     if (u.kind === "demacian_standard") {
       const start = u.deployStart ?? 0,
-        land = start + 10;
+        land = standardLanding(u);
       if (tick < land)
         attach(
           side ? "demacian_standard/fall_red" : "demacian_standard/fall",
           start,
         );
-      else {
-        attach("demacian_standard/flag", land, 0.4, true, 0, "root");
-        if (tick < land + 23) {
-          const impact = attach("demacian_standard/landing", land);
-          if (impact) impact.liveSize = false;
-        }
+      else if (tick < land + 23) {
+        const impact = attach("demacian_standard/landing", land);
+        if (impact) impact.liveSize = false;
       }
-      if (u.visual?.goldenAegisStart != null)
-        attach("demacian_standard/shield", u.visual.goldenAegisStart);
+      // A baseline has no cast event. Reuse the live event key and original clock.
+      if (u.castStart > 0 && tick >= u.castStart)
+        for (const {system, scale} of castBindings("demacian_standard.golden-aegis", u.kind)) {
+          if (tick - u.castStart >= systems[system].duration * ticksPerSecond) continue;
+          scene.place("cast/" + u.id + "/" + u.castStart + "/" + system, system, u.castStart, scale, u, u.facing, frame);
+        }
     }
     // These sweeps use the attack clip's clock. Its windup and recovery
     // stretch separately and the projected end can change on every step.
