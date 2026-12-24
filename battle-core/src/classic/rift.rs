@@ -388,12 +388,9 @@ impl ClassicMatch {
         }
         let viewer = phase.viewer(team);
         let occupied = |pos: Point| {
-            for a in self
-                .battle
-                .actors
-                .values()
-                .filter(|a| a.def.role.structure() && viewer.is_none_or(|t| a.visible_to(t)))
-            {
+            for a in self.battle.actors.values().filter(|a| {
+                a.def.role.structure() && viewer.is_none_or(|t| a.visible_to(t, self.tick()))
+            }) {
                 if !side.routes.is_empty() && matches!(a.def.role, Role::Nexus | Role::LaneTower) {
                     let d = a.pos - pos;
                     if (d.x.abs() - half).max(0.).powi(2) + (d.y.abs() - half).max(0.).powi(2)

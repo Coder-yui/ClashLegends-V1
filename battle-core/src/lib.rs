@@ -87,10 +87,10 @@ pub struct Battle {
     owners: BTreeMap<Id, usize>,
 }
 impl Actor {
-    // Presence in a seat's frame also determines what may block its preview.
-    // Targetability is a separate rule, e.g. a camouflaged but visible body.
-    fn visible_to(&self, team: Team) -> bool {
-        self.team == team || self.hidden_until == 0 || self.def.key == "twitch"
+    // Stealth affects combat perception only. Both players see deployed bodies
+    // and their footprints. Only the owner receives a pending entrance early.
+    fn visible_to(&self, team: Team, tick: u64) -> bool {
+        self.team == team || self.deploy_start <= tick
     }
 }
 
@@ -136,7 +136,7 @@ impl Battle {
     fn placement_blocks(&self, viewer: Option<Team>) -> Vec<space::Block> {
         let mut blocks = movement::blockers(&self.actors);
         if let Some(team) = viewer {
-            blocks.retain(|b| self.actors[&b.id].visible_to(team));
+            blocks.retain(|b| self.actors[&b.id].visible_to(team, self.tick));
         }
         blocks
     }

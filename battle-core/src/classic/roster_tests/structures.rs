@@ -71,6 +71,26 @@ fn sleeping_turret() -> (Battle, Id) {
 }
 
 #[test]
+fn both_players_see_stealth_but_it_cannot_wake_a_turret() {
+    for kind in ["twitch", "jack_in_the_box"] {
+        let (mut b, turret) = sleeping_turret();
+        let id = b
+            .spawn(Team::Red, Point::new(300., 300.), units::unit(kind))
+            .unwrap();
+        b.step(&[]);
+        for team in [Team::Blue, Team::Red] {
+            let snapshot = b.snapshot_for(team);
+            let unit = snapshot.units.iter().find(|u| u.id == id).unwrap();
+            assert!(unit.hidden && !unit.bar.as_ref().is_some_and(|bar| bar.untargetable));
+        }
+        assert_eq!(b.actors[&turret].activity, Activity::Dormant);
+        b.actors.get_mut(&id).unwrap().hidden_until = 0;
+        b.step(&[]);
+        assert_eq!(b.actors[&turret].activity, Activity::Waking);
+    }
+}
+
+#[test]
 fn evolution_audio_tracks_only_the_actual_transition() {
     let (mut b, id) = evolution_field();
     let sound = |b: &Battle| {

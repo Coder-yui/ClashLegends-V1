@@ -298,7 +298,7 @@ fn conflict_replays_independent_orders_and_cancels_only_dependent_draws() {
 }
 
 #[test]
-fn admission_cannot_reveal_a_hidden_occupant_or_reorder_a_seats_draws() {
+fn admission_cannot_reveal_a_pending_entrance_or_reorder_a_seats_draws() {
     let mut g = game("target_dummy", 0);
     let (hand, slot) = draw(&mut g, "target_dummy");
     let body = units::unit("target_dummy");
@@ -312,7 +312,7 @@ fn admission_cannot_reveal_a_hidden_occupant_or_reorder_a_seats_draws() {
     g.battle.control(blocker, Control::Stasis, 99).unwrap();
     let a = g.battle.actors.get_mut(&blocker).unwrap();
     a.ready_tick = 99;
-    a.hidden_until = 99;
+    a.deploy_start = 99;
     for team in [Team::Blue, Team::Red] {
         let visible = g
             .battle
@@ -515,27 +515,31 @@ fn admission_rejects_an_already_occupied_tile_before_payment() {
 }
 
 #[test]
-fn hidden_building_only_affects_the_physical_landing() {
-    let (mut g, hand, slot) = card_order("melee_minion", false);
-    let site = Point::new(360., 880.);
-    let trap = g
-        .battle
-        .spawn(Team::Red, site, units::unit("jack_in_the_box"))
-        .unwrap();
-    g.battle.actors.get_mut(&trap).unwrap().ready_tick = 99;
-    assert!(!g.view(Team::Blue).field.units.iter().any(|u| u.id == trap));
-    g.schedule(0, command(&hand, slot, false)).unwrap();
-    for _ in 0..COMMAND_DELAY {
-        g.step(&[]);
+fn stealthed_box_blocks_the_opponents_placement_before_payment() {
+    for source in ["melee_minion", "target_dummy"] {
+        let (mut g, hand, slot) = card_order(source, false);
+        let site = Point::new(360., 880.);
+        let trap = g
+            .battle
+            .spawn(Team::Red, site, units::unit("jack_in_the_box"))
+            .unwrap();
+        let view = g.view(Team::Blue);
+        assert!(view.field.units.iter().any(|u| u.id == trap && u.hidden));
+        assert!(!g
+            .battle
+            .can_place(site, &units::unit(source), Some(Team::Blue)));
+        assert_eq!(
+            g.schedule(0, command(&hand, slot, false)),
+            Err(MatchError::Placement)
+        );
+        let after = g.view(Team::Blue).own;
+        assert_eq!(after.acknowledged, hand.acknowledged + 1);
+        assert_eq!(
+            (after.gold, after.version, after.hand),
+            (hand.gold, hand.version, hand.hand)
+        );
+        assert!(g.pending.is_empty());
     }
-    let troop = g
-        .battle
-        .actors
-        .values()
-        .find(|a| a.def.key == "melee_minion")
-        .unwrap();
-    let clearance = g.battle.actors[&trap].def.radius + troop.def.radius + 1.5;
-    assert!(((troop.pos - site).length() - clearance).abs() < 0.001);
 }
 
 #[test]

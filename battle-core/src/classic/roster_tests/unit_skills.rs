@@ -333,11 +333,13 @@ fn hook_closes_the_gap_and_trap_reveals_once() {
     let trap = field
         .spawn(Team::Blue, p, units::unit("jack_in_the_box"))
         .unwrap();
-    assert!(!field
-        .snapshot_for(Team::Red)
-        .units
-        .iter()
-        .any(|u| u.id == trap));
+    for team in [Team::Blue, Team::Red] {
+        assert!(field
+            .snapshot_for(team)
+            .units
+            .iter()
+            .any(|u| u.id == trap && u.hidden));
+    }
     let foe = field
         .spawn(Team::Red, p + Point::new(80., 0.), target_dummy(1000))
         .unwrap();
@@ -347,7 +349,7 @@ fn hook_closes_the_gap_and_trap_reveals_once() {
         .snapshot_for(Team::Red)
         .units
         .iter()
-        .any(|u| u.id == trap));
+        .any(|u| u.id == trap && !u.hidden));
     for _ in 0..22 {
         field.step(&[]);
     }
@@ -383,6 +385,44 @@ fn kayn_growth_is_locked_per_seat_and_excludes_already_deployed_units() {
     let new = g.players[0].active[0].unwrap().caster;
     assert_eq!(g.battle.actors[&new].def.key, "kayn_assassin");
     assert_eq!(g.view(Team::Blue).active_cost[0], 1);
+}
+
+#[test]
+fn area_basics_hit_stealthed_bodies_only_after_acquiring_a_visible_target() {
+    for (key, damage) in [("hecarim", 80), ("soul_tentacle", 180)] {
+        let mut field = practice_field();
+        let origin = Point::new(300., 300.);
+        let source = field.spawn(Team::Blue, origin, units::unit(key)).unwrap();
+        let spawn = |field: &mut Battle, x, y| {
+            field
+                .spawn(Team::Red, origin + Point::new(x, y), target_dummy(500))
+                .unwrap()
+        };
+        let hidden = spawn(&mut field, 68., 36.);
+        field.actors.get_mut(&hidden).unwrap().hidden_until = 100;
+        field.step(&[]);
+        assert!(field.actors[&source].target.is_none());
+        assert!(field.actors[&source].attack.is_none());
+        let protected = spawn(&mut field, 68., -36.);
+        field
+            .actors
+            .get_mut(&protected)
+            .unwrap()
+            .card_state
+            .status
+            .untargetable = 100;
+        let primary = spawn(&mut field, 52., 0.);
+        for _ in 0..40 {
+            field.step(&[]);
+            if field.actors[&primary].hp < 500 {
+                break;
+            }
+        }
+        assert_eq!(field.actors[&source].target, Some(primary), "{key}");
+        assert_eq!(field.actors[&primary].hp, 500 - damage, "{key}");
+        assert_eq!(field.actors[&hidden].hp, 500 - damage, "{key}");
+        assert_eq!(field.actors[&protected].hp, 500, "{key}");
+    }
 }
 
 #[test]

@@ -262,7 +262,7 @@ fn gun_consumes_one_round_per_spread_and_blind_suppresses_whole_shot() {
     assert_eq!(unit(&b, gun).rounds, 2);
 }
 #[test]
-fn sourced_control_taunt_and_hidden_projection() {
+fn stealth_breaks_taunt_but_both_seats_see_the_caster() {
     let mut b = world();
     let a = b
         .spawn(Team::Blue, p(120., 200.), UnitDef::melee())
@@ -283,8 +283,14 @@ fn sourced_control_taunt_and_hidden_projection() {
     assert_eq!(unit(&b, a).target, Some(far));
     assert!(unit(&b, a).controls.contains(&Control::Root));
     b.step(&[cmd(Team::Red, far, p(350., 200.))]);
-    assert!(b.snapshot_for(Team::Blue).units.iter().all(|u| u.id != far));
+    for team in [Team::Blue, Team::Red] {
+        let snapshot = b.snapshot_for(team);
+        assert!(snapshot.units.iter().any(|u| u.id == far && u.hidden));
+    }
     assert_eq!(unit(&b, a).target, Some(near));
+    assert!(!unit(&b, a).controls.contains(&Control::Taunt));
+    wait(&mut b, 4);
+    assert!(!unit(&b, far).hidden);
 }
 
 #[test]

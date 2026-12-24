@@ -194,7 +194,6 @@ impl ClassicMatch {
                     landed,
                 ));
                 a.card_state.status.untargetable = landed;
-                a.hidden_until = landed;
                 a.contact.deferred = rule.get("pre_deploy_sweep_damage").is_some();
                 a.deploy_start = landed;
                 if matches!(card.key, "pantheon" | "reksai") {

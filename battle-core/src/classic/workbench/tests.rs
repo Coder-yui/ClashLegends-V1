@@ -133,7 +133,7 @@ fn pantheon_spear_samples_the_circle_once_without_reserving_sweep_hits() {
                 assert_eq!(lost(shield), 100);
             }
             assert_eq!(actors[&id].card_state.meter.value, 0.);
-            assert!(!actors[&id].visible_to(Team::Red));
+            assert!(!actors[&id].visible_to(Team::Red, w.game.tick()));
         }
     }
 }
@@ -209,7 +209,8 @@ fn pantheon_joins_contact_once_at_the_mark_and_unlocks_after_thirty_ticks() {
             (PANTHEON_REVEAL, PANTHEON_READY)
         );
         assert_eq!(a.activity, crate::Activity::Deploying);
-        assert_eq!(a.visible_to(Team::Red), t >= PANTHEON_REVEAL);
+        assert_eq!(a.visible_to(Team::Red, t), t >= PANTHEON_REVEAL);
+        assert_eq!(a.hidden_until, 0);
         assert_eq!(
             crate::targeting::Body::from(a).allows(Team::Red, mark),
             t >= PANTHEON_REVEAL

@@ -86,14 +86,14 @@ impl Battle {
     }
     pub fn snapshot_for(&self, team: Team) -> Snapshot {
         let mut field = self.snapshot();
-        let hidden = |id: &Id| self.actors.get(id).is_some_and(|a| !a.visible_to(team));
+        let hidden = |id: &Id| {
+            self.actors
+                .get(id)
+                .is_some_and(|a| !a.visible_to(team, self.tick))
+        };
         field.units.retain(|u| !hidden(&u.id));
         for u in &mut field.units {
-            if u.target.is_some_and(|id| {
-                self.actors
-                    .get(&id)
-                    .is_some_and(|a| a.team != team && a.hidden_until > 0)
-            }) {
+            if u.target.as_ref().is_some_and(hidden) {
                 u.target = None
             }
         }

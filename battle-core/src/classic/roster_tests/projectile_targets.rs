@@ -215,12 +215,27 @@ fn sanctuary_drops_only_hostile_outside_locks_and_stealth_preserves_a_released_s
         field.shots.iter().map(|p| p.id).collect::<Vec<_>>(),
         [valid, line]
     );
-    field.actors.get_mut(&target).unwrap().hidden_until = 60;
+    // A private entrance still redacts references, even on an independent shot.
+    field.actors.get_mut(&target).unwrap().deploy_start = 60;
     let private = field.snapshot_for(Team::Blue);
+    assert!(!private.projectiles.iter().any(|p| p.id == valid));
     assert!(private
         .projectiles
         .iter()
         .any(|p| p.id == line && p.target == 0));
+    let actor = field.actors.get_mut(&target).unwrap();
+    actor.deploy_start = 0;
+    actor.hidden_until = 60;
+    for team in [Team::Blue, Team::Red] {
+        let visible = field.snapshot_for(team);
+        assert!(visible.units.iter().any(|u| u.id == target && u.hidden));
+        for shot in [valid, line] {
+            assert!(visible
+                .projectiles
+                .iter()
+                .any(|p| p.id == shot && p.target == target));
+        }
+    }
     for _ in 0..20 {
         field.step(&[]);
     }

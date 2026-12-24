@@ -192,7 +192,7 @@ pub(crate) fn decide(
                     } else {
                         delta.length() <= reach + body.radius + RANGE_EPS
                     };
-                    if body.eligible(a) && inside {
+                    if inside && body.can_be_hit_by(a) {
                         out.health.push(
                             crate::vitals::Change::attack(a.id, body.id, damage, attack)
                                 .contact(a.attack_sound(out.tick)),

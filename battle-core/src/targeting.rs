@@ -48,8 +48,11 @@ impl Body {
         self.eligible(a) && self.in_attack_range(a)
     }
     pub fn eligible(self, a: &Actor) -> bool {
+        !self.hidden && self.can_be_hit_by(a)
+    }
+    // A committed area attack checks contact, without acquiring another target.
+    pub(crate) fn can_be_hit_by(self, a: &Actor) -> bool {
         self.team != a.team
-            && !self.hidden
             && self.allows(a.team, a.pos)
             && (a.def.hits_air || self.layer != Layer::Air)
             && (!a.def.buildings_only || self.role.structure())
