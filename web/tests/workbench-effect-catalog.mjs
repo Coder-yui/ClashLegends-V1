@@ -36,6 +36,72 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "reksai" || kind === "queen_nest") {
+    const mounts = name => effectMounts(kind, group, "reksai/" + name);
+    const nest = kind === "queen_nest";
+    assert.equal(names.has("reksai/emerge_cast"), !nest);
+    assert.equal(names.has("reksai/travel"), !nest);
+    assert.equal(names.has("reksai/knockup"), !nest);
+    assert.equal(names.has("reksai/emerge"), !nest);
+    if (!nest) {
+      assert.equal(sizePolicy("reksai/emerge"), "targetLayers");
+      assert.deepEqual(mounts("emerge").map(m => [m.team, m.scale, m.sockets[0].ground]),
+        [[0, .4, true], [1, .4, true]]);
+      for (const name of ["emerge", "emerge_cast", "knockup"]) {
+        const r = workbenchEffectRange(kind, "reksai/" + name, false);
+        assert.equal(r.scale * r.radius, rules.reksai.deploy_sweep_radius);
+        assert.equal(r.centerZ, name === "emerge" ? r.radius : 0);
+        if (name !== "emerge") assert(mounts(name).every(m => m.clip === "Spell2_Knockup"));
+      }
+    }
+    const unit = nest ? rules.enraged_reksai : rules.reksai;
+    for (const name of ["swipe", "swipe_second", "q_main_tar", "q_aoe_tar"]) {
+      const r = workbenchEffectRange(kind, "reksai/" + name, false);
+      const radius = nest ? unit.splash_radius : unit.active_skills[0].radius;
+      assert.equal(r.scale * r.radius, radius);
+      assert.equal(r.scale * r.centerZ, name.startsWith("swipe") ? 0 : radius);
+    }
+    const hands = mounts("buff");
+    assert.equal(hands.length, 2);
+    assert(!equippedSystems(kind).includes("reksai/buff"));
+    assert(equippedSystems(kind, kind + ".queen-s-wrath").includes("reksai/buff"));
+    for (const m of hands) {
+      assert.deepEqual(m.sockets.map(s => s.bone), ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"]);
+      assert.deepEqual([...m.onlyLayers], ["Bright_glow", "Dark_Spark", "Dark_Swirl"]);
+    }
+    for (const [name, clip] of [["swipe", "Spell1"], ["swipe_second", "Spell1B"]])
+      assert.deepEqual([...new Set(mounts(name).map(m => m.clip))], [clip]);
+    for (const name of ["q_main_tar", "q_aoe_tar"]) {
+      const system = "reksai/" + name;
+      assert(byName["技能 · 女王之怒"].includes(system));
+      assert(receiverHitSystems.has(system));
+      assert(!equippedSystems(kind).includes(system));
+      assert(equippedSystems(kind, kind + ".queen-s-wrath").includes(system));
+      assert(!equippedSystems("nest_reksai").includes(system));
+      assert(equippedSystems("enraged_reksai").includes(system));
+      assert.deepEqual(mounts(name).map(m => [m.team, m.scale, m.sockets[0].anchor]),
+        [[0, .4, "center"], [1, .4, "center"]]);
+    }
+  }
+  if (kind === "powder_keg") {
+    const hit = "powder_keg/hit", burst = "powder_keg/explosion";
+    const warnings = ["powder_keg/warning_ally", "powder_keg/warning_enemy"];
+    assert.deepEqual(byName["常驻 · 爆炸范围"], warnings);
+    assert.deepEqual(byName["技能 · 烈性火药"], [hit]);
+    assert(receiverHitSystems.has(hit));
+    assert(!equippedSystems(kind).includes(hit));
+    assert(equippedSystems(kind, "powder_keg.volatile-powder").includes(hit));
+    for (const name of [...warnings, burst]) {
+      const {scale, radius} = workbenchEffectRange(kind, name, false);
+      assert.equal(scale * radius, rules.powder_keg.death_burst_radius);
+      const mounts = effectMounts(kind, group, name);
+      assert(mounts.length);
+      for (const m of mounts) {
+        assert.equal(m.scale, scale);
+        if (name === burst) assert.deepEqual([m.clip, m.motion.end], ["Death", 16]);
+      }
+    }
+  }
   if (kind === "gold_ward") {
     const mounts = effectMounts(kind, group, "gold_ward/death");
     assert.deepEqual(mounts.map(m => m.team), [0, 1]);
@@ -276,7 +342,8 @@ for (const [kind, skills] of objects) {
       assert.ok(choices.length && choices.every(c => c.kind !== "super_minion" && !c.sockets[0].ground), key);
     }
     if (name === "sivir/shield_impact" || name === "sivir/shield") {
-      assert.deepEqual(choices.map(c => c.kind), ["sivir", "sivir"], key);
+      assert.ok(kind === "sivir" || (kind === "nocturne" && name === "sivir/shield_impact"), key);
+      assert.deepEqual(choices.map(c => c.kind), [kind, kind], key);
       assert.ok(choices.every(c => c.sockets[0].anchor === "shieldRest" && c.sockets[0].nativeY === 85), key);
     } else if (receiverHitSystems.has(name) && !name.startsWith("medium_lightning/tower_")) {
       receivers++;

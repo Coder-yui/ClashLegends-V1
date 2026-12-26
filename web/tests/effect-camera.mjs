@@ -251,6 +251,52 @@ try {
           return Array.from({ length: a.count }, (_, i) => [a.getX(i) * o.scale.x, a.getZ(i) * o.scale.z]);
         }));
       const close = (a, b) => assert.ok(Math.abs(a - b) < 0.002, a + " vs " + b);
+      const queen = rules.reksai;
+      for (const [stage, radius, center] of [
+        ["knockup", queen.deploy_sweep_radius, 0],
+        ["emerge_cast", queen.deploy_sweep_radius, 0],
+        ["emerge", queen.deploy_sweep_radius, queen.deploy_sweep_radius],
+        ["swipe", queen.active_skills[0].radius, 0],
+        ["swipe_second", queen.active_skills[0].radius, 0],
+        ["q_main_tar", queen.active_skills[0].radius, queen.active_skills[0].radius],
+        ["q_aoe_tar", queen.active_skills[0].radius, queen.active_skills[0].radius],
+      ]) {
+        const effect = "reksai/" + stage;
+        await pick("reksai", effect);
+        const mount = page.getByRole("button", {name: "挂载到模型"});
+        for (const mounted of [false, true]) {
+          if (mounted) await mount.click();
+          const mode = mounted ? "[data-model]" : ":not([data-model])";
+          await page.locator(`canvas[data-system="${effect}"]${mode}`).waitFor();
+          await guideVisible(true);
+          const [radiusX, radiusZ, z] = await page.evaluate(() => {
+            const guide = window.fxScene.getObjectByName("workbench-effect-range");
+            const ring = guide.children[0], matrix = ring.matrixWorld.elements;
+            return [matrix[0], matrix[10], matrix[14]];
+          });
+          const unit = 40 / await gridStep();
+          close(radiusX * unit, radius);
+          close(radiusZ * unit, radius);
+          close(z * unit, center);
+          if (stage === "knockup") {
+            await time.fill("0.15");
+            const spikes = page.getByText("rockShard_Spike", {exact: true});
+            await spikes.waitFor();
+            await page.waitForFunction(() => window.fxScene.getObjectsByProperty("isSkinnedMesh", true)
+              .some(mesh => mesh.visible && mesh.material.isMeshBasicMaterial));
+            // On mount the rocks may already be visible at the previous time.
+            // Compare counts only after the renderer has sampled the requested seek.
+            const before = await canvas.evaluate(c => new Promise(resolve =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve(Number(c.dataset.particles))))));
+            await spikes.click();
+            await page.waitForFunction(n => Number(document.querySelector(".wb-fx canvas").dataset.particles) < n, before);
+            await spikes.click();
+            await page.waitForFunction(n => Number(document.querySelector(".wb-fx canvas").dataset.particles) === n, before);
+          }
+        }
+        await mount.click();
+        await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
+      }
       for (const effect of ["sett/warning", "sett/min", "sett/max"]) {
         await pick("sett", effect);
         const [boundary, center] = await outlines();

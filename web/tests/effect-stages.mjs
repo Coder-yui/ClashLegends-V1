@@ -123,6 +123,24 @@ if (!structures && !roster) {
 }
 if (process.argv.includes("--roster")) {
   assert.ok(results["void_gate--Blue--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
+  const rage = results["tryndamere--Blue--0"];
+  // Casting during windup fills the bar without changing that attack.
+  assert.deepEqual(rage.rageSwings.flatMap(s => s.castTick == null ? [] : [s.castTick]), [55]);
+  assert.deepEqual(rage.motionEdges.filter(e => e.kind === "tryndamere" && e.at <= 94)
+    .map(e => [e.at, e.to]), [[20, "HeldAttack1"], [54, "HeldAttack2"], [88, "HeldCrit"]]);
+  const aura = rage.tracks["tryndamere/rage"];
+  assert.deepEqual([aura?.start, aura?.first], [56, 57]);
+  const normal = { start: 54, release: 60, segment: 1 };
+  const next = { start: 88, release: 94, segment: 2 };
+  assert.deepEqual(rage.rageSwings.filter(s => s.tick >= 54 && s.tick <= 94), [
+    { tick: 54, ...normal, rage: [1, 2] },
+    { tick: 56, ...normal, rage: [2, 2], castTick: 55 },
+    { tick: 60, ...normal, rage: [2, 2], damage: 180, effect: "tryndamere/hit", sound: 1 },
+    { tick: 88, ...next, rage: [2, 2] },
+    { tick: 94, ...next, rage: [2, 2], damage: 360, effect: "tryndamere/crit_hit", sound: 2 },
+  ]);
+  const critical = rage.tracks["tryndamere/crit_hit"];
+  assert.deepEqual([critical?.start, critical?.first], [94, 95]);
 }
 const expected = {
   void_gate: ["idle"],
@@ -183,7 +201,7 @@ for (const id of structures ? [
   "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayn/sweep", "reksai/swipe_second",
   "samira/bullet", "sett/cast_body", "sett/full_body", "sett/min", "sett/max",
 ] : encounters ? [
-  "jax/cas", "sion_w/Nova", "aftershock/native/AOE",
+  "graves/missile", "jax/cas", "sion_w/Nova", "aftershock/native/AOE",
   "voidmite/hatch", "voidmite/death", "apex_turret/beam_cast", "apex_turret/shell", "apex_turret/blast", "heimerdinger/charged", "apex_turret/beam_hit", "apex_turret/death", "evolution_turret/spawn", "evolution_turret/cast", "evolution_turret/missile",
   "scuttle_crab/spawn", "scuttle_crab/foot", "void_scuttle_crab/spawn", "void_scuttle_crab/foot",
   "reksai/buff", "reksai/swipe", "reksai/swipe_second", "azir/spawn",
@@ -234,6 +252,16 @@ for (const id of structures ? [
   }
 }
 if (attacks) {
+  // The attack fixture delays the cast. The same third swing pays at
+  // windup, earns nothing on impact, and the next normal attack builds rage.
+  const swings = results["tryndamere--Blue--0"].rageSwings;
+  assert.deepEqual(swings.filter(s => s.tick <= 128)
+    .map(s => [s.tick, s.segment, s.rage[0], s.damage ?? 0]), [
+    [20, 0, 0, 0], [26, 0, 1, 180],
+    [54, 1, 1, 0], [60, 1, 2, 180],
+    [88, 2, 0, 0], [94, 2, 0, 360],
+    [122, 1, 0, 0], [128, 1, 1, 180],
+  ]);
   for (const [id, row] of Object.entries(results)) {
     if (!id.startsWith("sett--")) continue;
     const charged = id.endsWith("--full");

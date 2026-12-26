@@ -1,4 +1,5 @@
 import { standardAuraSystem, standardFlagScale, standardLandingSeconds } from "../bindings/demacian-standard";
+import { BurrowRocks } from "../effects/special/reksai-rocks";
 import { StandardAura, auraLayers } from "../effects/special/standard-aura";
 import { MirrorPreview } from "./mirror-preview";
 import { impactCenters } from "../effects/bindings/attack-impact";
@@ -320,7 +321,8 @@ export function EffectInspector({
     const scene = new Scene(),
       camera = new OrthographicCamera(-400, 400, 400, -400, 1, 16000);
     // Frame both variants on load so toggling the guide never moves the camera.
-    const maxRadius = Math.max(normalRange?.radius ?? 0, enhancedRange?.radius ?? 0);
+    const extentOf = (r?: EffectRange) => (r?.radius ?? 0) + Math.abs(r?.centerZ ?? 0);
+    const maxRadius = Math.max(extentOf(normalRange), extentOf(enhancedRange));
     const stripLength = normalRange?.length ?? 0;
     const contours = normalRange?.contours ?? enhancedRange?.contours;
     const points = contours?.flatMap(c => c.points) ?? [];
@@ -402,6 +404,11 @@ export function EffectInspector({
     const mountedActors: ParticleActor[] = [];
     let artillery: ApexArtillery | undefined;
     let aura: StandardAura | undefined;
+    const rocks = name === "reksai/knockup" ? new BurrowRocks() : undefined;
+    if (rocks) {
+      rocks.prepare();
+      sourceSpace.add(rocks.root);
+    }
     let regeneration: VoidRegeneration | undefined;
     let rig: ActorModel | undefined;
     list([]);
@@ -457,6 +464,7 @@ export function EffectInspector({
         const r = pillar && !pillarActive(time.current) ? normalRange : opt.range;
         guide.group.visible = !!r && opt.showRange;
         if (r && opt.showRange) {
+          guide.group.position.z = r.centerZ ?? 0;
           guide.rectangle.visible = !!r.width;
           guide.outer.visible = !!r.radius;
           guide.inner.visible = !!r.inner;
@@ -467,7 +475,7 @@ export function EffectInspector({
             // Ground contours follow the decal pivot. A weapon's local rotation
             // (e.g. Mega Gnar's swing) must not turn the forward hit area around.
             const socket = mount.sockets[0];
-            guide.group.position.set(socket.x ?? 0, 0, socket.z ?? 0);
+            guide.group.position.set(socket.x ?? 0, 0, (socket.z ?? 0) + (r.centerZ ?? 0) * mount.scale);
             guide.group.rotation.y = socket.ground ? socket.yaw ?? 0 : 0;
             const z = r.scale ?? mount.scale;
             guide.group.scale.set(r.scaleX ?? z, 1, z);
@@ -551,6 +559,14 @@ export function EffectInspector({
       }
       const track = custom ? undefined : await library.load(name);
       const stasisSeconds = battleRules.gold_ward.active_skills[0].duration;
+      const layerNames = track?.layers.map(l => l.name) ?? [];
+      if (rocks) layerNames.push(BurrowRocks.layer);
+      const sampleRocks = (age: number) => {
+        if (!rocks || !track) return 0;
+        const opt = options.current;
+        rocks.root.visible = opt.quality !== "off" && !opt.muted.has(BurrowRocks.layer);
+        return rocks.root.visible ? rocks.preview(age, track, mount?.scale ?? 1) : 0;
+      };
       const sampleTime = () => {
         if (!perfectTiming || !track) return time.current;
         return time.current >= stasisSeconds ? track.duration : effectPhase(name, time.current, track.duration);
@@ -583,7 +599,7 @@ export function EffectInspector({
         if (standardAura) return showStandardAura(model);
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
         const reach = Math.max(...[normalRange, enhancedRange].map(r => r ?
-          Math.max(r.radius ?? 0, r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
+          Math.max(extentOf(r), r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
         const distance = mount.flight?.distance ?? (custom ? mount.sockets[0].z ?? 0 : 0);
         halfHeight = Math.max(28, extent.length() * .61, laser ? 0 : reach * 1.14, distance * .8);
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
@@ -653,7 +669,7 @@ export function EffectInspector({
         const offset = new Vector3(), up = new Vector3(0, 1, 0), zero = new Vector3(), aim = new Matrix4();
         const tuning = effectTuning[name]?.offset;
         setSkinName(mount.profile.asset);
-        list(track.layers.map(l => l.name).filter(n => !mountedLayers || mountedLayers.has(n)));
+        list(layerNames.filter(n => !mountedLayers || mountedLayers.has(n)));
         surface.dataset.model = mount.profile.asset;
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
@@ -722,7 +738,7 @@ export function EffectInspector({
             }
           }
           backdrop.capture(renderer, scene, camera, effects, inputs, [model.root], receivers);
-          return drawn;
+          return drawn + sampleRocks(time.current);
         });
         return;
       }
@@ -804,7 +820,7 @@ export function EffectInspector({
       const previewSpeed = turretBolt ? 1200 : name === "evolution_turret/missile"
         ? battleRules.evolution_turret.projectile_speed / baseScale : track.missileSpeed;
       const replaced = name === "freeze/iceborn" ? freezeRimLayers : undefined;
-      list(track.layers.map(l => l.name).filter(n => !replaced?.has(n)));
+      list(layerNames.filter(n => !replaced?.has(n)));
 
       animate(laser ? beamTravelTime + 1 : collapse ? .95 : indicator ? indicatorSeconds : perfectTiming ? stasisSeconds : track.duration, () => {
         mixer?.setTime(time.current);
@@ -844,7 +860,7 @@ export function EffectInspector({
           body ? [body] : [],
           native.drawn ? receivers : undefined,
         );
-        return native.drawn;
+        return native.drawn + sampleRocks(time.current);
       });
     }
     void loadPreview().catch((e) => {
@@ -871,6 +887,7 @@ export function EffectInspector({
       backdrop.dispose();
       library.dispose();
       ice?.dispose();
+      rocks?.retain(new Set());
       guide.dispose();
       grid.dispose();
       floor.geometry.dispose();

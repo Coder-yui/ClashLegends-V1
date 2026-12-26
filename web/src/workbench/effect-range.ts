@@ -1,3 +1,5 @@
+import { worldPerParticleUnit } from "../effects/size/dimensions";
+import artScales from "../model-art-scales.json" with { type: "json" };
 import { standardAuraSystem } from "../bindings/demacian-standard";
 import { arrivalIndicators, arrivalScale, spearSeconds } from "../bindings/pantheon-arrival";
 import { sourceSize } from "../effects/size/spell-references";
@@ -25,6 +27,7 @@ export type EffectRange = {
   flight?: PreviewFlight;
   arc?: { kind: ArcSpell; seconds: number; scale: number; distance: number };
   radius?: number;
+  centerZ?: number; // Guide center relative to the displayed effect, in source units.
   inner?: number;
   width?: number;
   length?: number;
@@ -65,6 +68,26 @@ export function workbenchEffectRange(
   const rule = rules[kind];
   if (!rule) return;
   if (rule.type !== "spell") {
+    if (kind === "reksai" && ["reksai/knockup", "reksai/emerge_cast", "reksai/emerge"].includes(system)) {
+      const victim = system === "reksai/emerge";
+      const radius = data.reksai.deploy_sweep_radius;
+      const scale = victim ? worldPerParticleUnit : artScales.reksai * 40;
+      return { label: `破土而出 · 半径 ${radius}`, radius: radius / scale, scale,
+        centerZ: victim ? radius / scale : 0,
+        notes: [victim ? "示例受击者站在圈边。每个命中目标脚下播放一次，效果盾挡下时不播放。"
+          : "以部署落点为圆心。范围线只标示伤害判定，粒子保持实战尺寸。"] };
+    }
+    if (["reksai/swipe", "reksai/swipe_second", "reksai/q_main_tar", "reksai/q_aoe_tar"].includes(system)) {
+      const unit = kind === "reksai" ? data.reksai : data.enraged_reksai;
+      const radius = "splash_radius" in unit ? unit.splash_radius : unit.active_skills[0].radius;
+      const swipe = system.startsWith("reksai/swipe");
+      const victim = system === "reksai/q_aoe_tar" ? "次目标" : "主目标";
+      const scale = worldPerParticleUnit;
+      // The preview origin is the attacker for swipes and the victim for hit effects.
+      return { label: `女王之怒 · 以雷克塞为圆心，半径 ${radius}`, radius: radius / scale, scale, centerZ: swipe ? 0 : radius / scale,
+        notes: [swipe ? `两种挥击均以出手时的雷克塞为圆心。强化攻击距离 ${radius - unit.radius}，自身碰撞半径 ${unit.radius}。`
+          : `圈心代表雷克塞，示例${victim}站在圈边。命中特效挂受击者主体中心。`] };
+    }
     if (system === standardAuraSystem) {
       const radius = data.demacian_standard.haste_aura_radius;
       return { label: `攻速光环半径 ${radius}`, radius, scale: 1 };
@@ -106,7 +129,7 @@ export function workbenchEffectRange(
       return { label: `宽 ${width} · 长 ${length}`, scale: length / l, scaleX: width / w, scaleY: .4,
         contours: [{ points: [[-w / 2, start], [w / 2, start], [w / 2, start + l], [-w / 2, start + l]] }] };
     }
-    if (["hecarim/qcas", "hecarim/qbuf", "nocturne/cleave", "reksai/emerge"].includes(system))
+    if (["hecarim/qcas", "hecarim/qbuf", "nocturne/cleave"].includes(system))
       return circle(...ruleEffectDimensions[system]);
     const skill = unitSkillRange(kind, system);
     if (skill) return skill;

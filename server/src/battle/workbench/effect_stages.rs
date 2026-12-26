@@ -593,8 +593,12 @@ fn export_effect_stages() {
                 "pantheon" if !roster => 80,
                 _ => 55,
             };
-            // Recasting Nether Grasp before its empowered attack lands resets the windup.
-            let grasp = skill == Some("malzahar.nether-grasp");
+            // Lab casts bypass cooldowns. Repeating these would restart a windup,
+            // refresh Undying Rage or replace a dash while measuring its aftermath.
+            let single_cast = matches!(
+                skill,
+                Some("malzahar.nether-grasp" | "tryndamere.undying-rage")
+            ) || matches!(name, "kayn_assassin" | "kayn_slayer");
             // Strip Granite Shield or charge Haymaker through real incoming damage.
             if attacks
                 && ((name == "sett" && tick == if full_grit { 135 } else { 145 })
@@ -695,8 +699,7 @@ fn export_effect_stages() {
                 } else {
                     tick % 5 == 0
                 })
-                && (!grasp || tick == cast_from)
-                && (!["kayn_assassin", "kayn_slayer"].contains(&name) || tick == cast_from)
+                && (!single_cast || tick == cast_from)
                 && (name != "jayce" || [310, 340].contains(&tick))
             {
                 let _ = lab.edit(Edit::Cast);
@@ -714,7 +717,7 @@ fn export_effect_stages() {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .find(|u| u["id"].as_u64() == selected.map(u64::from))
+                    .find(|u| u["id"].as_u64() == selected)
                 {
                     past = Point::new(u["x"].as_f64().unwrap(), u["y"].as_f64().unwrap());
                 }
@@ -1117,5 +1120,282 @@ fn export_nexus_minion_births() {
             writeln!(file, "{frame}").unwrap();
         }
         game.step(&[]);
+    }
+}
+
+#[test]
+fn powder_keg_contacts_survive_seek_only_for_active_detonation() {
+    use clash_battle_core::classic::workbench::fixtures::damage_structure;
+    for active in [true, false] {
+        for team in TEAMS {
+            let side = team.index();
+            let mut world = Workbench::new();
+            let mut stream = presentation::Stream::for_team(side);
+            let mut keg = 0;
+            let mut victim = 0;
+            let mut phases = Vec::new();
+            for tick in 0..=110 {
+                match tick {
+                    5 => {
+                        keg = world
+                            .deploy(
+                                "powder_keg",
+                                Some("powder_keg.volatile-powder"),
+                                Team::Blue,
+                                Point::new(280., 800.),
+                            )
+                            .unwrap()
+                            .unwrap();
+                        world
+                            .deploy(
+                                "training_unit_dummy",
+                                None,
+                                Team::Red,
+                                Point::new(400., 820.),
+                            )
+                            .unwrap();
+                        world
+                            .deploy("training_dummy", None, Team::Red, Point::new(260., 900.))
+                            .unwrap();
+                        victim = world
+                            .deploy(
+                                "training_unit_dummy",
+                                None,
+                                Team::Red,
+                                Point::new(185., 750.),
+                            )
+                            .unwrap()
+                            .unwrap();
+                    }
+                    32 => damage_structure(&mut world, keg, 40),
+                    46 => damage_structure(&mut world, victim, 999800),
+                    64 if active => world.cast(keg).unwrap(),
+                    64 => damage_structure(&mut world, keg, 10000),
+                    _ => {}
+                }
+                let view = world.game().view(team);
+                stream.advance(&view.field, &world.facts(), &[]);
+                if matches!(tick, 5 | 32 | 64) {
+                    let window = stream.window();
+                    for event in window["events"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|e| e["tick"] == tick)
+                    {
+                        for sound in event["sounds"].as_array().into_iter().flatten() {
+                            if sound["kind"] == "powder_keg" && sound["phase"] != "active:cast" {
+                                phases.push((tick, sound["phase"].as_str().unwrap().to_owned()));
+                            }
+                        }
+                    }
+                }
+                let path = view.field.effect_paths.iter().find(|p| p.owner == keg);
+                assert_eq!(
+                    path.map(|p| (p.start, p.end)),
+                    (64..=104).contains(&tick).then_some((64, 104))
+                );
+                let hits: Vec<_> = stream
+                    .impact_tails()
+                    .filter(|e| e["fact"]["data"]["key"] == "powder_keg")
+                    .collect();
+                let expected = if active && (64..84).contains(&tick) {
+                    3
+                } else {
+                    0
+                };
+                assert_eq!(hits.len(), expected, "tick {tick} team {side}");
+                assert!(hits.iter().all(|e| e.get("sounds").is_none()));
+                world.step();
+            }
+            assert_eq!(
+                phases,
+                [
+                    (5, "spawn"),
+                    (32, "hurt"),
+                    (64, "death"),
+                    (64, "bounty:gain")
+                ]
+                .map(|(t, p)| (t, p.to_owned()))
+            );
+        }
+    }
+}
+
+#[test]
+fn queen_swipes_restore_only_actual_contacts_with_their_release_roles() {
+    for team in TEAMS {
+        for mode in ["reksai", "enraged_reksai", "nest_reksai"] {
+            let mut world = Workbench::new();
+            let mut stream = presentation::Stream::for_team(team.index());
+            let mut owner = 0;
+            let mut swipes = Vec::new();
+            let mut ordinary = 0;
+            for tick in 0..=180 {
+                if tick == 5 {
+                    let card = if mode == "reksai" {
+                        "reksai"
+                    } else {
+                        "queen_nest"
+                    };
+                    let skill = format!("{card}.queen-s-wrath");
+                    owner = world
+                        .deploy(card, Some(&skill), Team::Blue, Point::new(300., 820.))
+                        .unwrap()
+                        .unwrap();
+                    for x in [300., 340.] {
+                        world
+                            .deploy("training_unit_dummy", None, Team::Red, Point::new(x, 740.))
+                            .unwrap();
+                    }
+                }
+                match (tick, mode) {
+                    (36, "enraged_reksai") | (92, "reksai") => world.cast(owner).unwrap(),
+                    (36, "nest_reksai") => world.kill(owner).unwrap(),
+                    _ => {}
+                }
+                let field = world.game().view(team).field;
+                let facts = world.facts();
+                stream.advance(&field, &facts, &[]);
+                assert!(!stream.impact_tails().any(|e| {
+                    e["fact"]["kind"] == "cast"
+                        && e["fact"]["data"]["skill"] == "reksai.queen-s-wrath"
+                }));
+                for event in &facts {
+                    let clash_battle_core::Fact::AttackReleased { source, target, .. } = event.fact
+                    else {
+                        continue;
+                    };
+                    if !field.units.iter().any(|u| u.id == source && u.kind == mode) {
+                        continue;
+                    }
+                    let mut count = 0;
+                    for e in stream
+                        .impact_tails()
+                        .filter(|e| e["tick"] == tick && e["fact"]["kind"] == "damage")
+                    {
+                        let data = &e["fact"]["data"];
+                        assert!(e.get("sounds").is_none());
+                        assert_eq!(data["source_kind"], mode);
+                        assert_eq!(data["source"], source);
+                        assert_eq!(data["secondary"] == true, data["target"] != target);
+                        assert!(data["position"].is_object() && data["direction"].is_object());
+                        count += 1;
+                    }
+                    if count == 0 {
+                        ordinary += 1;
+                    } else {
+                        assert_eq!(count, 2);
+                        swipes.push(tick);
+                    }
+                }
+                world.step();
+            }
+            match mode {
+                "reksai" => assert_eq!(swipes, [97, 121, 145]),
+                "enraged_reksai" => assert_eq!(swipes, [41, 65, 89, 113, 137, 161]),
+                _ => assert!(swipes.is_empty()),
+            }
+            assert_eq!(ordinary > 0, mode != "enraged_reksai");
+        }
+    }
+}
+
+#[test]
+fn burrow_impacts_and_nest_activation_use_the_original_emitter_on_both_seats() {
+    for team in TEAMS {
+        for mode in ["empty", "crowd", "structure", "nest"] {
+            let mut world = Workbench::new();
+            let mut stream = presentation::Stream::for_team(team.index());
+            let mut phases = Vec::new();
+            let mut owner = 0;
+            let at = Point::new(300., 820.);
+            let last_tick = if mode == "nest" { 36 } else { 82 };
+            for tick in 0..=last_tick {
+                if tick == 5 {
+                    let (card, skill) = if mode == "nest" {
+                        ("queen_nest", "queen_nest.queen-s-wrath")
+                    } else {
+                        ("reksai", "reksai.queen-s-wrath")
+                    };
+                    owner = world
+                        .deploy(card, Some(skill), Team::Blue, at)
+                        .unwrap()
+                        .unwrap();
+                    if mode == "crowd" {
+                        for x in [300., 340.] {
+                            world
+                                .deploy("training_unit_dummy", None, Team::Red, Point::new(x, 740.))
+                                .unwrap();
+                        }
+                    } else if mode == "structure" {
+                        world
+                            .deploy("training_dummy", None, Team::Red, Point::new(300., 740.))
+                            .unwrap();
+                    }
+                }
+                if tick == 36 && mode == "nest" {
+                    world.cast(owner).unwrap();
+                }
+                let view = world.game().view(team);
+                stream.advance(&view.field, &world.facts(), &[]);
+                let window = stream.window();
+                for event in window["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|e| e["tick"] == tick)
+                {
+                    for sound in event["sounds"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|s| s["owner"] == owner && owner != 0)
+                        .filter(|_| mode == "nest" || tick < 36)
+                    {
+                        assert_ne!(sound["form"], true);
+                        assert_eq!(sound["position"], serde_json::json!(at));
+                        phases.push((tick, sound["phase"].as_str().unwrap().to_string()));
+                    }
+                }
+                if mode != "nest" && matches!(tick, 20 | 21 | 42 | 81 | 82) {
+                    let frame = field_frame(world.game(), &view, team.index(), true, &stream);
+                    let paths = frame["effectPaths"].as_array().unwrap();
+                    let path = paths.iter().find(|p| p["kind"] == "reksai");
+                    assert_eq!(path.is_some(), tick <= 81);
+                    if let Some(p) = path {
+                        assert_eq!(p["burrowHit"] == true, mode != "empty" && tick >= 21);
+                    }
+                    let tails: Vec<_> = stream
+                        .impact_tails()
+                        .filter(|e| e["fact"]["data"]["phase"] == "deploy:hit")
+                        .collect();
+                    let targets = match (mode, tick) {
+                        ("crowd", 21) => 2,
+                        ("structure", 21) => 1,
+                        _ => 0,
+                    };
+                    assert_eq!(tails.len(), targets);
+                    for tail in tails {
+                        assert!(tail["fact"]["data"]["target"].is_number());
+                        assert!(tail.get("sounds").is_none());
+                    }
+                }
+                world.step();
+            }
+            let expected = match mode {
+                "nest" => vec![(5, "spawn"), (36, "active:cast")],
+                "crowd" | "structure" => vec![(21, "deploy:hit")],
+                _ => vec![(21, "spawn")],
+            };
+            assert_eq!(
+                phases,
+                expected
+                    .into_iter()
+                    .map(|(t, p)| (t, p.to_string()))
+                    .collect::<Vec<_>>(),
+                "{mode}"
+            );
+        }
     }
 }

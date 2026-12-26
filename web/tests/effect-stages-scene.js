@@ -2,6 +2,7 @@ import { pillarFieldRadius } from "../src/bindings/pillar-of-ice";
 import { checkImpactCenter } from "./impact-centers.js";
 import { BattleModels, ModelResources } from "../src/models/index";
 import { BattleClock } from "../src/battle/clock";
+import { profileForSound, soundEvents } from "../src/audio/catalog";
 import { castPack, profileFor } from "../src/motion/index";
 import { animationClipEffects } from "../src/effects/bindings/animation-effects";
 import { Quaternion, Vector3 } from "three";
@@ -115,6 +116,7 @@ window.replay = async (url) => {
     pictures[key] = c.toDataURL().split(",")[1];
   };
   const id = url.split("/").pop().split("--")[0];
+  const rageSwings = [];
   const summon = id === "tibbers" || id.startsWith("voidfish") ? { hits: 0, ids: new Set() } : undefined;
   const regeneration = {};
   const ranged = id.startsWith("voidfish_ranged");
@@ -295,6 +297,7 @@ window.replay = async (url) => {
     }
   }
   const minionShots = new Map();
+  let scatterSeek, sawScatter = false;
   const attacks = new URLSearchParams(location.search).has("attacks");
   const detached = new Map();
   const detachedFrames = new Map();
@@ -361,6 +364,54 @@ window.replay = async (url) => {
       else if (shot.sourceKind === "ziggs") check("bomb starts at the published origin",
         point && almost(point.toArray(), world(shot.origin, f, 28)));
     }
+    if (id === "graves") {
+      const paths = (f.effectPaths ?? []).filter(p => p.kind === "scatter" && tick < p.end);
+      if (paths.length) {
+        sawScatter = true;
+        check("six instant paths without a simulated flight", paths.length === 6 &&
+          !f.shots.some(s => s.sourceKind === "graves"));
+        for (const p of paths) {
+          const item = fx.instances.get("scatter/" + p.owner);
+          check("recorded tracer loaded", item?.name === "graves/missile");
+          const age = tick - p.start;
+          if (age === 0 || age === 2)
+            check("fixed release and contact points", item && almost(item.position.toArray(), world(p.path[age / 2], f, 48)));
+          if (age === 1 && item?.actor?.drawn) scatterSeek ??= f;
+        }
+      }
+    }
+    if (id === "tryndamere" && tick === f.tick) {
+      const unit = f.units.find(u => u.kind === id);
+      const swing = unit?.attack;
+      if (swing && tick <= swing.release) {
+        const pose = m.actors.get(unit.id)?.playing();
+        const clip = ["HeldAttack1", "HeldAttack2", "HeldCrit"][swing.segment];
+        check("rage strike keeps the selected clip through windup and release",
+          clip && pose?.clip === clip);
+      }
+      const event = kind => f.cues.find(c => c.fact.kind === kind && c.fact.data.source === unit?.id);
+      const cue = event("damage");
+      const cast = f.cues.find(c => c.fact.kind === "cast" && c.fact.data.caster === unit?.id);
+      if (swing && (swing.start === tick || cast || cue)) {
+        const { start, release, segment } = swing;
+        const sample = { tick, start, release, segment, rage: unit.bar.resource };
+        if (cast) sample.castTick = cast.tick;
+        if (cue) {
+          const d = cue.fact.data;
+          const effect = fx.instances.get("contact/" + cue.seq);
+          const hit = cue.sounds?.find(s => s.phase === "hit" && s.owner === unit.id);
+          const pool = hit && profileForSound(id, hit.team, false, seat).attack_hit_by_segment?.[segment];
+          check("rage strike keeps the windup segment through contact", release === tick &&
+            event("attackReleased")?.fact.data.attack.segment === segment && d.contact?.segment === segment);
+          check("rage strike binds the hit effect to its victim", effect?.start === tick &&
+            effect.hitReceiver === d.target && effect.name === (segment === 2 ? "tryndamere/crit_hit" : "tryndamere/hit"));
+          check("rage strike selects the matching hit sounds", hit?.segment === segment && pool?.length &&
+            soundEvents(hit, seat).some(s => s.spec.pool === pool));
+          Object.assign(sample, { damage: d.requested, effect: effect?.name, sound: hit?.segment });
+        }
+        rageSwings.push(sample);
+      }
+    }
     if (id === "apex_turret") {
       const live = fx.trace();
       check("removed basic particles stay absent", !live.some(e =>
@@ -390,7 +441,7 @@ window.replay = async (url) => {
         if (s.empowered && s.born === tick) {
           const active = m.actors.get(s.owner);
           const pose = active.playing(true);
-          check("late upgrade keeps the original attack clock", pose.clip === "Attack_Beam" &&
+          check("the restarted beam windup reaches its own release marker", pose.clip === "Attack_Beam" &&
             approach(pose.time, 13 / 30, 1e-5) && approach(pose.weight, 1, 1e-5));
           check("charged missile and weapon agree", almost(e.position,
             active.socket("Buffbone_Glb_Weapon_1").getWorldPosition(new Vector3()).toArray()));
@@ -455,13 +506,16 @@ window.replay = async (url) => {
           const item = [...fx.instances.values()].find(i => i.seen && i.owner === unit.id && i.name === name);
           check(name + " samples the current attack pose", item && approach(item.sampleAge, pose.time, 1e-6));
         }
-        if (["azir", "ekko", "malzahar", "pantheon"].includes(unit.kind)) {
+        if (["azir", "ekko", "malzahar", "pantheon", "reksai", "nest_reksai"].includes(unit.kind)) {
           const clip = animationClipEffects(pose.profileAsset, pose.clip);
           for (const event of clip?.events ?? []) {
             const items = [...fx.instances.values()].filter(i => i.owner === unit.id && i.seen && i.name === event.system);
             const active = pose.time >= (event.frame ?? 0) / clip.fps;
             check(event.system + " follows the clip marker", !!items.length === active);
             if (!active) continue;
+            if (event.system.startsWith("reksai/anim_ba"))
+              check("Rek'Sai keeps the frame-two trail on the scaled swing clock", items.length === 1 &&
+                items[0].start === unit.attack.start && approach(items[0].sampleAge, pose.time - 2 / 30, 1e-6));
             if (event.system === "pantheon/anim_ba_2_swipe") {
               check("one shield swipe on the scaled Attack2 clock", items.length === 1 &&
                 pose.clip === "Attack2" && approach(items[0].sampleAge, pose.time - 4 / 30, 1e-6));
@@ -890,6 +944,11 @@ window.replay = async (url) => {
           check("gate child leaves its detached entrance after walking", !!splat);
           if (splat) splatSeeks.push({ f, key, at: splat.position.toArray(), start: splat.start, stop: splat.stop });
         }
+        if (id === "queen_nest" && ["nest_reksai", "enraged_reksai"].includes(u.kind)) {
+          check("both queens spawn ready without an entrance", u.readyTick === u.deployStart &&
+            !["Respawn", "Spell2_Knockup"].includes(actor?.playing(true)?.clip) &&
+            ![...fx.instances.values()].some(v => v.seen && /^reksai\/(travel|knockup|emerge)/.test(v.name)));
+        }
         if (id === "queen_nest" && u.kind === "nest_reksai")
           check("ordinary nest queen uses unempowered attacks", ![...fx.instances.values()].some(v => v.owner === u.id && ["reksai/buff", "reksai/swipe", "reksai/swipe_second"].includes(v.name)));
         if (id === "void_spawn" && u.kind === id && actor) {
@@ -903,10 +962,16 @@ window.replay = async (url) => {
           const marked = fx.instances.get("unit/" + u.id + "/demacian_standard/shield");
           check("Golden Aegis aura follows its own surviving shield", (u.visual?.goldenAegisStart != null) === !!marked?.seen);
         }
-        if (id === "queen_nest" && u.kind === "enraged_reksai" && actor) {
+        if ((u.kind === "enraged_reksai" || u.kind === "reksai") && actor && !u.controls.includes("Stasis") && tick >= u.readyTick) {
+          check("Queen's Wrath has no ground flash", ![...fx.instances.keys()].some(key =>
+            key.startsWith("cast/" + u.id + "/") && key.endsWith("/reksai/buff")));
           for (const bone of ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"]) {
             const mark = fx.instances.get("unit/"+u.id+"/reksai/buff/"+bone);
-            check("nest queen keeps Q on both hand bones", !!mark?.seen && almost(mark.position.toArray(), actor.socket(bone).getWorldPosition(new Vector3()).toArray()));
+            const charged = u.kind === "enraged_reksai" || !!u.visual?.empowered;
+            check("only active claws keep Q on both hand bones", charged === !!mark?.seen);
+            if (charged) check("claw layers follow the final hand pose without replaying the flash",
+              mark?.onlyLayers?.has("Bright_glow") && !mark.onlyLayers.has("ini") && !mark.onlyLayers.has("ini1") &&
+              almost(mark.position.toArray(), actor.socket(bone).getWorldPosition(new Vector3()).toArray()));
           }
         }
       }
@@ -1010,7 +1075,7 @@ window.replay = async (url) => {
         }
         check("finite particle transforms", [...a.position, ...a.scale, ...a.orientation].every(Number.isFinite));
         check("positive size and valid clock", a.scale.every(n => n > 0) && a.start <= tick);
-        if (id === "queen_nest") check("nest never plays the champion burrow", !/^reksai\/(?:emerge|knockup|travel)/.test(a.system));
+        if (id === "queen_nest") check("nest never plays the champion burrow", !/^reksai\/(?:emerge|knockup|travel)$/.test(a.system));
         if (id === "shurima_guard") check("soldier strike never plays emperor projectile impact", a.system !== "azir/hit");
         if (id === "void_scuttle_crab") check("crab sacrifice leaves its own shrine", a.system !== "void_spawn/burst");
         if (id === "void_gate" && a.system === "void_spawn/spawn") check("gate child splat is on the landing plane", approach(a.position[1], 0.6));
@@ -1720,6 +1785,18 @@ window.replay = async (url) => {
     check("seek restores the same flash on release", cast?.actor?.drawn === count &&
       approach(cast.sampleAge, age, 1e-6) && approach(age, (12.775 - 8) / 30, 1e-6));
   }
+  if (sawScatter) check("scatter visible during travel", !!scatterSeek);
+  if (scatterSeek) {
+    const f = scatterSeek;
+    m.reset(f.presentation.cursor);
+    m.render({...f, cues: []}, f.tick);
+    for (const p of f.effectPaths.filter(p => p.kind === "scatter")) {
+      const item = fx.instances.get("scatter/" + p.owner);
+      const [a, b] = p.path;
+      check("six tracer midpoints survive a silent seek", item?.actor?.drawn &&
+        almost(item.position.toArray(), world({x: (a.x + b.x)/2, y: (a.y + b.y)/2}, f, 48)));
+    }
+  }
   for (const sample of missileSeeks) {
     m.reset(sample.f.presentation.cursor);
     m.render({...sample.f, cues: []}, sample.f.tick);
@@ -1781,6 +1858,7 @@ window.replay = async (url) => {
     ...(summon && { summon: { ...summon, ids: [...summon.ids] } }),
     ...(swingMeshes && { swingMeshes }),
     ...(id.startsWith("voidfish") && { teeth, regeneration }),
+    ...(rageSwings.length && { rageSwings }),
     ...(chargeFrames.length && {chargeFrames}),
     ...(minionShots.size && {minionShots: [...minionShots.values()]}),
     ...(baronScenario && {baronLayers: Object.fromEntries([...baronLayers].map(([name, layers]) => [name, [...layers]])),

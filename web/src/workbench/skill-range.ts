@@ -123,7 +123,7 @@ export function unitSkillRange(
     const r = data.sona.heal_aura_radius;
     return { label: `治疗半径 ${r}`, scale: ruleEffectScale[system], radius: r / ruleEffectScale[system] };
   }
-  if (system === "powder_keg/explosion") {
+  if (system === "powder_keg/explosion" || system.startsWith("powder_keg/warning_")) {
     const r = data.powder_keg.death_burst_radius;
     return { label: `爆炸半径 ${r}`, scale: ruleEffectScale[system], radius: r / ruleEffectScale[system] };
   }

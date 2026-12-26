@@ -193,6 +193,10 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (name === "mega_inferno_bomb/hit")
     return [`强化逐目标受击基础倍率 ${formatScale(worldPerParticleUnit)}，不随法术半径变化。`,
       "从命中时目标脚下起播。Implode 偏移和 cone_add 出生尺寸按目标原生体型计算。"];
+  if (name.startsWith("powder_keg/warning_"))
+    return [`${name.endsWith("_ally") ? "己方蓝青" : "敌方红色"}预警圈。以原网格亮线半径 565.5 对齐爆炸半径 ${data.powder_keg.death_burst_radius}。`];
+  if (name === "powder_keg/hit")
+    return ["仅主动引爆逐目标播放。受击初值 0.4，闪光留在命中点，火星跟随受击者。两层仅偏移按目标原生绑定尺寸调整。"];
   if (name === "explosive_cask/hit")
     return ["仅烈性火药触发。受击初值 0.4，命中时取目标主体中心高度。击退后留在命中点，尺寸和偏移分别按发射器声明计算。"];
   if (name === "final_spark/hit")
