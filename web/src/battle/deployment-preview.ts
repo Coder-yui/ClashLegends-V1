@@ -32,10 +32,13 @@ export const rules: Readonly<Record<string, Rule>> = data;
 export const warningColors = ["71,173,255", "255,87,61"] as const;
 export const freezeTicks = ticksAt(data.freeze.duration);
 
-// The third selection ends the cast. Reconstruct the two intervals from the
-// cast window so a seek or an empty strike cannot restart the charge.
+export const lightningStrikes = (enhanced: boolean) =>
+  enhanced ? (data.lightning.active_skills[0].strike_count ?? data.lightning.strike_count) : data.lightning.strike_count;
+
+// Reconstruct the intervals from the host clock, including empty strikes.
 export function lightningPhase(spell: Frame["spells"][number], tick: number) {
-  return (tick - spell.impact) * 2 / Math.max(1, spell.end - spell.impact);
+  const intervals = lightningStrikes(!!spell.enhanced) - 1;
+  return (tick - spell.impact) * intervals / Math.max(1, spell.end - spell.impact);
 }
 
 // Negative during windup, then 0 at the start of the fall and 1 at impact.

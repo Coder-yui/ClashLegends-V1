@@ -347,7 +347,8 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
       const sign = scene.seat ? -1 : 1, point = path.path[0];
       effect.root.position.set(sign * (point.x - frame.map.width / 2), 0, sign * (point.y - frame.map.height / 2));
       effect.sample((tick - path.start) / ticksPerSecond,
-        Number(path.team === "Red") !== scene.seat, enhanced, scene.quality === "low");
+        Number(path.team === "Red") !== scene.seat, enhanced, scene.quality === "low",
+        (path.impact - path.start) / ticksPerSecond);
       scene.metrics.instances++;
       scene.metrics.particles += effect.drawn;
       continue;

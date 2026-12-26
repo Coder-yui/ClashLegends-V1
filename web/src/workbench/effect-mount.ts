@@ -132,8 +132,8 @@ export function effectMounts(kind: string, members: string[], name: string) {
         const action = transform ? "transform_active" : "active";
         const clip = profile.actions![action].clips[0];
         const marker = profile.casts![skill.id].marker;
-        const end = ticksAt(transform ? skill.transform_cast_duration : skill.cast_duration);
-        const release = ticksAt(transform ? skill.transform_impact_delay : skill.impact_delay);
+        const end = ticksAt(skill.cast_duration);
+        const release = ticksAt(skill.impact_delay);
         choices.push({
           kind: "gnar", team, profile, clip, skill: skill.id, alternateForm: true,
           label: transform ? "纳尔 · 变身重击" : "大纳尔 · 重击",

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import configured from "../src/model-art-scales.json" with { type: "json" };
 import rules from "../../content/battle_rules.json" with { type: "json" };
+import details from "../src/preparation-data.json" with { type: "json" };
 import tiers from "../../content/unit_size_tiers.json" with { type: "json" };
 
 const art = Object.fromEntries(Object.keys(configured).map((kind, i) => [kind, .013 + .001 * i]));
@@ -33,9 +34,14 @@ const near = (a, b, label) => assert.ok(Math.abs(a - b) < 1e-8, label + ": " + a
 for (const [kind, rule] of Object.entries(rules)) {
   if (!rule.hp) continue;
   assert.ok(specs.has(kind + "/0/0"), kind);
-  for (const stats of [rule, rule.transformed_stats].filter(Boolean)) {
-    if ((stats.type ?? rule.type) === "unit")
-      assert.equal(stats.size_tier, tiers.findLast(t => stats.radius >= t.min).id, kind);
+  for (const stats of [rule, rule.transformed_stats].filter(Boolean))
+    assert(!("size_tier" in stats), kind + " should derive its size from radius");
+}
+for (const [kind, card] of Object.entries(details)) {
+  for (const { attributes } of card.sections) {
+    const attr = Object.fromEntries(attributes.map(a => [a.name, a.value]));
+    if (attr["体型"])
+      assert.equal(attr["体型"], tiers.findLast(t => Number(attr["碰撞半径"]) >= t.min).name, kind);
   }
 }
 for (const s of specs.values()) {

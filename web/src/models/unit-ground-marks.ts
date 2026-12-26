@@ -13,7 +13,7 @@ import { profileFor } from "../motion/profiles";
 import { pillarRims, rimDiameter, rimTile } from "../effects/special/pillar-rim";
 import { pillarFieldRadius, pillarRingOpacity } from "../bindings/pillar-of-ice";
 import { visualRadius } from "./health-bars";
-import { bearFallProgress, freezeTicks, groundWarningOpacity, lightningPhase, spellRadii } from "../battle/deployment-preview";
+import { bearFallProgress, freezeTicks, groundWarningOpacity, lightningPhase, lightningStrikes, spellRadii } from "../battle/deployment-preview";
 
 // Three tapered cuts. Local +y follows the swipe down and to the left.
 // The burning edge advances with simulation time, including after a seek.
@@ -58,11 +58,12 @@ const lightningShader = /* glsl */ `
     return min(dot(vec2(-u.y,u.x),p-a),min(dot(vec2(-v.y,v.x),p-b),dot(vec2(-w.y,w.x),p-c)));
   }
   vec4 lightning(vec2 p, float r, float aa, float phase, bool enhanced, vec3 team) {
-    const float sector=2.0943951;
+    float strikes=enhanced ? ${lightningStrikes(true).toFixed(1)} : ${lightningStrikes(false).toFixed(1)};
+    float sector=6.28318531/strikes;
     float angle=atan(p.x,-p.y+0.00001);
-    float slot=mod(floor(angle/sector+.5),3.);
+    float slot=mod(floor(angle/sector+.5),strikes);
     float delta=phase-slot;
-    float sectorFade=1.-smoothstep(.82,1.0472,abs(mod(angle+.5*sector,sector)-.5*sector));
+    float sectorFade=1.-smoothstep(.39153,.5,abs(mod(angle/sector+.5,1.)-.5));
     float flash=1.-smoothstep(0.,.18,abs(delta));
     float charge=smoothstep(-.5,0.,delta)*(1.-smoothstep(0.,.18,delta));
     float strength=enhanced ? 1.+slot*.32 : 1.;

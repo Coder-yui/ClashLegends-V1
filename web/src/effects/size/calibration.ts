@@ -138,7 +138,7 @@ export const ruleEffectDimensions: Readonly<Record<string, readonly [number, num
   "scuttle_crab/randuin": [rules.scuttle_crab.active_skills[0].radius, 325],
   "sion_w/Nova": [rules.sion.active_skills[0].radius, 500],
   "sona/heal_self": [rules.sona.heal_aura_radius, 400],
-  "sona/wave": [rules.sona.active_skills[0].near_width, 280],
+  "sona/wave": [2 * rules.sona.active_skills[0].projectile_collision_radius, 280],
   "xin_dash/hit": [rules.xin.active_skills[1].charge_impact_radius!, 250],
   "xinzhao/crescent": [rules.xin.active_skills[0].radius!, 225],
 };

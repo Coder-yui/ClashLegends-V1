@@ -11,7 +11,10 @@ import {
   Vector2,
 } from "three";
 
-export const mirrorCharge = 0.5;
+import rules from "../../../../content/battle_rules.json" with { type: "json" };
+import { secondsAt, ticksAt } from "../../battle/time.ts";
+
+export const mirrorCharge = secondsAt(Math.max(1, Math.round(ticksAt(rules.mirror.spell_windup))));
 export const mirrorTail = 0.45;
 export const mirrorHeight = 140;
 export const mirrorDiameter = 52;
@@ -375,16 +378,16 @@ export class MirrorCast {
     this.root.add(this.ground, this.echo, this.glass, this.lights);
   }
 
-  sample(seconds: number, enemy: boolean, enhanced: boolean, low = false) {
+  sample(seconds: number, enemy: boolean, enhanced: boolean, low = false, charge = mirrorCharge) {
     const u = this.uniforms;
-    u.form.value = Math.min(1, seconds / mirrorCharge);
-    u.burst.value = seconds - mirrorCharge;
+    u.form.value = Math.min(1, seconds / charge);
+    u.burst.value = seconds - charge;
     u.enemy.value = Number(enemy);
     u.enhanced.value = Number(enhanced);
     this.echo.visible = enhanced;
     this.ground.visible = u.burst.value < 0.24;
     this.lights.geometry.instanceCount = low ? 5 : 17;
-    this.root.visible = seconds >= 0 && seconds < mirrorCharge + mirrorTail;
+    this.root.visible = seconds >= 0 && seconds < charge + mirrorTail;
   }
 
   get drawn() {

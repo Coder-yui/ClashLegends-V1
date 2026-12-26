@@ -33,11 +33,12 @@ type Skill = {
   center_width?: number;
   arc_degrees?: number;
   projectile_count?: number;
+  projectile_collision_radius?: number;
   projectile_spawn_offset?: number;
   projectile_flight_duration?: number;
   charge_impact_radius?: number;
 };
-type Card = { radius?: number; range?: number; active_skills?: Skill[] };
+type Card = { type: string; radius?: number; range?: number; active_skills?: Skill[] };
 const cards: Record<string, Card> = data;
 
 type XZ = [number, number];
@@ -175,9 +176,9 @@ export function unitSkillRange(
     let label: string;
     let flight: PreviewFlight | undefined;
     if (length && skill.projectile_flight_duration) {
-      // casts.rs creates independent swept discs; the space between arrows is safe.
+      // impact.rs creates independent swept discs; the space between arrows is safe.
       const count = skill.projectile_count ?? 1;
-      const radius = skill.shape === "trapezoid" ? width / 2 : 3;
+      const radius = skill.projectile_collision_radius!;
       const start = skill.projectile_spawn_offset ?? card.radius ?? 0;
       z = 0;
       for (let i = 0; i < count; i++) {
@@ -186,7 +187,6 @@ export function unitSkillRange(
             ? 0
             : ((0.5 - i / (count - 1)) *
                 (skill.arc_degrees ?? 0) *
-                0.92 *
                 Math.PI) /
               180;
         const sin = Math.sin(angle),

@@ -10,6 +10,7 @@ import {
   warningColors,
   freezeTicks,
   lightningPhase,
+  lightningStrikes,
   groundWarningOpacity,
   spellRadii,
   spellsWithGroundWarnings,
@@ -159,8 +160,9 @@ function draw(
         ctx.lineWidth = 2.6;
         ctx.strokeStyle = `rgba(${rgb},.94)`;
         ctx.stroke();
-        for (let i = 0; i < 3; i++) {
-          const angle = i * Math.PI * 2 / 3;
+        const strikes = lightningStrikes(!!spell.enhanced);
+        for (let i = 0; i < strikes; i++) {
+          const angle = i * Math.PI * 2 / strikes;
           const flash = Math.max(0, 1 - Math.abs(phase - i) / .18);
           ctx.save();
           ctx.translate(.8*r*Math.sin(angle), -.8*r*Math.cos(angle));
