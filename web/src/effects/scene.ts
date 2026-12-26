@@ -61,8 +61,9 @@ export interface Instance {
   muzzle?: Vector3;
   trailStart?: { age: number; position: Vector3; orientation: Quaternion }[];
   homing?: boolean;
-  followAnchor?: { id: number; slot: BodyAnchor };
+  followAnchor?: { id: number; slot: BodyAnchor | "ground" };
   attachment?: TargetAttachment;
+  attachmentFallback?: number;
   sizeOwner?: number;
   hitReceiver?: number;
   sizeBody?: EffectBody;
@@ -84,7 +85,7 @@ export interface Instance {
   beamTo?: number;
   sampleAge?: number;
   walk?: WalkPath["points"];
-  animation?: { lastTick: number; finish: boolean };
+  animation?: { lastTick: number; finish: boolean; bone?: string };
   innerFraction?: number;
   lingerAtRest?: boolean;
   fieldRadius?: number;
@@ -140,6 +141,7 @@ export class EffectScene {
   readonly spellHistory = new Map<number, Spell>();
   lastUnits = new Map<number, Unit>();
   cursor = 0;
+  contactCursor = 0;
   controlsOnly = false;
   private disposed = false;
   readonly point = new Vector3();
@@ -349,6 +351,7 @@ export class EffectScene {
       .map(([key, i]) => ({
         key,
         system: i.name,
+        ...(i.shot && { shotLayers: i.actor!.drawnLayerNames() }),
         ...(i.hitReceiver !== undefined && { hitReceiver: i.hitReceiver }),
         ...(isAatroxFlex(i.name) && { boundSize: i.actor!.boundHeight }),
         start: i.start,
@@ -399,6 +402,7 @@ export class EffectScene {
     return active;
   }
   reset(cursor: number) {
+    this.contactCursor = 0;
     this.slowPaths.clear();
     for (const { effect } of this.mirrors.values()) effect.dispose();
     this.mirrors.clear();

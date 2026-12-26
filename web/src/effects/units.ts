@@ -1,3 +1,4 @@
+import { clawBones, frenzyClaws } from "../bindings/reksai";
 import { pillarFieldRadius } from "../bindings/pillar-of-ice";
 import { StandardAura } from "./special/standard-aura";
 import { standardFlagScale, standardLanding } from "../bindings/demacian-standard";
@@ -428,8 +429,8 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         const key = "unit/" + u.id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
         const old = scene.instances.get(key);
         // A channel can interrupt recovery long enough for the emitter to
-        // expire. A frame-zero flash still belongs to the original windup.
-        const born = old?.start ?? (swing && !mark.frame && !mark.loop
+        // expire. Frame-zero and clip-timed effects share the swing seed.
+        const born = old?.start ?? (swing && (!mark.frame || mark.scaleTime) && !mark.loop
           ? swing.start : tick - elapsed * ticksPerSecond);
         const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
         if (!entry) continue;
@@ -437,7 +438,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / ticksPerSecond;
         // The last sword overlay particle stays skinned while its life curve finishes.
         if (mark.system === "aatrox/passive_sheathe") entry.lingerAtRest = true;
-        entry.animation = { lastTick: tick, finish: !!mark.finish };
+        entry.animation = { lastTick: tick, finish: !!mark.finish, bone: mark.bone };
       }
     }
 
@@ -771,9 +772,12 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     }
     if (u.kind === "reksai" || u.kind === "enraged_reksai") {
       const nestSpawn = u.kind === "enraged_reksai";
-      if (nestSpawn) {
-        for (const hand of ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"])
-          attach("reksai/buff", u.deployStart ?? 0, artScales.reksai * 40, true, 0, hand);
+      if (nestSpawn || u.visual?.empowered) {
+        const born = nestSpawn ? u.deployStart ?? 0 : u.castStart;
+        for (const hand of clawBones) {
+          const claws = attach("reksai/buff", born, artScales.reksai * 40, true, 0, hand);
+          if (claws) claws.onlyLayers = frenzyClaws;
+        }
       }
       if (u.attack && (nestSpawn || u.attack.empowered) &&
           (pose?.clip === "Spell1" || pose?.clip === "Spell1B")) {
@@ -789,11 +793,9 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     // action clock, while the basic beam and drain stop during a locked cast.
     const channel = u.visual?.action?.[0] === "channel";
     if (channel || (u.kind !== "malzahar" && u.activity === "Channeling" && !u.skill)) {
-      const targets = u.visual?.drainTargets?.length
-        ? u.visual.drainTargets
-        : u.target == null
-          ? []
-          : [u.target];
+      const targets = channel
+        ? (u.target == null ? [] : [u.target])
+        : (u.visual?.drainTargets ?? []);
       const system = channelSystems[u.kind];
       for (const id of targets) {
         const target = units.get(id);
@@ -850,6 +852,11 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     }
     for (const name of ambientEffects[u.kind] ?? []) {
       const start = u.deployStart ?? 0;
+      if (u.kind === "powder_keg") {
+        if (name === ambientEffects.powder_keg[side] && tick >= start && u.hp > 0)
+          scene.place("keg-warning/" + u.id, name, start, ruleEffectScale[name], u, u.facing, frame, 0, true);
+        continue;
+      }
       if (name === "pillar_of_ice/pillar") continue; // Includes sinking models above.
       if (name === "void_gate/idle" && tick < (u.readyTick ?? start))
         continue;
@@ -862,12 +869,6 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       if (sys === "xin_dash/buff") attach(sys, u.castStart);
       else if (sys === "thorn_spitter/buff" || sys === "soul_tentacle/activation" || sys === "aftershock/native/Buff") {
         if (u.visual.skillBuffStart != null) attach(sys, u.visual.skillBuffStart);
-      } else if (sys === "reksai/buff") {
-        for (const hand of [
-          "L_Buffbone_Glb_Hand_Loc",
-          "R_Buffbone_Glb_Hand_Loc",
-        ])
-          attach(sys, since(sys, hand), artScales.reksai * 40, true, 0, hand);
       } else attach(sys, since(sys));
     }
     // Repair is this turret's only cast. Its zero-length lock never exposes
@@ -883,7 +884,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     const castingSkill = u.skill ?? (u.kind === "gnar" ? visibleSkill(u) : undefined);
     if (castingSkill && tick >= u.castStart && tick < u.castEnd)
       for (const b of castBindings(castingSkill, u.kind))
-        if (!(b.system === buffEffects[u.kind] && u.visual?.buff))
+        if (!b.trigger && !(b.system === buffEffects[u.kind] && u.visual?.buff))
           attach(b.system, u.castStart, b.scale, castingSkill !== "gnar.rage-burst");
   }
   for (const [id, aura] of scene.standardAuras) {

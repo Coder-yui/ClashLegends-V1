@@ -9,6 +9,7 @@ const structureStages: Readonly<Record<string, readonly string[]>> = {
   inhibitor: ["inhibitor/explosion"],
   nexus: ["nexus/explosion"],
   gold_ward: ["gold_ward/death"],
+  powder_keg: ["powder_keg/explosion"],
   sun_disc: ["sun_disc/death"],
 };
 

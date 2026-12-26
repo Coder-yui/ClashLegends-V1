@@ -1,3 +1,4 @@
+import { clawBones, frenzyClaws } from "../bindings/reksai";
 import { standardAuraSystem } from "../bindings/demacian-standard";
 import { wardDeath } from "../effects/special/gold-ward";
 import { tapRange } from "../effects/bindings/pantheon";
@@ -45,7 +46,6 @@ const socketStages: Record<string, string[]> = {
   "demacian_standard/flag": ["root"],
   "pix/siphon": ["spine"], "ziggs/passive": ["Bomb"],
   "void_spawn/trail": ["Thorax"],
-  "reksai/buff": ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"],
   ...jayceEffectSockets,
 };
 for (const [side, bone] of Object.entries(strutBones)) {
@@ -85,7 +85,7 @@ function groundSocket(name: string): Socket {
 export function receiverSocket(kind: string, name: string): Socket {
   if (/^medium_lightning\/tower_(hit|crack)$/.test(name)) return { ground: true };
   const slot = contactAnchor(name);
-  return cardAttachments[kind]?.[name] ?? (slot === "world" ? { ground: true } : { anchor: slot });
+  return cardAttachments[kind]?.[name] ?? (slot === "world" || slot === "ground" ? { ground: true } : { anchor: slot });
 }
 
 export function stageSizing(kind: string, name: string) {
@@ -168,6 +168,21 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const growth = name.startsWith("baron/")
       ? rule?.active_skills?.find(s => s.id?.endsWith(".hand-of-baron"))?.body_scale_multiplier ?? 1 : 1;
     const base = { kind: host, profile, team, alternateForm, radius, growth, scale };
+    if (name === "reksai/buff") {
+      choices.push({ ...base, label: rule.name + " · 双爪", sockets: clawBones.map(bone => ({ bone })), onlyLayers: frenzyClaws });
+      continue;
+    }
+    if (name === "reksai/swipe" || name === "reksai/swipe_second") {
+      const clip = name === "reksai/swipe" ? "Spell1" : "Spell1B";
+      choices.push({ ...base, clip, sockets: [{ ground: true }] });
+      continue;
+    }
+    if (profile.deploy && (name === "reksai/emerge_cast" || name === "reksai/knockup")) {
+      const seconds = rules.reksai.deploy_time;
+      choices.push({ ...base, clip: profile.deploy, sockets: [{ ground: true }],
+        motion: { key: "deploy", clip: profile.deploy, start: 0, end: ticksAt(seconds) } });
+      continue;
+    }
     if (name === standardAuraSystem) {
       choices.push({ ...base, sockets: [{ ground: true }] });
       continue;
@@ -276,7 +291,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({...base, clip, sockets: [{bone: wardDeath.socket}],
         scale: effectBody(profile.asset, 0, profile.scale).nativeScale!,
         motion: {key: "death", clip, start: 0, end: ticks}});
-    } else if (name === "sun_disc/death") {
+    } else if (name === "sun_disc/death" || name === "powder_keg/explosion") {
       const { clip, ticks, clipEnd } = profile.death;
       choices.push({...base, clip, sockets: [{ground: true}],
         motion: {key: "death", clip, start: 0, end: ticks, clipEnd}});

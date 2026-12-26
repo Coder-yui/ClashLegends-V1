@@ -450,6 +450,13 @@ export class ParticleLibrary {
           emitter.fields = emitter.fields.filter(f => f.hash !== "0x5212abee");
       }
     }
+    if (name === "powder_keg/hit") {
+      // Detonate has an open-ended spark emitter. Stop births with the
+      // half-second flash, leaving up to another half-second for their tails.
+      const sparks = complexEmitters(header)?.[1];
+      if (!sparks || h.layers[1].name !== "sparks") throw Error("Unexpected Detonate emitters");
+      sparks.fields.push({ hash: "0x5212abee", value: { type: "number", value: .5 } });
+    }
     if (name === slowSystem) {
       // This instance's decoded Global_Slow has one WAKE emitter. Stretch
       // both clocks together without retiming emission, motion or UVs.
@@ -532,6 +539,13 @@ export class ParticleLibrary {
           else if (name.startsWith("stasis/native/landing"))
             materials[i].defines.BARD_WARP_RADIUS = sourceSize.stasisRing.value;
         }
+    // The keg's large spark billboards and radial spikes cross the lane.
+    // Keep the sprite edges intact without drawing through units or towers.
+    if (name === "powder_keg/explosion") {
+      for (const [i, layer] of h.layers.entries())
+        if (layer.name === "sparks" || layer.name === "pop_spikes")
+          materials[i].defines.LANE_FLOOR_DEPTH = 1;
+    }
     // On small recipients the shell, initial flash and child sparks cross the lane.
     // Preserve the model overlays and lightning strikes at their original depth.
     if (name === "medium_lightning/shield") {

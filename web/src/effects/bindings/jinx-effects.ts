@@ -1,3 +1,4 @@
+import { flightContact } from "../../battle/presentation.ts";
 import rules from "../../../../content/battle_rules.json" with { type: "json" };
 import artScales from "../../model-art-scales.json" with { type: "json" };
 import type { Frame } from "../../battle/frame";
@@ -12,6 +13,9 @@ export const jinxRocket = {
 };
 export const jinxPassive = { socket: "C_Buffbone_Glb_Center_Loc", streaks: "jinx/passive_buff", burst: "jinx/passive_on_kill" };
 export const jinxMinigun = { flight: "jinx/bullet", socket: "Cstm_Buffbone_Minigun" };
+// Cas also contains travelling bullet tracers. An empty firing animation
+// keeps only the two muzzle flashes and ejected casing.
+export const jinxEmptyCastLayers = new Set(["Muzzle_Flash", "Flash", "bullet_Shell"]);
 export const jinxWeapon = (alternate = false) => alternate ? jinxMinigun : jinxRocket;
 
 // Trail distance is measured before the particle actor applies its scene scale.
@@ -46,9 +50,8 @@ export function jinxShotForm(frame: Frame, projectile: number, fallback = false)
   // A shot can be fired and hit between two snapshots. The impact carries
   // the release form even if its owner has since changed weapons.
   for (const cue of frame.cues ?? []) {
-    if (cue.fact.kind !== "projectileHit") continue;
-    const hit = cue.fact.data as { projectile: number; form?: boolean };
-    if (hit.projectile === projectile)
+    const hit = flightContact(cue);
+    if (hit?.projectile === projectile)
       return hit.form ?? cue.sounds?.find(s => s.kind === "jinx" && s.phase === "hit")?.form ?? fallback;
   }
   return fallback;

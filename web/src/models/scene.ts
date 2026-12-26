@@ -611,7 +611,7 @@ export class BattleModels {
     let standards: Unit[] | undefined;
     let pillars: { unit: Unit; death?: number; useModel: boolean }[] | undefined;
     for (const path of frame.effectPaths ?? []) {
-      if (!["apex_turret", "voidmite", "gold_ward", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
+      if (!["apex_turret", "voidmite", "gold_ward", "powder_keg", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
           !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
       // After the model and its base leave together, only detached dust remains.
       // At match end deathTick can keep advancing while the last frame is held.

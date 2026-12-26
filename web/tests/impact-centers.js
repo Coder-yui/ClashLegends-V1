@@ -11,6 +11,9 @@ export function checkImpactCenter(actor, center) {
     "final_spark/hit": { smallball: 0, rays: 0 },
     "severing_bolt/hit": { CORETHICC: -50, head_: 0, Spikes: -25 },
     "severing_bolt/passive_hit": { head_: 0, Floor_Bloom: 0, Spikes2: -50, Birth: 60 },
+    "powder_keg/hit": { flash: 0 },
+    "reksai/q_main_tar": { ring: 0, flash: 0, flash1: 0 },
+    "reksai/q_aoe_tar": { flash1: 0, flash: 0, flash2: 0 },
     "explosive_cask/hit": { flash_Add: -17.5*f, flashAdd: 17.5*f, Shockwave: 60-42.5*f },
     "jayce/first_hit_m": { Flicker: 0, Glow: 0, LongFlash: -800 },
     "jayce/first_hit_r": { Energy: -50, Glow: 50 },
@@ -49,8 +52,9 @@ export async function impactPixels(T, ParticleActor, library, renderer, backdrop
   for (const [name, reference] of Object.entries({
     "apex_turret/beam_hit": 100,
     "pantheon/tap_hit": 120, "pantheon/tap_hit_empowered": 120, "final_spark/hit": 100,
-    "severing_bolt/hit": 75, "severing_bolt/passive_hit": 75, "explosive_cask/hit": 42.5,
+    "severing_bolt/hit": 75, "severing_bolt/passive_hit": 75, "explosive_cask/hit": 42.5, "powder_keg/hit": 40,
     "solar_flare/consume": 50, "jayce/first_hit_m": 100, "jayce/first_hit_r": 50,
+    "reksai/q_main_tar": 50, "reksai/q_aoe_tar": 50,
     "convergent_pulse/hit": 50, "tidal_wave/hit": 90,
     "baron/siege_hit": 0, "mega_inferno_bomb/hit": 0, "stellar_convergence/execute": 0,
     "lightning_spells/electrocute": 0, "medium_lightning/tower_crack": 0,
@@ -63,7 +67,8 @@ export async function impactPixels(T, ParticleActor, library, renderer, backdrop
       a.root.scale.setScalar(.4);
     }
     let samples = 0, center;
-    const scaled = name === "explosive_cask/hit" || name === "solar_flare/consume";
+    const scaled = name === "powder_keg/hit" || name === "explosive_cask/hit" || name === "solar_flare/consume" ||
+      name.startsWith("reksai/q_");
     // Charged_Tar has no size or offset coefficients. Compare each receiver
     // against the same reference body, including both layers of the flash.
     const fixedHit = name === "apex_turret/beam_hit";
@@ -87,7 +92,8 @@ export async function impactPixels(T, ParticleActor, library, renderer, backdrop
               throw Error([name, track.layers[layer].name, bound, age, i, delta].join(" "));
           }
         }
-        if (bound !== 200 || !reference || age !== .05) continue;
+        // Q's area flashes start after 75 ms.
+        if (bound !== 200 || !reference || age !== (name.startsWith("reksai/q_") ? .10 : .05)) continue;
         backdrop.capture(renderer, field, side, fx.root, fx.inputs);
         renderer.render(field, side);
         gl.readPixels(0, 0, 512, 512, gl.RGBA, gl.UNSIGNED_BYTE, bytes);

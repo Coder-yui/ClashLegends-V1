@@ -1,9 +1,7 @@
 import { placeTap, recordedTapDirection } from "./bindings/pantheon";
-import { viewTeam } from "../battle/projection";
 import { placeTowerDisable, towerDisableSystem } from "./bindings/medium-lightning";
 import type { Spell } from "./bindings/spells";
-import { sourceSize } from "./size/spell-references";
-import { eventHeight, type BodyAnchor } from "../geometry/anchors";
+import { eventHeight } from "../geometry/anchors";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { worldPerParticleUnit } from "./size/dimensions";
 import {
@@ -13,30 +11,23 @@ import {
   haymakerScale,
   phaseScales,
 } from "./size/calibration";
-import { Vector3 } from "three";
 import type { Unit } from "../battle/frame";
-import type { BattleEvent, Point } from "../battle/presentation";
-import { attackImpact, impactAnchor, jayceFirstHits, type HitVariant } from "./bindings/attack-impact";
-import { jinxParticleScale, jinxWeapon, jinxRocket, jinxShotForm, jinxMinigunCast } from "./bindings/jinx-effects";
+import { isAttackFact, type BattleEvent, type Point } from "../battle/presentation";
 import {
   phaseEffects,
   receiverPhases,
-  impacts,
-  volleyImpacts,
   buffEffects,
   cardAttachments,
   castBindings,
   deathEffects,
-  missiles,
   spawnEffects,
 } from "./bindings/units";
-import { missileOrientation } from "./particles/index";
-import { ticksPerSecond } from "../battle/time";
 import type { EffectFrame } from "./frame";
-import { EffectScene, type Instance, jinxExplosion, up } from "./scene";
+import type { EffectScene } from "./scene";
+import { applyAttackCue } from "./attack-events";
+import { eventAnchors } from "./event-anchors";
 
 const {
-  jinx: jinxRules,
   zap,
   event_horizon: horizon,
 } = battleRules;
@@ -68,19 +59,11 @@ function recordedBlastDirection(scene: EffectScene, tick: number, point: Point, 
 }
 
 export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFrame) {
-  const { frame, units, launches, pointAt, socket } = input;
+  const { frame, units, pointAt, socket } = input;
   const { kind, data } = event.fact;
-  const actor = (id: number) => units.get(id) ?? scene.lastUnits.get(id);
-  const follow = (fx: Instance, target: Unit, slot: BodyAnchor) => {
-    fx.followAnchor = { id: target.id, slot };
-    fx.moving = true;
-    pointAt(target, slot, fx.position);
-  };
-  const attachHit = (fx: Instance, target: Unit) => {
-    fx.sizeOwner = target.id;
-    const slot = impactAnchor(fx.name);
-    if (slot !== "world") follow(fx, target, slot);
-  };
+  const anchors = eventAnchors(scene, event, input);
+  if (isAttackFact(event.fact)) return applyAttackCue(scene, event, event.fact, input, anchors);
+  const { actor, receiver, restHeight, attachHit, recordedHit, follow } = anchors;
   if (kind === "spellPlayed") {
     const d = data as SpellEvent;
     scene.spellHistory.set(d.id, {
@@ -151,6 +134,11 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         outward ? aimNegativeZ(outward) : scene.facing(victim?.team ?? 0),
         frame, eventHeight(system, d.targetAir ?? victim?.air));
       if (hit) hit.sizeOwner = d.target;
+    } else if (d.key === "powder_keg") {
+      // The caster has already left the field. Restore even a lethal contact
+      // from its recorded footprint and the receiver's resting body centre.
+      recordedHit("spell-contact/" + event.seq, "powder_keg/hit", d.target, d.position,
+        d.direction ?? { x: 0, y: 1 }, d.radius);
     } else if (d.key === "explosive_cask") {
       const victim = actor(d.target);
       const hit = scene.placeHit(d.target, "spell-contact/" + event.seq, "explosive_cask/hit", event.tick,
@@ -168,145 +156,23 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       }
     }
   } else if (kind === "effectBlocked") {
-    const u = actor(Number(data));
-    if (u?.kind === "sivir") {
-      const blocked = scene.placeHit(u.id,
+    const id = Number(data), u = actor(id), body = u ?? receiver;
+    if (body) {
+      // One shared shield-surface flash. Shield acquisition stays card-specific.
+      const blocked = scene.placeHit(id,
         "blocked/" + event.seq,
         "sivir/shield_impact",
         event.tick,
         0.4,
-        u,
-        u.facing,
+        body,
+        body.facing,
         frame,
+        u ? 0 : restHeight,
       );
       if (blocked) {
-        blocked.sizeOwner = blocked.owner = u.id;
-        blocked.attachment = cardAttachments[u.kind]?.[blocked.name];
-      }
-    }
-  } else if (kind === "fired" && Array.isArray(data)) {
-    const [owner, target, projectile] = data;
-    const u = actor(owner);
-    if (u?.kind === "jinx") {
-      const launch = launches.get(projectile);
-      const gun = launch?.form ?? jinxShotForm(frame, projectile, u.alternateForm);
-      const enemy = actor(target);
-      const direction = enemy ? { x: enemy.x - u.x, y: enemy.y - u.y } : u.facing;
-      const weapon = jinxWeapon(gun);
-      const sign = scene.seat ? -1 : 1;
-      const origin = launch?.world ?? socket?.(owner, weapon.socket)?.getWorldPosition(new Vector3()) ??
-        new Vector3(sign * (u.x - frame.map.width / 2), u.radius, sign * (u.y - frame.map.height / 2));
-      const aim = enemy ? pointAt(enemy, "center", new Vector3()) :
-        scene.delta.set(sign * direction.x, 0, sign * direction.y).add(origin);
-      const cast = gun ? jinxMinigunCast(origin.distanceTo(aim)) : jinxRocket.cast;
-      const flash = scene.place("muzzle/" + event.seq, cast, event.tick, jinxParticleScale,
-        u, direction, frame, u.radius, false, true);
-      if (flash) {
-        flash.position.copy(origin);
-        // Minigun tracers use -Z. Fishbones uses +Z for its flash and -Z for rear exhaust.
-        flash.rotation.setFromRotationMatrix(gun ? scene.aim.lookAt(origin, aim, up) : scene.aim.lookAt(aim, origin, up));
-        flash.followSocket = { id: owner, name: weapon.socket };
-      }
-      // A point-blank missile may already have hit before its first snapshot.
-      if (gun && !frame.shots.some(s => s.id === projectile) &&
-        frame.cues?.some(e => e.fact.kind === "projectileHit" && e.tick === event.tick &&
-          (e.fact.data as { projectile: number }).projectile === projectile)) {
-        const bullet = scene.place("shot/" + projectile, weapon.flight, event.tick, jinxParticleScale,
-          u, direction, frame, u.radius, false, false, true);
-        if (bullet) {
-          bullet.position.copy(origin);
-          bullet.rotation.setFromRotationMatrix(scene.aim.lookAt(aim, origin, up)).multiply(missileOrientation);
-          bullet.sampleAge = 1 / 30;
-          bullet.stop = event.tick + 1;
-        }
-      }
-    }
-  } else if (kind === "projectileLost") {
-    const key = "shot/" + data;
-    const item = scene.instances.get(key);
-    item?.actor?.dispose();
-    scene.instances.delete(key);
-  } else if (kind === "projectileHit") {
-    const d = data as HitVariant & {
-      source_kind: string;
-      team?: "Blue" | "Red";
-      first?: boolean;
-      volley?: boolean;
-      projectile: number;
-      target: number;
-      position: Point;
-      direction?: Point;
-      splash?: [Point, number, boolean?];
-    };
-    const flight = scene.instances.get("shot/" + d.projectile);
-    const target = actor(d.target);
-    let siegeDirection = d.direction;
-    if (d.source_kind === "siege_minion" && !siegeDirection && d.position && flight?.homing) {
-      // Read the last visible segment before snapping legacy shots to the target.
-      const sign = scene.seat ? -1 : 1;
-      const x = d.position.x - frame.map.width / 2 - sign * flight.position.x;
-      const y = d.position.y - frame.map.height / 2 - sign * flight.position.z;
-      if (Math.hypot(x, y) > .001) siegeDirection = { x, y };
-    }
-    if (flight?.homing && target) {
-      pointAt(target, "center", flight.position);
-      flight.cutoff = (event.tick - flight.start) / ticksPerSecond;
-    }
-    if (d.source_kind === "siege_minion" && d.splash) {
-      const [center, radius, air] = d.splash;
-      const system = "baron/siege_hit";
-      scene.placeHit(d.target, "hit/" + event.seq, system, event.tick,
-        radius / sourceSize.baronSiege.value, center, siegeDirection ?? scene.facing(d.team === "Red" ? 1 : 0),
-        frame, eventHeight(system, air));
-      return;
-    }
-    if (d.source_kind === "jinx") {
-      const sound = event.sounds?.find(s => s.kind === "jinx" && s.phase === "hit");
-      // Ordinary minigun hits intentionally have no impact burst. Only rockets splash.
-      if (d.form ?? sound?.form) return;
-      // Earlier recordings carry the primary target center on the hit sound.
-      const [center, radius, air = actor(d.target)?.air] = d.splash ?? [sound?.position ?? d.position, jinxRules.splash_radius];
-      // Both native systems express the one Q splash recorded by the host.
-      const scale = radius / nativeAreaRadius.jinxRocket;
-      const height = eventHeight(jinxRocket.hit, air);
-      for (const [suffix, system] of jinxExplosion) {
-        scene.placeHit(d.target, "hit/" + event.seq + suffix, system, event.tick, scale, center,
-          { x: 0, y: 1 }, frame, height);
-      }
-      return;
-    }
-    // Older replays recorded the shot type only on the presentation sound cue.
-    const cue = event.sounds?.find(s => s.projectile === d.projectile);
-    const volley = d.volley ?? event.sounds?.some((s) => s.phase === "volleyHit");
-    const team = d.team ? Number(d.team === "Red") : (cue?.team ?? (target ? 1 - target.team : 0));
-    const variant = { ...cue, ...d, volley };
-    const nativeHit = attackImpact(d.source_kind, variant, viewTeam(team, scene.seat), target?.structure);
-    const sys =
-        volley && volleyImpacts[d.source_kind]
-          ? volleyImpacts[d.source_kind]
-          : d.source_kind === "jayce" && (d.first ?? cue?.first)
-          ? jayceFirstHits.cannon
-          : nativeHit ?? impacts[d.source_kind];
-    if (sys && d.position) {
-      const receiverFacing = sys === "baron/ranged_hit" || sys === "sun_disc/hit" ||
-        sys === "turret/blue_hit" || sys === "turret/red_hit";
-      const direction = receiverFacing ? d.direction ?? target?.facing : sys === "baron/siege_hit" ? siegeDirection : undefined;
-      const hit = scene.placeHit(d.target,
-        "hit/" + event.seq,
-        sys,
-        event.tick,
-        worldPerParticleUnit,
-        d.position,
-        direction ?? (sys === nativeHit ? scene.facing(team) : scene.facing(target?.team ?? 0)),
-        frame,
-        Math.max(10, target?.radius ?? 16),
-      );
-      if (hit) {
-        // Older single-target cannon recordings used the receiver for their offset channels.
-        if (sys === "baron/siege_hit") hit.sizePolicy = "targetLayers";
-        hit.sizeOwner = d.target;
-        if (target) attachHit(hit, target);
-        if (flight && impactAnchor(sys) === "world") hit.position.y = flight.position.y;
+        blocked.sizeOwner = blocked.owner = id;
+        blocked.attachment = (u && cardAttachments[u.kind]?.[blocked.name]) ?? cardAttachments.sivir?.[blocked.name];
+        if (!units.has(id)) blocked.attachmentFallback = restHeight;
       }
     }
   } else if (kind === "actionPhase" || kind === "sound") {
@@ -372,6 +238,11 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           ? phase + "_red"
           : phase;
       const affected = (data as { target?: number }).target;
+      if (id === "reksai/emerge") {
+        if (affected !== undefined)
+          recordedHit("phase/" + event.seq, id, affected, d.position, scene.facing(team));
+        return;
+      }
       const tower =
         id === towerDisableSystem && affected !== undefined
           ? actor(affected)
@@ -437,63 +308,6 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
   } else if (kind === "health") {
     const { target, change } = data as { target: number; change: number };
     if (change > 0 && units.has(target)) scene.startHealing(target, event.tick);
-  } else if (kind === "damage") {
-    const d = data as {
-        source: number;
-        target: number;
-        direction?: Point;
-        contact?: HitVariant & {
-          first: boolean;
-          form: boolean;
-          empowered: boolean;
-          passive?: boolean;
-          cycle: number;
-        };
-      },
-      u = actor(d.source),
-      target = actor(d.target);
-    const hit = d.contact;
-    let system = u && !missiles[u.kind] ? impacts[u.kind] : undefined;
-    const nativeHit = u && hit && attackImpact(u.kind, hit, viewTeam(u.team, scene.seat), target?.structure);
-    if (nativeHit) system = nativeHit;
-    if (u && hit && target) {
-      if (u.kind === "aatrox" && hit.passive) system = "aatrox/passive_hit";
-      if (u.kind === "azir") {
-        const beam = scene.place(
-          "azir-beam/" + event.seq,
-          "azir/beam",
-          event.tick,
-          worldPerParticleUnit,
-          u,
-          u.facing,
-          frame,
-          u.radius,
-        );
-        if (beam) {
-          beam.beamFrom = u.id;
-          beam.beamTo = target.id;
-        }
-      }
-      if (u.kind === "hecarim") system = "hecarim/qtar";
-      if (u.kind === "daisy" && hit.cycle % 3 === 0) system = "ivern/slam";
-      if (u.kind === "jayce" && hit.form && hit.first) system = jayceFirstHits.hammer;
-    }
-    if (system && u && target && d.contact) {
-      // Legacy frames have positions but no committed contact vector.
-      const direction = system === "aatrox/passive_hit"
-        ? d.direction ?? (u.x !== target.x || u.y !== target.y ? { x: target.x - u.x, y: target.y - u.y } : u.facing)
-        : u.facing;
-      const impact = scene.placeHit(target.id,
-        "contact/" + event.seq,
-        system,
-        event.tick,
-        worldPerParticleUnit,
-        target,
-        direction,
-        frame,
-      );
-      if (impact) attachHit(impact, target);
-    }
   } else if (kind === "worldEnderBurst") {
     const d = data as { id: number; position: Point; facing: Point };
     const burst = scene.place("world-ender/" + event.seq, "aatrox/r_fear", event.tick, 0.4, d.position, d.facing, frame);
@@ -528,7 +342,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         "event/" + event.seq,
         system,
         event.tick,
-        system === "powder_keg/explosion" ? 0.5 : 0.4,
+        worldPerParticleUnit,
         unit,
         unit.facing,
         frame,
@@ -559,6 +373,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       owner.castStart !== event.tick
     )
       for (const b of castBindings(d.skill, owner?.kind)) {
+        if (b.trigger) continue;
         if (
           owner &&
           owner.visual?.buff &&

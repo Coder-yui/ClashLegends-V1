@@ -549,9 +549,19 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   sivir.facing = {x: 1, y: 0};
   sivir.activity = "Windup";
   sivir.attack = {cycle: 1, start: 161, release: 169, end: 179, released: false};
-  const block = ++seq;
-  frame.cues = [{seq: block, tick: 162, fact: {kind: "effectBlocked", data: sivir.id}}];
-  await draw(164, () => fx("blocked/" + block)?.actor);
+  const block = ++seq, night = ++seq, stopped = ++seq;
+  frame.cues = [
+    {seq: block, tick: 162, fact: {kind: "effectBlocked", data: sivir.id}},
+    {seq: night, tick: 162, fact: {kind: "effectBlocked", data: target.id}},
+    {seq: stopped, tick: 162, fact: {kind: "projectileDefended", data: {
+      projectile: 999, path: "homing", defense: "shield", position: target, target: target.id}}},
+  ];
+  await draw(164, () => fx("blocked/" + block)?.actor && fx("blocked/" + night)?.actor);
+  const nightBlock = fx("blocked/" + night);
+  near(nightBlock.actor.root.localToWorld(v.clone().set(0,85,0)).distanceTo(
+    view.actors.get(target.id).bodyPoint("shieldRest", v.clone())), 0, "airborne shield contact");
+  if ([...view.effects.instances.keys()].some(k => k.startsWith("hit/" + stopped)))
+    throw Error("blocked projectile played a weapon hit");
   const posedSivir = sivirRig.bodyPoint("dynamicCenter", v.clone());
   near(fx(granted).actor.root.getWorldPosition(v).distanceTo(posedSivir), 0, "external shield on Sivir");
   if (posedSivir.distanceTo(expectedShell()) < .1) throw Error("Sivir's pose must distinguish her two shields");
@@ -726,6 +736,210 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   near(fx("spell-contact/931").position.y, 0, "ground inferno hit after seek");
   for (const key of ["spell-contact/930", "spell-contact/931"])
     near(fx(key).actor.root.scale.x, 0.4, "inferno hit independent of radius");
+
+  // A seek restores every W contact, including a stationary victim. A shield emits no contact.
+  for (const [hit, pushed] of [[false, false], [true, false], [true, true]]) {
+    view.reset();
+    const victim = { ...unit("training_unit_dummy", 49), x: 300, y: pushed ? 650 : 660, team: 0 };
+    frame.units = [{ ...unit("reksai", 48), x: 300, y: 740 }, victim];
+    frame.effectPaths = [{ kind: "reksai", owner: 48, team: "Red", start: 200, impact: 220, end: 280,
+      path: [{x: 300, y: 900}, {x: 300, y: 740}], burrowHit: hit }];
+    frame.impactTails = hit ? [{seq: 940, tick: 220, fact: {kind: "actionPhase", data: {
+      source: {kind: "reksai", team: "Red", owner: 48}, phase: "deploy:hit",
+      target: victim.id, position: {x: 300, y: 660},
+    }}}] : [];
+    const landing = name => fx("travel/48/200/reksai/" + name);
+    await draw(223, () => landing(hit ? "knockup" : "emerge_cast")?.actor?.drawn &&
+      (!hit || view.effects.rocks.owners.has(48)) && (!hit || fx("phase/940")?.actor?.drawn));
+    if (landing(hit ? "emerge_cast" : "knockup") || view.effects.rocks.owners.has(48) !== hit)
+      throw Error("W landing duplicated or misplaced rocks");
+    const vortex = fx("phase/940");
+    if (!!vortex !== hit) throw Error("W target must match the contact");
+    if (!vortex) continue;
+    if (vortex.name !== "reksai/emerge" || vortex.hitReceiver !== victim.id ||
+        vortex.followAnchor?.slot !== "ground") throw Error("W target socket");
+    near(vortex.actor.root.scale.x, .4, "W vortex scale");
+    near(vortex.position.y, 0, "W vortex ground");
+    near(vortex.position.z, (victim.y - map.height / 2) * (seat ? -1 : 1), "W vortex follows push");
+    for (const i of [0, 1])
+      if (!vortex.actor.batches.get(i)?.mesh.visible) throw Error("missing W vortex or flash");
+  }
+  frame.effectPaths = [];
+
+  // Only confirmed contacts create target particles. A dodging primary
+  // cannot promote the next victim, even on the last Q charge or a seek.
+  for (const kind of ["reksai", "nest_reksai", "enraged_reksai"]) {
+    view.reset();
+    frame.cues = frame.impactTails = [];
+    const caster = { ...unit(kind, 51), x: 300, y: 740 };
+    const victims = ["training_unit_dummy", "super_minion"].map((k, i) => ({
+      ...unit(k, 52 + i), x: 300 + i * 58, y: 660, team: 0, radius: rules[k]?.radius ?? 18,
+    }));
+    frame.units = [caster, ...victims];
+    await draw(220);
+    const contacts = victims.map((u, i) => ({seq: 950 + i, tick: 221, fact: {kind: "damage", data: {
+      source: caster.id, source_kind: kind, target: u.id, secondary: !!i,
+      contact: { empowered: kind === "reksai" }, position: {x: u.x, y: u.y}, direction: {x: u.x-caster.x, y: -80},
+    }}}));
+    const normal = {seq: 948, tick: 221, fact: {kind: "damage", data: {
+      source: caster.id, target: victims[0].id, contact: {empowered: false},
+    }}};
+    if (kind !== "enraged_reksai") {
+      frame.cues = [normal];
+      await draw(221);
+      if (fx("contact/948")) throw Error(kind + " ordinary hit spawned a Q particle");
+    }
+    if (kind === "nest_reksai") continue;
+    frame.cues = frame.impactTails = contacts;
+    await draw(223, () => contacts.every(e => fx("contact/" + e.seq)?.actor?.drawn));
+    const verify = (i) => {
+      const victim = victims[i], hit = fx("contact/" + contacts[i].seq);
+      if (hit.name !== (i ? "reksai/q_aoe_tar" : "reksai/q_main_tar") ||
+          hit.sizeOwner !== victim.id || hit.hitReceiver !== victim.id) throw Error(kind + " Q victim");
+      near(hit.actor.root.scale.x, .4, "Q impact scale");
+      const center = view.actors.get(victim.id).bodyPoint("center", v.clone());
+      near(hit.position.distanceTo(center), 0, "Q impact anchor");
+      const flash = hit.actor.batches.get(1);
+      if (!flash?.mesh.visible) throw Error(hit.name + " missing flash");
+      const point = v.fromArray(flash.data.array, 1).applyMatrix4(hit.actor.root.matrixWorld);
+      near(point.y, center.y, "Q flash centre");
+    };
+    verify(0);
+    verify(1);
+    view.reset(951);
+    frame.units = victims;
+    victims[1].x += 26;
+    frame.cues = [];
+    frame.impactTails = [contacts[1]];
+    await draw(224, () => fx("contact/951")?.actor?.drawn);
+    if (fx("contact/950")) throw Error(kind + " dodged primary played on seek");
+    verify(1);
+  }
+
+  // Both weapons keep a muzzle cue on blind. Minigun Cas contains its own
+  // tracer, so also check the active emitter selection in the particle actor.
+  for (const form of [false, true]) {
+    view.reset();
+    const shooter = {...unit("jinx",51), x:300, y:740, alternateForm:form};
+    frame.units = [shooter, {...unit("super_minion",52), x:300, y:550, team:0}];
+    frame.shots = frame.impactTails = [];
+    frame.cues = [{seq:952,tick:219,fact:{kind:"attackReleased", data:{
+      source:51,target:52,attack:{form},missed:true,
+    }}}];
+    await draw(220, () => fx("muzzle/952")?.actor);
+    const muzzle = fx("muzzle/952");
+    if (form) {
+      if (!muzzle.actor.onlyLayers?.has("Muzzle_Flash") || muzzle.actor.onlyLayers.has("bullet"))
+        throw Error("blind tracer");
+    } else if (muzzle.name !== "jinx/rocket_cast") throw Error("missing rocket muzzle");
+    if ([...view.effects.instances.values()].some(i=>i.shot || i.name==="jinx/rocket_hit"))
+      throw Error("fake projectile on blind");
+  }
+
+  // Preparing a skill doesn't swing the axe or create an area at the old location.
+  for (const [kind, skill, system] of [
+    ["nocturne", "nocturne.umbra-blades", "nocturne/cleave"],
+    ["darius", "darius.noxian-guillotine", "darius/execute"],
+  ]) {
+    view.reset();
+    const caster = {...unit(kind, 51), x:300, y:740, castEnd:219, castStart:219, air:kind==="nocturne"};
+    frame.units = [caster];
+    frame.impactTails = [];
+    frame.cues = [{seq:952,tick:219,fact:{kind:"cast",data:{
+      caster:51, skill, origin:{x:290,y:870}, direction:caster.facing,
+    }}}];
+    await draw(219);
+    const active = () => [...view.effects.instances.values()].filter(i=>i.name===system);
+    if (active().length) throw Error("armed without a target: " + kind);
+    const release = {source:51, target:52, skill, attack:{empowered:true}, position:caster, direction:caster.facing};
+    if (kind==="nocturne") {
+      frame.cues = [{seq:953,tick:220,fact:{kind:"attackReleased",data:{...release,missed:true}}}];
+      await draw(220);
+      if (active().length) throw Error("blind area on miss");
+    }
+    frame.cues = [{seq:954,tick:221,fact:{kind:"attackReleased",data:release}}];
+    await draw(222, () => active()[0]?.actor);
+    if (active().length!==1 || active()[0].start!==221) throw Error("release trigger " + kind);
+    if (kind==="nocturne") near(active()[0].scale*175,rules.nocturne.active_skills[1].cleave_radius,"cleave rim");
+  }
+
+  // A baseline and its following live events can first reach the same paint.
+  {
+    view.reset(956);
+    const victim = {...unit("super_minion", 52), x: 300, y: 660};
+    frame.units = [victim];
+    frame.impactTails = [];
+    frame.presentation.contactTails = [{seq:956, tick:221, fact:{kind:"damage",data:{
+      source:51, source_kind:"masteryi", sourceTeam:0, target:victim.id, contact:{cycle:3,segment:2,hitIndex:1},
+      position:{x:300,y:660}, absorbed:26, lost:0,
+    }}}];
+    frame.cues = [{seq:957, tick:222, fact:{kind:"effectBlocked",data:victim.id}}];
+    await draw(223, () => fx("contact/956")?.actor && fx("blocked/957")?.actor);
+    if (fx("contact/956").name !== "masteryi/hit_1" || fx("contact/956").start !== 221)
+      throw Error("lost original follow-up on a seek");
+    delete frame.presentation.contactTails;
+  }
+
+  // A ground attack owns one independent blast even with two legal contacts.
+  {
+    view.reset();
+    const point = {x:300,y:660};
+    frame.units = [];
+    const blast = {seq:960,tick:222,fact:{kind:"actionPhase",data:{
+      source:{kind:"ziggs",team:"Blue",owner:856}, phase:"bomb:basic_impact",position:point,
+    }}};
+    frame.cues = [blast, ...[52,53].map((target,i)=>({seq:961+i,tick:222,fact:{kind:"projectileHit",data:{
+      source_kind:"ziggs", team:"Blue", path:"ground", target, projectile:856, position:point,
+    }}}))];
+    await draw(223, () => fx("phase/960")?.actor);
+    if (fx("phase/960").name!=="ziggs/basic_hit" || fx("hit/961") || fx("hit/962"))
+      throw Error("duplicated ground impact");
+    view.reset(963);
+    frame.cues = [];
+    frame.presentation.contactTails = [{seq:963, tick:222, receiver:{
+      ...point, air:true, facing:{x:0,y:1}, radius:20, structure:false,
+    }, fact:{kind:"effectBlocked", data:52}}];
+    await draw(223, () => fx("blocked/963")?.actor);
+    near(fx("blocked/963").actor.root.localToWorld(v.clone().set(0,85,0)).y, heights.nocturne.center,
+      "shield centre without its wearer");
+    delete frame.presentation.contactTails;
+  }
+
+  // Volatile Powder is an instant contact. Both the caster and a lethal
+  // receiver may already be gone on a seek. An unbound flash stays at impact.
+  {
+    view.reset();
+    frame.impactTails = [];
+    const keg = { ...unit("powder_keg", 55), x: 190, y: 650, structure: true, deployStart: 223 };
+    const barrelTarget = { ...unit("training_unit_dummy", 56), team: 0, x: 300, y: 650 };
+    frame.units = [keg, barrelTarget];
+    await draw(223, () => fx("keg-warning/55")?.actor?.drawn);
+    const rim = fx("keg-warning/55");
+    if (rim.name !== "powder_keg/warning_" + (seat ? "ally" : "enemy")) throw Error("wrong keg rim");
+    near(rim.scale * 565.5, rules.powder_keg.death_burst_radius, "keg rim");
+    frame.units = [barrelTarget];
+    const contact = { seq: 940, tick: 224, fact: { kind: "spellContact", data: {
+      key: "powder_keg", target: 56, radius: 18, direction: {x: 1, y: 0}, position: {x: 300, y: 650},
+    } } };
+    frame.cues = frame.impactTails = [contact];
+    const contactFx = () => fx("spell-contact/940");
+    await draw(224, () => contactFx()?.actor?.drawn);
+    if (fx("keg-warning/55")) throw Error("keg warning outlasted its owner");
+    const flash = () => {
+      const actor = contactFx().actor;
+      return v.fromArray(actor.batches.get(0).data.array, 1).applyMatrix4(actor.root.matrixWorld).clone();
+    };
+    const center = view.actors.get(56).bodyPoint("center", v.clone());
+    near(flash().distanceTo(center), 0, "keg flash centre");
+    barrelTarget.x += 45;
+    for (const seek of [false, true]) {
+      if (seek) view.reset(contact.seq);
+      frame.cues = [];
+      await draw(227, () => contactFx()?.actor?.drawn);
+      near(flash().distanceTo(center), 0, "detached keg flash");
+      near(contactFx().position.distanceTo(center), 45, "keg spark anchor");
+    }
+  }
 
   // Compare the same model on both teams, from each seat. The flash changes
   // the actual framebuffer while the static target and HUD stay in place.

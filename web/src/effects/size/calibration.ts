@@ -109,6 +109,8 @@ export const phaseScales: Record<string, number> = {
 // Spell instances which publish their own geometry supply it directly at the call site.
 const hecarimAura = [rules.hecarim.active_skills[0].radius, 517.7974672797] as const;
 const hecarimCleave = [rules.hecarim.attack_self_radius, (199.7413454464 * 1.6)] as const;
+// Peak of the rendered Aoe_Ring stroke, including birthScale 1.15.
+const kegWarning = [rules.powder_keg.death_burst_radius, 565.5] as const;
 export const ruleEffectDimensions: Readonly<Record<string, readonly [number, number]>> = {
   "hecarim/aoe": hecarimAura,
   "hecarim/cas": hecarimAura,
@@ -130,7 +132,8 @@ export const ruleEffectDimensions: Readonly<Record<string, readonly [number, num
   "nocturne/cleave": [rules.nocturne.active_skills[1].cleave_radius!, 175],
   "ornn/impact": [rules.ornn.active_skills[0].radius, 205],
   "powder_keg/explosion": [rules.powder_keg.death_burst_radius, 280],
-  "reksai/emerge": [rules.reksai.deploy_sweep_radius, 200],
+  "powder_keg/warning_ally": kegWarning,
+  "powder_keg/warning_enemy": kegWarning,
   "samira/cas": [rules.samira.active_skills[0].radius, 600],
   "scuttle_crab/randuin": [rules.scuttle_crab.active_skills[0].radius, 325],
   "sion_w/Nova": [rules.sion.active_skills[0].radius, 500],
@@ -172,7 +175,8 @@ const holds: Record<string, number> = {
 };
 // These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
-  return name === "pillar_of_ice/pillar" || name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
+  return name === "powder_keg/warning_ally" || name === "powder_keg/warning_enemy" ||
+    name === "pillar_of_ice/pillar" || name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
     name === "voidfish/idle_teeth" || name === "voidfish_ranged/idle_teeth" ||
     name === "baron/body" || name === "baron/siege_glow" ||
     name === "baron/blue_ranged_glow" || name === "baron/exalted_buf" ||
@@ -222,7 +226,6 @@ export function pillarLayerAge(layer: string, age: number, deathAge?: number) {
 const retireOnHit = new Set([
   "jinx/bullet",
   "anivia/missile",
-  "graves/missile",
   "gwen_tristana/missile",
   "ivern/basic",
   "jack_in_the_box/missile",
@@ -252,6 +255,7 @@ export function emissionTail(name: string) {
   if (name === "tidal_wave/wave") return 2.025;
   if (name === "jinx/passive_buff") return 1;
   if (name === "gnar/boomerang") return 0.2; // Unbound mesh afterimages outlive the missile.
+  if (name === "graves/missile") return 0.2; // Allow the recorded scatter trails to fade at the endpoint.
   if (retireOnHit.has(name)) return 0;
   if (name.startsWith("jayce/stance_")) return 1.5;
   if (name.startsWith("ziggs/") || name === "void_gate/spawn") return Infinity;

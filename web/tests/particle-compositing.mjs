@@ -156,6 +156,37 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     return result;
   };
 
+  // A lane should not slice off the lower half of the burst. Compare the
+  // same particle vertices with and without an invisible depth-only floor.
+  window.kegBurst = async () => {
+    const name = "powder_keg/explosion", track = await library.load(name);
+    const fx = new ParticleActor(name, track, "structure/7/64/" + name);
+    fx.root.scale.setScalar(.5);
+    const room = new T.Scene();
+    const floor = new T.Mesh(new T.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2),
+      new T.MeshBasicMaterial({ colorWrite: false }));
+    room.add(floor, fx.root);
+    room.background = ground;
+    const gl = renderer.getContext();
+    function draw(visible) {
+      floor.visible = visible;
+      renderer.render(room, camera);
+      const data = new Uint8Array(256 * 256 * 4);
+      gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      return data;
+    }
+    const samples = [];
+    for (const layer of ["sparks", "pop_spikes"]) {
+      fx.sample(.1, "high", new Set(track.layers.map(l => l.name).filter(n => n !== layer)), false);
+      const a = draw(false), b = draw(true);
+      samples.push({ layer, drawn: fx.drawn, clipped: a.reduce((n, c, i) => n + (Math.abs(c - b[i]) > 2), 0) });
+    }
+    fx.dispose();
+    floor.geometry.dispose();
+    floor.material.dispose();
+    return samples;
+  };
+
   window.pillarLayers = async () => {
     const name = "pillar_of_ice/pillar", track = await library.load(name);
     const fx = new ParticleActor(name, track, "unit/8/pillar_of_ice/pillar/30");
@@ -1284,6 +1315,9 @@ async function run(browser) {
   assert.deepEqual(await page.evaluate(() => window.pillarRing()), [1,0].flatMap(ally =>
     [null, null, [110,ally,.15625], [110,ally,.5],
       ...[110,110,124.0625,155,185.9375,200,200,200,185.9375,155,124.0625,110,155,110].map(radius => [radius,ally,1])]));
+  for (const layer of await page.evaluate(() => window.kegBurst())) {
+    assert(layer.drawn > 0 && layer.clipped < 8, JSON.stringify(layer));
+  }
   const pillar = await page.evaluate(() => window.pillarLayers());
   assert.equal(pillar.count, 11);
   for (const [layer, scale] of Object.entries(pillar.burst)) {

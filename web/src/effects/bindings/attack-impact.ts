@@ -1,3 +1,5 @@
+import type { AttackContext } from "../../battle/presentation";
+
 // Skin0 SpellObject.mHitEffectKey variants, in the order of content/attack_nodes.json.
 // The host's release segment survives changes of target, form or buff in flight.
 type Variants = string | readonly string[];
@@ -66,7 +68,9 @@ const specialHits: Record<string, { skill: string; system: string }> = {
 export const baronSiegeHit = "baron/siege_hit";
 export const baronRangedHit = "baron/ranged_hit";
 export const jayceFirstHits = { hammer: "jayce/first_hit_m", cannon: "jayce/first_hit_r" };
+const queenHits = { main: "reksai/q_main_tar", area: "reksai/q_aoe_tar" };
 export const attackHitSystems = [
+  ...Object.values(queenHits),
   ...Object.values(jayceFirstHits),
   baronRangedHit,
   baronSiegeHit,
@@ -80,29 +84,35 @@ export function attackImpactSystems(kind: string, skills: readonly string[]) {
   const systems = typeof base === "string" ? [base] : [...(base ?? [])];
   const special = specialHits[owner];
   if (special && skills.includes(special.skill)) systems.push(special.system);
+  if (owner === "enraged_reksai" ||
+      (owner === "reksai" || owner === "queen_nest") && skills.includes(owner + ".queen-s-wrath"))
+    systems.push(...Object.values(queenHits));
   return systems;
 }
-export type HitVariant = {
-  baron?: boolean;
-  segment?: number;
-  empowered?: boolean;
-  buff?: boolean;
-  volley?: boolean;
-  form?: boolean;
+export const contactBlasts: Partial<Record<string, { system: string; height: number }>> = {
+  corki: { system: "corki/hit", height: 32 },
 };
 export function attackImpact(
   kind: string,
-  hit: HitVariant,
+  hit: AttackContext & { volley?: boolean },
   team: number,
   targetStructure = false,
+  secondary = false,
 ) {
   const owner = sharedKinds[kind] ?? kind;
+  if (owner === "enraged_reksai" || (owner === "reksai" && hit.empowered))
+    return secondary ? queenHits.area : queenHits.main;
+  if (owner === "aatrox" && hit.passive) return "aatrox/passive_hit";
+  if (owner === "hecarim") return "hecarim/qtar";
+  if (owner === "daisy" && hit.cycle && hit.cycle % 3 === 0) return "ivern/slam";
+  if (owner === "jayce" && hit.first) return hit.form ? jayceFirstHits.hammer : jayceFirstHits.cannon;
   if (hit.baron && owner === "siege_minion") return baronSiegeHit;
   if (hit.baron && owner === "ranged_minion") return baronRangedHit;
   const segment = hit.segment ?? 0;
   if (hit.volley)
     return owner === "twisted_fate" ? specialHits[owner].system : undefined;
-  if (hit.empowered) return specialHits[owner]?.system;
+  // An area or buff visual does not replace an ordinary weapon impact.
+  if (hit.empowered && specialHits[owner]) return specialHits[owner].system;
   if (owner === "twitch" && hit.buff) return specialHits.twitch.system;
   if (owner === "samira" && segment % 4 >= 2) return;
   if (owner === "sion" && (hit.form || !targetStructure)) return;
@@ -134,6 +144,9 @@ export const impactCenters: Readonly<Partial<Record<string, { y: number; offsetL
   "severing_bolt/passive_hit": { y: 75 }, // Keep the delayed Birth pair above the ink.
   // Midpoint of flash_Add and flashAdd. Both use the same offset channel.
   "explosive_cask/hit": { y: (25 + 60) / 2, offsetLayer: 0 },
+  "powder_keg/hit": { y: 40, offsetLayer: 0 }, // Detonate flash, below the rising sparks
+  [queenHits.main]: { y: 50, offsetLayer: 0 }, // ring + flashes, keeping Basic sparks independent
+  [queenHits.area]: { y: 50, offsetLayer: 0 },
   "solar_flare/consume": { y: 50, offsetLayer: 0 }, // newrays, flarestreak and ring
   [jayceFirstHits.hammer]: { y: 100 }, // Flicker and Glow
   [jayceFirstHits.cannon]: { y: 50 }, // Energy at 0 and Glow at 100, excluding the falling bolt

@@ -27,6 +27,7 @@ const derivatives = Object.entries(rules).filter(
   ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
 );
 const note = {
+  powder_keg: "敌我预警圈从部署持续至移除，死亡共用桶心爆炸。仅主动烈性火药追加逐目标命中。[逐卡记录](units/火药桶.md)",
   pillar_of_ice: "柱身和光环共用原皮 E 的 11 个启用层，冰封领域只扩大光环。巨魔 W 仅借音效。[逐卡记录](units/凛冬之柱.md)",
   jack_in_the_box: "普攻逐目标发射弹体，无命中粒子。破隐与主动惊吓共用按判定半径缩放的波纹。[逐卡记录](units/惊吓魔盒.md)",
   evolution_turret: "两式普攻共用原皮炮口喷焰和追踪弹体。组装火花只用于海克斯修复，不另播部署和命中特效。[逐卡记录](units/进化炮台.md)",

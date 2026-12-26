@@ -78,7 +78,7 @@ try {
     const pose = () => window.paint.actions.find(a => a.id === unit("sett")?.id);
     const apply = kind => send({ action: "control", kind });
     const check = (condition, message) => {
-      if (!condition) throw Error(message + " at " + window.frame.tick + " " + JSON.stringify(pose()));
+      if (!condition) throw Error(message + " at " + window.frame.tick + (pose() ? " " + JSON.stringify(pose()) : ""));
     };
     const until = async (predicate, limit = 200) => {
       for (let i = 0; !predicate() && i < limit; i++) await step();
@@ -285,25 +285,38 @@ try {
     check(!hasFx("status/move_haste"), "stasis retained wind");
     // Pause with a live missile, then put its original target in stasis
     // without advancing the simulation. Observe both host and WebGL state.
+    const projectileSamples = [];
     for (const [card, homing] of [["ashe", true], ["ziggs", false]]) {
       await send({ action: "clear" });
       await send({ action: "deploy", card, team: 0, x: 380, y: 900 });
       await send({ action: "deploy", card: "training_unit_dummy", team: 1, x: 380, y: 705 });
+      const drawn = id => window.paint.effects.find(f => f.key === "shot/" + id);
       const shot = () => window.frame.shots.find(s => s.sourceKind === card &&
-        window.paint.effects.some(f => f.key === "shot/" + s.id));
+        (homing ? drawn(s.id)?.shotLayers?.includes("icearrow1") : !!drawn(s.id)));
       await until(() => !!shot());
       const { id } = shot();
+      const flying = drawn(id);
       const before = window.frame.tick;
       await apply("stasis");
       check(window.frame.tick === before, "control advanced the paused simulation");
       check(window.frame.shots.some(s => s.id === id) === !homing, "wrong flight lifetime");
-      for (let i = 0; i < 12 && homing && window.paint.effects.some(f => f.key === "shot/" + id); i++) await raf();
-      check(window.paint.effects.some(f => f.key === "shot/" + id) === !homing, "wrong missile visibility");
+      // A projectile emitter also owns loose dust and wind particles. Check
+      // the visible arrow and its two attached glows independently of the tail.
+      for (let i = 0; i < 12 && homing && drawn(id) && drawn(id).cutoff == null; i++) await raf();
+      const after = drawn(id);
+      projectileSamples.push({card, tick: before, before: flying.shotLayers, after: after?.shotLayers, cutoff: after?.cutoff});
       if (homing) {
+        check(!after || (after.cutoff != null && after.position.join() === flying.position.join() &&
+          after.shotLayers.every(name => ["frellines", "WindTunnel", "WindTunnel1", "Dust"].includes(name))),
+          "lost missile retained its body, glows or movement " + JSON.stringify(after));
         check(window.frame.presentation.events.some(e => e.fact.kind === "projectileLost" && e.fact.data === id),
           "missing projectile loss event");
         check(!window.frame.presentation.events.some(e => e.fact.kind === "projectileHit" && e.fact.data.projectile === id),
           "lost missile produced a hit");
+        await until(() => !drawn(id), 12);
+        check(!hasFx("ashe/hit"), "lost missile created an impact during tail decay");
+      } else {
+        check(after && after.cutoff == null, "ground shot disappeared");
       }
     }
     // Heal the damaged Garen while Ashe is still firing. The area flash and
@@ -346,7 +359,7 @@ try {
     await until(() => window.frame.tick >= end);
     check(!unit("jinx").visual?.structureHaste && !hasFx("jinx/passive_on_kill"), "expired haste");
     check(window.hasteCues.size === 1, "thaw replayed the haste sound");
-    return { punch, hasteCues: window.hasteCues.size, frozenClip: captured.clip, frozenTime: captured.time, hasteEnd: end, restoredAt };
+    return { punch, projectileSamples, hasteCues: window.hasteCues.size, frozenClip: captured.clip, frozenTime: captured.time, hasteEnd: end, restoredAt };
   });
   const picker = page.getByRole("combobox", { name: "控制效果" });
   await picker.click();
@@ -358,7 +371,7 @@ try {
   await page.getByRole("button", { name: "施加 1 次" }).click();
   await page.waitForFunction(() => window.frame.units.some(u => u.kind === "jinx" && u.visual?.blind));
   assert.deepEqual(errors, []);
-  console.log(report);
+  console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
 }

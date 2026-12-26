@@ -146,6 +146,10 @@ export class ParticleActor {
     const index = this.track.layers.findIndex(layer => layer.name === name);
     return !!this.batches.get(index)?.mesh.visible;
   }
+  drawnLayerNames() {
+    return this.track.layers.flatMap((layer, i) =>
+      this.batches.get(i)?.mesh.visible ? [layer.name] : []);
+  }
   private path: Pose[] = [];
   private knownPath = false;
   private lastAge = -1;
@@ -616,9 +620,13 @@ export class ParticleActor {
     this.impactY = center ? center.y * (center.offsetLayer === undefined
       ? 1 : 1 + (this.offsetDeltas[center.offsetLayer] ?? 0)) : 0;
     if (tapRange[this.name]) age = tapAge(age);
+    // The two single-particle ring meshes appear on the second native update.
+    if (this.name === "powder_keg/warning_ally" || this.name === "powder_keg/warning_enemy")
+      age += 2 / 60;
     // The turret missile and these contacts emit on the first native update.
     // A one-tick flight must already have both quads when it leaves Rocket.
-    if (this.name === "evolution_turret/missile" || this.name === "apex_turret/beam_hit" ||
+    if (this.name === "powder_keg/hit" || this.name === "powder_keg/explosion" ||
+        this.name === "evolution_turret/missile" || this.name === "apex_turret/beam_hit" ||
         this.name === tapHits["spear_tap:hit"] || this.name === tapHits["spear_tap_empowered:hit"])
       age += 1 / 60;
     if (!this.knownPath && age < this.lastAge) {

@@ -86,8 +86,8 @@
     "Attack3": {"fps": 30, "events": [{"system": "pantheon/anim_ba_1_swipe", "frame": 8, "bone": "Buffbone_Glb_Spear_Loc", "scaleTime": true}]}
   },
   "reksai": {
-    "Attack1": {"fps": 30.0, "events": [{"system": "reksai/anim_ba1_trail_cas", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc"}]},
-    "Attack2": {"fps": 30.0, "events": [{"system": "reksai/anim_ba2_trail_cas", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc"}]}
+    "Attack1": {"fps": 30.0, "events": [{"system": "reksai/anim_ba1_trail_cas", "frame": 2, "scaleTime": true, "bone": "C_Buffbone_GLB_Layout_Loc"}]},
+    "Attack2": {"fps": 30.0, "events": [{"system": "reksai/anim_ba2_trail_cas", "frame": 2, "scaleTime": true, "bone": "C_Buffbone_GLB_Layout_Loc"}]}
   },
   "rift_herald": {
     "SRU_RiftHerald_spinningpunch_anm": {"fps": 30, "events": [{"system": "sru_riftherald/spin_hands", "bone": "l_buffbone_glb_hand_loc", "finish": true}, {"system": "sru_riftherald/spin_hands", "bone": "R_Buffbone_Glb_Hand_Loc", "finish": true}, {"system": "sru_riftherald/swipe", "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "rift_herald.sweeping-strike"}

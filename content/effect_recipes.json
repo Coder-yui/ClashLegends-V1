@@ -2035,6 +2035,21 @@
     "seconds": 2,
     "wad": "Champions/Gangplank.wad.client"
   },
+  "powder_keg/hit": {
+    "entry": "Characters/Gangplank/Skins/Skin0/Particles/Gangplank_Base_E_Detonate",
+    "seconds": 1,
+    "wad": "Champions/Gangplank.wad.client"
+  },
+  "powder_keg/warning_ally": {
+    "entry": "Characters/Gangplank/Skins/Skin0/Particles/Gangplank_Base_E_AoE_Green",
+    "seconds": 4,
+    "wad": "Champions/Gangplank.wad.client"
+  },
+  "powder_keg/warning_enemy": {
+    "entry": "Characters/Gangplank/Skins/Skin0/Particles/Gangplank_Base_E_AoE_Red",
+    "seconds": 4,
+    "wad": "Champions/Gangplank.wad.client"
+  },
   "reksai/anim_ba1_trail_cas": {
     "entry": "Characters/RekSai/Skins/Skin0/Particles/Reksai_Base_BA1_Trail_Cas",
     "seconds": 2,
@@ -2051,8 +2066,8 @@
     "wad": "Champions/RekSai.wad.client"
   },
   "reksai/emerge": {
-    "entry": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Burrowed_W_knock_up_self",
-    "seconds": 5,
+    "entry": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Burrowed_W_tar_knockup",
+    "seconds": 2,
     "wad": "Champions/RekSai.wad.client"
   },
   "reksai/emerge_cast": {
@@ -2069,6 +2084,16 @@
       "line",
       "Line1"
     ],
+    "wad": "Champions/RekSai.wad.client"
+  },
+  "reksai/q_main_tar": {
+    "entry": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Q_main_tar",
+    "seconds": 2,
+    "wad": "Champions/RekSai.wad.client"
+  },
+  "reksai/q_aoe_tar": {
+    "entry": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Q_Aoe_tar",
+    "seconds": 2,
     "wad": "Champions/RekSai.wad.client"
   },
   "reksai/swipe": {

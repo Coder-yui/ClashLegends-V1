@@ -114,13 +114,14 @@ export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>>
     "sivir/shield": { anchor: "shieldRest", nativeY: 85 },
     "sivir/shield_impact": { anchor: "shieldRest", nativeY: 85 },
   },
+  nocturne: { "sivir/shield_impact": { anchor: "shieldRest", nativeY: 85 } },
   solar_flare: {
     "solar_flare/mark": { anchor: "center", nativeY: 0 },
     "solar_flare/consume": { anchor: "center", nativeY: 0 },
   },
 };
 
-type Binding = { system: string; scale: number };
+type Binding = { system: string; scale: number; trigger?: "swing" | "area" };
 type SkinIdle = { system: string; bone: string; targetBone?: string };
 const skinIdles: Record<string, SkinIdle[]> = skinIdleData;
 export function skinIdleEffects(kind: string) {
@@ -226,11 +227,10 @@ export const castEffects: Record<string, Binding[]> = {
   "demacian_standard.golden-aegis": [
     { system: "demacian_standard/nova", scale: (standardRule.radius + standardRule.active_skills[0].radius) / (153.06227423519815 * 3) },
   ],
-  "reksai.queen-s-wrath": [{ system: "reksai/buff", scale: 0.4 }],
   "jax.counter-strike": [{ system: "jax/buf", scale: 0.4 }],
   "belveth.void-surge": [{ system: "belveth/dash", scale: 0.4 }],
   "blitzcrank.power-fist": [{ system: "blitzcrank/ebuf", scale: 0.4 }],
-  "darius.noxian-guillotine": [{ system: "darius/execute", scale: 0.4 }],
+  "darius.noxian-guillotine": [{ system: "darius/execute", scale: 0.4, trigger: "swing" }],
   "garen.decisive-strike": [{ system: "garen/strike", scale: 0.4 }],
   "garen.judgment": [{ system: "garen/spin", scale: 0.4 }],
   "gwen.snip-snip": [{ system: "gwen/snip", scale: 0.4 }],
@@ -238,7 +238,7 @@ export const castEffects: Record<string, Binding[]> = {
   "masteryi.highlander": [{ system: "masteryi/rush", scale: 0.4 }],
   "malzahar.void-swarm": [{ system: "malzahar/cast", scale: 0.4 }],
   "nocturne.shroud-of-darkness": [{ system: "nocturne/shield", scale: 0.4 }],
-  "nocturne.umbra-blades": [{ system: "nocturne/cleave", scale: 0.4 }],
+  "nocturne.umbra-blades": [{ system: "nocturne/cleave", scale: ruleEffectScale["nocturne/cleave"], trigger: "area" }],
   "scuttle_crab.humility": [{ system: "scuttle_crab/randuin", scale: 0.4 }],
   "sivir.spell-shield": [{ system: "sivir/shield", scale: 0.4 }],
   "target_dummy.aftershock": [{ system: "aftershock/native/Buff", scale: 0.4 }],
@@ -270,7 +270,6 @@ export const buffEffects: Record<string, string> = {
   sivir: "sivir/shield",
   xin: "xin_dash/buff",
   tryndamere: "tryndamere/rage",
-  reksai: "reksai/buff",
   soul_tentacle: "soul_tentacle/activation",
 };
 export const spawnEffects: Record<string, string> = {
@@ -290,12 +289,12 @@ export const deathEffects: Record<string, string> = {
   void_gate: "void_gate/death",
   void_spawn: "void_spawn/death",
   void_spawn_single: "void_spawn/death",
-  powder_keg: "powder_keg/explosion",
 };
 export const ambientEffects: Record<string, string[]> = {
   soul_tentacle: ["soul_tentacle/base_active", "soul_tentacle/avatar"],
   void_gate: ["void_gate/idle"],
   pillar_of_ice: ["pillar_of_ice/pillar"],
+  powder_keg: ["powder_keg/warning_ally", "powder_keg/warning_enemy"],
 };
 
 export const impacts: Record<string, string> = {
@@ -313,7 +312,7 @@ export const controlEffects: Record<string, string> = {
 // Additional independent effects use a public, position-bearing combat phase.
 const assassinDash = [{ system: "kayn/assassin_dash", scale: artScales.kayn_assassin * 40 }];
 const slayerDash = [{ system: "kayn/dash", scale: artScales.kayn_slayer * 40 }];
-export function castBindings(skill: string, kind?: string) {
+export function castBindings(skill: string, kind?: string): Binding[] {
   if (skill === "kayn.reaping-slash") {
     if (kind === "kayn_assassin") return assassinDash;
     if (kind === "kayn_slayer") return slayerDash;
@@ -350,7 +349,7 @@ export const phaseEffects: Record<string, Record<string, string>> = {
     "deployment_shield:break": "malphite/break",
     "active:impact": "malphite/aoe",
   },
-  ziggs: { "bomb:impact": "ziggs/hit" },
+  ziggs: { "bomb:impact": "ziggs/hit", "bomb:basic_impact": "ziggs/basic_hit" },
 };
 // Phases that play at a particular victim. Area casts can also carry an owner or a position.
 export const receiverPhases = new Set([
@@ -362,8 +361,9 @@ export const receiverPhases = new Set([
 
 // These bursts use the receiver for sizing or occlusion, but stay on the map.
 const groundContacts = new Set(["xin_dash/hit", "gnar/slam", jinxRocket.hit, jinxRocket.ground, baronSiegeHit,
-  "void_spawn/burst", "reksai/emerge", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
+  "void_spawn/burst", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
 export function contactAnchor(name: string) {
+  if (name === "reksai/emerge") return "ground";
   return groundContacts.has(name) ? "world" : impactAnchor(name);
 }
 
@@ -373,7 +373,7 @@ export const receiverHitSystems = new Set([
   ...attackHitSystems, ...Object.values(impacts), ...Object.values(volleyImpacts), ...receiverPhases,
   "aatrox/passive_hit", "gnar/slam", "jayce/field_hit", "ekko/r-Tar_Impact",
   "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
-  "final_spark/hit",
+  "final_spark/hit", "powder_keg/hit",
   // Reserved contacts are selectable on a target in the inspector only.
   "convergent_pulse/hit", "jack_in_the_box/hit", "tidal_wave/hit",
   "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
@@ -471,6 +471,7 @@ export const stagedSystems: Record<string, string[]> = {
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
 const rangedFishRegeneration = ["voidfish_ranged/regeneration"];
 export const skillEffects: Record<string, readonly string[]> = {
+  "powder_keg.volatile-powder": ["powder_keg/hit"],
   "explosive_cask.volatile-powder": ["explosive_cask/hit"],
   "final_spark.dazzling-radiance": ["final_spark/hit"],
   "mega_inferno_bomb.inferno-cannon": ["mega_inferno_bomb/hit"],
@@ -490,11 +491,12 @@ export const skillEffects: Record<string, readonly string[]> = {
   "malphite.ground-slam": [phaseEffects.malphite["active:impact"]],
   "missfortune.strut": stagedSystems.missfortune,
   "ornn.searing-charge": [phaseEffects.ornn["charge:impact"]],
-  "reksai.queen-s-wrath": ["reksai/swipe", "reksai/swipe_second"],
+  "reksai.queen-s-wrath": ["reksai/buff", "reksai/swipe", "reksai/swipe_second"],
   "samira.inferno-trigger": stagedSystems.samira,
   "sett.haymaker": stagedSystems.sett,
   "sion.soul-furnace": ["sion_w/Shield", phaseEffects.sion["shield:explode"]],
   "sivir.spell-shield": stagedSystems.sivir,
+  "nocturne.shroud-of-darkness": stagedSystems.sivir,
   "target_dummy.aftershock": Object.values(phaseEffects.target_dummy),
   "xin.audacious-charge": [buffEffects.xin, phaseEffects.xin["charge:hit"]],
   "evolution_turret.hextech-repair": ["evolution_turret/spawn"],

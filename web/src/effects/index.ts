@@ -50,10 +50,22 @@ export class BattleEffects extends EffectScene {
     const input = { ...models, frame, tick, units, controlsOnly, pointAt };
     for (const item of this.instances.values()) item.seen = false;
     for (const item of this.artillery.values()) item.seen = false;
+    // Restore older baseline contacts before any newer live events in this paint.
+    // A lab frame can carry the same cue in both sets.
+    if (!controlsOnly && frame.presentation.contactTails) {
+      const firstLive = frame.cues?.find(e => e.seq > this.cursor)?.seq ?? Infinity;
+      for (const e of frame.presentation.contactTails) {
+        if (e.seq > this.contactCursor && e.seq < firstLive && e.tick <= tick) {
+          applyCue(this, e, input);
+          this.contactCursor = e.seq;
+        }
+      }
+    }
     for (const e of frame.cues ?? [])
       if (e.seq > this.cursor && e.tick <= tick) {
         this.cursor = e.seq;
         applyCue(this, e, input);
+        this.contactCursor = Math.max(this.contactCursor, e.seq);
       }
 
     updateSpells(this, input);

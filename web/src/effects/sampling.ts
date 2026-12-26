@@ -23,6 +23,13 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
         item.cutoff ??= item.sampleAge;
         item.sampleAge += Math.max(0, tick - item.animation.lastTick) / ticksPerSecond;
         item.animation.lastTick = tick;
+        // The next motion can begin while particles bound to the previous
+        // motion are still alive. Keep their emitter on the posed socket.
+        if (item.animation.bone && item.owner !== undefined) {
+          const bone = socket?.(item.owner, item.animation.bone);
+          bone?.getWorldPosition(item.position);
+          bone?.getWorldQuaternion(item.rotation);
+        }
       }
       age = item.sampleAge;
     }
@@ -110,6 +117,10 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       if (target) {
         pointAt(target, attachment.anchor, item.position);
         item.position.y -= attachmentHeight(attachment, dimensions);
+      } else if (item.attachmentFallback !== undefined) {
+        // On seek the original owner may be gone. Offset the native centre
+        // once from the recorded height, even while the track is loading.
+        item.position.y = item.attachmentFallback - attachmentHeight(attachment, dimensions);
       }
     }
     if (!item.actor) {

@@ -134,6 +134,8 @@ export const sizeGroups = {
     "turret/red_hit",
 
     "explosive_cask/hit",
+    "powder_keg/hit",
+    "reksai/emerge", "reksai/q_main_tar", "reksai/q_aoe_tar",
     "final_spark/hit", "convergent_pulse/hit", "tidal_wave/haste", "tidal_wave/hit",
     "mega_inferno_bomb/hit",
     "gnar/slam",
@@ -226,8 +228,7 @@ export const sizeGroups = {
     "ornn/impact",
     "pillar_of_ice/pillar",
     "pool_of_reflection/area", "pool_of_reflection/area_red",
-    "powder_keg/explosion",
-    "reksai/emerge",
+    "powder_keg/explosion", "powder_keg/warning_ally", "powder_keg/warning_enemy",
     "samira/cas",
     "scuttle_crab/normal_ward_antenna_wake", "scuttle_crab/randuin", "scuttle_crab/shrine_green", "scuttle_crab/shrine_red", "scuttle_crab/void_ward_antenna_wake", "scuttle_crab/void_z_visionring_green", "scuttle_crab/void_z_visionring_red",
     "sett/max", "sett/min", "sett/warning",

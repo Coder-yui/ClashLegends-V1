@@ -52,7 +52,8 @@ export function updateSpells(scene: EffectScene, input: EffectFrame) {
       const current = scene.instances.get("disabled/" + d.target + "/medium_lightning/tower_hit");
       if (current && current.start >= e.tick) continue;
     } else {
-      const prefix = kind === "skillImpact" ? "cracks/" : kind === "actionPhase" ? "phase/" :
+      const prefix = kind === "damage" ? "contact/" :
+        kind === "skillImpact" ? "cracks/" : kind === "actionPhase" ? "phase/" :
         d.key === "gnar_wallop_hit" ? "skill-hit/" : "spell-contact/";
       if (scene.instances.has(prefix + e.seq)) continue;
     }

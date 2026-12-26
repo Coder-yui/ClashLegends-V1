@@ -1,3 +1,4 @@
+import { burrowFlight } from "../bindings/reksai";
 import { viewTeam } from "../battle/projection";
 import { discDeathRate } from "../bindings/sun-disc";
 import { groundElevation } from "../geometry/model-height";
@@ -35,6 +36,29 @@ export function renderPath(scene: EffectScene,
   const side = viewTeam(team, scene.seat);
   const dir = scene.facing(team),
     sign = scene.seat ? -1 : 1;
+  if (path.kind === "scatter") {
+    // A deterministic, visual-only tracer. Replay seeks sample the entire
+    // recorded segment, including the history needed by unbound trails.
+    const face = { x: to.x - from.x, y: to.y - from.y };
+    const item = scene.place("scatter/" + path.owner, "graves/missile", start,
+      artScales.graves * 40, from, face, frame, 48, true, true, true);
+    if (!item) return;
+    if (!item.flight) {
+      const origin = item.position.clone(), rotation = item.rotation.clone();
+      const delta = new Vector3(sign * face.x, 0, sign * face.y);
+      item.flight = {
+        seconds: 0.1,
+        closeWakeAtHost: true,
+        pose(age, position, orientation) {
+          position.copy(origin).addScaledVector(delta, Math.max(0, Math.min(1, age / this.seconds)));
+          orientation.copy(rotation);
+        },
+      };
+    }
+    item.flight.pose((tick - start) / ticksPerSecond, item.position, item.rotation);
+    item.cutoff = item.flight.seconds;
+    return;
+  }
   if (path.kind === "apex_blast") {
     const blast = scene.round(path.owner, start, false);
     blast.root.position.set(sign * (from.x - frame.map.width / 2), 0, sign * (from.y - frame.map.height / 2));
@@ -78,7 +102,8 @@ export function renderPath(scene: EffectScene,
       const age = (tick - start) / ticksPerSecond * (destruction ? discDeathRate : 1);
       if (age >= systems[name].duration) continue;
       const item = scene.place("structure/" + path.owner + "/" + start + "/" + name, name, start,
-        scale, from, profile.fixedFacing ? scene.facing(team) : path.pose.facing, frame, groundElevation(profile),
+        scale, from, profile.fixedFacing ? scene.facing(team) : path.pose.facing, frame,
+        kind === "powder_keg" ? 0 : groundElevation(profile),
         destruction, !!tip);
       if (!item) continue;
       if (destruction) item.sampleAge = age;
@@ -195,44 +220,24 @@ export function renderPath(scene: EffectScene,
     part("pantheon/damage", sweep);
     part("pantheon/aftershock", start + shockTick);
   } else if (path.kind === "reksai") {
-    const lengths = path.path
-      .slice(1)
-      .map((p, i) => Math.hypot(p.x - path.path[i].x, p.y - path.path[i].y));
-    let distance = lengths.reduce((a, b) => a + b, 0) * progress;
-    for (let i = 0; i < lengths.length; i++) {
-      if (distance > lengths[i] && i < lengths.length - 1) {
-        distance -= lengths[i];
-        continue;
-      }
-      const a = path.path[i],
-        b = path.path[i + 1],
-        f = Math.min(1, distance / Math.max(0.001, lengths[i]));
-      // A fresh four-second emission cycle lets existing free particles fade for 1.8s.
-      const cycle = Math.floor((Math.min(tick, impact) - start) / 80);
-      for (let n = Math.max(0, cycle - 1); n <= cycle; n++) {
-        const born = start + 80 * n,
-          stop = Math.min(born + 80, impact);
-        if (tick >= stop + 36) continue;
-        const trail = scene.place(
-          "burrow/" + path.owner + "/" + born,
-          "reksai/travel",
-          born,
-          artScales.reksai * 40,
-          { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f },
-          { x: b.x - a.x, y: b.y - a.y },
-          frame,
-          0,
-          true,
-          true,
-        );
-        if (trail && tick >= stop) trail.cutoff = (stop - born) / ticksPerSecond;
-      }
-      if (tick >= impact) {
-        add("reksai/knockup", impact, artScales.reksai * 40, to);
-        const emerging = add("reksai/emerge_cast", impact, artScales.reksai * 40, to);
-        if (emerging) emerging.sizeOwner = path.owner;
-      }
-      break;
+    if (tick < impact) scene.rocks.prepare();
+    // Each cycle stops emitting at the boundary. Its last particles finish
+    // on their own path even while the next cycle is already moving.
+    const cycle = Math.floor((Math.min(tick, impact) - start) / 80);
+    for (let n = Math.max(0, cycle - 1); n <= cycle; n++) {
+      const born = start + 80 * n, stop = Math.min(born + 80, impact);
+      if (born >= stop || tick >= stop + 36) continue;
+      const trail = scene.place("burrow/" + path.owner + "/" + born, "reksai/travel",
+        born, artScales.reksai * 40, from, dir, frame, 0, true, true);
+      if (!trail) continue;
+      trail.flight ??= burrowFlight(path, born, stop, frame.map, sign);
+      trail.flight.pose((tick - born) / ticksPerSecond, trail.position, trail.rotation);
+      if (tick >= stop) trail.cutoff = trail.flight.seconds;
+    }
+    if (tick >= impact) {
+      const system = path.burrowHit ? "reksai/knockup" : "reksai/emerge_cast";
+      const emerging = add(system, impact, artScales.reksai * 40, to);
+      if (emerging) emerging.sizeOwner = path.owner;
     }
   } else if (path.kind === "sacrifice") {
     if (tick >= impact) return;
@@ -348,7 +353,7 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
       continue;
     }
     renderPath(scene, path, tick, frame, socket, input.deathClip);
-    if (path.kind === "reksai") {
+    if (path.kind === "reksai" && path.burrowHit && tick >= path.impact) {
       burrows.add(path.owner);
       scene.rocks.show(path, tick, frame, scene.seat, scene.tracks.get("reksai/knockup"));
     }

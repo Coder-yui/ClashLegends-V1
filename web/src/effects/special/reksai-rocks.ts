@@ -37,6 +37,7 @@ type Shard = {
   material: MeshBasicMaterial;
 };
 export class BurrowRocks {
+  static readonly layer = assets.layer;
   readonly root = new Group();
   loading = false;
   private data?: Awaited<ReturnType<typeof load>>;
@@ -58,29 +59,32 @@ export class BurrowRocks {
       .finally(() => (this.loading = false));
   }
   show(p: EffectPath, tick: number, f: Frame, seat: number, track?: Track) {
+    const pos = p.path[p.path.length - 1], sign = seat ? -1 : 1;
+    this.sample(p.owner, p.impact, secondsAt(tick - p.impact), track, art.reksai * 40,
+      sign * (pos.x - f.map.width / 2), sign * (pos.y - f.map.height / 2),
+      (p.team === "Blue") === (seat === 0) ? Math.PI : 0);
+  }
+  preview(age: number, track: Track, scale: number) {
+    return this.sample(1, 0, age, track, scale, 0, 0, 0);
+  }
+  private sample(id: number, impact: number, age: number, track: Track | undefined,
+    scale: number, x: number, z: number, yaw: number) {
     this.prepare();
-    if (!this.data || !track?.createShards || tick < p.impact) return;
-    const age = secondsAt(tick - p.impact);
-    let owner = this.owners.get(p.owner);
+    if (!this.data || !track?.createShards || age < 0) return 0;
+    let owner = this.owners.get(id);
     if (!owner) {
-      owner = { root: new Group(), shards: new Map(), impact: p.impact, run: track.createShards(p.owner ^ p.impact) };
-      this.owners.set(p.owner, owner);
+      owner = { root: new Group(), shards: new Map(), impact, run: track.createShards(id ^ impact) };
+      this.owners.set(id, owner);
       this.root.add(owner.root);
     }
-    const pos = p.path[p.path.length - 1],
-      sign = seat ? -1 : 1;
-    owner.root.position.set(
-      sign * (pos.x - f.map.width / 2),
-      0,
-      sign * (pos.y - f.map.height / 2),
-    );
-    owner.root.rotation.y = (p.team === "Blue") === (seat === 0) ? Math.PI : 0;
-    owner.root.scale.setScalar(art.reksai * 40);
+    owner.root.position.set(x, 0, z);
+    owner.root.rotation.y = yaw;
+    owner.root.scale.setScalar(scale);
     for (const s of owner.shards.values()) s.body.visible = false;
-    if (age > track.duration) return;
-    if (owner.impact !== p.impact) {
-      owner.impact = p.impact;
-      owner.run = track.createShards(p.owner ^ p.impact);
+    if (age > track.duration) return 0;
+    if (owner.impact !== impact) {
+      owner.impact = impact;
+      owner.run = track.createShards(id ^ impact);
     }
     owner.run.advanceTo(age);
     for (let i = 0; i < owner.run.offsets[1]; i++) {
@@ -136,6 +140,7 @@ export class BurrowRocks {
       material.opacity = r[10];
       mixer.setTime(Math.max(0, age - r[38]));
     }
+    return owner.run.offsets[1];
   }
   retain(live: Set<number>) {
     for (const [id, o] of this.owners)
