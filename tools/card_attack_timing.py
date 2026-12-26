@@ -15,7 +15,7 @@ def seconds(value):
 
 def rotation(stats, nodes, *, speed=1, close=False):
     """At constant speed the time after release i is interval i minus windup i+1."""
-    intervals = stats.get("attack_pattern", [stats["interval"]])
+    intervals = stats.get("attack_pattern") or [stats["interval"]]
     count = lcm(len(intervals), len(nodes))
     windows = [max(1, ceil(intervals[i % len(intervals)] * 20)) for i in range(count)]
     # Match the core's fixed-point cost (1000 clock units per base tick).
@@ -71,6 +71,41 @@ def empowered_text(stats, roles, skill):
     return f"强化前摇 {windup} 秒，接普通攻击时后摇 {normal_after} 秒。"
 
 
+def refresh_attributes(attrs, stats, batch=None):
+    """Keep authored labels and special descriptions, derive displayed body stats."""
+    def number(value):
+        return f"{value:.2f}" if value % 1 else f"{value:g}"
+
+    values = {}
+    for label, key in (("生命", "hp"), ("视野", "sight"), ("质量", "mass")):
+        if key in stats:
+            values[label] = number(stats[key])
+    if "range" in stats:
+        reach = stats["range"]
+        values["攻击距离"] = f"{reach:g}（{reach / 40:.2f}格）"
+    if "radius" in stats and stats["type"] == "spell":
+        radius = stats["radius"]
+        values["作用范围"] = f"{radius:g}（{radius / 40:.2f}格）"
+    if "hp" in stats:
+        damage = stats["damage"]
+        values["单次伤害"] = number(damage)
+        if stats.get("is_continuous_attack"):
+            values["每秒伤害"] = number(damage)
+        elif stats.get("interval"):
+            values["每秒伤害"] = str(int(damage / stats["interval"] + 0.5))
+            values["攻击间隔"] = number(stats["interval"]) + "秒"
+    for attr in attrs:
+        name, text = attr["name"], attr["value"]
+        if name == "数量" and "hp" in stats:
+            values[name] = f"{batch} /批" if batch is not None else str(stats.get("deployment_count", 1))
+        if name in ("每秒伤害", "单次伤害") and not text.isnumeric():
+            continue
+        if name == "攻击间隔" and stats.get("returning_attack_distance"):
+            continue
+        if name in values:
+            attr["value"] = values[name]
+
+
 def enrich_card_timings(cards, rules, timings):
     def phases(key, form="base", role="attack", speed=1):
         stats = rules[key] if form == "base" else rules[key]["transformed_stats"]
@@ -81,20 +116,24 @@ def enrich_card_timings(cards, rules, timings):
         return basic_text(key, stats, timings[key][form], speed=speed)
 
     tiers = json.loads((Path(__file__).resolve().parents[1] / "content/unit_size_tiers.json").read_text())
-    size_names = {tier["id"]: tier["name"] for tier in tiers}
     for key, card in cards.items():
         rule = rules[key]
+        card["air"] = rule.get("is_air", False)
+        unit_type = "地面编队" if "spawn_plan" in rule else "空军" if card["air"] else "地面"
+        card["type"] = {"spell": "法术", "building": "建筑", "unit": unit_type}[rule["type"]]
         forms = timings.get(key, {})
         members = list(dict.fromkeys(rule.get("spawn_plan", {}).get("members", [])))
         for section in card["sections"]:
             attrs = section["attributes"]
             attrs[:] = [a for a in attrs if a["name"] != LABEL]
             title = section["title"]
-            owner, form = key, "base"
+            owner, form, batch = key, "base", None
             if members and "（每只）" in title:
                 owner = next(m for m in members if title.startswith(rules[m]["name"] + " ×"))
             elif title.startswith("召唤物"):
                 owner = rule["spawn_id"]
+                batch = rule.get("spawn_count", 1)
+                section["title"] = f'召唤物：{rules[owner]["name"]}（每批 {batch} 只）'
             elif "金币部署" in title:
                 owner = rule["deployment_upgrade_id"]
             elif "变形后" in title:
@@ -102,6 +141,7 @@ def enrich_card_timings(cards, rules, timings):
             stats = rules[owner]
             if form == "alternate":
                 stats = {**stats, **stats["transformed_stats"]}
+            refresh_attributes(attrs, stats, batch)
             if stats.get("type") in ("building", "unit") and "radius" in stats:
                 index = next((i for i, a in enumerate(attrs) if a["name"] in ("体积", "碰撞半径")), len(attrs))
                 attrs[:] = [a for a in attrs if a["name"] not in ("体积", "碰撞半径", "占地", "体型")]
@@ -109,7 +149,7 @@ def enrich_card_timings(cards, rules, timings):
                     width, depth = stats["footprint_tiles"]
                     description = {"name": "占地", "value": f"{width}×{depth}格"}
                 else:
-                    description = {"name": "体型", "value": size_names[stats["size_tier"]]}
+                    description = {"name": "体型", "value": next(t["name"] for t in reversed(tiers) if stats["radius"] >= t["min"])}
                 attrs[index:index] = [{"name": "碰撞半径", "value": f'{stats["radius"]:g}'}, description]
             interval = next((i for i, a in enumerate(attrs) if a["name"] == "攻击间隔"), None)
             if interval is None:
@@ -120,7 +160,8 @@ def enrich_card_timings(cards, rules, timings):
                 attrs[interval]["value"] = "持续修复"
                 continue
             if owner == "sett":
-                attrs[interval]["value"] = "左拳后 0.60 秒，右拳后 1.40 秒"
+                left, right = rule["attack_pattern"][:2]
+                attrs[interval]["value"] = f"左拳后 {left:.2f} 秒，右拳后 {right:.2f} 秒"
                 dps = sum(rule["attack_damage_multipliers"]) * rule["damage"] / sum(rule["attack_pattern"])
                 next(a for a in attrs if a["name"] == "每秒伤害")["value"] = f"{dps:g}"
             if owner == "gnar" and form == "alternate":
@@ -128,7 +169,9 @@ def enrich_card_timings(cards, rules, timings):
                 headbutt = int(mega["damage"] * mega["structure_attack_multiplier"] + 0.5)
                 next(a for a in attrs if a["name"] == "单次伤害")["value"] = f'{mega["damage"]}（对建筑 {headbutt}）'
             if owner == "twisted_fate":
-                next(a for a in attrs if a["name"] == "单次伤害")["value"] = "62（第五击 93）"
+                amount = stats["damage"]
+                bonus = int(amount * stats["attack_damage_multipliers"][-1] + 0.5)
+                next(a for a in attrs if a["name"] == "单次伤害")["value"] = f"{amount:g}（第五击 {bonus}）"
             attrs.insert(interval + 1, {"name": LABEL, "value": text(owner, form)})
 
         for p in card["passives"]:
@@ -191,9 +234,13 @@ def enrich_card_timings(cards, rules, timings):
             name = {"missfortune": "先声夺人", "xin": "无畏战吼", "gwen": "千穿百孔"}[key]
             passive(name, "触发时普攻前摇 / 后摇 " + text(key) + "。")
         elif key == "gnar":
-            card["brief"] = "小纳尔远程对空，普攻命中 6 次后变大。大纳尔近战，头顶建筑造成 1.5 倍伤害，命中 4 次后变小。"
+            mega = rule["transformed_stats"]
+            gain, lose = rule["transform_after_hits"], rule["revert_after_hits"]
+            ratio = mega["structure_attack_multiplier"]
+            card["brief"] = (f"小纳尔远程对空，普攻命中 {gain} 次后变大。大纳尔近战，头顶建筑造成 {ratio:g} 倍伤害，命中 {lose} 次后变小。")
             passive("狂怒基因", "大纳尔前摇 / 后摇：" + text(key, "alternate") + "。",
-                    "小纳尔普攻命中 6 次后变大，大纳尔命中 4 次后变小。被动换形期间可以移动，不能普攻。大纳尔生命上限为 820，只能攻击地面目标，头顶建筑造成 1.5 倍普攻伤害。")
+                    f"小纳尔普攻命中 {gain} 次后变大，大纳尔命中 {lose} 次后变小。被动换形期间可以移动，不能普攻。"
+                    f"大纳尔生命上限为 {mega['hp']}，只能攻击地面目标，头顶建筑造成 {ratio:g} 倍普攻伤害。")
         elif key == "jinx":
             stack = rule["structure_haste_attack_speed"]
             passive("罪恶快感", "一层时前摇 / 后摇：火箭炮 " + text(key, speed=stack) +
@@ -215,8 +262,16 @@ def enrich_card_timings(cards, rules, timings):
                 note += "（近战）；远程 " + text(rule["deployment_upgrade_id"], speed=rate)
             passive(name, note + "。")
 
-        for sk, spec in zip(card["skills"], rule.get("active_skills", []), strict=True):
-            assert sk["id"] == spec["id"]
+        # Match by stable skill ID. Import order and legacy action metadata
+        # must not change the choice, price, cooldown or membership.
+        specs = {s["id"]: s for s in rule.get("active_skills", [])}
+        assert set(specs) == {s["id"] for s in card["skills"]}, key
+        for sk in card["skills"]:
+            spec = specs[sk["id"]]
+            sk.update(cost=spec["cost"], costByUse=spec.get("cost_by_use", []),
+                      uses=spec.get("max_uses", 1), unlimited=spec.get("unlimited_uses", False),
+                      group=bool(members) or rule.get("deployment_count", 1) > 1,
+                      cooldown=spec.get("cooldown", 0.0))
             if spec["id"] == "pantheon.comet-spear":
                 length, width = spec["length"] / 40, spec["near_width"] / 40
                 empowered = spec["damage"] * spec["resource_full_damage_multiplier"]
@@ -233,7 +288,7 @@ def enrich_card_timings(cards, rules, timings):
             note = ""
             if kind in ("empowered_attack", "bleeding_execute", "channeled_attack"):
                 note = empowered_text(rule, forms["base"], spec)
-            elif spec.get("copy_member_buff"):
+            elif "member_skills" in spec:
                 lines = []
                 for m, ability in spec["member_skills"].items():
                     buff = next(a for a in rules[m]["active_skills"] if a["id"] == ability)
@@ -260,7 +315,8 @@ def enrich_card_timings(cards, rules, timings):
                 target = spec["spawn_id"]
                 note = rules[target]["name"] + "前摇 / 后摇：" + text(target) + "。"
             elif kind == "spell_airdrop_bear":
-                note = "攻速加成期间提伯斯前摇 / 后摇 " + text("tibbers", speed=rate) + "。"
+                target = rule["spawn_id"]
+                note = "攻速加成期间" + rules[target]["name"] + "前摇 / 后摇 " + text(target, speed=rate) + "。"
             elif forms and (kind == "attack_lifesteal" or spec.get("block_attack_speed_multiplier")
                             or kind == "buff" and (rate != 1 or spec.get("damage_multiplier", 1) != 1)):
                 role = "control_immune_attack" if spec.get("control_immunity") else "active_buff_attack"
@@ -273,3 +329,39 @@ def enrich_card_timings(cards, rules, timings):
                 sk["attackTiming"] = note
         apply_damage_text(card, key, rules)
     return cards
+
+
+def main():
+    """Refresh derived fields without reimporting models, legacy cards or artwork."""
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail on stale projections instead of updating")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    content = root / "content"
+    rules = json.loads((content / "battle_rules.json").read_text())
+    timings = json.loads((content / "attack_timing.json").read_text())
+    catalog_path = content / "catalog.json"
+    details_path = root / "web/src/preparation-data.json"
+    catalog = json.loads(catalog_path.read_text())
+    cards = enrich_card_timings(json.loads(details_path.read_text()), rules, timings)
+    public = {k for k, r in rules.items() if r.get("selectable", True)}
+    if public != cards.keys() or public != {c["id"] for c in catalog["cards"]}:
+        raise SystemExit("Review added or removed cards before refreshing derived fields")
+    for card in catalog["cards"]:
+        key = card["id"]
+        rule = rules[key]
+        card.update(cost=rule["cost"], type=rule["type"])
+        apply_damage_text(card, key, rules)
+    for path, result, fmt in [(catalog_path, catalog, {"indent": 2}),
+                              (details_path, cards, {"separators": (",", ":")})]:
+        if result == json.loads(path.read_text()):
+            continue
+        if args.check:
+            raise SystemExit(f"{path.name} differs from V1 rules")
+        path.write_text(json.dumps(result, ensure_ascii=False, **fmt) + "\n")
+    print(len(cards), "card records checked against V1 rules")
+
+
+if __name__ == "__main__":
+    main()

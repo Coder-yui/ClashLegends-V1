@@ -308,7 +308,7 @@ def generate(source):
         if stats.get("type") not in ("unit", "building"):
             continue
         for form, body in (("base", stats), ("alternate", stats.get("transformed_stats", {}))):
-            if (body.get("damage", 0) and body.get("can_attack", True)
+            if (body.get("damage", 0)
                     and not body.get("is_continuous_attack") and not body.get("sacrifice_damage")
                     and form not in units.get(key, {})):
                 raise ValueError(f"Unreviewed attacker: {key}/{form}")
@@ -350,7 +350,7 @@ def report(path, source, data, timings):
                 stats = rules[unit] if unit != "princess_tower" else {"interval": 0.8}
                 if form == "alternate":
                     stats = stats["transformed_stats"]
-                pattern = stats.get("attack_pattern", [stats["interval"]])
+                pattern = stats.get("attack_pattern") or [stats["interval"]]
                 for role, nodes in data["profiles"][asset].items():
                     for i, node in enumerate(nodes):
                         interval = ceil(pattern[i % len(pattern)] * 20)

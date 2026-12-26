@@ -55,13 +55,12 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
         "id": card_id,
         "name": card["name"]["zh"],
         "description": card["description"]["zh"],
-        "type": card["type"],
-        "cost": card["values"]["cost"],
+        "type": rule["type"],
+        "cost": rule["cost"],
         "image": save_art(image, card_id + ".webp", (300, 420), 80),
         "skills": skills,
     }
     if card_id == "pantheon":
-        result["cost"] = rule["cost"]
         result["description"] = "可在河道外的全图合法地面部署，飞矛落地和滑行各造成一次范围伤害，普攻积攒红怒强化长枪。"
     if card_id == "inhibitor":
         ability = rule["active_skills"][0]
@@ -78,13 +77,7 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
             f"治疗量提高至{amount * ability['heal_multiplier']:g}点，每个目标溢出的治疗量全额转为护盾，"
             f"持续{ability['shield_duration']:g}秒。"
         )
-    if card["cost"] is None:
-        if card_id != "mirror":
-            raise ValueError(f"Unmapped variable cost for {card_id}")
-        result["description"] = (
-            "复制上一张成功使用的非镜像卡，按实际部署形态支付基础费用。"
-            "通用等待后，魔镜用 0.5 秒成形，炸裂时释放复制卡。复制建筑会挤开普通部队，遇到其他建筑则就近选择合法落点。主动席的镜像可继承预选技能。"
-        )
+    if rule.get("spell_kind") == "mirror":
         result["costLabel"] = "随上张牌"
     return result
 
@@ -95,15 +88,27 @@ def main():
     previous = json.loads(CATALOG.read_text()) if CATALOG.exists() else {"cards": []}
     previous_skills = {s["id"]: s for c in previous["cards"] for s in c["skills"]}
     rules = json.loads((ROOT / "content/battle_rules.json").read_text())
-    cards = [public_card(card, previous_skills, rules.get(card["id"], {}))
-             for card in raw["cards"] if card["selectable"]]
-    # A legacy snapshot cannot supply cards first authored in V1. Keep their
-    # own catalog records while they still have an active V1 rule definition.
-    source_ids = {card["id"] for card in raw["cards"]}
-    cards.extend(card for card in previous["cards"] if card["id"] not in source_ids
-                 and card["id"] in rules and rules[card["id"]].get("selectable") is not False)
-    for card in cards:
-        apply_damage_text(card, card["id"], rules)
+    sources = {card["id"]: card for card in raw["cards"]}
+    published = {card["id"]: card for card in previous["cards"]}
+    cards = []
+    # Preserve V1's published order, skill IDs, descriptions and V1-only cards.
+    # The reference site supplies artwork and initial copy for new cards.
+    for key in dict.fromkeys([*published, *rules]):
+        if key not in rules or rules[key].get("selectable") is False:
+            continue
+        rule = rules[key]
+        if key in published:
+            card = published[key]
+            card.update(cost=rule["cost"], type=rule["type"])
+            if key in sources:
+                image = WEBSITE / "public" / sources[key]["image"].lstrip("/")
+                card["image"] = save_art(image, key + ".webp", (300, 420), 80)
+        else:
+            card = public_card(sources[key], previous_skills, rule)
+        if {s["id"] for s in card["skills"]} != {s["id"] for s in rule.get("active_skills", [])}:
+            raise ValueError(f"Review skill migration for {key}")
+        apply_damage_text(card, key, rules)
+        cards.append(card)
     ids = {card["id"] for card in cards}
     if len(cards) != len(ids) or not set(DEFAULT_DECK) <= ids:
         raise ValueError("Invalid card IDs or default deck")

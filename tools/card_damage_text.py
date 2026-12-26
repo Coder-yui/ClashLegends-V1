@@ -182,8 +182,47 @@ def update_combat_text(card, key, rules):
     elif key == "missfortune":
         rate = rules[key]["first_strike_damage_multiplier"]
         passive("先声夺人", f"对每个目标首次出手造成{rate:g}倍伤害。即使落空或被效果护盾挡下，也会用掉该目标的首击。")
+    elif key == "anivia":
+        rule = rules[key]
+        egg = rules[rule["death_replacement_id"]]
+        card[field] = (f"远程飞行法师。首次致死时化为{egg['hp']}生命的蛋，存活{egg['timed_revival_delay']:g}秒后满血复生。"
+                       "冰雪风暴持续造成伤害和减速。")
+    elif key == "darius":
+        rule = rules[key]
+        execute = rule["active_skills"][0]
+        stacks = rule["bleed_max_stacks"]
+        rage = rule["blood_rage_damage_multiplier"]
+        text = (f"普攻生效时叠加流血，最多{stacks}层。每层每秒造成{rule['bleed_damage_per_second']:g}伤害，"
+                f"再次施加时刷新至{rule['bleed_duration']:g}秒。叠满后获得{rule['blood_rage_duration']:g}秒血怒，"
+                f"普攻和断头台造成{rage:g}倍伤害，生效时直接叠满流血。")
+        if field == "brief":
+            card[field] = text
+        passive("血怒", text)
+        skill(0, f"下一击造成{execute['damage']:g}伤害，按命中前每层流血增加{execute['execute_damage_per_stack']:.0%}，再施加流血。"
+              f"血怒期间伤害乘{rage:g}。劈砍不受致盲影响，也不消耗致盲次数。劈砍击杀获得或刷新血怒，"
+              "并赠送一次免费追斩，不扣次数、不重启付费冷却。免费追斩优先保留，直至使用。")
+    elif key == "ornn":
+        rule = rules[key]
+        charge = rule["active_skills"][0]
+        skill(0, f"施法共{charge['cast_duration']:g}秒，蓄力{charge['charge_prepare_time']:g}秒后以固定速度向前冲锋，"
+              f"最远{charge['length']/40:g}格。沿途造成{charge['trail_damage']:g}伤害。撞上建筑、河流或边界时停下，"
+              f"对接触点周围{charge['radius']:g}内的地面和空中敌人造成{charge['damage']:g}伤害，眩晕{charge['stun_duration']:g}秒。")
+    elif key == "jayce":
+        ability = rules[key]["active_skills"][0]
+        skill(0, f"炮形态下，{ability['duration']:g}秒内接下来{ability['attack_count']}次普攻获得{ability['attack_speed_multiplier']:g}倍攻速。"
+              f"锤形态下，开启{ability['duration']:g}秒电场，每{ability['tick_interval']:g}秒对周围{ability['radius']:g}内敌人造成{ability['damage']:g}伤害。"
+              "已开启的效果在换形后保留。")
+    elif key == "mirror":
+        charge = rules[key]["spell_windup"]
+        card[field] = (f"复制上一张成功使用的非镜像卡，按实际部署形态支付基础费用。通用等待后，魔镜用 {charge:g} 秒成形，"
+                       "炸裂时释放复制卡。复制建筑会挤开普通部队，遇到其他建筑则就近选择合法落点。主动席的镜像可继承预选技能。")
+        if field == "brief":
+            card[field] += "镜像不出现在开局手牌中，部署区域随复制目标。"
     elif key == "ekko":
         rule = rules[key]
+        rewind = rule["active_skills"][0]
+        skill(0, f"施法时回复满血，{rewind['impact_delay']:g}秒内不可选中。回到施法时{rewind['rewind_seconds']:g}秒前的位置，"
+              f"对半径{rewind['radius']:g}内的敌人造成{rewind['damage']:g}伤害。历史不足时使用最早位置。")
         text = (f"对同一目标第{rule['repeat_hit_count']}次普攻命中造成{rule['repeat_hit_multiplier']:g}倍伤害，"
                 f"移速提高{rule['repeat_hit_speed_multiplier'] - 1:.0%}，持续{rule['repeat_hit_haste_duration']:g}秒。"
                 "每个目标仅触发一次。打中效果护盾也计数，护盾可挡伤害。")
@@ -233,7 +272,7 @@ def update_combat_text(card, key, rules):
         skill(0, "重置常规攻击，接下来3次攻击距离从40提升至56。每次对主目标和自身周围2格内的地面敌人造成90伤害。"
               "主目标出圈仍会受击，在圈内也只受一次。再次释放刷新为3次，死亡清除剩余次数。")
     elif key == "queen_nest":
-        card[field] = rules[key]["transformed_stats"]["description"]
+        card[field] = (f"雷克塞沉睡的洞穴。持续{rules[key]['lifespan']:g}秒，未唤醒时被摧毁或寿命耗尽，雷克塞直接出巢并可立即行动。")
         if field == "description":
             card[field] += "普通出巢时雷克塞满血。主动可提前唤醒暴怒雷克塞，留下继续衰血的空巢。空巢死亡不再召唤。"
         skill(0, "立即唤醒暴怒雷克塞并留下空巢。攻击距离56，每次对主目标和自身周围2格内的地面敌人造成90伤害，"
@@ -246,8 +285,11 @@ def update_combat_text(card, key, rules):
                 if attr["name"] == "溅射半径":
                     attr["value"] = f"{radius:g}（{radius/40:.2f}格）"
     elif key == "twisted_fate":
-        skill(0, "无需目标，起手时按当前朝向射出黄、红、蓝3张穿透牌，相邻夹角30度。"
-              "每张牌以400/秒飞行300距离，对地对空，同一目标每次施法只受一次100伤害。")
+        cards = rules[key]["active_skills"][0]
+        count = cards["projectile_count"]
+        speed = cards["length"] / cards["projectile_flight_duration"]
+        skill(0, f"无需目标，起手时锁定朝向。向前射出{count}张穿透牌，最外侧两张夹角{cards['arc_degrees']:g}度。"
+              f"每张牌以{speed:g}/秒飞行{cards['length']:g}距离，对地对空，同一目标每次施法只受一次{cards['damage']:g}伤害。")
     elif key == "malzahar":
         for item in card["skills"]:
             item["description"] = item["description"].replace("命中后引导", "生效后引导")
