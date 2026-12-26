@@ -67,7 +67,7 @@ const specialHits: Record<string, { skill: string; system: string }> = {
 };
 export const baronSiegeHit = "baron/siege_hit";
 export const baronRangedHit = "baron/ranged_hit";
-export const jayceFirstHits = { hammer: "jayce/first_hit_m", cannon: "jayce/first_hit_r" };
+const jayceFirstHits = { hammer: "jayce/first_hit_m", cannon: "jayce/first_hit_r" };
 const queenHits = { main: "reksai/q_main_tar", area: "reksai/q_aoe_tar" };
 export const attackHitSystems = [
   ...Object.values(queenHits),

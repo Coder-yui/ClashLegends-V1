@@ -414,14 +414,6 @@ body:has(.prep-screen) main > .notice {
   display: flex;
   margin: 12px auto 0;
 }
-.prep-presets {
-  display: grid;
-  gap: 12px;
-}
-.prep-presets > label {
-  display: grid;
-  gap: 4px;
-}
 .prep-room-tools .map-card {
   min-height: 96px;
   margin-top: 12px;

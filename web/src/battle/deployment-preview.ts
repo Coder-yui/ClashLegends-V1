@@ -20,7 +20,7 @@ interface Rule {
   deploy_formation_requires_in_bounds?: boolean;
   spawn_plan?: { members: string[]; formation: string; spacing: number };
   active_skills?: {
-    kind?: string;
+    kind: string;
     id?: string;
     radius?: number;
   }[];
@@ -132,6 +132,24 @@ export const states = {
   poor: { color: "#ffca61", label: "金币不足", dash: [3, 4] },
 };
 
+// Frame geometry is authoritative. Legacy packets only identify the map.
+function surveyed(map: Frame["map"]) {
+  return map.surveyed ?? map.id === "lowtide-dock";
+}
+
+// A mirror uses the copied card's rules but the form locked by the host.
+// Only older recordings lack handForms and need to infer a paid upgrade.
+export function deploymentCard(frame: Frame, slot: number) {
+  const hand = frame.hand[slot];
+  const key = hand === "mirror" ? frame.lastCard : hand;
+  if (!key || !rules[key]) return;
+  const rule = rules[key];
+  const upgrade = rule.deployment_upgrade_id;
+  const form = frame.handForms?.[slot] ??
+    (upgrade && rules[upgrade].cost === frame.costs[slot] ? upgrade : key);
+  return { key, rule, form };
+}
+
 function footprint(kind: string) {
   return (
     rules[kind]?.footprint_tiles?.[0] ??
@@ -140,7 +158,7 @@ function footprint(kind: string) {
 }
 
 function overlapsStructure(map: Frame["map"], u: Unit, x: number, y: number, half: number) {
-  if ((map.surveyed ?? map.id === "lowtide-dock") && (u.kind === "nexus" || u.kind === "princess_tower")) {
+  if (surveyed(map) && (u.kind === "nexus" || u.kind === "princess_tower")) {
     const dx = Math.max(0, Math.abs(x - u.x) - half);
     const dy = Math.max(0, Math.abs(y - u.y) - half);
     return dx * dx + dy * dy < u.radius * u.radius;
@@ -167,11 +185,10 @@ export function deploymentMask() {
   let mask: Path2D;
   return (frame: Frame, slot: number, me: number) => {
     const zone = frame.deployment[slot];
-    const card = frame.hand[slot] === "mirror" ? frame.lastCard : frame.hand[slot];
-    const rule = card ? rules[card] : undefined;
+    const rule = deploymentCard(frame, slot)?.rule;
     const onGround = rule && rule.type !== "spell";
     const ruins = rule?.tower_ruin_foundation ? frame.ruinedTowers ?? [] : [];
-    const dock = frame.map.surveyed ?? frame.map.id === "lowtide-dock";
+    const dock = surveyed(frame.map);
     if (!dock && !ruins.length) return zone;
     const structures = onGround ? frame.units.filter(u => u.structure) : [];
     const blockers = ruins.length
@@ -375,13 +392,9 @@ export function placementAt(
     pointer.y >= height
   )
     return;
-  const key = frame.hand[slot] === "mirror" ? frame.lastCard : frame.hand[slot];
-  const rule = key && rules[key];
-  if (!rule) return;
-  const upgrade = rule.deployment_upgrade_id;
-  const form =
-    frame.handForms?.[slot] ??
-    (upgrade && rules[upgrade].cost === frame.costs[slot] ? upgrade : key);
+  const card = deploymentCard(frame, slot);
+  if (!card) return;
+  const { key, rule, form } = card;
   const spell = rule.type === "spell";
   const size = footprint(form);
   const span = size * tile,
@@ -393,7 +406,7 @@ export function placementAt(
     return clamp(origin + index * tile, origin + half, max - origin - half);
   };
   const gridX = snap(pointer.x, width, ox), gridY = snap(pointer.y, height, oy);
-  const dock = frame.map.surveyed ?? frame.map.id === "lowtide-dock";
+  const dock = surveyed(frame.map);
   const ruins = rule.tower_ruin_foundation ? frame.ruinedTowers ?? [] : [];
   const towerHalf = footprint("princess_tower") * tile / 2;
   const ruined = ruins.find(p =>

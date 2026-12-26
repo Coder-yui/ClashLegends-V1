@@ -23,7 +23,7 @@ export interface FlightContact {
   defense?: "shield" | "dodge";
   form?: boolean;
 }
-export interface ProjectileImpact extends FlightContact, AttackContext {
+interface ProjectileImpact extends FlightContact, AttackContext {
   trigger?: "recipient" | "firstContact";
   source_kind: string;
   team?: "Blue" | "Red";

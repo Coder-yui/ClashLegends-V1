@@ -65,7 +65,7 @@ function baronAura(kind: string, team: number) {
   if (kind === "ranged_minion") return team ? "baron/exalted_buf" : "baron/blue_ranged_glow";
 }
 
-export function baronSystems(kind: string) {
+function baronSystems(kind: string) {
   const names = new Set<string>();
   for (const team of [0, 1]) {
     const aura = baronAura(kind, team);

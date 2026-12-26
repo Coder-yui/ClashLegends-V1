@@ -58,7 +58,7 @@ export function bodyOpacity(u: Unit) {
   return u.hidden ? .46 : 1;
 }
 
-export type MoveStatus = "haste" | "slow";
+type MoveStatus = "haste" | "slow";
 export const slowSystem = "status/move_slow";
 export const slowLifetime = 2.4; // Stretch Global_Slow's original two-second decay by 20%.
 const maxHasteSeconds = 1.65;

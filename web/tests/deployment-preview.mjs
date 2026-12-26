@@ -10,7 +10,20 @@ const maps = JSON.parse(
 );
 const map = maps[0];
 // These coordinates are also checked by the Rust core on the same map.
-const { placementAt, rules } = await import("../src/battle/deployment-preview.ts");
+const { deploymentCard, placementAt, playCost, rules } = await import("../src/battle/deployment-preview.ts");
+// Resolve mirrored forms and enhancement prices the same way for the hand,
+// placement preview and the board mask, even when current gold differs.
+{
+  const frame = {hand: ["mirror"], lastCard: "kayle", costs: [6], gold: 4};
+  assert.equal(deploymentCard(frame, 0).form, "kayle_ranged");
+  assert.equal(deploymentCard({...frame, handForms: ["kayle"]}, 0).form, "kayle");
+  assert.equal(deploymentCard({...frame, lastCard: null}, 0), undefined);
+  const skill = "zap.multi-zap";
+  const spell = {...frame, lastCard: "zap", costs: [2], spellOptions: [{skill, cost: 1}]};
+  assert.equal(deploymentCard(spell, 0).key, "zap");
+  assert.equal(playCost(spell, 0), 2);
+  assert.equal(playCost(spell, 0, skill), 3);
+}
 const cases = JSON.parse(readFileSync(new URL("../../battle-core/tests/deployment-cases.json", import.meta.url)));
 for (const { card, side, point, ruin, members, occupant } of cases) {
   const zone = rules[card].deploy_zone === "global"

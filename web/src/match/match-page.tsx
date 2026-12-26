@@ -16,7 +16,7 @@ import { Modal } from "../controls";
 import { RecordingSettings } from "../recordings/recording-options";
 import { useVideo, videoSupported } from "../recordings/video-recording";
 import type { Catalog, Match, Session } from "../platform/api";
-import { playCost } from "../battle/deployment-preview";
+import { deploymentCard, playCost } from "../battle/deployment-preview";
 import { ActiveSkillButton, SpellSkillButton } from "./active-skill-button";
 import { activeSkillState } from "./active-skill";
 import { useDeploymentInput } from "../field/use-deployment-input";
@@ -272,9 +272,7 @@ export function MatchPage({
   }
   const nextCard = frame && card(frame.next);
   const mirrorSource = frame?.lastCard ? card(frame.lastCard) : undefined;
-  const selectedCard =
-    frame && selected !== undefined ? card(frame.hand[selected]) : undefined;
-  const placement = selectedCard?.id === "mirror" ? mirrorSource : selectedCard;
+  const placement = frame && selected !== undefined && deploymentCard(frame, selected);
   const payment = frame && selected !== undefined ? playCost(frame, selected, armedSkill) : 0;
   const clock = battleTime(frame?.remaining ?? 3700, "live");
   const message = ready && (hint || (armedSkill
@@ -456,13 +454,14 @@ export function MatchPage({
               {slots?.map((state, i) => {
                 const hand = frame.spellOptions?.findIndex(o => o?.slot === i) ?? -1;
                 const option = frame.spellOptions?.[hand];
-                const spell = option && card(frame.handForms?.[hand] ?? frame.hand[hand]);
+                const source = option && deploymentCard(frame, hand);
+                const spell = source && card(source.key);
                 const spellSkill = spell?.skills.find(s => s.id === option?.skill);
                 return (
                   <div className="skill-slot" key={match.deck.cards[i]}>
                   {option && spell && spellSkill && (
                     <SpellSkillButton card={spell} skill={spellSkill} slot={hand}
-                      cost={option.cost} total={frame.costs[hand] + option.cost}
+                      cost={option.cost} total={playCost(frame, hand, option.skill)}
                       gold={frame.gold} ready={!!ready} onToggle={() => toggleSpell(hand)}
                       armed={selected === hand && armedSkill === option.skill} />
                   )}
