@@ -69,14 +69,7 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
             "眩晕期间召唤继续，冰冻或凝滞会打断召唤，已花费的金币不返还。主动召唤不推进被动波次。"
         )
     if card_id == "heal":
-        amount = rule["heal_amount"]
-        ability = rule["active_skills"][0]
-        result["description"] = f"标记目标区域，{rule['spell_windup']:g}秒后为圈内友方部队各回复{amount}点生命。"
         skills[0]["image"] = previous_skills.get("heal.overheal", {}).get("image", "/play/media/battle/heal_1.webp")
-        skills[0]["description"] = (
-            f"治疗量提高至{amount * ability['heal_multiplier']:g}点，每个目标溢出的治疗量全额转为护盾，"
-            f"持续{ability['shield_duration']:g}秒。"
-        )
     if rule.get("spell_kind") == "mirror":
         result["costLabel"] = "随上张牌"
     return result

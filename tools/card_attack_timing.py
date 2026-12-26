@@ -1,5 +1,5 @@
 """Derive the card information shown in preparation and the workbench from combat rules."""
-from card_damage_text import apply_damage_text, double_strike_text
+from card_damage_text import apply_damage_text
 from math import ceil, lcm
 import json
 from pathlib import Path
@@ -69,6 +69,13 @@ def empowered_text(stats, roles, skill):
         if repeat_after != normal_after:
             return f"强化前摇 {windup} 秒；连用强化时后摇 {repeat_after} 秒，末击接普通攻击时后摇 {normal_after} 秒。"
     return f"强化前摇 {windup} 秒，接普通攻击时后摇 {normal_after} 秒。"
+
+
+def sett_punches(stats):
+    left, right = stats["attack_pattern"][:2]
+    damage = stats["damage"]
+    light, heavy = [int(damage * m + 0.5) for m in stats["attack_damage_multipliers"][:2]]
+    return left, right, light, heavy
 
 
 def refresh_attributes(attrs, stats, batch=None):
@@ -160,9 +167,10 @@ def enrich_card_timings(cards, rules, timings):
                 attrs[interval]["value"] = "持续修复"
                 continue
             if owner == "sett":
-                left, right = rule["attack_pattern"][:2]
+                left, right, light, heavy = sett_punches(stats)
+                next(a for a in attrs if a["name"] == "单次伤害")["value"] = f"{light}（左拳），{heavy}（右拳）"
                 attrs[interval]["value"] = f"左拳后 {left:.2f} 秒，右拳后 {right:.2f} 秒"
-                dps = sum(rule["attack_damage_multipliers"]) * rule["damage"] / sum(rule["attack_pattern"])
+                dps = sum(stats["attack_damage_multipliers"]) * stats["damage"] / sum(stats["attack_pattern"])
                 next(a for a in attrs if a["name"] == "每秒伤害")["value"] = f"{dps:g}"
             if owner == "gnar" and form == "alternate":
                 mega = rule["transformed_stats"]
@@ -179,42 +187,34 @@ def enrich_card_timings(cards, rules, timings):
         def passive(name, note, description=None):
             entry = next((p for p in card["passives"] if p["name"] == name), None)
             if entry is None:
-                assert description, (key, name)
-                entry = {"name": name, "description": description}
+                entry = {"name": name}
                 card["passives"].append(entry)
-            elif description:
+            if description:
                 entry["description"] = description
             entry["attackTiming"] = note
 
-        # Some legacy tooltips inferred a Sett passive from any attack pattern,
-        # or a Gwen passive from max-health damage. Use the actual owner.
-        if key in ("nocturne", "shurima_guard", "aatrox"):
-            wrong = "千穿百孔" if key == "aatrox" else "拳锋连击"
-            card["passives"][:] = [p for p in card["passives"] if p["name"] != wrong]
         if key == "aatrox":
-            card["brief"] = "三次普攻后，下一次攻击单位时触发赐死剑气，附加目标最大生命的10%伤害并吸血。攻击建筑保留就绪的被动。"
+            bonus = rule["on_hit_max_health_ratio"] * rule["attack_passive_multipliers"][-1]
+            heal = rule["attack_lifesteal_ratios"][-1]
+            card["brief"] = f"三次普攻后，下一次攻击单位时触发赐死剑气，附加目标最大生命的{bonus:.0%}伤害并吸血。攻击建筑保留就绪的被动。"
             passive("赐死剑气", "被动前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。",
-                    "三次普攻后，下一次攻击单位时附加目标最大生命值 10% 的伤害，按实际生命伤害的 30% 治疗自身。攻击建筑只造成普通攻击伤害，保留已就绪的赐死剑气。")
+                    f"三次普攻后，下一次攻击单位时附加目标最大生命值 {bonus:.0%} 的伤害，按实际生命伤害的 {heal:.0%} 治疗自身。攻击建筑只造成普通攻击伤害，保留已就绪的赐死剑气。")
         elif key == "pantheon":
             distance = rule["pre_deploy_sweep_distance"] / 40
             width = 2 * rule["pre_deploy_sweep_radius"] / 40
             card["brief"] = (f"可在河道外的全图合法地面部署。飞矛先落地，潘森再从己方一侧滑行{distance:g}格到达落点，两段各造成一次范围伤害。"
-                             "携带贯星长枪时普攻积累红怒，满4层强化下一次技能。")
+                             f"携带贯星长枪时普攻积累红怒，满{rule['skill_resource_max']:g}层强化下一次技能。")
             wave = next(p for p in card["passives"] if p["name"] == "登场冲击波")
             wave["description"] = (f"预警出现{rule['deploy_sweep_delay']:g}秒后，飞矛在落点小圆内（半径{rule['deploy_sweep_radius']/40:g}格）造成{rule['deploy_sweep_damage']:g}点伤害。"
                                    f"随后从落点后方{distance:g}格处向前滑行，冲击波宽{width:g}格，造成{rule['pre_deploy_sweep_damage']:g}点伤害。两段都能命中敌方地面单位和建筑，同一目标每段最多受伤一次。"
                                    f"预警出现{rule['pre_deploy_time']:g}秒后，潘森现身并可受击，再过{rule['deploy_time']:g}秒可行动。")
         elif key == "sett":
+            left, right, light, heavy = sett_punches(rule)
             passive("拳锋连击", LABEL + "：" + text(key) + "。",
-                    "左拳造成 72 点伤害，右拳造成 108 点伤害。左拳出手后 0.60 秒出右拳，右拳出手后 1.40 秒出左拳。")
-        elif key == "masteryi":
-            passive("双重打击", "强化一击前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。", double_strike_text(rule))
-        elif key in ("twisted_fate", "tryndamere"):
-            name, description = {
-                "twisted_fate": ("第五击", "每第五次普通攻击造成 1.5 倍伤害。"),
-                "tryndamere": ("战斗狂怒", None),
-            }[key]
-            passive(name, "强化一击前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。", description)
+                    f"左拳造成 {light} 点伤害，右拳造成 {heavy} 点伤害。左拳出手后 {left:.2f} 秒出右拳，右拳出手后 {right:.2f} 秒出左拳。")
+        elif key in ("masteryi", "twisted_fate", "tryndamere"):
+            name = {"masteryi": "双重打击", "twisted_fate": "第五击", "tryndamere": "战斗狂怒"}[key]
+            passive(name, "强化一击前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。")
         elif key == "jayce":
             # The next ordinary windup determines how long first-hit recovery lasts.
             def first(form):
@@ -223,13 +223,12 @@ def enrich_card_timings(cards, rules, timings):
             passive("墨丘利变形", "首击前摇 / 后摇：炮形态 " + first("base") +
                     "，锤形态 " + first("alternate") + "。")
         elif key == "ekko":
-            passive("Z型驱动共振", "触发时前摇 / 后摇 " + text(key) + "。", card["brief"])
+            passive("Z型驱动共振", "触发时前摇 / 后摇 " + text(key) + "。")
         elif key == "samira":
             passive("近身刀击", "刀击前摇 / 后摇 " +
-                    pairs(rotation(rule, forms["base"]["attack"][2:] or forms["base"]["attack"], close=True)) + "。",
-                    "进入近战距离后改用刀刃，伤害提高 50%。")
+                    pairs(rotation(rule, forms["base"]["attack"][2:] or forms["base"]["attack"], close=True)) + "。")
         elif key == "darius":
-            passive("血怒", "血怒普攻前摇 / 后摇：" + text(key) + "。", card["brief"])
+            passive("血怒", "血怒普攻前摇 / 后摇：" + text(key) + "。")
         elif key in ("missfortune", "xin", "gwen"):
             name = {"missfortune": "先声夺人", "xin": "无畏战吼", "gwen": "千穿百孔"}[key]
             passive(name, "触发时普攻前摇 / 后摇 " + text(key) + "。")
@@ -299,7 +298,6 @@ def enrich_card_timings(cards, rules, timings):
             elif kind == "timed_form":
                 note = "大灭前摇 / 后摇：" + pairs(phases(key, "alternate"), ["赐死剑气", "强化一刀", "强化二刀"]) + "。"
             elif kind == "toggle_form" and forms.get("alternate"):
-                sk["description"] = sk["description"].replace("秒期间不能攻击", "秒期间可以移动，不能攻击")
                 note = "切换后基础前摇 / 后摇：" + text(key, "alternate") + "（机枪）；" + text(key) + "（火箭炮）。"
             elif kind == "dual_form" and forms.get("alternate"):
                 note = "变大后普攻前摇 / 后摇：" + text(key, "alternate") + "。"
@@ -328,6 +326,7 @@ def enrich_card_timings(cards, rules, timings):
             if note:
                 sk["attackTiming"] = note
         apply_damage_text(card, key, rules)
+        assert all(p.get("description") for p in card["passives"]), key
     return cards
 
 
