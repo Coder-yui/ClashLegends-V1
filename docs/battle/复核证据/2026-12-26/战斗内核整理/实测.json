@@ -1,0 +1,532 @@
+{
+  "rules": "classic-47/roster-95e5a3ccd7da75c455a7c13fc2d0cfa45d007b6a2215b61416a7f076a33a9689",
+  "catalog": "61bc6190-02bf9a6c4980",
+  "objectGroups": {
+    "部队": 63,
+    "法术": 20,
+    "衍生单位": 18,
+    "建筑": 17,
+    "地图目标": 2
+  },
+  "skills": 105,
+  "branchGroups": {
+    "部队": 176,
+    "建筑": 38,
+    "法术": 42,
+    "衍生单位": 32,
+    "地图目标": 2
+  },
+  "branches": 290,
+  "v3": {
+    "file": "逐卡确认-v3-280项已确认-2026-12-26-09-13-47.json",
+    "sha256": "a15b73754a1335fda70106a4ab67f1cf477615362dd8c1bcebf1540e4913f616",
+    "status": {
+      "已确认": 280,
+      "待讨论": 7,
+      "待确认": 3
+    },
+    "open": {
+      "hecarim/active0": "待讨论",
+      "jack_in_the_box/base": "待讨论",
+      "jack_in_the_box/reveal": "待确认",
+      "jack_in_the_box/active0": "待确认",
+      "graves/base": "待讨论",
+      "olaf/active0": "待讨论",
+      "rift_herald/rush": "待讨论",
+      "rift_herald/crash": "待确认",
+      "scarecrow/base": "待讨论",
+      "fiddlesticks/base": "待讨论"
+    }
+  },
+  "checks": {
+    "rust": 394,
+    "ignoredRunSeparately": 6,
+    "attackSlotInheritance": 5,
+    "frameAndDeck": 16,
+    "attackSegments": 206,
+    "glbReleaseSamples": 1442,
+    "poseComparisons": 112
+  },
+  "match": {
+    "ticks": 4350,
+    "incremental_bytes": 62735940,
+    "repeated_window_bytes": 122888782,
+    "baseline_p95": 113728,
+    "baseline_max": 145056
+  },
+  "frameExports": {
+    "roster": {
+      "scenes": 91,
+      "frames": 13675,
+      "sha256": "8fbcbed602378ee0a207bcded9206bf35b73a28fd695cd7b3620d58ec517b95b"
+    },
+    "encounters": {
+      "scenes": 23,
+      "frames": 7015,
+      "sha256": "74e8957b55ad77678890c49c97db051b68a3924e6a34b08119abb027ff6745df"
+    },
+    "derivatives": {
+      "scenes": 19,
+      "frames": 2755,
+      "sha256": "6c2edbc2ed80a185293af4a30e1018509525d504aac0f27768ada8fad1d639e7"
+    },
+    "spells": {
+      "scenes": 80,
+      "frames": 16940,
+      "sha256": "9615abc96a7e17702b20c1d4bb293aebb97d8e21127baf7e7189a02951960b7c"
+    },
+    "default": {
+      "scenes": 26,
+      "frames": 6309,
+      "sha256": "ff72e45f8464fac2cc860a36c220c2dcf356a8de411f79273ba763085d510175"
+    }
+  },
+  "tryndamere": {
+    "roster": {
+      "clips": [
+        [
+          20,
+          "HeldAttack1"
+        ],
+        [
+          54,
+          "HeldAttack2"
+        ],
+        [
+          88,
+          "HeldCrit"
+        ],
+        [
+          122,
+          "HeldCrit"
+        ]
+      ],
+      "swings": [
+        {
+          "tick": 20,
+          "start": 20,
+          "release": 26,
+          "segment": 0,
+          "rage": [
+            0,
+            2
+          ]
+        },
+        {
+          "tick": 26,
+          "start": 20,
+          "release": 26,
+          "segment": 0,
+          "rage": [
+            1,
+            2
+          ],
+          "damage": 180,
+          "effect": "tryndamere/hit",
+          "sound": 0
+        },
+        {
+          "tick": 54,
+          "start": 54,
+          "release": 60,
+          "segment": 1,
+          "rage": [
+            1,
+            2
+          ]
+        },
+        {
+          "tick": 56,
+          "start": 54,
+          "release": 60,
+          "segment": 1,
+          "rage": [
+            2,
+            2
+          ],
+          "castTick": 55
+        },
+        {
+          "tick": 60,
+          "start": 54,
+          "release": 60,
+          "segment": 1,
+          "rage": [
+            2,
+            2
+          ],
+          "damage": 180,
+          "effect": "tryndamere/hit",
+          "sound": 1
+        },
+        {
+          "tick": 88,
+          "start": 88,
+          "release": 94,
+          "segment": 2,
+          "rage": [
+            2,
+            2
+          ]
+        },
+        {
+          "tick": 94,
+          "start": 88,
+          "release": 94,
+          "segment": 2,
+          "rage": [
+            2,
+            2
+          ],
+          "damage": 360,
+          "effect": "tryndamere/crit_hit",
+          "sound": 2
+        },
+        {
+          "tick": 122,
+          "start": 122,
+          "release": 128,
+          "segment": 2,
+          "rage": [
+            2,
+            2
+          ]
+        },
+        {
+          "tick": 128,
+          "start": 122,
+          "release": 128,
+          "segment": 2,
+          "rage": [
+            2,
+            2
+          ],
+          "damage": 360,
+          "effect": "tryndamere/crit_hit",
+          "sound": 2
+        }
+      ],
+      "effects": {
+        "tryndamere/hit": {
+          "start": 26,
+          "first": 27
+        },
+        "tryndamere/rage": {
+          "start": 56,
+          "first": 57
+        },
+        "tryndamere/crit_hit": {
+          "start": 94,
+          "first": 95
+        }
+      }
+    },
+    "attacks": {
+      "clips": [
+        [
+          20,
+          "HeldAttack1"
+        ],
+        [
+          54,
+          "HeldAttack2"
+        ],
+        [
+          88,
+          "HeldCrit"
+        ],
+        [
+          122,
+          "HeldAttack2"
+        ]
+      ],
+      "swings": [
+        {
+          "tick": 20,
+          "start": 20,
+          "release": 26,
+          "segment": 0,
+          "rage": [
+            0,
+            2
+          ]
+        },
+        {
+          "tick": 26,
+          "start": 20,
+          "release": 26,
+          "segment": 0,
+          "rage": [
+            1,
+            2
+          ],
+          "damage": 180,
+          "effect": "tryndamere/hit",
+          "sound": 0
+        },
+        {
+          "tick": 54,
+          "start": 54,
+          "release": 60,
+          "segment": 1,
+          "rage": [
+            1,
+            2
+          ]
+        },
+        {
+          "tick": 60,
+          "start": 54,
+          "release": 60,
+          "segment": 1,
+          "rage": [
+            2,
+            2
+          ],
+          "damage": 180,
+          "effect": "tryndamere/hit",
+          "sound": 1
+        },
+        {
+          "tick": 88,
+          "start": 88,
+          "release": 94,
+          "segment": 2,
+          "rage": [
+            0,
+            2
+          ]
+        },
+        {
+          "tick": 94,
+          "start": 88,
+          "release": 94,
+          "segment": 2,
+          "rage": [
+            0,
+            2
+          ],
+          "damage": 360,
+          "effect": "tryndamere/crit_hit",
+          "sound": 2
+        },
+        {
+          "tick": 122,
+          "start": 122,
+          "release": 128,
+          "segment": 1,
+          "rage": [
+            0,
+            2
+          ]
+        },
+        {
+          "tick": 128,
+          "start": 122,
+          "release": 128,
+          "segment": 1,
+          "rage": [
+            1,
+            2
+          ],
+          "damage": 180,
+          "effect": "tryndamere/hit",
+          "sound": 1
+        }
+      ],
+      "effects": {
+        "tryndamere/hit": {
+          "start": 26,
+          "first": 26.5
+        },
+        "tryndamere/crit_hit": {
+          "start": 94,
+          "first": 94.5
+        }
+      }
+    }
+  },
+  "render": {
+    "seats": [
+      0,
+      1
+    ],
+    "scenariosPerSeat": {
+      "roster": 91,
+      "attacks": 14,
+      "encounters": 23,
+      "windups": 5,
+      "swings": 3,
+      "summons": 5,
+      "derivatives": 19,
+      "factions": 15,
+      "structures": 2,
+      "sample": 23,
+      "mobile-swings": 3
+    },
+    "spellSamples": 80,
+    "effectLibrary": {
+      "systems": 547,
+      "withStandaloneGeometry": 532,
+      "attachmentOnly": 15,
+      "errors": []
+    },
+    "published": "547 systems, 3713 emitters, 2813 published files verified",
+    "controls": {
+      "punch": "Sett_spell2_anm",
+      "projectileSamples": [
+        {
+          "card": "ashe",
+          "tick": 25,
+          "before": [
+            "frellines",
+            "icearrow1",
+            "Glow",
+            "Glow1",
+            "Dust"
+          ],
+          "after": [
+            "frellines",
+            "Dust"
+          ],
+          "cutoff": 0.05
+        },
+        {
+          "card": "ziggs",
+          "tick": 28,
+          "before": [
+            "Bomb",
+            "TraiHelix",
+            "Glow1",
+            "TraiHelix",
+            "TrailCenter_Bright",
+            "Glow2",
+            "Sparks1"
+          ],
+          "after": [
+            "Bomb",
+            "TraiHelix",
+            "Glow1",
+            "TraiHelix",
+            "TrailCenter_Bright",
+            "Glow2",
+            "Sparks1"
+          ]
+        }
+      ],
+      "hasteCues": 1,
+      "frozenClip": "Sett_spell2_anm",
+      "frozenTime": 0.4,
+      "hasteEnd": 210,
+      "restoredAt": 191
+    }
+  },
+  "audio": {
+    "encounters": 312,
+    "loadouts": 106,
+    "scenesAlone": {
+      "namedMappings": 638,
+      "poolClips": 1585
+    },
+    "includingTerminalAndAI": {
+      "namedMappings": 641,
+      "poolClips": 1588
+    },
+    "totalNamedMappings": 645,
+    "totalPoolClips": 1588,
+    "workbenchOnly": [
+      "aatrox/1 deploy:voice",
+      "jayce/40 burst:start",
+      "jayce/40 deploy:voice",
+      "jinx/42 deploy:start"
+    ],
+    "library": "Chrome decoded 144 banks and checked 1588 clip boundaries; four inherited events played from the workbench",
+    "sync": {
+      "工作台": {
+        "samples": 6,
+        "p95Ms": 8.3,
+        "maxMs": 8.3
+      },
+      "双人蓝方": {
+        "samples": 42,
+        "p95Ms": 16.6,
+        "maxMs": 16.7
+      },
+      "双人红方": {
+        "samples": 45,
+        "p95Ms": 8.3,
+        "maxMs": 8.4
+      },
+      "AI 对局": {
+        "samples": 52,
+        "p95Ms": 16.7,
+        "maxMs": 16.7
+      }
+    },
+    "terminal": [
+      {
+        "seat": 0,
+        "tick": 1080,
+        "deathSeconds": 54.768,
+        "result": "victory",
+        "endSeconds": 59.7867
+      },
+      {
+        "seat": 1,
+        "tick": 1080,
+        "deathSeconds": 54.784,
+        "result": "defeat",
+        "endSeconds": 59.7973
+      },
+      {
+        "seat": 0,
+        "tick": 1043,
+        "deathSeconds": 52.6613,
+        "result": "victory",
+        "endSeconds": 57.6693
+      }
+    ]
+  },
+  "bridgeLoad": {
+    "32 units": {
+      "ticks": 1200,
+      "p50Ms": 0.044,
+      "p95Ms": 0.099,
+      "p99Ms": 0.167,
+      "maxMs": 0.846,
+      "over50Ms": 0
+    },
+    "64 units": {
+      "ticks": 1200,
+      "p50Ms": 0.099,
+      "p95Ms": 0.148,
+      "p99Ms": 0.185,
+      "maxMs": 0.445,
+      "over50Ms": 0
+    },
+    "128 units": {
+      "ticks": 1200,
+      "p50Ms": 0.302,
+      "p95Ms": 0.369,
+      "p99Ms": 0.56,
+      "maxMs": 0.989,
+      "over50Ms": 0
+    },
+    "classic": {
+      "ticks": 3636,
+      "p50Ms": 0.013,
+      "p95Ms": 0.042,
+      "p99Ms": 0.054,
+      "maxMs": 0.184,
+      "over50Ms": 0
+    },
+    "summon and transform": {
+      "ticks": 1200,
+      "p50Ms": 0.01,
+      "p95Ms": 0.123,
+      "p99Ms": 0.207,
+      "maxMs": 1.145,
+      "over50Ms": 0
+    }
+  }
+}
