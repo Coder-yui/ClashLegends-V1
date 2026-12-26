@@ -1,0 +1,119 @@
+类别	名称	ID	判定分支	投送或部署	换形后的投送	主动技能与执行机制	删除字段	新增字段	取值调整
+部队	剑魔	aatrox	base、passive、switch、form、formPassive	直接攻击	大灭形态剑魔 / 直接攻击	aatrox.world-ender（timed_form）	active_transform_duration、size_tier、换形.size_tier	—	—
+法术	空投熊	airdrop_bear	normal、active0	airdrop_bear / own_side	—	airdrop_bear.furious-arrival（spell_airdrop_bear）	deploy_half_only、deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+部队	艾尼维亚（冰晶凤凰）	anivia	base、active0、zone	追踪弹体	—	anivia.glacial-storm（forward_area）	size_tier	—	—
+建筑	H-28Q尖端炮台	apex_turret	base、active0	追踪弹体	—	apex_turret.hextech-piercing-laser（empowered_attack）	is_building	—	—
+部队	艾希	ashe	base、active0	追踪弹体	—	ashe.volley（frontal）	on_hit_passive_name、size_tier、技能1.fan_inner_arc、技能1.projectile_launch_delay、技能1.shape	技能1.projectile_collision_radius	技能1.arc_degrees 72.0 → 66.24
+部队	龙王	aurelionsol	base、star、sky、ring	持续连接	—	aurelionsol.falling-star-the-skies-descend（forward_area）	size_tier、strike_type、技能1.shockwave_full_only	—	—
+部队	沙漠皇帝	azir	base、convert、active0	直接攻击	—	azir.arise（summon）	size_tier	—	—
+部队	虚空女皇	belveth	base、death、active0	直接攻击	—	belveth.void-surge（dash_strike）	size_tier、技能1.dash_spin	—	—
+部队	蒸汽机器人	blitzcrank	base、hook、active0	直接攻击	—	blitzcrank.power-fist（empowered_attack）	size_tier	—	—
+法术	聚合脉冲	convergent_pulse	normal、active0	convergent_pulse / global	—	convergent_pulse.empowered-pulse（spell_convergent_pulse）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+部队	库奇	corki	base、missile1、missile3	追踪弹体	—	corki.missile-barrage（frontal）	size_tier、技能1.arc_degrees、技能1.damage、技能1.projectile_launch_delay、技能1.shape	技能1.projectile_collision_radius	—
+法术	腐蚀法术	corrosion	normal、active0	corrosion / global	—	corrosion.empowered-corrosion（spell_corrosion）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+部队	德莱厄斯	darius	base、rage、bleed、active0、recast	直接攻击	—	darius.noxian-guillotine（bleeding_execute）	size_tier	—	—
+建筑	德邦军旗	demacian_standard	aura、active0	无常规攻击	—	demacian_standard.golden-aegis（area_shield）	can_attack、is_building	—	—
+部队	时间刺客	ekko	base、proc、active0	直接攻击	—	ekko.chronobreak（rewind_nova）	position_history_duration、size_tier	—	—
+法术	扭曲空间	event_horizon	normal、active0、fall	event_horizon / global	—	event_horizon.dark-matter（spell_event_horizon）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+建筑	H-28G进化炮台	evolution_turret	base、active0	追踪弹体	—	evolution_turret.hextech-repair（buff）	is_building	—	—
+法术	爆破酒桶	explosive_cask	normal、active0	explosive_cask / global	—	explosive_cask.volatile-powder（spell_explosive_cask）	deploy_ignore_structures、duration、技能1.cooldown、技能1.max_uses	—	—
+法术	终极闪光	final_spark	normal、active0	final_spark / own_side	—	final_spark.dazzling-radiance（spell_final_spark）	deploy_half_only、deploy_ignore_structures、duration、技能1.cooldown、技能1.max_uses	—	—
+法术	冰冻	freeze	normal、active0	freeze / global	—	freeze.empowered-freeze（spell_freeze）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+部队	盖伦	garen	base、active0、active1	直接攻击	—	garen.decisive-strike（empowered_attack）、garen.judgment（continuous_area）	size_tier	—	—
+部队	纳尔	gnar	base、mega、active0	追踪弹体	大纳尔 / 直接攻击	gnar.rage-burst（dual_form）	active_transform_duration、size_tier、技能1.transform_cast_duration、技能1.transform_impact_delay、换形.projectile_collision_radius、换形.projectile_spawn_at_edge、换形.projectile_spawn_offset、换形.projectile_speed、换形.size_tier	—	—
+建筑	金币守卫	gold_ward	income、death、active0	无常规攻击	—	gold_ward.perfect-timing（self_stasis）	can_attack、is_building	—	—
+部队	法外狂徒	graves	base、active0	瞬时散弹	—	graves.quickdraw（dash）	projectile_spawn_at_edge、projectile_spawn_offset、projectile_speed、size_tier	—	—
+部队	格温	gwen	base、active0、active1	直接攻击	—	gwen.snip-snip（frontal）、gwen.hallowed-mist（sanctuary）	size_tier、技能1.damage、技能1.impact_delay、技能1.projectile_count	—	—
+法术	治疗术	heal	normal、active0	heal / global	—	heal.overheal（spell_heal）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+部队	重装部队	heavy_minion_squad	members、active0	depth_line / super_minion×1 + siege_minion×1	—	heavy_minion_squad.hand-of-baron（buff → siege_minion.hand-of-baron、super_minion.hand-of-baron）	selectable、技能1.copy_member_buff、技能1.damage_multiplier、技能1.permanent、技能1.shield、技能1.speed_multiplier、技能1.target_scope	—	—
+部队	战争之影	hecarim	base、kick、active0	自身范围	—	hecarim.spirit-of-dread（continuous_area）	charge_contact_duration、charge_landing_side、size_tier	—	—
+建筑	高地水晶	inhibitor	waves、death、active0	无常规攻击	—	inhibitor.super-reinforcements（summon）	can_attack、is_building	—	—
+部队	翠神	ivern	base、active0	追踪弹体	—	ivern.daisy（summon）	size_tier	—	—
+建筑	惊吓魔盒	jack_in_the_box	base、reveal、active0	射程内齐射	—	jack_in_the_box.fright（nova）	is_building、技能1.damage、技能1.radius	—	—
+部队	武器大师	jax	base、active0	直接攻击	—	jax.counter-strike（counter_strike）	hit_haste_name、size_tier	—	—
+部队	未来守护者	jayce	base、cannon1、hammer、hammer1、active0、field	追踪弹体	未来守护者·战锤 / 直接攻击	jayce.hyper-charge-lightning-field（attack_burst / continuous_area）	size_tier、技能1.form_kinds、换形.size_tier	技能1.alternate_kind	—
+部队	金克丝	jinx	base、switch、minigun	追踪弹体	金克丝·轻机枪 / 追踪弹体	jinx.switcheroo（toggle_form）	size_tier、换形.size_tier	—	—
+部队	虚空行者	kassadin	base、active0	直接攻击	—	kassadin.riftwalk（blink_nova）	size_tier、技能1.damage	—	—
+部队	正义天使	kayle	base、active0	直接攻击	—	kayle.celestial-blessing（buff）	size_tier	—	—
+部队	凯隐	kayn	base、slash0、slash1	直接攻击	—	kayn.reaping-slash（dash_strike）	size_tier	growth_ranged_threshold	—
+法术	大型电击法术	lightning	normal、active0	lightning / global	—	lightning.escalating-lightning（spell_lightning）	deploy_ignore_structures、duration、技能1.cooldown、技能1.max_uses	—	—
+部队	璐璐	lulu	base、active0、pix	追踪弹体	—	lulu.wild-growth（permanent_growth）	size_tier	—	—
+部队	熔岩巨兽	malphite	base、armor、active0	直接攻击	—	malphite.ground-slam（nova）	size_tier	—	—
+部队	虚空先知	malzahar	base、active0、zone、summon、active1	追踪弹体	—	malzahar.nether-grasp（channeled_attack）、malzahar.void-swarm（summon）	size_tier	—	—
+部队	剑圣	masteryi	base、double、active0	直接攻击	—	masteryi.highlander（buff）	size_tier	—	—
+法术	中型雷电法术	medium_lightning	normal、active0	medium_lightning / global	—	medium_lightning.sky-splitter（spell_medium_lightning）	deploy_ignore_structures、duration、技能1.cooldown、技能1.max_uses	—	—
+法术	终极爆弹	mega_inferno_bomb	normal、active0	mega_inferno_bomb / global	—	mega_inferno_bomb.inferno-cannon（spell_mega_inferno_bomb）	deploy_ignore_structures、duration、技能1.cooldown、技能1.max_uses	—	—
+部队	近战兵	melee_minion	base、active0	直接攻击	—	melee_minion.hand-of-baron（buff）	selectable、size_tier	—	—
+部队	近战兵小队	melee_minion_squad	members、active0	square / melee_minion×4	—	melee_minion_squad.hand-of-baron（buff → melee_minion.hand-of-baron）	selectable、技能1.copy_member_buff、技能1.damage_multiplier、技能1.permanent、技能1.speed_multiplier、技能1.target_scope	—	—
+部队	小兵分队	minion_squad	members、active0	polygon / melee_minion×3 + ranged_minion×3	—	minion_squad.hand-of-baron（buff → melee_minion.hand-of-baron、ranged_minion.hand-of-baron）	selectable、技能1.attack_speed_multiplier、技能1.copy_member_buff、技能1.damage_multiplier、技能1.permanent、技能1.speed_multiplier、技能1.target_scope	—	—
+法术	镜像法术	mirror	mirror	mirror / 沿用复制卡	—	—	active_name、deploy_ignore_structures、deploy_zone、duration、radius	spell_windup	—
+部队	赏金猎人	missfortune	base、proc、active0	追踪弹体	—	missfortune.strut（buff）	size_tier	—	—
+部队	永恒梦魇	nocturne	base、active1、active0	直接攻击	—	nocturne.shroud-of-darkness（effect_shield）、nocturne.umbra-blades（empowered_attack）	attack_pattern、size_tier	—	—
+部队	狂战士	olaf	base、active0、active1	直接攻击	—	olaf.vicious-strikes（buff）、olaf.ragnarok（buff）	size_tier、技能1.target_scope、技能2.target_scope	—	—
+部队	奥恩	ornn	base、active0、wall	直接攻击	—	ornn.searing-charge（terrain_charge）	size_tier、技能1.charge_miss_recovery_time、技能1.charge_recovery_time	team_attack_boost_flight_delay、team_attack_boost_flight_max_duration、team_attack_boost_flight_speed、技能1.charge_end_animation_duration	—
+部队	潘森	pantheon	base、spear、slide、active0、full	直接攻击	—	pantheon.comet-spear（frontal）	size_tier	—	—
+建筑	凛冬之柱	pillar_of_ice	aura、active0	无常规攻击	—	pillar_of_ice.frozen-domain（buff）	can_attack、is_building	—	—
+部队	皮克斯	pix	base、active0	追踪弹体	—	pix.faerie-siphon（attack_lifesteal）	size_tier、技能1.target_scope	—	—
+法术	庇护清泉	pool_of_reflection	normal、active0	pool_of_reflection / global	—	pool_of_reflection.deepened-reflection（spell_pool_of_reflection）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+建筑	火药桶	powder_keg	death、active0	无常规攻击	—	powder_keg.volatile-powder（detonate）	can_attack、is_building	—	—
+建筑	女王巢穴	queen_nest	death、active0、empty	无常规攻击	空巢穴 / 无常规攻击	queen_nest.queen-s-wrath（summon）	is_building、换形.active_skills、换形.cost、换形.death_spawn_count、换形.description、换形.is_building、换形.transform_duration	—	—
+部队	远程兵	ranged_minion	base、active0	追踪弹体	—	ranged_minion.hand-of-baron（buff）	selectable、size_tier	—	—
+部队	远程兵小队	ranged_minion_squad	members、active0	polygon / ranged_minion×3	—	ranged_minion_squad.hand-of-baron（buff → ranged_minion.hand-of-baron）	selectable、技能1.attack_speed_multiplier、技能1.copy_member_buff、技能1.damage_multiplier、技能1.permanent、技能1.target_scope	—	—
+部队	虚空遁地兽	reksai	active0、base、emerge	直接攻击	—	reksai.queen-s-wrath（empowered_attack）	deploy_sweep_name、size_tier	—	—
+部队	峡谷先锋	rift_herald	base、rush、crash、active0	直接攻击	—	rift_herald.sweeping-strike（frontal）	size_tier、技能1.projectile_count	rush_push_duration、rush_push_mass_factor_max	—
+部队	沙漠玫瑰	samira	base、blade、active0	追踪弹体	—	samira.inferno-trigger（continuous_area）	size_tier	—	—
+建筑	草间人	scarecrow	base、active0	汲取	远古恐惧 / 汲取	scarecrow.dread-effigy（toggle_form）	attack_all_in_range、is_building、selectable、strike_type、换形.attack_all_in_range、换形.cost、换形.description、换形.is_building、换形.selectable、换形.size_tier	—	—
+部队	峡谷迅捷蟹	scuttle_crab	mend、death、active0	持续修复建筑	—	scuttle_crab.humility（nova）	can_attack、size_tier	—	—
+部队	腕豪	sett	base、right、active0	直接攻击	—	sett.haymaker（frontal）	interval、size_tier	—	—
+法术	攢聚雷	severing_bolt	normal、active0	severing_bolt / global	—	severing_bolt.severing-thunder（spell_severing_bolt）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+部队	恕瑞玛卫队	shurima_guard	base、active0	直接攻击	—	shurima_guard.sand-aegis（restoration_shield）	attack_pattern、size_tier、技能1.target_scope	—	—
+部队	炮车兵	siege_minion	base、active0	追踪弹体	—	siege_minion.hand-of-baron（buff）	selectable、size_tier	—	—
+部队	炮车部队	siege_minion_squad	members、active0	polygon / siege_minion×3	—	siege_minion_squad.hand-of-baron（buff → siege_minion.hand-of-baron）	selectable、技能1.copy_member_buff、技能1.damage_multiplier、技能1.permanent、技能1.target_scope	—	—
+部队	赛恩	sion	base、deathForm、active0	直接攻击	狂暴赛恩 / 直接攻击	sion.soul-furnace（explosive_shield）	size_tier、换形.size_tier	—	—
+部队	战争女神	sivir	base、active0	回旋弹	—	sivir.spell-shield（effect_shield）	size_tier	—	—
+法术	太阳耀斑	solar_flare	normal、active0、mark	solar_flare / global	—	solar_flare.sunlight（spell_solar_flare）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+部队	琴瑟仙女	sona	base、active0	追踪弹体	—	sona.crescendo（frontal）	size_tier、技能1.far_width、技能1.near_width、技能1.projectile_launch_delay、技能1.shape	技能1.projectile_collision_radius	—
+建筑	灵魂触手	soul_tentacle	base、active0	固定条形	—	soul_tentacle.faith-beyond-bounds（buff）	is_building	—	—
+法术	凝滞法术	stasis	normal、active0	stasis / global	—	stasis.friendly-favor（spell_stasis）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+法术	星芒凝汇	stellar_convergence	normal、active0、execute	stellar_convergence / global	—	stellar_convergence.black-hole-devour（spell_stellar_convergence）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+建筑	太阳圆盘	sun_disc	base、active0	追踪弹体	—	sun_disc.solar-aegis（area_shield）	is_building	—	—
+部队	超级兵	super_minion	base、active0	直接攻击	—	super_minion.hand-of-baron（buff）	selectable、size_tier	—	—
+部队	攻城部队	super_minion_squad	members、active0	line / super_minion×2	—	super_minion_squad.hand-of-baron（buff → super_minion.hand-of-baron）	selectable、技能1.copy_member_buff、技能1.damage_multiplier、技能1.permanent、技能1.shield、技能1.speed_multiplier、技能1.target_scope	—	—
+建筑	训练木桩	target_dummy	active0	无常规攻击	—	target_dummy.aftershock（aftershock）	can_attack、is_building	—	—
+部队	提莫	teemo	base、active0	追踪弹体	—	teemo.blinding-dart（empowered_attack）	size_tier	—	—
+建筑	荆棘喷射者	thorn_spitter	base、active0	追踪弹体	—	thorn_spitter.deadly-spines（buff）	is_building	—	—
+法术	浪潮法术	tidal_wave	normal、active0	tidal_wave / own_side	—	tidal_wave.surging-tides（spell_tidal_wave）	deploy_half_only、deploy_ignore_structures、技能1.cooldown、技能1.max_uses	—	—
+建筑	墓碑	tombstone	spawn、death、active0	无常规攻击	—	tombstone.gather-the-fallen（summon）	is_building	—	—
+部队	麦林炮手	tristana	base、active0	追踪弹体	—	tristana.rapid-fire（buff）	size_tier	—	—
+部队	蛮族之王	tryndamere	base、proc、active0	直接攻击	—	tryndamere.undying-rage（undying_rage）	size_tier	—	—
+部队	卡牌大师	twisted_fate	base、proc、active0	追踪弹体	—	twisted_fate.wild-cards（frontal）	size_tier、技能1.projectile_launch_delay、技能1.shape	技能1.projectile_collision_radius	技能1.arc_degrees 60.0 → 55.2
+部队	图奇	twitch	base、active0	追踪弹体	—	twitch.spray-and-pray（buff）	size_tier	—	—
+建筑	藤蔓鞭击者	vine_lasher	base、active0	直接攻击	—	vine_lasher.grasping-roots（buff）	is_building	—	—
+建筑	兹若特传送门	void_gate	spawn、active0	无常规攻击	—	void_gate.void-burst（summon）	can_attack、is_building	—	—
+部队	虚空迅捷蟹	void_scuttle_crab	mend、death、active0	持续修复建筑	—	void_scuttle_crab.return-to-the-void（self_sacrifice）	can_attack、size_tier	—	—
+部队	虚空兽	void_spawn	base、active0	自爆	—	void_spawn.void-empowerment（sacrifice_empower）	can_attack、size_tier、技能1.target_scope	—	—
+法术	虚空召唤	void_summoning	normal、active0	void_summoning / global	—	void_summoning.void-sacrifice（spell_void_summoning）	deploy_ignore_structures、技能1.cooldown、技能1.max_uses	spawn_radius_ratio	—
+部队	远程虚空鱼	voidfish_ranged	base、active0	追踪弹体	—	voidfish_ranged.void-regeneration（death_spawn）	selectable、size_tier、技能1.target_scope	—	—
+部队	远程虚空鱼大军	voidfish_ranged_army	base、active0	追踪弹体	—	voidfish_ranged_army.void-regeneration（death_spawn）	selectable、size_tier、技能1.target_scope	—	—
+部队	赵信	xin	base、deploy、active0、active1	直接攻击	—	xin.crescent-guard（nova）、xin.audacious-charge（movement_strike）	deploy_sweep_name、size_tier、技能2.charge_visual_duration	—	—
+部队	牧魂人	yorick	base、active0	直接攻击	—	yorick.last-rites（empowered_attack）	size_tier	—	—
+法术	电击法术	zap	normal、active0	zap / global	—	zap.multi-zap（spell_lightning）	deploy_ignore_structures、duration、技能1.cooldown、技能1.max_uses	—	—
+部队	爆破鬼才	ziggs	base、active0、execute	对地弹道	—	ziggs.bouncing-bomb（empowered_attack）	size_tier	—	—
+衍生	冰晶凤凰蛋	anivia_egg	rebirth	无常规攻击	—	—	size_tier、timed_revival_death_replacement_charges	—	—
+衍生	小菊	daisy	base、third	直接攻击	—	—	attack_pattern、size_tier	—	—
+衍生	暴怒雷克塞	enraged_reksai	base	出手时按自身范围取人	—	—	size_tier	—	—
+衍生	远古恐惧	fiddlesticks	base	汲取	—	—	attack_all_in_range、is_building、size_tier、strike_type	—	—
+衍生	雾行者	imp	base	直接攻击	—	—	size_tier	—	—
+衍生	正义天使（远程）	kayle_ranged	base、wave、active0	追踪弹体	—	kayle.celestial-blessing（buff）	size_tier	—	—
+衍生	影流刺客	kayn_assassin	base、slash0、slash1	直接攻击	—	kayn.reaping-slash（dash_strike）	size_tier	—	—
+衍生	拉亚斯特	kayn_slayer	base、slash0、slash1	直接攻击	—	kayn.reaping-slash（dash_strike）	heal_on_hit_name、on_hit_passive_name、size_tier	—	—
+衍生	虚空遁地兽	nest_reksai	base	直接攻击	—	—	size_tier	—	—
+衍生	狂战士（单只）	olaf_single	base、active0、active1	直接攻击	—	残暴打击（buff）、诸神黄昏（buff）	size_tier	—	—
+衍生	皮克斯（单只）	pix_single	base、active0	追踪弹体	—	仙灵汲取（attack_lifesteal）	size_tier	—	—
+衍生	黄沙士兵	sand_soldier	base、active0	直接攻击	—	黄沙庇护（restoration_shield）	size_tier	—	—
+衍生	提伯斯	tibbers	base、burn	直接攻击	—	—	size_tier	—	—
+衍生	虚空兽（单只）	void_spawn_single	base、active0	自爆	—	虚空强化（sacrifice_empower）	can_attack、size_tier、技能1.target_scope	—	—
+衍生	虚空鱼	voidfish	base	直接攻击	—	—	size_tier	—	—
+衍生	虚空鱼（远程）	voidfish_ranged_single	base、active0	追踪弹体	—	虚空再生（death_spawn）	size_tier	—	—
+衍生	虚灵	voidling	base	直接攻击	—	—	size_tier	—	—
+衍生	虚空蠕虫	voidmite	base	直接攻击	—	—	size_tier	—	—
