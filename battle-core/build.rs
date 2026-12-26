@@ -2,11 +2,11 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, fs};
 mod build_content;
+#[path = "src/classic/kinds.rs"]
+mod classic;
 #[allow(dead_code)]
 #[path = "src/control_rules.rs"]
 mod control_rules;
-#[path = "src/classic/kinds.rs"]
-mod kinds;
 #[path = "src/rule_fields.rs"]
 mod rule_fields;
 #[path = "src/rule_schema.rs"]
@@ -22,106 +22,6 @@ mod time;
 fn read(p: &str) -> Value {
     serde_json::from_slice(&fs::read(p).unwrap()).unwrap()
 }
-fn validate_rule(rule: &Value) -> Result<(), String> {
-    rule_validation::validate_fields(rule)?;
-    if rule.get("hp").is_some() {
-        for field in ["hp", "radius", "damage", "speed"] {
-            let n = rule[field]
-                .as_f64()
-                .ok_or_else(|| format!("missing or invalid {field}"))?;
-            if n < 0. || (matches!(field, "hp" | "radius") && n <= 0.) {
-                return Err(format!("invalid {field}: {n}"));
-            }
-        }
-    }
-    for field in [
-        "damage",
-        "inner_damage",
-        "objective_damage",
-        "inner_objective_damage",
-        "on_hit_structure_damage",
-        "form_first_attack_structure_damage",
-    ] {
-        if let Some(value) = rule.get(field) {
-            if !value.as_f64().is_some_and(|n| n.is_finite() && n >= 0.) {
-                return Err(format!("{field} must be a nonnegative number"));
-            }
-        }
-    }
-    for (ratio, fixed) in [
-        ("on_hit_max_health_ratio", "on_hit_structure_damage"),
-        (
-            "form_first_attack_health_ratio",
-            "form_first_attack_structure_damage",
-        ),
-    ] {
-        if rule.get(ratio).is_some()
-            && (rule.get(fixed).is_none() || !rule[ratio].as_f64().is_some_and(|v| v >= 0.))
-        {
-            return Err(format!("{ratio} needs its own {fixed}"));
-        }
-    }
-    if rule
-        .get("tick_interval")
-        .is_some_and(|v| !v.as_f64().is_some_and(|n| (n * 20.).round() >= 1.))
-    {
-        return Err("tick_interval must span at least one tick".into());
-    }
-    if let Some(policy) = rule.get("motion") {
-        for (kind, options) in policy.as_object().ok_or("motion expects a map")? {
-            if !matches!(
-                kind.as_str(),
-                "dash" | "blink" | "knockback" | "pull" | "forced"
-            ) {
-                return Err(format!("unknown motion {kind}"));
-            }
-            for (key, value) in options.as_object().ok_or("invalid motion options")? {
-                match key.as_str() {
-                    "cross_obstacles" if value.is_boolean() => (),
-                    "unstoppable" | "suppress_movement_slow" | "suppress_attraction"
-                        if kind == "dash" && value.is_boolean() =>
-                    {
-                        ()
-                    }
-                    "interrupt_on" if kind != "blink" => {
-                        control_rules::Blockers::parse(value, false)?;
-                    }
-                    _ => return Err(format!("invalid {kind} motion setting {key}")),
-                }
-            }
-        }
-    }
-    if let Some(triggers) = rule.get("defer_during") {
-        for (name, list) in triggers.as_object().ok_or("expected a trigger map")? {
-            if !matches!(
-                name.as_str(),
-                "summon" | "income" | "basic_production" | "timed_form" | "hit_form" | "forge"
-            ) {
-                return Err(format!("unknown trigger {name}"));
-            }
-            control_rules::Blockers::parse(list, false).map_err(|e| format!("{name}: {e}"))?;
-        }
-    }
-    for skill in rule["active_skills"].as_array().into_iter().flatten() {
-        if rule["type"] != "spell" {
-            rule_schema::CastDefinition::parse(skill)
-                .map_err(|e| format!("{}: {e}", skill["id"]))?;
-            serde_json::from_value::<kinds::SkillKind>(skill["kind"].clone())
-                .map_err(|e| format!("{}: {e}", skill["id"]))?;
-        }
-        validate_rule(skill)?;
-        use control_rules::SkillPhase;
-        for phase in [SkillPhase::Cast, SkillPhase::Traversal, SkillPhase::Channel] {
-            control_rules::Blockers::cast_interrupts(skill, phase)
-                .map_err(|e| format!("{}: {e}", skill["id"]))?;
-        }
-    }
-    if let Some(alternate) = rule.get("transformed_stats") {
-        validate_rule(alternate)?;
-    }
-    Ok(())
-}
-
 fn main() {
     let public = read("../content/catalog.json");
     let rules = read("../content/battle_rules.json");
@@ -144,10 +44,6 @@ fn main() {
             id == "mirror",
             r["spell_kind"] == "mirror",
             "{id}: invalid mirror mapping"
-        );
-        assert!(
-            id == "mirror" || r["cost"].as_u64().is_some_and(|v| v <= 10),
-            "invalid cost for {id}"
         );
         if card["type"] == "spell" {
             let kind = r["spell_kind"].as_str().unwrap();
@@ -178,10 +74,6 @@ fn main() {
                     "{key} total spell cost exceeds the wallet"
                 );
             }
-            assert!(spec["cost"].as_u64().is_some_and(|v| v <= 10), "{key} cost");
-            if let Some(uses) = spec["max_uses"].as_u64() {
-                assert!((1..=255).contains(&uses), "{key}: invalid uses");
-            }
         }
     }
     for (id, r) in rules.as_object().unwrap() {
@@ -190,81 +82,10 @@ fn main() {
             cards.contains(id.as_str()),
             "{id}: catalog membership differs from selectable"
         );
-        if r["type"] != "spell" && r.get("spawn_plan").is_none() {
-            assert!(r["hp"].is_number(), "missing body for {id}");
-        }
         rule_fields::validate(r)
             .and_then(|_| rule_fields::validate_references(&rules, r))
             .and_then(|_| rule_fields::validate_revival(&rules, id))
-            .and_then(|_| validate_rule(r))
             .unwrap_or_else(|e| panic!("{id}: {e}"));
-        for key in ["spawn_side", "death_spawn_side"] {
-            if let Some(value) = r.get(key) {
-                assert!(
-                    matches!(
-                        value.as_str(),
-                        Some("map_side" | "bilateral" | "below" | "center" | "ring")
-                    ),
-                    "{id}/{key}"
-                );
-            }
-        }
-        for key in [
-            "spawn_initial_delay",
-            "spawn_deploy_time",
-            "spawn_sequence_interval",
-            "spawn_distance",
-        ] {
-            assert!(
-                r.get(key)
-                    .is_none_or(|v| v.as_f64().is_some_and(|n| n >= 0.)),
-                "{id}/{key}"
-            );
-        }
-        if r.get("elixir_interval").is_some() {
-            assert!(
-                r["elixir_interval"].as_f64().is_some_and(|n| n > 0.)
-                    && r["elixir_amount"]
-                        .as_f64()
-                        .is_some_and(|n| n.fract() == 0. && (1.0..=10.0).contains(&n)),
-                "{id} income"
-            );
-        }
-        if r.get("death_heal_per_second").is_some() {
-            assert!(
-                r["death_heal_per_second"].as_f64().is_some_and(|n| n > 0.),
-                "{id} shrine heal rate"
-            );
-        }
-        if r.get("spawn_interval").is_some() {
-            let valid_member = |m: &Value| {
-                m["spawn_id"]
-                    .as_str()
-                    .is_some_and(|key| rules[key].is_object())
-                    && m.get("spawn_count")
-                        .is_none_or(|n| n.as_u64().is_some_and(|n| (1..=255).contains(&n)))
-            };
-            assert!(
-                r["spawn_interval"].as_f64().is_some_and(|v| v > 0.),
-                "{id} production interval"
-            );
-            if let Some(waves) = r.get("spawn_waves") {
-                assert!(
-                    waves.as_array().is_some_and(|ws| !ws.is_empty()
-                        && ws.iter().all(|w| w
-                            .as_array()
-                            .is_some_and(|ms| !ms.is_empty() && ms.iter().all(valid_member)))),
-                    "{id} spawn waves"
-                );
-            } else {
-                assert!(valid_member(r), "{id} spawn member");
-            }
-            assert!(
-                r.get("spawn_flight_duration")
-                    .is_none_or(|n| n.as_f64().is_some_and(|v| v > 0.)),
-                "{id} flight duration"
-            );
-        }
     }
     let maps = read("../content/maps.json");
     let modes = read("../content/modes.json");

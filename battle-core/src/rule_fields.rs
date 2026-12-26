@@ -614,6 +614,41 @@ fn spell_card(v: &Value) -> Result<(), String> {
     Ok(())
 }
 
+fn production(v: &Value) -> Result<(), String> {
+    for key in ["spawn_side", "death_spawn_side"] {
+        if let Some(value) = v.get(key) {
+            if !matches!(
+                value.as_str(),
+                Some("map_side" | "bilateral" | "below" | "center" | "ring")
+            ) {
+                return Err(format!("invalid {key}"));
+            }
+        }
+    }
+    if v.get("elixir_interval").is_some() {
+        require_positive(v, &["elixir_interval"])?;
+        if !v["elixir_amount"]
+            .as_f64()
+            .is_some_and(|n| n.fract() == 0. && (1.0..=10.0).contains(&n))
+        {
+            return Err("elixir_amount must be between 1 and 10 whole coins".into());
+        }
+    }
+    if v.get("death_heal_per_second").is_some() {
+        require_positive(v, &["death_heal_per_second"])?;
+    }
+    if v.get("spawn_interval").is_some() {
+        require_positive(v, &["spawn_interval"])?;
+        if v.get("spawn_waves").is_none() && v.get("spawn_id").is_none() {
+            return Err("production requires spawn_id or spawn_waves".into());
+        }
+        if v.get("spawn_flight_duration").is_some() {
+            require_positive(v, &["spawn_flight_duration"])?;
+        }
+    }
+    Ok(())
+}
+
 fn body_traits(v: &Value) -> Result<(), String> {
     for group in [
         &[
@@ -738,6 +773,7 @@ fn unit_body(v: &Value, alternate: bool) -> Result<(), String> {
         _ => (),
     }
     body_traits(v)?;
+    production(v)?;
     let body = crate::rule_schema::BodyFields::parse(v).map_err(|e| e.to_string())?;
     if body.hp <= 0 {
         return Err("hp must be positive".into());
@@ -833,6 +869,7 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
     {
         return Err("expected unit, building or spell type".into());
     }
+    crate::rule_validation::validate_fields(v)?;
     for (i, s) in v["active_skills"]
         .as_array()
         .into_iter()
@@ -841,6 +878,7 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
     {
         skill(s, v["spell_kind"].as_str(), formation)
             .and_then(|_| skill_context(v, s))
+            .and_then(|_| crate::rule_validation::validate_cast(s, spell))
             .map_err(|e| {
                 format!(
                     "active_skills[{i}] ({}): {e}",
@@ -854,7 +892,11 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
         .flatten()
         .enumerate()
     {
-        for (j, member) in wave.as_array().unwrap().iter().enumerate() {
+        let members = wave.as_array().unwrap();
+        if members.is_empty() {
+            return Err(format!("empty spawn_waves[{i}]"));
+        }
+        for (j, member) in members.iter().enumerate() {
             check(member, &[("spawn_id", "spawn_count")])
                 .map_err(|e| format!("spawn_waves[{i}][{j}].{e}"))?;
         }
