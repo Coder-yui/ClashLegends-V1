@@ -496,21 +496,28 @@ fn periodic_summon_has_a_visual_phase_even_without_an_audio_binding() {
     let owner = world
         .spawn(Team::Blue, Point::new(300., 300.), def)
         .unwrap();
-    for _ in 0..100 {
+    let ready = world.actors[&owner].ready_tick;
+    while world.tick < ready + 220 {
         world.step(&[]);
     }
     let events: Vec<_> = world.drain_events().collect();
-    assert!(events.iter().any(
-        |e| matches!(e.fact, Fact::ActionPhase { source, phase: "summon:start", .. }
-        if source.owner == owner && source.audio_cue("summon:start").is_none())
-    ));
-    assert_eq!(
-        events
-            .iter()
-            .filter(|e| matches!(e.fact, Fact::Summoned { source, .. } if source == owner))
-            .count(),
-        3
-    );
+    let starts = events.iter().filter_map(|e| match e.fact {
+        Fact::ActionPhase {
+            source,
+            phase: "summon:start",
+            ..
+        } if source.owner == owner => {
+            assert!(source.audio_cue("summon:start").is_none());
+            Some(e.tick - ready)
+        }
+        _ => None,
+    });
+    let births = events.iter().filter_map(|e| match e.fact {
+        Fact::Summoned { source, .. } if source == owner => Some(e.tick - ready),
+        _ => None,
+    });
+    assert_eq!(starts.collect::<Vec<_>>(), [40, 200]);
+    assert_eq!(births.collect::<Vec<_>>(), [40, 50, 60, 200, 210, 220]);
 }
 
 #[test]

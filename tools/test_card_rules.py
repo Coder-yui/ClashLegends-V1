@@ -56,3 +56,21 @@ class CardRuleTests(unittest.TestCase):
         self.assertIn("周围50", card["passives"][0]["description"])
         for display in (card, public):
             self.assertIn("造成250伤害并溅射。主击生效时回复150生命", display["skills"][0]["description"])
+
+    def test_periodic_and_active_summons_keep_their_own_clocks(self):
+        rule = self.rules["malzahar"]
+        rule.update(spawn_initial_delay=4, spawn_count=5, spawn_sequence_interval=0.75)
+        summon = rule["active_skills"][1]
+        summon.update(impact_delay=0.35, spawn_count=2, spawn_sequence_interval=0.2)
+        card, public = self.project("malzahar")
+        for text in (card["brief"], card["passives"][0]["description"]):
+            self.assertIn("部署完成4秒后", text)
+            self.assertIn("召唤5只虚灵，间隔0.75秒", text)
+        for display in (card, public):
+            active = next(s for s in display["skills"] if s["id"] == summon["id"])
+            self.assertIn("开始0.35秒后开启裂隙，以0.2秒间隔召唤2只虚灵", active["description"])
+
+    def test_reinforcement_delay_is_separate_from_unit_readiness(self):
+        self.rules["inhibitor"]["active_skills"][0].update(impact_delay=1.25, cost=3)
+        for display in self.project("inhibitor"):
+            self.assertIn("施放时消耗3金币，1.25秒后召唤1个可立即行动的超级兵", display["skills"][0]["description"])

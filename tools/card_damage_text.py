@@ -272,7 +272,16 @@ def apply_damage_text(card, key, rules):
         speed = cards["length"] / cards["projectile_flight_duration"]
         skill(0, f"无需目标，起手时锁定朝向。向前射出{count}张穿透牌，最外侧两张夹角{cards['arc_degrees']:g}度。"
               f"每张牌以{speed:g}/秒飞行{cards['length']:g}距离，对地对空，同一目标每次施法只受一次{cards['damage']:g}伤害。")
+    elif key == "inhibitor":
+        summon = rule["active_skills"][0]
+        skill(0, f"施放时消耗{summon['cost']}金币，{summon['impact_delay']:g}秒后召唤{summon['spawn_count']}个可立即行动的{rules[summon['spawn_id']]['name']}。"
+              "眩晕期间召唤继续，冰冻或凝滞会打断召唤，已花费的金币不返还。主动召唤不推进被动波次。")
     elif key == "malzahar":
+        if field == "brief":
+            wave = (f"部署完成{rule['spawn_initial_delay']:g}秒后开始召唤，此后每{rule['spawn_interval']:g}秒从脚下同一个固定裂隙"
+                    f"依次召唤{rule['spawn_count']}只{rules[rule['spawn_id']]['name']}，间隔{rule['spawn_sequence_interval']:g}秒。")
+            card[field] = "空中后排召唤法师。" + wave
+            passive("周期召唤", wave + "眩晕、冰冻、凝滞期间到期延后，解除后发出并重计周期。已发出的召唤不被打断。")
         summon = rule["active_skills"][1]
         skill(1, f"施法期间可以移动，不能攻击。动作开始{summon['impact_delay']:g}秒后开启裂隙，"
               f"以{summon['spawn_sequence_interval']:g}秒间隔召唤{summon['spawn_count']}只{rules[summon['spawn_id']]['name']}。")

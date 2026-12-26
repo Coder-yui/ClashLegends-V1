@@ -62,12 +62,6 @@ def public_card(card: dict, previous_skills: dict, rule: dict) -> dict:
     }
     if card_id == "pantheon":
         result["description"] = "可在河道外的全图合法地面部署，飞矛落地和滑行各造成一次范围伤害，普攻积攒红怒强化长枪。"
-    if card_id == "inhibitor":
-        ability = rule["active_skills"][0]
-        skills[0]["description"] = (
-            f"施放时消耗{ability['cost']}金币，{ability['impact_delay']:g}秒后召唤1个可立即行动的超级兵。"
-            "眩晕期间召唤继续，冰冻或凝滞会打断召唤，已花费的金币不返还。主动召唤不推进被动波次。"
-        )
     if card_id == "heal":
         skills[0]["image"] = previous_skills.get("heal.overheal", {}).get("image", "/play/media/battle/heal_1.webp")
     if rule.get("spell_kind") == "mirror":
