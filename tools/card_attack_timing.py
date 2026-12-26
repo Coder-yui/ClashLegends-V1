@@ -1,5 +1,5 @@
 """Derive the card information shown in preparation and the workbench from combat rules."""
-from card_damage_text import apply_damage_text
+from card_damage_text import apply_damage_text, double_strike_text
 from math import ceil, lcm
 import json
 from pathlib import Path
@@ -164,9 +164,10 @@ def enrich_card_timings(cards, rules, timings):
         elif key == "sett":
             passive("拳锋连击", LABEL + "：" + text(key) + "。",
                     "左拳造成 72 点伤害，右拳造成 108 点伤害。左拳出手后 0.60 秒出右拳，右拳出手后 1.40 秒出左拳。")
-        elif key in ("masteryi", "twisted_fate", "tryndamere"):
+        elif key == "masteryi":
+            passive("双重打击", "强化一击前摇 / 后摇 " + pairs([phases(key)[-1]]) + "。", double_strike_text(rule))
+        elif key in ("twisted_fate", "tryndamere"):
             name, description = {
-                "masteryi": ("双重打击", "每第三次攻击追加一次半额伤害。"),
                 "twisted_fate": ("第五击", "每第五次普通攻击造成 1.5 倍伤害。"),
                 "tryndamere": ("战斗狂怒", None),
             }[key]
