@@ -36,7 +36,7 @@ impl Battle {
         self.expire_statuses();
         self.advance_forms();
         self.card_form_step();
-        self.aura_heal_step();
+        self.advance_passives();
         self.advance_card_states();
         self.advance_casts();
         self.advance_zones();
@@ -156,10 +156,18 @@ impl Battle {
                     .approach_while_locked(a, self.map.width / 2., self.tick)
                     .unwrap_or(Activity::Channeling);
             } else if a
-                .def
-                .rules
-                .is_some_and(|s| s.get("returning_attack_distance").is_some())
-                && self.shots.iter().any(|p| p.owner == a.id)
+                .card_state
+                .mobility
+                .prepared_charge
+                .is_some_and(|p| p.inherited.is_some())
+            {
+                // The targeted dash is scheduled by the next specialist pass.
+                // Do not re-start the ordinary swing that it just replaced.
+                a.activity = Activity::WaitingToAttack;
+            } else if matches!(
+                a.def.weapon.delivery,
+                crate::Delivery::Line { returns: true, .. }
+            ) && self.shots.iter().any(|p| p.owner == a.id)
             {
                 a.activity = Activity::Recover;
             } else {
@@ -171,6 +179,9 @@ impl Battle {
                     &mut out,
                 )
             }
+            // A replacement either started its own windup or lost its claim.
+            // Never carry the distance allowance through a lock or a pursuit.
+            a.replacement_target = None;
             a.check_sleep_delay(&view, self.tick);
             a.update_attack_pose(self.tick);
             let cycle = out.facts[start..]
@@ -185,6 +196,9 @@ impl Battle {
         }
         self.next_id = out.next_id;
         self.classic.attack_waves.extend(out.waves);
+        for segment in out.delayed {
+            self.classic.casts.push(segment);
+        }
         self.shots.extend(out.shots);
         for f in out.facts {
             self.emit(f)
@@ -192,11 +206,13 @@ impl Battle {
         for (source, target, damage) in out.sacrifices {
             self.queue_sacrifice(source, target, damage);
         }
-        self.commit(out.health);
+        self.effect_paths.extend(out.traces);
+        self.commit_impacts(out.impacts);
     }
 
     fn move_and_resolve_hits(&mut self) {
         let mut facts = vec![];
+        self.clip_rushes();
         movement::advance(&self.map, &mut self.actors, self.tick, &mut facts);
         for f in facts {
             self.emit(f)

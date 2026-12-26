@@ -435,7 +435,7 @@ fn apex_slot_uses_original_windup_ratio_for_both_shots() {
             assert_eq!(swing.windup_units, if interval == 20 { 5760 } else { 8641 });
             let p = g.battle.shots.iter().find(|p| p.owner == id).unwrap();
             assert_eq!(
-                (p.born, p.damage, p.attack_sound.empowered),
+                (p.born, p.damage, p.attack_context.empowered),
                 (release, if laser { 240 } else { 130 }, laser)
             );
             while g.tick() < release + u64::from(interval) {
@@ -443,7 +443,7 @@ fn apex_slot_uses_original_windup_ratio_for_both_shots() {
             }
             let next = g.battle.shots.iter().find(|p| p.owner == id).unwrap();
             assert_eq!(
-                (next.born, next.damage, next.attack_sound.empowered),
+                (next.born, next.damage, next.attack_context.empowered),
                 (g.tick(), 130, false)
             );
         }
@@ -451,7 +451,7 @@ fn apex_slot_uses_original_windup_ratio_for_both_shots() {
 }
 
 #[test]
-fn apex_upgrades_unreleased_swing_and_preserves_recovery_and_inflight_shell() {
+fn apex_restarts_windup_or_clears_recovery_and_keeps_the_inflight_shell() {
     for after in [4, 10] {
         let (mut g, id, center) = ready_apex();
         let mut dummy = target_dummy(1000);
@@ -473,7 +473,7 @@ fn apex_upgrades_unreleased_swing_and_preserves_recovery_and_inflight_shell() {
             g.step(&[]);
         }
         cast(&mut g).unwrap();
-        while g.tick() < start + 50 {
+        while g.tick() < start + 54 {
             g.step(&[]);
         }
         let shots: Vec<_> = g
@@ -482,7 +482,14 @@ fn apex_upgrades_unreleased_swing_and_preserves_recovery_and_inflight_shell() {
                 matches!(e.fact, Fact::Fired(owner, _, _) if owner == id).then(|| e.tick - start)
             })
             .collect();
-        assert_eq!(shots, [8, 38]);
+        assert_eq!(
+            shots,
+            if after == 4 {
+                vec![12, 42]
+            } else {
+                vec![8, 18, 48]
+            }
+        );
         assert_eq!(g.battle.actors[&target].hp, 630);
         // At exactly 40 + body radius both the rectangle and the explosion touch.
         assert_eq!(
@@ -602,7 +609,7 @@ fn apex_laser_locks_the_release_line_and_pierces_each_ground_body_once() {
             assert_eq!(p.release_facing, Point::new(0., -1.));
             assert_eq!(p.position, center + Point::new(0., -45.));
             assert_eq!(p.radius, 40.);
-            assert!(p.attack_sound.empowered);
+            assert!(p.attack_context.empowered);
             assert_eq!(p.target, 0);
             g.battle.actors.get_mut(&moving).unwrap().pos.x += 80.;
         }
@@ -1064,4 +1071,43 @@ fn pillar_pays_once_and_stasis_alone_pauses_its_passive_and_decay() {
         g.step(&[]);
     }
     assert_eq!(g.battle.actors[&id].hp, hp - 30);
+}
+
+#[test]
+fn tower_damage_pose_and_debris_share_inclusive_thresholds_and_skip_intermediate_stages() {
+    for (before, after, expected, effect) in [
+        (300, 201, 0, None),
+        (201, 200, 1, Some("tower_break_1")),
+        (200, 101, 1, None),
+        (101, 100, 2, Some("tower_break_2")),
+        (300, 50, 2, Some("tower_break_2")),
+        (300, 0, 0, None),
+    ] {
+        let mut field = practice_field();
+        let tower = UnitDef {
+            key: "princess_tower",
+            hp: 300,
+            ..UnitDef::ranged()
+        };
+        let id = field
+            .spawn(Team::Red, Point::new(360., 400.), tower)
+            .unwrap();
+        field.actors.get_mut(&id).unwrap().hp = before;
+        field.commit(vec![crate::vitals::Change::new(0, id, after - before)]);
+        for team in [Team::Red, Team::Blue] {
+            let frame = field.snapshot_for(team);
+            let unit = frame.units.iter().find(|u| u.id == id);
+            assert_eq!(
+                unit.and_then(|u| u.visual.tower_stage),
+                (after > 0).then_some(expected)
+            );
+        }
+        let effects: Vec<_> = field
+            .effect_paths
+            .iter()
+            .filter(|p| p.owner == id && p.kind.starts_with("tower_break"))
+            .map(|p| p.kind)
+            .collect();
+        assert_eq!(effects, effect.into_iter().collect::<Vec<_>>());
+    }
 }

@@ -524,6 +524,61 @@ fn resistance_events_follow_target_visibility_and_use_the_delivery_cursor() {
 }
 
 #[test]
+fn a_release_without_a_remaining_reference_is_visible_only_with_its_source() {
+    let mut world = Battle::new(Arena::classic()).unwrap();
+    let source = world
+        .spawn(Team::Blue, Point::new(380., 900.), UnitDef::melee())
+        .unwrap();
+    let field = world.snapshot();
+    let mut stream = Stream::default();
+    let events = [
+        Fact::AttackReleased {
+            skill: None,
+            attack: Default::default(),
+            missed: true,
+            source,
+            target: 0,
+            start: 0,
+        },
+        Fact::Missed { source, target: 0 },
+        Fact::AttackReleased {
+            skill: None,
+            attack: Default::default(),
+            missed: true,
+            source: 9999,
+            target: 0,
+            start: 0,
+        },
+        Fact::Missed {
+            source: 9999,
+            target: 0,
+        },
+        Fact::AttackReleased {
+            skill: None,
+            attack: Default::default(),
+            missed: true,
+            source,
+            target: 9999,
+            start: 0,
+        },
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(n, fact)| Event {
+        tick: field.tick,
+        sequence: n as u64 + 1,
+        fact,
+    })
+    .collect::<Vec<_>>();
+    stream.advance(&field, &events, &[]);
+    let history = stream.history();
+    let encoded = json!(history.since(Some(0)));
+    assert_eq!(history.cursor, 2);
+    assert_eq!(encoded["events"][0]["fact"]["kind"], "attackReleased");
+    assert_eq!(encoded["events"][1]["fact"]["kind"], "missed");
+}
+
+#[test]
 fn blind_miss_keeps_the_attacker_and_expires_without_incrementing_the_cursor() {
     let mut world = Battle::new(Arena::classic()).unwrap();
     let source = world

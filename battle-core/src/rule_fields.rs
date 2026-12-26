@@ -12,6 +12,7 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     attack_knockback_max_mass attack_lifesteal_ratios attack_passive_multipliers attack_pattern
     attack_pellet_arc attack_pellet_distance attack_pellets attack_recovery_cancel_every_hits
     attack_recovery_cancel_window attack_self_radius attack_stun_durations attack_wave_damage
+    release_tolerance strike_type
     attack_wave_delay attack_wave_max_scale attack_wave_near_width attack_wave_speed
     attack_wave_tail_distance auto_pull_break_range auto_pull_duration auto_pull_flight
     auto_pull_min_range auto_pull_range auto_pull_windup ballistic_attack bleed_damage_per_second
@@ -60,7 +61,7 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     skill_resource_kill_gain skill_resource_max skill_resource_move_per_stack
     skill_resource_passive spawn_count spawn_deploy_time spawn_distance spawn_flight_duration
     spawn_id spawn_initial_delay spawn_interval spawn_sequence_interval spawn_side spawn_waves
-    splash_radius stealth_delay structure_assist_window structure_attack_multiplier
+    splash_on_release splash_radius stealth_delay structure_assist_window structure_attack_multiplier
     structure_execute_ratio structure_haste_attack_speed structure_haste_duration
     structure_haste_speed_bonus structure_mend_per_second summon_prefer_outward
     team_attack_boost_first_delay team_attack_boost_forge_duration team_attack_boost_interval
@@ -114,7 +115,7 @@ fn mechanism(kind: &str) -> Option<Fields> {
         "dual_form" => ("cast_duration damage impact_delay length transform_cast_duration transform_impact_delay", "from_center ground_only stun_duration width"),
         "effect_shield" => ("cast_duration duration impact_delay", "block_attack_speed_multiplier block_haste_duration block_heal"),
         "empowered_attack" => ("strike_type", "attack_count blind_charges bounce_count bounce_distance cast_duration cleave_damage
-    cleave_radius empowered_damage_multiplier empowered_speed_multiplier heal_ratio hit_heal
+    cleave_radius empowered_damage_multiplier empowered_speed_multiplier heal_ratio hit_heal target_area_radius
     damage impact_delay length projectile_piercing projectile_speed radius stun_duration width"),
         "explosive_shield" => ("cast_duration damage impact_delay radius shield shield_duration", "ground_only"),
         "forward_area" => ("cast_duration damage impact_delay radius", "forward_distance full_resource_cast_duration full_resource_impact_delay
@@ -183,7 +184,7 @@ const FLAGS: &str =
     projectile_spawn_at_edge projectile_stop_on_hit radius_from_attack_range
     requires_full_resource resource_consume_only_full river_traversal sacrifice_source selectable
     shield_decay shield_on_cast_start shockwave_full_only skill_resource_block_during_cast
-    skill_resource_passive summon_prefer_outward terrain_traversal tower_ruin_foundation
+    skill_resource_passive splash_on_release summon_prefer_outward terrain_traversal tower_ruin_foundation
     transform_source unlimited_uses untargetable uses_skill_resource";
 
 const NAMES: &str =
@@ -269,6 +270,8 @@ fn check(v: &Value, scopes: &[Fields]) -> Result<(), String> {
                 "heal_every_hits" => value.as_u64().is_some_and(|n| n > 0),
                 "projectile_count" => value.as_u64().is_some_and(|n| n <= 255),
                 "max_uses"
+                | "attack_count"
+                | "bounce_count"
                 | "attack_pellets"
                 | "magazine_size"
                 | "deployment_count"
@@ -326,16 +329,95 @@ fn skill(v: &Value, spell: Option<&str>, formation: bool) -> Result<(), String> 
     {
         return Err("missing cast_duration".into());
     }
-    if v["kind"] == "empowered_attack"
-        && v["projectile_piercing"] == true
-        && !["length", "width", "projectile_speed", "damage"]
-            .iter()
-            .all(|k| v[*k].as_f64().is_some_and(|x| x > 0.))
-    {
-        return Err("piercing attack needs length, width, projectile_speed and damage".into());
-    }
     if v["independent_on_creation"] == true && v.get("result_creation_delay").is_none() {
         return Err("missing result_creation_delay".into());
+    }
+    if kind == "empowered_attack" {
+        let area = v.get("target_area_radius").is_some();
+        let cleave = v.get("cleave_radius").is_some();
+        let pierce = v["projectile_piercing"] == true;
+        let bounce = v.get("bounce_count").is_some();
+        if [area, cleave, pierce, bounce]
+            .into_iter()
+            .filter(|&x| x)
+            .count()
+            > 1
+        {
+            return Err("conflicting empowered attack shapes".into());
+        }
+        if !cleave && v.get("cleave_damage").is_some() {
+            return Err("missing cleave_radius".into());
+        }
+        if pierce {
+            require_positive(v, &["length", "width", "projectile_speed", "damage"])?;
+        }
+        if bounce || v.get("bounce_distance").is_some() {
+            require_positive(v, &["bounce_count", "radius", "bounce_distance"])?;
+        }
+    }
+    Ok(())
+}
+
+fn require_positive(v: &Value, keys: &[&str]) -> Result<(), String> {
+    for key in keys {
+        if !v[*key].as_f64().is_some_and(|x| x > 0.) {
+            return Err(format!("missing or nonpositive {key}"));
+        }
+    }
+    Ok(())
+}
+
+/// Reject combinations where one delivery would silently shadow another
+/// in units::from_stats, Attack::area or Attack::deliver. A continuous drain may
+/// target all enemies without firing a volley.
+fn attack_delivery(v: &Value) -> Result<(), String> {
+    let has = |key: &str| v.get(key).is_some();
+    let strip = has("fixed_attack_length") || has("fixed_attack_width");
+    let around = has("attack_self_radius");
+    let union = v["splash_on_release"] == true;
+    let scatter = has("attack_pellets");
+    let returns = has("returning_attack_distance");
+    let ground = v["ballistic_attack"] == true;
+    let volley = v["attack_all_in_range"] == true;
+    if [strip, around, union, scatter, returns, ground, volley]
+        .into_iter()
+        .filter(|&x| x)
+        .count()
+        > 1
+    {
+        return Err("conflicting attack deliveries".into());
+    }
+    if strip {
+        require_positive(v, &["fixed_attack_length", "fixed_attack_width"])?;
+    }
+    if around {
+        require_positive(v, &["attack_self_radius"])?;
+    }
+    if (strip || around) && v["splash_radius"].as_f64().is_some_and(|n| n > 0.) {
+        return Err("splash_radius is ignored by a fixed strip or self area".into());
+    }
+    if union
+        && !v["active_skills"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|s| {
+                s["kind"] == "empowered_attack" && s["radius"].as_f64().is_some_and(|r| r > 0.)
+            })
+    {
+        require_positive(v, &["splash_radius"])?;
+    }
+    if scatter || has("attack_pellet_arc") || has("attack_pellet_distance") {
+        require_positive(v, &["attack_pellets", "attack_pellet_distance"])?;
+        if v["attack_pellet_arc"].as_f64().is_some_and(|n| n > 360.) {
+            return Err("attack_pellet_arc exceeds 360 degrees".into());
+        }
+    }
+    if returns {
+        require_positive(v, &["returning_attack_distance"])?;
+    }
+    if ground || scatter || returns || (volley && v["is_continuous_attack"] != true) {
+        require_positive(v, &["projectile_speed"])?;
     }
     Ok(())
 }
@@ -360,6 +442,26 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
                 (if alternate { "" } else { "type cost" }, ""),
             ],
         )?;
+        attack_delivery(v)?;
+        if v.get("rage_crit_multiplier").is_some() {
+            require_positive(
+                v,
+                &[
+                    "rage_crit_multiplier",
+                    "skill_resource_max",
+                    "skill_resource_hit_gain",
+                ],
+            )?;
+            if v["skill_resource_attack_gain"]
+                .as_f64()
+                .is_some_and(|n| n > 0.)
+            {
+                return Err("rage requires a hit, not skill_resource_attack_gain".into());
+            }
+        }
+        if v.get("close_attack_speed_multiplier").is_some() {
+            require_positive(v, &["close_attack_range", "close_attack_speed_multiplier"])?;
+        }
         let body = crate::rule_schema::BodyFields::parse(v).map_err(|e| e.to_string())?;
         if body.hp <= 0 {
             return Err("hp must be positive".into());
@@ -496,6 +598,44 @@ mod tests {
                 let error = validate_references(&rules, &value).unwrap_err();
                 assert!(error.contains(path), "{error}");
             }
+        }
+    }
+
+    #[test]
+    fn ambiguous_deliveries_and_incomplete_shapes_fail_at_import() {
+        let catalog: Value =
+            serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+        for (card, field, value) in [
+            ("soul_tentacle", "fixed_attack_width", json!(0)),
+            ("soul_tentacle", "attack_self_radius", json!(80)),
+            ("hecarim", "splash_radius", json!(80)),
+            ("enraged_reksai", "splash_radius", json!(0)),
+            ("graves", "attack_pellet_distance", json!(0)),
+            ("graves", "returning_attack_distance", json!(80)),
+            ("ziggs", "attack_all_in_range", json!(true)),
+            ("sivir", "ballistic_attack", json!(true)),
+            ("samira", "close_attack_speed_multiplier", json!(0)),
+            ("tryndamere", "skill_resource_attack_gain", json!(1)),
+            ("tryndamere", "skill_resource_hit_gain", json!(0)),
+            ("tryndamere", "skill_resource_max", json!(0)),
+        ] {
+            let mut rule = catalog[card].clone();
+            rule[field] = value;
+            assert!(validate(&rule).is_err(), "{card}.{field}");
+        }
+        for (key, value) in [
+            ("bounce_count", json!(256)),
+            ("bounce_count", json!(1.5)),
+            ("bounce_distance", json!(0)),
+            ("attack_count", json!(0)),
+            ("cleave_radius", json!(10)),
+        ] {
+            let mut rule = catalog["ziggs"].clone();
+            rule["active_skills"][0][key] = value;
+            assert!(
+                validate(&rule).unwrap_err().contains("active_skills[0]"),
+                "{key}"
+            );
         }
     }
 

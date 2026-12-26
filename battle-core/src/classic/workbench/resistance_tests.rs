@@ -325,7 +325,7 @@ fn dodge_precedes_shields_and_on_hit_effects_but_accepts_skill_strikes() {
     };
     for i in 0..7 {
         if i == 1 {
-            hit.ability = Some(&roster::rules()["apex_turret"]["active_skills"][0]);
+            hit.ability = Some(&roster::rules()["blitzcrank"]["active_skills"][0]);
         }
         b.commit(vec![Change::attack(victim, id, 50, hit)]);
     }
@@ -335,6 +335,7 @@ fn dodge_precedes_shields_and_on_hit_effects_but_accepts_skill_strikes() {
     assert_eq!(cues(&mut w, id), vec![Resistance::Dodge; 7]);
     let b = &mut w.game.battle;
     for (card, skill) in [
+        ("apex_turret", "apex_turret.hextech-piercing-laser"),
         ("malzahar", "malzahar.nether-grasp"),
         ("teemo", "teemo.blinding-dart"),
         ("darius", "darius.noxian-guillotine"),
@@ -370,7 +371,7 @@ fn dodge_precedes_shields_and_on_hit_effects_but_accepts_skill_strikes() {
 }
 
 #[test]
-fn a_blinded_area_attack_misses_once_before_splitting_into_recipients() {
+fn a_skill_classified_spin_ignores_blind_for_all_recipients() {
     let (mut w, id) = ready("hecarim", "hecarim.spirit-of-dread");
     let targets = [340., 420.].map(|x| {
         w.deploy("training_unit_dummy", None, Team::Red, Point::new(x, 840.))
@@ -392,21 +393,8 @@ fn a_blinded_area_attack_misses_once_before_splitting_into_recipients() {
             _ => None,
         })
         .collect();
-    assert_eq!(misses.len(), 1);
-    assert!(targets.contains(&misses[0]));
-    assert!(targets
-        .iter()
-        .all(|t| w.game.battle.actors[t].hp == 1_000_000));
-    // Prove both targets actually lie in the area of the next normal swing.
-    for _ in 0..80 {
-        w.step();
-        if targets
-            .iter()
-            .any(|t| w.game.battle.actors[t].hp < 1_000_000)
-        {
-            break;
-        }
-    }
+    assert!(misses.is_empty());
+    assert!(w.game.battle.actors[&id].blind > 0);
     assert!(targets
         .iter()
         .all(|t| w.game.battle.actors[t].hp < 1_000_000));

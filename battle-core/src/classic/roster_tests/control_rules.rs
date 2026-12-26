@@ -48,7 +48,12 @@ fn the_same_cast_obeys_its_configured_protection_and_preserves_committed_hits() 
             ctx,
             spec,
             due: 4,
-            stage: Stage::ExtraHit(victim, 11),
+            stage: Stage::ExtraHit(
+                victim,
+                11,
+                crate::combat::StrikeType::Basic,
+                Default::default(),
+            ),
         });
         match cause {
             Cause::Knockback => {
@@ -172,17 +177,15 @@ fn channel_obeys_its_own_protection_on_contact_and_subsequent_ticks() {
         .unwrap();
     let sk = Box::leak(Box::new(json!({"kind":"channeled_attack","duration":2,
         "uninterruptible_by":[], "channel_uninterruptible_by":["stun"]})));
-    field.attack_landed(
+    field.commit(vec![crate::vitals::Change::attack(
         owner,
         target,
+        1,
         Attack {
             ability: Some(sk),
             ..Default::default()
         },
-        1,
-        1,
-        &mut vec![],
-    );
+    )]);
     field.control(owner, Control::Stun, 20).unwrap();
     field.step(&[]);
     assert!(field.actors[&owner].card_state.cast.channel.is_some());

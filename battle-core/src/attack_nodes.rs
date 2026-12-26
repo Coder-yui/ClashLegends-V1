@@ -53,13 +53,9 @@ pub(crate) fn select(
     first_cycle: bool,
 ) -> Option<(&'static str, &'static Node)> {
     let roles = CATALOG.get(a.def.key)?.roles(a.card_state.forms.changed);
-    // Hyper Charge speeds up the stance opener without replacing its attack.
-    // An unrelated shield must not select a burst shot.
-    let buff_attack = if a.def.key == "jayce" {
-        a.hyper_charge_until(tick).is_some()
-    } else {
-        a.active_skill_buff(tick)
-    };
+    let buff_attack = a
+        .burst_attack(tick)
+        .unwrap_or_else(|| a.active_skill_buff(tick));
     for (role, applies) in [
         ("empowered_attack", a.card_state.attacks.empowered.is_some()),
         ("first_strike_attack", first_cycle),

@@ -11,7 +11,7 @@ fn aatrox_passive_hit_uses_the_contact_line_even_when_the_attacker_faces_elsewhe
         .unwrap();
     field.actors.get_mut(&source).unwrap().facing = Point::new(-1., 0.);
     for passive in [true, false] {
-        let contact = crate::AttackSound {
+        let contact = crate::AttackContext {
             passive,
             ..Default::default()
         };
@@ -176,7 +176,13 @@ fn corrosion_checks_contact_at_landing_and_only_the_skill_adds_a_burst() {
                 actors[&late].effective_slows(),
                 (if (8..21).contains(&tick) { 800 } else { 1000 }, 1000)
             );
-            for id in [ally, protected, departed] {
+            // Blocking the initial slow/burst grants no immunity to later pulses.
+            assert_eq!(actors[&protected].hp, 1000 - hits * 60);
+            assert_eq!(
+                actors[&protected].effective_slows(),
+                (if (15..107).contains(&tick) { 800 } else { 1000 }, 1000)
+            );
+            for id in [ally, departed] {
                 assert_eq!(actors[&id].hp, 1000);
                 assert_eq!(actors[&id].effective_slows(), (1000, 1000));
             }
@@ -1019,6 +1025,7 @@ fn windup_transfer_keeps_only_compatible_delivery_and_target_bonuses() {
                     source,
                     target,
                     start,
+                    ..
                 } if source == id => Some((target, start, e.tick)),
                 _ => None,
             })
@@ -1124,8 +1131,8 @@ fn batch_healing_cannot_rescue_a_lethal_hit_or_steal_shielded_or_excess_damage()
         b.actors.get_mut(&c).unwrap().shields.add(5, 100);
         let mut changes = vec![
             Change::new(a, a, 20),
-            Change::drain(source, a, 10, 500),
-            Change::drain(source, c, 8, 500),
+            Change::drain(source, a, 10, 500, Some(0)),
+            Change::drain(source, c, 8, 500, Some(0)),
             Change::new(c, source, -10),
         ];
         if reverse {
@@ -1173,9 +1180,9 @@ fn competing_hits_spend_shields_and_credit_the_lethal_contact_once() {
         target.hp = 5;
         target.shields.add(3, 100);
         b.commit(vec![
-            Change::drain(first, victim, 5, 1000),
-            Change::drain(second, victim, 5, 1000),
-            Change::drain(first, victim, 5, 1000),
+            Change::drain(first, victim, 5, 1000, Some(0)),
+            Change::drain(second, victim, 5, 1000, Some(0)),
+            Change::drain(first, victim, 5, 1000, Some(0)),
         ]);
         assert_eq!(b.actors[&first].hp, 82);
         assert_eq!(b.actors[&second].hp, 83);
@@ -1194,5 +1201,137 @@ fn competing_hits_spend_shields_and_credit_the_lethal_contact_once() {
             })
             .collect();
         assert_eq!(contacts, [(first, 3, 2, false), (second, 0, 3, true)]);
+    }
+}
+
+#[test]
+fn independent_spell_pulses_recheck_defense_including_shields_gained_mid_field() {
+    for (key, kind, choice, damage) in [
+        ("zap", spells::CardSpell::Zap, Some(0), 55),
+        ("corrosion", spells::CardSpell::Corrosion, None, 60),
+        ("stellar_convergence", spells::CardSpell::Stellar, None, 6),
+    ] {
+        let mut g = game(key, 0);
+        let center = Point::new(340., 820.);
+        let victim = g
+            .battle
+            .spawn(Team::Red, center, target_dummy(1000))
+            .unwrap();
+        let other = g
+            .battle
+            .spawn(Team::Red, center, target_dummy(1000))
+            .unwrap();
+        let cast = spells::SpellCast::new(&mut g, key, choice, kind, Team::Blue, center);
+        g.spells.push(cast);
+        let mut pulses = 0;
+        for tick in 0..=110 {
+            g.battle.tick = tick;
+            let before = g.battle.actors[&other].hp;
+            let mut changes = vec![];
+            g.tick_spells(&mut changes);
+            g.battle.commit(changes);
+            if before == g.battle.actors[&other].hp {
+                continue;
+            }
+            pulses += 1;
+            if pulses == 1 {
+                assert_eq!(g.battle.actors[&victim].hp, g.battle.actors[&other].hp);
+                g.battle
+                    .actors
+                    .get_mut(&victim)
+                    .unwrap()
+                    .effect_shield_until = 200;
+            } else {
+                assert_eq!(g.battle.actors[&victim].effect_shield_until, 0, "{key}");
+                assert_eq!(
+                    g.battle.actors[&victim].hp - g.battle.actors[&other].hp,
+                    damage,
+                    "{key}"
+                );
+            }
+            if pulses == 3 {
+                break;
+            }
+        }
+        assert_eq!(pulses, if key == "zap" { 2 } else { 3 }, "{key}");
+    }
+}
+
+#[test]
+fn a_distant_scatter_shot_cannot_change_the_order_of_damage_and_mending() {
+    for scatter in [false, true] {
+        for hp in [10, 11] {
+            let mut b = practice_field();
+            let mut mend = target_dummy(100);
+            mend.action = crate::Action::Mend { per_second: 40 };
+            let mut strike = target_dummy(100);
+            strike.action = crate::Action::Strike {
+                damage: 10,
+                windup: 1,
+                interval: 10,
+            };
+            let victim = b.spawn(Team::Blue, Point::new(200., 200.), mend).unwrap();
+            b.actors.get_mut(&victim).unwrap().hp = hp;
+            b.spawn(Team::Red, Point::new(240., 200.), strike).unwrap();
+            if scatter {
+                b.spawn(Team::Blue, Point::new(680., 700.), units::unit("graves"))
+                    .unwrap();
+                let mut body = target_dummy(1000);
+                body.radius = 40.;
+                b.spawn(Team::Red, Point::new(800., 700.), body).unwrap();
+            }
+            b.step(&[]);
+            assert_eq!(
+                b.events
+                    .iter()
+                    .any(|e| matches!(e.fact, Fact::ProjectileHit { .. })),
+                scatter
+            );
+            assert_eq!(
+                b.actors.get(&victim).map(|a| a.hp),
+                (hp > 10).then_some(3),
+                "scatter={scatter}, hp={hp}"
+            );
+        }
+    }
+}
+
+#[test]
+fn effect_shield_blocks_one_skill_but_its_heal_waits_for_the_damage_batch() {
+    let rules = roster::rules();
+    for hp in [160, 161] {
+        let mut b = practice_field();
+        let caster = b
+            .spawn(Team::Blue, Point::new(300., 300.), units::unit("malphite"))
+            .unwrap();
+        let victim = b
+            .spawn(Team::Red, Point::new(380., 300.), units::unit("sivir"))
+            .unwrap();
+        b.actors.get_mut(&victim).unwrap().hp = hp;
+        let mut changes = Vec::new();
+        b.card_ability(
+            b.context(victim),
+            &rules["sivir"]["active_skills"][0],
+            &mut changes,
+        );
+        for _ in 0..2 {
+            b.nova(
+                b.context(caster),
+                &rules["malphite"]["active_skills"][0],
+                &mut changes,
+            );
+        }
+        b.commit(changes);
+        assert_eq!(
+            b.actors.get(&victim).map(|a| a.hp),
+            (hp > 160).then_some(121)
+        );
+        assert_eq!(
+            b.events
+                .iter()
+                .filter(|e| matches!(e.fact, Fact::EffectBlocked(id) if id == victim))
+                .count(),
+            1
+        );
     }
 }

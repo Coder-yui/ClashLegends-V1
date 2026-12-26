@@ -4,6 +4,7 @@ use super::scene::Scene;
 use clash_battle_core::{Event, Fact, Id, Point, Snapshot};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 // 0.8 s at 20 Hz. Mirrored in web/src/field/combat-text.ts.
 const COMBAT_TEXT_TICKS: u64 = 16;
@@ -20,6 +21,8 @@ pub(super) struct Visuals {
     solar_shields: BTreeSet<Id>,
     spell_tails: Vec<(u64, u64, Value)>,
     impact_tails: Vec<(u64, Value)>,
+    // Frequent contacts are sent only on a baseline or a standalone lab frame.
+    pub(super) contacts: Vec<(u64, Arc<Value>)>,
 }
 
 impl Visuals {
@@ -30,6 +33,25 @@ impl Visuals {
         current: &Scene,
         previous: &Scene,
     ) {
+        let unit = |id| current.units.get(&id).or_else(|| previous.units.get(&id));
+        let receiver = match event.fact {
+            Fact::ProjectileHit {
+                trigger: clash_battle_core::ProjectileTrigger::Recipient,
+                target,
+                ..
+            }
+            | Fact::EffectBlocked(target)
+            | Fact::Damage {
+                target,
+                contact: Some(_),
+                ..
+            } => unit(target),
+            _ => None,
+        };
+        if let Some(t) = receiver {
+            item["receiver"] = json!({"x":t.point.x, "y":t.point.y, "radius":t.radius,
+                "air":t.air, "structure":t.structure, "facing":t.facing});
+        }
         // Keep the impact plane even if the victim is gone at impact or replay time.
         let mut keep_plane = |id: Id| {
             if let Some(victim) = current.units.get(&id).or_else(|| previous.units.get(&id)) {
@@ -38,7 +60,36 @@ impl Visuals {
         };
         // Restore active visuals on seek without replaying sounds or changing
         // the cursor. Lifetimes are upper bounds in 20 Hz steps.
+        let mut baseline_only = false;
         let lifetime = match event.fact {
+            Fact::AttackReleased {
+                source,
+                skill: Some(_),
+                ..
+            } => {
+                let Some(caster) = unit(source) else { return };
+                let data = &mut item["fact"]["data"];
+                data["position"] = json!(caster.point);
+                data["direction"] = json!(caster.facing);
+                baseline_only = true;
+                40
+            }
+            Fact::ProjectileHit {
+                path: clash_battle_core::ContactPath::Ground,
+                ..
+            } => 0,
+            Fact::ProjectileHit { .. } | Fact::EffectBlocked(_) => {
+                baseline_only = true;
+                40
+            }
+            Fact::ActionPhase {
+                source,
+                phase: "bomb:basic_impact" | "bomb:impact",
+                ..
+            } if source.kind == "ziggs" => {
+                baseline_only = true;
+                100
+            }
             Fact::GoldReward { .. } => 24,
             Fact::ActionPhase {
                 source,
@@ -46,6 +97,39 @@ impl Visuals {
                 ..
             } if source.kind == "jack_in_the_box" => 14,
             Fact::Resisted { .. } | Fact::Missed { .. } => COMBAT_TEXT_TICKS,
+            // The sweep consumes effect shields before emitting deploy:hit.
+            // Every remaining contact gets a W vortex, even without displacement.
+            Fact::ActionPhase {
+                source,
+                phase: "deploy:hit",
+                target: Some(_),
+                ..
+            } if source.kind == "reksai" => 20,
+            Fact::Damage {
+                source,
+                target,
+                contact: Some(hit),
+                ..
+            } => {
+                let Some(caster) = unit(source) else {
+                    return;
+                };
+                baseline_only = !(caster.kind == "enraged_reksai"
+                    || (caster.kind == "reksai" && hit.empowered));
+                // Keep the release branch and the original birth point even
+                // if a seek lands after the caster or victim has died.
+                let data = &mut item["fact"]["data"];
+                data["source_kind"] = json!(caster.kind);
+                data["sourceTeam"] = json!(caster.team.index());
+                data["sourceFacing"] = json!(caster.facing);
+                if let Some(body) = unit(target) {
+                    data["position"] = json!(body.point);
+                    if !baseline_only {
+                        data["direction"] = json!(body.point - caster.point);
+                    }
+                }
+                40
+            }
             Fact::Cast {
                 skill: Some("sun_disc.solar-aegis"),
                 ..
@@ -76,6 +160,9 @@ impl Visuals {
                 skill: "gnar.rage-burst",
                 ..
             } => 80,
+            Fact::SpellContact {
+                key: "powder_keg", ..
+            } => 20,
             Fact::SpellContact {
                 key: "gnar_wallop_hit" | "severing_bolt" | "severing_bolt_passive",
                 ..
@@ -118,7 +205,10 @@ impl Visuals {
                 item["fact"]["data"]["phase"] = json!(source.phase_name(phase));
             }
         }
-        if lifetime > 0 {
+        if baseline_only {
+            self.contacts
+                .push((event.tick + lifetime, Arc::new(item.clone())));
+        } else if lifetime > 0 {
             self.impact_tails
                 .push((event.tick + lifetime, item.clone()));
         }
@@ -161,6 +251,7 @@ impl Visuals {
         }
         self.shot_paths = paths;
         self.tap_directions.clear();
+        self.contacts.retain(|(expires, _)| field.tick < *expires);
         // Shield loss is a visual state transition. Stasis can mute the sound
         // independently, so an audio edge is not sufficient to reconstruct it.
         let mut shields = BTreeSet::new();

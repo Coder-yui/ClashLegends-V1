@@ -19,12 +19,20 @@ pub(crate) struct Birth {
 pub(crate) struct Death {
     pub owner_seat: usize,
     pub killed_by: Option<usize>,
+    lethal_source: Option<Id>,
     pub sound: crate::ActionOrigin,
     pub key: &'static str,
     pub role: Role,
     pub team: Team,
     pub pos: Point,
     pub suppress_enemy: bool,
+    pub burst_reward: u8,
+}
+
+pub(crate) struct DeathBurst {
+    death: usize,
+    targets: Vec<Id>,
+    execute: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
@@ -200,23 +208,22 @@ impl Battle {
             self.born(id, team, pos, b);
         }
     }
-    pub(crate) fn card_death(
-        &mut self,
-        a: &Actor,
-        blasts: &mut Vec<(crate::ActionOrigin, usize, Point, u8, Vec<Id>, Vec<Change>)>,
-    ) {
+    pub(crate) fn card_death(&mut self, a: &Actor, blasts: &mut Vec<DeathBurst>) {
         if let Some(channel) = a.card_state.cast.channel {
             let _ = self.remove_control(channel.target, crate::Control::Stun, a.id);
         }
+        let death = self.classic.deaths.len();
         self.classic.deaths.push(Death {
             owner_seat: self.owners.get(&a.id).copied().unwrap_or(a.team.index()),
             killed_by: a.killed_by,
+            lethal_source: a.lethal_source,
             sound: a.action_origin(),
             key: a.def.key,
             role: a.def.role,
             team: a.team,
             pos: a.pos,
             suppress_enemy: a.card_state.lifecycle.skip_reward,
+            burst_reward: 0,
         });
         if let Some((until, source, team, r)) = a.card_state.lifecycle.conversion {
             if self.tick <= until && a.def.role != Role::Nexus {
@@ -280,9 +287,8 @@ impl Battle {
             }
         }
         if let Some(radius) = s["death_burst_radius"].as_f64() {
-            let mut ids = vec![];
-            let mut changes = vec![];
-            let candidates: Vec<_> = self
+            let area = crate::Shape::Circle { radius };
+            let targets = self
                 .actors
                 .values()
                 .filter(|b| {
@@ -290,36 +296,55 @@ impl Battle {
                         && b.team != a.team
                         && b.def.layer == crate::Layer::Ground
                         && Body::from(*b).allows(a.team, a.pos)
-                        && (b.pos - a.pos).length() <= radius + b.def.radius
+                        && area.hits(b.pos - a.pos, a.facing, b.def.radius)
                 })
-                .map(|b| (b.id, b.def.role))
+                .map(|b| b.id)
                 .collect();
-            for (id, role) in candidates {
-                if self.consume_effect_shield(id) {
-                    continue;
-                }
-                ids.push(id);
-                changes.push(Change::delivered(
-                    a.id,
-                    id,
-                    -(stat(s, "death_burst_damage", 0.) as i32),
-                ));
-                if role == Role::Troop && a.card_state.lifecycle.blast_ratio > 0. {
-                    changes.push(Change::execute(
-                        a.id,
-                        id,
-                        a.card_state.lifecycle.blast_ratio,
-                    ));
+            blasts.push(DeathBurst {
+                death,
+                targets,
+                execute: a.card_state.lifecycle.blast_ratio,
+            });
+        }
+    }
+
+    pub(crate) fn resolve_death_burst(&mut self, burst: DeathBurst) {
+        // The footprint is locked at death. An earlier burst in this batch may
+        // already have removed a victim. Only this burst's hits can earn gold.
+        let death = self.classic.deaths[burst.death];
+        let s = &rules()[death.key];
+        let source = death.sound.owner;
+        let mut changes = Vec::new();
+        let damage = stat(s, "death_burst_damage", 0.) as i32;
+        for target in burst.targets {
+            let Some(b) = self.actors.get(&target) else {
+                continue;
+            };
+            let (position, radius, role) = (b.pos, b.def.radius, b.def.role);
+            if self.consume_effect_shield(target, &mut changes) {
+                continue;
+            }
+            changes.push(Change::delivered(source, target, -damage));
+            if let Some(ratio) = burst.execute {
+                self.emit(crate::Fact::SpellContact {
+                    key: death.key,
+                    direction: (position - death.pos).unit(),
+                    radius: Some(radius),
+                    target,
+                    position,
+                });
+                if role == Role::Troop {
+                    changes.push(Change::execute(source, target, ratio));
                 }
             }
-            blasts.push((
-                a.action_origin(),
-                self.owners.get(&a.id).copied().unwrap_or(a.team.index()),
-                a.pos,
-                stat(s, "death_burst_reward", 0.) as u8,
-                ids,
-                changes,
-            ));
+        }
+        let start = self.classic.deaths.len();
+        self.commit(changes);
+        if self.classic.deaths[start..]
+            .iter()
+            .any(|d| d.lethal_source == Some(source) && d.team != death.team)
+        {
+            self.classic.deaths[burst.death].burst_reward = stat(s, "death_burst_reward", 0.) as u8;
         }
     }
 }
@@ -340,7 +365,7 @@ impl Actor {
     }
 }
 impl super::ClassicMatch {
-    pub(super) fn grant_ward_gold(
+    pub(super) fn grant_building_gold(
         &mut self,
         seat: usize,
         source: crate::ActionOrigin,
@@ -387,7 +412,7 @@ impl super::ClassicMatch {
                 .get(&source.owner)
                 .copied()
                 .unwrap_or(source.team.index());
-            self.grant_ward_gold(seat, source, position, amount);
+            self.grant_building_gold(seat, source, position, amount);
         }
     }
 }

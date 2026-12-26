@@ -254,7 +254,15 @@ fn gun_consumes_one_round_per_spread_and_blind_suppresses_whole_shot() {
     assert!(b.snapshot().projectiles.is_empty());
     wait(&mut b, 18);
     assert_eq!(unit(&b, gun).rounds, 0);
-    assert_eq!(b.snapshot().projectiles.len(), 6);
+    assert!(b.snapshot().projectiles.is_empty());
+    assert_eq!(
+        b.snapshot()
+            .effect_paths
+            .iter()
+            .filter(|p| p.kind == "scatter")
+            .count(),
+        6
+    );
     b.control(gun, Control::Freeze, 4).unwrap();
     wait(&mut b, 4);
     assert_eq!(unit(&b, gun).reload_left, 40);

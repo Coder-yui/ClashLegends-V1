@@ -88,39 +88,6 @@ pub(crate) struct Area {
     source_pos: Point,
 }
 impl Battle {
-    pub(crate) fn consume_effect_shield(&mut self, id: Id) -> bool {
-        let Some(heal) = self.block_effect(id) else {
-            return false;
-        };
-        if heal > 0 {
-            self.commit(vec![Change::new(id, id, heal)]);
-        }
-        true
-    }
-    // During a health batch the caller queues this heal. Recursively committing
-    // it here could reap unrelated casualties before their own hits resolve.
-    pub(crate) fn block_effect(&mut self, id: Id) -> Option<i32> {
-        let a = self.actors.get_mut(&id).unwrap();
-        if a.effect_shield_until <= self.tick {
-            return None;
-        }
-        a.effect_shield_until = 0;
-        let mut heal = 0;
-        if let Some(s) = a.card_state.status.on_block.take() {
-            heal = s["block_heal"].as_f64().unwrap_or(0.) as i32;
-            if let Some(duration) = s["block_haste_duration"].as_f64() {
-                a.empowerment = Some(crate::status::Empowerment {
-                    movement: 1000,
-                    attack: (s["block_attack_speed_multiplier"].as_f64().unwrap_or(1.) * 1000.)
-                        .round() as u16,
-                    damage: 1000,
-                    until: self.tick + u64::from(crate::time::ceil_ticks(duration)),
-                });
-            }
-        }
-        self.emit(Fact::EffectBlocked(id));
-        Some(heal)
-    }
     pub(crate) fn schedule_area(
         &mut self,
         ctx: Origin,
@@ -317,7 +284,9 @@ impl Battle {
                 .map(|b| b.id)
                 .collect();
             for id in targets {
-                if !effect.ally() && (blocked.contains(&id) || self.consume_effect_shield(id)) {
+                if !effect.ally()
+                    && (blocked.contains(&id) || self.consume_effect_shield(id, changes))
+                {
                     blocked.insert(id);
                     continue;
                 }

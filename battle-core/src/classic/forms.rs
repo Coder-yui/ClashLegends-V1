@@ -280,7 +280,10 @@ impl Battle {
         let Some(s) = a.def.rules else {
             return;
         };
-        if let Some(gain) = s["hit_haste_per_stack"].as_f64() {
+        if let Some(gain) = released["hit_haste_per_stack"]
+            .as_f64()
+            .filter(|_| std::ptr::eq(s, released))
+        {
             let (_, stacks, _) = a.card_state.attacks.hit_haste.unwrap_or_default();
             let next = (stacks + 1).min(stat(s, "hit_haste_max_stacks", 1.) as u8);
             a.card_state.attacks.hit_haste = Some((

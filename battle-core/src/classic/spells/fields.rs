@@ -116,6 +116,13 @@ impl SpellCast {
                 battle.action_phase(sound, "spell:impact", at, None);
             }
         }
+        let pulse = self.kind == CardSpell::Stellar
+            && elapsed > 0
+            && elapsed.is_multiple_of(nearest_ticks(number(s, "damage_interval", 0.25)));
+        if pulse {
+            self.contacted.clear();
+            self.blocked.clear();
+        }
         let previous_pulls = std::mem::take(&mut self.pull_starts);
         let ids: Vec<_> = battle.actors.keys().copied().collect();
         for id in ids {
@@ -156,7 +163,7 @@ impl SpellCast {
                     continue;
                 }
                 self.struck.insert(id);
-                if battle.consume_effect_shield(id) {
+                if battle.consume_effect_shield(id, changes) {
                     continue;
                 }
                 if battle
@@ -168,15 +175,16 @@ impl SpellCast {
                         tick,
                     )
                     .is_ok()
+                    && !sk.is_null()
+                    && self.matter.is_none()
+                    && self.contacted.is_empty()
                 {
-                    if !sk.is_null() && self.matter.is_none() && self.contacted.is_empty() {
-                        self.contacted.insert(id);
-                        self.matter = Some((
-                            tick + nearest_ticks(number(sk, "dark_matter_delay", 0.)),
-                            pos,
-                        ));
-                        battle.action_phase(sound, "spell:meteor", pos, Some(id));
-                    }
+                    self.contacted.insert(id);
+                    self.matter = Some((
+                        tick + nearest_ticks(number(sk, "dark_matter_delay", 0.)),
+                        pos,
+                    ));
+                    battle.action_phase(sound, "spell:meteor", pos, Some(id));
                 }
                 continue;
             }
@@ -187,17 +195,12 @@ impl SpellCast {
                 changes.push(Change::new(source, id, -damage(sk).round() as i32));
                 continue;
             }
-            if self.contacted.insert(id) && battle.consume_effect_shield(id) {
+            if self.contacted.insert(id) && battle.consume_effect_shield(id, changes) {
                 self.blocked.insert(id);
             }
-            if self.blocked.contains(&id) {
-                continue;
-            }
-            let a = battle.actors.get_mut(&id).unwrap();
+            let blocked = self.blocked.contains(&id);
             if self.kind == CardSpell::Stellar {
-                if elapsed > 0
-                    && elapsed.is_multiple_of(nearest_ticks(number(s, "damage_interval", 0.25)))
-                {
+                if pulse && !blocked {
                     let carry = self.damage_remainder.entry(id).or_default();
                     *carry += super::super::damage::enhanced_spell(s, sk, role);
                     let damage = carry.round();
@@ -213,15 +216,16 @@ impl SpellCast {
                 }
                 if !sk.is_null()
                     && edge <= number(s, "inner_radius", 0.)
-                    && (a.def.role == Role::Troop || sk["execute_buildings"] == true)
+                    && (role == Role::Troop || sk["execute_buildings"] == true)
                 {
                     changes.push(
                         Change::execute(source, id, number(sk, "execute_health_ratio", 0.))
                             .on_sound(sound, "spell:execute"),
                     );
                 }
-                if tick < self.last
-                    && a.def.role == Role::Troop
+                if !blocked
+                    && tick < self.last
+                    && role == Role::Troop
                     && !battle.resists(id, crate::resistance::Incoming::Attraction)
                     && battle.actors[&id].accepts_attraction()
                 {
@@ -235,7 +239,7 @@ impl SpellCast {
                     let a = battle.actors.get_mut(&id).unwrap();
                     a.field_shift = a.field_shift + step;
                 }
-            } else {
+            } else if !blocked {
                 changes.push(Change::delivered(source, id, -(damage(s)).round() as i32));
                 if !sk.is_null() {
                     let _ = battle.apply_control(
@@ -285,6 +289,9 @@ impl ClassicMatch {
         let casts = std::mem::take(&mut self.spells);
         let deaths = std::mem::take(&mut self.battle.classic.deaths);
         for d in &deaths {
+            if d.burst_reward > 0 {
+                self.grant_building_gold(d.owner_seat, d.sound, d.pos, d.burst_reward);
+            }
             let team = d.team;
             let s = &rules()[d.key];
             for (side, field) in [
@@ -296,7 +303,7 @@ impl ClassicMatch {
                 }
                 if let Some(n) = s[field].as_f64() {
                     if side == team {
-                        self.grant_ward_gold(d.owner_seat, d.sound, d.pos, n as u8);
+                        self.grant_building_gold(d.owner_seat, d.sound, d.pos, n as u8);
                         continue;
                     }
                     self.battle

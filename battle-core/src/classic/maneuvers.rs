@@ -17,6 +17,7 @@ pub(crate) struct Sweep {
     traveled: f64,
     next_step: u8,
     start: Point,
+    aim: Point,
     target: Option<Id>,
     hit: BTreeSet<Id>,
     rules: &'static Value,
@@ -67,16 +68,116 @@ impl Battle {
             (traveled + 0.00001 < length).then_some(reached + dir * a.def.radius),
         )
     }
+    // Query the same inflated terrain and solid circles as ground travel.
+    // At an exact tie an impassable contact wins, then the lower body ID.
+    fn rush_stop(&self, id: Id, dir: Point, length: f64) -> Option<(f64, Option<Id>)> {
+        let a = &self.actors[&id];
+        let q = crate::movement::query(&self.map, &[], a);
+        let fraction = q.travel_fraction(a.pos, a.pos + dir * length);
+        let mut first = (fraction < 1.).then_some((fraction * length, None));
+        for block in crate::movement::blockers(&self.actors) {
+            if block.id == id || block.layer != a.def.layer {
+                continue;
+            }
+            let b = &self.actors[&block.id];
+            let radius = block.radius + a.def.radius;
+            let delta = block.center - a.pos;
+            if delta.dot(dir) <= 0. && delta.length() >= radius - 1e-6 {
+                continue;
+            }
+            let Some(t) = crate::projectiles::first_hit(a.pos, dir, length, b.pos, radius, 0.)
+            else {
+                continue;
+            };
+            let building = (b.hp > 0
+                && b.def.role.structure()
+                && b.team != a.team
+                && Body::from(b).allows(a.team, a.pos))
+            .then_some(b.id);
+            if first.is_none_or(|prior| (t, building) < prior) {
+                first = Some((t, building));
+            }
+        }
+        first
+    }
+
+    pub(super) fn can_rush(&self, id: Id, b: Body) -> bool {
+        let a = &self.actors[&id];
+        let dir = (b.pos - a.pos).unit().unwrap_or(a.facing);
+        !a.has(Control::Root)
+            && !matches!(
+                self.rush_stop(id, dir, crate::targeting::gap(a, b)),
+                Some((_, None))
+            )
+    }
+
+    pub(super) fn cancel_rush(&mut self, id: Id) {
+        let a = self.actors.get_mut(&id).unwrap();
+        let state = &mut a.card_state;
+        state.cast.preparation = None;
+        state.cast.end = self.tick;
+        state.mobility.rush_used = false;
+        if let Some(("rush_prepare", start, _)) = state.presentation.visual_action.take() {
+            self.emit(crate::Fact::CastInterrupted {
+                id,
+                start,
+                action: "rush_prepare",
+            });
+        }
+    }
+
+    // Trim this step before movement can land on the far side of a new
+    // obstacle. A vanished obstacle never shortens later steps in advance.
+    pub(crate) fn clip_rushes(&mut self) {
+        let flying: Vec<_> = self
+            .actors
+            .values()
+            .filter_map(|a| {
+                let f = a.flight?;
+                let sweep = a.card_state.mobility.sweep.as_ref()?;
+                (sweep.kind == Kind::Herald).then_some((a.id, f))
+            })
+            .collect();
+        for (id, flight) in flying {
+            let a = &self.actors[&id];
+            let delta = flight.end - a.pos;
+            let dir = delta.unit().unwrap_or(a.facing);
+            if let Some((travel, victim)) = self.rush_stop(id, dir, delta.length().min(flight.step))
+            {
+                let a = self.actors.get_mut(&id).unwrap();
+                a.flight.as_mut().unwrap().end = a.pos + dir * (travel - 1e-6).max(0.);
+                a.card_state.mobility.sweep.as_mut().unwrap().target = victim;
+            }
+        }
+    }
+
     pub(super) fn start_sweep(
         &mut self,
-        ctx: Origin,
+        mut ctx: Origin,
         s: &'static Value,
         kind: Kind,
         target: Option<Id>,
     ) {
         let a = &self.actors[&ctx.caster];
         if a.disabled() || a.has(Control::Root) {
+            if kind == Kind::Herald {
+                self.cancel_rush(ctx.caster);
+            }
             return;
+        }
+        // A prepared rush still depends on its locked building. Directional
+        // casts do not acquire a target, and a dash in flight never rechecks
+        // its launch distance.
+        if kind == Kind::Herald {
+            let range = crate::targeting::TargetRange::new(stat(s, "rush_distance", 0.));
+            let Some(body) = target
+                .and_then(|id| self.actors.get(&id))
+                .map(Body::from)
+                .filter(|b| range.can_release(a, *b) && self.can_rush(ctx.caster, *b))
+            else {
+                return self.cancel_rush(ctx.caster);
+            };
+            ctx.direction = (body.pos - a.pos).unit().unwrap_or(ctx.direction);
         }
         let mut length = stat(s, "length", 0.);
         let mut speed = if kind == Kind::Terrain {
@@ -109,6 +210,9 @@ impl Battle {
                 )
                 .is_err()
         {
+            if kind == Kind::Herald {
+                self.cancel_rush(ctx.caster);
+            }
             return;
         }
         match kind {
@@ -117,8 +221,19 @@ impl Battle {
             Kind::Xin | Kind::Kick => self.unit_phase(ctx.caster, "charge:start", None),
             _ => (),
         }
+        let aim = target
+            .and_then(|id| self.actors.get(&id))
+            .map_or(ctx.origin, |b| b.pos);
         let a = self.actors.get_mut(&ctx.caster).unwrap();
         a.facing = ctx.direction;
+        if kind == Kind::Herald {
+            a.card_state.mobility.rush_used = true;
+            // The ordinary dash landing solver may select a different point.
+            // Preserve the launch limit, even if a potential interceptor dies.
+            if let Some(f) = &mut a.flight {
+                f.end = ctx.origin + ctx.direction * length;
+            }
+        }
         let action = match kind {
             Kind::Herald => Some("rush_dash"),
             Kind::Kick | Kind::Xin => Some("charge_strike"),
@@ -139,7 +254,8 @@ impl Battle {
             traveled: 0.,
             next_step: 1,
             start: ctx.origin,
-            target,
+            aim,
+            target: if kind == Kind::Herald { None } else { target },
             hit: Default::default(),
             rules: s,
             wall,
@@ -243,7 +359,7 @@ impl Battle {
                     .map(|b| b.id)
                     .collect();
                 for other in foes {
-                    if !sweep.hit.insert(other) || self.consume_effect_shield(other) {
+                    if !sweep.hit.insert(other) || self.consume_effect_shield(other, &mut changes) {
                         continue;
                     }
                     let b = &self.actors[&other];
@@ -333,25 +449,30 @@ impl Battle {
                     }
                 }
                 Kind::Herald => {
-                    // The automatic rush is a skill. Neither path contacts nor the
-                    // building impact release a basic attack or spend a blind.
+                    let state = &mut self.actors.get_mut(&id).unwrap().card_state;
+                    state.cast.recovery_until =
+                        self.tick + u64::from(ceil_ticks(stat(s, "rush_recovery_time", 0.)));
+                    state.presentation.visual_action = None;
+                    // Only a physical building collision triggers the crash.
+                    // Its damage can be blocked independently of the cost and summons.
                     let Some(target) = sweep.target.filter(|i| self.actors.contains_key(i)) else {
                         continue;
                     };
-                    changes.push(
-                        Change::strike(
-                            id,
-                            target,
-                            stat(s, "rush_building_damage", 0.) as i32,
-                            crate::combat::StrikeType::Skill,
-                        )
-                        .on_sound(self.actors[&id].action_origin(), "rush:hit"),
+                    self.action_phase(
+                        self.actors[&id].action_origin(),
+                        "rush:hit",
+                        self.actors[&target].pos,
+                        Some(target),
                     );
+                    changes.push(Change::strike(
+                        id,
+                        target,
+                        stat(s, "rush_building_damage", 0.) as i32,
+                        crate::combat::StrikeType::Skill,
+                    ));
                     let a = self.actors.get_mut(&id).unwrap();
                     a.hp -=
                         (f64::from(a.hp) * stat(s, "rush_self_health_ratio", 0.)).round() as i32;
-                    a.card_state.cast.recovery_until =
-                        self.tick + u64::from(ceil_ticks(stat(s, "rush_recovery_time", 0.)));
                     a.card_state.presentation.visual_action =
                         Some(("rush_hit", self.tick, a.card_state.cast.recovery_until));
                     let count = stat(s, "rush_spawn_count", 0.) as u8;
@@ -374,10 +495,14 @@ impl Battle {
                     }
                 }
                 Kind::Kick | Kind::Xin => {
-                    let Some(target) = sweep.target.filter(|i| self.actors.contains_key(i)) else {
-                        continue;
-                    };
-                    let center = self.actors[&target].pos;
+                    let Some(target) = sweep.target else { continue };
+                    // The aimed charge keeps its launch point. A kick needs
+                    // a valid receiver but its follow-through is self motion.
+                    let center = sweep.aim;
+                    let valid = self
+                        .actors
+                        .get(&target)
+                        .is_some_and(|b| b.hp > 0 && Body::from(b).allows(team, pos));
                     let a = self.actors.get_mut(&id).unwrap();
                     if sweep.kind == Kind::Kick {
                         a.card_state.presentation.visual_action =
@@ -415,7 +540,7 @@ impl Battle {
                                     Change::strike(id, b.id, dmg, hit.strike_type())
                                 });
                             }
-                        } else {
+                        } else if valid {
                             changes.push(
                                 Change::attack(id, target, dmg, hit)
                                     .on_sound(a.action_origin(), "charge:hit"),
@@ -446,6 +571,9 @@ impl Battle {
     pub(super) fn landing_blast(&mut self, id: Id, s: &'static Value) {
         let ctx = self.context(id);
         let knockback = stat(s, "deploy_sweep_knockback", 0.);
+        let area = crate::Shape::Circle {
+            radius: stat(s, "deploy_sweep_radius", 0.),
+        };
         let mut changes = vec![];
         let targets: Vec<_> = self
             .actors
@@ -454,13 +582,12 @@ impl Battle {
                 a.team != ctx.team
                     && a.def.layer == Layer::Ground
                     && Body::from(*a).allows(ctx.team, ctx.origin)
-                    && (a.pos - ctx.origin).length()
-                        <= stat(s, "deploy_sweep_radius", 0.) + a.def.radius
+                    && area.hits(a.pos - ctx.origin, ctx.direction, a.def.radius)
             })
             .map(|a| a.id)
             .collect();
         for other in targets {
-            if self.consume_effect_shield(other) {
+            if self.consume_effect_shield(other, &mut changes) {
                 continue;
             }
             changes.push(

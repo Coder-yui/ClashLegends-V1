@@ -97,9 +97,7 @@ fn mobile_attack_locks_stop_at_reach_and_resume_combat_without_a_walk_tick() {
         ("aatrox", "aatrox.world-ender"),
         ("garen", "garen.judgment"),
         ("gwen", "gwen.hallowed-mist"),
-        ("hecarim", "hecarim.spirit-of-dread"),
-        ("kayle", "kayle.celestial-blessing"),
-        ("kayle_ranged", "kayle.celestial-blessing"),
+        ("malzahar", "malzahar.void-swarm"),
     ] {
         for extra in [0., 6.] {
             let mut field = practice_field();

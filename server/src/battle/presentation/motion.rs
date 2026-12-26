@@ -384,6 +384,7 @@ mod tests {
                         source: other,
                         target: id,
                         contact: None,
+                        secondary: false,
                         direction: None,
                         requested: 3,
                         lost: 3,

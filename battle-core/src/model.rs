@@ -167,6 +167,13 @@ pub struct AttackTiming {
     // Host-only binding. Public target visibility still belongs to UnitView.
     #[serde(skip)]
     pub(crate) planned_target: Id,
+    /// Branch, cost and cost immunity are fixed at windup start. Animation
+    /// segment numbers never determine damage.
+    #[serde(skip)]
+    pub(crate) resource: crate::classic::AttackResource,
+    /// A telegraphed strip is independent of the initiating body from now on.
+    #[serde(skip)]
+    pub(crate) locked_direction: Option<Point>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<&'static str>,
     #[serde(rename = "phaseTick")]
@@ -246,6 +253,8 @@ pub(crate) struct Actor {
     pub activity: Activity,
     pub action_serial: u64,
     pub attack: Option<AttackTiming>,
+    /// May restart on this target only during the current decision.
+    pub(crate) replacement_target: Option<Id>,
     pub frozen_pose: Option<Box<FrozenPose>>,
     pub last_pose_stop: Option<u64>,
     pub stasis_start: Option<u64>,
@@ -326,6 +335,7 @@ impl Actor {
             activity: Activity::Idle,
             action_serial: 0,
             attack: None,
+            replacement_target: None,
             frozen_pose: None,
             last_pose_stop: None,
             stasis_start: None,
@@ -398,11 +408,26 @@ impl Actor {
     }
     pub fn cancel_attack(&mut self) {
         self.attack = None;
+        self.replacement_target = None;
+        if let Some(charge) = &mut self.card_state.mobility.prepared_charge {
+            charge.inherited = None;
+        }
         self.drain = Default::default();
     }
     pub fn reset_attack(&mut self) {
         self.cancel_attack();
         self.next_attack = 0;
+    }
+
+    /// A player replaces an unfired swing, not its completed windup time.
+    pub(crate) fn replace_attack(&mut self) {
+        let prior = self
+            .attack
+            .filter(|t| !t.released && t.locked_direction.is_none())
+            .map(|t| t.planned_target)
+            .or(self.replacement_target);
+        self.reset_attack();
+        self.replacement_target = prior;
     }
 }
 #[derive(Clone, Debug, PartialEq)]
@@ -411,7 +436,7 @@ pub struct Projectile {
     pub release_facing: Point,
     /// The source's idle clock must survive the source for mid-flight seeks.
     pub release_ready_tick: u64,
-    pub attack_sound: crate::AttackSound,
+    pub attack_context: crate::AttackContext,
     pub cast_action: &'static str,
     pub born: u64,
     pub source_kind: &'static str,
@@ -422,6 +447,7 @@ pub struct Projectile {
     pub origin: Point,
     pub radius: f64,
     pub hits_air: bool,
+    pub buildings_only: bool,
     pub id: Id,
     pub owner: Id,
     pub target: Id,
@@ -474,6 +500,9 @@ pub struct SwingPlayback {
 #[derive(Clone, Debug, PartialEq, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VisualState {
+    /// Shared by the tower pose, damage sound and debris layer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tower_stage: Option<u8>,
     /// Last committed weapon index and the last step of its recovery pose.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stance: Option<(u32, u64)>,
@@ -601,6 +630,8 @@ pub struct VisualState {
     pub deathbringer_ready: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cast_action: Option<&'static str>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub parallel_cast: bool,
 }
 
 /// Snapshot of the body action just before an accepted control cancels it.
@@ -631,7 +662,7 @@ pub struct UnitView {
     pub deployment_group: Id,
     pub audio_states: Vec<crate::AudioState>,
     pub audio_kind: &'static str,
-    pub attack_sound: crate::AttackSound,
+    pub attack_context: crate::AttackContext,
     pub cast_action: &'static str,
     pub visual: VisualState,
     pub bar: Option<BarIndicators>,
@@ -795,7 +826,10 @@ pub enum Fact {
     },
     Damage {
         #[serde(skip_serializing_if = "Option::is_none")]
-        contact: Option<crate::AttackSound>,
+        contact: Option<crate::AttackContext>,
+        /// A secondary contact stays secondary even when the primary dodges.
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        secondary: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
         direction: Option<Point>,
         source: Id,
@@ -814,12 +848,30 @@ pub enum Fact {
         source: Id,
         target: Id,
         start: u64,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        skill: Option<&'static str>,
+        attack: crate::AttackContext,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        missed: bool,
     },
     Fired(Id, Id, Id),
     ProjectileLost(Id),
+    /// Physical contact only. Resisted / EffectBlocked owns the defender feedback.
+    ProjectileDefended {
+        projectile: Id,
+        target: Id,
+        form: bool,
+        position: Point,
+        path: crate::ContactPath,
+        defense: crate::Defense,
+    },
+    /// Physical contact that produces a presentation cue. On first contact
+    /// the target is the interceptor, not evidence that it took damage.
     ProjectileHit {
+        trigger: crate::ProjectileTrigger,
+        path: crate::ContactPath,
         #[serde(flatten)]
-        attack: crate::AttackSound,
+        attack: crate::AttackContext,
         /// Horizontal reference for the hit, captured before either body disappears.
         #[serde(skip_serializing_if = "Option::is_none")]
         direction: Option<Point>,

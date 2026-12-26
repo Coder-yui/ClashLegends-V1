@@ -79,7 +79,6 @@ pub(crate) enum ActionStage {
     Preparation,
     Channel(Blockers),
     Skill(Blockers),
-    Committed,
 }
 impl ActionStage {
     pub fn interrupts(self, cause: Cause) -> bool {
@@ -89,7 +88,6 @@ impl ActionStage {
         match self {
             Self::BasicAttack | Self::Preparation => Blockers::HARD,
             Self::Channel(mask) | Self::Skill(mask) => mask,
-            Self::Committed => Blockers::default(),
         }
     }
 }

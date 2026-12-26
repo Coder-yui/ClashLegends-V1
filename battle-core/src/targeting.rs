@@ -1,6 +1,48 @@
 use crate::skills::RANGE_EPS;
 use crate::{Activity, Actor, Control, Id, Layer, Point, Role, Team};
 use std::collections::{BTreeMap, HashMap};
+
+/// Distances are measured between collision edges. Only a bound target
+/// can use the second limit. Neither limit describes an impact shape.
+#[derive(Clone, Copy)]
+pub(crate) struct TargetRange {
+    start: f64,
+    break_range: Option<f64>,
+}
+
+impl TargetRange {
+    const DEFAULT_TOLERANCE: f64 = 20.;
+
+    pub(crate) fn new(start: f64) -> Self {
+        Self {
+            start,
+            break_range: None,
+        }
+    }
+
+    /// Some existing mechanisms publish an absolute break distance.
+    pub(crate) fn with_break_range(mut self, limit: Option<f64>) -> Self {
+        self.break_range = limit;
+        self
+    }
+
+    pub(crate) fn can_start(self, distance: f64) -> bool {
+        distance <= self.start + RANGE_EPS
+    }
+
+    pub(crate) fn can_release(self, source: &Actor, target: Body) -> bool {
+        let limit = self.break_range.unwrap_or_else(|| {
+            let tolerance = source
+                .def
+                .rules
+                .and_then(|s| s["release_tolerance"].as_f64())
+                .unwrap_or(Self::DEFAULT_TOLERANCE);
+            self.start + tolerance
+        });
+        target.eligible(source) && gap(source, target) <= limit + RANGE_EPS
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(crate) struct Body {
     pub id: Id,
@@ -41,6 +83,35 @@ impl From<&Actor> for Body {
         }
     }
 }
+/// Recipient eligibility after release. The origin for protection is the
+/// owner while present, otherwise the launch point. Acquiring a new target
+/// separately checks sight, stealth and reach.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct AttackFilter {
+    pub team: Team,
+    pub source: Point,
+    pub hits_air: bool,
+    pub buildings_only: bool,
+}
+impl From<&Actor> for AttackFilter {
+    fn from(a: &Actor) -> Self {
+        Self {
+            team: a.team,
+            source: a.pos,
+            hits_air: a.def.hits_air,
+            buildings_only: a.def.buildings_only,
+        }
+    }
+}
+impl AttackFilter {
+    pub fn accepts(self, body: Body) -> bool {
+        body.team != self.team
+            && body.allows(self.team, self.source)
+            && (self.hits_air || body.layer != Layer::Air)
+            && (!self.buildings_only || body.role.structure())
+    }
+}
+
 impl Body {
     pub fn allows(self, team: Team, source: Point) -> bool {
         !self.isolated
@@ -50,7 +121,7 @@ impl Body {
                     .is_none_or(|s| !s.contains(self.pos) || s.contains(source)))
     }
     pub(crate) fn in_attack_range(self, a: &Actor) -> bool {
-        gap(a, self) <= a.def.range + RANGE_EPS
+        TargetRange::new(a.attack_range()).can_start(gap(a, self))
     }
     pub(crate) fn alerts(self, a: &Actor, troop_range: f64) -> bool {
         // Only troops can approach the turret from beyond its firing range.
@@ -68,10 +139,7 @@ impl Body {
     }
     // A committed area attack checks contact, without acquiring another target.
     pub(crate) fn can_be_hit_by(self, a: &Actor) -> bool {
-        self.team != a.team
-            && self.allows(a.team, a.pos)
-            && (a.def.hits_air || self.layer != Layer::Air)
-            && (!a.def.buildings_only || self.role.structure())
+        AttackFilter::from(a).accepts(self)
     }
 }
 /// Distance and permission are independent. An immobilised attacker can
@@ -83,6 +151,19 @@ pub(crate) struct TargetPlan {
 }
 
 impl Actor {
+    /// Before the release step a moving target can still come back. Once
+    /// due, check the current reach. No other target inherits that margin.
+    pub(crate) fn holds_windup_on(&self, target: Body) -> bool {
+        let original = self
+            .attack
+            .filter(|t| !t.released && t.planned_target == target.id);
+        if original.is_some_and(|t| self.attack_clock < t.due) {
+            return target.eligible(self);
+        }
+        (original.is_some() || self.replacement_target == Some(target.id))
+            && TargetRange::new(self.attack_range()).can_release(self, target)
+    }
+
     pub(crate) fn can_pursue(&self, tick: u64, movement_rate: u16) -> bool {
         !self.disabled()
             && !self.has(Control::Root)
@@ -233,7 +314,7 @@ impl Perception {
             best.map(|(_, b)| b)
         };
         if attacking {
-            if let Some(b) = nearest(a.def.range) {
+            if let Some(b) = nearest(a.attack_range()) {
                 return Some((b, false));
             }
             // On a missed release only an actually reachable replacement

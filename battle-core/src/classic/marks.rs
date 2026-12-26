@@ -1,6 +1,6 @@
 use super::units::stat;
 use crate::time::ceil_ticks;
-use crate::{targeting::Body, vitals::Change, Battle, Id, Role, Team};
+use crate::{targeting::Body, vitals::Change, Battle, Id, Team};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -46,7 +46,7 @@ impl Battle {
                 let hz = crate::TICKS_PER_SECOND as u32;
                 mark.remainder = total % hz;
                 if total >= hz {
-                    changes.push(Change::new(source, id, -((total / hz) as i32)));
+                    changes.push(Change::delivered(source, id, -((total / hz) as i32)));
                 }
                 mark.until > self.tick
             });
@@ -59,6 +59,7 @@ impl Battle {
     pub(crate) fn reveal_traps(&mut self) {
         // A revealed box can itself trigger another box. Resolve the chain before
         // either side can break stealth through the ordinary attack-start path.
+        let mut revealed = Vec::new();
         while let Some(a) = self.actors.values().find(|a| {
             a.hidden_until > 0
                 && a.def.key == "jack_in_the_box"
@@ -68,20 +69,31 @@ impl Battle {
         }) {
             let id = a.id;
             let duration = ceil_ticks(stat(a.def.rules.unwrap(), "proximity_reveal_stun", 1.));
-            let targets: Vec<_> = self
-                .actors
-                .values()
-                .map(Body::from)
-                .filter(|b| b.role == Role::Troop && b.can_be_hit_by(a) && b.in_attack_range(a))
-                .map(|b| b.id)
-                .collect();
             self.actors.get_mut(&id).unwrap().hidden_until = 0;
             self.unit_phase(id, "stealth:exit", None);
-            for target in targets {
-                if !self.consume_effect_shield(target) {
-                    let _ =
-                        self.apply_control(target, crate::Control::Stun, id, duration, self.tick);
-                }
+            revealed.push((id, duration));
+        }
+        let mut changes = Vec::new();
+        for (id, duration) in revealed {
+            self.fright(id, duration, &mut changes);
+        }
+        if !changes.is_empty() {
+            self.commit(changes);
+        }
+    }
+
+    pub(super) fn fright(&mut self, id: Id, duration: u32, changes: &mut Vec<Change>) {
+        let a = &self.actors[&id];
+        let targets: Vec<_> = self
+            .actors
+            .values()
+            .map(Body::from)
+            .filter(|b| b.team != a.team && b.allows(a.team, a.pos) && b.in_attack_range(a))
+            .map(|b| b.id)
+            .collect();
+        for target in targets {
+            if !self.consume_effect_shield(target, changes) {
+                let _ = self.apply_control(target, crate::Control::Stun, id, duration, self.tick);
             }
         }
     }

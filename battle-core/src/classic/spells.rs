@@ -268,6 +268,12 @@ impl SpellCast {
         } else {
             elapsed.is_multiple_of(self.interval).then_some(s)
         };
+        // A contact owns this pulse and its attached effects. Continuous
+        // refreshes between pulses never spend another shield.
+        if self.kind == CardSpell::Zap || corrosion_hit.is_some() {
+            self.contacted.clear();
+            self.blocked.clear();
+        }
         let radius = number(s, "radius", 0.);
         let origin = game.map.sides[self.team.index()].nexus;
         let battle = &mut game.battle;
@@ -369,7 +375,7 @@ impl SpellCast {
             if !affects {
                 continue;
             }
-            if !ally && self.contacted.insert(id) && battle.consume_effect_shield(id) {
+            if !ally && self.contacted.insert(id) && battle.consume_effect_shield(id, changes) {
                 self.blocked.insert(id);
             }
             if self.blocked.contains(&id) {

@@ -8,6 +8,32 @@ use crate::{timeline::Origin, vitals::Change, Battle, Control, Fact, Id};
 #[cfg(test)]
 use serde_json::Value;
 
+/// Only activation changes the attack clock. A cast's movement, pose and
+/// interrupt locks are independent. Later impacts and pulses never reset it.
+#[derive(Debug, PartialEq, Eq)]
+enum AttackTransition {
+    Parallel,
+    Reset,
+    /// Restart the windup with one chance to keep the original target.
+    Replace,
+}
+
+impl super::CardAbility {
+    fn attack_transition(self, alternate: bool, duration: u32) -> AttackTransition {
+        use super::SkillKind::*;
+        match self.kind {
+            MovementStrike | BleedingExecute | ChanneledAttack | EmpoweredAttack => {
+                AttackTransition::Replace
+            }
+            AttackBurst if !alternate => AttackTransition::Replace,
+            Buff if self.spec["piercing_attacks"] == true => AttackTransition::Replace,
+            ToggleForm => AttackTransition::Reset,
+            _ if self.cast.lock_attack && duration > 0 => AttackTransition::Reset,
+            _ => AttackTransition::Parallel,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Preparation {
     pub end: u64,
@@ -144,8 +170,10 @@ impl Battle {
         a.card_state.cast.end = end;
         a.card_state.cast.lock_attack = cast.lock_attack;
         a.card_state.cast.lock_move = cast.lock_move;
-        if cast.lock_attack && end > self.tick {
-            a.reset_attack();
+        match ability.attack_transition(a.card_state.forms.changed, window.duration) {
+            AttackTransition::Replace => a.replace_attack(),
+            AttackTransition::Reset => a.reset_attack(),
+            AttackTransition::Parallel => {}
         }
         a.card_state.status.last_stealth_break = self.tick;
         a.card_state.cast.uses = a.card_state.cast.uses.saturating_add(1);
@@ -173,8 +201,7 @@ impl Battle {
                 a.activity = crate::Activity::Idle;
             }
         }
-        let keep_job =
-            |job: &Pending| job.ctx.caster != id || !job.action_stage().interrupts(cause);
+        let keep_job = |job: &Pending| job.ctx.caster != id || !job.interrupted_by(cause);
         self.classic.casts.retain(keep_job);
         if Blockers::POSE.contains(cause) {
             a.card_state.presentation.persistent_audio_until = 0;

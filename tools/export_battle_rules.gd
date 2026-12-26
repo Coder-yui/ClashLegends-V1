@@ -47,6 +47,7 @@ func _initialize() -> void:
 	for pair in [["kayle_ranged","kayle"],["kayn_assassin","kayn"],["kayn_slayer","kayn"]]:
 		for skill in cards[pair[0]].active_skills:
 			skill.id = ids[pair[1]][skill.name]
+	cards.tryndamere.skill_resource_hit_gain = 1.0
 	cards.rift_herald.motion = {"dash": {"unstoppable": true, "suppress_movement_slow": true, "suppress_attraction": true}}
 	cards.hecarim.motion = {"dash": {"interrupt_on": ["freeze", "stasis", "knockback", "other_motion"]}}
 	for key in ["olaf", "olaf_single", "tryndamere", "masteryi", "jax", "xin"]:
@@ -121,6 +122,22 @@ func _initialize() -> void:
 	cards.gnar.transformed_stats.radius = 30.0
 	cards.aatrox.radius = 24.0
 	cards.aatrox.transformed_stats.radius = 24.0
+	# Attack delivery and the defense check are independent.
+	for key in ["hecarim", "soul_tentacle", "sivir", "void_spawn", "void_spawn_single", "ziggs", "scarecrow", "fiddlesticks", "aurelionsol"]:
+		cards[key].strike_type = "skill"
+	for key in ["apex_turret", "ziggs"]:
+		cards[key].active_skills[0].strike_type = "skill"
+	for key in ["kayle", "kayle_ranged", "hecarim"]:
+		cards[key].active_skills[0].cast_locks = []
+	cards.hecarim.active_skills[0].impact_delay = 0.0
+	cards.malzahar.active_skills[1].cast_locks = ["attack"]
+	cards.yorick.active_skills[0].erase("target_area_radius")
+	cards.reksai.splash_on_release = true
+	cards.reksai.active_skills[0].radius = 80.0
+	cards.enraged_reksai.splash_radius = cards.reksai.active_skills[0].radius
+	cards.enraged_reksai.splash_on_release = true
+	cards.nest_reksai.deploy_time = 0.0
+	cards.queen_nest.transformed_stats.description = "雷克塞沉睡的洞穴。持续25秒，未唤醒时被摧毁或寿命耗尽，雷克塞直接出巢并可立即行动。"
 	cards.pantheon.radius = 22.0
 	cards.pantheon.cost = 5
 	# The spear and sweep have independent hits timed from the same warning.
@@ -172,6 +189,7 @@ func _initialize() -> void:
 			cards[key].radius = radius
 			if cards[key].has("transformed_stats"):
 				cards[key].transformed_stats.radius = radius
+	cards.enraged_reksai.range = cards.enraged_reksai.splash_radius - cards.enraged_reksai.radius
 	var tiers: Array = JSON.parse_string(FileAccess.get_file_as_string(args[-1].get_base_dir().path_join("unit_size_tiers.json")))
 	for card in cards.values():
 		for form in [card, card.get("transformed_stats", {})]:

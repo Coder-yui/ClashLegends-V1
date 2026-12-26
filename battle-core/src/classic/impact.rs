@@ -19,7 +19,13 @@ impl Battle {
         changes: &mut Vec<Change>,
     ) {
         let a = &self.actors[&ctx.caster];
-        let attack_range = s["radius_from_attack_range"] == true;
+        if s["radius_from_attack_range"] == true {
+            return self.fright(
+                ctx.caster,
+                ceil_ticks(stat(s, "stun_duration", 0.)),
+                changes,
+            );
+        }
         let radius = stat(s, "radius", 0.);
         if s["id"] == "malphite.ground-slam" {
             self.effect_paths.push(crate::model::EffectPath {
@@ -48,16 +54,12 @@ impl Battle {
                 b.team != ctx.team
                     && body.allows(ctx.team, ctx.source_pos)
                     && (s["ground_only"] != true || b.def.layer == crate::Layer::Ground)
-                    && if attack_range {
-                        body.in_attack_range(a)
-                    } else {
-                        (b.pos - ctx.origin).length() <= radius + b.def.radius
-                    }
+                    && (b.pos - ctx.origin).length() <= radius + b.def.radius
             })
             .map(|b| b.id)
             .collect();
         for id in ids {
-            if self.consume_effect_shield(id) {
+            if self.consume_effect_shield(id, changes) {
                 continue;
             }
             let uses = self.actors[&ctx.caster]
@@ -181,7 +183,29 @@ impl Battle {
             "spawn_deploy_time",
             stat(def.rules.unwrap(), "deploy_time", 1.),
         );
-        if let Ok(child) = self.spawn_near(ctx.team, ctx.origin + offset, def) {
+        let desired = ctx.origin + offset;
+        let outward = ctx.origin.x - self.map.width / 2.;
+        let spawn = if def
+            .rules
+            .is_some_and(|r| r["summon_prefer_outward"] == true)
+            && outward.abs() > crate::skills::RANGE_EPS
+        {
+            // Preserve a legal exit. If blocked, prefer the outside of this
+            // nest, independent of the side the player sees on screen.
+            let blocks = crate::movement::blockers(&self.actors);
+            let query = self.placement_query(&def, &blocks);
+            let forward = crate::movement::forward(ctx.team);
+            query
+                .nearest_if(desired, forward, |p| {
+                    p == desired || (p.x - ctx.origin.x) * outward >= 0.
+                })
+                .or_else(|| query.nearest(desired, forward))
+                .ok_or(crate::Error::InvalidPoint)
+                .and_then(|p| self.spawn(ctx.team, p, def))
+        } else {
+            self.spawn_near(ctx.team, desired, def)
+        };
+        if let Ok(child) = spawn {
             self.actors.get_mut(&child).unwrap().ready_tick =
                 self.tick + u64::from(ceil_ticks(delay));
             self.summoned(ctx.caster, child);
@@ -222,7 +246,7 @@ impl Battle {
         let radius = a.def.radius;
         let release_ready_tick = a.ready_tick;
         let source_kind = a.base_kind();
-        let attack_sound = a.attack_sound(self.tick);
+        let attack_context = a.attack_context(self.tick);
         let cast_action = a.card_state.cast.action;
         let length = stat(s, "length", 0.);
         if s["projectile_stop_on_hit"] == true || s["projectile_piercing"] == true {
@@ -256,7 +280,7 @@ impl Battle {
                     release_radius: radius,
                     release_facing: ctx.direction,
                     release_ready_tick,
-                    attack_sound,
+                    attack_context,
                     cast_action,
                     born: self.tick,
                     source_kind,
@@ -267,6 +291,7 @@ impl Battle {
                     origin: ctx.origin,
                     position: ctx.origin + offset,
                     hits_air: s["ground_only"] != true,
+                    buildings_only: false,
                     radius: body,
                     damage: damage.round() as i32,
                     speed: length / stat(s, "projectile_flight_duration", 0.5),
@@ -275,6 +300,7 @@ impl Battle {
                         left: length,
                         pierce: s["projectile_piercing"] == true,
                         returns: false,
+                        flat_front: false,
                         inbound: false,
                         hit: vec![],
                     },
@@ -353,7 +379,7 @@ impl Battle {
             })
             .collect();
         for (id, amount, center) in candidates {
-            if self.consume_effect_shield(id) {
+            if self.consume_effect_shield(id, changes) {
                 continue;
             }
             if s["id"] == "gnar.rage-burst" {

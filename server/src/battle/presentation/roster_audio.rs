@@ -55,7 +55,7 @@ fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &m
         }
     }
     for shot in &view.field.projectiles {
-        let sound = &shot.attack_sound;
+        let sound = &shot.attack_context;
         let key = format!(
             "shot/{}/{}/{}/{}/{}",
             shot.source_kind,
@@ -112,6 +112,8 @@ fn specialist_encounters(witnessed: &mut Evidence) -> usize {
         ("aurelionsol", 120.),
         ("void_scuttle_crab", 80.),
         ("jinx", 180.),
+        // Outside the emergence circle, W_hit does not replace W_buffdeactivate.
+        ("reksai", 180.),
         ("target_dummy", 100.),
     ];
     for (key, distance) in cases {

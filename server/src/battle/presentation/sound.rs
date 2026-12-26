@@ -24,12 +24,26 @@ impl Pose {
         format!("{}:{}", self.action, phase)
     }
 }
-impl Scene {
-    pub fn landings(&self, previous: &Scene, before: Option<u64>, tick: u64) -> Vec<Value> {
+#[derive(Default)]
+pub(super) struct Step {
+    fired: BTreeMap<Id, Shot>,
+    released: BTreeSet<Id>,
+    damaged_towers: BTreeSet<Id>,
+    pub(super) burrow_hits: BTreeSet<Id>,
+}
+impl Step {
+    pub fn landings(
+        &self,
+        current: &Scene,
+        previous: &Scene,
+        before: Option<u64>,
+        tick: u64,
+    ) -> Vec<Value> {
         let Some(before) = before else {
             return Vec::new();
         };
-        self.units
+        current
+            .units
             .iter()
             .filter(|(id, u)| {
                 previous
@@ -39,18 +53,11 @@ impl Scene {
                     && before < u.deploy_at
                     && u.deploy_at <= tick
             })
+            .filter(|(id, _)| !self.burrow_hits.contains(id))
             .map(|(&id, u)| u.spawn(id))
             .collect()
     }
-}
 
-#[derive(Default)]
-pub(super) struct Step {
-    fired: BTreeMap<Id, Shot>,
-    released: BTreeSet<Id>,
-    damaged_towers: BTreeSet<Id>,
-}
-impl Step {
     pub fn sounds(&mut self, current: &Scene, last: &Scene, fact: &Fact, tick: u64) -> Vec<Value> {
         let unit = |id: &Id| current.units.get(id).or_else(|| last.units.get(id));
         let mut sounds = Vec::new();
@@ -79,6 +86,16 @@ impl Step {
                 let Some(phase) = source.audio_cue(phase) else {
                     return sounds;
                 };
+                // W_hit stops the base emergence on this emitter. Keep the
+                // per-target visual facts but play a single impact at the mark.
+                let position = if source.kind == "reksai" && phase == "deploy:hit" {
+                    if !self.burrow_hits.insert(source.owner) {
+                        return sounds;
+                    }
+                    last.units.get(&source.owner).map_or(position, |u| u.point)
+                } else {
+                    position
+                };
                 sounds.push(json!({
                     "released":true, "kind":source.kind, "team":source.team.index(),
                     "form":source.form, "owner":source.owner, "phase":phase,
@@ -98,10 +115,36 @@ impl Step {
                     sounds.push(cue);
                 }
             }
-            Fact::AttackReleased { source, start, .. } => {
-                local(source, "release", start);
-                if unit(&source).is_some_and(|u| u.kind == "soul_tentacle") {
-                    local(source, "attack:ground", tick);
+            Fact::AttackReleased {
+                source,
+                start,
+                attack,
+                missed,
+                ..
+            } => {
+                if let Some(u) = unit(&source) {
+                    let origin = Pose { attack, ..*u };
+                    let mut cue = origin.cue(source, "release", u.point, start);
+                    if missed {
+                        cue["missed"] = json!(true);
+                    }
+                    sounds.push(cue);
+                    if !missed && u.kind == "soul_tentacle" {
+                        sounds.push(origin.cue(source, "attack:ground", u.point, tick));
+                    }
+                }
+            }
+            Fact::Cast {
+                caster,
+                skill: Some("queen_nest.queen-s-wrath"),
+                origin,
+                ..
+            } => {
+                // The end-of-step pose is already the empty nest.
+                if let Some(u) = unit(&caster) {
+                    let mut nest = *u;
+                    nest.attack.form = false;
+                    sounds.push(nest.cue(caster, "active:cast", origin, tick));
                 }
             }
             Fact::Cast { caster, .. } => {
@@ -131,6 +174,10 @@ impl Step {
                     }
                 }
             }
+            Fact::ProjectileHit {
+                path: clash_battle_core::ContactPath::Ground,
+                ..
+            } => {} // A landing owns the blast sound, even on an empty tile.
             Fact::ProjectileHit {
                 projectile,
                 attack,
@@ -172,10 +219,15 @@ impl Step {
                 source,
                 target,
                 contact,
+                lost,
                 ..
             } => {
                 if let Some(t) = unit(&target) {
-                    local(target, "hurt", tick);
+                    // Keg damage feedback belongs to a surviving barrel, never
+                    // a fully absorbed hit or the explosion that replaces it.
+                    if t.kind != "powder_keg" || (lost > 0 && current.units.contains_key(&target)) {
+                        local(target, "hurt", tick);
+                    }
                     if let (Some(attack), Some(u)) = (contact, unit(&source)) {
                         let origin = Pose { attack, ..*u };
                         sounds.push(origin.cue(source, "hit", t.point, tick));

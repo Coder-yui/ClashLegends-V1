@@ -264,15 +264,16 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         }
         g.drain_events().for_each(drop);
     }
-    // Seed 2026, after recalibration of the native attack slots.
+    // Seed 2026, classic-44. At tick 1070 a minion must chase its new
+    // target instead of continuing the old target's swing out of range.
     assert_eq!(
         checkpoints,
         [
             (100, 14, 18033, 5, 1),
             (1000, 14, 16676, 44, 1),
-            (2000, 17, 16582, 87, 1),
-            (2761, 21, 17345, 121, 0),
-            (4235, 25, 14743, 185, 1),
+            (2000, 17, 17166, 87, 1),
+            (2761, 17, 18243, 121, 0),
+            (4281, 18, 13197, 187, 3),
         ]
     );
     assert!(record.commands.len() > 30);

@@ -145,6 +145,59 @@ fn gwen_snips_use_saved_stacks_and_confirmed_contact_on_each_slice() {
 }
 
 #[test]
+fn gwen_later_snips_ignore_a_blocked_first_cut_but_require_an_unbroken_cast() {
+    for cause in ["none", "stun", "freeze", "stasis", "death"] {
+        let mut g = game("gwen", 0);
+        play(&mut g, "gwen", Point::new(360., 980.)).unwrap();
+        let caster = g.players[0].active[0].unwrap().caster;
+        let a = g.battle.actors.get_mut(&caster).unwrap();
+        a.ready_tick = 0;
+        a.def.speed = 0.;
+        a.def.action = crate::Action::Idle;
+        a.card_state.meter.value = 3.;
+        g.players[0].gold = 10;
+        cast(&mut g).unwrap();
+        let a = &g.battle.actors[&caster];
+        let pos = a.pos + a.facing * (a.def.radius + 95.);
+        let target = g.battle.spawn(Team::Red, pos, target_dummy(3000)).unwrap();
+        g.battle
+            .actors
+            .get_mut(&target)
+            .unwrap()
+            .effect_shield_until = g.battle.tick + 100;
+        for _ in 0..3 {
+            g.step(&[]);
+        }
+        assert_eq!(g.battle.actors[&target].hp, 3000);
+        assert!(g
+            .drain_events()
+            .any(|e| matches!(e.fact, Fact::EffectBlocked(id) if id == target)));
+        match cause {
+            "stun" => g.battle.control(caster, Control::Stun, 30).unwrap(),
+            "freeze" => g.battle.control(caster, Control::Freeze, 1).unwrap(),
+            "stasis" => g.battle.control(caster, Control::Stasis, 1).unwrap(),
+            "death" => g
+                .battle
+                .commit(vec![crate::vitals::Change::new(target, caster, -10000)]),
+            _ => {}
+        }
+        for _ in 0..22 {
+            g.step(&[]);
+        }
+        let hits = g.drain_events().filter(|e| matches!(e.fact, Fact::Damage{source, target:id, ..} if source==caster && id==target)).count();
+        assert_eq!(
+            hits,
+            if matches!(cause, "none" | "stun") {
+                4
+            } else {
+                0
+            },
+            "{cause}"
+        );
+    }
+}
+
+#[test]
 fn falling_star_stops_and_then_restarts_the_basic_beam_sound() {
     let mut g = game("aurelionsol", 0);
     play(&mut g, "aurelionsol", Point::new(360., 980.)).unwrap();
@@ -518,7 +571,7 @@ fn jayce_external_shields_and_interrupted_field_keep_separate_presentation() {
     let actor = &field.actors[&id];
     assert_eq!(actor.attack.unwrap().hyper_charge, Some(false));
     assert_eq!(actor.attack.unwrap().role, Some("first_strike_attack"));
-    assert!(!actor.attack_sound(field.tick).buff);
+    assert!(!actor.attack_context(field.tick).buff);
     assert!(!actor.visual_state(field.tick).buff);
     assert!(actor
         .audio_states(field.tick)

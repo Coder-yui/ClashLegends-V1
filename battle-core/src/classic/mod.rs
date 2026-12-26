@@ -2,29 +2,36 @@
 //! lane schedule and terminal result. World-level card state lives alongside Battle.
 mod aatrox;
 pub(crate) mod abilities;
+pub(crate) mod attack;
 mod bot;
 mod buffs;
 pub(crate) mod cast_queue;
 pub(crate) mod casts;
 mod damage;
 mod deployment;
+mod feedback;
 mod forms;
-pub(crate) mod hits;
+mod growth;
+mod hits;
 mod impact;
 mod kinds;
 pub(crate) mod maneuvers;
 pub(crate) mod marks;
+mod periodic;
 mod player;
 pub(crate) mod production;
 pub mod replay;
 mod resources;
 mod rift;
 mod roster;
+mod segments;
+mod shots;
 pub(crate) mod specialists;
 mod spell_kind;
 mod spells;
 pub(crate) mod state;
 mod stats;
+mod swing;
 pub(crate) mod units;
 mod view;
 mod visual;
@@ -32,10 +39,11 @@ pub mod workbench;
 pub(crate) mod zones;
 
 pub use abilities::CardAbility;
+pub use attack::Attack;
 pub use bot::{bot_input, roster_bot_input};
-pub use hits::Attack;
 pub use kinds::SkillKind;
 pub use player::{Active, HandView, SpellOption};
+pub(crate) use resources::AttackResource;
 pub use rift::{maps, modes, DeploymentZone, MatchMap, ModeRules, SideLayout, Tiles};
 pub use roster::battle_cards;
 pub use spells::CardSpell;
@@ -561,13 +569,6 @@ impl ClassicMatch {
         }
         self.battle.finish_step();
         self.spell_deaths();
-        for (seat, extra) in std::mem::take(&mut self.battle.classic.gold_rewards)
-            .into_iter()
-            .take(self.players.len())
-            .enumerate()
-        {
-            self.players[seat].gold = self.players[seat].gold.saturating_add(extra).min(10);
-        }
         self.collect_income();
         for p in &mut self.players {
             for (members, active) in p.groups.iter_mut().zip(&mut p.active) {

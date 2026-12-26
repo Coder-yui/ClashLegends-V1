@@ -64,7 +64,7 @@ fn a_decaying_trap_cannot_stun_on_its_last_tick() {
 }
 
 #[test]
-fn fright_and_attacks_share_the_surface_boundary_but_not_target_filters() {
+fn both_frights_share_the_surface_boundary_and_public_control_rules() {
     let (mut b, id) = trap_field();
     let mut spawn = |x, y, role| {
         let mut d = target_dummy(5000);
@@ -73,6 +73,7 @@ fn fright_and_attacks_share_the_surface_boundary_but_not_target_filters() {
         b.spawn(Team::Red, AT + Point::new(x, y), d).unwrap()
     };
     let edge = spawn(193. + crate::skills::RANGE_EPS / 2., 0., Role::Troop);
+    let nexus = spawn(123., 80., Role::Nexus);
     let outside = spawn(-193.001, 0., Role::Troop);
     let building = spawn(0., 100., Role::Building);
     let tower = spawn(0., -150., Role::LaneTower);
@@ -84,11 +85,11 @@ fn fright_and_attacks_share_the_surface_boundary_but_not_target_filters() {
     b.control(isolated, Control::Stasis, 10).unwrap();
     b.step(&[]);
     let stunned = |b: &Battle, target| b.actors[&target].has(Control::Stun);
-    for target in [edge, hidden] {
+    for target in [edge, hidden, building, tower] {
         assert!(stunned(&b, target));
         b.remove_control(target, Control::Stun, id).unwrap();
     }
-    for target in [outside, building, tower, isolated, shield] {
+    for target in [outside, nexus, isolated, shield] {
         assert!(!stunned(&b, target));
     }
     assert_eq!(b.actors[&shield].effect_shield_until, 0);
@@ -99,10 +100,10 @@ fn fright_and_attacks_share_the_surface_boundary_but_not_target_filters() {
         &mut changes,
     );
     assert!(changes.is_empty());
-    for target in [edge, hidden, building, shield] {
+    for target in [edge, hidden, building, tower, shield] {
         assert!(stunned(&b, target), "{target}");
     }
-    for target in [outside, tower, isolated] {
+    for target in [outside, nexus, isolated] {
         assert!(!stunned(&b, target));
     }
     while b.tick < 6 {
@@ -110,7 +111,7 @@ fn fright_and_attacks_share_the_surface_boundary_but_not_target_filters() {
     }
     let mut targets = b.shots.iter().map(|s| s.target).collect::<Vec<_>>();
     targets.sort_unstable();
-    assert_eq!(targets, [edge, building, tower, shield]);
+    assert_eq!(targets, [edge, nexus, building, tower, shield]);
 }
 
 #[test]
@@ -144,8 +145,8 @@ fn opposing_traps_require_a_visible_trigger_and_both_apply_their_stun() {
         for id in traps {
             let a = &b.actors[&id];
             assert_eq!(a.hidden_until, 0);
-            assert_eq!(a.attack.unwrap().start, b.tick);
-            assert!(!a.has(Control::Stun));
+            assert!(a.attack.is_none());
+            assert!(a.has(Control::Stun));
         }
         assert!(b.actors[&trigger].has(Control::Stun));
         assert!(b.actors[&hidden].has(Control::Stun));
@@ -281,7 +282,7 @@ fn fright_is_instant_during_stealth_and_on_the_release_tick() {
     let first = g.tick();
     assert_eq!(g.players[0].gold, 4);
     assert_eq!(g.players[0].active[0].unwrap().uses, 1);
-    assert!(g.battle.actors[&id].hidden_until > 0);
+    assert_eq!(g.battle.actors[&id].hidden_until, 0);
     while g.tick() < first + 194 {
         g.step(&[]);
     }
@@ -293,6 +294,7 @@ fn fright_is_instant_during_stealth_and_on_the_release_tick() {
         g.step(&[]);
     }
     assert!(cast(&mut g).is_err());
+    assert!(!g.battle.actors[&foe].has(Control::Stun));
     assert_eq!(g.battle.actors[&id].attack.unwrap().release, first + 200);
     cast(&mut g).unwrap();
     let now = g.tick();

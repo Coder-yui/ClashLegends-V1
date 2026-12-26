@@ -222,37 +222,8 @@ impl Battle {
                     other.route_goal = None;
                 }
             }
-            // These death animations or map particles outlast the combat actor.
-            // Record the final facing and origin so seeking into their tails works.
-            let death_window = match a.def.key {
-                "voidmite" => Some((27, 50)),
-                // Last ember at 55/60 s. The omitted smoke column used to last 2.75 s.
-                "apex_turret" => Some((16, 19)),
-                "gold_ward" => Some((16, 16)),
-                // Death and debris share a 2.5x clock. Keep the debris path after the rig exits.
-                "sun_disc" => Some((16, 24)),
-                "inhibitor" => Some((20, 114)),
-                "princess_tower" => Some((16, 227)),
-                "nexus" => Some((160, 1100)),
-                _ => None,
-            };
-            if let Some((clip, tail)) = death_window {
-                self.effect_paths.push(crate::model::EffectPath {
-                    source_kind: None,
-                    owner: id,
-                    team: a.team,
-                    kind: a.def.key,
-                    target: None,
-                    path: vec![a.pos],
-                    start: self.tick,
-                    impact: self.tick,
-                    end: self.tick + tail,
-                    pose: Some(crate::model::ReleasedPose {
-                        facing: a.facing,
-                        radius: a.def.radius,
-                        cast_end: self.tick + clip,
-                    }),
-                });
+            if let Some(path) = a.death_path(self.tick) {
+                self.effect_paths.push(path);
             }
             if let Some(killer) = a.lethal_source {
                 self.extend_form_on_kill(killer, &a);
@@ -313,15 +284,8 @@ impl Battle {
             }
             self.emit(Fact::Died(id));
         }
-        for (sound, seat, position, reward, ids, changes) in blasts {
-            self.commit(changes);
-            if ids.iter().any(|id| !self.actors.contains_key(id)) {
-                if reward > 0 {
-                    self.action_phase(sound, "bounty:gain", position, None);
-                }
-                self.classic.gold_rewards[seat] =
-                    self.classic.gold_rewards[seat].saturating_add(reward);
-            }
+        for burst in blasts {
+            self.resolve_death_burst(burst);
         }
         for g in batches {
             self.summon(g)

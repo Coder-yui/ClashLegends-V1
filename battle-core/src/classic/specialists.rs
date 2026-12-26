@@ -7,8 +7,10 @@ use super::{
 };
 use crate::time::ceil_ticks;
 use crate::{
-    targeting::Body, timeline::Origin, vitals::Change, Battle, Control, Id, Layer, Motion, Point,
-    Role,
+    targeting::{gap, Body, TargetRange},
+    timeline::Origin,
+    vitals::Change,
+    Battle, Control, Id, Layer, Motion, Point, Role,
 };
 use serde_json::Value;
 pub(crate) struct Grant {
@@ -29,6 +31,12 @@ impl Battle {
         // already committed, so remove the visual only for an outstanding pull.
         let mut lost_hooks = Vec::new();
         let keep = |job: &Pending| {
+            if matches!(job.stage, Stage::ExtraHit(id, ..) if id == target) {
+                return self
+                    .actors
+                    .get(&job.ctx.caster)
+                    .is_some_and(|a| a.hp > 0 && allowed(a.team, a.pos));
+            }
             if matches!(job.stage, Stage::Pull(id) if id == target)
                 && !allowed(job.ctx.team, job.ctx.source_pos)
             {
@@ -119,7 +127,7 @@ impl Battle {
                 .card_state
                 .mobility
                 .entry_hits;
-            if hits.insert(other) && !self.consume_effect_shield(other) {
+            if hits.insert(other) && !self.consume_effect_shield(other, &mut damage) {
                 damage.push(Change::delivered(id, other, -amount).on_sound(source, "deploy:hit"));
             }
         }
@@ -248,10 +256,13 @@ impl Battle {
                     a.card_state.mobility.marched = 0.;
                 }
             }
-            if a.card_state.cast.attack_locked(tick)
-                || a.card_state.cast.end > tick
-                || a.card_state.mobility.sweep.is_some()
-            {
+            let inherited = a
+                .card_state
+                .mobility
+                .prepared_charge
+                .as_mut()
+                .and_then(|charge| charge.inherited.take());
+            if a.card_state.cast.attack_locked(tick) || a.card_state.mobility.sweep.is_some() {
                 continue;
             }
             let forge_interval = s["team_attack_boost_interval"].as_f64();
@@ -317,7 +328,7 @@ impl Battle {
                 }
                 continue;
             }
-            let charge = a.card_state.mobility.prepared_charge;
+            let charge = a.card_state.mobility.prepared_charge.map(|p| p.skill);
             let reach = if let Some(sk) = charge {
                 stat(sk, "charge_attack_range", 0.)
             } else if !a.card_state.mobility.rush_used && s.get("rush_distance").is_some() {
@@ -330,14 +341,21 @@ impl Battle {
             if reach == 0. {
                 continue;
             }
-            let Some((b, gap)) = self
-                .actors
-                .values()
-                .filter(|b| Body::from(*b).eligible(a))
-                .map(|b| (b, (b.pos - pos).length() - a.def.radius - b.def.radius))
-                .filter(|(_, g)| *g <= reach)
-                .min_by(|(a, g), (b, h)| g.total_cmp(h).then(a.id.cmp(&b.id)))
-            else {
+            let range = TargetRange::new(reach);
+            let bound = inherited
+                .and_then(|id| self.actors.get(&id))
+                .map(Body::from)
+                .filter(|b| range.can_release(a, *b));
+            let Some(b) = bound.or_else(|| {
+                self.actors
+                    .values()
+                    .map(Body::from)
+                    .filter(|b| b.eligible(a))
+                    .map(|b| (b, gap(a, b)))
+                    .filter(|(_, g)| range.can_start(*g))
+                    .min_by(|(a, g), (b, h)| g.total_cmp(h).then(a.id.cmp(&b.id)))
+                    .map(|(b, _)| b)
+            }) else {
                 continue;
             };
             let dir = (b.pos - pos).unit().unwrap_or(a.facing);
@@ -347,7 +365,7 @@ impl Battle {
             };
             let target = b.id;
             if s.get("auto_pull_range").is_some() {
-                if b.def.role != Role::Troop || gap < stat(s, "auto_pull_min_range", 0.) {
+                if b.role != Role::Troop || gap(a, b) < stat(s, "auto_pull_min_range", 0.) {
                     continue;
                 }
                 let due = tick + u64::from(ceil_ticks(stat(s, "auto_pull_windup", 1.)));
@@ -367,20 +385,13 @@ impl Battle {
                 });
                 self.unit_phase(id, "pull:start", None);
             } else if s.get("rush_distance").is_some() {
-                let visible = self
-                    .map
-                    .ground_obstacles
-                    .iter()
-                    .chain(&self.map.land_obstacles)
-                    .all(|r| {
-                        r.interval(pos, b.pos - pos)
-                            .is_none_or(|(lo, hi)| lo > 1. || hi < 0.)
-                    });
-                if !visible {
+                if !self.can_rush(id, b) {
                     continue;
                 }
                 let a = self.actors.get_mut(&id).unwrap();
-                a.card_state.mobility.rush_used = true;
+                a.facing = dir;
+                a.target = Some(target);
+                a.cancel_attack();
                 let due = tick + u64::from(ceil_ticks(stat(s, "rush_prepare_time", 2.5)));
                 a.card_state
                     .begin_preparation("rush_prepare", tick, due, due, true);
@@ -410,17 +421,24 @@ impl Battle {
     }
     pub(super) fn launch_hook(&mut self, ctx: Origin, s: &'static Value, target: Id) {
         let a = &self.actors[&ctx.caster];
-        let Some(b) = self.actors.get(&target) else {
+        let range = TargetRange::new(stat(s, "auto_pull_range", 0.))
+            .with_break_range(s["auto_pull_break_range"].as_f64());
+        let Some(b) = self.actors.get(&target).filter(|b| {
+            let body = Body::from(*b);
+            !a.disabled()
+                && body.role == Role::Troop
+                && !body.in_attack_range(a)
+                && range.can_release(a, body)
+        }) else {
+            // No hook left the hand, so there is no flight or return lock.
+            self.actors
+                .get_mut(&ctx.caster)
+                .unwrap()
+                .card_state
+                .cast
+                .preparation = None;
             return;
         };
-        let target_body = Body::from(b);
-        if a.disabled()
-            || !target_body.eligible(a)
-            || target_body.in_attack_range(a)
-            || crate::targeting::gap(a, target_body) > stat(s, "auto_pull_break_range", 0.)
-        {
-            return;
-        }
         let impact = self.tick + u64::from(ceil_ticks(stat(s, "auto_pull_flight", 0.3)));
         self.effect_paths.push(crate::model::EffectPath {
             source_kind: None,
@@ -441,7 +459,13 @@ impl Battle {
             stage: Stage::Pull(target),
         });
     }
-    pub(super) fn finish_hook(&mut self, ctx: Origin, s: &'static Value, target: Id) {
+    pub(super) fn finish_hook(
+        &mut self,
+        ctx: Origin,
+        s: &'static Value,
+        target: Id,
+        changes: &mut Vec<Change>,
+    ) {
         let Some(b) = self.actors.get(&target) else {
             return;
         };
@@ -459,7 +483,7 @@ impl Battle {
         let dist = (b.pos - ctx.origin).length();
         let offset = self.actors.get(&ctx.caster).map_or(14., |a| a.def.radius) + b.def.radius + 1.;
         let dir = (b.pos - ctx.origin).unit().unwrap_or(ctx.direction);
-        if !self.consume_effect_shield(target) {
+        if !self.consume_effect_shield(target, changes) {
             self.unit_phase(ctx.caster, "pull:hit", Some(target));
             let _ = self.resolve_motion(
                 target,

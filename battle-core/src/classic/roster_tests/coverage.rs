@@ -205,18 +205,22 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         assert!(g.tick() <= 6100);
         checkpoints.push(samples);
     }
-    // Recalibrated base attack slots, including both lane towers and minion waves.
+    // A replacement outside start range can no longer inherit a lost
+    // target's windup. This also affects minions switching lane objectives.
     assert_eq!(
         checkpoints,
         [
             vec![(1000, 16283, 115), (3700, 11889, 535)],
-            // Evolution turret wakes at 669 and fires at 693 after unfolding.
-            vec![(1000, 13657, 137), (3615, 8557, 551)],
-            vec![(1000, 14685, 258), (1950, 10474, 553)],
-            vec![(1000, 15693, 179), (3479, 12013, 798)],
-            vec![(1000, 15896, 103), (3700, 10558, 510)],
-            vec![(1000, 16105, 178), (3700, 10586, 742)],
-            vec![(1000, 14758, 121), (3555, 9632, 525)],
+            // Includes the release-time spread, skill-classified cleave and parallel fright.
+            vec![(1000, 13657, 137), (3700, 7928, 576)],
+            vec![(1000, 14685, 258), (1951, 10526, 551)],
+            // Rek'Sai and the nest's enraged queen both swipe around themselves.
+            vec![(1000, 15537, 181), (3397, 11981, 774)],
+            vec![(1000, 15896, 103), (3700, 10516, 511)],
+            vec![(1000, 16059, 173), (3700, 10372, 735)],
+            // At T2646 and T2661 the ground minion is hit, but neither
+            // Yorick's splash nor Last Rites reaches Aurelion Sol above it.
+            vec![(1000, 14758, 121), (3700, 10489, 520)],
         ]
     );
 }

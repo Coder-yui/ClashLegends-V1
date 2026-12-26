@@ -103,7 +103,7 @@ fn steer(
 
 fn intent(q: &Query, a: &mut Actor, target: Body, tick: u64, step: f64) -> Option<Intent> {
     let mut goal = target.pos;
-    let mut reach = a.def.range + a.def.radius + target.radius;
+    let mut reach = a.attack_range() + a.def.radius + target.radius;
     // The assigned tower remains the strategic target for every troop. A unit
     // that can cross water needs no bridge waypoints on its route to that tower.
     if let Some(lane) = a

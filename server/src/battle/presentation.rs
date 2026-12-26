@@ -2,7 +2,7 @@
 //! triggering an action twice. Cursors count only facts visible to this seat.
 use clash_battle_core::{Event, Fact, Id, Snapshot};
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 mod layers;
@@ -19,6 +19,8 @@ pub(super) struct Stream {
     winding: BTreeMap<Id, u64>,
     previous: scene::Scene,
     visuals: visuals::Visuals,
+    // Keep the same landing branch as the one-shot audio for the entire path.
+    pub(super) burrow_hits: BTreeSet<Id>,
     // Public HUD state, independent of caster visibility and the delivery cursor.
     pub(super) skill_uses: Vec<(u64, usize, &'static str)>,
     events: VecDeque<(u64, u64, Arc<Value>)>,
@@ -106,7 +108,14 @@ impl Stream {
         self.visuals.finish_step(field, self.cursor, &current);
         self.winding = next;
         let mut edges = self.layers.advance(field, &self.previous, facts);
-        edges.extend(current.landings(&self.previous, self.last_tick, field.tick));
+        edges.extend(sound_step.landings(&current, &self.previous, self.last_tick, field.tick));
+        self.burrow_hits.extend(sound_step.burrow_hits);
+        self.burrow_hits.retain(|id| {
+            field
+                .effect_paths
+                .iter()
+                .any(|p| p.kind == "reksai" && p.owner == *id)
+        });
         self.motion.advance(
             field,
             &visibility.dead,
@@ -149,6 +158,12 @@ impl Stream {
     }
     pub fn history(&self) -> History {
         History {
+            contacts: self
+                .visuals
+                .contacts
+                .iter()
+                .map(|(_, v)| Arc::clone(v))
+                .collect(),
             motion: self.motion.clone(),
             shot_paths: self.visuals.shot_paths.clone(),
             cursor: self.cursor,
@@ -160,6 +175,7 @@ impl Stream {
         let history = self.history();
         let mut window = history.since(Some(history.oldest_cursor()));
         window.motion = Some(&history.motion);
+        window.contact_tails = &history.contacts;
         window.shot_paths = Some(&history.shot_paths).filter(|paths| !paths.is_empty());
         json!(window)
     }
@@ -172,6 +188,7 @@ impl Stream {
 
 /// Frames in a watch channel share immutable event payloads across the retention period.
 pub(super) struct History {
+    contacts: Vec<Arc<Value>>,
     shot_paths: visuals::ShotPaths,
     motion: motion::MotionHistory,
     pub cursor: u64,
@@ -179,6 +196,8 @@ pub(super) struct History {
 }
 #[derive(serde::Serialize)]
 pub(super) struct Window<'a> {
+    #[serde(skip_serializing_if = "<[_]>::is_empty", rename = "contactTails")]
+    contact_tails: &'a [Arc<Value>],
     #[serde(skip_serializing_if = "Option::is_none")]
     motion: Option<&'a motion::MotionHistory>,
     #[serde(skip_serializing_if = "Option::is_none", rename = "shotPaths")]
@@ -198,6 +217,7 @@ impl History {
         let valid = delivered.filter(|n| (oldest..=self.cursor).contains(n));
         let after = valid.unwrap_or(self.cursor);
         Window {
+            contact_tails: if valid.is_none() { &self.contacts } else { &[] },
             after,
             cursor: self.cursor,
             baseline: valid.is_none(),

@@ -17,12 +17,15 @@ const GROUND: Delivery = Delivery::Ground {
 fn release(field: &mut Battle, owner: Id, target: Id, delivery: Delivery) -> Id {
     field.actors.get_mut(&owner).unwrap().def.weapon.delivery = delivery;
     let mut out = crate::combat::Effects::new(field.next_id, field.tick);
-    crate::projectiles::fire(
+    shots::fire(
         &field.actors[&owner],
         (&field.actors[&target]).into(),
         30,
         200.,
-        Attack::default(),
+        Attack {
+            rules: field.actors[&owner].def.rules,
+            ..Default::default()
+        },
         &mut out,
     );
     field.next_id = out.next_id;
@@ -97,8 +100,8 @@ fn impacts_distinguish_receiver_facing_from_final_projectile_travel() {
         let id = release(&mut field, owner, target, Delivery::Homing);
         let shot = field.shots.last_mut().unwrap();
         shot.source_kind = kind;
-        shot.attack_sound.baron = baron;
-        shot.attack_sound.first = first;
+        shot.attack_context.baron = baron;
+        shot.attack_context.first = first;
         shot.position = aim - travel * 5.;
         field.projectile_step();
         let hit = field.drain_events().find_map(|event| match event.fact {
@@ -312,4 +315,241 @@ fn an_isolated_target_cannot_intercept_a_line_or_cancel_a_ground_explosion() {
         })
         .collect();
     assert_eq!(hits, [(bomb, behind), (line, behind)]);
+}
+
+#[test]
+fn simultaneous_projectiles_publish_only_their_own_result_and_blast() {
+    use crate::Defense;
+    for dodge in [false, true] {
+        let mut b = practice_field();
+        let aim = Point::new(440., 300.);
+        let owner = b
+            .spawn(
+                Team::Blue,
+                Point::new(300., 300.),
+                units::unit("apex_turret"),
+            )
+            .unwrap();
+        let target = b.spawn(Team::Red, aim, target_dummy(500)).unwrap();
+        let other = b
+            .spawn(Team::Red, aim + Point::new(42., 0.), target_dummy(500))
+            .unwrap();
+        let a = b.actors.get_mut(&target).unwrap();
+        a.effect_shield_until = 100;
+        if dodge {
+            a.card_state.status.dodge_until = 100;
+        }
+        a.shields.add(100, 100);
+        let first = release(&mut b, owner, target, Delivery::Homing);
+        let second = release(&mut b, owner, target, Delivery::Homing);
+        for shot in &mut b.shots {
+            shot.position = aim - Point::new(4., 0.);
+        }
+        b.projectile_step();
+        let facts: Vec<_> = b.drain_events().map(|e| e.fact).collect();
+        let defended: Vec<_> = facts
+            .iter()
+            .filter_map(|f| match f {
+                Fact::ProjectileDefended {
+                    projectile,
+                    defense,
+                    path: crate::ContactPath::Homing,
+                    ..
+                } => Some((*projectile, *defense)),
+                _ => None,
+            })
+            .collect();
+        let hits: Vec<_> = facts
+            .iter()
+            .filter_map(|f| match f {
+                Fact::ProjectileHit { projectile, .. } => Some(*projectile),
+                _ => None,
+            })
+            .collect();
+        let blasts: Vec<_> = b
+            .effect_paths
+            .iter()
+            .filter(|p| p.kind == "apex_blast")
+            .map(|p| p.owner)
+            .collect();
+        assert_eq!(hits, blasts);
+        assert_eq!(b.actors[&other].hp, if dodge { 500 } else { 470 });
+        assert_eq!(b.actors[&target].hp, 500);
+        if dodge {
+            assert_eq!(
+                defended,
+                [(first, Defense::Dodge), (second, Defense::Dodge)]
+            );
+            assert!(hits.is_empty());
+            assert!(b.actors[&target].effect_shield_until > b.tick);
+        } else {
+            assert_eq!(defended, [(first, Defense::Shield)]);
+            assert_eq!(hits, [second]);
+            assert!(facts.iter().any(|f| matches!(
+                f,
+                Fact::Damage {
+                    lost: 0,
+                    absorbed: 30,
+                    ..
+                }
+            )));
+        }
+    }
+}
+
+#[test]
+fn ground_burst_is_independent_of_recipients_and_line_stops_only_on_first_collision() {
+    use crate::ContactPath;
+    for delivery in [
+        GROUND,
+        LINE,
+        Delivery::Line {
+            count: 1,
+            degrees: 0.,
+            distance: 275.,
+            pierce: true,
+            returns: false,
+        },
+    ] {
+        let mut b = practice_field();
+        let aim = Point::new(400., 300.);
+        let owner = b
+            .spawn(Team::Blue, Point::new(260., 300.), target_dummy(500))
+            .unwrap();
+        let front = b.spawn(Team::Red, aim, target_dummy(500)).unwrap();
+        let back = b
+            .spawn(Team::Red, aim + Point::new(90., 0.), target_dummy(500))
+            .unwrap();
+        b.actors
+            .get_mut(&front)
+            .unwrap()
+            .card_state
+            .status
+            .dodge_until = 100;
+        let id = release(&mut b, owner, front, delivery);
+        let path = match delivery {
+            Delivery::Ground { .. } => {
+                b.shots[0].source_kind = "ziggs";
+                ContactPath::Ground
+            }
+            Delivery::Line { pierce: true, .. } => ContactPath::Pierce,
+            _ => ContactPath::First,
+        };
+        for _ in 0..60 {
+            b.projectile_step();
+        }
+        let facts: Vec<_> = b.drain_events().map(|e| e.fact).collect();
+        assert_eq!(facts.iter().filter(|f|matches!(f,Fact::ProjectileDefended{projectile,target,path:p,..}if *projectile==id&&*target==front&&*p==path)).count(),1,"{path:?}");
+        let hits: Vec<_> = facts
+            .iter()
+            .filter_map(|f| match f {
+                Fact::ProjectileHit { target, .. } => Some(*target),
+                _ => None,
+            })
+            .collect();
+        if path == ContactPath::Pierce {
+            assert_eq!(hits, [back]);
+        } else {
+            assert!(hits.is_empty());
+        }
+        assert_eq!(
+            facts
+                .iter()
+                .filter(|f| matches!(
+                    f,
+                    Fact::ActionPhase {
+                        phase: "bomb:basic_impact",
+                        ..
+                    }
+                ))
+                .count(),
+            usize::from(path == ContactPath::Ground)
+        );
+    }
+}
+
+#[test]
+fn a_splash_and_its_primary_use_the_same_source_for_sanctuary_after_death() {
+    for survives in [true, false] {
+        let mut field = practice_field();
+        let point = Point::new(440., 300.);
+        let mut gun = units::unit("jinx");
+        gun.action = crate::Action::Idle;
+        gun.speed = 0.;
+        let owner = field
+            .spawn(Team::Blue, Point::new(300., 300.), gun)
+            .unwrap();
+        let target = field.spawn(Team::Red, point, target_dummy(500)).unwrap();
+        let protected = field
+            .spawn(Team::Red, point + Point::new(0., 40.), target_dummy(500))
+            .unwrap();
+        let exposed = field
+            .spawn(Team::Red, point - Point::new(0., 40.), target_dummy(500))
+            .unwrap();
+        field.actors.get_mut(&protected).unwrap().sanctuary = Some(crate::status::Sanctuary {
+            center: point,
+            radius: 70.,
+            until: 60,
+        });
+        release(&mut field, owner, target, Delivery::Homing);
+        if !survives {
+            field.commit(vec![crate::vitals::Change::new(target, owner, -10000)]);
+        }
+        for _ in 0..20 {
+            field.step(&[]);
+        }
+        assert_eq!(field.actors[&target].hp, 470);
+        assert_eq!(field.actors[&exposed].hp, 470);
+        assert_eq!(field.actors[&protected].hp, 500, "survives={survives}");
+    }
+}
+
+#[test]
+fn a_rocket_splash_uses_release_damage_even_if_the_primary_shield_absorbs_everything() {
+    let mut field = practice_field();
+    let point = Point::new(440., 300.);
+    let mut gun = units::unit("jinx");
+    gun.action = crate::Action::Idle;
+    gun.speed = 0.;
+    let owner = field
+        .spawn(Team::Blue, Point::new(300., 300.), gun)
+        .unwrap();
+    let target = field.spawn(Team::Red, point, target_dummy(500)).unwrap();
+    let side = field
+        .spawn(Team::Red, point + Point::new(0., 40.), target_dummy(500))
+        .unwrap();
+    let other = field
+        .spawn(Team::Red, point - Point::new(0., 40.), target_dummy(500))
+        .unwrap();
+    let origin = field.actors[&owner].action_origin();
+    for (id, bonus, reduction) in [(target, 50, 0.75), (side, 18, 0.25)] {
+        let a = field.actors.get_mut(&id).unwrap();
+        a.sunlight = Some((origin, 100, bonus));
+        a.card_state.status.reduction = Some((100, reduction, &serde_json::Value::Null));
+    }
+    field.actors.get_mut(&target).unwrap().shields.add(100, 100);
+    release(&mut field, owner, target, Delivery::Homing);
+    for _ in 0..20 {
+        field.step(&[]);
+    }
+    let damage = field
+        .drain_events()
+        .filter_map(|e| match e.fact {
+            Fact::Damage {
+                source,
+                target,
+                requested,
+                absorbed,
+                lost,
+                ..
+            } if source == owner => Some((target, requested, absorbed, lost)),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    // The projectile carries 30. The primary receives (30+50)/4, the
+    // first neighbor receives (30+18)*3/4, and the unmarked one receives 30.
+    assert_eq!(
+        damage,
+        [(target, 20, 20, 0), (side, 36, 0, 36), (other, 30, 0, 30)]
+    );
 }

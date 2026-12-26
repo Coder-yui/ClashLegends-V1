@@ -90,6 +90,13 @@ pub(super) fn field_frame(
             "locked":b.locked, "cooldownLeft":b.cooldown_left, "cooldownTotal":b.cooldown_total, "freeRecast":b.free_recast
         }))),
     });
+    if !stream.burrow_hits.is_empty() {
+        for (index, path) in view.field.effect_paths.iter().enumerate() {
+            if path.kind == "reksai" && stream.burrow_hits.contains(&path.owner) {
+                frame["effectPaths"][index]["burrowHit"] = json!(true);
+            }
+        }
+    }
     if !stream.skill_uses.is_empty() {
         frame["skillUses"] = json!(stream.skill_uses);
     }
@@ -137,21 +144,14 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
         }
         _ => None,
     };
-    let bounce = match &p.trajectory {
-        Trajectory::Ground { bounces, .. }
-            if p.source_kind == "ziggs" && p.attack_sound.empowered =>
-        {
-            3_u8.saturating_sub(*bounces)
-        }
-        _ => 0,
-    };
+    let bounce = p.trajectory.bounce_index();
     let mut shot = json!({
         "bounce":bounce,"id":p.id, "born":p.born, "releaseRadius":p.release_radius, "sourceKind":p.source_kind, "team":p.team.index(),
         "owner":p.owner, "target":p.target, "origin":p.origin, "position":p.position, "direction":direction,
-        "cycle":p.attack_sound.cycle, "segment":p.attack_sound.segment, "buff":p.attack_sound.buff, "empowered":p.attack_sound.empowered, "form":p.attack_sound.form,
+        "cycle":p.attack_context.cycle, "segment":p.attack_context.segment, "buff":p.attack_context.buff, "empowered":p.attack_context.empowered, "form":p.attack_context.form,
         "volley":p.volley.is_some(), "group":p.volley, "action":p.cast_action,
     });
-    if p.attack_sound.baron {
+    if p.attack_context.baron {
         shot["baron"] = Value::Bool(true);
     }
     if matches!(

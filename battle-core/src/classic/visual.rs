@@ -1,7 +1,7 @@
-//! Animation inputs are snapshots of the simulation. A weapon may remain
+//! Animation and bar inputs are snapshots of the simulation. A weapon may remain
 //! visible after the target and its AttackTiming have already disappeared.
 use super::units::stat;
-use crate::{time::ceil_ticks, Actor, Control};
+use crate::{time::ceil_ticks, Actor, Control, Role};
 
 impl Actor {
     pub(crate) fn update_attack_pose(&mut self, tick: u64) {
@@ -69,6 +69,7 @@ impl Actor {
         let regeneration = state.lifecycle.death_spawn.filter(|s| tick < s.until);
         let (movement, attack) = self.effective_slows();
         crate::model::VisualState {
+            tower_stage: self.tower_stage(self.hp),
             // During recovery the current attack already carries the segment.
             stance: state.attacks.stance.filter(|&(_, at)| at < tick),
             swing_playback: state.attacks.swing_playback.clone(),
@@ -165,6 +166,7 @@ impl Actor {
             full_since: (self.def.key == "pantheon" && max > 0. && state.meter.value >= max)
                 .then_some(state.meter.updated),
             strong: casting && state.cast.resource >= 0.999,
+            parallel_cast: casting && !state.cast.lock_attack && !state.cast.lock_move,
             cast_action: (casting && !state.cast.action.is_empty()).then_some(state.cast.action),
             deathbringer_ready: self.def.key == "aatrox"
                 && self.next_swing(true) != self.next_swing(false),
@@ -221,5 +223,84 @@ impl Actor {
             active_form: form.is_some_and(|f| f.active_cast),
             sword_draw: state.special.sword.as_ref().and_then(|s| s.draw),
         }
+    }
+}
+
+impl Actor {
+    pub(crate) fn bar_indicators(&self, tick: u64) -> Option<crate::model::BarIndicators> {
+        use crate::model::BarIndicators;
+        let resource = if let Some(income) = self.income_bar(tick) {
+            Some(income)
+        } else if self.card_state.equipped_skill == Some("aatrox.world-ender")
+            && self.card_state.forms.changed
+            && self
+                .card_state
+                .forms
+                .transition
+                .is_some_and(|f| f.active_cast)
+        {
+            let max = u64::from(ceil_ticks(stat(
+                &super::roster::rules()["aatrox"],
+                "form_lifetime",
+                0.,
+            )));
+            Some((
+                self.card_state
+                    .forms
+                    .timed_form
+                    .due
+                    .unwrap_or(0)
+                    .saturating_sub(tick)
+                    .min(max) as f64,
+                max as f64,
+            ))
+        } else {
+            self.def.rules.and_then(|s| {
+                let max = s.get("skill_resource_max")?.as_f64()?;
+                let equipped = self.card_state.equipped_skill.is_some()
+                    && self.def.skill.as_ref().is_some_and(|skill| {
+                        skill.effects.iter().any(|effect| match effect {
+                            crate::Effect::CardAbility(ability) => {
+                                ability.spec["uses_skill_resource"] == true
+                            }
+                            _ => false,
+                        })
+                    });
+                let passive =
+                    s["skill_resource_passive"] == true || stat(s, "rage_crit_multiplier", 1.) > 1.;
+                (max > 0. && (equipped || passive)).then_some((self.card_state.meter.value, max))
+            })
+        };
+        let recovery_ticks =
+            if self.def.key == "sion" && self.card_state.forms.changed && tick < self.ready_tick {
+                u64::from(ceil_ticks(stat(
+                    &super::roster::rules()["sion"],
+                    "death_form_delay",
+                    0.,
+                )))
+            } else {
+                0
+            };
+        let bar = BarIndicators {
+            shield_capacity: if matches!(self.def.role, Role::LaneTower | Role::Nexus) {
+                self.shields.capacity()
+            } else {
+                0
+            },
+            untargetable: self.untargetable_until() > tick,
+            wounds: self.grievous_wounds,
+            bleed_stacks: self
+                .card_state
+                .status
+                .bleed
+                .values()
+                .map(|mark| u32::from(mark.stacks))
+                .sum(),
+            forged: self.card_state.special.forged > 1.,
+            resource,
+            rounds: (self.def.weapon.magazine > 0).then_some(self.rounds),
+            recovery_ticks,
+        };
+        (bar != BarIndicators::default()).then_some(bar)
     }
 }

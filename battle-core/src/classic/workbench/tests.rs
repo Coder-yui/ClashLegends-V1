@@ -1503,6 +1503,12 @@ fn pillar_uses_target_edges_and_only_expands_the_radius_for_five_seconds() {
         let outside = target("training_dummy", team.enemy(), 0., 218.01);
         let ally = target("training_unit_dummy", team, 0., -90.);
         w.game.battle.actors.get_mut(&air).unwrap().def.layer = crate::Layer::Air;
+        // Expanding a continuous aura is not a fresh hostile hit. Check both
+        // a unit already in the field and one reached only after activation.
+        for id in [ground, air] {
+            let unit = w.game.battle.actors.get_mut(&id).unwrap();
+            unit.effect_shield_until = 150;
+        }
         let normal = (1000, 1000);
         let slow = (700, 750);
         for tick in 1..=122 {
@@ -1521,6 +1527,9 @@ fn pillar_uses_target_edges_and_only_expands_the_radius_for_five_seconds() {
                 })
             );
             assert!(actors[&source].attack.is_none());
+            for id in [ground, air] {
+                assert_eq!(actors[&id].effect_shield_until, 150, "aura at {tick}");
+            }
             assert_eq!(
                 actors[&ground].effective_slows(),
                 if tick >= 20 { slow } else { normal },

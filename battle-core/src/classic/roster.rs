@@ -194,7 +194,8 @@ impl ClassicMatch {
                     landed,
                 ));
                 a.card_state.status.untargetable = landed;
-                a.contact.deferred = rule.get("pre_deploy_sweep_damage").is_some();
+                a.contact.deferred = rule.get("pre_deploy_sweep_damage").is_some()
+                    || rule.get("pre_deploy_burrow_speed").is_some();
                 a.deploy_start = landed;
                 if matches!(card.key, "pantheon" | "reksai") {
                     self.battle.effect_paths.push(crate::model::EffectPath {

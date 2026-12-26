@@ -1,6 +1,7 @@
 //! Server-owned fixed-step 2D simulation. No clocks, renderer or transport.
 mod action;
 mod attack_clock;
+mod attack_context;
 mod attack_nodes;
 mod audio_layers;
 mod battle_audio;
@@ -36,8 +37,8 @@ mod vitals;
 
 pub use action::ActionOrigin as SoundOrigin;
 pub use action::ActionOrigin;
+pub use attack_context::AttackContext;
 pub use audio_layers::AudioState;
-pub use battle_audio::AttackSound;
 pub use classic::production::SummonFlight;
 pub use forms::{HealthOnChange, Rebirth, Transform};
 pub use lifecycle::{Lifecycle, SleepCycle, SpawnBatch};
@@ -46,7 +47,7 @@ pub use model::{
     UnitDef, UnitView, VisualState,
 };
 pub use motion::Motion;
-pub use projectiles::{Delivery, Trajectory, Weapon};
+pub use projectiles::{ContactPath, Defense, Delivery, ProjectileTrigger, Trajectory, Weapon};
 pub use resistance::Resistance;
 pub use skills::{Aim, AimKind, Cast, Effect, Shape, Skill};
 pub use space::{Arena, Layer, Point, Rect};
@@ -186,22 +187,8 @@ impl Battle {
             return Err(Error::InvalidPoint);
         }
         self.next_id += 1;
-        if matches!(
-            a.def.key,
-            "melee_minion" | "ranged_minion" | "siege_minion" | "super_minion"
-        ) {
-            self.effect_paths.push(model::EffectPath {
-                source_kind: Some(a.def.key),
-                owner: id,
-                team,
-                kind: "minion_birth",
-                target: None,
-                path: vec![pos],
-                start: self.tick,
-                impact: self.tick,
-                end: self.tick + 24,
-                pose: None,
-            });
+        if let Some(path) = a.birth_path(self.tick) {
+            self.effect_paths.push(path);
         }
         a.placed();
         self.actors.insert(id, a);

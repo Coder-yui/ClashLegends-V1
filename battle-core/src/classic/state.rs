@@ -15,7 +15,6 @@ pub(crate) struct WorldState {
     pub(crate) summon_flights: Vec<super::production::ReleasedSummon>,
     pub(crate) pending_births: Vec<(Id, Team, Point, super::production::Birth)>,
     pub(crate) deaths: Vec<super::production::Death>,
-    pub(crate) gold_rewards: [u8; 4],
 }
 
 #[derive(Default, Debug, Clone)]
@@ -80,10 +79,17 @@ pub(crate) struct FormsState {
     pub(super) growth: Option<(u64, i32, f64)>,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct PreparedCharge {
+    pub(super) skill: &'static Value,
+    /// Consumed on the first specialist decision, even if no dash starts.
+    pub(crate) inherited: Option<Id>,
+}
+
 #[derive(Default, Debug, Clone)]
 pub(crate) struct MobilityState {
     pub(crate) sweep: Option<super::maneuvers::Sweep>,
-    pub(crate) prepared_charge: Option<&'static Value>,
+    pub(crate) prepared_charge: Option<PreparedCharge>,
     pub(crate) marched: f64,
     pub(crate) rush_used: bool,
     pub(crate) landing_due: Option<u64>,
@@ -117,7 +123,7 @@ pub(crate) struct StatusState {
 
 #[derive(Default, Debug, Clone)]
 pub(crate) struct SpecialState {
-    pub(super) history: Option<Box<super::resources::PositionHistory>>,
+    pub(super) history: Option<Box<super::periodic::PositionHistory>>,
     pub(super) sword: Option<Box<super::aatrox::Sword>>,
     pub(crate) snip_heal: i32,
     pub(crate) forged: f64,
@@ -136,7 +142,7 @@ pub(crate) struct LifecycleState {
     pub(crate) conversion: Option<(u64, Id, crate::Team, &'static Value)>,
     pub(crate) death_spawn: Option<DeathSpawn>,
     pub(crate) alert_lost_at: Option<u64>,
-    pub(crate) blast_ratio: f64,
+    pub(crate) blast_ratio: Option<f64>,
     pub(crate) skip_reward: bool,
     pub(crate) void_empower_start: Option<u64>,
     pub(crate) void_birth_origin: Option<Point>,

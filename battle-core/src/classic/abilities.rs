@@ -61,8 +61,10 @@ impl Battle {
         }
         match ability.kind {
             SkillKind::MovementStrike => {
-                a.card_state.mobility.prepared_charge = Some(s);
-                a.reset_attack();
+                a.card_state.mobility.prepared_charge = Some(super::state::PreparedCharge {
+                    skill: s,
+                    inherited: a.replacement_target.take(),
+                });
             }
             SkillKind::TerrainCharge => {
                 self.unit_phase(ctx.caster, "charge:start", None);
@@ -76,7 +78,6 @@ impl Battle {
             SkillKind::DashStrike => self.start_sweep(ctx, s, super::maneuvers::Kind::Slash, None),
             SkillKind::BleedingExecute | SkillKind::ChanneledAttack => {
                 a.card_state.attacks.empowered = Some((s, 1));
-                a.reset_attack();
             }
             SkillKind::UndyingRage => {
                 a.card_state.status.undying = tick + duration;
@@ -84,13 +85,12 @@ impl Battle {
                     .def
                     .rules
                     .map_or(0., |r| stat(r, "skill_resource_max", 0.));
-                a.reset_attack();
             }
             SkillKind::CounterStrike => {
                 a.card_state.status.counter = Some((tick + duration, 0, s));
             }
             SkillKind::PermanentGrowth => {
-                self.grow_ally(ctx.caster, s);
+                self.grow_ally(ctx.caster, s, changes);
             }
             SkillKind::Sanctuary => {
                 a.sanctuary = Some(crate::status::Sanctuary {
@@ -146,7 +146,6 @@ impl Battle {
                         stat(s, "attack_count", 1.) as u8,
                         stat(s, "attack_speed_multiplier", 1.),
                     ));
-                    a.reset_attack();
                 }
             }
             SkillKind::BlinkNova => {
@@ -187,7 +186,7 @@ impl Battle {
                 });
             }
             SkillKind::SelfSacrifice | SkillKind::Detonate => {
-                a.card_state.lifecycle.blast_ratio = stat(s, "execute_health_ratio", 0.);
+                a.card_state.lifecycle.blast_ratio = s["execute_health_ratio"].as_f64();
                 a.card_state.lifecycle.skip_reward = true;
                 a.hp = 0;
             }
@@ -199,6 +198,10 @@ impl Battle {
                 );
             }
             SkillKind::Nova => {
+                if s["radius_from_attack_range"] == true {
+                    // The active fright is also a reveal, with one presentation.
+                    a.hidden_until = 0;
+                }
                 self.unit_phase(ctx.caster, "active:impact", None);
                 self.nova(ctx, s, changes);
             }
@@ -271,16 +274,6 @@ impl Battle {
             }
             SkillKind::EmpoweredAttack => {
                 a.card_state.attacks.empowered = Some((s, stat(s, "attack_count", 1.) as u8));
-                if s["projectile_piercing"] == true {
-                    // Same swing and windup. Upgrade an unfired round in place,
-                    // without resetting the cooldown of an already fired one.
-                    if let Some(t) = a.attack.as_mut().filter(|t| !t.released) {
-                        t.empowered = true;
-                        t.segment = 0;
-                    }
-                } else {
-                    a.reset_attack();
-                }
             }
             SkillKind::Buff => {
                 let permanent = s["permanent"] == true;
@@ -434,7 +427,7 @@ impl Battle {
                         }
                     } else if b.def.role == Role::Troop
                         && s.get("slow_duration").is_some()
-                        && !self.consume_effect_shield(id)
+                        && !self.consume_effect_shield(id, changes)
                     {
                         self.apply_slow(
                             id,

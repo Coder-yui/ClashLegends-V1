@@ -215,7 +215,10 @@ impl Actor {
         }
         // An attack-locking cast also uses Channeling while standing still.
         // Its own layers are independent of the interrupted basic beam.
-        if self.activity == Activity::Channeling && !s.cast.attack_locked(tick) && !self.disabled()
+        if self.activity == Activity::Channeling
+            && !self.drain.targets.is_empty()
+            && !s.cast.attack_locked(tick)
+            && !self.disabled()
         {
             state("continuous_attack", 0, false);
         }

@@ -288,12 +288,10 @@ impl UnitDef {
                 radius: 3.,
                 magazine: 2,
                 reload: 40,
-                delivery: crate::Delivery::Line {
+                delivery: crate::Delivery::Scatter {
                     count: 6,
-                    degrees: 28. * 0.92,
+                    degrees: 28.,
                     distance: 220.,
-                    pierce: false,
-                    returns: false,
                 },
             },
             ..Self::melee()

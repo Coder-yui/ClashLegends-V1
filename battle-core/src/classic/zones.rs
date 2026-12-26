@@ -169,7 +169,7 @@ impl Battle {
                         continue;
                     }
                 }
-                if self.consume_effect_shield(id) {
+                if self.consume_effect_shield(id, &mut changes) {
                     continue;
                 }
                 let hit = Change::delivered(z.ctx.caster, id, -(damage.round() as i32));
@@ -328,10 +328,11 @@ impl Battle {
                     && w.hit.insert(a.id)
                 {
                     damage.push(
-                        Change::secondary_attack(
+                        Change::strike(
                             w.ctx.caster,
                             a.id,
                             stat(w.spec, "attack_wave_damage", 0.) as i32,
+                            crate::combat::StrikeType::Skill,
                         )
                         .on_sound(w.sound, "attack_wave:hit"),
                     );

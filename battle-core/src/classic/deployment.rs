@@ -542,7 +542,7 @@ impl ClassicMatch {
         for (id, side, role) in ids {
             match spell {
                 Spell::Freeze { ticks, .. } if team != side => {
-                    if self.battle.consume_effect_shield(id) {
+                    if self.battle.consume_effect_shield(id, changes) {
                         continue;
                     }
                     let _ =

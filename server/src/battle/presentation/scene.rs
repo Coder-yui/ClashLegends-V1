@@ -1,6 +1,6 @@
 //! One seat's frame of reference for motion, visual contacts and sound.
 //! A fact that fails the visibility filter must not advance this seat's cursor.
-use clash_battle_core::{AttackSound, Event, Fact, Id, Point, Snapshot, Team, UnitView};
+use clash_battle_core::{AttackContext, Event, Fact, Id, Point, Snapshot, Team, UnitView};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy)]
@@ -9,7 +9,10 @@ pub(super) struct Pose {
     pub(super) air: bool,
     pub(super) team: Team,
     pub(super) point: Point,
-    pub(super) attack: AttackSound,
+    pub(super) facing: Point,
+    pub(super) radius: f64,
+    pub(super) structure: bool,
+    pub(super) attack: AttackContext,
     pub(super) action: &'static str,
     pub(super) deploying: bool,
     pub(super) deploy_at: u64,
@@ -19,26 +22,21 @@ pub(super) struct Pose {
 }
 impl From<&UnitView> for Pose {
     fn from(u: &UnitView) -> Self {
-        let hp = i64::from(u.hp) * 3;
-        let max = i64::from(u.max_hp);
         Self {
             kind: u.audio_kind,
             air: u.air,
             team: u.team,
             point: u.position,
+            facing: u.facing,
+            radius: u.radius,
+            structure: u.structure,
             action: u.cast_action,
             release: u.attack.map_or(0, |a| a.release),
             group: u.deployment_group,
             deploying: u.ready_tick > u.deploy_start,
             deploy_at: u.deploy_start,
-            attack: u.attack_sound,
-            stage: if hp <= max {
-                2
-            } else if hp <= 2 * max {
-                1
-            } else {
-                0
-            },
+            attack: u.attack_context,
+            stage: u.visual.tower_stage.unwrap_or_default(),
         }
     }
 }
@@ -71,7 +69,10 @@ impl Scene {
                                 air: false,
                                 team: p.team,
                                 point: p.origin,
-                                attack: p.attack_sound,
+                                facing: p.release_facing,
+                                radius: p.release_radius,
+                                structure: false,
+                                attack: p.attack_context,
                                 action: p.cast_action,
                                 deploying: false,
                                 deploy_at: 0,
@@ -178,22 +179,27 @@ impl<'a> Visibility<'a> {
             Fact::AreaStarted(id) => self.current.areas.contains(id),
             Fact::AreaEnded(id) => self.previous.areas.contains(id),
             Fact::SpellPlayed { .. } | Fact::SpellImpact { .. } => true,
-            Fact::Missed { source, target }
-            | Fact::Damage { source, target, .. }
+            // A direction locked at windup survives the loss of its reference.
+            Fact::Missed { source, target } | Fact::AttackReleased { source, target, .. } => {
+                self.unit(source) && (*target == 0 || self.unit(target))
+            }
+            Fact::Damage { source, target, .. }
             | Fact::Summoned {
                 source,
                 child: target,
             }
             | Fact::Health { source, target, .. }
-            | Fact::AttackStarted(source, target)
-            | Fact::AttackReleased { source, target, .. } => self.unit(source) && self.unit(target),
+            | Fact::AttackStarted(source, target) => self.unit(source) && self.unit(target),
             Fact::Fired(source, target, id) => {
                 self.unit(source) && (*target == 0 || self.unit(target)) && self.fired.insert(*id)
             }
             Fact::ProjectileLost(id) => {
                 self.fired.contains(id) || self.previous.shots.contains_key(id)
             }
-            Fact::ProjectileHit {
+            Fact::ProjectileDefended {
+                projectile, target, ..
+            }
+            | Fact::ProjectileHit {
                 projectile, target, ..
             } => self.unit(target) && self.projectile(projectile),
         }

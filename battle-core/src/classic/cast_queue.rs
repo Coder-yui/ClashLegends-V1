@@ -1,8 +1,8 @@
 //! Deferred skill impacts. New jobs created while resolving a step are
-//! queued for the next pass. Committed jobs outlive cast interruption.
+//! queued for the next pass. Scheduling and caster lifetime are independent.
 use super::units::stat;
 use crate::{
-    control_rules::{ActionStage, Blockers, SkillPhase},
+    control_rules::{ActionStage, Blockers, Cause, SkillPhase},
     targeting::Body,
     time::ceil_ticks,
     timeline::Origin,
@@ -30,7 +30,7 @@ pub(crate) enum Stage {
     Pulse(u32),
     Snip(i32, &'static str),
     Spawn(u8),
-    ExtraHit(Id, i32),
+    ExtraHit(Id, i32, crate::combat::StrikeType, crate::AttackContext),
     Sacrifice(Id, i32, crate::ActionOrigin),
 }
 
@@ -43,7 +43,7 @@ pub(crate) struct CastQueue {
 }
 
 impl CastQueue {
-    pub(super) fn push(&mut self, job: Pending) {
+    pub(crate) fn push(&mut self, job: Pending) {
         self.pending.push(job);
     }
 
@@ -67,10 +67,39 @@ impl CastQueue {
     }
 }
 
+/// Whether an already scheduled segment still needs the caster. The
+/// decision to schedule it (release or previous hit) belongs to its producer.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CasterRequirement {
+    Detached,
+    Alive,
+    Casting,
+}
+
+impl Stage {
+    fn caster_requirement(self) -> CasterRequirement {
+        match self {
+            Self::Pull(..) | Self::Sacrifice(..) => CasterRequirement::Detached,
+            Self::ExtraHit(..) => CasterRequirement::Alive,
+            Self::Impact(..)
+            | Self::Spin
+            | Self::Charge(..)
+            | Self::HookLaunch(..)
+            | Self::Forge(..)
+            | Self::Release(..)
+            | Self::Pulse(..)
+            | Self::Snip(..)
+            | Self::Spawn(..) => CasterRequirement::Casting,
+        }
+    }
+}
+
 impl Pending {
-    pub(super) fn action_stage(&self) -> ActionStage {
-        match self.stage {
-            Stage::ExtraHit(..) | Stage::Sacrifice(..) | Stage::Pull(..) => ActionStage::Committed,
+    pub(super) fn interrupted_by(&self, cause: Cause) -> bool {
+        if self.stage.caster_requirement() != CasterRequirement::Casting {
+            return false;
+        }
+        let action = match self.stage {
             Stage::HookLaunch(..)
             | Stage::Forge(..)
             | Stage::Charge(_, super::maneuvers::Kind::Herald) => ActionStage::Preparation,
@@ -78,7 +107,8 @@ impl Pending {
                 Blockers::cast_interrupts(self.spec, SkillPhase::Cast)
                     .expect("validated cast policy"),
             ),
-        }
+        };
+        action.interrupts(cause)
     }
 }
 
@@ -190,51 +220,60 @@ impl Battle {
         self.classic.casts.begin_step();
         let mut changes = vec![];
         while let Some(mut job) = self.classic.casts.next_job() {
-            if let Stage::Pull(target) = job.stage {
-                if job.due > self.tick {
-                    self.classic.casts.push(job);
-                } else {
-                    self.finish_hook(job.ctx, job.spec, target);
+            if let Stage::Charge(Some(target), super::maneuvers::Kind::Herald) = job.stage {
+                let Some(a) = self.actors.get(&job.ctx.caster) else {
+                    continue;
+                };
+                if !self
+                    .actors
+                    .get(&target)
+                    .is_some_and(|b| b.hp > 0 && Body::from(b).eligible(a))
+                {
+                    self.cancel_rush(job.ctx.caster);
+                    continue;
                 }
-                continue;
             }
-            if let Stage::Sacrifice(id, damage, mut origin) = job.stage {
-                if job.due > self.tick {
-                    self.classic.casts.push(job);
-                } else if self.actors.get(&id).is_some_and(|b| {
-                    b.def.role.structure() && Body::from(b).allows(job.ctx.team, job.ctx.source_pos)
-                }) {
-                    origin.owner = id;
-                    let position = self
-                        .effect_paths
-                        .iter()
-                        .find(|p| {
-                            p.owner == job.ctx.caster
-                                && p.kind == "sacrifice"
-                                && p.impact == self.tick
-                        })
-                        .and_then(|p| p.path.last())
-                        .copied()
-                        .unwrap_or(self.actors[&id].pos);
-                    self.action_phase(origin, "sacrifice:impact", position, Some(id));
-                    changes.push(Change::new(job.ctx.caster, id, -damage));
+            let requirement = job.stage.caster_requirement();
+            if requirement != CasterRequirement::Detached {
+                let Some(a) = self.actors.get(&job.ctx.caster) else {
+                    continue;
+                };
+                if a.hp <= 0 || (requirement == CasterRequirement::Casting && a.pose_locked()) {
+                    continue;
                 }
-                continue;
-            }
-            let Some(a) = self.actors.get_mut(&job.ctx.caster) else {
-                continue;
-            };
-            if a.pose_locked() && !matches!(job.action_stage(), ActionStage::Committed) {
-                continue;
+                if job.due <= self.tick {
+                    job.ctx.origin = a.pos;
+                    job.ctx.source_pos = a.pos;
+                }
             }
             if job.due > self.tick {
                 self.classic.casts.push(job);
                 continue;
             }
-            job.ctx.origin = a.pos;
-            job.ctx.source_pos = a.pos;
             match job.stage {
-                Stage::Sacrifice(..) => unreachable!(),
+                Stage::Sacrifice(id, damage, mut origin) => {
+                    if self.actors.get(&id).is_some_and(|b| {
+                        b.def.role.structure()
+                            && Body::from(b).allows(job.ctx.team, job.ctx.source_pos)
+                    }) {
+                        origin.owner = id;
+                        let position = self
+                            .effect_paths
+                            .iter()
+                            .find(|p| {
+                                p.owner == job.ctx.caster
+                                    && p.kind == "sacrifice"
+                                    && p.impact == self.tick
+                            })
+                            .and_then(|p| p.path.last())
+                            .copied()
+                            .unwrap_or(self.actors[&id].pos);
+                        if !self.consume_effect_shield(id, &mut changes) {
+                            self.action_phase(origin, "sacrifice:impact", position, Some(id));
+                            changes.push(Change::delivered(job.ctx.caster, id, -damage));
+                        }
+                    }
+                }
                 Stage::Snip(n, phase) => {
                     self.frontal_amount(job.ctx, job.spec, f64::from(n), phase, &mut changes)
                 }
@@ -245,17 +284,15 @@ impl Battle {
                 }
                 Stage::Charge(target, kind) => self.start_sweep(job.ctx, job.spec, kind, target),
                 Stage::HookLaunch(target) => self.launch_hook(job.ctx, job.spec, target),
-                Stage::Pull(_) => unreachable!(),
+                Stage::Pull(target) => self.finish_hook(job.ctx, job.spec, target, &mut changes),
                 Stage::Forge(target) => self.release_forge(job.ctx, job.spec, target),
                 Stage::Impact(ability) => self.ability_impact(job.ctx, ability, &mut changes),
                 Stage::Spawn(i) => self.summon_member(job.ctx, job.spec, i),
-                Stage::ExtraHit(id, n) => {
-                    if self
-                        .actors
-                        .get(&id)
-                        .is_some_and(|b| Body::from(b).allows(job.ctx.team, job.ctx.origin))
-                    {
-                        changes.push(Change::secondary_attack(job.ctx.caster, id, n));
+                Stage::ExtraHit(id, n, kind, attack) => {
+                    if self.actors.get(&id).is_some_and(|b| {
+                        b.hp > 0 && Body::from(b).can_be_hit_by(&self.actors[&job.ctx.caster])
+                    }) {
+                        changes.push(Change::strike(job.ctx.caster, id, n, kind).contact(attack));
                     }
                 }
                 Stage::Pulse(left) => {

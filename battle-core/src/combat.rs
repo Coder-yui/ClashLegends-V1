@@ -1,4 +1,3 @@
-use crate::skills::RANGE_EPS;
 use crate::targeting::Perception;
 use crate::{Action, Activity, Actor, Fact, Id, Projectile, TICKS_PER_SECOND};
 
@@ -13,14 +12,17 @@ pub(crate) enum StrikeType {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct DrainState {
     pub(crate) targets: Vec<Id>,
+    beam_target: Option<Id>,
     active_left: u32,
     pause_left: u32,
 }
 pub(crate) struct Effects {
     pub facts: Vec<Fact>,
-    pub health: Vec<crate::vitals::Change>,
+    pub impacts: crate::vitals::Impacts,
     pub shots: Vec<Projectile>,
+    pub traces: Vec<crate::model::EffectPath>,
     pub waves: Vec<crate::classic::zones::Wave>,
+    pub delayed: Vec<crate::classic::cast_queue::Pending>,
     pub next_id: Id,
     pub tick: u64,
     pub sacrifices: Vec<(Id, Id, i32)>,
@@ -29,9 +31,11 @@ impl Effects {
     pub fn new(next_id: Id, tick: u64) -> Self {
         Self {
             facts: vec![],
-            health: vec![],
+            impacts: Default::default(),
             shots: vec![],
+            traces: vec![],
             waves: vec![],
+            delayed: vec![],
             next_id,
             tick,
             sacrifices: vec![],
@@ -63,11 +67,23 @@ pub(crate) fn decide(
         };
         return;
     }
+    // A direction fixed at windup is already independent of the reference
+    // unit. Losing it must neither cancel the swing nor swivel it to a new one.
+    if let Some(direction) = a
+        .attack
+        .filter(|t| !t.released)
+        .and_then(|t| t.locked_direction)
+    {
+        a.facing = direction;
+        a.target = a
+            .target
+            .filter(|id| view.bodies.get(id).is_some_and(|b| b.eligible(a)));
+        return advance_attack(a, view, rate, damage_rate, out);
+    }
     let Some(plan) = view.track(a, mid, out.tick, movement) else {
         crate::projectiles::start_reload(a);
         a.activity = Activity::Idle;
-        a.cancel_attack();
-        a.heal_remainder = 0;
+        lose_contact(a);
         return;
     };
     let b = plan.body;
@@ -75,11 +91,16 @@ pub(crate) fn decide(
     if !plan.in_range && !a.holds_windup_on(b) {
         crate::projectiles::start_reload(a);
         a.activity = plan.approach.unwrap_or(Activity::Idle);
-        a.cancel_attack();
-        a.heal_remainder = 0;
+        lose_contact(a);
         return;
     }
     a.route_goal = None;
+    // The specialist pass runs before commands. A newly armed charge must
+    // not start a melee windup in the gap, even without an inherited target.
+    if a.card_state.mobility.prepared_charge.is_some() {
+        a.activity = Activity::WaitingToAttack;
+        return;
+    }
     if a.def.weapon.magazine > 0 {
         if a.rounds == 0 {
             a.activity = Activity::Recover;
@@ -87,15 +108,27 @@ pub(crate) fn decide(
         }
         a.reload_left = 0;
     }
-    let fixed = a.has_fixed_attack();
-    if a.drain.active_left == 0 && !(fixed && a.pending_release().is_some()) {
+    if a.drain.active_left == 0 {
         a.facing = (b.pos - a.pos).unit().unwrap_or(a.facing);
     }
     match a.def.action {
         Action::Idle => {}
         Action::Beam { per_second } => {
-            a.activity = Activity::Channeling;
-            pulse(a, b.id, per_second, rate, 0, out);
+            // One real second per segment, independent of DPS and haste.
+            let start = a.drain.beam_target != Some(b.id) || a.drain.active_left == 0;
+            if start {
+                a.drain.beam_target = Some(b.id);
+                a.drain.targets.clear();
+                a.drain.targets.push(b.id);
+                a.drain.active_left = TICKS_PER_SECOND as u32;
+            }
+            a.drain.active_left -= 1;
+            if a.drain.targets.is_empty() {
+                a.activity = Activity::Recover;
+            } else {
+                a.activity = Activity::Channeling;
+                pulse(a, b.id, per_second, rate, 0, start, out);
+            }
         }
         Action::Drain {
             per_second,
@@ -109,10 +142,6 @@ pub(crate) fn decide(
                 state
                     .targets
                     .retain(|id| view.bodies.get(id).is_some_and(|b| eligible(*b)));
-                if state.targets.is_empty() {
-                    state.active_left = 0;
-                    state.pause_left = pause;
-                }
             }
             if state.pause_left > 0 {
                 state.pause_left -= 1;
@@ -120,7 +149,8 @@ pub(crate) fn decide(
                 a.drain = state;
                 return;
             }
-            if state.active_left == 0 {
+            let start = state.active_left == 0;
+            if start {
                 state.targets.clear();
                 view.nearby(a.pos, a.def.radius + a.def.range, |b| {
                     if eligible(b) {
@@ -130,12 +160,16 @@ pub(crate) fn decide(
                 state.targets.sort_unstable();
                 state.active_left = active;
             }
-            if !state.targets.contains(&b.id) {
-                a.target = state.targets.first().copied()
+            if state.targets.is_empty() {
+                a.activity = Activity::Recover;
+            } else {
+                if !state.targets.contains(&b.id) {
+                    a.target = state.targets.first().copied();
+                }
+                a.activity = Activity::Channeling;
             }
-            a.activity = Activity::Channeling;
             for &id in &state.targets {
-                pulse(a, id, per_second, rate, steal, out)
+                pulse(a, id, per_second, rate, steal, start, out)
             }
             state.active_left = state.active_left.saturating_sub(1);
             if state.active_left == 0 {
@@ -149,110 +183,107 @@ pub(crate) fn decide(
             let amount = total / TICKS_PER_SECOND;
             a.heal_remainder = (total % TICKS_PER_SECOND) as u32;
             if amount > 0 && a.hp < a.def.hp {
-                out.health
+                out.impacts
                     .push(crate::vitals::Change::new(a.id, a.id, amount as i32))
             }
         }
-        Action::Strike { damage, .. } | Action::Shot { damage, .. } => {
-            let Some(swing) = a.advance_swing(b, classic_nodes, rate, out) else {
-                return;
-            };
-            crate::projectiles::spent(a);
-            let attack = crate::classic::Attack {
-                close: swing.close,
-                ..crate::classic::Attack::release(a, swing.cycle)
-            };
-            if let Some(s) = a.def.rules {
-                a.gain_resource(
-                    s["skill_resource_attack_gain"].as_f64().unwrap_or(0.),
-                    out.tick,
-                );
-            }
-            if let Some(miss) = attack.blind_miss(a, b.id) {
-                out.facts.push(miss);
-                return;
-            }
-            let damage = attack.damage(a, b.id, damage);
-            let damage = if a.card_state.status.rage_until > out.tick {
-                damage * 2
-            } else {
-                damage
-            };
-            let damage = ((i64::from(damage) * i64::from(damage_rate) + 500) / 1000)
-                .min(i64::from(i32::MAX)) as i32;
-            let s = a.def.rules.unwrap_or(&serde_json::Value::Null);
-            if fixed || s.get("attack_self_radius").is_some() {
-                let reach = s["fixed_attack_length"]
-                    .as_f64()
-                    .or(s["attack_self_radius"].as_f64())
-                    .unwrap();
-                view.nearby(a.pos, reach + a.def.radius, |body| {
-                    let delta = body.pos - a.pos;
-                    let inside = if fixed {
-                        crate::Shape::Strip {
-                            length: reach,
-                            half_width: s["fixed_attack_width"].as_f64().unwrap() / 2.,
-                        }
-                        .hits(delta, a.facing, body.radius)
-                    } else {
-                        delta.length() <= reach + body.radius + RANGE_EPS
-                    };
-                    if inside && body.can_be_hit_by(a) {
-                        out.health.push(
-                            crate::vitals::Change::attack(a.id, body.id, damage, attack)
-                                .contact(a.attack_sound(out.tick)),
-                        );
-                    }
-                });
-                return;
-            }
-            if s["attack_all_in_range"] == true {
-                let mut targets = vec![];
-                view.nearby(a.pos, a.def.radius + a.def.range, |body| {
-                    if body.attackable_by(a) {
-                        targets.push(body)
-                    }
-                });
-                let damage = if targets.len() == 1 {
-                    damage * s["isolated_attack_multiplier"].as_f64().unwrap_or(1.) as i32
-                } else {
-                    damage
-                };
-                if let Action::Shot { speed, .. } = a.def.action {
-                    for body in targets {
-                        crate::projectiles::fire(a, body, damage, speed, attack, out);
-                    }
-                }
-                return;
-            }
-            if a.def
-                .rules
-                .is_some_and(|s| s.get("sacrifice_damage").is_some())
-            {
-                out.sacrifices.push((a.id, b.id, damage));
-            } else if matches!(a.def.action, Action::Shot { .. }) && !attack.close {
-                let Action::Shot { speed, .. } = a.def.action else {
-                    unreachable!()
-                };
-                crate::projectiles::fire(a, b, damage, speed, attack, out);
-            } else {
-                out.health.push(
-                    crate::vitals::Change::attack(a.id, b.id, damage, attack)
-                        .contact(a.attack_sound(out.tick)),
-                )
-            }
+        Action::Strike { .. } | Action::Shot { .. } => {
+            a.start_swing(b, classic_nodes, rate, out);
+            advance_attack(a, view, rate, damage_rate, out);
         }
     }
 }
-fn pulse(a: &mut Actor, target: Id, dps: u32, rate: u64, steal: u16, out: &mut Effects) {
+
+// A drain chooses its recipients once per round. Losing even the last
+// recipient must not let a new arrival start a round early. A beam, on the
+// other hand, always checks defense again after a break in contact.
+fn lose_contact(a: &mut Actor) {
+    let mut previous = std::mem::take(&mut a.drain);
+    a.cancel_attack();
+    a.heal_remainder = 0;
+    if let Action::Drain { pause, .. } = a.def.action {
+        previous.targets.clear();
+        if previous.active_left > 0 {
+            previous.active_left -= 1;
+            if previous.active_left == 0 {
+                previous.pause_left = pause;
+            }
+        } else {
+            previous.pause_left = previous.pause_left.saturating_sub(1);
+        }
+        a.drain = previous;
+    }
+}
+
+fn advance_attack(
+    a: &mut Actor,
+    view: &Perception,
+    rate: u64,
+    damage_rate: u16,
+    out: &mut Effects,
+) {
+    let Some(swing) = a.advance_swing(rate, out) else {
+        return;
+    };
+    // A detached attack may have lost its reference unit. Keep the actual
+    // release public without disclosing or requiring a vanished target.
+    let reference = a.target.unwrap_or(0);
+    let damage = match a.def.action {
+        Action::Strike { damage, .. } | Action::Shot { damage, .. } => damage,
+        _ => unreachable!("only discrete attacks have a swing clock"),
+    };
+    crate::projectiles::spent(a);
+    let (attack, damage) = crate::classic::Attack::release_swing(a, swing, out.tick, damage);
+    let missed = attack.blind_miss(a, reference);
+    out.facts.push(Fact::AttackReleased {
+        source: a.id,
+        target: reference,
+        start: swing.start,
+        skill: attack.skill_id(),
+        attack: a.attack_context(out.tick),
+        missed: missed.is_some(),
+    });
+    if let Some(miss) = missed {
+        out.facts.push(miss);
+        return;
+    }
+    let damage = if a.card_state.status.rage_until > out.tick {
+        damage * 2
+    } else {
+        damage
+    };
+    let damage =
+        ((i64::from(damage) * i64::from(damage_rate) + 500) / 1000).min(i64::from(i32::MAX)) as i32;
+    attack.deliver(a, swing, damage, view, out);
+}
+
+fn pulse(
+    a: &mut Actor,
+    target: Id,
+    dps: u32,
+    rate: u64,
+    steal: u16,
+    start: bool,
+    out: &mut Effects,
+) {
     let damage_rate = u128::from(a.rates().2);
-    let carry = a.beam_remainders.entry(target).or_default();
-    let total = u128::from(*carry) + u128::from(dps) * u128::from(rate) * damage_rate;
+    let carry = a.beam_remainders.get(&target).copied().unwrap_or(0);
+    let total = u128::from(carry) + u128::from(dps) * u128::from(rate) * damage_rate;
     let base = u128::from(TICKS_PER_SECOND) * u128::from(crate::status::NORMAL).pow(2);
-    *carry = (total % base) as u64;
+    let remainder = (total % base) as u64;
+    // A shielded connection must not lend its fractional damage to the
+    // first successful sample of the next segment.
+    if !start {
+        a.beam_remainders.insert(target, remainder);
+    }
     let damage = (total / base).min(i32::MAX as u128) as i32;
-    if damage > 0 {
-        out.health
-            .push(crate::vitals::Change::drain(a.id, target, damage, steal))
+    if start || damage > 0 {
+        out.impacts.push(crate::vitals::Change::drain(
+            a.id,
+            target,
+            damage,
+            steal,
+            start.then_some(remainder),
+        ))
     }
 }

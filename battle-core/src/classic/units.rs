@@ -74,12 +74,10 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value, alternate: bool) 
             returns: true,
         }
     } else if let Some(count) = s["attack_pellets"].as_u64() {
-        Delivery::Line {
+        Delivery::Scatter {
             count: count as u8,
             degrees: stat(s, "attack_pellet_arc", 0.),
             distance: stat(s, "attack_pellet_distance", 0.),
-            pierce: false,
-            returns: false,
         }
     } else if s["ballistic_attack"] == true {
         Delivery::Ground {
