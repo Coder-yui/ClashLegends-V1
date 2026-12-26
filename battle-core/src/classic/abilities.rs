@@ -7,6 +7,7 @@ use serde_json::Value;
 #[derive(Clone, Copy, Debug)]
 pub struct CardAbility {
     pub(crate) kind: super::SkillKind,
+    pub(super) alternate_kind: Option<super::SkillKind>,
     pub(crate) cast: crate::rule_schema::CastDefinition,
     pub(crate) spec: &'static Value,
 }
@@ -14,6 +15,10 @@ impl CardAbility {
     pub fn from_rule(spec: &'static Value) -> Result<Self, serde_json::Error> {
         Ok(Self {
             cast: crate::rule_schema::CastDefinition::parse(spec)?,
+            alternate_kind: spec
+                .get("alternate_kind")
+                .map(serde::Deserialize::deserialize)
+                .transpose()?,
             kind: serde_json::from_value(spec["kind"].clone())?,
             spec,
         })
@@ -123,7 +128,9 @@ impl Battle {
                 // Recasting a timed form in the workbench closes the current
                 // form. Its exit owns this cast's deadline, just as on expiry.
                 let closing = ability.kind == SkillKind::TimedForm && a.card_state.forms.changed;
-                if self.switch_card_form(ctx.caster, true) && closing {
+                if self.change_card_form(ctx.caster, true, Some(ability.cast.windows[0].duration))
+                    && closing
+                {
                     let state = &mut self.actors.get_mut(&ctx.caster).unwrap().card_state;
                     if let Some(exit) = state.forms.transition {
                         state.cast.end = exit.end();
@@ -131,22 +138,11 @@ impl Battle {
                 }
             }
             SkillKind::AttackBurst => {
-                if a.card_state.forms.changed {
-                    a.card_state.presentation.persistent_audio_until = tick + duration;
-                    let period = ceil_ticks(stat(s, "tick_interval", 0.5));
-                    self.classic.casts.push(super::cast_queue::Pending {
-                        ctx,
-                        spec: s,
-                        due: tick + u64::from(period),
-                        stage: super::cast_queue::Stage::Pulse(duration as u32 / period),
-                    });
-                } else {
-                    a.card_state.attacks.burst = Some((
-                        tick + duration,
-                        stat(s, "attack_count", 1.) as u8,
-                        stat(s, "attack_speed_multiplier", 1.),
-                    ));
-                }
+                a.card_state.attacks.burst = Some((
+                    tick + duration,
+                    stat(s, "attack_count", 1.) as u8,
+                    stat(s, "attack_speed_multiplier", 1.),
+                ));
             }
             SkillKind::BlinkNova => {
                 let extension = stat(s, "landing_extension", 0.) + a.def.radius + 2.;
@@ -206,6 +202,9 @@ impl Battle {
                 self.nova(ctx, s, changes);
             }
             SkillKind::ContinuousArea => {
+                if s["persistent_area"] == true {
+                    a.card_state.presentation.persistent_audio_until = tick + duration;
+                }
                 if let Some(rate) = s["heal_ratio"].as_f64() {
                     a.card_state.status.lifesteal = Some((tick + duration, rate, 1.));
                 }

@@ -92,7 +92,7 @@ pub fn roster_bot_input(team: Team, state: &MatchView) -> Option<Input> {
         key = own.last?;
     }
     let s = &super::roster::rules()[key];
-    if s["is_building"] == true || s["type"] == "building" {
+    if s["type"] == "building" {
         // Alternate legal foundations so a surviving first building does not
         // block redeployment of every subsequent structure in that lane.
         let side = if (state.field.tick / 23) % 2 == 0 {
@@ -112,7 +112,7 @@ pub fn roster_bot_input(team: Team, state: &MatchView) -> Option<Input> {
         );
     } else if let Some(spell) = super::CardSpell::for_key(key) {
         let support = matches!(spell, super::CardSpell::Heal | super::CardSpell::Pool);
-        let home_only = s["deploy_half_only"] == true;
+        let home_only = s["deploy_zone"] == "own_side";
         let target = state
             .field
             .units

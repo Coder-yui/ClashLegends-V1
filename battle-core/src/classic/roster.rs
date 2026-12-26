@@ -1,4 +1,4 @@
-//! Executable card choices and formation deployment from the evaluated reference rules.
+//! Executable card choices and formation deployment from the current V1 roster.
 use super::{Card, ClassicMatch, MatchError, PlacementPhase, Play};
 use crate::{Aim, Cast, Control, Id, Point, Team, UnitDef};
 use serde_json::Value;
@@ -24,7 +24,7 @@ pub fn battle_cards() -> &'static [Card] {
         for entry in public["cards"].as_array().unwrap() {
             let key = entry["id"].as_str().unwrap();
             let rule = &rules()[key];
-            if key == "mirror" {
+            if rule["spell_kind"] == "mirror" {
                 cards.push(Card {
                     key,
                     cost: 0,
@@ -311,26 +311,19 @@ impl ClassicMatch {
                     .iter()
                     .find(|s| s["id"].as_str() == card.skill_key)
                     .unwrap();
-                def.skill = Some(
-                    if spec["kind"] == "buff" && spec["target_scope"] == "deployment_group" {
-                        // Each minion has its own Baron stat multipliers.
-                        let member = rules()[def.key]["active_skills"]
-                            .as_array()
-                            .and_then(|skills| {
-                                skills.iter().find(|s| {
-                                    s["id"].is_string() && s["id"] == spec["member_skills"][def.key]
-                                })
-                            })
-                            .unwrap_or(spec);
-                        let mut skill = super::abilities::carried(member);
-                        skill.cooldown =
-                            crate::time::ceil_ticks(super::units::stat(spec, "cooldown", 0.))
-                                .max(1);
-                        skill
-                    } else {
-                        super::abilities::carried(spec)
-                    },
-                );
+                // The deployment owns the price, uses and cooldown. Each
+                // member receives its own buff, with no second set of stats.
+                let member = rules()[def.key]["active_skills"]
+                    .as_array()
+                    .and_then(|skills| {
+                        skills
+                            .iter()
+                            .find(|s| s["id"] == spec["member_skills"][def.key])
+                    })
+                    .ok_or(MatchError::Loadout)?;
+                let mut skill = super::abilities::carried(member);
+                skill.cooldown = crate::time::ceil_ticks(spec["cooldown"].as_f64().unwrap()).max(1);
+                def.skill = Some(skill);
             }
             let mut entry_path = Vec::new();
             let pre = if let Some(speed) = rule["pre_deploy_burrow_speed"].as_f64() {

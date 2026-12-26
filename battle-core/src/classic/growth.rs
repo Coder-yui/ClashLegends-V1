@@ -1,7 +1,7 @@
 //! Permanent growth is separate from expiring buffs. A form change reapplies
 //! the size and maximum HP modifiers, never the initial health award.
 use super::units::stat;
-use crate::{targeting::Body, time::ceil_ticks, vitals::Change, Actor, Battle, Id, Point, Role};
+use crate::{targeting::Body, vitals::Change, Actor, Battle, Id, Point, Role};
 use serde_json::Value;
 
 impl Actor {
@@ -39,7 +39,7 @@ impl Battle {
             .filter(|b| {
                 b.team == team
                     && b.def.role == Role::Troop
-                    && b.def.key != "anivia_egg"
+                    && !b.def.is_revival_form()
                     && b.card_state.forms.permanent_growth.is_none()
                     && Body::from(*b).allows(team, pos)
                     && (b.pos - pos).length() <= stat(s, "radius", 0.)
@@ -75,11 +75,7 @@ impl Battle {
                     b,
                     center,
                     Point::new(0., 1.),
-                    crate::Motion::Knockback {
-                        distance: stat(s, "knockback", 0.),
-                        ticks: ceil_ticks(stat(s, "knockback_duration", 0.2)),
-                        mass_cap: 1.4,
-                    },
+                    crate::Motion::knockback_from(s),
                     self.tick,
                     s,
                 );

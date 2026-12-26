@@ -54,9 +54,7 @@ impl Attack {
         // at release, but only homing trajectories retain a live target.
         match a.def.action {
             _ if s.get("sacrifice_damage").is_some() => out.sacrifices.push((a.id, target, damage)),
-            Action::Shot { .. }
-                if matches!(a.def.weapon.delivery, crate::Delivery::Scatter { .. }) =>
-            {
+            _ if matches!(a.def.weapon.delivery, crate::Delivery::Scatter { .. }) => {
                 crate::projectiles::scatter(a, view, damage, self, out);
             }
             Action::Shot { speed, .. } if !self.close => {

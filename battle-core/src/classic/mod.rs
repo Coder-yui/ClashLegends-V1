@@ -95,13 +95,10 @@ impl Card {
     }
     pub fn home_deployment(self) -> bool {
         let s = &roster::rules()[self.key];
-        if matches!(
-            self.play,
-            Play::Spell(_) | Play::CardSpell(..) | Play::Mirror
-        ) {
-            s["deploy_half_only"] == true
-        } else {
-            s["deploy_zone"] != "global"
+        match self.play {
+            // Mirror reserves the copied card before resolving its deployment zone.
+            Play::Spell(_) | Play::Mirror => false,
+            _ => s["deploy_zone"] != "global",
         }
     }
     fn active_spec(self) -> &'static serde_json::Value {

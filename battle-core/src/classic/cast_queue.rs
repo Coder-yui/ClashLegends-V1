@@ -171,10 +171,19 @@ impl Battle {
                 let when = s["resource_hit_delay_sequences"][stacks][i]
                     .as_f64()
                     .unwrap();
+                let due = self.tick + u64::from(ceil_ticks(when));
+                if i == 0 {
+                    self.actors
+                        .get_mut(&ctx.caster)
+                        .unwrap()
+                        .card_state
+                        .cast
+                        .impact_tick = due;
+                }
                 self.classic.casts.push(Pending {
                     ctx,
                     spec: s,
-                    due: self.tick + u64::from(ceil_ticks(when)),
+                    due,
                     stage: Stage::Snip(
                         n.as_f64().unwrap() as i32,
                         if i + 1 == seq.len() {

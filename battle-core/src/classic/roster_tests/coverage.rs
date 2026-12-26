@@ -210,7 +210,8 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
     assert_eq!(
         checkpoints,
         [
-            vec![(1000, 16283, 115), (3700, 11889, 535)],
+            // Rebirth now uses the configured egg radius (14, formerly 12).
+            vec![(1000, 16283, 115), (3700, 11870, 535)],
             // Includes the release-time spread, skill-classified cleave and parallel fright.
             vec![(1000, 13657, 137), (3700, 7928, 576)],
             vec![(1000, 14685, 258), (1951, 10526, 551)],

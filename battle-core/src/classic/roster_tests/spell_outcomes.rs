@@ -204,7 +204,7 @@ fn mirror_repeats_the_paid_kayle_form_even_with_a_different_balance() {
         );
         assert!(mirrors.next().is_none());
     }
-    for _ in 0..deployment::MIRROR_CHARGE {
+    for _ in 0..deployment::mirror_charge_ticks() {
         assert!(g.players[0].active[1].is_none());
         g.step(&[]);
     }

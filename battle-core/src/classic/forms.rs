@@ -71,6 +71,15 @@ impl Actor {
 
 impl Battle {
     pub(super) fn switch_card_form(&mut self, id: Id, active: bool) -> bool {
+        self.change_card_form(id, active, None)
+    }
+
+    pub(super) fn change_card_form(
+        &mut self,
+        id: Id,
+        active: bool,
+        cast_ticks: Option<u32>,
+    ) -> bool {
         let Some(a) = self.actors.get(&id) else {
             return false;
         };
@@ -99,7 +108,12 @@ impl Battle {
             a.card_state.body_growth().apply(&mut def);
         }
         def.skill = a.def.skill.clone();
-        let grant = entering && matches!(key, "gnar" | "aatrox");
+        let transformation = base["active_skills"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|s| matches!(s["kind"].as_str(), Some("dual_form" | "timed_form")));
+        let grant = entering && transformation.is_some();
         let carry_passive =
             key == "aatrox" && !entering && a.next_swing(true) != a.next_swing(false);
         // A threshold hit can arrive from a released boomerang during knockback.
@@ -120,17 +134,15 @@ impl Battle {
         let old_hp = a.hp;
         let old_max = a.def.hp;
         let max = def.hp;
-        let duration = ceil_ticks(stat(
-            base,
-            if !entering && key != "jinx" {
-                "revert_duration"
-            } else if active && grant {
-                "active_transform_duration"
-            } else {
-                "transform_duration"
-            },
-            0.,
-        ));
+        // An active transformation shares the cast's clock, even in the
+        // workbench when the transformation is forced without a carried skill.
+        let duration = if let Some(skill) = transformation.filter(|_| active && entering) {
+            cast_ticks.unwrap_or_else(|| ceil_ticks(skill["cast_duration"].as_f64().unwrap()))
+        } else if !entering && key != "jinx" {
+            ceil_ticks(stat(base, "revert_duration", 0.))
+        } else {
+            ceil_ticks(stat(base, "transform_duration", 0.))
+        };
         if self
             .replace_form(id, def, HealthOnChange::Keep, None)
             .is_err()
@@ -404,7 +416,10 @@ impl Battle {
     }
     pub(crate) fn native_death_form(&mut self, id: Id) -> bool {
         let a = &self.actors[&id];
-        if a.def.key != "sion" || a.def.rules.is_none() || a.card_state.forms.changed {
+        let Some(s) = a.def.rules.filter(|s| s.get("death_form_delay").is_some()) else {
+            return false;
+        };
+        if a.card_state.forms.changed {
             return false;
         }
         self.unit_phase(id, "rebirth:begin", None);
@@ -421,7 +436,6 @@ impl Battle {
         a.last_stasis_exit = None;
         a.shields = Default::default();
         a.grievous_wounds = false;
-        let s = &rules()["sion"];
         a.ready_tick = self.tick + u64::from(ceil_ticks(stat(s, "death_form_delay", 0.)));
         a.card_state.presentation.visual_action = Some(("death_form", self.tick, a.ready_tick));
         a.card_state.status.untargetable = a.ready_tick;

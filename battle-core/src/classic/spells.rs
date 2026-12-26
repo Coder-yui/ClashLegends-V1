@@ -526,11 +526,7 @@ impl SpellCast {
                         id,
                         origin,
                         heading,
-                        Motion::Knockback {
-                            distance: number(s, "knockback", 0.),
-                            ticks: 4,
-                            mass_cap: 1.4,
-                        },
+                        Motion::knockback_from(s),
                         tick,
                         s,
                     );
@@ -542,11 +538,7 @@ impl SpellCast {
                         id,
                         self.pos,
                         Point::new(0., 1.),
-                        Motion::Knockback {
-                            distance: number(s, "knockback", 0.),
-                            ticks: 4,
-                            mass_cap: 1.4,
-                        },
+                        Motion::knockback_from(s),
                         tick,
                         s,
                     );

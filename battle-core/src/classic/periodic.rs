@@ -8,6 +8,7 @@ use serde_json::Value;
 
 #[derive(Default, Debug, Clone)]
 pub(super) struct PositionHistory {
+    pub(super) rewind_ticks: u32,
     samples: std::collections::VecDeque<(u64, Point)>,
     pub captured: Option<Point>,
 }
@@ -15,9 +16,9 @@ impl PositionHistory {
     pub fn oldest(&self) -> Option<Point> {
         self.samples.front().map(|(_, p)| *p)
     }
-    fn record(&mut self, now: u64, pos: Point, duration: u32) {
+    fn record(&mut self, now: u64, pos: Point) {
         self.samples.push_back((now, pos));
-        let earliest = now.saturating_sub(u64::from(duration));
+        let earliest = now.saturating_sub(u64::from(self.rewind_ticks));
         while self.samples.front().is_some_and(|(t, _)| *t < earliest) {
             self.samples.pop_front();
         }
@@ -62,11 +63,7 @@ impl Battle {
                 continue;
             };
             if let Some(history) = &mut a.card_state.special.history {
-                history.record(
-                    self.tick,
-                    a.pos,
-                    ceil_ticks(stat(s, "position_history_duration", 0.)),
-                );
+                history.record(self.tick, a.pos);
             }
             a.decay_resource(self.tick, s);
             if a.healing_pulse_due(self.tick, s) {

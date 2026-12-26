@@ -5,7 +5,7 @@ use super::{
     maneuvers::Kind,
     units::stat,
 };
-use crate::time::ceil_ticks;
+use crate::time::{ceil_ticks, flight_ticks};
 use crate::{
     targeting::{gap, Body, TargetRange},
     timeline::Origin,
@@ -285,7 +285,7 @@ impl Battle {
                     .filter(|b| {
                         b.team == team
                             && b.def.role == Role::Troop
-                            && b.def.key != "anivia_egg"
+                            && !b.def.is_revival_form()
                             && b.card_state.special.forged <= 1.
                             && Body::from(*b).allows(team, pos)
                             && !self.classic.grants.iter().any(|g| g.target == b.id)
@@ -481,7 +481,12 @@ impl Battle {
             path.path[1] = b.pos;
         }
         let dist = (b.pos - ctx.origin).length();
-        let offset = self.actors.get(&ctx.caster).map_or(14., |a| a.def.radius) + b.def.radius + 1.;
+        let offset = self
+            .actors
+            .get(&ctx.caster)
+            .map_or_else(|| s["radius"].as_f64().unwrap(), |a| a.def.radius)
+            + b.def.radius
+            + 1.;
         let dir = (b.pos - ctx.origin).unit().unwrap_or(ctx.direction);
         if !self.consume_effect_shield(target, changes) {
             self.unit_phase(ctx.caster, "pull:hit", Some(target));
@@ -515,9 +520,12 @@ impl Battle {
             sound,
             target,
             due: self.tick
-                + u64::from(ceil_ticks(
-                    (0.35 + (b.pos - ctx.origin).length() / 500.).clamp(0.35, 2.5),
-                )),
+                + flight_ticks(
+                    (s["team_attack_boost_flight_delay"].as_f64().unwrap()
+                        + (b.pos - ctx.origin).length()
+                            / s["team_attack_boost_flight_speed"].as_f64().unwrap())
+                    .min(s["team_attack_boost_flight_max_duration"].as_f64().unwrap()),
+                ),
             multiplier: stat(s, "team_attack_boost_multiplier", 1.),
         });
         self.unit_phase(ctx.caster, "forge:strike", None);

@@ -4,9 +4,9 @@
 use serde_json::Value;
 type Fields = (&'static str, &'static str);
 
-const BODY: &str = "building_only can_attack_air damage hp interval is_air name radius range speed";
+const BODY: &str = "building_only can_attack_air damage hp is_air name radius range speed";
 
-const TRAITS: &str = "active_skills active_transform_duration assist_conversion_building_id
+const TRAITS: &str = "interval active_skills assist_conversion_building_id
     assist_conversion_unit_id assist_conversion_window attack_all_in_range
     attack_damage_multipliers attack_extra_hit_damage_multipliers attack_extra_hit_delays
     attack_knockback_max_mass attack_lifesteal_ratios attack_passive_multipliers attack_pattern
@@ -16,10 +16,10 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     attack_wave_delay attack_wave_max_scale attack_wave_near_width attack_wave_speed
     attack_wave_tail_distance auto_pull_break_range auto_pull_duration auto_pull_flight
     auto_pull_min_range auto_pull_range auto_pull_windup ballistic_attack bleed_damage_per_second
-    bleed_duration bleed_max_stacks blood_rage_damage_multiplier blood_rage_duration can_attack
-    charge_attack_range charge_contact_duration charge_dash_speed charge_distance
+    bleed_duration bleed_max_stacks blood_rage_damage_multiplier blood_rage_duration
+    charge_attack_range charge_dash_speed charge_distance
     charge_follow_distance charge_follow_duration charge_knockback charge_knockback_duration
-    charge_landing_side charge_speed_multiplier charge_stun_duration
+    charge_speed_multiplier charge_stun_duration
     close_attack_damage_multiplier close_attack_hit_gain close_attack_range
     close_attack_speed_multiplier cost death_burst_damage death_burst_radius death_burst_reward
     death_enemy_elixir death_form_decay_duration death_form_delay death_heal_delay
@@ -29,23 +29,23 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     death_spawn_spread death_transition_delay debuff_aura_active_radius
     debuff_aura_attack_multiplier debuff_aura_move_multiplier debuff_aura_radius defer_during
     deploy_formation_requires_in_bounds deploy_pocket_requires_both_towers deploy_sweep_damage
-    deploy_sweep_delay deploy_sweep_duration deploy_sweep_knockback deploy_sweep_mass_factor_max deploy_sweep_name
+    deploy_sweep_delay deploy_sweep_duration deploy_sweep_knockback deploy_sweep_mass_factor_max
     deploy_sweep_radius deploy_time deploy_zone deployment_count deployment_formation
     deployment_shield deployment_shield_reduction deployment_spacing deployment_upgrade_id
-    description alert_range sleep_delay fold_duration wake_duration dormant_decay_multiplier drain_duration drain_pause elixir_amount elixir_interval
+    alert_range sleep_delay fold_duration wake_duration dormant_decay_multiplier drain_duration drain_pause elixir_amount elixir_interval
     first_strike_damage_multiplier fixed_attack_length
     fixed_attack_width footprint_tiles form_burst_delay form_cycle_interval
     form_first_attack_damage form_first_attack_health_ratio form_first_attack_structure_damage
     form_kill_extension form_lifetime form_lifetime_after_transition form_speed_boost_duration
-    form_speed_boost_multiplier growth_melee_hits growth_melee_id growth_ranged_hits
+    form_speed_boost_multiplier growth_melee_hits growth_melee_id growth_ranged_hits growth_ranged_threshold
     growth_ranged_id haste_aura_multiplier haste_aura_radius heal_amount heal_aura_amount
     heal_aura_duration heal_aura_initial_delay heal_aura_pulse_interval heal_aura_radius
-    heal_aura_trigger_interval heal_every_hits heal_on_hit_name hit_haste_duration
-    hit_haste_max_stacks hit_haste_name hit_haste_per_stack innate_lifesteal_ratio is_building
+    heal_aura_trigger_interval heal_every_hits hit_haste_duration
+    hit_haste_max_stacks hit_haste_per_stack innate_lifesteal_ratio
     is_continuous_attack isolated_attack_multiplier knockback lifespan lifespan_hp_decay
-    magazine_size mass motion on_hit_max_health_ratio on_hit_passive_name on_hit_slow_duration
+    magazine_size mass motion on_hit_max_health_ratio on_hit_slow_duration
     on_hit_slow_multiplier on_hit_structure_damage permanent_unit_phasing
-    position_history_duration pre_deploy_burrow_speed pre_deploy_sweep_damage
+    pre_deploy_burrow_speed pre_deploy_sweep_damage
     pre_deploy_sweep_deceleration pre_deploy_sweep_distance pre_deploy_sweep_flat_rear
     pre_deploy_sweep_radius pre_deploy_sweep_speed
     pre_deploy_sweep_start pre_deploy_time projectile_collision_radius projectile_spawn_at_edge
@@ -53,8 +53,8 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     reload_duration repeat_hit_count repeat_hit_haste_duration repeat_hit_multiplier
     repeat_hit_speed_multiplier returning_attack_distance revert_after_hits revert_duration
     river_traversal rush_building_damage rush_distance rush_path_damage rush_prepare_time
-    rush_push_distance rush_recovery_time rush_self_health_ratio rush_spawn_count rush_spawn_id
-    rush_spawn_spread rush_speed sacrifice_damage sacrifice_delay selectable sight size_tier
+    rush_push_distance rush_push_duration rush_push_mass_factor_max rush_recovery_time rush_self_health_ratio rush_spawn_count rush_spawn_id
+    rush_spawn_spread rush_speed sacrifice_damage sacrifice_delay selectable sight
     skill_resource_attack_gain skill_resource_block_during_cast
     skill_resource_damage_gain_multiplier skill_resource_decay_delay skill_resource_decay_rate
     skill_resource_duration skill_resource_full_move_bonus skill_resource_hit_gain
@@ -64,27 +64,43 @@ const TRAITS: &str = "active_skills active_transform_duration assist_conversion_
     splash_on_release splash_radius stealth_delay structure_assist_window structure_attack_multiplier
     structure_execute_ratio structure_haste_attack_speed structure_haste_duration
     structure_haste_speed_bonus structure_mend_per_second summon_prefer_outward
+    team_attack_boost_flight_delay team_attack_boost_flight_speed team_attack_boost_flight_max_duration
     team_attack_boost_first_delay team_attack_boost_forge_duration team_attack_boost_interval
     team_attack_boost_multiplier team_attack_boost_release_time terrain_entry_heal
-    terrain_entry_speed_multiplier terrain_traversal timed_revival_death_replacement_charges
+    terrain_entry_speed_multiplier terrain_traversal
     timed_revival_delay timed_revival_id tower_execute_ratio tower_ruin_foundation
     transform_after_hits transform_duration transformed_stats type";
 
-const SPELL: &str = "cost deploy_ignore_structures deploy_zone name radius spell_kind type";
+const SPELL: &str = "cost name spell_kind type";
 
-const SPELL_FIELDS: &str =
-    "active_name active_skills controlled_damage_multiplier damage damage_interval deploy_half_only
-    duration flight_min_duration flight_speed heal_amount inner_damage inner_objective_damage
-    inner_radius interval isolated_damage_multiplier knockback objective_damage pull_distance
-    pull_speed range shield_duration shield_per_second slow_multiplier spawn_count
-    spawn_deploy_time spawn_id spawn_initial_delay speed spell_windup strike_count strike_interval
-    stun_duration wave_width";
+// A spell pays for its enhancement on play. There is no unit-style cooldown
+// or charge counter. Accept only the timings used by its delivery mechanism.
+fn spell_fields(kind: &str) -> Result<&'static str, String> {
+    Ok(match kind {
+        "airdrop_bear" => "damage duration objective_damage spawn_deploy_time spawn_id spell_windup",
+        "convergent_pulse" => "damage duration objective_damage pull_distance spell_windup",
+        "corrosion" => "damage duration interval objective_damage slow_multiplier spell_windup",
+        "event_horizon" => "duration spell_windup stun_duration",
+        "explosive_cask" => "damage flight_min_duration flight_speed knockback objective_damage",
+        "final_spark" => "damage objective_damage range spell_windup wave_width",
+        "freeze" => "duration",
+        "heal" => "heal_amount spell_windup",
+        "lightning" | "zap" => "damage objective_damage strike_count strike_interval stun_duration",
+        "medium_lightning" => "damage objective_damage spell_windup stun_duration",
+        "mega_inferno_bomb" => "damage flight_min_duration flight_speed inner_damage inner_objective_damage inner_radius objective_damage",
+        "mirror" => "spell_windup",
+        "pool_of_reflection" => "duration shield_duration shield_per_second",
+        "severing_bolt" => "controlled_damage_multiplier damage duration isolated_damage_multiplier objective_damage spell_windup",
+        "solar_flare" => "duration inner_radius slow_multiplier spell_windup",
+        "stasis" => "duration flight_min_duration flight_speed",
+        "stellar_convergence" => "damage damage_interval duration inner_radius objective_damage pull_speed",
+        "tidal_wave" => "damage duration knockback objective_damage range speed spell_windup wave_width",
+        "void_summoning" => "duration interval spawn_count spawn_deploy_time spawn_id spawn_initial_delay spawn_radius_ratio",
+        _ => return Err(format!("unknown spell_kind {kind}")),
+    })
+}
 
-const FORMATION: &str = "active_skills cost name selectable spawn_plan type";
-
-const FORMATION_FIELDS: &str =
-    "attack_speed_multiplier copy_member_buff damage_multiplier id member_skills permanent shield
-    speed_multiplier target_scope";
+const FORMATION: &str = "active_skills cost name spawn_plan type";
 
 const ABILITY: &str = "cooldown cost kind max_uses name";
 
@@ -94,25 +110,25 @@ fn mechanism(kind: &str) -> Option<Fields> {
     Some(match kind {
         "aftershock" => ("damage duration radius", "damage_reduction ground_only"),
         "area_shield" => ("radius shield shield_duration", "slow_duration slow_multiplier"),
-        "attack_burst" => ("attack_count damage duration radius tick_interval", "attack_speed_multiplier form_kinds persistent_area"),
-        "attack_lifesteal" => ("", "heal_ratio max_health_ratio target_scope"),
+        "attack_burst" => ("attack_count duration", "attack_speed_multiplier alternate_kind damage radius tick_interval persistent_area"),
+        "attack_lifesteal" => ("", "heal_ratio max_health_ratio"),
         "bleeding_execute" => ("damage strike_type", "execute_damage_per_stack"),
-        "blink_nova" => ("cast_duration damage impact_delay length radius", "cost_by_use damage_by_use ground_only landing_extension unlimited_uses"),
+        "blink_nova" => ("cast_duration impact_delay length radius", "damage cost_by_use damage_by_use ground_only landing_extension unlimited_uses"),
         "buff" => ("", "attack_speed_multiplier body_scale_multiplier cast_duration cleanse_controls control_immunity
     damage_multiplier duration heal_amount heal_ratio health_bonus_ratio dodge slow_immunity
     impact_delay pause_lifespan permanent piercing_attacks piercing_distance
     projectile_explosion_radius projectile_speed_multiplier range_bonus shield shield_duration
-    speed_multiplier target_scope untargetable"),
+    speed_multiplier untargetable"),
         "channeled_attack" => ("duration radius strike_type", "zone_damage zone_duration zone_tick_interval"),
         "continuous_area" => ("cast_duration damage duration impact_delay radius tick_interval", "cast_move_forward ground_only heal_ratio requires_full_resource unlimited_uses
     uses_skill_resource"),
         "counter_strike" => ("damage duration radius", "damage_per_dodge dodge ground_only max_dodges stun_duration"),
         "dash" => ("cast_duration impact_delay length", "ammo_restore dash_backward landing_extension"),
-        "dash_strike" => ("cast_duration damage dash_duration impact_delay length", "dash_reference_speed dash_spin ground_only hit_heal on_hit_max_health_ratio
+        "dash_strike" => ("cast_duration damage dash_duration impact_delay length", "dash_reference_speed ground_only hit_heal on_hit_max_health_ratio
     on_hit_structure_damage radius spin_delay width"),
-        "death_spawn" => ("duration spawn_id", "target_scope"),
+        "death_spawn" => ("duration spawn_id", ""),
         "detonate" => ("cast_duration", "execute_health_ratio"),
-        "dual_form" => ("cast_duration damage impact_delay length transform_cast_duration transform_impact_delay", "from_center ground_only stun_duration width"),
+        "dual_form" => ("cast_duration damage impact_delay length", "from_center ground_only stun_duration width"),
         "effect_shield" => ("cast_duration duration impact_delay", "block_attack_speed_multiplier block_haste_duration block_heal"),
         "empowered_attack" => ("strike_type", "attack_count blind_charges bounce_count bounce_distance cast_duration cleave_damage
     cleave_radius empowered_damage_multiplier empowered_speed_multiplier heal_ratio hit_heal target_area_radius
@@ -121,31 +137,30 @@ fn mechanism(kind: &str) -> Option<Fields> {
         "forward_area" => ("cast_duration damage impact_delay radius", "forward_distance full_resource_cast_duration full_resource_impact_delay
     full_resource_result_creation_delay independent_on_creation resource_full_damage_multiplier
     resource_full_stun_multiplier result_creation_delay shockwave_damage shockwave_duration
-    shockwave_end_radius shockwave_full_only shockwave_slow_duration shockwave_slow_multiplier
+    shockwave_end_radius shockwave_slow_duration shockwave_slow_multiplier
     slow_duration slow_multiplier stun_duration uses_skill_resource zone_damage zone_duration
     zone_slow_duration zone_slow_multiplier zone_tick_interval"),
-        "frontal" => ("cast_duration damage impact_delay length shape", "applies_on_hit_passive applies_on_hit_slow arc_degrees center_damage_multiplier center_width
-    damage_by_use fan_inner_arc far_width full_resource_first_hit_heal from_center ground_only near_width
-    projectile_count projectile_explosion_radius projectile_flight_duration
-    projectile_launch_delay projectile_piercing projectile_spawn_offset projectile_stop_on_hit
+        "frontal" => ("cast_duration length", "damage impact_delay shape applies_on_hit_passive applies_on_hit_slow arc_degrees center_damage_multiplier center_width
+    damage_by_use far_width full_resource_first_hit_heal from_center ground_only near_width
+    projectile_count projectile_collision_radius projectile_explosion_radius projectile_flight_duration
+    projectile_piercing projectile_spawn_offset projectile_stop_on_hit
     resource_consume_only_full resource_damage_scale_max resource_full_damage_multiplier
     resource_hit_damage_sequences resource_hit_delay_sequences resource_nonfull_cast_gain
     resource_shield_max shield_decay shield_duration shield_on_cast_start stun_duration
     uses_skill_resource"),
-        "movement_strike" => ("cast_duration duration impact_delay strike_type", "attack_speed_multiplier charge_attack_range charge_dash_speed charge_impact_radius
-    charge_visual_duration"),
-        "nova" => ("cast_duration damage radius", "attack_slow_multiplier ground_only impact_delay knockback knockback_duration
+        "movement_strike" => ("cast_duration duration impact_delay strike_type", "attack_speed_multiplier charge_attack_range charge_dash_speed charge_impact_radius"),
+        "nova" => ("cast_duration", "damage radius attack_slow_multiplier ground_only impact_delay knockback knockback_duration
     knockback_mass_factor_max radius_from_attack_range slow_duration slow_multiplier stun_duration"),
         "permanent_growth" => ("cast_duration impact_delay radius", "body_scale_multiplier health_bonus_ratio knockback knockback_duration knockback_radius"),
-        "restoration_shield" => ("shield shield_duration", "target_scope"),
-        "rewind_nova" => ("cast_duration damage impact_delay radius", "ground_only rewind_seconds"),
-        "sacrifice_empower" => ("", "body_scale_multiplier damage_multiplier health_bonus_ratio speed_multiplier target_scope"),
+        "restoration_shield" => ("shield shield_duration", ""),
+        "rewind_nova" => ("cast_duration damage impact_delay radius rewind_seconds", "ground_only"),
+        "sacrifice_empower" => ("", "body_scale_multiplier damage_multiplier health_bonus_ratio speed_multiplier"),
         "sanctuary" => ("cast_duration duration impact_delay radius", ""),
         "self_sacrifice" => ("cast_duration", ""),
         "self_stasis" => ("duration", ""),
         "summon" => ("spawn_count spawn_id", "cast_duration impact_delay sacrifice_source spawn_deploy_time spawn_forward_distance
     spawn_sequence_interval spawn_side transform_source"),
-        "terrain_charge" => ("cast_duration damage length radius", "charge_miss_recovery_time charge_prepare_time charge_recovery_time fixed_speed stun_duration
+        "terrain_charge" => ("cast_duration damage length radius", " charge_prepare_time charge_end_animation_duration fixed_speed stun_duration
     trail_damage width"),
         "timed_form" => ("cast_duration impact_delay", ""),
         "toggle_form" => ("", "cast_duration impact_delay"),
@@ -174,29 +189,28 @@ fn mechanism(kind: &str) -> Option<Fields> {
 
 const FLAGS: &str =
     "applies_on_hit_passive applies_on_hit_slow attack_all_in_range ballistic_attack building_only
-    can_attack can_attack_air cast_move_forward cleanse_controls control_immunity copy_member_buff
-    dash_backward dash_spin deploy_formation_requires_in_bounds deploy_half_only
-    deploy_ignore_structures deploy_pocket_requires_both_towers
-    execute_buildings fan_inner_arc form_lifetime_after_transition from_center ground_only
+    can_attack_air cast_move_forward cleanse_controls control_immunity
+    dash_backward deploy_formation_requires_in_bounds
+    deploy_pocket_requires_both_towers
+    execute_buildings form_lifetime_after_transition from_center ground_only
     cast_while_controlled dodge slow_immunity independent_on_creation is_air
-    is_building is_continuous_attack lifespan_hp_decay pause_lifespan permanent
+    is_continuous_attack lifespan_hp_decay pause_lifespan permanent
     permanent_unit_phasing persistent_area piercing_attacks projectile_piercing
     projectile_spawn_at_edge projectile_stop_on_hit radius_from_attack_range
     requires_full_resource resource_consume_only_full river_traversal sacrifice_source selectable
-    shield_decay shield_on_cast_start shockwave_full_only skill_resource_block_during_cast
+    shield_decay shield_on_cast_start skill_resource_block_during_cast
     skill_resource_passive splash_on_release summon_prefer_outward terrain_traversal tower_ruin_foundation
     transform_source unlimited_uses untargetable uses_skill_resource";
 
-const NAMES: &str =
-    "active_name assist_conversion_building_id assist_conversion_unit_id charge_landing_side
-    death_replacement_id death_spawn_id death_spawn_side deploy_sweep_name deploy_zone
-    deployment_formation deployment_upgrade_id description growth_melee_id growth_ranged_id
-    heal_on_hit_name hit_haste_name id kind name on_hit_passive_name rush_spawn_id shape size_tier
-    spawn_id spawn_side spell_kind target_scope timed_revival_id type";
+const NAMES: &str = " alternate_kind assist_conversion_building_id assist_conversion_unit_id
+    death_replacement_id death_spawn_id death_spawn_side deploy_zone
+    deployment_formation deployment_upgrade_id growth_melee_id growth_ranged_id
+    id kind name rush_spawn_id shape
+    spawn_id spawn_side spell_kind timed_revival_id type";
 
 const ARRAYS: &str = "active_skills attack_damage_multipliers attack_extra_hit_damage_multipliers
     attack_extra_hit_delays attack_lifesteal_ratios attack_passive_multipliers attack_pattern
-    attack_stun_durations cast_locks cost_by_use damage_by_use footprint_tiles form_kinds
+    attack_stun_durations cast_locks cost_by_use damage_by_use footprint_tiles
     resource_hit_damage_sequences resource_hit_delay_sequences spawn_waves uninterruptible_by";
 
 const OBJECTS: &str = "cast_action defer_during member_skills motion spawn_plan transformed_stats";
@@ -248,7 +262,7 @@ fn check(v: &Value, scopes: &[Fields]) -> Result<(), String> {
         } else if listed(ARRAYS, key) || key == "members" {
             value.as_array().is_some_and(|xs| match key.as_str() {
                 "cast_locks" | "uninterruptible_by" => xs.iter().all(Value::is_string),
-                "members" | "form_kinds" => !xs.is_empty() && xs.iter().all(Value::is_string),
+                "members" => !xs.is_empty() && xs.iter().all(Value::is_string),
                 "active_skills" => xs.iter().all(Value::is_object),
                 "spawn_waves"
                 | "attack_extra_hit_damage_multipliers"
@@ -269,6 +283,9 @@ fn check(v: &Value, scopes: &[Fields]) -> Result<(), String> {
                 "cost" => value.as_u64().is_some_and(|n| n <= 10),
                 "heal_every_hits" => value.as_u64().is_some_and(|n| n > 0),
                 "projectile_count" => value.as_u64().is_some_and(|n| n <= 255),
+                "bleed_max_stacks" | "death_replacement_charges" => {
+                    value.as_u64().is_some_and(|n| (1..=255).contains(&n))
+                }
                 "max_uses"
                 | "attack_count"
                 | "bounce_count"
@@ -303,7 +320,7 @@ fn skill(v: &Value, spell: Option<&str>, formation: bool) -> Result<(), String> 
         if kind.strip_prefix("spell_") != Some(expected) {
             return Err(format!("invalid kind {kind} for {spell}"));
         }
-        return check(v, &[(ABILITY, ""), ("id", ""), fields]);
+        return check(v, &[("id cost kind name", ""), fields]);
     }
     if kind.starts_with("spell_") {
         return Err(format!("unexpected {kind} on unit"));
@@ -312,7 +329,7 @@ fn skill(v: &Value, spell: Option<&str>, formation: bool) -> Result<(), String> 
         if kind != "buff" {
             return Err(format!("unsupported formation skill {kind}"));
         }
-        check(v, &[(ABILITY, FORMATION_FIELDS), ("member_skills id", "")])?;
+        check(v, &[(ABILITY, ""), ("member_skills id", "")])?;
         if !v["member_skills"]
             .as_object()
             .unwrap()
@@ -331,6 +348,84 @@ fn skill(v: &Value, spell: Option<&str>, formation: bool) -> Result<(), String> 
     }
     if v["independent_on_creation"] == true && v.get("result_creation_delay").is_none() {
         return Err("missing result_creation_delay".into());
+    }
+    if matches!(kind, "frontal" | "blink_nova") {
+        let per_hit = v.get("resource_hit_damage_sequences").is_some();
+        if [
+            v.get("damage").is_some(),
+            v.get("damage_by_use").is_some(),
+            per_hit,
+        ]
+        .into_iter()
+        .filter(|x| *x)
+        .count()
+            != 1
+        {
+            return Err("choose one source of damage, per-use damage or per-hit damage".into());
+        }
+        if per_hit != v.get("resource_hit_delay_sequences").is_some()
+            || per_hit == v.get("impact_delay").is_some()
+        {
+            return Err("each attack needs one impact_delay or a matching per-hit timeline".into());
+        }
+        if let Some(costs) = v["cost_by_use"].as_array() {
+            if costs.first() != Some(&v["cost"])
+                || costs.iter().any(|v| !v.as_u64().is_some_and(|n| n <= 10))
+            {
+                return Err("cost_by_use must begin at the base cost and fit the wallet".into());
+            }
+        }
+        if let Some(amounts) = v["damage_by_use"].as_array() {
+            if v["unlimited_uses"] != true && Some(amounts.len() as u64) != v["max_uses"].as_u64() {
+                return Err("damage_by_use must cover every use".into());
+            }
+        }
+    }
+    if kind == "frontal" {
+        frontal_shape(v)?;
+    }
+    if kind == "nova" {
+        if v["radius_from_attack_range"] == true {
+            require_positive(v, &["stun_duration"])?;
+            if [
+                "damage",
+                "radius",
+                "attack_slow_multiplier",
+                "ground_only",
+                "knockback",
+                "knockback_duration",
+                "knockback_mass_factor_max",
+                "slow_duration",
+                "slow_multiplier",
+            ]
+            .iter()
+            .any(|k| v.get(k).is_some())
+            {
+                return Err("fright only uses attack range and stun_duration".into());
+            }
+        } else {
+            require_positive(v, &["radius"])?;
+            if v.get("damage").is_none() {
+                return Err("missing damage".into());
+            }
+        }
+    }
+    if kind == "permanent_growth" {
+        require_positive(v, &["knockback", "knockback_radius"])?;
+    }
+    if kind == "nova"
+        && (v.get("knockback_duration").is_some() || v.get("knockback_mass_factor_max").is_some())
+    {
+        require_positive(v, &["knockback"])?;
+    }
+    if kind == "terrain_charge" {
+        require_positive(v, &["fixed_speed", "charge_end_animation_duration"])?;
+    }
+    if kind == "dash_strike" {
+        if v.get("spin_delay").is_some() || v.get("radius").is_some() {
+            require_positive(v, &["spin_delay", "radius"])?;
+        }
+        require_positive(v, &["dash_duration"])?;
     }
     if kind == "empowered_attack" {
         let area = v.get("target_area_radius").is_some();
@@ -368,8 +463,8 @@ fn require_positive(v: &Value, keys: &[&str]) -> Result<(), String> {
 }
 
 /// Reject combinations where one delivery would silently shadow another
-/// in units::from_stats, Attack::area or Attack::deliver. A continuous drain may
-/// target all enemies without firing a volley.
+/// in units::from_stats, Attack::area or Attack::deliver. A drain already
+/// targets all enemies and cannot also be a volley.
 fn attack_delivery(v: &Value) -> Result<(), String> {
     let has = |key: &str| v.get(key).is_some();
     let strip = has("fixed_attack_length") || has("fixed_attack_width");
@@ -416,8 +511,297 @@ fn attack_delivery(v: &Value) -> Result<(), String> {
     if returns {
         require_positive(v, &["returning_attack_distance"])?;
     }
-    if ground || scatter || returns || (volley && v["is_continuous_attack"] != true) {
+    if v["is_continuous_attack"] == true
+        && (strip
+            || around
+            || union
+            || scatter
+            || returns
+            || ground
+            || volley
+            || has("strike_type"))
+    {
+        return Err(
+            "continuous connections use skill hits without discrete attack delivery".into(),
+        );
+    }
+    if scatter
+        && [
+            "projectile_speed",
+            "projectile_spawn_at_edge",
+            "projectile_spawn_offset",
+        ]
+        .iter()
+        .any(|k| has(k))
+    {
+        return Err("instant pellets cannot configure projectile flight or muzzle offsets".into());
+    }
+    if ground || returns || volley {
         require_positive(v, &["projectile_speed"])?;
+    }
+    Ok(())
+}
+
+fn frontal_shape(v: &Value) -> Result<(), String> {
+    let stop = v["projectile_stop_on_hit"] == true;
+    let pierce = v["projectile_piercing"] == true;
+    if stop || pierce {
+        if stop == pierce
+            || v.get("shape").is_some()
+            || v.get("near_width").is_some()
+            || v.get("far_width").is_some()
+        {
+            return Err("projectiles take a collision radius and a single hit policy".into());
+        }
+        require_positive(
+            v,
+            &[
+                "projectile_count",
+                "projectile_collision_radius",
+                "projectile_flight_duration",
+            ],
+        )?;
+        if v["projectile_count"] == 1 {
+            if v.get("arc_degrees").is_some() {
+                return Err("a single projectile has no arc_degrees".into());
+            }
+        } else {
+            require_positive(v, &["arc_degrees"])?;
+        }
+    } else {
+        if v.as_object()
+            .unwrap()
+            .keys()
+            .any(|k| k.starts_with("projectile_"))
+        {
+            return Err("projectile fields require a hit policy".into());
+        }
+        match v["shape"].as_str() {
+            Some("fan") => require_positive(v, &["arc_degrees"])?,
+            Some("trapezoid") => require_positive(v, &["near_width", "far_width"])?,
+            _ => return Err("invalid frontal shape".into()),
+        }
+    }
+    Ok(())
+}
+
+fn spell_card(v: &Value) -> Result<(), String> {
+    let kind = v["spell_kind"].as_str().ok_or("missing spell_kind")?;
+    let area = if kind == "mirror" {
+        ("", "")
+    } else {
+        ("radius deploy_zone", "active_skills")
+    };
+    check(v, &[(SPELL, ""), area, (spell_fields(kind)?, "")])?;
+    if kind == "mirror" {
+        require_positive(v, &["spell_windup"])?;
+    }
+    if kind == "mirror" && (v["cost"] != 0 || v.get("active_skills").is_some()) {
+        return Err("mirror takes cost and skills from its copied card".into());
+    }
+    for name in [
+        "interval",
+        "strike_interval",
+        "strike_count",
+        "damage_interval",
+        "flight_speed",
+        "spawn_count",
+    ] {
+        if v.get(name).is_some() {
+            require_positive(v, &[name])?;
+        }
+    }
+    Ok(())
+}
+
+fn body_traits(v: &Value) -> Result<(), String> {
+    for group in [
+        &[
+            "team_attack_boost_first_delay",
+            "team_attack_boost_forge_duration",
+            "team_attack_boost_interval",
+            "team_attack_boost_release_time",
+            "team_attack_boost_multiplier",
+            "team_attack_boost_flight_speed",
+            "team_attack_boost_flight_max_duration",
+        ][..],
+        &[
+            "rush_push_distance",
+            "rush_push_duration",
+            "rush_push_mass_factor_max",
+        ],
+        &["charge_follow_distance", "charge_follow_duration"],
+        &["attack_knockback_max_mass", "knockback"],
+        &["death_form_delay", "death_form_decay_duration"],
+    ] {
+        if group.iter().any(|k| v.get(k).is_some()) {
+            require_positive(v, group)?;
+        }
+    }
+    if v.get("team_attack_boost_flight_speed").is_some()
+        || v.get("team_attack_boost_flight_delay").is_some()
+    {
+        let delay = v["team_attack_boost_flight_delay"]
+            .as_f64()
+            .ok_or("missing team_attack_boost_flight_delay")?;
+        if !v["team_attack_boost_flight_max_duration"]
+            .as_f64()
+            .is_some_and(|limit| limit >= delay)
+        {
+            return Err("team_attack_boost_flight_max_duration must cover flight delay".into());
+        }
+    }
+    let growth = [
+        "growth_melee_hits",
+        "growth_ranged_hits",
+        "growth_ranged_threshold",
+        "growth_melee_id",
+        "growth_ranged_id",
+    ];
+    if growth.iter().any(|k| v.get(k).is_some()) {
+        for k in growth {
+            if v.get(k).is_none() {
+                return Err(format!("missing {k}"));
+            }
+        }
+        require_positive(v, &growth[..3])?;
+    }
+    if v.get("death_form_delay").is_some() && !v["transformed_stats"].is_object() {
+        return Err("death form requires transformed_stats".into());
+    }
+    let bleeding = [
+        "bleed_max_stacks",
+        "bleed_duration",
+        "bleed_damage_per_second",
+        "blood_rage_duration",
+        "blood_rage_damage_multiplier",
+    ];
+    if bleeding.iter().any(|k| v.get(k).is_some()) {
+        require_positive(v, &bleeding)?;
+        if v["blood_rage_damage_multiplier"].as_f64().unwrap() < 1. {
+            return Err("blood_rage_damage_multiplier must be at least 1".into());
+        }
+    }
+    if v.get("death_replacement_id").is_some() != v.get("death_replacement_charges").is_some() {
+        return Err("death_replacement_id and death_replacement_charges must be paired".into());
+    }
+    if v.get("timed_revival_id").is_some() || v.get("timed_revival_delay").is_some() {
+        require_positive(v, &["timed_revival_delay"])?;
+        if v.get("timed_revival_id").is_none() {
+            return Err("missing timed_revival_id".into());
+        }
+    }
+    if v.get("rage_crit_multiplier").is_some() {
+        require_positive(
+            v,
+            &[
+                "rage_crit_multiplier",
+                "skill_resource_max",
+                "skill_resource_hit_gain",
+            ],
+        )?;
+        if v["skill_resource_attack_gain"]
+            .as_f64()
+            .is_some_and(|n| n > 0.)
+        {
+            return Err("rage requires a hit, not skill_resource_attack_gain".into());
+        }
+    }
+    if v.get("close_attack_speed_multiplier").is_some() {
+        require_positive(v, &["close_attack_range", "close_attack_speed_multiplier"])?;
+    }
+    Ok(())
+}
+
+fn unit_body(v: &Value, alternate: bool) -> Result<(), String> {
+    check(
+        v,
+        &[
+            (BODY, TRAITS),
+            (if alternate { "" } else { "type cost" }, ""),
+        ],
+    )?;
+    attack_delivery(v)?;
+    match v.get("attack_pattern") {
+        Some(pattern) => {
+            if v.get("interval").is_some()
+                || pattern
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|n| n.as_f64().unwrap() <= 0.)
+            {
+                return Err("attack_pattern replaces interval and needs positive durations".into());
+            }
+        }
+        None if v.get("interval").is_none() => return Err("missing interval".into()),
+        _ => (),
+    }
+    body_traits(v)?;
+    let body = crate::rule_schema::BodyFields::parse(v).map_err(|e| e.to_string())?;
+    if body.hp <= 0 {
+        return Err("hp must be positive".into());
+    }
+    if body.radius <= 0. {
+        return Err("radius must be positive".into());
+    }
+    if body.mass.is_some_and(|mass| mass <= 0.) {
+        return Err("mass must be positive".into());
+    }
+    Ok(())
+}
+
+fn skill_context(v: &Value, s: &Value) -> Result<(), String> {
+    if matches!(s["kind"].as_str(), Some("dual_form" | "timed_form"))
+        && !v["transformed_stats"].is_object()
+    {
+        return Err("form skill requires transformed_stats".into());
+    }
+    if let Some(rows) = s["resource_hit_damage_sequences"].as_array() {
+        let delays = s["resource_hit_delay_sequences"]
+            .as_array()
+            .ok_or("missing resource_hit_delay_sequences")?;
+        if s["uses_skill_resource"] != true
+            || rows.len() != delays.len()
+            || Some(rows.len() as f64 - 1.) != v["skill_resource_max"].as_f64()
+        {
+            return Err("damage and timing rows must cover zero through skill_resource_max".into());
+        }
+        for (amounts, times) in rows.iter().zip(delays) {
+            let hits = amounts.as_array().ok_or("missing hits")?;
+            let steps = times.as_array().ok_or("missing timings")?;
+            if hits.is_empty()
+                || hits.len() != steps.len()
+                || hits
+                    .iter()
+                    .any(|n| !n.as_u64().is_some_and(|v| v <= i32::MAX as u64))
+                || steps.iter().any(|n| {
+                    !n.as_f64()
+                        .is_some_and(|t| t > 0. && t <= s["cast_duration"].as_f64().unwrap_or(0.))
+                })
+                || steps.windows(2).any(|p| p[0].as_f64() > p[1].as_f64())
+            {
+                return Err("each hit needs damage and a time in cast order".into());
+            }
+        }
+    }
+    if s["kind"] == "attack_burst" {
+        if let Some(kind) = s.get("alternate_kind") {
+            if !v["transformed_stats"].is_object() || kind != "continuous_area" {
+                return Err(
+                    "attack_burst requires a valid alternate form for continuous_area".into(),
+                );
+            }
+            require_positive(s, &["tick_interval", "radius", "damage"])?;
+        } else if ["tick_interval", "radius", "damage", "persistent_area"]
+            .iter()
+            .any(|k| s.get(k).is_some())
+        {
+            return Err("area parameters require alternate_kind".into());
+        }
+    }
+    if s["kind"] == "rewind_nova" {
+        require_positive(s, &["rewind_seconds"])?;
     }
     Ok(())
 }
@@ -425,53 +809,23 @@ fn attack_delivery(v: &Value) -> Result<(), String> {
 pub(crate) fn validate(v: &Value) -> Result<(), String> {
     validate_entry(v, false)
 }
+
 fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
     let formation = v.get("spawn_plan").is_some();
     let spell = v["type"] == "spell";
+    if let Some(zone) = v.get("deploy_zone") {
+        if !matches!(zone.as_str(), Some("own_side" | "global")) {
+            return Err("invalid deploy_zone".into());
+        }
+    }
     if spell {
-        check(v, &[(SPELL, SPELL_FIELDS)])?;
+        spell_card(v)?;
     } else if formation {
         check(v, &[(FORMATION, "")])?;
         check(&v["spawn_plan"], &[("formation members spacing", "")])
             .map_err(|e| format!("spawn_plan.{e}"))?;
     } else {
-        check(
-            v,
-            &[
-                (BODY, TRAITS),
-                (if alternate { "" } else { "type cost" }, ""),
-            ],
-        )?;
-        attack_delivery(v)?;
-        if v.get("rage_crit_multiplier").is_some() {
-            require_positive(
-                v,
-                &[
-                    "rage_crit_multiplier",
-                    "skill_resource_max",
-                    "skill_resource_hit_gain",
-                ],
-            )?;
-            if v["skill_resource_attack_gain"]
-                .as_f64()
-                .is_some_and(|n| n > 0.)
-            {
-                return Err("rage requires a hit, not skill_resource_attack_gain".into());
-            }
-        }
-        if v.get("close_attack_speed_multiplier").is_some() {
-            require_positive(v, &["close_attack_range", "close_attack_speed_multiplier"])?;
-        }
-        let body = crate::rule_schema::BodyFields::parse(v).map_err(|e| e.to_string())?;
-        if body.hp <= 0 {
-            return Err("hp must be positive".into());
-        }
-        if body.radius <= 0. {
-            return Err("radius must be positive".into());
-        }
-        if body.mass.is_some_and(|mass| mass <= 0.) {
-            return Err("mass must be positive".into());
-        }
+        unit_body(v, alternate)?;
     }
     if !spell
         && (!alternate || v.get("type").is_some())
@@ -485,12 +839,14 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
         .flatten()
         .enumerate()
     {
-        skill(s, v["spell_kind"].as_str(), formation).map_err(|e| {
-            format!(
-                "active_skills[{i}] ({}): {e}",
-                s["id"].as_str().unwrap_or("internal")
-            )
-        })?;
+        skill(s, v["spell_kind"].as_str(), formation)
+            .and_then(|_| skill_context(v, s))
+            .map_err(|e| {
+                format!(
+                    "active_skills[{i}] ({}): {e}",
+                    s["id"].as_str().unwrap_or("internal")
+                )
+            })?;
     }
     for (i, wave) in v["spawn_waves"]
         .as_array()
@@ -512,8 +868,23 @@ fn validate_entry(v: &Value, alternate: bool) -> Result<(), String> {
     Ok(())
 }
 
-// Resolve every spawning, replacement and transformation edge, including
-// nested abilities and production waves, before runtime constructs a UnitDef.
+// Resurrection restores the original actor and equipped skill. Arbitrary one-way
+// changes use the separate death form or death spawn mechanisms.
+pub(crate) fn validate_revival(rules: &Value, id: &str) -> Result<(), String> {
+    for (outward, back) in [
+        ("death_replacement_id", "timed_revival_id"),
+        ("timed_revival_id", "death_replacement_id"),
+    ] {
+        if let Some(other) = rules[id][outward].as_str() {
+            if other == id || rules[other][back] != id {
+                return Err(format!("{outward}: {other}.{back} must reference {id}"));
+            }
+        }
+    }
+    Ok(())
+}
+
+// Resolve nested spawn, replacement and transformation edges before creating units.
 pub(crate) fn validate_references(rules: &Value, rule: &Value) -> Result<(), String> {
     let body = |key: &str| {
         matches!(rules[key]["type"].as_str(), Some("unit" | "building"))
@@ -532,6 +903,32 @@ pub(crate) fn validate_references(rules: &Value, rule: &Value) -> Result<(), Str
             }
         }
         Value::Object(fields) => {
+            if let Some(plan) = rule.get("spawn_plan") {
+                let members = plan["members"].as_array().ok_or("invalid members")?;
+                for spec in rule["active_skills"].as_array().into_iter().flatten() {
+                    let skills = spec["member_skills"]
+                        .as_object()
+                        .ok_or("missing member_skills")?;
+                    if members
+                        .iter()
+                        .any(|m| !m.as_str().is_some_and(|k| skills.contains_key(k)))
+                    {
+                        return Err("member_skills must cover every member".into());
+                    }
+                    for (key, skill) in skills {
+                        if !members.iter().any(|m| m == key)
+                            || !rules[key]["active_skills"].as_array().is_some_and(|list| {
+                                list.iter()
+                                    .any(|s| s["kind"] == "buff" && s["id"] == *skill)
+                            })
+                        {
+                            return Err(format!(
+                                "member_skills.{key}: missing member or buff {skill}"
+                            ));
+                        }
+                    }
+                }
+            }
             for (field, child) in fields {
                 if field.ends_with("_id") && !child.as_str().is_some_and(body) {
                     return Err(format!("{field}: expected a unit or building, got {child}"));
@@ -568,6 +965,67 @@ pub(crate) fn validate_references(rules: &Value, rule: &Value) -> Result<(), Str
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn revival_edges_and_formation_member_bindings_are_checked_in_both_directions() {
+        let mut rules: Value =
+            serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+        for id in ["anivia", "anivia_egg"] {
+            validate_revival(&rules, id).unwrap();
+        }
+        rules["anivia_egg"]["timed_revival_id"] = json!("melee_minion");
+        for id in ["anivia", "anivia_egg"] {
+            assert!(validate_revival(&rules, id).is_err());
+        }
+        let mut squad = rules["minion_squad"].clone();
+        validate_references(&rules, &squad).unwrap();
+        let path = "member_skills";
+        squad["active_skills"][0][path]
+            .as_object_mut()
+            .unwrap()
+            .remove("melee_minion");
+        assert!(validate_references(&rules, &squad)
+            .unwrap_err()
+            .contains(path));
+        squad["active_skills"][0][path]["melee_minion"] = json!("ranged_minion.hand-of-baron");
+        assert!(validate_references(&rules, &squad)
+            .unwrap_err()
+            .contains(path));
+    }
+
+    #[test]
+    fn shadow_parameters_are_rejected_instead_of_silently_ignored() {
+        let rules: Value =
+            serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+        for (key, field, value) in [
+            ("gnar", "transform_cast_duration", json!(1.)),
+            ("ashe", "projectile_launch_delay", json!(1.)),
+            ("ashe", "projectile_piercing", json!(true)),
+            ("corki", "damage", json!(200)),
+            ("gwen", "impact_delay", json!(1.)),
+            ("gwen", "resource_hit_delay_sequences", json!([[0.1]])),
+            ("minion_squad", "damage_multiplier", json!(2.)),
+            ("jayce", "alternate_kind", json!("nova")),
+            ("lightning", "cooldown", json!(1.)),
+        ] {
+            let mut v = rules[key].clone();
+            validate(&v).unwrap();
+            v["active_skills"][0][field] = value;
+            assert!(validate(&v).is_err(), "{key} accepted {field}");
+        }
+        for (key, field) in [
+            ("ekko", "position_history_duration"),
+            ("aatrox", "size_tier"),
+            ("mirror", "deploy_zone"),
+            ("lightning", "duration"),
+            ("anivia_egg", "timed_revival_death_replacement_charges"),
+            ("void_summoning", "deploy_ignore_structures"),
+        ] {
+            let mut v = rules[key].clone();
+            v[field] = json!(1);
+            assert!(validate(&v).is_err(), "{key} accepted {field}");
+        }
+    }
 
     #[test]
     fn spawn_references_require_a_body_at_every_depth() {

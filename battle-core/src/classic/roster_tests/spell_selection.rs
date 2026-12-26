@@ -130,7 +130,7 @@ fn mirror_buys_its_own_spell_variant_without_inheriting_previous_payment() {
         assert_eq!(hand.spell_options[slot].unwrap().slot, 1);
         play_mode(&mut g, "mirror", pos, enhanced).unwrap();
         assert_eq!(g.players[0].gold, 5);
-        for _ in 0..deployment::MIRROR_CHARGE {
+        for _ in 0..deployment::mirror_charge_ticks() {
             g.step(&[]);
         }
         let choices: Vec<_> = g
@@ -564,7 +564,7 @@ fn release_reuses_the_original_aim_when_a_temporary_obstruction_disappears() {
     }
     assert!((mark(&g) - aim).length() > g.map.tile_size);
     g.battle.actors.remove(&building);
-    for _ in 0..deployment::MIRROR_CHARGE {
+    for _ in 0..deployment::mirror_charge_ticks() {
         g.step(&[]);
     }
     assert_eq!(mark(&g), aim);

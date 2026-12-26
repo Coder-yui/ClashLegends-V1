@@ -120,15 +120,10 @@ impl Attack {
             .get(&target)
             .and_then(|b| b.card_state.status.bleed.get(&source))
             .map_or(0, |m| m.stacks);
-        let rage = if battle
+        let rage = battle
             .actors
             .get(&source)
-            .is_some_and(|a| a.card_state.status.rage_until > battle.tick)
-        {
-            2.
-        } else {
-            1.
-        };
+            .map_or(1., |a| a.blood_rage_multiplier(battle.tick));
         (sk["damage"].as_f64().unwrap()
             * rage
             * (1. + f64::from(stacks) * sk["execute_damage_per_stack"].as_f64().unwrap()))

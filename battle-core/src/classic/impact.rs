@@ -134,16 +134,12 @@ impl Battle {
                     );
                 }
             }
-            if let Some(distance) = s["knockback"].as_f64() {
+            if s.get("knockback").is_some() {
                 let _ = self.resolve_motion(
                     id,
                     ctx.origin,
                     ctx.direction,
-                    Motion::Knockback {
-                        distance,
-                        ticks: ceil_ticks(stat(s, "knockback_duration", 0.2)),
-                        mass_cap: stat(s, "knockback_mass_factor_max", 1.4),
-                    },
+                    Motion::knockback_from(s),
                     self.tick,
                     s,
                 );
@@ -221,9 +217,10 @@ impl Battle {
         let a = &self.actors[&ctx.caster];
         let index = a.card_state.cast.uses.saturating_sub(1) as usize;
         let damage = s["damage_by_use"]
-            .get(index)
-            .and_then(Value::as_f64)
-            .unwrap_or(stat(s, "damage", 0.));
+            .as_array()
+            .map_or(&s["damage"], |uses| uses.get(index).unwrap_or(&uses[0]))
+            .as_f64()
+            .expect("validated frontal damage");
         let ratio = a.card_state.cast.resource;
         let damage = damage
             * if ratio >= 0.999 {
@@ -251,26 +248,16 @@ impl Battle {
         let length = stat(s, "length", 0.);
         if s["projectile_stop_on_hit"] == true || s["projectile_piercing"] == true {
             let group = self.next_id;
-            let count = stat(s, "projectile_count", 1.) as usize;
+            let count = s["projectile_count"].as_u64().unwrap() as u8;
             let rules = if s["applies_on_hit_slow"] == true {
                 a.def.rules
             } else {
                 None
             };
-            let body = if s["shape"] == "trapezoid" {
-                stat(s, "near_width", 6.) / 2.
-            } else {
-                3.
-            };
+            let body = s["projectile_collision_radius"].as_f64().unwrap();
             for i in 0..count {
-                let part = if count == 1 {
-                    0.
-                } else {
-                    i as f64 / (count - 1) as f64 - 0.5
-                };
-                let (sin, cos) = (stat(s, "arc_degrees", 0.).to_radians() * 0.92 * part).sin_cos();
                 let d = ctx.direction;
-                let dir = Point::new(d.x * cos - d.y * sin, d.x * sin + d.y * cos);
+                let dir = crate::projectiles::spread(d, i, count, stat(s, "arc_degrees", 0.));
                 let offset = s["projectile_spawn_offset"]
                     .as_f64()
                     .map_or(dir * radius, |x| d * x);

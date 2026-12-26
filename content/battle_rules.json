@@ -16,7 +16,6 @@
 				"name": "大灭"
 			}
 		],
-		"active_transform_duration": 1.0,
 		"attack_lifesteal_ratios": [
 			0.0,
 			0.0,
@@ -50,7 +49,6 @@
 		"range": 64.0,
 		"revert_duration": 0.75,
 		"sight": 210.0,
-		"size_tier": "slightly_large",
 		"speed": 52.0,
 		"transformed_stats": {
 			"attack_lifesteal_ratios": [
@@ -76,7 +74,6 @@
 			"radius": 24.0,
 			"range": 64.0,
 			"sight": 210.0,
-			"size_tier": "slightly_large",
 			"speed": 52.0
 		},
 		"type": "unit"
@@ -85,14 +82,12 @@
 		"active_skills": [
 			{
 				"attack_speed_multiplier": 1.5,
-				"cooldown": 0.0,
 				"cost": 2,
 				"damage": 20,
 				"objective_damage": 6.0,
 				"duration": 5.0,
 				"id": "airdrop_bear.furious-arrival",
 				"kind": "spell_airdrop_bear",
-				"max_uses": 1,
 				"name": "焚怒降临",
 				"radius": 100.0,
 				"stun_duration": 1.5,
@@ -102,8 +97,6 @@
 		"cost": 4,
 		"damage": 160,
 		"objective_damage": 48.0,
-		"deploy_half_only": true,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "own_side",
 		"duration": 0.5,
 		"name": "空投熊",
@@ -162,7 +155,6 @@
 		"radius": 22.0,
 		"range": 190.0,
 		"sight": 270.0,
-		"size_tier": "slightly_large",
 		"speed": 36.0,
 		"type": "unit"
 	},
@@ -180,9 +172,7 @@
 		"range": 0.0,
 		"selectable": false,
 		"sight": 0.0,
-		"size_tier": "slightly_small",
 		"speed": 0.0,
-		"timed_revival_death_replacement_charges": 0,
 		"timed_revival_delay": 3.0,
 		"timed_revival_id": "anivia",
 		"type": "unit"
@@ -218,7 +208,6 @@
 		"hp": 1450,
 		"interval": 1.5,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 45.0,
 		"lifespan_hp_decay": true,
 		"name": "H-28Q尖端炮台",
@@ -235,8 +224,9 @@
 	"ashe": {
 		"active_skills": [
 			{
+				"projectile_collision_radius": 3.0,
 				"applies_on_hit_slow": true,
-				"arc_degrees": 72.0,
+				"arc_degrees": 66.24,
 				"cast_duration": 1.0,
 				"cast_locks": [
 					"movement",
@@ -246,7 +236,6 @@
 				"cooldown": 10.0,
 				"cost": 2,
 				"damage": 70,
-				"fan_inner_arc": true,
 				"id": "ashe.volley",
 				"cast_action": {"base": "active"},
 				"impact_delay": 0.16,
@@ -256,10 +245,8 @@
 				"name": "万箭齐发",
 				"projectile_count": 8,
 				"projectile_flight_duration": 0.44,
-				"projectile_launch_delay": 0.16,
 				"projectile_spawn_offset": 20.0,
-				"projectile_stop_on_hit": true,
-				"shape": "fan"
+				"projectile_stop_on_hit": true
 			}
 		],
 		"building_only": false,
@@ -271,7 +258,6 @@
 		"is_air": false,
 		"mass": 3.0,
 		"name": "艾希",
-		"on_hit_passive_name": "冰霜射击",
 		"on_hit_slow_duration": 2.0,
 		"on_hit_slow_multiplier": 0.7,
 		"projectile_collision_radius": 3.0,
@@ -281,7 +267,6 @@
 		"radius": 18.0,
 		"range": 170.0,
 		"sight": 240.0,
-		"size_tier": "medium",
 		"speed": 52.0,
 		"type": "unit"
 	},
@@ -315,14 +300,12 @@
 				"shockwave_damage": 55,
 				"shockwave_duration": 2.8,
 				"shockwave_end_radius": 1500.0,
-				"shockwave_full_only": true,
 				"shockwave_slow_duration": 2.0,
 				"shockwave_slow_multiplier": 0.6,
 				"stun_duration": 1.2,
 				"uses_skill_resource": true
 			}
 		],
-		"strike_type": "skill",
 		"building_only": false,
 		"can_attack_air": true,
 		"cost": 4,
@@ -336,7 +319,6 @@
 		"radius": 22.0,
 		"range": 130.0,
 		"sight": 250.0,
-		"size_tier": "slightly_large",
 		"skill_resource_kill_gain": 1.0,
 		"skill_resource_max": 5.0,
 		"speed": 36.0,
@@ -375,7 +357,6 @@
 		"radius": 24.0,
 		"range": 240.0,
 		"sight": 280.0,
-		"size_tier": "slightly_large",
 		"speed": 52.0,
 		"type": "unit"
 	},
@@ -393,7 +374,6 @@
 				"damage": 100,
 				"dash_duration": 0.4,
 				"dash_reference_speed": 44.0,
-				"dash_spin": false,
 				"ground_only": false,
 				"id": "belveth.void-surge",
 				"cast_action": {"base": "active"},
@@ -421,7 +401,6 @@
 		"radius": 26.0,
 		"range": 32.0,
 		"sight": 240.0,
-		"size_tier": "large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -457,21 +436,18 @@
 		"radius": 21.0,
 		"range": 56.0,
 		"sight": 220.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
 	"convergent_pulse": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"damage": 270,
 				"objective_damage": 81.0,
 				"duration": 0.5,
 				"id": "convergent_pulse.empowered-pulse",
 				"kind": "spell_convergent_pulse",
-				"max_uses": 1,
 				"name": "强化脉冲",
 				"pull_distance": 100.0,
 				"radius": 130.0
@@ -480,7 +456,6 @@
 		"cost": 3,
 		"damage": 180,
 		"objective_damage": 54.0,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 0.4,
 		"name": "聚合脉冲",
@@ -493,7 +468,7 @@
 	"corki": {
 		"active_skills": [
 			{
-				"arc_degrees": 1.0,
+				"projectile_collision_radius": 3.0,
 				"cast_duration": 0.5,
 				"cast_locks": [
 					"movement",
@@ -502,7 +477,6 @@
 				],
 				"cooldown": 3.0,
 				"cost": 1,
-				"damage": 100,
 				"damage_by_use": [
 					100,
 					100,
@@ -519,9 +493,7 @@
 				"projectile_count": 1,
 				"projectile_explosion_radius": 55.0,
 				"projectile_flight_duration": 0.6,
-				"projectile_launch_delay": 0.13,
-				"projectile_stop_on_hit": true,
-				"shape": "fan"
+				"projectile_stop_on_hit": true
 			}
 		],
 		"building_only": false,
@@ -540,27 +512,23 @@
 		"radius": 20.0,
 		"range": 190.0,
 		"sight": 260.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
 	"corrosion": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 0,
 				"damage": 120,
 				"objective_damage": 36.0,
 				"id": "corrosion.empowered-corrosion",
 				"kind": "spell_corrosion",
-				"max_uses": 1,
 				"name": "强化腐蚀"
 			}
 		],
 		"cost": 4,
 		"damage": 60,
 		"objective_damage": 18.0,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 5.0,
 		"interval": 0.5,
@@ -576,11 +544,6 @@
 			1.0,
 			1.0,
 			1.6
-		],
-		"attack_pattern": [
-			1.4,
-			1.4,
-			1.4
 		],
 		"attack_stun_durations": [
 			0.0,
@@ -601,7 +564,6 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "extremely_large",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -636,7 +598,6 @@
 		"radius": 25.0,
 		"range": 35.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -657,7 +618,6 @@
 			}
 		],
 		"building_only": false,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 2,
 		"damage": 0,
@@ -672,7 +632,6 @@
 		"hp": 360,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 12.0,
 		"lifespan_hp_decay": true,
 		"name": "德邦军旗",
@@ -714,7 +673,6 @@
 		"is_air": false,
 		"mass": 4.0,
 		"name": "时间刺客",
-		"position_history_duration": 4.0,
 		"radius": 20.0,
 		"range": 48.0,
 		"repeat_hit_count": 3,
@@ -722,7 +680,6 @@
 		"repeat_hit_multiplier": 2.0,
 		"repeat_hit_speed_multiplier": 1.8,
 		"sight": 210.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -742,7 +699,6 @@
 		"range": 56.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"splash_on_release": true,
 		"splash_radius": 80.0,
@@ -752,20 +708,17 @@
 	"event_horizon": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 2,
 				"damage": 220,
 				"objective_damage": 66.0,
 				"dark_matter_delay": 1.2,
 				"id": "event_horizon.dark-matter",
 				"kind": "spell_event_horizon",
-				"max_uses": 1,
 				"name": "黑暗物质",
 				"radius": 65.0
 			}
 		],
 		"cost": 2,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 3.0,
 		"name": "扭曲空间",
@@ -807,7 +760,6 @@
 		"hp": 720,
 		"interval": 0.8,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 24.0,
 		"lifespan_hp_decay": true,
 		"name": "H-28G进化炮台",
@@ -821,22 +773,18 @@
 	"explosive_cask": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"damage": 270,
 				"objective_damage": 81.0,
 				"id": "explosive_cask.volatile-powder",
 				"kind": "spell_explosive_cask",
-				"max_uses": 1,
 				"name": "烈性火药"
 			}
 		],
 		"cost": 3,
 		"damage": 180,
 		"objective_damage": 54.0,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
-		"duration": 1.5,
 		"flight_min_duration": 0.4,
 		"flight_speed": 900.0,
 		"knockback": 40.0,
@@ -846,8 +794,6 @@
 		"type": "spell"
 	},
 	"fiddlesticks": {
-		"attack_all_in_range": true,
-		"strike_type": "skill",
 		"building_only": false,
 		"can_attack_air": true,
 		"cost": 0,
@@ -858,7 +804,6 @@
 		"innate_lifesteal_ratio": 0.5,
 		"interval": 0.0,
 		"is_air": false,
-		"is_building": false,
 		"is_continuous_attack": true,
 		"mass": 6.0,
 		"name": "远古恐惧",
@@ -866,7 +811,6 @@
 		"range": 180.0,
 		"selectable": false,
 		"sight": 250.0,
-		"size_tier": "slightly_large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -874,21 +818,16 @@
 		"active_skills": [
 			{
 				"blind_charges": 1,
-				"cooldown": 0.0,
 				"cost": 1,
 				"id": "final_spark.dazzling-radiance",
 				"kind": "spell_final_spark",
-				"max_uses": 1,
 				"name": "夺目光辉"
 			}
 		],
 		"cost": 3,
 		"damage": 300,
 		"objective_damage": 90.0,
-		"deploy_half_only": true,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "own_side",
-		"duration": 2.5,
 		"name": "终极闪光",
 		"radius": 20.0,
 		"range": 800.0,
@@ -901,11 +840,9 @@
 		"active_skills": [
 			{
 				"attack_speed_multiplier": 0.7,
-				"cooldown": 0.0,
 				"cost": 0,
 				"id": "freeze.empowered-freeze",
 				"kind": "spell_freeze",
-				"max_uses": 1,
 				"name": "强化冰冻",
 				"radius": 137.5,
 				"slow_duration": 2.0,
@@ -913,7 +850,6 @@
 			}
 		],
 		"cost": 3,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 3.0,
 		"name": "冰冻",
@@ -966,7 +902,6 @@
 		"radius": 28.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -994,12 +929,9 @@
 				"max_uses": 1,
 				"name": "怒气爆发",
 				"stun_duration": 1.0,
-				"transform_cast_duration": 1.2,
-				"transform_impact_delay": 0.6,
 				"width": 80
 			}
 		],
-		"active_transform_duration": 1.2,
 		"building_only": false,
 		"can_attack_air": true,
 		"cost": 4,
@@ -1018,7 +950,6 @@
 		"revert_after_hits": 4,
 		"revert_duration": 1.33,
 		"sight": 230.0,
-		"size_tier": "slightly_small",
 		"speed": 76.0,
 		"transform_after_hits": 6,
 		"transform_duration": 1.5,
@@ -1031,14 +962,9 @@
 			"is_air": false,
 			"mass": 9.0,
 			"name": "大纳尔",
-			"projectile_collision_radius": 4.0,
-			"projectile_spawn_at_edge": false,
-			"projectile_spawn_offset": 0.0,
-			"projectile_speed": 0.0,
 			"radius": 30.0,
 			"range": 32.0,
 			"sight": 210.0,
-			"size_tier": "extremely_large",
 			"speed": 52.0,
 			"structure_attack_multiplier": 1.5
 		},
@@ -1057,7 +983,6 @@
 			}
 		],
 		"building_only": false,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 6,
 		"damage": 0,
@@ -1071,7 +996,6 @@
 		"hp": 640,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 32.0,
 		"lifespan_hp_decay": true,
 		"name": "金币守卫",
@@ -1120,14 +1044,10 @@
 		"mass": 5.0,
 		"name": "法外狂徒",
 		"projectile_collision_radius": 3.0,
-		"projectile_spawn_at_edge": false,
-		"projectile_spawn_offset": 0.0,
-		"projectile_speed": 900.0,
 		"radius": 20.0,
 		"range": 120.0,
 		"reload_duration": 2.0,
 		"sight": 240.0,
-		"size_tier": "medium",
 		"speed": 52.0,
 		"type": "unit"
 	},
@@ -1146,17 +1066,14 @@
 				"center_width": 30.0,
 				"cooldown": 8.0,
 				"cost": 2,
-				"damage": 40,
 				"full_resource_first_hit_heal": 100,
 				"ground_only": true,
 				"id": "gwen.snip-snip",
 				"cast_action": {"by_resource": ["active_0", "active_1", "active_2", "active_3"], "base": "active_0"},
-				"impact_delay": 0.09,
 				"kind": "frontal",
 				"length": 135.0,
 				"max_uses": 1,
 				"name": "快刀乱剪",
-				"projectile_count": 0,
 				"resource_hit_damage_sequences": [
 					[
 						40,
@@ -1239,7 +1156,6 @@
 		"radius": 20.0,
 		"range": 32.0,
 		"sight": 210.0,
-		"size_tier": "medium",
 		"skill_resource_hit_gain": 1.0,
 		"skill_resource_max": 3.0,
 		"speed": 76.0,
@@ -1248,19 +1164,16 @@
 	"heal": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"heal_multiplier": 1.5,
 				"id": "heal.overheal",
 				"kind": "spell_heal",
-				"max_uses": 1,
 				"name": "过量治疗",
 				"overheal_shield_ratio": 1.0,
 				"shield_duration": 3.0
 			}
 		],
 		"cost": 2,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"heal_amount": 200,
 		"name": "治疗术",
@@ -1273,9 +1186,7 @@
 		"active_skills": [
 			{
 				"cooldown": 7.0,
-				"copy_member_buff": true,
 				"cost": 2,
-				"damage_multiplier": 1.35,
 				"id": "heavy_minion_squad.hand-of-baron",
 				"kind": "buff",
 				"max_uses": 1,
@@ -1283,16 +1194,11 @@
 					"siege_minion": "siege_minion.hand-of-baron",
 					"super_minion": "super_minion.hand-of-baron"
 				},
-				"name": "男爵之力",
-				"permanent": true,
-				"shield": 140.0,
-				"speed_multiplier": 1.35,
-				"target_scope": "deployment_group"
+				"name": "男爵之力"
 			}
 		],
 		"cost": 5,
 		"name": "重装部队",
-		"selectable": true,
 		"spawn_plan": {
 			"formation": "depth_line",
 			"members": [
@@ -1329,7 +1235,6 @@
 		"building_only": false,
 		"can_attack_air": false,
 		"charge_attack_range": 100.0,
-		"charge_contact_duration": 0.4,
 		"charge_dash_speed": 420.0,
 		"charge_distance": 140.0,
 		"motion": {"dash": {"interrupt_on": ["freeze", "stasis", "knockback", "other_motion"]}},
@@ -1337,7 +1242,6 @@
 		"charge_follow_duration": 0.67,
 		"charge_knockback": 40.0,
 		"charge_knockback_duration": 0.5,
-		"charge_landing_side": "front",
 		"charge_speed_multiplier": 1.5,
 		"charge_stun_duration": 1.5,
 		"cost": 4,
@@ -1350,7 +1254,6 @@
 		"radius": 23.0,
 		"range": 32.0,
 		"sight": 240.0,
-		"size_tier": "slightly_large",
 		"speed": 76.0,
 		"type": "unit"
 	},
@@ -1369,7 +1272,6 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 180.0,
-		"size_tier": "slightly_small",
 		"speed": 68.0,
 		"type": "unit"
 	},
@@ -1391,7 +1293,6 @@
 			}
 		],
 		"building_only": false,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 7,
 		"damage": 0,
@@ -1407,7 +1308,6 @@
 		"hp": 1200,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 50.0,
 		"lifespan_hp_decay": true,
 		"name": "高地水晶",
@@ -1485,7 +1385,6 @@
 		"radius": 18.0,
 		"range": 240.0,
 		"sight": 280.0,
-		"size_tier": "medium",
 		"speed": 52.0,
 		"type": "unit"
 	},
@@ -1496,13 +1395,11 @@
 				"cast_locks": [],
 				"cooldown": 10.0,
 				"cost": 1,
-				"damage": 0,
 				"id": "jack_in_the_box.fright",
 				"impact_delay": 0.0,
 				"kind": "nova",
 				"max_uses": 2,
 				"name": "惊吓",
-				"radius": 181.0,
 				"radius_from_attack_range": true,
 				"stun_duration": 1.0
 			}
@@ -1519,7 +1416,6 @@
 		"hp": 800,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"isolated_attack_multiplier": 2.0,
 		"lifespan": 30.0,
 		"lifespan_hp_decay": true,
@@ -1561,7 +1457,6 @@
 		"deploy_time": 2.0,
 		"hit_haste_duration": 4.0,
 		"hit_haste_max_stacks": 5,
-		"hit_haste_name": "无情连打",
 		"hit_haste_per_stack": 0.1,
 		"hp": 1100,
 		"interval": 1.4,
@@ -1571,7 +1466,6 @@
 		"radius": 24.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"splash_radius": 35.0,
 		"type": "unit"
@@ -1580,16 +1474,13 @@
 		"defer_during": { "timed_form": ["stun", "knockback", "freeze", "stasis", "other_motion"] },
 		"active_skills": [
 			{
+				"alternate_kind": "continuous_area",
 				"attack_count": 3,
 				"attack_speed_multiplier": 3.0,
 				"cooldown": 10.0,
 				"cost": 1,
 				"damage": 10,
 				"duration": 4.0,
-				"form_kinds": [
-					"attack_burst",
-					"continuous_area"
-				],
 				"id": "jayce.hyper-charge-lightning-field",
 				"kind": "attack_burst",
 				"max_uses": 2,
@@ -1617,7 +1508,6 @@
 		"radius": 19.0,
 		"range": 180.0,
 		"sight": 240.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"splash_radius": 0.0,
 		"transform_duration": 0.0,
@@ -1636,7 +1526,6 @@
 			"radius": 19.0,
 			"range": 32.0,
 			"sight": 240.0,
-			"size_tier": "medium",
 			"speed": 60.0,
 			"splash_radius": 0.0
 		},
@@ -1669,7 +1558,6 @@
 		"radius": 18.0,
 		"range": 220.0,
 		"sight": 280.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"splash_radius": 45.0,
 		"structure_assist_window": 3.0,
@@ -1696,7 +1584,6 @@
 			"radius": 18.0,
 			"range": 170.0,
 			"sight": 280.0,
-			"size_tier": "medium",
 			"speed": 60.0,
 			"splash_radius": 0.0,
 			"type": "unit"
@@ -1719,7 +1606,6 @@
 					1,
 					2
 				],
-				"damage": 80,
 				"damage_by_use": [
 					80,
 					120,
@@ -1752,7 +1638,6 @@
 		"range": 32.0,
 		"river_traversal": true,
 		"sight": 210.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -1790,7 +1675,6 @@
 		"radius": 19.0,
 		"range": 56.0,
 		"sight": 240.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -1838,12 +1722,12 @@
 		"range": 190.0,
 		"selectable": false,
 		"sight": 280.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"splash_radius": 0.0,
 		"type": "unit"
 	},
 	"kayn": {
+		"growth_ranged_threshold": 80.0,
 		"active_skills": [
 			{
 				"cast_duration": 1.0,
@@ -1886,7 +1770,6 @@
 		"radius": 19.0,
 		"range": 32.0,
 		"sight": 240.0,
-		"size_tier": "medium",
 		"speed": 68.0,
 		"terrain_entry_heal": 70,
 		"terrain_traversal": true,
@@ -1932,7 +1815,6 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 240.0,
-		"size_tier": "medium",
 		"speed": 88.0,
 		"terrain_entry_heal": 120,
 		"terrain_entry_speed_multiplier": 1.3,
@@ -1975,20 +1857,17 @@
 		"damage": 80,
 		"heal_amount": 35,
 		"heal_every_hits": 1,
-		"heal_on_hit_name": "暗裔汲取",
 		"hp": 950,
 		"interval": 1.1,
 		"is_air": false,
 		"mass": 4.0,
 		"name": "拉亚斯特",
 		"on_hit_max_health_ratio": 0.03,
-		"on_hit_passive_name": "暗裔重创",
 		"on_hit_structure_damage": 35,
 		"radius": 24.0,
 		"range": 32.0,
 		"selectable": false,
 		"sight": 240.0,
-		"size_tier": "slightly_large",
 		"speed": 68.0,
 		"terrain_entry_heal": 70,
 		"terrain_traversal": true,
@@ -1997,11 +1876,9 @@
 	"lightning": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"id": "lightning.escalating-lightning",
 				"kind": "spell_lightning",
-				"max_uses": 1,
 				"name": "递增电击",
 				"strike_count": 3,
 				"strike_damage_multiplier": 1.2
@@ -2010,9 +1887,7 @@
 		"cost": 6,
 		"damage": 460,
 		"objective_damage": 138.0,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
-		"duration": 0.6,
 		"name": "大型电击法术",
 		"radius": 120.0,
 		"spell_kind": "lightning",
@@ -2058,7 +1933,6 @@
 		"radius": 17.0,
 		"range": 180.0,
 		"sight": 230.0,
-		"size_tier": "slightly_small",
 		"spawn_count": 2,
 		"spawn_deploy_time": 0.0,
 		"spawn_distance": 60.0,
@@ -2108,7 +1982,6 @@
 		"radius": 27.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -2158,7 +2031,6 @@
 		"radius": 18.0,
 		"range": 190.0,
 		"sight": 250.0,
-		"size_tier": "medium",
 		"spawn_count": 3,
 		"spawn_deploy_time": 0.0,
 		"spawn_id": "voidling",
@@ -2211,18 +2083,15 @@
 		"radius": 19.0,
 		"range": 32.0,
 		"sight": 200.0,
-		"size_tier": "medium",
 		"speed": 88.0,
 		"type": "unit"
 	},
 	"medium_lightning": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"id": "medium_lightning.sky-splitter",
 				"kind": "spell_medium_lightning",
-				"max_uses": 1,
 				"name": "霹天雳地",
 				"shield": 180,
 				"shield_duration": 3.0,
@@ -2233,9 +2102,7 @@
 		"cost": 4,
 		"damage": 240,
 		"objective_damage": 72.0,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
-		"duration": 2.0,
 		"name": "中型雷电法术",
 		"radius": 100.0,
 		"spell_kind": "medium_lightning",
@@ -2246,20 +2113,16 @@
 	"mega_inferno_bomb": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 0,
 				"id": "mega_inferno_bomb.inferno-cannon",
 				"kind": "spell_mega_inferno_bomb",
-				"max_uses": 1,
 				"name": "地狱火炮"
 			}
 		],
 		"cost": 6,
 		"damage": 360,
 		"objective_damage": 108.0,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
-		"duration": 5.0,
 		"flight_min_duration": 0.8,
 		"flight_speed": 700.0,
 		"inner_damage": 600,
@@ -2296,9 +2159,7 @@
 		"name": "近战兵",
 		"radius": 12.0,
 		"range": 32.0,
-		"selectable": true,
 		"sight": 180.0,
-		"size_tier": "small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -2306,24 +2167,18 @@
 		"active_skills": [
 			{
 				"cooldown": 5.0,
-				"copy_member_buff": true,
 				"cost": 1,
-				"damage_multiplier": 1.25,
 				"id": "melee_minion_squad.hand-of-baron",
 				"kind": "buff",
 				"max_uses": 2,
 				"member_skills": {
 					"melee_minion": "melee_minion.hand-of-baron"
 				},
-				"name": "男爵之力",
-				"permanent": true,
-				"speed_multiplier": 1.35,
-				"target_scope": "deployment_group"
+				"name": "男爵之力"
 			}
 		],
 		"cost": 2,
 		"name": "近战兵小队",
-		"selectable": true,
 		"spawn_plan": {
 			"formation": "square",
 			"members": [
@@ -2339,11 +2194,8 @@
 	"minion_squad": {
 		"active_skills": [
 			{
-				"attack_speed_multiplier": 1.25,
 				"cooldown": 6.0,
-				"copy_member_buff": true,
 				"cost": 2,
-				"damage_multiplier": 1.25,
 				"id": "minion_squad.hand-of-baron",
 				"kind": "buff",
 				"max_uses": 1,
@@ -2351,15 +2203,11 @@
 					"melee_minion": "melee_minion.hand-of-baron",
 					"ranged_minion": "ranged_minion.hand-of-baron"
 				},
-				"name": "男爵之力",
-				"permanent": true,
-				"speed_multiplier": 1.35,
-				"target_scope": "deployment_group"
+				"name": "男爵之力"
 			}
 		],
 		"cost": 3,
 		"name": "小兵分队",
-		"selectable": true,
 		"spawn_plan": {
 			"formation": "polygon",
 			"members": [
@@ -2375,13 +2223,9 @@
 		"type": "unit"
 	},
 	"mirror": {
-		"active_name": "完整镜像",
+		"spell_windup": 0.5,
 		"cost": 0,
-		"deploy_ignore_structures": true,
-		"deploy_zone": "global",
-		"duration": 0.0,
 		"name": "镜像法术",
-		"radius": 1.0,
 		"spell_kind": "mirror",
 		"type": "spell"
 	},
@@ -2417,7 +2261,6 @@
 		"radius": 18.0,
 		"range": 165.0,
 		"sight": 230.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -2437,7 +2280,6 @@
 		"range": 40.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -2474,10 +2316,6 @@
 				"name": "暗影之刃"
 			}
 		],
-		"attack_pattern": [
-			1.4,
-			1.4
-		],
 		"building_only": false,
 		"can_attack_air": true,
 		"cost": 3,
@@ -2490,7 +2328,6 @@
 		"radius": 23.0,
 		"range": 32.0,
 		"sight": 210.0,
-		"size_tier": "slightly_large",
 		"speed": 52.0,
 		"type": "unit"
 	},
@@ -2510,8 +2347,7 @@
 				"max_uses": 1,
 				"name": "残暴打击",
 				"shield": 180,
-				"shield_duration": 2.5,
-				"target_scope": "deployment_group"
+				"shield_duration": 2.5
 			},
 			{
 				"attack_speed_multiplier": 1.3,
@@ -2530,8 +2366,7 @@
 				"kind": "buff",
 				"max_uses": 1,
 				"name": "诸神黄昏",
-				"speed_multiplier": 1.3,
-				"target_scope": "deployment_group"
+				"speed_multiplier": 1.3
 			}
 		],
 		"building_only": false,
@@ -2549,7 +2384,6 @@
 		"radius": 20.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "medium",
 		"speed": 76.0,
 		"type": "unit"
 	},
@@ -2602,22 +2436,23 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "medium",
 		"speed": 76.0,
 		"type": "unit"
 	},
 	"ornn": {
+		"team_attack_boost_flight_max_duration": 2.5,
+		"team_attack_boost_flight_speed": 500.0,
+		"team_attack_boost_flight_delay": 0.35,
 		"active_skills": [
 			{
+				"charge_end_animation_duration": 0.55,
 				"cast_duration": 1.4,
 				"cast_locks": [
 					"movement",
 					"attack",
 					"facing"
 				],
-				"charge_miss_recovery_time": 0.2,
 				"charge_prepare_time": 0.35,
-				"charge_recovery_time": 0.55,
 				"cooldown": 10.0,
 				"cost": 2,
 				"damage": 135,
@@ -2647,7 +2482,6 @@
 		"radius": 29.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "large",
 		"speed": 44.0,
 		"team_attack_boost_first_delay": 4.0,
 		"team_attack_boost_forge_duration": 1.0,
@@ -2711,7 +2545,6 @@
 		"radius": 22.0,
 		"range": 40.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"skill_resource_attack_gain": 1.0,
 		"skill_resource_max": 4.0,
 		"speed": 68.0,
@@ -2733,7 +2566,6 @@
 			}
 		],
 		"building_only": false,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 3,
 		"damage": 0,
@@ -2750,7 +2582,6 @@
 		"hp": 600,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 20.0,
 		"lifespan_hp_decay": true,
 		"name": "凛冬之柱",
@@ -2769,8 +2600,7 @@
 				"kind": "attack_lifesteal",
 				"max_health_ratio": 1.5,
 				"max_uses": 1,
-				"name": "仙灵汲取",
-				"target_scope": "deployment_group"
+				"name": "仙灵汲取"
 			}
 		],
 		"building_only": false,
@@ -2792,7 +2622,6 @@
 		"radius": 12.0,
 		"range": 48.0,
 		"sight": 180.0,
-		"size_tier": "small",
 		"speed": 76.0,
 		"type": "unit"
 	},
@@ -2825,24 +2654,20 @@
 		"range": 48.0,
 		"selectable": false,
 		"sight": 180.0,
-		"size_tier": "small",
 		"speed": 76.0,
 		"type": "unit"
 	},
 	"pool_of_reflection": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"id": "pool_of_reflection.deepened-reflection",
 				"kind": "spell_pool_of_reflection",
-				"max_uses": 1,
 				"name": "渲浓",
 				"shield": 120
 			}
 		],
 		"cost": 3,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 3.0,
 		"name": "庇护清泉",
@@ -2867,7 +2692,6 @@
 			}
 		],
 		"building_only": false,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 4,
 		"damage": 0,
@@ -2881,7 +2705,6 @@
 		"hp": 750,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 20.0,
 		"lifespan_hp_decay": true,
 		"name": "火药桶",
@@ -2920,7 +2743,6 @@
 		"hp": 600,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 25.0,
 		"lifespan_hp_decay": true,
 		"name": "女王巢穴",
@@ -2929,13 +2751,9 @@
 		"speed": 0.0,
 		"transform_duration": 0.0,
 		"transformed_stats": {
-			"active_skills": [],
 			"building_only": false,
 			"can_attack_air": false,
-			"cost": 4,
 			"damage": 0,
-			"death_spawn_count": 0,
-			"description": "雷克塞沉睡的洞穴。持续25秒，未唤醒时被摧毁或寿命耗尽，雷克塞直接出巢并可立即行动。",
 			"footprint_tiles": [
 				3,
 				3
@@ -2943,14 +2761,12 @@
 			"hp": 600,
 			"interval": 1.0,
 			"is_air": false,
-			"is_building": true,
 			"lifespan": 25.0,
 			"lifespan_hp_decay": true,
 			"name": "空巢穴",
 			"radius": 40.0,
 			"range": 0.0,
 			"speed": 0.0,
-			"transform_duration": 0.0,
 			"type": "building"
 		},
 		"type": "building"
@@ -2984,34 +2800,26 @@
 		"projectile_speed": 360.0,
 		"radius": 12.0,
 		"range": 150.0,
-		"selectable": true,
 		"sight": 210.0,
-		"size_tier": "small",
 		"speed": 60.0,
 		"type": "unit"
 	},
 	"ranged_minion_squad": {
 		"active_skills": [
 			{
-				"attack_speed_multiplier": 1.25,
 				"cooldown": 5.0,
-				"copy_member_buff": true,
 				"cost": 1,
-				"damage_multiplier": 1.25,
 				"id": "ranged_minion_squad.hand-of-baron",
 				"kind": "buff",
 				"max_uses": 2,
 				"member_skills": {
 					"ranged_minion": "ranged_minion.hand-of-baron"
 				},
-				"name": "男爵之力",
-				"permanent": true,
-				"target_scope": "deployment_group"
+				"name": "男爵之力"
 			}
 		],
 		"cost": 2,
 		"name": "远程兵小队",
-		"selectable": true,
 		"spawn_plan": {
 			"formation": "polygon",
 			"members": [
@@ -3049,7 +2857,6 @@
 		"deploy_sweep_duration": 0.2,
 		"deploy_sweep_knockback": 20.0,
 		"deploy_sweep_mass_factor_max": 1.0,
-		"deploy_sweep_name": "破土而出",
 		"deploy_sweep_radius": 80.0,
 		"deploy_time": 0.75,
 		"deploy_zone": "global",
@@ -3063,12 +2870,13 @@
 		"radius": 24.0,
 		"range": 40.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"splash_on_release": true,
 		"type": "unit"
 	},
 	"rift_herald": {
+		"rush_push_mass_factor_max": 1.0,
+		"rush_push_duration": 0.25,
 		"active_skills": [
 			{
 				"arc_degrees": 180.0,
@@ -3089,7 +2897,6 @@
 				"length": 100.0,
 				"max_uses": 2,
 				"name": "旋转重拳",
-				"projectile_count": 0,
 				"shape": "fan"
 			}
 		],
@@ -3118,7 +2925,6 @@
 		"rush_spawn_spread": 48.0,
 		"rush_speed": 400.0,
 		"sight": 260.0,
-		"size_tier": "extremely_large",
 		"speed": 36.0,
 		"type": "unit"
 	},
@@ -3169,7 +2975,6 @@
 		"radius": 18.0,
 		"range": 165.0,
 		"sight": 230.0,
-		"size_tier": "medium",
 		"skill_resource_block_during_cast": true,
 		"skill_resource_duration": 4.0,
 		"skill_resource_full_move_bonus": 0.3,
@@ -3205,7 +3010,6 @@
 		"range": 72.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "medium",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -3223,8 +3027,6 @@
 				"name": "巫骇草人"
 			}
 		],
-		"attack_all_in_range": true,
-		"strike_type": "skill",
 		"building_only": false,
 		"can_attack_air": true,
 		"cost": 6,
@@ -3240,7 +3042,6 @@
 		"innate_lifesteal_ratio": 0.5,
 		"interval": 0.0,
 		"is_air": false,
-		"is_building": true,
 		"is_continuous_attack": true,
 		"lifespan": 50.0,
 		"lifespan_hp_decay": true,
@@ -3248,32 +3049,25 @@
 		"name": "草间人",
 		"radius": 24.0,
 		"range": 180.0,
-		"selectable": true,
 		"sight": 250.0,
 		"speed": 0.0,
 		"transform_duration": 0.3,
 		"transformed_stats": {
-			"attack_all_in_range": true,
 			"building_only": false,
 			"can_attack_air": true,
-			"cost": 0,
 			"damage": 60,
-			"description": "草间人的移动形态。每轮锁定射程内敌人吸血2秒，停0.75秒后重新选敌，回复实际伤害的50%。",
 			"drain_duration": 2.0,
 			"drain_pause": 0.75,
 			"hp": 1200,
 			"innate_lifesteal_ratio": 0.5,
 			"interval": 0.0,
 			"is_air": false,
-			"is_building": false,
 			"is_continuous_attack": true,
 			"mass": 6.0,
 			"name": "远古恐惧",
 			"radius": 24.0,
 			"range": 180.0,
-			"selectable": false,
 			"sight": 250.0,
-			"size_tier": "slightly_large",
 			"speed": 44.0,
 			"type": "unit"
 		},
@@ -3299,7 +3093,6 @@
 			}
 		],
 		"building_only": true,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 2,
 		"damage": 0,
@@ -3317,7 +3110,6 @@
 		"radius": 22.0,
 		"range": 32.0,
 		"sight": 200.0,
-		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"structure_mend_per_second": 30.0,
 		"type": "unit"
@@ -3374,14 +3166,12 @@
 		"cost": 4,
 		"damage": 72,
 		"hp": 800,
-		"interval": 1.0,
 		"is_air": false,
 		"mass": 6.0,
 		"name": "腕豪",
 		"radius": 24.0,
 		"range": 40.0,
 		"sight": 210.0,
-		"size_tier": "slightly_large",
 		"skill_resource_attack_gain": 20.0,
 		"skill_resource_damage_gain_multiplier": 1.0,
 		"skill_resource_decay_delay": 1.0,
@@ -3394,12 +3184,10 @@
 		"active_skills": [
 			{
 				"controlled_damage_multiplier": 2.5,
-				"cooldown": 0.0,
 				"cost": 0,
 				"id": "severing_bolt.severing-thunder",
 				"isolated_damage_multiplier": 3.5,
 				"kind": "spell_severing_bolt",
-				"max_uses": 1,
 				"name": "攢聚惊雷"
 			}
 		],
@@ -3407,7 +3195,6 @@
 		"cost": 3,
 		"damage": 120,
 		"objective_damage": 36.0,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 1.0,
 		"isolated_damage_multiplier": 2.5,
@@ -3427,14 +3214,8 @@
 				"max_uses": 1,
 				"name": "黄沙庇护",
 				"shield": 180,
-				"shield_duration": 2.0,
-				"target_scope": "deployment_group"
+				"shield_duration": 2.0
 			}
-		],
-		"attack_pattern": [
-			1.6,
-			1.6,
-			1.6
 		],
 		"building_only": false,
 		"can_attack_air": false,
@@ -3453,7 +3234,6 @@
 		"radius": 20.0,
 		"range": 72.0,
 		"sight": 220.0,
-		"size_tier": "medium",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -3487,9 +3267,7 @@
 		"projectile_speed": 310.0,
 		"radius": 18.0,
 		"range": 170.0,
-		"selectable": true,
 		"sight": 230.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -3497,23 +3275,18 @@
 		"active_skills": [
 			{
 				"cooldown": 8.0,
-				"copy_member_buff": true,
 				"cost": 3,
-				"damage_multiplier": 1.5,
 				"id": "siege_minion_squad.hand-of-baron",
 				"kind": "buff",
 				"max_uses": 1,
 				"member_skills": {
 					"siege_minion": "siege_minion.hand-of-baron"
 				},
-				"name": "男爵之力",
-				"permanent": true,
-				"target_scope": "deployment_group"
+				"name": "男爵之力"
 			}
 		],
 		"cost": 7,
 		"name": "炮车部队",
-		"selectable": true,
 		"spawn_plan": {
 			"formation": "polygon",
 			"members": [
@@ -3559,7 +3332,6 @@
 		"radius": 28.0,
 		"range": 40.0,
 		"sight": 240.0,
-		"size_tier": "large",
 		"speed": 44.0,
 		"transformed_stats": {
 			"attack_lifesteal_ratios": [
@@ -3581,7 +3353,6 @@
 			"radius": 28.0,
 			"range": 40.0,
 			"sight": 240.0,
-			"size_tier": "large",
 			"speed": 76.0
 		},
 		"type": "unit"
@@ -3618,26 +3389,22 @@
 		"range": 160.0,
 		"returning_attack_distance": 200.0,
 		"sight": 240.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
 	"solar_flare": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"damage": 100,
 				"objective_damage": 30.0,
 				"duration": 2.5,
 				"id": "solar_flare.sunlight",
 				"kind": "spell_solar_flare",
-				"max_uses": 1,
 				"name": "日光"
 			}
 		],
 		"cost": 2,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 1.75,
 		"inner_radius": 40.0,
@@ -3651,6 +3418,7 @@
 	"sona": {
 		"active_skills": [
 			{
+				"projectile_collision_radius": 70.0,
 				"cast_duration": 1.0,
 				"cast_locks": [
 					"movement",
@@ -3660,7 +3428,6 @@
 				"cooldown": 12.0,
 				"cost": 2,
 				"damage": 140,
-				"far_width": 140.0,
 				"id": "sona.crescendo",
 				"cast_action": {"base": "crescendo"},
 				"impact_delay": 0.3,
@@ -3668,12 +3435,9 @@
 				"length": 320.0,
 				"max_uses": 2,
 				"name": "狂舞终乐章",
-				"near_width": 140.0,
 				"projectile_count": 1,
 				"projectile_flight_duration": 0.5,
-				"projectile_launch_delay": 0.3,
 				"projectile_piercing": true,
-				"shape": "trapezoid",
 				"stun_duration": 1.0
 			}
 		],
@@ -3699,7 +3463,6 @@
 		"radius": 24.0,
 		"range": 190.0,
 		"sight": 270.0,
-		"size_tier": "slightly_large",
 		"speed": 44.0,
 		"type": "unit"
 	},
@@ -3735,7 +3498,6 @@
 		"hp": 1000,
 		"interval": 2.65,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 25.0,
 		"lifespan_hp_decay": true,
 		"name": "灵魂触手",
@@ -3747,17 +3509,14 @@
 	"stasis": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 0,
 				"duration": 2.0,
 				"id": "stasis.friendly-favor",
 				"kind": "spell_stasis",
-				"max_uses": 1,
 				"name": "友军优待"
 			}
 		],
 		"cost": 3,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 3.0,
 		"flight_min_duration": 0.4,
@@ -3770,13 +3529,11 @@
 	"stellar_convergence": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"execute_buildings": false,
 				"execute_health_ratio": 0.15,
 				"id": "stellar_convergence.black-hole-devour",
 				"kind": "spell_stellar_convergence",
-				"max_uses": 1,
 				"name": "黑洞吞噬"
 			}
 		],
@@ -3784,7 +3541,6 @@
 		"damage": 6.0,
 		"objective_damage": 1.8,
 		"damage_interval": 0.25,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 5.0,
 		"inner_radius": 60.0,
@@ -3820,7 +3576,6 @@
 		"hp": 1200,
 		"interval": 1.5,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 40.0,
 		"lifespan_hp_decay": true,
 		"name": "太阳圆盘",
@@ -3861,9 +3616,7 @@
 		"name": "超级兵",
 		"radius": 21.0,
 		"range": 32.0,
-		"selectable": true,
 		"sight": 200.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -3871,25 +3624,18 @@
 		"active_skills": [
 			{
 				"cooldown": 7.0,
-				"copy_member_buff": true,
 				"cost": 2,
-				"damage_multiplier": 1.35,
 				"id": "super_minion_squad.hand-of-baron",
 				"kind": "buff",
 				"max_uses": 1,
 				"member_skills": {
 					"super_minion": "super_minion.hand-of-baron"
 				},
-				"name": "男爵之力",
-				"permanent": true,
-				"shield": 140.0,
-				"speed_multiplier": 1.35,
-				"target_scope": "deployment_group"
+				"name": "男爵之力"
 			}
 		],
 		"cost": 6,
 		"name": "攻城部队",
-		"selectable": true,
 		"spawn_plan": {
 			"formation": "line",
 			"members": [
@@ -3917,7 +3663,6 @@
 			}
 		],
 		"building_only": false,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 3,
 		"damage": 0,
@@ -3928,7 +3673,6 @@
 		"hp": 750,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 15.0,
 		"lifespan_hp_decay": true,
 		"name": "训练木桩",
@@ -3967,7 +3711,6 @@
 		"radius": 16.0,
 		"range": 160.0,
 		"sight": 210.0,
-		"size_tier": "slightly_small",
 		"speed": 76.0,
 		"type": "unit"
 	},
@@ -4000,7 +3743,6 @@
 		"hp": 800,
 		"interval": 1.25,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 25.0,
 		"lifespan_hp_decay": true,
 		"name": "荆棘喷射者",
@@ -4026,19 +3768,16 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 60.0,
 		"type": "unit"
 	},
 	"tidal_wave": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 0,
 				"duration": 2.0,
 				"id": "tidal_wave.surging-tides",
 				"kind": "spell_tidal_wave",
-				"max_uses": 1,
 				"name": "踏浪而行",
 				"speed_multiplier": 1.3
 			}
@@ -4046,8 +3785,6 @@
 		"cost": 2,
 		"damage": 120,
 		"objective_damage": 36.0,
-		"deploy_half_only": true,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "own_side",
 		"duration": 1.4,
 		"knockback": 40.0,
@@ -4086,7 +3823,6 @@
 		"hp": 400,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 20.0,
 		"lifespan_hp_decay": true,
 		"name": "墓碑",
@@ -4131,7 +3867,6 @@
 		"radius": 17.0,
 		"range": 220.0,
 		"sight": 260.0,
-		"size_tier": "slightly_small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4163,7 +3898,6 @@
 		"rage_crit_multiplier": 2.0,
 		"range": 64.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"skill_resource_hit_gain": 1.0,
 		"skill_resource_max": 2.0,
 		"speed": 52.0,
@@ -4172,7 +3906,8 @@
 	"twisted_fate": {
 		"active_skills": [
 			{
-				"arc_degrees": 60.0,
+				"projectile_collision_radius": 3.0,
+				"arc_degrees": 55.2,
 				"cast_duration": 0.97,
 				"cast_locks": [
 					"movement",
@@ -4191,10 +3926,8 @@
 				"name": "万能牌",
 				"projectile_count": 3,
 				"projectile_flight_duration": 0.75,
-				"projectile_launch_delay": 0.25,
 				"projectile_piercing": true,
-				"projectile_spawn_offset": 20.0,
-				"shape": "fan"
+				"projectile_spawn_offset": 20.0
 			}
 		],
 		"attack_damage_multipliers": [
@@ -4223,7 +3956,6 @@
 		"radius": 18.0,
 		"range": 190.0,
 		"sight": 250.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4263,7 +3995,6 @@
 		"radius": 18.0,
 		"range": 170.0,
 		"sight": 300.0,
-		"size_tier": "medium",
 		"speed": 60.0,
 		"stealth_delay": 2.0,
 		"type": "unit"
@@ -4297,7 +4028,6 @@
 		"hp": 720,
 		"interval": 1.25,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 24.0,
 		"lifespan_hp_decay": true,
 		"name": "藤蔓鞭击者",
@@ -4323,7 +4053,6 @@
 			}
 		],
 		"building_only": false,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 6,
 		"damage": 0,
@@ -4335,7 +4064,6 @@
 		"hp": 900,
 		"interval": 1.0,
 		"is_air": false,
-		"is_building": true,
 		"lifespan": 60.0,
 		"lifespan_hp_decay": true,
 		"name": "兹若特传送门",
@@ -4362,7 +4090,6 @@
 			}
 		],
 		"building_only": true,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 3,
 		"damage": 0,
@@ -4381,7 +4108,6 @@
 		"radius": 26.0,
 		"range": 32.0,
 		"sight": 200.0,
-		"size_tier": "large",
 		"speed": 60.0,
 		"structure_mend_per_second": 45.0,
 		"type": "unit"
@@ -4398,13 +4124,11 @@
 				"kind": "sacrifice_empower",
 				"max_uses": 1,
 				"name": "虚空强化",
-				"speed_multiplier": 1.2,
-				"target_scope": "deployment_group"
+				"speed_multiplier": 1.2
 			}
 		],
 		"strike_type": "skill",
 		"building_only": true,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 3,
 		"damage": 0,
@@ -4422,7 +4146,6 @@
 		"sacrifice_damage": 240.0,
 		"sacrifice_delay": 0.8,
 		"sight": 180.0,
-		"size_tier": "slightly_small",
 		"speed": 80.0,
 		"type": "unit"
 	},
@@ -4437,13 +4160,11 @@
 				"kind": "sacrifice_empower",
 				"max_uses": 1,
 				"name": "虚空强化",
-				"speed_multiplier": 1.2,
-				"target_scope": "deployment_group"
+				"speed_multiplier": 1.2
 			}
 		],
 		"strike_type": "skill",
 		"building_only": true,
-		"can_attack": false,
 		"can_attack_air": false,
 		"cost": 0,
 		"damage": 0,
@@ -4459,23 +4180,20 @@
 		"sacrifice_delay": 0.8,
 		"selectable": false,
 		"sight": 180.0,
-		"size_tier": "slightly_small",
 		"speed": 80.0,
 		"type": "unit"
 	},
 	"void_summoning": {
+		"spawn_radius_ratio": 0.9,
 		"active_skills": [
 			{
-				"cooldown": 10.0,
 				"cost": 1,
 				"id": "void_summoning.void-sacrifice",
 				"kind": "spell_void_summoning",
-				"max_uses": 1,
 				"name": "虚空献祭"
 			}
 		],
 		"cost": 5,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
 		"duration": 8.0,
 		"interval": 0.8,
@@ -4502,7 +4220,6 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 210.0,
-		"size_tier": "slightly_small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4516,8 +4233,7 @@
 				"kind": "death_spawn",
 				"max_uses": 1,
 				"name": "虚空再生",
-				"spawn_id": "voidfish_ranged_single",
-				"target_scope": "deployment_group"
+				"spawn_id": "voidfish_ranged_single"
 			}
 		],
 		"building_only": false,
@@ -4536,9 +4252,7 @@
 		"projectile_speed": 420.0,
 		"radius": 17.0,
 		"range": 140.0,
-		"selectable": true,
 		"sight": 210.0,
-		"size_tier": "slightly_small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4552,8 +4266,7 @@
 				"kind": "death_spawn",
 				"max_uses": 1,
 				"name": "虚空再生",
-				"spawn_id": "voidfish_ranged_single",
-				"target_scope": "deployment_group"
+				"spawn_id": "voidfish_ranged_single"
 			}
 		],
 		"building_only": false,
@@ -4572,9 +4285,7 @@
 		"projectile_speed": 420.0,
 		"radius": 17.0,
 		"range": 140.0,
-		"selectable": true,
 		"sight": 210.0,
-		"size_tier": "slightly_small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4605,7 +4316,6 @@
 		"range": 140.0,
 		"selectable": false,
 		"sight": 210.0,
-		"size_tier": "slightly_small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4624,7 +4334,6 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 180.0,
-		"size_tier": "slightly_small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4643,7 +4352,6 @@
 		"range": 32.0,
 		"selectable": false,
 		"sight": 180.0,
-		"size_tier": "small",
 		"speed": 60.0,
 		"type": "unit"
 	},
@@ -4678,7 +4386,6 @@
 				"charge_attack_range": 160.0,
 				"charge_dash_speed": 800.0,
 				"charge_impact_radius": 70.0,
-				"charge_visual_duration": 0.35,
 				"cooldown": 8.0,
 				"cost": 1,
 				"duration": 5.0,
@@ -4698,7 +4405,6 @@
 		"deploy_sweep_duration": 0.25,
 		"deploy_sweep_knockback": 90.0,
 		"deploy_sweep_mass_factor_max": 1.0,
-		"deploy_sweep_name": "新月护卫（部署）",
 		"deploy_sweep_radius": 90.0,
 		"deploy_time": 1.0,
 		"heal_amount": 60,
@@ -4711,7 +4417,6 @@
 		"radius": 22.0,
 		"range": 40.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 68.0,
 		"type": "unit"
 	},
@@ -4741,7 +4446,6 @@
 		"radius": 24.0,
 		"range": 32.0,
 		"sight": 220.0,
-		"size_tier": "slightly_large",
 		"speed": 52.0,
 		"splash_radius": 35.0,
 		"type": "unit"
@@ -4749,11 +4453,9 @@
 	"zap": {
 		"active_skills": [
 			{
-				"cooldown": 0.0,
 				"cost": 1,
 				"id": "zap.multi-zap",
 				"kind": "spell_lightning",
-				"max_uses": 1,
 				"name": "多重电击",
 				"strike_count": 2,
 				"strike_damage_multiplier": 1.0
@@ -4762,9 +4464,7 @@
 		"cost": 2,
 		"damage": 55,
 		"objective_damage": 16.5,
-		"deploy_ignore_structures": true,
 		"deploy_zone": "global",
-		"duration": 0.6,
 		"name": "电击法术",
 		"radius": 90.0,
 		"spell_kind": "zap",
@@ -4809,7 +4509,6 @@
 		"radius": 16.0,
 		"range": 160.0,
 		"sight": 240.0,
-		"size_tier": "slightly_small",
 		"speed": 60.0,
 		"splash_radius": 30.0,
 		"structure_execute_ratio": 0.15,

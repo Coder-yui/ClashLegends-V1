@@ -19,13 +19,13 @@ enum AttackTransition {
 }
 
 impl super::CardAbility {
-    fn attack_transition(self, alternate: bool, duration: u32) -> AttackTransition {
+    fn attack_transition(self, duration: u32) -> AttackTransition {
         use super::SkillKind::*;
         match self.kind {
             MovementStrike | BleedingExecute | ChanneledAttack | EmpoweredAttack => {
                 AttackTransition::Replace
             }
-            AttackBurst if !alternate => AttackTransition::Replace,
+            AttackBurst => AttackTransition::Replace,
             Buff if self.spec["piercing_attacks"] == true => AttackTransition::Replace,
             ToggleForm => AttackTransition::Reset,
             _ if self.cast.lock_attack && duration > 0 => AttackTransition::Reset,
@@ -123,10 +123,18 @@ impl Battle {
         changes: &mut Vec<Change>,
     ) {
         let s = ability.spec;
-        if ability.kind == super::SkillKind::DualForm
-            && !self.actors[&ctx.caster].card_state.forms.changed
+        // Resolve the selected form before changing it. The queued impact must
+        // retain both the chosen mechanism and its original release window.
+        let alternate = self.actors[&ctx.caster].card_state.forms.changed;
+        let mut ability = ability;
+        if alternate {
+            ability.kind = ability.alternate_kind.unwrap_or(ability.kind);
+        }
+        let transforming = ability.kind == super::SkillKind::DualForm && !alternate;
+        if transforming
+            && !self.change_card_form(ctx.caster, true, Some(ability.cast.windows[0].duration))
         {
-            self.switch_card_form(ctx.caster, true);
+            return;
         }
         let a = self.actors.get_mut(&ctx.caster).unwrap();
         let max = a
@@ -170,7 +178,7 @@ impl Battle {
         a.card_state.cast.end = end;
         a.card_state.cast.lock_attack = cast.lock_attack;
         a.card_state.cast.lock_move = cast.lock_move;
-        match ability.attack_transition(a.card_state.forms.changed, window.duration) {
+        match ability.attack_transition(window.duration) {
             AttackTransition::Replace => a.replace_attack(),
             AttackTransition::Reset => a.reset_attack(),
             AttackTransition::Parallel => {}

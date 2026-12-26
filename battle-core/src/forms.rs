@@ -40,7 +40,7 @@ pub struct Transform {
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Rebirth {
-    pub form: fn() -> UnitDef,
+    pub replacement: &'static str,
     pub hatch_after: u32,
     pub charges: u8,
 }
@@ -49,6 +49,12 @@ pub(crate) struct Revert {
     form: UnitDef,
     due: u64,
     health: HealthOnChange,
+}
+impl UnitDef {
+    pub(crate) fn is_revival_form(&self) -> bool {
+        self.rules
+            .is_some_and(|s| s.get("timed_revival_id").is_some())
+    }
 }
 impl Battle {
     pub(crate) fn replace_form(
@@ -148,7 +154,8 @@ impl Battle {
         if a.lives == 0 {
             return false;
         }
-        let Ok(old) = self.replace_form(id, (r.form)(), HealthOnChange::Full, Some(1)) else {
+        let form = crate::classic::units::unit(r.replacement);
+        let Ok(old) = self.replace_form(id, form, HealthOnChange::Full, Some(1)) else {
             return false;
         };
         let a = self.actors.get_mut(&id).unwrap();

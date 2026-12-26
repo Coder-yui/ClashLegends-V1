@@ -9,6 +9,17 @@ use crate::{
 use serde_json::Value;
 use std::collections::BTreeSet;
 
+impl Motion {
+    /// Standard hit, spell and growth knockbacks share timing and mass rules.
+    pub(super) fn knockback_from(s: &Value) -> Self {
+        Self::Knockback {
+            distance: s["knockback"].as_f64().unwrap(),
+            ticks: ceil_ticks(stat(s, "knockback_duration", 0.2)),
+            mass_cap: stat(s, "knockback_mass_factor_max", 1.4),
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct Sweep {
     pub(super) interrupts: crate::control_rules::Blockers,
@@ -385,8 +396,8 @@ impl Battle {
                             facing,
                             Motion::Knockback {
                                 distance: stat(s, "rush_push_distance", 48.),
-                                ticks: 5,
-                                mass_cap: 1.,
+                                ticks: ceil_ticks(s["rush_push_duration"].as_f64().unwrap()),
+                                mass_cap: s["rush_push_mass_factor_max"].as_f64().unwrap(),
                             },
                             self.tick,
                             s,
@@ -425,12 +436,18 @@ impl Battle {
                     } else {
                         "ornn_charge_miss"
                     };
+                    // The cast lock always ends on cast_duration. A wall hit and
+                    // a miss differ only in which finishing clip is presented.
+                    let end = self.tick
+                        + u64::from(ceil_ticks(
+                            s["charge_end_animation_duration"].as_f64().unwrap(),
+                        ));
                     self.actors
                         .get_mut(&id)
                         .unwrap()
                         .card_state
                         .presentation
-                        .visual_action = Some((name, self.tick, self.tick + 11));
+                        .visual_action = Some((name, self.tick, end));
                     if let Some(wall) = sweep.wall {
                         self.action_phase(
                             self.actors[&id].action_origin(),
@@ -505,8 +522,14 @@ impl Battle {
                         .is_some_and(|b| b.hp > 0 && Body::from(b).allows(team, pos));
                     let a = self.actors.get_mut(&id).unwrap();
                     if sweep.kind == Kind::Kick {
-                        a.card_state.presentation.visual_action =
-                            Some(("charge_followthrough", self.tick, self.tick + 14));
+                        a.card_state.presentation.visual_action = Some((
+                            "charge_followthrough",
+                            self.tick,
+                            self.tick
+                                + u64::from(ceil_ticks(
+                                    s["charge_follow_duration"].as_f64().unwrap(),
+                                )),
+                        ));
                     }
                     let mut hit = super::Attack::release(a, a.card_state.attacks.swing + 1);
                     if sweep.kind == Kind::Xin {
@@ -553,7 +576,7 @@ impl Battle {
                             id,
                             facing,
                             dist,
-                            dist / stat(s, "charge_follow_duration", 0.67),
+                            dist / s["charge_follow_duration"].as_f64().unwrap(),
                             radius,
                             self.tick,
                             crate::motion::MotionKind::Forced,

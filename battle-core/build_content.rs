@@ -13,7 +13,8 @@ fn strip_copy(value: &mut Value) {
                 k != "name"
                     && k != "description"
                     && !k.ends_with("_name")
-                    && k != "charge_visual_duration"
+                    && k != "charge_end_animation_duration"
+                    && k != "selectable"
             });
             fields.values_mut().for_each(strip_copy);
         }

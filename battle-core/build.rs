@@ -25,7 +25,7 @@ fn read(p: &str) -> Value {
 fn validate_rule(rule: &Value) -> Result<(), String> {
     rule_validation::validate_fields(rule)?;
     if rule.get("hp").is_some() {
-        for field in ["hp", "radius", "damage", "speed", "interval"] {
+        for field in ["hp", "radius", "damage", "speed"] {
             let n = rule[field]
                 .as_f64()
                 .ok_or_else(|| format!("missing or invalid {field}"))?;
@@ -132,6 +132,19 @@ fn main() {
         assert!(cards.insert(id), "duplicate card {id}");
         let r = &rules[id];
         assert!(r.is_object(), "missing card {id}");
+        assert_eq!(
+            card["type"], r["type"],
+            "{id}: catalog type differs from battle rules"
+        );
+        assert_eq!(
+            card["cost"], r["cost"],
+            "{id}: catalog price differs from battle rules"
+        );
+        assert_eq!(
+            id == "mirror",
+            r["spell_kind"] == "mirror",
+            "{id}: invalid mirror mapping"
+        );
         assert!(
             id == "mirror" || r["cost"].as_u64().is_some_and(|v| v <= 10),
             "invalid cost for {id}"
@@ -166,27 +179,23 @@ fn main() {
                 );
             }
             assert!(spec["cost"].as_u64().is_some_and(|v| v <= 10), "{key} cost");
-            if let Some(overrides) = spec["member_skills"].as_object() {
-                for (member, skill) in overrides {
-                    assert!(
-                        rules[member]["active_skills"]
-                            .as_array()
-                            .is_some_and(|options| options.iter().any(|opt| opt["id"] == *skill)),
-                        "missing formation skill {id}/{member}/{skill}"
-                    );
-                }
-            }
             if let Some(uses) = spec["max_uses"].as_u64() {
                 assert!((1..=255).contains(&uses), "{key}: invalid uses");
             }
         }
     }
     for (id, r) in rules.as_object().unwrap() {
+        assert_eq!(
+            r["selectable"] != false,
+            cards.contains(id.as_str()),
+            "{id}: catalog membership differs from selectable"
+        );
         if r["type"] != "spell" && r.get("spawn_plan").is_none() {
             assert!(r["hp"].is_number(), "missing body for {id}");
         }
         rule_fields::validate(r)
             .and_then(|_| rule_fields::validate_references(&rules, r))
+            .and_then(|_| rule_fields::validate_revival(&rules, id))
             .and_then(|_| validate_rule(r))
             .unwrap_or_else(|e| panic!("{id}: {e}"));
         for key in ["spawn_side", "death_spawn_side"] {

@@ -184,11 +184,21 @@ impl CardState {
         } else {
             self.special.sword = None;
         }
-        if def
-            .rules
-            .is_some_and(|s| s["position_history_duration"].is_number())
-        {
-            self.special.history.get_or_insert_with(Box::default);
+        // Retain exactly the interval the equipped rewind will consume. Both
+        // targeting preview and cast capture read the front of this history.
+        let rewind = def
+            .skill
+            .iter()
+            .flat_map(|skill| &skill.effects)
+            .find_map(|effect| match effect {
+                crate::Effect::CardAbility(ability) => ability.spec["rewind_seconds"].as_f64(),
+                _ => None,
+            });
+        if let Some(seconds) = rewind {
+            self.special
+                .history
+                .get_or_insert_with(Box::default)
+                .rewind_ticks = crate::time::ceil_ticks(seconds);
         } else {
             self.special.history = None;
         }

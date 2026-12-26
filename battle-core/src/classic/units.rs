@@ -44,7 +44,7 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value, alternate: bool) 
                 per_second: damage as u32,
             }
         }
-    } else if damage == 0 || s["can_attack"] == false {
+    } else if damage == 0 {
         Action::Idle
     } else if speed > 0. {
         Action::Shot {
@@ -60,7 +60,7 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value, alternate: bool) 
             interval,
         }
     };
-    let role = if s["is_building"] == true || s["type"] == "building" {
+    let role = if s["type"] == "building" {
         Role::Building
     } else {
         Role::Troop
@@ -124,11 +124,16 @@ pub(crate) fn from_stats(key: &'static str, s: &'static Value, alternate: bool) 
                     wake: ceil_ticks(stat(s, "wake_duration", 0.)),
                     decay_rate: (stat(s, "dormant_decay_multiplier", 1.) * 1000.).round() as i64,
                 }),
-            rebirth: if key == "anivia" {
-                UnitDef::phoenix().lifecycle.rebirth
-            } else {
-                None
-            },
+            // The replacement defines the return timer. The original body holds
+            // its skill, growth and ownership through the same-ID transition.
+            rebirth: s["death_replacement_id"].as_str().map(|replacement| {
+                let form = &rules()[replacement];
+                crate::Rebirth {
+                    replacement,
+                    hatch_after: ceil_ticks(form["timed_revival_delay"].as_f64().unwrap()),
+                    charges: s["death_replacement_charges"].as_u64().unwrap() as u8,
+                }
+            }),
             footprint: s["footprint_tiles"]
                 .get(0)
                 .and_then(Value::as_u64)

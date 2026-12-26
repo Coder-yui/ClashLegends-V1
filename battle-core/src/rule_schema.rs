@@ -98,6 +98,7 @@ pub(crate) struct BodyFields {
     pub range: f64,
     pub speed: f64,
     pub damage: f64,
+    #[serde(default)]
     pub interval: f64,
     pub is_air: bool,
     pub building_only: bool,
@@ -110,6 +111,13 @@ pub(crate) struct BodyFields {
 
 impl BodyFields {
     pub fn parse(v: &Value) -> Result<Self, serde_json::Error> {
-        Self::deserialize(v)
+        let mut body = Self::deserialize(v)?;
+        // A cycle has no independent base interval. The mean is used by
+        // generic action metadata. Each swing uses its own entry.
+        if let Some(pattern) = v["attack_pattern"].as_array() {
+            body.interval =
+                pattern.iter().filter_map(Value::as_f64).sum::<f64>() / pattern.len() as f64;
+        }
+        Ok(body)
     }
 }

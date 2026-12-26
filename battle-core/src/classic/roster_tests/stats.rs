@@ -54,7 +54,7 @@ fn mirror_gets_its_own_spells_cost_and_execute_damage() {
     g.battle.actors.get_mut(&enemy).unwrap().hp = 149;
     play(&mut g, "stellar_convergence", center).unwrap();
     play_mode(&mut g, "mirror", center, true).unwrap();
-    for _ in 0..deployment::MIRROR_CHARGE {
+    for _ in 0..deployment::mirror_charge_ticks() {
         g.step(&[]);
     }
     assert!(!g.battle.actors.contains_key(&enemy));

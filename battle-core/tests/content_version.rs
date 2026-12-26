@@ -15,6 +15,8 @@ fn copy_assets_and_camera_do_not_change_authoritative_content() {
     let mut copy = r.clone();
     copy["lulu"]["name"] = json!("璐璐");
     copy["lulu"]["active_skills"][0]["description"] = json!("new");
+    copy["lulu"]["active_skills"][0]["charge_end_animation_duration"] = json!(0.55);
+    copy["lulu"]["selectable"] = json!(true);
     let mut art = m.clone();
     art[0]["projection"] = json!(0.7);
     art[0]["image"] = json!("new.webp");

@@ -54,7 +54,7 @@ impl Battle {
         // Both blocked and applied hits count for the attacker. Damage,
         // control, flat healing, marks and dependent splash require application.
         if s.get("growth_melee_hits").is_some() && role == Role::Troop {
-            let ranged = self.actors[&target].def.range > 80.;
+            let ranged = b.def.range > s["growth_ranged_threshold"].as_f64().unwrap();
             self.classic.kayn_forms[self
                 .owners
                 .get(&source)
@@ -94,11 +94,7 @@ impl Battle {
                     target,
                     origin,
                     facing,
-                    crate::Motion::Knockback {
-                        distance: stat(s, "knockback", 0.),
-                        ticks: 4,
-                        mass_cap: 1.4,
-                    },
+                    crate::Motion::knockback_from(s),
                     self.tick,
                     s,
                 );

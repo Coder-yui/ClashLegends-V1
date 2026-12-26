@@ -2,7 +2,9 @@
 //! together. A price belongs to a reservation, never to the card copied by Mirror.
 use super::*;
 
-pub(super) const MIRROR_CHARGE: u64 = crate::TICKS_PER_SECOND / 2;
+pub(super) fn mirror_charge_ticks() -> u64 {
+    crate::time::nearest_ticks(roster::rules()["mirror"]["spell_windup"].as_f64().unwrap()).max(1)
+}
 // Keep the release in snapshots through the longest remaining audio tail (2.317 s).
 const MIRROR_TAIL: u64 = 47;
 
@@ -213,7 +215,7 @@ impl ClassicMatch {
             _ => play.card.skill_uses > 0 && play.card.skill_key.is_some(),
         };
         let start = self.tick();
-        let due = start + MIRROR_CHARGE;
+        let due = start + mirror_charge_ticks();
         let mark = self.battle.next_id;
         self.battle.next_id += 1;
         self.battle.effect_paths.push(crate::model::EffectPath {
@@ -282,10 +284,7 @@ impl ClassicMatch {
             }
             Play::CardSpell(kind, choice) => {
                 let pos = self.cell(point, team, None)?;
-                if !self.laboratory
-                    && roster::rules()[card.key]["deploy_half_only"] == true
-                    && !self.home_tile(pos, team)
-                {
+                if !self.laboratory && card.home_deployment() && !self.home_tile(pos, team) {
                     return Err(MatchError::Placement);
                 }
                 let cast = spells::SpellCast::new(

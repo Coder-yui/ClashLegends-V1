@@ -229,44 +229,7 @@ impl UnitDef {
         }
     }
     pub fn phoenix() -> Self {
-        Self {
-            key: "anivia",
-            hp: 620,
-            radius: 18.,
-            mass: 5.,
-            speed: 36.,
-            range: 190.,
-            sight: 270.,
-            layer: Layer::Air,
-            hits_air: true,
-            action: Action::Shot {
-                damage: 78,
-                windup: 14,
-                interval: 34,
-                speed: 420.,
-            },
-            lifecycle: crate::Lifecycle {
-                rebirth: Some(crate::Rebirth {
-                    form: Self::egg,
-                    hatch_after: 60,
-                    charges: 1,
-                }),
-                ..Default::default()
-            },
-            ..Self::melee()
-        }
-    }
-    fn egg() -> Self {
-        Self {
-            key: "anivia_egg",
-            hp: 165,
-            speed: 0.,
-            mass: 3.,
-            range: 0.,
-            sight: 0.,
-            action: Action::Idle,
-            ..Self::melee()
-        }
+        crate::classic::units::unit("anivia")
     }
     pub fn gunslinger() -> Self {
         Self {

@@ -11,6 +11,19 @@ pub(crate) struct Bleed {
     dps: u32,
 }
 
+impl crate::Actor {
+    pub(crate) fn blood_rage_multiplier(&self, tick: u64) -> f64 {
+        if self.card_state.status.rage_until > tick {
+            self.def
+                .rules
+                .and_then(|s| s["blood_rage_damage_multiplier"].as_f64())
+                .unwrap_or(1.)
+        } else {
+            1.
+        }
+    }
+}
+
 impl Battle {
     pub(super) fn apply_bleed(&mut self, source: Id, target: Id, s: &'static Value, execute: bool) {
         let Some(a) = self.actors.get(&source) else {
@@ -24,7 +37,7 @@ impl Battle {
         mark.stacks = if raging {
             cap
         } else {
-            (mark.stacks + 1).min(cap)
+            mark.stacks.saturating_add(1).min(cap)
         };
         mark.dps = stat(s, "bleed_damage_per_second", 0.) as u32;
         mark.until = self.tick + u64::from(ceil_ticks(stat(s, "bleed_duration", 0.)));

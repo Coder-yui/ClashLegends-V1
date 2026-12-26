@@ -897,7 +897,7 @@ fn mirrored_sun_disc_selects_enemy_ruins_outside_the_deployment_zone() {
         .effect_paths
         .iter()
         .any(|p| p.kind == "mirror" && p.path == [tower]));
-    for _ in 0..deployment::MIRROR_CHARGE {
+    for _ in 0..deployment::mirror_charge_ticks() {
         g.step(&[]);
     }
     let copy = g

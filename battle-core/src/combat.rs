@@ -247,11 +247,7 @@ fn advance_attack(
         out.facts.push(miss);
         return;
     }
-    let damage = if a.card_state.status.rage_until > out.tick {
-        damage * 2
-    } else {
-        damage
-    };
+    let damage = (f64::from(damage) * a.blood_rage_multiplier(out.tick)).round() as i32;
     let damage =
         ((i64::from(damage) * i64::from(damage_rate) + 500) / 1000).min(i64::from(i32::MAX)) as i32;
     attack.deliver(a, swing, damage, view, out);

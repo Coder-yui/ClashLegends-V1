@@ -85,6 +85,7 @@ mod admission;
 mod attack_intervals;
 mod attack_segments;
 mod attack_targeting;
+mod configuration;
 mod control_rules;
 mod coverage;
 mod gnar;

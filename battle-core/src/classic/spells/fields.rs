@@ -4,7 +4,7 @@ use crate::{movement, status::Empowerment, Activity};
 // A fixed sequence local to each void field. Farthest-of-64 sampling keeps
 // the cloud separated, clips candidates at the arena edge and consumes no
 // game RNG, including when a simultaneous death triggers another fish.
-pub(super) fn summon_offsets(game: &ClassicMatch, center: Point, s: &Value) -> Vec<Point> {
+pub(super) fn summon_offsets(game: &ClassicMatch, center: Point, s: &'static Value) -> Vec<Point> {
     // The original uses a card-local Godot PCG32 stream, including its
     // two-draw floating-point conversion. It never consumes the match seed.
     const MULTIPLIER: u64 = 6364136223846793005;
@@ -28,13 +28,14 @@ pub(super) fn summon_offsets(game: &ClassicMatch, center: Point, s: &Value) -> V
     };
     let mut offsets = Vec::<Point>::new();
     let radius = number(s, "radius", 0.);
-    let body = super::super::units::unit("voidfish").radius;
+    let spread = radius * s["spawn_radius_ratio"].as_f64().unwrap();
+    let body = super::super::units::unit(s["spawn_id"].as_str().unwrap()).radius;
     for _ in 0..number(s, "spawn_count", 0.) as usize {
         let mut best = Point::default();
         let mut score = -1.;
         for _ in 0..64 {
             let angle = uniform() * std::f64::consts::TAU;
-            let p = Point::new(angle.cos(), angle.sin()) * (uniform().sqrt() * radius * 0.9);
+            let p = Point::new(angle.cos(), angle.sin()) * (uniform().sqrt() * spread);
             let at = center + p;
             if at.x < body
                 || at.x > game.battle.map.width - body
@@ -58,7 +59,7 @@ pub(super) fn summon_offsets(game: &ClassicMatch, center: Point, s: &Value) -> V
 }
 impl SpellCast {
     fn spawn_fish(&self, game: &mut ClassicMatch, pos: Point) {
-        let def = super::super::units::unit("voidfish");
+        let def = super::super::units::unit(self.spec["spawn_id"].as_str().unwrap());
         let blocks = movement::blockers(&game.battle.actors);
         let q = game.battle.placement_query(&def, &blocks);
         if let Some(p) = q
@@ -78,8 +79,12 @@ impl SpellCast {
         let tick = game.tick();
         let s = self.spec;
         let sk = self.skill;
-        let radius = number(s, "radius", 0.);
         let elapsed = tick - self.impact;
+        let radius = if self.kind == CardSpell::Bear && elapsed > 0 {
+            number(sk, "radius", 0.)
+        } else {
+            number(s, "radius", 0.)
+        };
         let sound = self.audio_source();
         if self.kind == CardSpell::Summoning {
             let first = nearest_ticks(number(s, "spawn_initial_delay", 0.));
@@ -256,10 +261,16 @@ impl SpellCast {
             self.matter = None;
         }
         if self.kind == CardSpell::Bear && elapsed == 0 {
-            if let Ok(id) =
-                battle.spawn_near(self.team, self.pos, super::super::units::unit("tibbers"))
-            {
+            if let Ok(id) = battle.spawn_near(
+                self.team,
+                self.pos,
+                super::super::units::unit(s["spawn_id"].as_str().unwrap()),
+            ) {
                 battle.inherit_owner(self.id, id);
+                let delay = nearest_ticks(number(s, "spawn_deploy_time", 0.)) as u32;
+                if delay > 0 {
+                    battle.actors.get_mut(&id).unwrap().begin_deployment(delay);
+                }
                 if !sk.is_null() {
                     self.bear = Some(id);
                     battle
@@ -330,7 +341,7 @@ impl ClassicMatch {
             }
             for d in &deaths {
                 let (key, role, pos) = (d.key, d.role, d.pos);
-                if key != "voidfish"
+                if Some(key) != cast.spec["spawn_id"].as_str()
                     && role == Role::Troop
                     && (pos - cast.pos).length() <= number(cast.spec, "radius", 0.)
                 {
@@ -339,5 +350,56 @@ impl ClassicMatch {
             }
         }
         self.spells = casts;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn summon_fields_use_the_configured_body_and_deployment_clock() {
+        for (key, kind) in [
+            ("airdrop_bear", CardSpell::Bear),
+            ("void_summoning", CardSpell::Summoning),
+        ] {
+            let deck = crate::classic::representative_deck();
+            let mut game = ClassicMatch::new(0, [deck, deck]).unwrap();
+            let mut cast = SpellCast::new(
+                &mut game,
+                key,
+                None,
+                kind,
+                Team::Blue,
+                Point::new(340., 860.),
+            );
+            let mut spec = cast.spec.clone();
+            spec["spawn_id"] = json!("melee_minion");
+            spec["spawn_deploy_time"] = json!(0.4);
+            if kind == CardSpell::Summoning {
+                spec["spawn_initial_delay"] = json!(0.);
+                spec["spawn_count"] = json!(3);
+                spec["spawn_radius_ratio"] = json!(0.5);
+            }
+            cast.spec = Box::leak(Box::new(spec));
+            if kind == CardSpell::Summoning {
+                cast.offsets = summon_offsets(&game, cast.pos, cast.spec);
+                assert_eq!(cast.offsets.len(), 3);
+                assert!(cast
+                    .offsets
+                    .iter()
+                    .all(|p| p.length() <= number(cast.spec, "radius", 0.) * 0.5));
+            }
+            cast.impact = game.tick();
+            cast.field_step(&mut game, &mut vec![]);
+            let actor = game
+                .battle
+                .actors
+                .values()
+                .find(|a| a.def.key == "melee_minion")
+                .unwrap();
+            assert_eq!(actor.ready_tick, game.tick() + 8);
+        }
     }
 }
