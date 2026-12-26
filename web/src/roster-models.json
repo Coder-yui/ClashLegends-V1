@@ -2933,9 +2933,6 @@
         "death": [
           "Death"
         ],
-        "deploy": [
-          "Respawn"
-        ],
         "idle": [
           "Idle1_Base"
         ],
@@ -2946,7 +2943,6 @@
       "actions": {},
       "casts": {},
       "air": false,
-      "deploy": "Respawn",
       "packs": {},
       "packFiles": {}
     }

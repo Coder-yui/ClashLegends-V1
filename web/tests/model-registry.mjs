@@ -86,7 +86,8 @@ for (const [kind, attacks] of [
 ]) {
   const summon = profileFor({ kind, team: 0 });
   assert.equal(modelBinding(summon).body, queen);
-  assert.equal(summon.deploy, kind === "nest_reksai" ? "Respawn" : undefined);
+  assert.equal(summon.deploy, undefined);
+  assert.equal(summon.roles.deploy, undefined);
   assert.deepEqual(summon.roles.attack, attacks);
   assert.equal(summon.roles.empowered_attack, undefined);
 }

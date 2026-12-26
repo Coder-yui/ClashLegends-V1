@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from source_glb import Model, copy_tracks, pack_tracks
+from source_glb import Model, pack_tracks
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
@@ -191,7 +191,7 @@ def profile(key, form, options):
             continue
         if role == "deploy" and form["asset"] in ("aatrox-alt", "gnar-alt", "jinx-alt"):
             continue  # These forms are reached by changing stance after deployment.
-        if role == "deploy" and key in ("imp", "voidling", "enraged_reksai"):
+        if role == "deploy" and key in ("imp", "voidling", "nest_reksai", "enraged_reksai"):
             continue  # All production, death and skill spawns of these units are instant.
         if role == "attack_loop" and key in ("scuttle_crab", "void_scuttle_crab"):
             continue  # Repairs publish Mending, not an attack channel.
@@ -460,10 +460,6 @@ def build(folder):
                 model.doc["animations"].append({**resheath, "name": "Resheath_To_Idle"})
             native = {a["name"] for a in model.doc["animations"]}
             required = set.union(*groups.values())
-            if asset == "reksai" and "Respawn" in required - native:
-                # Only the nest scene includes the summons' entrance.
-                copy_tracks(Model(folder / "nest_reksai.glb"), {"Respawn"}, model)
-                native = {a["name"] for a in model.doc["animations"]}
             if required - native:
                 raise ValueError((asset, required - native))
             packages = defaultdict(set)

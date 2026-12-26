@@ -69,6 +69,7 @@ try {
     console.log("desktop", model, states.length, name);
   }
   for (const [kind, forms] of [
+    ["reksai", [["Spell2_Knockup", "Respawn"]]],
     ["gwen", [["Idle_anm", "Attack1_To_Idle", "Attack2_To_Idle", "Attack3_To_Idle"]]],
     ["jax", [["Idle1_Base", "Idle_In", "Attack1_To_Idle", "Attack2_To_Idle"]]],
     ["belveth", [["Idle_Ult_anm", "Idle_Ult_In_anm"]]],

@@ -260,6 +260,7 @@ for (const [asset, ...names] of [
   ["missfortune", "Idle_In"], ["pantheon", "IdleIn", "IdleIn_To_Idle"],
   ["samira", "Idle_Gun_IN_anm", "Idle_Sword_IN_anm"], ["teemo", "Idle_In"],
   ["scarecrow", "fiddlesticks_idlein1"],
+  ["reksai", "Respawn"], ["nest_reksai", "Respawn"], ["enraged_reksai", "Respawn"],
   ["aurelionsol", "Spell1_2Run"], ["ekko", "Spell4_End_To_Idle"],
   ["jax", "Spell3_Run_Intro_anm", "Spell3_B_Idle_anm", "Spell3b_run"],
   ["xin", "Spell4_To_Run"], ["imp", "Spawn1"],
