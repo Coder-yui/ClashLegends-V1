@@ -83,13 +83,17 @@ fn target_dummy(hp: i32) -> UnitDef {
 
 mod admission;
 mod attack_intervals;
+mod attack_segments;
+mod attack_targeting;
 mod control_rules;
 mod coverage;
 mod gnar;
 mod jack_in_the_box;
 mod movement_intent;
+mod powder_keg;
 mod production;
 mod projectile_targets;
+mod reksai;
 mod shared_rules;
 mod spell_outcomes;
 mod spell_selection;
