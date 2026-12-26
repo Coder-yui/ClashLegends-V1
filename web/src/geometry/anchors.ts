@@ -93,6 +93,13 @@ export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vec
   // start at the release socket too, then join the published path.
   if (muzzle && speed === undefined && (!s.volley || s.sourceKind === "ashe" || s.sourceKind === "jinx"))
     out.lerp(muzzle, Math.max(0, 1 - (sampleTick - s.born) / 2));
-  if (s.contact) out.lerp(aim, s.contact.fraction);
+  if (s.contact) {
+    const { offset, fraction } = s.contact;
+    out.lerp(aim, fraction);
+    if (offset) {
+      out.x += sign * offset.x * fraction;
+      out.z += sign * offset.y * fraction;
+    }
+  }
   return out;
 }

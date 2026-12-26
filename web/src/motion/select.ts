@@ -4,7 +4,7 @@ import { type ModelProfile, attackClipMarker, nativeAttacks } from "./profiles.t
 import { type Motion } from "./timing.ts";
 import { walking, aatroxSwordMotion } from "./locomotion.ts";
 import { releasedSwing, attackMotion } from "./attack.ts";
-import { castMotion } from "./cast.ts";
+import { castMotion, showsCast } from "./cast.ts";
 
 export function motionFor(
   u: Unit,
@@ -27,9 +27,10 @@ function selectMotion(u: Unit, profile: ModelProfile, tick: number, endedAt?: nu
     return { clip: profile.idle, key: "idle", start: endedAt };
   }
   if (profile.surfaceMode === "tower") {
-    const health = u.hp / u.maxHp;
-    const clip =
-      health <= 1 / 3 ? "State3" : health <= 2 / 3 ? "State2" : profile.idle;
+    // Protocol 4 captures made before towerStage only carry the health bar.
+    const stage = u.visual?.towerStage ??
+      (u.hp * 3 <= u.maxHp ? 2 : u.hp * 3 <= 2 * u.maxHp ? 1 : 0);
+    const clip = [profile.idle, "State2", "State3"][stage];
     return { clip, key: clip, start: u.since };
   }
   if (profile.intro && tick < profile.intro.ticks)
@@ -70,7 +71,7 @@ function selectMotion(u: Unit, profile: ModelProfile, tick: number, endedAt?: nu
       end: ticks === undefined ? undefined : u.since + ticks };
   }
   const cast = u.skill && profile.casts?.[u.skill];
-  if (cast && tick < u.castEnd) {
+  if (cast && showsCast(u, tick)) {
     return {
       clip: cast.clip,
       key: "cast:" + u.castStart,

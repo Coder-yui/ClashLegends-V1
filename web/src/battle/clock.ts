@@ -1,7 +1,20 @@
 import type { Frame, Unit } from "./frame";
+import { endsFlight, flightContact, type FlightContact, type Point } from "./presentation.ts";
 import { groundWarningOpacity, spellsWithGroundWarnings } from "./deployment-preview.ts";
 
 import { tickMs } from "./time.ts";
+
+// A shield meets the missile on the near face. A dodge passes to one side.
+// Clamp the backwards component for point-blank shots already inside the hull.
+function contactOffset(hit: FlightContact, from: Point, radius: number): Point | undefined {
+  if (hit.path !== "homing" || !hit.defense) return;
+  const dx = hit.position.x - from.x, dy = hit.position.y - from.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.001) return;
+  const side = hit.defense === "dodge" ? radius * (hit.projectile % 2 ? 1 : -1) : 0;
+  const near = Math.min(length, side ? radius * .35 : radius);
+  return { x: (-dx * near - dy * side) / length, y: (-dy * near + dx * side) / length };
+}
 
 // Discrete state belongs to the older snapshot until the next authoritative tick.
 // The renderer can interpolate ground coordinates, never combat results.
@@ -65,12 +78,13 @@ export class BattleClock {
     const shots = new Map(b.shots.map((p) => [p.id, p]));
     // The hit snapshot has retired the carrier. Its collision point finishes
     // the last segment without publishing damage or sound ahead of the tick.
-    const impacts = new Map<number, { x: number; y: number; tick: number }>();
+    const impacts = new Map<number, FlightContact & { tick: number }>();
     if (a.shots.some(p => !shots.has(p.id))) {
       for (const e of b.cues ?? b.presentation?.events ?? []) {
-        if (e.fact.kind !== "projectileHit" || e.tick <= a.tick || e.tick > b.tick) continue;
-        const hit = e.fact.data as { projectile: number; position?: { x: number; y: number } };
-        if (hit.position) impacts.set(hit.projectile, { ...hit.position, tick: e.tick });
+        if (e.tick <= a.tick || e.tick > b.tick) continue;
+        const hit = flightContact(e);
+        if (hit?.position && endsFlight(hit))
+          impacts.set(hit.projectile, { ...hit, tick: e.tick });
       }
     }
     const lerp = (x: number, y: number) => x + (y - x) * fraction;
@@ -144,11 +158,13 @@ export class BattleClock {
         shots: a.shots.map((p) => {
           const q = shots.get(p.id);
           const impact = impacts.get(p.id);
-          if (!q && impact && !p.direction) {
+          if (!q && impact && (!p.direction || impact.path === "first")) {
             const blend = Math.min(1, (tick - a.tick) / (impact.tick - a.tick));
-            return { ...p, contact: { from: p.position, tick: a.tick, fraction: blend }, position: {
-              x: p.position.x + (impact.x - p.position.x) * blend,
-              y: p.position.y + (impact.y - p.position.y) * blend,
+            const radius = units.get(impact.target)?.radius ?? a.units.find(u => u.id === impact.target)?.radius ?? 0;
+            const offset = contactOffset(impact, p.position, radius);
+            return { ...p, contact: { from: p.position, tick: a.tick, fraction: blend, ...(offset && { offset }) }, position: {
+              x: p.position.x + (impact.position.x + (offset?.x ?? 0) - p.position.x) * blend,
+              y: p.position.y + (impact.position.y + (offset?.y ?? 0) - p.position.y) * blend,
             } };
           }
           return q

@@ -8,14 +8,20 @@ import { walking } from "./locomotion.ts";
 // so an interrupted cue cannot reappear on the next idle frame, seek or reconnect.
 const presentationOnly = new Set(["effect_shield:start", "shield:explode"]);
 
-function canShowCue(u: Unit, start: number, tick: number) {
-  if (u.since > start || u.castStart > start || u.castEnd > tick ||
+function canShowCue(u: Unit, start: number, tick: number, ownCast = false) {
+  if (u.since > start || u.castStart > start || (!ownCast && u.castEnd > tick) ||
       (u.visual?.poseStop ?? -1) >= start || u.inFlight || u.knockedBack ||
       u.controls.some(c => c === "Stun" || c === "Freeze" || c === "Stasis"))
     return false;
   if (u.activity === "Idle" || u.activity === "WaitingToAttack") return true;
   // The release tick belongs to the weapon even for a one-step windup.
   return u.activity === "Recover" && u.attack?.released && u.attack.release < start;
+}
+
+// A cosmetic cast can use an idle pose or a completed recovery. An
+// overlapping windup, release or walk owns the body throughout the cue.
+export function showsCast(u: Unit, tick: number) {
+  return tick < u.castEnd && (!u.visual?.parallelCast || canShowCue(u, u.castStart, tick, true));
 }
 
 export function castMotion(u: Unit, profile: ModelProfile, tick: number): Motion | undefined {
@@ -79,7 +85,7 @@ export function castMotion(u: Unit, profile: ModelProfile, tick: number): Motion
         clipRatio: profile.timing?.deploy_clip_ratio,
       };
   }
-  if (cast && tick < u.castEnd) {
+  if (cast && showsCast(u, tick)) {
     const name = state?.castAction ?? cast.action;
     if (name) return action(name, u.castStart, u.castEnd);
   }

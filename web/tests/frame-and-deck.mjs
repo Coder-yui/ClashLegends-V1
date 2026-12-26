@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { battleTime, formatTime, secondsAt, ticksAt } from "../src/battle/time.ts";
-import { FrameStream } from "../src/battle/presentation.ts";
+import { attackImpact } from "../src/effects/bindings/attack-impact.ts";
+import { baselineCursor, endsFlight, firstContactBlast, flightContact, FrameStream } from "../src/battle/presentation.ts";
 import { BattleClock } from "../src/battle/clock.ts";
 import { entranceShake } from "../src/field/entrance-shake.ts";
 import { drawCombatNotices } from "../src/field/combat-text.ts";
@@ -247,6 +248,19 @@ test("slow trails require actual self-propelled steps, even between two host fra
   assert.equal(moveStatus({...unit,structure:true}), undefined);
 });
 
+test("silent contacts survive a batched baseline but never become live or cross a seek", () => {
+  const stream = new FrameStream();
+  const first = packet(20, 0, 3, true);
+  first.presentation.contactTails = [{seq: 2, tick: 18, fact: {kind: "effectBlocked", data: 86}}];
+  assert.equal(baselineCursor(stream.read(first).frame), 3);
+  const next = stream.read(packet(21, 3, 4));
+  assert.equal(baselineCursor(next.frame), 3);
+  assert.deepEqual(next.frame.presentation.contactTails, first.presentation.contactTails);
+  assert.deepEqual(sequences(next.frame.cues), [4]);
+  assert.deepEqual(sequences(next.incoming), [4]);
+  assert.equal(stream.read(packet(17, 0, 2, true)).frame.presentation.contactTails, undefined);
+});
+
 test("snapshots keep motion, skip historical cues and accept new events at the same tick", () => {
   const stream = new FrameStream();
   const first = packet(20, 0, 3);
@@ -349,4 +363,27 @@ test("fractional poses, live clocks and elapsed media retain their own rounding"
   assert.equal(battleTime(1199), "0:59");
   assert.equal(battleTime(1200), "1:00");
   assert.equal(formatTime(61.9), "1:01");
+});
+
+test("impact triggers distinguish a defended flight, a burst and an actual recipient", () => {
+  const shot = { projectile: 8, target: 5, position: { x: 4, y: 9 }, path: "first", source_kind: "corki" };
+  const burst = { ...shot, splash: [shot.position, 35, false] };
+  assert.equal(firstContactBlast({ ...shot, trigger: "firstContact" }), true);
+  assert.equal(firstContactBlast({ ...burst, trigger: "recipient" }), false);
+  assert.equal(firstContactBlast(burst), true);
+  assert.equal(firstContactBlast({ ...burst, source_kind: "jinx" }), false);
+  for (const path of ["homing", "first", "pierce", "return", "ground"]) {
+    const hit = { ...shot, defense: "shield", path };
+    const cue = { fact: { kind: "projectileDefended", data: hit } };
+    assert.equal(flightContact(cue), hit);
+    assert.equal(endsFlight(hit), path === "homing" || path === "first");
+  }
+  assert.equal(flightContact({ fact: { kind: "projectileLost", data: 8 } }), undefined);
+  assert.equal(attackImpact("aatrox", { passive: true }, 0), "aatrox/passive_hit");
+  assert.equal(attackImpact("jayce", { first: true, form: true }, 0), "jayce/first_hit_m");
+  assert.equal(attackImpact("jayce", { first: true, form: false }, 0), "jayce/first_hit_r");
+  assert.equal(attackImpact("daisy", { cycle: 3 }, 0), "ivern/slam");
+  assert.equal(attackImpact("hecarim", {}, 0), "hecarim/qtar");
+  const first = { segment: 2, cycle: 3 };
+  assert.equal(attackImpact("masteryi", first, 0), attackImpact("masteryi", { ...first, hitIndex: 1 }, 0));
 });

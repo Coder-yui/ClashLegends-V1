@@ -1,6 +1,7 @@
 import { pillarRims, rimTile, rimDiameter } from "../effects/special/pillar-rim";
 import { pillarFieldRadius, pillarRingOpacity } from "../bindings/pillar-of-ice";
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
+import { baselineCursor } from "../battle/presentation";
 import {
   bearFallProgress,
   deploymentMask,
@@ -577,11 +578,12 @@ export function Battlefield({
         notices.prepare(frame);
         models?.effects.prepare(frame, deck, current.current.activeSkills);
         if (clock.push(frame, now)) {
-          shake.reset(frame.presentation.cursor);
+          const cursor = previous ? baselineCursor(frame) : frame.presentation.cursor;
+          shake.reset(cursor);
           paths.active.clear();
           paths.traces.clear();
-          models?.reset(frame.presentation.cursor, frame.presentation.motion);
-          audio.reset(frame.presentation.cursor);
+          models?.reset(cursor, frame.presentation.motion);
+          audio.reset(cursor);
         }
         if (frame.result && !previous?.result) endedAt = now;
         previous = frame;

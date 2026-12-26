@@ -8,6 +8,7 @@ export interface Unit {
   deployStart?: number;
   alternateForm?: boolean;
   visual?: {
+    towerStage?: 0 | 1 | 2;
     stance?: [segment: number, lastRecoveryTick: number];
     swingPlayback?: {
       start: number;
@@ -63,6 +64,7 @@ export interface Unit {
     reload?: boolean;
     strong?: boolean;
     castAction?: string;
+    parallelCast?: boolean;
     formStart?: number;
     formContact?: [start: number, segment: number, structure: boolean];
     weaponSwapStart?: number;
@@ -142,10 +144,11 @@ export interface Unit {
 }
 export interface EffectPath {
   sourceKind?: string;
+  burrowHit?: boolean;
   owner: number;
   team: "Blue" | "Red";
-  kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" |
-    "sun_disc" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "apex_blast" | "apex_beam_tail" | "voidmite";
+  kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" | "powder_keg" |
+    "sun_disc" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "apex_blast" | "apex_beam_tail" | "scatter" | "voidmite";
   pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
   path: Point[];
@@ -185,7 +188,7 @@ export interface Frame {
     born: number;
     releaseFacing?: Point;
     releaseReadyTick?: number;
-    contact?: { from: Point; tick: number; fraction: number };
+    contact?: { from: Point; tick: number; fraction: number; offset?: Point };
     releaseRadius?: number;
     segment?: number;
     buff?: boolean;

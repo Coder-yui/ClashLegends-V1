@@ -29,6 +29,27 @@ assert.match(cards.garen.skills[0].attackTiming, /0\.22 秒，接普通攻击时
 assert.equal(cards.garen.skills[1].attackTiming, undefined);
 assert.match(cards.ziggs.skills[0].attackTiming, /强化前摇 0\.30 秒，接普通攻击时后摇 1\.20/);
 assert.match(phaseText("sivir"), /等待回旋镖接回/);
+const passiveText = (key, name) => cards[key].passives.find(p => p.name === name).description;
+const publicCards = JSON.parse(await readFile(new URL("../../content/catalog.json", import.meta.url))).cards;
+for (const text of [cards.queen_nest.brief, publicCards.find(c => c.id === "queen_nest").description]) {
+  assert.match(text, /出巢.*立即行动/);
+  assert.doesNotMatch(text, /等待1\.1秒/);
+}
+for (const text of [cards.tryndamere.brief, passiveText("tryndamere", "战斗狂怒"),
+  publicCards.find(c => c.id === "tryndamere").description]) {
+  assert.match(text, /普通刀命中获得1点怒气.*满怒起手立即耗尽怒气.*本刀造成2倍伤害.*暴击不产怒/);
+}
+assert.match(passiveText("tryndamere", "战斗狂怒"), /效果盾也算命中.*被打断或落空不返怒/);
+assert.match(cards.tryndamere.skills[0].description, /立即满怒.*暴击不消耗怒气.*已起手的普通刀仍是普通刀/);
+assert.match(cards.xin.skills[1].description, /突进结束时攻速提高40%/);
+assert.match(passiveText("masteryi", "双重打击"), /分别判定闪避和护盾.*死亡或原目标失效/);
+assert.match(cards.pantheon.skills[0].description, /普攻出手获得1层红怒/);
+assert.match(passiveText("jax", "无情连打"), /普攻命中获得1层/);
+assert.match(passiveText("jax", "范围打击"), /主击生效后/);
+assert.match(cards.yorick.skills[0].description, /主击生效时回复120/);
+for (const key of ["sivir", "nocturne"]) {
+  assert.match(cards[key].skills[0].description, /仍计入攻击者的命中次数与资源/);
+}
 // Gameplay classes share a cost, even with independent contact markers.
 assert.deepEqual(catalog.profiles.aatrox.attack.map(n => n.markerUs), [366667, 300000, 250000, 400000]);
 assert.deepEqual(timings.aatrox.base.attack, [197368]);
@@ -105,6 +126,20 @@ for (const [kind, cue, clip] of [
   assert.equal(goal({ activity: "Recover", since: 8,
     attack: { ...attack, start: 4, release: 8, released: true } }, 10).clip, clip);
 }
+// A cosmetic buff may play a gesture at rest. It cannot take over a swing
+// or a walk, including when we reconstruct the pose from a single snapshot.
+for (const [kind, skill] of [["kayle", "kayle.celestial-blessing"], ["hecarim", "hecarim.spirit-of-dread"]]) {
+  const unit = {kind, skill, team: 0, readyTick: 1, since: 2, activity: "Idle", controls: [],
+    castStart: 10, castEnd: 18, impactTick: 10, movementRate: 1000, visual: {parallelCast: true}};
+  const profile = profileFor(unit);
+  for (const state of [
+    {activity: "Windup", since: 8, attack: {cycle: 1, segment: 0, role: "attack", start: 8, release: 13, end: 25}},
+    {activity: "March", since: 8}, {activity: "Idle", since: 11},
+  ]) {
+    const frame = {...unit, ...state};
+    assert.equal(motionFor(frame, profile, 12).clip, motionFor({...frame, skill: null}, profile, 12).clip, kind);
+  }
+}
 for (const structure of [false, true]) {
   const last = { kind: "gnar", team: 0, activity: "Transforming", alternateForm: false,
     controls: [], attack: null, visual: { formStart: 132, formTicks: 27, formContact: [128, 3, structure] } };
@@ -128,6 +163,11 @@ for (const [kind, variants] of Object.entries(catalog.units)) {
       for (const [segment, node] of nodes.entries()) {
         if (kind === "princess_tower") {
           assert.equal(profile.surfaceMode, "tower");
+          for (const [stage, hp, clip] of [[0, 201, profile.idle], [1, 200, "State2"], [2, 100, "State3"]]) {
+            const pose = { ...unit, hp, maxHp: 300 };
+            assert.equal(motionFor(pose, profile, 15).clip, clip);
+            assert.equal(motionFor({ ...pose, hp: 300, visual: { towerStage: stage } }, profile, 15).clip, clip);
+          }
           assert.equal(node.clip, "");
           continue;
         }
@@ -183,6 +223,24 @@ for (const sourceKind of ["jinx", "jayce", "gnar", "teemo", "corki"]) {
   assert.equal(sample.shots[1].contact, undefined);
   assert.deepEqual(sample.cues, []);
   assert.deepEqual(arrival.sample(250).frame.shots, []);
+}
+// Only a terminating trajectory may bend toward the defense. The earlier
+// snapshot never leaks the defender text, impact or audio ahead of contact.
+for (const [defense, path, expected] of [
+  ["shield", "homing", {x:35,y:0}], ["dodge","homing",{x:38.25,y:5}],
+  ["shield","pierce",{x:30,y:0}], ["dodge","return",{x:30,y:0}],
+  ["shield","first",{x:40,y:0}], ["dodge","ground",{x:30,y:0}],
+]) {
+  const arrival = new BattleClock();
+  const shot = {id:7, target:1, position:{x:30,y:0}};
+  const impact = {tick:5, fact:{kind:"projectileDefended",data:{
+    projectile:7,target:1,position:{x:50,y:0},path,defense}}};
+  arrival.push({...frame(4,7,400),shots:[shot],cues:[]},100);
+  arrival.push({...frame(5,7,460),units:[{...u,radius:10}],cues:[impact]},150);
+  const mid = arrival.sample(225).frame;
+  assert.deepEqual(mid.shots[0].position,expected);
+  assert.deepEqual(mid.cues,[]);
+  assert.deepEqual(arrival.sample(250).frame.shots,[]);
 }
 // Snapshots can arrive one animation frame late while the display remains at 60 Hz.
 const jittered = new BattleClock();
